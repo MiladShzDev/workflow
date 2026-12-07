@@ -1,6 +1,6 @@
 ## 2026-12-07 — Request-bound Worker preflight failure diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-A live Diffusers install reported `OFFLINE_RUNTIME_XPC_WORKER_CREATE_ENVIRONMENT_WORKER_PROCESS_NONZERO_EXIT`. Source tracing showed the Service maps a non-zero exit from the embedded Worker process to `worker_process_nonzero_exit`. The Worker previously returned no protocol response when its execution preflight rejected the request (effective App Sandbox, inherited sandbox, network-client entitlement, trusted Service parent, or request input/decoding); its entrypoint then exited with status 64 and the Service discarded the fixed stderr explanation.
+A live Diffusers install reported `OFFLINE_RUNTIME_XPC_WORKER_CREATE_ENVIRONMENT_WORKER_PROCESS_NONZERO_EXIT`. Source tracing showed the Service maps a non-zero exit from the embedded Worker process to `worker_process_nonzero_exit`. This code does not identify the exact runtime exit path. One opaque path in the Worker is its combined preflight/input guard: it returns no protocol response for rejected effective App Sandbox, inherited sandbox, network-client entitlement, trusted Service parent, or request input/decoding; for a decoded-request preflight rejection, the entrypoint exits with status 64 and the Service discards the fixed stderr explanation.
 
 For a bounded, valid, non-probe request, the Worker now decodes the request first and returns a request-bound protocol-v1 failure response for each security preflight rejection:
 - `worker_sandbox_disabled`
