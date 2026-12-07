@@ -6,6 +6,7 @@ import unittest
 from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
+from agent.inference.runtime_upstream_acquisition import _matches_release_asset
 from agent.inference.stable_diffusion_cpp_archive import (
     StableDiffusionCppArchiveError,
     extract_stable_diffusion_cpp_archive,
@@ -27,6 +28,23 @@ def _archive(entries):
 
 
 class StableDiffusionCppArchiveTests(unittest.TestCase):
+    def test_official_release_matcher_requires_exact_macos_arm64_asset_shape(self):
+        self.assertTrue(_matches_release_asset(
+            "leejet/stable-diffusion.cpp",
+            ("darwin", "arm64"),
+            "sd-master-825c96f-bin-Darwin-macOS-27.0-arm64.zip",
+        ))
+        self.assertFalse(_matches_release_asset(
+            "leejet/stable-diffusion.cpp",
+            ("darwin", "x86_64"),
+            "sd-master-825c96f-bin-Darwin-macOS-27.0-arm64.zip",
+        ))
+        self.assertFalse(_matches_release_asset(
+            "leejet/stable-diffusion.cpp",
+            ("darwin", "arm64"),
+            "unrelated-macos-arm64.zip",
+        ))
+
     def test_extracts_arm64_sd_cli_from_official_zip_layout(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
