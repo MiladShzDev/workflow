@@ -179,7 +179,7 @@ class RuntimeDiscoveryService:
             "archived": item.get("archived") is True,
         }
 
-    async def search(self, query: str = "", *, limit: int = 30) -> RuntimeDiscoveryResult:
+    async def search(self, query: str = "", *, limit: int = 50) -> RuntimeDiscoveryResult:
         normalized = self._validate_query(query, limit)
         results: dict[str, dict[str, Any]] = {}
         needle = normalized.casefold()
