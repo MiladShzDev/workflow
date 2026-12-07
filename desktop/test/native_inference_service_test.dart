@@ -298,7 +298,7 @@ void main() {
           'candidate_fingerprint': 'e' * 64,
           'runtime_id': 'stable-diffusion.cpp',
           'version': releaseTag,
-          'target': ['darwin', 'arm64', 'metal', 'macos-arm64'],
+          'target': ['darwin', 'arm64', 'cpu', 'macos-arm64'],
           'package_size_bytes': 48 * 1024 * 1024,
           'package_sha256': null,
           'artifact_url': assetUrl,
