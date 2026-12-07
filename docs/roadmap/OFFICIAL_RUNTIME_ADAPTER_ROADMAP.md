@@ -1,11 +1,10 @@
-## 2026-12-01 — Diffusers disposable offline-install validation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
-
 ## 2026-12-07 — stable-diffusion.cpp managed macOS release installation
 
 Source implementation committed; local validation pending. The Bundled inference engines card now has a standalone Runtime review/install path for stable-diffusion.cpp on macOS arm64/Metal. Backend resolves the official leejet/stable-diffusion.cpp GitHub Release, obtains one-time candidate-bound consent, downloads the exact macOS arm64 ZIP, validates archive structure and the unique arm64 sd-cli executable, and publishes an inactive managed Runtime record.
 
 Trust is upstream release metadata only. GitHub publisher SHA-256 is checked when supplied; a local SHA-256 alone is not publisher authentication. Engine installation does not download model weights or establish model compatibility, activation, readiness, or a working video inference adapter. Those remain separate roadmap work.
 
+## 2026-12-01 — Diffusers disposable offline-install validation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 A separate validation-only path now exists for the exact macOS ARM64 CPython 3.14 wheelhouse. It validates the builder audit/archive bindings, extracts only exact SHA-256-matching wheels, installs them into a disposable copied-interpreter venv with pip index access disabled, and runs pip check, exact-version/import/CogVideoX/MPS checks plus a synthetic MP4 export. Installation/import subprocesses require macOS sandbox-exec with network denied. The temporary environment is deleted; the managed Runtime root and Registry are untouched and no Runtime is activated.
 
