@@ -1288,7 +1288,7 @@ Downloaded-model Runtime identification now uses both artifact format and task m
 
 ### Follow-up — video Runtime display and installation boundary
 
-The resolver accepts the current Hugging Face-derived display label `Text To Video` (space-separated) as `video_generation`. When `stable-diffusion.cpp` is the required engine but is not in the managed installed inventory, the downloaded-model card displays **Requires stable-diffusion.cpp** with a tooltip explaining that MYAGENT does not currently manage its installation; it does not present a nonfunctional Install engine action.
+The resolver accepts the current Hugging Face-derived display label `Text To Video` (space-separated) as `video_generation`. The stable-diffusion.cpp engine card now supports a standalone official-release review/install action for macOS arm64 with a conservative CPU target. If no exact release candidate is available or the host is unsupported, the downloaded-model card still displays **Requires stable-diffusion.cpp**. Installing the engine alone does not establish model readiness or video inference.
 
 ## 2026-12-06 — Diffusers Desktop offline bundle selection (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
