@@ -495,7 +495,7 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
             manifest_sequence=None,
             manifest_sha256=None,
             package_directory="stable-diffusion.cpp/master-1203-da1c031",
-            entrypoint="bin/sd-cli",
+            entrypoint="sd-cli",
             source_kind="direct_upstream_release",
             upstream_source="https://github.com/leejet/stable-diffusion.cpp",
             release_repository="leejet/stable-diffusion.cpp",
