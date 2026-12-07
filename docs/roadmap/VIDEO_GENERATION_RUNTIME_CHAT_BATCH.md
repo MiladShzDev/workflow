@@ -231,7 +231,8 @@ This closes only the immutable upstream source-selection subtask for ComfyUI. It
 
 ### VG-01.1 — Official Runtime installability and host-target audit
 
-- [ ] Audit Diffusers, ComfyUI and stable-diffusion.cpp against official upstream sources.
+- [x] Audit the stable-diffusion.cpp official macOS arm64 release package and implement candidate-bound managed installation with secure ZIP extraction; target-host validation remains pending.
+- [ ] Audit Diffusers and ComfyUI against official upstream sources; complete stable-diffusion.cpp model/adapter/Metal capability audit.
 - [ ] For each candidate, record supported OS/architecture/ABI/accelerator matrix, official release/package source, version pin strategy, dependency closure, native libraries, licenses and update/removal policy.
 - [ ] Determine whether the candidate can be installed and executed on the developer's macOS target. Explicitly mark unsupported targets.
 - [ ] Distinguish Runtime package dependencies from model weights and model-specific sidecars.
