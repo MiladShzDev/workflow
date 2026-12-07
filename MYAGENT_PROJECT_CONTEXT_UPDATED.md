@@ -7,6 +7,8 @@ Trust is upstream release metadata only. GitHub publisher SHA-256 is checked whe
 Source implementation commits: 71dcb49d, ca3c188e, 5f30d40f, 4f21e419, c5dab1d5, 03808fe1, 3a027941, 85ad1435, aa2177bf, f0f6813b, 1ffcd18d, 484535d8, 556e0d83, 6d706934, 60df4bc1, b813655b.
 Regression commits: b47c4858, 5180a01c, 08be286a, 914dca85, 64d05654, 91da4e71, 392cff8d, c297e6c1, a5a70894, 98b3bb26, 270910e1, 5a4577bf.
 Documentation/validation commits: 9618b318, a2749f7f, c285a47c, 0118afe5, b71c09e2, 55c1429e, be84b94a, 5a08f6a9, c79db43d, 90eccd48, 10c6fa60, dc6361d4, a0bb30dc. Local validation remains pending.
+Additional CPU-target/Registry/UI commits: 4f21e419, aa2177bf, 3a027941, 3424edcc, 0c903ecf, 556e0d83, 6d706934, 5a4577bf, 3ed9fe8c, 64c22f5c, 4663d36e, fb214a6e, d89f27fd, 1085d71f.
+Additional documentation commits: dc6361d4, a0bb30dc, 8a059866, eb4692cf, 583cf466, d41dcd55, 36fbbbe6, d2f00f85, 1c7ea66b, 9cc5f94a, 6711db4a. Local validation remains pending.
 
 ## 2026-12-07 — Diffusers Direct PyPI moved to local Backend execution
 
