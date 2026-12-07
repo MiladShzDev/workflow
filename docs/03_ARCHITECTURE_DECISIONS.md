@@ -1,3 +1,17 @@
+## ADR-139 — Direct PyPI Diffusers installation executes in the local Backend (2026-12-07)
+
+**Decision:** The primary macOS Direct Upstream PyPI Diffusers installation path MUST execute venv creation, pip installation and post-install checks using the local Backend's CPython interpreter. It MUST NOT depend on the signed XPC Worker, Runner relay, App Group transfer or Worker sandbox/network-denial capability. The separate offline-bundle strategy remains distinct.
+
+**Context:** Repeated live Direct PyPI installs failed at XPC Worker process execution. The repository already contains a managed local wheelhouse installer that runs with sys.executable and preserves the existing consent, managed staging and Registry publication lifecycle.
+
+**Rationale:** Remove the unnecessary XPC process chain from this Direct PyPI package workflow and use the Backend process already supervising the install operation. The accepted trade-off is that package-controlled installation code no longer receives the XPC Worker's sandbox inheritance or network-denial boundary.
+
+**Consequences:** Backend downloads and SHA-256/size-verifies the exact reviewed wheelhouse, installs those local wheel paths with pip --no-index --no-deps --only-binary=:all:, runs pip check and exact-version/import/MPS checks, then publishes an inactive Runtime using the existing atomic transaction. One-time consent, candidate re-resolution, cancellation, process timeouts, private staging and Registry consistency remain. PyPI metadata hashes do not authenticate publishers. This decision applies to the primary Direct PyPI path, not the separate offline ZIP-bundle flow.
+
+**Status:** Source and regression changes committed. Backend/Flutter local validation and live macOS installation are pending; no installation success is claimed.
+
+---
+
 ## ADR-138 — Model-agnostic GGUF Tool Intent text completion (2026-12-06)
 
 ### Decision
