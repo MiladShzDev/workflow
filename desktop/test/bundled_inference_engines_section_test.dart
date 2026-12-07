@@ -112,6 +112,27 @@ void main() {
     }
   });
 
+  testWidgets('offers standalone install review for stable-diffusion.cpp', (
+    tester,
+  ) async {
+    String? requestedRuntime;
+    await pumpCatalog(
+      tester,
+      buildSubject(
+        standaloneReviewRuntimeIds: const {'stable-diffusion.cpp'},
+        onInstallRuntime: (runtimeId) => requestedRuntime = runtimeId,
+      ),
+    );
+
+    final install = find.byKey(
+      const ValueKey('runtime-engine-install-leejet/stable-diffusion.cpp'),
+    );
+    expect(install, findsOneWidget);
+    await tester.ensureVisible(install);
+    await tester.tap(install);
+    expect(requestedRuntime, 'stable-diffusion.cpp');
+  });
+
   testWidgets('marks only an exact managed Registry identity as installed', (
     tester,
   ) async {
