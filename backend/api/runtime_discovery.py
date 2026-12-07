@@ -59,7 +59,7 @@ async def search_runtime_engines(
     revision: str | None = Query(default=None, max_length=71),
     artifact_id: str | None = Query(default=None, max_length=512),
     task: str | None = Query(default=None, max_length=128),
-    limit: int = Query(default=30, ge=1, le=30),
+    limit: int = Query(default=50, ge=1, le=50),
 ):
     """Search Runtime sources for one exact, current source-aware model identity."""
     if model_id.strip() != model_id or not re.fullmatch(r"[^\x00-\x1f]{1,512}", model_id):
