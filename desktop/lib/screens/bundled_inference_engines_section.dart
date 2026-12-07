@@ -607,7 +607,7 @@ class _BundledInferenceEnginesSectionState
                       child: Tooltip(
                         message: canInstall
                             ? runtimeId == 'diffusers'
-                                ? 'Select the locally prepared Diffusers release-bundle ZIP. No PyPI download is started.'
+                                ? 'Review the official PyPI wheelhouse for this Mac before installation. Nothing is downloaded until you approve the reviewed candidate.'
                                 : directUpstreamRuntimeId == 'llama.cpp-cli'
                                     ? 'Review the official llama.cpp GitHub Release for this Mac before installation.'
                                     : 'Install this engine and its reviewed dependencies.'
@@ -624,11 +624,7 @@ class _BundledInferenceEnginesSectionState
                                   height: 16,
                                   child: CircularProgressIndicator(strokeWidth: 2),
                                 )
-                              : Text(
-                                  runtimeId == 'diffusers'
-                                      ? 'Select offline bundle'
-                                      : 'Install',
-                                ),
+                              : const Text('Install'),
                         ),
                       ),
                     ),

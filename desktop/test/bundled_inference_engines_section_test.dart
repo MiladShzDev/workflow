@@ -295,7 +295,7 @@ void main() {
     expect(selectedRuntimeId, 'mlx-lm');
   });
 
-  testWidgets('routes Diffusers Install to local offline bundle selection', (
+  testWidgets('routes Diffusers Install to the direct PyPI review', (
     tester,
   ) async {
     String? selectedRuntimeId;
@@ -312,7 +312,8 @@ void main() {
     );
     final install = tester.widget<FilledButton>(installFinder);
     expect(install.onPressed, isNotNull);
-    expect(find.text('Select offline bundle'), findsOneWidget);
+    expect(find.text('Install'), findsWidgets);
+    expect(find.text('Select offline bundle'), findsNothing);
     await tester.ensureVisible(installFinder);
     await tester.tap(installFinder);
     expect(selectedRuntimeId, 'diffusers');

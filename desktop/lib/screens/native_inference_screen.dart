@@ -783,6 +783,76 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
+  /// Standalone Diffusers Install: asks the Backend for the exact official-PyPI
+  /// wheelhouse review for this Mac. Nothing is downloaded or installed here;
+  /// the reviewed candidate's Install button is the one-time consent, exactly
+  /// like the standalone llama.cpp flow.
+  Future<void> _reviewDiffusersDirectPyPiRuntime() async {
+    if (_reviewingRuntimeCandidates) return;
+    if (!Platform.isMacOS) {
+      setState(
+        () => _runtimeConsentError =
+            'Diffusers installation is currently supported only on Apple Silicon macOS.',
+      );
+      return;
+    }
+    final standaloneReviewScope = jsonEncode([
+      'standalone-direct-pypi',
+      'diffusers',
+    ]);
+    setState(() {
+      _reviewingRuntimeCandidates = true;
+      _runtimeConsentError = null;
+      _runtimeConsentMessage = null;
+      _runtimeConsentReviewModelId = null;
+      _runtimeConsentReviewTask = null;
+      _runtimeConsentRuntimeFilter = 'diffusers';
+      _runtimeConsentCandidates = const [];
+    });
+    try {
+      final reviewed = await NativeInferenceService.reviewRuntimeCandidates(
+        runtimeId: 'diffusers',
+      );
+      final candidates = reviewed
+          .where((candidate) {
+            final target = candidate['target'];
+            return candidate['runtime_id'] == 'diffusers' &&
+                candidate['source_kind'] == 'direct_upstream_pypi' &&
+                target is List &&
+                target.length == 4 &&
+                target[0] == 'darwin' &&
+                target[1] == 'arm64' &&
+                target[2] == 'metal' &&
+                target[3] == 'macos-arm64';
+          })
+          .toList(growable: false);
+      if (!mounted) return;
+      setState(() {
+        _runtimeConsentReviewModelId = standaloneReviewScope;
+        _runtimeConsentReviewTask = null;
+        _runtimeConsentCandidates = candidates.length == 1
+            ? candidates
+            : const [];
+        _runtimeConsentMessage = candidates.length == 1
+            ? candidates.single['installable'] == true
+                  ? 'The exact official PyPI wheelhouse for this Mac is ready for review; every wheel digest is bound to it. Selecting Install is the one-time consent to download and install it offline. The Runtime remains inactive after installation.'
+                  : 'The Diffusers wheelhouse was reviewed, but Install is locked until the macOS Worker is ready (readiness: ${candidates.single['xpc_readiness_code']}).'
+            : candidates.isEmpty
+            ? 'No installable Diffusers wheelhouse is available for this Mac. It requires Apple Silicon macOS 15 or newer and the bundled CPython 3.14; no download can start without an exact reviewed candidate.'
+            : 'More than one Diffusers candidate matched this host. The operation is withheld until the selection is unambiguous.';
+      });
+    } catch (exception) {
+      if (!mounted) return;
+      setState(() => _runtimeConsentError = exception.toString());
+    } finally {
+      if (mounted) setState(() => _reviewingRuntimeCandidates = false);
+    }
+  }
+
+  /// Retained offline-bundle entry point (local release-bundle ZIP). It is no
+  /// longer bound to the engine card's Install button, which now uses
+  /// [_reviewDiffusersDirectPyPiRuntime].
+  // ignore: unused_element
   Future<void> _reviewDiffusersRuntime() async {
     if (_reviewingRuntimeCandidates) return;
     if (!Platform.isMacOS) {
@@ -4852,7 +4922,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             : runtimeId == 'mlx-lm'
             ? _installMlxLmRuntime()
             : runtimeId == 'diffusers'
-            ? _reviewDiffusersRuntime()
+            ? _reviewDiffusersDirectPyPiRuntime()
             : _reviewRuntimeCandidates(runtimeId: runtimeId),
         runtimeConsentCandidates: _runtimeConsentCandidates,
         reviewRuntimeId: _runtimeConsentRuntimeFilter,

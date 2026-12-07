@@ -1,3 +1,11 @@
+## 2026-12-07 — Diffusers engine-card Install routed to the direct PyPI review (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Diffusers engine card's Install button no longer opens a ZIP file picker. It now calls the existing standalone Runtime review (`POST /runtime-consent/review?runtime_id=diffusers`), mirroring the llama.cpp standalone flow, and shows the exact official-PyPI wheelhouse candidate. The candidate's own "Install Diffusers" button remains the one-time consent; approval, XPC Worker execution and Installer publication reuse the unchanged Backend path. The offline-bundle ZIP review method is retained in the screen but is no longer bound to the card.
+
+Desktop-only change: `native_inference_screen.dart`, `bundled_inference_engines_section.dart` and the card routing widget test. No Backend, XPC or Swift gate was changed: `execution_enabled` and the Debug-only Worker gate remain exactly as before, so installation stays non-installable (with its explicit lock text) until the signed Worker readiness probe passes, and Release/Profile remain disabled. Local `flutter test`, `flutter analyze` and a live in-app Install run are pending; no PASS is claimed.
+
+---
+
 ## 2026-12-06 — Diffusers review-card overflow correction (FOCUSED FLUTTER SUITE PASS)
 
 The 456 px expanded Diffusers review card correction passed the developer's local macOS focused Flutter suite: **154 tests passed** across `native_inference_service_test.dart` and `bundled_inference_engines_section_test.dart`. The exact command and evidence scope are recorded in `docs/history/VALIDATION_LOG.md`. This confirms the focused Widget/service regressions only; Dart format, analyzer, packaged-app/XPC installation and actual Diffusers runtime acceptance remain open.

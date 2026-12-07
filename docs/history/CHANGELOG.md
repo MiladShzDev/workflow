@@ -1,3 +1,10 @@
+## 2026-12-07 — Diffusers Install uses the direct PyPI review instead of ZIP selection
+
+- The engine-card Install button for Diffusers now requests the standalone `runtime_id=diffusers` Runtime review and presents the exact official-PyPI wheelhouse candidate; no local ZIP is selected.
+- Approval remains the explicit one-time consent on the reviewed candidate, matching the llama.cpp standalone flow. Download, XPC Worker execution and Installer publication reuse the existing unchanged path.
+- Updated the card button label/tooltip and the routing widget test. The offline-bundle ZIP review method remains in the screen but is no longer wired to the card.
+- No Backend, XPC or security-gate change. Local Flutter test/analyze and a live in-app Install run are **PENDING**.
+
 ## 2026-12-06 — Diffusers review-card overflow correction validated
 
 - Developer-reported local macOS Flutter run from `desktop/`: `flutter test test/native_inference_service_test.dart test/bundled_inference_engines_section_test.dart --reporter expanded`.
