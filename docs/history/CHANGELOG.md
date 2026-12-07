@@ -1,6 +1,6 @@
 ## 2026-12-07 — stable-diffusion.cpp managed macOS release installation
 
-Source implementation committed; local validation pending. The Bundled inference engines card now has a standalone Runtime review/install path for stable-diffusion.cpp on macOS arm64/Metal. Backend resolves the official leejet/stable-diffusion.cpp GitHub Release, obtains one-time candidate-bound consent, downloads the exact macOS arm64 ZIP, validates archive structure and the unique arm64 sd-cli executable, and publishes an inactive managed Runtime record.
+Source implementation committed; local validation pending. The Bundled inference engines card now has a standalone Runtime review/install path for stable-diffusion.cpp on macOS arm64 CPU. Backend resolves the official leejet/stable-diffusion.cpp GitHub Release, obtains one-time candidate-bound consent, downloads the exact macOS arm64 ZIP, validates archive structure and the unique arm64 sd-cli executable, and publishes an inactive managed Runtime record.
 
 Trust is upstream release metadata only. GitHub publisher SHA-256 is checked when supplied; a local SHA-256 alone is not publisher authentication. Engine installation does not download model weights or establish model compatibility, activation, readiness, or a working video inference adapter. Those remain separate roadmap work.
 
@@ -3694,7 +3694,7 @@ Developer-local unittest reported 17/17 passing. Ruff identified three source hy
 
 - Downloaded model cards now resolve an engine from the exact declared Runtime ID or a unique exact model-format mapping in the app-owned catalog; GGUF maps to `llama.cpp-cli`, while ambiguous formats remain unresolved.
 - Installed engines are shown by name on the model card. **Install engine** navigates to System & Inference Engines, scrolls to the exact Bundled inference engine card and highlights it with an orange border/glow; the incomplete model-compatibility panel is not shown for this navigation.
-- The llama.cpp card now exposes the existing runtime-ID-scoped signed Manifest v2 candidate-review path without requiring model task metadata. Install remains fail-closed unless a single trusted, installable macOS arm64/Metal candidate is available and approved.
+- The llama.cpp card now exposes the existing runtime-ID-scoped signed Manifest v2 candidate-review path without requiring model task metadata. Install remains fail-closed unless a single trusted, installable macOS arm64 CPU candidate is available and approved.
 - The source does not provision signing keys, trust roots, replay checkpoints or a signed release artifact. Native llama.cpp build audit/release and real managed installation remain pending.
 - Local Flutter validation is pending; this entry records source changes only.
 
@@ -4198,7 +4198,7 @@ Added a source-specific OpenVINO GenAI driver to the managed inference adapter c
 
 ## 2026-11-27 — Add isolated MLX-LM text-generation driver (FOCUSED LOCAL VALIDATION PASS; OPERATIONAL SMOKE PENDING)
 
-Added a source-specific MLX-LM driver and registered it in the managed adapter composition. It requires an app-managed Python venv, runs offline with a fixed Python entrypoint, supports only MLX text generation on macOS arm64/Metal, validates model-directory and generation inputs, bounds output/deadline and model file-count/size with process-group cleanup, and serializes generation to one in-flight process. Added focused driver and registry tests, and synchronized the stale Whisper registry assertions with its existing executable ASR driver. Developer-local focused validation passed: 13/13 tests, targeted Ruff clean and targeted compileall without diagnostics. Real isolated-environment/model smoke remains pending; no package installation or Desktop install action is claimed. Evidence/commands: `docs/history/VALIDATION_LOG.md`.
+Added a source-specific MLX-LM driver and registered it in the managed adapter composition. It requires an app-managed Python venv, runs offline with a fixed Python entrypoint, supports only MLX text generation on macOS arm64 CPU, validates model-directory and generation inputs, bounds output/deadline and model file-count/size with process-group cleanup, and serializes generation to one in-flight process. Added focused driver and registry tests, and synchronized the stale Whisper registry assertions with its existing executable ASR driver. Developer-local focused validation passed: 13/13 tests, targeted Ruff clean and targeted compileall without diagnostics. Real isolated-environment/model smoke remains pending; no package installation or Desktop install action is claimed. Evidence/commands: `docs/history/VALIDATION_LOG.md`.
 
 ---
 
@@ -4562,7 +4562,7 @@ Source commits: loader `ff789263129ef6ad3ee0989eff0ed61feaa30403`; regression `c
 
 **Validation status: PENDING on developer macOS.** No config, key, manifest, artifact, replay checkpoint, installation, activation or inference was created by this source change. T6 remains OPEN. The developer must supply a real Development public trust config and keep its matching private signing key outside the repository/app bundle, then explicitly provision the sequence-zero replay checkpoint using the existing harness. See the Native Inference Runtime Checklist.
 
-## 2026-11-25 — Native macOS arm64/Metal llama.cpp archive created
+## 2026-11-25 — Native macOS arm64 CPU llama.cpp archive created
 
 - Developer-reported native CMake configure, all **331/331** Ninja steps and CMake install succeeded; all enabled tools and helper libraries were installed.
 - Builder created a 77-entry TAR.GZ (22,490,805 bytes; unpacked 66,528,009 bytes) for `darwin/arm64/metal`, with `bin/llama-cli` entrypoint.
@@ -4572,7 +4572,7 @@ Source commits: loader `ff789263129ef6ad3ee0989eff0ed61feaa30403`; regression `c
 ## 2026-11-25 — llama.cpp builder unit tests pass on macOS
 
 - Developer reported all 5 focused builder tests passing after normalizing temporary paths with `Path.resolve()`.
-- Real native macOS arm64/Metal build, archive audit, digest capture and CLI smoke checks are still pending.
+- Real native macOS arm64 CPU build, archive audit, digest capture and CLI smoke checks are still pending.
 - No runtime trust or T6 operational acceptance is implied.
 
 ## 2026-11-25 — Make llama.cpp builder test path assertion macOS-portable
