@@ -10,6 +10,7 @@ Documentation/validation commits: 9618b318, a2749f7f, c285a47c, 0118afe5, b71c09
 Additional CPU-target/Registry/UI commits: 4f21e419, aa2177bf, 3a027941, 3424edcc, 0c903ecf, 556e0d83, 6d706934, 5a4577bf, 3ed9fe8c, 64c22f5c, 4663d36e, fb214a6e, d89f27fd, 1085d71f.
 Additional documentation commits: dc6361d4, a0bb30dc, 8a059866, eb4692cf, 583cf466, d41dcd55, 36fbbbe6, d2f00f85, 1c7ea66b, 9cc5f94a, 6711db4a. Local validation remains pending.
 CPU target, release build evidence and final UI/docs commits: 3424edcc, 3ed9fe8c, 64c22f5c, 4663d36e, fb214a6e, d89f27fd, 1085d71f, 8b53248d, dc6361d4, a0bb30dc, eb4692cf, 583cf466, d41dcd55, 36fbbbe6, d2f00f85, 1c7ea66b, 9cc5f94a, 6711db4a, 0a807018, bdf2df37, 7a706a38, 6e85dace, bba61c9a, d181f73a. Local validation remains pending.
+Final Registry, release-layout, CPU-conservative target and Metal-qualification commits: 3424edcc, 3ed9fe8c, 64c22f5c, 4663d36e, fb214a6e, 00758f52, 47c91a6a, 3a6ad8bf, e58a0d17, 7136f920, 0b46c395, 87bced37, 6210668c, c4cad682, 8b53248d, 36378779, adfe0b58, df5e9db5, 52856be9, b6935c0b, 5e6f1f0a. Local validation remains pending.
 
 ## 2026-12-07 — Diffusers Direct PyPI moved to local Backend execution
 
