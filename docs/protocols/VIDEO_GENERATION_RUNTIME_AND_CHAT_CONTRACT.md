@@ -1,5 +1,9 @@
 # Video Generation Runtime and Chat Contract
 
+## 2026-12-07 — stable-diffusion.cpp managed macOS release installation (INSTALLATION IMPLEMENTED; INFERENCE ADAPTER NOT IMPLEMENTED)
+
+The stable-diffusion.cpp Runtime card now supports a source-specific official GitHub Release installation on macOS arm64/Metal. The package installer requires a validated sd-cli arm64 executable and registers an inactive Runtime. This closes only the engine-package acquisition/installation slice. The stable-diffusion.cpp inference adapter, typed video-generation request/response, exact model-component readiness, activation/health and end-to-end video Chat delivery remain unimplemented and fail closed. Model weights and required Wan components remain separate model artifacts; engine installation does not download them.
+
 **Batch:** VG-01 — Model-Agnostic Video Generation Runtime and Chat Integration  
 **Status:** CONTRACT REGISTERED — Backend + Desktop package-target source validation passed; Diffusers macOS root dependency candidates audited; transitive lock, signed release admission, actual installation and video execution remain open  
 **Architecture decision:** ADR-124  
