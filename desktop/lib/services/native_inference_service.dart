@@ -3065,6 +3065,11 @@ Fresh local AX evidence:
                         directTarget[0] == 'darwin' &&
                         directTarget[1] == 'arm64' &&
                         directTarget[2] == 'metal' &&
+                        directTarget[3] == 'macos-arm64') ||
+                    (raw['runtime_id'] == 'stable-diffusion.cpp' &&
+                        directTarget[0] == 'darwin' &&
+                        directTarget[1] == 'arm64' &&
+                        directTarget[2] == 'metal' &&
                         directTarget[3] == 'macos-arm64')));
         final manifestIdentityValid = directUpstream
             ? raw['manifest_sequence'] == null &&
