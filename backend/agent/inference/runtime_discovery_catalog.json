@@ -16,6 +16,21 @@
       ]
     },
     {
+      "repository": "leejet/stable-diffusion.cpp",
+      "name": "stable-diffusion.cpp",
+      "vendor": "leejet",
+      "description": "Native C/C++ diffusion inference engine for image and video generation",
+      "formats": [
+        "gguf",
+        "safetensors"
+      ],
+      "tasks": [
+        "text_to_image",
+        "image_to_image",
+        "video_generation"
+      ]
+    },
+    {
       "repository": "ollama/ollama",
       "name": "Ollama",
       "vendor": "Ollama",
