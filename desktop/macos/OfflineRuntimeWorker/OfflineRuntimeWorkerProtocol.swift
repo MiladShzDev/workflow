@@ -12,6 +12,14 @@ enum OfflineRuntimeWorkerProtocol {
   static let macOSAppGroupSuffix = "dev.miladshz.myagent.offline-runtime"
   static let workerExecutablePathComponents = ["Contents", "MacOS", "OfflineRuntimeWorker"]
 
+  static func teamIdentifier(fromCodeSigningInformation information: [String: Any]?) -> String? {
+    guard let teamIdentifier = information?["teamid"] as? String,
+          teamIdentifier.range(of: "^[A-Z0-9]{10}$", options: .regularExpression) != nil else {
+      return nil
+    }
+    return teamIdentifier
+  }
+
   static func acceptedClientCodeSigningRequirement(teamIdentifier: String?) -> String? {
     guard let teamIdentifier,
           teamIdentifier.range(of: "^[A-Z0-9]{10}$", options: .regularExpression) != nil else {
