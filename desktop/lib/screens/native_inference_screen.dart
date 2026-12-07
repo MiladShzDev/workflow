@@ -612,12 +612,13 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         !supportsDiffusersStandaloneReviewTarget(system['runtime_target'])) {
       return const {};
     }
-    return const {'diffusers'};
+    return const {'diffusers', 'stable-diffusion.cpp'};
   }
 
   Future<void> _reviewRuntimeCandidates({String? runtimeId}) async {
     if (_reviewingRuntimeCandidates) return;
-    if (runtimeId == 'llama.cpp-cli' && _runtimeHandoffModelId == null) {
+    if ((runtimeId == 'llama.cpp-cli' || runtimeId == 'stable-diffusion.cpp') &&
+        _runtimeHandoffModelId == null) {
       final standaloneReviewScope = jsonEncode(['legacy', '', '', '', '']);
       setState(() {
         _reviewingRuntimeCandidates = true;
@@ -668,11 +669,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               : const [];
           _runtimeConsentMessage = candidates.length == 1
               ? candidates.single['source_kind'] == 'direct_upstream_release'
-                    ? 'The official llama.cpp GitHub Release archive for this Mac is ready for review. Selecting Install is the one-time consent; the Runtime remains inactive after installation.'
+                    ? 'The official ${runtimeId == 'llama.cpp-cli' ? 'llama.cpp' : 'stable-diffusion.cpp'} GitHub Release archive for this Mac is ready for review. Selecting Install is the one-time consent; the Runtime remains inactive after installation.'
                     : 'A signed llama.cpp candidate for this Mac is ready for review. Approval starts the managed download and installation; activation remains separate.'
               : candidates.isEmpty
-              ? 'No trusted, installable llama.cpp release candidate is currently available for macOS arm64/Metal. No download can start without an exact official release candidate.'
-              : 'More than one installable llama.cpp candidate matched this host. The operation is withheld until the release selection is unambiguous.';
+              ? 'No trusted, installable ${runtimeId == 'llama.cpp-cli' ? 'llama.cpp' : 'stable-diffusion.cpp'} release candidate is currently available for macOS arm64/Metal. No download can start without an exact official release candidate.'
+              : 'More than one installable ${runtimeId == 'llama.cpp-cli' ? 'llama.cpp' : 'stable-diffusion.cpp'} candidate matched this host. The operation is withheld until the release selection is unambiguous.';
         });
       } catch (exception) {
         if (!mounted) return;
@@ -1039,8 +1040,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         candidate['source_kind'] == 'direct_upstream_release';
     final standaloneLlamaCandidate =
         _runtimeHandoffModelId == null &&
-        _runtimeConsentRuntimeFilter == 'llama.cpp-cli' &&
-        candidate['runtime_id'] == 'llama.cpp-cli' &&
+        {'llama.cpp-cli', 'stable-diffusion.cpp'}
+            .contains(_runtimeConsentRuntimeFilter) &&
+        candidate['runtime_id'] == _runtimeConsentRuntimeFilter &&
         (candidate['source_kind'] == 'signed_manifest_v2' ||
             candidate['source_kind'] == 'direct_upstream_release');
     final standaloneSignedEngineCandidate =
