@@ -2681,7 +2681,7 @@ class RuntimeManifestV2Installer:
         checkpoint: Callable[[dict[str, object]], None] | None = None,
         cancelled: Callable[[], bool] | None = None,
     ) -> tuple[RuntimeRecord, ...]:
-        """Install one consent-reviewed llama.cpp archive as an inactive Runtime.
+        """Install one consent-reviewed stable-diffusion.cpp archive as an inactive Runtime.
 
         This native-archive strategy shares the managed install lock, private
         staging, publication marker, atomic rename, Registry transaction and
