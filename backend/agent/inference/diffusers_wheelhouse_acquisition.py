@@ -31,7 +31,7 @@ from agent.inference.diffusers_wheelhouse_contract import (
 
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 _SAFE_WHEEL_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.+-]{0,254}\.whl$")
-_MAX_ACQUISITION_SECONDS = 300
+_MAX_ACQUISITION_SECONDS = 1800
 
 
 class DiffusersWheelhouseAcquisitionError(RuntimeError):
