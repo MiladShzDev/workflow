@@ -1,3 +1,11 @@
+## 2026-12-07 — XPC Worker structured failure diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Evidence: developer-reported live Diffusers install failed with the wrapped code `OFFLINE_RUNTIME_XPC_WORKER_EXECUTE_INVALID_RESPONSE` (the UI line break split `INVALID_RESPONSE`).
+- Repository inspection: `OfflineRuntimeXPCClient.performStageRequest` maps a nil reply or a response rejected by `decodeExecutionResponse` to `invalidResponse`; `OfflineRuntimeService.executeCommand` previously returned nil for multiple preflight, workspace, Worker process and response failures.
+- Change: Service now returns a bounded protocol-v1 failed response for recognized valid-command failure categories. Added XCTest coverage for decoding a request-bound failed response.
+- Commands: none run in the developer's local macOS environment for this change.
+- Result: source committed; macOS build, RunnerTests, Backend tests/Ruff/compileall and live Diffusers retry are pending. No install success is claimed.
+
 ## 2026-12-07 — XPC transport regression fixture correction
 
 Developer-local validation exposed one failing regression: the new `test_execute_command_preserves_safe_xpc_transport_diagnostic` fixture contained a literal backslash-plus-`n` rather than a newline, so the allowlist parser correctly did not recognize the diagnostic line. Corrected the fixture to provide an actual newline in source commit `ef0ec2a79d05841c993b91a60f4ab4351d9e1da1`. The user's run also reported Ruff PASS and compileall PASS; unittest must be rerun to confirm the fixture correction. No runtime behavior change was required.
