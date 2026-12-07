@@ -1,5 +1,3 @@
-## 2026-12-05 — Debug-only XPC execution and capability reporting (SOURCE COMMITTED; VALIDATION PENDING)
-
 ## 2026-12-07 — stable-diffusion.cpp managed macOS release installation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The existing RuntimeManifestV2Installer now has a source-specific native archive strategy for stable-diffusion.cpp, reusing the official GitHub release acquirer, one-time Runtime consent, durable install operation, managed install lock, private staging, publication marker, atomic rename and ManagedRuntimeRegistry. The supported install target is currently macOS arm64 + Metal only.
@@ -86,6 +84,7 @@ The invocation contract is factored into `OfflineRuntimeWorkerProtocol`, compile
 
 Worker signature/effective-entitlement verification, fixed-path launch, bounded XPC command schema, timeout/cancellation/resource controls, App Group staging transfer, Backend adapter and macOS integration validation remain required. The existing managed Runtime installer, consent, inactive Registry publication and recovery remain the sole lifecycle authority.
 
+## 2026-12-05 — Debug-only XPC execution and capability reporting (SOURCE COMMITTED; VALIDATION PENDING)
 
 ## 2026-12-02 — Native XPC service foundation (EXECUTION NOT ENABLED)
 
