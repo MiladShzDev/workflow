@@ -13,6 +13,7 @@ CPU target, release build evidence and final UI/docs commits: 3424edcc, 3ed9fe8c
 Final Registry, release-layout, CPU-conservative target and Metal-qualification commits: 3424edcc, 3ed9fe8c, 64c22f5c, 4663d36e, fb214a6e, 00758f52, 47c91a6a, 3a6ad8bf, e58a0d17, 7136f920, 0b46c395, 87bced37, 6210668c, c4cad682, 8b53248d, 36378779, adfe0b58, df5e9db5, 52856be9, b6935c0b, 5e6f1f0a. Local validation remains pending.
 Final lifecycle/roadmap corrections: 4a336891, 6ea57ac6, 897bab6b, df915b01, 8e412bc2. Source/docs head before the final follow-up wording corrections: 8e412bc266f1b1bf24714facd8cb649f0b6376b5. Local validation remains pending.
 Final source-evidence and wording corrections: e7ad0a2f, fa40f324, fe4c11c1. Local Backend/Flutter tests and target-host smoke remain pending.
+Final test-fixture and model-lifecycle documentation commits: b1cb9eb5, 366ee406, c9b7e7f8. These are source/test/docs changes only; no local validation PASS is recorded.
 
 ## 2026-12-07 — Diffusers Direct PyPI moved to local Backend execution
 
