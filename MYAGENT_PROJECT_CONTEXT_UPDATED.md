@@ -1,3 +1,7 @@
+## 2026-12-07 — XPC Worker execution diagnostics improved
+
+A developer-reported Diffusers install returned `OFFLINE_RUNTIME_XPC_WORKER_EXECUTE_INVALID_RESPONSE`. Source inspection established that this wrapper means the XPC execution reply was nil or failed request-bound response validation; the Service previously collapsed several distinct Worker failures into nil. The Service now emits bounded protocol-v1 failure responses for valid command requests, preserving safe categories such as Worker readiness, signature, process launch/input, timeout, exit, response validation and workspace lifecycle. RunnerTests cover request-bound failed-response decoding. Commits: `fcb6c392e578572f60d45c51909aaa162b104313`, `8eb59aad41c6bb6859558a06fb7a4fd0029b91b7`. Local macOS build/XCTest and a live Diffusers retry remain pending; no successful install is claimed.
+
 ## 2026-12-07 — XPC transport test fixture correction
 
 Developer-local validation exposed one failing regression: the new `test_execute_command_preserves_safe_xpc_transport_diagnostic` fixture contained a literal backslash-plus-`n` rather than a newline, so the allowlist parser correctly did not recognize the diagnostic line. Corrected the fixture to provide an actual newline in source commit `ef0ec2a79d05841c993b91a60f4ab4351d9e1da1`. The user's run also reported Ruff PASS and compileall PASS; unittest must be rerun to confirm the fixture correction. No runtime behavior change was required.
