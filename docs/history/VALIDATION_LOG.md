@@ -1,3 +1,9 @@
+## 2026-12-07 — Worker signing metadata API compile correction pending
+
+Developer-reported macOS Debug build failed because `SecCodeCopySelf` supplied a `SecCode` where `SecCodeCopySigningInformation` requires `SecStaticCode`. Source correction now creates a static code object for `Bundle.main.executableURL` via `SecStaticCodeCreateWithPath` before reading signing information. Correction commit: `3291bf388e9f768480c46c7b1c6c89abdb2be59c`.
+
+**Validation:** The corrected build has not yet been rerun. No claim of compilation, RunnerTests success, or successful Diffusers installation.
+
 ## 2026-12-07 — Worker Team ID metadata fix pending local validation
 
 **Source change:** Worker Team ID is now read from `SecCodeCopySigningInformation` for `SecCodeCopySelf`, with strict 10-character Team ID validation. Parent process lookup and strict Service code-signature requirement are unchanged. Added regression coverage for the pure signing-metadata extractor.
