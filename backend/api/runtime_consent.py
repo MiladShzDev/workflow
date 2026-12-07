@@ -169,7 +169,7 @@ class RuntimeConsentSessionManager:
                     "dependency_ids": list(review.dependency_ids),
                     "review_metadata_complete": review.review_metadata_complete,
                     **(
-                        {"xpc_readiness_code": review.xpc_readiness_code}
+                        {"backend_readiness_code": review.backend_readiness_code}
                         if identity.runtime_id == "diffusers"
                         and identity.source_kind == "direct_upstream_pypi"
                         else {}
