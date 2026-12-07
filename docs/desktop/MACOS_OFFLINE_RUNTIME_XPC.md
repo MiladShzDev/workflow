@@ -1,3 +1,9 @@
+## 2026-12-07 — Correct Worker signing metadata API usage (SOURCE COMMITTED; BUILD VALIDATION PENDING)
+
+The first Team ID metadata implementation did not compile: `SecCodeCopySelf` returns `SecCode`, while the Swift-imported `SecCodeCopySigningInformation` API requires `SecStaticCode`. Corrected the Worker to create a static code object for its own executable URL using `SecStaticCodeCreateWithPath`, then read signing information from that object. The validated Team ID extraction and strict Service-parent requirement remain unchanged.
+
+Correction commit: `3291bf388e9f768480c46c7b1c6c89abdb2be59c`. The developer's reported build failure is addressed in source, but the corrected macOS build has not yet been run. Live Diffusers installation remains unverified.
+
 ## 2026-12-07 — Read Worker Team ID from code-signing metadata (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The live Diffusers 0.43.0 install now reports `worker_service_parent_invalid`. The Worker previously obtained its Team ID using `SecTaskCopyValueForEntitlement("com.apple.developer.team-identifier")`, even though the Worker entitlement source declares only App Sandbox and sandbox inheritance. This made the parent trust check depend on an entitlement lookup rather than the Worker executable's signed identity.
