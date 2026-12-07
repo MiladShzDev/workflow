@@ -2723,9 +2723,7 @@ class RuntimeManifestV2Installer:
             UpstreamRuntimeProvenance,
             UpstreamRuntimeProvenanceError,
         )
-        from agent.inference.system_profiler import SystemProfiler
-
-        target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+        target = PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
         if (
             not isinstance(review, OfficialRuntimeReleaseReview)
             or not isinstance(asset, OfficialReleaseAsset)
@@ -2734,7 +2732,6 @@ class RuntimeManifestV2Installer:
             or (asset.target_os, asset.target_architecture) != ("darwin", "arm64")
             or sys.platform != "darwin"
             or host_platform.machine().lower() not in {"arm64", "aarch64"}
-            or not SystemProfiler._metal_support()
         ):
             raise RuntimeV2InstallError("stable_diffusion_cpp_runtime_target_or_review_invalid")
         try:
