@@ -655,8 +655,8 @@ exit 64
 
 
     def test_execute_command_reports_worker_failure_and_install_stage(self) -> None:
-        from unittest.mock import patch
         from subprocess import CompletedProcess
+        from unittest.mock import patch
 
         request = {
             "schema_version": 1,
@@ -705,8 +705,8 @@ exit 64
             )
 
     def test_execute_command_reports_worker_timeout_code(self) -> None:
-        from unittest.mock import patch
         from subprocess import CompletedProcess
+        from unittest.mock import patch
 
         request = {
             "schema_version": 1,
