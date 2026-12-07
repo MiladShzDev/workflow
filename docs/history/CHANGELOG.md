@@ -1,6 +1,6 @@
 ## 2026-12-07 — stable-diffusion.cpp managed macOS release installation
 
-Source implementation committed; local validation pending. The Bundled inference engines card now has a standalone Runtime review/install path for stable-diffusion.cpp on macOS arm64 CPU. Backend resolves the official leejet/stable-diffusion.cpp GitHub Release, obtains one-time candidate-bound consent, downloads the exact macOS arm64 ZIP, validates archive structure and the unique arm64 sd-cli executable, and publishes an inactive managed Runtime record. The official macOS CI build is universal arm64/x86_64 but CPU-only: it does not set -DSD_METAL=ON, and upstream CMake defaults SD_METAL to OFF on Apple platforms.
+Source implementation committed; local validation pending. The Bundled inference engines card now has a standalone Runtime review/install path for stable-diffusion.cpp on macOS arm64 CPU. Backend resolves the official leejet/stable-diffusion.cpp GitHub Release, obtains one-time candidate-bound consent, downloads the exact macOS arm64 ZIP, validates archive structure and the unique arm64 sd-cli executable, and publishes an inactive managed Runtime record. The official macOS CI build is universal arm64/x86_64 but CPU-compatible: it does not set -DSD_METAL=ON, and upstream CMake defaults SD_METAL to OFF on Apple platforms.
 
 Trust is upstream release metadata only. GitHub publisher SHA-256 is checked when supplied; a local SHA-256 alone is not publisher authentication. Engine installation does not download model weights or establish model compatibility, activation, readiness, or a working video inference adapter. Those remain separate roadmap work.
 
@@ -3937,7 +3937,7 @@ Added a narrow TensorRT CUDA image-classification adapter for prebuilt local eng
 ## 2026-11-27 — NeMo Speech local CPU ASR adapter (SOURCE IMPLEMENTED; VALIDATION PENDING)
 
 - Added and registered a source-specific NeMo Speech ASR adapter for local `.nemo` checkpoints on Linux x86_64 CPU.
-- Added bounded archive and 16 kHz mono PCM WAV preflight, offline CPU-only subprocess inference, cancellation/deadline handling and fail-closed generic generation.
+- Added bounded archive and 16 kHz mono PCM WAV preflight, offline CPU-compatible subprocess inference, cancellation/deadline handling and fail-closed generic generation.
 - Added registry, host-resolution, archive-safety, WAV-contract and generic-dispatch regression tests.
 - Registry inventory: 23 implemented drivers / 7 deferred declarations across 30 catalog identities.
 - Catalog format metadata now identifies the local `.nemo` checkpoint format explicitly; follow-up source/test hardening commits are recorded in the root context and validation log.
@@ -3959,7 +3959,7 @@ Added a narrow TensorRT CUDA image-classification adapter for prebuilt local eng
 ## 2026-11-27 — PaddleNLP local embeddings adapter
 
 - Added and registered a source-specific PaddleNLP driver for local `paddle` model artifacts and the `embeddings` task on Linux x86_64 CPU.
-- Uses the upstream local-directory AutoModel/AutoTokenizer APIs, CPU-only execution and attention-mask mean pooling; requires PaddleNLP model config/weights and tokenizer assets.
+- Uses the upstream local-directory AutoModel/AutoTokenizer APIs, CPU-compatible execution and attention-mask mean pooling; requires PaddleNLP model config/weights and tokenizer assets.
 - Added bounded artifact preflight, offline subprocess execution, cancellation/deadline cleanup and registry/catalog regression coverage.
 - Inventory is 21 implemented drivers and 9 fail-closed declarations across the unchanged 30 identities.
 - Local unittest, Ruff, compileall and diff-check are pending. Real model-backed embedding and operational acceptance remain unverified. No package/model/runtime provisioning is included.
