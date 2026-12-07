@@ -277,20 +277,11 @@ enum OfflineRuntimeWorker {
   }
 
   private static func readBoundedStandardInput() -> Data? {
-    var data = Data()
-    while data.count <= OfflineRuntimeWorkerProtocol.maximumRequestBytes {
-      let remaining = OfflineRuntimeWorkerProtocol.maximumRequestBytes + 1 - data.count
-      guard let chunk = try? FileHandle.standardInput.read(upToCount: min(4096, remaining)) else {
-        return nil
-      }
-      if chunk.isEmpty { break }
-      data.append(chunk)
+    OfflineRuntimeWorkerProtocol.collectBoundedRequestInput {
+      try FileHandle.standardInput.read(
+        upToCount: min(4096, OfflineRuntimeWorkerProtocol.maximumRequestBytes + 1)
+      )
     }
-    guard !data.isEmpty,
-          data.count <= OfflineRuntimeWorkerProtocol.maximumRequestBytes else {
-      return nil
-    }
-    return data
   }
 
   private static func isTrustedServiceParent(teamIdentifier: String?) -> Bool {
