@@ -1630,9 +1630,9 @@ class RuntimeConsentCandidateProvider:
                 metal_supported=SystemProfiler._metal_support(),
             )
             if (
-                (detected.os_name, detected.architecture, detected.backend, detected.abi)
-                != identity.target
-                or not SystemProfiler._metal_support()
+                (detected.os_name, detected.architecture, detected.abi)
+                != (identity.target[0], identity.target[1], identity.target[3])
+                or identity.target[2] != "cpu"
             ):
                 raise RuntimeConsentCandidateProviderError(
                     "stable_diffusion_cpp_direct_upstream_target_changed"
@@ -2522,7 +2522,6 @@ class RuntimeConsentCandidateProvider:
             if (
                 target.os_name != "darwin"
                 or target.architecture != "arm64"
-                or target.backend != "metal"
                 or target.abi != "macos-arm64"
             ):
                 raise RuntimeConsentCandidateProviderError(
@@ -2537,7 +2536,7 @@ class RuntimeConsentCandidateProvider:
             records = await asyncio.to_thread(
                 ManagedRuntimeRegistry(storage.app_state_root).list
             )
-            runtime_target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+            runtime_target = PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
             installed = [
                 item for item in records
                 if item.runtime_id == "stable-diffusion.cpp" and item.target == runtime_target
