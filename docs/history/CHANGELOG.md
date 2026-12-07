@@ -1,3 +1,7 @@
+## 2026-12-07 — Correct Worker signing metadata API usage
+
+Fixed a Swift compile-time type mismatch in Worker signing metadata retrieval. The Worker now creates a `SecStaticCode` for its own executable URL with `SecStaticCodeCreateWithPath` before calling `SecCodeCopySigningInformation`. Commit: `3291bf388e9f768480c46c7b1c6c89abdb2be59c`. Rebuild and live Diffusers retry are pending.
+
 ## 2026-12-07 — Worker Team ID source corrected
 
 The Worker now reads its Team ID from its own running code-signing metadata via `SecCodeCopySelf` and `SecCodeCopySigningInformation`, rather than treating `com.apple.developer.team-identifier` as a required entitlement lookup. The exact Service parent signature requirement and all sandbox/network gates remain intact. Added pure extraction tests for valid, missing, malformed and non-string signing metadata. Commits: Worker `993f9c46aa729376dd7186be033be9e883a7ef48`; protocol `40ef026389ff80db972068a9c0ce5f6ee06e0f69`; tests `49e50959c24f2acb7a009df9ec742d18fefcf98d`. Local macOS validation and live Diffusers retry are pending; no installation success is claimed.
