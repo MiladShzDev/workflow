@@ -1,3 +1,10 @@
+## 2026-12-07 — Worker Team ID metadata fix pending local validation
+
+**Source change:** Worker Team ID is now read from `SecCodeCopySigningInformation` for `SecCodeCopySelf`, with strict 10-character Team ID validation. Parent process lookup and strict Service code-signature requirement are unchanged. Added regression coverage for the pure signing-metadata extractor.
+
+**Commits:** `993f9c46aa729376dd7186be033be9e883a7ef48`, `40ef026389ff80db972068a9c0ce5f6ee06e0f69`, `49e50959c24f2acb7a009df9ec742d18fefcf98d`.
+
+**Validation:** NOT RUN in this environment. macOS Worker/Service build, RunnerTests, signed XPC Worker execution and live Diffusers 0.43.0 installation remain pending. The previous `worker_service_parent_invalid` result is not considered resolved until the rebuilt app passes the live installation path.
 ## 2026-12-07 — Worker stdin EOF fix pending validation
 
 A live Diffusers 0.43.0 attempt reported `create_environment / worker_execution_request_invalid`. Source inspection found that the Worker stdin reader treated nil from `FileHandle.read(upToCount:)` at EOF as an error and discarded accumulated request bytes. The bounded collector now preserves bytes at EOF and rejects empty, oversized, and errored input. Added tests for multi-chunk EOF, empty input and oversized input. The new tests have not yet been run on macOS. Rebuild the app and embedded XPC Worker, run RunnerTests, then retry Diffusers. Prior RunnerTests pass applies to the earlier source revision only. Installation remains failed/unverified.
