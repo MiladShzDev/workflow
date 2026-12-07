@@ -784,3 +784,13 @@ Source commit: `3ca8b59cb230687f280453c154ce2c02a0031e2f`.
 
 **Scope:** This implements Desktop file selection and presentation only. It does not approve any wheel, enable package execution, bypass Seatbelt, install packages, publish a Runtime Registry record, activate Diffusers, or prove inference. Local Flutter formatting, focused tests and analyzer validation are pending.
 
+## 2026-12-07 — Direct PyPI install moved from XPC Worker to local Backend (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The primary Diffusers Install route now uses the existing RuntimeManifestV2Installer.install_diffusers_wheelhouse() implementation directly from RuntimeConsentCandidateProvider. It no longer creates an OfflineRuntimeXPCStageClient, probes Worker readiness, transfers wheel files to App Group staging, executes the Worker Create → Install → Validate sequence, collects Worker Runtime Output, or discards an XPC stage.
+
+The installer runs venv and pip with the running Backend's sys.executable, consumes the exact acquired PyPI wheelhouse, verifies every wheel's size/SHA-256, installs with --no-index --no-deps --only-binary=:all:, runs pip check, checks exact distribution versions and performs Diffusers/CogVideoX/MPS import/readiness checks. The existing managed private staging, publication marker, atomic rename and Registry transaction publish the Runtime inactive. One-time consent, candidate re-resolution, download progress, cancellation and update-baseline validation remain.
+
+The consent/API/UI readiness field is now backend_readiness_code; the XPC-specific gate and diagnostic probe were removed from the Direct PyPI path. This intentionally removes the Worker sandbox and network-denial boundary for this route. The offline ZIP-bundle route remains separate.
+
+**Validation NOT RUN here:** Backend focused unittest/pytest, Ruff, compileall, Dart format, focused Flutter tests/analyzer and live macOS Diffusers installation remain pending. No successful installation or MPS inference is claimed.
+
