@@ -313,6 +313,7 @@ void main() {
           'is_prerelease': false,
           'review_metadata_complete': false,
           'installable': true,
+          'approval_ready': true,
           'trust_status': 'upstream_release_metadata_only',
           'publisher_identity_verified': false,
           'signed_candidate_bound': false,
