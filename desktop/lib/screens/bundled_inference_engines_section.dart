@@ -285,6 +285,8 @@ class _BundledInferenceEnginesSectionState
       final isMlxLmDirectUpstream =
           candidate['runtime_id'] == 'mlx-lm' &&
           candidate['source_kind'] == 'direct_upstream_pypi';
+      final isDirectRelease =
+          candidate['source_kind'] == 'direct_upstream_release';
       final isDiffusersPyPi =
           candidate['runtime_id'] == 'diffusers' &&
           candidate['source_kind'] == 'direct_upstream_pypi';
@@ -372,6 +374,16 @@ class _BundledInferenceEnginesSectionState
                 ),
               ],
             ),
+            if (isDirectRelease)
+              Text(
+                '${candidate['asset_name']} · ${((candidate['asset_size_bytes'] as int? ?? 0) / (1024 * 1024)).toStringAsFixed(1)} MiB · ${candidate['publisher_sha256'] is String ? 'Publisher SHA-256 supplied' : 'No publisher digest supplied'}',
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                style: const TextStyle(
+                  color: MyAgentTokens.textSecondary,
+                  fontSize: 10,
+                ),
+              ),
             if (isDiffusersPyPi)
               Text(
                 'Downloads $packageCount wheels from official PyPI · ${(packageBytes / (1024 * 1024)).toStringAsFixed(1)} MiB · SHA-256 checked; publisher provenance not verified',
@@ -477,7 +489,9 @@ class _BundledInferenceEnginesSectionState
                           ? 'Install locked'
                           : isDiffusersPyPi
                               ? 'Install Diffusers'
-                              : 'Install verified candidate',
+                              : isDirectRelease
+                                  ? 'Install release'
+                                  : 'Install verified candidate',
                     ),
                   ),
                 ],
