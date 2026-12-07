@@ -102,6 +102,29 @@ enum OfflineRuntimeWorker {
     sandboxInherited: Bool,
     networkClientEnabled: Bool
   ) -> Data? {
+    // Decode the bounded, request-bound envelope before reporting preflight
+    // failures. This keeps invalid input fail-closed while avoiding an opaque
+    // non-zero Worker process exit for a valid command request.
+    guard let requestData = readBoundedStandardInput(),
+          let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
+          request.command != .probe else {
+      return nil
+    }
+
+    let startedAt = DispatchTime.now().uptimeNanoseconds
+    if let failureCode = OfflineRuntimeWorkerProtocol.executionPreflightFailureCode(
+      sandboxEnabled: sandboxEnabled,
+      sandboxInherited: sandboxInherited,
+      networkClientEnabled: networkClientEnabled,
+      trustedServiceParent: isTrustedServiceParent(teamIdentifier: teamIdentifier)
+    ) {
+      return encodeResponse(
+        request: request,
+        status: .failed,
+        errorCode: failureCode,
+        startedAt: startedAt
+      )
+    }
     guard sandboxEnabled, sandboxInherited, !networkClientEnabled,
           isTrustedServiceParent(teamIdentifier: teamIdentifier),
           let requestData = readBoundedStandardInput(),
