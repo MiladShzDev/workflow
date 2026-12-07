@@ -1,3 +1,7 @@
+## 2026-12-07 — Diffusers Worker command failure diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Backend XPC stage adapter now preserves the validated Managed Worker response's fixed `error_code` and adds the exact command stage to a failed result (for example, `offline_runtime_xpc_worker_install_wheels_worker_command_failed` or `offline_runtime_xpc_worker_create_environment_worker_command_timed_out`). Previously every failed/cancelled Worker response was collapsed to `offline_runtime_xpc_worker_command_failed`, obscuring whether environment creation, wheel installation or validation failed. Added Backend regressions for install-command failure and environment-creation timeout. No Worker command, wheel policy, sandbox, network entitlement, signature or execution gate changed. Local unittest/Ruff/compileall and a repeat live Install remain pending; no install success is claimed.
+
 ## 2026-12-07 — Offline Runtime Runner relay reports the real helper failure cause (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - First live Diffusers Install (Debug) downloaded all wheels, then failed in `installing` with `OFFLINE_RUNTIME_XPC_HELPER_STREAM_INVALID`. The Swift Runner relay collapsed four different rejections (stdout over limit, stderr over limit, stdout write failure, stdin forwarding failure) into that single code and dropped the Helper's own stderr reason.
