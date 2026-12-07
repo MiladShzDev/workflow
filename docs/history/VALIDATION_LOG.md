@@ -1,3 +1,9 @@
+## 2026-12-07 — Worker diagnostic commit identities
+
+Backend implementation: `55805117627b85a550f24d168e4c2ae0dc2556b3`.
+Backend regression tests: `e8639a6b28967ff8ca6cfb55f874f3f9df1165c5`.
+Changelog/context/validation and XPC contract sync: `27042e9089e820ce57bc5b450aff079c407316de`, `2e2d5c61bbde454c1e3f5d05c916517765aec2eb`, `7cc45b2a1fdebc327245d65a73ef5e82c31fe596`, `99aaec9fba6ee11d2c07635a56a605f0dcf112ac`.
+
 ## 2026-12-07 — Diffusers Worker command error propagation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Source revision:** `e8639a6b28967ff8ca6cfb55f874f3f9df1165c5` (Backend diagnostic implementation and regression tests are committed on `main`; documentation sync follows).
