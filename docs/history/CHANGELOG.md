@@ -1,3 +1,7 @@
+## 2026-12-07 — Preserve structured XPC Worker execution failure reasons
+
+The Diffusers live install returned `OFFLINE_RUNTIME_XPC_WORKER_EXECUTE_INVALID_RESPONSE`. Source inspection showed the XPC client emits this when the service reply is nil or fails the request-bound execution-response decoder; the Service previously returned nil for multiple distinct causes. The Service now returns protocol-v1 failed responses with fixed codes for Worker disabled/not ready, staging unavailable, workspace setup/finalization, signature validation, process launch/input, timeout, abnormal termination, nonzero exit and invalid Worker response. Added a protocol regression proving a failed response with a safe code is accepted only when bound to the request. No execution or security policy was relaxed. Swift build/XCTest and a new live Diffusers install are pending.
+
 ## 2026-12-07 — Correct XPC transport regression newline fixture
 
 Developer-local validation exposed one failing regression: the new `test_execute_command_preserves_safe_xpc_transport_diagnostic` fixture contained a literal backslash-plus-`n` rather than a newline, so the allowlist parser correctly did not recognize the diagnostic line. Corrected the fixture to provide an actual newline in source commit `ef0ec2a79d05841c993b91a60f4ab4351d9e1da1`. The user's run also reported Ruff PASS and compileall PASS; unittest must be rerun to confirm the fixture correction. No runtime behavior change was required.
