@@ -653,5 +653,102 @@ exit 64
             (Path(tempfile.gettempdir()) / f"myagent-offline-runtime-output-{request_id}").exists()
         )
 
+
+    def test_execute_command_reports_worker_failure_and_install_stage(self) -> None:
+        from unittest.mock import patch
+        from subprocess import CompletedProcess
+
+        request = {
+            "schema_version": 1,
+            "request_id": "a" * 32,
+            "command": "install_wheels",
+            "stage_id": "b" * 32,
+            "bundle_fingerprint": "c" * 64,
+            "timeout_seconds": 60,
+            "wheels": [{
+                "filename": self.wheel.name,
+                "size_bytes": len(b"offline wheel payload"),
+                "sha256": hashlib.sha256(b"offline wheel payload").hexdigest(),
+            }],
+        }
+        request_data = json.dumps(
+            request, sort_keys=True, separators=(",", ":")
+        ).encode("ascii")
+        response = {
+            "schema_version": 1,
+            "request_id": request["request_id"],
+            "worker": "managed-offline-runtime-worker",
+            "command": "install_wheels",
+            "status": "failed",
+            "error_code": "worker_command_failed",
+            "elapsed_ms": 1234,
+        }
+        completed = CompletedProcess(
+            args=["offline-runtime-helper"],
+            returncode=0,
+            stdout=json.dumps(response).encode("utf-8"),
+            stderr=b"",
+        )
+        client = self._client()
+        with (
+            patch.object(client, "_validate_helper"),
+            patch.object(client, "_invoke_helper", return_value=completed),
+            self.assertRaisesRegex(
+                OfflineRuntimeXPCStageError,
+                "offline_runtime_xpc_worker_install_wheels_worker_command_failed",
+            ),
+        ):
+            client.execute_command(
+                request_data,
+                stage_id=request["stage_id"],
+                timeout_seconds=60,
+            )
+
+    def test_execute_command_reports_worker_timeout_code(self) -> None:
+        from unittest.mock import patch
+        from subprocess import CompletedProcess
+
+        request = {
+            "schema_version": 1,
+            "request_id": "a" * 32,
+            "command": "create_environment",
+            "stage_id": "b" * 32,
+            "bundle_fingerprint": "c" * 64,
+            "timeout_seconds": 60,
+            "wheels": [],
+        }
+        request_data = json.dumps(
+            request, sort_keys=True, separators=(",", ":")
+        ).encode("ascii")
+        response = {
+            "schema_version": 1,
+            "request_id": request["request_id"],
+            "worker": "managed-offline-runtime-worker",
+            "command": "create_environment",
+            "status": "failed",
+            "error_code": "worker_command_timed_out",
+            "elapsed_ms": 60000,
+        }
+        completed = CompletedProcess(
+            args=["offline-runtime-helper"],
+            returncode=0,
+            stdout=json.dumps(response).encode("utf-8"),
+            stderr=b"",
+        )
+        client = self._client()
+        with (
+            patch.object(client, "_validate_helper"),
+            patch.object(client, "_invoke_helper", return_value=completed),
+            self.assertRaisesRegex(
+                OfflineRuntimeXPCStageError,
+                "offline_runtime_xpc_worker_create_environment_worker_command_timed_out",
+            ),
+        ):
+            client.execute_command(
+                request_data,
+                stage_id=request["stage_id"],
+                timeout_seconds=60,
+            )
+
 if __name__ == "__main__":
     unittest.main()
