@@ -3168,11 +3168,11 @@ Fresh local AX evidence:
           if (!reviewStateValid) 'review_state',
           if (raw['runtime_id'] == 'diffusers' &&
               directUpstream &&
-              (raw['xpc_readiness_code'] is! String ||
+              (raw['backend_readiness_code'] is! String ||
                   !RegExp(
                     r'^[a-z][a-z0-9_]{0,95}(?![\s\S])',
-                  ).hasMatch(raw['xpc_readiness_code'] as String)))
-            'xpc_readiness_code',
+                  ).hasMatch(raw['backend_readiness_code'] as String)))
+            'backend_readiness_code',
           if (raw['activation_started'] != false) 'activation_started',
         ];
         if (invalidFields.isNotEmpty) {
