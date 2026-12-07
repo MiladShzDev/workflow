@@ -1,11 +1,10 @@
-## 2026-12-07 — Diffusers local Backend execution path (SOURCE COMMITTED; VALIDATION PENDING)
-
 ## 2026-12-07 — stable-diffusion.cpp release installation source changes (LOCAL VALIDATION PENDING)
 
 Committed the Backend official GitHub release resolver/consent path, source-specific native ZIP extractor and managed Runtime installer, runtime-scoped API review, Desktop engine-card flow, service-side candidate validation, and focused Backend/Flutter regression source. The target is macOS arm64/Metal only. Installation publishes an inactive Runtime; model weights and inference adapter are out of scope.
 
 Not run by the assistant: Backend unittest, Ruff, compileall, Flutter format/test/analyze, macOS target-host release download/install, or post-install activation/readiness. No validation PASS or successful installation is claimed.
 
+## 2026-12-07 — Diffusers local Backend execution path (SOURCE COMMITTED; VALIDATION PENDING)
 
 **Source change:** The primary Direct Upstream PyPI Diffusers consent flow now calls RuntimeManifestV2Installer.install_diffusers_wheelhouse() directly after exact candidate revalidation and PyPI wheelhouse acquisition. It no longer calls the XPC Worker capability probe, XPC stage transfer, Worker command sequence or Runtime Output collector. The installer uses the running Backend interpreter (sys.executable), verifies exact wheel size/SHA-256, installs the wheelhouse locally, runs pip check and exact-version/Diffusers/CogVideoX/MPS checks, then publishes an inactive Registry record through the existing managed transaction. The API/Desktop readiness field is backend_readiness_code.
 
