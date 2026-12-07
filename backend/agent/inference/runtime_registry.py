@@ -164,15 +164,25 @@ class RuntimeRecord:
                 raise ManagedRuntimeRegistryError("invalid_runtime_offline_bundle_provenance")
         elif self.source_kind == "direct_upstream_release":
             if (
-                self.runtime_id != "llama.cpp-cli"
-                or self.target != PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+                (self.runtime_id, self.target) not in {
+                    ("llama.cpp-cli", PlatformTarget("darwin", "arm64", "metal", "macos-arm64")),
+                    ("stable-diffusion.cpp", PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")),
+                }
                 or self.package_sha256 is not None
                 or self.manifest_sequence is not None
                 or self.manifest_sha256 is not None
-                or self.upstream_source != "https://github.com/ggml-org/llama.cpp"
+                or self.upstream_source != (
+                    "https://github.com/ggml-org/llama.cpp"
+                    if self.runtime_id == "llama.cpp-cli"
+                    else "https://github.com/leejet/stable-diffusion.cpp"
+                )
                 or self.wheelhouse_fingerprint is not None
                 or self.python_version is not None
-                or self.release_repository != "ggml-org/llama.cpp"
+                or self.release_repository != (
+                    "ggml-org/llama.cpp"
+                    if self.runtime_id == "llama.cpp-cli"
+                    else "leejet/stable-diffusion.cpp"
+                )
                 or not isinstance(self.release_tag, str)
                 or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", self.release_tag)
                 or self.release_tag != self.version
