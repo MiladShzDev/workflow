@@ -1,3 +1,20 @@
+## 2026-12-07 — Diffusers create_environment Worker non-zero exit diagnosis (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Developer-reported live install result: `OFFLINE_RUNTIME_XPC_WORKER_CREATE_ENVIRONMENT_WORKER_PROCESS_NONZERO_EXIT`.
+
+Repository source tracing established:
+- The Backend retains the failing Worker command stage (`create_environment`) and fixed Service failure code.
+- `OfflineRuntimeService.runWorkerCommand` maps a non-zero exit of the embedded Worker executable to `worker_process_nonzero_exit`.
+- `OfflineRuntimeWorker.executeRequest` previously returned nil when its combined preflight guard rejected effective sandbox/inheritance/network entitlements, trusted Service-parent validation, or request read/decode; the Worker entrypoint then exited nonzero, hiding which guard failed.
+
+Source correction now decodes a bounded valid request before checking those preflight conditions and emits a request-bound fixed failure code for each rejected security condition. Invalid/unreadable requests remain fail-closed. Added a deterministic RunnerTests classifier regression.
+
+Validation:
+- Command: not run in this environment (macOS Xcode build/XCTest required).
+- Result: pending developer-local validation.
+- Tests: new preflight classifier regression added; not yet executed.
+- Status: SOURCE COMMITTED / VALIDATION PENDING. Live Diffusers install remains failed and unverified.
+
 ## 2026-12-07 — macOS RunnerTests passed for XPC Worker diagnostics
 
 - Developer-reported command: `xcodebuild test -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS'` (run from `desktop/`).
