@@ -1,3 +1,12 @@
+## 2026-12-07 — Read Worker Team ID from code-signing metadata (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The live Diffusers 0.43.0 install now reports `worker_service_parent_invalid`. The Worker previously obtained its Team ID using `SecTaskCopyValueForEntitlement("com.apple.developer.team-identifier")`, even though the Worker entitlement source declares only App Sandbox and sandbox inheritance. This made the parent trust check depend on an entitlement lookup rather than the Worker executable's signed identity.
+
+The Worker now obtains its own running `SecCode` object with `SecCodeCopySelf`, reads signing information using `SecCodeCopySigningInformation`, and accepts only a syntactically valid 10-character Team ID from the signing metadata. The existing parent PID lookup, strict code-signature validation, exact Service bundle identifier, Team ID requirement, sandbox and network checks remain unchanged. Added a pure protocol helper and regression coverage for valid, absent, malformed and non-string Team ID metadata.
+
+Source commits: Worker `993f9c46aa729376dd7186be033be9e883a7ef48`; protocol `40ef026389ff80db972068a9c0ce5f6ee06e0f69`; RunnerTests `49e50959c24f2acb7a009df9ec742d18fefcf98d`.
+
+Local macOS build, RunnerTests, signed XPC execution and live Diffusers 0.43.0 retry are pending. This change does not claim the installation is fixed or successful.
 ## 2026-12-07 — Fix Worker stdin EOF handling (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 A live Diffusers 0.43.0 install reached `create_environment` and reported `worker_execution_request_invalid`. Source inspection identified a deterministic EOF-handling defect: `FileHandle.read(upToCount:)` returns nil at EOF, but the Worker input reader treated nil as an immediate read failure, discarding bytes already received from the Service pipe. The Worker now uses a bounded collector that treats nil/empty data as EOF, preserves the accumulated request bytes, rejects empty/oversized input, and still fails closed on read errors. Added regression tests for multi-chunk input followed by EOF, empty input, and oversized input.
