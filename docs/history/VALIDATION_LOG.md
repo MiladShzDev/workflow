@@ -1,3 +1,16 @@
+## 2026-12-07 — Diffusers local Backend execution path (SOURCE COMMITTED; VALIDATION PENDING)
+
+**Source change:** The primary Direct Upstream PyPI Diffusers consent flow now calls RuntimeManifestV2Installer.install_diffusers_wheelhouse() directly after exact candidate revalidation and PyPI wheelhouse acquisition. It no longer calls the XPC Worker capability probe, XPC stage transfer, Worker command sequence or Runtime Output collector. The installer uses the running Backend interpreter (sys.executable), verifies exact wheel size/SHA-256, installs the wheelhouse locally, runs pip check and exact-version/Diffusers/CogVideoX/MPS checks, then publishes an inactive Registry record through the existing managed transaction. The API/Desktop readiness field is backend_readiness_code.
+
+**Validation commands:** NOT RUN in this environment. Required developer-local checks:
+- Backend focused: python -m unittest tests.test_runtime_consent_provider tests.test_runtime_consent_api tests.test_diffusers_runtime_installer tests.test_diffusers_runtime_installation
+- Backend lint: ruff check agent/inference/runtime_consent_provider.py agent/inference/runtime_consent_workflow.py agent/inference/runtime_manifest_v2_installer.py api/runtime_consent.py tests/test_runtime_consent_provider.py tests/test_runtime_consent_api.py tests/test_diffusers_runtime_installer.py tests/test_diffusers_runtime_installation.py
+- Backend compile: python -m compileall -q agent/inference/runtime_consent_provider.py agent/inference/runtime_consent_workflow.py agent/inference/runtime_manifest_v2_installer.py api/runtime_consent.py
+- Desktop: dart format --output=none --set-exit-if-changed lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/native_inference_service_test.dart; focused flutter test for native_inference_service_test.dart and bundled_inference_engines_section_test.dart; flutter analyze on the changed Dart files.
+- Live target-host acceptance: rebuild/restart the local Backend and Desktop, then perform one in-app Diffusers 0.43.0 Install and confirm the inactive Runtime record and installation status.
+
+**Result:** Source commits are present; tests, lint, compile, Flutter checks and live installation have NOT been run here. The previous XPC Worker failure is bypassed for the Direct PyPI route by architecture, not claimed fixed. The offline ZIP-bundle path remains separate. No install PASS, activation PASS or MPS inference PASS is claimed.
+
 ## 2026-12-07 — Worker signing metadata API compile correction pending
 
 Developer-reported macOS Debug build failed because `SecCodeCopySelf` supplied a `SecCode` where `SecCodeCopySigningInformation` requires `SecStaticCode`. Source correction now creates a static code object for `Bundle.main.executableURL` via `SecStaticCodeCreateWithPath` before reading signing information. Correction commit: `3291bf388e9f768480c46c7b1c6c89abdb2be59c`.
