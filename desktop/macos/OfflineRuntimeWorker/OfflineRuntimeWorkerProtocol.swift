@@ -35,6 +35,28 @@ enum OfflineRuntimeWorkerProtocol {
     }
     return "\(teamIdentifier).\(macOSAppGroupSuffix)"
   }
+  static func collectBoundedRequestInput(
+    readChunk: () throws -> Data?
+  ) -> Data? {
+    var data = Data()
+    while data.count <= maximumRequestBytes {
+      let remaining = maximumRequestBytes + 1 - data.count
+      let chunk: Data?
+      do {
+        chunk = try readChunk()
+      } catch {
+        return nil
+      }
+      // A nil chunk is EOF. Preserve bytes already read and let the
+      // request decoder validate the complete bounded payload.
+      guard let chunk, !chunk.isEmpty else { break }
+      guard chunk.count <= remaining else { return nil }
+      data.append(chunk)
+    }
+    guard !data.isEmpty, data.count <= maximumRequestBytes else { return nil }
+    return data
+  }
+
   static let maximumRequestBytes = 64 * 1024
   static let maximumResponseBytes = 4 * 1024
   static let maximumWheelCount = 128
