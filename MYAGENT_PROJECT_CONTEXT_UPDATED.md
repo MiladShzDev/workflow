@@ -1,3 +1,7 @@
+## 2026-12-07 — XPC transport test fixture correction
+
+Developer-local validation exposed one failing regression: the new `test_execute_command_preserves_safe_xpc_transport_diagnostic` fixture contained a literal backslash-plus-`n` rather than a newline, so the allowlist parser correctly did not recognize the diagnostic line. Corrected the fixture to provide an actual newline in source commit `ef0ec2a79d05841c993b91a60f4ab4351d9e1da1`. The user's run also reported Ruff PASS and compileall PASS; unittest must be rerun to confirm the fixture correction. No runtime behavior change was required.
+
 ## 2026-12-07 — Diffusers execute-command XPC failure categories (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Follow-up to the Backend stderr-preservation fix: the signed OfflineRuntimeClient now emits the XPC client's fixed execute-command failure category (`xpc_execute_connection_interrupted`, `xpc_execute_connection_invalidated`, `xpc_execute_connection_timed_out`, `xpc_execute_invalid_response`, etc.) instead of collapsing all execute-command XPC errors into `xpc_stage_transfer_failed`. Backend maps only the exact bounded `xpc_execute_[a-z0-9_]{1,80}` token to `offline_runtime_xpc_worker_execute_<reason>`; arbitrary stderr remains suppressed. Added a classifier regression. Source commits: `f60cbad26efa9de35f333eac134b124c2b309a9b`, `2571cfb7a4e2fe3f9cea3d46491886736e1a0442`, `8dcfddd09cad71de5450b6a82aa19bde9799ad8b`. Local Backend tests/Ruff/compileall and macOS Runner/Service build/XCTest are pending. No live XPC or install PASS is claimed.
