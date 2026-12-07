@@ -127,7 +127,7 @@ class RuntimeDiscoveryService:
             "repository": repository,
             "source_verified": True,
             "verification_basis": "exact_official_repository_allowlist",
-            "acquisition_supported": repository == "ggml-org/llama.cpp",
+            "acquisition_supported": repository in {"ggml-org/llama.cpp", "leejet/stable-diffusion.cpp"},
             "formats": list(project["formats"]),
             "tasks": list(project["tasks"]),
             "version": None,
