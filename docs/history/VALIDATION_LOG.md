@@ -7,7 +7,7 @@ Repository source tracing established:
 - `OfflineRuntimeService.runWorkerCommand` maps a non-zero exit of the embedded Worker executable to `worker_process_nonzero_exit`.
 - `OfflineRuntimeWorker.executeRequest` has a combined preflight/input guard that returns nil for rejected effective sandbox/inheritance/network entitlements, trusted Service-parent validation, or request read/decode; the Worker entrypoint then exits nonzero. The reported code does not prove which branch occurred; it establishes an observability gap, not the precise runtime cause.
 
-Source correction now decodes a bounded valid request before checking the security preflight conditions and emits a request-bound fixed failure code for each rejected security condition. Invalid/unreadable requests remain fail-closed. Added a deterministic RunnerTests classifier regression. Commits: `47e70924dea30273c949239919ae93a2b556796e`, `89debab9a6e7e8acbe7ba606144975714340f6f5`, `9233da5067f2acc4650bdcb20d7b91497f1a9a15`.
+Source correction now decodes a bounded valid request before checking the security preflight conditions and emits a request-bound fixed failure code for each rejected security condition. Invalid/unreadable requests remain fail-closed. Added a deterministic RunnerTests classifier regression. Commits: `47e70924dea30273c949239919ae93a2b556796e`, `89debab9a6e7e8acbe7ba606144975714340f6f5`, `9233da5067f2acc4650bdcb20d7b91497f1a9a15`, `55e391350a48e3801c9dd2e8ad21d40279c60487`.
 
 Validation:
 - Command: not run in this environment (macOS Xcode build/XCTest required).
