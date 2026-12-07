@@ -1,5 +1,3 @@
-## 2026-12-05 — Diffusers Debug consent capability contract (SOURCE COMMITTED; VALIDATION PENDING)
-
 ## 2026-12-07 — stable-diffusion.cpp managed macOS release installation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Runtime-scoped review endpoint accepts runtime_id=stable-diffusion.cpp and asks the server-owned RuntimeConsentCandidateProvider for the official leejet/stable-diffusion.cpp GitHub Release candidate. Desktop supplies no release URL, asset name, version or digest. Only one exact installable candidate for darwin/arm64/metal/macos-arm64 is presented. Approval is one-time and candidate-bound; Backend re-resolves the release and installed-version baseline before consuming consent and downloading. The operation publishes the Runtime inactive. The review exposes upstream_release_metadata_only; a publisher SHA-256 is verified only when GitHub supplies one, and no MYAGENT signed-manifest or publisher-identity claim is made.
@@ -48,6 +46,7 @@ Implementation commits: `f3deb3a1`, `824fe5d2`, `27b1602d`, `ab0d14f2`, `1aec15f
 
 ---
 
+## 2026-12-05 — Diffusers Debug consent capability contract (SOURCE COMMITTED; VALIDATION PENDING)
 
 
 ## 2026-11-29 — Runtime-scoped llama.cpp card review (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
