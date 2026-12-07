@@ -779,7 +779,7 @@ exit 64
             args=["offline-runtime-helper"],
             returncode=67,
             stdout=b"",
-            stderr=b"xpc_stage_transfer_failed\\n",
+            stderr=b"xpc_stage_transfer_failed\n",
         )
         client = self._client()
         with (
