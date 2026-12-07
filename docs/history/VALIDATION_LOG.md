@@ -1,6 +1,6 @@
 ## 2026-12-07 — stable-diffusion.cpp release installation source changes (LOCAL VALIDATION PENDING)
 
-Committed the Backend official GitHub release resolver/consent path, source-specific native ZIP extractor and managed Runtime installer, runtime-scoped API review, Desktop engine-card flow, service-side candidate validation, and focused Backend/Flutter regression source. The target is macOS arm64 CPU only. Installation publishes an inactive Runtime; model weights and inference adapter are out of scope.
+Committed the Backend official GitHub release resolver/consent path, source-specific native ZIP extractor and managed Runtime installer, runtime-scoped API review, Desktop engine-card flow, service-side candidate validation, and focused Backend/Flutter regression source. The target is macOS arm64 CPU only. Upstream macOS CI builds a universal arm64/x86_64 binary but omits -DSD_METAL=ON; CMake defaults SD_METAL to OFF, so this release is not Metal-enabled. Installation publishes an inactive Runtime; model weights and inference adapter are out of scope.
 
 Not run by the assistant: Backend unittest, Ruff, compileall, Flutter format/test/analyze, macOS target-host release download/install, or post-install activation/readiness. No validation PASS or successful installation is claimed.
 
