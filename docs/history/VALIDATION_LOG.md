@@ -1,3 +1,15 @@
+## 2026-12-07 — Diffusers XPC transport diagnostic source change (LOCAL VALIDATION PENDING)
+
+The Backend XPC command adapter now retains the Helper's bounded stderr and, when a fixed Worker command exits nonzero without a valid JSON response, surfaces only a recognized safe diagnostic token. `xpc_stage_transfer_failed` is mapped to `offline_runtime_xpc_worker_stage_transfer_failed`; unrecognized stderr (including paths/free-form text) remains hidden and the generic `offline_runtime_xpc_worker_command_transport_failed` is retained. Added regressions for both allowlisted mapping and sensitive-text rejection. This is diagnostic-only: no Worker execution, wheel, sandbox, network, signature, consent or install policy changed. Source/test commits: `4cb45c7e7228667e82c170583f09c6eed08e15e3`, `6db7d10fd10fe303f56f6cc28cb9a58984fa3ca5`. Local unittest/Ruff/compileall and a repeat live Debug install are pending; no install success is claimed.
+
+Developer-local commands from `backend/`:
+```bash
+python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v
+ruff check agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py
+python -m compileall -q agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py
+```
+Result: NOT RUN in this source-editing session. The next live install should report the safe underlying diagnostic token if one is emitted; signed macOS XPC acceptance remains unverified.
+
 ## 2026-12-07 — Worker diagnostic commit identities
 
 Backend implementation: `55805117627b85a550f24d168e4c2ae0dc2556b3`.
