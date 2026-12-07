@@ -80,7 +80,7 @@ Adapter registration declares only source-verified task/mode, format and host su
 |---|---|---|
 | Diffusers | Narrow CogVideoX T2V adapter exists for pre-provisioned Linux x86_64 CUDA; no Chat video asset persistence | Audit managed dependency installation and host targets; extend the adapter only for verified model pipelines/modes; retain offline/local loading |
 | ComfyUI | Restricted core-node T2I adapter exists; no video adapter | Audit safe Core-only installation and dependency closure; define fixed MYAGENT-owned video workflows/adapters; reject arbitrary workflows/custom nodes |
-| stable-diffusion.cpp | Catalog declaration maps GGUF + video_generation; managed installation and video adapter are not established | Audit official build/release artifacts and exact host/accelerator support; implement fixed-argument, model-specific driver only where upstream support is verified |
+| stable-diffusion.cpp | Catalog declaration maps GGUF + video_generation; managed official-release installation is available for macOS arm64 CPU; no video adapter | Implement and validate a fixed-argument model-specific driver, exact model-component readiness and activation only where upstream support is verified |
 
 No row may be marked supported until source, host, adapter, provisioning and local validation evidence exist. If a candidate cannot meet the target host/security contract, report it as unsupported rather than silently substituting another Runtime.
 
