@@ -771,17 +771,15 @@ class RuntimeConsentCandidateProvider:
                     raise RuntimeConsentCandidateProviderError(
                         "diffusers_direct_upstream_installed_baseline_unknown"
                     )
-            # Consent is installable only when the exact Team-signed XPC Service
-            # reports its compile-time Debug execution capability and a fresh
-            # sandbox/network/managed-Python probe succeeds. Release remains false.
-            xpc_readiness_code = await self._diffusers_xpc_execution_diagnostic_code()
-
+            # The installer executes with this already-running Backend's
+            # CPython. No XPC helper, embedded Worker or Worker capability probe
+            # participates in Direct PyPI Diffusers installation.
             return RuntimeConsentReview.from_diffusers_direct_candidate(
                 candidate,
                 release_set,
                 installed_version=installed_version,
-                xpc_execution_available=xpc_readiness_code == "none",
-                xpc_readiness_code=xpc_readiness_code,
+                backend_execution_available=True,
+                backend_readiness_code="backend_local_python_available",
             )
         except RuntimeConsentCandidateProviderError:
             raise
@@ -2123,15 +2121,12 @@ class RuntimeConsentCandidateProvider:
                     raise RuntimeConsentCandidateProviderError(
                         "diffusers_direct_upstream_installed_baseline_unknown"
                     )
-            xpc_readiness_code = asyncio.run(
-                self._diffusers_xpc_execution_diagnostic_code()
-            )
             current_review = RuntimeConsentReview.from_diffusers_direct_candidate(
                 candidate,
                 release_set,
                 installed_version=installed_version,
-                xpc_execution_available=xpc_readiness_code == "none",
-                xpc_readiness_code=xpc_readiness_code,
+                backend_execution_available=True,
+                backend_readiness_code="backend_local_python_available",
             )
             expected_baseline = (
                 current_review.installed_version if current_review.is_update else None
@@ -2197,63 +2192,20 @@ class RuntimeConsentCandidateProvider:
                 raise RuntimeConsentCandidateProviderError("runtime_candidate_changed_after_download")
             if checkpoint is not None:
                 checkpoint({"stage": "installing", "completed": 0, "total": len(release_set.wheels)})
-            xpc_client = None
-            xpc_result = None
-            install_error = None
-            try:
-                from agent.inference.diffusers_offline_xpc_stage import (
-                    DiffusersOfflineXPCStageClient,
-                )
-
-                xpc_client = DiffusersOfflineXPCStageClient.from_environment()
-                wheelhouse_path = wheelhouse_root / release_set.wheelhouse_fingerprint
-                wheel_paths = tuple(
-                    wheelhouse_path / wheel.filename
-                    for wheel in sorted(release_set.wheels, key=lambda item: item.filename)
-                )
-                xpc_result = xpc_client.execute_install_sequence(
-                    wheel_paths,
-                    bundle_fingerprint=acquired_candidate.wheelhouse_id,
-                    expected_wheels=tuple({
-                        "filename": wheel.filename,
-                        "size_bytes": wheel.size_bytes,
-                        "sha256": wheel.sha256,
-                    } for wheel in sorted(
-                        release_set.wheels, key=lambda item: item.filename
-                    )),
+            if checkpoint is not None:
+                checkpoint({
+                    "stage": "validating",
+                    "completed": 0,
+                    "total": len(release_set.wheels),
+                })
+            with _RUNTIME_INSTALL_LOCK:
+                return installer.install_diffusers_wheelhouse(
+                    candidate=acquired_candidate,
+                    release_set=release_set,
+                    wheelhouse_root=wheelhouse_root,
+                    checkpoint=checkpoint,
                     cancelled=cancelled,
                 )
-                if checkpoint is not None:
-                    checkpoint({
-                        "stage": "validating",
-                        "completed": len(release_set.wheels),
-                        "total": len(release_set.wheels),
-                    })
-                with _RUNTIME_INSTALL_LOCK:
-                    return installer.install_diffusers_wheelhouse_runtime_output(
-                        candidate=acquired_candidate,
-                        release_set=release_set,
-                        wheelhouse_root=wheelhouse_root,
-                        runtime_output=xpc_result.runtime_output,
-                        checkpoint=checkpoint,
-                        cancelled=cancelled,
-                    )
-            except Exception as exc:
-                install_error = exc
-                raise
-            finally:
-                if xpc_result is not None and xpc_client is not None:
-                    try:
-                        xpc_client.discard_install_result(xpc_result)
-                    except Exception as cleanup_error:
-                        if install_error is not None:
-                            install_error.add_note(
-                                f"offline_runtime_xpc_install_cleanup_failed: {cleanup_error}"
-                            )
-                        else:
-                            raise RuntimeConsentCandidateProviderError(
-                                "offline_runtime_xpc_install_cleanup_failed"
-                            ) from cleanup_error
         except Exception as exc:
             if callable(cancelled):
                 try:
