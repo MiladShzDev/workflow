@@ -163,7 +163,10 @@ class _BundledInferenceEnginesSectionState
         installableRuntimeIds.isEmpty ? null : installableRuntimeIds.first;
     final directUpstreamRuntimeId = managedIds.contains('llama.cpp-cli')
         ? 'llama.cpp-cli'
-        : managedIds.contains('openvino')
+        : managedIds.contains('stable-diffusion.cpp') &&
+                widget.standaloneReviewRuntimeIds.contains('stable-diffusion.cpp')
+            ? 'stable-diffusion.cpp'
+            : managedIds.contains('openvino')
             ? 'openvino'
             : managedIds.contains('mlx-lm')
                 ? 'mlx-lm'
