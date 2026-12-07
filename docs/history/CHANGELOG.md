@@ -1,6 +1,6 @@
 ## 2026-12-07 — Diffusers XPC Worker preflight diagnostics
 
-The embedded Worker now returns a request-bound fixed failure response for valid command requests rejected by effective sandbox, inherited-sandbox, network-entitlement or trusted-Service-parent preflight checks, instead of exiting with status 64 and being reported generically as `worker_process_nonzero_exit`. Invalid/unreadable requests remain fail-closed. Added RunnerTests coverage for the preflight classifier. Local macOS XCTest and live Diffusers installation are pending.
+The embedded Worker now returns a request-bound fixed failure response for valid command requests rejected by effective sandbox, inherited-sandbox, network-entitlement or trusted-Service-parent preflight checks, instead of exiting with status 64 and being reported generically as `worker_process_nonzero_exit`. Invalid/unreadable requests remain fail-closed. Added RunnerTests coverage for the preflight classifier. Source commits: `47e70924dea30273c949239919ae93a2b556796e`, `89debab9a6e7e8acbe7ba606144975714340f6f5`, `9233da5067f2acc4650bdcb20d7b91497f1a9a15`, `55e391350a48e3801c9dd2e8ad21d40279c60487`. Local macOS XCTest and live Diffusers installation are pending.
 
 ## 2026-12-07 — macOS RunnerTests passed for XPC Worker diagnostics
 
