@@ -2,7 +2,7 @@
 
 ## 2026-12-07 — stable-diffusion.cpp managed macOS release installation — ADR-124 implementation amendment
 
-Decision: Admit a narrow native release-installation strategy for stable-diffusion.cpp without claiming a video inference adapter. The existing official GitHub release acquirer and Runtime consent/operation/registry lifecycle are reused; no parallel installer or trust root is introduced. Only the exact macOS arm64 Metal release ZIP matching the source-specific asset pattern is eligible. Secure extraction requires a unique arm64 Mach-O sd-cli; successful publication is inactive.
+Decision: Admit a narrow native release-installation strategy for stable-diffusion.cpp without claiming a video inference adapter. The existing official GitHub release acquirer and Runtime consent/operation/registry lifecycle are reused; no parallel installer or trust root is introduced. Only the exact macOS arm64 CPU release ZIP matching the source-specific asset pattern is eligible. Secure extraction requires a unique arm64 Mach-O sd-cli; successful publication is inactive.
 
 Consequences: Runtime installation is now available through the engine card when a matching official release exists. The direct-release trust level remains upstream release metadata only, with publisher digest verification conditional on upstream supplying it. No model weights are installed, and no video task is made executable. The adapter, activation/readiness and video Chat gates remain open. Local Backend/Flutter tests and target-host install smoke are pending.
 
