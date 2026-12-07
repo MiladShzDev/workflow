@@ -61,6 +61,7 @@ def _safe_runtime_install_failure_code(error: BaseException) -> str:
     """Retain a stable internal reason code without exposing exception details."""
     allowed_prefixes = (
         "llama_cpp_",
+        "stable_diffusion_cpp_",
         "diffusers_",
         "offline_runtime_",
         "runtime_upstream_",
@@ -231,14 +232,32 @@ class RuntimeConsentCandidateProvider:
             llama_cpp_review = None
             llama_cpp_error = exc
 
+        stable_diffusion_cpp_error = None
+        try:
+            stable_diffusion_cpp_review = (
+                await self._resolve_stable_diffusion_cpp_direct_review()
+            )
+        except RuntimeConsentCandidateProviderError as exc:
+            stable_diffusion_cpp_review = None
+            stable_diffusion_cpp_error = exc
+
         if not signed_reviews and all(
-            item is None for item in (direct_review, mlx_lm_review, llama_cpp_review)
+            item is None for item in (
+                direct_review, mlx_lm_review, llama_cpp_review,
+                stable_diffusion_cpp_review,
+            )
         ):
-            for error in (signed_error, direct_error, mlx_lm_error, llama_cpp_error):
+            for error in (
+                signed_error, direct_error, mlx_lm_error, llama_cpp_error,
+                stable_diffusion_cpp_error,
+            ):
                 if error is not None:
                     raise error
         return signed_reviews + tuple(
-            item for item in (direct_review, mlx_lm_review, llama_cpp_review)
+            item for item in (
+                direct_review, mlx_lm_review, llama_cpp_review,
+                stable_diffusion_cpp_review,
+            )
             if item is not None
         )
 
@@ -263,7 +282,7 @@ class RuntimeConsentCandidateProvider:
                 if review.identity.runtime_id == "diffusers"
             ) + ((direct,) if direct is not None else ())
 
-        if runtime_id != "llama.cpp-cli":
+        if runtime_id not in {"llama.cpp-cli", "stable-diffusion.cpp"}:
             reviews = await self.list_reviews()
             return tuple(
                 review for review in reviews
@@ -276,8 +295,13 @@ class RuntimeConsentCandidateProvider:
             except RuntimeConsentCandidateProviderError:
                 return ()
 
+        direct_resolver = (
+            self._resolve_llama_cpp_direct_review
+            if runtime_id == "llama.cpp-cli"
+            else self._resolve_stable_diffusion_cpp_direct_review
+        )
         signed, direct = await asyncio.gather(
-            signed_reviews(), self._resolve_llama_cpp_direct_review()
+            signed_reviews(), direct_resolver()
         )
         return signed + ((direct,) if direct is not None else ())
 
@@ -462,9 +486,13 @@ class RuntimeConsentCandidateProvider:
             review = await resolver()
             return review if review is not None and review.identity == identity else None
         if identity.source_kind == "direct_upstream_release":
-            if identity.runtime_id != "llama.cpp-cli":
+            resolver = {
+                "llama.cpp-cli": self._resolve_llama_cpp_direct_review,
+                "stable-diffusion.cpp": self._resolve_stable_diffusion_cpp_direct_review,
+            }.get(identity.runtime_id)
+            if resolver is None:
                 return None
-            review = await self._resolve_llama_cpp_direct_review()
+            review = await resolver()
             return review if review is not None and review.identity == identity else None
         reviews = await self.list_reviews()
         return next((item for item in reviews if item.identity == identity), None)
@@ -1266,9 +1294,13 @@ class RuntimeConsentCandidateProvider:
                     cancelled=cancelled,
                 )
             if decision.identity.source_kind == "direct_upstream_release":
-                if decision.identity.runtime_id != "llama.cpp-cli":
+                installer_method = {
+                    "llama.cpp-cli": self._install_llama_cpp_approved,
+                    "stable-diffusion.cpp": self._install_stable_diffusion_cpp_approved,
+                }.get(decision.identity.runtime_id)
+                if installer_method is None:
                     raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
-                return self._install_llama_cpp_approved(
+                return installer_method(
                     decision_id,
                     decision_store=decision_store,
                     decision=decision,
@@ -1519,6 +1551,168 @@ class RuntimeConsentCandidateProvider:
             )
             with _RUNTIME_INSTALL_LOCK:
                 return installer.install_llama_cpp_release(
+                    review=OfficialRuntimeReleaseReview(asset),
+                    asset=asset,
+                    download_result=download_result,
+                    checkpoint=checkpoint,
+                    cancelled=cancelled,
+                )
+        except Exception as exc:
+            if callable(cancelled):
+                try:
+                    if cancelled():
+                        raise RuntimeConsentCandidateProviderError(
+                            "runtime_install_cancelled"
+                        ) from exc
+                except RuntimeConsentCandidateProviderError:
+                    raise
+                except Exception as cancellation_error:
+                    raise RuntimeConsentCandidateProviderError(
+                        "runtime_install_cancellation_check_failed"
+                    ) from cancellation_error
+            raise RuntimeConsentCandidateProviderError(
+                _safe_runtime_install_failure_code(exc)
+            ) from exc
+        finally:
+            if isinstance(download_result, dict):
+                from pathlib import Path
+
+                artifact_value = download_result.get("path")
+                if isinstance(artifact_value, str):
+                    artifact = Path(artifact_value)
+                    try:
+                        if (
+                            artifact.parent == download_root
+                            and not artifact.is_symlink()
+                            and artifact.is_file()
+                            and artifact.stat().st_nlink == 1
+                        ):
+                            artifact.unlink()
+                    except OSError:
+                        pass
+
+    def _install_stable_diffusion_cpp_approved(
+        self,
+        decision_id: str,
+        *,
+        decision_store,
+        decision,
+        storage: ManagedInferenceStorage,
+        checkpoint=None,
+        cancelled=None,
+    ):
+        """Re-resolve the exact approved GitHub asset, then install its native archive."""
+        from agent.inference.runtime_consent_workflow import RuntimeConsentReview
+        from agent.inference.runtime_manifest_v2_installer import (
+            RuntimeManifestV2Installer,
+        )
+        from agent.inference.runtime_upstream_acquisition import (
+            OfficialGitHubRuntimeAcquirer,
+        )
+        from agent.inference.runtime_upstream_candidate import (
+            OfficialRuntimeReleaseReview,
+        )
+
+        identity = decision.identity
+        if (
+            identity.source_kind != "direct_upstream_release"
+            or identity.runtime_id != "stable-diffusion.cpp"
+            or not isinstance(self._app_version, str)
+            or not self._app_version.strip()
+        ):
+            raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
+        try:
+            profile = SystemProfiler().profile_system(
+                storage_path=storage.app_state_root.parent
+            )
+            detected = PlatformCapabilityDetector.detect_profile(
+                profile,
+                metal_supported=SystemProfiler._metal_support(),
+            )
+            if (
+                (detected.os_name, detected.architecture, detected.backend, detected.abi)
+                != identity.target
+                or not SystemProfiler._metal_support()
+            ):
+                raise RuntimeConsentCandidateProviderError(
+                    "stable_diffusion_cpp_direct_upstream_target_changed"
+                )
+            acquirer = OfficialGitHubRuntimeAcquirer()
+            asset = asyncio.run(
+                acquirer.resolve_latest(
+                    "leejet/stable-diffusion.cpp",
+                    os_name="darwin",
+                    architecture="arm64",
+                )
+            )
+            runtime_target = PlatformTarget(*identity.target)
+            installed_records = ManagedRuntimeRegistry(storage.app_state_root).list()
+            installed = [
+                item for item in installed_records
+                if item.runtime_id == "stable-diffusion.cpp" and item.target == runtime_target
+            ]
+            active = [item for item in installed if item.active]
+            selected = active[0] if len(active) == 1 else (
+                installed[0] if len(installed) == 1 else None
+            )
+            if installed and selected is None:
+                raise RuntimeConsentCandidateProviderError(
+                    "stable_diffusion_cpp_direct_upstream_installed_baseline_ambiguous"
+                )
+            installed_version = selected.version if selected is not None else None
+            current_review = RuntimeConsentReview.from_stable_diffusion_cpp_release_review(
+                OfficialRuntimeReleaseReview(asset),
+                installed_version=installed_version,
+            )
+            expected_baseline = (
+                current_review.installed_version if current_review.is_update else None
+            )
+            if (
+                current_review.identity != identity
+                or expected_baseline != decision.installed_version
+            ):
+                raise RuntimeConsentCandidateProviderError(
+                    "runtime_candidate_changed_after_approval"
+                )
+            if not current_review.approval_ready:
+                raise RuntimeConsentCandidateProviderError(
+                    "diffusers_offline_security_review_required"
+                )
+        except RuntimeConsentCandidateProviderError:
+            raise
+        except Exception as exc:
+            raise RuntimeConsentCandidateProviderError(
+                "stable_diffusion_cpp_direct_upstream_revalidation_failed"
+            ) from exc
+
+        consumed = decision_store.consume_approval(
+            decision_id,
+            identity=identity,
+            installed_version=decision.installed_version,
+        )
+        if consumed is None:
+            raise RuntimeConsentCandidateProviderError("runtime_approval_unavailable")
+
+        download_result = None
+        download_root = storage.app_state_root / "upstream-downloads"
+        try:
+            download_result = asyncio.run(
+                acquirer.download(
+                    asset,
+                    destination_root=download_root,
+                    consent=True,
+                    progress=checkpoint,
+                    cancelled=cancelled,
+                )
+            )
+            installer = RuntimeManifestV2Installer(
+                app_state_root=storage.app_state_root,
+                runtime_root=storage.runtime_root,
+                app_version=self._app_version,
+                capabilities=self._capabilities or ("stable-diffusion.cpp-inference",),
+            )
+            with _RUNTIME_INSTALL_LOCK:
+                return installer.install_stable_diffusion_cpp_release(
                     review=OfficialRuntimeReleaseReview(asset),
                     asset=asset,
                     download_result=download_result,
@@ -2296,6 +2490,84 @@ class RuntimeConsentCandidateProvider:
                 and reason_code.startswith(("runtime_upstream_", "upstream_runtime_"))
             ):
                 reason_code = "llama_cpp_direct_upstream_review_unavailable"
+            raise RuntimeConsentCandidateProviderError(reason_code) from exc
+
+    async def _resolve_stable_diffusion_cpp_direct_review(self) -> RuntimeConsentReview | None:
+        """Resolve the official stable-diffusion.cpp macOS arm64 release as a consent candidate."""
+        from agent.inference.runtime_upstream_acquisition import (
+            OfficialGitHubRuntimeAcquirer,
+            RuntimeUpstreamAcquisitionError,
+        )
+        from agent.inference.runtime_upstream_candidate import (
+            OfficialRuntimeReleaseReview,
+            UpstreamRuntimeProvenanceError,
+        )
+
+        try:
+            storage = ManagedInferenceStorage.from_environment()
+        except (ManagedInferenceStorageError, OSError, ValueError) as exc:
+            raise RuntimeConsentCandidateProviderError(
+                "stable_diffusion_cpp_direct_upstream_storage_unavailable"
+            ) from exc
+        try:
+            profile = await asyncio.to_thread(
+                SystemProfiler().profile_system,
+                storage_path=storage.app_state_root.parent,
+            )
+            target = await asyncio.to_thread(
+                PlatformCapabilityDetector.detect_profile,
+                profile,
+                metal_supported=SystemProfiler._metal_support(),
+            )
+            if (
+                target.os_name != "darwin"
+                or target.architecture != "arm64"
+                or target.backend != "metal"
+                or target.abi != "macos-arm64"
+            ):
+                raise RuntimeConsentCandidateProviderError(
+                    "stable_diffusion_cpp_direct_upstream_target_unsupported"
+                )
+            asset = await OfficialGitHubRuntimeAcquirer().resolve_latest(
+                "leejet/stable-diffusion.cpp",
+                os_name="darwin",
+                architecture="arm64",
+            )
+            release_review = OfficialRuntimeReleaseReview(asset)
+            records = await asyncio.to_thread(
+                ManagedRuntimeRegistry(storage.app_state_root).list
+            )
+            runtime_target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+            installed = [
+                item for item in records
+                if item.runtime_id == "stable-diffusion.cpp" and item.target == runtime_target
+            ]
+            active = [item for item in installed if item.active]
+            selected = active[0] if len(active) == 1 else (
+                installed[0] if len(installed) == 1 else None
+            )
+            if installed and selected is None:
+                raise RuntimeConsentCandidateProviderError(
+                    "stable_diffusion_cpp_direct_upstream_installed_baseline_ambiguous"
+                )
+            installed_version = selected.version if selected is not None else None
+            return RuntimeConsentReview.from_stable_diffusion_cpp_release_review(
+                release_review,
+                installed_version=installed_version,
+            )
+        except RuntimeConsentCandidateProviderError:
+            raise
+        except (RuntimeUpstreamAcquisitionError, UpstreamRuntimeProvenanceError,
+                ManagedInferenceStorageError, OSError, ValueError, RuntimeError) as exc:
+            # Preserve only stable, non-sensitive reason codes from the upstream
+            # adapters. Never expose exception messages containing URLs, paths,
+            # response bodies, credentials or other diagnostic payloads.
+            reason_code = str(exc).strip().lower()
+            if not (
+                re.fullmatch(r"[a-z0-9_]{1,96}", reason_code)
+                and reason_code.startswith(("runtime_upstream_", "upstream_runtime_"))
+            ):
+                reason_code = "stable_diffusion_cpp_direct_upstream_review_unavailable"
             raise RuntimeConsentCandidateProviderError(reason_code) from exc
 
     def _resolve_reviews(self) -> tuple[RuntimeConsentReview, ...]:
