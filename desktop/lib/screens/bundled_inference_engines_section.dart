@@ -243,19 +243,27 @@ class _BundledInferenceEnginesSectionState
           Row(
             children: [
               Expanded(
-                child: Text(
-                  hasPackageTotal
-                      ? '${operation['completed'] ?? 0} / $total packages'
-                      : operation['error_code'] is String
-                          ? 'Error: ${operation['error_code']}'
-                          : ' ',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(
-                    color: operation['error_code'] is String
-                        ? MyAgentTokens.danger
-                        : MyAgentTokens.textSecondary,
-                    fontSize: 10,
+                child: Tooltip(
+                  message: operation['error_code'] is String
+                      ? 'Error: ${operation['error_code']}'
+                      : '',
+                  child: Text(
+                    // A recorded failure code must stay visible even when the
+                    // package total is known; the counter alone hides why a
+                    // failed operation stopped.
+                    operation['error_code'] is String
+                        ? 'Error: ${operation['error_code']}'
+                        : hasPackageTotal
+                            ? '${operation['completed'] ?? 0} / $total packages'
+                            : ' ',
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      color: operation['error_code'] is String
+                          ? MyAgentTokens.danger
+                          : MyAgentTokens.textSecondary,
+                      fontSize: 10,
+                    ),
                   ),
                 ),
               ),

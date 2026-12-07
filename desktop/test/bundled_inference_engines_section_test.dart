@@ -319,6 +319,32 @@ void main() {
     expect(selectedRuntimeId, 'diffusers');
   });
 
+  testWidgets('shows the failure code of a failed Diffusers install', (
+    tester,
+  ) async {
+    await pumpCatalog(
+      tester,
+      buildSubject(
+        installOperation: const {
+          'operation_id': 'op-1',
+          'runtime_id': 'diffusers',
+          'version': '0.43.0',
+          'status': 'failed',
+          'stage': 'failed',
+          'completed': 0,
+          'total': 49,
+          'error_code': 'offline_runtime_xpc_worker_command_failed',
+        },
+      ),
+    );
+
+    expect(
+      find.text('Error: offline_runtime_xpc_worker_command_failed'),
+      findsOneWidget,
+    );
+    expect(find.text('0 / 49 packages'), findsNothing);
+  });
+
   testWidgets('keeps Diffusers PyPI Install locked before XPC acceptance', (
     tester,
   ) async {

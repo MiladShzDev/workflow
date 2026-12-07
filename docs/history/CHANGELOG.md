@@ -1,3 +1,9 @@
+## 2026-12-07 — Failed runtime install now shows its error code on the engine card
+
+- A failed install with a known package total showed only `0 / N packages` and hid the recorded `error_code`, so the reason for a Diffusers install failure was invisible on the card.
+- The card now shows `Error: <code>` (two lines, full text in a Tooltip) whenever the operation records an error code. Added a widget regression for a failed 0/49 Diffusers operation.
+- Desktop display only; no Backend, XPC or gate change. Local Flutter test/analyze are **PENDING**.
+
 ## 2026-12-07 — Diffusers Install uses the direct PyPI review instead of ZIP selection
 
 - The engine-card Install button for Diffusers now requests the standalone `runtime_id=diffusers` Runtime review and presents the exact official-PyPI wheelhouse candidate; no local ZIP is selected.
