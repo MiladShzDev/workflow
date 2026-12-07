@@ -2070,6 +2070,11 @@ class DiffusersOfflineXPCStageClient:
             line = raw_line.strip()
             if re.fullmatch(r"offline_runtime_runner_[a-z0-9_]{1,80}", line):
                 return "offline_runtime_xpc_" + line.removeprefix("offline_runtime_runner_")
+            if re.fullmatch(r"xpc_execute_[a-z0-9_]{1,80}", line):
+                return (
+                    "offline_runtime_xpc_worker_execute_"
+                    + line.removeprefix("xpc_execute_")
+                )
             if line == "xpc_stage_transfer_failed":
                 return "offline_runtime_xpc_worker_stage_transfer_failed"
         return None
