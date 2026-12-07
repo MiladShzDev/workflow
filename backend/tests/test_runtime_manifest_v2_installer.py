@@ -926,7 +926,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         archive_path = Path(self.temp.name) / "stable-diffusion-cpp-release.zip"
         payload = b"\xcf\xfa\xed\xfe" + struct.pack("<I", 0x0100000C) + b"\x00" * 24
         with ZipFile(archive_path, "w") as output:
-            item = ZipInfo("bin/sd-cli")
+            item = ZipInfo("sd-cli")
             item.external_attr = (stat.S_IFREG | 0o755) << 16
             output.writestr(item, payload)
         digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
@@ -985,7 +985,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         self.assertEqual(record.release_tag, "master-1202-825c96f")
         self.assertEqual(record.asset_sha256, download_result["sha256"])
         self.assertEqual(record.publisher_digest_status, "verified")
-        self.assertEqual(record.entrypoint, "bin/sd-cli")
+        self.assertEqual(record.entrypoint, "sd-cli")
         self.assertFalse(record.active)
         self.assertTrue(
             (self.runtime_root / record.package_directory / record.entrypoint).is_file()
