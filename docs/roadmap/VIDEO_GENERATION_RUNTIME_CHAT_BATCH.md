@@ -97,7 +97,7 @@ Sources:
 - The bundled inference catalog currently contains 31 unique engine identities.
 - Diffusers package review/offline-install target admission now includes Apple Silicon `darwin/arm64/metal/macos-arm64` as well as Linux CUDA; the CogVideoX T2V driver remains Linux x86_64 CUDA only. No MPS execution or Chat video asset persistence is enabled.
 - ComfyUI has a restricted T2I adapter, not a video-generation adapter.
-- stable-diffusion.cpp is catalogued for GGUF + video_generation but managed Runtime installation and an accepted video driver are not established.
+- stable-diffusion.cpp has a managed official-release installer for macOS arm64 CPU. The upstream prebuilt package is universal arm64/x86_64 but CPU-only (release workflow omits -DSD_METAL=ON; CMake default is OFF). No inference adapter, model manifest/readiness, activation or video Chat delivery is implemented.
 - Chat Model Selection includes a planned Video Generation specialty, but the contract keeps it unavailable until a complete typed end-to-end path exists.
 - ChatAssetManager is image-only; a video-specific asset lifecycle is missing.
 - Existing Runtime provisioning and activation are separate gates under ADR-123. Existing trust/replay requirements remain mandatory and cannot be bypassed by this batch.
