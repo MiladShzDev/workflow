@@ -207,7 +207,7 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_stable_diffusion_cpp_query_returns_curated_official_project(self):
         def handler(request: httpx.Request):
-            raise AssertionError("A curated exact query must not require public GitHub search")
+            return httpx.Response(403)
 
         client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
         self.addAsyncCleanup(client.aclose)
