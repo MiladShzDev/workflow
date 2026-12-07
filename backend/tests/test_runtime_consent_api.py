@@ -152,8 +152,8 @@ def mlx_lm_direct_upstream_review():
 
 def diffusers_direct_upstream_review(
     *,
-    xpc_execution_available=True,
-    xpc_readiness_code=None,
+    backend_execution_available=True,
+    backend_readiness_code=None,
 ):
     definitions = (
         (
@@ -209,8 +209,8 @@ def diffusers_direct_upstream_review(
     return RuntimeConsentReview.from_diffusers_direct_candidate(
         candidate,
         release_set,
-        xpc_execution_available=xpc_execution_available,
-        xpc_readiness_code=xpc_readiness_code,
+        backend_execution_available=backend_execution_available,
+        backend_readiness_code=backend_readiness_code,
     )
 
 
@@ -317,10 +317,10 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.provider.list_reviews_for_runtime.assert_awaited_once_with("diffusers")
         self.provider.list_reviews.assert_not_awaited()
 
-    def test_diffusers_review_exposes_bounded_xpc_readiness_code(self):
+    def test_diffusers_review_exposes_bounded_backend_readiness_code(self):
         self.provider.current = diffusers_direct_upstream_review(
-            xpc_execution_available=False,
-            xpc_readiness_code="worker_capability_unavailable",
+            backend_execution_available=False,
+            backend_readiness_code="backend_local_python_unavailable",
         )
         self.provider.list_reviews = AsyncMock(return_value=())
         self.provider.list_reviews_for_runtime = AsyncMock(
@@ -336,8 +336,8 @@ class RuntimeConsentApiTests(unittest.TestCase):
         candidate = response.json()["candidates"][0]
         self.assertFalse(candidate["installable"])
         self.assertEqual(
-            candidate["xpc_readiness_code"],
-            "worker_capability_unavailable",
+            candidate["backend_readiness_code"],
+            "backend_local_python_unavailable",
         )
         self.assertFalse(candidate["download_started"])
         self.assertFalse(candidate["activation_started"])
