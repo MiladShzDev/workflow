@@ -1,3 +1,7 @@
+## 2026-12-07 — XPC Worker execution diagnostics improved (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+A developer-reported Diffusers install failed with `OFFLINE_RUNTIME_XPC_WORKER_EXECUTE_INVALID_RESPONSE`. Repository inspection traced this wrapper to a nil or request-invalid XPC execution reply, while the Service had collapsed distinct Worker failures into nil. The Service now returns fixed, request-bound protocol failure codes for valid command requests, and RunnerTests cover the failure-response contract. Source commits: `fcb6c392e578572f60d45c51909aaa162b104313`, `8eb59aad41c6bb6859558a06fb7a4fd0029b91b7`. Local macOS build/XCTest, Backend regression checks and live Diffusers retry are pending; the install remains unaccepted.
+
 ## 2026-12-06 — Diffusers review-card overflow correction (FOCUSED FLUTTER SUITE PASS)
 
 The expanded Diffusers candidate review card uses a 456 px height; ordinary cards retain their 300 px height and 100 px activity region. Developer-reported local macOS validation from `desktop/` passed **154 tests** with `flutter test test/native_inference_service_test.dart test/bundled_inference_engines_section_test.dart --reporter expanded`. The output ended with `All tests passed!` and showed no RenderFlex overflow. This closes the focused service/Widget regression suite only. Dart format, targeted analyzer, packaged-app/XPC installation and real Diffusers runtime acceptance remain open. Exact evidence: docs/history/VALIDATION_LOG.md.
