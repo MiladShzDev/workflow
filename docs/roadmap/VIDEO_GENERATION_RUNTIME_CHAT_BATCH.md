@@ -112,7 +112,7 @@ This section records repository evidence, not runtime acceptance.
 - Bundled composition: `backend/agent/inference/bundled_runtime_inference_adapters.py`; app registration: `backend/main.py`.
 - Existing Diffusers video implementation: `backend/agent/inference/diffusers_video_runtime_adapter.py`. It is registered and implements only local CogVideoX T2V, using a fixed `CogVideoXPipeline`, offline loading and MP4 validation. Its only host tuple is `linux/x86_64/generic/cuda`; it is not a macOS adapter and has no Chat asset integration.
 - Existing ComfyUI implementation: `backend/agent/inference/comfyui_runtime_adapter.py`. Although the catalog/declaration mentions `video_generation`, executable support is only `safetensors + text_to_image` on `linux/x86_64/generic/cuda`; its entrypoint is `generate_image`. It does not execute video workflows.
-- stable-diffusion.cpp: catalog identity exists, but no source-specific adapter or managed installation strategy for this Runtime was found in the reviewed composition.
+- stable-diffusion.cpp: source-specific managed installation is now implemented for the official macOS arm64 release; no source-specific inference adapter or model readiness path is implemented.
 - Runtime acquisition/installation remains owned by `RuntimeManifestV2Installer`, the existing consent/review provider, durable install operation and ManagedRuntimeRegistry. VG-01 must extend those paths rather than add parallel lifecycle state.
 
 ### Model, API, asset and Desktop boundaries
