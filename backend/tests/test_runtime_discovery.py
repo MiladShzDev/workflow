@@ -16,7 +16,7 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
         self.addAsyncCleanup(client.aclose)
         service = RuntimeDiscoveryService(client=client)
         result = await service.search()
-        self.assertEqual(len(result.results), 31)
+        self.assertEqual(len(result.results), 30)
         self.assertTrue(all(item["source_verified"] for item in result.results))
         acquisition_repositories = {
             item["repository"]
@@ -41,7 +41,7 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
         ))
         self.assertNotIn("homebrew_formulae", result.source_status)
         self.assertTrue(all(item["source"] == "github" for item in result.results))
-        self.assertEqual(len({item["repository"] for item in result.results}), 31)
+        self.assertEqual(len({item["repository"] for item in result.results}), 30)
 
     async def test_query_combines_official_projects_and_unverified_github_results(self):
         def handler(request: httpx.Request):
@@ -203,6 +203,24 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(asset.target_os, "darwin")
         self.assertEqual(asset.target_architecture, "arm64")
         self.assertEqual(asset.publisher_sha256, "a" * 64)
+
+
+    async def test_stable_diffusion_cpp_query_returns_curated_official_project(self):
+        def handler(request: httpx.Request):
+            raise AssertionError("A curated exact query must not require public GitHub search")
+
+        client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        self.addAsyncCleanup(client.aclose)
+        result = await RuntimeDiscoveryService(client=client).search(
+            "leejet/stable-diffusion.cpp",
+            limit=10,
+        )
+        self.assertEqual(len(result.results), 1)
+        project = result.results[0]
+        self.assertEqual(project["repository"], "leejet/stable-diffusion.cpp")
+        self.assertTrue(project["source_verified"])
+        self.assertTrue(project["acquisition_supported"])
+        self.assertFalse(project["installable"])
 
     async def test_release_acquirer_rejects_non_allowlisted_fork_before_network(self):
         def handler(request: httpx.Request):
