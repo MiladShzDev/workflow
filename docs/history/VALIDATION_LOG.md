@@ -1,3 +1,10 @@
+## 2026-12-07 — macOS RunnerTests passed for XPC Worker diagnostics
+
+- Developer-reported command: `xcodebuild test -project macos/Runner.xcodeproj -scheme Runner -destination 'platform=macOS'` (run from `desktop/`).
+- Result: `TEST SUCCEEDED`; all displayed `RunnerTests` cases passed, including `testOfflineRuntimeWorkerExecutionResponseIsBoundToRequest`.
+- Scope: validates the local macOS Runner test target and Swift protocol response contract. It does not establish a successful live Diffusers installation.
+- Next validation: rebuild/launch the app containing the updated XPC Service and retry the Diffusers 0.43.0 offline install; capture the new structured failure code if it still fails.
+
 ## 2026-12-07 — XPC Worker structured failure diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Evidence: developer-reported live Diffusers install failed with the wrapped code `OFFLINE_RUNTIME_XPC_WORKER_EXECUTE_INVALID_RESPONSE` (the UI line break split `INVALID_RESPONSE`).
