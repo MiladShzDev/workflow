@@ -69,9 +69,16 @@ private enum OfflineRuntimeClientSource {
         try FileHandle.standardOutput.write(contentsOf: Data([0x0a]))
       case "--execute-command":
         try requireInputEOF()
-        let response = try await OfflineRuntimeXPCClient().executeCommand(
-          requestData: requestData
-        )
+        let response: Data
+        do {
+          response = try await OfflineRuntimeXPCClient().executeCommand(
+            requestData: requestData
+          )
+        } catch {
+          throw OfflineRuntimeClientError.transferFailed(
+            "xpc_execute_\(OfflineRuntimeXPCClient.diagnosticErrorCode(for: error))"
+          )
+        }
         try FileHandle.standardOutput.write(contentsOf: response)
         try FileHandle.standardOutput.write(contentsOf: Data([0x0a]))
       case "--collect-runtime-output":
