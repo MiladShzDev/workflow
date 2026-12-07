@@ -1,5 +1,12 @@
 ## 2026-12-07 — Diffusers Direct PyPI moved to local Backend execution
 
+## 2026-12-07 — stable-diffusion.cpp managed macOS release installation
+
+Source implementation committed; local validation pending. The Bundled inference engines card now has a standalone Runtime review/install path for stable-diffusion.cpp on macOS arm64/Metal. Backend resolves the official leejet/stable-diffusion.cpp GitHub Release, obtains one-time candidate-bound consent, downloads the exact macOS arm64 ZIP, validates archive structure and the unique arm64 sd-cli executable, and publishes an inactive managed Runtime record.
+
+Trust is upstream release metadata only. GitHub publisher SHA-256 is checked when supplied; a local SHA-256 alone is not publisher authentication. Engine installation does not download model weights or establish model compatibility, activation, readiness, or a working video inference adapter. Those remain separate roadmap work.
+
+
 The primary macOS Direct Upstream PyPI Diffusers install path now invokes RuntimeManifestV2Installer.install_diffusers_wheelhouse() directly. The XPC Worker, Runner relay, App Group transfer and Worker sandbox/network capability probe are removed from this source path. Backend uses its own sys.executable to create the managed venv and install the exact previously downloaded and SHA-256-verified wheelhouse; pip check, exact versions, Diffusers/CogVideoX imports and MPS checks remain. One-time consent, re-resolution, cancellation, process timeouts, private staging and atomic inactive Registry publication remain. The accepted trade-off is that package installation no longer runs under the XPC Worker sandbox/network-denial boundary. The separate offline ZIP-bundle path is unchanged. Source/test commits: 70a1441c, a2259795, 454fc4d0, c100a2b2, daf67e4c, 4092a593, bb8337ae, 02b54e1e, a3c9efff, b6e8f3dc, 4b4c4018, 80f18b0d, 873d8d5f. Local validation and a live macOS install are pending; no success is claimed.
 
 ## 2026-12-07 — Worker signing metadata API compile correction
