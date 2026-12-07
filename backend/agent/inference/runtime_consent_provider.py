@@ -719,8 +719,8 @@ class RuntimeConsentCandidateProvider:
             if macos_version < Version("15.0"):
                 return None
             python_version = f"{sys.version_info.major}.{sys.version_info.minor}"
-            # The signed XPC Worker currently embeds CPython 3.14.10. Do not
-            # advertise a PyPI candidate whose wheel ABI cannot run in that Worker.
+            # The pinned macOS Diffusers wheelhouse currently targets CPython
+            # 3.14; installation will use this Backend interpreter directly.
             if python_version != "3.14":
                 return None
             release_set = await DiffusersPyPiReleaseResolver().resolve(
