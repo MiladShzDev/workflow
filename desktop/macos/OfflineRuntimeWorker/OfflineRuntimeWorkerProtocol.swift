@@ -309,6 +309,19 @@ enum OfflineRuntimeWorkerProtocol {
       .standardizedFileURL
   }
 
+  static func executionPreflightFailureCode(
+    sandboxEnabled: Bool,
+    sandboxInherited: Bool,
+    networkClientEnabled: Bool,
+    trustedServiceParent: Bool
+  ) -> String? {
+    guard sandboxEnabled else { return "worker_sandbox_disabled" }
+    guard sandboxInherited else { return "worker_sandbox_inheritance_disabled" }
+    guard !networkClientEnabled else { return "worker_network_client_enabled" }
+    guard trustedServiceParent else { return "worker_service_parent_invalid" }
+    return nil
+  }
+
   // This is the single command allowlist for the embedded Worker. Paths are
   // derived from the fixed app bundle and service-owned workspace; no request
   // field can select an executable, argument, environment variable or path.
