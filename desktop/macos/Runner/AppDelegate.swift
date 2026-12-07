@@ -77,6 +77,34 @@ class AppDelegate: FlutterAppDelegate {
       }
     }
   }
+  /// The Debug Flutter engine prints `flutter: ...` lines to stdout while the nib
+  /// loads, before the relay runs. In relay mode that stdout is the Helper's
+  /// binary/JSON protocol stream, so the engine output is redirected to
+  /// /dev/null and the original descriptor is kept for the relay only.
+  private static var offlineRuntimeRelayStdoutDescriptor: Int32 = -1
+
+  static func isolateOfflineRuntimeRelayStdoutIfNeeded() {
+    guard offlineRuntimeRelayStdoutDescriptor < 0,
+          isOfflineRuntimeHelperRelayInvocation(CommandLine.arguments) else {
+      return
+    }
+    let saved = dup(STDOUT_FILENO)
+    let null = open("/dev/null", O_WRONLY)
+    guard saved >= 0, null >= 0, dup2(null, STDOUT_FILENO) >= 0 else {
+      if saved >= 0 { close(saved) }
+      if null >= 0 { close(null) }
+      return
+    }
+    close(null)
+    offlineRuntimeRelayStdoutDescriptor = saved
+  }
+
+  static func offlineRuntimeRelayStdoutHandle() -> FileHandle {
+    offlineRuntimeRelayStdoutDescriptor >= 0
+      ? FileHandle(fileDescriptor: offlineRuntimeRelayStdoutDescriptor, closeOnDealloc: false)
+      : FileHandle.standardOutput
+  }
+
   static let offlineRuntimeRelayMaximumHeaderBytes = 64 * 1024
   static let offlineRuntimeRelayMaximumInputBytes: UInt64 = 2 * 1024 * 1024 * 1024
   static let offlineRuntimeRelayMaximumOutputBytes: UInt64 =
@@ -302,6 +330,7 @@ class AppDelegate: FlutterAppDelegate {
       "MYAGENT_OFFLINE_RUNTIME_APP_GROUP_PATH": groupURL.path,
     ]
 
+    let relayStdout = Self.offlineRuntimeRelayStdoutHandle()
     let exited = DispatchSemaphore(value: 0)
     let outputDrained = DispatchGroup()
     let inputForwarded = DispatchGroup()
@@ -343,7 +372,7 @@ class AppDelegate: FlutterAppDelegate {
         return
       }
       do {
-        try FileHandle.standardOutput.write(contentsOf: chunk)
+        try relayStdout.write(contentsOf: chunk)
       } catch {
         relayLock.lock()
         outputExceeded = true

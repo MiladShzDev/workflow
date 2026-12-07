@@ -5,6 +5,8 @@ class MainFlutterWindow: NSWindow {
   private let minimumWindowSize = NSSize(width: 1180, height: 720)
 
   override func awakeFromNib() {
+    // Must run before the Flutter engine starts (see AppDelegate).
+    AppDelegate.isolateOfflineRuntimeRelayStdoutIfNeeded()
     let flutterViewController = FlutterViewController()
     var windowFrame = self.frame
 
