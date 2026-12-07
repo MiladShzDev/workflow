@@ -1,3 +1,11 @@
+## 2026-12-07 — Preserve fixed Worker process exit categories (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+A live Diffusers 0.43.0 install failed during `create_environment` with `worker_process_nonzero_exit`. The Worker entrypoint has two explicit non-zero exits relevant to this fixed invocation: status 64 when its bounded execution request cannot be read/decoded (or the invocation is unsupported), and status 78 when the Security task/entitlement probe is unavailable. The Service previously discarded the exit status and stderr, collapsing both into one generic code.
+
+The Service now maps only these exact process statuses to fixed protocol error codes: `worker_execution_request_invalid` (64) and `worker_entitlement_probe_unavailable` (78); all other statuses retain `worker_process_nonzero_exit`. It does not expose stderr, paths, command output or arbitrary process text, and it does not relax request validation, signing, sandbox or network policy. RunnerTests cover both mappings and the generic fallback.
+
+macOS RunnerTests and a live Diffusers retry are pending. This source change is diagnostic only; no install success is claimed.
+
 ## 2026-12-07 — Request-bound Worker preflight failure diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 A live Diffusers install reported `OFFLINE_RUNTIME_XPC_WORKER_CREATE_ENVIRONMENT_WORKER_PROCESS_NONZERO_EXIT`. Source tracing showed the Service maps a non-zero exit from the embedded Worker process to `worker_process_nonzero_exit`. This code does not identify the exact runtime exit path. One opaque path in the Worker is its combined preflight/input guard: it returns no protocol response for rejected effective App Sandbox, inherited sandbox, network-client entitlement, trusted Service parent, or request input/decoding; for a decoded-request preflight rejection, the entrypoint exits with status 64 and the Service discards the fixed stderr explanation.
