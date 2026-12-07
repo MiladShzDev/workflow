@@ -1,5 +1,12 @@
 ## 2026-12-06 — ADR-138 GGUF Computer Use transport update
 
+## 2026-12-07 — stable-diffusion.cpp managed macOS release installation
+
+Source implementation committed; local validation pending. The Bundled inference engines card now has a standalone Runtime review/install path for stable-diffusion.cpp on macOS arm64/Metal. Backend resolves the official leejet/stable-diffusion.cpp GitHub Release, obtains one-time candidate-bound consent, downloads the exact macOS arm64 ZIP, validates archive structure and the unique arm64 sd-cli executable, and publishes an inactive managed Runtime record.
+
+Trust is upstream release metadata only. GitHub publisher SHA-256 is checked when supplied; a local SHA-256 alone is not publisher authentication. Engine installation does not download model weights or establish model compatibility, activation, readiness, or a working video inference adapter. Those remain separate roadmap work.
+
+
 Local GGUF Providers continue to use the reviewed `llama_cpp_chat_completions` protocol and existing OpenAI-compatible llama-server endpoint. The Tool Intent contract is now supplied as bounded prompt text and generated with ordinary chat completion; the Backend no longer requires engine-side strict JSON Schema/grammar generation. The response is still untrusted and must pass the existing local decoder, trusted Tool Registry and Request-bound admission path. No custom llama.cpp fork or engine modification is required.
 
 This supersedes earlier descriptions of the GGUF route as engine-constrained structured output. Local Backend validation and real Gemma 3 4B IT live completion are pending. See ADR-138 and `docs/protocols/LOCAL_GGUF_INFERENCE.md`.
