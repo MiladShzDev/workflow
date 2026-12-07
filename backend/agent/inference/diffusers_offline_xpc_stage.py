@@ -576,6 +576,9 @@ class DiffusersOfflineXPCStageClient:
             payload = json.loads(result.stdout.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             if result.returncode != 0:
+                diagnostic = self._safe_helper_stderr_diagnostic_code(result.stderr)
+                if diagnostic is not None:
+                    raise OfflineRuntimeXPCStageError(diagnostic) from exc
                 raise OfflineRuntimeXPCStageError(
                     "offline_runtime_xpc_worker_command_transport_failed"
                 ) from exc
@@ -2056,7 +2059,7 @@ class DiffusersOfflineXPCStageClient:
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_stream_write_failed") from error
         if stdout_sink is not None:
             stdout_sink.flush()
-        return subprocess.CompletedProcess(args, process.returncode, b"".join(stdout_parts), b"")
+        return subprocess.CompletedProcess(args, process.returncode, b"".join(stdout_parts), bytes(stderr_capture))
 
     @staticmethod
     def _safe_helper_stderr_diagnostic_code(stderr: bytes) -> str | None:
