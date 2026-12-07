@@ -1,5 +1,6 @@
 import hashlib
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -187,6 +188,8 @@ class DiffusersRuntimeInstallerTests(unittest.TestCase):
                     wheelhouse_root=wheelhouse_root,
                 )
 
+            self.assertEqual(commands[0][0], sys.executable)
+            self.assertEqual(commands[0][1:5], ["-I", "-m", "venv", "--copies"])
             self.assertEqual(len(records), 1)
             record = records[0]
             self.assertEqual(record.runtime_id, "diffusers")
