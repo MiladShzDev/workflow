@@ -9,6 +9,7 @@ private enum OfflineRuntimeClientError: Error {
   case outputEntryInvalid
   case outputChunkInvalid
   case outputDigestMismatch
+  case transferFailed(String)
 }
 
 private enum OfflineRuntimeClientSource {
@@ -92,9 +93,20 @@ private enum OfflineRuntimeClientSource {
       return fail("runtime_output_chunk_invalid", code: 67)
     } catch OfflineRuntimeClientError.outputDigestMismatch {
       return fail("runtime_output_digest_mismatch", code: 67)
+    } catch OfflineRuntimeClientError.transferFailed(let reason) {
+      return fail(reason, code: 67)
     } catch {
       return fail("xpc_stage_transfer_failed", code: 67)
     }
+  }
+
+  /// Tags a wheelhouse-transfer failure with the failing step and the fixed
+  /// XPC error code (always a `[a-z0-9_]{1,48}` token). Diagnostics only.
+  private static func transferFailure(stage: String, error: Error) -> Error {
+    if error is OfflineRuntimeClientError { return error }
+    return OfflineRuntimeClientError.transferFailed(
+      "xpc_\(stage)_\(OfflineRuntimeXPCClient.diagnosticErrorCode(for: error))"
+    )
   }
 
   private static func isRequestAllowed(
@@ -158,7 +170,12 @@ private enum OfflineRuntimeClientSource {
     }
 
     let client = OfflineRuntimeXPCClient()
-    _ = try await client.prepareStage(requestData: requestData)
+    do {
+      _ = try await client.prepareStage(requestData: requestData)
+    } catch {
+      throw transferFailure(stage: "prepare", error: error)
+    }
+    var stage = "write"
     do {
       for wheel in request.wheels {
         var offset: UInt64 = 0
@@ -180,10 +197,11 @@ private enum OfflineRuntimeClientSource {
         }
       }
       try requireInputEOF()
+      stage = "verify"
       _ = try await client.verifyStage(requestData: requestData)
     } catch {
       _ = try? await client.discardStage(requestData: requestData)
-      throw error
+      throw transferFailure(stage: stage, error: error)
     }
   }
 
