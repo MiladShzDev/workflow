@@ -125,15 +125,6 @@ enum OfflineRuntimeWorker {
         startedAt: startedAt
       )
     }
-    guard sandboxEnabled, sandboxInherited, !networkClientEnabled,
-          isTrustedServiceParent(teamIdentifier: teamIdentifier),
-          let requestData = readBoundedStandardInput(),
-          let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
-          request.command != .probe else {
-      return nil
-    }
-
-    let startedAt = DispatchTime.now().uptimeNanoseconds
     let deadline = startedAt.addingReportingOverflow(
       UInt64(request.timeoutSeconds) * 1_000_000_000
     )
