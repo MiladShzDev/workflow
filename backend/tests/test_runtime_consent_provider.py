@@ -1311,7 +1311,7 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                 app_state_root=root,
                 runtime_root=root / "runtimes",
             )
-            target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+            target = PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
             acquirer = SimpleNamespace(
                 resolve_latest=AsyncMock(
                     side_effect=RuntimeUpstreamAcquisitionError(
@@ -1367,7 +1367,7 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
             artifact = download_root / "release.zip"
             artifact.write_bytes(b"downloaded archive")
             profile = object()
-            target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+            target = PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
             storage = SimpleNamespace(app_state_root=root, runtime_root=root / "runtimes")
             asset = OfficialReleaseAsset(
                 repository="leejet/stable-diffusion.cpp",
@@ -1454,7 +1454,7 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
             download_root.mkdir(mode=0o700)
             artifact = download_root / "archive.tar.gz"
             artifact.write_bytes(b"downloaded archive")
-            target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+            target = PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
             storage = SimpleNamespace(app_state_root=root, runtime_root=root / "runtimes")
             asset = OfficialReleaseAsset(
                 repository="ggml-org/llama.cpp",
@@ -1835,7 +1835,7 @@ class DiffusersOfflineConsentProviderTests(unittest.TestCase):
         installed = (SimpleNamespace(runtime_id="diffusers", version="0.43.0"),)
         provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
         profile = SimpleNamespace(os_name="darwin", architecture="arm64")
-        target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+        target = PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
 
         with (
             patch(
