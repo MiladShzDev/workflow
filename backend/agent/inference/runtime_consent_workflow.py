@@ -125,7 +125,7 @@ class RuntimeConsentIdentity:
             if (
                 (self.runtime_id, self.target) not in {
                     ("llama.cpp-cli", ("darwin", "arm64", "metal", "macos-arm64")),
-                    ("stable-diffusion.cpp", ("darwin", "arm64", "metal", "macos-arm64")),
+                    ("stable-diffusion.cpp", ("darwin", "arm64", "cpu", "macos-arm64")),
                 }
                 or self.manifest_sequence is not None
                 or self.manifest_sha256 is not None
@@ -447,7 +447,7 @@ class RuntimeConsentIdentity:
             candidate_fingerprint=release_review.review_fingerprint,
             runtime_id="stable-diffusion.cpp",
             version=asset.tag_name,
-            target=("darwin", "arm64", "metal", "macos-arm64"),
+            target=("darwin", "arm64", "cpu", "macos-arm64"),
             source_kind="direct_upstream_release",
             upstream_source="https://github.com/leejet/stable-diffusion.cpp",
             release_repository=asset.repository,
