@@ -18,7 +18,7 @@ MYAGENT already has a canonical bundled inference-engine catalog and a shared ma
 Current source evidence includes:
 - Diffusers has a narrow CogVideoX text-to-video adapter for a pre-provisioned Linux x86_64 CUDA environment. It returns validated MP4 bytes but does not create a durable Chat video asset.
 - ComfyUI has a restricted core-node text-to-image adapter; that adapter is not a video adapter.
-- stable-diffusion.cpp is declared for GGUF + video_generation, but managed installation and an accepted video execution adapter are not established.
+- stable-diffusion.cpp is declared for GGUF + video_generation. A managed official-release installer now supports the upstream CPU-only macOS arm64 package; an accepted video execution adapter, model readiness and activation are not established.
 - The Chat specialty taxonomy already includes Video Generation as a planned specialty, but Chat Model Selection keeps it unavailable until a complete typed dispatch path exists.
 - The existing Chat Asset Manager contract is image-only. It cannot be treated as a video persistence contract.
 
