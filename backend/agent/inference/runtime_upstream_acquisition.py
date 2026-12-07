@@ -25,7 +25,7 @@ from agent.inference.runtime_discovery import _OFFICIAL_BY_REPOSITORY
 
 _OLLAMA_REPOSITORY = "ollama/ollama"
 _OLLAMA_WINDOWS_X64_ASSET = "ollama-windows-amd64.zip"
-_GITHUB_RELEASE_ASSET_ADAPTERS = frozenset({"ggml-org/llama.cpp", _OLLAMA_REPOSITORY})
+_GITHUB_RELEASE_ASSET_ADAPTERS = frozenset({"ggml-org/llama.cpp", "leejet/stable-diffusion.cpp", _OLLAMA_REPOSITORY})
 # The GitHub releases-list endpoint embeds asset metadata for every release.
 # Keep the response bounded, but allow the 30-release window used to find the
 # newest platform-specific llama.cpp archive.
@@ -49,6 +49,14 @@ def _matches_release_asset(repository: str, target: tuple[str, str], name: objec
     """Apply source-specific asset identity rules; filenames are not generic evidence."""
     if not isinstance(name, str):
         return False
+    if repository == "leejet/stable-diffusion.cpp":
+        return (
+            target == ("darwin", "arm64")
+            and re.fullmatch(
+                r"sd-[A-Za-z0-9._-]+-bin-Darwin-macOS-[0-9.]+-arm64\\.zip",
+                name,
+            ) is not None
+        )
     if repository == _OLLAMA_REPOSITORY:
         # Admit only the standalone Windows x64 archive. Other Ollama packages
         # require separate host and installation contracts.
