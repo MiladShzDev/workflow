@@ -536,3 +536,14 @@ Each command emitted one non-failing AnyIO `PytestRemovedIn10Warning`. The narro
 Developer-reported Apple Silicon macOS / CPython 3.14 result from `backend/`: `python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v` — **21 tests passed** in 7.594s (`OK`), no warnings. The suite exercises Backend-side wheel transfer, exact wheel identity/drift checks, fixed Worker command sequence, capability-probe validation, cancellation and cleanup, and Runtime Output stream integrity/path validation.
 
 This validates the Backend adapter's focused unittest contract, not the live signed XPC Service/Worker path. No actual package installation, pip network-denial attempt, Runtime publication/Registry activation, Diffusers/Torch import or MPS inference is claimed. Preserve the existing fail-closed execution and security-review gates. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-12-07 — Direct PyPI Diffusers uses local Backend execution
+
+The primary macOS Direct Upstream PyPI Diffusers route no longer dispatches package commands through OfflineRuntimeService, OfflineRuntimeWorker, OfflineRuntimeClient or the Runner XPC relay. After the exact one-time consent is consumed, Backend downloads the reviewed wheel closure from files.pythonhosted.org, validates each file's size and SHA-256 against the current PyPI release metadata, and calls RuntimeManifestV2Installer.install_diffusers_wheelhouse().
+
+That installer creates the managed venv with the running Backend interpreter (sys.executable), installs only the verified local wheel paths using --no-index --no-deps --only-binary=:all:, runs pip check, verifies exact installed distribution versions and imports Diffusers/PyTorch/Transformers/Accelerate plus the CogVideoX pipeline and MPS capability. It then uses the existing private staging, publication marker, atomic directory rename and Registry transaction to publish an inactive Runtime record. Activation remains separate.
+
+This route explicitly does not receive the XPC Worker's App Sandbox inheritance or network-denial guarantees. The local Backend is the execution authority for this approved package operation. Existing cancellation, timeout, exact wheel digest, private staging, symlink/path checks, output-size/resource bounds and atomic publication protections remain. The offline ZIP-bundle source strategy is separate and is not redefined by this Direct PyPI change. PyPI metadata digests remain byte-consistency evidence, not publisher authentication.
+
+Local Backend tests/Ruff/compileall, Flutter format/tests/analyzer and a real macOS Diffusers installation are pending; no installation PASS is claimed.
+
