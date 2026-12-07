@@ -572,31 +572,51 @@ class DiffusersOfflineXPCStageClient:
             "--execute-command", stage_id, request_data,
             timeout_seconds=timeout_seconds, cancelled=cancelled,
         )
-        if result.returncode != 0:
-            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_worker_command_failed")
         try:
             payload = json.loads(result.stdout.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+            if result.returncode != 0:
+                raise OfflineRuntimeXPCStageError(
+                    "offline_runtime_xpc_worker_command_transport_failed"
+                ) from exc
             raise OfflineRuntimeXPCStageError(
                 "offline_runtime_xpc_worker_response_invalid"
             ) from exc
-        if (
-            not isinstance(payload, dict)
-            or set(payload) != {
+        response_shape_valid = (
+            isinstance(payload, dict)
+            and set(payload) == {
                 "schema_version", "request_id", "worker", "command",
                 "status", "error_code", "elapsed_ms",
             }
-            or type(payload.get("schema_version")) is not int
-            or payload["schema_version"] != 1
-            or payload.get("request_id") != request["request_id"]
-            or payload.get("worker") != "managed-offline-runtime-worker"
-            or payload.get("command") != request["command"]
-            or payload.get("status") != "succeeded"
-            or payload.get("error_code") is not None
-            or type(payload.get("elapsed_ms")) is not int
-            or payload["elapsed_ms"] < 0
-        ):
-            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_worker_command_failed")
+            and type(payload.get("schema_version")) is int
+            and payload["schema_version"] == 1
+            and payload.get("request_id") == request["request_id"]
+            and payload.get("worker") == "managed-offline-runtime-worker"
+            and payload.get("command") == request["command"]
+            and payload.get("status") in {"succeeded", "failed", "cancelled"}
+            and (payload.get("error_code") is None or (
+                isinstance(payload.get("error_code"), str)
+                and re.fullmatch(r"[a-z0-9_]{1,64}", payload["error_code"])
+            ))
+            and type(payload.get("elapsed_ms")) is int
+            and payload["elapsed_ms"] >= 0
+        )
+        if not response_shape_valid:
+            raise OfflineRuntimeXPCStageError(
+                "offline_runtime_xpc_worker_command_failed"
+            )
+        if result.returncode != 0 or payload["status"] != "succeeded":
+            command = request["command"]
+            error_code = payload.get("error_code") or "worker_command_failed"
+            if payload["status"] == "cancelled":
+                error_code = "worker_cancelled"
+            raise OfflineRuntimeXPCStageError(
+                f"offline_runtime_xpc_worker_{command}_{error_code}"
+            )
+        if payload.get("error_code") is not None:
+            raise OfflineRuntimeXPCStageError(
+                "offline_runtime_xpc_worker_command_response_invalid"
+            )
         return payload
 
     def discard_install_result(self, result: OfflineRuntimeXPCInstallResult) -> None:
