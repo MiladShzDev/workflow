@@ -376,7 +376,7 @@ class _BundledInferenceEnginesSectionState
             ),
             if (isDirectRelease)
               Text(
-                "${candidate['asset_name']} · ${((candidate['asset_size_bytes'] as int? ?? 0) / (1024 * 1024)).toStringAsFixed(1)} MiB · ${candidate['publisher_sha256'] is String ? 'Publisher SHA-256 supplied' : 'No publisher digest supplied'}",
+                "${candidate['asset_name']} · ${((candidate['asset_size_bytes'] as int? ?? 0) / (1024 * 1024)).toStringAsFixed(1)} MiB · CPU-only (Metal not included) · ${candidate['publisher_sha256'] is String ? 'Publisher SHA-256 supplied' : 'No publisher digest supplied'}",
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
