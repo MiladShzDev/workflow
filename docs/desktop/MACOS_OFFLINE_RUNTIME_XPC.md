@@ -1,3 +1,15 @@
+## 2026-12-07 — Request-bound Worker preflight failure diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+A live Diffusers install reported `OFFLINE_RUNTIME_XPC_WORKER_CREATE_ENVIRONMENT_WORKER_PROCESS_NONZERO_EXIT`. Source tracing showed the Service maps a non-zero exit from the embedded Worker process to `worker_process_nonzero_exit`. The Worker previously returned no protocol response when its execution preflight rejected the request (effective App Sandbox, inherited sandbox, network-client entitlement, trusted Service parent, or request input/decoding); its entrypoint then exited with status 64 and the Service discarded the fixed stderr explanation.
+
+For a bounded, valid, non-probe request, the Worker now decodes the request first and returns a request-bound protocol-v1 failure response for each security preflight rejection:
+- `worker_sandbox_disabled`
+- `worker_sandbox_inheritance_disabled`
+- `worker_network_client_enabled`
+- `worker_service_parent_invalid`
+
+Malformed/unreadable requests remain fail-closed with no response. No entitlement, signing, sandbox, network, command, or execution gate is relaxed. Added deterministic regression coverage for the preflight classifier. macOS RunnerTests, signed XPC execution and live Diffusers retry remain pending; this change is not evidence of a successful install.
+
 ## Structured Worker execution failures
 
 The XPC Service must not collapse distinct Worker execution failures into a nil reply. For a valid non-probe command request, preflight, workspace setup, Worker signature, process launch/input, timeout, abnormal termination, nonzero exit, response validation and workspace-finalization failures are returned as a bounded protocol-v1 `Response` with `status=failed` and a fixed allowlisted `error_code`. This lets the Backend retain the failing command stage and safe reason code. Invalid or undecodable requests still fail closed with a nil reply. This is diagnostic/error-contract handling only: it does not relax peer signing, sandboxing, Worker readiness, command allowlists, wheel validation, network restrictions or execution gates.
