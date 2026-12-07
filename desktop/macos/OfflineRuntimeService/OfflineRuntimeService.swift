@@ -442,13 +442,22 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
 
 
   func executeCommand(requestData: Data, reply: @escaping (Data?) -> Void) {
-    guard Self.workerExecutionEnabled,
-          requestData.count <= OfflineRuntimeWorkerProtocol.maximumRequestBytes,
+    guard Self.workerExecutionEnabled else {
+      reply(executionFailureResponse(request: requestData, code: "worker_execution_disabled"))
+      return
+    }
+    guard requestData.count <= OfflineRuntimeWorkerProtocol.maximumRequestBytes,
           let request = OfflineRuntimeWorkerProtocol.decodeRequest(requestData),
-          request.command != .probe,
-          let stagingContainer = OfflineRuntimeStagingContainer.containerURL(),
-          workerIsReady(stagingContainer: stagingContainer) else {
+          request.command != .probe else {
       reply(nil)
+      return
+    }
+    guard let stagingContainer = OfflineRuntimeStagingContainer.containerURL() else {
+      reply(executionFailureResponse(request: request, code: "worker_staging_unavailable"))
+      return
+    }
+    guard workerIsReady(stagingContainer: stagingContainer) else {
+      reply(executionFailureResponse(request: request, code: "worker_not_ready"))
       return
     }
 
@@ -457,7 +466,7 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
     do {
       workspaceURL = try store.beginWorkerCommand(requestData: requestData)
     } catch {
-      reply(nil)
+      reply(executionFailureResponse(request: request, code: "worker_workspace_prepare_failed"))
       return
     }
 
@@ -473,6 +482,9 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
           expectedRequest: request
         )
       }
+      let validResponseData = response == nil
+        ? self.executionFailureResponse(request: request, code: "worker_response_invalid")
+        : responseData
       let succeeded = response?.status == .succeeded
       do {
         try store.finishWorkerCommand(
@@ -480,11 +492,36 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
           succeeded: succeeded
         )
       } catch {
-        reply(nil)
+        reply(self.executionFailureResponse(request: request, code: "worker_workspace_finalize_failed"))
         return
       }
-      reply(responseData)
+      reply(validResponseData)
     }
+  }
+
+  private func executionFailureResponse(
+    request: OfflineRuntimeWorkerProtocol.Request,
+    code: String
+  ) -> Data? {
+    OfflineRuntimeWorkerProtocol.encodeResponse(
+      OfflineRuntimeWorkerProtocol.Response(
+        schemaVersion: OfflineRuntimeWorkerProtocol.protocolVersion,
+        requestID: request.requestID,
+        worker: OfflineRuntimeWorkerProtocol.identity,
+        command: request.command,
+        status: .failed,
+        errorCode: code,
+        elapsedMilliseconds: 0
+      )
+    )
+  }
+
+  private func executionFailureResponse(request data: Data, code: String) -> Data? {
+    guard let request = OfflineRuntimeWorkerProtocol.decodeRequest(data),
+          request.command != .probe else {
+      return nil
+    }
+    return executionFailureResponse(request: request, code: code)
   }
 
   private func runWorkerCommand(
@@ -499,7 +536,7 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
       serviceBundleURL: Bundle.main.bundleURL,
       expectedTeamIdentifier: teamIdentifier
     ) else {
-      return nil
+      return executionFailureResponse(request: request, code: "worker_signature_invalid")
     }
 
     let workerURL = OfflineRuntimeWorkerCodeVerifier.executableURL(
@@ -528,6 +565,10 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
     process.terminationHandler = { _ in termination.signal() }
     do {
       try process.run()
+    } catch {
+      return executionFailureResponse(request: request, code: "worker_process_launch_failed")
+    }
+    do {
       try input.fileHandleForWriting.write(contentsOf: requestData)
       try input.fileHandleForWriting.close()
     } catch {
@@ -538,7 +579,7 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
           _ = termination.wait(timeout: .now() + 1)
         }
       }
-      return nil
+      return executionFailureResponse(request: request, code: "worker_process_input_failed")
     }
 
     let outerDeadline = DispatchTime.now() + .seconds(request.timeoutSeconds + 5)
@@ -548,20 +589,23 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
         _ = Darwin.kill(process.processIdentifier, SIGKILL)
         _ = termination.wait(timeout: .now() + 1)
       }
-      return nil
+      return executionFailureResponse(request: request, code: "worker_process_timed_out")
     }
-    guard process.terminationReason == .exit,
-          process.terminationStatus == 0,
-          let responseData = try? output.fileHandleForReading.read(
-            upToCount: OfflineRuntimeWorkerProtocol.maximumResponseBytes + 1
-          ),
-          !responseData.isEmpty,
-          responseData.count <= OfflineRuntimeWorkerProtocol.maximumResponseBytes,
-          OfflineRuntimeWorkerProtocol.decodeExecutionResponse(
-            responseData,
-            expectedRequest: request
-          ) != nil else {
-      return nil
+    guard process.terminationReason == .exit else {
+      return executionFailureResponse(request: request, code: "worker_process_abnormal_termination")
+    }
+    guard process.terminationStatus == 0 else {
+      return executionFailureResponse(request: request, code: "worker_process_nonzero_exit")
+    }
+    guard let responseData = try? output.fileHandleForReading.read(
+      upToCount: OfflineRuntimeWorkerProtocol.maximumResponseBytes + 1
+    ), !responseData.isEmpty,
+       responseData.count <= OfflineRuntimeWorkerProtocol.maximumResponseBytes,
+       OfflineRuntimeWorkerProtocol.decodeExecutionResponse(
+         responseData,
+         expectedRequest: request
+       ) != nil else {
+      return executionFailureResponse(request: request, code: "worker_response_invalid")
     }
     return responseData
   }
