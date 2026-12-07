@@ -3042,6 +3042,11 @@ Fresh local AX evidence:
         final directUpstream = raw['source_kind'] == 'direct_upstream_pypi';
         final directRelease = raw['source_kind'] == 'direct_upstream_release';
         final directTarget = raw['target'];
+        final releaseRepository = raw['runtime_id'] == 'llama.cpp-cli'
+            ? 'ggml-org/llama.cpp'
+            : raw['runtime_id'] == 'stable-diffusion.cpp'
+                ? 'leejet/stable-diffusion.cpp'
+                : null;
         final directTargetValid =
             !(directUpstream || directRelease) ||
             (directTarget is List &&
@@ -3087,18 +3092,18 @@ Fresh local AX evidence:
                     '3.14',
                   }.contains(raw['python_version'])
             : directRelease
-            ? raw['manifest_sequence'] == null &&
+            ? releaseRepository != null &&
+                  raw['manifest_sequence'] == null &&
                   raw['manifest_sha256'] == null &&
-                  raw['upstream_source'] ==
-                      'https://github.com/ggml-org/llama.cpp' &&
-                  raw['release_repository'] == 'ggml-org/llama.cpp' &&
+                  raw['upstream_source'] == 'https://github.com/$releaseRepository' &&
+                  raw['release_repository'] == releaseRepository &&
                   raw['release_tag'] is String &&
                   raw['release_tag'] == raw['version'] &&
                   raw['asset_name'] is String &&
                   (raw['asset_name'] as String).isNotEmpty &&
                   raw['asset_url'] is String &&
                   (raw['asset_url'] as String).startsWith(
-                    'https://github.com/ggml-org/llama.cpp/releases/download/${raw['release_tag']}/',
+                    'https://github.com/$releaseRepository/releases/download/${raw['release_tag']}/',
                   ) &&
                   raw['asset_size_bytes'] is int &&
                   (raw['asset_size_bytes'] as int) > 0 &&
