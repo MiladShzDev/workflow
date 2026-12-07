@@ -2780,6 +2780,28 @@ class RunnerTests: XCTestCase {
     )
   }
 
+  func testOfflineRuntimeWorkerTeamIdentifierUsesCodeSigningInformation() {
+    XCTAssertEqual(
+      OfflineRuntimeWorkerProtocol.teamIdentifier(
+        fromCodeSigningInformation: ["teamid": "J2NACNR7GZ"]
+      ),
+      "J2NACNR7GZ"
+    )
+    XCTAssertNil(
+      OfflineRuntimeWorkerProtocol.teamIdentifier(fromCodeSigningInformation: nil)
+    )
+    XCTAssertNil(
+      OfflineRuntimeWorkerProtocol.teamIdentifier(
+        fromCodeSigningInformation: ["teamid": "invalid"]
+      )
+    )
+    XCTAssertNil(
+      OfflineRuntimeWorkerProtocol.teamIdentifier(
+        fromCodeSigningInformation: ["teamid": 123]
+      )
+    )
+  }
+
   func testOfflineRuntimeRelayOutputLimitAllowsRuntimeOutputEnvelope() {
     XCTAssertTrue(AppDelegate.isOfflineRuntimeRelayOutputWithinLimits(
       stdoutBytes: Int(AppDelegate.offlineRuntimeRelayMaximumOutputBytes),
