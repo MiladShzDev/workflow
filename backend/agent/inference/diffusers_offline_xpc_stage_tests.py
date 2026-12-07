@@ -225,6 +225,10 @@ print(json.dumps({{"schema_version": 1, "stage_id": sys.argv[2], "status": "veri
             classify(b"xpc_stage_transfer_failed\n"),
             "offline_runtime_xpc_worker_stage_transfer_failed",
         )
+        self.assertEqual(
+            classify(b"xpc_execute_connection_interrupted\n"),
+            "offline_runtime_xpc_worker_execute_connection_interrupted",
+        )
         self.assertIsNone(classify(b"/Users/milad/private/path\n"))
         self.assertIsNone(classify(b"offline_runtime_runner_bad code\\n"))
 
