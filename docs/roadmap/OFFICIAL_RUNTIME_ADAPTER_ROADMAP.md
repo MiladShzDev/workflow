@@ -1,6 +1,6 @@
 ## 2026-12-07 — stable-diffusion.cpp managed macOS release installation
 
-Source implementation committed; local validation pending. The Bundled inference engines card now has a standalone Runtime review/install path for stable-diffusion.cpp on macOS arm64/Metal. Backend resolves the official leejet/stable-diffusion.cpp GitHub Release, obtains one-time candidate-bound consent, downloads the exact macOS arm64 ZIP, validates archive structure and the unique arm64 sd-cli executable, and publishes an inactive managed Runtime record.
+Source implementation committed; local validation pending. The Bundled inference engines card now has a standalone Runtime review/install path for stable-diffusion.cpp on macOS arm64 CPU. Backend resolves the official leejet/stable-diffusion.cpp GitHub Release, obtains one-time candidate-bound consent, downloads the exact macOS arm64 ZIP, validates archive structure and the unique arm64 sd-cli executable, and publishes an inactive managed Runtime record.
 
 Trust is upstream release metadata only. GitHub publisher SHA-256 is checked when supplied; a local SHA-256 alone is not publisher authentication. Engine installation does not download model weights or establish model compatibility, activation, readiness, or a working video inference adapter. Those remain separate roadmap work.
 
@@ -77,7 +77,7 @@ Source commits: 03c241597658523c55de463df82a420a45b9dd92, 32556f5a01cf2c81407e7f
 
 ## 2026-11-27 — MLX-LM inference driver source slice (FOCUSED LOCAL VALIDATION PASS; OPERATIONAL SMOKE PENDING)
 
-The managed adapter registry now composes a dedicated MLX-LM text-generation driver for the exact macOS arm64/Metal target. It requires an app-managed Python virtual environment and a managed model directory, runs the pinned local environment offline through a fixed Python entrypoint, and bounds generation inputs/output/deadline with process cleanup. This does not yet provision the isolated environment, implement a reviewed install candidate, connect a Desktop installation action, or prove real model inference. Developer-local focused validation passed (13/13 tests, targeted Ruff and compileall). Real package provisioning and model generation smoke remain pending. OpenVINO now has a source-specific GenAI CPU driver; its local validation is pending. Other Batch 2 gates include Ollama installation/Desktop/Smoke and whisper.cpp real ASR smoke.
+The managed adapter registry now composes a dedicated MLX-LM text-generation driver for the exact macOS arm64 CPU target. It requires an app-managed Python virtual environment and a managed model directory, runs the pinned local environment offline through a fixed Python entrypoint, and bounds generation inputs/output/deadline with process cleanup. This does not yet provision the isolated environment, implement a reviewed install candidate, connect a Desktop installation action, or prove real model inference. Developer-local focused validation passed (13/13 tests, targeted Ruff and compileall). Real package provisioning and model generation smoke remain pending. OpenVINO now has a source-specific GenAI CPU driver; its local validation is pending. Other Batch 2 gates include Ollama installation/Desktop/Smoke and whisper.cpp real ASR smoke.
 
 ---
 
