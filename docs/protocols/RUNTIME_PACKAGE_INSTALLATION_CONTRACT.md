@@ -1,6 +1,6 @@
 ## 2026-12-07 — stable-diffusion.cpp managed macOS release installation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-The existing RuntimeManifestV2Installer now has a source-specific native archive strategy for stable-diffusion.cpp, reusing the official GitHub release acquirer, one-time Runtime consent, durable install operation, managed install lock, private staging, publication marker, atomic rename and ManagedRuntimeRegistry. The supported install target is currently macOS arm64 CPU only.
+The existing RuntimeManifestV2Installer now has a source-specific native archive strategy for stable-diffusion.cpp, reusing the official GitHub release acquirer, one-time Runtime consent, durable install operation, managed install lock, private staging, publication marker, atomic rename and ManagedRuntimeRegistry. The supported install target is currently macOS arm64 with a conservative CPU compatibility target.
 
 The official macOS CI workflow builds universal arm64/x86_64 sd-cli and sd-server executables, but does not pass -DSD_METAL=ON; the upstream CMake option defaults to OFF on Apple platforms. Accordingly this managed package is registered as darwin/arm64/cpu/macos-arm64, not Metal. The archive validator confirms that the Mach-O files contain an arm64 slice. A Metal-enabled build would require a separately built and provenance-bound artifact.
 
