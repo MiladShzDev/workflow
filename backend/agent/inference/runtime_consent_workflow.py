@@ -585,8 +585,8 @@ class RuntimeConsentReview:
     installed_version: str | None
     package_artifacts: tuple[RuntimeConsentPackageArtifact, ...] = ()
     is_prerelease: bool = False
-    xpc_execution_available: bool = False
-    xpc_readiness_code: str = "not_checked"
+    backend_execution_available: bool = False
+    backend_readiness_code: str = "not_checked"
 
     @property
     def approval_ready(self) -> bool:
@@ -616,7 +616,7 @@ class RuntimeConsentReview:
         if (
             self.identity.source_kind == "direct_upstream_pypi"
             and self.identity.runtime_id == "diffusers"
-            and self.xpc_execution_available is not True
+            and self.backend_execution_available is not True
         ):
             return False
         if (
@@ -846,8 +846,8 @@ class RuntimeConsentReview:
         release_set,
         *,
         installed_version: str | None = None,
-        xpc_execution_available: bool = False,
-        xpc_readiness_code: str | None = None,
+        backend_execution_available: bool = False,
+        backend_readiness_code: str | None = None,
     ) -> RuntimeConsentReview:
         from agent.inference.diffusers_pypi_acquisition import DiffusersPyPiReleaseSet
         from agent.inference.diffusers_runtime_candidate import (
@@ -913,15 +913,15 @@ class RuntimeConsentReview:
             is_update=installed_version is not None and installed_version != identity.version,
             installed_version=installed_version,
             package_artifacts=tuple(artifacts),
-            xpc_execution_available=xpc_execution_available is True,
-            xpc_readiness_code=(
-                xpc_readiness_code
-                if isinstance(xpc_readiness_code, str)
-                and re.fullmatch(r"[a-z][a-z0-9_]{0,95}", xpc_readiness_code)
+            backend_execution_available=backend_execution_available is True,
+            backend_readiness_code=(
+                backend_readiness_code
+                if isinstance(backend_readiness_code, str)
+                and re.fullmatch(r"[a-z][a-z0-9_]{0,95}", backend_readiness_code)
                 else (
-                    "none"
-                    if xpc_execution_available is True
-                    else "worker_capability_unavailable"
+                    "backend_local_python_available"
+                    if backend_execution_available is True
+                    else "backend_local_python_unavailable"
                 )
             ),
         )
