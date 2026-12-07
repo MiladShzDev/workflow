@@ -27,6 +27,28 @@ enum OfflineRuntimeWorker {
     return (value as? Bool) == true
   }
 
+  private static func signingTeamIdentifier() -> String? {
+    var code: SecCode?
+    guard SecCodeCopySelf(SecCSFlags(), &code) == errSecSuccess,
+          let code else {
+      return nil
+    }
+
+    var signingInformation: CFDictionary?
+    guard SecCodeCopySigningInformation(
+      code,
+      SecCSFlags(rawValue: kSecCSSigningInformation),
+      &signingInformation
+    ) == errSecSuccess,
+    let information = signingInformation as? [String: Any] else {
+      return nil
+    }
+
+    return OfflineRuntimeWorkerProtocol.teamIdentifier(
+      fromCodeSigningInformation: information
+    )
+  }
+
   static func main(arguments: [String]) -> Never {
     guard let task = SecTaskCreateFromSelf(nil) else {
       if let response = OfflineRuntimeWorkerProtocol.response(
@@ -44,9 +66,7 @@ enum OfflineRuntimeWorker {
     if arguments.count == 2, arguments[1] == "--execute-request" {
       let response = executeRequest(
         workerExecutableURL: URL(fileURLWithPath: arguments[0]),
-        teamIdentifier: SecTaskCopyValueForEntitlement(
-          task, "com.apple.developer.team-identifier" as CFString, nil
-        ) as? String,
+        teamIdentifier: signingTeamIdentifier(),
         sandboxEnabled: effectiveEntitlement(task, "com.apple.security.app-sandbox"),
         sandboxInherited: effectiveEntitlement(task, "com.apple.security.inherit"),
         networkClientEnabled: effectiveEntitlement(task, "com.apple.security.network.client")
