@@ -1,3 +1,11 @@
+## 2026-12-07 — macOS RunnerTests pass; Worker exit-classification follow-up pending
+
+**Developer-reported command/result:** Xcode ran the complete `RunnerTests` target on the developer's Mac. All listed test cases passed and the run ended with `** TEST SUCCEEDED **`. The output includes the request-bound Worker execution response test and the Worker execution preflight failure test. This evidence applies to the source revision built for that run; it does not validate the subsequent exit-status classification commits below.
+
+**Follow-up source change:** after the live Diffusers 0.43.0 failure remained `create_environment / worker_process_nonzero_exit`, the Service was updated to distinguish the Worker's explicit exit statuses 64 and 78 using fixed safe categories. The new regression test `testOfflineRuntimeWorkerProcessExitCodesMapToSafeFailureCategories` has not yet been run locally. Rebuild the macOS app/XPC Service and rerun RunnerTests before the next live install attempt.
+
+**Status:** prior RunnerTests run PASS (developer-reported); latest source batch validation PENDING; Diffusers installation remains FAILED / unverified. No install success is claimed.
+
 ## 2026-12-07 — Diffusers create_environment Worker non-zero exit diagnosis (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Developer-reported live install result: `OFFLINE_RUNTIME_XPC_WORKER_CREATE_ENVIRONMENT_WORKER_PROCESS_NONZERO_EXIT`.
