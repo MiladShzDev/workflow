@@ -610,20 +610,18 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final system = status?['system'];
     if (system is! Map) return const {};
     final target = system['runtime_target'];
-    final isMacArm64Metal = target is Map
+    final isMacArm64 = target is Map
         ? target['os_name'] == 'darwin' &&
             target['architecture'] == 'arm64' &&
-            target['backend'] == 'metal' &&
             target['abi'] == 'macos-arm64'
         : target is List &&
             target.length == 4 &&
             target[0] == 'darwin' &&
             target[1] == 'arm64' &&
-            target[2] == 'metal' &&
             target[3] == 'macos-arm64';
     return {
       if (supportsDiffusersStandaloneReviewTarget(target)) 'diffusers',
-      if (isMacArm64Metal) 'stable-diffusion.cpp',
+      if (isMacArm64) 'stable-diffusion.cpp',
     };
   }
 
@@ -654,7 +652,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   target.length == 4 &&
                   target[0] == 'darwin' &&
                   target[1] == 'arm64' &&
-                  target[2] == 'metal' &&
+                  target[2] == 'cpu' &&
                   target[3] == 'macos-arm64';
             })
             .toList(growable: false);
