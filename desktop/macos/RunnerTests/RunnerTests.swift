@@ -2125,6 +2125,53 @@ class RunnerTests: XCTestCase {
     ))
   }
 
+  func testOfflineRuntimeWorkerExecutionPreflightFailuresAreSpecificAndFailClosed() {
+    XCTAssertEqual(
+      OfflineRuntimeWorkerProtocol.executionPreflightFailureCode(
+        sandboxEnabled: false,
+        sandboxInherited: true,
+        networkClientEnabled: false,
+        trustedServiceParent: true
+      ),
+      "worker_sandbox_disabled"
+    )
+    XCTAssertEqual(
+      OfflineRuntimeWorkerProtocol.executionPreflightFailureCode(
+        sandboxEnabled: true,
+        sandboxInherited: false,
+        networkClientEnabled: false,
+        trustedServiceParent: true
+      ),
+      "worker_sandbox_inheritance_disabled"
+    )
+    XCTAssertEqual(
+      OfflineRuntimeWorkerProtocol.executionPreflightFailureCode(
+        sandboxEnabled: true,
+        sandboxInherited: true,
+        networkClientEnabled: true,
+        trustedServiceParent: true
+      ),
+      "worker_network_client_enabled"
+    )
+    XCTAssertEqual(
+      OfflineRuntimeWorkerProtocol.executionPreflightFailureCode(
+        sandboxEnabled: true,
+        sandboxInherited: true,
+        networkClientEnabled: false,
+        trustedServiceParent: false
+      ),
+      "worker_service_parent_invalid"
+    )
+    XCTAssertNil(
+      OfflineRuntimeWorkerProtocol.executionPreflightFailureCode(
+        sandboxEnabled: true,
+        sandboxInherited: true,
+        networkClientEnabled: false,
+        trustedServiceParent: true
+      )
+    )
+  }
+
   func testOfflineRuntimeStageStoreCopiesVerifiedWheelsToPrivateWorkerWorkspace() throws {
     let container = try makePrivateOfflineRuntimeStageRoot()
     defer { try? FileManager.default.removeItem(at: container) }
