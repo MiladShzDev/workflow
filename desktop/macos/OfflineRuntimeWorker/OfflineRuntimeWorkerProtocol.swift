@@ -1203,6 +1203,14 @@ enum OfflineRuntimeWorkerProtocol {
     }
   }
 
+  static func workerProcessExitFailureCode(_ status: Int32) -> String {
+    switch status {
+    case 64: return "worker_execution_request_invalid"
+    case 78: return "worker_entitlement_probe_unavailable"
+    default: return "worker_process_nonzero_exit"
+    }
+  }
+
   private static func isSafeErrorCode(_ value: String) -> Bool {
     !value.isEmpty && value.utf8.count <= 64 && value.utf8.allSatisfy { byte in
       (48...57).contains(byte) || (97...122).contains(byte) || byte == 95
