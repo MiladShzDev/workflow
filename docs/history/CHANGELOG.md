@@ -1,3 +1,7 @@
+## 2026-12-07 — Worker Team ID source corrected
+
+The Worker now reads its Team ID from its own running code-signing metadata via `SecCodeCopySelf` and `SecCodeCopySigningInformation`, rather than treating `com.apple.developer.team-identifier` as a required entitlement lookup. The exact Service parent signature requirement and all sandbox/network gates remain intact. Added pure extraction tests for valid, missing, malformed and non-string signing metadata. Commits: Worker `993f9c46aa729376dd7186be033be9e883a7ef48`; protocol `40ef026389ff80db972068a9c0ce5f6ee06e0f69`; tests `49e50959c24f2acb7a009df9ec742d18fefcf98d`. Local macOS validation and live Diffusers retry are pending; no installation success is claimed.
+
 ## 2026-12-07 — Fix Worker stdin EOF handling
 
 A live Diffusers 0.43.0 install failed at `create_environment` with `worker_execution_request_invalid`. The Worker used `FileHandle.read(upToCount:)` but treated nil at EOF as a read failure, discarding request bytes already read from the XPC Service pipe. Added a bounded input collector that preserves accumulated bytes at EOF while rejecting empty/oversized input and read errors. Regression tests cover multi-chunk input followed by EOF, empty input, and oversized input. Commits: protocol `953cc35d70080e7038f5fced7e7a7987ff60b8d8`; Worker `60164db240bee1c4fc4f6201d663186337c40e19`; tests `df2b2098c2bb77a371367a45ceea771595302e11`; XPC docs `7ef8e2fbfb5e938aed5c13d91d6dc8c5ba233a6d`. Latest macOS build/RunnerTests and live install retry are pending.
