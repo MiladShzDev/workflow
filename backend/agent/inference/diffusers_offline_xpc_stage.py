@@ -2092,8 +2092,15 @@ class DiffusersOfflineXPCStageClient:
         try:
             payload = json.loads(result.stdout.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-            reason = "empty" if not result.stdout.strip() else "json"
-            raise invalid(reason) from exc
+            raw = result.stdout
+            if not raw.strip():
+                raise invalid("empty") from exc
+            kind = (
+                "utf8" if isinstance(exc, UnicodeDecodeError)
+                else "extra" if exc.msg.startswith("Extra data") else "expecting"
+            )
+            # Only the byte length and first byte (hex) are exposed, never content.
+            raise invalid(f"json_{kind}_len{len(raw)}_b{raw[0]:02x}") from exc
         if not isinstance(payload, dict) or set(payload) != {"schema_version", "stage_id", "status"}:
             raise invalid("shape")
         if type(payload.get("schema_version")) is not int or payload.get("schema_version") != 1:
