@@ -53,7 +53,7 @@ def _matches_release_asset(repository: str, target: tuple[str, str], name: objec
         return (
             target == ("darwin", "arm64")
             and re.fullmatch(
-                r"sd-[A-Za-z0-9._-]+-bin-Darwin-macOS-[0-9.]+-arm64\\.zip",
+                r"sd-[A-Za-z0-9._-]+-bin-Darwin-macOS-[0-9.]+-arm64\.zip",
                 name,
             ) is not None
         )
