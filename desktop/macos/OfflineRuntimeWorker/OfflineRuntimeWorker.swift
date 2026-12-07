@@ -28,15 +28,23 @@ enum OfflineRuntimeWorker {
   }
 
   private static func signingTeamIdentifier() -> String? {
-    var code: SecCode?
-    guard SecCodeCopySelf(SecCSFlags(), &code) == errSecSuccess,
-          let code else {
+    guard let executableURL = Bundle.main.executableURL else {
+      return nil
+    }
+
+    var staticCode: SecStaticCode?
+    guard SecStaticCodeCreateWithPath(
+      executableURL as CFURL,
+      SecCSFlags(),
+      &staticCode
+    ) == errSecSuccess,
+    let staticCode else {
       return nil
     }
 
     var signingInformation: CFDictionary?
     guard SecCodeCopySigningInformation(
-      code,
+      staticCode,
       SecCSFlags(rawValue: kSecCSSigningInformation),
       &signingInformation
     ) == errSecSuccess,
