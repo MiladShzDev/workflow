@@ -458,6 +458,40 @@ class DirectUpstreamRuntimeConsentIdentityTests(unittest.TestCase):
         )
         self.assertFalse(reviewed.identity.to_document().get("publisher_identity_verified", False))
 
+    def test_stable_diffusion_cpp_release_identity_is_asset_bound_and_approval_ready(self):
+        from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
+        from agent.inference.runtime_upstream_candidate import (
+            OfficialRuntimeReleaseReview,
+        )
+
+        asset = OfficialReleaseAsset(
+            repository="leejet/stable-diffusion.cpp",
+            tag_name="b5000",
+            release_url="https://github.com/leejet/stable-diffusion.cpp/releases/tag/b5000",
+            name="sd-master-1-bin-Darwin-macOS-27.0-arm64.zip",
+            download_url=(
+                "https://github.com/leejet/stable-diffusion.cpp/releases/download/"
+                "b5000/sd-master-1-bin-Darwin-macOS-27.0-arm64.zip"
+            ),
+            size_bytes=4096,
+            publisher_sha256=None,
+            target_os="darwin",
+            target_architecture="arm64",
+        )
+        reviewed = RuntimeConsentReview.from_stable_diffusion_cpp_release_review(
+            OfficialRuntimeReleaseReview(asset)
+        )
+        self.assertTrue(reviewed.approval_ready)
+        self.assertEqual(reviewed.identity.source_kind, "direct_upstream_release")
+        self.assertEqual(reviewed.identity.runtime_id, "stable-diffusion.cpp")
+        self.assertIsNone(reviewed.identity.manifest_sequence)
+        self.assertIsNone(reviewed.identity.manifest_sha256)
+        self.assertEqual(
+            reviewed.identity.to_document()["release_repository"],
+            "leejet/stable-diffusion.cpp",
+        )
+        self.assertFalse(reviewed.identity.to_document().get("publisher_identity_verified", False))
+
     def test_llama_cpp_release_approval_round_trips_exact_asset_identity(self):
         from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
         from agent.inference.runtime_upstream_candidate import (
