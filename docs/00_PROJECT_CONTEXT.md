@@ -1,3 +1,7 @@
+## 2026-12-07 — Diffusers Direct PyPI install now uses local Backend Python
+
+The primary macOS Direct Upstream PyPI Diffusers install path no longer uses the XPC Worker or its sandbox/network-denial readiness gate. Backend downloads and byte-verifies the exact approved PyPI wheelhouse, then creates the managed venv and runs pip/import/MPS checks with its own sys.executable. Existing one-time consent, candidate revalidation, private staging, process timeout/cancellation, pip check, exact package versions, atomic inactive Registry publication and separate activation lifecycle remain. The offline ZIP-bundle source is separate. Local Backend/Flutter validation and a live installation retry are pending; no install PASS is claimed.
+
 ## 2026-12-07 — Worker request stdin EOF regression
 
 Diffusers 0.43.0 live installation progressed to `create_environment` but failed with `worker_execution_request_invalid`. Source review identified a Worker stdin bug: EOF from `FileHandle.read(upToCount:)` was handled as a read error, causing already-read request bytes to be discarded. A bounded collector now treats nil/empty as EOF, returns accumulated bytes for protocol decoding, and rejects empty, oversized, or errored input. Added regression tests for multi-chunk EOF, empty input and oversized input. Source/test commits: `953cc35d70080e7038f5fced7e7a7987ff60b8d8`, `60164db240bee1c4fc4f6201d663186337c40e19`, `df2b2098c2bb77a371367a45ceea771595302e11`. Latest macOS validation and live install retry are pending; no install success is claimed.
