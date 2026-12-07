@@ -5,9 +5,9 @@ Developer-reported live install result: `OFFLINE_RUNTIME_XPC_WORKER_CREATE_ENVIR
 Repository source tracing established:
 - The Backend retains the failing Worker command stage (`create_environment`) and fixed Service failure code.
 - `OfflineRuntimeService.runWorkerCommand` maps a non-zero exit of the embedded Worker executable to `worker_process_nonzero_exit`.
-- `OfflineRuntimeWorker.executeRequest` previously returned nil when its combined preflight guard rejected effective sandbox/inheritance/network entitlements, trusted Service-parent validation, or request read/decode; the Worker entrypoint then exited nonzero, hiding which guard failed.
+- `OfflineRuntimeWorker.executeRequest` has a combined preflight/input guard that returns nil for rejected effective sandbox/inheritance/network entitlements, trusted Service-parent validation, or request read/decode; the Worker entrypoint then exits nonzero. The reported code does not prove which branch occurred; it establishes an observability gap, not the precise runtime cause.
 
-Source correction now decodes a bounded valid request before checking those preflight conditions and emits a request-bound fixed failure code for each rejected security condition. Invalid/unreadable requests remain fail-closed. Added a deterministic RunnerTests classifier regression.
+Source correction now decodes a bounded valid request before checking the security preflight conditions and emits a request-bound fixed failure code for each rejected security condition. Invalid/unreadable requests remain fail-closed. Added a deterministic RunnerTests classifier regression. Commits: `47e70924dea30273c949239919ae93a2b556796e`, `89debab9a6e7e8acbe7ba606144975714340f6f5`, `9233da5067f2acc4650bdcb20d7b91497f1a9a15`.
 
 Validation:
 - Command: not run in this environment (macOS Xcode build/XCTest required).
