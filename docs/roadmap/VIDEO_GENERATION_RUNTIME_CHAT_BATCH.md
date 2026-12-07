@@ -211,7 +211,7 @@ This closes only the immutable upstream source-selection subtask for ComfyUI. It
 ### VG-01.0/VG-01.1 outstanding evidence
 
 - Developer-local host facts received 2026-11-29: MacBook Air Mac16,12, Apple M4 (10-core), 16 GB unified memory, macOS 27.2.1, arm64, Metal 4, Python 3.14.6; PyTorch is not installed in the active project .venv, so MPS/CUDA availability has not been measured.
-- ComfyUI source baseline is now pinned to v0.46.4 / `4fcb66254e833ef1f22a81f8bcdd033b57579618`; its complete macOS arm64/CPython 3.14 wheel closure, exact PyTorch build, native-extension behavior, license/SBOM, resource fit and publisher-provenance review remain open. Diffusers and stable-diffusion.cpp candidate-specific audits also remain open.
+- ComfyUI source baseline is now pinned to v0.46.4 / `4fcb66254e833ef1f22a81f8bcdd033b57579618`; its complete macOS arm64/CPython 3.14 wheel closure, exact PyTorch build, native-extension behavior, license/SBOM, resource fit and publisher-provenance review remain open. The stable-diffusion.cpp release/installer audit is implemented for macOS arm64 CPU-target installation; model-specific compatibility, actual Metal execution, adapter and model-artifact audits remain open.
 - Production trust/replay/release configuration must be checked against each proposed candidate source before any install flow is enabled.
 - No VG-01 implementation tests or runtime smoke are claimed by this source-review note.
 
