@@ -275,6 +275,83 @@ void main() {
     );
 
     test(
+      'accepts stable-diffusion.cpp official release review without signed manifest identity',
+      () async {
+        await _initializeLocalBackendAuthForTest();
+        const releaseTag = 'master-1202-825c96f';
+        const repository = 'leejet/stable-diffusion.cpp';
+        const assetName = 'sd-master-825c96f-bin-Darwin-macOS-27.0-arm64.zip';
+        final assetUrl =
+            'https://github.com/$repository/releases/download/$releaseTag/$assetName';
+        final releaseCandidate = <String, dynamic>{
+          'review_id': 'f' * 32,
+          'source_kind': 'direct_upstream_release',
+          'upstream_source': 'https://github.com/$repository',
+          'release_repository': repository,
+          'release_tag': releaseTag,
+          'asset_name': assetName,
+          'asset_url': assetUrl,
+          'asset_size_bytes': 48 * 1024 * 1024,
+          'publisher_sha256': null,
+          'manifest_sequence': null,
+          'manifest_sha256': null,
+          'candidate_fingerprint': 'e' * 64,
+          'runtime_id': 'stable-diffusion.cpp',
+          'version': releaseTag,
+          'target': ['darwin', 'arm64', 'metal', 'macos-arm64'],
+          'package_size_bytes': 48 * 1024 * 1024,
+          'package_sha256': null,
+          'artifact_url': assetUrl,
+          'package_artifacts': <dynamic>[],
+          'license_id': 'MIT',
+          'source_url': 'https://github.com/$repository/releases/tag/$releaseTag',
+          'source_revision': releaseTag,
+          'provenance_url': 'https://github.com/$repository/releases/tag/$releaseTag',
+          'dependency_ids': <String>[],
+          'is_update': false,
+          'expires_at': '2026-12-07T12:15:00+00:00',
+          'is_prerelease': false,
+          'review_metadata_complete': false,
+          'installable': true,
+          'trust_status': 'upstream_release_metadata_only',
+          'publisher_identity_verified': false,
+          'signed_candidate_bound': false,
+          'installation_status': 'not_installed',
+          'download_started': false,
+          'activation_started': false,
+        };
+        final client = MockClient((request) async {
+          expect(request.method, 'POST');
+          expect(
+            request.url.queryParameters,
+            {'runtime_id': 'stable-diffusion.cpp'},
+          );
+          return http.Response(
+            jsonEncode({
+              'consent_required': true,
+              'download_started': false,
+              'install_started': false,
+              'candidates': [releaseCandidate],
+            }),
+            200,
+          );
+        });
+
+        final result = await NativeInferenceService.reviewRuntimeCandidates(
+          runtimeId: 'stable-diffusion.cpp',
+          client: client,
+        );
+        expect(result, hasLength(1));
+        expect(result.single['runtime_id'], 'stable-diffusion.cpp');
+        expect(result.single['source_kind'], 'direct_upstream_release');
+        expect(result.single['manifest_sha256'], isNull);
+        expect(result.single['asset_name'], assetName);
+        expect(result.single['installable'], isTrue);
+        expect(result.single['package_sha256'], isNull);
+      },
+    );
+
+    test(
       'accepts direct PyPI wheelhouse review without fabricating manifest identity',
       () async {
         await _initializeLocalBackendAuthForTest();
