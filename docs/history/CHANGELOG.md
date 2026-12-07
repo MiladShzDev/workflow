@@ -1,3 +1,13 @@
+## 2026-12-07 — Diffusers Direct PyPI installation moved to local Backend
+
+- Removed the XPC Worker capability probe and XPC wheel-transfer/command/output-collection path from the primary Direct Upstream PyPI Diffusers installation.
+- Backend now invokes the existing managed Diffusers wheelhouse installer with its own CPython interpreter after acquiring and byte-verifying the exact PyPI wheel closure.
+- Renamed the consent readiness signal from XPC-specific readiness to backend_readiness_code and synchronized the API, Desktop validation and UI copy.
+- Retained one-time consent, candidate revalidation, wheel SHA-256/size checks, offline pip install from the verified wheelhouse, pip check, exact package versions, Diffusers/CogVideoX/MPS checks, process timeout/cancellation, private staging and atomic inactive Registry publication.
+- The accepted trade-off is removal of the XPC Worker's sandbox/network-denial boundary for this Direct PyPI path. The separate offline ZIP-bundle route remains unchanged.
+
+Source commits: 70a1441c, a2259795, 454fc4d0, 4b4c4018, c100a2b2, daf67e4c, 4092a593, bb8337ae, 02b54e1e, a3c9efff, b6e8f3dc. Local validation and a live installation retry are pending; no install success is claimed.
+
 ## 2026-12-07 — Correct Worker signing metadata API usage
 
 Fixed a Swift compile-time type mismatch in Worker signing metadata retrieval. The Worker now creates a `SecStaticCode` for its own executable URL with `SecStaticCodeCreateWithPath` before calling `SecCodeCopySigningInformation`. Commit: `3291bf388e9f768480c46c7b1c6c89abdb2be59c`. Rebuild and live Diffusers retry are pending.
