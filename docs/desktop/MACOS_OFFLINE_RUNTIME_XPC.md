@@ -1,3 +1,9 @@
+## 2026-12-07 — Fix Worker stdin EOF handling (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+A live Diffusers 0.43.0 install reached `create_environment` and reported `worker_execution_request_invalid`. Source inspection identified a deterministic EOF-handling defect: `FileHandle.read(upToCount:)` returns nil at EOF, but the Worker input reader treated nil as an immediate read failure, discarding bytes already received from the Service pipe. The Worker now uses a bounded collector that treats nil/empty data as EOF, preserves the accumulated request bytes, rejects empty/oversized input, and still fails closed on read errors. Added regression tests for multi-chunk input followed by EOF, empty input, and oversized input.
+
+No protocol validation or security boundary was relaxed. macOS RunnerTests and a live Diffusers retry remain pending.
+
 ## 2026-12-07 — Preserve fixed Worker process exit categories (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 A live Diffusers 0.43.0 install failed during `create_environment` with `worker_process_nonzero_exit`. The Worker entrypoint has two explicit non-zero exits relevant to this fixed invocation: status 64 when its bounded execution request cannot be read/decoded (or the invocation is unsupported), and status 78 when the Security task/entitlement probe is unavailable. The Service previously discarded the exit status and stderr, collapsing both into one generic code.
