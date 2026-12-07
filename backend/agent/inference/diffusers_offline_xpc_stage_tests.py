@@ -750,5 +750,85 @@ exit 64
                 timeout_seconds=60,
             )
 
+
+    def test_execute_command_preserves_safe_xpc_transport_diagnostic(self) -> None:
+        from subprocess import CompletedProcess
+        from unittest.mock import patch
+
+        request = {
+            "schema_version": 1,
+            "request_id": "a" * 32,
+            "command": "install_wheels",
+            "stage_id": "b" * 32,
+            "bundle_fingerprint": "c" * 64,
+            "timeout_seconds": 60,
+            "wheels": [{
+                "filename": self.wheel.name,
+                "size_bytes": len(b"offline wheel payload"),
+                "sha256": hashlib.sha256(b"offline wheel payload").hexdigest(),
+            }],
+        }
+        request_data = json.dumps(
+            request, sort_keys=True, separators=(",", ":")
+        ).encode("ascii")
+        completed = CompletedProcess(
+            args=["offline-runtime-helper"],
+            returncode=67,
+            stdout=b"",
+            stderr=b"xpc_stage_transfer_failed\\n",
+        )
+        client = self._client()
+        with (
+            patch.object(client, "_validate_helper"),
+            patch.object(client, "_invoke_helper", return_value=completed),
+            self.assertRaisesRegex(
+                OfflineRuntimeXPCStageError,
+                "offline_runtime_xpc_worker_stage_transfer_failed",
+            ),
+        ):
+            client.execute_command(
+                request_data,
+                stage_id=request["stage_id"],
+                timeout_seconds=60,
+            )
+
+    def test_execute_command_does_not_expose_untrusted_helper_stderr(self) -> None:
+        from subprocess import CompletedProcess
+        from unittest.mock import patch
+
+        request = {
+            "schema_version": 1,
+            "request_id": "a" * 32,
+            "command": "create_environment",
+            "stage_id": "b" * 32,
+            "bundle_fingerprint": "c" * 64,
+            "timeout_seconds": 60,
+            "wheels": [],
+        }
+        request_data = json.dumps(
+            request, sort_keys=True, separators=(",", ":")
+        ).encode("ascii")
+        completed = CompletedProcess(
+            args=["offline-runtime-helper"],
+            returncode=67,
+            stdout=b"",
+            stderr=b"/Users/private/secret/path\\n",
+        )
+        client = self._client()
+        with (
+            patch.object(client, "_validate_helper"),
+            patch.object(client, "_invoke_helper", return_value=completed),
+            self.assertRaisesRegex(
+                OfflineRuntimeXPCStageError,
+                "offline_runtime_xpc_worker_command_transport_failed",
+            ) as raised,
+        ):
+            client.execute_command(
+                request_data,
+                stage_id=request["stage_id"],
+                timeout_seconds=60,
+            )
+        self.assertNotIn("/Users/private/secret/path", str(raised.exception))
+
 if __name__ == "__main__":
     unittest.main()
