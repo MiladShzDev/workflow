@@ -4,6 +4,10 @@ Source implementation committed; local validation pending. The Bundled inference
 
 Trust is upstream release metadata only. GitHub publisher SHA-256 is checked when supplied; a local SHA-256 alone is not publisher authentication. Engine installation does not download model weights or establish model compatibility, activation, readiness, or a working video inference adapter. Those remain separate roadmap work.
 
+Source implementation commits: 71dcb49d, ca3c188e, 5f30d40f, 4f21e419, c5dab1d5, 03808fe1, 3a027941, 85ad1435, aa2177bf, f0f6813b, 1ffcd18d, 484535d8, 556e0d83, 6d706934, 60df4bc1, b813655b.
+Regression commits: b47c4858, 5180a01c, 08be286a, 914dca85, 64d05654, 91da4e71, 392cff8d, c297e6c1, a5a70894, 98b3bb26, 270910e1, 5a4577bf.
+Documentation/validation commits: 9618b318, a2749f7f, c285a47c, 0118afe5, b71c09e2, 55c1429e, be84b94a, 5a08f6a9, c79db43d, 90eccd48, 10c6fa60, dc6361d4, a0bb30dc. Local validation remains pending.
+
 ## 2026-12-07 — Diffusers Direct PyPI moved to local Backend execution
 
 The primary macOS Direct Upstream PyPI Diffusers install path now invokes RuntimeManifestV2Installer.install_diffusers_wheelhouse() directly. The XPC Worker, Runner relay, App Group transfer and Worker sandbox/network capability probe are removed from this source path. Backend uses its own sys.executable to create the managed venv and install the exact previously downloaded and SHA-256-verified wheelhouse; pip check, exact versions, Diffusers/CogVideoX imports and MPS checks remain. One-time consent, re-resolution, cancellation, process timeouts, private staging and atomic inactive Registry publication remain. The accepted trade-off is that package installation no longer runs under the XPC Worker sandbox/network-denial boundary. The separate offline ZIP-bundle path is unchanged. Source/test commits: 70a1441c, a2259795, 454fc4d0, c100a2b2, daf67e4c, 4092a593, bb8337ae, 02b54e1e, a3c9efff, b6e8f3dc, 4b4c4018, 80f18b0d, 873d8d5f. Local validation and a live macOS install are pending; no success is claimed.
