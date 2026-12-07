@@ -2082,19 +2082,26 @@ class DiffusersOfflineXPCStageClient:
     ) -> None:
         if result.returncode != 0:
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_rejected")
+
+        def invalid(reason: str) -> OfflineRuntimeXPCStageError:
+            # Fixed, non-sensitive diagnostic suffix: step (verified/discarded) + reason.
+            return OfflineRuntimeXPCStageError(
+                f"offline_runtime_xpc_helper_invalid_response_{expected_status}_{reason}"
+            )
+
         try:
             payload = json.loads(result.stdout.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_invalid_response") from exc
-        if (
-            not isinstance(payload, dict)
-            or set(payload) != {"schema_version", "stage_id", "status"}
-            or type(payload.get("schema_version")) is not int
-            or payload.get("schema_version") != 1
-            or payload.get("stage_id") != stage_id
-            or payload.get("status") != expected_status
-        ):
-            raise OfflineRuntimeXPCStageError("offline_runtime_xpc_helper_invalid_response")
+            reason = "empty" if not result.stdout.strip() else "json"
+            raise invalid(reason) from exc
+        if not isinstance(payload, dict) or set(payload) != {"schema_version", "stage_id", "status"}:
+            raise invalid("shape")
+        if type(payload.get("schema_version")) is not int or payload.get("schema_version") != 1:
+            raise invalid("schema")
+        if payload.get("stage_id") != stage_id:
+            raise invalid("stage")
+        if payload.get("status") != expected_status:
+            raise invalid("status")
 
     @staticmethod
     def _remove_source_stage_at(transfer_fd: int, stage_id: str) -> None:
