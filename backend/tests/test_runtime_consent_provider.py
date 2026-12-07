@@ -1364,7 +1364,7 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
             root = Path(temporary)
             download_root = root / "upstream-downloads"
             download_root.mkdir(mode=0o700)
-            artifact = download_root / "archive.tar.gz"
+            artifact = download_root / "release.zip"
             artifact.write_bytes(b"downloaded archive")
             profile = object()
             target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
