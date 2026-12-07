@@ -16,10 +16,24 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
         self.addAsyncCleanup(client.aclose)
         service = RuntimeDiscoveryService(client=client)
         result = await service.search()
-        self.assertEqual(len(result.results), 30)
+        self.assertEqual(len(result.results), 31)
         self.assertTrue(all(item["source_verified"] for item in result.results))
-        self.assertTrue(next(item for item in result.results if item["repository"] == "ggml-org/llama.cpp")["acquisition_supported"])
-        self.assertTrue(all(item["acquisition_supported"] is False for item in result.results if item["repository"] != "ggml-org/llama.cpp"))
+        acquisition_repositories = {
+            item["repository"]
+            for item in result.results
+            if item["acquisition_supported"]
+        }
+        self.assertEqual(
+            acquisition_repositories,
+            {"ggml-org/llama.cpp", "leejet/stable-diffusion.cpp"},
+        )
+        stable_diffusion = next(
+            item for item in result.results
+            if item["repository"] == "leejet/stable-diffusion.cpp"
+        )
+        self.assertEqual(stable_diffusion["vendor"], "leejet")
+        self.assertTrue(stable_diffusion["source_verified"])
+        self.assertFalse(stable_diffusion["installable"])
         self.assertTrue(all(item["installable"] is False for item in result.results))
         self.assertTrue(all(
             item["verification_basis"] == "exact_official_repository_allowlist"
@@ -27,7 +41,7 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
         ))
         self.assertNotIn("homebrew_formulae", result.source_status)
         self.assertTrue(all(item["source"] == "github" for item in result.results))
-        self.assertEqual(len({item["repository"] for item in result.results}), 30)
+        self.assertEqual(len({item["repository"] for item in result.results}), 31)
 
     async def test_query_combines_official_projects_and_unverified_github_results(self):
         def handler(request: httpx.Request):
@@ -145,6 +159,73 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
         result = await RuntimeDiscoveryService(client=client).latest_release("ollama/ollama")
         self.assertEqual(result["source_status"], "no_stable_release")
         self.assertIsNone(result["release"])
+
+    async def test_stable_diffusion_cpp_is_exact_official_acquisition_source(self):
+        def handler(request: httpx.Request):
+            self.assertEqual(
+                request.url.path,
+                "/repos/leejet/stable-diffusion.cpp/releases/latest",
+            )
+            return httpx.Response(200, json={
+                "tag_name": "master-825c96f",
+                "html_url": (
+                    "https://github.com/leejet/stable-diffusion.cpp/"
+                    "releases/tag/master-825c96f"
+                ),
+                "draft": False,
+                "prerelease": False,
+                "assets": [{
+                    "name": "sd-master-825c96f-bin-Darwin-macOS-27.0-arm64.zip",
+                    "browser_download_url": (
+                        "https://github.com/leejet/stable-diffusion.cpp/releases/"
+                        "download/master-825c96f/"
+                        "sd-master-825c96f-bin-Darwin-macOS-27.0-arm64.zip"
+                    ),
+                    "size": 12345,
+                    "digest": "sha256:" + "a" * 64,
+                }],
+            })
+
+        client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        self.addAsyncCleanup(client.aclose)
+        from agent.inference.runtime_upstream_acquisition import (
+            OfficialGitHubRuntimeAcquirer,
+        )
+
+        asset = await OfficialGitHubRuntimeAcquirer(
+            client=client
+        ).resolve_latest(
+            "leejet/stable-diffusion.cpp",
+            os_name="darwin",
+            architecture="arm64",
+        )
+        self.assertEqual(asset.repository, "leejet/stable-diffusion.cpp")
+        self.assertEqual(asset.target_os, "darwin")
+        self.assertEqual(asset.target_architecture, "arm64")
+        self.assertEqual(asset.publisher_sha256, "a" * 64)
+
+    async def test_release_acquirer_rejects_non_allowlisted_fork_before_network(self):
+        def handler(request: httpx.Request):
+            raise AssertionError(f"Unexpected request: {request.url}")
+
+        client = httpx.AsyncClient(transport=httpx.MockTransport(handler))
+        self.addAsyncCleanup(client.aclose)
+        from agent.inference.runtime_upstream_acquisition import (
+            OfficialGitHubRuntimeAcquirer,
+            RuntimeUpstreamAcquisitionError,
+        )
+
+        with self.assertRaisesRegex(
+            RuntimeUpstreamAcquisitionError,
+            "runtime_upstream_repository_not_allowlisted",
+        ):
+            await OfficialGitHubRuntimeAcquirer(
+                client=client
+            ).resolve_latest(
+                "community/stable-diffusion.cpp",
+                os_name="darwin",
+                architecture="arm64",
+            )
 
 if __name__ == "__main__":
     unittest.main()
