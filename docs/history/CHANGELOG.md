@@ -1,3 +1,7 @@
+## 2026-12-07 — macOS RunnerTests passed for XPC Worker diagnostics
+
+Developer reported that the macOS `RunnerTests` suite passed with `TEST SUCCEEDED`, including the request-bound Worker execution failure-response test. The result validates the Runner test target only; a rebuilt app and live Diffusers 0.43.0 installation have not yet been verified. Next step is to retry installation with the newly built app and inspect the structured failure code if needed.
+
 ## 2026-12-07 — Preserve structured XPC Worker execution failure reasons
 
 The Diffusers live install returned `OFFLINE_RUNTIME_XPC_WORKER_EXECUTE_INVALID_RESPONSE`. Source inspection showed the XPC client emits this when the service reply is nil or fails the request-bound execution-response decoder; the Service previously returned nil for multiple distinct causes. The Service now returns protocol-v1 failed responses with fixed codes for Worker disabled/not ready, staging unavailable, workspace setup/finalization, signature validation, process launch/input, timeout, abnormal termination, nonzero exit and invalid Worker response. Added a protocol regression proving a failed response with a safe code is accepted only when bound to the request. No execution or security policy was relaxed. Swift build/XCTest and a new live Diffusers install are pending.
