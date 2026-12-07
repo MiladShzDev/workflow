@@ -2125,6 +2125,35 @@ class RunnerTests: XCTestCase {
     ))
   }
 
+  func testOfflineRuntimeWorkerInputReaderAcceptsEOFAfterCompletePayload() {
+    let first = Data("{\"schema_version\":1,".utf8)
+    let second = Data("\"command\":\"create_environment\"}".utf8)
+    var chunks: [Data?] = [first, second, nil]
+    let result = OfflineRuntimeWorkerProtocol.collectBoundedRequestInput {
+      chunks.removeFirst()
+    }
+    XCTAssertEqual(result, first + second)
+  }
+
+  func testOfflineRuntimeWorkerInputReaderRejectsEmptyAndOversizedInput() {
+    var emptyChunks: [Data?] = [nil]
+    XCTAssertNil(
+      OfflineRuntimeWorkerProtocol.collectBoundedRequestInput {
+        emptyChunks.removeFirst()
+      }
+    )
+
+    var oversizedChunks: [Data?] = [
+      Data(repeating: 0x41, count: OfflineRuntimeWorkerProtocol.maximumRequestBytes + 1),
+      nil,
+    ]
+    XCTAssertNil(
+      OfflineRuntimeWorkerProtocol.collectBoundedRequestInput {
+        oversizedChunks.removeFirst()
+      }
+    )
+  }
+
   func testOfflineRuntimeWorkerProcessExitCodesMapToSafeFailureCategories() {
     XCTAssertEqual(
       OfflineRuntimeWorkerProtocol.workerProcessExitFailureCode(64),
