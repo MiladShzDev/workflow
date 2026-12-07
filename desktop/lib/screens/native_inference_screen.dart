@@ -836,9 +836,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _runtimeConsentMessage = candidates.length == 1
             ? candidates.single['installable'] == true
                   ? 'The exact official PyPI wheelhouse for this Mac is ready for review; every wheel digest is bound to it. Selecting Install is the one-time consent to download and install it offline. The Runtime remains inactive after installation.'
-                  : 'The Diffusers wheelhouse was reviewed, but Install is locked until the macOS Worker is ready (readiness: ${candidates.single['xpc_readiness_code']}).'
+                  : 'The Diffusers wheelhouse was reviewed, but the local Backend Python environment is unavailable (readiness: ${candidates.single['backend_readiness_code']}).'
             : candidates.isEmpty
-            ? 'No installable Diffusers wheelhouse is available for this Mac. It requires Apple Silicon macOS 15 or newer and the bundled CPython 3.14; no download can start without an exact reviewed candidate.'
+            ? 'No installable Diffusers wheelhouse is available for this Mac. It requires Apple Silicon macOS 15 or newer and Backend CPython 3.14; no download can start without an exact reviewed candidate.'
             : 'More than one Diffusers candidate matched this host. The operation is withheld until the selection is unambiguous.';
       });
     } catch (exception) {
