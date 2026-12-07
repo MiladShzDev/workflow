@@ -608,11 +608,23 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Set<String> _standaloneReviewRuntimeIds() {
     final system = status?['system'];
-    if (system is! Map ||
-        !supportsDiffusersStandaloneReviewTarget(system['runtime_target'])) {
-      return const {};
-    }
-    return const {'diffusers', 'stable-diffusion.cpp'};
+    if (system is! Map) return const {};
+    final target = system['runtime_target'];
+    final isMacArm64Metal = target is Map
+        ? target['os_name'] == 'darwin' &&
+            target['architecture'] == 'arm64' &&
+            target['backend'] == 'metal' &&
+            target['abi'] == 'macos-arm64'
+        : target is List &&
+            target.length == 4 &&
+            target[0] == 'darwin' &&
+            target[1] == 'arm64' &&
+            target[2] == 'metal' &&
+            target[3] == 'macos-arm64';
+    return {
+      if (supportsDiffusersStandaloneReviewTarget(target)) 'diffusers',
+      if (isMacArm64Metal) 'stable-diffusion.cpp',
+    };
   }
 
   Future<void> _reviewRuntimeCandidates({String? runtimeId}) async {
