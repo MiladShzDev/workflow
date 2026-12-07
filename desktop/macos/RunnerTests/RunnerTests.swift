@@ -2125,6 +2125,25 @@ class RunnerTests: XCTestCase {
     ))
   }
 
+  func testOfflineRuntimeWorkerProcessExitCodesMapToSafeFailureCategories() {
+    XCTAssertEqual(
+      OfflineRuntimeWorkerProtocol.workerProcessExitFailureCode(64),
+      "worker_execution_request_invalid"
+    )
+    XCTAssertEqual(
+      OfflineRuntimeWorkerProtocol.workerProcessExitFailureCode(78),
+      "worker_entitlement_probe_unavailable"
+    )
+    XCTAssertEqual(
+      OfflineRuntimeWorkerProtocol.workerProcessExitFailureCode(1),
+      "worker_process_nonzero_exit"
+    )
+    XCTAssertEqual(
+      OfflineRuntimeWorkerProtocol.workerProcessExitFailureCode(255),
+      "worker_process_nonzero_exit"
+    )
+  }
+
   func testOfflineRuntimeWorkerExecutionPreflightFailuresAreSpecificAndFailClosed() {
     XCTAssertEqual(
       OfflineRuntimeWorkerProtocol.executionPreflightFailureCode(
