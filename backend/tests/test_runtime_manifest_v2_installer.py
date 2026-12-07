@@ -914,6 +914,140 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
         self.assertFalse(self.runtime_root.exists())
 
+    def _stable_diffusion_cpp_release_fixture(self, *, publisher_digest=True):
+        import struct
+
+        from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
+        from agent.inference.runtime_upstream_candidate import (
+            OfficialRuntimeReleaseReview,
+        )
+
+        archive_path = Path(self.temp.name) / "stable-diffusion-cpp-release.zip"
+        payload = b"\xcf\xfa\xed\xfe" + struct.pack("<I", 0x0100000C) + b"\x00" * 24
+        with ZipFile(archive_path, "w") as output:
+            item = ZipInfo("bin/sd-cli")
+            item.external_attr = (stat.S_IFREG | 0o755) << 16
+            output.writestr(item, payload)
+        digest = hashlib.sha256(archive_path.read_bytes()).hexdigest()
+        asset = OfficialReleaseAsset(
+            repository="leejet/stable-diffusion.cpp",
+            tag_name="master-1202-825c96f",
+            release_url=(
+                "https://github.com/leejet/stable-diffusion.cpp/releases/tag/"
+                "master-1202-825c96f"
+            ),
+            name="sd-master-825c96f-bin-Darwin-macOS-27.0-arm64.zip",
+            download_url=(
+                "https://github.com/leejet/stable-diffusion.cpp/releases/download/"
+                "master-1202-825c96f/"
+                "sd-master-825c96f-bin-Darwin-macOS-27.0-arm64.zip"
+            ),
+            size_bytes=archive_path.stat().st_size,
+            publisher_sha256=digest if publisher_digest else None,
+            target_os="darwin",
+            target_architecture="arm64",
+        )
+        result = {
+            "repository": asset.repository,
+            "version": asset.tag_name,
+            "asset_name": asset.name,
+            "path": str(archive_path),
+            "size_bytes": asset.size_bytes,
+            "sha256": digest,
+            "publisher_digest_status": "verified" if publisher_digest else "not_provided",
+            "source_url": asset.release_url,
+            "download_url": asset.download_url,
+            "target": {"os": "darwin", "architecture": "arm64"},
+        }
+        return OfficialRuntimeReleaseReview(asset), asset, result
+
+    def test_stable_diffusion_cpp_release_archive_installs_inactive_and_registers_provenance(self):
+        from agent.inference.system_profiler import SystemProfiler
+
+        review, asset, download_result = self._stable_diffusion_cpp_release_fixture()
+        with (
+            patch("sys.platform", "darwin"),
+            patch("platform.machine", return_value="arm64"),
+            patch.object(SystemProfiler, "_metal_support", return_value=True),
+        ):
+            records = self.installer.install_stable_diffusion_cpp_release(
+                review=review,
+                asset=asset,
+                download_result=download_result,
+            )
+
+        self.assertEqual(len(records), 1)
+        record = records[0]
+        self.assertEqual(record.runtime_id, "stable-diffusion.cpp")
+        self.assertEqual(record.source_kind, "direct_upstream_release")
+        self.assertEqual(record.release_repository, "leejet/stable-diffusion.cpp")
+        self.assertEqual(record.release_tag, "master-1202-825c96f")
+        self.assertEqual(record.asset_sha256, download_result["sha256"])
+        self.assertEqual(record.publisher_digest_status, "verified")
+        self.assertEqual(record.entrypoint, "bin/sd-cli")
+        self.assertFalse(record.active)
+        self.assertTrue(
+            (self.runtime_root / record.package_directory / record.entrypoint).is_file()
+        )
+        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [record])
+
+    def test_stable_diffusion_cpp_installer_preserves_safe_archive_rejection_code(self):
+        from agent.inference.stable_diffusion_cpp_archive import (
+            StableDiffusionCppArchiveError,
+        )
+        from agent.inference.system_profiler import SystemProfiler
+
+        review, asset, download_result = self._stable_diffusion_cpp_release_fixture()
+        with (
+            patch("sys.platform", "darwin"),
+            patch("platform.machine", return_value="arm64"),
+            patch.object(SystemProfiler, "_metal_support", return_value=True),
+            patch(
+                "agent.inference.stable_diffusion_cpp_archive.extract_stable_diffusion_cpp_archive",
+                side_effect=StableDiffusionCppArchiveError(
+                    "stable_diffusion_cpp_archive_link_or_special_file_rejected"
+                ),
+            ),
+            self.assertRaisesRegex(
+                RuntimeV2InstallError,
+                "stable_diffusion_cpp_archive_link_or_special_file_rejected",
+            ),
+        ):
+            self.installer.install_stable_diffusion_cpp_release(
+                review=review,
+                asset=asset,
+                download_result=download_result,
+            )
+
+        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
+        published = (
+            list(self.runtime_root.glob("stable-diffusion.cpp-*"))
+            if self.runtime_root.exists()
+            else []
+        )
+        self.assertEqual(published, [])
+
+    def test_stable_diffusion_cpp_release_installer_rejects_archive_digest_drift(self):
+        from agent.inference.system_profiler import SystemProfiler
+
+        review, asset, download_result = self._stable_diffusion_cpp_release_fixture()
+        download_result["sha256"] = "0" * 64
+        with (
+            patch("sys.platform", "darwin"),
+            patch("platform.machine", return_value="arm64"),
+            patch.object(SystemProfiler, "_metal_support", return_value=True),
+            self.assertRaisesRegex(
+                RuntimeV2InstallError, "stable_diffusion_cpp_release_provenance_invalid"
+            ),
+        ):
+            self.installer.install_stable_diffusion_cpp_release(
+                review=review,
+                asset=asset,
+                download_result=download_result,
+            )
+        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
+        self.assertFalse(self.runtime_root.exists())
+
     @unittest.skipUnless(
         sys.platform == "darwin" and platform.machine().lower() in {"arm64", "aarch64"},
         "OpenVINO managed wheel installation is macOS arm64 only",
