@@ -466,7 +466,7 @@ void main() {
           'manifest_sha256': null,
           'candidate_fingerprint': 'e' * 64,
           'runtime_id': 'diffusers',
-          'xpc_readiness_code': 'worker_helper_unavailable',
+          'backend_readiness_code': 'backend_local_python_unavailable',
           'version': '0.43.0',
           'target': ['darwin', 'arm64', 'metal', 'macos-arm64'],
           'package_size_bytes': 400,
