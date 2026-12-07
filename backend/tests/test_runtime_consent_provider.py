@@ -342,7 +342,7 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                     provider,
                     "_resolve_stable_diffusion_cpp_direct_review",
                     new=AsyncMock(return_value=direct),
-                ) as llama_resolver,
+                ) as stable_diffusion_cpp_resolver,
                 patch.object(
                     provider,
                     "_resolve_openvino_direct_review",
@@ -353,9 +353,14 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                     "_resolve_mlx_lm_direct_review",
                     new=AsyncMock(return_value=None),
                 ) as mlx_resolver,
+                patch.object(
+                    provider,
+                    "_resolve_llama_cpp_direct_review",
+                    new=AsyncMock(return_value=None),
+                ) as llama_resolver,
             ):
                 reviews = await provider.list_reviews_for_runtime("stable-diffusion.cpp")
-            llama_resolver.assert_awaited_once_with()
+            stable_diffusion_cpp_resolver.assert_awaited_once_with()
             openvino_resolver.assert_not_awaited()
             mlx_resolver.assert_not_awaited()
             llama_resolver.assert_not_awaited()
