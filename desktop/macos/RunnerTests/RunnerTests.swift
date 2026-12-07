@@ -2682,4 +2682,65 @@ class RunnerTests: XCTestCase {
       stderrBytes: 0
     ))
   }
+
+  func testOfflineRuntimeRelayHelperReasonTokenAcceptsOnlyBoundedTokens() {
+    XCTAssertEqual(
+      AppDelegate.offlineRuntimeRelayHelperReasonToken(
+        stderr: Data("source_wheel_invalid\n".utf8)
+      ),
+      "source_wheel_invalid"
+    )
+    XCTAssertNil(AppDelegate.offlineRuntimeRelayHelperReasonToken(stderr: Data()))
+    XCTAssertNil(AppDelegate.offlineRuntimeRelayHelperReasonToken(
+      stderr: Data("Not A Token\n".utf8)
+    ))
+    XCTAssertNil(AppDelegate.offlineRuntimeRelayHelperReasonToken(
+      stderr: Data(String(repeating: "a", count: 49).utf8)
+    ))
+  }
+
+  func testOfflineRuntimeRelayFailureCodeReportsTheActualCause() {
+    func code(
+      stdoutLimit: Bool = false,
+      stderrLimit: Bool = false,
+      stdoutWrite: Bool = false,
+      input: String? = nil,
+      status: Int32 = 0,
+      stderr: String = ""
+    ) -> String {
+      AppDelegate.offlineRuntimeRelayFailureCode(
+        stdoutLimitExceeded: stdoutLimit,
+        stderrLimitExceeded: stderrLimit,
+        stdoutWriteFailed: stdoutWrite,
+        inputFailureKind: input,
+        helperExitStatus: status,
+        helperStderr: Data(stderr.utf8)
+      )
+    }
+
+    XCTAssertEqual(
+      code(stdoutLimit: true),
+      "offline_runtime_runner_helper_stdout_limit"
+    )
+    XCTAssertEqual(
+      code(stderrLimit: true),
+      "offline_runtime_runner_helper_stderr_limit"
+    )
+    XCTAssertEqual(
+      code(stdoutWrite: true),
+      "offline_runtime_runner_helper_stdout_write_failed"
+    )
+    XCTAssertEqual(
+      code(input: "write", status: 67, stderr: "xpc_stage_transfer_failed\n"),
+      "offline_runtime_runner_helper_rejected_xpc_stage_transfer_failed"
+    )
+    XCTAssertEqual(
+      code(input: "write", status: 67),
+      "offline_runtime_runner_helper_input_write_exit_67"
+    )
+    XCTAssertEqual(
+      code(),
+      "offline_runtime_runner_helper_stream_invalid"
+    )
+  }
 }

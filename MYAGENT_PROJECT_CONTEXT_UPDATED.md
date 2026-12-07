@@ -1,3 +1,10 @@
+## 2026-12-07 — Offline Runtime Runner relay reports the real helper failure cause (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- First live Diffusers Install (Debug) downloaded all wheels, then failed in `installing` with `OFFLINE_RUNTIME_XPC_HELPER_STREAM_INVALID`. The Swift Runner relay collapsed four different rejections (stdout over limit, stderr over limit, stdout write failure, stdin forwarding failure) into that single code and dropped the Helper's own stderr reason.
+- The relay now emits distinct fixed codes: `helper_stdout_limit`, `helper_stderr_limit`, `helper_stdout_write_failed`, `helper_rejected_<helper reason token>` (when the Helper died early and its first stderr line is a bounded `[a-z0-9_]` token such as `source_wheel_invalid`), `helper_input_<kind>_exit_<status>`, with `helper_stream_invalid` kept as the fallback. The Backend already forwards any `offline_runtime_runner_[a-z0-9_]{1,80}` line as `offline_runtime_xpc_<suffix>`, so no Backend change is needed.
+- Added `RunnerTests` coverage for the token parser and the cause mapping. No limit, sandbox, signature or execution-gate behaviour changed; this is diagnostics only and does not by itself fix the install.
+- Swift build/XCTest and a repeat live Install are **PENDING**.
+
 ## 2026-12-07 — Diffusers engine-card Install routed to the direct PyPI review (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Diffusers engine card's Install button no longer opens a ZIP file picker. It now calls the existing standalone Runtime review (`POST /runtime-consent/review?runtime_id=diffusers`), mirroring the llama.cpp standalone flow, and shows the exact official-PyPI wheelhouse candidate. The candidate's own "Install Diffusers" button remains the one-time consent; approval, XPC Worker execution and Installer publication reuse the unchanged Backend path. The offline-bundle ZIP review method is retained in the screen but is no longer bound to the card.

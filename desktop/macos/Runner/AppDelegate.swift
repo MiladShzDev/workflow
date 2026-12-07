@@ -115,6 +115,44 @@ class AppDelegate: FlutterAppDelegate {
     return expectedPayloadBytes <= maximum && payloadBytes <= expectedPayloadBytes
   }
 
+  /// Returns the Helper's own short reason token (for example
+  /// `source_wheel_invalid`) when its first stderr line is a bounded
+  /// `[a-z0-9_]` token. Anything else is ignored.
+  static func offlineRuntimeRelayHelperReasonToken(stderr: Data) -> String? {
+    guard stderr.count <= 4_096,
+          let text = String(data: stderr, encoding: .ascii),
+          let firstLine = text.split(whereSeparator: { $0.isNewline }).first else {
+      return nil
+    }
+    let token = String(firstLine).trimmingCharacters(in: .whitespaces)
+    guard token.range(of: "^[a-z0-9_]{1,48}$", options: .regularExpression) != nil else {
+      return nil
+    }
+    return token
+  }
+
+  /// Maps why the relay rejected the Helper stream to a fixed, non-sensitive
+  /// `offline_runtime_runner_[a-z0-9_]{1,80}` code the Backend can surface.
+  static func offlineRuntimeRelayFailureCode(
+    stdoutLimitExceeded: Bool,
+    stderrLimitExceeded: Bool,
+    stdoutWriteFailed: Bool,
+    inputFailureKind: String?,
+    helperExitStatus: Int32,
+    helperStderr: Data
+  ) -> String {
+    if stdoutLimitExceeded { return "offline_runtime_runner_helper_stdout_limit" }
+    if stderrLimitExceeded { return "offline_runtime_runner_helper_stderr_limit" }
+    if stdoutWriteFailed { return "offline_runtime_runner_helper_stdout_write_failed" }
+    if let inputFailureKind {
+      if let reason = offlineRuntimeRelayHelperReasonToken(stderr: helperStderr) {
+        return "offline_runtime_runner_helper_rejected_\(reason)"
+      }
+      return "offline_runtime_runner_helper_input_\(inputFailureKind)_exit_\(max(0, Int(helperExitStatus)))"
+    }
+    return "offline_runtime_runner_helper_stream_invalid"
+  }
+
   static func isOfflineRuntimeHelperRelayInvocation(_ arguments: [String]) -> Bool {
     guard arguments.count == 4, arguments[1] == "--offline-runtime-helper" else {
       return false
@@ -272,6 +310,12 @@ class AppDelegate: FlutterAppDelegate {
     var stderrData = Data()
     var outputExceeded = false
     var inputFailed = false
+    // Distinguish why the relay rejected the stream so the real cause reaches
+    // the Backend instead of one opaque "stream_invalid" code.
+    var stdoutLimitExceeded = false
+    var stderrLimitExceeded = false
+    var stdoutWriteFailed = false
+    var inputFailureKind: String?
 
     // Stream helper stdout directly to the Backend-facing stdout. Retain only
     // bounded stderr diagnostics. Both child pipes are drained concurrently.
@@ -287,6 +331,7 @@ class AppDelegate: FlutterAppDelegate {
       let next = stdoutBytes.addingReportingOverflow(UInt64(chunk.count))
       if next.overflow || next.partialValue > Self.offlineRuntimeRelayMaximumOutputBytes {
         outputExceeded = true
+        stdoutLimitExceeded = true
       } else {
         stdoutBytes = next.partialValue
       }
@@ -302,6 +347,7 @@ class AppDelegate: FlutterAppDelegate {
       } catch {
         relayLock.lock()
         outputExceeded = true
+        stdoutWriteFailed = true
         relayLock.unlock()
         if process.isRunning { process.terminate() }
       }
@@ -318,6 +364,7 @@ class AppDelegate: FlutterAppDelegate {
       relayLock.lock()
       if chunk.count > 4_096 || stderrData.count > 4_096 - chunk.count {
         outputExceeded = true
+        stderrLimitExceeded = true
       } else if !outputExceeded {
         stderrData.append(chunk)
       }
@@ -356,6 +403,7 @@ class AppDelegate: FlutterAppDelegate {
                 ) else {
             relayLock.lock()
             inputFailed = true
+            if inputFailureKind == nil { inputFailureKind = "limit" }
             relayLock.unlock()
             if process.isRunning { process.terminate() }
             return
@@ -366,6 +414,7 @@ class AppDelegate: FlutterAppDelegate {
         guard forwarded == expectedPayloadBytes else {
           relayLock.lock()
           inputFailed = true
+          if inputFailureKind == nil { inputFailureKind = "short" }
           relayLock.unlock()
           if process.isRunning { process.terminate() }
           return
@@ -373,6 +422,7 @@ class AppDelegate: FlutterAppDelegate {
       } catch {
         relayLock.lock()
         inputFailed = true
+        if inputFailureKind == nil { inputFailureKind = "write" }
         relayLock.unlock()
         if process.isRunning { process.terminate() }
       }
@@ -398,13 +448,27 @@ class AppDelegate: FlutterAppDelegate {
     let exceeded = outputExceeded
     let failedInput = inputFailed
     let forwardedStdoutBytes = stdoutBytes
+    let stdoutLimit = stdoutLimitExceeded
+    let stderrLimit = stderrLimitExceeded
+    let stdoutWrite = stdoutWriteFailed
+    let inputKind = inputFailureKind
     relayLock.unlock()
     guard !exceeded, !failedInput,
           Self.isOfflineRuntimeRelayOutputWithinLimits(
             stdoutBytes: Int(min(forwardedStdoutBytes, UInt64(Int.max))),
             stderrBytes: stderr.count
           ) else {
-      fail("offline_runtime_runner_helper_stream_invalid", status: 70)
+      fail(
+        Self.offlineRuntimeRelayFailureCode(
+          stdoutLimitExceeded: stdoutLimit,
+          stderrLimitExceeded: stderrLimit,
+          stdoutWriteFailed: stdoutWrite,
+          inputFailureKind: failedInput ? (inputKind ?? "failed") : nil,
+          helperExitStatus: process.terminationStatus,
+          helperStderr: stderr
+        ),
+        status: 70
+      )
     }
     if !stderr.isEmpty {
       FileHandle.standardError.write(stderr)
