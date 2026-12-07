@@ -123,17 +123,26 @@ class RuntimeConsentIdentity:
             except ValueError:
                 raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity") from None
             if (
-                (self.runtime_id, self.target) != (
-                    "llama.cpp-cli", ("darwin", "arm64", "metal", "macos-arm64")
-                )
+                (self.runtime_id, self.target) not in {
+                    ("llama.cpp-cli", ("darwin", "arm64", "metal", "macos-arm64")),
+                    ("stable-diffusion.cpp", ("darwin", "arm64", "metal", "macos-arm64")),
+                }
                 or self.manifest_sequence is not None
                 or self.manifest_sha256 is not None
-                or self.upstream_source != "https://github.com/ggml-org/llama.cpp"
+                or self.upstream_source != (
+                    "https://github.com/ggml-org/llama.cpp"
+                    if self.runtime_id == "llama.cpp-cli"
+                    else "https://github.com/leejet/stable-diffusion.cpp"
+                )
                 or any(value is not None for value in (
                     self.wheelhouse_fingerprint, self.python_version,
                     self.bundle_fingerprint, self.archive_sha256, self.archive_size_bytes,
                 ))
-                or self.release_repository != "ggml-org/llama.cpp"
+                or self.release_repository != (
+                    "ggml-org/llama.cpp"
+                    if self.runtime_id == "llama.cpp-cli"
+                    else "leejet/stable-diffusion.cpp"
+                )
                 or not isinstance(self.release_tag, str)
                 or not re.fullmatch(r"[A-Za-z0-9._-]{1,128}", self.release_tag)
                 or self.release_tag != self.version
@@ -158,7 +167,8 @@ class RuntimeConsentIdentity:
                 or parsed.query
                 or parsed.fragment
                 or parsed.path != (
-                    f"/ggml-org/llama.cpp/releases/download/{self.release_tag}/{self.asset_name}"
+                    f"/{self.release_repository}/releases/download/"
+                    f"{self.release_tag}/{self.asset_name}"
                 )
             ):
                 raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity")
@@ -410,6 +420,64 @@ class RuntimeConsentIdentity:
         )
 
     @classmethod
+    def from_stable_diffusion_cpp_release_review(
+        cls,
+        release_review,
+        *,
+        installed_version: str | None = None,
+    ) -> RuntimeConsentReview:
+        from agent.inference.runtime_upstream_candidate import (
+            OfficialRuntimeReleaseReview,
+        )
+
+        if not isinstance(release_review, OfficialRuntimeReleaseReview):
+            raise RuntimeConsentWorkflowError(
+                "stable_diffusion_cpp_release_review_invalid"
+            )
+        asset = release_review.asset
+        if asset.repository != "leejet/stable-diffusion.cpp" or (
+            asset.target_os, asset.target_architecture
+        ) != ("darwin", "arm64"):
+            raise RuntimeConsentWorkflowError(
+                "stable_diffusion_cpp_release_review_invalid"
+            )
+        identity = RuntimeConsentIdentity(
+            manifest_sequence=None,
+            manifest_sha256=None,
+            candidate_fingerprint=release_review.review_fingerprint,
+            runtime_id="stable-diffusion.cpp",
+            version=asset.tag_name,
+            target=("darwin", "arm64", "metal", "macos-arm64"),
+            source_kind="direct_upstream_release",
+            upstream_source="https://github.com/leejet/stable-diffusion.cpp",
+            release_repository=asset.repository,
+            release_tag=asset.tag_name,
+            asset_name=asset.name,
+            asset_url=asset.download_url,
+            asset_size_bytes=asset.size_bytes,
+            publisher_sha256=asset.publisher_sha256,
+        )
+        if installed_version is not None and (
+            not isinstance(installed_version, str) or not installed_version.strip()
+        ):
+            raise RuntimeConsentWorkflowError("invalid_installed_runtime_version")
+        return cls(
+            identity=identity,
+            package_size_bytes=asset.size_bytes,
+            package_sha256=None,
+            artifact_url=asset.download_url,
+            license_id="MIT",
+            source_url=asset.release_url,
+            source_revision=asset.tag_name,
+            provenance_url=asset.release_url,
+            dependency_ids=(),
+            review_metadata_complete=False,
+            is_update=installed_version is not None and installed_version != asset.tag_name,
+            installed_version=installed_version,
+            is_prerelease=asset.is_prerelease,
+        )
+
+    @classmethod
     def from_diffusers_offline_candidate(cls, candidate) -> RuntimeConsentIdentity:
         """Bind consent to the exact verified offline archive, not PyPI metadata."""
         from agent.inference.diffusers_offline_bundle_candidate import (
@@ -599,7 +667,7 @@ class RuntimeConsentReview:
             return False
         if self.identity.source_kind == "direct_upstream_release":
             return (
-                self.identity.runtime_id == "llama.cpp-cli"
+                self.identity.runtime_id in {"llama.cpp-cli", "stable-diffusion.cpp"}
                 and self.review_metadata_complete is False
                 and self.package_sha256 is None
                 and self.artifact_url == self.identity.asset_url
