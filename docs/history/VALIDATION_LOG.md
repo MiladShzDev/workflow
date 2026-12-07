@@ -1,3 +1,19 @@
+## 2026-12-07 — Diffusers Worker command error propagation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Source revision:** `e8639a6b28967ff8ca6cfb55f874f3f9df1165c5` (Backend diagnostic implementation and regression tests are committed on `main`; documentation sync follows).
+
+**Change:** `execute_command` validates the Worker response envelope before using its bounded `error_code`, and includes the fixed command stage in the raised Backend error. Regression tests cover `install_wheels/worker_command_failed` and `create_environment/worker_command_timed_out`. No security or install behavior was relaxed.
+
+**Developer-local commands (pending; not run in this remote source-editing session):**
+```bash
+cd backend
+python -m unittest agent.inference.diffusers_offline_xpc_stage_tests -v
+ruff check agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py
+python -m compileall agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py
+```
+
+**Result:** NOT RUN — local macOS/CPython validation and live signed-app XPC Install remain required. No PASS is claimed. On the next live attempt, report the complete exact `Error:` token and `Stage:` from the card; the expected diagnostic should identify the Worker command stage.
+
 ## 2026-12-06 — Diffusers review-card overflow regression validation PASS (DEVELOPER-REPORTED)
 
 **Validated revision:** `86a5433f77f40ee99d92f3abb692cb5355a4727c` on `main`.
