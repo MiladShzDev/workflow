@@ -784,7 +784,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 (item) => item['source_kind'] == 'direct_upstream_release',
               )
             ? candidates.first['runtime_id'] == 'stable-diffusion.cpp'
-                ? 'The exact official stable-diffusion.cpp GitHub Release and CPU-only macOS arm64 archive are bound to this review. Metal acceleration is not included; publisher authenticity is not claimed unless GitHub supplies a matching SHA-256 digest.'
+                ? 'The exact official stable-diffusion.cpp GitHub Release and macOS arm64 CPU-compatible archive is bound to this review. Metal acceleration is not yet verified; publisher authenticity is not claimed unless GitHub supplies a matching SHA-256 digest.'
                 : 'The exact official llama.cpp GitHub Release and macOS arm64 archive are bound to this review. Publisher authenticity is not claimed unless GitHub supplies a matching SHA-256 digest.'
             : 'The exact signed candidate, immutable artifact and dependency closure are bound. Explicit approval is still required before installation.';
       });
