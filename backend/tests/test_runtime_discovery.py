@@ -16,7 +16,7 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
         self.addAsyncCleanup(client.aclose)
         service = RuntimeDiscoveryService(client=client)
         result = await service.search()
-        self.assertEqual(len(result.results), 30)
+        self.assertEqual(len(result.results), 31)
         self.assertTrue(all(item["source_verified"] for item in result.results))
         acquisition_repositories = {
             item["repository"]
@@ -41,7 +41,7 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
         ))
         self.assertNotIn("homebrew_formulae", result.source_status)
         self.assertTrue(all(item["source"] == "github" for item in result.results))
-        self.assertEqual(len({item["repository"] for item in result.results}), 30)
+        self.assertEqual(len({item["repository"] for item in result.results}), 31)
 
     async def test_query_combines_official_projects_and_unverified_github_results(self):
         def handler(request: httpx.Request):
@@ -95,7 +95,7 @@ class RuntimeDiscoveryServiceTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_invalid_query_and_limit_are_rejected(self):
         service = RuntimeDiscoveryService()
-        for query, limit in (("\x00", 10), ("x" * 101, 10), ("test", 31), ("test", True)):
+        for query, limit in (("\x00", 10), ("x" * 101, 10), ("test", 51), ("test", True)):
             with self.subTest(query=query, limit=limit), self.assertRaises(ValueError):
                 await service.search(query, limit=limit)
 
