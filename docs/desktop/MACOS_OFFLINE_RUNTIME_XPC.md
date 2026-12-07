@@ -1,3 +1,7 @@
+## Managed Worker command failure diagnostics
+
+The Backend validates the bounded Worker response envelope and retains the fixed `error_code` when `status` is `failed` or `cancelled`. The surfaced Backend error includes the request's fixed command stage (create_environment, install_wheels or validate_environment), rather than collapsing every negative Worker response into `offline_runtime_xpc_worker_command_failed`. This is diagnostics only; Worker command allowlists, offline pip flags, sandbox/network posture, signing checks and execution gates are unchanged. The Worker currently reports stable categories, not raw pip stdout/stderr; a generic `worker_command_failed` therefore means the fixed command returned nonzero and does not expose package output.
+
 ## Runner capability stdout contract
 
 Flutter Debug Runner may print its standard Dart VM-service localhost banner before the capability JSON. Backend accepts only that exact bounded banner as the first stdout line and still requires exactly one valid capability JSON line afterward; any other stdout noise is rejected. This keeps the diagnostic machine-readable without weakening the capability schema or execution gate.
