@@ -1,3 +1,7 @@
+## 2026-12-07 — Diffusers XPC Worker preflight diagnostics
+
+Latest live Diffusers 0.43.0 retry reached `create_environment` but failed with `worker_process_nonzero_exit`. Source tracing found the Worker collapsed multiple execution preflight rejections into a non-zero process exit. The Worker now returns request-bound safe categories for sandbox, inherited-sandbox, network entitlement and trusted Service-parent rejection. Invalid requests remain fail-closed. New RunnerTests coverage is source-added; local macOS XCTest and live install are pending. See `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-07 — macOS RunnerTests passed for XPC Worker diagnostics
 
 Developer reported that the macOS `RunnerTests` suite passed with `TEST SUCCEEDED`, including the request-bound Worker execution failure-response test. The result validates the Runner test target only; a rebuilt app and live Diffusers 0.43.0 installation have not yet been verified. Next step is to retry installation with the newly built app and inspect the structured failure code if needed.
