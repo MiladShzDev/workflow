@@ -680,7 +680,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _runtimeConsentMessage = candidates.length == 1
               ? candidates.single['source_kind'] == 'direct_upstream_release'
                     ? "The official ${runtimeId == 'llama.cpp-cli' ? 'llama.cpp' : 'stable-diffusion.cpp'} GitHub Release CPU-compatible build for this Mac is ready for review (Metal acceleration is not yet verified). Selecting Install is the one-time consent; the Runtime remains inactive after installation."
-                    : 'A signed llama.cpp candidate for this Mac is ready for review. Approval starts the managed download and installation; activation remains separate.'
+                    : 'A signed ${runtimeId == 'llama.cpp-cli' ? 'llama.cpp' : 'stable-diffusion.cpp'} candidate for this Mac is ready for review. Approval starts the managed download and installation; activation remains separate.'
               : candidates.isEmpty
               ? "No trusted, installable ${runtimeId == 'llama.cpp-cli' ? 'llama.cpp' : 'stable-diffusion.cpp'} release candidate is currently available for macOS arm64 CPU. No download can start without an exact official release candidate."
               : "More than one installable ${runtimeId == 'llama.cpp-cli' ? 'llama.cpp' : 'stable-diffusion.cpp'} candidate matched this host. The operation is withheld until the release selection is unambiguous.";
