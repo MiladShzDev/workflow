@@ -1,5 +1,12 @@
 ## 2026-12-07 — Diffusers Direct PyPI install now uses local Backend Python
 
+## 2026-12-07 — stable-diffusion.cpp managed macOS release installation
+
+Source implementation committed; local validation pending. The Bundled inference engines card now has a standalone Runtime review/install path for stable-diffusion.cpp on macOS arm64/Metal. Backend resolves the official leejet/stable-diffusion.cpp GitHub Release, obtains one-time candidate-bound consent, downloads the exact macOS arm64 ZIP, validates archive structure and the unique arm64 sd-cli executable, and publishes an inactive managed Runtime record.
+
+Trust is upstream release metadata only. GitHub publisher SHA-256 is checked when supplied; a local SHA-256 alone is not publisher authentication. Engine installation does not download model weights or establish model compatibility, activation, readiness, or a working video inference adapter. Those remain separate roadmap work.
+
+
 The primary macOS Direct Upstream PyPI Diffusers install path no longer uses the XPC Worker or its sandbox/network-denial readiness gate. Backend downloads and byte-verifies the exact approved PyPI wheelhouse, then creates the managed venv and runs pip/import/MPS checks with its own sys.executable. Existing one-time consent, candidate revalidation, private staging, process timeout/cancellation, pip check, exact package versions, atomic inactive Registry publication and separate activation lifecycle remain. The offline ZIP-bundle source is separate. Local Backend/Flutter validation and a live installation retry are pending; no install PASS is claimed.
 
 ## 2026-12-07 — Worker request stdin EOF regression
