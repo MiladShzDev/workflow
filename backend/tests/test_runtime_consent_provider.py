@@ -174,6 +174,11 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
                 ),
                 patch.object(
                     provider,
+                    "_resolve_stable_diffusion_cpp_direct_review",
+                    new=AsyncMock(return_value=None),
+                ),
+                patch.object(
+                    provider,
                     "_resolve_mlx_lm_direct_review",
                     new=AsyncMock(return_value=None),
                 ),
