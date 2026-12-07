@@ -1,5 +1,15 @@
 ## 2026-12-05 — Debug-only XPC execution and capability reporting (SOURCE COMMITTED; VALIDATION PENDING)
 
+## 2026-12-07 — stable-diffusion.cpp managed macOS release installation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The existing RuntimeManifestV2Installer now has a source-specific native archive strategy for stable-diffusion.cpp, reusing the official GitHub release acquirer, one-time Runtime consent, durable install operation, managed install lock, private staging, publication marker, atomic rename and ManagedRuntimeRegistry. The supported install target is currently macOS arm64 + Metal only.
+
+The official release resolver admits only the allowlisted leejet/stable-diffusion.cpp repository and a matching sd-…-bin-Darwin-macOS-…-arm64.zip asset. After explicit approval, Backend re-resolves the exact latest release and installed-version baseline, downloads the exact asset, checks byte count and SHA-256, and checks GitHub's publisher digest when present. If upstream omits a publisher digest, the locally computed SHA-256 is integrity evidence only; trust remains upstream_release_metadata_only, not a MYAGENT signature or publisher-authentication claim.
+
+The native archive extractor rejects traversal, duplicate paths, links/special files, excessive entries/unpacked size, and non-arm64 Mach-O executables. It requires one executable sd-cli and publishes an inactive Runtime record. No model weights, VAE, text encoder or other model components are downloaded as part of engine installation. No stable-diffusion.cpp inference adapter, model readiness, activation or video-generation capability is thereby asserted.
+
+Upstream references: https://github.com/leejet/stable-diffusion.cpp, https://github.com/leejet/stable-diffusion.cpp/releases, https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/build.md, https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/wan.md.
+
 The native Service may dispatch the existing closed Worker command protocol only in Swift `DEBUG` builds. Release/Profile compile the Service execution gate as false. The Service reports `execution_enabled=true` only when the App Group stage is available and the exact Team-signed Worker passes signature/entitlement verification plus effective App Sandbox, inherited sandbox, no-network-client and managed-CPython readiness checks.
 
 Backend does not infer execution from its own build mode or an environment variable. It launches the app-bundled OfflineRuntimeClient capability probe and requires the exact Debug status and complete bounded diagnostics. Direct PyPI Diffusers consent is non-installable by default and is rechecked before one-time approval consumption. The existing owner-bound stage, verified wheel descriptors, fixed Create → Install → Validate order, local-only pip arguments, bounded process lifecycle, output manifest/chunk validation and Installer-owned publication remain mandatory.
