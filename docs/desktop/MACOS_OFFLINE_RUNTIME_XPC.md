@@ -677,3 +677,10 @@ Developer-reported focused macOS validation from `backend/`: `python -m unittest
 
 
 **Additional static validation:** developer-reported targeted Ruff (`ruff check agent/inference/diffusers_offline_xpc_stage.py agent/inference/diffusers_offline_xpc_stage_tests.py`) returned `All checks passed!`; targeted `compileall` completed without diagnostics. Together with the 22-test unittest result, the focused Backend adapter unit/lint/compile gate is PASS. This does not change the live-runtime acceptance boundary above.
+
+## 2026-12-07 — Direct PyPI Diffusers no longer uses the XPC Worker
+
+The primary in-app Direct Upstream PyPI Diffusers Install route now runs through the local Backend interpreter. It does not call this document's Runner/OfflineRuntimeClient/XPC Service/Worker transport, and its readiness contract is backend_readiness_code. Therefore the XPC Worker sandbox-inheritance, no-network-client entitlement and parent-signature checks are not part of the Direct PyPI installation execution path.
+
+The XPC implementation remains a separate native capability and may still be used by the distinct offline-bundle transfer/install source strategy. Do not interpret the Direct PyPI change as disabling macOS App Sandbox for the Desktop application or weakening unrelated XPC peer authentication. For Direct PyPI, the explicit trade-off is that package-controlled installation code runs as a child process of the local Backend without the Worker sandbox/network-denial boundary. Exact reviewed wheel hashes, Backend process timeout/cancellation, managed staging and Registry publication protections remain in force. Local validation and a live installation retry are pending.
+
