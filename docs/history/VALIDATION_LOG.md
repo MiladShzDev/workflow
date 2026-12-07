@@ -1,3 +1,7 @@
+## 2026-12-07 — Worker stdin EOF fix pending validation
+
+A live Diffusers 0.43.0 attempt reported `create_environment / worker_execution_request_invalid`. Source inspection found that the Worker stdin reader treated nil from `FileHandle.read(upToCount:)` at EOF as an error and discarded accumulated request bytes. The bounded collector now preserves bytes at EOF and rejects empty, oversized, and errored input. Added tests for multi-chunk EOF, empty input and oversized input. The new tests have not yet been run on macOS. Rebuild the app and embedded XPC Worker, run RunnerTests, then retry Diffusers. Prior RunnerTests pass applies to the earlier source revision only. Installation remains failed/unverified.
+
 ## 2026-12-07 — macOS RunnerTests pass; Worker exit-classification follow-up pending
 
 **Developer-reported command/result:** Xcode ran the complete `RunnerTests` target on the developer's Mac. All listed test cases passed and the run ended with `** TEST SUCCEEDED **`. The output includes the request-bound Worker execution response test and the Worker execution preflight failure test. This evidence applies to the source revision built for that run; it does not validate the subsequent exit-status classification commits below.
