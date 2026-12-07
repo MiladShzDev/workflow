@@ -309,7 +309,7 @@ void main() {
           'provenance_url': 'https://github.com/$repository/releases/tag/$releaseTag',
           'dependency_ids': <String>[],
           'is_update': false,
-          'expires_at': '2026-12-07T12:15:00+00:00',
+          'expires_at': '2030-01-01T00:00:00+00:00',
           'is_prerelease': false,
           'review_metadata_complete': false,
           'installable': true,
