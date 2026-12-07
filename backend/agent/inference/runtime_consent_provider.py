@@ -678,21 +678,6 @@ class RuntimeConsentCandidateProvider:
             ) from exc
 
 
-    async def _diffusers_xpc_execution_diagnostic_code(self) -> str:
-        """Return only the bounded readiness code from the signed XPC peer."""
-        try:
-            from agent.inference.diffusers_offline_xpc_stage import (
-                DiffusersOfflineXPCStageClient,
-            )
-
-            xpc_client = DiffusersOfflineXPCStageClient.from_environment()
-            code = await asyncio.to_thread(xpc_client.execution_diagnostic_code)
-            return code if isinstance(code, str) and re.fullmatch(
-                r"[a-z][a-z0-9_]{0,95}", code
-            ) else "worker_capability_diagnostics_invalid"
-        except (OSError, RuntimeError, ValueError):
-            return "worker_helper_unavailable"
-
     async def _resolve_diffusers_direct_review(self) -> RuntimeConsentReview | None:
         """Resolve the pinned PyPI closure into a metadata-only consent candidate."""
         from agent.inference.diffusers_pypi_acquisition import (
