@@ -595,7 +595,10 @@ private final class OfflineRuntimeService: NSObject, OfflineRuntimeXPCProtocol {
       return executionFailureResponse(request: request, code: "worker_process_abnormal_termination")
     }
     guard process.terminationStatus == 0 else {
-      return executionFailureResponse(request: request, code: "worker_process_nonzero_exit")
+      let failureCode = OfflineRuntimeWorkerProtocol.workerProcessExitFailureCode(
+        process.terminationStatus
+      )
+      return executionFailureResponse(request: request, code: failureCode)
     }
     guard let responseData = try? output.fileHandleForReading.read(
       upToCount: OfflineRuntimeWorkerProtocol.maximumResponseBytes + 1
