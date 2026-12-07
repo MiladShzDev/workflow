@@ -486,6 +486,38 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
         self.assertEqual(RuntimeRecord.from_dict(document), record)
         self.assertEqual(self.registry.list(), [record])
 
+    def test_direct_upstream_stable_diffusion_cpp_record_persists_release_provenance(self):
+        record = self._record(
+            runtime_id="stable-diffusion.cpp",
+            version="master-1203-da1c031",
+            target=PlatformTarget("darwin", "arm64", "cpu", "macos-arm64"),
+            package_sha256=None,
+            manifest_sequence=None,
+            manifest_sha256=None,
+            package_directory="stable-diffusion.cpp/master-1203-da1c031",
+            entrypoint="bin/sd-cli",
+            source_kind="direct_upstream_release",
+            upstream_source="https://github.com/leejet/stable-diffusion.cpp",
+            release_repository="leejet/stable-diffusion.cpp",
+            release_tag="master-1203-da1c031",
+            asset_name="sd-master-da1c031-bin-Darwin-macOS-26.7.2-arm64.zip",
+            asset_url="https://github.com/leejet/stable-diffusion.cpp/releases/download/master-1203-da1c031/sd-master-da1c031-bin-Darwin-macOS-26.7.2-arm64.zip",
+            asset_size_bytes=4096,
+            asset_sha256="d" * 64,
+            publisher_sha256=None,
+            publisher_digest_status="not_provided",
+        )
+        self.registry.register(record)
+        document = json.loads((self.root / self.registry.FILE_NAME).read_text())["runtimes"][0]
+        self.assertNotIn("package_sha256", document)
+        self.assertNotIn("manifest_sequence", document)
+        self.assertEqual(document["source_kind"], "direct_upstream_release")
+        self.assertEqual(document["release_repository"], "leejet/stable-diffusion.cpp")
+        self.assertEqual(document["asset_sha256"], "d" * 64)
+        self.assertEqual(document["publisher_digest_status"], "not_provided")
+        self.assertEqual(RuntimeRecord.from_dict(document), record)
+        self.assertEqual(self.registry.list(), [record])
+
     def test_direct_upstream_llama_cpp_record_rejects_digest_and_target_drift(self):
         base = {
             "runtime_id": "llama.cpp-cli",
