@@ -1,6 +1,6 @@
 ## 2026-12-07 — stable-diffusion.cpp release installation source changes (LOCAL VALIDATION PENDING)
 
-Committed the Backend official GitHub release resolver/consent path, source-specific native ZIP extractor and managed Runtime installer, runtime-scoped API review, Desktop engine-card flow, service-side candidate validation, and focused Backend/Flutter regression source. The target is macOS arm64/Metal only. Installation publishes an inactive Runtime; model weights and inference adapter are out of scope.
+Committed the Backend official GitHub release resolver/consent path, source-specific native ZIP extractor and managed Runtime installer, runtime-scoped API review, Desktop engine-card flow, service-side candidate validation, and focused Backend/Flutter regression source. The target is macOS arm64 CPU only. Installation publishes an inactive Runtime; model weights and inference adapter are out of scope.
 
 Not run by the assistant: Backend unittest, Ruff, compileall, Flutter format/test/analyze, macOS target-host release download/install, or post-install activation/readiness. No validation PASS or successful installation is claimed.
 
@@ -14,7 +14,7 @@ Required developer-local checks from the desktop directory:
 - flutter test test/native_inference_service_test.dart test/bundled_inference_engines_section_test.dart
 - flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart lib/screens/bundled_inference_engines_section.dart
 
-Target-host acceptance remains separate: rebuild/restart Backend and Desktop on macOS arm64/Metal, request Install from the stable-diffusion.cpp card, approve the exact official release candidate, confirm the ZIP download/extraction and inactive Registry record, then separately verify activation/readiness only if a supported adapter exists.
+Target-host acceptance remains separate: rebuild/restart Backend and Desktop on macOS arm64 CPU, request Install from the stable-diffusion.cpp card, approve the exact official release candidate, confirm the ZIP download/extraction and inactive Registry record, then separately verify activation/readiness only if a supported adapter exists.
 
 
 ## 2026-12-03 — ADR-080 CU-H H0 repository/source inspection (BLOCKED; NOT A VALIDATION PASS)
