@@ -2,6 +2,7 @@ import json
 import re
 from typing import Any
 
+from agent.computer_use.application_intent import application_id_for_name
 from agent.semantic.models import (
     Operation,
     ProviderIntent,
@@ -310,7 +311,7 @@ class SemanticAnalyzer:
         application = value.strip().strip(".,،؛:!?؟\"'")
         if application.lower().endswith(".app"):
             application = application[:-4].strip()
-        return application
+        return application_id_for_name(application) or application
 
     @staticmethod
     def _looks_like_file_request(application: str) -> bool:
