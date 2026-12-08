@@ -1,3 +1,9 @@
+## 2026-12-08 — Computer Use installed-application catalog (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Desktop now schedules a local-only installed macOS application catalog refresh after Backend readiness on every launch. The Backend reads bounded bundle metadata from standard application roots, indexes exact display names/bundle names/bundle IDs in memory, and shares that resolver with Semantic Layer and macOS launch. Ambiguous names fail closed. The Settings Running Applications Diagnostic entry is removed; startup discovery does not use Accessibility, read window titles/documents, access the network, persist the catalog, or disclose inventory to Providers. Local Backend/Flutter validation and live macOS Computer Use verification remain pending. See ADR-142, docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md and docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-08 — Backend startup Ruff follow-up
 
 The developer's second local validation run reported 82 focused unittests passing and compileall completing without diagnostics, with one remaining Ruff I001 import-order finding in `backend/main.py`. The `api.task` imports were split in commit `136dfb71cd70f6c36c65bfa17b14156dd65fc555`. Ruff and tests require a post-fix rerun; no post-fix PASS is claimed. Details are in `docs/history/VALIDATION_LOG.md`.
