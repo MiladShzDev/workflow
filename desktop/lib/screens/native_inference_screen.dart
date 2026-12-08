@@ -16,7 +16,6 @@ import '../models/model_catalog_presentation.dart';
 import '../models/model_catalog_grid_layout.dart';
 import 'bundled_inference_engines_section.dart';
 import 'managed_runtime_inference_section.dart';
-import '../widgets/managed_runtime_activation_panel.dart';
 import 'managed_whisper_asr_section.dart';
 import '../widgets/video_components_dialog.dart';
 import '../widgets/downloaded_model_dependencies.dart';
@@ -40,9 +39,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   final List<Map<String, dynamic>> _installedRuntimeCandidates = [];
   bool _runtimeInventoryAvailable = false;
   Map<String, dynamic>? _runtimeActivationStatus;
-  bool _runtimeActivationBusy = false;
-  String? _runtimeActivationError;
-  String? _runtimeActivationMessage;
   Map<String, dynamic>? _runtimeInstallOperation;
   bool _runtimeInstallCancelling = false;
   String? _runtimeHandoffModelId;
@@ -361,14 +357,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           ..clear()
           ..addAll(installed);
         _runtimeInventoryAvailable = true;
-        _runtimeActivationError = null;
       });
     } catch (_) {
       // Preserve the last known inventory; a read failure is not "not installed".
       if (mounted) {
         setState(() {
           _runtimeInventoryAvailable = false;
-          _runtimeActivationError = 'Managed runtime inventory is unavailable.';
         });
       }
     }
@@ -379,117 +373,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       if (!mounted) return;
       setState(() {
         _runtimeActivationStatus = next;
-        _runtimeActivationError = null;
       });
     } catch (_) {
       // Keep installed inventory visible, but explain why activation is unavailable.
       if (mounted) {
         setState(() {
           _runtimeActivationStatus = null;
-          _runtimeActivationError =
-              'Activation status is unavailable. The Backend must configure its trusted Runtime Activation controller and complete startup recovery before activation can be enabled.';
         });
       }
-    }
-  }
-
-  Future<void> _activateInstalledRuntime(Map<String, dynamic> candidate) async {
-    if (_runtimeActivationBusy) return;
-    final runtimeId = candidate['runtime_id'];
-    final version = candidate['version'];
-    if (runtimeId is! String || version is! String) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Activate managed runtime?'),
-        content: Text(
-          'MYAGENT will validate the installed dependency closure, run the configured health and capability probes, and then switch the active runtime. Continue with $runtimeId $version?',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Activate runtime'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    setState(() {
-      _runtimeActivationBusy = true;
-      _runtimeActivationError = null;
-      _runtimeActivationMessage = null;
-    });
-    try {
-      await NativeInferenceService.activateManagedRuntime(
-        runtimeId: runtimeId,
-        version: version,
-      );
-      await _refreshRuntimeActivationStatus();
-      if (!mounted) return;
-      setState(() {
-        _runtimeActivationMessage = 'Runtime $runtimeId $version is active.';
-      });
-      if (_runtimeHandoffModelId != null && _runtimeHandoffTask != null) {
-        await _checkRuntimeCompatibility();
-      }
-    } catch (exception) {
-      if (mounted) {
-        setState(() => _runtimeActivationError = exception.toString());
-      }
-    } finally {
-      if (mounted) setState(() => _runtimeActivationBusy = false);
-    }
-  }
-
-  Future<void> _rollbackManagedRuntime() async {
-    if (_runtimeActivationBusy) return;
-    final confirmed = await showDialog<bool>(
-      context: context,
-      builder: (dialogContext) => AlertDialog(
-        title: const Text('Roll back active runtime?'),
-        content: const Text(
-          'The previous installed runtime will be revalidated with the configured health and capability probes before it becomes active.',
-        ),
-        actions: [
-          TextButton(
-            onPressed: () => Navigator.of(dialogContext).pop(false),
-            child: const Text('Cancel'),
-          ),
-          FilledButton(
-            onPressed: () => Navigator.of(dialogContext).pop(true),
-            child: const Text('Roll back'),
-          ),
-        ],
-      ),
-    );
-    if (confirmed != true || !mounted) return;
-    setState(() {
-      _runtimeActivationBusy = true;
-      _runtimeActivationError = null;
-      _runtimeActivationMessage = null;
-    });
-    try {
-      final result = await NativeInferenceService.rollbackManagedRuntime();
-      await _refreshRuntimeActivationStatus();
-      if (!mounted) return;
-      setState(() {
-        _runtimeActivationMessage = result['status'] == 'deactivated'
-            ? 'No healthy previous runtime was available; runtime activation is disabled.'
-            : 'The previous managed runtime was restored.';
-      });
-      if (_runtimeHandoffModelId != null && _runtimeHandoffTask != null) {
-        await _checkRuntimeCompatibility();
-      }
-    } catch (exception) {
-      if (mounted) {
-        setState(() => _runtimeActivationError = exception.toString());
-      }
-    } finally {
-      if (mounted) setState(() => _runtimeActivationBusy = false);
     }
   }
 
@@ -4988,18 +4879,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       const SizedBox(height: 14),
       const Divider(height: 28),
       const SizedBox(height: 14),
-      ManagedRuntimeActivationPanel(
-        installedRuntimes: List<Map<String, dynamic>>.unmodifiable(
-          _installedRuntimeCandidates,
-        ),
-        activationStatus: _runtimeActivationStatus,
-        busy: _runtimeActivationBusy,
-        error: _runtimeActivationError,
-        message: _runtimeActivationMessage,
-        onActivate: _activateInstalledRuntime,
-        onRollback: _rollbackManagedRuntime,
-      ),
-            BundledInferenceEnginesSection(
+      BundledInferenceEnginesSection(
         installedRuntimes: List<Map<String, dynamic>>.unmodifiable(
           _installedRuntimeCandidates,
         ),
