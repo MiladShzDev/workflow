@@ -13,6 +13,7 @@ import stat
 import subprocess
 import sys
 import time
+import tempfile
 from collections.abc import Callable
 from contextlib import suppress
 from datetime import UTC, datetime
@@ -2709,18 +2710,19 @@ class RuntimeManifestV2Installer:
         )
 
         try:
-            result = RuntimeProbeRunner().run(
-                executable=executable,
-                arguments=["--help"],
-                package_root=package_root,
-                timeout_seconds=10.0,
-                environment={
-                    "HOME": str(package_root),
-                    "LANG": "C",
-                    "PATH": "/usr/bin:/bin",
-                    "TMPDIR": str(package_root),
-                },
-            )
+            with tempfile.TemporaryDirectory(prefix="myagent-sdcpp-probe-") as probe_temp:
+                result = RuntimeProbeRunner().run(
+                    executable=executable,
+                    arguments=["--help"],
+                    package_root=package_root,
+                    timeout_seconds=10.0,
+                    environment={
+                        "HOME": probe_temp,
+                        "LANG": "C",
+                        "PATH": "/usr/bin:/bin",
+                        "TMPDIR": probe_temp,
+                    },
+                )
         except RuntimeProbeExecutionError as exc:
             raise RuntimeV2InstallError(
                 "stable_diffusion_cpp_runtime_health_probe_failed"
