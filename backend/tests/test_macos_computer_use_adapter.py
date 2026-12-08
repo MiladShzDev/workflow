@@ -6,7 +6,7 @@ from unittest.mock import Mock, patch
 
 from agent.computer_use.input import PointerKeyboardBoundary, PointerKeyboardRequest
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
-from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
+from agent.computer_use.models import ComputerUseAction, ComputerUseRequest, ComputerUseResult
 from agent.process_manager import ProcessManager, ProcessResult
 
 
@@ -99,6 +99,37 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
             "expected_label": "",
             "expected_ax_identifier": "field-1",
         }
+
+    def test_known_application_launch_uses_bundle_id_and_verifies_bundle_identity(self):
+        manager = Mock()
+        manager.run.return_value = ProcessResult(
+            True, "Process completed successfully", "", "", 0
+        )
+        adapter = MacOSComputerAdapter(process_manager=manager)
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch.object(
+            adapter,
+            "_verify_application_state",
+            return_value=ComputerUseResult(True, "verified"),
+        ) as verify:
+            result = adapter.execute(
+                ComputerUseAction.LAUNCH_APPLICATION,
+                {"application": "com.apple.calculator"},
+                5,
+            )
+
+        self.assertTrue(result.success)
+        executable, arguments, cwd, timeout = manager.run.call_args.args
+        self.assertEqual(executable, "open")
+        self.assertEqual(arguments, ["-b", "com.apple.calculator"])
+        self.assertEqual(cwd, Path.cwd())
+        self.assertEqual(timeout, 5)
+        verify.assert_called_once_with(
+            ComputerUseAction.LAUNCH_APPLICATION,
+            "com.apple.calculator",
+            5,
+            expected_pid=None,
+            identity_property="bundle identifier",
+        )
 
     def test_click_is_routed_through_input_boundary(self):
         adapter = MacOSComputerAdapter()
