@@ -1061,7 +1061,9 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         probe.assert_called_once()
         self.assertEqual(
             probe.call_args.kwargs["executable"],
-            self.runtime_root / installed.package_directory / "sd-cli",
+            (self.runtime_root / installed.package_directory / "sd-cli").resolve(
+                strict=True
+            ),
         )
         self.assertEqual(probe.call_args.kwargs["arguments"], ["--help"])
 
