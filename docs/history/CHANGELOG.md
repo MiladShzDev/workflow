@@ -1,3 +1,11 @@
+## 2026-12-08 — Diagnose downloaded-model dependency resolution failures
+
+- Replaced duplicated architecture-component metadata parsing with the canonical pinned Hub metadata and SHA-256 parser.
+- Added fixed reason codes for metadata/manifest HTTP status, timeout, network, JSON and integrity failures.
+- Separated invalid source identity (422) from dependency resolution failures (502), preserving only safe diagnostic codes in the API response.
+- Added resolver and API regression coverage for reason-code propagation, publisher digest requirements and the valid empty-dependency state.
+- Local validation remains pending; no PASS is claimed.
+
 ## 2026-12-08 — Repair native inference screen compilation structure
 
 Repaired the truncated downloaded-model dependency-info method, restored the downloaded-model completion-action declaration within the screen state class, and removed the orphaned duplicate fragment after the artwork painter. Existing dependency discovery and Hugging Face package completion behavior are preserved. Source commit: 115bee0c4f09dbb514f3523f22d51eb47bf4032e. Local formatter, analyzer, Flutter tests, and macOS build remain pending.
