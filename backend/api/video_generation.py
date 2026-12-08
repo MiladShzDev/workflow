@@ -185,10 +185,11 @@ async def plan_model_dependencies(
     storage = _storage()
     folder = storage.model_root / COMPONENT_DIRECTORY
     missing = []
+    discovered_components = find_components(storage.model_root)
     for source in sources:
         candidate = folder / source["filename"]
-        present = False
-        if not candidate.is_symlink() and candidate.is_file():
+        present = discovered_components.get(source.get("role")) is not None
+        if not present and not candidate.is_symlink() and candidate.is_file():
             try:
                 present = candidate.resolve(strict=True).parent == folder.resolve(strict=True) and candidate.stat().st_size == source["size_bytes"]
             except (OSError, RuntimeError, ValueError):
@@ -196,7 +197,7 @@ async def plan_model_dependencies(
         if not present:
             missing.append({
                 **source,
-                "role": source["name"],
+                "role": source["role"],
             })
     return {
         "status": "available" if missing else ("complete" if sources else "none"),
