@@ -4300,3 +4300,17 @@ python -m unittest discover -s tests -p 'test_model_catalog.py'
 ```
 
 Local validation remains pending.
+
+
+## 2026-12-08 — Developer-reported package download test failures and source fixes
+
+The developer ran the listed focused tests locally and supplied the following results before the follow-up correction:
+- `test_hugging_face_model_package_download.py`: 18 tests, 1 error (`resume_manifest_mismatch` in verified-subset completion).
+- `test_native_inference_api.py`: 82 tests, 6 errors. Five errors were caused by a SyntaxError at `hugging_face_review.py:108`; the remaining failure was the weight-only file-list API test reaching the same syntax error.
+- `test_model_catalog.py`: 43 tests passed.
+- Flutter focused test: 135 tests passed.
+- `flutter analyze`: 94 info-level lint findings were reported; no warning/error-level diagnostics appeared in the pasted output.
+
+Source corrections on main remove the stray outer `except` that made the metadata-review module invalid Python, and allow an empty legacy `model_metadata` object when extending a verified subset manifest. Existing nonempty metadata must still match. Source commits: `33800d0f1ea95cdbe08a0086424f4ff1f3c5cf05` and `6c2cc340490ce442411b37fb1a5d09dee7c14d9c`.
+
+**Revalidation pending.** The Backend tests have not yet been rerun against these fixes; no post-fix PASS is claimed.
