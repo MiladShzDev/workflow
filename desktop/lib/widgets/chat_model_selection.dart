@@ -144,8 +144,8 @@ class ChatModelSpecialty {
       capabilityIds: {'video-generation'},
       color: Color(0xFFFB7185),
       icon: Icons.movie_creation_outlined,
-      executableInChat: false,
-      unavailableReason: 'Video generation is not connected to ordinary Chat yet.',
+      executableInChat: true,
+      unavailableReason: '',
     ),
     ChatModelSpecialty(
       id: 'video-understanding',
@@ -425,10 +425,12 @@ class ChatModelSelectionResult {
   const ChatModelSelectionResult({
     required this.selectedProviderByTask,
     required this.selectedImageModelId,
+    required this.selectedVideoProviderId,
   });
 
   final Map<String, String> selectedProviderByTask;
   final String? selectedImageModelId;
+  final String? selectedVideoProviderId;
 }
 
 class ChatModelSelectionDialog extends StatefulWidget {
@@ -438,12 +440,16 @@ class ChatModelSelectionDialog extends StatefulWidget {
     required this.selectedProviderByTask,
     this.imageModels = const [],
     this.selectedImageModelId,
+    this.videoProviders = const [],
+    this.selectedVideoProviderId,
   });
 
   final List<Map<String, dynamic>> providers;
   final Map<String, String> selectedProviderByTask;
   final List<Map<String, dynamic>> imageModels;
   final String? selectedImageModelId;
+  final List<Map<String, dynamic>> videoProviders;
+  final String? selectedVideoProviderId;
 
   @override
   State<ChatModelSelectionDialog> createState() =>
@@ -455,6 +461,7 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
   late final Map<String, String> _selectedByTask =
       Map<String, String>.from(widget.selectedProviderByTask);
   String? _selectedImageModelId;
+  String? _selectedVideoProviderId;
   late String _selectedSpecialtyId;
 
   @override
@@ -465,9 +472,16 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
     )
         ? widget.selectedImageModelId
         : null;
-    _selectedSpecialtyId = _selectedImageModelId != null
-        ? 'image'
-        : widget.selectedProviderByTask.containsKey('text')
+    _selectedVideoProviderId = widget.videoProviders.any(
+      (provider) => provider['provider_id'] == widget.selectedVideoProviderId &&
+          provider['enabled'] == true && provider['components_ready'] == true &&
+          provider['runtime_active'] == true,
+    ) ? widget.selectedVideoProviderId : null;
+    _selectedSpecialtyId = _selectedVideoProviderId != null
+        ? 'video'
+        : _selectedImageModelId != null
+            ? 'image'
+            : widget.selectedProviderByTask.containsKey('text')
             ? 'text'
             : widget.selectedProviderByTask.containsKey('vision')
                 ? 'vision'
@@ -518,6 +532,21 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
     }).toList(growable: false);
   }
 
+  List<Map<String, dynamic>> _matchingVideoProviders(String query) {
+    return widget.videoProviders.where((provider) {
+      if (provider['enabled'] != true) return false;
+      final haystack = [provider['display_name']?.toString() ?? '',
+        provider['model_id']?.toString() ?? '', provider['provider_id']?.toString() ?? '',
+        'Video generation'].join(' ').toLowerCase();
+      return query.isEmpty || haystack.contains(query);
+    }).toList(growable: false);
+  }
+
+  String _videoProviderLabel(Map<String, dynamic> provider) {
+    final name = provider['display_name']?.toString().trim();
+    return name == null || name.isEmpty ? provider['model_id']?.toString() ?? 'Local video model' : name;
+  }
+
   String _imageModelLabel(Map<String, dynamic> model) {
     final displayName = model['display_name']?.toString().trim();
     if (displayName != null && displayName.isNotEmpty) return displayName;
@@ -535,11 +564,10 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
   Widget build(BuildContext context) {
     final query = _searchController.text.trim().toLowerCase();
     final viewport = MediaQuery.sizeOf(context);
-    final selectedModelCount =
-        _selectedByTask.values.toSet().length +
-        (_selectedImageModelId == null ? 0 : 1);
-    final selectedRoleCount =
-        _selectedByTask.length + (_selectedImageModelId == null ? 0 : 1);
+    final selectedModelCount = _selectedByTask.values.toSet().length +
+        (_selectedImageModelId == null ? 0 : 1) + (_selectedVideoProviderId == null ? 0 : 1);
+    final selectedRoleCount = _selectedByTask.length +
+        (_selectedImageModelId == null ? 0 : 1) + (_selectedVideoProviderId == null ? 0 : 1);
     final activeSpecialty = ChatModelSpecialty.all.firstWhere(
       (specialty) => specialty.id == _selectedSpecialtyId,
     );
@@ -547,7 +575,9 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
       for (final specialty in ChatModelSpecialty.all)
         specialty.id: specialty.id == 'image'
             ? _matchingImageModels(query).length
-            : _matchingProviders(specialty, query).length,
+            : specialty.id == 'video'
+                ? _matchingVideoProviders(query).length
+                : _matchingProviders(specialty, query).length,
     };
 
     return Dialog(
@@ -711,6 +741,7 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
                         selectedProviderByTask:
                             Map<String, String>.unmodifiable(_selectedByTask),
                         selectedImageModelId: _selectedImageModelId,
+                        selectedVideoProviderId: _selectedVideoProviderId,
                       ),
                     ),
                     child: const Text('Done'),
@@ -727,6 +758,9 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
   Widget _buildSpecialty(ChatModelSpecialty specialty, String query) {
     if (specialty.id == 'image') {
       return _buildImageGenerationSpecialty(specialty, query);
+    }
+    if (specialty.id == 'video') {
+      return _buildVideoGenerationSpecialty(specialty, query);
     }
     final matches = widget.providers.where((provider) {
       final providerSpecialties = ChatModelSpecialty.forProvider(provider);
@@ -781,6 +815,46 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
           ),
       ],
     );
+  }
+
+  Widget _buildVideoGenerationSpecialty(ChatModelSpecialty specialty, String query) {
+    final models = _matchingVideoProviders(query);
+    return ListView(
+      key: const ValueKey<String>('chat-video-model-list'),
+      padding: const EdgeInsets.only(bottom: 14),
+      children: [
+        Row(children: [Icon(specialty.icon, size: 17, color: specialty.color), const SizedBox(width: 8),
+          Expanded(child: Text(specialty.label, style: TextStyle(color: specialty.color, fontWeight: FontWeight.w700))),
+          Text('${models.length}', style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 11))]),
+        const SizedBox(height: 6),
+        if (models.isEmpty)
+          Padding(padding: const EdgeInsets.only(left: 25, bottom: 4), child: Text(
+            query.isEmpty ? 'No enabled local Video Provider. Add Wan 2.2 in Settings → Providers first.' : 'No video models match this search.',
+            key: const ValueKey<String>('chat-video-models-empty'),
+            style: TextStyle(color: MyAgentTokens.textMuted.withValues(alpha: 0.8), fontSize: 11)))
+        else for (final model in models) _buildVideoModelRow(model, specialty),
+      ],
+    );
+  }
+
+  Widget _buildVideoModelRow(Map<String, dynamic> model, ChatModelSpecialty specialty) {
+    final id = model['provider_id']?.toString() ?? '';
+    final selected = _selectedVideoProviderId == id;
+    final componentsReady = model['components_ready'] == true;
+    final runtimeActive = model['runtime_active'] == true;
+    final selectable = id.isNotEmpty && componentsReady && runtimeActive;
+    final status = !componentsReady ? 'Required Wan 2.2 VAE/UMT5 components are missing.'
+        : !runtimeActive ? 'Activate the compatible stable-diffusion.cpp Runtime first.'
+        : 'Local Video Provider · Ready for Chat selection';
+    return Opacity(opacity: selectable ? 1 : 0.55, child: CheckboxListTile(
+      key: ValueKey<String>('chat-video-model-option-$id'), value: selected,
+      onChanged: !selectable ? null : (checked) => setState(() { _selectedVideoProviderId = checked == true ? id : null; }),
+      dense: true, controlAffinity: ListTileControlAffinity.leading, activeColor: specialty.color,
+      contentPadding: const EdgeInsets.only(left: 20, right: 8),
+      title: Text(_videoProviderLabel(model), maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Text(status, maxLines: 2, overflow: TextOverflow.ellipsis,
+        style: const TextStyle(fontSize: 11, color: MyAgentTokens.textMuted)),
+    ));
   }
 
   Widget _buildImageGenerationSpecialty(
