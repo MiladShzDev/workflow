@@ -162,7 +162,6 @@ class _AgentShellState extends State<AgentShell> {
   String? _selectedImageModelId;
   List<Map<String, dynamic>> _videoProviders = const [];
   String? _selectedVideoProviderId;
-  bool _videoMode = false;
   final String _imageTaskMode = 'auto';
   String? _selectedImageSourceAssetId;
   String? _selectedImageSourceLabel;
@@ -305,20 +304,19 @@ class _AgentShellState extends State<AgentShell> {
   Future<List<Map<String, dynamic>>> _loadVideoProviders() async {
     try {
       final providers = await NativeInferenceService.listVideoGenerationProviders();
-      final ready = providers
-          .where((provider) =>
-              provider['enabled'] == true && provider['components_ready'] == true && provider['runtime_active'] == true)
+      final enabled = providers
+          .where((provider) => provider['enabled'] == true)
           .toList(growable: false);
-      if (!mounted) return ready;
+      if (!mounted) return enabled;
       setState(() {
-        _videoProviders = ready;
+        _videoProviders = enabled;
         if (!_videoProviders.any(
           (provider) => provider['provider_id'] == _selectedVideoProviderId,
         )) {
           _selectedVideoProviderId = null;
         }
       });
-      return ready;
+      return enabled;
     } catch (error) {
       if (!mounted) return const <Map<String, dynamic>>[];
       setState(() => _videoProviders = const []);
@@ -997,6 +995,7 @@ class _AgentShellState extends State<AgentShell> {
     final generation = ++_conversationLoadGeneration;
     final keepSelection = preserveModelSelection && activeConversationId == id;
     final preservedImageModelId = keepSelection ? _selectedImageModelId : null;
+    final preservedVideoProviderId = keepSelection ? _selectedVideoProviderId : null;
     setState(() {
       activeConversationId = id;
       workspaceOperations = const [];
@@ -1015,6 +1014,7 @@ class _AgentShellState extends State<AgentShell> {
       _computerUseEnabled = false;
       _pendingChatAttachment = null;
       _selectedImageModelId = preservedImageModelId;
+      _selectedVideoProviderId = preservedVideoProviderId;
       _selectedImageSourceAssetId = null;
       _selectedImageSourceLabel = null;
       _selectedImageSourceBytes = null;
@@ -2492,7 +2492,7 @@ class _AgentShellState extends State<AgentShell> {
     final hasSourceImage = attachment?['kind'] == 'image' ||
         _selectedImageSourceAssetId != null ||
         priorSourceImageMessage != null;
-    if (_videoMode && !computerUseEnabled) {
+    if (_selectedVideoProviderId != null && !computerUseEnabled) {
       await _sendVideoGenerationPrompt(promptOverride: text);
       return;
     }
@@ -3614,10 +3614,6 @@ class _AgentShellState extends State<AgentShell> {
                       onVideoProviderChanged: (id) {
                         if (!taskRunning) setState(() => _selectedVideoProviderId = id);
                       },
-                      videoMode: _videoMode,
-                      onVideoModeChanged: (enabled) {
-                        if (!taskRunning) setState(() => _videoMode = enabled);
-                      },
                       selectedProviderByTask: selectedChatProviderByTask,
                       onSelectedProviderByTaskChanged: (selections) {
                         if (!taskRunning) {
@@ -3716,8 +3712,6 @@ class AgentHome extends StatelessWidget {
   final List<Map<String, dynamic>> videoProviders;
   final String? selectedVideoProviderId;
   final ValueChanged<String?>? onVideoProviderChanged;
-  final bool videoMode;
-  final ValueChanged<bool>? onVideoModeChanged;
   final ValueChanged<Map<String, String>>? onSelectedProviderByTaskChanged;
   final bool providersLoading;
   final bool conversationStarted;
@@ -3777,8 +3771,6 @@ class AgentHome extends StatelessWidget {
     this.videoProviders = const [],
     this.selectedVideoProviderId,
     this.onVideoProviderChanged,
-    this.videoMode = false,
-    this.onVideoModeChanged,
     this.onSelectedProviderByTaskChanged,
     required this.providersLoading,
     required this.computerUseEnabled,
@@ -4070,9 +4062,12 @@ class AgentHome extends StatelessWidget {
                                 final refreshedImageModels =
                                     await onRefreshImageModels?.call();
                                 if (!context.mounted) return;
+                                final refreshedVideoProviders =
+                                    await onRefreshVideoProviders?.call();
+                                if (!context.mounted) return;
                                 final availableProviders = refreshedProviders ?? providers;
-                                final availableImageModels =
-                                    refreshedImageModels ?? imageModels;
+                                final availableImageModels = refreshedImageModels ?? imageModels;
+                                final availableVideoProviders = refreshedVideoProviders ?? videoProviders;
                                 final validSelections = <String, String>{};
                                 for (final entry in selectedProviderByTask.entries) {
                                   final task = entry.key == 'vision'
@@ -4099,17 +4094,17 @@ class AgentHome extends StatelessWidget {
                                             providers: availableProviders,
                                             selectedProviderByTask: validSelections,
                                             imageModels: availableImageModels,
-                                            selectedImageModelId:
-                                                selectedImageModelId,
+                                            selectedImageModelId: selectedImageModelId,
+                                            videoProviders: availableVideoProviders,
+                                            selectedVideoProviderId: selectedVideoProviderId,
                                           ),
                                     );
                                 if (selected != null) {
                                   onSelectedProviderByTaskChanged?.call(
                                     selected.selectedProviderByTask,
                                   );
-                                  onImageModelChanged?.call(
-                                    selected.selectedImageModelId,
-                                  );
+                                  onImageModelChanged?.call(selected.selectedImageModelId);
+                                  onVideoProviderChanged?.call(selected.selectedVideoProviderId);
                                 }
                               },
                         icon: const Icon(Icons.add_rounded, size: 17),
@@ -4144,14 +4139,6 @@ class AgentHome extends StatelessWidget {
                             icon: const Icon(Icons.attach_file_rounded, size: 19),
                             visualDensity: VisualDensity.compact,
                           ),
-                          _ComposerToggle(
-                            key: const ValueKey<String>('chat-video-generation-toggle'),
-                            tooltip: 'Local video generation',
-                            icon: Icons.movie_creation_outlined,
-                            label: 'Video generation',
-                            value: videoMode,
-                            onChanged: onVideoModeChanged,
-                          ),
                           const _ComposerToggle(
                             key: ValueKey<String>('web-search-toggle'),
                             tooltip: 'Search the web',
@@ -4166,39 +4153,6 @@ class AgentHome extends StatelessWidget {
                             onChanged: onComputerUseChanged,
                           ),
                           modelSelector,
-                          if (videoMode)
-                            SizedBox(
-                              key: const ValueKey<String>('chat-video-provider-selector'),
-                              width: 220,
-                              child: DropdownButton<String>(
-                                isExpanded: true,
-                                value: videoProviders.any(
-                                  (provider) => provider['provider_id'] == selectedVideoProviderId,
-                                )
-                                    ? selectedVideoProviderId
-                                    : null,
-                                hint: const Text('Select video model'),
-                                items: videoProviders.map((provider) {
-                                  final id = provider['provider_id']?.toString() ?? '';
-                                  final label = provider['display_name']?.toString() ??
-                                      provider['model_id']?.toString() ?? 'Video model';
-                                  return DropdownMenuItem<String>(
-                                    value: id,
-                                    child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
-                                  );
-                                }).toList(growable: false),
-                                onChanged: taskRunning ? null : onVideoProviderChanged,
-                              ),
-                            ),
-                          if (videoMode)
-                            IconButton(
-                              tooltip: 'Refresh video models',
-                              onPressed: taskRunning
-                                  ? null
-                                  : () => onRefreshVideoProviders?.call(),
-                              icon: const Icon(Icons.refresh_rounded, size: 18),
-                              visualDensity: VisualDensity.compact,
-                            ),
                         ],
                       );
 
@@ -4317,6 +4271,18 @@ class AgentHome extends StatelessWidget {
                         },
                       );
                     }),
+                ...videoProviders
+                    .where((provider) => provider['provider_id'] == selectedVideoProviderId)
+                    .map((provider) => ChatModelChip(
+                      key: ValueKey<String>('chat-model-chip-video-$selectedVideoProviderId'),
+                      label: provider['display_name']?.toString() ?? provider['model_id']?.toString() ?? 'Video model',
+                      specialty: ChatModelSpecialty.all.firstWhere((item) => item.id == 'video'),
+                      taskRoleSummary: 'Video generation',
+                      active: true,
+                      enabled: !taskRunning,
+                      onTap: null,
+                      onRemove: () => onVideoProviderChanged?.call(null),
+                    )),
                 ...imageModels
                     .where((model) => model['model_id'] == selectedImageModelId)
                     .map((model) {
