@@ -1750,3 +1750,8 @@ Developer-local Backend evidence is now complete for the focused route-diagnosti
 ### Computer Use Provider ID contract correction — 2026-12-06
 
 The Debug Desktop capability-negotiation blocker was identified as a Provider ID length mismatch (trusted profile max 64 vs Provider API max 100). The trusted profile now accepts canonical Provider IDs up to 100 while keeping adapter IDs capped at 64; regression tests cover the long configured GGUF IDs and boundaries. No persisted IDs or runtime bindings were rewritten. Commits: `d433cebd51373febbd9401ac58d2ca6dbf854002`, `69a5738cb78ac41a5462ecf21b6c06c7697f8800`. Local validation and live Debug Desktop retest remain required; phase is not closed.
+
+## Desktop layout follow-up (2026-12-08)
+
+- [x] Apply a scroll-safe layout correction to the Settings Hub after a reported 60 px bottom `RenderFlex` overflow.
+- [ ] Obtain local Dart formatting, targeted Flutter analysis, and relevant widget-test evidence.
