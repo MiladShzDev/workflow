@@ -1,3 +1,28 @@
+## 2026-12-08 — Native Inference Discovery grid height correction: focused local validation
+
+**Developer-reported local evidence (macOS, from `desktop/`):**
+
+Command:
+```bash
+flutter test test/models/model_catalog_grid_layout_test.dart
+```
+Result: **PASS** — `00:00 +5: All tests passed!` (all five focused regression tests passed).
+
+Command:
+```bash
+flutter analyze \
+  lib/models/model_catalog_grid_layout.dart \
+  lib/screens/native_inference_screen.dart \
+  test/models/model_catalog_grid_layout_test.dart
+```
+Result: completed with **9 info-level** `curly_braces_in_flow_control_structures` findings in `native_inference_screen.dart` (reported at lines 1066, 1485, 1514, 1782, 1978, 2088, 2437, 2479 and 2491). The supplied output contains no warning- or error-level diagnostics. This is not an analyzer-clean result.
+
+**Scope:** This evidence closes the focused layout-helper regression test gate only. It does not establish Dart formatting, a complete Desktop test suite, macOS Debug build success, or visual confirmation that the original 80 px overflow is gone.
+
+**Remaining validation:** Run `dart format --set-exit-if-changed` on the three changed Dart files (or run `dart format` and inspect the diff), then launch `flutter run -d macos --debug` and revisit Native Inference → Discovery Models at the window size that previously reproduced the overflow. Record the runtime result separately. No end-to-end UI PASS is claimed.
+
+---
+
 ## 2026-12-08 — Native Inference Discovery grid height correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 **Reported failure:** Flutter reported a vertical RenderFlex overflow of 80 px in `desktop/lib/screens/native_inference_screen.dart` at the model-grid Column. Source inspection traced the constrained viewport to Discovery Models: its wrapper assumed eight cards at 286 px each, while the GridView rendered 326 px cards. At four columns, the wrapper reserved 592 px for a 672 px grid.
