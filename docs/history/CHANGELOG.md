@@ -1,3 +1,7 @@
+## 2026-12-08 — Fix Chat video save/open URI handling
+
+The generated-video result card now passes the `Uri` returned by `FilePicker.saveFile` directly to `url_launcher` instead of incorrectly passing it to `Uri.file` as a String path. Source commit: `0667661dec45070cf4baff7b73148e8c6315d13b`. Corrected macOS Debug build validation is pending.
+
 ## 2026-12-08 — Correct Wan 2.2 VAE dependency source
 
 Corrected the Wan 2.2 TI2V VAE artifact mapping to `off-grid-ai/Wan2.2-TI2V-5B-GGUF/wan2.2_vae.safetensors`. Dependency planning now reuses the downloaded model's exact pinned metadata for this VAE, while the UMT5 encoder remains resolved from `off-grid-ai/Video-Companions-GGUF`. The generic component plan uses the same canonical VAE source. Added regressions for repository/path identity and revision/digest propagation. Local validation and live Desktop retry are pending.
