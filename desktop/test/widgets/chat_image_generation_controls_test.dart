@@ -111,7 +111,9 @@ void main() {
     );
   });
 
-  testWidgets('selected video model appears in the Chat model rail without a Composer toggle', (tester) async {
+  testWidgets(
+    'selected video model appears in the Chat model rail without a Composer toggle',
+    (tester) async {
     final controller = TextEditingController();
     addTearDown(controller.dispose);
     const providerId = 'sdcpp-video-111111111111111111111111';
