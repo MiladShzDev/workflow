@@ -1,3 +1,9 @@
+## 2026-12-08 — Computer Use installed-application catalog (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Desktop schedules a local-only installed macOS app catalog refresh after Backend readiness on every launch. The Backend reads only bundle metadata from bounded standard application roots and keeps exact display-name/bundle-name/bundle-ID mappings in process memory. Semantic resolution and the macOS launch adapter use the same mapping; ambiguous names fail closed. Running Applications Diagnostic has been removed from Settings. See ADR-142, docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md and docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-08 — stable-diffusion.cpp existing-install startup reconciliation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Backend lifespan now reconciles one already-registered official stable-diffusion.cpp macOS arm64 installation after installer-owned crash recovery. It validates the exact Registry source/release metadata and managed package path, re-runs the bounded shell-free Wan CLI capability probe, and activates the existing record without downloading or reinstalling. Invalid/missing executables and failed probes remain inactive; multiple installed versions are not guessed. Other Runtime IDs and targets are unchanged. Regression tests cover success, fail-closed probe behavior, startup worker-thread execution and recovery-failure blocking. Local Backend Ruff/unittest/compileall and real macOS startup/card smoke remain pending. See ADR-141, the Runtime Package Installation Contract, CHANGELOG and VALIDATION_LOG.
