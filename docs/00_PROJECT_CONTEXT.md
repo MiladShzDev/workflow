@@ -1,3 +1,9 @@
+## 2026-12-08 — CU-GGUF.2 request-contract correction (LOCAL VALIDATION PENDING)
+
+The 422 `INVALID_GGUF_COMPUTER_USE_REQUEST` was traced to the shared OpenAI-compatible Provider transport adding `stream: false`, which the GGUF Computer Use endpoint had not allowed. The endpoint now accepts only the explicit non-streaming boolean and rejects streaming requests. Regression coverage was added. Local Backend validation and live Desktop retest remain pending; see `docs/protocols/LOCAL_GGUF_INFERENCE.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-08 — Downloaded-model dependency resolution
 
 Downloaded Hugging Face model cards now resolve external dependencies through a model-repository manifest at the exact downloaded revision, curated repository identity rules, and conservative known-architecture rules. Only dependencies with Hub-pinned revisions, exact paths, sizes, and publisher SHA-256 digests are offered. The Desktop displays the missing dependency size and a consent-gated Get Dependencies action with aggregate progress and cancellation. Unknown model families do not trigger speculative downloads. Local validation is pending; see the validation log.
