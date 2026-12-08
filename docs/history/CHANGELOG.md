@@ -6066,3 +6066,12 @@ Source and test commit: fe9a1b4d03bac2957613d7dbf7d0edd3368fe073 and 31b6b7afd9d
 - Added a regression test that verifies the stored token is passed as a bearer header to the pinned model metadata request.
 
 Final source correction commits: 180d6e9d19584470b80253c1c347e6252c94c766, 7d69563d4ac4a9ccf96a9bca4858283f1f47a964, e64e1fea413863ce955aa819c6221a0536d813d6, 43be53db0b4d1740c6c948c9d5692621ede0e562. Local validation remains pending.
+
+
+### Hugging Face package completion regression fixes — 2026-12-08
+
+- Fixed a Python syntax error in pinned Hugging Face metadata review that prevented package-download API tests from importing the review service.
+- Allowed legacy verified-subset manifests with empty model metadata to be extended to the complete pinned package; nonempty prior metadata remains required to match.
+- Added the developer-reported pre-fix test results and explicit post-fix revalidation-pending status to the validation log.
+
+Source commits: `33800d0f1ea95cdbe08a0086424f4ff1f3c5cf05`, `6c2cc340490ce442411b37fb1a5d09dee7c14d9c`. Post-fix local tests are pending.
