@@ -1,7 +1,7 @@
 import hashlib
 import json
 import unittest
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from agent.computer_use.running_application_diagnostic_service import RunningApplicationDiagnosticError, RunningApplicationDiagnosticService
@@ -229,6 +229,27 @@ class RunningApplicationDiagnosticApiTests(unittest.TestCase):
         self.service_patch = patch.object(diagnostic_api, "diagnostic_service", self.service)
         self.service_patch.start()
         self.addCleanup(self.service_patch.stop)
+
+    def test_installed_application_refresh_is_authenticated_and_scheduled(self):
+        with patch.object(
+            diagnostic_api,
+            "_refresh_installed_application_catalog",
+            new_callable=AsyncMock,
+        ):
+            response = self.client.post(
+                "/api/v1/computer-use/diagnostics/installed-applications/refresh",
+                content=b"{}",
+            )
+        self.assertEqual(response.status_code, 202)
+        self.assertEqual(response.headers["cache-control"], "no-store")
+        self.assertEqual(response.json(), {"success": True, "status": "scheduled"})
+
+    def test_installed_application_refresh_rejects_nonempty_body(self):
+        response = self.client.post(
+            "/api/v1/computer-use/diagnostics/installed-applications/refresh",
+            content=b'{"path":"/Applications"}',
+        )
+        self.assertEqual(response.status_code, 422)
 
     def test_authenticated_request_returns_no_store_diagnostic(self):
         with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"):
