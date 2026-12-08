@@ -1,7 +1,7 @@
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from agent.inference import model_dependency_resolver
+from agent.inference import model_dependency_resolver, video_component_sources
 from agent.inference.model_dependency_resolver import (
     ModelDependencyResolutionError,
     architecture_rule_names,
@@ -46,20 +46,27 @@ class ModelDependencyResolverTests(unittest.TestCase):
                     "lfs": {"sha256": "d" * 64},
                 }],
             }
-            with patch.object(
-                model_dependency_resolver,
-                "_metadata",
-                AsyncMock(side_effect=[model_payload, encoder_payload]),
-            ) as metadata:
+            with (
+                patch.object(
+                    model_dependency_resolver,
+                    "_metadata",
+                    AsyncMock(return_value=model_payload),
+                ) as model_metadata,
+                patch.object(
+                    video_component_sources,
+                    "_metadata",
+                    AsyncMock(return_value=encoder_payload),
+                ) as companion_metadata,
+            ):
                 sources = await model_dependency_resolver.resolve_dependency_sources(
                     "off-grid-ai/Wan2.2-TI2V-5B-GGUF", model_revision, None
                 )
-            self.assertEqual(metadata.await_args_list[0].args, (
+            model_metadata.assert_awaited_once_with(
                 "off-grid-ai/Wan2.2-TI2V-5B-GGUF", model_revision
-            ))
-            self.assertEqual(metadata.await_args_list[1].args, (
-                "off-grid-ai/Video-Companions-GGUF",
-            ))
+            )
+            companion_metadata.assert_awaited_once_with(
+                "off-grid-ai/Video-Companions-GGUF"
+            )
             by_role = {item["role"]: item for item in sources}
             self.assertEqual(by_role["vae"]["repo_id"], "off-grid-ai/Wan2.2-TI2V-5B-GGUF")
             self.assertEqual(by_role["vae"]["revision"], model_revision)
