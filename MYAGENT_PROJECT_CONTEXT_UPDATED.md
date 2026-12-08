@@ -1,3 +1,7 @@
+## 2026-12-08 — Chat video Computer Use guard syntax correction (LOCAL REVALIDATION PENDING)
+
+A developer-local Flutter test/analyzer run exposed a missing closing delimiter in the Computer Use guard for selected Video Generation models. The `SnackBar` invocation is now closed before the early return. Source commit: `b81083fdaa72c210472ede8954501e62d978ea6e`. The supplied run failed on the pre-fix revision; rerunning the focused Flutter tests and analyzer on the corrected `main` revision remains pending. See docs/history/VALIDATION_LOG.md.
+
 ## 2026-12-08 — Chat Video Generation uses Add Model (LOCAL VALIDATION PENDING)
 
 Video Generation is now integrated into the standard Chat → Add Model specialty picker rather than a dedicated Composer toggle. The picker reads the dedicated local Video Provider inventory, displays enabled models, and enables selection only when Wan 2.2 components and the compatible managed Runtime are ready. The selected model appears as a Chat chip and routes prompt submission through the typed video-generation path. The Composer toggle/dropdown are removed; image and video generation selections are mutually exclusive and conversation-scoped. Source commits: `ecf2b6ac`, `d79f7738`, `a58fdaf2`, `8f0b5a7d`, `88ae0e51`, `e66a4bda`, `844a33a6`, `2dd30a30`, `a9aa4897`, `2de2bd25`, `d9c325d8`, `173a173b`, `77a24fc0`, `4b6bd7b5`, `0a75e694`, `9c5f12e7`, `db8b327a`, `6d4e650e`. Local Flutter/macOS validation and real Wan generation remain pending. See docs/history/VALIDATION_LOG.md.
