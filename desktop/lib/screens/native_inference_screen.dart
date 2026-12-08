@@ -3131,7 +3131,26 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         source['kind'] != 'hugging_face' ||
         source['model_id'] is! String ||
         source['revision'] is! String ||
-        !RegExp(r'^[0-9a-f]{40}
+        !RegExp(r'^[0-9a-f]{40}$')
+            .hasMatch(source['revision'] as String) ||
+        model['artifact_type'] == 'mlx_image' ||
+        model['artifact_type'] == 'mmproj' ||
+        !const {'managed_model_package', 'managed_model_store'}
+            .contains(model['source_kind'])) {
+      return null;
+    }
+    final metadata = model['metadata'];
+    final architecture = model['architecture'] ??
+        (metadata is Map ? metadata['architecture'] : null);
+    return DownloadedModelDependencies(
+      key: ValueKey('model-dependencies-${source['model_id']}@${source['revision']}'),
+      repoId: source['model_id'] as String,
+      revision: source['revision'] as String,
+      architecture: architecture is String ? architecture : null,
+    );
+  }
+
+  Widget? _downloadedModelCompletionAction(
     Map<String, dynamic> model,
   ) {
     final source = model['source'] is Map
@@ -6221,61 +6240,3 @@ class _CyberpunkModelArtworkPainter extends CustomPainter {
   bool shouldRepaint(covariant _CyberpunkModelArtworkPainter oldDelegate) =>
       oldDelegate.background != background || oldDelegate.seed != seed;
 }
-).hasMatch(source['revision'] as String) ||
-        model['artifact_type'] == 'mlx_image' ||
-        model['artifact_type'] == 'mmproj' ||
-        !const {'managed_model_package', 'managed_model_store'}
-            .contains(model['source_kind'])) {
-      return null;
-    }
-    final metadata = model['metadata'];
-    final architecture = model['architecture'] ??
-        (metadata is Map ? metadata['architecture'] : null);
-    return DownloadedModelDependencies(
-      key: ValueKey('model-dependencies-${source['model_id']}@${source['revision']}'),
-      repoId: source['model_id'] as String,
-      revision: source['revision'] as String,
-      architecture: architecture is String ? architecture : null,
-    );
-  }
-
-  Widget? _downloadedModelCompletionAction(
-    Map<String, dynamic> model,
-  ) {
-    final source = model['source'] is Map
-        ? Map<String, dynamic>.from(model['source'] as Map)
-        : const <String, dynamic>{};
-    final repoId = source['model_id'];
-    final revision = source['revision'];
-    if (source['kind'] != 'hugging_face' ||
-        model['package_complete'] == true ||
-        model['artifact_type'] == 'mlx_image' ||
-        model['artifact_type'] == 'mmproj' ||
-        !const {'managed_model_package', 'managed_model_store'}
-            .contains(model['source_kind']) ||
-        repoId is! String ||
-        revision is! String ||
-        !RegExp(r'^[0-9a-f]{40}$').hasMatch(revision)) {
-      return null;
-    }
-    final busy = _packageCompletingModels.contains(repoId);
-    return OutlinedButton.icon(
-      key: ValueKey<String>('complete-model-download-$repoId-$revision'),
-      onPressed: busy ? null : () => _completeHuggingFaceModelPackage(model),
-      style: OutlinedButton.styleFrom(
-        visualDensity: VisualDensity.compact,
-        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-        tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-      ),
-      icon: busy
-          ? const SizedBox(
-              width: 12,
-              height: 12,
-              child: CircularProgressIndicator(strokeWidth: 1.5),
-            )
-          : const Icon(Icons.download_for_offline_outlined, size: 13),
-      label: Text(busy ? 'Completing…' : 'Complete Download'),
-    );
-  }
-
-  
