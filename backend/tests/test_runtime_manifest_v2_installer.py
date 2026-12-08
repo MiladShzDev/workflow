@@ -1059,6 +1059,73 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         )
         self.assertEqual(published, [])
 
+    def test_failed_new_stable_diffusion_cpp_probe_preserves_previous_active_runtime(self):
+        from types import SimpleNamespace
+
+        from agent.inference.runtime_probe_runner import RuntimeProbeRunner
+        from agent.inference.system_profiler import SystemProfiler
+
+        target = PlatformTarget(*TARGET)
+        previous = RuntimeRecord(
+            runtime_id="stable-diffusion.cpp",
+            version="previous-release",
+            target=target,
+            package_sha256=None,
+            manifest_sequence=None,
+            manifest_sha256=None,
+            candidate_fingerprint="e" * 64,
+            package_directory="stable-diffusion.cpp-previous",
+            entrypoint="sd-cli",
+            installed_at="2026-12-01T10:00:00+00:00",
+            active=False,
+            source_kind="direct_upstream_release",
+            upstream_source="https://github.com/leejet/stable-diffusion.cpp",
+            release_repository="leejet/stable-diffusion.cpp",
+            release_tag="previous-release",
+            asset_name="sd-previous-bin-Darwin-macOS-27.0-arm64.zip",
+            asset_url=(
+                "https://github.com/leejet/stable-diffusion.cpp/releases/download/"
+                "previous-release/sd-previous-bin-Darwin-macOS-27.0-arm64.zip"
+            ),
+            asset_size_bytes=128,
+            asset_sha256="f" * 64,
+            publisher_sha256=None,
+            publisher_digest_status="not_provided",
+        )
+        registry = ManagedRuntimeRegistry(self.state_root)
+        previous_active = registry.register_and_activate(previous)
+        review, asset, download_result = self._stable_diffusion_cpp_release_fixture()
+
+        with (
+            patch("sys.platform", "darwin"),
+            patch("platform.machine", return_value="arm64"),
+            patch.object(SystemProfiler, "_metal_support", return_value=True),
+            patch.object(
+                RuntimeProbeRunner,
+                "run",
+                return_value=SimpleNamespace(
+                    return_code=1,
+                    stdout=b"",
+                    stderr=b"unsupported option",
+                ),
+            ),
+            self.assertRaisesRegex(
+                RuntimeV2InstallError,
+                "stable_diffusion_cpp_video_capability_probe_failed",
+            ),
+        ):
+            self.installer.install_stable_diffusion_cpp_release(
+                review=review,
+                asset=asset,
+                download_result=download_result,
+            )
+
+        self.assertEqual(
+            registry.active("stable-diffusion.cpp", target),
+            previous_active,
+        )
+        self.assertEqual(len(registry.list()), 1)
+
     def test_stable_diffusion_cpp_installer_preserves_safe_archive_rejection_code(self):
         from agent.inference.stable_diffusion_cpp_archive import (
             StableDiffusionCppArchiveError,
