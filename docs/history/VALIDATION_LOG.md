@@ -1,3 +1,28 @@
+## 2026-12-08 — Downloaded-model dependency resolution diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** Backend dependency resolver, architecture-rule component metadata, dependency-plan API error contract, and focused regression tests for the Wan 2.2 downloaded-model flow.
+
+**Source changes:**
+- Reuse the canonical Hub metadata and SHA-256 parser for manifest and curated architecture dependencies.
+- Preserve bounded reason codes for upstream HTTP status, timeout, network, JSON and metadata integrity failures.
+- Return invalid model source identity as 422 and resolver failures as 502 with a safe reason_code; do not expose upstream bodies or arbitrary exception text.
+- Keep a verified empty dependency plan as status=none.
+- Add focused regression coverage for reason-code propagation, digest requirements and empty resolution.
+
+**Validation commands (run from repository root):**
+```bash
+cd backend
+python -m unittest tests.test_model_dependency_resolver tests.test_video_generation_api -v
+ruff check agent/inference/model_dependency_resolver.py agent/inference/video_component_sources.py api/video_generation.py tests/test_model_dependency_resolver.py tests/test_video_generation_api.py
+python -m compileall -q agent/inference/model_dependency_resolver.py agent/inference/video_component_sources.py api/video_generation.py tests/test_model_dependency_resolver.py tests/test_video_generation_api.py
+```
+
+**Result:** NOT RUN in this environment. The GitHub repository connector supports source inspection and Git object writes but does not execute project tests; GitHub Actions is not treated as local validation evidence.
+
+**Status:** SOURCE IMPLEMENTED — LOCAL VALIDATION REQUIRED. No PASS is claimed. After pulling the exact commit, run the commands above locally and provide the unedited output and tested HEAD SHA. Then repeat the real Desktop Get Dependencies plan check for off-grid-ai/Wan2.2-TI2V-5B-GGUF.
+
+---
+
 ## 2026-12-08 — Repair Desktop native inference screen structure (LOCAL VALIDATION PENDING)
 
 The Desktop native_inference_screen.dart file contained a truncated _downloadedModelDependencyInfo condition, a detached _downloadedModelCompletionAction method body, and an orphaned duplicate fragment after _CyberpunkModelArtworkPainter. The source repair restores both methods inside _NativeInferenceScreenState, preserves the Hugging Face dependency-info and completion-action behavior, and removes only the orphaned trailing fragment.
