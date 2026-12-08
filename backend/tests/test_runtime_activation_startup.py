@@ -8,6 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from agent.inference.runtime_activation_startup import (
+    reconcile_stable_diffusion_cpp_at_startup,
     recover_runtime_activation_at_startup,
     recover_runtime_installations_at_startup,
 )
