@@ -1020,6 +1020,90 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             {"HOME", "LANG", "PATH", "TMPDIR"},
         )
 
+
+    def test_startup_reconciliation_activates_existing_release_without_download(self):
+        from types import SimpleNamespace
+
+        from agent.inference.runtime_probe_runner import RuntimeProbeRunner
+        from agent.inference.system_profiler import SystemProfiler
+
+        review, asset, download_result = self._stable_diffusion_cpp_release_fixture()
+        successful_probe = SimpleNamespace(
+            return_code=0,
+            stdout=b"--diffusion-model --vae --t5xxl --video-frames --cfg-scale",
+            stderr=b"",
+        )
+        with (
+            patch("sys.platform", "darwin"),
+            patch("platform.machine", return_value="arm64"),
+            patch.object(SystemProfiler, "_metal_support", return_value=True),
+            patch.object(RuntimeProbeRunner, "run", return_value=successful_probe) as probe,
+        ):
+            installed = self.installer.install_stable_diffusion_cpp_release(
+                review=review,
+                asset=asset,
+                download_result=download_result,
+            )[0]
+            registry = ManagedRuntimeRegistry(self.state_root)
+            registry.set_active(
+                installed.runtime_id, installed.version, installed.target, False
+            )
+            probe.reset_mock()
+
+            result = RuntimeManifestV2Installer.reconcile_stable_diffusion_cpp_at_startup(
+                app_state_root=self.state_root,
+                runtime_root=self.runtime_root,
+            )
+
+        self.assertEqual(result, "active")
+        active = registry.active("stable-diffusion.cpp", installed.target)
+        self.assertIsNotNone(active)
+        self.assertEqual(active.identity, installed.identity)
+        probe.assert_called_once()
+        self.assertEqual(
+            probe.call_args.kwargs["executable"],
+            self.runtime_root / installed.package_directory / "sd-cli",
+        )
+        self.assertEqual(probe.call_args.kwargs["arguments"], ["--help"])
+
+    def test_startup_reconciliation_deactivates_existing_release_when_probe_fails(self):
+        from types import SimpleNamespace
+
+        from agent.inference.runtime_probe_runner import RuntimeProbeRunner
+        from agent.inference.system_profiler import SystemProfiler
+
+        review, asset, download_result = self._stable_diffusion_cpp_release_fixture()
+        with (
+            patch("sys.platform", "darwin"),
+            patch("platform.machine", return_value="arm64"),
+            patch.object(SystemProfiler, "_metal_support", return_value=True),
+            patch.object(
+                RuntimeProbeRunner,
+                "run",
+                return_value=SimpleNamespace(
+                    return_code=1,
+                    stdout=b"",
+                    stderr=b"unsupported option",
+                ),
+            ),
+        ):
+            installed = self.installer.install_stable_diffusion_cpp_release(
+                review=review,
+                asset=asset,
+                download_result=download_result,
+            )[0]
+            registry = ManagedRuntimeRegistry(self.state_root)
+            self.assertTrue(installed.active)
+
+            result = RuntimeManifestV2Installer.reconcile_stable_diffusion_cpp_at_startup(
+                app_state_root=self.state_root,
+                runtime_root=self.runtime_root,
+            )
+
+        self.assertEqual(result, "probe_failed")
+        self.assertIsNone(registry.active("stable-diffusion.cpp", installed.target))
+        self.assertEqual(len(registry.list()), 1)
+
     def test_stable_diffusion_cpp_runtime_is_not_published_when_video_probe_fails(self):
         from types import SimpleNamespace
 
