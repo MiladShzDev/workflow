@@ -692,7 +692,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 window_id=locator["window_id"],
                 timeout_seconds=15,
             )
-        except Exception:
+        except Exception:  # noqa: BLE001 - external observer failures must fail closed.
             return None
         finally:
             ProcessManager.reset_request_id(request_token)
