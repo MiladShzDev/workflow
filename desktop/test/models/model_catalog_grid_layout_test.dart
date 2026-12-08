@@ -3,16 +3,19 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('ModelCatalogGridLayout.resultsHeight', () {
-    test('matches the rendered card extent for the reported eight-card case', () {
-      expect(
-        ModelCatalogGridLayout.resultsHeight(
-          itemCount: 8,
-          columnCount: 4,
-          itemExtent: ModelCatalogGridLayout.standardCardExtent,
-        ),
-        672,
-      );
-    });
+    test(
+      'matches the rendered card extent for the reported eight-card case',
+      () {
+        expect(
+          ModelCatalogGridLayout.resultsHeight(
+            itemCount: 8,
+            columnCount: 4,
+            itemExtent: ModelCatalogGridLayout.standardCardExtent,
+          ),
+          672,
+        );
+      },
+    );
 
     test('allocates rows from the actual visible item count', () {
       expect(

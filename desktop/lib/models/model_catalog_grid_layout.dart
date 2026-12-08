@@ -15,10 +15,18 @@ abstract final class ModelCatalogGridLayout {
     required double itemExtent,
   }) {
     if (columnCount < 1) {
-      throw ArgumentError.value(columnCount, 'columnCount', 'Must be positive.');
+      throw ArgumentError.value(
+        columnCount,
+        'columnCount',
+        'Must be positive.',
+      );
     }
     if (itemExtent <= 0) {
-      throw ArgumentError.value(itemExtent, 'itemExtent', 'Must be positive.');
+      throw ArgumentError.value(
+        itemExtent,
+        'itemExtent',
+        'Must be positive.',
+      );
     }
 
     final visibleItemCount = itemCount.clamp(0, pageSize).toInt();
