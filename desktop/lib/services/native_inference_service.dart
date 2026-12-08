@@ -1979,6 +1979,68 @@ Fresh local AX evidence:
         (unit) => (unit >= 48 && unit <= 57) || (unit >= 97 && unit <= 102),
       );
 
+
+  static Future<Map<String, dynamic>> modelDependencyPlan({
+    required String repoId,
+    required String revision,
+    String? architecture,
+  }) {
+    final query = <String, String>{
+      'repo_id': repoId,
+      'revision': revision,
+      if (architecture != null && architecture.trim().isNotEmpty)
+        'architecture': architecture.trim(),
+    };
+    return _videoProviderRequest(
+      'GET',
+      resource: 'dependencies',
+      suffix: '/plan?${Uri(queryParameters: query).query}',
+    );
+  }
+
+  static Future<List<Map<String, dynamic>>> startModelDependencyDownload({
+    required String repoId,
+    required String revision,
+    String? architecture,
+  }) async {
+    final query = Uri(queryParameters: {
+      'repo_id': repoId,
+      'revision': revision,
+      if (architecture != null && architecture.trim().isNotEmpty)
+        'architecture': architecture.trim(),
+    }).query;
+    final result = await _videoProviderRequest(
+      'POST',
+      resource: 'dependencies',
+      suffix: '/download?$query',
+      body: {'consent': true},
+    );
+    return (result['downloads'] as List? ?? const [])
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList(growable: false);
+  }
+
+  static Future<List<Map<String, dynamic>>> listModelDependencyDownloads() async {
+    final result = await _videoProviderRequest(
+      'GET',
+      resource: 'dependencies',
+      suffix: '/downloads',
+    );
+    return (result['downloads'] as List? ?? const [])
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList(growable: false);
+  }
+
+  static Future<void> cancelModelDependencyDownload(String taskId) async {
+    await _videoProviderRequest(
+      'DELETE',
+      resource: 'dependencies',
+      suffix: '/downloads/${Uri.encodeComponent(taskId)}',
+    );
+  }
+
   /// Required-file status, review, download and cancellation.
   static Future<Map<String, dynamic>> videoComponents(
     String method, {
