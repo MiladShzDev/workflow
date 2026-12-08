@@ -871,7 +871,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             observed_process_id = process_id
             observed_values[condition] = "true" if matched_state else "false"
 
-        observed_at = datetime.now(timezone.utc).isoformat()
+        observed_at = datetime.now(UTC).isoformat()
         matched = tuple(
             condition for condition in request.success_conditions
             if observed_values[condition] == "true"
@@ -1589,7 +1589,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 "action": action.value,
                 "application": application,
                 "request_id": ProcessManager.current_request_id(),
-                "observed_at": datetime.now(timezone.utc).isoformat(),
+                "observed_at": datetime.now(UTC).isoformat(),
                 "property": property_name,
                 "expected": expected,
                 "actual": actual,
