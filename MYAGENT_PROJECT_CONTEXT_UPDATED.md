@@ -1,3 +1,7 @@
+## 2026-12-08 — stable-diffusion.cpp startup reconciliation local validation follow-up
+
+The developer's first local Backend run reported 2 Ruff findings in `main.py`, 1 path-normalization test failure out of 82 unittests, and a clean `compileall -q` completion. Main now contains the import/exception cleanup and a macOS canonical-path test correction. Focused post-fix Ruff, unittest and compileall reruns are pending; no PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-08 — stable-diffusion.cpp existing-install startup reconciliation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Backend lifespan now reconciles one already-registered official stable-diffusion.cpp macOS arm64 installation after installer-owned crash recovery. It validates the exact Registry source/release metadata and managed package path, re-runs the bounded shell-free Wan CLI capability probe, and activates the existing record without downloading or reinstalling. Invalid/missing executables and failed probes remain inactive; multiple installed versions are not guessed. Other Runtime IDs and targets are unchanged. Regression tests cover success, fail-closed probe behavior, startup worker-thread execution and recovery-failure blocking. Local Backend Ruff/unittest/compileall and real macOS startup/card smoke remain pending. See ADR-141, the Runtime Package Installation Contract, CHANGELOG and VALIDATION_LOG.
