@@ -106,6 +106,18 @@ def _store(storage: ManagedInferenceStorage) -> VideoGenerationProviderStore:
         raise _error(503, str(exc).upper(), "Video Provider registry is not available.") from exc
 
 
+def _engine_active(storage: ManagedInferenceStorage) -> bool:
+    try:
+        records = ManagedRuntimeRegistry(storage.app_state_root).list()
+    except ManagedRuntimeRegistryError:
+        return False
+    target = PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
+    return any(
+        record.runtime_id == RUNTIME_ID and record.active and record.target == target
+        for record in records
+    )
+
+
 def _engine_installed(storage: ManagedInferenceStorage) -> bool:
     try:
         records = ManagedRuntimeRegistry(storage.app_state_root).list()
@@ -475,8 +487,9 @@ async def list_video_providers():
         providers = _store(storage).list()
     except VideoGenerationProviderError as exc:
         raise _error(503, str(exc).upper(), "Video Provider registry is invalid.") from exc
-    ready = _engine_installed(storage) and all(find_components(storage.model_root).values())
-    return {"providers": [{**item, "components_ready": ready} for item in providers]}
+    ready = all(find_components(storage.model_root).values())
+    runtime_active = _engine_active(storage)
+    return {"providers": [{**item, "components_ready": ready, "runtime_active": runtime_active} for item in providers]}
 
 
 @router.post("/providers", status_code=201)
