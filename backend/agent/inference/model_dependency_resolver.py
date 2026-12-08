@@ -1,4 +1,6 @@
 """Resolve verified external dependencies from manifests and curated architecture rules."""
+from __future__ import annotations
+
 import json
 import re
 from urllib.parse import quote
@@ -6,7 +8,6 @@ from urllib.parse import quote
 import httpx
 
 from agent.inference.model_sources import validate_hugging_face_repo_id, validate_hugging_face_revision
-from __future__ import annotations
 
 _REPOSITORY_RULES = {
     "off-grid-ai/Wan2.2-TI2V-5B-GGUF": ("vae", "text_encoder"),
