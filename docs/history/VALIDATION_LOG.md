@@ -1,3 +1,15 @@
+## 2026-12-08 — Desktop Chat video save/open URI type correction (LOCAL VALIDATION PENDING)
+
+**Developer-reported macOS Debug build evidence:** Backend started successfully on `127.0.0.1:8765`; Flutter compilation failed in `desktop/lib/widgets/conversation_timeline.dart` at the generated-video save/open path. `FilePicker.saveFile` returns a `Uri` in the installed dependency API, but the code incorrectly wrapped it in `Uri.file(path)`. The compiler reported that `Uri` could not be passed where `String` was expected.
+
+**Source correction on `main`:** pass the returned URI directly to `launchUrl(path, mode: LaunchMode.externalApplication)`. This preserves the URI produced by the file picker and matches the `url_launcher` API.
+
+**Source commit:** `0667661dec45070cf4baff7b73148e8c6315d13b`.
+
+**Validation:** the developer's reported build is FAIL on the pre-fix source. The corrected source has not yet been built locally. Required retest: `cd desktop && flutter run -d macos --debug` (or `flutter build macos --debug`). No PASS is claimed until the corrected revision compiles.
+
+---
+
 ## 2026-12-08 — VG-01 Chat video generation source slice (LOCAL VALIDATION PENDING)
 
 Source changes on feature/chat-video-generation:
