@@ -8,13 +8,9 @@ This probe proves that the binary starts and advertises the required CLI options
 
 ---
 
-## 2026-12-08 — Runtime Activation visibility and fail-closed eligibility
+## Superseded — Runtime Activation visibility and fail-closed eligibility (2026-12-08)
 
-The Desktop always renders the Managed Runtime Activation panel when entering System & Inference Engines, including when the activation-status endpoint is unavailable. Installed inventory remains visible independently. Each installed runtime row shows an Activate control, but it is enabled only when the Backend status response includes the exact same runtime_id/version pair in its activation profile. Missing controller/startup recovery and runtimes outside the configured profile are shown as explicit disabled reasons; the UI never treats registry inventory as activation authorization.
-
-Current Backend release composition still restricts the primary activation profile to llama.cpp-cli or ollama and requires a fresh trusted candidate plus signed, exact-artifact health/capability probe policy. The stable-diffusion.cpp direct-upstream installer is not thereby activation-enabled. Until a reviewed activation profile and probe policy for stable-diffusion.cpp are provisioned, its visible Activate control remains disabled. No registry flag, active pointer, or probe policy is fabricated by this UI change.
-
-Desktop widget regression coverage added for unavailable status, exact identity eligibility, unsupported profile and already-active state. Local Flutter formatter/tests/analyzer and packaged macOS UI validation have not been run in the source-edit environment; no PASS is claimed.
+The earlier Desktop panel/Activate-button visibility correction is superseded by the install-time activation decision recorded above. The panel and its manual controls have been removed. The generic Backend activation API/controller remains for existing signed-manifest Runtime lifecycles; stable-diffusion.cpp now uses its own exact install-time probe and atomic Registry activation. The deleted widget tests are replaced by the Bundled Inference Engines active-state regression.
 
 ## Batch 06 — Signed Runtime Probe argument validation evidence (PARTIAL PASS; Ruff rerun pending)
 
