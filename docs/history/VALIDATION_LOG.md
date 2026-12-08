@@ -4,7 +4,7 @@
 
 **Source correction:** The resolver now uses the exact downloaded model revision metadata for the VAE, including the repository-published file size and SHA-256. The UMT5 encoder remains resolved from `off-grid-ai/Video-Companions-GGUF` using its own Hub revision and digest. The generic component-plan fallback was aligned to the canonical Wan 2.2 VAE artifact. Added focused regression coverage for the exact VAE repository/path/revision and the external encoder source.
 
-**Source commits:** `d97e30608fe082635679817d977a0f36a050469c`, `6c4fa43db61f2b55c12b8df42dcbcdb0db616c84`, `bb79cfc22fe6bb592b85ddf44f9e6f681e2962aa`, `c680de2571fb731f2cd68973257a2b5d1d717c04`, `63b884bc216dfdc74746ca14f0fe2c24d76a72d3`.
+**Source/test commits:** `d97e30608fe082635679817d977a0f36a050469c`, `6c4fa43db61f2b55c12b8df42dcbcdb0db616c84`, `bb79cfc22fe6bb592b85ddf44f9e6f681e2962aa`, `c680de2571fb731f2cd68973257a2b5d1d717c04`, `63b884bc216dfdc74746ca14f0fe2c24d76a72d3`, `9af57eff242530e6d38e07523691dcfafe86682c`, `6a4cf20d72d9c194eb7a22031918f136c02c267b`.
 
 **Validation commands (run from `backend/`):**
 ```bash
