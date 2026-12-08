@@ -7,6 +7,7 @@ from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
 from agent.inference.managed_storage import ManagedInferenceStorage
+from agent.inference.model_dependency_resolver import ModelDependencyResolutionError
 from api import video_generation
 from api.local_client_auth import require_local_desktop_client
 
@@ -90,6 +91,35 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(self.client.get(url).json()["missing"], ["vae", "text_encoder"])
         (package / ".myagent-package-complete.json").write_text("{}", "utf-8")
         self.assertEqual(self.client.get(url).json()["missing"], ["text_encoder"])
+
+    def test_dependency_plan_exposes_only_safe_resolution_reason_code(self):
+        with patch(
+            "agent.inference.model_dependency_resolver.resolve_dependency_sources",
+            AsyncMock(side_effect=ModelDependencyResolutionError("metadata_rate_limited")),
+        ):
+            response = self.client.get(
+                "/api/v1/video-generation/dependencies/plan",
+                params={"repo_id": "off-grid-ai/Wan2.2-TI2V-5B-GGUF", "revision": "a" * 40},
+            )
+        self.assertEqual(response.status_code, 502)
+        detail = response.json()["detail"]
+        self.assertEqual(detail["code"], "MODEL_DEPENDENCY_RESOLUTION_FAILED")
+        self.assertEqual(detail["reason_code"], "metadata_rate_limited")
+        self.assertNotIn("exception", detail)
+
+    def test_dependency_plan_returns_none_for_verified_empty_resolution(self):
+        with patch(
+            "agent.inference.model_dependency_resolver.resolve_dependency_sources",
+            AsyncMock(return_value=[]),
+        ):
+            response = self.client.get(
+                "/api/v1/video-generation/dependencies/plan",
+                params={"repo_id": "off-grid-ai/Wan2.2-TI2V-5B-GGUF", "revision": "a" * 40},
+            )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["status"], "none")
+        self.assertEqual(response.json()["files"], [])
+        self.assertEqual(response.json()["dependency_size_bytes"], 0)
 
     def test_unknown_model_is_rejected(self):
         response = self.client.post(self.url, json={"model_id": "other.gguf"})
