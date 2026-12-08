@@ -4286,3 +4286,17 @@ Final source corrections:
 - Completion error visibility and gated metadata status mapping: e64e1fea413863ce955aa819c6221a0536d813d6, 43be53db0b4d1740c6c948c9d5692621ede0e562.
 
 No local test, formatter, analyzer, or app smoke test has been executed in this environment. Validation status remains pending; no PASS is claimed.
+
+
+## CI execution status — 2026-12-08
+
+The Backend CI workflow was retried for commit 01999b31bf7ba2027d898d2fcb433deaba441227 (run 48062646506, attempt 2) and ended with failure before runner allocation: the job reported runner_id 0 and no steps/logs were available. The Desktop CI job was cancelled before steps began. These runs did not provide test results and are not treated as code/test PASS or as evidence of a test assertion failure.
+
+The local validation command list also includes the model-catalog credential regression test:
+
+```bash
+cd backend
+python -m unittest discover -s tests -p 'test_model_catalog.py'
+```
+
+Local validation remains pending.
