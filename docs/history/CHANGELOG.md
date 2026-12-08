@@ -6184,3 +6184,10 @@ A follow-up source review removed a duplicate import introduced during the Ruff 
 
 - Fixed localized application launch routing for known names such as Persian `ماشین حساب`: Semantic Layer resolves the trusted alias to `com.apple.calculator`; macOS launches by bundle identifier and verifies by bundle identity.
 - Unknown application names remain untouched and continue through the existing name-based launch route. Added semantic and adapter regression coverage. Local validation and live macOS retest are pending.
+
+
+## 2026-12-08 — Backend startup reconciliation macOS validation corrections
+
+- Corrected Backend startup import ordering and narrowed the installed-application catalog refresh exception boundary to expected operational exceptions.
+- Corrected the stable-diffusion.cpp startup reconciliation test to compare the canonical resolved executable path on macOS.
+- Developer-local first run reported 2 Ruff findings and 1 failure in 82 unittests; compileall completed without diagnostics. Post-correction rerun remains pending. See `docs/history/VALIDATION_LOG.md`.
