@@ -11,12 +11,12 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Mapping
 
+from agent.computer_use.action_descriptor_catalogue import DEFAULT_TARGET_BINDING_STRATEGIES
 from agent.computer_use.adapter import ComputerUseAdapter
 from agent.computer_use.application_intent import (
     application_id_for_name,
     installed_application_name_is_ambiguous,
 )
-from agent.computer_use.action_descriptor_catalogue import DEFAULT_TARGET_BINDING_STRATEGIES
 from agent.computer_use.capability import CapabilityAccessMode, CapabilityDescriptor
 from agent.computer_use.capability_registry import TrustedCapabilityRegistry
 from agent.computer_use.evidence import EvidenceCompleteness, EvidenceSourceKind
