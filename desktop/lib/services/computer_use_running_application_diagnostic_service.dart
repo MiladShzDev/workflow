@@ -5,6 +5,34 @@ import 'local_backend_auth.dart';
 class ComputerUseRunningApplicationDiagnosticService {
   ComputerUseRunningApplicationDiagnosticService._();
   static const String _endpoint = 'http://127.0.0.1:8765/api/v1/computer-use/diagnostics/running-applications';
+  static const String _catalogRefreshEndpoint = 'http://127.0.0.1:8765/api/v1/computer-use/diagnostics/installed-applications/refresh';
+
+  static Future<void> refreshInstalledApplicationCatalog({http.Client? client}) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            Uri.parse(_catalogRefreshEndpoint),
+            headers: LocalBackendAuth.headers(),
+            body: '{}',
+          )
+          .timeout(const Duration(seconds: 5));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 202 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['success'] != true ||
+          !const {'scheduled', 'already_running'}.contains(decoded['status'])) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw FormatException(
+          'Installed application catalog refresh failed: ${code ?? 'HTTP_${response.statusCode}'}',
+        );
+      }
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
 
   static bool _validProcessList(dynamic value) => value is List && value.length <= 100 && value.every((item) =>
       item is Map<String, dynamic> && item.keys.toSet().difference({'bundle_id', 'name'}).isEmpty &&
