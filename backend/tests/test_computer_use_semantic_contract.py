@@ -64,6 +64,24 @@ class ComputerUseSemanticContractTests(unittest.TestCase):
             "Calculator",
         )
 
+    def test_analyzer_resolves_persian_calculator_to_canonical_bundle_id(self):
+        intent = self.analyzer.analyze("ماشین حساب را باز کن")
+
+        self.assertTrue(intent.requires_execution)
+        self.assertEqual(intent.intent, "computer_use")
+        self.assertEqual(
+            intent.operations[0].parameters["parameters"]["application"],
+            "com.apple.calculator",
+        )
+
+    def test_analyzer_preserves_unknown_application_names(self):
+        intent = self.analyzer.analyze("open My Custom App")
+
+        self.assertEqual(
+            intent.operations[0].parameters["parameters"]["application"],
+            "My Custom App",
+        )
+
     def test_analyzer_parses_english_natural_language_launch(self):
         intent = self.analyzer.analyze(
             "open Calculator"
