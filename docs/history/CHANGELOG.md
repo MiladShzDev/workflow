@@ -6191,3 +6191,8 @@ A follow-up source review removed a duplicate import introduced during the Ruff 
 - Corrected Backend startup import ordering and narrowed the installed-application catalog refresh exception boundary to expected operational exceptions.
 - Corrected the stable-diffusion.cpp startup reconciliation test to compare the canonical resolved executable path on macOS.
 - Developer-local first run reported 2 Ruff findings and 1 failure in 82 unittests; compileall completed without diagnostics. Post-correction rerun remains pending. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-08 — Final Backend startup import-order correction
+
+- Split the `api.task` imports in `backend/main.py` into Ruff-requested groups after the developer's second local run reported one remaining I001 finding. That run also reported 82 focused unittests passing and compileall completing without diagnostics. Ruff and the focused suite must be rerun after this import-only correction; see `docs/history/VALIDATION_LOG.md`.
