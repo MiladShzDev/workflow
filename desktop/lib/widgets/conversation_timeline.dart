@@ -1018,6 +1018,107 @@ class _ImageGenerationDotMatrixPainter extends CustomPainter {
       oldDelegate.phase != phase;
 }
 
+class _ConversationVideoAssetCard extends StatefulWidget {
+  const _ConversationVideoAssetCard({
+    required this.assetId,
+    required this.requestId,
+    required this.conversationId,
+    required this.initialBytes,
+    required this.metadata,
+  });
+
+  final String assetId;
+  final String? requestId;
+  final String? conversationId;
+  final Uint8List? initialBytes;
+  final Map<String, dynamic> metadata;
+
+  @override
+  State<_ConversationVideoAssetCard> createState() => _ConversationVideoAssetCardState();
+}
+
+class _ConversationVideoAssetCardState extends State<_ConversationVideoAssetCard> {
+  late Future<Uint8List> _bytesFuture;
+  bool _saving = false;
+
+  @override
+  void initState() {
+    super.initState();
+    _load();
+  }
+
+  void _load() {
+    if (widget.initialBytes != null) {
+      _bytesFuture = Future.value(widget.initialBytes);
+    } else if (widget.requestId == null || widget.conversationId == null) {
+      _bytesFuture = Future.error(StateError('Video asset ownership is unavailable.'));
+    } else {
+      _bytesFuture = NativeInferenceService.getChatVideoAssetBytes(
+        assetId: widget.assetId,
+        requestId: widget.requestId!,
+        conversationId: widget.conversationId!,
+      );
+    }
+  }
+
+  Future<void> _saveAndOpen(Uint8List bytes) async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      final path = await FilePicker.saveFile(
+        dialogTitle: 'Save generated video',
+        fileName: 'myagent-generated-video.avi',
+        type: FileType.custom,
+        allowedExtensions: const ['avi'],
+        bytes: bytes,
+      );
+      if (!mounted || path == null) return;
+      final opened = await launchUrl(Uri.file(path), mode: LaunchMode.externalApplication);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
+        content: Text(opened ? 'Video saved and opened in the default player.' : 'Video saved. Open the AVI file with a video player.'),
+      ));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save/open video: $error')));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final duration = widget.metadata['duration_seconds'];
+    final durationText = duration is num ? '${duration.toStringAsFixed(1)} s' : 'AVI video';
+    return FutureBuilder<Uint8List>(
+      future: _bytesFuture,
+      builder: (context, snapshot) {
+        if (snapshot.hasError) return const SizedBox(width: 340, height: 100, child: Center(child: Text('Video is unavailable or its temporary asset expired.')));
+        if (!snapshot.hasData) return const SizedBox(width: 340, height: 100, child: Center(child: CircularProgressIndicator()));
+        return Container(
+          key: ValueKey<String>('chat-video-card-${widget.assetId}'),
+          width: 360,
+          padding: const EdgeInsets.all(14),
+          decoration: BoxDecoration(color: MyAgentTokens.surfaceInset, border: Border.all(color: MyAgentTokens.glassFrame), borderRadius: BorderRadius.circular(16)),
+          child: Row(children: [
+            const SizedBox(width: 58, height: 58, child: Icon(Icons.movie_rounded, size: 32)),
+            const SizedBox(width: 10),
+            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              const Text('Generated video', style: TextStyle(fontWeight: FontWeight.w600)),
+              const SizedBox(height: 4),
+              Text(durationText, style: const TextStyle(fontSize: 12, color: MyAgentTokens.textSecondary)),
+              const SizedBox(height: 8),
+              FilledButton.icon(
+                onPressed: _saving ? null : () => _saveAndOpen(snapshot.data!),
+                icon: _saving ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.play_arrow_rounded, size: 18),
+                label: Text(_saving ? 'Saving…' : 'Save / Open video'),
+              ),
+            ])),
+          ]),
+        );
+      },
+    );
+  }
+}
 class _ConversationImageAssetCard extends StatefulWidget {
   const _ConversationImageAssetCard({
     super.key,
