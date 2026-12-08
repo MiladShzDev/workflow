@@ -1,3 +1,7 @@
+## 2026-12-08 — Backend startup Ruff follow-up
+
+The developer's second local validation run reported 82 focused unittests passing and compileall completing without diagnostics, with one remaining Ruff I001 import-order finding in `backend/main.py`. The `api.task` imports were split in commit `136dfb71cd70f6c36c65bfa17b14156dd65fc555`. Ruff and tests require a post-fix rerun; no post-fix PASS is claimed. Details are in `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-08 — stable-diffusion.cpp startup reconciliation local validation follow-up
 
 The developer's first local Backend run reported 2 Ruff findings in `main.py`, 1 path-normalization test failure out of 82 unittests, and a clean `compileall -q` completion. Main now contains the import/exception cleanup and a macOS canonical-path test correction. Focused post-fix Ruff, unittest and compileall reruns are pending; no PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
