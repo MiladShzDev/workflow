@@ -8,9 +8,11 @@ ambiguous outcomes and return them as non-retryable reconciliation results.
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import Any, Callable, Mapping
+from typing import Any
 
+from agent.computer_use.operation_coordinator import OperationCoordinator
 from agent.computer_use.provider_tool_admission import ProviderToolAdmission
 from agent.computer_use.provider_tool_contract import (
     PROVIDER_TOOL_SCHEMA_VERSION,
@@ -18,7 +20,9 @@ from agent.computer_use.provider_tool_contract import (
     ProviderToolResult,
 )
 from agent.computer_use.operation_coordinator import OperationCoordinator
-from agent.computer_use.provider_tool_definitions import validate_reviewed_operation_proposal
+from agent.computer_use.provider_tool_definitions import (
+    validate_reviewed_operation_proposal,
+)
 from agent.computer_use.provider_tool_registry import ProviderToolSchemaRegistry
 from agent.computer_use.session_domain import canonical_json
 from agent.computer_use.session_store import ComputerUseSessionStore
@@ -189,7 +193,7 @@ class TrustedProviderToolConsumer:
         except (TypeError, ValueError, RuntimeError):
             self._reject_if_still_active(call)
             return self._result(call, "rejected", {"error_code": "tool_call_rejected"})
-        except Exception:
+        except Exception:  # noqa: BLE001
             # A handler that may have started a side effect must catch its own
             # failure, durably fence UNKNOWN under its Worker Lease, and return an
             # explicit reconciliation result. This fallback is for pre-dispatch
