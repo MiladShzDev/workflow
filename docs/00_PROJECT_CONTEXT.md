@@ -1,3 +1,9 @@
+## 2026-12-08 — Dependency acquisition implementation record
+
+Downloaded-model dependency resolution and the Desktop Get Dependencies workflow are implemented on `main`. Implementation commit: `3b68fc5a8fa892ef9339303766bf34006baf651d`. Local validation remains pending; see `docs/history/VALIDATION_LOG.md`.
+
+
+
 ## 2026-12-08 — CU-GGUF.2 request-contract correction (LOCAL VALIDATION PENDING)
 
 The 422 `INVALID_GGUF_COMPUTER_USE_REQUEST` was traced to the shared OpenAI-compatible Provider transport adding `stream: false`, which the GGUF Computer Use endpoint had not allowed. The endpoint now accepts only the explicit non-streaming boolean and rejects streaming requests. Regression coverage was added. Local Backend validation and live Desktop retest remain pending; see `docs/protocols/LOCAL_GGUF_INFERENCE.md` and `docs/history/VALIDATION_LOG.md`.
