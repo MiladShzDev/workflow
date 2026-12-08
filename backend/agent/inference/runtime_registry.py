@@ -665,6 +665,33 @@ class ManagedRuntimeRegistry:
             self._save(existing + additions)
             return records
 
+    def register_and_activate(self, record: RuntimeRecord) -> RuntimeRecord:
+        """Atomically register one validated install and activate its exact identity."""
+        if not isinstance(record, RuntimeRecord) or record.active:
+            raise ManagedRuntimeRegistryError("invalid_runtime_activation_record")
+        with managed_runtime_file_lock(self._root), self._lock:
+            records = self.list()
+            selected = next(
+                (item for item in records if item.identity == record.identity),
+                None,
+            )
+            if selected is not None and replace(selected, active=False) != record:
+                raise ManagedRuntimeRegistryError("runtime_record_conflict")
+            if selected is None:
+                records.append(record)
+
+            updated = [
+                replace(
+                    item,
+                    active=(item.identity == record.identity),
+                )
+                if item.runtime_id == record.runtime_id and item.target == record.target
+                else item
+                for item in records
+            ]
+            self._save(updated)
+            return next(item for item in updated if item.identity == record.identity)
+
     def set_active(
         self, runtime_id: str, version: str, target: PlatformTarget, active: bool
     ) -> RuntimeRecord:
