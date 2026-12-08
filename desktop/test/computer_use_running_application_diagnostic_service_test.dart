@@ -21,6 +21,27 @@ void main(){
   expect(await LocalBackendAuth.initialize(),isTrue);
  });
  tearDown(()=>TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger.setMockMethodCallHandler(channel,null));
+ test('schedules authenticated installed-app catalog refresh',()async{
+  final client=MockClient((request)async{
+   expect(request.method,'POST');
+   expect(request.url.path,'/api/v1/computer-use/diagnostics/installed-applications/refresh');
+   expect(request.headers['authorization'],'Bearer ${'a'*64}');
+   expect(request.body,'{}');
+   return http.Response(jsonEncode({'success':true,'status':'scheduled'}),202);
+  });
+  await ComputerUseRunningApplicationDiagnosticService.refreshInstalledApplicationCatalog(client:client);
+ });
+ test('accepts an already-running catalog refresh',()async{
+  final client=MockClient((_)async=>http.Response(jsonEncode({'success':true,'status':'already_running'}),202));
+  await ComputerUseRunningApplicationDiagnosticService.refreshInstalledApplicationCatalog(client:client);
+ });
+ test('rejects invalid catalog refresh responses',()async{
+  final client=MockClient((_)async=>http.Response(jsonEncode({'success':false,'detail':{'code':'invalid'}}),503));
+  await expectLater(
+   ComputerUseRunningApplicationDiagnosticService.refreshInstalledApplicationCatalog(client:client),
+   throwsFormatException,
+  );
+ });
  test('authenticated request returns separate app categories',()async{
   final client=MockClient((request)async{
    expect(request.method,'POST');expect(request.url.path,'/api/v1/computer-use/diagnostics/running-applications');
