@@ -132,6 +132,14 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             trusted_manifest=self.manifest,
             downloader=_Downloader(self.payload),
         )
+        probe.assert_called_once()
+        probe_arguments = probe.call_args.kwargs
+        self.assertEqual(probe_arguments["arguments"], ["--help"])
+        self.assertEqual(probe_arguments["timeout_seconds"], 10.0)
+        self.assertEqual(
+            set(probe_arguments["environment"]),
+            {"HOME", "LANG", "PATH", "TMPDIR"},
+        )
         self.assertEqual(len(records), 1)
         record = records[0]
         self.assertFalse(record.active)
@@ -967,7 +975,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         }
         return OfficialRuntimeReleaseReview(asset), asset, result
 
-    def test_stable_diffusion_cpp_release_archive_installs_inactive_and_registers_provenance(self):
+    def test_stable_diffusion_cpp_release_probe_auto_activates_and_registers_provenance(self):
         from agent.inference.system_profiler import SystemProfiler
 
         review, asset, download_result = self._stable_diffusion_cpp_release_fixture()
@@ -989,7 +997,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
                     ),
                     stderr=b"",
                 ),
-            ),
+            ) as probe,
         ):
             records = self.installer.install_stable_diffusion_cpp_release(
                 review=review,
