@@ -6,9 +6,9 @@ from unittest.mock import patch
 
 from agent.computer_use.application_intent import (
     application_id_for_name,
-    proposal_matches_launch_intent,
     installed_application_catalog_size,
     installed_application_name_is_ambiguous,
+    proposal_matches_launch_intent,
     replace_installed_application_catalog,
 )
 from agent.computer_use.installed_application_catalog import (
@@ -102,12 +102,14 @@ class InstalledApplicationCatalogTests(unittest.TestCase):
         replace_installed_application_catalog(
             (("Example Editor", "com.example.editor"),)
         )
-        with patch(
-            "agent.computer_use.installed_application_catalog.scan_installed_applications",
-            return_value=(),
+        with (
+            patch(
+                "agent.computer_use.installed_application_catalog.scan_installed_applications",
+                return_value=(),
+            ),
+            self.assertRaises(RuntimeError),
         ):
-            with self.assertRaises(RuntimeError):
-                refresh_installed_application_catalog()
+            refresh_installed_application_catalog()
 
         self.assertEqual(
             application_id_for_name("Example Editor"),
