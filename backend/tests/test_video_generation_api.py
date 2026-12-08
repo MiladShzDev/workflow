@@ -121,6 +121,31 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(response.json()["files"], [])
         self.assertEqual(response.json()["dependency_size_bytes"], 0)
 
+    def test_nested_managed_model_package_path_is_accepted(self):
+        package = self.models / "off-grid-ai--Wan2.2-TI2V-5B-GGUF"
+        package.mkdir()
+        model_path = package / "Wan2.2-TI2V-5B-Q4_K_S.gguf"
+        model_path.write_bytes(b"gguf")
+        resolved = video_generation._resolve_managed_video_model(str(model_path), self.models)
+        self.assertEqual(resolved, model_path.resolve(strict=True))
+
+    def test_model_path_outside_managed_root_is_rejected(self):
+        outside = self.state / "outside.gguf"
+        outside.write_bytes(b"gguf")
+        with self.assertRaises(OSError):
+            video_generation._resolve_managed_video_model(str(outside), self.models)
+
+    def test_symlinked_model_file_is_rejected(self):
+        target = self.models / "target.gguf"
+        target.write_bytes(b"gguf")
+        link = self.models / "linked.gguf"
+        try:
+            link.symlink_to(target)
+        except (NotImplementedError, OSError):
+            self.skipTest("symlinks are unavailable in this environment")
+        with self.assertRaises(OSError):
+            video_generation._resolve_managed_video_model(str(link), self.models)
+
     def test_unknown_model_is_rejected(self):
         response = self.client.post(self.url, json={"model_id": "other.gguf"})
         self.assertEqual(response.status_code, 404)
