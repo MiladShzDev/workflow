@@ -1,3 +1,10 @@
+## 2026-12-08 — Existing stable-diffusion.cpp install auto-activation on Backend startup
+
+- Added a local-only startup reconciliation after installer crash-recovery. It recognizes only one exact Registry record for the official stable-diffusion.cpp macOS arm64 release, validates its stored release provenance and managed package path, and re-runs the existing bounded Wan CLI capability probe.
+- A successful probe activates the existing record without downloading or reinstalling. Missing/invalid executables and failed probes remain inactive (deactivating an already-active record); multiple registered versions are treated as ambiguous rather than guessed.
+- Wired reconciliation into FastAPI lifespan and added Backend regression coverage for success, probe failure, event-loop isolation and recovery-failure blocking.
+- Local Backend validation and macOS startup smoke remain pending.
+
 ## 2026-12-08 — stable-diffusion.cpp install-time health probe and automatic activation
 
 ## 2026-12-08 — Runtime installer regression corrections
