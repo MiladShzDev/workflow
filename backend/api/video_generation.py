@@ -172,15 +172,13 @@ async def plan_model_dependencies(
     revision: str = Query(..., min_length=40, max_length=40),
     architecture: str | None = Query(default=None, max_length=128),
 ):
-    from agent.inference.model_dependency_resolver import architecture_rule_names
-    from agent.inference.video_component_sources import resolve_component_sources
+    from agent.inference.model_dependency_resolver import resolve_dependency_sources
     from agent.inference.model_sources import validate_hugging_face_revision, validate_hugging_face_repo_id
 
     try:
         validate_hugging_face_repo_id(repo_id)
         validate_hugging_face_revision(revision)
-        names = architecture_rule_names(repo_id, architecture)
-        sources = await resolve_component_sources(list(names)) if names else []
+        sources = await resolve_dependency_sources(repo_id, revision, architecture)
     except Exception as exc:
         raise _error(502, "MODEL_DEPENDENCY_RESOLUTION_FAILED",
                      "Could not resolve verified model dependencies.") from exc
