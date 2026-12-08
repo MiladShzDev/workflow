@@ -2493,7 +2493,13 @@ class _AgentShellState extends State<AgentShell> {
     final hasSourceImage = attachment?['kind'] == 'image' ||
         _selectedImageSourceAssetId != null ||
         priorSourceImageMessage != null;
-    if (_selectedVideoProviderId != null && !computerUseEnabled) {
+    if (_selectedVideoProviderId != null) {
+      if (computerUseEnabled) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('Turn off Computer Use before sending a prompt to the selected Video Generation model.')),
+        );
+        return;
+      }
       await _sendVideoGenerationPrompt(promptOverride: text);
       return;
     }
