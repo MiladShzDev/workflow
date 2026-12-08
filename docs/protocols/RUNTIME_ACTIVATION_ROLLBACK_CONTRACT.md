@@ -254,6 +254,7 @@ The authenticated read-only inventory endpoint is independent of activation comp
 
 The activation lifecycle endpoints require the existing local Desktop client authentication:
 
+- `GET /api/v1/native-inference/runtime-activation/inventory` returns the durable installed Runtime identities and each record's persisted `active` boolean; it does not require the generic activation controller.
 - `GET /api/v1/native-inference/runtime-activation/status` returns `active_runtime` (nullable identity), a bounded `installed_runtimes` list (runtime ID/version only), `rollback_available`, and `recovery_status`.
 - `POST /api/v1/native-inference/runtime-activation/activate` accepts only `runtime_id` and `version`. The server-side controller resolves the installed dependency closure and owns all required capability/probe policy.
 - `POST /api/v1/native-inference/runtime-activation/rollback` has no client-supplied policy or identity.
