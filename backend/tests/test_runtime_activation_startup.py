@@ -169,6 +169,57 @@ class RuntimeActivationStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result, "failed")
         self.assertEqual(app.state.runtime_install_recovery_status, "failed")
 
+
+    async def test_stable_diffusion_startup_reconciliation_runs_off_event_loop(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            storage = SimpleNamespace(
+                app_state_root=root,
+                runtime_root=root / "runtimes",
+            )
+            storage.runtime_root.mkdir()
+            app = self._app()
+            app.state.runtime_install_recovery_status = "recovered"
+            loop_thread = threading.get_ident()
+            worker_threads = []
+
+            def reconcile(**_kwargs):
+                worker_threads.append(threading.get_ident())
+                return "active"
+
+            with (
+                patch(
+                    "agent.inference.runtime_activation_startup.ManagedInferenceStorage.from_environment",
+                    return_value=storage,
+                ),
+                patch(
+                    "agent.inference.runtime_activation_startup.RuntimeManifestV2Installer.reconcile_stable_diffusion_cpp_at_startup",
+                    side_effect=reconcile,
+                ) as reconciliation,
+            ):
+                result = await reconcile_stable_diffusion_cpp_at_startup(app)
+
+            self.assertEqual(result, "active")
+            self.assertEqual(app.state.stable_diffusion_cpp_startup_status, "active")
+            self.assertEqual(len(worker_threads), 1)
+            self.assertNotEqual(worker_threads[0], loop_thread)
+            reconciliation.assert_called_once_with(
+                app_state_root=root,
+                runtime_root=storage.runtime_root,
+            )
+
+    async def test_stable_diffusion_startup_reconciliation_is_blocked_after_install_recovery_failure(self):
+        app = self._app()
+        app.state.runtime_install_recovery_status = "failed"
+        with patch(
+            "agent.inference.runtime_activation_startup.ManagedInferenceStorage.from_environment"
+        ) as storage:
+            result = await reconcile_stable_diffusion_cpp_at_startup(app)
+
+        self.assertEqual(result, "blocked")
+        self.assertEqual(app.state.stable_diffusion_cpp_startup_status, "blocked")
+        storage.assert_not_called()
+
     async def test_missing_application_state_is_rejected(self):
         with self.assertRaisesRegex(TypeError, "fastapi_application_state_required"):
             await recover_runtime_activation_at_startup(SimpleNamespace())
