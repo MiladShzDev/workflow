@@ -1,3 +1,10 @@
+## 2026-12-08 — Route Chat video generation through Add Model
+
+- Added the dedicated local Video Provider inventory to Chat → Add Model → Video generation. Ready models require an enabled Provider, complete Wan 2.2 VAE/UMT5 components and an active compatible stable-diffusion.cpp Runtime.
+- Selected video models appear in the Chat model-chip rail and activate typed video generation on prompt submission; removed the separate Composer Video toggle and video Provider dropdown.
+- Image and video generation model selections are mutually exclusive and conversation-scoped.
+- Added Flutter regression coverage for selecting a ready video Provider and rejecting selection while the Runtime is inactive. Local Flutter validation remains pending.
+
 ## 2026-12-08 — Fix Chat video save/open URI handling
 
 The generated-video result card now passes the `Uri` returned by `FilePicker.saveFile` directly to `url_launcher` instead of incorrectly passing it to `Uri.file` as a String path. Source commit: `0667661dec45070cf4baff7b73148e8c6315d13b`. Corrected macOS Debug build validation is pending.
