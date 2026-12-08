@@ -1,3 +1,7 @@
+## 2026-12-08 — Repair native inference screen compilation structure
+
+Repaired the truncated downloaded-model dependency-info method, restored the downloaded-model completion-action declaration within the screen state class, and removed the orphaned duplicate fragment after the artwork painter. Existing dependency discovery and Hugging Face package completion behavior are preserved. Source commit: 115bee0c4f09dbb514f3523f22d51eb47bf4032e. Local formatter, analyzer, Flutter tests, and macOS build remain pending.
+
 ## 2026-12-08 — Fix GGUF Computer Use non-streaming request contract
 
 The GGUF Computer Use API now accepts the shared Provider transport's explicit `stream: false` field while continuing to reject `stream: true`. Added regression coverage for the transport compatibility and fail-closed streaming rejection. Local validation and live Desktop retest are pending.
