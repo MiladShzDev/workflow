@@ -2765,15 +2765,16 @@ class RuntimeManifestV2Installer:
         import sys
 
         from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
-        from agent.inference.stable_diffusion_cpp_archive import (
-            StableDiffusionCppArchiveError,
-            extract_stable_diffusion_cpp_archive,
-        )
         from agent.inference.runtime_upstream_candidate import (
             OfficialRuntimeReleaseReview,
             UpstreamRuntimeProvenance,
             UpstreamRuntimeProvenanceError,
         )
+        from agent.inference.stable_diffusion_cpp_archive import (
+            StableDiffusionCppArchiveError,
+            extract_stable_diffusion_cpp_archive,
+        )
+
         target = PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
         if (
             not isinstance(review, OfficialRuntimeReleaseReview)
