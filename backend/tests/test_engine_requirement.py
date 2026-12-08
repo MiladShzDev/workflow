@@ -62,6 +62,19 @@ class RequiredEngineTests(unittest.TestCase):
         for tag in ("text-to-video", "image-to-video", "text-to-image"):
             self.assertEqual(self._resolve(task, pipeline_tag=tag), "stable-diffusion.cpp")
 
+    def test_diffusion_gguf_gets_generation_specialty(self):
+        video = self.root / "Wan2.2-TI2V-5B-Q4_K_S.gguf"
+        _gguf(video, general__architecture="wan")
+        image = self.root / "flux.1-dev.gguf"
+        _gguf(image, general__architecture="flux")
+        chat = self.root / "chat.gguf"
+        _gguf(chat, general__architecture="llama", tokenizer__ggml__model="gpt2")
+        entries = [{"path": str(item), "format": "gguf"} for item in (video, image, chat)]
+        annotate_required_engines(entries, model_root=self.root)
+        self.assertEqual(entries[0]["detected_capabilities"], ["video-generation"])
+        self.assertEqual(entries[1]["detected_capabilities"], ["image-generation"])
+        self.assertNotIn("detected_capabilities", entries[2])
+
     def test_unknown_gguf_is_not_guessed(self):
         path = self.root / "mystery.gguf"
         _gguf(path)

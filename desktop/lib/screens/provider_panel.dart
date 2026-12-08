@@ -351,6 +351,34 @@ class _ProviderPanelState extends State<ProviderPanel> {
         }
       }
 
+      // Image/video generation GGUFs are not chat models.
+      final generationCapabilities =
+          (model['detected_capabilities'] is List
+                  ? (model['detected_capabilities'] as List)
+                  : const [])
+              .whereType<String>()
+              .where((item) =>
+                  item == 'image-generation' || item == 'video-generation')
+              .toList(growable: false);
+      if (generationCapabilities.isNotEmpty) {
+        localChoices.add({
+          'id': ProviderDefinitionService.localGgufProviderId(
+            modelId: modelId,
+          ),
+          'display_name': modelId,
+          'subtitle':
+              'GGUF · downloaded · runtime not verified · inventory only',
+          'configuration': {
+            'model_kind': 'inventory_only',
+            'model_path': modelPath,
+          },
+          'capabilities': generationCapabilities,
+          'projectors': const <Map<String, dynamic>>[],
+          'selectable': false,
+        });
+        continue;
+      }
+
       localChoices.add({
         'id': ProviderDefinitionService.localGgufProviderId(
           modelId: modelId,

@@ -77,6 +77,9 @@ _DIFFUSION_NAME = re.compile(
     r"(?<![a-z0-9])(?:wan[-_ ]?2[._p]\d|flux[-_.]?\d|sdxl|sd3|"
     r"stable[-_ ]?diffusion|qwen[-_ ]?image|ltx[-_ ]?video)"
 )
+_VIDEO_NAME = re.compile(
+    r"(?<![a-z0-9])(?:wan[-_ ]?2[._p]\d|ltx[-_ ]?video|t2v|i2v|ti2v)(?![a-z0-9])"
+)
 
 
 def _normalize(value: object) -> str:
@@ -332,6 +335,32 @@ def required_engine_id(
     return _engine_for(model_format, task, library)
 
 
+def _generation_capability(
+    entry: Mapping[str, Any], engine: str | None, files_root: Path | None
+) -> str | None:
+    """Return the image or video specialty of a GGUF diffusion model."""
+    # A GGUF served by the language engine is never a generation model.
+    if _normalize(entry.get("format")) != "gguf" or engine == "llama.cpp-cli":
+        return None
+    metadata = entry.get("model_metadata")
+    metadata = metadata if isinstance(metadata, Mapping) else {}
+    raw_tags = metadata.get("tags")
+    tags = {_normalize(tag) for tag in raw_tags} if isinstance(raw_tags, list) else set()
+    path = entry.get("path")
+    root = files_root or (Path(path) if isinstance(path, str) and path else None)
+    files = _list_files(root) if root is not None and root.is_absolute() else []
+    task = _detect_task(entry, metadata, tags, files, "gguf")
+    if task in _DIFFUSION_TASKS:
+        return task.replace("_", "-")
+    if engine != "stable-diffusion.cpp":
+        return None
+    names = " ".join(
+        str(value) for value in (entry.get("model_id"), *(item.name for item in files[:32]))
+        if value
+    ).lower()
+    return "video-generation" if _VIDEO_NAME.search(names) else "image-generation"
+
+
 def annotate_required_engines(
     entries: list[dict[str, Any]], *, model_root: Path
 ) -> None:
@@ -347,6 +376,11 @@ def annotate_required_engines(
         ):
             files_root = model_root / package_id
         try:
-            entry["required_engine_id"] = required_engine_id(entry, files_root=files_root)
+            engine = required_engine_id(entry, files_root=files_root)
+            entry["required_engine_id"] = engine
+            capability = _generation_capability(entry, engine, files_root)
+            if capability is not None:
+                entry["detected_capabilities"] = [capability]
+                entry["capability_state"] = "architecture_declared"
         except (OSError, RuntimeError, ValueError, TypeError):
             entry["required_engine_id"] = None
