@@ -4700,3 +4700,18 @@ Required local validation: focused semantic and macOS adapter pytest modules, Ru
 - `2e80e9fd31f3f1080a06e54775cc348df0e6a49d`: resolve the expected test executable path with `strict=True`, matching the canonical resolved path passed to the probe on macOS.
 
 **Status:** The reported first run is **FAIL**; the corrections are source-committed, but the focused Ruff, unittest and compileall commands must be rerun against the corrected `main`. No post-fix PASS is claimed. Real Backend restart, Registry card state, and Wan model-load/video-generation smoke remain separate pending checks.
+
+
+## 2026-12-08 — stable-diffusion.cpp startup reconciliation: second developer-local run
+
+**Developer-reported environment:** macOS Apple Silicon, active project virtual environment; commands executed from `backend/`.
+
+**Reported results after pulling the preceding fixes:**
+- Focused Ruff command: **1 remaining I001 import-order finding** in `backend/main.py`, limited to the combined `api.task` imports.
+- Focused unittest command (`test_runtime_manifest_v2_installer`, `test_runtime_activation_startup`, `test_runtime_registry`): **82 tests passed**.
+- Focused `compileall -q`: completed with no diagnostics.
+
+**Follow-up source correction on main:**
+- `136dfb71cd70f6c36c65bfa17b14156dd65fc555`: split the three `api.task` imports into the exact groups requested by Ruff's I001 diagnostic.
+
+**Status:** The reported 82-test run and compileall run are PASS for the source state before this final import-only correction. Ruff was FAIL with one I001 finding before the correction. All three commands must be rerun after pulling the latest commit; no post-correction PASS is claimed. Runtime restart and live Wan generation smoke remain pending.
