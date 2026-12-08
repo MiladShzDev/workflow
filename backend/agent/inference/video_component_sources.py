@@ -5,11 +5,8 @@ publisher SHA-256 are read from Hugging Face so the download is pinned and verif
 """
 from __future__ import annotations
 
-import json
 import re
 from typing import Any
-
-import httpx
 
 from agent.inference.model_dependency_resolver import (
     ModelDependencyResolutionError,
@@ -25,13 +22,16 @@ SOURCES = {
     ),
     "text_encoder": ("off-grid-ai/Video-Companions-GGUF", "umt5-xxl-encoder-Q4_K_M.gguf"),
 }
-_MAX_METADATA_BYTES = 2 * 1024 * 1024
 _SHA1 = re.compile(r"[0-9a-f]{40}")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 class VideoComponentSourceError(RuntimeError):
-    """The publisher metadata is unavailable or incomplete."""
+    """A safe, stable reason why a curated component could not be resolved."""
+
+    def __init__(self, reason_code: str) -> None:
+        self.reason_code = reason_code
+        super().__init__(reason_code)
 
 
 def parse_component(name: str, payload: Any) -> dict[str, Any]:
