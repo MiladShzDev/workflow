@@ -188,7 +188,13 @@ async def plan_model_dependencies(
     discovered_components = find_components(storage.model_root)
     for source in sources:
         candidate = folder / source["filename"]
-        present = discovered_components.get(source.get("role")) is not None
+        discovered = discovered_components.get(source.get("role"))
+        present = False
+        if discovered is not None and not discovered.is_symlink() and discovered.is_file():
+            try:
+                present = discovered.name == source["filename"] and discovered.stat().st_size == source["size_bytes"]
+            except OSError:
+                present = False
         if not present and not candidate.is_symlink() and candidate.is_file():
             try:
                 present = candidate.resolve(strict=True).parent == folder.resolve(strict=True) and candidate.stat().st_size == source["size_bytes"]
