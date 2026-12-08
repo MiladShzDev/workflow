@@ -2904,3 +2904,7 @@ Resolved Ruff import-order/import-source findings in the trusted Computer Use ha
 
 
 A follow-up source review removed a duplicate import introduced during the Ruff cleanup. Final local lint/test verification is still pending.
+
+## Computer Use — localized application launch follow-up (2026-12-08)
+
+The legacy Semantic Layer's application-launch path now shares the trusted application alias resolver with the Operation-intent path. Exact known aliases (including Persian `ماشین حساب`) resolve to canonical bundle IDs. macOS dispatches known applications using `open -b` and verifies the process using its bundle identifier; unknown application names remain unchanged and use the prior `open -a` behavior. This is deterministic alias resolution, not fuzzy application search. Source and regression tests are committed; local pytest/Ruff/compileall and live Debug Desktop validation remain pending.
