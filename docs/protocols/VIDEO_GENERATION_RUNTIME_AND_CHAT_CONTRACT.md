@@ -1,3 +1,11 @@
+## Downloaded-model dependency resolution diagnostics (2026-12-08)
+
+Dependency planning preserves a bounded detail.reason_code when resolution fails. Fixed reasons distinguish Hub metadata/manifest HTTP status, timeout, network, invalid JSON, missing files, and missing publisher digests. Upstream response bodies, credential-bearing URLs, filesystem paths, and arbitrary exception messages are never returned to Desktop. Invalid local repository/revision identity is a 422 validation error; upstream resolution failures remain 502. A successfully resolved empty dependency set returns status=none, not an error.
+
+Architecture-rule component metadata uses the same pinned Hub metadata and digest parser as manifest dependencies, avoiding two independent implementations of Hugging Face metadata interpretation.
+
+MODEL_DEPENDENCY_RESOLUTION_FAILED remains the stable top-level error code; reason_code is diagnostic only and does not authorize downloads. The plan is still re-resolved by Backend when consent is submitted. Unclassified implementation failures use unexpected_resolution_error and log only the exception type.
+
 ## Downloaded-model dependency contract (2026-12-08)
 
 The Backend exposes `GET /api/v1/video-generation/dependencies/plan` with an exact Hugging Face `repo_id`, 40-character model `revision`, and optional inspected architecture. Resolution checks `myagent_dependencies.json` or `.myagent-dependencies.json` at that exact model revision, then curated repository rules, then conservative architecture rules. The manifest schema is version 1 and contains a `dependencies` array; each entry contains `repo_id`, `path`, and optional `role`. The Backend independently resolves the referenced repository's immutable Hub revision, file size, and SHA-256.
