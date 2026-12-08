@@ -2319,6 +2319,12 @@ class _AgentShellState extends State<AgentShell> {
       );
       return;
     }
+    if (_pendingChatAttachment != null || _selectedImageSourceAssetId != null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('This Video mode is text-to-video. Remove the image/file attachment; image-to-video is not available in this version.')),
+      );
+      return;
+    }
     final matching = _videoProviders.where(
       (provider) => provider['provider_id'] == _selectedVideoProviderId,
     );
@@ -2350,7 +2356,7 @@ class _AgentShellState extends State<AgentShell> {
       _imageProgressLabel = 'Preparing local video generation…';
       _imageProgressPercent = null;
       _pendingChatAttachment = null;
-      if (promptOverride == null) controller.clear();
+      controller.clear();
       conversationMessages = [
         ...conversationMessages,
         {'role': 'user', 'content': prompt, 'request_id': requestId},
