@@ -4262,7 +4262,10 @@ class AgentHome extends StatelessWidget {
         ),
         if (selectedProviderIds.isNotEmpty ||
             imageModels.any((model) => model['model_id'] == selectedImageModelId) ||
-            videoProviders.any((provider) => provider['provider_id'] == selectedVideoProviderId))
+            videoProviders.any(
+              (provider) =>
+                  provider['provider_id'] == selectedVideoProviderId,
+            ))
           Padding(
             key: const ValueKey<String>('chat-selected-model-rail'),
             padding: const EdgeInsets.fromLTRB(10, 14, 10, 8),
