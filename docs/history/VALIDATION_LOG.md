@@ -4,13 +4,13 @@
 
 **Privacy and bounds:** No Accessibility calls, active-window/process inventory, window titles, documents, app launch, network lookup, disk catalog persistence or Provider disclosure are part of this flow. Scan limits: 8 seconds, depth 6, 20,000 directories, 500 bundles and 1 MiB per Info.plist. Standard roots only; custom locations outside them may be omitted.
 
-**Regression coverage added:** scanner metadata parsing and invalid bundle IDs; exact dynamic name/bundle resolution; ambiguous-name fail-closed behavior; preserving an existing catalog on an empty scan; authenticated background refresh API; Desktop request scheduling; Persian TextEdit phrase resolution.
+**Regression coverage added:** scanner metadata parsing and invalid bundle IDs; exact dynamic name/bundle resolution; ambiguous-name fail-closed behavior; preserving an existing catalog on an empty scan; authenticated background refresh API; Desktop request scheduling; Persian TextEdit phrase resolution; dynamic adapter launch by discovered bundle ID; ambiguous app launch rejection.
 
 **Developer-local commands required after pulling main:**
 ```bash
 cd /Users/milad/Documents/Develop/myagent/backend
-ruff check agent/computer_use/installed_application_catalog.py agent/computer_use/application_intent.py agent/computer_use/macos_adapter.py api/computer_use_diagnostics.py main.py tests/test_installed_application_catalog.py tests/test_computer_use_application_intent.py tests/test_computer_use_running_application_diagnostic.py
-python -m unittest tests.test_installed_application_catalog tests.test_computer_use_application_intent tests.test_computer_use_running_application_diagnostic
+ruff check agent/computer_use/installed_application_catalog.py agent/computer_use/application_intent.py agent/computer_use/macos_adapter.py api/computer_use_diagnostics.py main.py tests/test_installed_application_catalog.py tests/test_computer_use_application_intent.py tests/test_computer_use_running_application_diagnostic.py tests/test_macos_computer_use_adapter.py
+python -m unittest tests.test_installed_application_catalog tests.test_computer_use_application_intent tests.test_computer_use_running_application_diagnostic tests.test_macos_computer_use_adapter
 python -m compileall -q agent/computer_use/installed_application_catalog.py agent/computer_use/application_intent.py agent/computer_use/macos_adapter.py api/computer_use_diagnostics.py main.py
 cd ../desktop
 dart format --output=none --set-exit-if-changed lib/main.dart lib/services/computer_use_running_application_diagnostic_service.dart lib/screens/settings_hub_screen.dart test/computer_use_running_application_diagnostic_service_test.dart
