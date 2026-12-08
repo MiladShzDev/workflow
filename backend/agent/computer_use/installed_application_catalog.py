@@ -10,15 +10,15 @@ import os
 import plistlib
 import re
 import time
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from collections.abc import Iterable
 
 from agent.computer_use.application_intent import replace_installed_application_catalog
 
 logger = logging.getLogger(__name__)
 
-_BUNDLE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]{0,255}\\Z")
+_BUNDLE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9.-]{0,255}\Z")
 _MAX_APPLICATIONS = 500
 _MAX_DIRECTORIES = 20_000
 _MAX_DEPTH = 6
