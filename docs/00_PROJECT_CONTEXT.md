@@ -1,3 +1,7 @@
+## 2026-12-08 — Downloaded-model dependency resolution diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The downloaded-model dependency resolver preserves bounded reason codes for Hugging Face metadata/manifest failures and separates invalid model identity (422) from upstream resolution failure (502). Architecture-rule component lookup shares the canonical pinned Hub metadata/digest parser. Empty verified resolution remains status=none. Backend and API regression tests cover safe diagnostic propagation, digest validation, and the no-dependency state. Local validation remains pending; see docs/history/VALIDATION_LOG.md.
+
 ## 2026-12-08 — Desktop native inference screen source repair
 
 The malformed desktop/lib/screens/native_inference_screen.dart structure was repaired on main: _downloadedModelDependencyInfo is complete, _downloadedModelCompletionAction has its class-scoped declaration restored, and the orphaned duplicate tail after _CyberpunkModelArtworkPainter was removed. Existing downloaded-model dependency and Hugging Face package-completion behavior is retained. Source commit: 115bee0c4f09dbb514f3523f22d51eb47bf4032e.
