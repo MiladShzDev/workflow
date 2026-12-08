@@ -2080,9 +2080,13 @@ Fresh local AX evidence:
       final decoded = jsonDecode(response.body);
       if (response.statusCode >= 300 || decoded is! Map<String, dynamic>) {
         final detail = decoded is Map ? decoded['detail'] : null;
+        final message = detail is Map ? detail['message'] : null;
+        final reasonCode = detail is Map ? detail['reason_code'] : null;
         throw StateError(
-          detail is Map && detail['message'] != null
-              ? detail['message'].toString()
+          message is String
+              ? (reasonCode is String && reasonCode.isNotEmpty
+                    ? '$message ($reasonCode)'
+                    : message)
               : 'Video Provider request failed: HTTP ${response.statusCode}',
         );
       }
