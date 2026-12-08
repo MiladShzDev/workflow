@@ -5865,3 +5865,10 @@ Main source commit `3ca8b59cb230687f280453c154ce2c02a0031e2f` wires the Diffuser
 ## Latest Desktop UI correction (2026-12-08)
 
 `desktop/lib/screens/settings_hub_screen.dart` now uses a vertically scrollable Settings Hub content area, a minimum-size content column, and a card height bounded by the available viewport. This addresses the user-reported 60 px bottom `RenderFlex` overflow. Local formatter/analyzer/test validation is pending; no validation PASS is asserted.
+
+
+## 2026-12-08 — Computer Use trusted-handler rejection diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The trusted Tool consumer now preserves a bounded allowlist of non-sensitive error codes emitted by the read-only `observe_application` handler. The handler uses a typed `TrustedToolHandlerError` base; arbitrary exception text, runtime details and unknown codes remain hidden behind the existing generic fail-closed rejection. Tool admission, authorization, session fencing, handler dispatch and execution permissions are unchanged. Regression coverage verifies allowlisted-code preservation and rejection of arbitrary text.
+
+Source commits: `87c6bf111040956ea98eb0462130a65cecb2718c`, `b793a62c5da392b79d2bfa23c71392403e65852a`. Test commit: `e9cc2434c96f01e937e6855ec634df430855af31`. Local unittest, Ruff and compileall have not been run; no PASS is claimed. Live Debug Desktop retest remains pending.
