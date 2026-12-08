@@ -75,7 +75,7 @@ class ComputerUseSemanticContractTests(unittest.TestCase):
         )
 
     def test_analyzer_preserves_unknown_application_names(self):
-        intent = self.analyzer.analyze("open My Custom App")
+        intent = self.analyzer.analyze("open My Custom Tool")
 
         self.assertEqual(
             intent.operations[0].parameters["parameters"]["application"],
