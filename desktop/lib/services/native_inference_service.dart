@@ -2111,49 +2111,32 @@ Fresh local AX evidence:
     int seed = 42,
     http.Client? client,
   }) async {
-    if (providerId.trim().isEmpty ||
-        modelId.trim().isEmpty ||
-        prompt.trim().isEmpty ||
-        requestId.trim().isEmpty ||
+    if (providerId.trim().isEmpty || modelId.trim().isEmpty ||
+        prompt.trim().isEmpty || requestId.trim().isEmpty ||
         conversationId.trim().isEmpty) {
       throw ArgumentError('An exact video Provider and Chat request are required.');
     }
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final response = await requestClient
-          .post(
-            Uri.parse('http://127.0.0.1:8765/api/v1/video-generation/generate'),
-            headers: {
-              ...LocalBackendAuth.headers(),
-              'content-type': 'application/json',
-            },
-            body: jsonEncode({
-              'provider_id': providerId,
-              'model_id': modelId,
-              'prompt': prompt,
-              'request_id': requestId,
-              'conversation_id': conversationId,
-              'width': width,
-              'height': height,
-              'num_frames': numFrames,
-              'steps': steps,
-              'cfg_scale': cfgScale,
-              'fps': fps,
-              'seed': seed,
-            }),
-          )
-          .timeout(const Duration(hours: 6, minutes: 5));
+      final response = await requestClient.post(
+        Uri.parse('http://127.0.0.1:8765/api/v1/video-generation/generate'),
+        headers: {...LocalBackendAuth.headers(), 'content-type': 'application/json'},
+        body: jsonEncode({
+          'provider_id': providerId, 'model_id': modelId, 'prompt': prompt,
+          'request_id': requestId, 'conversation_id': conversationId,
+          'width': width, 'height': height, 'num_frames': numFrames,
+          'steps': steps, 'cfg_scale': cfgScale, 'fps': fps, 'seed': seed,
+        }),
+      ).timeout(const Duration(hours: 6, minutes: 5));
       final decoded = jsonDecode(response.body);
-      if (response.statusCode != 200 ||
-          decoded is! Map<String, dynamic> ||
-          decoded['status'] != 'completed' ||
-          decoded['asset'] is! Map ||
-          decoded['saved'] != false ||
-          decoded['generation_enabled'] != true) {
+      if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
+          decoded['status'] != 'completed' || decoded['asset'] is! Map ||
+          decoded['saved'] != false || decoded['generation_enabled'] != true) {
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
-        throw StateError('Local video generation failed: ${code ?? 'HTTP_${response.statusCode}'}');
+        throw StateError('Local video generation failed: ' +
+            (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
       }
       return decoded;
     } finally {
@@ -5305,33 +5288,23 @@ Fresh local AX evidence:
   }
 }
 ).hasMatch(assetId) ||
-        requestId.trim().isEmpty ||
-        conversationId.trim().isEmpty) {
+        requestId.trim().isEmpty || conversationId.trim().isEmpty) {
       throw ArgumentError('A valid request-owned video asset is required.');
     }
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final uri = Uri.parse(
-        'http://127.0.0.1:8765/api/v1/video-generation/assets/${Uri.encodeComponent(assetId)}',
-      ).replace(queryParameters: {
-        'request_id': requestId,
-        'conversation_id': conversationId,
+      final uri = Uri.parse('http://127.0.0.1:8765/api/v1/video-generation/assets/' +
+          Uri.encodeComponent(assetId)).replace(queryParameters: {
+        'request_id': requestId, 'conversation_id': conversationId,
       });
-      final response = await requestClient
-          .get(uri, headers: LocalBackendAuth.headers())
+      final response = await requestClient.get(uri, headers: LocalBackendAuth.headers())
           .timeout(const Duration(minutes: 2));
       final bytes = response.bodyBytes;
-      if (response.statusCode != 200 ||
-          bytes.length < 16 ||
-          bytes.length > 256 * 1024 * 1024 ||
-          bytes[0] != 0x52 ||
-          bytes[1] != 0x49 ||
-          bytes[2] != 0x46 ||
-          bytes[3] != 0x46 ||
-          bytes[8] != 0x41 ||
-          bytes[9] != 0x56 ||
-          bytes[10] != 0x49 ||
+      if (response.statusCode != 200 || bytes.length < 16 ||
+          bytes.length > 256 * 1024 * 1024 || bytes[0] != 0x52 ||
+          bytes[1] != 0x49 || bytes[2] != 0x46 || bytes[3] != 0x46 ||
+          bytes[8] != 0x41 || bytes[9] != 0x56 || bytes[10] != 0x49 ||
           bytes[11] != 0x20) {
         throw StateError('Could not load the generated Chat video asset.');
       }
