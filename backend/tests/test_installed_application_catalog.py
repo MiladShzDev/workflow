@@ -1,6 +1,7 @@
 import plistlib
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 from agent.computer_use.application_intent import (
@@ -10,7 +11,10 @@ from agent.computer_use.application_intent import (
     installed_application_name_is_ambiguous,
     replace_installed_application_catalog,
 )
-from agent.computer_use.installed_application_catalog import scan_installed_applications
+from agent.computer_use.installed_application_catalog import (
+    refresh_installed_application_catalog,
+    scan_installed_applications,
+)
 
 
 class InstalledApplicationCatalogTests(unittest.TestCase):
@@ -76,6 +80,22 @@ class InstalledApplicationCatalogTests(unittest.TestCase):
         )
         self.assertEqual(installed_application_catalog_size(), 1)
         self.assertIsNone(application_id_for_name("Unknown Editor"))
+
+    def test_empty_refresh_does_not_clear_existing_catalog(self):
+        replace_installed_application_catalog(
+            (("Example Editor", "com.example.editor"),)
+        )
+        with patch(
+            "agent.computer_use.installed_application_catalog.scan_installed_applications",
+            return_value=(),
+        ):
+            with self.assertRaises(RuntimeError):
+                refresh_installed_application_catalog()
+
+        self.assertEqual(
+            application_id_for_name("Example Editor"),
+            "com.example.editor",
+        )
 
     def test_ambiguous_installed_display_names_fail_closed(self):
         replace_installed_application_catalog(
