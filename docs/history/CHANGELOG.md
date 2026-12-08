@@ -6214,3 +6214,12 @@ A follow-up source review removed a duplicate import introduced during the Ruff 
 The developer-provided managed-model inventory showed both Wan 2.2 GGUF files under a repository package directory inside the configured model store. The video-generation API previously required the selected GGUF file's immediate parent to equal the model-store root, incorrectly rejecting valid nested package artifacts as `VIDEO_MODEL_UNAVAILABLE`. The API now accepts a resolved regular file at any depth beneath the managed model root while continuing to reject paths outside the root, symlinked model files, and symlinked model roots. It does not move, redownload, or modify model artifacts. Regression tests cover nested package acceptance, outside-root rejection, and symlink rejection.
 
 Source commit: `adee8d11209159f8fef0508a4e7a59ab9dac2157`; test commit: `2dc0bfbe0d9445c0f86927cd9e24b57901dc7cd0`. Developer-local Ruff, focused unittest, compileall, Backend restart, and live Wan generation validation are pending. This change only clears the model-path gate; VAE/UMT5 availability, active Runtime, CLI capability probe, and actual inference remain independent gates.
+
+
+## 2026-12-08 — Installed application catalog lint follow-up (SOURCE CORRECTED; LOCAL REVALIDATION PENDING)
+
+Developer-reported focused Backend unittest run passed **123 tests** and compileall completed without diagnostics. The same run reported 25 Ruff findings across application intent, macOS adapter, local refresh API and focused tests. The findings were reviewed individually rather than applying unsafe autofixes: imports were normalized; the external-observer/background-refresh broad catches remain fail-closed and now carry scoped BLE001 suppressions; ISO timestamps retain explicit terminal-Z UTC handling through a dedicated parser; UTC timestamps use the Python 3.11+ datetime.UTC constant; invalid helper output now raises TypeError; deliberately explicit intent/action guards retain their structure; and nested test contexts were combined.
+
+Correction commits: 50a31e76861aa6c1f15b9d285bf1d7e8a877ec96, c06afe727309fdd2f6ef4b833d04863f5f1f3112, 1aca8a6e870b008377f9d3c7a1319666c7e67b55, 987bc710d6384153170164372c9b1d8dba3df9df, 947cadbc23b46e1c2b8f5e983dc74af01e3fc929, 6fc641714011ca076a3b26f5a49bd9cf838bca76, 432fd1bb1389fc9d2999c0ae19f3ba4884be8cfa, b12708a153d98e093618271a194c7194c9258563.
+
+The 123-test and compileall evidence predates these lint corrections. Post-correction Ruff, unittest and compileall reruns are required; no post-correction PASS is claimed.
