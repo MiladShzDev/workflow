@@ -27,6 +27,49 @@ class ModelDependencyResolverTests(unittest.TestCase):
             (),
         )
 
+    def test_wan_resolution_uses_model_revision_for_vae_and_companion_repo_for_encoder(self):
+        async def run():
+            model_revision = "a" * 40
+            model_payload = {
+                "sha": model_revision,
+                "siblings": [{
+                    "rfilename": "wan2.2_vae.safetensors",
+                    "size": 123,
+                    "lfs": {"sha256": "b" * 64},
+                }],
+            }
+            encoder_payload = {
+                "sha": "c" * 40,
+                "siblings": [{
+                    "rfilename": "umt5-xxl-encoder-Q4_K_M.gguf",
+                    "size": 456,
+                    "lfs": {"sha256": "d" * 64},
+                }],
+            }
+            with patch.object(
+                model_dependency_resolver,
+                "_metadata",
+                AsyncMock(side_effect=[model_payload, encoder_payload]),
+            ) as metadata:
+                sources = await model_dependency_resolver.resolve_dependency_sources(
+                    "off-grid-ai/Wan2.2-TI2V-5B-GGUF", model_revision, None
+                )
+            self.assertEqual(metadata.await_args_list[0].args, (
+                "off-grid-ai/Wan2.2-TI2V-5B-GGUF", model_revision
+            ))
+            self.assertEqual(metadata.await_args_list[1].args, (
+                "off-grid-ai/Video-Companions-GGUF",
+            ))
+            by_role = {item["role"]: item for item in sources}
+            self.assertEqual(by_role["vae"]["repo_id"], "off-grid-ai/Wan2.2-TI2V-5B-GGUF")
+            self.assertEqual(by_role["vae"]["revision"], model_revision)
+            self.assertEqual(by_role["vae"]["source_path"], "wan2.2_vae.safetensors")
+            self.assertEqual(by_role["text_encoder"]["repo_id"], "off-grid-ai/Video-Companions-GGUF")
+            self.assertEqual(by_role["text_encoder"]["source_path"], "umt5-xxl-encoder-Q4_K_M.gguf")
+
+        import asyncio
+        asyncio.run(run())
+
     def test_resolution_propagates_safe_metadata_failure_code(self):
         async def run():
             with (
