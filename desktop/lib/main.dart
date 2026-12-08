@@ -30,6 +30,7 @@ import 'services/chat_image_asset_service.dart';
 import 'services/computer_use_ingress_service.dart';
 import 'services/computer_use_operation_service.dart';
 import 'services/computer_use_operation_runner.dart';
+import 'services/computer_use_running_application_diagnostic_service.dart';
 import 'services/workspace_operation_service.dart';
 import 'services/computer_use_visual_capture_ledger.dart';
 import 'services/macos_visual_capture_service.dart';
@@ -93,6 +94,13 @@ void main() async {
     return;
   }
   await BridgeServer.start();
+  unawaited(
+    ComputerUseRunningApplicationDiagnosticService
+        .refreshInstalledApplicationCatalog()
+        .catchError((Object error) {
+      debugPrint('Installed application catalog refresh unavailable (${error.runtimeType})');
+    }),
+  );
   runApp(
     ChangeNotifierProvider(
       create: (_) => AIWebViewManager(),
