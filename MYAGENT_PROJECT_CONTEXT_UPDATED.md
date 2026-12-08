@@ -1,3 +1,7 @@
+## 2026-12-08 — Downloaded-model dependency resolution diagnostics
+
+Backend now returns bounded, safe reason codes for dependency metadata and manifest failures instead of collapsing all failures into an opaque message. Architecture-rule component lookup shares the canonical pinned Hub metadata/digest parser. Invalid model identity is separated from upstream resolution failure, and a valid empty dependency plan remains a no-dependency state. Regression tests were added; local validation is pending in docs/history/VALIDATION_LOG.md.
+
 ## 2026-12-08 — Desktop native inference screen source repair (LOCAL VALIDATION PENDING)
 
 The truncated downloaded-model dependency-info method and detached completion-action method body in desktop/lib/screens/native_inference_screen.dart were repaired on main. The orphaned duplicate fragment after the artwork painter was removed; downloaded-model dependency discovery and Hugging Face package completion behavior are preserved. Source commit: 115bee0c4f09dbb514f3523f22d51eb47bf4032e.
