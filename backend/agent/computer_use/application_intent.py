@@ -52,6 +52,8 @@ def replace_installed_application_catalog(applications: Iterable[tuple[str, str]
     for name, bundle_id in applications:
         if (
             not isinstance(name, str) or not name.strip() or len(name) > 256
+            or "/" in name or "\\" in name
+            or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in name)
             or not isinstance(bundle_id, str)
             or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.-]{0,255}", bundle_id) is None
         ):
