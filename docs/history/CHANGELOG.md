@@ -6089,3 +6089,8 @@ Final source correction commits: 180d6e9d19584470b80253c1c347e6252c94c766, 7d695
 - Added the developer-reported pre-fix test results and explicit post-fix revalidation-pending status to the validation log.
 
 Source commits: `33800d0f1ea95cdbe08a0086424f4ff1f3c5cf05`, `6c2cc340490ce442411b37fb1a5d09dee7c14d9c`. Post-fix local tests are pending.
+
+## 2026-12-08
+
+- Fixed the Settings Hub layout to support constrained macOS window heights through vertical scrolling instead of overflowing its `Column`.
+- Local Flutter validation remains pending.
