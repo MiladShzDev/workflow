@@ -1,7 +1,8 @@
 ## 2026-12-08 — stable-diffusion.cpp install-time health probe and automatic activation
 
 - The stable-diffusion.cpp installer now runs the staged `sd-cli --help` with the bounded shell-free RuntimeProbeRunner and requires the Wan CLI options used by the video adapter.
-- Only a successful probe is followed by exact Registry registration and atomic activation. Existing installed releases are re-probed before activation; failed probes leave the new release unpublished and do not switch active state.
+- Only a successful probe is followed by exact Registry registration and atomic activation in one `register_and_activate` write. Existing installed releases are re-probed before activation; failed probes leave the new release unpublished and do not switch active state.
+- The inventory API now includes the persisted `active` boolean so engine cards can show the correct state without the generic activation controller.
 - Removed the Desktop Managed Runtime Activation panel and its manual Activate/Roll back controls. Bundled engine cards now recognize the Registry record's `active` field.
 - Preserved provenance honesty: an absent upstream publisher digest does not become publisher authentication. The CLI probe is not a Wan model-load or real-generation test.
 - Added Backend installer probe regressions and a Desktop active-status regression. Local validation and macOS smoke remain pending.
