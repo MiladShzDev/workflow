@@ -29,17 +29,19 @@ class ModelDependencyResolverTests(unittest.TestCase):
 
     def test_resolution_propagates_safe_metadata_failure_code(self):
         async def run():
-            with patch.object(
-                model_dependency_resolver,
-                "_metadata",
-                AsyncMock(side_effect=ModelDependencyResolutionError("metadata_not_found")),
+            with (
+                patch.object(
+                    model_dependency_resolver,
+                    "_metadata",
+                    AsyncMock(side_effect=ModelDependencyResolutionError("metadata_not_found")),
+                ),
+                self.assertRaises(ModelDependencyResolutionError) as raised,
             ):
-                with self.assertRaises(ModelDependencyResolutionError) as raised:
-                    await model_dependency_resolver.resolve_dependency_sources(
-                        "off-grid-ai/Wan2.2-TI2V-5B-GGUF",
-                        "a" * 40,
-                        None,
-                    )
+                await model_dependency_resolver.resolve_dependency_sources(
+                    "off-grid-ai/Wan2.2-TI2V-5B-GGUF",
+                    "a" * 40,
+                    None,
+                )
             self.assertEqual(raised.exception.reason_code, "metadata_not_found")
 
         import asyncio
