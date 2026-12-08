@@ -7,7 +7,10 @@ from urllib.parse import quote, urljoin, urlsplit
 
 import httpx
 
-from agent.inference.model_sources import validate_hugging_face_repo_id, validate_hugging_face_revision
+from agent.inference.model_sources import (
+    validate_hugging_face_repo_id,
+    validate_hugging_face_revision,
+)
 
 _REPOSITORY_RULES = {
     "off-grid-ai/Wan2.2-TI2V-5B-GGUF": ("vae", "text_encoder"),
