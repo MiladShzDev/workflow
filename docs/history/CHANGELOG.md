@@ -1,3 +1,7 @@
+## 2026-12-08 — Correct Wan 2.2 VAE dependency source
+
+Corrected the Wan 2.2 TI2V VAE artifact mapping to `off-grid-ai/Wan2.2-TI2V-5B-GGUF/wan2.2_vae.safetensors`. Dependency planning now reuses the downloaded model's exact pinned metadata for this VAE, while the UMT5 encoder remains resolved from `off-grid-ai/Video-Companions-GGUF`. The generic component plan uses the same canonical VAE source. Added regressions for repository/path identity and revision/digest propagation. Local validation and live Desktop retry are pending.
+
 ## 2026-12-08 — Diagnose downloaded-model dependency resolution failures
 
 - Replaced duplicated architecture-component metadata parsing with the canonical pinned Hub metadata and SHA-256 parser.
