@@ -81,6 +81,17 @@ class InstalledApplicationCatalogTests(unittest.TestCase):
         self.assertEqual(installed_application_catalog_size(), 1)
         self.assertIsNone(application_id_for_name("Unknown Editor"))
 
+    def test_catalog_ambiguity_overrides_static_aliases(self):
+        replace_installed_application_catalog(
+            (
+                ("Calculator", "com.apple.calculator"),
+                ("Calculator", "com.example.calculator"),
+            )
+        )
+
+        self.assertIsNone(application_id_for_name("Calculator"))
+        self.assertTrue(installed_application_name_is_ambiguous("Calculator"))
+
     def test_empty_refresh_does_not_clear_existing_catalog(self):
         replace_installed_application_catalog(
             (("Example Editor", "com.example.editor"),)
