@@ -1,3 +1,22 @@
+## 2026-12-08 — Wan 2.2 VAE dependency source correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Finding:** Repository source inspection and the published Hugging Face model card/tree showed that `wan2.2_vae.safetensors` is stored at the root of `off-grid-ai/Wan2.2-TI2V-5B-GGUF`. The previous curated mapping pointed to `Comfy-Org/Wan_2.2_ComfyUI_Repackaged/split_files/vae/wan2.2_vae.safetensors`, which does not match the model's published companion-file instructions.
+
+**Source correction:** The resolver now uses the exact downloaded model revision metadata for the VAE, including the repository-published file size and SHA-256. The UMT5 encoder remains resolved from `off-grid-ai/Video-Companions-GGUF` using its own Hub revision and digest. The generic component-plan fallback was aligned to the canonical Wan 2.2 VAE artifact. Added focused regression coverage for the exact VAE repository/path/revision and the external encoder source.
+
+**Source commits:** `d97e30608fe082635679817d977a0f36a050469c`, `6c4fa43db61f2b55c12b8df42dcbcdb0db616c84`, `bb79cfc22fe6bb592b85ddf44f9e6f681e2962aa`, `c680de2571fb731f2cd68973257a2b5d1d717c04`, `63b884bc216dfdc74746ca14f0fe2c24d76a72d3`.
+
+**Validation commands (run from `backend/`):**
+```bash
+python -m unittest tests.test_model_dependency_resolver tests.test_video_component_sources tests.test_video_generation_api -v
+ruff check agent/inference/model_dependency_resolver.py agent/inference/video_component_sources.py api/video_generation.py tests/test_model_dependency_resolver.py tests/test_video_component_sources.py tests/test_video_generation_api.py
+python -m compileall -q agent/inference/model_dependency_resolver.py agent/inference/video_component_sources.py api/video_generation.py tests/test_model_dependency_resolver.py tests/test_video_component_sources.py tests/test_video_generation_api.py
+```
+
+**Result:** NOT RUN in the repository connector environment. No PASS is claimed. Developer-local Backend validation and a live macOS Get Dependencies retry are required. If the live request still fails, capture the complete bounded `reason_code` from the API response/log; do not infer success from the model card's total size.
+
+---
+
 ## 2026-12-08 — Downloaded-model dependency Backend focused validation PASS (developer-reported)
 
 **Environment:** developer-local macOS host, active Python virtual environment; commands executed from `backend/`.
