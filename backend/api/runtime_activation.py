@@ -125,7 +125,11 @@ async def get_managed_runtime_inventory():
         )
     return {
         "installed_runtimes": [
-            {"runtime_id": item.runtime_id, "version": item.version}
+            {
+                "runtime_id": item.runtime_id,
+                "version": item.version,
+                "active": item.active,
+            }
             for item in records
         ]
     }
