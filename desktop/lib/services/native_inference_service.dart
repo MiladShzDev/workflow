@@ -1979,8 +1979,21 @@ Fresh local AX evidence:
         (unit) => (unit >= 48 && unit <= 57) || (unit >= 97 && unit <= 102),
       );
 
+  /// Required-file status, review, download and cancellation.
+  static Future<Map<String, dynamic>> videoComponents(
+    String method, {
+    String suffix = '',
+    Map<String, dynamic>? body,
+  }) => _videoProviderRequest(
+        method,
+        resource: 'components',
+        suffix: suffix,
+        body: body,
+      );
+
   static Future<Map<String, dynamic>> _videoProviderRequest(
     String method, {
+    String resource = 'providers',
     String suffix = '',
     Map<String, dynamic>? body,
     http.Client? client,
@@ -1991,7 +2004,7 @@ Fresh local AX evidence:
       final request = http.Request(
         method,
         Uri.parse(
-          'http://127.0.0.1:8765/api/v1/video-generation/providers$suffix',
+          'http://127.0.0.1:8765/api/v1/video-generation/$resource$suffix',
         ),
       )..headers.addAll(LocalBackendAuth.headers());
       if (body != null) {

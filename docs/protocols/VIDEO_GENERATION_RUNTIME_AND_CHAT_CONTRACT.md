@@ -1,5 +1,9 @@
 # Video Generation Runtime and Chat Contract
 
+## 2026-12-08 — In-app video component download (SOURCE + BACKEND TESTS; DESKTOP VALIDATION PENDING)
+
+The Desktop reviews and, after explicit consent, downloads the VAE and umt5-xxl Q4_K_M encoder from two fixed Hugging Face paths through the existing digest-verified downloader. The commit and publisher SHA-256 are resolved from repository metadata at request time. Users no longer copy component files manually.
+
 ## 2026-12-08 — Video Provider registration (SOURCE + BACKEND TESTS; DESKTOP VALIDATION PENDING)
 
 `/api/v1/video-generation/providers` registers a downloaded Wan 2.2 TI2V GGUF when the stable-diffusion.cpp engine is installed and the VAE and umt5-xxl files are present in `<model root>/video-components/`. Component discovery is by filename only and is not digest or model-level verification. Registration does not execute the model; generation, video assets and Chat delivery remain open.

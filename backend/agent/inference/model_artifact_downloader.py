@@ -75,7 +75,9 @@ class HuggingFaceModelArtifactDownloader:
         model_store_root: str | Path,
         consent_granted: bool,
         progress_callback=None,
+        source_path: str | None = None,
     ) -> dict[str, object]:
+        """``source_path`` is the file's repository path when it is not at the root."""
         if consent_granted is not True:
             raise ModelArtifactDownloadError("explicit_download_consent_required")
         try:
@@ -88,6 +90,13 @@ class HuggingFaceModelArtifactDownloader:
                 or filename.startswith(".") or any(ord(ch) < 32 for ch in filename)
             ):
                 raise ModelSourceValidationError("filename must be a simple artifact filename")
+            if source_path is not None and (
+                not isinstance(source_path, str) or len(source_path) > 512
+                or "\\" in source_path or any(ord(ch) < 32 for ch in source_path)
+                or any(part in {"", ".", ".."} for part in source_path.split("/"))
+                or source_path.split("/")[-1] != filename
+            ):
+                raise ModelSourceValidationError("invalid repository path")
         except ModelSourceValidationError as exc:
             raise ModelArtifactDownloadError("invalid_model_artifact_reference") from exc
 
@@ -105,7 +114,7 @@ class HuggingFaceModelArtifactDownloader:
             raise ModelArtifactDownloadError("model_store_unavailable_or_destination_exists") from exc
 
         encoded_repo = "/".join(quote(part, safe="") for part in repo_id.split("/"))
-        encoded_filename = quote(filename, safe="")
+        encoded_filename = quote(source_path or filename, safe="/")
         url = f"{_HF_ROOT}/{encoded_repo}/resolve/{revision}/{encoded_filename}?download=true"
         if not _allowed_download_url(url):
             raise ModelArtifactDownloadError("model_download_url_rejected")

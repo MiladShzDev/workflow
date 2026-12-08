@@ -15,6 +15,7 @@ import 'capability_profile_screen.dart';
 import '../webviews/ai_webview_manager.dart';
 import '../widgets/chat_model_selection.dart';
 import '../design_system/myagent_tokens.dart';
+import '../widgets/video_components_dialog.dart';
 
 class ProviderPanel extends StatefulWidget {
   final Future<List<WebProviderCatalogEntry>> Function() catalogLoader;
@@ -1022,6 +1023,16 @@ class _ProviderPanelState extends State<ProviderPanel> {
     final config = Map<String, dynamic>.from(choice['configuration'] as Map);
     if (config['model_kind'] == 'video_generation') {
       try {
+        final components = await NativeInferenceService.videoComponents('GET');
+        if ((components['missing'] as List? ?? const []).isNotEmpty) {
+          if (!mounted) return;
+          final downloaded = await showDialog<bool>(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => const VideoComponentsDialog(),
+          );
+          if (downloaded != true) return;
+        }
         final added = await NativeInferenceService.addVideoGenerationProvider(
           modelId: choice['display_name'] as String,
         );

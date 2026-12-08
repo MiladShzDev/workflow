@@ -27,6 +27,7 @@ class _DownloadTask:
     filename: str
     expected_sha256: str
     model_store_root: str
+    source_path: str | None = None
     status: str = "queued"
     bytes_received: int = 0
     total_bytes: int | None = None
@@ -68,6 +69,7 @@ class HuggingFaceDownloadTaskManager:
         filename: str,
         expected_sha256: str,
         model_store_root: str,
+        source_path: str | None = None,
     ) -> dict[str, Any]:
         fingerprint = (repo_id, revision, filename, expected_sha256.lower())
         async with self._lock:
@@ -85,6 +87,7 @@ class HuggingFaceDownloadTaskManager:
                 filename=filename,
                 expected_sha256=expected_sha256.lower(),
                 model_store_root=model_store_root,
+                source_path=source_path,
             )
             self._tasks[record.task_id] = record
             record.task = asyncio.create_task(self._run(record))
@@ -98,6 +101,7 @@ class HuggingFaceDownloadTaskManager:
             record.bytes_received = max(0, received)
             record.total_bytes = total if isinstance(total, int) and total > 0 else None
 
+        extra = {"source_path": record.source_path} if record.source_path else {}
         try:
             record.result = await self._downloader.download(
                 repo_id=record.repo_id,
@@ -107,6 +111,7 @@ class HuggingFaceDownloadTaskManager:
                 model_store_root=record.model_store_root,
                 consent_granted=True,
                 progress_callback=report_progress,
+                **extra,
             )
             record.status = "completed"
         except asyncio.CancelledError:

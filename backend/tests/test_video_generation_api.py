@@ -37,11 +37,32 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.client = TestClient(app)
         self.url = "/api/v1/video-generation/providers"
 
-    def test_missing_components_are_reported_with_the_target_folder(self):
+    def test_missing_components_are_downloaded_after_consent(self):
+        sources = [{
+            "name": "vae", "repo_id": "owner/repo", "revision": "a" * 40,
+            "filename": "wan2.2_vae.safetensors",
+            "source_path": "split_files/vae/wan2.2_vae.safetensors",
+            "sha256": "b" * 64, "size_bytes": 10,
+        }]
+        url = "/api/v1/video-generation/components"
+        start = AsyncMock()
+        with patch.object(
+            video_generation, "resolve_component_sources", AsyncMock(return_value=sources)
+        ), patch.object(video_generation.HuggingFaceDownloadTaskManager, "start", start):
+            self.assertEqual(self.client.get(url).json()["missing"], ["vae", "text_encoder"])
+            refused = self.client.post(url + "/download", json={"consent": False})
+            self.assertEqual(refused.status_code, 422)
+            start.assert_not_awaited()
+            accepted = self.client.post(url + "/download", json={"consent": True})
+            self.assertEqual(accepted.status_code, 202)
+        arguments = start.await_args.kwargs
+        self.assertEqual(arguments["model_store_root"], str(self.models / "video-components"))
+        self.assertEqual(arguments["expected_sha256"], "b" * 64)
+
+    def test_missing_components_block_registration(self):
         response = self.client.post(self.url, json={"model_id": MODEL_ID})
         self.assertEqual(response.status_code, 409)
         self.assertEqual(response.json()["detail"]["code"], "VIDEO_COMPONENTS_MISSING")
-        self.assertIn(str(self.models / "video-components"), response.json()["detail"]["message"])
         self.assertEqual(self.client.get(self.url).json(), {"providers": []})
 
     def test_add_disable_and_remove(self):
