@@ -548,7 +548,8 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
 
   String _videoProviderLabel(Map<String, dynamic> provider) {
     final name = provider['display_name']?.toString().trim();
-    return name == null || name.isEmpty ? provider['model_id']?.toString() ?? 'Local video model' : name;
+    if (name != null && name.isNotEmpty) return name;
+    return provider['model_id']?.toString() ?? 'Local video model';
   }
 
   String _imageModelLabel(Map<String, dynamic> model) {
