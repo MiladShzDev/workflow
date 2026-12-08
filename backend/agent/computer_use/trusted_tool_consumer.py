@@ -8,10 +8,14 @@ ambiguous outcomes and return them as non-retryable reconciliation results.
 from __future__ import annotations
 
 import hashlib
+import logging
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any
 
+from agent.computer_use.action_descriptor_catalogue import (
+    DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
+)
 from agent.computer_use.operation_coordinator import OperationCoordinator
 from agent.computer_use.provider_tool_admission import ProviderToolAdmission
 from agent.computer_use.provider_tool_contract import (
@@ -140,7 +144,16 @@ class TrustedProviderToolConsumer:
                     validate_reviewed_operation_proposal(arguments["proposal"])
                 except ValueError as exc:
                     raise TrustedToolConsumerError("Operation proposal exceeds the reviewed Action/effect pairing") from exc
-                operation = self._operations.propose(call=call, proposal=arguments["proposal"])
+                # Success conditions are fixed Backend identifiers, never model prose.
+                proposal = dict(arguments["proposal"])
+                proposal["intent"] = {
+                    **proposal["intent"],
+                    "success_conditions": [
+                        DEFAULT_ACTION_DESCRIPTOR_CATALOGUE.get(action_type).postcondition_id
+                        for action_type in proposal["scope"]["allowed_action_types"]
+                    ],
+                }
+                operation = self._operations.propose(call=call, proposal=proposal)
                 outcome = TrustedToolHandlerResult(result={"operation": operation}, operation_id=operation["operation_id"])
                 operation_already_completed = True
             else:
@@ -189,7 +202,11 @@ class TrustedProviderToolConsumer:
         except TrustedToolConsumerError:
             self._reject_if_still_active(call)
             return self._result(call, "rejected", {"error_code": "trusted_tool_unavailable"})
-        except (TypeError, ValueError, RuntimeError):
+        except (TypeError, ValueError, RuntimeError) as exc:
+            logging.getLogger(__name__).warning(
+                "COMPUTER_USE_TOOL_CALL_REJECTED tool=%s error=%s: %s cause=%r",
+                call.tool_name, type(exc).__name__, exc, exc.__cause__,
+            )
             self._reject_if_still_active(call)
             return self._result(call, "rejected", {"error_code": "tool_call_rejected"})
         except Exception:  # noqa: BLE001
