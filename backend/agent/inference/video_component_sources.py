@@ -23,7 +23,6 @@ SOURCES = {
     "text_encoder": ("off-grid-ai/Video-Companions-GGUF", "umt5-xxl-encoder-Q4_K_M.gguf"),
 }
 _SHA1 = re.compile(r"[0-9a-f]{40}")
-_SHA256 = re.compile(r"[0-9a-f]{64}")
 
 
 class VideoComponentSourceError(RuntimeError):
