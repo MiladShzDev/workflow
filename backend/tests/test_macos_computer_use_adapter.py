@@ -1,13 +1,17 @@
 import json
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from unittest.mock import Mock, patch
 
-from agent.computer_use.input import PointerKeyboardBoundary, PointerKeyboardRequest
 from agent.computer_use.application_intent import replace_installed_application_catalog
+from agent.computer_use.input import PointerKeyboardBoundary, PointerKeyboardRequest
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
-from agent.computer_use.models import ComputerUseAction, ComputerUseRequest, ComputerUseResult
+from agent.computer_use.models import (
+    ComputerUseAction,
+    ComputerUseRequest,
+    ComputerUseResult,
+)
 from agent.process_manager import ProcessManager, ProcessResult
 
 
@@ -652,7 +656,7 @@ class MacOSObservationFreshnessTests(unittest.TestCase):
             "status": "complete",
             "application_id": "com.apple.TextEdit",
             "window_id": "Document",
-            "observed_at": datetime.now(timezone.utc).isoformat(),
+            "observed_at": datetime.now(UTC).isoformat(),
             "process_id": 4321,
             "process_instance_id": "4321:1793872800000",
             "text": "Save",
