@@ -4683,3 +4683,19 @@ Regression coverage was added for Persian `ماشین حساب را باز کن`
 Source: `86e07088694bc87a973a1b6f431fa041a7264cc7`, `61f15b68c9b76a67c9397d9202074b3269e40d8f`, `950f8846fd3461e6c757c69cebd07919711e54f8`. Tests: `3fc07269e9d8f29471b413382fe4cbfeec31d697`, `454e36517dc086679055e3cd4dbbc73a613a15af`, `1c894e9734076858b050c5fb45710416d00c1d29`.
 
 Required local validation: focused semantic and macOS adapter pytest modules, Ruff on the changed Python files, and compileall. Then perform live Debug Desktop launch of Calculator on macOS and confirm the independent application-running postcondition. No local or live PASS is claimed by this source update.
+
+
+## 2026-12-08 — stable-diffusion.cpp startup reconciliation: first developer-local run and macOS path correction
+
+**Developer-reported environment:** macOS Apple Silicon, CPython 3.14 virtual environment; commands executed from `backend/`.
+
+**Reported commands and results:**
+- Focused Ruff command covering `runtime_manifest_v2_installer.py`, `runtime_activation_startup.py`, `main.py`, and the two focused test modules: **2 findings** in `main.py` — import ordering (I001) and a broad `except Exception` (BLE001) in the background installed-application catalog refresh.
+- Focused unittest command covering `test_runtime_manifest_v2_installer`, `test_runtime_activation_startup`, and `test_runtime_registry`: **82 tests run; 1 failure**. The failing assertion compared the resolved executable path under `/private/var/folders/...` with an unresolved expected path under `/var/folders/...`.
+- Focused `compileall -q` command completed with no diagnostics.
+
+**Source correction on main:**
+- `451f4df0800cb47cd569ba98ee4679d2f43997b2`: sort Backend startup imports and replace the broad catalog-refresh exception handler with the bounded expected exception types (`OSError`, `RuntimeError`, `TypeError`, `ValueError`).
+- `2e80e9fd31f3f1080a06e54775cc348df0e6a49d`: resolve the expected test executable path with `strict=True`, matching the canonical resolved path passed to the probe on macOS.
+
+**Status:** The reported first run is **FAIL**; the corrections are source-committed, but the focused Ruff, unittest and compileall commands must be rerun against the corrected `main`. No post-fix PASS is claimed. Real Backend restart, Registry card state, and Wan model-load/video-generation smoke remain separate pending checks.
