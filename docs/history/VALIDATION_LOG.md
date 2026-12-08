@@ -2,6 +2,8 @@
 
 **Source scope:** Backend startup orchestration, the managed Runtime installer, and focused regression tests. The startup path is designed to reconcile exactly one registered official stable-diffusion.cpp macOS arm64 release after installer-owned crash recovery. It reuses the bounded shell-free `sd-cli --help` Wan capability probe and updates only the exact existing Registry record. No download/reinstall or arbitrary executable discovery is performed.
 
+**Source commits:** installer reconciliation `7bfafe2c7da3d8cd1c39b13fa3c20a9f635241e8` and hardening `b2c975413b600592a4d64f44ad238964a88a3672`; startup orchestration `f2fbd1f9424668d90034ef33720561a3402972ee`; FastAPI lifespan wiring `aad10ee3683c21dc5a628453482e5508fd748ae6`; regression tests `fd613601bdf3fc5abd7a01908269fef86c5817e2`, `45cf21b63b573dba5dd04be6267eaeb0174bd8e4`, `2e61ab6f03dccbb7fb348f472993d4f542f87223`.
+
 **Regression coverage added:**
 - Successful startup probe activates the pre-existing inactive record without invoking download or archive installation.
 - Failed startup probe deactivates an existing active record fail-closed.
