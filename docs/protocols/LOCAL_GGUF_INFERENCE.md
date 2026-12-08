@@ -367,3 +367,9 @@ Source commits: `87c6bf111040956ea98eb0462130a65cecb2718c`, `b793a62c5da392b79d2
 ## 2026-12-08 — Computer Use lint corrections (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Resolved Ruff import-order/import-source findings in the trusted Computer Use handler and consumer. ISO-8601 UTC `Z` deadlines retain explicit suffix normalization without broad string replacement. The broad consumer exception boundary remains intentionally fail-closed for unexpected handler failures and is explicitly documented for Ruff; no exception text is exposed. Local pytest, Ruff and compileall have not yet been rerun after these corrections.
+
+## 2026-12-08 — Localized application launch resolution (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The legacy Semantic Layer now resolves exact Backend-known localized application names through the shared application-intent alias map. Known targets are carried as canonical bundle identifiers; unknown application names remain unchanged and are not guessed. The macOS adapter launches known targets with `open -b <bundle-id>` and independently verifies the resulting process by bundle identifier, avoiding display-language dependence. Unknown targets retain the existing `open -a <name>` path. No inference-engine changes or security-gate relaxations were made.
+
+Source commits: `86e07088694bc87a973a1b6f431fa041a7264cc7`, `61f15b68c9b76a67c9397d9202074b3269e40d8f`, `950f8846fd3461e6c757c69cebd07919711e54f8`. Regression commits: `3fc07269e9d8f29471b413382fe4cbfeec31d697`, `454e36517dc086679055e3cd4dbbc73a613a15af`, `1c894e9734076858b050c5fb45710416d00c1d29`. Local pytest, Ruff and compileall have not been run; live macOS Debug Desktop validation remains pending.
