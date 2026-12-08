@@ -1,3 +1,11 @@
+## 2026-12-08 — stable-diffusion.cpp install-time health probe and automatic activation
+
+- The stable-diffusion.cpp installer now runs the staged `sd-cli --help` with the bounded shell-free RuntimeProbeRunner and requires the Wan CLI options used by the video adapter.
+- Only a successful probe is followed by exact Registry registration and atomic activation. Existing installed releases are re-probed before activation; failed probes leave the new release unpublished and do not switch active state.
+- Removed the Desktop Managed Runtime Activation panel and its manual Activate/Roll back controls. Bundled engine cards now recognize the Registry record's `active` field.
+- Preserved provenance honesty: an absent upstream publisher digest does not become publisher authentication. The CLI probe is not a Wan model-load or real-generation test.
+- Added Backend installer probe regressions and a Desktop active-status regression. Local validation and macOS smoke remain pending.
+
 ## 2026-12-08 — Native Inference Discovery grid focused validation
 
 Developer-reported local macOS validation from `desktop/`: the focused `model_catalog_grid_layout_test.dart` suite passed (**5 tests**). Targeted `flutter analyze` completed with **9 info-level curly-braces lints** and no warning-/error-level diagnostics in the supplied output; it is not analyzer-clean. Dart formatting and macOS Debug runtime/visual verification remain pending, so the original UI overflow is not yet confirmed resolved at runtime.
