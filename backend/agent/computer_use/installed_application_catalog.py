@@ -35,10 +35,15 @@ class InstalledApplication:
 def _default_roots() -> tuple[Path, ...]:
     return (
         Path("/Applications"),
+        Path.home() / "Applications",
         Path("/System/Applications"),
         Path("/System/Library/CoreServices/Applications"),
+        Path("/System/Library/CoreServices"),
         Path("/Library/Applications"),
-        Path.home() / "Applications",
+        Path("/opt/homebrew/Applications"),
+        Path("/usr/local/Applications"),
+        Path("/opt/homebrew/Caskroom"),
+        Path("/usr/local/Caskroom"),
     )
 
 
