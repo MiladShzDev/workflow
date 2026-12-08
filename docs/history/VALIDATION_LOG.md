@@ -1,3 +1,20 @@
+## 2026-12-08 — Downloaded-model dependency Backend validation update
+
+**Developer-reported environment:** macOS, active Python virtual environment; commands executed from `backend/`.
+
+**Reported results on the pre-style-fix source:**
+- Focused unittest selection: **13 tests, OK**.
+- `python -m compileall -q ...`: completed without diagnostics.
+- Ruff found **3 style findings**: two import-order findings (resolver and API) and one SIM117 nested-context finding in the resolver test. No functional test failures were reported.
+
+**Style-only corrections committed on `main`:** formatted the resolver import block, sorted the local validation imports, and combined the test's nested context managers. These changes do not alter runtime behavior.
+
+**Source commit after style corrections:** `5ebfaf680b7bed776348c145a603f9c8973fc737`.
+
+**Revalidation required:** rerun the same focused unittest, Ruff and compileall commands against this exact `main` HEAD. The 13-test and compileall results above predate the style-only corrections; Ruff has not yet been rerun after them. No post-correction PASS is claimed. Desktop validation and the real Get Dependencies/download flow remain separate gates.
+
+---
+
 ## 2026-12-08 — Downloaded-model dependency resolution diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Scope:** Backend dependency resolver, architecture-rule component metadata, dependency-plan API error contract, and focused regression tests for the Wan 2.2 downloaded-model flow.
