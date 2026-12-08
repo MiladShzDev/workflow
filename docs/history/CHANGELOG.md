@@ -1,3 +1,7 @@
+## 2026-12-08 — Downloaded-model dependencies
+
+Added manifest-, repository-rule-, and architecture-based dependency discovery for downloaded models. Downloaded model cards show missing Dependency Size and a consent-gated Get Dependencies action with progress and cancellation. External artifacts are pinned to Hugging Face revisions and SHA-256 verified.
+
 ## 2026-12-07 — stable-diffusion.cpp managed macOS release installation
 
 Source implementation committed; local validation pending. The Bundled inference engines card now has a standalone Runtime review/install path for stable-diffusion.cpp on macOS arm64 CPU. Backend resolves the official leejet/stable-diffusion.cpp GitHub Release, obtains one-time candidate-bound consent, downloads the exact macOS arm64 ZIP, validates archive structure and the unique arm64 sd-cli executable, and publishes an inactive managed Runtime record. The official macOS CI build is universal arm64/x86_64 but CPU-compatible: it does not set -DSD_METAL=ON, and upstream CMake defaults SD_METAL to OFF on Apple platforms.
