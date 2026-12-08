@@ -1,8 +1,8 @@
 import plistlib
 import tempfile
 import unittest
-from unittest.mock import patch
 from pathlib import Path
+from unittest.mock import patch
 
 from agent.computer_use.application_intent import (
     application_id_for_name,
