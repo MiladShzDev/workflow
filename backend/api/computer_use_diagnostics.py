@@ -32,7 +32,7 @@ _catalog_refresh_task: asyncio.Task | None = None
 async def _refresh_installed_application_catalog() -> None:
     try:
         count = await asyncio.to_thread(refresh_installed_application_catalog)
-    except Exception as exc:
+    except Exception as exc:  # noqa: BLE001 - background refresh must not escape the local API boundary.
         logger.warning(
             "Local installed application catalog refresh failed (%s)",
             type(exc).__name__,
