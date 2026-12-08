@@ -2730,11 +2730,13 @@ class RuntimeManifestV2Installer:
         checkpoint: Callable[[dict[str, object]], None] | None = None,
         cancelled: Callable[[], bool] | None = None,
     ) -> tuple[RuntimeRecord, ...]:
-        """Install one consent-reviewed stable-diffusion.cpp archive as an inactive Runtime.
+        """Install, probe and activate one consent-reviewed stable-diffusion.cpp archive.
 
         This native-archive strategy shares the managed install lock, private
         staging, publication marker, atomic rename, Registry transaction and
         recovery lifecycle; it does not reuse the Python wheelhouse installer.
+        The exact staged executable must pass the bounded Wan CLI capability
+        probe before its Registry record can be published as active.
         """
         try:
             with managed_runtime_install_lock(self.app_state_root):
