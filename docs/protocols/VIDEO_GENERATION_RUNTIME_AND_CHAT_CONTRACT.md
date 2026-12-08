@@ -1,3 +1,9 @@
+## Downloaded-model dependency contract (2026-12-08)
+
+The Backend exposes `GET /api/v1/video-generation/dependencies/plan` with an exact Hugging Face `repo_id`, 40-character model `revision`, and optional inspected architecture. Resolution checks `myagent_dependencies.json` or `.myagent-dependencies.json` at that exact model revision, then curated repository rules, then conservative architecture rules. The manifest schema is version 1 and contains a `dependencies` array; each entry contains `repo_id`, `path`, and optional `role`. The Backend independently resolves the referenced repository's immutable Hub revision, file size, and SHA-256.
+
+The plan returns only missing artifacts and aggregate missing byte size. `POST /dependencies/download` requires explicit consent and re-resolves the plan server-side; Desktop-supplied file paths, hashes, or sizes are never trusted. `GET /dependencies/downloads` reports task progress and `DELETE /dependencies/downloads/{task_id}` cancels a task. Files are stored under the managed `video-components` directory using the existing SHA-256-verifying downloader. Downloaded-model cards show Dependency Size and Get Dependencies only when verified missing dependencies exist.
+
 # Video Generation Runtime and Chat Contract
 
 ## 2026-12-08 — Discovery download includes model companions (SOURCE + BACKEND TESTS; DESKTOP VALIDATION PENDING)
