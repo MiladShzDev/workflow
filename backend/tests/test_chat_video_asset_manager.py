@@ -7,7 +7,8 @@ from agent.inference.chat_video_asset_manager import (
 
 
 def _avi() -> bytes:
-    return b"RIFF" + (8).to_bytes(4, "little") + b"AVI " + b"00"
+    body = b"AVI " + b"00"
+    return b"RIFF" + (len(body) + 4).to_bytes(4, "little") + body
 
 
 class ChatVideoAssetManagerTests(unittest.TestCase):
