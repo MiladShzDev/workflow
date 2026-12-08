@@ -1,3 +1,18 @@
+## 2026-12-08 — Repair Desktop native inference screen structure (LOCAL VALIDATION PENDING)
+
+The Desktop native_inference_screen.dart file contained a truncated _downloadedModelDependencyInfo condition, a detached _downloadedModelCompletionAction method body, and an orphaned duplicate fragment after _CyberpunkModelArtworkPainter. The source repair restores both methods inside _NativeInferenceScreenState, preserves the Hugging Face dependency-info and completion-action behavior, and removes only the orphaned trailing fragment.
+
+The source correction is committed on main as 115bee0c4f09dbb514f3523f22d51eb47bf4032e. No local Dart formatter, analyzer, Flutter test, or macOS build was run in this environment. Validation remains pending; no PASS is claimed.
+
+Recommended local validation:
+
+```bash
+cd desktop
+dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart
+flutter analyze lib/screens/native_inference_screen.dart
+flutter build macos --debug
+```
+
 ## 2026-12-08 — Downloaded-model dependency lifecycle final implementation record
 
 Implementation commit on `main`: `3b68fc5a8fa892ef9339303766bf34006baf651d`.
