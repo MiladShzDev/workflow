@@ -5853,3 +5853,7 @@ Main source commit `3ca8b59cb230687f280453c154ce2c02a0031e2f` wires the Diffuser
 
 **Validation status:** NOT RUN after this source commit. Flutter format/tests/analyzer and local macOS review remain pending. The UI deliberately does not bypass human wheel security review or the Seatbelt deny-network preflight; actual installation, Registry activation and MPS image generation remain unverified.
 
+
+## Latest Desktop UI correction (2026-12-08)
+
+`desktop/lib/screens/settings_hub_screen.dart` now uses a vertically scrollable Settings Hub content area, a minimum-size content column, and a card height bounded by the available viewport. This addresses the user-reported 60 px bottom `RenderFlex` overflow. Local formatter/analyzer/test validation is pending; no validation PASS is asserted.
