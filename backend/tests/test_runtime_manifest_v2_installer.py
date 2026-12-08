@@ -1068,7 +1068,9 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
 
     def test_startup_reconciliation_does_not_guess_between_installed_versions(self):
         from dataclasses import replace
+        from types import SimpleNamespace
 
+        from agent.inference.runtime_probe_runner import RuntimeProbeRunner
         from agent.inference.system_profiler import SystemProfiler
 
         review, asset, download_result = self._stable_diffusion_cpp_release_fixture()
@@ -1076,6 +1078,15 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             patch("sys.platform", "darwin"),
             patch("platform.machine", return_value="arm64"),
             patch.object(SystemProfiler, "_metal_support", return_value=True),
+            patch.object(
+                RuntimeProbeRunner,
+                "run",
+                return_value=SimpleNamespace(
+                    return_code=0,
+                    stdout=b"--diffusion-model --vae --t5xxl --video-frames --cfg-scale",
+                    stderr=b"",
+                ),
+            ),
         ):
             installed = self.installer.install_stable_diffusion_cpp_release(
                 review=review,
