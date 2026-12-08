@@ -1,5 +1,13 @@
 ## 2026-12-08 — stable-diffusion.cpp install-time health probe and automatic activation
 
+## 2026-12-08 — Runtime installer regression corrections
+
+- Restored OpenVINO wheelhouse installation to its inactive registration policy; removed an accidental stable-diffusion.cpp CLI probe and auto-activation path from the OpenVINO installer.
+- Added the missing staged and existing-install health/capability probe to the stable-diffusion.cpp installer and atomically activates only after the probe succeeds.
+- Corrected regression-test placement and aligned llama.cpp expectations with its inactive lifecycle policy.
+- Developer-reported initial local validation failed (81 unittests: 3 failures, 2 errors; Ruff: 9 findings). Corrections are committed; local revalidation remains pending.
+
+
 - The stable-diffusion.cpp installer now runs the staged `sd-cli --help` with the bounded shell-free RuntimeProbeRunner and requires the Wan CLI options used by the video adapter.
 - Only a successful probe is followed by exact Registry registration and atomic activation in one `register_and_activate` write. Existing installed releases are re-probed before activation; failed probes leave the new release unpublished and do not switch active state.
 - The inventory API now includes the persisted `active` boolean so engine cards can show the correct state without the generic activation controller.
