@@ -4116,6 +4116,14 @@ class AgentHome extends StatelessWidget {
                             icon: const Icon(Icons.attach_file_rounded, size: 19),
                             visualDensity: VisualDensity.compact,
                           ),
+                          _ComposerToggle(
+                            key: const ValueKey<String>('chat-video-generation-toggle'),
+                            tooltip: 'Local video generation',
+                            icon: Icons.movie_creation_outlined,
+                            label: 'Video generation',
+                            value: videoMode,
+                            onChanged: onVideoModeChanged,
+                          ),
                           const _ComposerToggle(
                             key: ValueKey<String>('web-search-toggle'),
                             tooltip: 'Search the web',
@@ -4130,6 +4138,39 @@ class AgentHome extends StatelessWidget {
                             onChanged: onComputerUseChanged,
                           ),
                           modelSelector,
+                          if (videoMode)
+                            SizedBox(
+                              key: const ValueKey<String>('chat-video-provider-selector'),
+                              width: 220,
+                              child: DropdownButton<String>(
+                                isExpanded: true,
+                                value: videoProviders.any(
+                                  (provider) => provider['provider_id'] == selectedVideoProviderId,
+                                )
+                                    ? selectedVideoProviderId
+                                    : null,
+                                hint: const Text('Select video model'),
+                                items: videoProviders.map((provider) {
+                                  final id = provider['provider_id']?.toString() ?? '';
+                                  final label = provider['display_name']?.toString() ??
+                                      provider['model_id']?.toString() ?? 'Video model';
+                                  return DropdownMenuItem<String>(
+                                    value: id,
+                                    child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+                                  );
+                                }).toList(growable: false),
+                                onChanged: taskRunning ? null : onVideoProviderChanged,
+                              ),
+                            ),
+                          if (videoMode)
+                            IconButton(
+                              tooltip: 'Refresh video models',
+                              onPressed: taskRunning
+                                  ? null
+                                  : () => onRefreshVideoProviders?.call(),
+                              icon: const Icon(Icons.refresh_rounded, size: 18),
+                              visualDensity: VisualDensity.compact,
+                            ),
                         ],
                       );
 
