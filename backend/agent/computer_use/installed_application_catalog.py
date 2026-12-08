@@ -29,6 +29,7 @@ _MAX_SCAN_SECONDS = 8.0
 class InstalledApplication:
     bundle_id: str
     name: str
+    bundle_name: str
 
 
 def _default_roots() -> tuple[Path, ...]:
@@ -65,7 +66,11 @@ def _read_application_bundle(path: Path) -> InstalledApplication | None:
     name = display_name.strip()
     if len(name) > 256 or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in name):
         return None
-    return InstalledApplication(bundle_id=bundle_id, name=name)
+    return InstalledApplication(
+        bundle_id=bundle_id,
+        name=name,
+        bundle_name=path.stem,
+    )
 
 
 def scan_installed_applications(
@@ -127,8 +132,9 @@ def refresh_installed_application_catalog() -> int:
     """Replace the process-local Computer Use name index with a fresh inventory."""
     applications = scan_installed_applications()
     replace_installed_application_catalog(
-        (application.name, application.bundle_id)
+        (name, application.bundle_id)
         for application in applications
+        for name in {application.name, application.bundle_name}
     )
     logger.info("Local installed application catalog refreshed (%s applications)", len(applications))
     return len(applications)
