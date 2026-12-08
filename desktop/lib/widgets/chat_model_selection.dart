@@ -473,19 +473,23 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
         ? widget.selectedImageModelId
         : null;
     _selectedVideoProviderId = widget.videoProviders.any(
-      (provider) => provider['provider_id'] == widget.selectedVideoProviderId &&
-          provider['enabled'] == true && provider['components_ready'] == true &&
+      (provider) =>
+          provider['provider_id'] == widget.selectedVideoProviderId &&
+          provider['enabled'] == true &&
+          provider['components_ready'] == true &&
           provider['runtime_active'] == true,
-    ) ? widget.selectedVideoProviderId : null;
+    )
+        ? widget.selectedVideoProviderId
+        : null;
     _selectedSpecialtyId = _selectedVideoProviderId != null
         ? 'video'
         : _selectedImageModelId != null
             ? 'image'
             : widget.selectedProviderByTask.containsKey('text')
-            ? 'text'
-            : widget.selectedProviderByTask.containsKey('vision')
-                ? 'vision'
-                : 'text';
+                ? 'text'
+                : widget.selectedProviderByTask.containsKey('vision')
+                    ? 'vision'
+                    : 'text';
   }
 
   @override
