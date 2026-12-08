@@ -1,3 +1,22 @@
+## 2026-12-08 — Downloaded-model dependency Backend focused validation PASS (developer-reported)
+
+**Environment:** developer-local macOS host, active Python virtual environment; commands executed from `backend/`.
+
+**Exact commands:**
+```bash
+python -m unittest tests.test_model_dependency_resolver tests.test_video_component_sources tests.test_video_generation_api -v
+ruff check agent/inference/model_dependency_resolver.py agent/inference/video_component_sources.py api/video_generation.py tests/test_model_dependency_resolver.py tests/test_video_generation_api.py
+python -m compileall -q agent/inference/model_dependency_resolver.py agent/inference/video_component_sources.py api/video_generation.py tests/test_model_dependency_resolver.py tests/test_video_generation_api.py
+```
+
+**Developer-reported results:** focused unittest selection **13 tests, OK** (0.046s); Ruff **All checks passed!**; compileall completed without diagnostics.
+
+**Scope:** closes the focused Backend unittest/Ruff/compileall gate for the downloaded-model dependency resolver, component source metadata and video-generation dependency-plan API, on the post-style-fix source. Evidence is developer-reported; commands were not executed by the documentation environment.
+
+**Remaining gates:** Desktop formatter/tests/analyzer and the live macOS Get Dependencies/download flow for `off-grid-ai/Wan2.2-TI2V-5B-GGUF` remain unvalidated. The focused Backend result does not establish successful external downloads or inference.
+
+---
+
 ## 2026-12-08 — Downloaded-model dependency Backend validation update
 
 **Developer-reported environment:** macOS, active Python virtual environment; commands executed from `backend/`.
