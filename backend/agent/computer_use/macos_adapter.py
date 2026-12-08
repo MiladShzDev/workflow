@@ -12,7 +12,10 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from agent.computer_use.adapter import ComputerUseAdapter
-from agent.computer_use.application_intent import application_id_for_name
+from agent.computer_use.application_intent import (
+    application_id_for_name,
+    installed_application_name_is_ambiguous,
+)
 from agent.computer_use.action_descriptor_catalogue import DEFAULT_TARGET_BINDING_STRATEGIES
 from agent.computer_use.capability import CapabilityAccessMode, CapabilityDescriptor
 from agent.computer_use.capability_registry import TrustedCapabilityRegistry
@@ -1418,6 +1421,14 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         application = application.strip()
         verification_application = application
         verification_identity_property = "name"
+        if (
+            action is ComputerUseAction.LAUNCH_APPLICATION
+            and installed_application_name_is_ambiguous(application)
+        ):
+            return ComputerUseResult(
+                False,
+                "Application name matches multiple installed applications",
+            )
         try:
             if action is ComputerUseAction.LAUNCH_APPLICATION:
                 application_bundle_id = application_id_for_name(application)
