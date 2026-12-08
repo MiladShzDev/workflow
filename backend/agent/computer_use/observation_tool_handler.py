@@ -16,12 +16,15 @@ from agent.computer_use.observation_tool_result import (
     ObservationToolResultAssembler,
 )
 from agent.computer_use.provider_tool_contract import ProviderToolCall
-from agent.computer_use.trusted_tool_consumer import TrustedToolHandlerResult
+from agent.computer_use.trusted_tool_consumer import (
+    TrustedToolHandlerError,
+    TrustedToolHandlerResult,
+)
 from agent.core.request_state import RequestStateManager
 from agent.process_manager import ProcessManager
 
 
-class ObservationToolHandlerError(ValueError):
+class ObservationToolHandlerError(TrustedToolHandlerError):
     """A read-only application observation cannot be completed safely."""
 
 
