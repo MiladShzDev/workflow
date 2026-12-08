@@ -61,7 +61,7 @@ class ComputerUseSemanticContractTests(unittest.TestCase):
         )
         self.assertEqual(
             intent.operations[0].parameters["parameters"]["application"],
-            "Calculator",
+            "com.apple.calculator",
         )
 
     def test_analyzer_resolves_persian_calculator_to_canonical_bundle_id(self):
@@ -79,7 +79,7 @@ class ComputerUseSemanticContractTests(unittest.TestCase):
 
         self.assertEqual(
             intent.operations[0].parameters["parameters"]["application"],
-            "My Custom App",
+            "My Custom Tool",
         )
 
     def test_analyzer_parses_english_natural_language_launch(self):
@@ -95,7 +95,7 @@ class ComputerUseSemanticContractTests(unittest.TestCase):
         )
         self.assertEqual(
             intent.operations[0].parameters["parameters"]["application"],
-            "Calculator",
+            "com.apple.calculator",
         )
 
     def test_natural_language_file_request_is_not_promoted_to_computer_use(self):
