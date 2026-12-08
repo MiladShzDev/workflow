@@ -12,9 +12,16 @@
 **Validation commands (run from repository root):**
 ```bash
 cd backend
-python -m unittest tests.test_model_dependency_resolver tests.test_video_generation_api -v
+python -m unittest tests.test_model_dependency_resolver tests.test_video_component_sources tests.test_video_generation_api -v
 ruff check agent/inference/model_dependency_resolver.py agent/inference/video_component_sources.py api/video_generation.py tests/test_model_dependency_resolver.py tests/test_video_generation_api.py
 python -m compileall -q agent/inference/model_dependency_resolver.py agent/inference/video_component_sources.py api/video_generation.py tests/test_model_dependency_resolver.py tests/test_video_generation_api.py
+```
+
+**Desktop validation commands (run from desktop/):**
+```bash
+dart format --output=none --set-exit-if-changed lib/services/native_inference_service.dart
+flutter test test/native_inference_service_test.dart
+flutter analyze lib/services/native_inference_service.dart
 ```
 
 **Result:** NOT RUN in this environment. The GitHub repository connector supports source inspection and Git object writes but does not execute project tests; GitHub Actions is not treated as local validation evidence.
