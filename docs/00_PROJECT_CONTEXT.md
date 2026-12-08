@@ -1,3 +1,9 @@
+## 2026-12-08 — Desktop native inference screen source repair
+
+The malformed desktop/lib/screens/native_inference_screen.dart structure was repaired on main: _downloadedModelDependencyInfo is complete, _downloadedModelCompletionAction has its class-scoped declaration restored, and the orphaned duplicate tail after _CyberpunkModelArtworkPainter was removed. Existing downloaded-model dependency and Hugging Face package-completion behavior is retained. Source commit: 115bee0c4f09dbb514f3523f22d51eb47bf4032e.
+
+Local Dart formatting, targeted analysis, and macOS debug build have not yet been run. Validation remains pending; see docs/history/VALIDATION_LOG.md.
+
 ## 2026-12-08 — Dependency acquisition implementation record
 
 Downloaded-model dependency resolution and the Desktop Get Dependencies workflow are implemented on `main`. Implementation commit: `3b68fc5a8fa892ef9339303766bf34006baf651d`. Local validation remains pending; see `docs/history/VALIDATION_LOG.md`.
