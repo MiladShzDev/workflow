@@ -12,6 +12,7 @@ from pathlib import Path
 from typing import Any, Mapping
 
 from agent.computer_use.adapter import ComputerUseAdapter
+from agent.computer_use.application_intent import application_id_for_name
 from agent.computer_use.action_descriptor_catalogue import DEFAULT_TARGET_BINDING_STRATEGIES
 from agent.computer_use.capability import CapabilityAccessMode, CapabilityDescriptor
 from agent.computer_use.capability_registry import TrustedCapabilityRegistry
@@ -1415,9 +1416,17 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         ):
             return ComputerUseResult(False, "A valid application name is required")
         application = application.strip()
+        verification_application = application
+        verification_identity_property = "name"
         try:
             if action is ComputerUseAction.LAUNCH_APPLICATION:
-                command = ["open", "-a", application]
+                application_bundle_id = application_id_for_name(application)
+                if application_bundle_id is not None:
+                    command = ["open", "-b", application_bundle_id]
+                    verification_application = application_bundle_id
+                    verification_identity_property = "bundle identifier"
+                else:
+                    command = ["open", "-a", application]
             elif action is ComputerUseAction.FOCUS_APPLICATION:
                 command = [
                     "osascript",
@@ -1458,7 +1467,11 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                             {"verification": {"status": "unknown", "method": "unique_system_events_process"}},
                         )
                 return self._verify_application_state(
-                    action, application, timeout_seconds, expected_pid=expected_pid
+                    action,
+                    verification_application,
+                    timeout_seconds,
+                    expected_pid=expected_pid,
+                    identity_property=verification_identity_property,
                 )
 
             completed = subprocess.run(
@@ -1493,7 +1506,11 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 {"verification": {"status": "unavailable", "method": "no_managed_process_boundary"}},
             )
         return self._verify_application_state(
-            action, application, timeout_seconds, expected_pid=dispatch_pid
+            action,
+            verification_application,
+            timeout_seconds,
+            expected_pid=dispatch_pid,
+            identity_property=verification_identity_property,
         )
 
     def _verify_application_state(
@@ -1503,6 +1520,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         timeout_seconds: int,
         *,
         expected_pid: int | None = None,
+        identity_property: str = "name",
     ) -> ComputerUseResult:
         if action is ComputerUseAction.CLOSE_APPLICATION:
             observed = self._read_unique_application_process_state(
@@ -1522,6 +1540,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 state_property=state_property,
                 timeout_seconds=timeout_seconds,
                 expected_pid=expected_pid,
+                identity_property=identity_property,
             )
             expected = "true"
             property_name = state_property
