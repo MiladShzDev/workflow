@@ -154,6 +154,32 @@ void main() {
     expect(find.text('Install'), findsNWidgets(30));
   });
 
+  testWidgets('shows the exact registry-active engine without a manual activation panel', (
+    tester,
+  ) async {
+    await pumpCatalog(
+      tester,
+      buildSubject(
+        installedRuntimes: const [
+          {
+            'runtime_id': 'stable-diffusion.cpp',
+            'version': 'master-1202-825c96f',
+            'active': true,
+          },
+        ],
+      ),
+    );
+
+    expect(
+      find.byKey(
+        const ValueKey('runtime-engine-status-leejet/stable-diffusion.cpp'),
+      ),
+      findsOneWidget,
+    );
+    expect(find.text('Installed · Active'), findsOneWidget);
+    expect(find.text('Activate'), findsNothing);
+  });
+
   testWidgets('highlights the exact engine requested by a downloaded model', (
     tester,
   ) async {
