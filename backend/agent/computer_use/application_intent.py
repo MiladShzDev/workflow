@@ -42,7 +42,7 @@ _INSTALLED_APPLICATION_NAMES: dict[str, str | None] = {}
 def _catalog_key(value: str) -> str | None:
     if not isinstance(value, str):
         return None
-    normalized = " ".join(value.replace("ي", "ی").replace("ك", "ک").replace("\\u200c", " ").casefold().split())
+    normalized = " ".join(value.replace("ي", "ی").replace("ك", "ک").replace("\u200c", " ").casefold().split())
     return normalized or None
 
 
