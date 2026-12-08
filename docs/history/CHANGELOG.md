@@ -1,3 +1,7 @@
+## 2026-12-08 — Fix Chat video Computer Use guard syntax
+
+Closed the missing `SnackBar` / `showSnackBar` delimiters in the selected-video-model guard. This fixes the reported Dart parser errors without changing dispatch behavior. Source commit: `b81083fdaa72c210472ede8954501e62d978ea6e`. Developer-local focused tests and analyzer must be rerun; no PASS is claimed.
+
 ## 2026-12-08 — Route Chat video generation through Add Model
 
 - Added the dedicated local Video Provider inventory to Chat → Add Model → Video generation. Ready models require an enabled Provider, complete Wan 2.2 VAE/UMT5 components and an active compatible stable-diffusion.cpp Runtime.
