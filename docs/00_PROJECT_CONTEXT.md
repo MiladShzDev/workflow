@@ -1,3 +1,7 @@
+## 2026-12-08 — Chat Video Generation in Add Model (LOCAL VALIDATION PENDING)
+
+Chat Video Generation now follows the standard Chat model-selection flow. The dedicated local Video Provider inventory is passed into Add Model → Video generation; enabled models are selectable only when Wan 2.2 components are ready and the compatible managed Runtime is active. Selection appears as a Chat model chip and activates typed video dispatch on prompt submission. The separate Composer Video toggle and provider dropdown are removed. Image/video generation selection is mutually exclusive and the video model is conversation-scoped. Source commits: `ecf2b6ac`, `d79f7738`, `a58fdaf2`, `8f0b5a7d`. Regression tests were added; local Flutter validation and macOS Debug build remain pending. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-08 — Chat video save/open compile correction (LOCAL VALIDATION PENDING)
 
 The Desktop video result card now forwards the `Uri` returned by `FilePicker.saveFile` directly to `launchUrl`. This corrects the macOS Debug compile-time type mismatch without changing video asset ownership or save behavior. Source commit: `0667661dec45070cf4baff7b73148e8c6315d13b`. The developer must rerun the macOS Debug build; no post-fix validation PASS is recorded. See `docs/history/VALIDATION_LOG.md`.
