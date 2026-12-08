@@ -1,3 +1,17 @@
+## 2026-12-08 — Native Inference Discovery grid layout regression (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+After pulling the latest `main`, run from `desktop/`:
+
+```bash
+dart format --output=none --set-exit-if-changed lib/models/model_catalog_grid_layout.dart lib/screens/native_inference_screen.dart test/models/model_catalog_grid_layout_test.dart
+flutter test test/models/model_catalog_grid_layout_test.dart
+flutter analyze lib/models/model_catalog_grid_layout.dart lib/screens/native_inference_screen.dart test/models/model_catalog_grid_layout_test.dart
+```
+
+The regression test covers the eight-card/four-column case that previously under-sized the viewport by 80 px, actual item-count row calculation, the 20-item page cap, empty state and invalid geometry. Then run the application on macOS and inspect Discovery Models at wide and narrow window widths. Local commands and visual verification are pending; no PASS is claimed.
+
+---
+
 ## 2026-12-06 — Diffusers review-card overflow regression validation PASS (DEVELOPER-REPORTED)
 
 **Validated revision:** `86a5433f77f40ee99d92f3abb692cb5355a4727c` on `main`.

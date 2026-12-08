@@ -1,3 +1,17 @@
+## 2026-12-08 — Native Inference Discovery grid height correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+**Reported failure:** Flutter reported a vertical RenderFlex overflow of 80 px in `desktop/lib/screens/native_inference_screen.dart` at the model-grid Column. Source inspection traced the constrained viewport to Discovery Models: its wrapper assumed eight cards at 286 px each, while the GridView rendered 326 px cards. At four columns, the wrapper reserved 592 px for a 672 px grid.
+
+**Source correction:** Added shared `ModelCatalogGridLayout` geometry. Discovery viewport height now derives from the actual visible model count, responsive column count, 326 px standard card extent and 20 px row spacing. The helper shares the GridView's 20-item page limit and reserves an empty-state extent. The outer `SingleChildScrollView` remains the page scroll owner.
+
+**Regression coverage:** `desktop/test/models/model_catalog_grid_layout_test.dart` covers the reported eight-card case (672 px), additional rows, the 20-item cap, empty state and invalid geometry.
+
+**Files:** `desktop/lib/models/model_catalog_grid_layout.dart`, `desktop/lib/screens/native_inference_screen.dart`, `desktop/test/models/model_catalog_grid_layout_test.dart`.
+
+**Validation:** NOT RUN in this source-edit environment. Required local commands are documented in `docs/desktop/DESKTOP_TESTING.md`. Dart format, focused Flutter test, targeted analyzer, macOS Debug build and visual UI verification remain pending. No PASS is claimed.
+
+---
+
 ## 2026-12-08 — Chat video Computer Use guard syntax correction (LOCAL REVALIDATION PENDING)
 
 **Developer-reported local evidence on the preceding `main` revision:** the requested Flutter test command could not compile either test target because `desktop/lib/main.dart:2504` had an unterminated `ScaffoldMessenger.showSnackBar` call. The compiler then reported an unmatched parenthesis, an unexpected `return` at line 2510, and excess positional arguments. `flutter analyze lib/main.dart lib/widgets/chat_model_selection.dart` reported the same syntax errors; it also emitted existing info-level lints at lines 2347 and 2463.

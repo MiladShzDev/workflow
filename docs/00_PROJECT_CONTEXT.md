@@ -1,3 +1,11 @@
+## 2026-12-08 — Native Inference Discovery grid height correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
+
+The Discovery Models result viewport now derives its height from the number of cards actually rendered, the responsive column count, and the same 326 px card extent / 20 px row spacing used by the GridView. The prior fixed calculation assumed eight cards at 286 px each, while the actual cards were 326 px; at four columns this under-sized the viewport by exactly 80 px. Shared layout constants and regression tests cover the reported eight-card case, additional rows, the 20-card page limit, empty state and invalid geometry. The outer page remains the vertical scroll owner; no nested scrolling or card clipping was introduced.
+
+Source changes: `desktop/lib/models/model_catalog_grid_layout.dart`, `desktop/lib/screens/native_inference_screen.dart`; regression: `desktop/test/models/model_catalog_grid_layout_test.dart`.
+
+Local Dart formatting, Flutter test, analyzer and macOS Debug UI verification are pending. No PASS is claimed until run locally.
+
 ## 2026-12-08 — Runtime Activation visibility and fail-closed eligibility (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Managed Runtime Activation panel no longer disappears when the activation-status API is unavailable. Installed inventory remains visible and each runtime row shows an Activate control; the control is enabled only for an exact runtime_id/version returned by the Backend's trusted activation profile. Unconfigured/failed startup recovery and out-of-profile runtimes remain disabled with an explicit reason. stable-diffusion.cpp activation is still blocked by the current Backend profile (llama.cpp-cli/ollama) and the absence of a supported trusted exact-artifact probe policy. This patch does not activate runtimes or weaken fail-closed gates. Widget tests added; local Flutter validation and macOS UI verification pending.

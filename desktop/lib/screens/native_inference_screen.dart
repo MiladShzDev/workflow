@@ -13,6 +13,7 @@ import '../services/native_inference_tuning_settings.dart';
 import '../services/runtime_engine_catalog.dart';
 import '../services/runtime_install_target_policy.dart';
 import '../models/model_catalog_presentation.dart';
+import '../models/model_catalog_grid_layout.dart';
 import 'bundled_inference_engines_section.dart';
 import 'managed_runtime_inference_section.dart';
 import '../widgets/managed_runtime_activation_panel.dart';
@@ -2608,7 +2609,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     bool glassy = false,
     bool actionsInHeader = false,
   }) {
-    const pageSize = 20;
+    const pageSize = ModelCatalogGridLayout.pageSize;
     final cardFill = glassy
         ? MyAgentTokens.surfaceRaised.withValues(alpha: 0.48)
         : MyAgentTokens.surfaceRaised;
@@ -2649,9 +2650,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 itemCount: visibleModels.length,
                 gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                   crossAxisCount: columns,
-                  crossAxisSpacing: 20,
-                  mainAxisSpacing: 20,
-                  mainAxisExtent: dependencyInfoBuilder == null ? 326 : 380,
+                  crossAxisSpacing: ModelCatalogGridLayout.mainAxisSpacing,
+                  mainAxisSpacing: ModelCatalogGridLayout.mainAxisSpacing,
+                  mainAxisExtent: dependencyInfoBuilder == null
+                      ? ModelCatalogGridLayout.standardCardExtent
+                      : ModelCatalogGridLayout.dependencyCardExtent,
                 ),
                 itemBuilder: (context, index) {
                   final model = visibleModels[index];
@@ -3706,8 +3709,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                     : constraints.maxWidth >= 500
                     ? 2
                     : 1;
-                final rows = (8 / columns).ceil();
-                final resultsHeight = rows * 286.0 + (rows - 1) * 20.0;
+                final resultsHeight = ModelCatalogGridLayout.resultsHeight(
+                  itemCount: displayedModels.length,
+                  columnCount: columns,
+                  itemExtent: ModelCatalogGridLayout.standardCardExtent,
+                );
                 return SizedBox(
                   height: resultsHeight,
                   child: _modelCardsGrid(
