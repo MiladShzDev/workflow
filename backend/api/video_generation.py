@@ -5,6 +5,8 @@ separate, not yet implemented slice.
 """
 from __future__ import annotations
 
+import logging
+
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr
 
@@ -32,6 +34,8 @@ from agent.inference.video_generation_providers import (
     is_supported_video_model,
 )
 from api.local_client_auth import require_local_desktop_client
+
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/api/v1/video-generation",
@@ -172,16 +176,44 @@ async def plan_model_dependencies(
     revision: str = Query(..., min_length=40, max_length=40),
     architecture: str | None = Query(default=None, max_length=128),
 ):
-    from agent.inference.model_dependency_resolver import resolve_dependency_sources
-    from agent.inference.model_sources import validate_hugging_face_revision, validate_hugging_face_repo_id
+    from agent.inference.model_dependency_resolver import (
+        ModelDependencyResolutionError,
+        resolve_dependency_sources,
+    )
+    from agent.inference.model_sources import (
+        ModelSourceValidationError,
+        validate_hugging_face_revision,
+        validate_hugging_face_repo_id,
+    )
 
     try:
-        validate_hugging_face_repo_id(repo_id)
-        validate_hugging_face_revision(revision)
+        repo_id = validate_hugging_face_repo_id(repo_id)
+        revision = validate_hugging_face_revision(revision)
+    except ModelSourceValidationError as exc:
+        raise _error(422, "MODEL_DEPENDENCY_MODEL_IDENTITY_INVALID",
+                     "The downloaded model source identity is invalid.") from exc
+
+    try:
         sources = await resolve_dependency_sources(repo_id, revision, architecture)
+    except ModelDependencyResolutionError as exc:
+        raise HTTPException(status_code=502, detail={
+            "code": "MODEL_DEPENDENCY_RESOLUTION_FAILED",
+            "reason_code": exc.reason_code,
+            "message": "Could not resolve verified model dependencies.",
+        }) from exc
+    except VideoComponentSourceError as exc:
+        raise HTTPException(status_code=502, detail={
+            "code": "MODEL_DEPENDENCY_RESOLUTION_FAILED",
+            "reason_code": exc.reason_code,
+            "message": "Could not resolve verified model dependencies.",
+        }) from exc
     except Exception as exc:
-        raise _error(502, "MODEL_DEPENDENCY_RESOLUTION_FAILED",
-                     "Could not resolve verified model dependencies.") from exc
+        logger.exception("Unexpected model dependency resolution failure (%s)", type(exc).__name__)
+        raise HTTPException(status_code=502, detail={
+            "code": "MODEL_DEPENDENCY_RESOLUTION_FAILED",
+            "reason_code": "unexpected_resolution_error",
+            "message": "Could not resolve verified model dependencies.",
+        }) from exc
     storage = _storage()
     folder = storage.model_root / COMPONENT_DIRECTORY
     missing = []
