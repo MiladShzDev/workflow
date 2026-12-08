@@ -5,8 +5,8 @@ from pathlib import Path
 from unittest.mock import Mock, patch
 
 from agent.computer_use.input import PointerKeyboardBoundary, PointerKeyboardRequest
-from agent.computer_use.macos_adapter import MacOSComputerAdapter
 from agent.computer_use.application_intent import replace_installed_application_catalog
+from agent.computer_use.macos_adapter import MacOSComputerAdapter
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest, ComputerUseResult
 from agent.process_manager import ProcessManager, ProcessResult
 
