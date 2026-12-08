@@ -1,3 +1,9 @@
+## 2026-12-08 — Dependency acquisition implementation record
+
+Downloaded-model dependency resolution is implemented on `main` (implementation commit `3b68fc5a8fa892ef9339303766bf34006baf651d`). Local validation is pending in `docs/history/VALIDATION_LOG.md`.
+
+
+
 ## 2026-12-08 — CU-GGUF.2 request-contract correction (LOCAL VALIDATION PENDING)
 
 The Desktop-reported `422 INVALID_GGUF_COMPUTER_USE_REQUEST` was caused by a wire-contract mismatch: the shared OpenAI-compatible Provider transport includes `stream: false`, but the dedicated GGUF Computer Use endpoint rejected that field as unexpected. The endpoint now accepts exactly boolean false and still rejects streaming. API regression coverage was added. Source is committed to main; local Backend validation and live Debug Desktop retest are pending. No Computer Use runtime success is claimed. See `docs/protocols/LOCAL_GGUF_INFERENCE.md` and `docs/history/VALIDATION_LOG.md`.
