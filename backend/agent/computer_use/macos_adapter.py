@@ -8,11 +8,13 @@ import platform
 import re
 import subprocess
 from collections.abc import Mapping
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
-from agent.computer_use.action_descriptor_catalogue import DEFAULT_TARGET_BINDING_STRATEGIES
+from agent.computer_use.action_descriptor_catalogue import (
+    DEFAULT_TARGET_BINDING_STRATEGIES,
+)
 from agent.computer_use.adapter import ComputerUseAdapter
 from agent.computer_use.application_intent import (
     application_id_for_name,
@@ -22,7 +24,11 @@ from agent.computer_use.capability import CapabilityAccessMode, CapabilityDescri
 from agent.computer_use.capability_registry import TrustedCapabilityRegistry
 from agent.computer_use.data_envelope import COMPUTER_USE_TEXT_MIME_TYPES
 from agent.computer_use.evidence import EvidenceCompleteness, EvidenceSourceKind
-from agent.computer_use.input import PointerKeyboardAdapter, PointerKeyboardBoundary, PointerKeyboardRequest
+from agent.computer_use.input import (
+    PointerKeyboardAdapter,
+    PointerKeyboardBoundary,
+    PointerKeyboardRequest,
+)
 from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
 from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
 from agent.computer_use.models import ComputerUseAction, ComputerUseResult
@@ -39,6 +45,14 @@ from agent.computer_use.outcome_verification import (
 )
 from agent.computer_use.terminal import TerminalProcessBoundary, TerminalProcessRequest
 from agent.process_manager import ProcessManager
+
+
+def _parse_iso_datetime(value: str) -> datetime:
+    """Parse ISO timestamps while preserving explicit UTC-Z semantics."""
+    if not isinstance(value, str):
+        raise TypeError("ISO timestamp must be text")
+    normalized = value[:-1] + "+00:00" if value.endswith("Z") else value
+    return datetime.fromisoformat(normalized)
 
 
 class _MacOSOperationCancelled(RuntimeError):
@@ -235,7 +249,7 @@ class MacOSPointerKeyboardAdapter(PointerKeyboardAdapter):
             output = completed.stdout.decode("utf-8", errors="replace")
 
         if not isinstance(output, str):
-            raise RuntimeError("macOS Unicode text helper returned invalid output")
+            raise TypeError("macOS Unicode text helper returned invalid output")
         try:
             raw_pid, raw_units = output.strip().split(":", 1)
             target_pid = int(raw_pid)
@@ -362,7 +376,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
             return None
         _, matched_state = observed
         actual = "true" if matched_state else "false"
-        observed_at = datetime.now(timezone.utc).isoformat()
+        observed_at = datetime.now(UTC).isoformat()
         evidence_payload = {
             "schema_version": 1,
             "request_id": request.request_id,
@@ -501,7 +515,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 window_id=locator["window_id"],
                 timeout_seconds=15,
             )
-        except Exception:
+        except Exception:  # noqa: BLE001 - external observer failures must fail closed.
             return None
         finally:
             ProcessManager.reset_request_id(request_token)
@@ -650,8 +664,8 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         baseline_element = baseline_matches[0]
 
         try:
-            dispatched_at = datetime.fromisoformat(request.dispatched_at.replace("Z", "+00:00"))
-            baseline_at = datetime.fromisoformat(baseline.observed_at.replace("Z", "+00:00"))
+            dispatched_at = _parse_iso_datetime(request.dispatched_at)
+            baseline_at = _parse_iso_datetime(baseline.observed_at)
             if (
                 dispatched_at.tzinfo is None or baseline_at.tzinfo is None
                 or baseline_at > dispatched_at
@@ -695,7 +709,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         ):
             return None
         try:
-            observed_at = datetime.fromisoformat(observed["observed_at"].replace("Z", "+00:00"))
+            observed_at = _parse_iso_datetime(observed["observed_at"])
             if observed_at <= dispatched_at:
                 return None
         except (TypeError, ValueError):
@@ -1013,7 +1027,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
         parameters = request.parameters
         if not isinstance(parameters, dict):
             return "Computer-use parameters must be an object"
-        if request.action is ComputerUseAction.CLICK:
+        if request.action is ComputerUseAction.CLICK:  # noqa: SIM102 - keep the action-specific validation block explicit.
             if (
                 set(parameters) == {"target"}
                 and DEFAULT_TARGET_BINDING_STRATEGIES.validate(
@@ -1625,7 +1639,7 @@ class MacOSComputerAdapter(ComputerUseAdapter):
                 condition=condition,
                 timeout_seconds=15,
             )
-        except Exception:
+        except Exception:  # noqa: BLE001 - external observer failures must fail closed.
             # The native observer is an external process boundary; fail closed.
             return None
         if not isinstance(observation, dict):
