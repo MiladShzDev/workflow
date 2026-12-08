@@ -246,6 +246,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
       final inventory = await widget.managedGgufInventoryLoader();
       downloadedModels = (inventory['models'] ?? const [])
           .where((model) =>
+              model['path'] is String &&
               !GgufArtifactPolicy.isAuxiliaryGgufArtifactPath(
                 model['model_id']?.toString(),
               ) &&

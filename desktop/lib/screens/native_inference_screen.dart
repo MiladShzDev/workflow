@@ -188,6 +188,12 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     if (declaredRuntimeId is String && declaredRuntimeId.trim().isNotEmpty) {
       return declaredRuntimeId.trim();
     }
+    // The Backend inspects the model files; its answer, including "unknown",
+    // wins over the metadata-only fallback below.
+    if (model.containsKey('required_engine_id')) {
+      final required = model['required_engine_id'];
+      return required is String && required.isNotEmpty ? required : null;
+    }
     final modelMetadata = model['model_metadata'];
     final artifactMetadata = model['metadata'];
     final rawFormat =

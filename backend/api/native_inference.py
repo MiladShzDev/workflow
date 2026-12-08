@@ -696,6 +696,9 @@ async def list_managed_gguf_models():
         from agent.inference.local_model_provider_sync import annotate_managed_models
 
         annotate_managed_models(models)
+        from agent.inference.engine_requirement import annotate_required_engines
+
+        annotate_required_engines(models, model_root=root)
         return {
             "schema_version": 2,
             "source_kind": "managed_model_store",
@@ -1315,6 +1318,9 @@ async def list_managed_local_model_packages():
         from agent.inference.local_model_provider_sync import annotate_managed_models
 
         annotate_managed_models([*packages, *folders])
+        from agent.inference.engine_requirement import annotate_required_engines
+
+        annotate_required_engines([*packages, *folders], model_root=root)
         return {
             "schema_version": 2,
             "source_kind": "managed_local_packages",

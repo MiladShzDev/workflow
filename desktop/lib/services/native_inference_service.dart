@@ -463,8 +463,11 @@ Fresh local AX evidence:
               final entry = Map<String, dynamic>.from(raw);
               if (entry['model_id'] is! String ||
                   (entry['model_id'] as String).trim().isEmpty ||
-                  entry['path'] is! String ||
-                  (entry['path'] as String).trim().isEmpty) {
+                  // A package with no single primary weight has no path.
+                  (entry['discovery_status'] !=
+                          'unsupported_or_ambiguous_artifact' &&
+                      (entry['path'] is! String ||
+                          (entry['path'] as String).trim().isEmpty))) {
                 throw FormatException('Managed $key identity is missing.');
               }
               if (requirePackageAssociation &&
