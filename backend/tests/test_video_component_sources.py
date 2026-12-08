@@ -9,8 +9,6 @@ from agent.inference.video_component_sources import (
 
 class VideoComponentSourceTests(unittest.TestCase):
     def test_model_repository_vae_uses_root_path_and_pinned_model_revision(self):
-        from agent.inference.video_component_sources import parse_component
-
         payload = {
             "sha": "a" * 40,
             "siblings": [{
