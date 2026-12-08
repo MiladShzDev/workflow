@@ -170,7 +170,6 @@ class RuntimeActivationStartupRecoveryTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result, "failed")
         self.assertEqual(app.state.runtime_install_recovery_status, "failed")
 
-
     async def test_stable_diffusion_startup_reconciliation_runs_off_event_loop(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
