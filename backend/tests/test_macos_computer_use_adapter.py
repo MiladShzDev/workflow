@@ -6,6 +6,7 @@ from unittest.mock import Mock, patch
 
 from agent.computer_use.input import PointerKeyboardBoundary, PointerKeyboardRequest
 from agent.computer_use.macos_adapter import MacOSComputerAdapter
+from agent.computer_use.application_intent import replace_installed_application_catalog
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest, ComputerUseResult
 from agent.process_manager import ProcessManager, ProcessResult
 
@@ -130,6 +131,58 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
             expected_pid=None,
             identity_property="bundle identifier",
         )
+
+    def test_discovered_application_launch_uses_catalog_bundle_id(self):
+        replace_installed_application_catalog(
+            (("Example Editor", "com.example.editor"),)
+        )
+        self.addCleanup(replace_installed_application_catalog, ())
+        manager = Mock()
+        manager.run.return_value = ProcessResult(
+            True, "Process completed successfully", "", "", 0
+        )
+        adapter = MacOSComputerAdapter(process_manager=manager)
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"), patch.object(
+            adapter,
+            "_verify_application_state",
+            return_value=ComputerUseResult(True, "verified"),
+        ) as verify:
+            result = adapter.execute(
+                ComputerUseAction.LAUNCH_APPLICATION,
+                {"application": "Example Editor"},
+                5,
+            )
+
+        self.assertTrue(result.success)
+        self.assertEqual(manager.run.call_args.args[0], "open")
+        self.assertEqual(manager.run.call_args.args[1], ["-b", "com.example.editor"])
+        verify.assert_called_once_with(
+            ComputerUseAction.LAUNCH_APPLICATION,
+            "com.example.editor",
+            5,
+            expected_pid=None,
+            identity_property="bundle identifier",
+        )
+
+    def test_ambiguous_discovered_application_is_not_launched(self):
+        replace_installed_application_catalog(
+            (
+                ("Duplicate Name", "com.example.first"),
+                ("Duplicate Name", "com.example.second"),
+            )
+        )
+        self.addCleanup(replace_installed_application_catalog, ())
+        manager = Mock()
+        adapter = MacOSComputerAdapter(process_manager=manager)
+
+        result = adapter.execute(
+            ComputerUseAction.LAUNCH_APPLICATION,
+            {"application": "Duplicate Name"},
+            5,
+        )
+
+        self.assertFalse(result.success)
+        manager.run.assert_not_called()
 
     def test_click_is_routed_through_input_boundary(self):
         adapter = MacOSComputerAdapter()
