@@ -12,8 +12,8 @@ import signal
 import stat
 import subprocess
 import sys
-import time
 import tempfile
+import time
 from collections.abc import Callable
 from contextlib import suppress
 from datetime import UTC, datetime
@@ -367,19 +367,8 @@ class RuntimeManifestV2Installer:
         if existing is not None:
             installed_path = self.runtime_root / existing.package_directory
             if installed_path.is_dir() and not installed_path.is_symlink():
-                executable = installed_path.joinpath(*existing.entrypoint.split("/"))
-                try:
-                    self._probe_stable_diffusion_cpp_runtime(executable, installed_path)
-                except RuntimeV2InstallError:
-                    if existing.active:
-                        registry.set_active(
-                            existing.runtime_id, existing.version, existing.target, False
-                        )
-                    raise
-                active_record = registry.set_active(
-                    existing.runtime_id, existing.version, existing.target, True
-                )
-                return (active_record,)
+                return (existing,)
+            raise RuntimeV2InstallError("openvino_registered_package_unavailable")
 
         stage = self._create_owned_staging(staging_root)
         committed = False
@@ -512,12 +501,6 @@ class RuntimeManifestV2Installer:
             )
             if final_dir.exists() or final_dir.is_symlink():
                 raise RuntimeV2InstallError("openvino_install_destination_conflict")
-            emit("validating_runtime", 0, 1)
-            self._probe_stable_diffusion_cpp_runtime(
-                stage.joinpath(*entrypoint.split("/")),
-                stage,
-            )
-            emit("validating_runtime", 1, 1)
             self._mark_publication_owned(stage, record)
             self._fsync_package_tree(stage)
             emit("installing", 0, 1)
@@ -528,14 +511,12 @@ class RuntimeManifestV2Installer:
             except OSError as exc:
                 raise RuntimeV2InstallError("openvino_package_publication_sync_failed") from exc
 
-            emit("activating_runtime", 0, 1)
             with managed_runtime_file_lock(self.app_state_root):
-                active_record = registry.register_and_activate(record)
+                registry.register_many([record])
                 self._remove_publication_marker(final_dir)
             with suppress(Exception):
-                emit("activating_runtime", 1, 1)
                 emit("complete", 1, 1)
-            return (active_record,)
+            return (record,)
         except RuntimeV2InstallError:
             if (
                 committed
@@ -2781,11 +2762,11 @@ class RuntimeManifestV2Installer:
         import platform as host_platform
         import sys
 
+        from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
         from agent.inference.stable_diffusion_cpp_archive import (
             StableDiffusionCppArchiveError,
             extract_stable_diffusion_cpp_archive,
         )
-        from agent.inference.runtime_upstream_acquisition import OfficialReleaseAsset
         from agent.inference.runtime_upstream_candidate import (
             OfficialRuntimeReleaseReview,
             UpstreamRuntimeProvenance,
@@ -2858,7 +2839,23 @@ class RuntimeManifestV2Installer:
                 raise RuntimeV2InstallError("stable_diffusion_cpp_runtime_registry_identity_conflict")
             installed_path = self.runtime_root / existing.package_directory
             if installed_path.is_dir() and not installed_path.is_symlink():
-                return (existing,)
+                try:
+                    self._probe_stable_diffusion_cpp_runtime(
+                        installed_path.joinpath(*existing.entrypoint.split("/")),
+                        installed_path,
+                    )
+                except RuntimeV2InstallError:
+                    if existing.active:
+                        registry.set_active(
+                            existing.runtime_id, existing.version, existing.target, False
+                        )
+                    raise
+                return (
+                    registry.set_active(
+                        existing.runtime_id, existing.version, existing.target, True
+                    ),
+                )
+            raise RuntimeV2InstallError("stable_diffusion_cpp_registered_package_unavailable")
 
         def safe_component(value: str) -> str:
             return "".join(char if char.isalnum() or char in "._-" else "_" for char in value)
@@ -2911,6 +2908,12 @@ class RuntimeManifestV2Installer:
                 publisher_sha256=provenance.publisher_sha256,
                 publisher_digest_status=provenance.publisher_digest_status,
             )
+            emit("validating_runtime", 0, 1)
+            self._probe_stable_diffusion_cpp_runtime(
+                stage.joinpath(*entrypoint.split("/")),
+                stage,
+            )
+            emit("validating_runtime", 1, 1)
             self._mark_publication_owned(stage, record)
             self._fsync_package_tree(stage)
             emit("publishing", 0, 1)
@@ -2920,12 +2923,14 @@ class RuntimeManifestV2Installer:
                 self._fsync_directory(self.runtime_root)
             except OSError as exc:
                 raise RuntimeV2InstallError("stable_diffusion_cpp_package_publication_sync_failed") from exc
+            emit("activating_runtime", 0, 1)
             with managed_runtime_file_lock(self.app_state_root):
-                registry.register_many([record])
+                active_record = registry.register_and_activate(record)
                 self._remove_publication_marker(final_dir)
             with suppress(Exception):
+                emit("activating_runtime", 1, 1)
                 emit("complete", 1, 1)
-            return (record,)
+            return (active_record,)
         except RuntimeV2InstallError:
             if committed and final_dir is not None and not (
                 final_dir / _PUBLICATION_OWNER_NAME
