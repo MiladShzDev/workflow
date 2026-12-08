@@ -182,8 +182,8 @@ async def plan_model_dependencies(
     )
     from agent.inference.model_sources import (
         ModelSourceValidationError,
-        validate_hugging_face_revision,
         validate_hugging_face_repo_id,
+        validate_hugging_face_revision,
     )
 
     try:
