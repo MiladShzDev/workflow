@@ -3619,7 +3619,15 @@ class _AgentShellState extends State<AgentShell> {
                       videoProviders: _videoProviders,
                       selectedVideoProviderId: _selectedVideoProviderId,
                       onVideoProviderChanged: (id) {
-                        if (!taskRunning) setState(() => _selectedVideoProviderId = id);
+                        if (taskRunning) return;
+                        setState(() {
+                          _selectedVideoProviderId = id;
+                          if (id != null) {
+                            _selectedImageSourceAssetId = null;
+                            _selectedImageSourceLabel = null;
+                            _selectedImageSourceBytes = null;
+                          }
+                        });
                       },
                       selectedProviderByTask: selectedChatProviderByTask,
                       onSelectedProviderByTaskChanged: (selections) {
