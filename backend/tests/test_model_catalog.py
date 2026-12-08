@@ -664,5 +664,30 @@ class OllamaSearchPaginationTests(unittest.IsolatedAsyncioTestCase):
         )
 
 
+
+class DiffusionCompanionFileTests(unittest.IsolatedAsyncioTestCase):
+    async def test_diffusion_gguf_package_includes_its_vae(self):
+        def entry(name):
+            return {"rfilename": name, "size": 10, "lfs": {"sha256": "a" * 64}}
+
+        payload = {
+            "sha": "b" * 40,
+            "siblings": [
+                entry("wan.gguf"), entry("wan2.2_vae.safetensors"),
+                entry("model.safetensors"),
+            ],
+        }
+        for pipeline, expected in (
+            ("text-to-video", {"wan.gguf", "wan2.2_vae.safetensors"}),
+            ("text-generation", {"wan.gguf"}),
+        ):
+            with patch(
+                "agent.inference.model_catalog._json_get",
+                AsyncMock(return_value={**payload, "pipeline_tag": pipeline}),
+            ):
+                detail = await HuggingFaceModelCatalog().detail("owner/repo")
+            self.assertEqual({item["filename"] for item in detail["gguf_files"]}, expected)
+
+
 if __name__ == "__main__":
     unittest.main()

@@ -17,7 +17,7 @@ SOURCES = {
         "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
         "split_files/vae/wan2.2_vae.safetensors",
     ),
-    "text_encoder": ("city96/umt5-xxl-encoder-gguf", "umt5-xxl-encoder-Q4_K_M.gguf"),
+    "text_encoder": ("off-grid-ai/Video-Companions-GGUF", "umt5-xxl-encoder-Q4_K_M.gguf"),
 }
 _MAX_METADATA_BYTES = 2 * 1024 * 1024
 _SHA1 = re.compile(r"[0-9a-f]{40}")

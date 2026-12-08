@@ -16,6 +16,7 @@ import '../models/model_catalog_presentation.dart';
 import 'bundled_inference_engines_section.dart';
 import 'managed_runtime_inference_section.dart';
 import 'managed_whisper_asr_section.dart';
+import '../widgets/video_components_dialog.dart';
 
 class NativeInferenceScreen extends StatefulWidget {
   const NativeInferenceScreen({super.key});
@@ -5665,6 +5666,29 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
+  /// Some files a video model needs live in another repository.
+  Future<void> _downloadMissingVideoComponents(String repo) async {
+    if (!RegExp(r'wan[-_ ]?2[._]2.*ti2v', caseSensitive: false)
+        .hasMatch(repo)) {
+      return;
+    }
+    try {
+      final state = await NativeInferenceService.videoComponents('GET');
+      if (!mounted || (state['missing'] as List? ?? const []).isEmpty) return;
+      await showDialog<bool>(
+        context: context,
+        barrierDismissible: false,
+        builder: (_) => const VideoComponentsDialog(),
+      );
+    } catch (error) {
+      if (mounted) {
+        setState(
+          () => _catalogError = 'Could not check required video files: $error',
+        );
+      }
+    }
+  }
+
   Future<void> _pollHuggingFaceModelPackage(
     String repo,
     Map<String, dynamic> initial, {
@@ -5712,6 +5736,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       } else {
         await _refreshManagedModels();
       }
+      await _downloadMissingVideoComponents(repo);
       if (mounted) {
         final downloadedModels = detail['package_type'] == 'mlx_image'
             ? const <Map<String, dynamic>>[]

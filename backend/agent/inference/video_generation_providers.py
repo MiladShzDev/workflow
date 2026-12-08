@@ -39,17 +39,27 @@ def provider_id_for(model_id: str) -> str:
 
 
 def find_components(model_root: Path) -> dict[str, Path | None]:
-    """Locate the VAE and text encoder in the fixed component folder."""
+    """Locate the VAE and text encoder among downloaded files.
+
+    Looks in the component folder and in completed model packages, where a VAE
+    shipped with the model repository is stored.
+    """
     found: dict[str, Path | None] = dict.fromkeys(_COMPONENTS)
-    folder = model_root / COMPONENT_DIRECTORY
-    if folder.is_symlink() or not folder.is_dir():
+    if not model_root.is_dir():
         return found
-    for item in sorted(folder.iterdir(), key=lambda path: path.name.casefold()):
-        if item.is_symlink() or not item.is_file():
+    folders = [model_root / COMPONENT_DIRECTORY, *sorted(
+        item for item in model_root.iterdir()
+        if (item / ".myagent-package-complete.json").is_file()
+    )]
+    for folder in folders:
+        if folder.is_symlink() or not folder.is_dir():
             continue
-        for name, pattern in _COMPONENTS.items():
-            if found[name] is None and pattern.search(item.name):
-                found[name] = item
+        for item in sorted(folder.rglob("*"), key=lambda path: path.name.casefold()):
+            if item.is_symlink() or not item.is_file():
+                continue
+            for name, pattern in _COMPONENTS.items():
+                if found[name] is None and pattern.search(item.name):
+                    found[name] = item
     return found
 
 

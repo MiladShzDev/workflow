@@ -1,5 +1,9 @@
 # Video Generation Runtime and Chat Contract
 
+## 2026-12-08 — Discovery download includes model companions (SOURCE + BACKEND TESTS; DESKTOP VALIDATION PENDING)
+
+Diffusion GGUF packages previously contained only `.gguf` files. They now include VAE/encoder Safetensors shipped in the same repository, and Discovery offers the missing Wan 2.2 TI2V files from `off-grid-ai/Video-Companions-GGUF` after the model download. Completed model packages are searched for components.
+
 ## 2026-12-08 — In-app video component download (SOURCE + BACKEND TESTS; DESKTOP VALIDATION PENDING)
 
 The Desktop reviews and, after explicit consent, downloads the VAE and umt5-xxl Q4_K_M encoder from two fixed Hugging Face paths through the existing digest-verified downloader. The commit and publisher SHA-256 are resolved from repository metadata at request time. Users no longer copy component files manually.

@@ -82,6 +82,15 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(self.client.delete(provider_url).status_code, 204)
         self.assertEqual(self.client.get(self.url).json(), {"providers": []})
 
+    def test_vae_downloaded_with_the_model_package_is_reused(self):
+        package = self.models / "owner--repo"
+        package.mkdir()
+        (package / "wan2.2_vae.safetensors").write_bytes(b"x")
+        url = "/api/v1/video-generation/components"
+        self.assertEqual(self.client.get(url).json()["missing"], ["vae", "text_encoder"])
+        (package / ".myagent-package-complete.json").write_text("{}", "utf-8")
+        self.assertEqual(self.client.get(url).json()["missing"], ["text_encoder"])
+
     def test_unknown_model_is_rejected(self):
         response = self.client.post(self.url, json={"model_id": "other.gguf"})
         self.assertEqual(response.status_code, 404)

@@ -32,6 +32,15 @@ _TRUSTED_HF_PUBLISHERS = {
 }
 _TRUSTED_OLLAMA_MODELS = {"llama2", "llama3", "llama3.1", "llama3.2", "llama3.3", "llama4", "gemma", "gemma2", "gemma3", "qwen", "qwen2", "qwen2.5", "qwen3", "deepseek-r1", "deepseek-v3", "phi", "phi3", "phi4", "mistral", "mixtral", "command-r", "granite", "nemotron", "starcoder", "starcoder2", "llava", "bge-m3", "nomic-embed-text", "codestral", "devstral", "minimax", "glm4", "glm-4", "kimi"}
 
+_DIFFUSION_LABELS = {
+    "text-to-video", "image-to-video", "text-image-to-video", "video-generation",
+    "text-to-image", "image-generation",
+}
+_COMPANION_WEIGHT = re.compile(
+    r"(?:vae|t5|clip|text[-_]?encoder).*\.safetensors$|^ae\.safetensors$", re.IGNORECASE
+)
+
+
 def _infer_task_label(pipeline_tag, tags, model_id, description=None):
     """Display the source-declared task; never guess from names or tags."""
     if not isinstance(pipeline_tag, str):
@@ -497,6 +506,7 @@ class HuggingFaceModelCatalog:
         return results, _hugging_face_next_cursor(headers)
 
     async def detail(self, repo_id: str, revision: str | None = None) -> dict[str, object]:
+        """Pinned file lists; ``gguf_files`` also carries diffusion companion weights."""
         if not isinstance(repo_id, str) or not _REPO.fullmatch(repo_id.strip()):
             raise ValueError("invalid_repository_id")
         if revision is not None and (not isinstance(revision, str) or not _SHA.fullmatch(revision)):
@@ -575,6 +585,15 @@ class HuggingFaceModelCatalog:
                 "git_sha1": git_sha1,
                 "downloadable": size is not None and (digest is not None or git_sha1 is not None),
             })
+        # A diffusion GGUF cannot run without its VAE and text encoder weights.
+        # Download the ones the repository ships together with the GGUF.
+        labels = {normalized_pipeline, *(str(tag).lower() for tag in tags)}
+        if files and (labels & _DIFFUSION_LABELS):
+            files.extend(
+                dict(item) for item in model_files
+                if item["sha256"] is not None
+                and _COMPANION_WEIGHT.search(item["filename"].rsplit("/", 1)[-1])
+            )
         files.sort(key=lambda f: (f["size_bytes"] is None, f["size_bytes"] or 0, f["filename"].lower()))
         image_files.sort(key=lambda f: (f["size_bytes"] is None, f["size_bytes"] or 0, f["filename"].lower()))
         model_files.sort(key=lambda f: (f["size_bytes"] is None, f["size_bytes"] or 0, f["filename"].lower()))
@@ -648,6 +667,8 @@ class HuggingFaceModelCatalog:
                 continue
             files = []
             for artifact in detail["gguf_files"]:
+                if str(artifact.get("filename", "")).lower().endswith(".safetensors"):
+                    continue
                 if not isinstance(artifact, dict) or not isinstance(artifact.get("size_bytes"), int) or artifact.get("downloadable") is not True:
                     continue
                 size = artifact["size_bytes"]
