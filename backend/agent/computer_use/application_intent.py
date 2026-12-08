@@ -155,7 +155,13 @@ def requested_application(request_prompt: str) -> str | None:
 def proposal_matches_launch_intent(request_prompt: str, proposed_application: str) -> bool:
     expected = requested_application(request_prompt)
     actual = _normalize_name(proposed_application)
-    return expected is not None and actual is not None and expected == actual
+    if expected is None or actual is None:
+        return False
+    expected_bundle_id = application_id_for_name(expected)
+    actual_bundle_id = application_id_for_name(proposed_application)
+    if expected_bundle_id is not None and actual_bundle_id is not None:
+        return expected_bundle_id.casefold() == actual_bundle_id.casefold()
+    return expected == actual
 
 _FOCUS_ENGLISH = (
     re.compile(r"(?:please\s+)?focus\s+(?:the\s+)?(.+?)(?:\s+(?:app|application))?[.!?]*", re.IGNORECASE),
