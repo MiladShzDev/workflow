@@ -17,8 +17,8 @@ from agent.inference.model_dependency_resolver import (
 # name -> (repository, path inside the repository) for architecture fallbacks.
 SOURCES = {
     "vae": (
-        "Comfy-Org/Wan_2.2_ComfyUI_Repackaged",
-        "split_files/vae/wan2.2_vae.safetensors",
+        "off-grid-ai/Wan2.2-TI2V-5B-GGUF",
+        "wan2.2_vae.safetensors",
     ),
     "text_encoder": ("off-grid-ai/Video-Companions-GGUF", "umt5-xxl-encoder-Q4_K_M.gguf"),
 }
