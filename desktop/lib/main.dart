@@ -2507,6 +2507,7 @@ class _AgentShellState extends State<AgentShell> {
               'Turn off Computer Use before sending a prompt to the selected Video Generation model.',
             ),
           ),
+        );
         return;
       }
       await _sendVideoGenerationPrompt(promptOverride: text);
