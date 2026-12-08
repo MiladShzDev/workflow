@@ -1,3 +1,9 @@
+## 2026-12-08 — GGUF Computer Use transport stream flag compatibility
+
+The shared OpenAI-compatible Provider transport always emits `stream: false` for a non-streaming Tool Intent completion. The dedicated GGUF Computer Use API now explicitly accepts this protocol-owned field and rejects any value other than the boolean `false`. This resolves the prior mismatch where the endpoint allowlist rejected a valid non-streaming request before runtime verification. No streaming response path, engine-side constrained decoding, Tool Intent validation, admission or execution policy is enabled by this change. Local regression validation and a live Desktop retest are pending.
+
+---
+
 ## 2026-12-06 — Provider HTTP failure diagnostics
 
 The dynamic HTTP Provider transport now converts non-2xx responses into a typed failure carrying only the numeric HTTP status and an optional bounded stable error code. It extracts a code only from `detail.code` or `error.code` when the value matches the canonical uppercase identifier form. Response bodies, upstream messages, request payloads, headers, credentials and filesystem paths are never retained in the exception or exposed through the ProviderBridge result.
