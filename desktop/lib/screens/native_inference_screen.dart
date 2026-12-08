@@ -5652,10 +5652,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         revision is! String ||
         rawFiles is! List ||
         !RegExp(r'^[0-9a-f]{40}$').hasMatch(revision)) {
-      setState(
-        () =>
-            _catalogError = 'Pinned revision or package file list is invalid.',
-      );
+      setState(() {
+        const message = 'Pinned revision or package file list is invalid.';
+        if (keepDownloadedModels) {
+          _localModelImportError = message;
+        } else {
+          _catalogError = message;
+        }
+      });
       return;
     }
 
@@ -5703,10 +5707,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     if (files.isEmpty ||
         files.length != selectedRawFiles.length ||
         files.length != downloadableCount) {
-      setState(
-        () => _catalogError =
-            'All downloadable model files must include a verified source digest and known size.',
-      );
+      setState(() {
+        const message =
+            'All downloadable model files must include a verified source digest and known size.';
+        if (keepDownloadedModels) {
+          _localModelImportError = message;
+        } else {
+          _catalogError = message;
+        }
+      });
       return;
     }
 
@@ -5813,10 +5822,15 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         );
       } catch (exception) {
         if (mounted) {
-          setState(
-            () => _catalogError =
-                'Could not refresh package download status. Last known progress is retained: $exception',
-          );
+          setState(() {
+            final message =
+                'Could not refresh package download status. Last known progress is retained: $exception';
+            if (keepDownloadedModels) {
+              _localModelImportError = message;
+            } else {
+              _catalogError = message;
+            }
+          });
         }
         return;
       }
