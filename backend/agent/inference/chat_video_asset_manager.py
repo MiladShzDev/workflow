@@ -1,0 +1,156 @@
+"""Bounded request-owned transient video assets for local Chat generation."""
+from __future__ import annotations
+
+import hashlib
+import secrets
+import threading
+import time
+from typing import Any
+
+
+class ChatVideoAssetError(RuntimeError):
+    """Safe video asset lifecycle failure."""
+
+
+class ChatVideoAssetManager:
+    """In-memory AVI assets with strict request/conversation ownership."""
+
+    MAX_ENTRIES = 8
+    MAX_BYTES = 512 * 1024 * 1024
+    MAX_ASSET_BYTES = 256 * 1024 * 1024
+    TTL_SECONDS = 60 * 60
+
+    def __init__(self) -> None:
+        self._lock = threading.RLock()
+        self._entries: dict[str, dict[str, Any]] = {}
+        self._total_bytes = 0
+
+    @staticmethod
+    def _validate_video(data: bytes, media_type: str) -> None:
+        if (
+            not isinstance(data, bytes)
+            or not 16 <= len(data) <= ChatVideoAssetManager.MAX_ASSET_BYTES
+            or media_type != "video/x-msvideo"
+            or data[:4] != b"RIFF"
+            or data[8:12] != b"AVI "
+        ):
+            raise ChatVideoAssetError("video_asset_invalid")
+
+    def _purge_locked(self, now: float) -> None:
+        expired = [
+            key for key, entry in self._entries.items()
+            if entry["expires_at_monotonic"] <= now
+        ]
+        for key in expired:
+            entry = self._entries.pop(key)
+            self._total_bytes -= len(entry["bytes"])
+
+    def create_transient(
+        self,
+        data: bytes,
+        media_type: str,
+        *,
+        request_id: str,
+        conversation_id: str,
+        model_id: str,
+        duration_seconds: float,
+        width: int,
+        height: int,
+        fps: int,
+        frame_count: int,
+    ) -> dict[str, Any]:
+        self._validate_video(data, media_type)
+        if any(
+            not isinstance(value, str) or not value.strip() or len(value) > 128
+            for value in (request_id, conversation_id, model_id)
+        ):
+            raise ChatVideoAssetError("video_asset_ownership_invalid")
+        if (
+            type(width) is not int or not 1 <= width <= 1280
+            or type(height) is not int or not 1 <= height <= 1280
+            or type(fps) is not int or not 1 <= fps <= 24
+            or type(frame_count) is not int or not 1 <= frame_count <= 121
+            or type(duration_seconds) not in (int, float)
+            or not 0 < duration_seconds <= 121
+        ):
+            raise ChatVideoAssetError("video_asset_metadata_invalid")
+        now = time.monotonic()
+        with self._lock:
+            self._purge_locked(now)
+            if len(self._entries) >= self.MAX_ENTRIES:
+                raise ChatVideoAssetError("video_asset_entry_quota_exceeded")
+            if self._total_bytes + len(data) > self.MAX_BYTES:
+                raise ChatVideoAssetError("video_asset_byte_quota_exceeded")
+            asset_id = "vid_" + secrets.token_hex(16)
+            expires = now + self.TTL_SECONDS
+            metadata = {
+                "asset_id": asset_id,
+                "purpose": "generated",
+                "media_type": media_type,
+                "extension": ".avi",
+                "size_bytes": len(data),
+                "sha256": hashlib.sha256(data).hexdigest(),
+                "saved": False,
+                "request_id": request_id,
+                "conversation_id": conversation_id,
+                "model_id": model_id,
+                "duration_seconds": float(duration_seconds),
+                "width": width,
+                "height": height,
+                "fps": fps,
+                "frame_count": frame_count,
+            }
+            self._entries[asset_id] = {
+                "bytes": bytes(data),
+                "metadata": metadata,
+                "expires_at_monotonic": expires,
+            }
+            self._total_bytes += len(data)
+            return dict(metadata)
+
+    def get_metadata(
+        self, asset_id: str, *, request_id: str, conversation_id: str
+    ) -> dict[str, Any]:
+        with self._lock:
+            self._purge_locked(time.monotonic())
+            entry = self._entries.get(asset_id)
+            if entry is None:
+                raise ChatVideoAssetError("video_asset_not_found")
+            metadata = entry["metadata"]
+            if metadata["request_id"] != request_id or metadata["conversation_id"] != conversation_id:
+                raise ChatVideoAssetError("video_asset_not_found")
+            return dict(metadata)
+
+    def get_bytes(
+        self, asset_id: str, *, request_id: str, conversation_id: str
+    ) -> tuple[bytes, str]:
+        with self._lock:
+            self._purge_locked(time.monotonic())
+            entry = self._entries.get(asset_id)
+            if entry is None:
+                raise ChatVideoAssetError("video_asset_not_found")
+            metadata = entry["metadata"]
+            if metadata["request_id"] != request_id or metadata["conversation_id"] != conversation_id:
+                raise ChatVideoAssetError("video_asset_not_found")
+            data = bytes(entry["bytes"])
+            if hashlib.sha256(data).hexdigest() != metadata["sha256"]:
+                raise ChatVideoAssetError("video_asset_integrity_failed")
+            self._validate_video(data, metadata["media_type"])
+            return data, metadata["media_type"]
+
+    def release_request(self, request_id: str, conversation_id: str) -> int:
+        with self._lock:
+            selected = [
+                key for key, entry in self._entries.items()
+                if entry["metadata"]["request_id"] == request_id
+                and entry["metadata"]["conversation_id"] == conversation_id
+            ]
+            for key in selected:
+                entry = self._entries.pop(key)
+                self._total_bytes -= len(entry["bytes"])
+            return len(selected)
+
+    def close(self) -> None:
+        with self._lock:
+            self._entries.clear()
+            self._total_bytes = 0

@@ -1,3 +1,13 @@
+## 2026-12-08 — Wan 2.2 T2V Chat dispatch and transient AVI asset (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The current source implements POST /api/v1/video-generation/generate and request-owned GET /api/v1/video-generation/assets/{asset_id}. The generation contract accepts an exact enabled Provider/model plus bounded prompt and generation options; Backend resolves only the managed stable-diffusion.cpp macOS arm64 CPU Runtime, the managed local Wan GGUF, and discovered VAE/UMT5 artifacts. No shell command, arbitrary executable path, remote inference endpoint or cloud fallback is accepted.
+
+Successful output is validated as AVI by the adapter and transient asset manager. Desktop's explicit Chat Video mode selects the exact Video Provider and displays a transcript-bound video card with Save/Open through the default OS player.
+
+Not yet implemented: image-to-video input, inline playback, durable video-library persistence, a dedicated progress/cancel endpoint and real model-backed acceptance. The API requires the compatible Runtime to be activated. Local validation is pending; see the Validation Log.
+
+---
+
 ## 2026-12-08 — Wan 2.2 TI2V dependency source correction
 
 The published `off-grid-ai/Wan2.2-TI2V-5B-GGUF` repository contains `wan2.2_vae.safetensors` at the repository root. Dependency planning must resolve this VAE from the exact downloaded model revision and validate its Hub-published size and SHA-256. The UMT5 encoder remains sourced from `off-grid-ai/Video-Companions-GGUF` at its own immutable Hub revision. The prior Comfy-Org split-files VAE path is not the source for this model. The generic component-plan fallback uses the same canonical generator-repository artifact. Local regression validation is pending; see the Validation Log.

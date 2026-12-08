@@ -1,3 +1,13 @@
+## 2026-12-08 — Wan 2.2 Chat video-generation source slice (IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The existing stable-diffusion.cpp Wan 2.2 T2V adapter is now wired to a local Chat generation API. Backend validates the enabled exact Video Provider/model, requires an active macOS arm64 CPU Runtime, resolves the managed executable beneath the Runtime root, resolves the exact managed GGUF model and discovered VAE/UMT5 components, and calls the fixed-argument adapter. The output is registered as a request/conversation-owned transient AVI asset with bounded memory quota and one-hour expiry; Desktop retrieves the bytes through the authenticated local API.
+
+Chat now has an explicit Video Generation Composer mode and exact enabled/ready Video Provider selector. A successful response is represented in the transcript with a video asset marker and rendered as a video result card. The card can save the AVI and open it through the system's default video player.
+
+Scope and limitations: text-to-video only; AVI output; external system player rather than embedded playback; transient in-memory asset only (no durable video library/save lifecycle); no image-to-video input path. Provider visibility requires an enabled Provider, complete components and an active compatible Runtime. No model-backed generation has been run in this source-edit session.
+
+Validation: NOT RUN. Focused Backend tests, Ruff, compileall, Flutter format/tests/analyzer and repository-root git diff --check remain pending. No PASS is claimed. See the latest entry in docs/history/VALIDATION_LOG.md.
+
 ## 2026-12-07 — stable-diffusion.cpp managed macOS release installation
 
 Source implementation committed; local validation pending. The Bundled inference engines card now has a standalone Runtime review/install path for stable-diffusion.cpp on macOS arm64 CPU. Backend resolves the official leejet/stable-diffusion.cpp GitHub Release, obtains one-time candidate-bound consent, downloads the exact macOS arm64 ZIP, validates archive structure and the unique arm64 sd-cli executable, and publishes an inactive managed Runtime record. The official macOS CI build is universal arm64/x86_64 but CPU-compatible: it does not set -DSD_METAL=ON, and upstream CMake defaults SD_METAL to OFF on Apple platforms.

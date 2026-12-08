@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:crypto/crypto.dart';
 import 'package:flutter/services.dart';
@@ -2091,6 +2092,74 @@ Fresh local AX evidence:
         );
       }
       return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> generateVideo({
+    required String providerId, required String modelId, required String prompt,
+    required String requestId, required String conversationId,
+    int width = 480, int height = 832, int numFrames = 33, int steps = 20,
+    double cfgScale = 6.0, int fps = 16, int seed = 42, http.Client? client,
+  }) async {
+    if (providerId.trim().isEmpty || modelId.trim().isEmpty || prompt.trim().isEmpty ||
+        requestId.trim().isEmpty || conversationId.trim().isEmpty) {
+      throw ArgumentError('An exact video Provider and Chat request are required.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.post(
+        Uri.parse('http://127.0.0.1:8765/api/v1/video-generation/generate'),
+        headers: {...LocalBackendAuth.headers(), 'content-type': 'application/json'},
+        body: jsonEncode({
+          'provider_id': providerId, 'model_id': modelId, 'prompt': prompt,
+          'request_id': requestId, 'conversation_id': conversationId,
+          'width': width, 'height': height, 'num_frames': numFrames,
+          'steps': steps, 'cfg_scale': cfgScale, 'fps': fps, 'seed': seed,
+        }),
+      ).timeout(const Duration(hours: 6, minutes: 5));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
+          decoded['status'] != 'completed' || decoded['asset'] is! Map ||
+          decoded['saved'] != false || decoded['generation_enabled'] != true) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw StateError('Local video generation failed: ' +
+            (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Uint8List> getChatVideoAssetBytes({
+    required String assetId, required String requestId, required String conversationId,
+    http.Client? client,
+  }) async {
+    if (!RegExp(r'^vid_[0-9a-f]{32}$').hasMatch(assetId) ||
+        requestId.trim().isEmpty || conversationId.trim().isEmpty) {
+      throw ArgumentError('A valid request-owned video asset is required.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse('http://127.0.0.1:8765/api/v1/video-generation/assets/' +
+          Uri.encodeComponent(assetId)).replace(queryParameters: {
+        'request_id': requestId, 'conversation_id': conversationId,
+      });
+      final response = await requestClient.get(uri, headers: LocalBackendAuth.headers())
+          .timeout(const Duration(minutes: 2));
+      final bytes = response.bodyBytes;
+      if (response.statusCode != 200 || bytes.length < 16 ||
+          bytes.length > 256 * 1024 * 1024 || bytes[0] != 0x52 ||
+          bytes[1] != 0x49 || bytes[2] != 0x46 || bytes[3] != 0x46 ||
+          bytes[8] != 0x41 || bytes[9] != 0x56 || bytes[10] != 0x49 || bytes[11] != 0x20) {
+        throw StateError('Could not load the generated Chat video asset.');
+      }
+      return bytes;
     } finally {
       if (ownsClient) requestClient.close();
     }
