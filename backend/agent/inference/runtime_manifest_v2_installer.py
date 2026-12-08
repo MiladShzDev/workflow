@@ -2756,6 +2756,12 @@ class RuntimeManifestV2Installer:
         try:
             state_root = state_root.resolve(strict=True)
             managed_root = managed_root.resolve(strict=True)
+            if os.name != "nt" and managed_root.stat().st_mode & 0o077:
+                raise RuntimeV2InstallError(
+                    "runtime_install_root_permissions_rejected"
+                )
+        except RuntimeV2InstallError:
+            raise
         except (OSError, RuntimeError) as exc:
             raise RuntimeV2InstallError(
                 "stable_diffusion_cpp_startup_roots_unsafe"
