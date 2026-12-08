@@ -2865,3 +2865,10 @@ Validation is pending: no formatter, focused Flutter tests, analyzer or local ma
 ## Latest Desktop UI correction (2026-12-08)
 
 The Settings Hub was updated to handle constrained window heights using a scrollable content column and viewport-bounded card height. The trigger was a user-reported 60 px bottom `RenderFlex` overflow in `settings_hub_screen.dart`. Local formatting, analysis, and Flutter validation are pending; do not treat the source change as locally validated until evidence is reported.
+
+
+## 2026-12-08 — Computer Use trusted-handler rejection diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The trusted Tool consumer now preserves a bounded allowlist of non-sensitive error codes emitted by the read-only `observe_application` handler. The handler uses a typed `TrustedToolHandlerError` base; arbitrary exception text, runtime details and unknown codes remain hidden behind the existing generic fail-closed rejection. Tool admission, authorization, session fencing, handler dispatch and execution permissions are unchanged. Regression coverage verifies allowlisted-code preservation and rejection of arbitrary text.
+
+Source commits: `87c6bf111040956ea98eb0462130a65cecb2718c`, `b793a62c5da392b79d2bfa23c71392403e65852a`. Test commit: `e9cc2434c96f01e937e6855ec634df430855af31`. Local unittest, Ruff and compileall have not been run; no PASS is claimed. Live Debug Desktop retest remains pending.
