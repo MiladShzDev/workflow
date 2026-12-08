@@ -797,6 +797,7 @@ class _AgentShellState extends State<AgentShell> {
       _computerUseEnabled = false;
       _pendingChatAttachment = null;
       _selectedImageModelId = null;
+      _selectedVideoProviderId = null;
       _selectedImageSourceAssetId = null;
       _selectedImageSourceLabel = null;
       _selectedImageSourceBytes = null;
@@ -2329,9 +2330,9 @@ class _AgentShellState extends State<AgentShell> {
       (provider) => provider['provider_id'] == _selectedVideoProviderId,
     );
     final selected = matching.isEmpty ? null : matching.first;
-    if (selected == null) {
+    if (selected == null || selected['components_ready'] != true || selected['runtime_active'] != true) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Select an enabled, ready local Video Provider in Chat first.')),
+        const SnackBar(content: Text('The selected Video Provider is not ready. Check Wan 2.2 components and activate stable-diffusion.cpp in Providers.')),
       );
       return;
     }
