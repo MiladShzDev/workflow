@@ -132,6 +132,8 @@ def scan_installed_applications(
 def refresh_installed_application_catalog() -> int:
     """Replace the process-local Computer Use name index with a fresh inventory."""
     applications = scan_installed_applications()
+    if not applications:
+        raise RuntimeError("installed_application_catalog_empty")
     replace_installed_application_catalog(
         (name, application.bundle_id)
         for application in applications
