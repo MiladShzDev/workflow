@@ -1,3 +1,9 @@
+## 2026-12-08 — Computer Use installed-app catalog (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The Desktop launch path now schedules an authenticated background refresh of a bounded local macOS installed-application catalog. Exact discovered names/bundle IDs are available to the Semantic Layer and macOS launch adapter; duplicate names fail closed. The Settings diagnostic entry is removed. This source change does not establish local tests or live macOS Computer Use acceptance. See ADR-142 and docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-08 — CU-GGUF.2 transport request correction
 
 The GGUF Computer Use endpoint now accepts the shared Provider transport's required `stream: false` field and rejects `stream: true`. A focused API regression covers both cases. This closes the identified source-level request-shape mismatch only; local Backend validation and live Desktop Computer Use acceptance remain open.
