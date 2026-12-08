@@ -527,7 +527,7 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         ) as run:
             result = adapter.execute(ComputerUseAction.LAUNCH_APPLICATION, {"application": "Visual Studio Code"}, 5)
         self.assertTrue(result.success)
-        self.assertEqual(run.call_args.args[0], ["open", "-a", "Visual Studio Code"])
+        self.assertEqual(run.call_args.args[0], ["open", "-b", "com.microsoft.VSCode"])
         self.assertFalse(run.call_args.kwargs["shell"])
 
     def test_read_screen_is_not_supported_or_executable(self):
