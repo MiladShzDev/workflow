@@ -1,3 +1,7 @@
+## 2026-12-08 — Wan 2.2 dependency source correction (LOCAL VALIDATION PENDING)
+
+Repository inspection found the Wan 2.2 VAE source was incorrectly configured as a Comfy-Org split-files artifact. The published generator repository carries `wan2.2_vae.safetensors` at its root. The resolver now obtains the VAE from the exact downloaded model revision and continues to resolve UMT5 from the companion repository with its own immutable revision and digest. The generic component plan is aligned to the same canonical VAE source. Regression tests were added; local Backend validation and a live Desktop retry remain pending.
+
 ## 2026-12-08 — Downloaded-model dependency resolution diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The downloaded-model dependency resolver preserves bounded reason codes for Hugging Face metadata/manifest failures and separates invalid model identity (422) from upstream resolution failure (502). Architecture-rule component lookup shares the canonical pinned Hub metadata/digest parser. Empty verified resolution remains status=none. Backend and API regression tests cover safe diagnostic propagation, digest validation, and the no-dependency state. Local validation remains pending; see docs/history/VALIDATION_LOG.md.
