@@ -3131,7 +3131,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final revision = source['revision'];
     if (source['kind'] != 'hugging_face' ||
         model['package_complete'] == true ||
-        model['source_kind'] == 'ollama' ||
+        model['artifact_type'] == 'mlx_image' ||
+        model['artifact_type'] == 'mmproj' ||
+        !const {'managed_model_package', 'managed_model_store'}
+            .contains(model['source_kind']) ||
         repoId is! String ||
         revision is! String ||
         !RegExp(r'^[0-9a-f]{40}
