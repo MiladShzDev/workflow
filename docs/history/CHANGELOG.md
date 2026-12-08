@@ -1,3 +1,9 @@
+## 2026-12-08 — Fix GGUF Computer Use non-streaming request contract
+
+The GGUF Computer Use API now accepts the shared Provider transport's explicit `stream: false` field while continuing to reject `stream: true`. Added regression coverage for the transport compatibility and fail-closed streaming rejection. Local validation and live Desktop retest are pending.
+
+---
+
 ## 2026-12-08 — Downloaded-model dependencies
 
 Added manifest-, repository-rule-, and architecture-based dependency discovery for downloaded models. Downloaded model cards show missing Dependency Size and a consent-gated Get Dependencies action with progress and cancellation. External artifacts are pinned to Hugging Face revisions and SHA-256 verified.
