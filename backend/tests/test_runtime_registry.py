@@ -80,6 +80,46 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
         self.assertIsNone(self.registry.active("llama.cpp-cli", self.target))
         self.assertIsNone(self.registry.active("runtime.dependency", self.target))
 
+    def test_register_and_activate_atomically_switches_exact_runtime_version(self):
+        first = self._record(version="1.2.3")
+        second = self._record(
+            version="2.0.0",
+            package_directory="llama.cpp-cli/2.0.0",
+            package_sha256="d" * 64,
+            candidate_fingerprint="e" * 64,
+        )
+        first_active = self.registry.register_and_activate(first)
+        self.assertTrue(first_active.active)
+
+        second_active = self.registry.register_and_activate(second)
+
+        self.assertTrue(second_active.active)
+        self.assertEqual(
+            self.registry.active("llama.cpp-cli", self.target),
+            second_active,
+        )
+        inventory = self.registry.list()
+        self.assertEqual(len(inventory), 2)
+        self.assertFalse(inventory[0].active)
+        self.assertTrue(inventory[1].active)
+        self.assertEqual(self.registry.register_and_activate(second), second_active)
+
+    def test_register_and_activate_rejects_pre_marked_or_conflicting_records(self):
+        with self.assertRaisesRegex(
+            ManagedRuntimeRegistryError,
+            "invalid_runtime_activation_record",
+        ):
+            self.registry.register_and_activate(self._record(active=True))
+
+        self.registry.register(self.record)
+        conflict = self._record(package_sha256="d" * 64)
+        with self.assertRaisesRegex(
+            ManagedRuntimeRegistryError,
+            "runtime_record_conflict",
+        ):
+            self.registry.register_and_activate(conflict)
+        self.assertEqual(self.registry.list(), [self.record])
+
     def test_register_many_rejects_conflicts_without_partial_registry_write(self):
         existing = self._record()
         self.registry.register(existing)
