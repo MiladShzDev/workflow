@@ -1,3 +1,7 @@
+## 2026-12-08 — Downloaded-model dependency acquisition
+
+See `docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md` for the dependency resolution and download contract. Implementation is committed on main; local validation remains pending in `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-08 — CI status for model package completion
 
 Backend CI retry ended before runner allocation (runner_id 0, no steps/logs); Desktop CI was cancelled before steps. No CI tests ran to a reportable result. Local Backend/Flutter validation is pending.
