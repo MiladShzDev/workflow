@@ -1,3 +1,7 @@
+## 2026-12-08 — Chat video save/open compile correction (LOCAL VALIDATION PENDING)
+
+The Desktop video result card now passes the `Uri` returned by `FilePicker.saveFile` directly to `launchUrl`, correcting the reported macOS Debug compile-time type mismatch. Source commit: `0667661dec45070cf4baff7b73148e8c6315d13b`. The corrected source still requires developer-local macOS Debug build validation; no PASS is claimed. See docs/history/VALIDATION_LOG.md.
+
 ## 2026-12-08 — Chat Video Generation source slice
 
 VG-01 now has an initial source implementation for Wan 2.2 TI2V text-to-video from Chat: exact local Video Provider selection, active managed stable-diffusion.cpp Runtime dispatch, request/conversation-owned transient AVI assets, authenticated Desktop retrieval, explicit Composer Video mode and transcript-bound result card. The result card saves the AVI and opens it in the default OS player.
