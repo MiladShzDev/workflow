@@ -1,3 +1,15 @@
+## 2026-12-08 — Chat video Computer Use guard syntax correction (LOCAL REVALIDATION PENDING)
+
+**Developer-reported local evidence on the preceding `main` revision:** the requested Flutter test command could not compile either test target because `desktop/lib/main.dart:2504` had an unterminated `ScaffoldMessenger.showSnackBar` call. The compiler then reported an unmatched parenthesis, an unexpected `return` at line 2510, and excess positional arguments. `flutter analyze lib/main.dart lib/widgets/chat_model_selection.dart` reported the same syntax errors; it also emitted existing info-level lints at lines 2347 and 2463.
+
+**Source correction on `main`:** closed the `SnackBar` and `showSnackBar` invocation before the early `return` in the Computer Use + selected-video-model guard. No routing or policy behavior was changed.
+
+**Source commit:** `b81083fdaa72c210472ede8954501e62d978ea6e`.
+
+**Validation:** the developer's supplied run is recorded as **FAIL** for the pre-fix revision. The corrected source has not yet been rerun locally. Re-run the same focused Flutter tests and analyzer against this commit; do not treat the earlier analyzer info-level lints as build errors. No PASS is claimed.
+
+---
+
 ## 2026-12-08 — Chat Video Generation moved into Add Model (LOCAL VALIDATION PENDING)
 
 **Reported UX defects:** the user expected Video Generation to behave like other model specialties in Chat → Add Model, not through a dedicated Composer toggle. Wan 2.2 was registered in the separate local Video Provider registry but did not appear in Add Model.
