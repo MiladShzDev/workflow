@@ -245,7 +245,7 @@ class HuggingFaceModelPackageDownloader:
                     and prior.get("repo_id") == repo_id
                     and prior.get("revision") == revision
                     and prior.get("package_type") == package_type
-                    and prior.get("model_metadata") == model_metadata
+                    and prior.get("model_metadata") in ({}, model_metadata)
                     and isinstance(prior_files, list)
                     and len(prior_files) <= len(manifest_data["files"])
                     and all(
