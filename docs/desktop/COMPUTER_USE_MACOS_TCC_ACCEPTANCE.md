@@ -1,3 +1,15 @@
+## 2026-12-08 — Automatic local installed-application catalog (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+After each Desktop launch, once the authenticated local Backend is ready, Desktop schedules POST /api/v1/computer-use/diagnostics/installed-applications/refresh in the background. The Backend coalesces concurrent refreshes and enumerates bounded application bundles from standard macOS application roots. It reads only bundle Info.plist identity/display-name metadata and keeps the exact name/bundle-ID index in process memory.
+
+This startup inventory is separate from the legacy Running Applications Diagnostic. It does not invoke Accessibility, inspect active windows/window titles, enumerate process contents, read documents, launch apps, write a catalog file, or send app inventory to a Provider. It requires no new TCC permission and does not display a diagnostic page or block the first frame of the Desktop UI. Exact installed names and bundle names resolve to bundle IDs; ambiguous names fail closed. Applications installed outside the scanned roots or beyond the strict scan bounds may not be discovered.
+
+The Settings entry for Running Applications Diagnostic has been removed. The legacy read-only diagnostic route remains isolated and is not used to build the installed-app catalog.
+
+**Validation:** Backend/Flutter tests, formatters, analyzers and a live macOS launch/Computer Use smoke have not yet been run on the developer's local machine. See docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-11-14 — Native visual-capture cancellation reservation
 
 The Runner maintains an Operation-scoped capture reservation until the native capture Task exits. A cancellation request signals the Task but does not remove the reservation immediately: ScreenCaptureKit may still be inside an awaited system capture call, and the Task checks cancellation after that await before returning any image. A second capture for the same Operation is rejected while the cancelled Task is still unwinding. The reservation is released only by the Task's completion defer. This prevents overlapping native captures and prevents an older Task from clearing a newer Task's reservation.
