@@ -6,9 +6,9 @@
 
 ```bash
 cd backend
-python -m unittest tests.test_runtime_manifest_v2_installer
-ruff check agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_manifest_v2_installer.py
-python -m compileall agent/inference/runtime_manifest_v2_installer.py
+python -m unittest tests.test_runtime_manifest_v2_installer tests.test_runtime_registry tests.test_runtime_activation_api
+ruff check agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_registry.py api/runtime_activation.py tests/test_runtime_manifest_v2_installer.py tests/test_runtime_registry.py tests/test_runtime_activation_api.py
+python -m compileall agent/inference/runtime_manifest_v2_installer.py agent/inference/runtime_registry.py api/runtime_activation.py
 cd ../desktop
 dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart lib/screens/bundled_inference_engines_section.dart test/bundled_inference_engines_section_test.dart
 flutter test test/bundled_inference_engines_section_test.dart
