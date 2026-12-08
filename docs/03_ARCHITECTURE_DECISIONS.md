@@ -1,3 +1,15 @@
+## ADR-140 — Deterministic external model dependency resolution (2026-12-08)
+
+**Decision:** Resolve dependencies in this order: (1) a versioned manifest read from the exact downloaded model revision; (2) curated rules keyed by exact repository identity; (3) conservative architecture-family rules. Only artifacts with a validated repository ID, immutable Hub commit, exact repository path, positive size, and publisher SHA-256 may be offered. Unknown architectures MUST NOT trigger guessed downloads.
+
+**Context:** Complete Download covers one repository, while some model families require companion artifacts from other repositories.
+
+**Rationale:** Manifests support publisher-defined dependencies; curated rules support known packages; architecture rules provide a limited fallback without assuming every model of an architecture is identical.
+
+**Consequences:** Resolution is metadata-only. Acquisition requires explicit user consent, uses bounded cancellable tasks, and verifies SHA-256. Unknown or unresolvable dependencies fail closed.
+
+**Status:** Accepted.
+
 ## ADR-139 — Direct PyPI Diffusers installation executes in the local Backend (2026-12-07)
 
 **Decision:** The primary macOS Direct Upstream PyPI Diffusers installation path MUST execute venv creation, pip installation and post-install checks using the local Backend's CPython interpreter. It MUST NOT depend on the signed XPC Worker, Runner relay, App Group transfer or Worker sandbox/network-denial capability. The separate offline-bundle strategy remains distinct.
