@@ -1,3 +1,7 @@
+## 2026-12-08 — Downloaded-model dependency resolution
+
+Downloaded Hugging Face model cards now resolve external dependencies through a model-repository manifest at the exact downloaded revision, curated repository identity rules, and conservative known-architecture rules. Only dependencies with Hub-pinned revisions, exact paths, sizes, and publisher SHA-256 digests are offered. The Desktop displays the missing dependency size and a consent-gated Get Dependencies action with aggregate progress and cancellation. Unknown model families do not trigger speculative downloads. Local validation is pending; see the validation log.
+
 ## 2026-12-07 — stable-diffusion.cpp managed macOS release installation
 
 Source implementation committed; local validation pending. The Bundled inference engines card now has a standalone Runtime review/install path for stable-diffusion.cpp on macOS arm64 CPU. Backend resolves the official leejet/stable-diffusion.cpp GitHub Release, obtains one-time candidate-bound consent, downloads the exact macOS arm64 ZIP, validates archive structure and the unique arm64 sd-cli executable, and publishes an inactive managed Runtime record. The official macOS CI build is universal arm64/x86_64 but CPU-compatible: it does not set -DSD_METAL=ON, and upstream CMake defaults SD_METAL to OFF on Apple platforms.
