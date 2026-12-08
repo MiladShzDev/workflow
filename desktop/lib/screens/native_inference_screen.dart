@@ -15,6 +15,7 @@ import '../services/runtime_install_target_policy.dart';
 import '../models/model_catalog_presentation.dart';
 import 'bundled_inference_engines_section.dart';
 import 'managed_runtime_inference_section.dart';
+import '../widgets/managed_runtime_activation_panel.dart';
 import 'managed_whisper_asr_section.dart';
 import '../widgets/video_components_dialog.dart';
 import '../widgets/downloaded_model_dependencies.dart';
@@ -380,8 +381,14 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _runtimeActivationError = null;
       });
     } catch (_) {
-      // Inventory remains authoritative for Installed; activation is separately gated.
-      if (mounted) setState(() => _runtimeActivationStatus = null);
+      // Keep installed inventory visible, but explain why activation is unavailable.
+      if (mounted) {
+        setState(() {
+          _runtimeActivationStatus = null;
+          _runtimeActivationError =
+              'Activation status is unavailable. The Backend must configure its trusted Runtime Activation controller and complete startup recovery before activation can be enabled.';
+        });
+      }
     }
   }
 
@@ -4974,82 +4981,19 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         ),
       const SizedBox(height: 14),
       const Divider(height: 28),
-      if (_runtimeActivationStatus != null) ...[
-        const SizedBox(height: 14),
-        Card(
-          key: const ValueKey('runtime-activation-panel'),
-          color: MyAgentTokens.surface,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Managed Runtime Activation',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  (_runtimeActivationStatus!['active_runtime'] is Map)
-                      ? 'Active: ${(_runtimeActivationStatus!['active_runtime'] as Map)['runtime_id']} · ${(_runtimeActivationStatus!['active_runtime'] as Map)['version']}'
-                      : 'No managed runtime is active.',
-                  style: const TextStyle(
-                    color: MyAgentTokens.textSecondary,
-                    fontSize: 12,
-                  ),
-                ),
-                if (_runtimeActivationError != null)
-                  Text(
-                    _runtimeActivationError!,
-                    style: const TextStyle(
-                      color: MyAgentTokens.danger,
-                      fontSize: 12,
-                    ),
-                  ),
-                if (_runtimeActivationMessage != null)
-                  Text(
-                    _runtimeActivationMessage!,
-                    style: const TextStyle(
-                      color: MyAgentTokens.textSecondary,
-                      fontSize: 12,
-                    ),
-                  ),
-                for (final installed in _installedRuntimeCandidates)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Row(
-                      children: [
-                        Expanded(
-                          child: Text(
-                            '${installed['runtime_id']} · ${installed['version']}',
-                          ),
-                        ),
-                        OutlinedButton(
-                          onPressed: _runtimeActivationBusy
-                              ? null
-                              : () => _activateInstalledRuntime(installed),
-                          child: const Text('Activate'),
-                        ),
-                      ],
-                    ),
-                  ),
-                if (_runtimeActivationStatus!['rollback_available'] == true)
-                  Align(
-                    alignment: Alignment.centerRight,
-                    child: OutlinedButton(
-                      onPressed: _runtimeActivationBusy
-                          ? null
-                          : _rollbackManagedRuntime,
-                      child: const Text('Roll back'),
-                    ),
-                  ),
-                if (_runtimeActivationBusy) const LinearProgressIndicator(),
-              ],
-            ),
-          ),
+      const SizedBox(height: 14),
+      ManagedRuntimeActivationPanel(
+        installedRuntimes: List<Map<String, dynamic>>.unmodifiable(
+          _installedRuntimeCandidates,
         ),
-      ],
-      BundledInferenceEnginesSection(
+        activationStatus: _runtimeActivationStatus,
+        busy: _runtimeActivationBusy,
+        error: _runtimeActivationError,
+        message: _runtimeActivationMessage,
+        onActivate: _activateInstalledRuntime,
+        onRollback: _rollbackManagedRuntime,
+      ),
+            BundledInferenceEnginesSection(
         installedRuntimes: List<Map<String, dynamic>>.unmodifiable(
           _installedRuntimeCandidates,
         ),
