@@ -1,3 +1,9 @@
+## 2026-12-08 — CU-GGUF.2 stream flag request-contract regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Repository inspection traced `INVALID_GGUF_COMPUTER_USE_REQUEST` to a wire-contract mismatch: the shared OpenAI-compatible Provider transport sends `stream: false`, while the GGUF Computer Use endpoint's strict allowlist did not include the field. The endpoint now allows the field only when its value is exactly boolean `false`; streaming requests remain rejected. Added API regression coverage for accepted non-streaming transport and rejected streaming input. No local test command has been run in this environment; developer-local pytest, Ruff and compileall remain pending, followed by a live Debug Desktop Computer Use retest. No runtime success is claimed.
+
+---
+
 ## 2026-12-08 — Downloaded-model dependency implementation (LOCAL VALIDATION PENDING)
 
 Backend resolver/API, Flutter service/widget/card integration, and dependency tests were committed to main. No local test or analyzer command was executed in this environment; the GitHub contents connector does not provide a local checkout, and GitHub Actions is not acceptance evidence.
