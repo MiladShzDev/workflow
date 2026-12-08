@@ -19,7 +19,6 @@ from agent.computer_use.provider_tool_contract import (
     ProviderToolCall,
     ProviderToolResult,
 )
-from agent.computer_use.operation_coordinator import OperationCoordinator
 from agent.computer_use.provider_tool_definitions import (
     validate_reviewed_operation_proposal,
 )
