@@ -1,3 +1,10 @@
+## 2026-12-08 — Runtime Activation visibility and fail-closed eligibility
+
+- Fixed the missing activation panel: it is now always visible and keeps installed Runtime inventory separate from activation status.
+- Each installed Runtime has an Activate control, enabled only when the Backend's trusted activation profile reports the exact runtime ID and version. Missing activation composition/recovery and unsupported profiles are surfaced as disabled states.
+- This is a UI visibility and eligibility correction, not an activation-policy expansion. stable-diffusion.cpp remains non-activatable until its trusted release candidate and exact-artifact probe policy are supported by Backend composition.
+- Added widget regression tests. Local validation is pending; no PASS is claimed.
+
 ## 2026-12-08 — Fix Chat video Computer Use guard syntax
 
 Closed the missing `SnackBar` / `showSnackBar` delimiters in the selected-video-model guard. This fixes the reported Dart parser errors without changing dispatch behavior. Source commit: `b81083fdaa72c210472ede8954501e62d978ea6e`. Developer-local focused tests and analyzer must be rerun; no PASS is claimed.
