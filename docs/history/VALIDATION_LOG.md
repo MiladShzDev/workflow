@@ -1,3 +1,27 @@
+## 2026-12-08 — Automatic installed-application catalog for Computer Use (LOCAL VALIDATION PENDING)
+
+**Source scope:** Added a bounded macOS application-bundle scanner that reads only Info.plist bundle identity/display-name metadata from standard application roots. Desktop schedules an authenticated loopback refresh in the background after Backend readiness on every app launch; the Backend coalesces concurrent refresh requests and performs the scan off the event loop. Exact app display names, bundle names and bundle IDs feed the existing Semantic Layer / macOS adapter resolver. Ambiguous discovered names are rejected. The Settings diagnostic tile was removed.
+
+**Privacy and bounds:** No Accessibility calls, active-window/process inventory, window titles, documents, app launch, network lookup, disk catalog persistence or Provider disclosure are part of this flow. Scan limits: 8 seconds, depth 6, 20,000 directories, 500 bundles and 1 MiB per Info.plist. Standard roots only; custom locations outside them may be omitted.
+
+**Regression coverage added:** scanner metadata parsing and invalid bundle IDs; exact dynamic name/bundle resolution; ambiguous-name fail-closed behavior; preserving an existing catalog on an empty scan; authenticated background refresh API; Desktop request scheduling; Persian TextEdit phrase resolution.
+
+**Developer-local commands required after pulling main:**
+```bash
+cd /Users/milad/Documents/Develop/myagent/backend
+ruff check agent/computer_use/installed_application_catalog.py agent/computer_use/application_intent.py agent/computer_use/macos_adapter.py api/computer_use_diagnostics.py main.py tests/test_installed_application_catalog.py tests/test_computer_use_application_intent.py tests/test_computer_use_running_application_diagnostic.py
+python -m unittest tests.test_installed_application_catalog tests.test_computer_use_application_intent tests.test_computer_use_running_application_diagnostic
+python -m compileall -q agent/computer_use/installed_application_catalog.py agent/computer_use/application_intent.py agent/computer_use/macos_adapter.py api/computer_use_diagnostics.py main.py
+cd ../desktop
+dart format --output=none --set-exit-if-changed lib/main.dart lib/services/computer_use_running_application_diagnostic_service.dart lib/screens/settings_hub_screen.dart test/computer_use_running_application_diagnostic_service_test.dart
+flutter test test/computer_use_running_application_diagnostic_service_test.dart
+flutter analyze lib/main.dart lib/services/computer_use_running_application_diagnostic_service.dart lib/screens/settings_hub_screen.dart
+```
+
+**Result:** Not run in the developer-local environment during this source-editing session. No PASS is claimed. Verify one Desktop launch schedules refresh, inspect Backend's safe completion log, then run Computer Use against an installed app not in the previous static allowlist and confirm bundle-ID launch/independent verification. Also confirm the removed Settings tile is absent.
+
+---
+
 ## 2026-12-08 — Existing stable-diffusion.cpp startup reconciliation (LOCAL VALIDATION PENDING)
 
 **Source scope:** Backend startup orchestration, the managed Runtime installer, and focused regression tests. The startup path is designed to reconcile exactly one registered official stable-diffusion.cpp macOS arm64 release after installer-owned crash recovery. It reuses the bounded shell-free `sd-cli --help` Wan capability probe and updates only the exact existing Registry record. No download/reinstall or arbitrary executable discovery is performed.
