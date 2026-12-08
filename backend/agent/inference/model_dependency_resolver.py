@@ -108,8 +108,9 @@ def _digest_entry(payload, path):
     return digest, size
 
 
-async def _manifest_dependencies(repo_id: str, revision: str):
-    payload = await _metadata(repo_id, revision)
+async def _manifest_dependencies(repo_id: str, revision: str, payload=None):
+    if payload is None:
+        payload = await _metadata(repo_id, revision)
     names = ("myagent_dependencies.json", ".myagent-dependencies.json")
     manifest = next((name for name in names if any(
         isinstance(item, dict) and item.get("rfilename") == name for item in payload["siblings"]
@@ -182,11 +183,17 @@ async def _manifest_dependencies(repo_id: str, revision: str):
 async def resolve_dependency_sources(repo_id: str, revision: str, architecture: str | None):
     repo_id = validate_hugging_face_repo_id(repo_id)
     revision = validate_hugging_face_revision(revision)
-    resolved = await _manifest_dependencies(repo_id, revision)
+    model_payload = await _metadata(repo_id, revision)
+    resolved = await _manifest_dependencies(repo_id, revision, payload=model_payload)
     names = architecture_rule_names(repo_id, architecture)
     if names:
         from agent.inference.video_component_sources import resolve_component_sources
-        sources = await resolve_component_sources(list(names))
+        sources = await resolve_component_sources(
+            list(names),
+            model_repo_id=repo_id,
+            model_revision=revision,
+            model_payload=model_payload,
+        )
         for source in sources:
             resolved.append({
                 "repo_id": source["repo_id"], "revision": source["revision"],
