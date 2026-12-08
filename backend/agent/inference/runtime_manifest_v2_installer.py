@@ -364,7 +364,19 @@ class RuntimeManifestV2Installer:
         if existing is not None:
             installed_path = self.runtime_root / existing.package_directory
             if installed_path.is_dir() and not installed_path.is_symlink():
-                return (existing,)
+                executable = installed_path.joinpath(*existing.entrypoint.split("/"))
+                try:
+                    self._probe_stable_diffusion_cpp_runtime(executable, installed_path)
+                except RuntimeV2InstallError:
+                    if existing.active:
+                        registry.set_active(
+                            existing.runtime_id, existing.version, existing.target, False
+                        )
+                    raise
+                active_record = registry.set_active(
+                    existing.runtime_id, existing.version, existing.target, True
+                )
+                return (active_record,)
 
         stage = self._create_owned_staging(staging_root)
         committed = False
@@ -497,6 +509,12 @@ class RuntimeManifestV2Installer:
             )
             if final_dir.exists() or final_dir.is_symlink():
                 raise RuntimeV2InstallError("openvino_install_destination_conflict")
+            emit("validating_runtime", 0, 1)
+            self._probe_stable_diffusion_cpp_runtime(
+                stage.joinpath(*entrypoint.split("/")),
+                stage,
+            )
+            emit("validating_runtime", 1, 1)
             self._mark_publication_owned(stage, record)
             self._fsync_package_tree(stage)
             emit("installing", 0, 1)
@@ -507,12 +525,17 @@ class RuntimeManifestV2Installer:
             except OSError as exc:
                 raise RuntimeV2InstallError("openvino_package_publication_sync_failed") from exc
 
+            emit("activating_runtime", 0, 1)
             with managed_runtime_file_lock(self.app_state_root):
                 registry.register_many([record])
+                active_record = registry.set_active(
+                    record.runtime_id, record.version, record.target, True
+                )
                 self._remove_publication_marker(final_dir)
             with suppress(Exception):
+                emit("activating_runtime", 1, 1)
                 emit("complete", 1, 1)
-            return (record,)
+            return (active_record,)
         except RuntimeV2InstallError:
             if (
                 committed
@@ -2473,11 +2496,11 @@ class RuntimeManifestV2Installer:
         checkpoint: Callable[[dict[str, object]], None] | None = None,
         cancelled: Callable[[], bool] | None = None,
     ) -> tuple[RuntimeRecord, ...]:
-        """Install one consent-reviewed stable-diffusion.cpp archive as an inactive Runtime.
+        """Install, probe and automatically activate one approved video Runtime.
 
-        This native-archive strategy shares the managed install lock, private
-        staging, publication marker, atomic rename, Registry transaction and
-        recovery lifecycle; it does not reuse the Python wheelhouse installer.
+        Publication remains transactional. The Runtime is not registered or
+        activated unless its exact executable passes the bounded, shell-free
+        health and Wan video capability probe.
         """
         try:
             with managed_runtime_install_lock(self.app_state_root):
@@ -2671,6 +2694,50 @@ class RuntimeManifestV2Installer:
             if stage.exists() and not stage.is_symlink():
                 with suppress(Exception):
                     shutil.rmtree(stage)
+
+    @staticmethod
+    def _probe_stable_diffusion_cpp_runtime(
+        executable: Path,
+        package_root: Path,
+    ) -> None:
+        """Verify the exact Wan video CLI surface before publishing it as active."""
+        from agent.inference.runtime_probe_runner import (
+            RuntimeProbeExecutionError,
+            RuntimeProbeRunner,
+        )
+
+        try:
+            result = RuntimeProbeRunner().run(
+                executable=executable,
+                arguments=["--help"],
+                package_root=package_root,
+                timeout_seconds=10.0,
+                environment={
+                    "HOME": str(package_root),
+                    "LANG": "C",
+                    "PATH": "/usr/bin:/bin",
+                    "TMPDIR": str(package_root),
+                },
+            )
+        except RuntimeProbeExecutionError as exc:
+            raise RuntimeV2InstallError(
+                "stable_diffusion_cpp_runtime_health_probe_failed"
+            ) from exc
+
+        output = (result.stdout + result.stderr).decode("utf-8", errors="replace")
+        required_video_options = (
+            "--diffusion-model",
+            "--vae",
+            "--t5xxl",
+            "--video-frames",
+            "--cfg-scale",
+        )
+        if result.return_code != 0 or any(
+            option not in output for option in required_video_options
+        ):
+            raise RuntimeV2InstallError(
+                "stable_diffusion_cpp_video_capability_probe_failed"
+            )
 
     def install_stable_diffusion_cpp_release(
         self,
