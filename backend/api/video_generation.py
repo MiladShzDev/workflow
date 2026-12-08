@@ -429,7 +429,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             await asyncio.sleep(0.5)
         result = await task
     except StableDiffusionCppVideoError as exc:
-        raise _error(500, str(exc), "Local video generation failed.") from exc
+        raise _error(500, getattr(exc, "code", "VIDEO_GENERATION_FAILED"), "Local video generation failed.") from exc
     except asyncio.CancelledError:
         task.cancel()
         raise
