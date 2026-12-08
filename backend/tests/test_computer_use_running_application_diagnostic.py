@@ -2,9 +2,14 @@ import hashlib
 import json
 import unittest
 from unittest.mock import AsyncMock, patch
+
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
-from agent.computer_use.running_application_diagnostic_service import RunningApplicationDiagnosticError, RunningApplicationDiagnosticService
+
+from agent.computer_use.running_application_diagnostic_service import (
+    RunningApplicationDiagnosticError,
+    RunningApplicationDiagnosticService,
+)
 from agent.process_manager import ProcessManager
 from api import computer_use_diagnostics as diagnostic_api
 from api import local_client_auth
