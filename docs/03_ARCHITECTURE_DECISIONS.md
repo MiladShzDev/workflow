@@ -1,3 +1,17 @@
+## ADR-141 — Source-specific install-time Runtime activation and no manual Desktop activation panel (2026-12-08)
+
+**Decision:** A managed Runtime installation may transition directly to Active only when that install strategy owns a reviewed, source-specific health and capability probe. For the official macOS arm64 `stable-diffusion.cpp` release, the installer MUST verify downloaded bytes/provenance, safely extract the archive, execute the exact staged `sd-cli --help` through the bounded shell-free `RuntimeProbeRunner`, and require the Wan video CLI option surface used by the registered adapter before publishing the Runtime. Registry publication and activation MUST use the Registry's atomic transaction; a failed probe MUST NOT publish an installed record or change the prior active Runtime. The Desktop MUST NOT expose a separate Managed Runtime Activation panel or manual Activate/Roll back controls. Engine cards derive Active state from the exact Registry record.
+
+**Context:** The previous design separated installation from activation and exposed a manual panel, but the default Backend activation controller did not admit direct-upstream stable-diffusion.cpp records. This left a successfully installed engine unusable by Chat video generation and exposed an activation control that could not be enabled.
+
+**Rationale:** Installation and activation are one user operation when the installer can validate the exact executable and capability contract safely. Runtime-specific probes remain explicit; generic command execution or a bare `active=true` flag is not an acceptable substitute.
+
+**Consequences:** stable-diffusion.cpp uses a 10-second, bounded-output, shell-free `--help` probe with an explicit minimal environment, then calls `ManagedRuntimeRegistry.set_active` after exact record registration. Existing records are re-probed before activation. GitHub publisher digest absence remains an unverified publisher identity; local SHA-256 is byte-integrity evidence only. This probe does not load Wan weights or prove end-to-end video generation. The generic signed-manifest activation controller and API remain available for other runtime lifecycles; other installer strategies are not implicitly converted by this ADR and must provide their own validated install-time activation policy before their manual activation UI can be retired.
+
+**Status:** Source and regression changes committed to `main`; local Backend/Flutter validation and macOS Wan generation remain pending.
+
+---
+
 ## ADR-140 — Deterministic external model dependency resolution (2026-12-08)
 
 **Decision:** Resolve dependencies in this order: (1) a versioned manifest read from the exact downloaded model revision; (2) curated rules keyed by exact repository identity; (3) conservative architecture-family rules. Only artifacts with a validated repository ID, immutable Hub commit, exact repository path, positive size, and publisher SHA-256 may be offered. Unknown architectures MUST NOT trigger guessed downloads.
