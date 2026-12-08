@@ -2721,6 +2721,142 @@ class RuntimeManifestV2Installer:
                 "stable_diffusion_cpp_video_capability_probe_failed"
             )
 
+    @classmethod
+    def reconcile_stable_diffusion_cpp_at_startup(
+        cls,
+        *,
+        app_state_root: str | os.PathLike[str],
+        runtime_root: str | os.PathLike[str],
+    ) -> str:
+        """Re-probe one exact registered upstream install and activate it without downloading.
+
+        Startup reconciliation is intentionally limited to the official macOS arm64
+        stable-diffusion.cpp release record. It never discovers arbitrary executables,
+        provisions storage, resolves a new release, or chooses between multiple versions.
+        """
+        import platform as host_platform
+
+        if (
+            sys.platform != "darwin"
+            or host_platform.machine().lower() not in {"arm64", "aarch64"}
+        ):
+            return "unsupported_host"
+
+        state_root = Path(app_state_root).expanduser()
+        managed_root = Path(runtime_root).expanduser()
+        if (
+            not state_root.is_absolute()
+            or state_root.is_symlink()
+            or not state_root.is_dir()
+            or not managed_root.is_absolute()
+            or managed_root.is_symlink()
+            or not managed_root.is_dir()
+        ):
+            raise RuntimeV2InstallError("stable_diffusion_cpp_startup_roots_unsafe")
+        try:
+            state_root = state_root.resolve(strict=True)
+            managed_root = managed_root.resolve(strict=True)
+        except (OSError, RuntimeError) as exc:
+            raise RuntimeV2InstallError(
+                "stable_diffusion_cpp_startup_roots_unsafe"
+            ) from exc
+
+        target = PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
+        registry = ManagedRuntimeRegistry(state_root)
+        with managed_runtime_install_lock(state_root):
+            candidates = [
+                record for record in registry.list()
+                if record.runtime_id == "stable-diffusion.cpp"
+                and record.target == target
+            ]
+            if not candidates:
+                return "not_installed"
+            if len(candidates) != 1:
+                return "ambiguous_installations"
+
+            record = candidates[0]
+
+            def deactivate_if_active(status: str) -> str:
+                if record.active:
+                    registry.set_active(
+                        record.runtime_id, record.version, record.target, False
+                    )
+                return status
+
+            if (
+                record.source_kind != "direct_upstream_release"
+                or record.release_repository != "leejet/stable-diffusion.cpp"
+                or record.upstream_source
+                != "https://github.com/leejet/stable-diffusion.cpp"
+                or record.release_tag != record.version
+                or record.entrypoint != "sd-cli"
+                or not isinstance(record.asset_sha256, str)
+                or re.fullmatch(r"[0-9a-f]{64}", record.asset_sha256) is None
+                or isinstance(record.asset_size_bytes, bool)
+                or not isinstance(record.asset_size_bytes, int)
+                or record.asset_size_bytes <= 0
+                or not isinstance(record.release_tag, str)
+                or re.fullmatch(r"[A-Za-z0-9._-]{1,128}", record.release_tag) is None
+                or not isinstance(record.asset_name, str)
+                or re.fullmatch(
+                    r"sd-[A-Za-z0-9._-]+-bin-Darwin-macOS-[A-Za-z0-9._-]+-arm64\\.zip",
+                    record.asset_name,
+                ) is None
+                or record.asset_url
+                != (
+                    "https://github.com/leejet/stable-diffusion.cpp/releases/download/"
+                    f"{record.release_tag}/{record.asset_name}"
+                )
+                or record.publisher_digest_status not in {"verified", "not_provided"}
+                or (
+                    record.publisher_digest_status == "verified"
+                    and not record.publisher_sha256
+                )
+                or (
+                    record.publisher_digest_status == "not_provided"
+                    and record.publisher_sha256 is not None
+                )
+            ):
+                return deactivate_if_active("invalid_install_record")
+
+            safe_tag = "".join(
+                char if char.isalnum() or char in "._-" else "_"
+                for char in record.release_tag
+            )
+            expected_directory = (
+                f"stable-diffusion.cpp-{safe_tag}-"
+                f"{record.candidate_fingerprint[:16]}"
+            )
+            if record.package_directory != expected_directory:
+                return deactivate_if_active("invalid_install_record")
+
+            package_root = managed_root / expected_directory
+            executable = package_root / "sd-cli"
+            try:
+                package_metadata = package_root.lstat()
+                executable_metadata = executable.lstat()
+                if (
+                    not stat.S_ISDIR(package_metadata.st_mode)
+                    or stat.S_ISLNK(package_metadata.st_mode)
+                    or not stat.S_ISREG(executable_metadata.st_mode)
+                    or stat.S_ISLNK(executable_metadata.st_mode)
+                    or not executable_metadata.st_mode & 0o111
+                    or package_root.resolve(strict=True).parent != managed_root
+                ):
+                    return deactivate_if_active("installed_executable_unavailable")
+            except OSError:
+                return deactivate_if_active("installed_executable_unavailable")
+
+            try:
+                cls._probe_stable_diffusion_cpp_runtime(executable, package_root)
+            except RuntimeV2InstallError:
+                return deactivate_if_active("probe_failed")
+
+            registry.set_active(
+                record.runtime_id, record.version, record.target, True
+            )
+            return "active"
+
     def install_stable_diffusion_cpp_release(
         self,
         *,
