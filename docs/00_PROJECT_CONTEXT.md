@@ -1,3 +1,7 @@
+## 2026-12-08 — Chat video save/open compile correction (LOCAL VALIDATION PENDING)
+
+The Desktop video result card now forwards the `Uri` returned by `FilePicker.saveFile` directly to `launchUrl`. This corrects the macOS Debug compile-time type mismatch without changing video asset ownership or save behavior. Source commit: `0667661dec45070cf4baff7b73148e8c6315d13b`. The developer must rerun the macOS Debug build; no post-fix validation PASS is recorded. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-08 — Wan 2.2 dependency source correction (LOCAL VALIDATION PENDING)
 
 Repository inspection found the Wan 2.2 VAE source was incorrectly configured as a Comfy-Org split-files artifact. The published generator repository carries `wan2.2_vae.safetensors` at its root. The resolver now obtains the VAE from the exact downloaded model revision and continues to resolve UMT5 from the companion repository with its own immutable revision and digest. The generic component plan is aligned to the same canonical VAE source. Regression tests were added; local Backend validation and a live Desktop retry remain pending.
