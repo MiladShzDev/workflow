@@ -1,3 +1,24 @@
+## 2026-12-08 — stable-diffusion.cpp install-time activation batch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Source changes:** `RuntimeManifestV2Installer` probes the staged `sd-cli` using `RuntimeProbeRunner` with `shell=False`, explicit minimal environment, 10-second timeout and bounded stdout/stderr. It requires the Wan CLI options used by `StableDiffusionCppVideoAdapter`, then atomically registers and activates the exact release through `ManagedRuntimeRegistry.set_active`. Existing records are re-probed before activation. Probe failure prevents registry publication. Desktop manual activation panel/widget/tests were removed; engine-card Active status now reads the exact installed Registry record's `active` field. Regression tests were updated/added.
+
+**Commands not run in this source-edit environment:**
+
+```bash
+cd backend
+python -m unittest tests.test_runtime_manifest_v2_installer
+ruff check agent/inference/runtime_manifest_v2_installer.py tests/test_runtime_manifest_v2_installer.py
+python -m compileall agent/inference/runtime_manifest_v2_installer.py
+cd ../desktop
+dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart lib/screens/bundled_inference_engines_section.dart test/bundled_inference_engines_section_test.dart
+flutter test test/bundled_inference_engines_section_test.dart
+flutter analyze lib/screens/native_inference_screen.dart lib/screens/bundled_inference_engines_section.dart test/bundled_inference_engines_section_test.dart
+```
+
+**Status:** NOT RUN — no local PASS is claimed. macOS Debug launch, actual stable-diffusion.cpp install, Wan model-load/video-generation smoke and publisher-authentication verification remain pending. The CLI option-surface probe does not prove real model inference.
+
+---
+
 ## 2026-12-08 — Native Inference Discovery grid height correction: focused local validation
 
 **Developer-reported local evidence (macOS, from `desktop/`):**
