@@ -7,6 +7,8 @@ command from the latest User turn and compares it with the proposed target.
 from __future__ import annotations
 
 import re
+import threading
+from collections.abc import Iterable
 
 
 _ENGLISH_LAUNCH = re.compile(
@@ -33,6 +35,46 @@ _USER_TURN = re.compile(
 _CONTROL_OR_PATH = re.compile(r"[\x00-\x1f/\\]")
 
 
+_CATALOG_LOCK = threading.RLock()
+_INSTALLED_APPLICATION_NAMES: dict[str, str | None] = {}
+
+
+def _catalog_key(value: str) -> str | None:
+    if not isinstance(value, str):
+        return None
+    normalized = " ".join(value.replace("ي", "ی").replace("ك", "ک").replace("\\u200c", " ").casefold().split())
+    return normalized or None
+
+
+def replace_installed_application_catalog(applications: Iterable[tuple[str, str]]) -> None:
+    """Atomically replace exact installed-app name/bundle mappings in memory."""
+    updated: dict[str, str | None] = {}
+    for name, bundle_id in applications:
+        if (
+            not isinstance(name, str) or not name.strip() or len(name) > 256
+            or not isinstance(bundle_id, str)
+            or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.-]{0,255}", bundle_id) is None
+        ):
+            continue
+        for candidate in (name, bundle_id):
+            key = _catalog_key(candidate)
+            if key is None:
+                continue
+            existing = updated.get(key)
+            if key not in updated:
+                updated[key] = bundle_id
+            elif existing != bundle_id:
+                updated[key] = None
+    with _CATALOG_LOCK:
+        _INSTALLED_APPLICATION_NAMES.clear()
+        _INSTALLED_APPLICATION_NAMES.update(updated)
+
+
+def installed_application_catalog_size() -> int:
+    with _CATALOG_LOCK:
+        return len({value for value in _INSTALLED_APPLICATION_NAMES.values() if value is not None})
+
+
 def _normalize_name(value: str) -> str | None:
     if not isinstance(value, str):
         return None
@@ -49,6 +91,7 @@ def _normalize_name(value: str) -> str | None:
         "calculator": "calculator",
         "textedit": "textedit",
         "ویرایشگر متن": "textedit",
+        "ویرایش متن": "textedit",
         "visual studio code": "visual studio code",
         "vscode": "visual studio code",
     }
@@ -176,7 +219,13 @@ def application_id_for_name(value: str) -> str | None:
         for application_id, name in _BUNDLE_TO_NAME.items()
         if name == normalized
     ]
-    return _CANONICAL_APPLICATION_IDS[matches[0]] if len(matches) == 1 else None
+    if len(matches) == 1:
+        return _CANONICAL_APPLICATION_IDS[matches[0]]
+    key = _catalog_key(normalized)
+    if key is None:
+        return None
+    with _CATALOG_LOCK:
+        return _INSTALLED_APPLICATION_NAMES.get(key)
 
 
 def requested_task_postcondition(task: str) -> dict[str, str] | None:
