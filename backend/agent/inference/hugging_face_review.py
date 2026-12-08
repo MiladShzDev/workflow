@@ -105,11 +105,6 @@ class HuggingFaceMetadataReviewService:
             if not isinstance(payload, dict):
                 raise HuggingFaceReviewError("Hugging Face metadata shape is invalid")
             self._payload_cache[cache_key] = payload
-        except HuggingFaceReviewError:
-            raise
-        except (httpx.HTTPError, UnicodeDecodeError, ValueError) as exc:
-            raise HuggingFaceReviewError("Hugging Face metadata is unavailable") from exc
-
         if not isinstance(payload, dict) or payload.get("sha") != revision:
             raise HuggingFaceReviewError("Hugging Face response did not confirm the pinned revision")
         siblings = payload.get("siblings")
