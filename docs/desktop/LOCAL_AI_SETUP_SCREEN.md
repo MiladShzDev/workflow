@@ -1,3 +1,9 @@
+## 2026-12-08 — stable-diffusion.cpp automatic activation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The stable-diffusion.cpp engine-card install workflow now proceeds from explicit candidate consent to download, provenance/digest checks, safe extraction, bounded `sd-cli --help` health/capability probe, and atomic Registry activation of the exact release. The Desktop no longer presents a separate Managed Runtime Activation panel or manual Activate/Roll back controls. Engine-card status reads the exact installed Runtime record's `active` field. A failed CLI probe prevents the install from being published as active.
+
+The probe checks the Wan CLI option surface used by the adapter; it does not load model weights or prove real generation. Local Backend/Flutter validation and macOS end-to-end testing remain pending.
+
 ## 2026-12-08 — Native Inference Discovery grid height correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 The Discovery Models result viewport now derives its height from the number of cards actually rendered, the responsive column count, and the same 326 px card extent / 20 px row spacing used by the GridView. The prior fixed calculation assumed eight cards at 286 px each, while the actual cards were 326 px; at four columns this under-sized the viewport by exactly 80 px. Shared layout constants and regression tests cover the reported eight-card case, additional rows, the 20-card page limit, empty state and invalid geometry. The outer page remains the vertical scroll owner; no nested scrolling or card clipping was introduced.
