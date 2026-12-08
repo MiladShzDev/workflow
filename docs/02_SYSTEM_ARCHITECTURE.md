@@ -1,3 +1,7 @@
+## 2026-12-08 — Downloaded-model dependency lifecycle
+
+The Backend resolves model dependencies using a versioned repository manifest, curated repository rules, and conservative architecture rules. It owns metadata validation, immutable source pins, and the download task lifecycle. Desktop owns consent and progress presentation. Dependency artifacts use the managed video-components directory and the existing digest-verifying downloader.
+
 ## 2026-12-06 — Diffusers Offline Runtime XPC streaming data boundary (DRX-01)
 
 The Diffusers offline-install transport keeps execution authority in the signed macOS Runner → inherited OfflineRuntimeClient → existing XPC Service/Worker chain while moving bulk data across bounded streams instead of Backend App Group filesystem access.
