@@ -91,6 +91,7 @@ async def recover_runtime_installations_at_startup(app: Any) -> str:
     state.runtime_install_recovery_status = "recovered"
     return "recovered"
 
+
 async def reconcile_stable_diffusion_cpp_at_startup(app: Any) -> str:
     """Activate one already-installed stable-diffusion.cpp release after its local probe."""
     state = getattr(app, "state", None)
