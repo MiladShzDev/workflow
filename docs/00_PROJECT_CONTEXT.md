@@ -2924,3 +2924,12 @@ A follow-up source review removed a duplicate import introduced during the Ruff 
 ## Computer Use — localized application launch follow-up (2026-12-08)
 
 The legacy Semantic Layer's application-launch path now shares the trusted application alias resolver with the Operation-intent path. Exact known aliases (including Persian `ماشین حساب`) resolve to canonical bundle IDs. macOS dispatches known applications using `open -b` and verifies the process using its bundle identifier; unknown application names remain unchanged and use the prior `open -a` behavior. This is deterministic alias resolution, not fuzzy application search. Source and regression tests are committed; local pytest/Ruff/compileall and live Debug Desktop validation remain pending.
+
+
+## 2026-12-08 — Installed application catalog lint follow-up (SOURCE CORRECTED; LOCAL REVALIDATION PENDING)
+
+Developer-reported focused Backend unittest run passed **123 tests** and compileall completed without diagnostics. The same run reported 25 Ruff findings across application intent, macOS adapter, local refresh API and focused tests. The findings were reviewed individually rather than applying unsafe autofixes: imports were normalized; the external-observer/background-refresh broad catches remain fail-closed and now carry scoped BLE001 suppressions; ISO timestamps retain explicit terminal-Z UTC handling through a dedicated parser; UTC timestamps use the Python 3.11+ datetime.UTC constant; invalid helper output now raises TypeError; deliberately explicit intent/action guards retain their structure; and nested test contexts were combined.
+
+Correction commits: 50a31e76861aa6c1f15b9d285bf1d7e8a877ec96, c06afe727309fdd2f6ef4b833d04863f5f1f3112, 1aca8a6e870b008377f9d3c7a1319666c7e67b55, 987bc710d6384153170164372c9b1d8dba3df9df, 947cadbc23b46e1c2b8f5e983dc74af01e3fc929, 6fc641714011ca076a3b26f5a49bd9cf838bca76, 432fd1bb1389fc9d2999c0ae19f3ba4884be8cfa, b12708a153d98e093618271a194c7194c9258563.
+
+The 123-test and compileall evidence predates these lint corrections. Post-correction Ruff, unittest and compileall reruns are required; no post-correction PASS is claimed.
