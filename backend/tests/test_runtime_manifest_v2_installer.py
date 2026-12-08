@@ -132,14 +132,6 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             trusted_manifest=self.manifest,
             downloader=_Downloader(self.payload),
         )
-        probe.assert_called_once()
-        probe_arguments = probe.call_args.kwargs
-        self.assertEqual(probe_arguments["arguments"], ["--help"])
-        self.assertEqual(probe_arguments["timeout_seconds"], 10.0)
-        self.assertEqual(
-            set(probe_arguments["environment"]),
-            {"HOME", "LANG", "PATH", "TMPDIR"},
-        )
         self.assertEqual(len(records), 1)
         record = records[0]
         self.assertFalse(record.active)
@@ -864,16 +856,13 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         self.assertEqual(record.asset_sha256, download_result["sha256"])
         self.assertEqual(record.publisher_digest_status, "verified")
         self.assertEqual(record.entrypoint, "llama-b5000/bin/llama-cli")
-        self.assertTrue(record.active)
+        self.assertFalse(record.active)
         self.assertTrue(
             (self.runtime_root / record.package_directory / record.entrypoint).is_file()
         )
         registry = ManagedRuntimeRegistry(self.state_root)
         self.assertEqual(registry.list(), [record])
-        self.assertEqual(
-            registry.active("stable-diffusion.cpp", record.target),
-            record,
-        )
+        self.assertIsNone(registry.active("llama.cpp-cli", record.target))
 
     def test_llama_cpp_release_installer_preserves_safe_archive_rejection_code(self):
         from agent.inference.llama_cpp_archive import LlamaCppArchiveError
@@ -980,6 +969,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
 
         review, asset, download_result = self._stable_diffusion_cpp_release_fixture()
         from types import SimpleNamespace
+
         from agent.inference.runtime_probe_runner import RuntimeProbeRunner
 
         with (
@@ -1014,11 +1004,21 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         self.assertEqual(record.asset_sha256, download_result["sha256"])
         self.assertEqual(record.publisher_digest_status, "verified")
         self.assertEqual(record.entrypoint, "sd-cli")
-        self.assertFalse(record.active)
+        self.assertTrue(record.active)
         self.assertTrue(
             (self.runtime_root / record.package_directory / record.entrypoint).is_file()
         )
-        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [record])
+        registry = ManagedRuntimeRegistry(self.state_root)
+        self.assertEqual(registry.list(), [record])
+        self.assertEqual(registry.active("stable-diffusion.cpp", record.target), record)
+        probe.assert_called_once()
+        probe_arguments = probe.call_args.kwargs
+        self.assertEqual(probe_arguments["arguments"], ["--help"])
+        self.assertEqual(probe_arguments["timeout_seconds"], 10.0)
+        self.assertEqual(
+            set(probe_arguments["environment"]),
+            {"HOME", "LANG", "PATH", "TMPDIR"},
+        )
 
     def test_stable_diffusion_cpp_runtime_is_not_published_when_video_probe_fails(self):
         from types import SimpleNamespace
