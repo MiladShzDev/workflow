@@ -175,11 +175,12 @@ class MacOSComputerAdapterInputTests(unittest.TestCase):
         manager = Mock()
         adapter = MacOSComputerAdapter(process_manager=manager)
 
-        result = adapter.execute(
-            ComputerUseAction.LAUNCH_APPLICATION,
-            {"application": "Duplicate Name"},
-            5,
-        )
+        with patch("agent.computer_use.macos_adapter.platform.system", return_value="Darwin"):
+            result = adapter.execute(
+                ComputerUseAction.LAUNCH_APPLICATION,
+                {"application": "Duplicate Name"},
+                5,
+            )
 
         self.assertFalse(result.success)
         manager.run.assert_not_called()
