@@ -2799,7 +2799,7 @@ class RuntimeManifestV2Installer:
                 or re.fullmatch(r"[A-Za-z0-9._-]{1,128}", record.release_tag) is None
                 or not isinstance(record.asset_name, str)
                 or re.fullmatch(
-                    r"sd-[A-Za-z0-9._-]+-bin-Darwin-macOS-[A-Za-z0-9._-]+-arm64\\.zip",
+                    r"sd-[A-Za-z0-9._-]+-bin-Darwin-macOS-[A-Za-z0-9._-]+-arm64\.zip",
                     record.asset_name,
                 ) is None
                 or record.asset_url
