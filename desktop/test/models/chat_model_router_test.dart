@@ -269,80 +269,110 @@ void main() {
     );
   });
 
-  testWidgets('lists and selects a ready local video Provider in Add Model', (tester) async {
-    ChatModelSelectionResult? result;
-    const videoProviders = [
-      {
-        'provider_id': 'sdcpp-video-111111111111111111111111',
-        'model_id': 'off-grid-ai/Wan2.2-TI2V-5B-GGUF:Wan2.2-TI2V-5B-Q4_K_S.gguf',
-        'display_name': 'Wan 2.2 TI2V',
-        'enabled': true,
-        'components_ready': true,
-        'runtime_active': true,
-      },
-      {
-        'provider_id': 'sdcpp-video-222222222222222222222222',
-        'model_id': 'off-grid-ai/Wan2.2-TI2V-5B-GGUF:other.gguf',
-        'display_name': 'Wan 2.2 Runtime inactive',
-        'enabled': true,
-        'components_ready': true,
-        'runtime_active': false,
-      },
-    ];
+  testWidgets(
+    'lists and selects a ready local video Provider in Add Model',
+    (tester) async {
+      ChatModelSelectionResult? result;
+      const videoProviders = [
+        {
+          'provider_id': 'sdcpp-video-111111111111111111111111',
+          'model_id':
+              'off-grid-ai/Wan2.2-TI2V-5B-GGUF:Wan2.2-TI2V-5B-Q4_K_S.gguf',
+          'display_name': 'Wan 2.2 TI2V',
+          'enabled': true,
+          'components_ready': true,
+          'runtime_active': true,
+        },
+        {
+          'provider_id': 'sdcpp-video-222222222222222222222222',
+          'model_id': 'off-grid-ai/Wan2.2-TI2V-5B-GGUF:other.gguf',
+          'display_name': 'Wan 2.2 Runtime inactive',
+          'enabled': true,
+          'components_ready': true,
+          'runtime_active': false,
+        },
+      ];
 
-    tester.view.physicalSize = const Size(1280, 900);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+      tester.view.physicalSize = const Size(1280, 900);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(MaterialApp(
-      home: Builder(builder: (context) => Scaffold(
-        body: Center(child: ElevatedButton(
-          onPressed: () async {
-            result = await showDialog<ChatModelSelectionResult>(
-              context: context,
-              builder: (_) => const ChatModelSelectionDialog(
-                providers: [],
-                selectedProviderByTask: {},
-                videoProviders: videoProviders,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Builder(
+            builder: (context) => Scaffold(
+              body: Center(
+                child: ElevatedButton(
+                  onPressed: () async {
+                    result = await showDialog<ChatModelSelectionResult>(
+                      context: context,
+                      builder: (_) => const ChatModelSelectionDialog(
+                        providers: [],
+                        selectedProviderByTask: {},
+                        videoProviders: videoProviders,
+                      ),
+                    );
+                  },
+                  child: const Text('Open Add Model'),
+                ),
               ),
-            );
-          },
-          child: const Text('Open Add Model'),
-        )),
-      )),
-    ));
-    await tester.tap(find.text('Open Add Model'));
-    await tester.pumpAndSettle();
+            ),
+          ),
+        ),
+      );
+      await tester.tap(find.text('Open Add Model'));
+      await tester.pumpAndSettle();
 
-    final videoSpecialty = find.byKey(
-      const ValueKey<String>('model-specialty-sidebar-video'),
-    );
-    final sidebarScrollable = find.descendant(
-      of: find.byKey(const ValueKey<String>('chat-model-specialty-sidebar')),
-      matching: find.byType(Scrollable),
-    ).first;
-    await tester.scrollUntilVisible(videoSpecialty, 80, scrollable: sidebarScrollable);
-    await tester.pumpAndSettle();
-    await tester.tap(videoSpecialty);
-    await tester.pumpAndSettle();
+      final videoSpecialty = find.byKey(
+        const ValueKey<String>('model-specialty-sidebar-video'),
+      );
+      final sidebarScrollable = find.descendant(
+        of: find.byKey(
+          const ValueKey<String>('chat-model-specialty-sidebar'),
+        ),
+        matching: find.byType(Scrollable),
+      ).first;
+      await tester.scrollUntilVisible(
+        videoSpecialty,
+        80,
+        scrollable: sidebarScrollable,
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(videoSpecialty);
+      await tester.pumpAndSettle();
 
-    final readyOption = find.byKey(const ValueKey<String>(
-      'chat-video-model-option-sdcpp-video-111111111111111111111111',
-    ));
-    expect(readyOption, findsOneWidget);
-    expect(find.text('Local Video Provider · Ready for Chat selection'), findsOneWidget);
-    final inactiveOption = tester.widget<CheckboxListTile>(find.byKey(
-      const ValueKey<String>('chat-video-model-option-sdcpp-video-222222222222222222222222'),
-    ));
-    expect(inactiveOption.onChanged, isNull);
+      final readyOption = find.byKey(
+        const ValueKey<String>(
+          'chat-video-model-option-sdcpp-video-111111111111111111111111',
+        ),
+      );
+      expect(readyOption, findsOneWidget);
+      expect(
+        find.text('Local Video Provider · Ready for Chat selection'),
+        findsOneWidget,
+      );
+      final inactiveOption = tester.widget<CheckboxListTile>(
+        find.byKey(
+          const ValueKey<String>(
+            'chat-video-model-option-sdcpp-video-222222222222222222222222',
+          ),
+        ),
+      );
+      expect(inactiveOption.onChanged, isNull);
 
-    await tester.tap(readyOption);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('chat-model-picker-done')));
-    await tester.pumpAndSettle();
-    expect(result?.selectedVideoProviderId, 'sdcpp-video-111111111111111111111111');
-    expect(result?.selectedImageModelId, isNull);
-  });
+      await tester.tap(readyOption);
+      await tester.pumpAndSettle();
+      await tester.tap(
+        find.byKey(const ValueKey<String>('chat-model-picker-done')),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        result?.selectedVideoProviderId,
+        'sdcpp-video-111111111111111111111111',
+      );
+      expect(result?.selectedImageModelId, isNull);
+    },
+  );
 
 }
