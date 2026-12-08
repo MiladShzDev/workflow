@@ -7,9 +7,10 @@ import json
 import platform
 import re
 import subprocess
+from collections.abc import Mapping
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any
 
 from agent.computer_use.action_descriptor_catalogue import DEFAULT_TARGET_BINDING_STRATEGIES
 from agent.computer_use.adapter import ComputerUseAdapter
@@ -19,23 +20,23 @@ from agent.computer_use.application_intent import (
 )
 from agent.computer_use.capability import CapabilityAccessMode, CapabilityDescriptor
 from agent.computer_use.capability_registry import TrustedCapabilityRegistry
+from agent.computer_use.data_envelope import COMPUTER_USE_TEXT_MIME_TYPES
 from agent.computer_use.evidence import EvidenceCompleteness, EvidenceSourceKind
-from agent.computer_use.outcome_verification import (
-    semantic_target_verification_id,
-    ActionOutcomeAttestation,
-    ActionOutcomeVerificationRequest,
-)
+from agent.computer_use.input import PointerKeyboardAdapter, PointerKeyboardBoundary, PointerKeyboardRequest
+from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
+from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
+from agent.computer_use.models import ComputerUseAction, ComputerUseResult
+from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
 from agent.computer_use.operation_terminal_verification import (
     OPERATION_TERMINAL_CONDITION_PROPERTIES,
     OperationStateVerificationAttestation,
     OperationStateVerificationRequest,
 )
-from agent.computer_use.input import PointerKeyboardAdapter, PointerKeyboardBoundary, PointerKeyboardRequest
-from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
-from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
-from agent.computer_use.models import ComputerUseAction, ComputerUseResult
-from agent.computer_use.data_envelope import COMPUTER_USE_TEXT_MIME_TYPES
-from agent.computer_use.macos_payload_transfer import MacOSPayloadTransfer
+from agent.computer_use.outcome_verification import (
+    ActionOutcomeAttestation,
+    ActionOutcomeVerificationRequest,
+    semantic_target_verification_id,
+)
 from agent.computer_use.terminal import TerminalProcessBoundary, TerminalProcessRequest
 from agent.process_manager import ProcessManager
 
