@@ -15,6 +15,7 @@ from agent.inference.runtime_activation_composition import (
     configure_runtime_activation_controller,
 )
 from agent.inference.runtime_activation_startup import (
+    reconcile_stable_diffusion_cpp_at_startup,
     recover_runtime_activation_at_startup,
     recover_runtime_installations_at_startup,
 )
@@ -146,6 +147,10 @@ async def lifespan(_app: FastAPI):
         # Remove only abandoned installer-owned artifacts before lifecycle APIs
         # become available. This requires no trust configuration and provisions nothing.
         await recover_runtime_installations_at_startup(_app)
+
+        # Reconcile only the already-registered official stable-diffusion.cpp release.
+        # This is local, bounded and download-free; other Runtime policies are unchanged.
+        await reconcile_stable_diffusion_cpp_at_startup(_app)
 
         # Recovery requires release-owned bounded probes; never infer CLI policy.
         await recover_runtime_activation_at_startup(_app)
