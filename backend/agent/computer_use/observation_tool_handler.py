@@ -3,8 +3,9 @@
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 from datetime import UTC, datetime
-from typing import Any, Mapping
+from typing import Any
 
 from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
 from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
@@ -96,7 +97,11 @@ class ObservationToolHandler:
         if not isinstance(deadline_at, str) or not deadline_at.strip():
             raise ObservationToolHandlerError("request_deadline_unavailable")
         try:
-            deadline = datetime.fromisoformat(deadline_at.replace("Z", "+00:00"))
+            deadline = datetime.fromisoformat(
+                deadline_at.removesuffix("Z") + "+00:00"
+                if deadline_at.endswith("Z")
+                else deadline_at
+            )
         except ValueError as exc:
             raise ObservationToolHandlerError("request_deadline_invalid") from exc
         if deadline.tzinfo is None or deadline.utcoffset() is None:
