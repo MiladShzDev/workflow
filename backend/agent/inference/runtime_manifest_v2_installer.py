@@ -530,10 +530,7 @@ class RuntimeManifestV2Installer:
 
             emit("activating_runtime", 0, 1)
             with managed_runtime_file_lock(self.app_state_root):
-                registry.register_many([record])
-                active_record = registry.set_active(
-                    record.runtime_id, record.version, record.target, True
-                )
+                active_record = registry.register_and_activate(record)
                 self._remove_publication_marker(final_dir)
             with suppress(Exception):
                 emit("activating_runtime", 1, 1)
