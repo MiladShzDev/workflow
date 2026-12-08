@@ -117,9 +117,8 @@ class RunningApplicationDiagnosticServiceTests(unittest.TestCase):
             }],
             "truncation_reasons": [],
         }
-        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"):
-            with self.assertRaises(RunningApplicationDiagnosticError) as raised:
-                self.service.discover()
+        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"): , self.assertRaises(RunningApplicationDiagnosticError) as raised:
+            self.service.discover()
         self.assertEqual(raised.exception.code, "observer_unavailable_or_invalid")
 
     def test_truncated_result_without_reason_fails_closed(self):
@@ -129,39 +128,34 @@ class RunningApplicationDiagnosticServiceTests(unittest.TestCase):
             "observed_at": "2026-11-10T10:00:00Z", "applications": [],
             "truncation_reasons": [],
         }
-        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"):
-            with self.assertRaises(RunningApplicationDiagnosticError) as raised:
-                self.service.discover()
+        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"): , self.assertRaises(RunningApplicationDiagnosticError) as raised:
+            self.service.discover()
         self.assertEqual(raised.exception.code, "observer_unavailable_or_invalid")
 
     def test_non_macos_fails_before_observer_invocation(self):
-        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Linux"):
-            with self.assertRaises(RunningApplicationDiagnosticError) as raised:
-                self.service.discover()
+        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Linux"): , self.assertRaises(RunningApplicationDiagnosticError) as raised:
+            self.service.discover()
         self.assertEqual(raised.exception.code, "unsupported_platform")
         self.assertEqual(self.observer.calls, [])
 
     def test_invalid_helper_shape_fails_closed(self):
         self.observer.result = {"schema_version":   3,
                 "background_applications": [], "helper_processes": [], "status": "complete", "truncation_reasons": [], "observed_at": "2026-11-10T10:00:00Z", "applications": [{"application_id": "x", "name": "X", "windows": ["ok", 3], "accessibility_status": "available"}]}
-        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"):
-            with self.assertRaises(RunningApplicationDiagnosticError) as raised:
-                self.service.discover()
+        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"): , self.assertRaises(RunningApplicationDiagnosticError) as raised:
+            self.service.discover()
         self.assertEqual(raised.exception.code, "observer_unavailable_or_invalid")
 
     def test_helper_error_does_not_disclose_raw_output(self):
         self.observer.error = RuntimeError("private window title SECRET")
-        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"):
-            with self.assertRaises(RunningApplicationDiagnosticError) as raised:
-                self.service.discover()
+        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"): , self.assertRaises(RunningApplicationDiagnosticError) as raised:
+            self.service.discover()
         self.assertEqual(raised.exception.code, "observer_unavailable_or_invalid")
         self.assertNotIn("SECRET", str(raised.exception))
 
     def test_timeout_maps_to_stable_error_code(self):
         self.observer.error = RuntimeError("Accessibility discovery timed out")
-        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"):
-            with self.assertRaises(RunningApplicationDiagnosticError) as raised:
-                self.service.discover()
+        with patch("agent.computer_use.running_application_diagnostic_service.platform.system", return_value="Darwin"): , self.assertRaises(RunningApplicationDiagnosticError) as raised:
+            self.service.discover()
         self.assertEqual(raised.exception.code, "diagnostic_timeout")
 
     def test_cancel_active_targets_only_the_generated_diagnostic_request(self):
