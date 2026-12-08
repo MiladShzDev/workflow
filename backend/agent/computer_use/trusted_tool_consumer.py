@@ -29,6 +29,30 @@ class TrustedToolConsumerError(ValueError):
     """A Tool Call cannot cross the trusted consumer boundary."""
 
 
+TRUSTED_TOOL_HANDLER_ERROR_CODES = frozenset({
+    "unsupported_observation_tool",
+    "session_binding_invalid",
+    "observation_arguments_invalid",
+    "observation_target_invalid",
+    "observation_target_not_authorized",
+    "request_state_unavailable",
+    "request_deadline_unavailable",
+    "request_deadline_invalid",
+    "fresh_ax_observation_unavailable",
+    "observation_result_invalid",
+})
+
+
+class TrustedToolHandlerError(ValueError):
+    """A trusted handler failure with a bounded, non-sensitive error code."""
+
+    def __init__(self, error_code: str) -> None:
+        if error_code not in TRUSTED_TOOL_HANDLER_ERROR_CODES:
+            raise ValueError("Unrecognized trusted Tool handler error code")
+        self.error_code = error_code
+        super().__init__(error_code)
+
+
 @dataclass(frozen=True, slots=True)
 class TrustedToolHandlerResult:
     result: Mapping[str, Any]
@@ -154,6 +178,11 @@ class TrustedProviderToolConsumer:
                     evidence_refs=tuple(result.to_dict()["evidence_refs"]),
                 )
             return result
+        except TrustedToolHandlerError as exc:
+            self._reject_if_still_active(call)
+            return self._result(
+                call, "rejected", {"error_code": exc.error_code},
+            )
         except TrustedToolConsumerError:
             self._reject_if_still_active(call)
             return self._result(call, "rejected", {"error_code": "trusted_tool_unavailable"})
