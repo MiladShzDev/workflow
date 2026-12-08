@@ -5914,3 +5914,7 @@ Resolved Ruff import-order/import-source findings in the trusted Computer Use ha
 
 
 A follow-up source review removed a duplicate import introduced during the Ruff cleanup. Final local lint/test verification is still pending.
+
+## 2026-12-08 — Computer Use localized app launch resolution
+
+The Semantic Layer and macOS adapter now share the exact known-application alias map. Persian `ماشین حساب` resolves to `com.apple.calculator`; known apps launch through `open -b` and their running state is checked by bundle identifier. Unknown names are preserved without guessing. Regression tests cover the Persian intent, unknown-name preservation, and bundle-ID dispatch. Source commits: `86e07088694bc87a973a1b6f431fa041a7264cc7`, `61f15b68c9b76a67c9397d9202074b3269e40d8f`, `950f8846fd3461e6c757c69cebd07919711e54f8`; test commits: `3fc07269e9d8f29471b413382fe4cbfeec31d697`, `454e36517dc086679055e3cd4dbbc73a613a15af`, `1c894e9734076858b050c5fb45710416d00c1d29`. Local and live validation are pending; no PASS is claimed.
