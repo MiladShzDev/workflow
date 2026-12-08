@@ -1,3 +1,15 @@
+## 2026-12-08 — Downloaded-model dependency lifecycle final implementation record
+
+Implementation commit on `main`: `3b68fc5a8fa892ef9339303766bf34006baf651d`.
+
+Scope: repository-manifest resolution at the exact model revision; curated exact-repository and conservative architecture rules; pinned source revision, exact file path, size and SHA-256 validation; missing-dependency size in downloaded model cards; explicit consent, per-file progress aggregation and cancellation using the existing download task manager.
+
+Validation: NOT RUN locally in this environment. A local checkout could not be created because outbound GitHub access is unavailable, and the repository connector does not execute project tests. This is not a PASS. Developer-side commands remain those listed in the pending-validation entry above.
+
+Status: IMPLEMENTED — LOCAL VALIDATION REQUIRED.
+
+
+
 ## 2026-12-08 — CU-GGUF.2 stream flag request-contract regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Repository inspection traced `INVALID_GGUF_COMPUTER_USE_REQUEST` to a wire-contract mismatch: the shared OpenAI-compatible Provider transport sends `stream: false`, while the GGUF Computer Use endpoint's strict allowlist did not include the field. The endpoint now allows the field only when its value is exactly boolean `false`; streaming requests remain rejected. Added API regression coverage for accepted non-streaming transport and rejected streaming input. No local test command has been run in this environment; developer-local pytest, Ruff and compileall remain pending, followed by a live Debug Desktop Computer Use retest. No runtime success is claimed.
