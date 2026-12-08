@@ -1,3 +1,13 @@
+## 2026-12-08 — Install-time stable-diffusion.cpp activation; manual Desktop panel retired (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Desktop Managed Runtime Activation panel and its manual Activate/Roll back controls have been removed. The Backend's generic activation API/controller remains available for existing signed-manifest Runtime lifecycles; this UI removal does not silently broaden that controller's trust profile.
+
+The stable-diffusion.cpp direct-upstream installer now owns its narrow activation lifecycle: after official-release acquisition and archive/provenance validation, it executes the staged `sd-cli --help` through the existing bounded `RuntimeProbeRunner` (shell-free, explicit minimal environment, 10-second timeout and bounded stdout/stderr), verifies the Wan CLI option surface used by the adapter, then registers and activates the exact release with the Registry's atomic `set_active` transaction. A probe failure publishes neither a registry record nor an active-state change. A successful activation persists in the Managed Runtime Registry and is reflected by the Bundled Inference Engines card using the exact record's `active` field.
+
+This probe proves that the binary starts and advertises the required CLI options; it is not a model-load test or real video-generation smoke. The local SHA-256 binds downloaded bytes to the acquisition record. When GitHub supplies a publisher digest it is compared; when absent, publisher authentication remains unverified. Local Backend/Flutter tests, formatters, analyzer, macOS Debug launch and real Wan generation remain pending.
+
+---
+
 ## 2026-12-08 — Runtime Activation visibility and fail-closed eligibility
 
 The Desktop always renders the Managed Runtime Activation panel when entering System & Inference Engines, including when the activation-status endpoint is unavailable. Installed inventory remains visible independently. Each installed runtime row shows an Activate control, but it is enabled only when the Backend status response includes the exact same runtime_id/version pair in its activation profile. Missing controller/startup recovery and runtimes outside the configured profile are shown as explicit disabled reasons; the UI never treats registry inventory as activation authorization.
