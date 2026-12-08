@@ -3602,6 +3602,16 @@ class _AgentShellState extends State<AgentShell> {
                       selectedProviderIds: selectedChatProviderIds,
                       onRefreshProviders: loadChatProviders,
                       onRefreshImageModels: _loadImageModels,
+                      onRefreshVideoProviders: _loadVideoProviders,
+                      videoProviders: _videoProviders,
+                      selectedVideoProviderId: _selectedVideoProviderId,
+                      onVideoProviderChanged: (id) {
+                        if (!taskRunning) setState(() => _selectedVideoProviderId = id);
+                      },
+                      videoMode: _videoMode,
+                      onVideoModeChanged: (enabled) {
+                        if (!taskRunning) setState(() => _videoMode = enabled);
+                      },
                       selectedProviderByTask: selectedChatProviderByTask,
                       onSelectedProviderByTaskChanged: (selections) {
                         if (!taskRunning) {
@@ -3696,6 +3706,12 @@ class AgentHome extends StatelessWidget {
   final Map<String, String> selectedProviderByTask;
   final Future<List<Map<String, dynamic>>> Function()? onRefreshProviders;
   final Future<List<Map<String, dynamic>>> Function()? onRefreshImageModels;
+  final Future<List<Map<String, dynamic>>> Function()? onRefreshVideoProviders;
+  final List<Map<String, dynamic>> videoProviders;
+  final String? selectedVideoProviderId;
+  final ValueChanged<String?>? onVideoProviderChanged;
+  final bool videoMode;
+  final ValueChanged<bool>? onVideoModeChanged;
   final ValueChanged<Map<String, String>>? onSelectedProviderByTaskChanged;
   final bool providersLoading;
   final bool conversationStarted;
@@ -3751,6 +3767,12 @@ class AgentHome extends StatelessWidget {
     this.selectedProviderByTask = const <String, String>{},
     this.onRefreshProviders,
     this.onRefreshImageModels,
+    this.onRefreshVideoProviders,
+    this.videoProviders = const [],
+    this.selectedVideoProviderId,
+    this.onVideoProviderChanged,
+    this.videoMode = false,
+    this.onVideoModeChanged,
     this.onSelectedProviderByTaskChanged,
     required this.providersLoading,
     required this.computerUseEnabled,
