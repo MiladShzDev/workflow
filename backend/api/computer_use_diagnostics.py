@@ -1,11 +1,18 @@
 """Local Desktop-only diagnostic routes; never enter the Computer Use Action lifecycle."""
 import asyncio
 import logging
+
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from starlette.concurrency import run_in_threadpool
-from agent.computer_use.installed_application_catalog import refresh_installed_application_catalog
-from agent.computer_use.running_application_diagnostic_service import RunningApplicationDiagnosticError, RunningApplicationDiagnosticService
+
+from agent.computer_use.installed_application_catalog import (
+    refresh_installed_application_catalog,
+)
+from agent.computer_use.running_application_diagnostic_service import (
+    RunningApplicationDiagnosticError,
+    RunningApplicationDiagnosticService,
+)
 from api.local_client_auth import require_local_desktop_client
 from core.agent_container import container
 
