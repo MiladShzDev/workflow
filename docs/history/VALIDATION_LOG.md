@@ -18,6 +18,8 @@ flutter test test/computer_use_running_application_diagnostic_service_test.dart
 flutter analyze lib/main.dart lib/services/computer_use_running_application_diagnostic_service.dart lib/screens/settings_hub_screen.dart
 ```
 
+**Verified source revision:** main HEAD `c0cd2a373f4310ba503de5e6dd99fdca90fa281b`. Final source/test blob SHAs were re-fetched at this revision: installed catalog `8e3f47eb8e795bca51c4fcbdb5ff61898849e3ee`; application resolver `2af5e9ed81ce60f3e3920018dba8d8e228cfa3da`; macOS adapter `15d08651511c81e51e021f5c0e728094eeb2ddbe`; catalog API `2d89548939f4349d1a07abd18f0dd4ae7d160860`; Backend catalog tests `b34c30096afb29283f7140db708f6509408b270a`; Desktop startup integration `5190390033b81b5e132b6d43d30b1034447585d6`.
+
 **Result:** Not run in the developer-local environment during this source-editing session. No PASS is claimed. Verify one Desktop launch schedules refresh, inspect Backend's safe completion log, then run Computer Use against an installed app not in the previous static allowlist and confirm bundle-ID launch/independent verification. Also confirm the removed Settings tile is absent.
 
 ---
