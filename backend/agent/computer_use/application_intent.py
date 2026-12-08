@@ -227,10 +227,15 @@ _CANONICAL_APPLICATION_IDS = {
 }
 
 def application_id_for_name(value: str) -> str | None:
-    """Resolve only one exact, Backend-known application name to its bundle ID."""
+    """Resolve one exact, unambiguous application name to its bundle ID."""
     normalized = _normalize_name(value)
     if normalized is None:
         return None
+    key = _catalog_key(normalized)
+    if key is not None:
+        with _CATALOG_LOCK:
+            if key in _INSTALLED_APPLICATION_NAMES:
+                return _INSTALLED_APPLICATION_NAMES[key]
     canonical_ids = {
         application_id.casefold(): application_id
         for application_id in _CANONICAL_APPLICATION_IDS.values()
@@ -242,13 +247,7 @@ def application_id_for_name(value: str) -> str | None:
         for application_id, name in _BUNDLE_TO_NAME.items()
         if name == normalized
     ]
-    if len(matches) == 1:
-        return _CANONICAL_APPLICATION_IDS[matches[0]]
-    key = _catalog_key(normalized)
-    if key is None:
-        return None
-    with _CATALOG_LOCK:
-        return _INSTALLED_APPLICATION_NAMES.get(key)
+    return _CANONICAL_APPLICATION_IDS[matches[0]] if len(matches) == 1 else None
 
 
 def requested_task_postcondition(task: str) -> dict[str, str] | None:
