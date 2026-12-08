@@ -1,5 +1,9 @@
 # Video Generation Runtime and Chat Contract
 
+## 2026-12-08 — stable-diffusion.cpp Wan 2.2 TI2V driver (SOURCE + FAKE-CLI TESTS; NOT REGISTERED)
+
+`StableDiffusionCppVideoAdapter` adds a fixed-argument text-to-video driver with separate diffusion GGUF, VAE and umt5-xxl text encoder files and AVI output. It is not registered or reachable from any API. No real `sd-cli` or model run has been performed. Model component acquisition, activation/readiness, Provider selection, video asset storage and Chat delivery remain open.
+
 ## 2026-12-07 — stable-diffusion.cpp managed macOS release installation (INSTALLATION IMPLEMENTED; INFERENCE ADAPTER NOT IMPLEMENTED)
 
 The stable-diffusion.cpp Runtime card now supports a source-specific official GitHub Release installation on macOS arm64 CPU. The package installer requires a validated sd-cli arm64 executable and registers an inactive Runtime. The upstream prebuilt macOS package omits the stable-diffusion.cpp SD_METAL option, although GGML may include its generic Metal backend by default on Apple. Metal execution remains unverified, so the Runtime is conservatively registered with a CPU target. This closes only the engine-package acquisition/installation slice. The stable-diffusion.cpp inference adapter, typed video-generation request/response, exact model-component readiness, activation/health and end-to-end video Chat delivery remain unimplemented and fail closed. Model weights and required Wan components remain separate model artifacts; engine installation does not download them.

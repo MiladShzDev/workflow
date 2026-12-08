@@ -1,0 +1,233 @@
+"""Offline Wan 2.2 TI2V text-to-video through a managed stable-diffusion.cpp CLI.
+
+The argument list is fixed by this driver. Callers supply three verified local
+model files and bounded numeric options; no shell, extra flags, remote model
+identifiers or downloads are accepted.
+"""
+from __future__ import annotations
+
+import asyncio
+import os
+import signal
+import stat
+import tempfile
+from pathlib import Path
+from typing import Any
+
+from agent.inference.runtime_inference_adapters import (
+    RuntimeInferenceError,
+    RuntimeInferenceFailureCode,
+    RuntimeInferenceHostTarget,
+)
+
+
+class StableDiffusionCppVideoError(RuntimeInferenceError):
+    """Stable failure raised by the stable-diffusion.cpp video driver."""
+
+
+def _fail(code: RuntimeInferenceFailureCode) -> StableDiffusionCppVideoError:
+    return StableDiffusionCppVideoError(code)
+
+
+class StableDiffusionCppVideoAdapter:
+    """Text-to-video driver; one generation at a time per instance."""
+
+    runtime_id = "stable-diffusion.cpp"
+    source_repository = "leejet/stable-diffusion.cpp"
+    supported_formats = ("gguf",)
+    supported_tasks = ("video_generation",)
+    supported_host_targets = (
+        RuntimeInferenceHostTarget("darwin", "arm64", "macos-arm64", "cpu"),
+    )
+
+    MAX_PROMPT_CHARS = 4_000
+    MAX_OUTPUT_BYTES = 256 * 1024 * 1024
+    # CPU video generation can take hours.
+    MAX_TIMEOUT_SECONDS = 6 * 60 * 60
+
+    def __init__(self) -> None:
+        self._lock = asyncio.Lock()
+
+    @staticmethod
+    def _validate_weights(path: Path, suffixes: tuple[str, ...]) -> Path:
+        unavailable = RuntimeInferenceFailureCode.MODEL_UNAVAILABLE
+        if (
+            not isinstance(path, Path)
+            or path.is_symlink()
+            or path.suffix.lower() not in suffixes
+        ):
+            raise _fail(unavailable)
+        try:
+            resolved = path.resolve(strict=True)
+            if not resolved.is_file() or resolved.stat().st_size < 16:
+                raise _fail(unavailable)
+            if resolved.suffix.lower() == ".gguf":
+                with resolved.open("rb") as stream:
+                    if stream.read(4) != b"GGUF":
+                        raise _fail(unavailable)
+        except OSError as exc:
+            raise _fail(unavailable) from exc
+        return resolved
+
+    @classmethod
+    def _validate_options(cls, prompt: str, options: dict[str, Any]) -> dict[str, Any]:
+        invalid = RuntimeInferenceFailureCode.RESPONSE_INVALID
+        defaults: dict[str, Any] = {
+            "width": 480, "height": 832, "num_frames": 33,
+            "steps": 20, "cfg_scale": 6.0, "fps": 16, "seed": 42,
+        }
+        if (
+            not isinstance(prompt, str)
+            or not prompt.strip()
+            or "\x00" in prompt
+            or len(prompt) > cls.MAX_PROMPT_CHARS
+            or not isinstance(options, dict)
+            or set(options) - set(defaults)
+        ):
+            raise _fail(invalid)
+        value = {**defaults, **options}
+        cfg = value["cfg_scale"]
+        integers = ("width", "height", "num_frames", "steps", "fps", "seed")
+        if (
+            any(type(value[name]) is not int for name in integers)
+            or any(
+                not 256 <= value[name] <= 1280 or value[name] % 32
+                for name in ("width", "height")
+            )
+            or not 5 <= value["num_frames"] <= 121
+            or (value["num_frames"] - 1) % 4
+            or not 1 <= value["steps"] <= 50
+            or not 1 <= value["fps"] <= 24
+            or not 0 <= value["seed"] <= 2**31 - 1
+            or type(cfg) not in (int, float)
+            or not 1.0 <= cfg <= 10.0
+        ):
+            raise _fail(invalid)
+        value["prompt"] = prompt.strip()
+        return value
+
+    async def generate(self, **_: Any) -> dict[str, Any]:
+        """Video-only driver: the generic text interface fails closed."""
+        raise _fail(RuntimeInferenceFailureCode.TASK_UNSUPPORTED)
+
+    @staticmethod
+    async def _stop(process: asyncio.subprocess.Process) -> None:
+        for signum in (signal.SIGTERM, signal.SIGKILL):
+            try:
+                os.killpg(process.pid, signum)
+            except ProcessLookupError:
+                break
+            try:
+                await asyncio.wait_for(process.wait(), timeout=5)
+                return
+            except TimeoutError:
+                continue
+        await process.wait()
+
+    def _read_video(self, output: Path) -> bytes:
+        invalid = RuntimeInferenceFailureCode.RESPONSE_INVALID
+        try:
+            info = output.lstat()
+            if (
+                not stat.S_ISREG(info.st_mode)
+                or not 16 <= info.st_size <= self.MAX_OUTPUT_BYTES
+            ):
+                raise _fail(invalid)
+            data = output.read_bytes()
+        except OSError as exc:
+            raise _fail(invalid) from exc
+        if data[:4] != b"RIFF" or data[8:12] != b"AVI ":
+            raise _fail(invalid)
+        return data
+
+    async def generate_video(
+        self,
+        *,
+        executable: Path,
+        diffusion_model: Path,
+        vae: Path,
+        text_encoder: Path,
+        prompt: str,
+        options: dict[str, Any] | None = None,
+        timeout_seconds: int = MAX_TIMEOUT_SECONDS,
+    ) -> dict[str, Any]:
+        """Generate one AVI video; the caller owns asset storage."""
+        if (
+            not isinstance(executable, Path)
+            or executable.is_symlink()
+            or not executable.is_file()
+            or not os.access(executable, os.X_OK)
+            or type(timeout_seconds) is not int
+            or not 1 <= timeout_seconds <= self.MAX_TIMEOUT_SECONDS
+        ):
+            raise _fail(RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE)
+        model = self._validate_weights(diffusion_model, (".gguf",))
+        vae_path = self._validate_weights(vae, (".safetensors", ".gguf"))
+        encoder = self._validate_weights(text_encoder, (".safetensors", ".gguf"))
+        request = self._validate_options(prompt, {} if options is None else options)
+
+        async with self._lock:
+            with tempfile.TemporaryDirectory(prefix="myagent-sdcpp-video-") as temp:
+                output = Path(temp) / "generated.avi"
+                library_path = str(executable.parent)
+                env = {
+                    "HOME": temp,
+                    "TMPDIR": temp,
+                    "PATH": "/usr/bin:/bin",
+                    "LANG": "en_US.UTF-8",
+                    "DYLD_LIBRARY_PATH": library_path,
+                    "LD_LIBRARY_PATH": library_path,
+                }
+                arguments = [
+                    str(executable),
+                    "-M", "vid_gen",
+                    "--diffusion-model", str(model),
+                    "--vae", str(vae_path),
+                    "--t5xxl", str(encoder),
+                    "-p", request["prompt"],
+                    "-W", str(request["width"]),
+                    "-H", str(request["height"]),
+                    "--video-frames", str(request["num_frames"]),
+                    "--steps", str(request["steps"]),
+                    "--cfg-scale", str(float(request["cfg_scale"])),
+                    "--sampling-method", "euler",
+                    "--flow-shift", "3.0",
+                    "--fps", str(request["fps"]),
+                    "--seed", str(request["seed"]),
+                    "--diffusion-fa",
+                    "--offload-to-cpu",
+                    "-o", str(output),
+                ]
+                try:
+                    process = await asyncio.create_subprocess_exec(
+                        *arguments,
+                        stdin=asyncio.subprocess.DEVNULL,
+                        stdout=asyncio.subprocess.DEVNULL,
+                        stderr=asyncio.subprocess.DEVNULL,
+                        cwd=temp,
+                        env=env,
+                        start_new_session=True,
+                    )
+                except OSError as exc:
+                    raise _fail(RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE) from exc
+                try:
+                    await asyncio.wait_for(process.wait(), timeout=timeout_seconds)
+                except TimeoutError as exc:
+                    await self._stop(process)
+                    raise _fail(RuntimeInferenceFailureCode.DEADLINE_EXCEEDED) from exc
+                except asyncio.CancelledError:
+                    await self._stop(process)
+                    raise
+                if process.returncode != 0:
+                    raise _fail(RuntimeInferenceFailureCode.EXECUTION_FAILED)
+                video = self._read_video(output)
+                return {
+                    "media_type": "video/x-msvideo",
+                    "extension": ".avi",
+                    "width": request["width"],
+                    "height": request["height"],
+                    "duration_seconds": request["num_frames"] / request["fps"],
+                    "fps": request["fps"],
+                    "frame_count": request["num_frames"],
+                    "bytes": video,
+                }
