@@ -1,4 +1,4 @@
-"""Install verified Runtime Manifest v2 packages without activating them."""
+"""Install verified managed Runtime packages with source-specific lifecycle policies."""
 from __future__ import annotations
 
 import hashlib
@@ -70,10 +70,12 @@ class RuntimeManifestV2Installer:
     """Download, verify, extract and atomically register a candidate dependency closure.
 
     Installation creates immutable version directories and publishes the complete
-    inactive inventory in one atomic registry write. It never changes active state,
-    writes an active pointer, invokes the Runtime entrypoint or performs activation
-    health/capability probes. Python wheelhouse packages use bounded offline pip and
-    metadata checks inside private staging before publication.
+    inventory through atomic registry transactions. Most installer strategies remain
+    inactive until their release-owned activation lifecycle is composed. The
+    stable-diffusion.cpp native-release strategy is an explicit exception: it runs a
+    bounded shell-free health and Wan-video capability probe before publication, then
+    atomically activates the exact probed version. Python wheelhouse packages use
+    bounded offline pip and metadata checks inside private staging before publication.
     """
 
     def __init__(
