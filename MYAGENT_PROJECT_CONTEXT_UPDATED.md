@@ -1,3 +1,7 @@
+## 2026-12-08 — Runtime Activation visibility and fail-closed eligibility (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Managed Runtime Activation is now always visible in System & Inference Engines. Installed Runtime inventory is shown independently from activation status; Activate is enabled only for an exact identity reported by the trusted Backend activation profile. Missing controller/startup recovery and unsupported runtime profiles are displayed as disabled states. stable-diffusion.cpp remains outside the currently supported activation profile and requires a trusted exact-artifact candidate/probe policy before it can be activated. No activation or inference readiness is claimed. Widget regression tests are added; local Flutter validation remains pending. See docs/protocols/RUNTIME_ACTIVATION_ROLLBACK_CONTRACT.md.
+
 ## 2026-12-08 — Chat video Computer Use guard syntax correction (LOCAL REVALIDATION PENDING)
 
 A developer-local Flutter test/analyzer run exposed a missing closing delimiter in the Computer Use guard for selected Video Generation models. The `SnackBar` invocation is now closed before the early return. Source commit: `b81083fdaa72c210472ede8954501e62d978ea6e`. The supplied run failed on the pre-fix revision; rerunning the focused Flutter tests and analyzer on the corrected `main` revision remains pending. See docs/history/VALIDATION_LOG.md.
