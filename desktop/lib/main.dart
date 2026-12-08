@@ -2430,7 +2430,7 @@ class _AgentShellState extends State<AgentShell> {
       }
     } catch (error) {
       final cancelled = abortTrigger.isCompleted;
-      final diagnostic = error.toString().replaceAll(RegExp(r'\\s+'), ' ').trim();
+      final diagnostic = error.toString().replaceAll(RegExp(r'\s+'), ' ').trim();
       final safeDiagnostic = diagnostic.length > 240
           ? diagnostic.substring(0, 240)
           : diagnostic;
@@ -4380,7 +4380,7 @@ class AgentHome extends StatelessWidget {
                     onRetry: onRetryConversation,
                     isAssistantLoading: taskRunning,
                     isImageGenerationLoading: taskRunning &&
-                        (activeImageGenerationRequestId?.startsWith('local-image-') ?? false),
+                        ((activeImageGenerationRequestId?.startsWith('local-image-') ?? false) || (activeImageGenerationRequestId?.startsWith('local-video-') ?? false)),
                     imageGenerationRequestId: activeImageGenerationRequestId,
                     imageGenerationProgress: imageProgressLabel,
                     imageGenerationProgressPercent: imageProgressPercent,
