@@ -95,7 +95,7 @@ class RuntimeActivationApiTests(unittest.TestCase):
                 package_directory="llama.cpp-cli/b12846",
                 entrypoint="bin/llama-cli",
                 installed_at="2026-11-29T10:00:00+00:00",
-                active=False,
+                active=True,
                 source_kind="direct_upstream_release",
                 upstream_source="https://github.com/ggml-org/llama.cpp",
                 release_repository="ggml-org/llama.cpp",
@@ -129,7 +129,7 @@ class RuntimeActivationApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json(), {
             "installed_runtimes": [
-                {"runtime_id": "llama.cpp-cli", "version": "b12846"}
+                {"runtime_id": "llama.cpp-cli", "version": "b12846", "active": True}
             ]
         })
 
