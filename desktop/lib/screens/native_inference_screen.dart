@@ -2644,7 +2644,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   crossAxisCount: columns,
                   crossAxisSpacing: 20,
                   mainAxisSpacing: 20,
-                  mainAxisExtent: 380,
+                  mainAxisExtent: dependencyInfoBuilder == null ? 326 : 380,
                 ),
                 itemBuilder: (context, index) {
                   final model = visibleModels[index];
