@@ -1,3 +1,6 @@
+## 2026-12-08 — Final Hugging Face package completion corrections
+
+The final Local AI Setup source patch on main includes bounded Desktop completion actions, retained verified files during package extension, pinned authenticated metadata for gated repositories, and distinct authentication/access-denied error handling. The Desktop screen was restored from its exact pre-change blob before reapplying the feature patch. Final source commits: 180d6e9d19584470b80253c1c347e6252c94c766, 7d69563d4ac4a9ccf96a9bca4858283f1f47a964, e64e1fea413863ce955aa819c6221a0536d813d6, 43be53db0b4d1740c6c948c9d5692621ede0e562. Local Backend/Flutter validation remains pending.
 ## 2026-12-08 — Complete Hugging Face model package downloads
 
 Source implementation and regression tests committed to main in fe9a1b4d03bac2957613d7dbf7d0edd3368fe073 and 31b6b7afd9dd27365a2456610b53abe5993c13ae. Discovery model-package downloads now require the complete pinned repository file inventory; legacy Hugging Face downloaded packages expose **Complete Download**, extend verified subset manifests, retain verified files, and publish package_complete: true only after successful package completion. Whisper remains a deliberate single-artifact selection. Local Backend/Flutter validation is pending; no PASS is recorded.

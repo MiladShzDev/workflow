@@ -4276,3 +4276,13 @@ flutter analyze lib/services/native_inference_service.dart lib/screens/native_in
 ```
 
 After updating the app locally, verify Discovery Models downloads the full pinned file set, then use **Complete Download** on a legacy Hugging Face model card and confirm the existing weights are retained while missing configuration/tokenizer files are added.
+
+
+## 2026-12-08 — Final package completion source corrections (LOCAL VALIDATION PENDING)
+
+Final source corrections:
+- Desktop screen restored from its exact pre-change blob and completion action kept limited to managed Hugging Face package cards: 180d6e9d19584470b80253c1c347e6252c94c766.
+- Stored Hugging Face token applied to pinned model metadata, with a regression test: 7d69563d4ac4a9ccf96a9bca4858283f1f47a964.
+- Completion error visibility and gated metadata status mapping: e64e1fea413863ce955aa819c6221a0536d813d6, 43be53db0b4d1740c6c948c9d5692621ede0e562.
+
+No local test, formatter, analyzer, or app smoke test has been executed in this environment. Validation status remains pending; no PASS is claimed.

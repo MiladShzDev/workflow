@@ -449,3 +449,10 @@ For Discovery model-package downloads, the client must submit the complete model
 The verified completion marker contains package_complete: true. Legacy markers without this field are treated as requiring completion. Completion may extend an existing package only when the old manifest's file entries are an exact subset of the newly reviewed pinned inventory. Existing files are digest-verified and retained; missing files are downloaded and verified; the completion marker is atomically updated after the package operation succeeds. This flag describes completion of the reviewed repository file set, not model loading, runtime compatibility, readiness, or generation enablement.
 
 Source implementation: fe9a1b4d03bac2957613d7dbf7d0edd3368fe073 and 31b6b7afd9dd27365a2456610b53abe5993c13ae. Local validation pending.
+
+
+### Gated repository metadata
+
+Pinned repository detail requests may use the locally stored Hugging Face credential. The token is sent only as an Authorization bearer header to the fixed Hugging Face metadata API and is not returned in catalog responses. HTTP 401 and 403 are mapped to authentication-required and access-denied codes respectively; other catalog failures remain unavailable errors. Package file review reuses the bounded metadata response within one request rather than issuing one full metadata fetch per file.
+
+Source correction commits: 7d69563d4ac4a9ccf96a9bca4858283f1f47a964 and 43be53db0b4d1740c6c948c9d5692621ede0e562. Local validation pending.

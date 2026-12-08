@@ -6056,3 +6056,13 @@ Source commit: `3ca8b59cb230687f280453c154ce2c02a0031e2f`. Local formatter, focu
 - Added Backend regression coverage for weight-only request rejection and verified subset-manifest completion. Hugging Face metadata review now reuses the bounded pinned metadata response within a package request instead of fetching the full repository listing once per file.
 
 Source and test commit: fe9a1b4d03bac2957613d7dbf7d0edd3368fe073 and 31b6b7afd9dd27365a2456610b53abe5993c13ae. Local validation remains pending.
+
+
+### Follow-up corrections — 2026-12-08
+
+- Rebuilt the Desktop screen patch from the exact original blob to preserve the existing screen and keep the completion action bounded to managed Hugging Face packages.
+- Kept completion-task and pinned-detail failures visible in Downloaded Models.
+- Enabled credential-backed metadata review for gated Hugging Face repositories and mapped 401/403 responses to actionable authentication/access-denied codes.
+- Added a regression test that verifies the stored token is passed as a bearer header to the pinned model metadata request.
+
+Final source correction commits: 180d6e9d19584470b80253c1c347e6252c94c766, 7d69563d4ac4a9ccf96a9bca4858283f1f47a964, e64e1fea413863ce955aa819c6221a0536d813d6, 43be53db0b4d1740c6c948c9d5692621ede0e562. Local validation remains pending.

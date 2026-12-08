@@ -1305,3 +1305,10 @@ Discovery Models now submits the complete pinned Hugging Face repository file in
 Downloaded model inventory exposes package_complete from the verified package marker. Older package markers without that flag show **Complete Download** on Hugging Face-backed model cards. The action retrieves detail at the model's existing immutable revision and submits the full package. The downloader accepts an older verified manifest only when its files are an exact subset of the new inventory, revalidates existing files, downloads missing files, and atomically replaces the completion marker with package_complete: true. Generation/readiness remains unchanged.
 
 Source implementation and regression tests: fe9a1b4d03bac2957613d7dbf7d0edd3368fe073 and 31b6b7afd9dd27365a2456610b53abe5993c13ae. Local Backend/Flutter validation is pending.
+
+
+### Follow-up source corrections — 2026-12-08
+
+The final Desktop implementation was restored from the exact pre-change source blob and then re-applied as a bounded patch; the final file is not duplicated. Completion errors, including pinned metadata and task-status failures, are surfaced in Downloaded Models. Managed Hugging Face package cards only expose the action when they have an eligible source identity; unrelated local, Ollama, image-generation and projector cards are excluded.
+
+Pinned metadata requests use the stored Hugging Face credential for gated repositories and return distinct authentication/access-denied codes. Source corrections: 180d6e9d19584470b80253c1c347e6252c94c766, 7d69563d4ac4a9ccf96a9bca4858283f1f47a964, e64e1fea413863ce955aa819c6221a0536d813d6, 43be53db0b4d1740c6c948c9d5692621ede0e562. Local validation remains pending.
