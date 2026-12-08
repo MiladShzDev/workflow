@@ -1,15 +1,24 @@
-"""Local-only registration of video-generation Providers.
-
-Registration does not execute a model; video generation from Chat is a
-separate, not yet implemented slice.
-"""
+"""Local-only Video Provider registration and Chat generation API."""
 from __future__ import annotations
 
+import asyncio
 import logging
+import os
+import sys
+from pathlib import Path
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr
 
+from agent.inference.chat_video_asset_manager import (
+    ChatVideoAssetError,
+    ChatVideoAssetManager,
+)
+from agent.inference.stable_diffusion_cpp_video_adapter import (
+    StableDiffusionCppVideoAdapter,
+    StableDiffusionCppVideoError,
+)
+from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.hugging_face_download_tasks import (
     HuggingFaceDownloadTaskManager,
 )
@@ -60,6 +69,23 @@ class EnableVideoProviderPayload(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     enabled: StrictBool
+
+
+class GenerateVideoPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    provider_id: StrictStr
+    model_id: StrictStr
+    prompt: StrictStr
+    request_id: StrictStr
+    conversation_id: StrictStr
+    width: int = 480
+    height: int = 832
+    num_frames: int = 33
+    steps: int = 20
+    cfg_scale: float = 6.0
+    fps: int = 16
+    seed: int = 42
 
 
 def _error(status: int, code: str, message: str) -> HTTPException:
@@ -293,6 +319,153 @@ async def cancel_model_dependency_download(task_id: str, request: Request):
     if task is None:
         raise _error(404, "DEPENDENCY_DOWNLOAD_NOT_FOUND", "Dependency download not found.")
     return {"download": task, "generation_enabled": False, "model_loaded": False}
+
+
+def _video_assets(request: Request) -> ChatVideoAssetManager:
+    manager = getattr(request.app.state, "chat_video_asset_manager", None)
+    if not isinstance(manager, ChatVideoAssetManager):
+        manager = ChatVideoAssetManager()
+        request.app.state.chat_video_asset_manager = manager
+    return manager
+
+
+def _safe_runtime_executable(storage: ManagedInferenceStorage) -> Path:
+    try:
+        records = ManagedRuntimeRegistry(storage.app_state_root).list()
+    except ManagedRuntimeRegistryError as exc:
+        raise _error(503, "RUNTIME_REGISTRY_UNAVAILABLE", "The managed Runtime registry is unavailable.") from exc
+    target = PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
+    record = next((
+        item for item in records
+        if item.runtime_id == RUNTIME_ID and item.active and item.target == target
+    ), None)
+    if record is None:
+        raise _error(409, "VIDEO_RUNTIME_NOT_ACTIVE", "Activate the compatible stable-diffusion.cpp Runtime first.")
+    relative = f"{record.package_directory}/{record.entrypoint}"
+    if (
+        not relative or relative.startswith("/") or "\\" in relative
+        or any(part in {"", ".", ".."} for part in relative.split("/"))
+    ):
+        raise _error(409, "VIDEO_RUNTIME_PATH_INVALID", "The managed video Runtime entrypoint is invalid.")
+    candidate = storage.runtime_root.joinpath(*relative.split("/"))
+    cursor = storage.runtime_root
+    for part in relative.split("/"):
+        cursor = cursor / part
+        if cursor.is_symlink():
+            raise _error(409, "VIDEO_RUNTIME_PATH_INVALID", "The managed video Runtime entrypoint is unsafe.")
+    try:
+        resolved = candidate.resolve(strict=True)
+        root = storage.runtime_root.resolve(strict=True)
+        if not resolved.is_relative_to(root) or not resolved.is_file() or not os.access(resolved, os.X_OK):
+            raise OSError("runtime_entrypoint_invalid")
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise _error(409, "VIDEO_RUNTIME_UNAVAILABLE", "The managed video Runtime executable is unavailable.") from exc
+    return resolved
+
+
+@router.post("/generate")
+async def generate_video(payload: GenerateVideoPayload, request: Request):
+    if any(
+        not value.strip() or len(value) > 128
+        for value in (payload.provider_id, payload.model_id, payload.request_id, payload.conversation_id)
+    ):
+        raise _error(422, "INVALID_VIDEO_GENERATION_REQUEST", "The video generation request is invalid.")
+    if not payload.prompt.strip() or len(payload.prompt) > StableDiffusionCppVideoAdapter.MAX_PROMPT_CHARS:
+        raise _error(422, "INVALID_VIDEO_GENERATION_PROMPT", "The prompt is empty or too long.")
+    provider = next((
+        item for item in _store(_storage()).list()
+        if item["provider_id"] == payload.provider_id
+        and item["model_id"] == payload.model_id
+        and item["enabled"] is True
+    ), None)
+    if provider is None:
+        raise _error(409, "VIDEO_PROVIDER_NOT_ENABLED", "Select an enabled exact Video Provider in Chat.")
+    if not is_supported_video_model(payload.model_id):
+        raise _error(409, "VIDEO_MODEL_UNSUPPORTED", "This model is not supported by the local video driver.")
+    storage = _storage()
+    model = next((item for item in await _inventory_models() if item.get("model_id") == payload.model_id), None)
+    if not isinstance(model, dict) or not isinstance(model.get("path"), str):
+        raise _error(409, "VIDEO_MODEL_UNAVAILABLE", "The selected local video model is not available.")
+    model_path = Path(model["path"])
+    try:
+        if model_path.is_symlink():
+            raise OSError("model_symlink")
+        resolved_model = model_path.resolve(strict=True)
+        if resolved_model.parent != storage.model_root.resolve(strict=True) or not resolved_model.is_file():
+            raise OSError("model_path_invalid")
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise _error(409, "VIDEO_MODEL_UNAVAILABLE", "The selected local video model is unavailable.") from exc
+    components = find_components(storage.model_root)
+    vae, encoder = components.get("vae"), components.get("text_encoder")
+    if vae is None or encoder is None:
+        raise _error(409, "VIDEO_COMPONENTS_MISSING", "Download the required Wan 2.2 VAE and UMT5 components first.")
+    executable = _safe_runtime_executable(storage)
+    adapter = getattr(request.app.state, "stable_diffusion_cpp_video_adapter", None)
+    if not isinstance(adapter, StableDiffusionCppVideoAdapter):
+        adapter = StableDiffusionCppVideoAdapter()
+        request.app.state.stable_diffusion_cpp_video_adapter = adapter
+    options = {
+        "width": payload.width, "height": payload.height,
+        "num_frames": payload.num_frames, "steps": payload.steps,
+        "cfg_scale": payload.cfg_scale, "fps": payload.fps, "seed": payload.seed,
+    }
+    task = asyncio.create_task(adapter.generate_video(
+        executable=executable,
+        diffusion_model=resolved_model,
+        vae=vae,
+        text_encoder=encoder,
+        prompt=payload.prompt,
+        options=options,
+    ))
+    try:
+        while not task.done():
+            if await request.is_disconnected():
+                task.cancel()
+                try:
+                    await task
+                except asyncio.CancelledError:
+                    pass
+                raise _error(499, "VIDEO_GENERATION_CANCELLED", "Video generation was cancelled.")
+            await asyncio.sleep(0.5)
+        result = await task
+    except StableDiffusionCppVideoError as exc:
+        raise _error(500, str(exc), "Local video generation failed.") from exc
+    except asyncio.CancelledError:
+        task.cancel()
+        raise
+    try:
+        asset = _video_assets(request).create_transient(
+            result["bytes"], result["media_type"],
+            request_id=payload.request_id, conversation_id=payload.conversation_id,
+            model_id=payload.model_id, duration_seconds=result["duration_seconds"],
+            width=result["width"], height=result["height"], fps=result["fps"],
+            frame_count=result["frame_count"],
+        )
+    except ChatVideoAssetError as exc:
+        raise _error(413, str(exc).upper(), "The generated video could not be retained in Chat.") from exc
+    return {
+        "status": "completed", "asset": asset, "saved": False,
+        "provider_id": payload.provider_id, "model_id": payload.model_id,
+        "generation_enabled": True, "model_loaded": False,
+    }
+
+
+@router.get("/assets/{asset_id}")
+def get_video_asset(
+    asset_id: str, request: Request,
+    request_id: str = Query(..., min_length=1, max_length=128),
+    conversation_id: str = Query(..., min_length=1, max_length=128),
+):
+    try:
+        data, media_type = _video_assets(request).get_bytes(
+            asset_id, request_id=request_id, conversation_id=conversation_id,
+        )
+    except ChatVideoAssetError as exc:
+        raise _error(404, "VIDEO_ASSET_NOT_FOUND", "The requested Chat video asset was not found.") from exc
+    return Response(
+        content=data, media_type=media_type,
+        headers={"Cache-Control": "no-store", "Content-Disposition": 'inline; filename="myagent-generated-video.avi"'},
+    )
 
 
 @router.get("/providers")
