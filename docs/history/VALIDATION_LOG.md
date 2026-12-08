@@ -1,3 +1,52 @@
+## 2026-12-08 — Runtime install/activation regression report and source correction (LOCAL REVALIDATION PENDING)
+
+**Developer-reported initial local run** (macOS, CPython 3.14 virtual environment; commands executed from `backend/`). The attempted `cd backend` returned `No such file or directory` because the shell was already in that directory; the following commands did execute.
+
+Command:
+```bash
+python -m unittest \
+  tests.test_runtime_manifest_v2_installer \
+  tests.test_runtime_registry \
+  tests.test_runtime_activation_api
+```
+
+Result: **81 tests, 3 failures and 2 errors**. Findings:
+- A misplaced probe assertion referenced an undefined `probe` in the generic manifest installer test.
+- The OpenVINO wheelhouse path accidentally invoked the stable-diffusion.cpp probe using an undefined `entrypoint`, and its publication path incorrectly used the stable-diffusion.cpp auto-activation policy.
+- The stable-diffusion.cpp staged installer did not invoke the capability probe or atomically activate the probed record, so both negative probe tests failed to raise.
+- The llama.cpp test expected an active record despite the documented source-specific policy that leaves llama.cpp inactive pending its own activation probe/policy.
+
+Command:
+```bash
+ruff check \
+  agent/inference/runtime_manifest_v2_installer.py \
+  agent/inference/runtime_registry.py \
+  api/runtime_activation.py \
+  tests/test_runtime_manifest_v2_installer.py \
+  tests/test_runtime_registry.py \
+  tests/test_runtime_activation_api.py
+```
+
+Result: **9 Ruff findings**, including the undefined names above and import ordering. The reported output also included import-order findings in the runtime activation API and its tests.
+
+Command:
+```bash
+python -m compileall \
+  agent/inference/runtime_manifest_v2_installer.py \
+  agent/inference/runtime_registry.py \
+  api/runtime_activation.py
+```
+
+Result: no diagnostics were shown in the supplied terminal output; an explicit exit code was not included.
+
+**Source correction on `main`:** OpenVINO has been restored to its inactive registration lifecycle and no longer calls the stable-diffusion.cpp probe. Stable-diffusion.cpp now probes both newly staged and already-installed executables before activation; new records are published and activated atomically. Failed new-install probes prevent publication; failed re-probes deactivate an existing active record fail-closed. The misplaced generic-test assertions were moved into the stable-diffusion.cpp success test, and the llama.cpp expectation now matches its inactive policy. Ruff import ordering was corrected in the touched API/test files.
+
+**Source commits:** `2f0620927c2112486a97924a4106c70c7a385a0d`, `600c8e0a47c35b281e1a4a8dd5d5666b56b6d0db`, `418a5105f59835a8a5ec1a296bffc77217effbcd`, `90bb60c981855df60f164e47d6b0aeb187d8ce31`.
+
+**Status:** FIX COMMITTED; LOCAL REVALIDATION PENDING. Rerun the same unittest and Ruff commands against the latest `main`. Do not treat the initial 81-test run as a pass. Actual stable-diffusion.cpp/Wan model-load and generation smoke tests remain separate acceptance gates.
+
+---
+
 ## 2026-12-08 — stable-diffusion.cpp install-time activation batch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Source changes:** `RuntimeManifestV2Installer` probes the staged `sd-cli` using `RuntimeProbeRunner` with `shell=False`, explicit minimal environment, 10-second timeout and bounded stdout/stderr. It requires the Wan CLI options used by `StableDiffusionCppVideoAdapter`, then atomically registers and activates the exact release through `ManagedRuntimeRegistry.set_active`. Existing records are re-probed before activation. Probe failure prevents registry publication. Desktop manual activation panel/widget/tests were removed; engine-card Active status now reads the exact installed Registry record's `active` field. Regression tests were updated/added.
