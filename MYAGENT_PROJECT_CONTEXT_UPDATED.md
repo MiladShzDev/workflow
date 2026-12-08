@@ -8,7 +8,7 @@ The Desktop video result card now passes the `Uri` returned by `FilePicker.saveF
 
 ## 2026-12-08 — Chat Video Generation source slice
 
-VG-01 now has an initial source implementation for Wan 2.2 TI2V text-to-video from Chat: exact local Video Provider selection, active managed stable-diffusion.cpp Runtime dispatch, request/conversation-owned transient AVI assets, authenticated Desktop retrieval, explicit Composer Video mode and transcript-bound result card. The result card saves the AVI and opens it in the default OS player.
+VG-01 has a source implementation for Wan 2.2 TI2V text-to-video from Chat: exact local Video Provider selection, active managed stable-diffusion.cpp Runtime dispatch, request/conversation-owned transient AVI assets, authenticated Desktop retrieval and a transcript-bound result card. The result card saves the AVI and opens it in the default OS player. The initial explicit Composer Video mode was superseded on 2026-12-08 by the standard Chat → Add Model → Video generation specialty and selected-model chip.
 
 This slice is SOURCE IMPLEMENTED — LOCAL VALIDATION PENDING, not accepted. No model-backed generation or local tests have been run in this source-edit environment. Image-to-video, embedded playback and durable video asset lifecycle remain open. See docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md, docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md and docs/history/VALIDATION_LOG.md.
 
