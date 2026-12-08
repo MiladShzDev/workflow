@@ -4,11 +4,13 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../design_system/myagent_tokens.dart';
 import '../services/computer_use_operation_runner.dart';
 import '../services/answer_image_service.dart';
 import '../services/chat_image_asset_service.dart';
+import '../services/native_inference_service.dart';
 import '../services/computer_use_operation_service.dart';
 import 'rich_response_renderer.dart';
 
