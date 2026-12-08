@@ -59,6 +59,10 @@ void main() {
       findsNothing,
     );
     expect(
+      find.byKey(const ValueKey<String>('chat-video-generation-toggle')),
+      findsNothing,
+    );
+    expect(
       find.byKey(const ValueKey<String>('chat-image-generate')),
       findsNothing,
     );
