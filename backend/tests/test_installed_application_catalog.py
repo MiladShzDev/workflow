@@ -7,6 +7,7 @@ from agent.computer_use.application_intent import (
     application_id_for_name,
     proposal_matches_launch_intent,
     installed_application_catalog_size,
+    installed_application_name_is_ambiguous,
     replace_installed_application_catalog,
 )
 from agent.computer_use.installed_application_catalog import scan_installed_applications
@@ -86,6 +87,8 @@ class InstalledApplicationCatalogTests(unittest.TestCase):
 
         self.assertIsNone(application_id_for_name("Duplicate Name"))
         self.assertEqual(installed_application_catalog_size(), 2)
+        self.assertTrue(installed_application_name_is_ambiguous("Duplicate Name"))
+        self.assertFalse(installed_application_name_is_ambiguous("com.example.first"))
 
 
 if __name__ == "__main__":
