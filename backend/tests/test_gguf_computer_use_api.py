@@ -28,6 +28,7 @@ class GGUFComputerUseInferenceApiTests(unittest.TestCase):
             "messages": [{"role": "user", "content": "Open TextEdit"}],
             "response_format": {"type": "json_schema"},
             "request_id": "request-1",
+            "stream": False,
             "max_tokens": 128,
             "threads": 2,
             "gpu_layers": 0,
@@ -37,6 +38,20 @@ class GGUFComputerUseInferenceApiTests(unittest.TestCase):
 
     def test_rejects_unexpected_fields_before_runtime_verification(self):
         payload = {**self.payload, "executable_path": "/tmp/attacker-controlled"}
+        with patch("api.native_inference._verify_bundled_runtime") as verify:
+            response = self.client.post(
+                "/api/v1/native-inference/gguf/computer-use", json=payload
+            )
+
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "INVALID_GGUF_COMPUTER_USE_REQUEST",
+        )
+        verify.assert_not_called()
+
+    def test_rejects_streaming_requests_before_runtime_verification(self):
+        payload = {**self.payload, "stream": True}
         with patch("api.native_inference._verify_bundled_runtime") as verify:
             response = self.client.post(
                 "/api/v1/native-inference/gguf/computer-use", json=payload
