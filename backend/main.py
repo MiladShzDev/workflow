@@ -66,7 +66,6 @@ from api.video_generation import router as video_generation_router
 from api.workspace import router as workspace_router
 from core.agent_container import container
 
-
 logger = logging.getLogger(__name__)
 
 
