@@ -9,7 +9,7 @@
 **Developer-local commands required after pulling main:**
 ```bash
 cd /Users/milad/Documents/Develop/myagent/backend
-ruff check agent/computer_use/installed_application_catalog.py agent/computer_use/application_intent.py agent/computer_use/macos_adapter.py api/computer_use_diagnostics.py main.py tests/test_installed_application_catalog.py tests/test_computer_use_application_intent.py tests.test_computer_use_semantic_contract tests.test_computer_use_running_application_diagnostic tests.test_macos_computer_use_adapter
+ruff check agent/computer_use/installed_application_catalog.py agent/computer_use/application_intent.py agent/computer_use/macos_adapter.py api/computer_use_diagnostics.py main.py tests/test_installed_application_catalog.py tests/test_computer_use_application_intent.py tests/test_computer_use_semantic_contract.py tests/test_computer_use_running_application_diagnostic.py tests/test_macos_computer_use_adapter.py
 python -m unittest tests.test_installed_application_catalog tests.test_computer_use_application_intent tests.test_computer_use_semantic_contract tests.test_computer_use_running_application_diagnostic tests.test_macos_computer_use_adapter
 python -m compileall -q agent/computer_use/installed_application_catalog.py agent/computer_use/application_intent.py agent/computer_use/macos_adapter.py api/computer_use_diagnostics.py main.py
 cd ../desktop
