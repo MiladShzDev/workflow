@@ -35,7 +35,25 @@ _HF_RAW = "https://huggingface.co"
 
 
 class ModelDependencyResolutionError(RuntimeError):
-    pass
+    """A safe, stable reason for why verified dependency resolution failed."""
+
+    def __init__(self, reason_code: str) -> None:
+        self.reason_code = reason_code
+        super().__init__(reason_code)
+
+
+def _http_failure_code(status_code: int, operation: str) -> str:
+    if status_code in {401, 403}:
+        return f"{operation}_access_denied"
+    if status_code == 404:
+        return f"{operation}_not_found"
+    if status_code == 429:
+        return f"{operation}_rate_limited"
+    if 300 <= status_code < 400:
+        return f"{operation}_unexpected_redirect"
+    if status_code >= 500:
+        return f"{operation}_upstream_error"
+    return f"{operation}_http_error"
 
 
 async def _metadata(repo_id: str, revision: str | None = None):
@@ -47,7 +65,8 @@ async def _metadata(repo_id: str, revision: str | None = None):
             httpx.AsyncClient(timeout=20, trust_env=False, follow_redirects=False) as client,
             client.stream("GET", url, headers={"Accept": "application/json"}) as response,
         ):
-            response.raise_for_status()
+            if response.status_code != 200:
+                raise ModelDependencyResolutionError(_http_failure_code(response.status_code, "metadata"))
             body = bytearray()
             async for chunk in response.aiter_bytes():
                 body.extend(chunk)
@@ -56,8 +75,14 @@ async def _metadata(repo_id: str, revision: str | None = None):
         payload = json.loads(body)
     except ModelDependencyResolutionError:
         raise
-    except (httpx.HTTPError, ValueError) as exc:
-        raise ModelDependencyResolutionError("metadata_unavailable") from exc
+    except httpx.TimeoutException as exc:
+        raise ModelDependencyResolutionError("metadata_timeout") from exc
+    except httpx.NetworkError as exc:
+        raise ModelDependencyResolutionError("metadata_network_error") from exc
+    except httpx.HTTPError as exc:
+        raise ModelDependencyResolutionError("metadata_request_failed") from exc
+    except ValueError as exc:
+        raise ModelDependencyResolutionError("metadata_invalid_json") from exc
     if not isinstance(payload, dict) or not isinstance(payload.get("sha"), str) or not _SHA1.fullmatch(payload["sha"]):
         raise ModelDependencyResolutionError("metadata_invalid")
     if revision is not None and payload["sha"] != revision:
@@ -107,7 +132,8 @@ async def _manifest_dependencies(repo_id: str, revision: str):
                             raise ModelDependencyResolutionError("manifest_redirect_rejected")
                         url = next_url
                         continue
-                    response.raise_for_status()
+                    if response.status_code != 200:
+                        raise ModelDependencyResolutionError(_http_failure_code(response.status_code, "manifest"))
                     body = bytearray()
                     async for chunk in response.aiter_bytes():
                         body.extend(chunk)
@@ -119,8 +145,14 @@ async def _manifest_dependencies(repo_id: str, revision: str):
                 raise ModelDependencyResolutionError("manifest_too_many_redirects")
     except ModelDependencyResolutionError:
         raise
-    except (httpx.HTTPError, ValueError) as exc:
-        raise ModelDependencyResolutionError("manifest_unavailable") from exc
+    except httpx.TimeoutException as exc:
+        raise ModelDependencyResolutionError("manifest_timeout") from exc
+    except httpx.NetworkError as exc:
+        raise ModelDependencyResolutionError("manifest_network_error") from exc
+    except httpx.HTTPError as exc:
+        raise ModelDependencyResolutionError("manifest_request_failed") from exc
+    except ValueError as exc:
+        raise ModelDependencyResolutionError("manifest_invalid_json") from exc
     if not isinstance(data, dict) or data.get("schema_version") != 1 or not isinstance(data.get("dependencies"), list) or len(data["dependencies"]) > 64:
         raise ModelDependencyResolutionError("manifest_invalid")
     result = []
