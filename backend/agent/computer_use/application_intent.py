@@ -4,6 +4,7 @@ The model proposes an application name, but the registered Desktop request is th
 source of user intent. This module extracts only a narrow, explicit launch
 command from the latest User turn and compares it with the proposed target.
 """
+
 from __future__ import annotations
 
 import re
@@ -423,7 +424,7 @@ def requested_running_application_discovery(request_prompt: str) -> bool:
         return False
     if _GLOBAL_DISCOVERY_TARGET_ENGLISH.search(normalized) is not None:
         return False
-    if _GLOBAL_DISCOVERY_TARGET_PERSIAN.search(normalized) is not None:
+    if _GLOBAL_DISCOVERY_TARGET_PERSIAN.search(normalized) is not None:  # noqa: SIM103
         return False
     return True
 
