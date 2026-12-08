@@ -40,6 +40,7 @@ from api.computer_use_disclosures import router as computer_use_disclosures_rout
 from api.conversations import router as conversations_router
 from api.events import router as events_router
 from api.image_generation import router as image_generation_router
+from api.video_generation import router as video_generation_router
 from api.metrics import router as metrics_router
 from api.native_inference import router as native_inference_router
 from api.project import router as project_router
@@ -390,3 +391,4 @@ app.include_router(runtime_activation_router)
 app.include_router(chat_assets_router)
 app.include_router(answer_images_router)
 app.include_router(image_generation_router)
+app.include_router(video_generation_router)

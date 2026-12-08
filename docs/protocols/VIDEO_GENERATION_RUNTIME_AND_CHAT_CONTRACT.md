@@ -1,5 +1,9 @@
 # Video Generation Runtime and Chat Contract
 
+## 2026-12-08 — Video Provider registration (SOURCE + BACKEND TESTS; DESKTOP VALIDATION PENDING)
+
+`/api/v1/video-generation/providers` registers a downloaded Wan 2.2 TI2V GGUF when the stable-diffusion.cpp engine is installed and the VAE and umt5-xxl files are present in `<model root>/video-components/`. Component discovery is by filename only and is not digest or model-level verification. Registration does not execute the model; generation, video assets and Chat delivery remain open.
+
 ## 2026-12-08 — stable-diffusion.cpp Wan 2.2 TI2V driver (SOURCE + FAKE-CLI TESTS; NOT REGISTERED)
 
 `StableDiffusionCppVideoAdapter` adds a fixed-argument text-to-video driver with separate diffusion GGUF, VAE and umt5-xxl text encoder files and AVI output. It is not registered or reachable from any API. No real `sd-cli` or model run has been performed. Model component acquisition, activation/readiness, Provider selection, video asset storage and Chat delivery remain open.

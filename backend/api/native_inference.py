@@ -1239,7 +1239,7 @@ async def list_managed_local_model_packages():
         for folder in sorted(root.iterdir(), key=lambda item: item.name.casefold()):
             if (
                 folder.name.startswith(".")
-                or folder.name == "local-packages"
+                or folder.name in {"local-packages", "video-components"}
                 or folder.is_symlink()
                 or not folder.is_dir()
             ):

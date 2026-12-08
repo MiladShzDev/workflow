@@ -25,6 +25,8 @@ class ProviderPanel extends StatefulWidget {
   final Future<Map<String, dynamic>> Function() downloadedImageModelsLoader;
   final Future<List<Map<String, dynamic>>> Function()
       imageGenerationProvidersLoader;
+  final Future<List<Map<String, dynamic>>> Function()
+      videoGenerationProvidersLoader;
 
   const ProviderPanel({
     super.key,
@@ -38,6 +40,8 @@ class ProviderPanel extends StatefulWidget {
         NativeInferenceService.listDownloadedImageGenerationModels,
     this.imageGenerationProvidersLoader =
         NativeInferenceService.listImageGenerationProviders,
+    this.videoGenerationProvidersLoader =
+        NativeInferenceService.listVideoGenerationProviders,
   });
 
   @override
@@ -361,20 +365,22 @@ class _ProviderPanelState extends State<ProviderPanel> {
                   item == 'image-generation' || item == 'video-generation')
               .toList(growable: false);
       if (generationCapabilities.isNotEmpty) {
+        final video = generationCapabilities.contains('video-generation');
         localChoices.add({
           'id': ProviderDefinitionService.localGgufProviderId(
             modelId: modelId,
           ),
           'display_name': modelId,
-          'subtitle':
-              'GGUF · downloaded · runtime not verified · inventory only',
+          'subtitle': video
+              ? 'GGUF · downloaded · stable-diffusion.cpp'
+              : 'GGUF · downloaded · runtime not verified · inventory only',
           'configuration': {
-            'model_kind': 'inventory_only',
+            'model_kind': video ? 'video_generation' : 'inventory_only',
             'model_path': modelPath,
           },
           'capabilities': generationCapabilities,
           'projectors': const <Map<String, dynamic>>[],
-          'selectable': false,
+          'selectable': video,
         });
         continue;
       }
@@ -1014,6 +1020,36 @@ class _ProviderPanelState extends State<ProviderPanel> {
     if (!mounted || choice == null) return;
     final id = choice['id'] as String;
     final config = Map<String, dynamic>.from(choice['configuration'] as Map);
+    if (config['model_kind'] == 'video_generation') {
+      try {
+        final added = await NativeInferenceService.addVideoGenerationProvider(
+          modelId: choice['display_name'] as String,
+        );
+        if (!mounted) return;
+        await loadProviders();
+        final created = _definition(added['provider_id'].toString());
+        if (created != null) await selectProvider(created);
+      } catch (error) {
+        if (!mounted) return;
+        // A dialog keeps the component folder path readable and copyable.
+        await showDialog<void>(
+          context: context,
+          builder: (errorContext) => AlertDialog(
+            title: const Text('Video Provider not added'),
+            content: SelectableText(
+              error is StateError ? error.message : error.toString(),
+            ),
+            actions: [
+              TextButton(
+                onPressed: () => Navigator.pop(errorContext),
+                child: const Text('Close'),
+              ),
+            ],
+          ),
+        );
+      }
+      return;
+    }
     final existing = _definition(id);
     if (existing != null) {
       if (config['model_kind'] == 'gguf' &&
@@ -1227,6 +1263,25 @@ class _ProviderPanelState extends State<ProviderPanel> {
               'capability_state': provider['capability_state'],
             },
           }));
+      List<Map<String, dynamic>> videoProviders = const [];
+      try {
+        videoProviders = await widget.videoGenerationProvidersLoader();
+      } catch (_) {
+        // Other Providers remain manageable if video inventory is unavailable.
+      }
+      loaded.addAll(videoProviders.map((provider) => {
+            'id': provider['provider_id'],
+            'display_name': provider['display_name'],
+            'provider_type': 'video_generation',
+            'endpoint': null,
+            'capabilities': const ['video-generation'],
+            'enabled': provider['enabled'] == true,
+            'configuration': {
+              'managed_model': true,
+              'model_id': provider['model_id'],
+              'components_ready': provider['components_ready'] == true,
+            },
+          }));
       if (!mounted) return;
       setState(() {
         providers = loaded;
@@ -1269,6 +1324,10 @@ class _ProviderPanelState extends State<ProviderPanel> {
 
     final type = provider['provider_type'];
     final endpoint = provider['endpoint'];
+    if (type == 'video_generation') {
+      setState(() => currentView = null);
+      return;
+    }
     if (type == 'image_generation') {
       final config = provider['configuration'] is Map
           ? Map<String, dynamic>.from(provider['configuration'] as Map)
@@ -1416,6 +1475,14 @@ class _ProviderPanelState extends State<ProviderPanel> {
   Future<void> toggleProvider(Map<String, dynamic> provider) async {
     final id = provider['id'] as String;
     try {
+      if (provider['provider_type'] == 'video_generation') {
+        await NativeInferenceService.setVideoGenerationProviderEnabled(
+          providerId: id,
+          enabled: provider['enabled'] != true,
+        );
+        await loadProviders();
+        return;
+      }
       if (provider['provider_type'] == 'image_generation') {
         await NativeInferenceService.setImageGenerationProviderEnabled(
           providerId: id,
@@ -1465,6 +1532,19 @@ class _ProviderPanelState extends State<ProviderPanel> {
     );
     if (confirmed != true) return;
     try {
+      if (provider['provider_type'] == 'video_generation') {
+        await NativeInferenceService.removeVideoGenerationProvider(providerId: id);
+        if (!mounted) return;
+        setState(() {
+          if (selected == id) {
+            selected = null;
+            currentProvider = null;
+            currentView = null;
+          }
+        });
+        await loadProviders();
+        return;
+      }
       if (provider['provider_type'] == 'image_generation') {
         await NativeInferenceService.removeImageGenerationProvider(providerId: id);
         if (!mounted) return;
@@ -1768,7 +1848,9 @@ class _ProviderPanelState extends State<ProviderPanel> {
                             subtitle: Text(
                               auxiliaryGguf
                                   ? 'Auxiliary GGUF projector · not a chat model'
-                                  : provider['provider_type'] == 'image_generation'
+                                  : provider['provider_type'] == 'video_generation'
+                                      ? 'Video Generation · stable-diffusion.cpp · ${provider['enabled'] == true ? 'Enabled' : 'Disabled'}'
+                                      : provider['provider_type'] == 'image_generation'
                                       ? 'Image Generation · MLX-Gen · ${provider['enabled'] == true ? 'Enabled' : 'Disabled'} · ${configuration is Map && configuration['runtime_verified'] == true ? 'Runtime verified' : 'Runtime revalidation required'}'
                                       : managedModel
                                           ? [
@@ -1786,7 +1868,8 @@ class _ProviderPanelState extends State<ProviderPanel> {
                               style: TextStyle(
                                 color: provider['provider_type'] == 'local'
                                     ? (provider['enabled'] == true ? Colors.greenAccent : Colors.white24)
-                                    : provider['provider_type'] == 'image_generation'
+                                    : provider['provider_type'] == 'image_generation' ||
+                                            provider['provider_type'] == 'video_generation'
                                         ? (provider['enabled'] == true ? Colors.greenAccent : Colors.white24)
                                         : _runtimeColor(id),
                                 fontSize: 11,
@@ -1809,7 +1892,9 @@ class _ProviderPanelState extends State<ProviderPanel> {
                                     value: 'edit',
                                     child: Text('Edit'),
                                   ),
-                                if (!managedModel || provider['provider_type'] == 'image_generation')
+                                if (!managedModel ||
+                                    provider['provider_type'] == 'image_generation' ||
+                                    provider['provider_type'] == 'video_generation')
                                   PopupMenuItem(
                                     value: 'toggle',
                                     child: Text(
@@ -1851,6 +1936,20 @@ class _ProviderPanelState extends State<ProviderPanel> {
     }
     final type = provider['provider_type'];
     final endpoint = provider['endpoint'];
+    if (type == 'video_generation') {
+      final configuration = provider['configuration'] as Map;
+      return Center(
+        child: Padding(
+          padding: const EdgeInsets.all(24),
+          child: Text(
+            '${provider['display_name']}\n\n'
+            '${configuration['components_ready'] == true ? 'Model components found.' : 'Model components or engine are missing.'}\n'
+            'Video generation from Chat is not available yet.',
+            textAlign: TextAlign.center,
+          ),
+        ),
+      );
+    }
     if (type == 'image_generation') {
       return currentView ?? const Center(
         child: Text('Select an Image Generation Provider'),

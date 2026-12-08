@@ -1979,6 +1979,76 @@ Fresh local AX evidence:
         (unit) => (unit >= 48 && unit <= 57) || (unit >= 97 && unit <= 102),
       );
 
+  static Future<Map<String, dynamic>> _videoProviderRequest(
+    String method, {
+    String suffix = '',
+    Map<String, dynamic>? body,
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final request = http.Request(
+        method,
+        Uri.parse(
+          'http://127.0.0.1:8765/api/v1/video-generation/providers$suffix',
+        ),
+      )..headers.addAll(LocalBackendAuth.headers());
+      if (body != null) {
+        request.headers['Content-Type'] = 'application/json';
+        request.body = jsonEncode(body);
+      }
+      final response = await http.Response.fromStream(
+        await requestClient.send(request).timeout(const Duration(seconds: 60)),
+      );
+      if (response.statusCode == 204) return <String, dynamic>{};
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode >= 300 || decoded is! Map<String, dynamic>) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        throw StateError(
+          detail is Map && detail['message'] != null
+              ? detail['message'].toString()
+              : 'Video Provider request failed: HTTP ${response.statusCode}',
+        );
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<List<Map<String, dynamic>>> listVideoGenerationProviders() async {
+    final decoded = await _videoProviderRequest('GET');
+    return (decoded['providers'] as List? ?? const [])
+        .whereType<Map>()
+        .map((item) => Map<String, dynamic>.from(item))
+        .toList(growable: false);
+  }
+
+  static Future<Map<String, dynamic>> addVideoGenerationProvider({
+    required String modelId,
+  }) => _videoProviderRequest('POST', body: {'model_id': modelId});
+
+  static Future<void> setVideoGenerationProviderEnabled({
+    required String providerId,
+    required bool enabled,
+  }) async {
+    await _videoProviderRequest(
+      'PATCH',
+      suffix: '/${Uri.encodeComponent(providerId)}',
+      body: {'enabled': enabled},
+    );
+  }
+
+  static Future<void> removeVideoGenerationProvider({
+    required String providerId,
+  }) async {
+    await _videoProviderRequest(
+      'DELETE',
+      suffix: '/${Uri.encodeComponent(providerId)}',
+    );
+  }
+
   static Future<List<Map<String, dynamic>>> listImageGenerationProviders({
     http.Client? client,
   }) async {

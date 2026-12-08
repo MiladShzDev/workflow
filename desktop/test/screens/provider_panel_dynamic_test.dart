@@ -44,6 +44,7 @@ Widget _buildPanel({
               },
           imageGenerationProvidersLoader:
               imageGenerationProvidersLoader ?? () async => const [],
+          videoGenerationProvidersLoader: () async => const [],
         ),
       ),
     );
