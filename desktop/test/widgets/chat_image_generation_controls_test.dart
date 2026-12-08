@@ -114,50 +114,63 @@ void main() {
   testWidgets(
     'selected video model appears in the Chat model rail without a Composer toggle',
     (tester) async {
-    final controller = TextEditingController();
-    addTearDown(controller.dispose);
-    const providerId = 'sdcpp-video-111111111111111111111111';
+      final controller = TextEditingController();
+      addTearDown(controller.dispose);
+      const providerId = 'sdcpp-video-111111111111111111111111';
 
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: AgentHome(
-          conversationMessages: const [],
-          conversationLoading: false,
-          conversationError: null,
-          onRetryConversation: null,
-          controller: controller,
-          onSend: () {},
-          onCancel: () {},
-          taskRunning: false,
-          providers: const [],
-          providersLoading: false,
-          computerUseEnabled: false,
-          onComputerUseChanged: (_) {},
-          videoProviders: const [
-            {
-              'provider_id': providerId,
-              'model_id': 'off-grid-ai/Wan2.2-TI2V-5B-GGUF:Wan2.2-TI2V-5B-Q4_K_S.gguf',
-              'display_name': 'Wan 2.2 TI2V',
-              'enabled': true,
-              'components_ready': true,
-              'runtime_active': true,
-            },
-          ],
-          selectedVideoProviderId: providerId,
-          onVideoProviderChanged: (_) {},
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: AgentHome(
+              conversationMessages: const [],
+              conversationLoading: false,
+              conversationError: null,
+              onRetryConversation: null,
+              controller: controller,
+              onSend: () {},
+              onCancel: () {},
+              taskRunning: false,
+              providers: const [],
+              providersLoading: false,
+              computerUseEnabled: false,
+              onComputerUseChanged: (_) {},
+              videoProviders: const [
+                {
+                  'provider_id': providerId,
+                  'model_id':
+                      'off-grid-ai/Wan2.2-TI2V-5B-GGUF:Wan2.2-TI2V-5B-Q4_K_S.gguf',
+                  'display_name': 'Wan 2.2 TI2V',
+                  'enabled': true,
+                  'components_ready': true,
+                  'runtime_active': true,
+                },
+              ],
+              selectedVideoProviderId: providerId,
+              onVideoProviderChanged: (_) {},
+            ),
+          ),
         ),
-      ),
-    ));
+      );
 
-    expect(find.byKey(const ValueKey<String>('chat-selected-model-rail')), findsOneWidget);
-    expect(
-      find.byKey(
-        const ValueKey<String>('chat-model-chip-video-$providerId'),
-      ),
-      findsOneWidget,
-    );
-    expect(find.byKey(const ValueKey<String>('chat-video-generation-toggle')), findsNothing);
-    expect(find.byKey(const ValueKey<String>('chat-provider-empty-guidance')), findsNothing);
-  });
+      expect(
+        find.byKey(const ValueKey<String>('chat-selected-model-rail')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(
+          const ValueKey<String>('chat-model-chip-video-$providerId'),
+        ),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('chat-video-generation-toggle')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey<String>('chat-provider-empty-guidance')),
+        findsNothing,
+      );
+    },
+  );
 
 }
