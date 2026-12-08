@@ -33,6 +33,9 @@ class ApplicationIntentBindingTests(unittest.TestCase):
             application_id_for_name("ویرایش متن"),
             "com.apple.TextEdit",
         )
+        self.assertTrue(
+            proposal_matches_launch_intent(prompt, "com.apple.TextEdit")
+        )
 
 
     def test_resolves_user_reported_persian_calculator_spelling(self):
