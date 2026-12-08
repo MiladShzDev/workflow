@@ -6155,3 +6155,8 @@ Resolved Ruff import-order/import-source findings in the trusted Computer Use ha
 
 
 A follow-up source review removed a duplicate import introduced during the Ruff cleanup. Final local lint/test verification is still pending.
+
+## 2026-12-08
+
+- Fixed localized application launch routing for known names such as Persian `ماشین حساب`: Semantic Layer resolves the trusted alias to `com.apple.calculator`; macOS launches by bundle identifier and verifies by bundle identity.
+- Unknown application names remain untouched and continue through the existing name-based launch route. Added semantic and adapter regression coverage. Local validation and live macOS retest are pending.
