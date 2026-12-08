@@ -143,6 +143,18 @@ def _missing(storage: ManagedInferenceStorage) -> list[str]:
     return [name for name, path in find_components(storage.model_root).items() if path is None]
 
 
+def _resolve_managed_video_model(model_path: str, model_root: Path) -> Path:
+    """Resolve an inventory model while keeping it inside managed model storage."""
+    candidate = Path(model_path)
+    if not candidate.is_absolute() or candidate.is_symlink() or model_root.is_symlink():
+        raise OSError("unsafe_model_path")
+    root = model_root.resolve(strict=True)
+    resolved = candidate.resolve(strict=True)
+    if not resolved.is_relative_to(root) or resolved == root or not resolved.is_file():
+        raise OSError("model_path_invalid")
+    return resolved
+
+
 async def _sources(names: list[str]) -> list[dict]:
     try:
         return await resolve_component_sources(names)
@@ -397,13 +409,8 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
     model = next((item for item in await _inventory_models() if item.get("model_id") == payload.model_id), None)
     if not isinstance(model, dict) or not isinstance(model.get("path"), str):
         raise _error(409, "VIDEO_MODEL_UNAVAILABLE", "The selected local video model is not available.")
-    model_path = Path(model["path"])
     try:
-        if model_path.is_symlink():
-            raise OSError("model_symlink")
-        resolved_model = model_path.resolve(strict=True)
-        if resolved_model.parent != storage.model_root.resolve(strict=True) or not resolved_model.is_file():
-            raise OSError("model_path_invalid")
+        resolved_model = _resolve_managed_video_model(model["path"], storage.model_root)
     except (OSError, RuntimeError, ValueError) as exc:
         raise _error(409, "VIDEO_MODEL_UNAVAILABLE", "The selected local video model is unavailable.") from exc
     components = find_components(storage.model_root)
