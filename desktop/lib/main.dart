@@ -307,7 +307,7 @@ class _AgentShellState extends State<AgentShell> {
       final providers = await NativeInferenceService.listVideoGenerationProviders();
       final ready = providers
           .where((provider) =>
-              provider['enabled'] == true && provider['components_ready'] == true)
+              provider['enabled'] == true && provider['components_ready'] == true && provider['runtime_active'] == true)
           .toList(growable: false);
       if (!mounted) return ready;
       setState(() {
