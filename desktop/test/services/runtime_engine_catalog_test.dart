@@ -158,6 +158,41 @@ void main() {
     );
   });
 
+  test('routes video GGUF models without architecture metadata', () async {
+    final engines = await RuntimeEngineCatalog.load();
+    const wanId =
+        'off-grid-ai/Wan2.2-TI2V-5B-GGUF:Wan2.2-TI2V-5B-Q4_K_S.gguf';
+
+    for (final task in <String?>[null, 'text_generation', 'image-to-video']) {
+      expect(
+        RuntimeEngineCatalog.runtimeIdForModel(
+          engines,
+          format: 'gguf',
+          task: task,
+          modelNames: const [wanId],
+        ),
+        'stable-diffusion.cpp',
+      );
+    }
+    expect(
+      RuntimeEngineCatalog.runtimeIdForModel(
+        engines,
+        format: 'gguf',
+        tags: const ['gguf', 'video-generation'],
+      ),
+      isNull,
+      reason: 'An unidentified video model must not fall back to llama.cpp.',
+    );
+    expect(
+      RuntimeEngineCatalog.runtimeIdForModel(
+        engines,
+        format: 'gguf',
+        modelNames: const ['org/Taiwan-LLM-2.0-GGUF:taiwan-llm.Q4_K_M.gguf'],
+      ),
+      'llama.cpp-cli',
+    );
+  });
+
   test('rejects malformed catalog documents', () {
     expect(
       () => RuntimeEngineCatalog.parse('{"schema_version": 1}'),

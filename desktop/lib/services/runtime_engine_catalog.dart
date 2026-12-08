@@ -44,12 +44,16 @@ class RuntimeEngineCatalog {
   /// Resolves a downloaded model without treating its file format as its
   /// inference task. Explicit task metadata always wins. Legacy GGUF inventory
   /// entries without task metadata retain the historical text-model route,
-  /// while recognized video architectures never fall through to llama.cpp.
+  /// while recognized video models never fall through to llama.cpp. Many video
+  /// GGUF files declare no architecture, so [modelNames] and source [tags] are
+  /// also accepted as video evidence.
   static String? runtimeIdForModel(
     List<Map<String, dynamic>> sources, {
     required String format,
     String? task,
     Object? architecture,
+    Iterable<String> modelNames = const <String>[],
+    Object? tags,
   }) {
     final normalizedFormat = format.trim().toLowerCase();
     if (normalizedFormat.isEmpty) return null;
@@ -70,6 +74,16 @@ class RuntimeEngineCatalog {
       'skyreels',
     ];
 
+    final nameText = modelNames.join(' ').toLowerCase();
+    // Require a version after "wan" so names such as "Taiwan-LLM" do not match.
+    final namedWan = RegExp(
+      r'(^|[^a-z0-9])wan[-_ ]?2[._p][0-9]',
+    ).hasMatch(nameText);
+    final taggedVideo = tags is List &&
+        tags.whereType<String>().any(
+          (tag) => _normalizeTask(tag) == 'video_generation',
+        );
+
     // A recognized video architecture is a hard veto against the legacy
     // GGUF text-generation default. Some inventories expose a generic or
     // stale text_generation task alongside the more specific architecture.
@@ -84,6 +98,18 @@ class RuntimeEngineCatalog {
         );
       }
       return null;
+    }
+
+    if (normalizedFormat == 'gguf' &&
+        (namedWan || taggedVideo)) {
+      // Only Wan has an admitted GGUF video engine.
+      return namedWan
+          ? uniqueRuntimeIdForFormat(
+              sources,
+              normalizedFormat,
+              task: 'video_generation',
+            )
+          : null;
     }
 
     if (normalizedTask != null) {
@@ -115,7 +141,11 @@ class RuntimeEngineCatalog {
         .toLowerCase()
         .replaceAll(RegExp(r'[\s-]+'), '_');
     return switch (normalized) {
-      'text_to_video' || 'video_generation' => 'video_generation',
+      'text_to_video' ||
+      'image_to_video' ||
+      'text_image_to_video' ||
+      'image_text_to_video' ||
+      'video_generation' => 'video_generation',
       'text_to_image' => 'text_to_image',
       'image_to_image' => 'image_to_image',
       'text_generation' => 'text_generation',

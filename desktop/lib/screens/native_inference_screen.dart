@@ -217,11 +217,21 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                   modelMetadata['architecture'] ??
                   modelMetadata['model_type']
             : null);
+    final source = model['source'];
+    final modelNames = <Object?>[
+      model['model_id'],
+      model['display_name'],
+      model['primary_artifact'],
+      source is Map ? source['model_id'] : null,
+      artifactMetadata is Map ? artifactMetadata['model_name'] : null,
+    ].whereType<String>();
     return RuntimeEngineCatalog.runtimeIdForModel(
       _runtimeEngineCatalog,
       format: rawFormat,
       task: rawTask is String ? rawTask : null,
       architecture: rawArchitecture,
+      modelNames: modelNames,
+      tags: modelMetadata is Map ? modelMetadata['tags'] : null,
     );
   }
 
@@ -3277,15 +3287,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 tooltip: version == null || version.isEmpty
                     ? runtimeId
                     : '$runtimeId · $version',
-              );
-            }
-
-            if (declaredRuntimeId == 'stable-diffusion.cpp') {
-              return _installedRuntimeBadge(
-                label: 'Requires stable-diffusion.cpp',
-                tooltip:
-                    'This GGUF video-generation model requires stable-diffusion.cpp. '
-                    'MYAGENT does not currently manage its installation.',
               );
             }
 
