@@ -821,45 +821,105 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
     );
   }
 
-  Widget _buildVideoGenerationSpecialty(ChatModelSpecialty specialty, String query) {
+  Widget _buildVideoGenerationSpecialty(
+    ChatModelSpecialty specialty,
+    String query,
+  ) {
     final models = _matchingVideoProviders(query);
     return ListView(
       key: const ValueKey<String>('chat-video-model-list'),
       padding: const EdgeInsets.only(bottom: 14),
       children: [
-        Row(children: [Icon(specialty.icon, size: 17, color: specialty.color), const SizedBox(width: 8),
-          Expanded(child: Text(specialty.label, style: TextStyle(color: specialty.color, fontWeight: FontWeight.w700))),
-          Text('${models.length}', style: const TextStyle(color: MyAgentTokens.textMuted, fontSize: 11))]),
+        Row(
+          children: [
+            Icon(specialty.icon, size: 17, color: specialty.color),
+            const SizedBox(width: 8),
+            Expanded(
+              child: Text(
+                specialty.label,
+                style: TextStyle(
+                  color: specialty.color,
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+            ),
+            Text(
+              '${models.length}',
+              style: const TextStyle(
+                color: MyAgentTokens.textMuted,
+                fontSize: 11,
+              ),
+            ),
+          ],
+        ),
         const SizedBox(height: 6),
         if (models.isEmpty)
-          Padding(padding: const EdgeInsets.only(left: 25, bottom: 4), child: Text(
-            query.isEmpty ? 'No enabled local Video Provider. Add Wan 2.2 in Settings → Providers first.' : 'No video models match this search.',
-            key: const ValueKey<String>('chat-video-models-empty'),
-            style: TextStyle(color: MyAgentTokens.textMuted.withValues(alpha: 0.8), fontSize: 11)))
-        else for (final model in models) _buildVideoModelRow(model, specialty),
+          Padding(
+            padding: const EdgeInsets.only(left: 25, bottom: 4),
+            child: Text(
+              query.isEmpty
+                  ? 'No enabled local Video Provider. Add Wan 2.2 in Settings → Providers first.'
+                  : 'No video models match this search.',
+              key: const ValueKey<String>('chat-video-models-empty'),
+              style: TextStyle(
+                color: MyAgentTokens.textMuted.withValues(alpha: 0.8),
+                fontSize: 11,
+              ),
+            ),
+          )
+        else
+          for (final model in models)
+            _buildVideoModelRow(model, specialty),
       ],
     );
   }
 
-  Widget _buildVideoModelRow(Map<String, dynamic> model, ChatModelSpecialty specialty) {
+  Widget _buildVideoModelRow(
+    Map<String, dynamic> model,
+    ChatModelSpecialty specialty,
+  ) {
     final id = model['provider_id']?.toString() ?? '';
     final selected = _selectedVideoProviderId == id;
     final componentsReady = model['components_ready'] == true;
     final runtimeActive = model['runtime_active'] == true;
     final selectable = id.isNotEmpty && componentsReady && runtimeActive;
-    final status = !componentsReady ? 'Required Wan 2.2 VAE/UMT5 components are missing.'
-        : !runtimeActive ? 'Activate the compatible stable-diffusion.cpp Runtime first.'
-        : 'Local Video Provider · Ready for Chat selection';
-    return Opacity(opacity: selectable ? 1 : 0.55, child: CheckboxListTile(
-      key: ValueKey<String>('chat-video-model-option-$id'), value: selected,
-      onChanged: !selectable ? null : (checked) => setState(() { _selectedVideoProviderId = checked == true ? id : null;
-                if (checked == true) _selectedImageModelId = null; }),
-      dense: true, controlAffinity: ListTileControlAffinity.leading, activeColor: specialty.color,
-      contentPadding: const EdgeInsets.only(left: 20, right: 8),
-      title: Text(_videoProviderLabel(model), maxLines: 1, overflow: TextOverflow.ellipsis),
-      subtitle: Text(status, maxLines: 2, overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 11, color: MyAgentTokens.textMuted)),
-    ));
+    final status = !componentsReady
+        ? 'Required Wan 2.2 VAE/UMT5 components are missing.'
+        : !runtimeActive
+            ? 'Activate the compatible stable-diffusion.cpp Runtime first.'
+            : 'Local Video Provider · Ready for Chat selection';
+
+    return Opacity(
+      opacity: selectable ? 1 : 0.55,
+      child: CheckboxListTile(
+        key: ValueKey<String>('chat-video-model-option-$id'),
+        value: selected,
+        onChanged: !selectable
+            ? null
+            : (checked) => setState(() {
+                  _selectedVideoProviderId = checked == true ? id : null;
+                  if (checked == true) _selectedImageModelId = null;
+                }),
+        dense: true,
+        controlAffinity: ListTileControlAffinity.leading,
+        activeColor: specialty.color,
+        contentPadding: const EdgeInsets.only(left: 20, right: 8),
+        title: Text(
+          _videoProviderLabel(model),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
+        subtitle: Text(
+          status,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(
+            fontSize: 11,
+            color: MyAgentTokens.textMuted,
+          ),
+        ),
+      ),
+    );
   }
 
   Widget _buildImageGenerationSpecialty(
