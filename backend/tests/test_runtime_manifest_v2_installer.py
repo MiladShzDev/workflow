@@ -856,11 +856,16 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         self.assertEqual(record.asset_sha256, download_result["sha256"])
         self.assertEqual(record.publisher_digest_status, "verified")
         self.assertEqual(record.entrypoint, "llama-b5000/bin/llama-cli")
-        self.assertFalse(record.active)
+        self.assertTrue(record.active)
         self.assertTrue(
             (self.runtime_root / record.package_directory / record.entrypoint).is_file()
         )
-        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [record])
+        registry = ManagedRuntimeRegistry(self.state_root)
+        self.assertEqual(registry.list(), [record])
+        self.assertEqual(
+            registry.active("stable-diffusion.cpp", record.target),
+            record,
+        )
 
     def test_llama_cpp_release_installer_preserves_safe_archive_rejection_code(self):
         from agent.inference.llama_cpp_archive import LlamaCppArchiveError
@@ -966,10 +971,25 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         from agent.inference.system_profiler import SystemProfiler
 
         review, asset, download_result = self._stable_diffusion_cpp_release_fixture()
+        from types import SimpleNamespace
+        from agent.inference.runtime_probe_runner import RuntimeProbeRunner
+
         with (
             patch("sys.platform", "darwin"),
             patch("platform.machine", return_value="arm64"),
             patch.object(SystemProfiler, "_metal_support", return_value=True),
+            patch.object(
+                RuntimeProbeRunner,
+                "run",
+                return_value=SimpleNamespace(
+                    return_code=0,
+                    stdout=(
+                        b"--diffusion-model --vae --t5xxl "
+                        b"--video-frames --cfg-scale"
+                    ),
+                    stderr=b"",
+                ),
+            ),
         ):
             records = self.installer.install_stable_diffusion_cpp_release(
                 review=review,
@@ -991,6 +1011,45 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             (self.runtime_root / record.package_directory / record.entrypoint).is_file()
         )
         self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [record])
+
+    def test_stable_diffusion_cpp_runtime_is_not_published_when_video_probe_fails(self):
+        from types import SimpleNamespace
+
+        from agent.inference.runtime_probe_runner import RuntimeProbeRunner
+        from agent.inference.system_profiler import SystemProfiler
+
+        review, asset, download_result = self._stable_diffusion_cpp_release_fixture()
+        with (
+            patch("sys.platform", "darwin"),
+            patch("platform.machine", return_value="arm64"),
+            patch.object(SystemProfiler, "_metal_support", return_value=True),
+            patch.object(
+                RuntimeProbeRunner,
+                "run",
+                return_value=SimpleNamespace(
+                    return_code=0,
+                    stdout=b"--diffusion-model --vae --t5xxl",
+                    stderr=b"",
+                ),
+            ),
+            self.assertRaisesRegex(
+                RuntimeV2InstallError,
+                "stable_diffusion_cpp_video_capability_probe_failed",
+            ),
+        ):
+            self.installer.install_stable_diffusion_cpp_release(
+                review=review,
+                asset=asset,
+                download_result=download_result,
+            )
+
+        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
+        published = (
+            list(self.runtime_root.glob("stable-diffusion.cpp-*"))
+            if self.runtime_root.exists()
+            else []
+        )
+        self.assertEqual(published, [])
 
     def test_stable_diffusion_cpp_installer_preserves_safe_archive_rejection_code(self):
         from agent.inference.stable_diffusion_cpp_archive import (
