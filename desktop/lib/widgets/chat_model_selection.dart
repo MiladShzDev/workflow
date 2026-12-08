@@ -848,7 +848,8 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
         : 'Local Video Provider · Ready for Chat selection';
     return Opacity(opacity: selectable ? 1 : 0.55, child: CheckboxListTile(
       key: ValueKey<String>('chat-video-model-option-$id'), value: selected,
-      onChanged: !selectable ? null : (checked) => setState(() { _selectedVideoProviderId = checked == true ? id : null; }),
+      onChanged: !selectable ? null : (checked) => setState(() { _selectedVideoProviderId = checked == true ? id : null;
+                if (checked == true) _selectedImageModelId = null; }),
       dense: true, controlAffinity: ListTileControlAffinity.leading, activeColor: specialty.color,
       contentPadding: const EdgeInsets.only(left: 20, right: 8),
       title: Text(_videoProviderLabel(model), maxLines: 1, overflow: TextOverflow.ellipsis),
@@ -925,6 +926,7 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
       value: selected,
       onChanged: (checked) => setState(() {
         _selectedImageModelId = checked == true ? id : null;
+        if (checked == true) _selectedVideoProviderId = null;
       }),
       dense: true,
       controlAffinity: ListTileControlAffinity.leading,
