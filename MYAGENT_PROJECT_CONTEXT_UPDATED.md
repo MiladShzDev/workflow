@@ -1,3 +1,9 @@
+## 2026-12-08 — Chat Video Generation source slice
+
+VG-01 now has an initial source implementation for Wan 2.2 TI2V text-to-video from Chat: exact local Video Provider selection, active managed stable-diffusion.cpp Runtime dispatch, request/conversation-owned transient AVI assets, authenticated Desktop retrieval, explicit Composer Video mode and transcript-bound result card. The result card saves the AVI and opens it in the default OS player.
+
+This slice is SOURCE IMPLEMENTED — LOCAL VALIDATION PENDING, not accepted. No model-backed generation or local tests have been run in this source-edit environment. Image-to-video, embedded playback and durable video asset lifecycle remain open. See docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md, docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md and docs/history/VALIDATION_LOG.md.
+
 ## 2026-12-08 — Wan 2.2 dependency resolution source correction
 
 The Get Dependencies failure was traced to an incorrect VAE source mapping: the resolver requested a Comfy-Org split-files path, while the published `off-grid-ai/Wan2.2-TI2V-5B-GGUF` repository stores `wan2.2_vae.safetensors` at its root. The resolver now reads that file's revision, size and publisher SHA-256 from the exact downloaded model revision; UMT5 remains pinned to the companion repository. The generic component-plan fallback is aligned. Focused regression tests were added. Local validation and a live Desktop retry are pending; see docs/history/VALIDATION_LOG.md.
