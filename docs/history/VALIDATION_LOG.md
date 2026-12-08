@@ -2,7 +2,7 @@
 
 **Source scope:** Added a bounded macOS application-bundle scanner that reads only Info.plist bundle identity/display-name metadata from standard application roots. Desktop schedules an authenticated loopback refresh in the background after Backend readiness on every app launch; the Backend coalesces concurrent refresh requests and performs the scan off the event loop. Exact app display names, bundle names and bundle IDs feed the existing Semantic Layer / macOS adapter resolver. Ambiguous discovered names are rejected. The Settings diagnostic tile was removed.
 
-**Privacy and bounds:** No Accessibility calls, active-window/process inventory, window titles, documents, app launch, network lookup, disk catalog persistence or Provider disclosure are part of this flow. Scan limits: 8 seconds, depth 6, 20,000 directories, 500 bundles and 1 MiB per Info.plist. Standard roots only; custom locations outside them may be omitted.
+**Privacy and bounds:** No Accessibility calls, active-window/process inventory, window titles, documents, app launch, network lookup, disk catalog persistence or Provider disclosure are part of this flow. Scan limits: 8 seconds, depth 6, 20,000 directories, 500 bundles and 1 MiB per Info.plist. Standard macOS and Homebrew roots only; custom installation locations outside them may be omitted.
 
 **Regression coverage added:** scanner metadata parsing and invalid bundle IDs; exact dynamic name/bundle resolution; ambiguous-name fail-closed behavior; preserving an existing catalog on an empty scan; authenticated background refresh API; Desktop request scheduling; Persian TextEdit phrase resolution; dynamic adapter launch by discovered bundle ID; ambiguous app launch rejection.
 
