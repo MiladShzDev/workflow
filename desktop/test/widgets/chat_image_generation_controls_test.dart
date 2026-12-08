@@ -150,7 +150,12 @@ void main() {
     ));
 
     expect(find.byKey(const ValueKey<String>('chat-selected-model-rail')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('chat-model-chip-video-$providerId')), findsOneWidget);
+    expect(
+      find.byKey(
+        const ValueKey<String>('chat-model-chip-video-$providerId'),
+      ),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey<String>('chat-video-generation-toggle')), findsNothing);
     expect(find.byKey(const ValueKey<String>('chat-provider-empty-guidance')), findsNothing);
   });
