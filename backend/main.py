@@ -63,6 +63,7 @@ from api.task import (
 )
 from api.workspace import router as workspace_router
 from core.agent_container import container
+from agent.computer_use.installed_application_catalog import refresh_installed_application_catalog
 
 logger = logging.getLogger(__name__)
 
@@ -126,6 +127,7 @@ async def lifespan(_app: FastAPI):
     _app.state.runtime_activation_lifecycle_started = True
     container.start_computer_use_payload_resources()
     cleanup_task = None
+    application_catalog_task = None
     try:
         approval_store.recover_interrupted_executions()
         recovered_workspace_operations = workspace_operation_store.recover_interrupted_executions()
@@ -143,6 +145,26 @@ async def lifespan(_app: FastAPI):
         container.computer_use_disclosure_store.recover_interrupted_releases()
         reconcile_terminal_conversation_turns()
         container.cleanup_expired_computer_use_payloads()
+
+        async def refresh_local_application_catalog() -> None:
+            _app.state.installed_application_catalog_status = "refreshing"
+            try:
+                count = await asyncio.to_thread(refresh_installed_application_catalog)
+            except Exception as exc:
+                _app.state.installed_application_catalog_status = "unavailable"
+                logger.warning(
+                    "Local installed application catalog refresh failed (%s)",
+                    type(exc).__name__,
+                )
+            else:
+                _app.state.installed_application_catalog_count = count
+                _app.state.installed_application_catalog_status = "ready"
+
+        # Start a bounded local-only app-bundle inventory in the background.
+        # It reads bundle metadata only; no Accessibility permission or window data.
+        application_catalog_task = asyncio.create_task(
+            refresh_local_application_catalog()
+        )
 
         # Remove only abandoned installer-owned artifacts before lifecycle APIs
         # become available. This requires no trust configuration and provisions nothing.
@@ -179,6 +201,8 @@ async def lifespan(_app: FastAPI):
         yield
     finally:
         try:
+            if application_catalog_task is not None:
+                await asyncio.gather(application_catalog_task, return_exceptions=True)
             if cleanup_task is not None:
                 cleanup_task.cancel()
                 try:
