@@ -1,3 +1,9 @@
+## 2026-12-08 — Wan 2.2 TI2V dependency source correction
+
+The published `off-grid-ai/Wan2.2-TI2V-5B-GGUF` repository contains `wan2.2_vae.safetensors` at the repository root. Dependency planning must resolve this VAE from the exact downloaded model revision and validate its Hub-published size and SHA-256. The UMT5 encoder remains sourced from `off-grid-ai/Video-Companions-GGUF` at its own immutable Hub revision. The prior Comfy-Org split-files VAE path is not the source for this model. The generic component-plan fallback uses the same canonical generator-repository artifact. Local regression validation is pending; see the Validation Log.
+
+---
+
 ## Downloaded-model dependency resolution diagnostics (2026-12-08)
 
 Dependency planning preserves a bounded detail.reason_code when resolution fails. Fixed reasons distinguish Hub metadata/manifest HTTP status, timeout, network, invalid JSON, missing files, and missing publisher digests. Upstream response bodies, credential-bearing URLs, filesystem paths, and arbitrary exception messages are never returned to Desktop. Invalid local repository/revision identity is a 422 validation error; upstream resolution failures remain 502. A successfully resolved empty dependency set returns status=none, not an error.
