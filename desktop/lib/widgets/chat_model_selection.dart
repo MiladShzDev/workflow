@@ -539,9 +539,12 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
   List<Map<String, dynamic>> _matchingVideoProviders(String query) {
     return widget.videoProviders.where((provider) {
       if (provider['enabled'] != true) return false;
-      final haystack = [provider['display_name']?.toString() ?? '',
-        provider['model_id']?.toString() ?? '', provider['provider_id']?.toString() ?? '',
-        'Video generation'].join(' ').toLowerCase();
+      final haystack = [
+        provider['display_name']?.toString() ?? '',
+        provider['model_id']?.toString() ?? '',
+        provider['provider_id']?.toString() ?? '',
+        'Video generation',
+      ].join(' ').toLowerCase();
       return query.isEmpty || haystack.contains(query);
     }).toList(growable: false);
   }
