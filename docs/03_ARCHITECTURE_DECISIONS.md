@@ -1,3 +1,17 @@
+## ADR-142 — Local installed-application catalog for Computer Use (2026-12-08)
+
+**Decision:** Desktop startup MUST schedule a local-only refresh of the installed macOS application catalog. The Backend scans the standard application roots (/Applications, /System/Applications, /System/Library/CoreServices/Applications, /Library/Applications, and the user's ~/Applications) with strict time, depth, directory, metadata-size and 500-app limits. It reads only each bundle's Contents/Info.plist identity/display-name fields. The resulting exact name, bundle-name and bundle-ID index is process-memory-only and is used by the existing Semantic Layer and macOS launch adapter. Ambiguous display names MUST fail closed; no fuzzy matching or arbitrary path execution is introduced.
+
+**Context:** Computer Use previously depended on a small static application-name map. The manual Running Applications Diagnostic enumerates active processes and Accessibility/window metadata; it is not an installed-app catalog and must not be repurposed for silent startup discovery.
+
+**Rationale:** Discovering app bundle metadata is sufficient to map exact installed names to bundle IDs without requesting Accessibility permission, reading window titles, inspecting documents, launching apps, or sending inventory to Providers. Refreshing from Desktop startup also covers relaunches when a Backend process is already healthy.
+
+**Consequences:** After Backend readiness, Desktop schedules an authenticated, empty-body, loopback-only refresh without blocking UI startup. The Backend coalesces concurrent refresh requests and scans in a worker thread. Catalog names resolve to exact bundle IDs; the existing ActionProtocol, intent binding, approval, ActionExecutor, trusted macOS adapter and outcome-verification boundaries remain unchanged. No catalog is persisted to disk. A bounded scan may omit applications outside the standard roots or beyond its limits; unknown names retain existing behavior, while ambiguous discovered names are rejected. The Settings tile for Running Applications Diagnostic is removed; its separate legacy diagnostic endpoint is not used by the startup catalog.
+
+**Status:** Source and regression tests committed to main; developer-local Backend/Flutter validation and live macOS startup/launch verification remain pending.
+
+---
+
 ## ADR-141 — Source-specific install-time Runtime activation and no manual Desktop activation panel (2026-12-08)
 
 **Decision:** A managed Runtime installation may transition directly to Active only when that install strategy owns a reviewed, source-specific health and capability probe. For the official macOS arm64 `stable-diffusion.cpp` release, the installer MUST verify downloaded bytes/provenance, safely extract the archive, execute the exact staged `sd-cli --help` through the bounded shell-free `RuntimeProbeRunner`, and require the Wan video CLI option surface used by the registered adapter before publishing the Runtime. Registry publication and activation MUST use the Registry's atomic transaction; a failed probe MUST NOT publish an installed record or change the prior active Runtime. The Desktop MUST NOT expose a separate Managed Runtime Activation panel or manual Activate/Roll back controls. Engine cards derive Active state from the exact Registry record.
