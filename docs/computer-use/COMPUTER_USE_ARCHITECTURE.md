@@ -1,3 +1,9 @@
+## 2026-12-08 — Installed application identity resolution
+
+Application launch identity resolution now uses the exact Backend in-memory installed-app catalog in addition to the small canonical alias set. The catalog is refreshed from local macOS bundle metadata on each Desktop launch. Semantic intent binding and the macOS adapter share the same resolver; known installed names become bundle IDs, and duplicate display-name matches fail closed. This does not change the Computer Use Action/approval/execution contract. The legacy Running Applications Diagnostic is separate and is not a source of startup catalog data. Local validation remains pending.
+
+---
+
 ## 2026-12-06 — Local GGUF Computer Use transport amendment (ADR-138)
 
 Local GGUF Computer Use proposals now use ordinary text completion on the existing unmodified llama-server. Backend projects the trusted negotiated Tool names and closed argument contracts into bounded prompt text; it does not depend on engine-side constrained JSON generation. Model output remains untrusted and is independently parsed and validated by the existing Provider Tool response adapter and trusted Registry, then admitted through Request-bound ProviderToolResponseIngress. The existing consumer, Operation approval and Action execution path is unchanged.
