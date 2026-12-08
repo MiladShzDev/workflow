@@ -13,6 +13,7 @@ import time
 from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
+from xml.parsers.expat import ExpatError
 
 from agent.computer_use.application_intent import replace_installed_application_catalog
 
@@ -56,7 +57,7 @@ def _read_application_bundle(path: Path) -> InstalledApplication | None:
             return None
         with info_path.open("rb") as stream:
             metadata = plistlib.load(stream)
-    except (OSError, plistlib.InvalidFileException, ValueError, TypeError):
+    except (OSError, plistlib.InvalidFileException, ExpatError, ValueError, TypeError):
         return None
     if not isinstance(metadata, dict):
         return None
