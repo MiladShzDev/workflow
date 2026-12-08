@@ -32,6 +32,7 @@ class ChatVideoAssetManager:
             or not 16 <= len(data) <= ChatVideoAssetManager.MAX_ASSET_BYTES
             or media_type != "video/x-msvideo"
             or data[:4] != b"RIFF"
+            or int.from_bytes(data[4:8], "little") != len(data) - 8
             or data[8:12] != b"AVI "
         ):
             raise ChatVideoAssetError("video_asset_invalid")
