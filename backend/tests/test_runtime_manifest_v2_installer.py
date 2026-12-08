@@ -1081,11 +1081,11 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
                 RuntimeProbeRunner,
                 "run",
                 return_value=SimpleNamespace(
-                    return_code=1,
-                    stdout=b"",
-                    stderr=b"unsupported option",
+                    return_code=0,
+                    stdout=b"--diffusion-model --vae --t5xxl --video-frames --cfg-scale",
+                    stderr=b"",
                 ),
-            ),
+            ) as probe,
         ):
             installed = self.installer.install_stable_diffusion_cpp_release(
                 review=review,
@@ -1094,6 +1094,11 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             )[0]
             registry = ManagedRuntimeRegistry(self.state_root)
             self.assertTrue(installed.active)
+            probe.return_value = SimpleNamespace(
+                return_code=1,
+                stdout=b"",
+                stderr=b"unsupported option",
+            )
 
             result = RuntimeManifestV2Installer.reconcile_stable_diffusion_cpp_at_startup(
                 app_state_root=self.state_root,
