@@ -75,6 +75,15 @@ def installed_application_catalog_size() -> int:
         return len({value for value in _INSTALLED_APPLICATION_NAMES.values() if value is not None})
 
 
+def installed_application_name_is_ambiguous(value: str) -> bool:
+    normalized = _normalize_name(value)
+    key = _catalog_key(normalized) if normalized is not None else None
+    if key is None:
+        return False
+    with _CATALOG_LOCK:
+        return key in _INSTALLED_APPLICATION_NAMES and _INSTALLED_APPLICATION_NAMES[key] is None
+
+
 def _normalize_name(value: str) -> str | None:
     if not isinstance(value, str):
         return None
