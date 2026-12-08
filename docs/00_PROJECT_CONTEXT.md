@@ -2853,3 +2853,7 @@ Source commit `3ca8b59cb230687f280453c154ce2c02a0031e2f` adds a Desktop local ZI
 
 Validation is pending: no formatter, focused Flutter tests, analyzer or local macOS installation run has been performed after this source change. See `docs/history/VALIDATION_LOG.md` and the offline-install roadmap.
 
+
+## Latest Desktop UI correction (2026-12-08)
+
+The Settings Hub was updated to handle constrained window heights using a scrollable content column and viewport-bounded card height. The trigger was a user-reported 60 px bottom `RenderFlex` overflow in `settings_hub_screen.dart`. Local formatting, analysis, and Flutter validation are pending; do not treat the source change as locally validated until evidence is reported.
