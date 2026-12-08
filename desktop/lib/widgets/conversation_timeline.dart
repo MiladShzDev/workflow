@@ -1073,7 +1073,7 @@ class _ConversationVideoAssetCardState extends State<_ConversationVideoAssetCard
         bytes: bytes,
       );
       if (!mounted || path == null) return;
-      final opened = await launchUrl(Uri.file(path), mode: LaunchMode.externalApplication);
+      final opened = await launchUrl(path, mode: LaunchMode.externalApplication);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
         content: Text(opened ? 'Video saved and opened in the default player.' : 'Video saved. Open the AVI file with a video player.'),
