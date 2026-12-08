@@ -1,3 +1,11 @@
+## 2026-12-08 — Existing stable-diffusion.cpp startup reconciliation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+After installer-owned abandoned-publication/staging recovery, Backend startup inspects only the ManagedRuntimeRegistry record for the exact `stable-diffusion.cpp` macOS arm64 CPU target. It proceeds only when exactly one record exists and its persisted source metadata binds it to the allowlisted `leejet/stable-diffusion.cpp` release, expected release asset URL/name, release tag, candidate-derived package directory and `sd-cli` entrypoint. The package directory and executable must be real non-symlink filesystem objects inside the configured managed runtime root.
+
+The exact registered executable is re-run through the same bounded, shell-free `sd-cli --help` probe and Wan option-surface checks used at install time. On success, the existing Registry identity is marked active. No download, archive extraction, release lookup, filesystem scan for arbitrary binaries or storage provisioning occurs. If the probe fails or the registered executable is unavailable, an already-active record is deactivated fail-closed. If multiple versions are registered, startup reports an ambiguous state and does not choose one. Other runtime IDs and targets are untouched. A publisher digest status of `not_provided` remains explicitly unauthenticated.
+
+This startup reconciliation is local-only and does not establish model-load or real Wan generation readiness. Local Backend tests/Ruff and macOS startup smoke validation remain pending.
+
 ## 2026-12-07 — stable-diffusion.cpp managed macOS release installation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The existing RuntimeManifestV2Installer now has a source-specific native archive strategy for stable-diffusion.cpp, reusing the official GitHub release acquirer, one-time Runtime consent, durable install operation, managed install lock, private staging, publication marker, atomic rename and ManagedRuntimeRegistry. The supported install target is currently macOS arm64 with a conservative CPU compatibility target.
