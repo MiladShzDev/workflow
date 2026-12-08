@@ -26,6 +26,9 @@ flutter analyze lib/services/native_inference_service.dart
 
 **Result:** NOT RUN in this environment. The GitHub repository connector supports source inspection and Git object writes but does not execute project tests; GitHub Actions is not treated as local validation evidence.
 
+
+**Source revision:** `127f714ec9b299813807861c75b8fb8c25aa0a2d` on `main` (the dependency-resolution source, regression tests, Desktop diagnostic display, and documentation sync are included in this batch).
+
 **Status:** SOURCE IMPLEMENTED — LOCAL VALIDATION REQUIRED. No PASS is claimed. After pulling the exact commit, run the commands above locally and provide the unedited output and tested HEAD SHA. Then repeat the real Desktop Get Dependencies plan check for off-grid-ai/Wan2.2-TI2V-5B-GGUF.
 
 ---
