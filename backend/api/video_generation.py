@@ -13,11 +13,6 @@ from agent.inference.chat_video_asset_manager import (
     ChatVideoAssetError,
     ChatVideoAssetManager,
 )
-from agent.inference.stable_diffusion_cpp_video_adapter import (
-    StableDiffusionCppVideoAdapter,
-    StableDiffusionCppVideoError,
-)
-from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.hugging_face_download_tasks import (
     HuggingFaceDownloadTaskManager,
 )
@@ -25,9 +20,14 @@ from agent.inference.managed_storage import (
     ManagedInferenceStorage,
     ManagedInferenceStorageError,
 )
+from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_registry import (
     ManagedRuntimeRegistry,
     ManagedRuntimeRegistryError,
+)
+from agent.inference.stable_diffusion_cpp_video_adapter import (
+    StableDiffusionCppVideoAdapter,
+    StableDiffusionCppVideoError,
 )
 from agent.inference.video_component_sources import (
     VideoComponentSourceError,
