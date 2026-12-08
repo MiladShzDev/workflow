@@ -1,3 +1,23 @@
+## 2026-12-08 — Chat Video Generation moved into Add Model (LOCAL VALIDATION PENDING)
+
+**Reported UX defects:** the user expected Video Generation to behave like other model specialties in Chat → Add Model, not through a dedicated Composer toggle. Wan 2.2 was registered in the separate local Video Provider registry but did not appear in Add Model.
+
+**Source findings:** `ChatModelSpecialty.video` was explicitly marked unavailable; `ChatModelSelectionDialog` only received ordinary Providers and the image-model inventory; and Desktop loaded Video Providers into a separate Composer-only dropdown/toggle. The video Provider API already returned `enabled`, `components_ready` and `runtime_active` fields.
+
+**Source changes on `main`:**
+- Add Model now receives the dedicated Video Provider inventory and lists enabled local video models under Video generation.
+- A video model can be selected only when required components are ready and the compatible managed Runtime is active. Unready providers remain visible with a specific disabled reason.
+- The selected video Provider is returned from the dialog, appears as a Chat model chip, is conversation-scoped, and dispatches prompts through the typed video-generation route.
+- Removed the Composer Video toggle and video Provider dropdown.
+- Image and video generation model selections are mutually exclusive. New conversations clear the selected video model.
+- Added Flutter regression coverage for selecting a ready video Provider, rejecting an inactive Runtime, and asserting the Composer toggle is absent.
+
+**Source/test commits:** dialog `ecf2b6acf486b018f4df3bf6535b7e9d4d9ac52c`; Desktop integration `d79f77384ca36e8142003685054f114fa8993070`, `a58fdaf28b1b8099ea8e09b04cc11f396aac29dc`; selection exclusivity `8f0b5a7d76642b1756cbdd91a511ee03019cefb0`; tests `6b8eb20b442fd66ad45a727d3ac6990df646af14`, `98088c54726ee122102f980eb2669506790ccda8`, `9c41162a2ab4f2458d4a03ffdad64973aaf9cc8a`; contracts/changelog `dfe082d742d0fcd5f67101e1a1265203fedfc238`, `f8cda22db6b33d7cdd0a9dde5ba303d27143b285`, `3f841aa0fcf96a4fa5b09a0709804dfb83879e12`.
+
+**Validation:** NOT RUN in this source-edit environment. No Flutter formatter, focused Widget tests, analyzer, macOS Debug build or real Wan 2.2 Chat smoke was executed here. No PASS is claimed. Developer-local validation is required against the latest `main` HEAD; actual model-backed generation remains a separate acceptance gate.
+
+---
+
 ## 2026-12-08 — Desktop Chat video save/open URI type correction (LOCAL VALIDATION PENDING)
 
 **Developer-reported macOS Debug build evidence:** Backend started successfully on `127.0.0.1:8765`; Flutter compilation failed in `desktop/lib/widgets/conversation_timeline.dart` at the generated-video save/open path. `FilePicker.saveFile` returns a `Uri` in the installed dependency API, but the code incorrectly wrapped it in `Uri.file(path)`. The compiler reported that `Uri` could not be passed where `String` was expected.
