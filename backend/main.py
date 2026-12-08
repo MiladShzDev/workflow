@@ -7,6 +7,9 @@ from datetime import datetime
 from fastapi import FastAPI
 from pydantic import BaseModel
 
+from agent.computer_use.installed_application_catalog import (
+    refresh_installed_application_catalog,
+)
 from agent.inference.bundled_runtime_inference_adapters import (
     build_bundled_runtime_inference_adapters,
 )
@@ -41,7 +44,6 @@ from api.computer_use_disclosures import router as computer_use_disclosures_rout
 from api.conversations import router as conversations_router
 from api.events import router as events_router
 from api.image_generation import router as image_generation_router
-from api.video_generation import router as video_generation_router
 from api.metrics import router as metrics_router
 from api.native_inference import router as native_inference_router
 from api.project import router as project_router
@@ -56,15 +58,12 @@ from api.runtime_discovery import router as runtime_discovery_router
 from api.runtime_extensions import router as runtime_extensions_router
 from api.task import (
     reconcile_terminal_conversation_turns,
+    router as task_router,
     runner as task_runner,
 )
-from api.task import (
-    router as task_router,
-)
+from api.video_generation import router as video_generation_router
 from api.workspace import router as workspace_router
 from core.agent_container import container
-from agent.computer_use.installed_application_catalog import refresh_installed_application_catalog
-
 logger = logging.getLogger(__name__)
 
 
@@ -150,7 +149,7 @@ async def lifespan(_app: FastAPI):
             _app.state.installed_application_catalog_status = "refreshing"
             try:
                 count = await asyncio.to_thread(refresh_installed_application_catalog)
-            except Exception as exc:
+            except (OSError, RuntimeError, TypeError, ValueError) as exc:
                 _app.state.installed_application_catalog_status = "unavailable"
                 logger.warning(
                     "Local installed application catalog refresh failed (%s)",
