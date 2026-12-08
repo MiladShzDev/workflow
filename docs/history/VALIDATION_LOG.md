@@ -1,3 +1,13 @@
+## 2026-12-08 — VG-01 Chat video generation source slice (LOCAL VALIDATION PENDING)
+
+Source changes on feature/chat-video-generation:
+- Added ChatVideoAssetManager with bounded transient AVI validation, Request/Conversation ownership, byte quota, integrity digest and expiry.
+- Added local POST /api/v1/video-generation/generate and authenticated video asset retrieval. The route requires an exact enabled Video Provider, active compatible managed Runtime, exact managed model and required components.
+- Added Desktop video generation service calls, explicit Chat Video mode, exact Provider selection, transcript asset marker and video result card with Save/Open through the OS player.
+- Added focused transient video asset manager regression source.
+
+Validation status: NOT RUN in this source-edit environment. No Backend unittest/pytest, Ruff, compileall, Flutter format/test/analyzer, or repository-root git diff --check result is available. No PASS is claimed. Actual Wan 2.2 generation on the developer's Mac, CPU runtime performance, cancellation behavior and AVI playback must be validated locally. Inline playback, I2V and durable video save remain out of scope for this slice.
+
 ## 2026-12-08 — Wan 2.2 VAE dependency source correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Finding:** Repository source inspection and the published Hugging Face model card/tree showed that `wan2.2_vae.safetensors` is stored at the root of `off-grid-ai/Wan2.2-TI2V-5B-GGUF`. The previous curated mapping pointed to `Comfy-Org/Wan_2.2_ComfyUI_Repackaged/split_files/vae/wan2.2_vae.safetensors`, which does not match the model's published companion-file instructions.
