@@ -1065,6 +1065,51 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         )
         self.assertEqual(probe.call_args.kwargs["arguments"], ["--help"])
 
+
+    def test_startup_reconciliation_does_not_guess_between_installed_versions(self):
+        from dataclasses import replace
+
+        from agent.inference.system_profiler import SystemProfiler
+
+        review, asset, download_result = self._stable_diffusion_cpp_release_fixture()
+        with (
+            patch("sys.platform", "darwin"),
+            patch("platform.machine", return_value="arm64"),
+            patch.object(SystemProfiler, "_metal_support", return_value=True),
+        ):
+            installed = self.installer.install_stable_diffusion_cpp_release(
+                review=review,
+                asset=asset,
+                download_result=download_result,
+            )[0]
+            registry = ManagedRuntimeRegistry(self.state_root)
+            alternate_tag = "previous-release"
+            alternate = replace(
+                installed,
+                version=alternate_tag,
+                release_tag=alternate_tag,
+                candidate_fingerprint="e" * 64,
+                package_directory=f"stable-diffusion.cpp-{alternate_tag}-{'e' * 16}",
+                asset_url=(
+                    "https://github.com/leejet/stable-diffusion.cpp/releases/download/"
+                    f"{alternate_tag}/{installed.asset_name}"
+                ),
+                active=False,
+            )
+            registry.register(alternate)
+
+            result = RuntimeManifestV2Installer.reconcile_stable_diffusion_cpp_at_startup(
+                app_state_root=self.state_root,
+                runtime_root=self.runtime_root,
+            )
+
+        self.assertEqual(result, "ambiguous_installations")
+        self.assertEqual(
+            registry.active("stable-diffusion.cpp", installed.target),
+            installed,
+        )
+        self.assertEqual(len(registry.list()), 2)
+
     def test_startup_reconciliation_deactivates_existing_release_when_probe_fails(self):
         from types import SimpleNamespace
 
