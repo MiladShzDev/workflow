@@ -426,9 +426,19 @@ class ConversationTimeline extends StatelessWidget {
                 .map((marker) => marker.group(1)!)
           }.toList(growable: false);
           final imageAssetId = imageAssetIds.isEmpty ? null : imageAssetIds.first;
+          final videoMarkerPattern = RegExp(r'\[MYAGENT_VIDEO_ASSET:(vid_[0-9a-f]{32})\]');
+          final legacyVideoAssetId = message['video_asset_id']?.toString();
+          final videoAssetId = legacyVideoAssetId != null &&
+                  RegExp(r'^vid_[0-9a-f]{32}$').hasMatch(legacyVideoAssetId)
+              ? legacyVideoAssetId
+              : videoMarkerPattern.firstMatch(rawText)?.group(1);
           final text = rawText
               .replaceAll(
                 RegExp(r'\n?\n?\[MYAGENT_IMAGE_ASSET:ast_[A-Za-z0-9_-]{32}\]'),
+                '',
+              )
+              .replaceAll(
+                RegExp(r'\n?\n?\[MYAGENT_VIDEO_ASSET:vid_[0-9a-f]{32}\]'),
                 '',
               )
               .trim();
@@ -442,6 +452,12 @@ class ConversationTimeline extends StatelessWidget {
           final imageBytes = rawImageBytes is List && rawImageBytes.isNotEmpty
               ? Uint8List.fromList(rawImageBytes.cast<int>())
               : null;
+          final rawVideoBytes = message['video_bytes'];
+          final videoBytes = rawVideoBytes is List && rawVideoBytes.isNotEmpty
+              ? Uint8List.fromList(rawVideoBytes.cast<int>())
+              : rawVideoBytes is Uint8List
+                  ? rawVideoBytes
+                  : null;
 
           final messageWidget = Align(
             alignment: isRightToLeftConversation
@@ -449,13 +465,23 @@ class ConversationTimeline extends StatelessWidget {
                 : Alignment.centerLeft,
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 620),
-              child: imageAssetIds.isNotEmpty && !isUser
+              child: (imageAssetIds.isNotEmpty || videoAssetId != null) && !isUser
                   ? Column(
                       crossAxisAlignment: isRightToLeftConversation
                           ? CrossAxisAlignment.end
                           : CrossAxisAlignment.start,
                       mainAxisSize: MainAxisSize.min,
                       children: [
+                        if (videoAssetId != null)
+                          _ConversationVideoAssetCard(
+                            assetId: videoAssetId,
+                            requestId: message['request_id']?.toString(),
+                            conversationId: conversationId,
+                            initialBytes: videoBytes,
+                            metadata: message['video_metadata'] is Map
+                                ? Map<String, dynamic>.from(message['video_metadata'] as Map)
+                                : const {},
+                          ),
                         for (var assetIndex = 0;
                             assetIndex < imageAssetIds.length;
                             assetIndex++) ...[
