@@ -1,3 +1,9 @@
+## 2026-12-08 — stable-diffusion.cpp automatic activation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The official macOS arm64 stable-diffusion.cpp install path now performs a bounded, shell-free `sd-cli --help` health/capability probe against the staged executable, verifies the Wan CLI option surface used by the video adapter, and atomically registers plus activates the exact release. Failed probes do not publish a Runtime record or switch active state. The Desktop Managed Runtime Activation panel and manual controls are removed; Bundled inference engine cards derive Active state from the Registry record. The generic Backend activation API/controller remains for other existing lifecycle consumers.
+
+This is a CLI health/option-surface check, not a Wan model-load or real video-generation test. GitHub publisher authentication is still unverified when no publisher digest is supplied. Backend/Flutter local validation, macOS Debug launch, actual installation and Wan generation remain pending. See ADR-141, docs/protocols/RUNTIME_PACKAGE_INSTALLATION_CONTRACT.md and docs/history/VALIDATION_LOG.md.
+
 ## 2026-12-08 — Native Inference Discovery grid focused validation (TEST PASS; MACOS UI PENDING)
 
 Developer-reported local Flutter test: `flutter test test/models/model_catalog_grid_layout_test.dart` — **5 tests passed**. Targeted analyzer completed with 9 info-level `curly_braces_in_flow_control_structures` findings and no warning-/error-level diagnostics in the supplied output; this is not analyzer-clean. Dart formatting and macOS Debug visual verification remain pending. The original 80 px runtime overflow has not yet been confirmed resolved in the app. See `docs/history/VALIDATION_LOG.md`.
