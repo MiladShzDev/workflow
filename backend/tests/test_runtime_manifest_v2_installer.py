@@ -1020,7 +1020,6 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             {"HOME", "LANG", "PATH", "TMPDIR"},
         )
 
-
     def test_startup_reconciliation_activates_existing_release_without_download(self):
         from types import SimpleNamespace
 
