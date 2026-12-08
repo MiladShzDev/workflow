@@ -1049,7 +1049,7 @@ class _ConversationVideoAssetCardState extends State<_ConversationVideoAssetCard
 
   void _load() {
     if (widget.initialBytes != null) {
-      _bytesFuture = Future.value(widget.initialBytes);
+      _bytesFuture = Future<Uint8List>.value(widget.initialBytes!);
     } else if (widget.requestId == null || widget.conversationId == null) {
       _bytesFuture = Future.error(StateError('Video asset ownership is unavailable.'));
     } else {
