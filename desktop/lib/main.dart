@@ -160,6 +160,9 @@ class _AgentShellState extends State<AgentShell> {
   bool _chatAttachmentBusy = false;
   List<Map<String, dynamic>> _imageModels = const [];
   String? _selectedImageModelId;
+  List<Map<String, dynamic>> _videoProviders = const [];
+  String? _selectedVideoProviderId;
+  bool _videoMode = false;
   final String _imageTaskMode = 'auto';
   String? _selectedImageSourceAssetId;
   String? _selectedImageSourceLabel;
@@ -189,6 +192,7 @@ class _AgentShellState extends State<AgentShell> {
     loadConversations();
     loadChatProviders();
     _loadImageModels();
+    _loadVideoProviders();
   }
 
   @override
@@ -294,6 +298,31 @@ class _AgentShellState extends State<AgentShell> {
       if (!mounted) return const <Map<String, dynamic>>[];
       setState(() => _imageModels = const []);
       debugPrint('CHAT IMAGE MODEL INVENTORY ERROR: $error');
+      return const <Map<String, dynamic>>[];
+    }
+  }
+
+  Future<List<Map<String, dynamic>>> _loadVideoProviders() async {
+    try {
+      final providers = await NativeInferenceService.listVideoGenerationProviders();
+      final ready = providers
+          .where((provider) =>
+              provider['enabled'] == true && provider['components_ready'] == true)
+          .toList(growable: false);
+      if (!mounted) return ready;
+      setState(() {
+        _videoProviders = ready;
+        if (!_videoProviders.any(
+          (provider) => provider['provider_id'] == _selectedVideoProviderId,
+        )) {
+          _selectedVideoProviderId = null;
+        }
+      });
+      return ready;
+    } catch (error) {
+      if (!mounted) return const <Map<String, dynamic>>[];
+      setState(() => _videoProviders = const []);
+      debugPrint('CHAT VIDEO PROVIDER LIST ERROR: $error');
       return const <Map<String, dynamic>>[];
     }
   }
@@ -2281,6 +2310,171 @@ class _AgentShellState extends State<AgentShell> {
     return true;
   }
 
+  Future<void> _sendVideoGenerationPrompt({String? promptOverride}) async {
+    final prompt = (promptOverride ?? controller.text).trim();
+    if (prompt.isEmpty || taskRunning) return;
+    if (_computerUseEnabled) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Video generation is separate from Computer Use. Turn off Computer Use first.')),
+      );
+      return;
+    }
+    final matching = _videoProviders.where(
+      (provider) => provider['provider_id'] == _selectedVideoProviderId,
+    );
+    final selected = matching.isEmpty ? null : matching.first;
+    if (selected == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Select an enabled, ready local Video Provider in Chat first.')),
+      );
+      return;
+    }
+    final conversationId = await _ensureActiveConversation();
+    if (conversationId == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Could not start this chat. Please try again.')),
+      );
+      return;
+    }
+    final requestId = 'local-video-${DateTime.now().microsecondsSinceEpoch}';
+    final abortTrigger = Completer<void>();
+    final videoClient = http.Client();
+    String? completedAssetId;
+    setState(() {
+      conversationStarted = true;
+      taskRunning = true;
+      activeRequestId = requestId;
+      _taskCancellationInProgress = false;
+      _imageAbortTrigger = abortTrigger;
+      _imageHttpClient = videoClient;
+      _imageProgressLabel = 'Preparing local video generation…';
+      _imageProgressPercent = null;
+      _pendingChatAttachment = null;
+      if (promptOverride == null) controller.clear();
+      conversationMessages = [
+        ...conversationMessages,
+        {'role': 'user', 'content': prompt, 'request_id': requestId},
+      ];
+    });
+    try {
+      final savedUser = await TaskService.appendConversationMessageWithResult(
+        conversationId,
+        role: 'user',
+        content: prompt,
+        requestId: requestId,
+      );
+      if (savedUser != null && mounted) {
+        setState(() {
+          final index = conversationMessages.lastIndexWhere(
+            (message) => message['role'] == 'user' && message['request_id'] == requestId,
+          );
+          if (index >= 0) {
+            conversationMessages[index] = {
+              ...conversationMessages[index],
+              'message_id': savedUser['message_id'],
+            };
+          }
+        });
+        unawaited(loadConversations());
+      }
+      if (!mounted || activeRequestId != requestId) return;
+      setState(() => _imageProgressLabel = 'Generating Wan 2.2 video locally…');
+      final result = await NativeInferenceService.generateVideo(
+        providerId: selected['provider_id'] as String,
+        modelId: selected['model_id'] as String,
+        prompt: prompt,
+        requestId: requestId,
+        conversationId: conversationId,
+        client: videoClient,
+      );
+      if (!mounted || activeRequestId != requestId) return;
+      final asset = result['asset'];
+      if (asset is! Map || asset['asset_id'] is! String) {
+        throw const FormatException('Video generation completed without an asset reference.');
+      }
+      final assetId = asset['asset_id'] as String;
+      completedAssetId = assetId;
+      setState(() => _imageProgressLabel = 'Loading the generated video into this conversation…');
+      final bytes = await NativeInferenceService.getChatVideoAssetBytes(
+        assetId: assetId,
+        requestId: requestId,
+        conversationId: conversationId,
+        client: videoClient,
+      );
+      if (!mounted || activeRequestId != requestId) return;
+      if (activeConversationId == conversationId) {
+        setState(() {
+          conversationMessages = [
+            ...conversationMessages,
+            {
+              'role': 'assistant',
+              'content': '',
+              'video_asset_id': assetId,
+              'video_bytes': bytes,
+              'video_metadata': Map<String, dynamic>.from(asset),
+              'request_id': requestId,
+              'model_id': result['model_id'],
+            },
+          ];
+          _imageProgressLabel = 'Video ready in this conversation.';
+        });
+      }
+      final persisted = await TaskService.appendConversationMessage(
+        conversationId,
+        role: 'assistant',
+        content: '[MYAGENT_VIDEO_ASSET:$assetId]',
+        requestId: requestId,
+      );
+      if (!persisted && mounted) {
+        debugPrint('CHAT VIDEO: assistant video reference was not persisted');
+      }
+    } catch (error) {
+      final cancelled = abortTrigger.isCompleted;
+      final diagnostic = error.toString().replaceAll(RegExp(r'\\s+'), ' ').trim();
+      final safeDiagnostic = diagnostic.length > 240
+          ? diagnostic.substring(0, 240)
+          : diagnostic;
+      debugPrint('CHAT VIDEO FAILURE request_id=$requestId cancelled=$cancelled detail=$safeDiagnostic');
+      if (mounted && activeRequestId == requestId && activeConversationId == conversationId) {
+        final message = completedAssetId != null
+            ? 'Video generation completed, but its preview could not be loaded. Save/retrieve the temporary result before it expires. Diagnostic: $safeDiagnostic'
+            : cancelled
+                ? 'Video generation request cancelled.'
+                : 'Video generation failed: $safeDiagnostic';
+        setState(() {
+          conversationMessages = [
+            ...conversationMessages,
+            {
+              'role': 'assistant',
+              'content': message,
+              if (completedAssetId != null) 'video_asset_id': completedAssetId,
+              'request_id': requestId,
+            },
+          ];
+        });
+        await TaskService.appendConversationMessage(
+          conversationId,
+          role: 'assistant',
+          content: message,
+          requestId: requestId,
+        );
+      }
+    } finally {
+      videoClient.close();
+      if (mounted && activeRequestId == requestId) {
+        setState(() {
+          activeRequestId = null;
+          taskRunning = false;
+          _taskCancellationInProgress = false;
+          _imageAbortTrigger = null;
+          _imageHttpClient = null;
+          _imageProgressLabel = null;
+          _imageProgressPercent = null;
+        });
+      }
+    }
+  }
+
   Future<void> sendMessage({String? promptOverride}) async {
     final text = (promptOverride ?? controller.text).trim();
     final attachment = _pendingChatAttachment;
@@ -2292,6 +2486,10 @@ class _AgentShellState extends State<AgentShell> {
     final hasSourceImage = attachment?['kind'] == 'image' ||
         _selectedImageSourceAssetId != null ||
         priorSourceImageMessage != null;
+    if (_videoMode && !computerUseEnabled) {
+      await _sendVideoGenerationPrompt(promptOverride: text);
+      return;
+    }
     final imageIntent = computerUseEnabled
         ? null
         : ChatImageTaskPolicy.classifyPrompt(
