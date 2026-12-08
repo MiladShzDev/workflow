@@ -1777,3 +1777,12 @@ Resolved Ruff import-order/import-source findings in the trusted Computer Use ha
 ## 2026-12-08 — Localized application launch resolution (SOURCE COMMITTED; VALIDATION PENDING)
 
 The legacy Semantic Layer now resolves exact known localized app names to canonical bundle IDs through the shared application-intent resolver. The macOS adapter launches known apps with `open -b` and verifies the resulting process by bundle identifier; unknown app names retain the existing name-based path. Focused regression tests are committed. Local pytest/Ruff/compileall and live macOS Debug Desktop validation remain required; this does not close Computer Use end-to-end acceptance.
+
+
+## 2026-12-08 — Installed application catalog lint follow-up (SOURCE CORRECTED; LOCAL REVALIDATION PENDING)
+
+Developer-reported focused Backend unittest run passed **123 tests** and compileall completed without diagnostics. The same run reported 25 Ruff findings across application intent, macOS adapter, local refresh API and focused tests. The findings were reviewed individually rather than applying unsafe autofixes: imports were normalized; the external-observer/background-refresh broad catches remain fail-closed and now carry scoped BLE001 suppressions; ISO timestamps retain explicit terminal-Z UTC handling through a dedicated parser; UTC timestamps use the Python 3.11+ datetime.UTC constant; invalid helper output now raises TypeError; deliberately explicit intent/action guards retain their structure; and nested test contexts were combined.
+
+Correction commits: 50a31e76861aa6c1f15b9d285bf1d7e8a877ec96, c06afe727309fdd2f6ef4b833d04863f5f1f3112, 1aca8a6e870b008377f9d3c7a1319666c7e67b55, 987bc710d6384153170164372c9b1d8dba3df9df, 947cadbc23b46e1c2b8f5e983dc74af01e3fc929, 6fc641714011ca076a3b26f5a49bd9cf838bca76, 432fd1bb1389fc9d2999c0ae19f3ba4884be8cfa, b12708a153d98e093618271a194c7194c9258563.
+
+The 123-test and compileall evidence predates these lint corrections. Post-correction Ruff, unittest and compileall reruns are required; no post-correction PASS is claimed.
