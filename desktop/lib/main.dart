@@ -2330,9 +2330,15 @@ class _AgentShellState extends State<AgentShell> {
       (provider) => provider['provider_id'] == _selectedVideoProviderId,
     );
     final selected = matching.isEmpty ? null : matching.first;
-    if (selected == null || selected['components_ready'] != true || selected['runtime_active'] != true) {
+    if (selected == null ||
+        selected['components_ready'] != true ||
+        selected['runtime_active'] != true) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('The selected Video Provider is not ready. Check Wan 2.2 components and activate stable-diffusion.cpp in Providers.')),
+        const SnackBar(
+          content: Text(
+            'The selected Video Provider is not ready. Check Wan 2.2 components and activate stable-diffusion.cpp in Providers.',
+          ),
+        ),
       );
       return;
     }
@@ -2496,8 +2502,11 @@ class _AgentShellState extends State<AgentShell> {
     if (_selectedVideoProviderId != null) {
       if (computerUseEnabled) {
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(content: Text('Turn off Computer Use before sending a prompt to the selected Video Generation model.')),
-        );
+          const SnackBar(
+            content: Text(
+              'Turn off Computer Use before sending a prompt to the selected Video Generation model.',
+            ),
+          ),
         return;
       }
       await _sendVideoGenerationPrompt(promptOverride: text);
@@ -4080,9 +4089,12 @@ class AgentHome extends StatelessWidget {
                                 final refreshedVideoProviders =
                                     await onRefreshVideoProviders?.call();
                                 if (!context.mounted) return;
-                                final availableProviders = refreshedProviders ?? providers;
-                                final availableImageModels = refreshedImageModels ?? imageModels;
-                                final availableVideoProviders = refreshedVideoProviders ?? videoProviders;
+                                final availableProviders =
+                                    refreshedProviders ?? providers;
+                                final availableImageModels =
+                                    refreshedImageModels ?? imageModels;
+                                final availableVideoProviders =
+                                    refreshedVideoProviders ?? videoProviders;
                                 final validSelections = <String, String>{};
                                 for (final entry in selectedProviderByTask.entries) {
                                   final task = entry.key == 'vision'
@@ -4109,17 +4121,24 @@ class AgentHome extends StatelessWidget {
                                             providers: availableProviders,
                                             selectedProviderByTask: validSelections,
                                             imageModels: availableImageModels,
-                                            selectedImageModelId: selectedImageModelId,
-                                            videoProviders: availableVideoProviders,
-                                            selectedVideoProviderId: selectedVideoProviderId,
+                                            selectedImageModelId:
+                                                selectedImageModelId,
+                                            videoProviders:
+                                                availableVideoProviders,
+                                            selectedVideoProviderId:
+                                                selectedVideoProviderId,
                                           ),
                                     );
                                 if (selected != null) {
                                   onSelectedProviderByTaskChanged?.call(
                                     selected.selectedProviderByTask,
                                   );
-                                  onImageModelChanged?.call(selected.selectedImageModelId);
-                                  onVideoProviderChanged?.call(selected.selectedVideoProviderId);
+                                  onImageModelChanged?.call(
+                                    selected.selectedImageModelId,
+                                  );
+                                  onVideoProviderChanged?.call(
+                                    selected.selectedVideoProviderId,
+                                  );
                                 }
                               },
                         icon: const Icon(Icons.add_rounded, size: 17),
@@ -4288,17 +4307,28 @@ class AgentHome extends StatelessWidget {
                       );
                     }),
                 ...videoProviders
-                    .where((provider) => provider['provider_id'] == selectedVideoProviderId)
-                    .map((provider) => ChatModelChip(
-                      key: ValueKey<String>('chat-model-chip-video-$selectedVideoProviderId'),
-                      label: provider['display_name']?.toString() ?? provider['model_id']?.toString() ?? 'Video model',
-                      specialty: ChatModelSpecialty.all.firstWhere((item) => item.id == 'video'),
-                      taskRoleSummary: 'Video generation',
-                      active: true,
-                      enabled: !taskRunning,
-                      onTap: null,
-                      onRemove: () => onVideoProviderChanged?.call(null),
-                    )),
+                    .where(
+                      (provider) =>
+                          provider['provider_id'] == selectedVideoProviderId,
+                    )
+                    .map(
+                      (provider) => ChatModelChip(
+                        key: ValueKey<String>(
+                          'chat-model-chip-video-$selectedVideoProviderId',
+                        ),
+                        label: provider['display_name']?.toString() ??
+                            provider['model_id']?.toString() ??
+                            'Video model',
+                        specialty: ChatModelSpecialty.all.firstWhere(
+                          (item) => item.id == 'video',
+                        ),
+                        taskRoleSummary: 'Video generation',
+                        active: true,
+                        enabled: !taskRunning,
+                        onTap: null,
+                        onRemove: () => onVideoProviderChanged?.call(null),
+                      ),
+                    ),
                 ...imageModels
                     .where((model) => model['model_id'] == selectedImageModelId)
                     .map((model) {
