@@ -2,7 +2,7 @@
 
 The current source implements POST /api/v1/video-generation/generate and request-owned GET /api/v1/video-generation/assets/{asset_id}. The generation contract accepts an exact enabled Provider/model plus bounded prompt and generation options; Backend resolves only the managed stable-diffusion.cpp macOS arm64 CPU Runtime, the managed local Wan GGUF, and discovered VAE/UMT5 artifacts. No shell command, arbitrary executable path, remote inference endpoint or cloud fallback is accepted.
 
-Successful output is validated as AVI by the adapter and transient asset manager. Desktop's explicit Chat Video mode selects the exact Video Provider and displays a transcript-bound video card with Save/Open through the default OS player.
+Successful output is validated as AVI by the adapter and transient asset manager. Desktop exposes the exact enabled local Video Provider through Chat → Add Model → Video generation, separate from ordinary Text/Vision Provider assignments. The user explicitly selects the ready model; the selected model appears in the Chat model-chip rail and routes prompt submission to the typed video-generation request. There is no dedicated Video toggle or video-model dropdown in the Composer. The selected video model is conversation-scoped and mutually exclusive with the selected image-generation model. The transcript-bound result card provides Save/Open through the default OS player.
 
 Not yet implemented: image-to-video input, inline playback, durable video-library persistence, a dedicated progress/cancel endpoint and real model-backed acceptance. The API requires the compatible Runtime to be activated. Local validation is pending; see the Validation Log.
 
