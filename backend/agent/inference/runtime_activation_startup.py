@@ -91,3 +91,37 @@ async def recover_runtime_installations_at_startup(app: Any) -> str:
     state.runtime_install_recovery_status = "recovered"
     return "recovered"
 
+async def reconcile_stable_diffusion_cpp_at_startup(app: Any) -> str:
+    """Activate one already-installed stable-diffusion.cpp release after its local probe."""
+    state = getattr(app, "state", None)
+    if state is None:
+        raise TypeError("fastapi_application_state_required")
+    state.stable_diffusion_cpp_startup_status = "not_configured"
+    if getattr(state, "runtime_install_recovery_status", None) == "failed":
+        state.stable_diffusion_cpp_startup_status = "blocked"
+        return "blocked"
+    try:
+        storage = ManagedInferenceStorage.from_environment()
+        if (
+            not storage.app_state_root.is_dir()
+            or not storage.runtime_root.is_dir()
+            or storage.runtime_root.is_symlink()
+        ):
+            return "not_configured"
+        result = await asyncio.to_thread(
+            RuntimeManifestV2Installer.reconcile_stable_diffusion_cpp_at_startup,
+            app_state_root=storage.app_state_root,
+            runtime_root=storage.runtime_root,
+        )
+    except ManagedInferenceStorageError:
+        return "not_configured"
+    except (RuntimeV2InstallError, OSError, RuntimeError, ValueError):
+        state.stable_diffusion_cpp_startup_status = "failed"
+        logger.exception("stable-diffusion.cpp startup reconciliation failed")
+        return "failed"
+    state.stable_diffusion_cpp_startup_status = result
+    if result not in {"active", "not_installed", "unsupported_host"}:
+        logger.warning("stable-diffusion.cpp startup reconciliation: %s", result)
+    return result
+
+
