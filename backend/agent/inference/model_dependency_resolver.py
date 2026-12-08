@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import json
 import re
-from urllib.parse import quote
+from urllib.parse import quote, urljoin, urlsplit
 
 import httpx
 
@@ -91,17 +91,32 @@ async def _manifest_dependencies(repo_id: str, revision: str):
     encoded = "/".join(quote(part, safe="") for part in repo_id.split("/"))
     url = f"{_HF_RAW}/{encoded}/resolve/{revision}/{manifest}"
     try:
-        async with (
-            httpx.AsyncClient(timeout=15, trust_env=False, follow_redirects=False) as client,
-            client.stream("GET", url) as response,
-        ):
-            response.raise_for_status()
-            body = bytearray()
-            async for chunk in response.aiter_bytes():
-                body.extend(chunk)
-                if len(body) > 256 * 1024:
-                    raise ModelDependencyResolutionError("manifest_too_large")
-        data = json.loads(body)
+        async with httpx.AsyncClient(timeout=15, trust_env=False, follow_redirects=False) as client:
+            for _ in range(6):
+                async with client.stream("GET", url) as response:
+                    if response.status_code in {301, 302, 303, 307, 308}:
+                        location = response.headers.get("location")
+                        if not location:
+                            raise ModelDependencyResolutionError("manifest_redirect_invalid")
+                        next_url = urljoin(url, location)
+                        parsed = urlsplit(next_url)
+                        if parsed.scheme != "https" or parsed.hostname not in {
+                            "huggingface.co", "cdn-lfs.huggingface.co",
+                            "cas-bridge.xethub.hf.co", "cdn-lfs-us-1.huggingface.co",
+                        }:
+                            raise ModelDependencyResolutionError("manifest_redirect_rejected")
+                        url = next_url
+                        continue
+                    response.raise_for_status()
+                    body = bytearray()
+                    async for chunk in response.aiter_bytes():
+                        body.extend(chunk)
+                        if len(body) > 256 * 1024:
+                            raise ModelDependencyResolutionError("manifest_too_large")
+                    data = json.loads(body)
+                    break
+            else:
+                raise ModelDependencyResolutionError("manifest_too_many_redirects")
     except ModelDependencyResolutionError:
         raise
     except (httpx.HTTPError, ValueError) as exc:
