@@ -43,6 +43,12 @@ Result: no diagnostics were shown in the supplied terminal output; an explicit e
 
 **Source commits:** `2f0620927c2112486a97924a4106c70c7a385a0d`, `600c8e0a47c35b281e1a4a8dd5d5666b56b6d0db`, `418a5105f59835a8a5ec1a296bffc77217effbcd`, `90bb60c981855df60f164e47d6b0aeb187d8ce31`.
 
+**Follow-up local validation reported by developer (macOS, 2026-12-08):**
+- The same unittest command completed successfully: **81 tests, OK**.
+- `python -m compileall` completed with no diagnostics in the supplied output (exit status was not separately shown).
+- Ruff reported exactly three remaining `I001` import-order findings in the stable-diffusion.cpp installer local imports, runtime activation API imports, and runtime activation API test imports.
+- Those three import-order findings have been corrected on `main`. Ruff and the unittest suite have **not yet been rerun after these final import-only commits**.
+
 **Status:** FIX COMMITTED; LOCAL REVALIDATION PENDING. Rerun the same unittest and Ruff commands against the latest `main`. Do not treat the initial 81-test run as a pass. Actual stable-diffusion.cpp/Wan model-load and generation smoke tests remain separate acceptance gates.
 
 ---
