@@ -1,3 +1,35 @@
+## 2026-12-08 — Existing stable-diffusion.cpp startup reconciliation (LOCAL VALIDATION PENDING)
+
+**Source scope:** Backend startup orchestration, the managed Runtime installer, and focused regression tests. The startup path is designed to reconcile exactly one registered official stable-diffusion.cpp macOS arm64 release after installer-owned crash recovery. It reuses the bounded shell-free `sd-cli --help` Wan capability probe and updates only the exact existing Registry record. No download/reinstall or arbitrary executable discovery is performed.
+
+**Regression coverage added:**
+- Successful startup probe activates the pre-existing inactive record without invoking download or archive installation.
+- Failed startup probe deactivates an existing active record fail-closed.
+- Startup reconciliation runs in a worker thread, not the FastAPI event loop.
+- Reconciliation is blocked when installer crash recovery reports failure.
+
+**Commands required on the developer's local checkout** (run from `backend/` after pulling the latest `main`):
+```bash
+ruff check \
+  agent/inference/runtime_manifest_v2_installer.py \
+  agent/inference/runtime_activation_startup.py \
+  main.py \
+  tests/test_runtime_manifest_v2_installer.py \
+  tests/test_runtime_activation_startup.py
+
+python -m unittest \
+  tests.test_runtime_manifest_v2_installer \
+  tests.test_runtime_activation_startup \
+  tests.test_runtime_registry
+
+python -m compileall -q \
+  agent/inference/runtime_manifest_v2_installer.py \
+  agent/inference/runtime_activation_startup.py \
+  main.py
+```
+
+**Result:** Not run in the repository's developer-local environment during this source-editing session. No PASS is claimed. Actual macOS Backend restart with the user's previously installed Runtime, card transition to `Installed · Active`, and Wan model-load/video-generation smoke remain pending.
+
 ## 2026-12-08 — Runtime install/activation regression report and source correction (LOCAL REVALIDATION PENDING)
 
 **Developer-reported initial local run** (macOS, CPython 3.14 virtual environment; commands executed from `backend/`). The attempted `cd backend` returned `No such file or directory` because the shell was already in that directory; the following commands did execute.
