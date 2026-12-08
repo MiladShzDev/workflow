@@ -254,6 +254,10 @@ async def _json_get_response(
             httpx.AsyncClient(timeout=8, trust_env=True, follow_redirects=True) as client,
             client.stream("GET", url, params=params, headers=request_headers) as response,
         ):
+            if response.status_code == 401:
+                raise ModelCatalogError("hugging_face_authentication_required")
+            if response.status_code == 403:
+                raise ModelCatalogError("hugging_face_access_denied")
             response.raise_for_status()
             headers = dict(response.headers)
             declared = response.headers.get("content-length")

@@ -1465,7 +1465,19 @@ async def get_hugging_face_catalog_detail(
     except ValueError as exc:
         raise HTTPException(status_code=422, detail={"code": "INVALID_MODEL_REPOSITORY"}) from exc
     except ModelCatalogError as exc:
-        raise HTTPException(status_code=502, detail={"code": "HUGGING_FACE_DETAIL_UNAVAILABLE"}) from exc
+        code = str(exc).upper()
+        status_code = (
+            401 if "AUTHENTICATION_REQUIRED" in code
+            else 403 if "ACCESS_DENIED" in code
+            else 502
+        )
+        error_code = (
+            code if code in {
+                "HUGGING_FACE_AUTHENTICATION_REQUIRED",
+                "HUGGING_FACE_ACCESS_DENIED",
+            } else "HUGGING_FACE_DETAIL_UNAVAILABLE"
+        )
+        raise HTTPException(status_code=status_code, detail={"code": error_code}) from exc
 
 
 @router.get("/models/recommendations")
@@ -3418,9 +3430,20 @@ async def start_hugging_face_model_package_download(payload: dict):
                     repo_id, revision=revision, hf_token=hf_token
                 )
             except ModelCatalogError as exc:
+                code = str(exc).upper()
+                status_code = (
+                    401 if "AUTHENTICATION_REQUIRED" in code
+                    else 403 if "ACCESS_DENIED" in code
+                    else 502
+                )
+                error_code = (
+                    code if code in {
+                        "HUGGING_FACE_AUTHENTICATION_REQUIRED",
+                        "HUGGING_FACE_ACCESS_DENIED",
+                    } else "HUGGING_FACE_DETAIL_UNAVAILABLE"
+                )
                 raise HTTPException(
-                    status_code=502,
-                    detail={"code": "HUGGING_FACE_DETAIL_UNAVAILABLE"},
+                    status_code=status_code, detail={"code": error_code}
                 ) from exc
             source_files = package_detail.get("model_files")
             if (
