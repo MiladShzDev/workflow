@@ -273,5 +273,63 @@ class ModelPackageDownloaderContractTests(unittest.TestCase):
             })
 
 
+    def test_complete_download_extends_verified_subset_manifest(self):
+        existing_payload = b'{"model_type":"test"}'
+        missing_payload = b'{"tokenizer":"test"}'
+        existing_sha = hashlib.sha256(existing_payload).hexdigest()
+        missing_sha = hashlib.sha256(missing_payload).hexdigest()
+
+        async def handler(request):
+            self.assertTrue(request.url.path.endswith("/tokenizer_config.json"))
+            return httpx.Response(200, content=missing_payload, request=request)
+
+        async def run(root):
+            downloader = HuggingFaceModelPackageDownloader(
+                transport=httpx.MockTransport(handler)
+            )
+            folder = downloader.model_directory(root, "org/model", "a" * 40)
+            (folder / "config.json").write_bytes(existing_payload)
+            old_manifest = {
+                "repo_id": "org/model",
+                "revision": "a" * 40,
+                "package_type": "model_package",
+                "model_metadata": {},
+                "files": [{
+                    "filename": "config.json",
+                    "sha256": existing_sha,
+                    "git_sha1": None,
+                    "size_bytes": len(existing_payload),
+                }],
+            }
+            (folder / ".myagent-package.json").write_text(
+                json.dumps(old_manifest), encoding="utf-8"
+            )
+            result = await downloader.download(
+                repo_id="org/model",
+                revision="a" * 40,
+                files=[
+                    {"filename": "config.json", "sha256": existing_sha, "size_bytes": len(existing_payload)},
+                    {"filename": "tokenizer_config.json", "sha256": missing_sha, "size_bytes": len(missing_payload)},
+                ],
+                model_store_root=root,
+                consent_granted=True,
+                package_type="model_package",
+            )
+            return result, folder
+
+        with tempfile.TemporaryDirectory() as temporary:
+            result, folder = asyncio.run(run(Path(temporary)))
+            self.assertEqual(result["status"], "downloaded_and_digest_verified")
+            self.assertEqual((folder / "config.json").read_bytes(), existing_payload)
+            self.assertEqual((folder / "tokenizer_config.json").read_bytes(), missing_payload)
+            marker = json.loads(
+                (folder / ".myagent-package-complete.json").read_text("utf-8")
+            )
+            self.assertTrue(marker["package_complete"])
+            self.assertEqual(
+                {item["filename"] for item in marker["files"]},
+                {"config.json", "tokenizer_config.json"},
+            )
+
 if __name__ == "__main__":
     unittest.main()

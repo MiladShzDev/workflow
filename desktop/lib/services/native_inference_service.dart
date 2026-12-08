@@ -2565,6 +2565,7 @@ Fresh local AX evidence:
 
   static Future<Map<String, dynamic>> getHuggingFaceCatalogDetail({
     required String repoId,
+    String? revision,
     http.Client? client,
   }) async {
     final ownsClient = client == null;
@@ -2572,7 +2573,10 @@ Fresh local AX evidence:
     try {
       final uri = Uri.parse(
         'http://127.0.0.1:8765/api/v1/native-inference/hugging-face/catalog/detail',
-      ).replace(queryParameters: {'repo_id': repoId.trim()});
+      ).replace(queryParameters: {
+        'repo_id': repoId.trim(),
+        if (revision != null) 'revision': revision.trim(),
+      });
       final response = await requestClient
           .get(uri)
           .timeout(const Duration(seconds: 20));
@@ -2591,6 +2595,7 @@ Fresh local AX evidence:
       if (decoded['model_id'] != repoId.trim() ||
           decoded['revision'] is! String ||
           (decoded['revision'] as String).length != 40 ||
+          (revision != null && decoded['revision'] != revision.trim()) ||
           decoded['gguf_files'] is! List ||
           (decoded['package_type'] == 'whisper_cpp' &&
               decoded['whisper_cpp_files'] is! List) ||

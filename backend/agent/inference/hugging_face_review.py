@@ -37,6 +37,10 @@ class HuggingFaceMetadataReviewService:
         if not 0.1 <= timeout_seconds <= 15:
             raise ValueError("timeout_seconds must be between 0.1 and 15 seconds")
         self.timeout_seconds = timeout_seconds
+        self._payload_cache: dict[tuple[str, str], dict] = {}
+        # The package API reviews many files at one pinned revision. Cache the
+        # bounded metadata response for this service instance to avoid fetching
+        # the same full Hub listing once per file.
 
     async def review(
         self, repo_id: str, revision: str, filename: str, *, hf_token: str | None = None,
@@ -56,41 +60,51 @@ class HuggingFaceMetadataReviewService:
         except ModelSourceValidationError as exc:
             raise HuggingFaceReviewError("Invalid Hugging Face review request") from exc
 
-        url = f"{_HF_API_ROOT}/{repo_id}/revision/{revision}?blobs=true"
-        headers = {"Accept": "application/json"}
-        if hf_token is not None:
-            if not isinstance(hf_token, str) or not re.fullmatch(r"hf_[A-Za-z0-9._~+/-]{10,4096}={0,2}", hf_token):
-                raise HuggingFaceReviewError("invalid_hugging_face_token")
-            headers["Authorization"] = f"Bearer {hf_token}"
-        try:
-            async with (
-                httpx.AsyncClient(timeout=self.timeout_seconds, trust_env=False, follow_redirects=False) as client,
-                client.stream("GET", url, headers=headers) as response,
-            ):
-                if response.status_code == 401:
-                    raise HuggingFaceReviewError("hugging_face_authentication_required")
-                if response.status_code == 403:
-                    raise HuggingFaceReviewError("hugging_face_access_denied")
-                response.raise_for_status()
-                declared_length = response.headers.get("content-length")
-                if declared_length is not None:
-                    try:
-                        if int(declared_length) > _MAX_METADATA_BYTES:
+        cache_key = (repo_id, revision)
+        payload = self._payload_cache.get(cache_key)
+        if payload is None:
+            url = f"{_HF_API_ROOT}/{repo_id}/revision/{revision}?blobs=true"
+            headers = {"Accept": "application/json"}
+            if hf_token is not None:
+                if not isinstance(hf_token, str) or not re.fullmatch(r"hf_[A-Za-z0-9._~+/-]{10,4096}={0,2}", hf_token):
+                    raise HuggingFaceReviewError("invalid_hugging_face_token")
+                headers["Authorization"] = f"Bearer {hf_token}"
+            try:
+                async with (
+                    httpx.AsyncClient(timeout=self.timeout_seconds, trust_env=False, follow_redirects=False) as client,
+                    client.stream("GET", url, headers=headers) as response,
+                ):
+                    if response.status_code == 401:
+                        raise HuggingFaceReviewError("hugging_face_authentication_required")
+                    if response.status_code == 403:
+                        raise HuggingFaceReviewError("hugging_face_access_denied")
+                    response.raise_for_status()
+                    declared_length = response.headers.get("content-length")
+                    if declared_length is not None:
+                        try:
+                            if int(declared_length) > _MAX_METADATA_BYTES:
+                                raise HuggingFaceReviewError(
+                                    "Hugging Face metadata response exceeded size limit"
+                                )
+                        except ValueError:
+                            raise HuggingFaceReviewError(
+                                "Hugging Face metadata response had invalid length"
+                            )
+                    body = bytearray()
+                    async for chunk in response.aiter_bytes():
+                        if len(body) + len(chunk) > _MAX_METADATA_BYTES:
                             raise HuggingFaceReviewError(
                                 "Hugging Face metadata response exceeded size limit"
                             )
-                    except ValueError:
-                        raise HuggingFaceReviewError(
-                            "Hugging Face metadata response had invalid length"
-                        )
-                body = bytearray()
-                async for chunk in response.aiter_bytes():
-                    if len(body) + len(chunk) > _MAX_METADATA_BYTES:
-                        raise HuggingFaceReviewError(
-                            "Hugging Face metadata response exceeded size limit"
-                        )
-                    body.extend(chunk)
+                        body.extend(chunk)
                 payload = json.loads(body.decode("utf-8"))
+            except HuggingFaceReviewError:
+                raise
+            except (httpx.HTTPError, UnicodeDecodeError, ValueError) as exc:
+                raise HuggingFaceReviewError("Hugging Face metadata is unavailable") from exc
+            if not isinstance(payload, dict):
+                raise HuggingFaceReviewError("Hugging Face metadata shape is invalid")
+            self._payload_cache[cache_key] = payload
         except HuggingFaceReviewError:
             raise
         except (httpx.HTTPError, UnicodeDecodeError, ValueError) as exc:

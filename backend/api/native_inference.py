@@ -472,6 +472,7 @@ async def list_managed_gguf_models():
                             "source_kind": "managed_model_package",
                             "package_id": package_root.name,
                             "package_status": manifest.get("status"),
+                            "package_complete": manifest.get("package_complete") is True,
                             "format": next(iter(discovered_formats)) if len(discovered_formats) == 1 else "unknown",
                             "display_name": repo_id.rsplit("/", 1)[-1],
                             "description": (
@@ -545,6 +546,7 @@ async def list_managed_gguf_models():
                             "artifact_id": relative.as_posix(),
                         },
                         "package_status": manifest.get("status"),
+                            "package_complete": manifest.get("package_complete") is True,
                         "format": "gguf",
                         "model_metadata": manifest.get("model_metadata", {}),
                         "task": (
@@ -1449,11 +1451,14 @@ async def search_hugging_face_catalog(
 
 
 @router.get("/hugging-face/catalog/detail")
-async def get_hugging_face_catalog_detail(repo_id: str = Query(..., min_length=3, max_length=193)):
-    """Read a selected public model's pinned GGUF or MLX image package file list."""
+async def get_hugging_face_catalog_detail(
+    repo_id: str = Query(..., min_length=3, max_length=193),
+    revision: str | None = Query(None, min_length=40, max_length=40),
+):
+    """Read a selected public model's file list at an optional immutable revision."""
     from agent.inference.model_catalog import HuggingFaceModelCatalog, ModelCatalogError
     try:
-        return await HuggingFaceModelCatalog().detail(repo_id)
+        return await HuggingFaceModelCatalog().detail(repo_id, revision=revision)
     except ValueError as exc:
         raise HTTPException(status_code=422, detail={"code": "INVALID_MODEL_REPOSITORY"}) from exc
     except ModelCatalogError as exc:
@@ -3400,6 +3405,49 @@ async def start_hugging_face_model_package_download(payload: dict):
         raise HTTPException(status_code=503, detail={"code": "HUGGING_FACE_CREDENTIAL_STORE_UNAVAILABLE"}) from exc
     try:
         reviewer = HuggingFaceMetadataReviewService()
+        # A model package is the complete pinned repository file set, not just
+        # the primary weight(s). Whisper remains an explicitly selected single
+        # artifact because its repository is a catalog of many independent models.
+        if package_type != "whisper_cpp":
+            from agent.inference.model_catalog import HuggingFaceModelCatalog, ModelCatalogError
+            try:
+                package_detail = await HuggingFaceModelCatalog().detail(
+                    repo_id, revision=revision
+                )
+            except ModelCatalogError as exc:
+                raise HTTPException(
+                    status_code=502,
+                    detail={"code": "HUGGING_FACE_DETAIL_UNAVAILABLE"},
+                ) from exc
+            source_files = package_detail.get("model_files")
+            if (
+                package_detail.get("revision") != revision
+                or package_detail.get("model_files_truncated") is True
+                or not isinstance(source_files, list)
+                or not 1 <= len(source_files) <= 256
+                or any(
+                    not isinstance(item, dict) or item.get("downloadable") is not True
+                    for item in source_files
+                )
+            ):
+                raise ValueError("complete_model_package_metadata_unavailable")
+            expected_files = {
+                item["filename"]: (
+                    item.get("sha256"), item.get("git_sha1"), item.get("size_bytes")
+                )
+                for item in source_files
+            }
+            supplied_files = {}
+            for item in files:
+                if not isinstance(item, dict) or not isinstance(item.get("filename"), str):
+                    raise ValueError("invalid_package_file")
+                supplied_files[item["filename"]] = (
+                    item.get("expected_sha256"),
+                    item.get("expected_git_sha1"),
+                    item.get("size_bytes"),
+                )
+            if supplied_files != expected_files:
+                raise ValueError("incomplete_model_package_file_set")
         for item in files:
             if (
                 not isinstance(item, dict)

@@ -234,7 +234,44 @@ class HuggingFaceModelPackageDownloader:
                         if isinstance(prior_file, dict):
                             prior_file.setdefault("git_sha1", None)
             if prior != manifest_data:
-                raise ModelPackageDownloadError("resume_manifest_mismatch")
+                # Complete Download may extend an older verified package. Every
+                # existing entry must be an exact subset of the new pinned set.
+                prior_files = prior.get("files") if isinstance(prior, dict) else None
+                incoming_by_name = {
+                    item["filename"]: item for item in manifest_data["files"]
+                }
+                compatible_subset = (
+                    isinstance(prior, dict)
+                    and prior.get("repo_id") == repo_id
+                    and prior.get("revision") == revision
+                    and prior.get("package_type") == package_type
+                    and prior.get("model_metadata") == model_metadata
+                    and isinstance(prior_files, list)
+                    and len(prior_files) <= len(manifest_data["files"])
+                    and all(
+                        isinstance(item, dict)
+                        and isinstance(item.get("filename"), str)
+                        and item["filename"] in incoming_by_name
+                        and {
+                            "filename": item.get("filename"),
+                            "sha256": item.get("sha256"),
+                            "git_sha1": item.get("git_sha1"),
+                            "size_bytes": item.get("size_bytes"),
+                        } == incoming_by_name[item["filename"]]
+                        for item in prior_files
+                    )
+                )
+                if not compatible_subset:
+                    raise ModelPackageDownloadError("resume_manifest_mismatch")
+                fd, temp = tempfile.mkstemp(prefix=".manifest-", dir=folder)
+                try:
+                    with os.fdopen(fd, "w", encoding="utf-8") as stream:
+                        json.dump(manifest_data, stream, sort_keys=True)
+                        stream.flush()
+                        os.fsync(stream.fileno())
+                    os.replace(temp, manifest)
+                finally:
+                    Path(temp).unlink(missing_ok=True)
         else:
             fd, temp = tempfile.mkstemp(prefix=".manifest-", dir=folder)
             try:
@@ -437,6 +474,7 @@ class HuggingFaceModelPackageDownloader:
             "repo_id": repo_id, "revision": revision, "package_type": package_type,
             "files": results, "gguf_metadata": prepared,
             "model_metadata": model_metadata, "status": completion_status,
+            "package_complete": True,
         }
         fd, temp_marker = tempfile.mkstemp(prefix=".complete-", dir=folder)
         try:

@@ -2665,3 +2665,59 @@ class LocalComputerUseEnvelopeApiTests(unittest.TestCase):
             )
         self.assertEqual(response.status_code, 422)
         self.assertEqual(response.json()["detail"]["code"], "INVALID_HUGGING_FACE_TOKEN")
+
+    def test_hugging_face_model_package_download_rejects_weight_only_file_list(self):
+        app = FastAPI()
+        app.include_router(router)
+        repo_id = "org/model"
+        revision = "c" * 40
+        model_files = [
+            {
+                "filename": "model.safetensors",
+                "size_bytes": 10,
+                "sha256": "1" * 64,
+                "git_sha1": None,
+                "downloadable": True,
+            },
+            {
+                "filename": "config.json",
+                "size_bytes": 5,
+                "sha256": "2" * 64,
+                "git_sha1": None,
+                "downloadable": True,
+            },
+        ]
+        detail = {
+            "model_id": repo_id,
+            "revision": revision,
+            "model_files": model_files,
+            "model_files_truncated": False,
+        }
+        with patch(
+            "agent.inference.model_catalog.HuggingFaceModelCatalog.detail",
+            new_callable=AsyncMock,
+            return_value=detail,
+        ), patch(
+            "api.native_inference._get_hugging_face_download_token",
+            return_value="hf_abcdefghij123456",
+        ):
+            response = TestClient(app).post(
+                "/api/v1/native-inference/hugging-face/model-download-tasks",
+                json={
+                    "repo_id": repo_id,
+                    "revision": revision,
+                    "files": [{
+                        "filename": "model.safetensors",
+                        "expected_sha256": "1" * 64,
+                        "size_bytes": 10,
+                    }],
+                    "consent_granted": True,
+                    "package_type": "model_package",
+                },
+            )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "MODEL_PACKAGE_REVIEW_FAILED",
+        )
+
