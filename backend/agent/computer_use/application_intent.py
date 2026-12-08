@@ -52,7 +52,12 @@ def _normalize_name(value: str) -> str | None:
         "visual studio code": "visual studio code",
         "vscode": "visual studio code",
     }
-    return aliases.get(name, name)
+    normalized = aliases.get(name, name)
+    # Accept only exact canonical IDs already present in the trusted map.
+    for application_id in _CANONICAL_APPLICATION_IDS.values():
+        if normalized == application_id.casefold():
+            return application_id.casefold()
+    return normalized
 
 
 def latest_user_turn(request_prompt: str) -> str | None:
@@ -160,6 +165,12 @@ def application_id_for_name(value: str) -> str | None:
     normalized = _normalize_name(value)
     if normalized is None:
         return None
+    canonical_ids = {
+        application_id.casefold(): application_id
+        for application_id in _CANONICAL_APPLICATION_IDS.values()
+    }
+    if normalized in canonical_ids:
+        return canonical_ids[normalized]
     matches = [
         application_id
         for application_id, name in _BUNDLE_TO_NAME.items()
