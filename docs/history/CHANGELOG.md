@@ -6046,3 +6046,13 @@ Aligned trusted Provider capability profile validation with the Provider API's 1
 
 Source commit: `3ca8b59cb230687f280453c154ce2c02a0031e2f`. Local formatter, focused Flutter tests and analyzer have not yet been run. This is not a real installation.
 
+
+
+## 2026-12-08 — Complete Hugging Face model downloads
+
+- Discovery package downloads now use the complete pinned repository file inventory, and the Backend rejects incomplete or truncated file lists before starting a package task. Whisper remains an explicitly selected single-artifact workflow.
+- Added a verified package_complete marker field and a **Complete Download** action for legacy Hugging Face downloaded model cards.
+- Package completion can extend an existing verified subset manifest, preserves and revalidates already downloaded files, downloads only missing files, and atomically publishes the complete marker.
+- Added Backend regression coverage for weight-only request rejection and verified subset-manifest completion. Hugging Face metadata review now reuses the bounded pinned metadata response within a package request instead of fetching the full repository listing once per file.
+
+Source and test commit: fe9a1b4d03bac2957613d7dbf7d0edd3368fe073 and 31b6b7afd9dd27365a2456610b53abe5993c13ae. Local validation remains pending.

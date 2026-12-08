@@ -4250,3 +4250,29 @@ flutter analyze \
 
 The feature remains source-implemented but locally unvalidated. Real installation remains blocked by the existing wheel-security approval and macOS deny-network isolation gates.
 
+
+
+## 2026-12-08 — Complete Hugging Face package downloads (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source/test commit: fe9a1b4d03bac2957613d7dbf7d0edd3368fe073 and 31b6b7afd9dd27365a2456610b53abe5993c13ae.
+
+Added regression tests for:
+- rejecting a weight-only Hugging Face model-package file list when the pinned repository also contains configuration/tokenizer files;
+- extending an existing verified subset manifest, retaining the already verified file, downloading the missing file, and publishing package_complete: true.
+
+No local tests, formatter, analyzer, or macOS UI validation were executed in this environment. No PASS is claimed.
+
+Recommended local validation:
+
+```bash
+cd backend
+python -m unittest discover -s tests -p 'test_hugging_face_model_package_download.py'
+python -m unittest discover -s tests -p 'test_native_inference_api.py'
+
+cd ../desktop
+dart format --set-exit-if-changed lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart
+flutter test test/native_inference_service_test.dart
+flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart
+```
+
+After updating the app locally, verify Discovery Models downloads the full pinned file set, then use **Complete Download** on a legacy Hugging Face model card and confirm the existing weights are retained while missing configuration/tokenizer files are added.

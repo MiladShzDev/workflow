@@ -1296,3 +1296,12 @@ The Diffusers card's primary action is now **Select offline bundle**. Desktop ac
 
 Source commit: `3ca8b59cb230687f280453c154ce2c02a0031e2f`. Local formatter, Widget/service tests, analyzer and real macOS review/install validation are pending.
 
+
+
+## 2026-12-08 — Complete Hugging Face model package downloads
+
+Discovery Models now submits the complete pinned Hugging Face repository file inventory (model_files) for model-package downloads instead of selecting only the GGUF/image/primary-weight subset. The explicit Whisper artifact picker remains single-file because that repository contains multiple independent Whisper model artifacts. The Backend re-resolves the exact pinned revision and rejects a partial or truncated file list before creating a task.
+
+Downloaded model inventory exposes package_complete from the verified package marker. Older package markers without that flag show **Complete Download** on Hugging Face-backed model cards. The action retrieves detail at the model's existing immutable revision and submits the full package. The downloader accepts an older verified manifest only when its files are an exact subset of the new inventory, revalidates existing files, downloads missing files, and atomically replaces the completion marker with package_complete: true. Generation/readiness remains unchanged.
+
+Source implementation and regression tests: fe9a1b4d03bac2957613d7dbf7d0edd3368fe073 and 31b6b7afd9dd27365a2456610b53abe5993c13ae. Local Backend/Flutter validation is pending.

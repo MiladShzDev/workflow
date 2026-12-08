@@ -1,3 +1,7 @@
+## 2026-12-08 — Complete Hugging Face model package downloads
+
+Source implementation and regression tests committed to main in fe9a1b4d03bac2957613d7dbf7d0edd3368fe073 and 31b6b7afd9dd27365a2456610b53abe5993c13ae. Discovery model-package downloads now require the complete pinned repository file inventory; legacy Hugging Face downloaded packages expose **Complete Download**, extend verified subset manifests, retain verified files, and publish package_complete: true only after successful package completion. Whisper remains a deliberate single-artifact selection. Local Backend/Flutter validation is pending; no PASS is recorded.
+
 ## 2026-12-07 — stable-diffusion.cpp managed macOS release installation
 
 Source implementation committed; local validation pending. The Bundled inference engines card now has a standalone Runtime review/install path for stable-diffusion.cpp on macOS arm64 CPU. Backend resolves the official leejet/stable-diffusion.cpp GitHub Release, obtains one-time candidate-bound consent, downloads the exact macOS arm64 ZIP, validates archive structure and the unique arm64 sd-cli executable, and publishes an inactive managed Runtime record. The official macOS CI build is universal arm64/x86_64 but CPU-compatible: it does not set -DSD_METAL=ON, and upstream CMake defaults SD_METAL to OFF on Apple platforms.
