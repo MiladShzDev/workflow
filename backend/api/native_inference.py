@@ -3115,11 +3115,12 @@ async def computer_use_with_local_gguf(
     """
     allowed = {
         "model", "model_path", "mmproj_path", "messages", "response_format",
-        "max_tokens", "threads", "gpu_layers", "context_size", "request_id",
+        "max_tokens", "threads", "gpu_layers", "context_size", "request_id", "stream",
     }
     if (
         not isinstance(payload, dict)
         or set(payload) - allowed
+        or ("stream" in payload and payload["stream"] is not False)
         or not {"model", "model_path", "messages", "response_format"}.issubset(payload)
         or not isinstance(payload.get("model"), str)
         or not payload["model"].strip()
