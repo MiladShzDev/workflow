@@ -100,6 +100,12 @@ def _normalize_name(value: str) -> str | None:
     for application_id in _CANONICAL_APPLICATION_IDS.values():
         if normalized == application_id.casefold():
             return application_id.casefold()
+    catalog_key = _catalog_key(normalized)
+    if catalog_key is not None:
+        with _CATALOG_LOCK:
+            installed_bundle_id = _INSTALLED_APPLICATION_NAMES.get(catalog_key)
+        if installed_bundle_id is not None:
+            return installed_bundle_id.casefold()
     return normalized
 
 
