@@ -25,7 +25,7 @@ class SettingsHubScreen extends StatelessWidget {
         body: LayoutBuilder(
           builder: (context, constraints) {
             final width = constraints.maxWidth.clamp(300.0, 440.0).toDouble();
-            final height = constraints.maxHeight.clamp(390.0, 720.0).toDouble();
+            final height = constraints.maxHeight.clamp(0.0, 720.0).toDouble();
             return Center(
               child: SizedBox(
                 width: width,
@@ -44,8 +44,10 @@ class SettingsHubScreen extends StatelessWidget {
                       ),
                     ],
                   ),
-                  child: Column(
-                    children: [
+                  child: SingleChildScrollView(
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
                       const Icon(Icons.tune_rounded, size: 30, color: MyAgentTokens.primary),
                       const SizedBox(height: 10),
                       const Text('Settings', style: TextStyle(fontSize: 21, fontWeight: FontWeight.w800)),
@@ -115,12 +117,13 @@ class SettingsHubScreen extends StatelessWidget {
                           MaterialPageRoute(builder: (_) => const WorkspaceLocationScreen()),
                         ),
                       ),
-                      const Spacer(),
+                      const SizedBox(height: 20),
                       const Text(
                         'MYAGENT  •  SETTINGS',
                         style: TextStyle(color: MyAgentTokens.textMuted, fontSize: 10, letterSpacing: 1.4),
                       ),
-                    ],
+                      ],
+                    ),
                   ),
                 ),
               ),
