@@ -128,12 +128,19 @@ class _BundledInferenceEnginesSectionState
   }
 
   bool _isActive(Map<String, dynamic> engine) {
-    final activeId = widget.activeRuntime?['runtime_id'];
-    final activeVersion = widget.activeRuntime?['version'];
-    if (activeId is! String || activeVersion is! String) return false;
     final managedIds = (engine['managed_runtime_ids'] as List)
         .whereType<String>()
         .toSet();
+    final registryActive = widget.installedRuntimes.any(
+      (runtime) =>
+          managedIds.contains(runtime['runtime_id']) &&
+          runtime['active'] == true,
+    );
+    if (registryActive) return true;
+
+    final activeId = widget.activeRuntime?['runtime_id'];
+    final activeVersion = widget.activeRuntime?['version'];
+    if (activeId is! String || activeVersion is! String) return false;
     return managedIds.contains(activeId) &&
         widget.installedRuntimes.any(
           (runtime) =>
