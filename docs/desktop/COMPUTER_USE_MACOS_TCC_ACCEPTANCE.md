@@ -50,11 +50,11 @@ TCC grants remain platform permissions, not MyAgent consent. Visual Capture requ
 
 ## ADR-078 Amendment A — Read-only inventory diagnostic (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
-The local Desktop diagnostic is available in source as Settings → **Running Applications Diagnostic**. It calls:
+The former Settings → Running Applications Diagnostic page has been removed from the active Settings navigation by ADR-142. The legacy local-only route remains available for isolated diagnostics at:
 
 `POST /api/v1/computer-use/diagnostics/running-applications`
 
-The route is mounted separately from Chat approvals and uses `require_local_desktop_client`. It accepts no request body or exactly `{}`, uses a Backend-owned 10-second timeout, a Backend-generated ProcessManager request identity, one active request and a two-second cooldown. The response is bounded text-only data with a diagnostic-only SHA-256 checksum and `Cache-Control: no-store`.
+It is not used by startup discovery or the installed-application catalog. The new startup catalog reads installed bundle metadata only and does not invoke Accessibility or capture window titles.
 
 The UI labels the result as diagnostic-only and holds it in the current view's memory. It is not Product Evidence and is not sent to a Provider. The route/service do not call the Computer Use execution use case/engine, approval or Operation stores, or TrustedCapabilityRegistry.
 
