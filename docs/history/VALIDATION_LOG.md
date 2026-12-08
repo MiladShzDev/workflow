@@ -4696,6 +4696,7 @@ Required local validation: focused semantic and macOS adapter pytest modules, Ru
 
 **Source correction on main:**
 - `451f4df0800cb47cd569ba98ee4679d2f43997b2`: sort Backend startup imports and replace the broad catalog-refresh exception handler with the bounded expected exception types (`OSError`, `RuntimeError`, `TypeError`, `ValueError`).
+- `d89562f604b5d827feaf33f36823735760f58e3c`: preserve the required module-level spacing after the reordered imports.
 - `2e80e9fd31f3f1080a06e54775cc348df0e6a49d`: resolve the expected test executable path with `strict=True`, matching the canonical resolved path passed to the probe on macOS.
 
 **Status:** The reported first run is **FAIL**; the corrections are source-committed, but the focused Ruff, unittest and compileall commands must be rerun against the corrected `main`. No post-fix PASS is claimed. Real Backend restart, Registry card state, and Wan model-load/video-generation smoke remain separate pending checks.
