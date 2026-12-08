@@ -1,3 +1,9 @@
+## 2026-12-08 — CU-GGUF.2 request-contract correction (LOCAL VALIDATION PENDING)
+
+The Desktop-reported `422 INVALID_GGUF_COMPUTER_USE_REQUEST` was caused by a wire-contract mismatch: the shared OpenAI-compatible Provider transport includes `stream: false`, but the dedicated GGUF Computer Use endpoint rejected that field as unexpected. The endpoint now accepts exactly boolean false and still rejects streaming. API regression coverage was added. Source is committed to main; local Backend validation and live Debug Desktop retest are pending. No Computer Use runtime success is claimed. See `docs/protocols/LOCAL_GGUF_INFERENCE.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-08 — Downloaded-model dependency acquisition
 
 See `docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md` for the dependency resolution and download contract. Implementation is committed on main; local validation remains pending in `docs/history/VALIDATION_LOG.md`.
