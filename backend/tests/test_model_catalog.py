@@ -689,5 +689,34 @@ class DiffusionCompanionFileTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual({item["filename"] for item in detail["gguf_files"]}, expected)
 
 
+    async def test_detail_uses_stored_hugging_face_token_for_gated_metadata(self):
+        revision = "d" * 40
+        payload = {
+            "sha": revision,
+            "siblings": [{
+                "rfilename": "config.json",
+                "size": 12,
+                "blobId": "a" * 40,
+            }],
+            "cardData": {"license": "apache-2.0"},
+            "tags": [],
+            "gated": "auto",
+        }
+        token = "hf_abcdefghij123456"
+        with patch(
+            "agent.inference.model_catalog._json_get",
+            new_callable=AsyncMock,
+            return_value=payload,
+        ) as json_get:
+            detail = await HuggingFaceModelCatalog().detail(
+                "org/model", revision=revision, hf_token=token
+            )
+        self.assertEqual(detail["revision"], revision)
+        self.assertTrue(detail["gated"])
+        self.assertEqual(
+            json_get.await_args.kwargs["headers"],
+            {"Authorization": "Bearer " + token},
+        )
+
 if __name__ == "__main__":
     unittest.main()

@@ -243,11 +243,16 @@ async def _hugging_face_model_card_image(repo: str) -> str | None:
     return None
 
 
-async def _json_get_response(url: str, params: dict | None = None) -> tuple[object, dict[str, str]]:
+async def _json_get_response(
+    url: str, params: dict | None = None, headers: dict[str, str] | None = None,
+) -> tuple[object, dict[str, str]]:
+    request_headers = {"Accept": "application/json"}
+    if headers:
+        request_headers.update(headers)
     try:
         async with (
             httpx.AsyncClient(timeout=8, trust_env=True, follow_redirects=True) as client,
-            client.stream("GET", url, params=params, headers={"Accept": "application/json"}) as response,
+            client.stream("GET", url, params=params, headers=request_headers) as response,
         ):
             response.raise_for_status()
             headers = dict(response.headers)
@@ -266,8 +271,10 @@ async def _json_get_response(url: str, params: dict | None = None) -> tuple[obje
         raise ModelCatalogError("catalog_unavailable_or_invalid") from exc
 
 
-async def _json_get(url: str, params: dict | None = None) -> object:
-    payload, _ = await _json_get_response(url, params)
+async def _json_get(
+    url: str, params: dict | None = None, headers: dict[str, str] | None = None,
+) -> object:
+    payload, _ = await _json_get_response(url, params, headers)
     return payload
 
 
@@ -505,8 +512,15 @@ class HuggingFaceModelCatalog:
         await asyncio.gather(*(enrich_download_metadata(item) for item in results))
         return results, _hugging_face_next_cursor(headers)
 
-    async def detail(self, repo_id: str, revision: str | None = None) -> dict[str, object]:
-        """Pinned file lists; ``gguf_files`` also carries diffusion companion weights."""
+    async def detail(
+        self, repo_id: str, revision: str | None = None, *, hf_token: str | None = None,
+    ) -> dict[str, object]:
+        """Pinned file lists; an optional token unlocks private/gated repository metadata."""
+        if hf_token is not None and (
+            not isinstance(hf_token, str)
+            or not re.fullmatch(r"hf_[A-Za-z0-9._~+/-]{10,4096}={0,2}", hf_token)
+        ):
+            raise ValueError("invalid_hugging_face_token")
         if not isinstance(repo_id, str) or not _REPO.fullmatch(repo_id.strip()):
             raise ValueError("invalid_repository_id")
         if revision is not None and (not isinstance(revision, str) or not _SHA.fullmatch(revision)):
@@ -514,7 +528,8 @@ class HuggingFaceModelCatalog:
         repo_id = repo_id.strip()
         revision_path = f"/revision/{quote(revision)}" if revision else ""
         payload = await _json_get(
-            f"{_HF_API}/{quote(repo_id, safe='/')}{revision_path}?blobs=true"
+            f"{_HF_API}/{quote(repo_id, safe='/')}{revision_path}?blobs=true",
+            headers={"Authorization": f"Bearer {hf_token}"} if hf_token else None,
         )
         if not isinstance(payload, dict):
             raise ModelCatalogError("hugging_face_detail_shape_invalid")

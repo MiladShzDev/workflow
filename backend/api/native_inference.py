@@ -1457,8 +1457,11 @@ async def get_hugging_face_catalog_detail(
 ):
     """Read a selected public model's file list at an optional immutable revision."""
     from agent.inference.model_catalog import HuggingFaceModelCatalog, ModelCatalogError
+    token = _get_hugging_face_download_token(required=False)
     try:
-        return await HuggingFaceModelCatalog().detail(repo_id, revision=revision)
+        return await HuggingFaceModelCatalog().detail(
+            repo_id, revision=revision, hf_token=token
+        )
     except ValueError as exc:
         raise HTTPException(status_code=422, detail={"code": "INVALID_MODEL_REPOSITORY"}) from exc
     except ModelCatalogError as exc:
@@ -3412,7 +3415,7 @@ async def start_hugging_face_model_package_download(payload: dict):
             from agent.inference.model_catalog import HuggingFaceModelCatalog, ModelCatalogError
             try:
                 package_detail = await HuggingFaceModelCatalog().detail(
-                    repo_id, revision=revision
+                    repo_id, revision=revision, hf_token=hf_token
                 )
             except ModelCatalogError as exc:
                 raise HTTPException(
