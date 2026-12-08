@@ -1,3 +1,16 @@
+## 2026-12-08 — Downloaded-model dependency implementation (LOCAL VALIDATION PENDING)
+
+Backend resolver/API, Flutter service/widget/card integration, and dependency tests were committed to main. No local test or analyzer command was executed in this environment; the GitHub contents connector does not provide a local checkout, and GitHub Actions is not acceptance evidence.
+
+Required local validation:
+- `python -m unittest backend.tests.test_model_dependency_resolver`
+- `python -m unittest backend.tests.test_video_generation_api`
+- `flutter test test/native_inference_screen_test.dart`
+- `dart format --output=none --set-exit-if-changed lib/screens/native_inference_screen.dart lib/services/native_inference_service.dart lib/widgets/downloaded_model_dependencies.dart`
+- `flutter analyze`
+
+Status: IMPLEMENTED — LOCAL VALIDATION PENDING.
+
 ## 2026-12-07 — stable-diffusion.cpp release installation source changes (LOCAL VALIDATION PENDING)
 
 Committed the Backend official GitHub release resolver/consent path, source-specific native ZIP extractor and managed Runtime installer, runtime-scoped API review, Desktop engine-card flow, service-side candidate validation, and focused Backend/Flutter regression source. The target is macOS arm64 with a conservative CPU compatibility target. The upstream release omits the stable-diffusion.cpp SD_METAL option, while GGML may still include generic Metal by default on Apple. Actual Metal execution is unverified and is not claimed. Installation publishes an inactive Runtime; model weights and inference adapter are out of scope.
