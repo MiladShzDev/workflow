@@ -6207,3 +6207,10 @@ A follow-up source review removed a duplicate import introduced during the Ruff 
 ## 2026-12-08 — Final Backend startup import-order correction
 
 - Split the `api.task` imports in `backend/main.py` into Ruff-requested groups after the developer's second local run reported one remaining I001 finding. That run also reported 82 focused unittests passing and compileall completing without diagnostics. Ruff and the focused suite must be rerun after this import-only correction; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-08 — Nested managed Wan model package path validation correction
+
+The developer-provided managed-model inventory showed both Wan 2.2 GGUF files under a repository package directory inside the configured model store. The video-generation API previously required the selected GGUF file's immediate parent to equal the model-store root, incorrectly rejecting valid nested package artifacts as `VIDEO_MODEL_UNAVAILABLE`. The API now accepts a resolved regular file at any depth beneath the managed model root while continuing to reject paths outside the root, symlinked model files, and symlinked model roots. It does not move, redownload, or modify model artifacts. Regression tests cover nested package acceptance, outside-root rejection, and symlink rejection.
+
+Source commit: `adee8d11209159f8fef0508a4e7a59ab9dac2157`; test commit: `2dc0bfbe0d9445c0f86927cd9e24b57901dc7cd0`. Developer-local Ruff, focused unittest, compileall, Backend restart, and live Wan generation validation are pending. This change only clears the model-path gate; VAE/UMT5 availability, active Runtime, CLI capability probe, and actual inference remain independent gates.
