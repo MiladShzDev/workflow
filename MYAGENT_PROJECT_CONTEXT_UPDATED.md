@@ -1,3 +1,7 @@
+## 2026-12-08 — Wan 2.2 dependency resolution source correction
+
+The Get Dependencies failure was traced to an incorrect VAE source mapping: the resolver requested a Comfy-Org split-files path, while the published `off-grid-ai/Wan2.2-TI2V-5B-GGUF` repository stores `wan2.2_vae.safetensors` at its root. The resolver now reads that file's revision, size and publisher SHA-256 from the exact downloaded model revision; UMT5 remains pinned to the companion repository. The generic component-plan fallback is aligned. Focused regression tests were added. Local validation and a live Desktop retry are pending; see docs/history/VALIDATION_LOG.md.
+
 ## 2026-12-08 — Downloaded-model dependency resolution diagnostics
 
 Backend now returns bounded, safe reason codes for dependency metadata and manifest failures instead of collapsing all failures into an opaque message. Architecture-rule component lookup shares the canonical pinned Hub metadata/digest parser. Invalid model identity is separated from upstream resolution failure, and a valid empty dependency plan remains a no-dependency state. Regression tests were added; local validation is pending in docs/history/VALIDATION_LOG.md.
