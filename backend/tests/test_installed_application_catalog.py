@@ -15,6 +15,7 @@ from agent.computer_use.installed_application_catalog import (
     refresh_installed_application_catalog,
     scan_installed_applications,
 )
+from agent.semantic.analyzer import SemanticAnalyzer
 
 
 class InstalledApplicationCatalogTests(unittest.TestCase):
@@ -77,6 +78,11 @@ class InstalledApplicationCatalogTests(unittest.TestCase):
                 "User: open Example Editor",
                 "com.example.editor",
             )
+        )
+        intent = SemanticAnalyzer().analyze("open Example Editor")
+        self.assertEqual(
+            intent.operations[0].parameters["parameters"]["application"],
+            "com.example.editor",
         )
         self.assertEqual(installed_application_catalog_size(), 1)
         self.assertIsNone(application_id_for_name("Unknown Editor"))
