@@ -5,6 +5,7 @@ from pathlib import Path
 
 from agent.computer_use.application_intent import (
     application_id_for_name,
+    proposal_matches_launch_intent,
     installed_application_catalog_size,
     replace_installed_application_catalog,
 )
@@ -65,6 +66,12 @@ class InstalledApplicationCatalogTests(unittest.TestCase):
         self.assertEqual(
             application_id_for_name("com.example.editor"),
             "com.example.editor",
+        )
+        self.assertTrue(
+            proposal_matches_launch_intent(
+                "User: open Example Editor",
+                "com.example.editor",
+            )
         )
         self.assertEqual(installed_application_catalog_size(), 1)
         self.assertIsNone(application_id_for_name("Unknown Editor"))
