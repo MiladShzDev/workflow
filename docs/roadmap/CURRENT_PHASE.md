@@ -1,3 +1,9 @@
+## 2026-12-08 — CU-GGUF.2 transport request correction
+
+The GGUF Computer Use endpoint now accepts the shared Provider transport's required `stream: false` field and rejects `stream: true`. A focused API regression covers both cases. This closes the identified source-level request-shape mismatch only; local Backend validation and live Desktop Computer Use acceptance remain open.
+
+---
+
 ## 2026-12-06 — CU-GGUF.2 targeted static checks PASS (DEVELOPER-REPORTED; RELEASE ACCEPTANCE OPEN)
 
 After fast-forwarding to current main, targeted Ruff over the GGUF Computer Use inference/API and related test files reported **All checks passed!** Targeted compileall for the inference module and native inference API exited successfully without diagnostics. Together with the prior real Gemma live test (**1 passed**) and focused integration suite (**38 passed, 17 subtests passed**), the targeted developer-local CU-GGUF.2 checks are green.
