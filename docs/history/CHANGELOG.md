@@ -1,3 +1,14 @@
+## 2026-12-08 — Automatic installed-application catalog and Settings cleanup
+
+- Added a bounded, local-only macOS installed-app scanner over standard application roots. It reads bundle identity/display-name metadata only and maintains an exact process-memory index.
+- Desktop now schedules an authenticated loopback refresh in the background after Backend readiness on each launch. Concurrent refresh requests are coalesced; the scan runs off the event loop.
+- The Semantic Layer and macOS adapter resolve exact discovered display names, bundle names and bundle IDs. Duplicate/ambiguous names fail closed; known TextEdit Persian wording includes «ویرایش متن».
+- Removed Running Applications Diagnostic from Settings. The legacy active-process/Accessibility diagnostic remains separate and is not used by the installed-app inventory.
+- No Accessibility permission, window title, document content, network discovery, persistent catalog file, app launch or Provider disclosure is involved in refresh.
+- Local Backend/Flutter validation and live macOS Computer Use verification remain pending.
+
+---
+
 ## 2026-12-08 — Existing stable-diffusion.cpp install auto-activation on Backend startup
 
 - Added a local-only startup reconciliation after installer crash-recovery. It recognizes only one exact Registry record for the official stable-diffusion.cpp macOS arm64 release, validates its stored release provenance and managed package path, and re-runs the existing bounded Wan CLI capability probe.
