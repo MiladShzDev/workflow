@@ -46,6 +46,8 @@ def _read_application_bundle(path: Path) -> InstalledApplication | None:
     try:
         if info_path.is_symlink() or not info_path.is_file():
             return None
+        if info_path.stat().st_size > 1024 * 1024:
+            return None
         with info_path.open("rb") as stream:
             metadata = plistlib.load(stream)
     except (OSError, plistlib.InvalidFileException, ValueError, TypeError):
