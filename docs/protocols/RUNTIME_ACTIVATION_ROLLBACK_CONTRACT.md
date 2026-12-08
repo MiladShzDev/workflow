@@ -1,3 +1,11 @@
+## 2026-12-08 — Runtime Activation visibility and fail-closed eligibility
+
+The Desktop always renders the Managed Runtime Activation panel when entering System & Inference Engines, including when the activation-status endpoint is unavailable. Installed inventory remains visible independently. Each installed runtime row shows an Activate control, but it is enabled only when the Backend status response includes the exact same runtime_id/version pair in its activation profile. Missing controller/startup recovery and runtimes outside the configured profile are shown as explicit disabled reasons; the UI never treats registry inventory as activation authorization.
+
+Current Backend release composition still restricts the primary activation profile to llama.cpp-cli or ollama and requires a fresh trusted candidate plus signed, exact-artifact health/capability probe policy. The stable-diffusion.cpp direct-upstream installer is not thereby activation-enabled. Until a reviewed activation profile and probe policy for stable-diffusion.cpp are provisioned, its visible Activate control remains disabled. No registry flag, active pointer, or probe policy is fabricated by this UI change.
+
+Desktop widget regression coverage added for unavailable status, exact identity eligibility, unsupported profile and already-active state. Local Flutter formatter/tests/analyzer and packaged macOS UI validation have not been run in the source-edit environment; no PASS is claimed.
+
 ## Batch 06 — Signed Runtime Probe argument validation evidence (PARTIAL PASS; Ruff rerun pending)
 
 Developer-reported focused callback suite after adding policy-construction checks: **18 passed, 11 subtests passed in 3.36s**. Targeted compileall completed without reported errors. Ruff identified an `I001` import-formatting issue in the test module; the import was reformatted in commit `521c79d5ef4785f7b0b87da7fa24ae79aa343d22`. Final Ruff confirmation is pending. Batch 06 remains OPEN; this evidence does not establish Windows-native or release/package/inference acceptance.
