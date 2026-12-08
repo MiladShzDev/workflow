@@ -87,7 +87,8 @@ def scan_installed_applications(
     started = time.monotonic()
     deadline = started + timeout_seconds
     pending: list[tuple[Path, int]] = []
-    for root in roots if roots is not None else _default_roots():
+    root_paths = tuple(roots) if roots is not None else _default_roots()
+    for root in reversed(root_paths):
         try:
             if root.is_dir() and not root.is_symlink():
                 pending.append((root, 0))
