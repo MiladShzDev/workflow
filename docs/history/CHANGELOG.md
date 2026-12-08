@@ -1,3 +1,7 @@
+## 2026-12-08 — Native Inference Discovery grid focused validation
+
+Developer-reported local macOS validation from `desktop/`: the focused `model_catalog_grid_layout_test.dart` suite passed (**5 tests**). Targeted `flutter analyze` completed with **9 info-level curly-braces lints** and no warning-/error-level diagnostics in the supplied output; it is not analyzer-clean. Dart formatting and macOS Debug runtime/visual verification remain pending, so the original UI overflow is not yet confirmed resolved at runtime.
+
 ## 2026-12-08 — Native Inference Discovery grid height correction (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 The Discovery Models result viewport now derives its height from the number of cards actually rendered, the responsive column count, and the same 326 px card extent / 20 px row spacing used by the GridView. The prior fixed calculation assumed eight cards at 286 px each, while the actual cards were 326 px; at four columns this under-sized the viewport by exactly 80 px. Shared layout constants and regression tests cover the reported eight-card case, additional rows, the 20-card page limit, empty state and invalid geometry. The outer page remains the vertical scroll owner; no nested scrolling or card clipping was introduced.
