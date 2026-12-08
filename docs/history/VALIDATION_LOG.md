@@ -5,6 +5,7 @@
 **Regression coverage added:**
 - Successful startup probe activates the pre-existing inactive record without invoking download or archive installation.
 - Failed startup probe deactivates an existing active record fail-closed.
+- Multiple registered versions are reported as ambiguous; startup preserves the current active state rather than guessing.
 - Startup reconciliation runs in a worker thread, not the FastAPI event loop.
 - Reconciliation is blocked when installer crash recovery reports failure.
 
