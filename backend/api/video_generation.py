@@ -720,7 +720,11 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
         status = 409 if code == "DUPLICATE_VIDEO_REQUEST" else (
             429 if code in {"VIDEO_QUEUE_FULL", "VIDEO_QUEUE_TIMEOUT"} else 503
         )
-        raise _error(status, code, "Local video generation is temporarily unavailable under the selected resource policy.") from exc
+        raise _error(
+            status,
+            code,
+            "Local video generation is temporarily unavailable under the selected resource policy.",
+        ) from exc
     except StableDiffusionCppVideoError as exc:
         raise _error(500, getattr(exc, "code", "VIDEO_GENERATION_FAILED"), "Local video generation failed.") from exc
     except asyncio.CancelledError:
