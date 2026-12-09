@@ -1198,8 +1198,9 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             )
         self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
 
-
-    def test_stable_diffusion_cpp_runtime_is_not_published_without_module_backend_options(self):
+    def test_stable_diffusion_cpp_runtime_is_not_published_without_module_backend_options(
+        self,
+    ):
         from types import SimpleNamespace
 
         from agent.inference.runtime_probe_runner import RuntimeProbeRunner
