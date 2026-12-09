@@ -2951,3 +2951,7 @@ The developer reran the focused Backend checks after the previous lint cleanup. 
 ## 2026-12-09 — Final application intent import-order correction
 
 The developer reran the focused Backend checks after the previous source update: Ruff reported one remaining I001 import-order finding in application_intent.py; the focused unittest suite passed **123 tests**, and compileall completed without diagnostics. The import block was corrected in commit 4e08907443cfd12e16ab10d1fa3af704f9059449. The 123-test and compileall evidence predates this final import-only edit. A final Ruff rerun is still required; no post-edit lint PASS is claimed.
+
+### Latest validation maintenance — 2026-12-09
+- Applied a formatting-only import-order correction in `backend/agent/computer_use/application_intent.py` for the final reported Ruff `I001` finding.
+- Awaiting the user's local Ruff rerun; do not treat lint as passed until its output confirms success.
