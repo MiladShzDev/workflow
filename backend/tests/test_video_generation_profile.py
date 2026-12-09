@@ -55,7 +55,7 @@ class VideoGenerationProfileTests(unittest.TestCase):
         self.assertEqual(profile["pipeline"], "requires_downscale")
         self.assertEqual(profile["unsupported_reason"], "downscale_not_available")
         self.assertEqual((profile["requested_width"], profile["requested_height"]), (256, 144))
-        self.assertEqual((profile["native_width"], profile["native_height"]), (256, 160))
+        self.assertEqual((profile["native_width"], profile["native_height"]), (448, 256))
 
     def test_high_resolution_requires_explicit_upscale_capability(self):
         for preset in ("1080p", "2k", "4k"):
