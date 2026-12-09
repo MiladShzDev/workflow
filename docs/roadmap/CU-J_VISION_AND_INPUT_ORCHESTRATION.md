@@ -125,7 +125,7 @@ A Task spanning multiple applications uses separate sequential Operations. Each 
 
 ## 4. CU-J task breakdown
 
-All tasks below are **PLANNED**. Their implementation and local validation have not started.
+CU-J.0 source reconciliation and contract freeze are complete and committed, including the one-application invariant correction and regression. Developer-local validation is pending. CU-J.1–CU-J.8 remain **PLANNED**.
 
 | Task | Name | Scope / deliverable | Depends on |
 |---|---|---|---|
