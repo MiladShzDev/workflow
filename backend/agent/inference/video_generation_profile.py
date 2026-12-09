@@ -91,6 +91,7 @@ def resolve_video_generation_profile(
     resolution_preset: str = "480p",
     aspect_ratio: str = "9:16",
     duration_seconds: float = 33 / 16,
+    duration_frames: int | None = None,
     fps: int = 16,
     detail_preset: str = "standard",
     cfg_scale: float = 6.0,
@@ -118,7 +119,16 @@ def resolve_video_generation_profile(
     ):
         raise VideoGenerationProfileError("profile_parameter_invalid")
 
-    frames = frames_for_duration(duration_seconds, fps)
+    if duration_frames is None:
+        frames = frames_for_duration(duration_seconds, fps)
+    elif (
+        type(duration_frames) is not int
+        or not MIN_FRAMES <= duration_frames <= MAX_FRAMES
+        or (duration_frames - 1) % 4
+    ):
+        raise VideoGenerationProfileError("wan_frame_count_unsupported")
+    else:
+        frames = duration_frames
     width, height = _native_dimensions(resolution_preset, aspect_ratio)
     native_supported = (
         MIN_NATIVE_DIMENSION <= width <= MAX_NATIVE_DIMENSION
