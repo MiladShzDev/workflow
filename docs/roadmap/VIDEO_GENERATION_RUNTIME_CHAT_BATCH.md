@@ -1,3 +1,11 @@
+## 2026-12-09 — VG-02.5 scheduler-integrated CPU stage placement (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The typed stage planner is now connected to the live video request path. After queue admission and the scheduler's fresh host-memory check, the scheduler builds a canonical plan for model load, text encoding, latent initialization, denoising, frame decode and video encoding, then passes that plan to the adapter. The current admitted Runtime qualifies CPU only. Stage-to-CLI mapping is: model-load residency -> `--params-backend`; text encoding -> `te`; latent initialization and denoising -> `diffusion`; frame decode -> `vae`; host video encoding remains CPU. The adapter now emits explicit module assignments `--backend diffusion=cpu,te=cpu,vae=cpu` and `--params-backend diffusion=cpu,te=cpu,vae=cpu`.
+
+CPU stages without calibrated per-stage working-set measurements are allowed only under the existing scheduler host-memory reserve/monitor. A non-CPU route requires both explicit runtime qualification and a measured stage-memory estimate; the planner does not infer either from device enumeration. The exact managed CLI's bounded install/startup probe now requires `--backend` and `--params-backend` (both documented by the pinned `master-1202-825c96f` upstream revision). The adapter omits `--auto-fit` because explicit parameter-backend assignments disable it in this CLI.
+
+This is module-level placement inside one monolithic CLI process, not independently scheduled stage processes or parallel execution. Metal remains unqualified and disabled; ANE remains unimplemented. Upscale remains unsupported. Local Ruff, focused unittests, compileall and diff-check are pending; no PASS is claimed.
+
 ## 2026-12-09 — VG-02.5 developer validation feedback
 
 The first developer-local run at 15eb730cf found two Ruff issues and two failing thermal parser tests (62 tests total). Root causes were import grouping and test fixtures containing literal backslash-n text instead of newline separators. Corrections were committed directly to main: a82e748c (UP035), fb99a2a8 (API import order), 14a4dc0a (thermal fixtures), and 83b95ac7 (scheduler import order). Developer-local rerun is pending; no PASS is claimed.
