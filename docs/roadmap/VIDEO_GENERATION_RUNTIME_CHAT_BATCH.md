@@ -493,11 +493,11 @@ Optimize local generation for throughput while keeping resource use, memory pres
 **VG-02.3 implementation record (2026-12-09; SOURCE COMMITTED, LOCAL VALIDATION PENDING)**
 
 - Added strict Pydantic request bounds and type checks for profile version, duration frames, FPS, CFG, seed, prompt/identity lengths and negative prompt length. Boolean and floating-point values cannot masquerade as integer controls; profile-specific enumerations and Wan frame congruence remain enforced by the canonical resolver.
-- Added typed response schemas for the capability matrix, effective generation profile, generated AVI asset metadata and generation result. Capability output now reports whether the compatible CPU Runtime is actually active in the managed Registry, separately from the supported target and unverified device selection.
+- Added typed response schemas for the capability matrix, effective generation profile, generated AVI asset metadata and generation result. Capability output now reports active, inactive or unavailable state for the compatible CPU Runtime in the managed Registry, separately from the supported target and unverified device selection.
 - Cancellation now awaits cleanup of the request-owned generation task before propagating cancellation or returning the client-disconnect response.
 - Added API regressions for numeric/type boundaries, schema-v1 defaults, runtime-active capability reporting, typed successful response metadata and cancellation cleanup. Developer-local validation remains pending; end-to-end and real Wan acceptance remain deferred until the complete VG-02 exit gate.
 
-Source commits: API 7d597723b8ff132214e4b1f0edd267a04c782fea (spacing follow-up 0a6d74a0d8e971de0ee6c461c14ef5aaa7ea93a); regression tests ae39c3c628e6307890211b95e33a853e51a40e0c.
+Source commits: API 7d597723b8ff132214e4b1f0edd267a04c782fea (follow-ups 0a6d74a0d8e971de0ee6c461c14ef5aaa7ea93a, 07af5db8052365c4e096d3c3553fe438c9a673e1); regression tests ae39c3c628e6307890211b95e33a853e51a40e0c, a38a28c332ef33cb6401b5015b5db150835d8639.
 
 ### VG-02.4 — Apple Silicon compute qualification
 - Inspect and qualify the exact managed sd-cli binary/build flags and linked backend capabilities; add a bounded, trustworthy Metal capability/selection probe.
