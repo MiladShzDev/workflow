@@ -4809,3 +4809,6 @@ Developer-reported macOS run of `flutter test test/widgets/video_generation_pref
 Developer-reported targeted `flutter analyze` completed with **2 info-level diagnostics** in `desktop/lib/main.dart`: `use_build_context_synchronously` at line 2369 and `use_null_aware_elements` at line 2485. No analyzer error or warning was shown in the supplied output. These diagnostics are not represented as clean analyzer acceptance.
 
 The widget test suite must be rerun after the finder correction. Dart format validation and macOS Debug visual/integration checks remain pending. VG-02.1 is NOT PASS until the rerun and remaining acceptance checks are recorded.
+### VG-02.1 analyzer follow-up — source correction, local rerun pending
+
+After reviewing the two developer-reported info diagnostics, the Chat video handler now checks `mounted` immediately after awaiting conversation creation before using the State's BuildContext, and uses a null-aware map entry for the optional `video_asset_id`. Source commit: `756f986ec525693554d4980ba1c1a165cf4710a1`. This is a source-level correction only; the developer must rerun targeted `flutter analyze` and the corrected widget tests. No clean analyzer/test result is claimed.
