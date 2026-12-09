@@ -6458,3 +6458,13 @@ Added `backend/agent/inference/video_resource_planner.py` and focused regression
 ## 2026-12-09 — CU-J.0 focused local validation closed
 
 Developer-local macOS validation is now complete for the focused CU-J.0 Python slice: targeted Ruff **All checks passed**, focused pytest **58/58 passed**, targeted compileall and repository-root diff-check completed without diagnostics. One non-failing AnyIO deprecation warning appeared during pytest. Live macOS TCC/ScreenCaptureKit/Provider acceptance remains a separate later gate. CU-J.0 is closed; CU-J.1 is unblocked.
+
+
+## 2026-12-09 — CU-J.1 Backend one-shot Visual Evidence lifecycle
+
+- Added an atomic, bounded Operation-bound capture-attempt claim to the canonical VisualEvidenceStore. The claim is consumed for every consented native-capture outcome, including failure/unavailable/timeout/cancel, not just successful image uploads.
+- Repeated claims fail closed; claim identity binds Operation, approval, Request, Conversation, digest and application. Claims expire within the Operation deadline (maximum 900 seconds) and are released by request/operation cleanup.
+- The per-Operation observation API consumes the claim before accepting a capture result. Existing image byte/pixel/entry/aggregate/TTL limits, API Vision consent and AX/Visual independent lifecycle remain unchanged.
+- Added store and API regressions for failed-attempt consumption, duplicate rejection, cleanup and repeated observation.
+- Source commits: a488aeeb420c80daf7fb9dd6fefef64e7671cb44, 48e80bf0297d50ce44a5f139da6bae1dbea9f468, 33e891ab36f21fa24c8623f32a197d8a68fe7ada. Test commits: e114b499ff436cdd3a50a9e6dd0f8825fadfeec2, a4a0b287c95b120ebd0619625e46cead4af9e66a.
+- Developer-local pytest/Ruff/compileall/diff-check pending; no PASS claimed. Live macOS TCC/ScreenCaptureKit and Provider Vision acceptance remain open.
