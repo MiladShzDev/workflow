@@ -156,6 +156,7 @@ class _VideoGenerationPreflightDialogState
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
                 key: const ValueKey<String>('video-generation-resolution-preset'),
+                isExpanded: true,
                 value: _resolutionPreset,
                 decoration: const InputDecoration(labelText: 'Resolution preset'),
                 items: [
