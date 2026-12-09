@@ -25,11 +25,6 @@ from agent.inference.runtime_registry import (
     ManagedRuntimeRegistry,
     ManagedRuntimeRegistryError,
 )
-from agent.inference.video_generation_profile import (
-    PROFILE_SCHEMA_VERSION,
-    VideoGenerationProfileError,
-    resolve_video_generation_profile,
-)
 from agent.inference.stable_diffusion_cpp_video_adapter import (
     StableDiffusionCppVideoAdapter,
     StableDiffusionCppVideoError,
@@ -37,6 +32,11 @@ from agent.inference.stable_diffusion_cpp_video_adapter import (
 from agent.inference.video_component_sources import (
     VideoComponentSourceError,
     resolve_component_sources,
+)
+from agent.inference.video_generation_profile import (
+    PROFILE_SCHEMA_VERSION,
+    VideoGenerationProfileError,
+    resolve_video_generation_profile,
 )
 from agent.inference.video_generation_providers import (
     COMPONENT_DIRECTORY,
