@@ -691,7 +691,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
         scheduler = VideoGenerationScheduler()
         request.app.state.video_generation_scheduler = scheduler
 
-    async def run_generation(deadline_seconds: int):
+    async def run_generation(deadline_seconds: int, process_priority: str):
         return await adapter.generate_video(
             executable=executable,
             diffusion_model=resolved_model,
@@ -700,6 +700,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             prompt=payload.prompt,
             options=options,
             timeout_seconds=deadline_seconds,
+            process_priority=process_priority,
         )
 
     task = asyncio.create_task(scheduler.execute(
