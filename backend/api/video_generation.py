@@ -43,6 +43,7 @@ from agent.inference.video_generation_profile import (
 from agent.inference.video_resource_planner import (
     VideoComputeBackend,
     VideoPipelineStage,
+    VideoStagePlan,
     VideoStageRequirement,
 )
 from agent.inference.video_generation_providers import (
@@ -740,7 +741,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
         deadline_seconds: int,
         process_priority: str,
         cpu_threads: int,
-        stage_plan,
+        stage_plan: tuple[VideoStagePlan, ...],
     ):
         return await adapter.generate_video(
             executable=executable,
