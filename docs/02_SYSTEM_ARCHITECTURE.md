@@ -1,3 +1,11 @@
+## 2026-12-09 — Video-generation resource admission lifecycle (VG-02.5)
+
+The local Wan video-generation route has a dedicated lifecycle alongside (not inside) the generic Agent RequestWorker lifecycle. FastAPI application state owns one VideoGenerationScheduler. Requests pass through strict profile validation, bounded queue admission, active/queued request-ID de-duplication, memory-headroom admission, a bounded thermal-throttle recheck and one fixed stable-diffusion.cpp adapter invocation. The selected effective resource profile is persisted with the request-owned transient video asset. Client disconnect/cancellation propagates through the scheduler to the adapter's process-group termination and temporary-directory cleanup.
+
+The current adapter remains CPU-only and serial, so scheduler concurrency is exactly one. This boundary does not create an alternate Agent/Action execution path, allow Provider access to Workspace, or imply Metal/ANE execution. Detailed request/error semantics and profile values are in docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md and ADR-124/ADR-144.
+
+---
+
 ## 2026-12-08 — Downloaded-model dependency lifecycle
 
 The Backend resolves model dependencies using a versioned repository manifest, curated repository rules, and conservative architecture rules. It owns metadata validation, immutable source pins, and the download task lifecycle. Desktop owns consent and progress presentation. Dependency artifacts use the managed video-components directory and the existing digest-verifying downloader.
