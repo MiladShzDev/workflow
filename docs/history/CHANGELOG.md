@@ -1,3 +1,12 @@
+## 2026-12-09 — VG-02.5 immutable stage-plan boundary validation
+
+- Added construction-time validation to the immutable VideoStagePlan value so invalid backend/stage identity, memory estimates, CPU thread counts and reason codes are rejected at the boundary.
+- Enforced consistency between selected backend and CPU thread accounting: unavailable/accelerator stages claim zero CPU threads; CPU stages require at least one.
+- Added focused planner regressions for invalid and valid stage-plan combinations.
+- This is contract hardening only; independent stage execution and Metal/ANE qualification remain open. Local validation is pending.
+
+---
+
 ## 2026-12-09 — CU-J Computer Use visual grounding and input orchestration architecture
 
 - Compared the current ADR-080 Session/Tool/Operation path with AX observation, ScreenCaptureKit one-shot capture, VisualEvidenceStore, evidence projection, target resolution, Action descriptors and macOS native input.
