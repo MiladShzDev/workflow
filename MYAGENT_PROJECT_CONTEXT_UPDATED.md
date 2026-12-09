@@ -1,3 +1,8 @@
+## 2026-12-09 — VG-02.3 validation-driven correction (LOCAL RERUN PENDING)
+
+Developer validation identified a Ruff BLE001 issue in cancellation cleanup, two non-finite CFG tests that were rejected by the HTTP client's JSON encoder before reaching the API, and contract EOF whitespace. Cancellation now reaps the request-owned task via `asyncio.gather(return_exceptions=True)`; NaN/Infinity are tested directly at the Pydantic boundary; contract EOF whitespace is normalized. Corrective source commits: `904afe4d908f258cc5247847e61eb5800130842b`, `fdee63c4c1f754f5f602330102c60c9fd60ba16e`, `836543512342ec06c62c1ce9641b0f2e77a59c48`. Post-fix local validation is pending; VG-02.3 is not yet marked PASS.
+
+---
 ## 2026-12-09 — VG-02.3 Backend typed contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Video generation requests now enforce strict server-side numeric/type/length bounds, and capability plus generation responses use typed schemas for the effective profile and transient AVI metadata. Capability output reports managed CPU Runtime state as active, inactive or unavailable, separately from the supported target; actual device selection remains unverified and Metal/ANE remain unqualified. Cancellation awaits cleanup of the owned generation task. API regression tests cover invalid numeric/type boundaries, schema-v1 defaults, Runtime state, typed successful response metadata and cancellation cleanup. Local validation is pending; E2E/real Wan validation remains deferred until all VG-02 work packages are implemented. See the VG-02.3 roadmap record, video contract and Validation Log.
