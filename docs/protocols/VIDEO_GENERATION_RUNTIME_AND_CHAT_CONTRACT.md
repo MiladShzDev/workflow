@@ -16,7 +16,9 @@ On macOS, thermal pressure is considered constrained only when the fixed /usr/bi
 
 Request cancellation and client disconnect cancel and await the scheduler-owned operation. The adapter terminates its owned process group, drains child output and exits its temporary-directory scope before releasing the slot. The queue is in-process only and is not durable across Backend restarts.
 
-**Known limits:** current admission rechecks memory before launch but does not continuously sample memory during an active CLI run. The current CLI contract exposes no verified thread-count or per-stage placement option, so the implementation does not claim configurable CPU-core reservation or CPU/GPU stage scheduling. Metal and ANE remain outside this slice and fail-closed under VG-02.4.
+During an active CLI run, the scheduler samples physical-memory headroom every five seconds. It cancels the request only after two consecutive valid samples fall below the same profile reserve used for admission. A recovered sample resets the consecutive-pressure counter. Failed or malformed in-flight telemetry is logged and resets the counter; it does not by itself cancel an active generation. The defaults are published in each resource-profile capability entry as `inflight_memory_recheck_interval_seconds` and `inflight_memory_pressure_samples`.
+
+**Known limits:** this monitor is a host-wide available-RAM guard, not per-process RSS accounting or a guarantee against sudden memory exhaustion. The current CLI contract exposes no verified thread-count or per-stage placement option, so the implementation does not claim configurable CPU-core reservation or CPU/GPU stage scheduling. Metal and ANE remain outside this slice and fail-closed under VG-02.4.
 
 **Status:** Source and regression tests are committed; local Ruff, focused Backend unittests, compileall, Flutter formatting/tests/analyzer and macOS resource/thermal benchmarks remain pending.
 
