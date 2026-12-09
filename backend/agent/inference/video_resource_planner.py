@@ -136,6 +136,16 @@ def plan_video_stages(
         or ram_reserve_bytes < 0
     ):
         raise ValueError("invalid_video_ram_reserve")
+    if not isinstance(resources, VideoResourceSnapshot):
+        raise TypeError("invalid_video_resource_snapshot")
+    if not stages:
+        raise ValueError("empty_video_stage_requirements")
+    stage_order = tuple(VideoPipelineStage)
+    stage_indices = tuple(stage_order.index(item.stage) for item in stages)
+    if len(set(stage_indices)) != len(stage_indices):
+        raise ValueError("duplicate_video_pipeline_stage")
+    if stage_indices != tuple(sorted(stage_indices)):
+        raise ValueError("video_pipeline_stage_order_invalid")
     capabilities = {item.backend: item for item in resources.capabilities}
     host_budget = max(0, resources.available_ram_bytes - ram_reserve_bytes)
     plans: list[VideoStagePlan] = []
