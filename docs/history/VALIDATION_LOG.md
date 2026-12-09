@@ -1,3 +1,17 @@
+## 2026-12-09 — VG-02.5 immutable stage-plan boundary validation (SOURCE COMMITTED; LOCAL VALIDATION NOT RUN)
+
+**Scope:** backend/agent/inference/video_resource_planner.py and backend/tests/test_video_resource_planner.py.
+
+**Change:** Added strict construction-time invariants to VideoStagePlan and regression cases for invalid backend/stage identity, memory estimates, reason codes and CPU-thread/backend consistency.
+
+**Source commits:** planner 66eb9977cf6c05599d507eeb6f67b997ab9b1079; tests d818d5560b870b2123b636cb52e4c3f5f21f3260.
+
+**Validation:** No local Ruff, unittest, compileall or repository-root diff-check command was executed in this environment. No PASS is claimed. The developer must run the focused planner suite and the integrated VG-02.5 validation commands locally before this slice can be accepted.
+
+**Disposition:** SOURCE COMMITTED; LOCAL VALIDATION PENDING. Independent stage execution, accelerator qualification, real Wan inference and M-series resource/thermal acceptance remain open.
+
+---
+
 ## 2026-12-09 — CU-J repository comparison and architecture registration (DOCUMENTATION ONLY; NOT A VALIDATION RUN)
 
 **Inspected source baseline:** `b5b1df1ad85be307de9bf8aebee9e961dd7832e0` on `main`.
