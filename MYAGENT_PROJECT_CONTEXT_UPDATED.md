@@ -6145,3 +6145,10 @@ The developer reran the focused macOS pytest selection after pulling `896deb03fb
 ## 2026-12-09 — CU-J.0 local validation CLOSED
 
 The developer confirmed final targeted Ruff **All checks passed** after pulling `46e84475bf387d227acda7b2459f6c2e98ca87f9`. The associated focused pytest run passed **58 tests**, and targeted compileall plus repository-root diff-check completed without diagnostics. The final source adjustment was import-order-only. CU-J.0 focused local validation is closed; live macOS/TCC/ScreenCaptureKit/Provider acceptance remains a later gate. CU-J.1 is unblocked.
+
+
+## 2026-12-09 — CU-J.1 Visual Evidence Lifecycle Integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Backend now atomically consumes a bounded, Operation-bound Visual Capture attempt in the existing VisualEvidenceStore for every consented capture result, including unsuccessful native outcomes. A repeated attempt is rejected; ownership binds Operation/approval/Request/Conversation/digest/application; claims expire within the Operation deadline (maximum 900 seconds) and are released with request/operation cleanup. The existing PNG evidence limits, separate API Vision processing consent, AX/Visual lifecycle and AX-only production Provider Tool boundary are unchanged. No parallel capture service, image store or Tool transport was created.
+
+Regression tests were added for failed-attempt consumption, duplicate rejection, cleanup/reclaim and repeated API observation. Source commits: a488aeeb420c80daf7fb9dd6fefef64e7671cb44, 48e80bf0297d50ce44a5f139da6bae1dbea9f468, 33e891ab36f21fa24c8623f32a197d8a68fe7ada. Test commits: e114b499ff436cdd3a50a9e6dd0f8825fadfeec2, a4a0b287c95b120ebd0619625e46cead4af9e66a. Developer-local pytest/Ruff/compileall/diff-check remain pending; no PASS is claimed. Live macOS TCC/ScreenCaptureKit/Provider Vision acceptance remains open. See `docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md` and `docs/history/VALIDATION_LOG.md`.
