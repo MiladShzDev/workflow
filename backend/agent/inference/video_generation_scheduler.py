@@ -84,8 +84,20 @@ def required_free_memory(total_bytes: int, policy: VideoResourcePolicy) -> int:
 class VideoGenerationScheduler:
     """One active video process, bounded FIFO waiters, and request de-duplication."""
 
-    def __init__(self, *, profiler: type[SystemProfiler] = SystemProfiler) -> None:
+    def __init__(
+        self,
+        *,
+        profiler: type[SystemProfiler] = SystemProfiler,
+        thermal_recheck_delay_seconds: float = 3.0,
+    ) -> None:
+        if (
+            isinstance(thermal_recheck_delay_seconds, bool)
+            or not isinstance(thermal_recheck_delay_seconds, (int, float))
+            or not 0 <= thermal_recheck_delay_seconds <= 30
+        ):
+            raise ValueError("invalid_thermal_recheck_delay")
         self._profiler = profiler
+        self._thermal_recheck_delay_seconds = float(thermal_recheck_delay_seconds)
         self._semaphore = asyncio.Semaphore(1)
         self._lock = asyncio.Lock()
         self._queued: set[str] = set()
@@ -156,7 +168,10 @@ class VideoGenerationScheduler:
 
             thermal_pressure = await asyncio.to_thread(self._profiler._thermal_pressure)
             if thermal_pressure == "constrained":
-                raise VideoGenerationAdmissionError("VIDEO_THERMAL_PRESSURE")
+                await asyncio.sleep(self._thermal_recheck_delay_seconds)
+                thermal_pressure = await asyncio.to_thread(self._profiler._thermal_pressure)
+                if thermal_pressure == "constrained":
+                    raise VideoGenerationAdmissionError("VIDEO_THERMAL_PRESSURE")
             if thermal_pressure not in {"normal", "unknown"}:
                 raise VideoGenerationAdmissionError("VIDEO_THERMAL_TELEMETRY_INVALID")
             if thermal_pressure == "unknown":
