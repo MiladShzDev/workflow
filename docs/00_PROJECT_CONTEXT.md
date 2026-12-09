@@ -1,4 +1,4 @@
-## 2026-12-09 — VG-02.5 resource-aware scheduling (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-12-09 — VG-02.5 resource-aware scheduling (PARTIAL SOURCE IMPLEMENTATION; LOCAL VALIDATION PENDING; PLACEMENT OPEN)
 
 Chat video preflight now collects Balanced, Performance or Quiet resource profile. Backend capability response publishes the strict profile policy; generation enforces one active CLI process, bounded waiters, duplicate queued/active request rejection, queue deadlines, RAM headroom admission and profile-specific generation deadlines. Quiet runs the fixed local CLI at lower OS scheduling priority. macOS thermal throttling is treated as constrained only when explicit CPU/Scheduler limits below 100 persist across two probes three seconds apart; unknown telemetry remains unknown. Cancellation propagates to process-group termination and temporary-directory cleanup.
 
