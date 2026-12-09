@@ -157,10 +157,24 @@ def plan_video_stages(
         raise ValueError("video_pipeline_stage_order_invalid")
     capabilities = {item.backend: item for item in resources.capabilities}
     host_budget = max(0, resources.available_ram_bytes - ram_reserve_bytes)
+    host_reserve_met = resources.available_ram_bytes >= ram_reserve_bytes
     plans: list[VideoStagePlan] = []
     for requirement in stages:
         selected: VideoComputeBackend | None = None
         reason = "NO_QUALIFIED_BACKEND"
+        if not host_reserve_met:
+            plans.append(
+                VideoStagePlan(
+                    stage=requirement.stage,
+                    backend=None,
+                    cpu_threads=0,
+                    estimated_working_memory_bytes=(
+                        requirement.estimated_working_memory_bytes
+                    ),
+                    reason_code="HOST_MEMORY_RESERVE_NOT_MET",
+                )
+            )
+            continue
         for backend in requirement.preferred_backends:
             capability = capabilities.get(backend)
             if capability is None or not capability.qualified:
@@ -173,9 +187,6 @@ def plan_video_stages(
             if estimate is None:
                 if backend is not VideoComputeBackend.CPU:
                     reason = "STAGE_MEMORY_ESTIMATE_UNAVAILABLE"
-                    continue
-                if resources.available_ram_bytes < ram_reserve_bytes:
-                    reason = "HOST_MEMORY_RESERVE_NOT_MET"
                     continue
                 reason = "CPU_SELECTED_WITH_SCHEDULER_MEMORY_GUARD"
             else:
