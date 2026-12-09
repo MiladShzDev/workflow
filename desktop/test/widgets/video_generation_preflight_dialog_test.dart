@@ -56,8 +56,11 @@ void main() {
       findsOneWidget,
     );
     final promptPreview = tester.widget<SelectableText>(
-      find.byKey(
-        const ValueKey<String>('video-generation-preflight-prompt'),
+      find.descendant(
+        of: find.byKey(
+          const ValueKey<String>('video-generation-preflight-prompt'),
+        ),
+        matching: find.byType(SelectableText),
       ),
     );
     expect(
