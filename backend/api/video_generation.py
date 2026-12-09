@@ -275,8 +275,11 @@ def _video_compute_backend_capabilities(runtime_status: str) -> dict[str, str | 
         "inactive": "RUNTIME_NOT_ACTIVE",
         "unavailable": "RUNTIME_REGISTRY_UNAVAILABLE",
     }.get(runtime_status, "RUNTIME_REGISTRY_UNAVAILABLE")
-    if runtime_status == "active" and metal_support is not True:
-        metal_reason = "METAL_HOST_SUPPORT_NOT_CONFIRMED"
+    if runtime_status == "active":
+        if metal_support is False:
+            metal_reason = "METAL_HOST_UNSUPPORTED"
+        elif metal_support is None:
+            metal_reason = "METAL_HOST_SUPPORT_UNKNOWN"
     return {
         "registered_runtime_target": "darwin/arm64/cpu/macos-arm64",
         "runtime_active": runtime_status == "active",
