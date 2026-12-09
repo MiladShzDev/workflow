@@ -277,7 +277,14 @@ class StableDiffusionCppVideoAdapter:
             or any(not isinstance(item, VideoStagePlan) for item in stage_plan)
             or {item.stage for item in stage_plan} != required_stages
             or len(stage_plan) != len(required_stages)
-            or tuple(item.stage for item in stage_plan) != tuple(VideoPipelineStage)
+            or tuple(item.stage for item in stage_plan) != (
+                VideoPipelineStage.MODEL_LOAD,
+                VideoPipelineStage.TEXT_ENCODING,
+                VideoPipelineStage.LATENT_INITIALIZATION,
+                VideoPipelineStage.DENOISING,
+                VideoPipelineStage.FRAME_DECODE,
+                VideoPipelineStage.VIDEO_ENCODING,
+            )
             or any(
                 type(item.cpu_threads) is not int or item.cpu_threads < 0
                 for item in stage_plan
