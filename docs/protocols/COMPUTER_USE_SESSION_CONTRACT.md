@@ -2056,3 +2056,46 @@ Acceptance requires, as applicable:
 - privacy review proving no raw screenshot/secret leakage and no implicit provider fan-out.
 
 No PASS is inferred from source presence, candidate tests, repository review, GitHub Actions or documentation. Developer-local command output and live host evidence must be recorded in `docs/history/VALIDATION_LOG.md`.
+
+
+---
+
+## CU-J.0 — Source Reconciliation and Contract Freeze (2026-12-09; NORMATIVE CLARIFICATION)
+
+**Authority:** ADR-139.  
+**Source inventory:** `docs/computer-use/CU-J_SOURCE_RECONCILIATION.md`.  
+**Roadmap:** `docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md`.
+
+### A. Two distinct existing surfaces
+
+1. The ADR-080 Task-level Provider Tool registry currently exposes `observe_application` (bounded AX observation) and `propose_operation`. The current proposal schema permits exactly one application, one Action, launch/focus only, and disables visual capture/disclosure. The optional visual-reference handling in `ObservationToolResultAssembler` is a projection seam; it does not itself wire capture into the Provider Tool handler.
+2. The existing per-Operation Chat/Approval API has separate routes for Operation proposal/decision, one-shot AX/visual observation, API Vision inference, Action admission/execution, reconciliation and finalization. It already composes the Desktop ScreenCaptureKit Runner bridge, TCC checks, one-shot ledger, `VisualEvidenceStore`, `DualObservationLifecycle` and `OperationTargetResolver`.
+
+These surfaces share trusted Operation/evidence/execution owners where composed, but their Provider-facing schemas and invocation lifecycles are not interchangeable. CU-J MUST extend the existing route that owns the needed capability; it MUST NOT create another capture service, image store, observation registry or Tool transport.
+
+### B. ADR-073 / ADR-080 visual-boundary reconciliation
+
+ADR-073 remains the default text/structured-text model boundary and continues to prohibit unrestricted screenshot/media exchange. ADR-080 Decision 7 provides the only Computer Use visual exception: explicit Operation-scoped capture consent plus actual Runner Screen Recording TCC, and a separate default-deny image-processing decision bound to the exact supported Provider/model/protocol/destination. WebView remains text-only. No implicit fallback, fan-out, continuous recording, hidden injection or general binary transfer is authorized.
+
+Capture consent is not image-processing consent. The existing per-Operation API's visual-capture upload is Desktop-to-Backend evidence ingress; API Vision is a separate exact-destination processing route. Raw image bytes remain in the canonical VisualEvidenceStore and MUST NOT be included in ordinary Tool Results, logs or history. The ADR-080 Provider Tool observation schema remains AX-only until a separately reviewed amendment changes it.
+
+### C. Frozen implementation inventory
+
+- AX: `MacOSAccessibilityObserver` and `ObservationSnapshotRegistry` are canonical.
+- Visual: `MacOSVisualCaptureService`, Runner ScreenCaptureKit/TCC bridge, `ComputerUseVisualCaptureLedger`, `VisualEvidenceStore`, `DualObservationLifecycle` and `ObservationToolResultAssembler` are canonical.
+- Grounding: `OperationTargetResolver` owns semantic and visual target binding/revalidation.
+- Input: `PointerKeyboardBoundary` is an older bounded click/type/key surface. `MacOSNativeInputAdapter` is the Operation-bound native-input implementation; it currently supports semantic checkbox click, Tab, approved text and a constrained visual click mapped to a unique AX checkbox.
+- Authorization: production `DEFAULT_ACTION_DESCRIPTOR_CATALOGUE` remains launch/focus only. CLICK/PRESS_KEY/TYPE_TEXT and visual-click descriptors in BATCH7 catalogues remain candidates only. Double-click, right-click, scroll, drag, arbitrary hotkeys and multi-pointer scheduling are not production capabilities.
+- No active general local OCR implementation or Logical Pointer registry/Input Scheduler was found. These are new CU-J.2/CU-J.6 work.
+
+### D. One-application Operation invariant
+
+A Computer Use Operation is bound to exactly one application target. The domain model previously accepted multiple application targets with an explicit action plan while binding targets to the first application. CU-J.0 corrects proposal validation to reject any target count other than one. The ordered action plan remains bounded (domain maximum 64); the current Provider Tool schema remains narrower at one Action. No schema-version or digest-format change is introduced.
+
+### E. Compatibility and activation
+
+- Existing Session/Operation identities, schema versions, digests, approval records, Action IDs, idempotency keys and feedback events are not migrated or rewritten by CU-J.0.
+- Existing route schemas and production Action allowlists remain unchanged. Candidate descriptors do not become production authorization.
+- Persisted pending approvals are never automatically upgraded to newly added Actions. Any future catalogue/policy change must retain the existing policy-fingerprint/drift and explicit approval behavior.
+- New visual/input capabilities are not activated by this documentation or by the one-application validation correction.
+- Source correction and regression are committed; developer-local pytest/Ruff/compile validation is still required. No PASS is claimed.
