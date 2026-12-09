@@ -1,3 +1,9 @@
+## 2026-12-09 — VG-02.4 Metal/GPU and Apple Neural Engine qualification (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The video-generation capability contract now reports host Metal support independently from the registered Runtime target and actual execution eligibility. The current stable-diffusion.cpp Runtime remains CPU-only; Metal is not activated without a trusted Metal-enabled package/build identity and real Wan Metal inference evidence. ANE is explicitly not implemented for video because no model-specific Core ML video adapter or approved converted artifact exists. Typed API fields and fail-closed regression tests are committed; local validation is pending. Full VG-02 E2E remains deferred until all VG-02 work packages are implemented. See the VG-02.4 roadmap, video protocol, ADR-124 and Validation Log.
+
+---
+
 ## 2026-12-09 — VG-02.3 focused validation PASS
 
 Developer-local validation on `c0bb7076f5567ca0553b688799ecdce4c53baf75` passed: targeted Ruff, **41 focused Backend unittests**, targeted compileall and repository-root diff-check. The suite printed a non-failing `Wan video generation exceeded its 1s deadline` diagnostic but completed `OK`; this does not establish real inference. VG-02.3 focused validation is PASS; full VG-02 E2E and real Wan/device qualification remain deferred until all VG-02 work packages are implemented. See the VG-02.3 roadmap entry and `docs/history/VALIDATION_LOG.md`.
