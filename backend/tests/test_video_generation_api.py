@@ -151,5 +151,36 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 404)
 
 
+    def test_capabilities_report_native_only_resolution_support(self):
+        response = self.client.get("/api/v1/video-generation/capabilities")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertEqual(body["profile_version"], 1)
+        self.assertTrue(body["resolution_presets"]["480p"]["9:16"]["supported"])
+        self.assertFalse(body["resolution_presets"]["1080p"]["9:16"]["supported"])
+        self.assertEqual(body["post_processing"], {"resize": False, "upscale": False})
+
+    def test_generation_rejects_unknown_profile_version(self):
+        response = self.client.post("/api/v1/video-generation/generate", json={
+            "provider_id": "provider", "model_id": MODEL_ID, "prompt": "scene",
+            "request_id": "request", "conversation_id": "conversation",
+            "profile_version": 2,
+        })
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["detail"]["code"], "INVALID_VIDEO_GENERATION_PROFILE")
+
+    def test_generation_rejects_resolution_that_requires_missing_upscaler(self):
+        response = self.client.post("/api/v1/video-generation/generate", json={
+            "provider_id": "provider", "model_id": MODEL_ID, "prompt": "scene",
+            "request_id": "request", "conversation_id": "conversation",
+            "resolution_preset": "1080p",
+        })
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "VIDEO_PROFILE_REQUIRES_UNAVAILABLE_POSTPROCESSING",
+        )
+
+
 if __name__ == "__main__":
     unittest.main()
