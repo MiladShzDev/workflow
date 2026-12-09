@@ -6,57 +6,77 @@ import json
 import logging
 import re
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from urllib.parse import urlsplit
+
 from fastapi import APIRouter, Depends
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
+from starlette.concurrency import run_in_threadpool
 
-from agent.computer_use.approval_store import ApprovalConflict, ApprovalNotFound, ComputerUseApprovalStore
 from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
-from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
-from agent.computer_use.operation_models import ComputerUseOperation, OperationValidationError
-from agent.computer_use.workspace_operation_store import WorkspaceOperationStore, WorkspaceOperationError
-from agent.computer_use.operation_feedback import build_approval_rejection_feedback
-from agent.computer_use.session_lifecycle import assert_request_session_binding
-from agent.computer_use.operation_text_staging import OperationTextStager, OperationTextStagingError
-from agent.computer_use.operation_content_preview import (
-    OperationContentPreviewResolver,
-    OperationContentPreviewError,
+from agent.computer_use.application_intent import (
+    press_key_requires_stronger_confirmation,
+    proposal_matches_focus_intent,
+    proposal_matches_import_intent,
+    proposal_matches_launch_intent,
+    proposal_matches_observation_intent,
+    proposal_matches_press_key_intent,
+    proposal_matches_running_application_discovery_intent,
+    requested_press_key_intent,
 )
-from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
-from agent.computer_use.visual_evidence_store import VisualEvidenceStore, VisualEvidenceValidationError
-from agent.computer_use.dual_observation_runtime import DualObservationLifecycle
-from agent.process_manager import ProcessManager
-from agent.computer_use.operation_action_admission import admit_operation_action
-from agent.computer_use.operation_action_execution import OperationActionExecutionRequest
-from agent.computer_use.operation_terminal_verification import OperationTerminalVerificationRequest
+from agent.computer_use.approval_store import (
+    ApprovalConflict,
+    ApprovalNotFound,
+    ComputerUseApprovalStore,
+)
 from agent.computer_use.data_envelope import ComputerUseDataDirection
+from agent.computer_use.dual_observation_runtime import DualObservationLifecycle
+from agent.computer_use.execution_models import ComputerUseExecutionRequest
+from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
+from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
+from agent.computer_use.operation_action_admission import admit_operation_action
+from agent.computer_use.operation_action_execution import (
+    OperationActionExecutionRequest,
+)
+from agent.computer_use.operation_content_preview import (
+    OperationContentPreviewError,
+    OperationContentPreviewResolver,
+)
+from agent.computer_use.operation_feedback import build_approval_rejection_feedback
+from agent.computer_use.operation_models import (
+    ComputerUseOperation,
+    OperationValidationError,
+)
+from agent.computer_use.operation_terminal_verification import (
+    OperationTerminalVerificationRequest,
+)
+from agent.computer_use.operation_text_staging import (
+    OperationTextStager,
+    OperationTextStagingError,
+)
 from agent.computer_use.payload_store import PayloadAccessDenied, PayloadNotFound
+from agent.computer_use.session_lifecycle import assert_request_session_binding
+from agent.computer_use.visual_evidence_store import (
+    VisualEvidenceStore,
+    VisualEvidenceValidationError,
+)
+from agent.computer_use.workspace_operation_store import (
+    WorkspaceOperationError,
+    WorkspaceOperationStore,
+)
 from agent.inference.api_vision import (
     ApiVisionInferenceError,
     ApiVisionInferenceService,
     supports_api_vision,
 )
+from agent.process_manager import ProcessManager
 from agent.providers.credential_resolver import ProviderCredentialResolutionError
 from agent.providers.models import ProviderType
-from agent.computer_use.application_intent import (
-    proposal_matches_import_intent,
-    proposal_matches_press_key_intent,
-    requested_press_key_intent,
-    press_key_requires_stronger_confirmation,
-    proposal_matches_focus_intent,
-    proposal_matches_launch_intent,
-    proposal_matches_observation_intent,
-    proposal_matches_running_application_discovery_intent,
-)
-from agent.computer_use.execution_models import ComputerUseExecutionRequest
-from starlette.concurrency import run_in_threadpool
-from core.agent_container import container
 from api.conversations import store as conversation_store
 from api.local_client_auth import require_local_desktop_client
-
+from core.agent_container import container
 _logger = logging.getLogger(__name__)
 
 router = APIRouter(
@@ -117,10 +137,10 @@ def _operation_deadline_status(operation: dict) -> str | None:
         created_at = datetime.fromisoformat(created_at_value)
         if created_at.tzinfo is None or created_at.utcoffset() is None:
             return "operation_deadline_invalid"
-        deadline = created_at.astimezone(timezone.utc) + timedelta(seconds=deadline_seconds)
+        deadline = created_at.astimezone(UTC) + timedelta(seconds=deadline_seconds)
     except (OverflowError, TypeError, ValueError):
         return "operation_deadline_invalid"
-    if (deadline - datetime.now(timezone.utc)).total_seconds() < 1:
+    if (deadline - datetime.now(UTC)).total_seconds() < 1:
         return "operation_deadline_expired"
     return None
 
@@ -780,7 +800,8 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
                 operation_id,
             )
             task_session_operation = retry_rejection_event_found
-        except Exception as exc:
+        # Unexpected durable-ledger failures must remain a fail-closed API result.
+        except Exception as exc:  # noqa: BLE001
             _logger.error(
                 "COMPUTER_USE_APPROVAL_REJECTION_RETRY_LOOKUP_FAILED request_id=%s operation_id=%s error_type=%s",
                 existing["request_id"],
@@ -879,7 +900,7 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
     def persist_decision_event():
         session = session_store.find_by_request(existing["request_id"])
         if not isinstance(session, dict):
-            raise ValueError("durable Computer Use Session is unavailable")
+            raise TypeError("durable Computer Use Session is unavailable")
         assert_request_session_binding(request_state, session)
         event_payload = {
             "operation_id": operation_id,
@@ -938,7 +959,8 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
                 existing["request_id"],
                 operation_id,
             )
-        except Exception as exc:
+        # Provider feedback dispatch is isolated from the already-persisted decision.
+        except Exception as exc:  # noqa: BLE001
             _logger.error(
                 "COMPUTER_USE_APPROVAL_REJECTION_FEEDBACK_FAILED request_id=%s operation_id=%s error_type=%s",
                 existing["request_id"],
@@ -1231,7 +1253,7 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
         )
     except (KeyError, TypeError, ValueError):
         return {"success": False, "status": "operation_deadline_invalid"}
-    operation_remaining_seconds = (operation_deadline - datetime.now(timezone.utc)).total_seconds()
+    operation_remaining_seconds = (operation_deadline - datetime.now(UTC)).total_seconds()
     if operation_remaining_seconds < 1:
         lifecycle.expire()
         visual_evidence_store.clear_request(payload.request_id)
@@ -1296,7 +1318,7 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
             try:
                 image_bytes = base64.b64decode(payload.visual_image_base64, validate=True)
                 retention_remaining = int(
-                    (operation_deadline - datetime.now(timezone.utc)).total_seconds()
+                    (operation_deadline - datetime.now(UTC)).total_seconds()
                 )
                 if retention_remaining < 1:
                     visual_result.update({"status": "expired", "reason": "operation_deadline_expired"})
@@ -1350,7 +1372,7 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
             deadline = datetime.fromisoformat(operation["created_at"]) + timedelta(
                 seconds=scope["deadline_seconds"]
             )
-            remaining_seconds = (deadline - datetime.now(timezone.utc)).total_seconds()
+            remaining_seconds = (deadline - datetime.now(UTC)).total_seconds()
             if remaining_seconds <= 0:
                 ax_result = {"status": "expired", "reference": None, "reason": "operation_deadline_expired"}
                 remaining = 0
@@ -1365,7 +1387,7 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
                 )
             finally:
                 ProcessManager.reset_request_id(process_request_token)
-            if datetime.now(timezone.utc) >= operation_deadline:
+            if datetime.now(UTC) >= operation_deadline:
                 raise TimeoutError("Operation deadline expired")
             raw_status = observation.get("status")
             ax_status = "complete" if raw_status == "complete" else (
@@ -1570,7 +1592,8 @@ async def finalize_operation_api(
                 payload.request_id,
                 operation_id,
             )
-        except Exception as exc:
+        # Terminal verification is durable even if best-effort feedback dispatch fails.
+        except Exception as exc:  # noqa: BLE001
             _logger.error(
                 "COMPUTER_USE_PROVIDER_FEEDBACK_DISPATCH_FAILED request_id=%s operation_id=%s error_type=%s",
                 payload.request_id,
@@ -1684,11 +1707,13 @@ async def create_proposal(payload: ProposalRequest):
                 "status": "denied",
                 "reason": "focus_target_does_not_match_explicit_user_intent",
             }
-    if action is ComputerUseAction.OBSERVE_RUNNING_APPLICATIONS:
-        if (
+    if (
+        action is ComputerUseAction.OBSERVE_RUNNING_APPLICATIONS
+        and (
             not proposal_matches_running_application_discovery_intent(registered_prompt)
             or canonical_parameters
-        ):
+        )
+    ):
             return {
                 "success": False,
                 "status": "denied",
@@ -1997,13 +2022,11 @@ async def decide_workspace_operation(operation_id: str, payload: WorkspaceOperat
     session = container.computer_use_session_store.get(existing["session_id"])
     deadline_value = session.get("deadline_at") if type(session) is dict else None
     try:
-        session_deadline = datetime.fromisoformat(
-            deadline_value.replace("Z", "+00:00")
-        )
+        session_deadline = datetime.fromisoformat(deadline_value)
         session_deadline_live = (
             session_deadline.tzinfo is not None
             and session_deadline.utcoffset() is not None
-            and session_deadline.astimezone(timezone.utc) > datetime.now(timezone.utc)
+            and session_deadline.astimezone(UTC) > datetime.now(UTC)
         )
     except (AttributeError, TypeError, ValueError):
         session_deadline_live = False
