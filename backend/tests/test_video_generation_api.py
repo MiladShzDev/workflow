@@ -213,7 +213,6 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             {"duration_frames": 4}, {"duration_frames": 122},
             {"duration_frames": True}, {"fps": 0}, {"fps": 25}, {"fps": 16.0},
             {"cfg_scale": 0.99}, {"cfg_scale": 10.01},
-            {"cfg_scale": float("nan")}, {"cfg_scale": float("inf")},
             {"seed": -1}, {"seed": 2**31}, {"seed": True},
             {"profile_version": True}, {"negative_prompt": "x" * 1001},
         )
@@ -223,6 +222,17 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
                     "/api/v1/video-generation/generate", json={**base, **override},
                 )
                 self.assertEqual(response.status_code, 422)
+
+    def test_generation_payload_rejects_non_finite_cfg_values(self):
+        base = {
+            "provider_id": "provider", "model_id": MODEL_ID, "prompt": "scene",
+            "request_id": "request", "conversation_id": "conversation",
+        }
+        for value in (float("nan"), float("inf"), float("-inf")):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                video_generation.GenerateVideoPayload.model_validate({
+                    **base, "cfg_scale": value,
+                })
 
     def test_generation_payload_preserves_version_one_defaults(self):
         payload = video_generation.GenerateVideoPayload.model_validate({
