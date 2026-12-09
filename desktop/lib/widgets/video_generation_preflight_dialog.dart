@@ -66,7 +66,7 @@ class _VideoGenerationPreflightDialogState
       'profile_version': 1,
       'resolution_preset': _resolutionPreset,
       'aspect_ratio': _aspectRatio,
-      'duration_seconds': _frameCount / _fps,
+      'duration_frames': _frameCount,
       'fps': _fps,
       'detail_preset': _detailPreset,
       'cfg_scale': _cfgScale,
