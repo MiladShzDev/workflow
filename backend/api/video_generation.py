@@ -410,6 +410,9 @@ async def get_video_generation_capabilities():
                 "requested_height": profile["requested_height"],
                 "native_width": profile["native_width"],
                 "native_height": profile["native_height"],
+                "native_short_edge": profile["native_short_edge"],
+                "native_aspect_ratio": profile["native_aspect_ratio"],
+                "resolution_error_ratio": profile["resolution_error_ratio"],
                 "pipeline": profile["pipeline"],
                 "reason": profile["unsupported_reason"],
             }
