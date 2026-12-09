@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 adapter regression validation PASS
+
+Developer-reported macOS validation on `0b97fc33b350ac260ae19f93ffcb945b7d8b9b51`: focused adapter Ruff PASS; 11 adapter unittests PASS; targeted compileall PASS; root diff-check PASS. The one-second Wan deadline warning came from the expected timeout regression. The adapter rejects Metal/ANE at all six mapped stages and malformed/noncanonical plans. Real Wan generation, independent stage processes, Metal/ANE qualification and hardware thermal/memory acceptance remain open. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-09 — VG-02.5 adapter qualification regression expansion
 
 The adapter regression matrix now attempts Metal and ANE placement at every mapped pipeline stage and verifies fail-closed rejection of malformed, incomplete, reordered and duplicate stage plans before CLI launch. Runtime remains CPU-only. Developer-reported Ruff and 10 adapter unittests passed on the preceding revision; the expanded test suite needs a fresh local rerun. Compileall emitted no reported diagnostics but its exit code was not supplied; root diff-check output/exit code was not included. See the latest VG-02.5 entry in `docs/history/VALIDATION_LOG.md`.
