@@ -1,3 +1,11 @@
+## 2026-12-09 — VG-02.1 Chat video-generation preflight
+
+- Added a compact pre-generation dialog to the selected local Video Provider Chat path. It displays the selected model and the original prompt, with explicit return-to-chat and confirm-and-generate actions.
+- The dialog is awaited before conversation creation, request/client allocation, transcript mutation, Composer clearing or generation API dispatch. Cancel and barrier dismissal do not start generation.
+- Added Widget tests for the dialog content and cancel/confirm results.
+- No Backend API, request contract, generation settings or hardware behavior changed. Local Flutter formatting/tests/analyzer and macOS Debug verification remain pending; see Validation Log.
+- Commits: 5e56b48fc9224efc3e4fd91c8ca13ad967af4c5c, eeafc8d134d48764480d72e2eeae479e2a0d2ab5, 04711c1f53c2b06b44121a42b588a08647222556.
+
 ## 2026-12-08 — VG-02 video quality and Apple Silicon optimization batch registered
 
 Registered a bounded roadmap batch for pre-generation Chat video settings, resolution/duration/detail capability contracts, native versus post-processed output, Apple Silicon CPU/GPU qualification, resource-aware scheduling and thermal policy, and a separate ANE feasibility investigation. This is documentation/roadmap registration only; no implementation or validation PASS is claimed. Roadmap commit: 9644c9a9c0e11b0226700c0cf9f09ea8fb2f0255; project-context commit: 9e96ebe1b0c5a7c26247598859134644f931686f.
