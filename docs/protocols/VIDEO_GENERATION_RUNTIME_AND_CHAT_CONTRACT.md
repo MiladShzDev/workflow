@@ -1,3 +1,15 @@
+## 2026-12-09 — VG-02.4 Apple Silicon compute-backend qualification boundary (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The typed `GET /api/v1/video-generation/capabilities` response now separates the macOS host's Metal support probe from the registered video Runtime target and its executable route. The current managed stable-diffusion.cpp Runtime remains `darwin/arm64/cpu/macos-arm64`; therefore the API reports a CPU-only Runtime when active, keeps Metal route enablement and qualification false, and returns a stable reason code. Unknown or negative host Metal evidence never enables Metal. A host capability result alone cannot change a Registry target or activate a different Runtime.
+
+The same response explicitly reports the video ANE route as not implemented. The current Wan path consumes GGUF through stable-diffusion.cpp and has no admitted Core ML video adapter or exact converted model artifact. The separate ADR-137 Core ML workstream is a text-generation feasibility track and does not qualify video generation or ANE use. No ANE route is enabled.
+
+A future Metal route requires a separately reviewed Apple Silicon Metal-enabled Runtime package (including immutable source/build identity, complete dependency and artifact provenance, signed release admission, exact target registration, bounded device/backend probe, and a real Wan model-backed Metal generation smoke). A future ANE route requires a model-specific, provenance-bound Core ML conversion/runtime adapter, exact model/operator/tokenizer compatibility as applicable, and target-host inference evidence that demonstrates ANE execution; `MLComputeUnits.all` or host silicon identity alone is not proof of ANE placement.
+
+This source slice deliberately does not promote the current CPU package, rebuild or install an unreviewed binary, infer accelerator use from `--list-devices`, or add CPU/GPU/ANE fallback. Focused local validation is pending. Full VG-02 E2E and real model/device qualification remain deferred until all VG-02 work packages are implemented.
+
+---
+
 ## 2026-12-08 — Wan 2.2 T2V Chat dispatch and transient AVI asset (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 The current source implements POST /api/v1/video-generation/generate and request-owned GET /api/v1/video-generation/assets/{asset_id}. The generation contract accepts an exact enabled Provider/model plus bounded prompt and generation options; Backend resolves only the managed stable-diffusion.cpp macOS arm64 CPU Runtime, the managed local Wan GGUF, and discovered VAE/UMT5 artifacts. No shell command, arbitrary executable path, remote inference endpoint or cloud fallback is accepted.
