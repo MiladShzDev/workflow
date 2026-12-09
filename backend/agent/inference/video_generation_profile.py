@@ -50,17 +50,17 @@ def _align_dimension(value: int) -> int:
     )
 
 
-def _native_dimensions(preset: str, aspect_ratio: str) -> tuple[int, int]:
+def _requested_dimensions(preset: str, aspect_ratio: str) -> tuple[int, int]:
     edge = RESOLUTION_PRESETS[preset]
     ratio_w, ratio_h = ASPECT_RATIOS[aspect_ratio]
-    # The preset denotes the shorter edge. Preserve orientation from the ratio.
     if ratio_w >= ratio_h:
-        target_width = edge * ratio_w / ratio_h
-        target_height = edge
-    else:
-        target_width = edge
-        target_height = edge * ratio_h / ratio_w
-    return _align_dimension(round(target_width)), _align_dimension(round(target_height))
+        return round(edge * ratio_w / ratio_h), edge
+    return edge, round(edge * ratio_h / ratio_w)
+
+
+def _native_dimensions(preset: str, aspect_ratio: str) -> tuple[int, int]:
+    requested_width, requested_height = _requested_dimensions(preset, aspect_ratio)
+    return _align_dimension(requested_width), _align_dimension(requested_height)
 
 
 def frames_for_duration(duration_seconds: float, fps: int) -> int:
@@ -131,26 +131,43 @@ def resolve_video_generation_profile(
         raise VideoGenerationProfileError("wan_frame_count_unsupported")
     else:
         frames = duration_frames
+    requested_width, requested_height = _requested_dimensions(
+        resolution_preset, aspect_ratio
+    )
     width, height = _native_dimensions(resolution_preset, aspect_ratio)
-    native_supported = (
+    native_bounds_supported = (
         MIN_NATIVE_DIMENSION <= width <= MAX_NATIVE_DIMENSION
         and MIN_NATIVE_DIMENSION <= height <= MAX_NATIVE_DIMENSION
         and width % DIMENSION_ALIGNMENT == 0
         and height % DIMENSION_ALIGNMENT == 0
     )
-    # Current adapter has no resize/upscale stage: final dimensions are native
-    # dimensions only when native generation is supported.
+    if resolution_preset == "144p":
+        native_supported = False
+        pipeline = "requires_downscale"
+        unsupported_reason = "downscale_not_available"
+    elif not native_bounds_supported:
+        native_supported = False
+        pipeline = "requires_upscale"
+        unsupported_reason = "native_dimensions_exceed_runtime_bounds"
+    else:
+        native_supported = True
+        pipeline = "native_only"
+        unsupported_reason = None
+    # No post-processing is claimed. Unsupported profiles report no final
+    # dimensions because the requested target has not been produced.
     final_width, final_height = (width, height) if native_supported else (None, None)
     return {
         "schema_version": PROFILE_SCHEMA_VERSION,
         "resolution_preset": resolution_preset,
         "aspect_ratio": aspect_ratio,
         "requested_short_edge": RESOLUTION_PRESETS[resolution_preset],
+        "requested_width": requested_width,
+        "requested_height": requested_height,
         "native_width": width,
         "native_height": height,
         "final_width": final_width,
         "final_height": final_height,
-        "pipeline": "native_only" if native_supported else "requires_upscale",
+        "pipeline": pipeline,
         "post_processing": {
             "resize_available": False,
             "upscale_available": False,
@@ -166,5 +183,5 @@ def resolve_video_generation_profile(
         "negative_prompt": negative_prompt.strip(),
         "negative_prompt_source": "user" if negative_prompt.strip() else "adapter_default",
         "supported": native_supported,
-        "unsupported_reason": None if native_supported else "native_dimensions_exceed_runtime_bounds",
+        "unsupported_reason": unsupported_reason,
     }
