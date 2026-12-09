@@ -1,3 +1,10 @@
+
+
+## 2026-12-09 — CU-J.0 source reconciliation and contract freeze (SOURCE/REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+CU-J.0 reconciled the current ADR-080 Task-level Provider Tool path with the existing per-Operation Chat/Approval API, mapped the canonical AX, ScreenCaptureKit/TCC, VisualEvidenceStore, target resolver, native input, Action catalogue and regression-test owners, and resolved ADR-073's text-only default against ADR-080's narrow consented visual exception. No second capture/evidence/input/Tool runtime is permitted. No general local OCR or logical multi-pointer scheduler exists yet.
+
+The Operation model previously accepted multiple application targets with an explicit action plan despite ADR-080's one-application-per-Operation invariant. Proposal validation now rejects target counts other than one, with a focused regression. Source commit: a5eb5d13e19136d0f246aa59bbda968c2503fbc3; test commit: cb26ee1959e55639e8b875708ee4db5e83e949f2. Developer-local pytest/Ruff/compile validation is pending; no PASS is claimed. Full inventory: docs/computer-use/CU-J_SOURCE_RECONCILIATION.md.
 ## 2026-12-08 — Computer Use installed-app catalog (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 The Desktop launch path now schedules an authenticated background refresh of a bounded local macOS installed-application catalog. Exact discovered names/bundle IDs are available to the Semantic Layer and macOS launch adapter; duplicate names fail closed. The Settings diagnostic entry is removed. This source change does not establish local tests or live macOS Computer Use acceptance. See ADR-142 and docs/history/VALIDATION_LOG.md.
