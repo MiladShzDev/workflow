@@ -194,3 +194,21 @@ No task is complete until source changes, regression tests, local validation evi
 - Source implementation: not started by this registration.
 - Local tests/builds: not run by this registration.
 - Live macOS/Provider/TCC acceptance: open.
+
+
+## CU-J.0 implementation record — SOURCE/REGRESSION COMMITTED; LOCAL VALIDATION PENDING
+
+**Frozen source baseline:** `main` at `0adf7ead7fcaa2efe116f429abf0549c6e6ca4c9`.  
+**Reconciliation report:** `docs/computer-use/CU-J_SOURCE_RECONCILIATION.md`.
+
+CU-J.0 confirmed and froze two distinct existing surfaces: the ADR-080 Task-level Provider Tool path (AX-only observation; one-action launch/focus proposal schema) and the existing per-Operation Chat/Approval API path (one-shot ScreenCaptureKit evidence, consent, API Vision route and Action admission/execution). The latter already owns the capture/evidence pipeline and must be reused; it must not be duplicated or assumed available through the Provider Tool schema.
+
+ADR-073 remains text-only by default; ADR-080 Decision 7 defines the narrow consented one-shot visual exception. Existing AX, capture/TCC, evidence store, observation result, target resolver, Action execution and native input owners are listed in the reconciliation report. No active general local OCR or logical multi-pointer scheduler was found.
+
+A source mismatch was corrected: Operation proposal validation now rejects multiple application targets even when an explicit action plan is supplied, matching ADR-080's one-application-per-Operation invariant. Regression added:
+- `backend/agent/computer_use/operation_models.py`
+- `backend/tests/test_computer_use_operation_contract.py::test_operation_rejects_multiple_application_targets_even_with_exact_action_plan`
+- Source commit `a5eb5d13e19136d0f246aa59bbda968c2503fbc3`
+- Test commit `cb26ee1959e55639e8b875708ee4db5e83e949f2`
+
+**Disposition:** CU-J.0 source reconciliation/contract freeze is complete; focused local pytest/Ruff/compile validation is pending. CU-J.1–CU-J.8 remain planned. Production Provider Tool schemas and Action catalogues have not been expanded.
