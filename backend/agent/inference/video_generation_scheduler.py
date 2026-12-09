@@ -18,6 +18,8 @@ from agent.inference.system_profiler import SystemProfiler
 logger = logging.getLogger(__name__)
 T = TypeVar("T")
 _GIB = 1024**3
+_DEFAULT_MEMORY_RECHECK_INTERVAL_SECONDS = 5.0
+_DEFAULT_MEMORY_PRESSURE_SAMPLES = 2
 
 
 class VideoResourceProfile(str, Enum):
@@ -90,8 +92,8 @@ class VideoGenerationScheduler:
         *,
         profiler: type[SystemProfiler] = SystemProfiler,
         thermal_recheck_delay_seconds: float = 3.0,
-        memory_recheck_interval_seconds: float = 5.0,
-        memory_pressure_samples: int = 2,
+        memory_recheck_interval_seconds: float = _DEFAULT_MEMORY_RECHECK_INTERVAL_SECONDS,
+        memory_pressure_samples: int = _DEFAULT_MEMORY_PRESSURE_SAMPLES,
     ) -> None:
         if (
             isinstance(thermal_recheck_delay_seconds, bool)
@@ -312,6 +314,8 @@ class VideoGenerationScheduler:
                 "process_priority": policy.process_priority,
                 "description": policy.description,
                 "max_concurrent_generations": 1,
+                "inflight_memory_recheck_interval_seconds": _DEFAULT_MEMORY_RECHECK_INTERVAL_SECONDS,
+                "inflight_memory_pressure_samples": _DEFAULT_MEMORY_PRESSURE_SAMPLES,
             }
             for profile, policy in POLICIES.items()
         }
