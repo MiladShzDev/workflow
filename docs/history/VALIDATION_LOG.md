@@ -1,3 +1,12 @@
+## 2026-12-09 — VG-02.3 typed Backend contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** Added strict typed request bounds for video generation, typed capability/generation responses, explicit managed-Registry Runtime activity in the capability response, and awaited cleanup for cancelled request-owned generation tasks. Regression tests cover invalid numeric/type boundaries, v1 defaults, capability Runtime state and cancellation cleanup.
+
+**Source commits:** API 7d597723b8ff132214e4b1f0edd267a04c782fea; API tests 64a5b104f87fcd88b8d8d2bb77b8776a0da7ce5b.
+
+**Validation:** Not run in the source-edit environment. Developer-local focused unittest, Ruff, compileall and repository-root diff-check are required after pulling the commits. End-to-end generation and real AVI/frame inspection remain intentionally deferred until all VG-02 work packages are implemented; this entry does not claim VG-02.3 PASS or VG-02 acceptance.
+
+---
 ## 2026-12-09 — VG-02.2 AVI output metadata verification (PARTIAL LOCAL VALIDATION; RUFF RERUN PENDING)
 
 **Scope:** Added a bounded AVI RIFF/header inspector. The stable-diffusion.cpp adapter now requires a consistent `avih` main header and exactly one video `strh`, validates dimensions, nominal frame interval and stream rate, compares main/stream frame counts, counts actual `00db`/`00dc` video chunks under `movi`/`rec `, and matches measured container metadata against the requested profile. Duration returned to the asset/API path is derived from AVI stream length/scale/rate rather than request options. Regression fixtures cover a valid AVI, mismatched dimensions, missing frame chunks and inconsistent frame-count headers.
