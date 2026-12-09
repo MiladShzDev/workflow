@@ -1,3 +1,11 @@
+## 2026-12-09 — VG-02.1 video-generation preflight
+
+When a ready Video Provider is selected in Chat, submitting a prompt opens a compact confirmation dialog before any video request lifecycle starts. It shows the exact selected model label and original prompt. Return to Chat dismisses the dialog without creating a conversation turn, allocating a video request/client, clearing the Composer, or calling the generation API. Confirm and generate continues through the existing local T2V lifecycle. Barrier dismissal is also treated as cancellation. The selected model and prompt are validated before the dialog; the exact selection is retained for the ensuing dispatch.
+
+This is a preflight/confirmation step, not the later quality-settings form. Resolution, duration, FPS, detail and resource profiles are not exposed by this slice. No Backend endpoint or video request schema changed.
+
+Source: desktop/lib/main.dart, desktop/lib/widgets/video_generation_preflight_dialog.dart. Widget regression: desktop/test/widgets/video_generation_preflight_dialog_test.dart. Local validation remains pending.
+
 ### Add Model image-inventory refresh regression — 2026-11-19
 
 Opening Chat → Add Model refreshes both the Provider inventory and the downloaded local image-generation inventory before constructing `ChatModelSelectionDialog`. The returned image-model list, rather than the potentially stale `AgentHome.imageModels` snapshot, is supplied to the dialog. This closes the stale-inventory UI path when a local model folder is copied into managed storage while Chat remains open.
