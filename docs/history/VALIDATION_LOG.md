@@ -5133,3 +5133,9 @@ Developer-reported macOS validation after fast-forward pull to `0637cd15cb800d15
 - Repository-root `git diff --check 71a051925b12943170c4d6c568042076c4d304da..HEAD`: completed without diagnostics.
 
 This PASS closes the focused validation gate for the planner source/test slice at the reported revision. It does not validate live stage dispatch, Metal/ANE execution, real model inference, hardware benchmarking or full VG-02.5 acceptance; those remain open.
+
+## VG-02.5 stage-plan validation hardening — 2026-12-09
+
+Source commits: `e65ed2fc445785719349233ae4187dddbd6c549f` (planner), `f8223a0006d976c3731293b0a565bcf5df0ca861` (four regression tests), followed by project context, roadmap, protocol and changelog updates.
+
+Added rejection of empty plans, duplicate stages, non-canonical stage order and invalid resource snapshot types. Four focused tests were added. **Validation status: NOT RUN in this environment.** Developer-local Ruff, `python -m unittest tests.test_video_resource_planner`, targeted compileall and diff-check are required. No PASS is claimed. This does not implement live stage dispatch or qualify Metal/ANE.
