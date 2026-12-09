@@ -375,4 +375,3 @@ Local Backend unittest, Ruff, compileall and repository-root diff-check are pend
 The Backend now has a pure typed planning layer for per-stage CPU, Metal and ANE decisions. Each stage declares an ordered backend preference list, estimated working memory and CPU thread demand. Planning requires explicit backend qualification and checks estimated working memory against available host RAM after reserve and the backend-specific memory budget when supplied. Unknown/unqualified devices are not considered usable; CPU fallback is selected only when CPU is explicitly declared for that stage.
 
 This planner does not activate accelerators or imply that the current Wan stable-diffusion.cpp process has stage boundaries. The existing adapter remains CPU-only and monolithic. Live integration requires measured stage boundaries/working sets and a trusted model/runtime execution qualification for each non-CPU route. ANE remains not implemented for video.
-
