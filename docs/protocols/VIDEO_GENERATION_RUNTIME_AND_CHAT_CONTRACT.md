@@ -1,6 +1,6 @@
 ## 2026-12-09 — VG-02.5 scheduler-integrated stage planning (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-The generation scheduler now accepts the canonical stage requirements for the current Wan route. It creates the plan only after acquiring the single execution slot and completing the fresh host-memory admission sample. The resulting immutable stage plan is passed to the adapter operation; an invalid or incomplete plan fails closed before process launch.
+The generation scheduler now accepts the canonical stage requirements for the current Wan route. It creates the plan only after acquiring the single execution slot and taking a second fresh host-memory sample immediately before planning. The resulting immutable stage plan is passed to the adapter operation; an invalid or incomplete plan fails closed before process launch.
 
 Current stage mapping:
 - `model_load`: CPU parameter residency for `diffusion`, `te` and `vae` through `--params-backend`.
