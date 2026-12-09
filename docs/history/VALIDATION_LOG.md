@@ -4854,3 +4854,9 @@ This closes the focused widget-test and targeted analyzer gates based on develop
 ### 2026-12-09 — Ruff import-block grouping follow-up
 - Applied Ruff's latest suggested diff literally: standard-library imports remain together, followed by a blank line and `collections.abc.Iterable`.
 - Awaiting local Ruff rerun; no lint PASS is claimed.
+
+
+### 2026-12-09 — Ruff import-order correction (local validation pending)
+- The developer's latest Ruff `I001` diagnostic specified standard-library imports (`re`, `threading`) followed by a blank line and `collections.abc.Iterable`.
+- Updated `backend/agent/computer_use/application_intent.py` to match the displayed Ruff diff; source commit: `a6bbab0329387f65e8b00939ec866138634ec1ca`.
+- This import-only correction changes no runtime behavior. The developer must rerun the focused Ruff command; no post-change lint PASS is claimed.
