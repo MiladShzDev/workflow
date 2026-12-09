@@ -5122,3 +5122,14 @@ Corrections committed on main:
 - Removed the extra EOF blank line from the six reported documentation files.
 
 The reported compileall result is for the pre-correction source. Ruff, the focused unittest, compileall and repository-root git diff --check must be rerun after pulling the corrected HEAD. No post-correction PASS is claimed.
+
+
+## 2026-12-09 — VG-02.5 stage planner developer-local validation (PASS; planner focused gates)
+
+Developer-reported macOS validation after fast-forward pull to `0637cd15cb800d158b81a35c0ae5eabd5674c25f`:
+- Ruff (`agent/inference/video_resource_planner.py`, `tests/test_video_resource_planner.py`): **All checks passed**.
+- `python -m unittest tests.test_video_resource_planner`: **5 tests passed**.
+- Targeted `compileall -q`: completed without diagnostics.
+- Repository-root `git diff --check 71a051925b12943170c4d6c568042076c4d304da..HEAD`: completed without diagnostics.
+
+This PASS closes the focused validation gate for the planner source/test slice at the reported revision. It does not validate live stage dispatch, Metal/ANE execution, real model inference, hardware benchmarking or full VG-02.5 acceptance; those remain open.
