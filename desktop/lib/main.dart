@@ -2424,7 +2424,7 @@ class _AgentShellState extends State<AgentShell> {
         profileVersion: configuration['profile_version'] as int,
         resolutionPreset: configuration['resolution_preset'] as String,
         aspectRatio: configuration['aspect_ratio'] as String,
-        durationSeconds: configuration['duration_seconds'] as double,
+        durationFrames: configuration['duration_frames'] as int,
         fps: configuration['fps'] as int,
         detailPreset: configuration['detail_preset'] as String,
         cfgScale: configuration['cfg_scale'] as double,
