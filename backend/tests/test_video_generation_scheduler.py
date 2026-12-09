@@ -1,0 +1,154 @@
+import asyncio
+import unittest
+from unittest.mock import patch
+
+from agent.inference.video_generation_scheduler import (
+    POLICIES,
+    VideoGenerationAdmissionError,
+    VideoGenerationScheduler,
+    VideoResourceProfile,
+    required_free_memory,
+)
+
+
+class _Profiler:
+    memory = (16 * 1024**3, 12 * 1024**3)
+    thermal = "normal"
+
+    @classmethod
+    def _memory_bytes(cls):
+        return cls.memory
+
+    @classmethod
+    def _thermal_pressure(cls):
+        return cls.thermal
+
+
+class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
+    async def asyncSetUp(self):
+        _Profiler.memory = (16 * 1024**3, 12 * 1024**3)
+        _Profiler.thermal = "normal"
+        self.scheduler = VideoGenerationScheduler(profiler=_Profiler)
+
+    async def test_profiles_have_bounded_and_distinct_memory_policies(self):
+        balanced = POLICIES[VideoResourceProfile.BALANCED]
+        performance = POLICIES[VideoResourceProfile.PERFORMANCE]
+        quiet = POLICIES[VideoResourceProfile.QUIET]
+        self.assertLess(
+            required_free_memory(16 * 1024**3, performance),
+            required_free_memory(16 * 1024**3, balanced),
+        )
+        self.assertLess(
+            required_free_memory(16 * 1024**3, balanced),
+            required_free_memory(16 * 1024**3, quiet),
+        )
+        self.assertEqual(self.scheduler.capabilities()["quiet"]["max_concurrent_generations"], 1)
+
+    async def test_executes_with_policy_deadline(self):
+        async def operation(deadline):
+            return deadline
+
+        result = await self.scheduler.execute(
+            request_id="request-1",
+            profile=VideoResourceProfile.BALANCED,
+            operation=operation,
+        )
+        self.assertEqual(result, POLICIES[VideoResourceProfile.BALANCED].generation_deadline_seconds)
+
+    async def test_memory_pressure_fails_before_starting_operation(self):
+        _Profiler.memory = (16 * 1024**3, 1 * 1024**3)
+        operation = unittest.mock.AsyncMock()
+        with self.assertRaises(VideoGenerationAdmissionError) as raised:
+            await self.scheduler.execute(
+                request_id="request-memory",
+                profile=VideoResourceProfile.BALANCED,
+                operation=operation,
+            )
+        self.assertEqual(raised.exception.code, "VIDEO_MEMORY_PRESSURE")
+        operation.assert_not_awaited()
+
+    async def test_thermal_pressure_fails_closed(self):
+        _Profiler.thermal = "constrained"
+        operation = unittest.mock.AsyncMock()
+        with self.assertRaises(VideoGenerationAdmissionError) as raised:
+            await self.scheduler.execute(
+                request_id="request-thermal",
+                profile=VideoResourceProfile.PERFORMANCE,
+                operation=operation,
+            )
+        self.assertEqual(raised.exception.code, "VIDEO_THERMAL_PRESSURE")
+        operation.assert_not_awaited()
+
+    async def test_unknown_thermal_state_does_not_claim_thermal_safety(self):
+        _Profiler.thermal = "unknown"
+        result = await self.scheduler.execute(
+            request_id="request-unknown-thermal",
+            profile=VideoResourceProfile.BALANCED,
+            operation=lambda _: asyncio.sleep(0, result="ok"),
+        )
+        self.assertEqual(result, "ok")
+
+    async def test_duplicate_active_request_is_rejected(self):
+        started = asyncio.Event()
+        release = asyncio.Event()
+
+        async def operation(_):
+            started.set()
+            await release.wait()
+
+        first = asyncio.create_task(self.scheduler.execute(
+            request_id="same-request",
+            profile=VideoResourceProfile.BALANCED,
+            operation=operation,
+        ))
+        await started.wait()
+        with self.assertRaises(VideoGenerationAdmissionError) as raised:
+            await self.scheduler.execute(
+                request_id="same-request",
+                profile=VideoResourceProfile.BALANCED,
+                operation=operation,
+            )
+        self.assertEqual(raised.exception.code, "DUPLICATE_VIDEO_REQUEST")
+        release.set()
+        await first
+
+    async def test_cancellation_releases_slot_and_request_identity(self):
+        started = asyncio.Event()
+        cleaned = asyncio.Event()
+
+        async def operation(_):
+            started.set()
+            try:
+                await asyncio.Event().wait()
+            finally:
+                cleaned.set()
+
+        task = asyncio.create_task(self.scheduler.execute(
+            request_id="cancel-request",
+            profile=VideoResourceProfile.BALANCED,
+            operation=operation,
+        ))
+        await started.wait()
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+        self.assertTrue(cleaned.is_set())
+        self.assertEqual(await self.scheduler.execute(
+            request_id="cancel-request",
+            profile=VideoResourceProfile.BALANCED,
+            operation=lambda _: asyncio.sleep(0, result="reused"),
+        ), "reused")
+
+    async def test_invalid_telemetry_fails_closed(self):
+        _Profiler.memory = (16 * 1024**3, 20 * 1024**3)
+        with self.assertRaises(VideoGenerationAdmissionError) as raised:
+            await self.scheduler.execute(
+                request_id="bad-telemetry",
+                profile=VideoResourceProfile.BALANCED,
+                operation=lambda _: asyncio.sleep(0),
+            )
+        self.assertEqual(raised.exception.code, "VIDEO_RESOURCE_TELEMETRY_INVALID")
+
+
+if __name__ == "__main__":
+    unittest.main()
