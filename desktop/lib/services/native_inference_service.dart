@@ -2112,7 +2112,8 @@ Fresh local AX evidence:
           decoded is! Map<String, dynamic> ||
           decoded['profile_version'] != 1 ||
           decoded['resolution_presets'] is! Map<String, dynamic> ||
-          decoded['post_processing'] is! Map<String, dynamic>) {
+          decoded['post_processing'] is! Map<String, dynamic> ||
+          decoded['resource_profiles'] is! Map<String, dynamic>) {
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
         throw StateError('Video generation capabilities unavailable: ' +
