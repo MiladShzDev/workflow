@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.3 focused Backend validation PASS
+
+Developer-reported local validation on `c0bb7076f5567ca0553b688799ecdce4c53baf75`: targeted Ruff passed (`All checks passed!`); the focused API/profile/adapter/asset-manager unittest selection passed **41 tests** in 4.962s; targeted compileall completed without diagnostics; and repository-root `git diff --check 2760d58ca577dc6b35fe01c023d1e385d8d8a7bd..HEAD` completed without diagnostics. The suite printed `Wan video generation exceeded its 1s deadline` while still ending `OK`; this is not evidence of real model inference. VG-02.3 focused validation is PASS; full VG-02 E2E and real Wan/device qualification remain deferred until all VG-02 work packages are implemented.
+
 ## 2026-12-09 — VG-02.3 validation-driven corrections
 
 Replaced broad exception handling in generation-task cancellation with `asyncio.gather(..., return_exceptions=True)` so task cleanup is awaited and terminal errors are consumed. Moved NaN/Infinity CFG checks to direct Pydantic validation because the HTTP test client's strict JSON encoder rejects these values before sending a request. Removed trailing EOF whitespace from the video contract. Post-fix local validation is pending.
