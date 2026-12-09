@@ -4,9 +4,16 @@ The Backend scheduler now accepts `MYAGENT_VIDEO_RESERVED_CPU_CORES` (default `1
 
 Added regressions for physical-core probe parsing/failure, configured reserve bounds/environment override, thread-budget calculation/fallback, adapter argument validation/forwarding, API propagation and Runtime probe rejection when `--threads` is absent.
 
-**Source commits:** `0150a81781693d9415593e55064fc607b501f089`, `4a8c3fb08c45bf8a470c719740f6d638ac922009`, `1f0f175c102b339220289eaddddadaebe20e6b9e`, `3f4a00882821607f3b0f05bb9b43c9c46461c73d`.
+**Source commits:** `0150a81781693d9415593e55064fc607b501f089`, `4a8c3fb08c45bf8a470c719740f6d638ac922009`, `1f0f175c102b339220289eaddddadaebe20e6b9e`, `3f4a00882821607f3b0f05bb9b43c9c46461c73d`, `6522fc755a637982f56fa17ccf2d54c8d536a358`.
 
-**Validation status:** NOT RUN in this source-edit session. Developer-local Ruff, focused scheduler/system-profiler/adapter/installer/API unittests, targeted compileall and repository-root `git diff --check` are required. No PASS is claimed.
+**Validation status:** NOT RUN in this source-edit session. No PASS is claimed.
+
+**Required local commands** (from `backend/`):
+- `ruff check agent/inference/video_generation_scheduler.py agent/inference/system_profiler.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/runtime_manifest_v2_installer.py api/video_generation.py tests/test_video_generation_scheduler.py tests/test_system_profiler.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_runtime_manifest_v2_installer.py tests/test_video_generation_api.py`
+- `python -m unittest tests.test_video_generation_scheduler tests.test_system_profiler tests.test_stable_diffusion_cpp_video_adapter tests.test_runtime_manifest_v2_installer tests.test_video_generation_api`
+- `python -m compileall -q agent/inference/video_generation_scheduler.py agent/inference/system_profiler.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/runtime_manifest_v2_installer.py api/video_generation.py tests/test_video_generation_scheduler.py tests/test_system_profiler.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_runtime_manifest_v2_installer.py tests/test_video_generation_api.py`
+
+From repository root, run `git diff --check ed3463ed2dcafd51011da00c09758a1205cfe8ae..HEAD` after pulling the commits.
 
 **Remaining VG-02.5 scope:** per-stage CPU/GPU placement remains open. Upstream documents module-level `--backend` and `--params-backend`, but the exact installed Runtime's support for these flags is not yet capability-probed and the admitted Runtime remains CPU-targeted. No Metal/GPU route is enabled. Real model inference and M-series thermal/resource benchmarks remain separate acceptance gates.
 
@@ -23,7 +30,7 @@ Added regressions for physical-core probe parsing/failure, configured reserve bo
 - The API capability response publishes the interval and sample threshold; regression assertions cover both published fields.
 - Focused async tests assert sustained-pressure cancellation, cleanup, scheduler-slot release, and that a transient low-memory sample followed by recovery does not cancel the operation.
 
-**Validation status:** NOT RUN in this source-edit session. Developer-local Ruff, the four focused Backend unittest modules, targeted compileall and repository-root `git diff --check` are required. No PASS is claimed. Configurable CPU-core reservation and per-stage CPU/GPU placement remain open; the admitted CLI has no verified thread-count/stage-placement contract.
+**Validation status:** NOT RUN in this source-edit session. Developer-local Ruff, the four focused Backend unittest modules, targeted compileall and repository-root `git diff --check` are required. No PASS is claimed. Configurable soft CPU-thread budgeting is source-implemented but awaits local validation; per-stage CPU/GPU placement remains open because the exact managed Runtime's module-placement options are not yet capability-probed and the admitted Runtime remains CPU-targeted.
 
 ---
 
