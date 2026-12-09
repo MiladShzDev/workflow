@@ -1,3 +1,15 @@
+## 2026-12-09 — VG-02.5 resource-aware scheduling (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Chat video preflight now collects Balanced, Performance or Quiet resource profile. Backend capability response publishes the strict profile policy; generation enforces one active CLI process, bounded waiters, duplicate queued/active request rejection, queue deadlines, RAM headroom admission and profile-specific generation deadlines. Quiet runs the fixed local CLI at lower OS scheduling priority. macOS thermal throttling is treated as constrained only when explicit CPU/Scheduler limits below 100 persist across two probes three seconds apart; unknown telemetry remains unknown. Cancellation propagates to process-group termination and temporary-directory cleanup.
+
+The current stable-diffusion.cpp video path remains CPU-only and serial. Performance does not activate GPU/Metal. This source slice does not provide continuous in-flight memory monitoring, configurable CPU-core reservation, per-stage placement or hardware benchmarks. Local Backend/Flutter validation is pending; no PASS is claimed. See the VG-02.5 roadmap, video protocol, ADR-124 and Validation Log.
+
+## 2026-12-09 — VG-02.4 focused local validation PASS
+
+Developer-reported local checks on 7f67dad7ecba5f2018f56dbecbeec033cd50cd7c passed: Ruff clean, 44 focused Backend unittests OK, compileall clean and repository-root diff-check clean. The one-second Wan deadline line was a non-failing timeout-path diagnostic, not real inference evidence. VG-02.4 focused static/API validation is accepted; Metal/ANE activation and full VG-02 E2E remain open.
+
+---
+
 ## 2026-12-09 — VG-02.4 compute-backend qualification (PARTIAL; METAL/ANE ACTIVATION BLOCKED; LOCAL VALIDATION PENDING)
 
 The VG-02.4 capability-contract source slice distinguishes host Metal support from the exact managed Runtime target and exposes explicit CPU/Metal/ANE eligibility and reason codes; Metal/ANE activation is not complete. The current stable-diffusion.cpp video Runtime remains CPU-targeted; host Metal detection does not activate GPU execution. ANE remains unavailable because the Wan GGUF video path has no approved Core ML video adapter or converted model artifact. Focused API regressions are added; local Ruff/unittest/compileall/diff-check are pending. Real accelerator inference and full VG-02 E2E remain deferred until all VG-02 packages are implemented. Source commits: API `220a2c95da4288a651dd3f7db26f04191bb8da91`, `a32e2b2e7993672773c1b26978320c472181df2d`, `8f300764b1d141d8c32975d347a5146b4a216a2e`; tests `15266d284a068840fc221f5fccca2e9ae8086d05`, `d0f479d69adcfef97fbfa06905f2180731ea34f6`, `2a89484126fd475ebd4233ccd5764d6e96b11075`. See the VG-02.4 roadmap, video contract, ADR-124 and Validation Log.
