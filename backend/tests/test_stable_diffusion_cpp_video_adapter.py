@@ -68,6 +68,18 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
             "DEADLINE_EXCEEDED", self._cli("time.sleep(30)"), timeout_seconds=1
         )
 
+    async def test_custom_negative_prompt_is_passed_and_null_bytes_rejected(self):
+        cli = self._cli(
+            "assert sys.argv[sys.argv.index('-n') + 1] == 'avoid rain'
+"
+            "open(sys.argv[sys.argv.index('-o') + 1], 'wb')"
+            ".write(b'RIFF0000AVI ' + b'x' * 32)"
+        )
+        await self._run(cli, options={"negative_prompt": "avoid rain"})
+        with self.assertRaises(StableDiffusionCppVideoError) as raised:
+            self.adapter._validate_options("a prompt", {"negative_prompt": "bad\\x00prompt"})
+        self.assertEqual(raised.exception.code, "RESPONSE_INVALID")
+
     async def test_invalid_inputs_are_rejected_before_execution(self):
         cli = self._cli("raise SystemExit('must not run')")
         await self._assert_fails("MODEL_UNAVAILABLE", cli, vae=self.root / "missing.safetensors")
