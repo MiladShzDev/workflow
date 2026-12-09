@@ -1,3 +1,11 @@
+## 2026-12-09 — VG-02.5 adapter-side backend qualification boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The stable-diffusion.cpp adapter independently enforces the active Runtime's CPU-only qualification. It rejects caller-supplied Metal or ANE stage plans with `TASK_UNSUPPORTED` before launching the CLI, including accelerator assignments for model parameter residency. The scheduler's current CPU-only capability snapshot remains the primary planner input; adapter-side enforcement is a second fail-closed boundary and prevents direct or future alternate callers from bypassing Runtime qualification. Enabling Metal later requires trusted Runtime/build/model qualification to be supplied to the adapter, not merely a planner enum or device listing.
+
+Regression coverage exercises Metal and ANE plans at both the model-load and denoising stages. Local Ruff, focused adapter unittests, compileall and repository diff-check are pending.
+
+---
+
 ## 2026-12-09 — VG-02.5 immutable stage-plan value contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 VideoStagePlan now validates its own boundary invariants when constructed: stage/backend identity must be typed, memory estimates and CPU thread counts must be non-negative strict integers, reason codes must be bounded and canonical, unavailable stages cannot claim CPU threads, CPU stages require at least one thread, and accelerator stages cannot claim CPU threads. This protects the scheduler-to-adapter handoff even if a plan is constructed outside the canonical planner. It does not introduce independent stage processes or qualify Metal/ANE.
