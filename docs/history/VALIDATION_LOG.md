@@ -2,7 +2,7 @@
 
 **Scope:** Added strict typed request bounds for video generation, typed capability/generation responses, explicit managed-Registry Runtime active/inactive/unavailable state in the capability response, and awaited cleanup for cancelled request-owned generation tasks. Regression tests cover invalid numeric/type boundaries, v1 defaults, capability Runtime active/inactive/unavailable state, typed successful response metadata and cancellation cleanup.
 
-**Source commits:** API 7d597723b8ff132214e4b1f0edd267a04c782fea (spacing follow-up 0a6d74a0d8e971de0ee6c461c14ef5aaa7ea93a); API tests ae39c3c628e6307890211b95e33a853e51a40e0c.
+**Source commits:** API 7d597723b8ff132214e4b1f0edd267a04c782fea (follow-ups 0a6d74a0d8e971de0ee6c461c14ef5aaa7ea93a, 07af5db8052365c4e096d3c3553fe438c9a673e1, b5af6d11cf88a0ba0fca1f65e9d1d3c8101de412); API tests ae39c3c628e6307890211b95e33a853e51a40e0c, a38a28c332ef33cb6401b5015b5db150835d8639.
 
 **Validation:** Not run in the source-edit environment. Developer-local focused unittest, Ruff, compileall and repository-root diff-check are required after pulling the commits. End-to-end generation and real AVI/frame inspection remain intentionally deferred until all VG-02 work packages are implemented; this entry does not claim VG-02.3 PASS or VG-02 acceptance.
 
