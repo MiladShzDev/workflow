@@ -1,3 +1,19 @@
+## 2026-12-09 — VG-02.3 focused local validation (PASS)
+
+**Validated revision:** `c0bb7076f5567ca0553b688799ecdce4c53baf75` on `main`; developer reported a successful fast-forward from `e0434cf0e` to this revision.
+
+**Commands and developer-reported results:**
+- `ruff check api/video_generation.py tests/test_video_generation_api.py` — **PASS**, output: `All checks passed!`
+- `python -m unittest tests.test_video_generation_api tests.test_video_generation_profile tests.test_stable_diffusion_cpp_video_adapter tests.test_chat_video_asset_manager` — **PASS**, `Ran 41 tests in 4.962s`, `OK`.
+- `python -m compileall -q api/video_generation.py tests/test_video_generation_api.py` — **PASS**, no diagnostics.
+- `git diff --check 2760d58ca577dc6b35fe01c023d1e385d8d8a7bd..HEAD` — **PASS**, no diagnostics.
+
+The test output included the runtime message `Wan video generation exceeded its 1s deadline`; the unittest process nevertheless completed with `OK`. Record this as a non-failing timeout-path diagnostic from the focused suite, not evidence of successful model inference or a real generation. The run validates the VG-02.3 focused Backend/API slice only. Real Wan generation, hardware/device qualification and full end-to-end testing remain deferred until all VG-02 work packages are implemented.
+
+**Status: VG-02.3 focused validation PASS. VG-02 overall is not accepted.**
+
+---
+
 ## 2026-12-09 — VG-02.3 developer validation feedback and corrective patch
 
 **Developer-reported run:** focused Ruff found BLE001 in the cancellation helper. The 40-test unittest invocation completed with 2 errors: the `nan` and `inf` cases were rejected by the HTTP client's JSON encoder before reaching the API; the other 38 tests completed without reported failures. `compileall` completed without diagnostics. `git diff --check` found a trailing blank line at EOF in the video contract.
