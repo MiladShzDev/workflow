@@ -4,29 +4,39 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/widgets/video_generation_preflight_dialog.dart';
 
 void main() {
-  Map<String, dynamic> testCapabilities() => {
-    'profile_version': 1,
-    'resolution_presets': {
+  Map<String, dynamic> testCapabilities() {
+    final presets = <String, dynamic>{
       for (final preset in ['320p', '480p', '540p', '720p'])
         preset: {
           for (final ratio in ['16:9', '9:16', '1:1', '4:3', '3:2'])
-            ratio: {'supported': true, 'native_width': 480, 'native_height': 864, 'native_aspect_ratio': '5:9'},
+            ratio: {
+              'supported': true,
+              'native_width': 480,
+              'native_height': 864,
+              'native_aspect_ratio': '5:9',
+            },
         },
-    },
-    'resolution_presets': {
-      '1080p': {
-        '1:1': {
-          'supported': true, 'native_width': 1088, 'native_height': 1088,
-          'native_aspect_ratio': '1:1',
-        },
-        '16:9': {
-          'supported': false, 'native_width': 1248, 'native_height': 704,
-          'native_aspect_ratio': '39:22',
-        },
+    };
+    presets['1080p'] = {
+      '1:1': {
+        'supported': true,
+        'native_width': 1088,
+        'native_height': 1088,
+        'native_aspect_ratio': '1:1',
       },
-    },
-    'post_processing': {'resize': false, 'upscale': false},
-  };
+      '16:9': {
+        'supported': false,
+        'native_width': 1248,
+        'native_height': 704,
+        'native_aspect_ratio': '39:22',
+      },
+    };
+    return {
+      'profile_version': 1,
+      'resolution_presets': presets,
+      'post_processing': {'resize': false, 'upscale': false},
+    };
+  }
 
   Future<Future<Map<String, dynamic>?> Function()> mountDialog(
     WidgetTester tester, {
