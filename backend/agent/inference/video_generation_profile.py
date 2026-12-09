@@ -119,6 +119,8 @@ def resolve_video_generation_profile(
     ):
         raise VideoGenerationProfileError("profile_parameter_invalid")
 
+    if type(fps) is not int or not MIN_FPS <= fps <= MAX_FPS:
+        raise VideoGenerationProfileError("duration_or_fps_invalid")
     if duration_frames is None:
         frames = frames_for_duration(duration_seconds, fps)
     elif (
