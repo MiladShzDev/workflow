@@ -1,3 +1,15 @@
+
+## 2026-12-09 — CU-J.0 SOURCE RECONCILIATION COMPLETE (LOCAL VALIDATION PENDING)
+
+CU-J.0 froze the current Computer Use source/contract boundaries and corrected one source mismatch. It distinguishes the ADR-080 Provider Tool surface (AX-only observe_application; one-action launch/focus propose_operation) from the existing per-Operation Chat/Approval API (one-shot ScreenCaptureKit/TCC capture, VisualEvidenceStore, separate Vision consent/processing, Action admission/execution). Existing components remain canonical; no parallel Computer Use runtime is permitted.
+
+ADR-073 remains text-only by default; ADR-080 Decision 7 is the narrow consented visual exception. The Operation model now enforces exactly one application target even with an explicit action_plan. Source commit: a5eb5d13e19136d0f246aa59bbda968c2503fbc3; regression commit: cb26ee1959e55639e8b875708ee4db5e83e949f2.
+
+**Detailed source/test inventory:** docs/computer-use/CU-J_SOURCE_RECONCILIATION.md.  
+**Task roadmap:** docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md.  
+**Status:** source/regression committed; developer-local pytest/Ruff/compile validation pending; CU-J.1–CU-J.8 planned. No new visual or input Action is enabled.
+
+---
 ## 2026-12-09 — VG-02.5 planner lint and diff-check corrections (LOCAL RERUN PENDING)
 
 Developer-local output reported 15/15 planner tests passing and compileall without diagnostics, but Ruff SIM117 and six CU-J Markdown trailing-whitespace findings. Main now combines the test context managers and preserves Markdown hard breaks using explicit escapes rather than trailing spaces. Correction commits: 0ce8f0c2, 32ca5cc8, ce39d3d0, 82c7bb62, 124161d6. Rerun of focused Ruff/unittest/compileall and root diff-check is pending; no post-correction PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
