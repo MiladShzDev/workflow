@@ -1,6 +1,6 @@
 ## 2026-12-09 — VG-02.5 in-flight memory guard source update (LOCAL VALIDATION PENDING)
 
-**Source commits:** scheduler `167959f259d8ff8ede0efb77189cba4e183f6bd2`, capability policy `e0abd752f20b8f3491785bf96df11a9914ba0b42`, scheduler tests `1834198a0317a37c98689e740457bdad1ae05146`, API assertions `348aaecd752ee81637302c6059c48c7248bcd0c5` and `eeb86e4eae48ea55bc80e67a8c4eb29d9ff7e853`, style fixes `46a651285239431a5487c678354c7341987d79e2` and `b99f063d2b3808a2b6eeb2b701a92c5950a540d6`, transient-pressure regression `ec99e50543eadd5e24b523d432675476787dabc2`.
+**Source commits:** scheduler `167959f259d8ff8ede0efb77189cba4e183f6bd2`, capability policy `e0abd752f20b8f3491785bf96df11a9914ba0b42`, scheduler tests `1834198a0317a37c98689e740457bdad1ae05146`, API assertions `348aaecd752ee81637302c6059c48c7248bcd0c5` and `eeb86e4eae48ea55bc80e67a8c4eb29d9ff7e853`, style fixes `46a651285239431a5487c678354c7341987d79e2` and `b99f063d2b3808a2b6eeb2b701a92c5950a540d6`, transient-pressure regression `ec99e50543eadd5e24b523d432675476787dabc2`, telemetry log de-duplication `170aaaaba68e7f94b3c1c16dcf9dac7610042879`.
 
 **Implementation evidence:**
 - Scheduler rechecks host-wide available RAM every five seconds while the operation is active.
