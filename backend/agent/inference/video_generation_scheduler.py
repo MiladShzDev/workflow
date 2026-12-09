@@ -247,7 +247,7 @@ class VideoGenerationScheduler:
                         type(exc).__name__,
                     )
                     telemetry_unavailable_logged = True
-            if pressure not in {"normal", "constrained"}:
+            if not isinstance(pressure, str) or pressure not in {"normal", "constrained"}:
                 consecutive_pressure_samples = 0
                 if not telemetry_unavailable_logged:
                     logger.warning("Video generation in-flight thermal telemetry unknown")
