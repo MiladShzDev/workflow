@@ -1,4 +1,4 @@
-## 2026-12-09 — VG-02.4 Apple Silicon compute-backend qualification boundary (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-12-09 — VG-02.4 Apple Silicon compute-backend qualification boundary (SOURCE SLICE IMPLEMENTED; LOCAL VALIDATION PENDING; METAL/ANE ACTIVATION BLOCKED)
 
 The typed `GET /api/v1/video-generation/capabilities` response now separates the macOS host's Metal support probe from the registered video Runtime target and its executable route. The current managed stable-diffusion.cpp Runtime remains `darwin/arm64/cpu/macos-arm64`; therefore the API reports a CPU-only Runtime when active, keeps Metal route enablement and qualification false, and returns a stable reason code. Unknown or negative host Metal evidence never enables Metal. A host capability result alone cannot change a Registry target or activate a different Runtime.
 
@@ -6,7 +6,7 @@ The same response explicitly reports the video ANE route as not implemented. The
 
 A future Metal route requires a separately reviewed Apple Silicon Metal-enabled Runtime package (including immutable source/build identity, complete dependency and artifact provenance, signed release admission, exact target registration, bounded device/backend probe, and a real Wan model-backed Metal generation smoke). A future ANE route requires a model-specific, provenance-bound Core ML conversion/runtime adapter, exact model/operator/tokenizer compatibility as applicable, and target-host inference evidence that demonstrates ANE execution; `MLComputeUnits.all` or host silicon identity alone is not proof of ANE placement. The capability response uses `METAL_HOST_UNSUPPORTED` for an explicit negative host probe, `METAL_HOST_SUPPORT_UNKNOWN` for missing/indeterminate host evidence, `RUNTIME_NOT_BUILT_WITH_METAL` when the CPU Runtime is active despite a positive host probe, and `COREML_VIDEO_ADAPTER_NOT_IMPLEMENTED` for the current ANE boundary.
 
-This source slice deliberately does not promote the current CPU package, rebuild or install an unreviewed binary, infer accelerator use from `--list-devices`, or add CPU/GPU/ANE fallback. Focused local validation is pending. Full VG-02 E2E and real model/device qualification remain deferred until all VG-02 work packages are implemented.
+This partial source slice deliberately does not promote the current CPU package, rebuild or install an unreviewed binary, infer accelerator use from `--list-devices`, or add CPU/GPU/ANE fallback. Focused local validation is pending. Metal/ANE activation remains blocked, and full VG-02 E2E and real model/device qualification remain deferred until all VG-02 work packages are implemented.
 
 ---
 
