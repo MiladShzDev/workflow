@@ -285,7 +285,9 @@ class StableDiffusionCppVideoAdapter:
 
         def backend_name(stage: VideoPipelineStage) -> str:
             backend = by_stage[stage].backend
-            if backend not in {VideoComputeBackend.CPU, VideoComputeBackend.METAL}:
+            # This managed executable is registered and qualified for CPU only.
+            # Do not trust a caller-supplied plan to authorize Metal/ANE placement.
+            if backend is not VideoComputeBackend.CPU:
                 raise _fail(RuntimeInferenceFailureCode.TASK_UNSUPPORTED)
             return backend.value
 
