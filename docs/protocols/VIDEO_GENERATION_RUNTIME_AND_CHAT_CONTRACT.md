@@ -1,3 +1,23 @@
+## 2026-12-09 — VG-02.5 scheduler-integrated stage planning (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The generation scheduler now accepts the canonical stage requirements for the current Wan route. It creates the plan only after acquiring the single execution slot and completing the fresh host-memory admission sample. The resulting immutable stage plan is passed to the adapter operation; an invalid or incomplete plan fails closed before process launch.
+
+Current stage mapping:
+- `model_load`: CPU parameter residency for `diffusion`, `te` and `vae` through `--params-backend`.
+- `text_encoding`: stable-diffusion.cpp `te` module.
+- `latent_initialization` and `denoising`: `diffusion` module; the adapter rejects conflicting backend assignments for these stages.
+- `frame_decode`: `vae` module.
+- `video_encoding`: host-side CPU stage; it is not assigned to a stable-diffusion.cpp module.
+- `upscale`: omitted because the current generation profile/API rejects requests that require unsupported resize/upscale post-processing.
+
+The current registered Runtime qualifies CPU only. The adapter emits explicit module assignments via `--backend diffusion=cpu,te=cpu,vae=cpu` and explicit parameter residency via `--params-backend diffusion=cpu,te=cpu,vae=cpu`. The install/startup probe requires both flags on the exact managed CLI. The explicit parameter assignment disables CLI auto-fit, so `--auto-fit` is intentionally omitted.
+
+Per-stage working-set estimates are not yet calibrated. A missing estimate can select CPU only because the scheduler has already enforced its profile host-memory reserve and continues in-flight memory/thermal monitoring. An accelerator requires an explicit qualified capability and a non-null stage working-set estimate; unknown or unqualified Metal/ANE never becomes eligible. This is module-level placement within one monolithic CLI process, not independently schedulable stage processes.
+
+Metal remains unqualified and disabled; ANE remains unimplemented. Local Ruff, focused unittests, compileall and diff-check are pending.
+
+---
+
 ## 2026-12-09 — VG-02.5 resource-aware scheduling contract (PARTIAL SOURCE IMPLEMENTATION; LOCAL VALIDATION PENDING; PLACEMENT OPEN)
 
 POST /api/v1/video-generation/generate accepts an optional strict resource_profile value: balanced (default), performance, or quiet. The capability response publishes the effective policy bounds. The selected profile is retained in the typed effective generation profile and request-owned video asset metadata.
