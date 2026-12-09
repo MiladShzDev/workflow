@@ -25,7 +25,7 @@ from agent.inference.runtime_registry import (
     ManagedRuntimeRegistry,
     ManagedRuntimeRegistryError,
 )
-from agent.inference.stable_diffusion_cpp_video_adapter import (
+from agent.inference.video_generation_profile import (\n    PROFILE_SCHEMA_VERSION,\n    VideoGenerationProfileError,\n    resolve_video_generation_profile,\n)\nfrom agent.inference.stable_diffusion_cpp_video_adapter import (
     StableDiffusionCppVideoAdapter,
     StableDiffusionCppVideoError,
 )
@@ -78,13 +78,15 @@ class GenerateVideoPayload(BaseModel):
     prompt: StrictStr
     request_id: StrictStr
     conversation_id: StrictStr
-    width: int = 480
-    height: int = 832
-    num_frames: int = 33
-    steps: int = 20
-    cfg_scale: float = 6.0
+    profile_version: int = PROFILE_SCHEMA_VERSION
+    resolution_preset: StrictStr = "480p"
+    aspect_ratio: StrictStr = "9:16"
+    duration_seconds: float = 33 / 16
     fps: int = 16
+    detail_preset: StrictStr = "standard"
+    cfg_scale: float = 6.0
     seed: int = 42
+    negative_prompt: StrictStr = ""
 
 
 def _error(status: int, code: str, message: str) -> HTTPException:
@@ -386,6 +388,38 @@ def _safe_runtime_executable(storage: ManagedInferenceStorage) -> Path:
     return resolved
 
 
+@router.get("/capabilities")
+async def get_video_generation_capabilities():
+    """Expose only native dimensions supported by the currently registered path."""
+    presets = {}
+    for preset in ("144p", "320p", "480p", "540p", "720p", "1080p", "2k", "4k"):
+        presets[preset] = {}
+        for ratio in ("16:9", "9:16", "1:1", "4:3", "3:2"):
+            profile = resolve_video_generation_profile(
+                resolution_preset=preset,
+                aspect_ratio=ratio,
+            )
+            presets[preset][ratio] = {
+                "supported": profile["supported"],
+                "native_width": profile["native_width"],
+                "native_height": profile["native_height"],
+                "pipeline": profile["pipeline"],
+                "reason": profile["unsupported_reason"],
+            }
+    return {
+        "profile_version": PROFILE_SCHEMA_VERSION,
+        "resolution_presets": presets,
+        "fps": {"min": 1, "max": 24},
+        "duration_frame_constraints": {
+            "min_frames": 5, "max_frames": 121, "frame_count_rule": "(frames - 1) % 4 == 0",
+            "duration_semantics": "frame_count / fps",
+        },
+        "detail_presets": {"draft": 12, "standard": 20, "high": 30},
+        "post_processing": {"resize": False, "upscale": False},
+        "native_dimension_constraints": {"min": 256, "max": 1280, "alignment": 32},
+    }
+
+
 @router.post("/generate")
 async def generate_video(payload: GenerateVideoPayload, request: Request):
     if any(
@@ -395,6 +429,22 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
         raise _error(422, "INVALID_VIDEO_GENERATION_REQUEST", "The video generation request is invalid.")
     if not payload.prompt.strip() or len(payload.prompt) > StableDiffusionCppVideoAdapter.MAX_PROMPT_CHARS:
         raise _error(422, "INVALID_VIDEO_GENERATION_PROMPT", "The prompt is empty or too long.")
+    try:
+        profile = resolve_video_generation_profile(
+            profile_version=payload.profile_version,
+            resolution_preset=payload.resolution_preset,
+            aspect_ratio=payload.aspect_ratio,
+            duration_seconds=payload.duration_seconds,
+            fps=payload.fps,
+            detail_preset=payload.detail_preset,
+            cfg_scale=payload.cfg_scale,
+            seed=payload.seed,
+            negative_prompt=payload.negative_prompt,
+        )
+    except VideoGenerationProfileError as exc:
+        raise _error(422, "INVALID_VIDEO_GENERATION_PROFILE", "The video generation profile is invalid or unsupported.") from exc
+    if not profile["supported"]:
+        raise _error(422, "VIDEO_PROFILE_REQUIRES_UNAVAILABLE_POSTPROCESSING", "The selected output resolution requires a resize/upscale stage that is not available in this Runtime.")
     provider = next((
         item for item in _store(_storage()).list()
         if item["provider_id"] == payload.provider_id
@@ -423,9 +473,14 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
         adapter = StableDiffusionCppVideoAdapter()
         request.app.state.stable_diffusion_cpp_video_adapter = adapter
     options = {
-        "width": payload.width, "height": payload.height,
-        "num_frames": payload.num_frames, "steps": payload.steps,
-        "cfg_scale": payload.cfg_scale, "fps": payload.fps, "seed": payload.seed,
+        "width": profile["native_width"],
+        "height": profile["native_height"],
+        "num_frames": profile["frame_count"],
+        "steps": profile["steps"],
+        "cfg_scale": profile["cfg_scale"],
+        "fps": profile["fps"],
+        "seed": profile["seed"],
+        "negative_prompt": profile["negative_prompt"],
     }
     task = asyncio.create_task(adapter.generate_video(
         executable=executable,
@@ -458,12 +513,14 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             model_id=payload.model_id, duration_seconds=result["duration_seconds"],
             width=result["width"], height=result["height"], fps=result["fps"],
             frame_count=result["frame_count"],
+            generation_profile=profile,
         )
     except ChatVideoAssetError as exc:
         raise _error(413, str(exc).upper(), "The generated video could not be retained in Chat.") from exc
     return {
         "status": "completed", "asset": asset, "saved": False,
         "provider_id": payload.provider_id, "model_id": payload.model_id,
+        "generation_profile": profile,
         "generation_enabled": True, "model_loaded": False,
     }
 
