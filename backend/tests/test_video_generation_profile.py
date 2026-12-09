@@ -49,6 +49,16 @@ class VideoGenerationProfileTests(unittest.TestCase):
         with self.assertRaisesRegex(VideoGenerationProfileError, "wan_frame_count"):
             frames_for_duration(32 / 16, 16)
 
+    def test_profile_uses_exact_frame_count_and_reports_duration(self):
+        profile = resolve_video_generation_profile(
+            resolution_preset="320p", aspect_ratio="16:9",
+            duration_frames=17, fps=12,
+        )
+        self.assertEqual(profile["frame_count"], 17)
+        self.assertEqual(profile["duration_seconds"], 17 / 12)
+        with self.assertRaisesRegex(VideoGenerationProfileError, "duration_or_fps_invalid"):
+            resolve_video_generation_profile(duration_frames=17, fps=0)
+
     def test_invalid_profile_values_fail_closed(self):
         cases = (
             {"profile_version": 2},
