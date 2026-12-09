@@ -3069,3 +3069,10 @@ The video scheduler now monitors explicit macOS thermal telemetry during an acti
 ## 2026-12-09 — VG-02.5 scheduler/planner focused tests (PASS)
 
 Developer-local macOS run passed the combined scheduler and typed stage planner unittest suite: **30/30 tests** at the source revision pulled from `f9e6f8038`. The planner's canonical stage-order validation remains strict; its fallback test fixture now supplies stages in canonical order. This closes the earlier focused unittest gate only; those tests predate the scheduler-to-adapter stage-plan integration. The planner is now connected for CPU module placement, while Metal/ANE execution, real model-backed generation, macOS integration and M-series hardware qualification remain open. See `docs/history/VALIDATION_LOG.md` for exact command evidence.
+
+
+## 2026-12-09 — CU-J.1 Visual Evidence Lifecycle Integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The existing per-Operation observation route now consumes an atomic Backend-side, Operation-bound one-shot capture-attempt claim in the canonical VisualEvidenceStore for all consented capture outcomes, including native failure/unavailable/timeout/cancel. Repeated claims fail closed and cannot upload a second image. Claims bind Operation/approval/Request/Conversation/digest/application identity, are bounded (64 active attempts), expire within the Operation deadline (maximum 900 seconds), and are released on request/operation cleanup. Existing image byte/pixel/entry/aggregate/TTL bounds and the separate API Vision consent route remain unchanged. Production ADR-080 Provider Tool remains AX-only; no parallel capture/store/Tool transport was added.
+
+Regression tests cover failed-attempt consumption, duplicate rejection, cleanup and repeated API observation. Source commits: a488aeeb420c80daf7fb9dd6fefef64e7671cb44, 48e80bf0297d50ce44a5f139da6bae1dbea9f468, 33e891ab36f21fa24c8623f32a197d8a68fe7ada. Test commits: e114b499ff436cdd3a50a9e6dd0f8825fadfeec2, a4a0b287c95b120ebd0619625e46cead4af9e66a. Focused developer-local validation is pending; no PASS is claimed. Live macOS TCC/ScreenCaptureKit/Provider acceptance remains open.
