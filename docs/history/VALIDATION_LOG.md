@@ -1,3 +1,19 @@
+## 2026-12-09 — CU-J repository comparison and architecture registration (DOCUMENTATION ONLY; NOT A VALIDATION RUN)
+
+**Inspected source baseline:** `b5b1df1ad85be307de9bf8aebee9e961dd7832e0` on `main`.
+
+**Review scope:** ADR-073/ADR-080, the canonical Computer Use Session Contract, current Computer Use architecture, CU-H acceptance gates, Provider Tool definitions/consumer, Operation coordinator/models, Action descriptor catalogue/runtime, AX observer/snapshot registry, Visual Evidence Store/result assembler, ScreenCaptureKit Desktop/Runner bridge, macOS input boundary/helper and direct regression-test inventory.
+
+**Source findings:** reusable AX and one-shot visual capture/evidence foundations exist; production Provider Tools are `observe_application` and `propose_operation`; the proposal remains one-application launch/focus only; the production Action catalogue remains launch/focus only; interaction and visual-click descriptors are candidate-only; native input is narrow; no logical multi-pointer registry/scheduler was found. ADR-139 clarifies the limited consented Visual Evidence exception to ADR-073's text-only default under ADR-080.
+
+**Documentation commits:** CU-J roadmap `c52fbe3cd4d828167c17e595ec017541d9473f02`; ADR-139 `22e1997c80955b500c3aa0f9e592c6497f5746da`; Session Contract amendment `3a4c77e7e1f82a9e7dd4498d984262bfa8fbbab1`; architecture overview `c916a47f5f575b301f3c34512d620dfcba7108fa`; system architecture `95505b40e600247be4cf3f9a4c97043407b3baa4`; project contexts `ebd18d0e5aef3b89d3f793ff5a425fc3456037ab`, `cc6661848ce3be85a2e3269c669bd261d3f1fca8`; changelog `01d2e67a25af74c64dedc5bcfc4bc61cb74cbd35`.
+
+**Validation:** No application source or tests were changed. No Ruff, pytest, compileall, Flutter, Swift/XCTest, macOS Debug, TCC or live Provider command was run for this documentation-only registration. This record is a source-review trace, not a PASS.
+
+**Disposition:** CU-J.0–CU-J.8 are PLANNED. Production Tool/Action allowlists remain unchanged. Local validation and live acceptance remain OPEN.
+
+---
+
 ## 2026-12-09 — VG-02.5 integrated stage-planner local validation (FAIL; source correction committed; rerun pending)
 
 **Validated revision:** `2e49927261bde4bb089b4db725ed2b1ff8a4555d` (developer-reported macOS run after fast-forward pull).
