@@ -203,7 +203,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(backends["metal_host_support"], "unknown")
         self.assertFalse(backends["metal_route_enabled"])
         self.assertFalse(backends["metal_qualified"])
-        self.assertEqual(backends["metal_reason_code"], "METAL_HOST_SUPPORT_NOT_CONFIRMED")
+        self.assertEqual(backends["metal_reason_code"], "METAL_HOST_SUPPORT_UNKNOWN")
 
     def test_compute_backend_policy_rejects_explicitly_unsupported_metal_host(self):
         with patch.object(
