@@ -1,3 +1,13 @@
+## ADR-144 amendment — Scheduler-integrated stage planning (2026-12-09)
+
+**Decision:** After queue admission and fresh host-memory admission, VideoGenerationScheduler MUST create the canonical stage plan for the selected video request and pass it to the adapter-owned operation. The current stable-diffusion.cpp CPU Runtime is explicitly assigned by module: text encoder `te`, diffusion model `diffusion`, VAE `vae`; model parameters use an explicit CPU `--params-backend` assignment. Host video encoding remains CPU-only. The install/startup probe MUST verify `--backend` and `--params-backend` on the exact managed CLI before activation.
+
+**Memory and qualification:** A CPU stage without a calibrated working-set estimate may be planned only under the scheduler's profile host-memory reserve and in-flight monitors. Metal/ANE require explicit runtime/model qualification and a non-null per-stage memory estimate; device enumeration or a host Metal probe is insufficient. Upscale remains unavailable. The adapter rejects conflicting assignments for multiple stages mapped to the same CLI module.
+
+**Consequences:** The plan is translated to module-level assignments in one serial CLI invocation. It does not create independent stage processes, stage-level concurrency, or a Metal/ANE route. Explicit `--params-backend` disables CLI auto-fit, so the adapter intentionally omits `--auto-fit`. Local validation is pending.
+
+---
+
 ## ADR-144 — Video Generation Resource-Aware Scheduling (2026-12-09)
 
 **Decision:** The local video-generation API MUST use the application-scoped, bounded VideoGenerationScheduler described in ADR-124. It admits one active stable-diffusion.cpp process, limits queued requests, rejects duplicate active/queued request IDs, checks physical-memory headroom before launch, applies profile-specific queue/generation deadlines, and defers new work when an explicit macOS CPU/Scheduler thermal throttle persists across two bounded samples. Balanced, Performance and Quiet are strict request profiles. Quiet lowers the fixed CLI process priority; Performance does not activate GPU/Metal.
@@ -12,18 +22,17 @@
 
 ---
 
-## ADR-143 — Wan TI2V runtime auto-fit and diagnostic evidence (2026-12-08)
+## ADR-143 — Wan TI2V module placement and diagnostic evidence (2026-12-08; VG-02.5 AMENDED)
 
-**Decision:** The stable-diffusion.cpp Wan adapter MUST allow the CLI's auto-fit runtime placement to select an available accelerated backend and must not unconditionally force CPU parameter residency. The adapter MUST enumerate available compute devices using the fixed `--list-devices` command, enable bounded verbose diagnostics for the actual generation, and preserve a bounded amount of stdout/stderr while continuously draining both pipes. The adapter MUST record elapsed time and relevant backend/device/VAE/diffusion/memory diagnostics in Backend logs. It MUST send the model's task-appropriate negative prompt, including terms addressing gray, still and low-quality output.
+**Decision:** The adapter MUST use the scheduler's qualified stage plan to assign the stable-diffusion.cpp `te`, `diffusion` and `vae` modules through `--backend`, and MUST express model-parameter residency separately through `--params-backend`. The currently admitted Runtime is CPU-targeted, so every module is explicitly assigned to CPU. The adapter MUST NOT infer an accelerated route from `--list-devices` or host capability alone. It continues bounded device enumeration and verbose runtime diagnostics, drains both output streams, records elapsed time and relevant backend/device/VAE/diffusion/memory diagnostics, and supplies the task-appropriate negative prompt.
 
-**Context:** A developer-reported Wan 2.2 TI2V-5B generation took about 45 minutes for approximately 2 seconds and produced a uniform gray video. The previous adapter used `--offload-to-cpu`, discarded all CLI output, and validated only the AVI container signature/size. That made actual device selection and VAE/diffusion failures opaque.
+**Context:** A developer-reported Wan 2.2 TI2V-5B generation took about 45 minutes for approximately 2 seconds and produced a uniform gray video. Device diagnostics and the distinction between runtime compute backend and parameter residency remain important. However, the admitted package is CPU-targeted and the previous broad auto-fit requirement could not be reconciled with explicit module-stage planning and the CLI's rule that `--params-backend` disables auto-fit.
 
-**Rationale:** stable-diffusion.cpp distinguishes runtime compute backend from parameter residency. CPU parameter offload can be useful for memory pressure, but forcing it can constrain placement unnecessarily; auto-fit can prefer an available GPU and move parameters as needed. Device enumeration and verbose output provide direct evidence of whether the managed CLI exposes/uses Metal or falls back to CPU. The upstream Wan TI2V recipe includes a negative prompt with gray/still/low-quality terms.
+**Rationale:** Stable-diffusion.cpp exposes separate module compute and parameter-residency assignments. Explicit CPU assignments make the currently admitted execution route deterministic and observable. Future accelerator placement must come from the typed planner, with exact Runtime/model qualification and measured memory estimates; a CLI device listing is diagnostic only.
 
-**Consequences:** This change improves runtime placement and diagnostics but does not guarantee a GPU exists in the installed binary, establish a specific speed target, decode/check pixel-level output quality, or prove the gray-frame defect fixed. The managed Runtime Registry's CPU compatibility target is not a statement about the runtime device selected by `sd-cli`. Local Backend tests, actual device/backend log inspection, thermal-safe generation smoke and visual acceptance remain required.
+**Consequences:** The current execution remains one CPU-only CLI process. Explicit parameter placement intentionally disables auto-fit; `--auto-fit` is therefore not passed. A future Metal-capable Runtime may receive per-module assignments only after the stage planner qualifies the backend and memory estimate. This amendment supersedes ADR-143's previous blanket requirement to rely on CLI auto-fit for the current CPU-targeted Runtime. Local model-backed output and hardware acceptance remain pending.
 
-**References:** stable-diffusion.cpp backend selection and device enumeration: https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/backend.md ; Wan TI2V-5B recipe: https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/wan.md
-
+**References:** pinned stable-diffusion.cpp backend selection documentation for `master-1202-825c96f`: https://github.com/leejet/stable-diffusion.cpp/blob/master-1202-825c96f/docs/guides/backend.md ; Wan TI2V-5B recipe: https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/wan.md
 ---
 
 ## ADR-142 — Local installed-application catalog for Computer Use (2026-12-08)
