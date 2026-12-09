@@ -205,6 +205,18 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertFalse(backends["metal_qualified"])
         self.assertEqual(backends["metal_reason_code"], "METAL_HOST_SUPPORT_NOT_CONFIRMED")
 
+    def test_compute_backend_policy_rejects_explicitly_unsupported_metal_host(self):
+        with patch.object(
+            video_generation, "_engine_status", return_value="active"
+        ), patch.object(
+            video_generation.SystemProfiler, "_metal_support", return_value=False
+        ):
+            response = self.client.get("/api/v1/video-generation/capabilities")
+        backends = response.json()["compute_backends"]
+        self.assertEqual(backends["metal_host_support"], "unsupported")
+        self.assertFalse(backends["metal_route_enabled"])
+        self.assertEqual(backends["metal_reason_code"], "METAL_HOST_UNSUPPORTED")
+
     def test_generation_returns_typed_effective_profile_and_asset_metadata(self):
         model_file = self.models / "wan-model.gguf"
         model_file.write_bytes(b"model")
