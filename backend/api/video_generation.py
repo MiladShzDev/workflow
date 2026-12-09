@@ -26,6 +26,7 @@ from agent.inference.runtime_registry import (
     ManagedRuntimeRegistry,
     ManagedRuntimeRegistryError,
 )
+from agent.inference.system_profiler import SystemProfiler
 from agent.inference.stable_diffusion_cpp_video_adapter import (
     StableDiffusionCppVideoAdapter,
     StableDiffusionCppVideoError,
@@ -120,7 +121,28 @@ class VideoGenerationCapabilitiesResponse(BaseModel):
     detail_presets: dict[StrictStr, StrictInt]
     post_processing: dict[Literal["resize", "upscale"], StrictBool]
     native_dimension_constraints: dict[Literal["min", "max", "alignment"], StrictInt]
-    compute_backends: dict[StrictStr, StrictStr | StrictBool]
+    compute_backends: "VideoComputeBackendsResponse"
+
+
+class VideoComputeBackendsResponse(BaseModel):
+    """Report host capability separately from an installed, qualified execution route."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    registered_runtime_target: StrictStr
+    runtime_active: StrictBool
+    runtime_status: Literal["active", "inactive", "unavailable"]
+    actual_device_selection: Literal["unverified"]
+    cpu_route_enabled: StrictBool
+    metal_host_support: Literal["supported", "unsupported", "unknown"]
+    metal_runtime_status: Literal["cpu_only", "not_active", "unavailable"]
+    metal_route_enabled: StrictBool
+    metal_qualified: StrictBool
+    metal_reason_code: StrictStr
+    ane_runtime_status: Literal["not_implemented"]
+    ane_route_enabled: StrictBool
+    ane_qualified: StrictBool
+    ane_reason_code: StrictStr
 
 
 class VideoGenerationProfileResponse(BaseModel):
@@ -227,6 +249,50 @@ def _engine_status(storage: ManagedInferenceStorage) -> str:
 
 def _engine_active(storage: ManagedInferenceStorage) -> bool:
     return _engine_status(storage) == "active"
+
+
+def _video_compute_backend_capabilities(runtime_status: str) -> dict[str, str | bool]:
+    """Fail closed unless an exact accelerator-enabled video Runtime is admitted.
+
+    The currently managed stable-diffusion.cpp package is registered for the
+    macOS arm64 CPU target. A host Metal capability probe cannot promote that
+    CPU package to a Metal Runtime, and the Wan GGUF path has no Core ML/ANE
+    adapter or converted model artifact.
+    """
+    metal_support = SystemProfiler._metal_support()
+    metal_host_status = (
+        "supported" if metal_support is True
+        else "unsupported" if metal_support is False
+        else "unknown"
+    )
+    metal_runtime_status = {
+        "active": "cpu_only",
+        "inactive": "not_active",
+        "unavailable": "unavailable",
+    }.get(runtime_status, "unavailable")
+    metal_reason = {
+        "active": "RUNTIME_NOT_BUILT_WITH_METAL",
+        "inactive": "RUNTIME_NOT_ACTIVE",
+        "unavailable": "RUNTIME_REGISTRY_UNAVAILABLE",
+    }.get(runtime_status, "RUNTIME_REGISTRY_UNAVAILABLE")
+    if runtime_status == "active" and metal_support is not True:
+        metal_reason = "METAL_HOST_SUPPORT_NOT_CONFIRMED"
+    return {
+        "registered_runtime_target": "darwin/arm64/cpu/macos-arm64",
+        "runtime_active": runtime_status == "active",
+        "runtime_status": runtime_status,
+        "actual_device_selection": "unverified",
+        "cpu_route_enabled": runtime_status == "active",
+        "metal_host_support": metal_host_status,
+        "metal_runtime_status": metal_runtime_status,
+        "metal_route_enabled": False,
+        "metal_qualified": False,
+        "metal_reason_code": metal_reason,
+        "ane_runtime_status": "not_implemented",
+        "ane_route_enabled": False,
+        "ane_qualified": False,
+        "ane_reason_code": "COREML_VIDEO_ADAPTER_NOT_IMPLEMENTED",
+    }
 
 
 def _engine_installed(storage: ManagedInferenceStorage) -> bool:
@@ -533,14 +599,7 @@ async def get_video_generation_capabilities():
         "detail_presets": {"draft": 12, "standard": 20, "high": 30},
         "post_processing": {"resize": False, "upscale": False},
         "native_dimension_constraints": {"min": 256, "max": 1280, "alignment": 32},
-        "compute_backends": {
-            "registered_runtime_target": "darwin/arm64/cpu/macos-arm64",
-            "runtime_active": runtime_status == "active",
-            "runtime_status": runtime_status,
-            "actual_device_selection": "unverified",
-            "metal_qualified": False,
-            "ane_qualified": False,
-        },
+        "compute_backends": _video_compute_backend_capabilities(runtime_status),
     }
 
 
