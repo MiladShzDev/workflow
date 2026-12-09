@@ -1,7 +1,7 @@
 ## 2026-12-09 — VG-02.5 in-flight memory guard
 
 - Added bounded in-flight host-memory monitoring to the single-process video scheduler: five-second samples, cancellation after two consecutive valid samples below the selected profile reserve, and counter reset after recovery.
-- Invalid/unavailable monitoring samples are logged and do not independently cancel an active request.
+- Invalid/unavailable monitoring samples are logged once per unavailable period and do not independently cancel an active request; recovery is logged once.
 - Published monitor interval and pressure sample threshold in the video capability resource-profile entries; added scheduler/API capability assertions and regressions for sustained-pressure cancellation, cleanup, slot release and transient-pressure recovery.
 - CPU-core reservation and per-stage CPU/GPU placement remain unimplemented; no unverified stable-diffusion.cpp CLI flags are assumed.
 - Local Ruff, focused tests and compileall for this follow-up are pending.
