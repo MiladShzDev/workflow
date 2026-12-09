@@ -232,6 +232,6 @@ The Backend VisualEvidenceStore now owns a bounded, memory-only, Operation-keyed
 
 Regression coverage added for consuming failed attempts, duplicate claim rejection, request cleanup/reclaim and the API's repeated-unavailable observation behavior. Production Provider Tool remains AX-only; API Vision remains a separate exact-consent/destination route. No image bytes are added to Tool Results or logs.
 
-Source commits: `a488aeeb420c80daf7fb9dd6fefef64e7671cb44`, `48e80bf0297d50ce44a5f139da6bae1dbea9f468`, `33e891ab36f21fa24c8623f32a197d8a68fe7ada`. Test commits: `e114b499ff436cdd3a50a9e6dd0f8825fadfeec2`, `a4a0b287c95b120ebd0619625e46cead4af9e66a`.
+Source commits: `a488aeeb420c80daf7fb9dd6fefef64e7671cb44`, `48e80bf0297d50ce44a5f139da6bae1dbea9f468`, `33e891ab36f21fa24c8623f32a197d8a68fe7ada`, `1791e54d8fbef47e6e0da638a32a4fa69c73f216`. Test commits: `e114b499ff436cdd3a50a9e6dd0f8825fadfeec2`, `a4a0b287c95b120ebd0619625e46cead4af9e66a`, `e0f4dc22d279fe0eddf1ef8fd9f7602fff00e4eb`, `0b97fc33b350ac260ae19f93ffcb945b7d8b9b51`. The VisualEvidenceStore now also requires the exact matching claim before accepting an image upload and marks that claim as consumed atomically.
 
 **Disposition:** source and regression tests committed; developer-local pytest/Ruff/compileall/diff-check pending. Live Runner TCC/ScreenCaptureKit and Provider Vision acceptance remain separate CU-J.8/CU-G gates. CU-J.1 is not yet PASS.
