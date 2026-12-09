@@ -1,3 +1,15 @@
+## 2026-12-09 — VG-02.5 execution-topology disclosure
+
+**Decision:** The video capability API MUST report the actual execution boundary separately from the per-stage placement plan. The currently admitted stable-diffusion.cpp route is `single_process_serial_cli`; independent stage processes and durable stage-artifact handoff are disabled. Cancellation is scoped to the generation process group.
+
+**Rationale:** `--backend` and `--params-backend` select modules within one CLI invocation. They do not create process boundaries, independently schedulable stages, or inter-stage artifact contracts. Reporting the topology as typed capability data prevents clients and future schedulers from interpreting module placement as stage orchestration.
+
+**Consequences:** Any future independent-stage implementation must first introduce a source-supported stage invocation contract, validated artifact identity/format/ownership, bounded handoff storage, per-stage process lifecycle and cancellation semantics, and resource admission across stage boundaries. Until then, concurrency remains one generation process and the current CPU-only adapter remains authoritative.
+
+**Status:** API disclosure and regression coverage committed; developer-local validation pending. No independent stage execution is implemented or claimed.
+
+---
+
 ## 2026-12-09 — VG-02.5 adapter-side CPU-only enforcement (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The stable-diffusion.cpp video adapter now independently rejects non-CPU stage assignments. A caller-supplied plan cannot authorize Metal or ANE merely by constructing a `VideoStagePlan`; the active managed executable is CPU-only. A future accelerator path must pass explicit trusted Runtime/build/model qualification into the adapter before this allowlist changes. Focused regressions cover both model parameter residency and denoising placement. Local Ruff, unittest, compileall and diff-check are pending.
