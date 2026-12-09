@@ -1,4 +1,4 @@
-## 2026-12-09 — VG-02.4 Metal/ANE capability contract (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-12-09 — VG-02.4 Metal/ANE capability contract (SOURCE SLICE IMPLEMENTED; LOCAL VALIDATION PENDING; ACCELERATOR ACTIVATION BLOCKED)
 
 **Scope:** typed video compute-backend capability response and fail-closed Metal/ANE qualification policy.
 
@@ -11,7 +11,7 @@
 
 **Validation:** NOT RUN in the source-edit environment. Developer-local Ruff, focused Backend unittest suite, targeted compileall and repository-root `git diff --check` are required after pulling. No PASS is claimed. Real Metal/ANE inference and full VG-02 E2E remain deferred until all VG-02 work packages are implemented.
 
-**Status: SOURCE IMPLEMENTED — LOCAL VALIDATION PENDING; Metal and ANE activation remain BLOCKED by missing trusted Runtime/model evidence.**
+**Status: PARTIAL / BLOCKED — capability-contract source is committed; local validation is pending, and Metal/ANE activation is blocked by missing trusted Runtime/model evidence.**
 
 ---
 
