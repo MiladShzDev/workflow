@@ -1,3 +1,7 @@
+## 2026-12-09 — CU-J.0 Markdown whitespace correction
+
+Developer-local planner Ruff and 15 unit tests passed; the root diff-check found trailing whitespace in CU-J.0 metadata. Replaced the affected hard-break trailing spaces with explicit Markdown backslash hard breaks in project context, source reconciliation, validation log, Session Contract and roadmap. Local diff-check rerun is pending. See `docs/history/VALIDATION_LOG.md`.
+
 
 
 ## 2026-12-09 — CU-J.0 source reconciliation and contract freeze
