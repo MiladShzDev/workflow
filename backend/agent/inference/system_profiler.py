@@ -236,7 +236,10 @@ class SystemProfiler:
                 flags=re.IGNORECASE | re.MULTILINE,
             )
             if match:
-                values[key] = int(match.group(1))
+                raw_value = match.group(1)
+                if len(raw_value) > 3:
+                    return "unknown"
+                values[key] = int(raw_value)
         if not values or any(value < 0 or value > 100 for value in values.values()):
             return "unknown"
         if any(value < 100 for value in values.values()):
