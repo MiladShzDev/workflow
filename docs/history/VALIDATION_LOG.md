@@ -1,3 +1,13 @@
+## 2026-12-09 — VG-02.5 execution-topology capability contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Source commits:** API `d54076a87f34c6f9e96a9983bc30ae1b64e3d32b`; API regression `5a1f73042ebe9a6278b54d48031c0853788c52cf`.
+
+The typed `GET /api/v1/video-generation/capabilities` response now publishes `execution_topology` with `execution_mode=single_process_serial_cli`, `independent_stage_processes_enabled=false`, `durable_stage_artifact_handoff_enabled=false`, and `cancellation_scope=generation_process_group`. The API test asserts the complete object.
+
+**Validation:** Not run in this source-edit session. Developer-local focused Ruff, `python -m unittest tests.test_video_generation_api`, targeted compileall and repository-root `git diff --check` are required after pulling. No PASS is claimed. This contract disclosure does not implement independent stage processes or alter runtime behavior.
+
+---
+
 ## 2026-12-09 — VG-02.5 adapter qualification regression matrix validation PASS
 
 **Developer-reported revision:** `0b97fc33b350ac260ae19f93ffcb945b7d8b9b51`, pulled by fast-forward from `00bed22c5`.
