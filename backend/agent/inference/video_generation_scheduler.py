@@ -21,6 +21,8 @@ T = TypeVar("T")
 _GIB = 1024**3
 _DEFAULT_MEMORY_RECHECK_INTERVAL_SECONDS = 5.0
 _DEFAULT_MEMORY_PRESSURE_SAMPLES = 2
+_DEFAULT_THERMAL_RECHECK_INTERVAL_SECONDS = 3.0
+_DEFAULT_THERMAL_PRESSURE_SAMPLES = 2
 _DEFAULT_RESERVED_CPU_CORES = 1
 _RESERVED_CPU_CORES_ENV = "MYAGENT_VIDEO_RESERVED_CPU_CORES"
 
@@ -107,6 +109,8 @@ class VideoGenerationScheduler:
         thermal_recheck_delay_seconds: float = 3.0,
         memory_recheck_interval_seconds: float = _DEFAULT_MEMORY_RECHECK_INTERVAL_SECONDS,
         memory_pressure_samples: int = _DEFAULT_MEMORY_PRESSURE_SAMPLES,
+        thermal_recheck_interval_seconds: float = _DEFAULT_THERMAL_RECHECK_INTERVAL_SECONDS,
+        thermal_pressure_samples: int = _DEFAULT_THERMAL_PRESSURE_SAMPLES,
         reserved_cpu_cores: int | None = None,
     ) -> None:
         if (
@@ -127,6 +131,18 @@ class VideoGenerationScheduler:
             or not 1 <= memory_pressure_samples <= 5
         ):
             raise ValueError("invalid_memory_pressure_samples")
+        if (
+            isinstance(thermal_recheck_interval_seconds, bool)
+            or not isinstance(thermal_recheck_interval_seconds, (int, float))
+            or not 0 <= thermal_recheck_interval_seconds <= 60
+        ):
+            raise ValueError("invalid_inflight_thermal_recheck_interval")
+        if (
+            isinstance(thermal_pressure_samples, bool)
+            or not isinstance(thermal_pressure_samples, int)
+            or not 1 <= thermal_pressure_samples <= 5
+        ):
+            raise ValueError("invalid_inflight_thermal_pressure_samples")
         if reserved_cpu_cores is None:
             reserved_cpu_cores = _configured_reserved_cpu_cores()
         if (
@@ -140,6 +156,8 @@ class VideoGenerationScheduler:
         self._thermal_recheck_delay_seconds = float(thermal_recheck_delay_seconds)
         self._memory_recheck_interval_seconds = float(memory_recheck_interval_seconds)
         self._memory_pressure_samples = memory_pressure_samples
+        self._thermal_recheck_interval_seconds = float(thermal_recheck_interval_seconds)
+        self._thermal_pressure_samples = thermal_pressure_samples
         self._semaphore = asyncio.Semaphore(1)
         self._lock = asyncio.Lock()
         self._queued: set[str] = set()
@@ -213,6 +231,48 @@ class VideoGenerationScheduler:
             else:
                 consecutive_pressure_samples = 0
 
+    async def _monitor_thermal(self, *, profile: VideoResourceProfile) -> None:
+        """Abort an active generation only after repeated explicit thermal constraints."""
+        consecutive_pressure_samples = 0
+        telemetry_unavailable_logged = False
+        while True:
+            await asyncio.sleep(self._thermal_recheck_interval_seconds)
+            try:
+                pressure = await asyncio.to_thread(self._profiler._thermal_pressure)
+            except (OSError, RuntimeError, TypeError, ValueError) as exc:
+                pressure = "unknown"
+                if not telemetry_unavailable_logged:
+                    logger.warning(
+                        "Video generation in-flight thermal telemetry unavailable (%s)",
+                        type(exc).__name__,
+                    )
+                    telemetry_unavailable_logged = True
+            if pressure not in {"normal", "constrained"}:
+                consecutive_pressure_samples = 0
+                if not telemetry_unavailable_logged:
+                    logger.warning("Video generation in-flight thermal telemetry unknown")
+                    telemetry_unavailable_logged = True
+                continue
+            if telemetry_unavailable_logged:
+                logger.info("Video generation in-flight thermal telemetry recovered")
+                telemetry_unavailable_logged = False
+            if pressure == "normal":
+                consecutive_pressure_samples = 0
+                continue
+            consecutive_pressure_samples += 1
+            logger.warning(
+                "Video generation thermal constraint persists profile=%s sample=%s/%s",
+                profile.value,
+                consecutive_pressure_samples,
+                self._thermal_pressure_samples,
+            )
+            if consecutive_pressure_samples >= self._thermal_pressure_samples:
+                logger.error(
+                    "Cancelling video generation after sustained thermal constraint profile=%s",
+                    profile.value,
+                )
+                raise VideoGenerationAdmissionError("VIDEO_THERMAL_PRESSURE")
+
     async def _cpu_threads(self) -> int:
         """Apply a soft CLI thread budget while retaining at least one worker."""
         try:
@@ -244,24 +304,24 @@ class VideoGenerationScheduler:
         operation_task = asyncio.create_task(
             operation(policy.generation_deadline_seconds, policy.process_priority, cpu_threads)
         )
-        monitor_task = asyncio.create_task(
-            self._monitor_memory(profile=profile, policy=policy)
+        monitor_tasks = (
+            asyncio.create_task(self._monitor_memory(profile=profile, policy=policy)),
+            asyncio.create_task(self._monitor_thermal(profile=profile)),
         )
+        tasks = (operation_task, *monitor_tasks)
         try:
-            done, _ = await asyncio.wait(
-                (operation_task, monitor_task),
-                return_when=asyncio.FIRST_COMPLETED,
-            )
+            done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
             if operation_task in done:
                 return await operation_task
-            # The monitor normally completes only by raising a pressure error.
-            await monitor_task
-            raise RuntimeError("video_memory_monitor_exited_unexpectedly")
+            for monitor_task in monitor_tasks:
+                if monitor_task in done:
+                    await monitor_task
+            raise RuntimeError("video_resource_monitor_exited_unexpectedly")
         finally:
-            for task in (operation_task, monitor_task):
+            for task in tasks:
                 if not task.done():
                     task.cancel()
-            await asyncio.gather(operation_task, monitor_task, return_exceptions=True)
+            await asyncio.gather(*tasks, return_exceptions=True)
 
     async def execute(
         self,
@@ -376,6 +436,10 @@ class VideoGenerationScheduler:
                     _DEFAULT_MEMORY_RECHECK_INTERVAL_SECONDS
                 ),
                 "inflight_memory_pressure_samples": _DEFAULT_MEMORY_PRESSURE_SAMPLES,
+                "inflight_thermal_recheck_interval_seconds": (
+                    _DEFAULT_THERMAL_RECHECK_INTERVAL_SECONDS
+                ),
+                "inflight_thermal_pressure_samples": _DEFAULT_THERMAL_PRESSURE_SAMPLES,
             }
             for profile, policy in POLICIES.items()
         }
