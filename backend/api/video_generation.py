@@ -10,6 +10,8 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 
+from api.local_client_auth import require_local_desktop_client
+
 from agent.inference.chat_video_asset_manager import (
     ChatVideoAssetError,
     ChatVideoAssetManager,
@@ -52,7 +54,6 @@ from agent.inference.video_generation_scheduler import (
     VideoGenerationAdmissionError,
     VideoGenerationScheduler,
     VideoResourceProfile,
-    required_free_memory,
 )
 from agent.inference.video_resource_planner import (
     VideoComputeBackend,
