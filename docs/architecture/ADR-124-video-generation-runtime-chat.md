@@ -1,5 +1,20 @@
 # ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
 
+## 2026-12-09 — VG-02.4 Metal and Apple Neural Engine video execution qualification
+
+**Decision:** A positive macOS Metal hardware probe is not sufficient to activate a Metal video route. Runtime target, build configuration, trusted package provenance, adapter support and model-backed execution must all independently match. The currently managed stable-diffusion.cpp release remains `darwin/arm64/cpu/macos-arm64`; no Metal route is activated by VG-02.4.
+
+**Rationale:** Upstream stable-diffusion.cpp declares `SD_METAL` OFF by default and requires an explicit Metal build option. The current managed release was admitted as CPU and MYAGENT has no trusted Metal-specific package/build identity or real Wan Metal generation evidence. A CLI device listing is diagnostic only; it is not proof of selected backend or successful model execution.
+
+**ANE boundary:** The Wan video path uses GGUF with stable-diffusion.cpp and has no Core ML video adapter or approved converted artifact. ADR-137/LGCF-ANE-T1 is a separate text-generation feasibility track, currently blocked; it must not be interpreted as a video/ANE implementation. A future ANE route requires a model-specific Core ML conversion and adapter, exact artifact provenance, supported graph/operator coverage, and target-host evidence of actual ANE execution. Requesting all Core ML compute units or detecting Apple Silicon does not prove ANE placement.
+
+**Consequences:** Capability APIs expose host Metal support, Runtime target/state, Metal eligibility and ANE implementation state separately. CPU remains the only currently admitted video route. Metal/ANE remain fail-closed; no implicit fallback or target mutation is permitted.
+
+**Status:** Accepted qualification boundary; accelerator activation remains blocked pending the evidence above.
+
+---
+
+
 ## 2026-12-07 — stable-diffusion.cpp managed macOS release installation — ADR-124 implementation amendment
 
 Decision: Admit a narrow native release-installation strategy for stable-diffusion.cpp without claiming a video inference adapter. The existing official GitHub release acquirer and Runtime consent/operation/registry lifecycle are reused; no parallel installer or trust root is introduced. Only the exact macOS arm64 release ZIP matching the source-specific asset pattern is eligible. Upstream macOS CI builds universal arm64/x86_64 binaries without the stable-diffusion.cpp -DSD_METAL=ON option. GGML may still compile its generic Metal backend by default on Apple; because actual Metal execution has not been smoke-tested, the managed Runtime uses a conservative CPU target. Secure extraction requires a unique arm64 Mach-O sd-cli; successful publication is inactive.
