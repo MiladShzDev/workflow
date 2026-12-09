@@ -35,15 +35,15 @@ from agent.inference.video_component_sources import (
     VideoComponentSourceError,
     resolve_component_sources,
 )
-from agent.inference.video_resource_planner import (
-    VideoComputeBackend,
-    VideoPipelineStage,
-    VideoStageRequirement,
-)
 from agent.inference.video_generation_profile import (
     PROFILE_SCHEMA_VERSION,
     VideoGenerationProfileError,
     resolve_video_generation_profile,
+)
+from agent.inference.video_resource_planner import (
+    VideoComputeBackend,
+    VideoPipelineStage,
+    VideoStageRequirement,
 )
 from agent.inference.video_generation_providers import (
     COMPONENT_DIRECTORY,
