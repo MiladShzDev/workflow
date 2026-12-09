@@ -6278,3 +6278,6 @@ Developer-reported rerun after the prompt finder and analyzer corrections: prefl
 
 ### 2026-12-09
 - Matched the `application_intent.py` import block to Ruff's latest explicit grouping suggestion; formatting-only.
+
+### 2026-12-09 — VG-02.2 resolution dropdown layout follow-up
+Set the resolution preset `DropdownButtonFormField` to expand within its available width and strengthened the widget-test mount helper to fail immediately on captured layout exceptions. The developer's preceding local run had 30 Backend tests passing but all five Flutter widget tests failing on a 25 px horizontal overflow. Post-fix local Flutter validation is pending; no PASS is claimed. Commits: `d6b65d0c4feb853d153758d109e0a3848e822079`, `5ddac99a6fd296b925095767a995af2d1a49ca28`.
