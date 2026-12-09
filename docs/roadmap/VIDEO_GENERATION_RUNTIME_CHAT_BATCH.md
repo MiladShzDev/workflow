@@ -1,3 +1,9 @@
+## 2026-12-09 — VG-02.5 generation cancellation cleanup regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added an adapter regression that cancels an active CLI generation and verifies both process exit and request-scoped temporary-directory cleanup. This covers the currently declared `generation_process_group` cancellation boundary without changing runtime behavior. Focused local Ruff, adapter unittests, compileall and root diff-check are pending.
+
+**Independent-stage blocker remains:** the pinned managed CLI is invoked once with `-M vid_gen`; `--backend` and `--params-backend` only assign modules (`diffusion`, `te`, `vae`) within that invocation. There is no source-backed per-stage invocation or durable intermediate artifact contract in this adapter. Do not introduce a pseudo-orchestrator by repeatedly launching the monolithic CLI. Next work must begin only after an engine interface with stage-level entry points is selected and its input/output artifacts can be inspected and validated.
+
 ## 2026-12-09 — VG-02.5 execution-topology capability contract validated (LOCAL FOCUSED VALIDATION PASS; RUNTIME ACCEPTANCE OPEN)
 
 Developer-reported macOS validation on the pulled main passed: ruff check api/video_generation.py tests/test_video_generation_api.py; python -m unittest tests.test_video_generation_api (25 tests, OK); targeted compileall; and repository-root git diff --check 8bf330fa5..HEAD. This closes the focused API contract validation gate. It does not implement or validate independent stage processes, durable artifact handoff, real Wan inference, Metal/ANE, or thermal/memory acceptance.
