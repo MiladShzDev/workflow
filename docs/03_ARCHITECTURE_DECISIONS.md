@@ -1,3 +1,17 @@
+## ADR-143 — Wan TI2V runtime auto-fit and diagnostic evidence (2026-12-08)
+
+**Decision:** The stable-diffusion.cpp Wan adapter MUST allow the CLI's auto-fit runtime placement to select an available accelerated backend and must not unconditionally force CPU parameter residency. The adapter MUST enumerate available compute devices using the fixed `--list-devices` command, enable bounded verbose diagnostics for the actual generation, and preserve a bounded amount of stdout/stderr while continuously draining both pipes. The adapter MUST record elapsed time and relevant backend/device/VAE/diffusion/memory diagnostics in Backend logs. It MUST send the model's task-appropriate negative prompt, including terms addressing gray, still and low-quality output.
+
+**Context:** A developer-reported Wan 2.2 TI2V-5B generation took about 45 minutes for approximately 2 seconds and produced a uniform gray video. The previous adapter used `--offload-to-cpu`, discarded all CLI output, and validated only the AVI container signature/size. That made actual device selection and VAE/diffusion failures opaque.
+
+**Rationale:** stable-diffusion.cpp distinguishes runtime compute backend from parameter residency. CPU parameter offload can be useful for memory pressure, but forcing it can constrain placement unnecessarily; auto-fit can prefer an available GPU and move parameters as needed. Device enumeration and verbose output provide direct evidence of whether the managed CLI exposes/uses Metal or falls back to CPU. The upstream Wan TI2V recipe includes a negative prompt with gray/still/low-quality terms.
+
+**Consequences:** This change improves runtime placement and diagnostics but does not guarantee a GPU exists in the installed binary, establish a specific speed target, decode/check pixel-level output quality, or prove the gray-frame defect fixed. The managed Runtime Registry's CPU compatibility target is not a statement about the runtime device selected by `sd-cli`. Local Backend tests, actual device/backend log inspection, thermal-safe generation smoke and visual acceptance remain required.
+
+**References:** stable-diffusion.cpp backend selection and device enumeration: https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/backend.md ; Wan TI2V-5B recipe: https://github.com/leejet/stable-diffusion.cpp/blob/master/docs/models/wan.md
+
+---
+
 ## ADR-142 — Local installed-application catalog for Computer Use (2026-12-08)
 
 **Decision:** Desktop startup MUST schedule a local-only refresh of the installed macOS application catalog. The Backend scans standard application roots (/Applications, ~/Applications, /System/Applications, /System/Library/CoreServices and its Applications subdirectory, /Library/Applications, and the standard Homebrew Applications/Caskroom roots) with strict time, depth, directory, metadata-size and 500-app limits. It reads only each bundle's Contents/Info.plist identity/display-name fields. The resulting exact name, bundle-name and bundle-ID index is process-memory-only and is used by the existing Semantic Layer and macOS launch adapter. Ambiguous display names MUST fail closed; no fuzzy matching or arbitrary path execution is introduced.
