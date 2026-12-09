@@ -19,9 +19,14 @@ class _Profiler:
     def _memory_bytes(cls):
         if isinstance(cls.memory, list):
             if len(cls.memory) > 1:
-                return cls.memory.pop(0)
-            return cls.memory[0]
-        return cls.memory
+                sample = cls.memory.pop(0)
+            else:
+                sample = cls.memory[0]
+        else:
+            sample = cls.memory
+        if isinstance(sample, BaseException):
+            raise sample
+        return sample
 
     @classmethod
     def _thermal_pressure(cls):
@@ -266,6 +271,48 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
             operation=lambda *_: asyncio.sleep(0, result="slot-released"),
         )
         self.assertEqual(result, "slot-released")
+
+    async def test_invalid_inflight_sample_breaks_consecutive_pressure_sequence(self):
+        _Profiler.memory = [
+            (16 * 1024**3, 12 * 1024**3),
+            (16 * 1024**3, 1 * 1024**3),
+            (16 * 1024**3, 20 * 1024**3),
+            (16 * 1024**3, 1 * 1024**3),
+            (16 * 1024**3, 12 * 1024**3),
+        ]
+        scheduler = VideoGenerationScheduler(
+            profiler=_Profiler,
+            thermal_recheck_delay_seconds=0,
+            memory_recheck_interval_seconds=0.001,
+            memory_pressure_samples=2,
+        )
+        result = await scheduler.execute(
+            request_id="invalid-sample-breaks-pressure",
+            profile=VideoResourceProfile.BALANCED,
+            operation=lambda *_: asyncio.sleep(0.015, result="completed"),
+        )
+        self.assertEqual(result, "completed")
+
+    async def test_unavailable_inflight_sample_breaks_consecutive_pressure_sequence(self):
+        _Profiler.memory = [
+            (16 * 1024**3, 12 * 1024**3),
+            (16 * 1024**3, 1 * 1024**3),
+            OSError("telemetry unavailable"),
+            (16 * 1024**3, 1 * 1024**3),
+            (16 * 1024**3, 12 * 1024**3),
+        ]
+        scheduler = VideoGenerationScheduler(
+            profiler=_Profiler,
+            thermal_recheck_delay_seconds=0,
+            memory_recheck_interval_seconds=0.001,
+            memory_pressure_samples=2,
+        )
+        result = await scheduler.execute(
+            request_id="unavailable-sample-breaks-pressure",
+            profile=VideoResourceProfile.BALANCED,
+            operation=lambda *_: asyncio.sleep(0.015, result="completed"),
+        )
+        self.assertEqual(result, "completed")
 
     def test_memory_monitor_configuration_is_bounded(self):
         with self.assertRaises(ValueError):
