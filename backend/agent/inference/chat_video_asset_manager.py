@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import math
 import secrets
 import threading
 import time
@@ -72,9 +73,30 @@ class ChatVideoAssetManager:
             or type(fps) is not int or not 1 <= fps <= 24
             or type(frame_count) is not int or not 1 <= frame_count <= 121
             or type(duration_seconds) not in (int, float)
+            or not math.isfinite(float(duration_seconds))
             or not 0 < duration_seconds <= 121
+            or not math.isclose(
+                float(duration_seconds), frame_count / fps, rel_tol=0.0, abs_tol=1e-9
+            )
         ):
             raise ChatVideoAssetError("video_asset_metadata_invalid")
+        if generation_profile is not None and (
+            not isinstance(generation_profile, dict)
+            or type(generation_profile.get("schema_version")) is not int
+            or generation_profile.get("schema_version") != 1
+            or generation_profile.get("native_width") != width
+            or generation_profile.get("native_height") != height
+            or generation_profile.get("fps") != fps
+            or generation_profile.get("frame_count") != frame_count
+            or type(generation_profile.get("duration_seconds")) not in (int, float)
+            or not math.isclose(
+                float(generation_profile["duration_seconds"]),
+                float(duration_seconds),
+                rel_tol=0.0,
+                abs_tol=1e-9,
+            )
+        ):
+            raise ChatVideoAssetError("video_asset_profile_metadata_mismatch")
         now = time.monotonic()
         with self._lock:
             self._purge_locked(now)
