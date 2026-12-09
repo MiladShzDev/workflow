@@ -81,7 +81,7 @@ class GenerateVideoPayload(BaseModel):
     profile_version: int = PROFILE_SCHEMA_VERSION
     resolution_preset: StrictStr = "480p"
     aspect_ratio: StrictStr = "9:16"
-    duration_seconds: float = 33 / 16
+    duration_frames: int = 33
     fps: int = 16
     detail_preset: StrictStr = "standard"
     cfg_scale: float = 6.0
@@ -434,7 +434,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             profile_version=payload.profile_version,
             resolution_preset=payload.resolution_preset,
             aspect_ratio=payload.aspect_ratio,
-            duration_seconds=payload.duration_seconds,
+            duration_frames=payload.duration_frames,
             fps=payload.fps,
             detail_preset=payload.detail_preset,
             cfg_scale=payload.cfg_scale,
