@@ -10,7 +10,8 @@ import asyncio
 import logging
 from dataclasses import dataclass
 from enum import Enum
-from typing import Awaitable, Callable, TypeVar
+from collections.abc import Awaitable, Callable
+from typing import TypeVar
 
 from agent.inference.system_profiler import SystemProfiler
 
