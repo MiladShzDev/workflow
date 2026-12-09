@@ -158,6 +158,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(body["profile_version"], 1)
         self.assertFalse(body["resolution_presets"]["144p"]["16:9"]["supported"])
         self.assertTrue(body["resolution_presets"]["480p"]["9:16"]["supported"])
+        self.assertEqual(body["resolution_presets"]["480p"]["16:9"]["native_aspect_ratio"], "9:5")
         self.assertFalse(body["resolution_presets"]["1080p"]["9:16"]["supported"])
         self.assertTrue(body["resolution_presets"]["1080p"]["1:1"]["supported"])
         self.assertEqual(body["post_processing"], {"resize": False, "upscale": False})
