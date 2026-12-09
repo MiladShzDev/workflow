@@ -302,6 +302,19 @@ The package scope is CogVideoX T2V only; model weights remain separate. Training
 No wheelhouse archive, complete transitive lock, SBOM, offline install, signed manifest, trust/replay configuration or MPS video adapter has been delivered. The CogVideoX adapter host matrix remains Linux x86_64 CUDA only; macOS MPS execution is not enabled.
 
 
+## VG-02.3 — Typed Backend request/response and capability contract (2026-12-09; SOURCE IMPLEMENTED, LOCAL VALIDATION PENDING)
+
+The generation endpoint now applies strict typed bounds at the Pydantic boundary before profile resolution: profile version and integer controls reject booleans/floats; duration frames are bounded to 5–121, FPS to 1–24, CFG to finite 1.0–10.0, seed to 0–2^31−1, prompt/request/model identifiers have explicit length limits, and negative prompt is limited to 1000 characters. The profile resolver remains authoritative for enumerated presets, exact Wan frame-count congruence, and native Runtime resolution support. Unknown fields remain forbidden.
+
+GET /capabilities and POST /generate now declare typed response models. The capability matrix retains explicit per-preset/aspect native-only support and post-processing availability; its compute-backend object distinguishes the supported registered target from whether that Runtime is currently active. Runtime activity is read from the managed Registry; actual device selection remains unverified, and Metal/ANE remain unqualified. Generation responses type the effective profile and request-owned AVI asset metadata, including actual dimensions, timing, digest, ownership IDs and profile snapshot.
+
+Request cancellation now cancels and awaits the owned generation task before returning, consuming a concurrent task failure so it cannot become an orphaned background exception. This does not claim that the underlying CLI cancellation has passed a real-runtime test.
+
+The schema keeps the existing v1 defaults for clients that omit optional profile controls. Unsupported model families, inactive/incompatible Runtime, unavailable post-processing and invalid profile combinations continue to fail closed; there is no cloud fallback. Focused API regression tests cover numeric/type boundaries, v1 defaults, capability runtime state and cancellation-task cleanup.
+
+Local Backend unittest, Ruff, compileall and repository-root diff-check are pending. This source slice is not an end-to-end or VG-02 acceptance result.
+
+---
 ## VG-02.2 — Versioned generation profile schema v1 (2026-12-09; source implemented)
 
 The current Chat request carries an exact profile version and the following fields: resolution preset, aspect ratio, duration frame count, FPS, detail preset, CFG scale, seed and optional negative prompt. The effective profile reports requested dimensions, aligned native dimensions, final dimensions when produced natively, pipeline type, post-processing capability, frame count and computed duration. The effective profile is persisted in request/conversation-owned transient video asset metadata.
