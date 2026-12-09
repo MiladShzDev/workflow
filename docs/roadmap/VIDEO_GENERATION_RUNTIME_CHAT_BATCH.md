@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 developer validation feedback
+
+The first developer-local run at 15eb730cf found two Ruff issues and two failing thermal parser tests (62 tests total). Root causes were import grouping and test fixtures containing literal backslash-n text instead of newline separators. Corrections were committed directly to main: a82e748c (UP035), fb99a2a8 (API import order), 14a4dc0a (thermal fixtures), and 83b95ac7 (scheduler import order). Developer-local rerun is pending; no PASS is claimed.
+
 ## 2026-12-09 — VG-02.5 resource-aware scheduling and thermal policy (PARTIAL SOURCE IMPLEMENTATION; LOCAL VALIDATION PENDING; PLACEMENT OPEN)
 
 A bounded VG-02.5 source slice is implemented directly on main; the full work package remains partial because configurable CPU-core reservation and per-stage CPU/GPU placement are not yet available on the admitted Runtime. The Chat preflight exposes Balanced, Performance and Quiet; Desktop passes the selected strict resource_profile to the Backend; the typed effective profile and request-owned video asset retain the selection.
