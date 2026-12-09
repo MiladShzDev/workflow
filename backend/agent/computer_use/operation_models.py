@@ -298,8 +298,11 @@ class ComputerUseOperation:
         actions = _strings(scope["allowed_action_types"], "scope.allowed_action_types")
         if not effects or not actions:
             raise OperationValidationError("at least one effect and Action type are required")
+        application_targets = _strings(scope["application_targets"], "scope.application_targets")
+        if len(application_targets) != 1:
+            raise OperationValidationError("Operation must target exactly one application")
         canonical_scope = {
-            "application_targets": _strings(scope["application_targets"], "scope.application_targets"),
+            "application_targets": application_targets,
             "workspace_root_id": workspace,
             "allowed_paths": _paths(scope["allowed_paths"]),
             "allowed_effects": effects, "allowed_action_types": actions,
