@@ -30,6 +30,7 @@ class _VideoGenerationPreflightDialogState
   String _resolutionPreset = '480p';
   String _aspectRatio = '9:16';
   String _detailPreset = 'standard';
+  String _resourceProfile = 'balanced';
   int _fps = 16;
   int _frameCount = 33;
   double _cfgScale = 6.0;
@@ -99,6 +100,7 @@ class _VideoGenerationPreflightDialogState
       'cfg_scale': _cfgScale,
       'seed': seed,
       'negative_prompt': _negativePromptController.text.trim(),
+      'resource_profile': _resourceProfile,
     });
   }
 
@@ -114,7 +116,7 @@ class _VideoGenerationPreflightDialogState
         ],
       ),
       content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520, maxHeight: 420),
+        constraints: const BoxConstraints(maxWidth: 520, maxHeight: 500),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -249,6 +251,37 @@ class _VideoGenerationPreflightDialogState
                 onChanged: (value) {
                   if (value != null) setState(() => _detailPreset = value);
                 },
+              ),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(
+                key: const ValueKey<String>('video-generation-resource-profile'),
+                isExpanded: true,
+                value: _resourceProfile,
+                decoration: const InputDecoration(labelText: 'Resource profile'),
+                items: const [
+                  DropdownMenuItem(
+                    value: 'balanced',
+                    child: Text('Balanced · standard memory reserve'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'performance',
+                    child: Text('Performance · lower memory reserve'),
+                  ),
+                  DropdownMenuItem(
+                    value: 'quiet',
+                    child: Text('Quiet · conservative memory reserve'),
+                  ),
+                ],
+                onChanged: (value) {
+                  if (value != null) setState(() => _resourceProfile = value);
+                },
+              ),
+              const SizedBox(height: 4),
+              Text(
+                'The Backend enforces memory headroom, one active generation, '
+                'a bounded queue and available thermal throttling signals. '
+                'Performance does not enable GPU/Metal acceleration.',
+                style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 8),
               Text('CFG scale · ${_cfgScale.toStringAsFixed(1)}'),
