@@ -4802,3 +4802,10 @@ The developer reran the focused Backend checks after the previous lint cleanup. 
 ## 2026-12-09 — Final application intent import-order correction
 
 The developer reran the focused Backend checks after the previous source update: Ruff reported one remaining I001 import-order finding in application_intent.py; the focused unittest suite passed **123 tests**, and compileall completed without diagnostics. The import block was corrected in commit 4e08907443cfd12e16ab10d1fa3af704f9059449. The 123-test and compileall evidence predates this final import-only edit. A final Ruff rerun is still required; no post-edit lint PASS is claimed.
+## 2026-12-09 — VG-02.1 developer Flutter validation (FAIL; test correction committed)
+
+Developer-reported macOS run of `flutter test test/widgets/video_generation_preflight_dialog_test.dart`: **3 tests passed, 1 failed**. The failing test attempted to cast the keyed prompt wrapper (`Container`) to `SelectableText`; the prompt is a descendant of that wrapper. The test finder was corrected to locate the nested `SelectableText` under the prompt key in commit `038809565f8fb1f528d4c7d2bdfdb9bf7216c725`.
+
+Developer-reported targeted `flutter analyze` completed with **2 info-level diagnostics** in `desktop/lib/main.dart`: `use_build_context_synchronously` at line 2369 and `use_null_aware_elements` at line 2485. No analyzer error or warning was shown in the supplied output. These diagnostics are not represented as clean analyzer acceptance.
+
+The widget test suite must be rerun after the finder correction. Dart format validation and macOS Debug visual/integration checks remain pending. VG-02.1 is NOT PASS until the rerun and remaining acceptance checks are recorded.
