@@ -169,6 +169,42 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertFalse(body["compute_backends"]["metal_qualified"])
         self.assertFalse(body["compute_backends"]["ane_qualified"])
 
+    def test_compute_backend_policy_does_not_promote_cpu_runtime_to_metal_or_ane(self):
+        with patch.object(
+            video_generation, "_engine_status", return_value="active"
+        ), patch.object(
+            video_generation.SystemProfiler, "_metal_support", return_value=True
+        ):
+            response = self.client.get("/api/v1/video-generation/capabilities")
+        self.assertEqual(response.status_code, 200)
+        backends = response.json()["compute_backends"]
+        self.assertEqual(backends["registered_runtime_target"], "darwin/arm64/cpu/macos-arm64")
+        self.assertTrue(backends["cpu_route_enabled"])
+        self.assertEqual(backends["metal_host_support"], "supported")
+        self.assertEqual(backends["metal_runtime_status"], "cpu_only")
+        self.assertFalse(backends["metal_route_enabled"])
+        self.assertFalse(backends["metal_qualified"])
+        self.assertEqual(backends["metal_reason_code"], "RUNTIME_NOT_BUILT_WITH_METAL")
+        self.assertEqual(backends["ane_runtime_status"], "not_implemented")
+        self.assertFalse(backends["ane_route_enabled"])
+        self.assertFalse(backends["ane_qualified"])
+        self.assertEqual(
+            backends["ane_reason_code"], "COREML_VIDEO_ADAPTER_NOT_IMPLEMENTED"
+        )
+
+    def test_compute_backend_policy_fails_closed_when_metal_host_probe_is_unknown(self):
+        with patch.object(
+            video_generation, "_engine_status", return_value="active"
+        ), patch.object(
+            video_generation.SystemProfiler, "_metal_support", return_value=None
+        ):
+            response = self.client.get("/api/v1/video-generation/capabilities")
+        backends = response.json()["compute_backends"]
+        self.assertEqual(backends["metal_host_support"], "unknown")
+        self.assertFalse(backends["metal_route_enabled"])
+        self.assertFalse(backends["metal_qualified"])
+        self.assertEqual(backends["metal_reason_code"], "METAL_HOST_SUPPORT_NOT_CONFIRMED")
+
     def test_generation_returns_typed_effective_profile_and_asset_metadata(self):
         model_file = self.models / "wan-model.gguf"
         model_file.write_bytes(b"model")
