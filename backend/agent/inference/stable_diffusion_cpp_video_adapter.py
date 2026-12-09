@@ -101,6 +101,7 @@ class StableDiffusionCppVideoAdapter:
         defaults: dict[str, Any] = {
             "width": 480, "height": 832, "num_frames": 33,
             "steps": 20, "cfg_scale": 6.0, "fps": 16, "seed": 42,
+            "negative_prompt": "",
         }
         if (
             not isinstance(prompt, str)
@@ -113,6 +114,13 @@ class StableDiffusionCppVideoAdapter:
             raise _fail(invalid)
         value = {**defaults, **options}
         cfg = value["cfg_scale"]
+        negative_prompt = value["negative_prompt"]
+        if (
+            not isinstance(negative_prompt, str)
+            or "\\x00" in negative_prompt
+            or len(negative_prompt) > 1000
+        ):
+            raise _fail(invalid)
         integers = ("width", "height", "num_frames", "steps", "fps", "seed")
         if (
             any(type(value[name]) is not int for name in integers)
@@ -130,6 +138,7 @@ class StableDiffusionCppVideoAdapter:
         ):
             raise _fail(invalid)
         value["prompt"] = prompt.strip()
+        value["negative_prompt"] = negative_prompt.strip()
         return value
 
     async def generate(self, **_: Any) -> dict[str, Any]:
@@ -273,7 +282,7 @@ class StableDiffusionCppVideoAdapter:
                     "--flow-shift", "3.0",
                     "--fps", str(request["fps"]),
                     "--seed", str(request["seed"]),
-                    "-n", _WAN_NEGATIVE_PROMPT,
+                    "-n", request["negative_prompt"] or _WAN_NEGATIVE_PROMPT,
                     "--auto-fit", "on",
                     "-v",
                     "-o", str(output),
