@@ -2097,6 +2097,33 @@ Fresh local AX evidence:
     }
   }
 
+  static Future<Map<String, dynamic>> getVideoGenerationCapabilities({
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.get(
+        Uri.parse('http://127.0.0.1:8765/api/v1/video-generation/capabilities'),
+        headers: LocalBackendAuth.headers(),
+      ).timeout(const Duration(seconds: 10));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['profile_version'] != 1 ||
+          decoded['resolution_presets'] is! Map<String, dynamic> ||
+          decoded['post_processing'] is! Map<String, dynamic>) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw StateError('Video generation capabilities unavailable: ' +
+            (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> generateVideo({
     required String providerId, required String modelId, required String prompt,
     required String requestId, required String conversationId,
