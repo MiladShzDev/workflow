@@ -7,8 +7,9 @@ import math
 import re
 import secrets
 from dataclasses import dataclass
+from collections.abc import Mapping
 from pathlib import PurePosixPath
-from typing import Any, Mapping
+from typing import Any
 
 CONTRACT_VERSION = "1.0"
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
@@ -261,7 +262,7 @@ class ComputerUseOperation:
     def from_proposal(
         cls, proposal: Mapping[str, Any], *, request_id: str, conversation_id: str,
         provider_id: str, model_id: str, workspace_root_id: str, policy_version: str,
-    ) -> "ComputerUseOperation":
+    ) -> ComputerUseOperation:
         if (
             not isinstance(proposal, Mapping)
             or set(proposal) not in (
