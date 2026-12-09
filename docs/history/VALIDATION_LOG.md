@@ -1,4 +1,4 @@
-## 2026-12-09 — VG-02.2 AVI output metadata verification (SOURCE COMMITTED; LOCAL VALIDATION NOT RUN)
+## 2026-12-09 — VG-02.2 AVI output metadata verification (PARTIAL LOCAL VALIDATION; RUFF RERUN PENDING)
 
 **Scope:** Added a bounded AVI RIFF/header inspector. The stable-diffusion.cpp adapter now requires a consistent `avih` main header and exactly one video `strh`, validates dimensions, nominal frame interval and stream rate, compares main/stream frame counts, counts actual `00db`/`00dc` video chunks under `movi`/`rec `, and matches measured container metadata against the requested profile. Duration returned to the asset/API path is derived from AVI stream length/scale/rate rather than request options. Regression fixtures cover a valid AVI, mismatched dimensions, missing frame chunks and inconsistent frame-count headers.
 
@@ -6,7 +6,7 @@
 
 **Asset-boundary follow-up:** `ChatVideoAssetManager` now rejects duration values that do not equal frame_count/FPS and rejects schema-v1 profile metadata whose native dimensions, FPS, frame count or duration differ from the stored asset. Regression tests cover both mismatch classes. Source commits: asset manager `8a232d3b83d32d6f8cf43cc2a0d76e27791c7122`, typed profile checks `d12778ee21c2d205346d12f077571f00df894f46`; tests `cbde694c11ecd5265332c5368298d4fe883d0d55`, fixture alignment `f32cf988db06f34fc61c357ad25877c1c9643caf`.
 
-**Validation:** Not run by the source-editing agent. Developer-local Ruff, focused unittest, compileall and repository-root `git diff --check` are required. The fixture's AVI header/chunk layout was independently exercised during source review, but that is not a substitute for running the repository tests. Real output from the exact managed `sd-cli`, decoded frame inspection, and macOS Debug generation remain pending. No PASS is claimed.
+**Developer-local validation (reported after pulling `4fe432423e61204631311577a274a25341d38bb`):** the focused unittest command completed with `Ran 35 tests ... OK`; `compileall` completed without diagnostics; and repository-root `git diff --check 77d05aded199426ad4b812b0fa543fbdbf288a66..HEAD` completed without diagnostics. Ruff initially found one `UP035` import modernization issue in `avi_video_inspector.py`; fixed on main in `4d0e568457ef03c913c44af6d1cfcdf9951da0af` by importing `Iterator` from `collections.abc`. The Ruff command must be rerun after pulling that commit; no clean-Ruff result is claimed yet. The test run predates this import-only fix. Real output from the exact managed `sd-cli`, decoded frame inspection, and macOS Debug generation remain pending. VG-02.2 is not accepted.
 
 **Commands after pulling main:**
 ```bash
