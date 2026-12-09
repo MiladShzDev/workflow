@@ -269,7 +269,7 @@ class _VideoGenerationPreflightDialogState
                   ),
                   DropdownMenuItem(
                     value: 'quiet',
-                    child: Text('Quiet · conservative memory reserve'),
+                    child: Text('Quiet · lower CPU priority, larger memory reserve'),
                   ),
                 ],
                 onChanged: (value) {
@@ -280,7 +280,7 @@ class _VideoGenerationPreflightDialogState
               Text(
                 'The Backend enforces memory headroom, one active generation, '
                 'a bounded queue and available thermal throttling signals. '
-                'Performance does not enable GPU/Metal acceleration.',
+                'Quiet lowers process priority; Performance does not enable GPU/Metal acceleration.',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 8),
