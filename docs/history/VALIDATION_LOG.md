@@ -14,7 +14,7 @@
 - `backend/tests/test_runtime_manifest_v2_installer.py`
 - `backend/tests/test_video_generation_api.py`
 
-**Behavior:** The scheduler creates a canonical plan after admission and passes it to the adapter. The adapter maps model load to CPU parameter residency, text encoding to `te`, latent initialization/denoising to `diffusion`, frame decode to `vae`, and host video encoding to CPU. Unknown CPU stage estimates rely only on the existing scheduler host-memory guard. Metal/ANE remain unqualified; no accelerator route is enabled. The exact CLI probe now requires `--backend` and `--params-backend`.
+**Behavior:** The scheduler takes a second fresh host-memory sample after thermal admission, creates the canonical plan, and passes it to the adapter. The adapter maps model load to CPU parameter residency, text encoding to `te`, latent initialization/denoising to `diffusion`, frame decode to `vae`, and host video encoding to CPU. Unknown CPU stage estimates rely only on the existing scheduler host-memory guard. Metal/ANE remain unqualified; no accelerator route is enabled. The exact CLI probe now requires `--backend` and `--params-backend`.
 
 **Source commits:** `5f34ae0d`, `27a9e7a2`, `a827b915`, `22e4acd5`, `873a2f7c`, `aa014bbf`, `3d3571fb`, `0c2b4917`, `b4a3514f`, `f54892be`, `150baaaac`, `1b7b8a27`, `e0c3a11f`, `46a8ee49`, `06882a0d`, `758b2810`, `5528763d`, `da99359b`, `1a0a7c9b`, `61e18208`, `97e04f4d`, `f1710616`.
 
