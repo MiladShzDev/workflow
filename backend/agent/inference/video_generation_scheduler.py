@@ -414,9 +414,27 @@ class VideoGenerationScheduler:
             cpu_threads = await self._cpu_threads()
             scheduled_operation = operation
             if stage_requirements is not None:
+                try:
+                    stage_total_bytes, stage_available_bytes = await asyncio.to_thread(
+                        self._profiler._memory_bytes
+                    )
+                except (OSError, RuntimeError, TypeError, ValueError) as exc:
+                    raise VideoGenerationAdmissionError(
+                        "VIDEO_RESOURCE_TELEMETRY_UNAVAILABLE"
+                    ) from exc
+                if not self._valid_memory_snapshot(
+                    stage_total_bytes,
+                    stage_available_bytes,
+                ):
+                    raise VideoGenerationAdmissionError(
+                        "VIDEO_RESOURCE_TELEMETRY_INVALID"
+                    )
+                stage_required = required_free_memory(stage_total_bytes, policy)
+                if stage_available_bytes < stage_required:
+                    raise VideoGenerationAdmissionError("VIDEO_MEMORY_PRESSURE")
                 resources = VideoResourceSnapshot(
-                    total_ram_bytes=total_bytes,
-                    available_ram_bytes=available_bytes,
+                    total_ram_bytes=stage_total_bytes,
+                    available_ram_bytes=stage_available_bytes,
                     cpu_thread_budget=cpu_threads,
                     capabilities=(
                         VideoBackendCapability(
@@ -440,7 +458,7 @@ class VideoGenerationScheduler:
                     stage_plan = plan_video_stages(
                         stage_requirements,
                         resources,
-                        ram_reserve_bytes=required,
+                        ram_reserve_bytes=stage_required,
                     )
                 except (TypeError, ValueError) as exc:
                     raise VideoGenerationAdmissionError(
