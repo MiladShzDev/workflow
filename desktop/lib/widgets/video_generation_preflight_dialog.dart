@@ -63,6 +63,21 @@ class _VideoGenerationPreflightDialogState
   String _durationLabel(int frames) =>
       '${(frames / _fps).toStringAsFixed(2)} s · $frames frames';
 
+  String? _selectedNativeDimensions() {
+    final presets = widget.capabilities['resolution_presets'];
+    if (presets is! Map) return null;
+    final presetCapabilities = presets[_resolutionPreset];
+    if (presetCapabilities is! Map) return null;
+    final ratioCapabilities = presetCapabilities[_aspectRatio];
+    if (ratioCapabilities is! Map || ratioCapabilities['supported'] != true) {
+      return null;
+    }
+    final width = ratioCapabilities['native_width'];
+    final height = ratioCapabilities['native_height'];
+    if (width is! int || height is! int) return null;
+    return '$width × $height px · native aligned output';
+  }
+
   void _confirm() {
     final seed = int.tryParse(_seedController.text.trim());
     if (seed == null || seed < 0 || seed > 2147483647) {
@@ -162,6 +177,14 @@ class _VideoGenerationPreflightDialogState
                   }
                 },
               ),
+              if (_selectedNativeDimensions() != null) ...[
+                const SizedBox(height: 4),
+                Text(
+                  _selectedNativeDimensions()!,
+                  key: const ValueKey<String>('video-generation-resolution-dimensions'),
+                  style: Theme.of(context).textTheme.bodySmall,
+                ),
+              ],
               const SizedBox(height: 10),
               DropdownButtonFormField<String>(
                 key: const ValueKey<String>('video-generation-aspect-ratio'),
