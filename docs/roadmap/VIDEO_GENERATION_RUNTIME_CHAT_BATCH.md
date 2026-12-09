@@ -422,3 +422,99 @@ Added `backend/scripts/prepare_diffusers_macos_wheelhouse.py` and focused tests.
 The builder emits a hashed requirements lock, resolver report, deterministic wheelhouse ZIP and audit JSON. It never writes into the application Runtime directory and explicitly marks its result metadata-only, unsigned and non-installable. This prepares the exact artifact for subsequent native-library, license/SBOM, provenance, signed-probe and Runtime Manifest v2 release review. It does not create an app-installable candidate or enable CogVideoX MPS execution.
 
 Focused tests and target-host execution have not yet been run locally. No PASS or completed wheelhouse is claimed.
+
+
+# VG-02 — Chat Video Quality Controls and Apple Silicon Resource Optimization
+
+**Status:** BATCH REGISTERED — DESIGN / REPOSITORY REVIEW PENDING; NO IMPLEMENTATION OR VALIDATION CLAIMED  
+**Parent domain:** VG-01 — Model-Agnostic Video Generation Runtime and Chat Integration  
+**Target branch:** main  
+**Scope boundary:** Chat video-generation request configuration, output-quality pipeline, and local Apple Silicon inference resource scheduling. This batch does not add image-to-video or cloud inference.
+
+## Objective
+
+Before a Chat video request starts, present a compact, request-scoped configuration panel. Let users choose output resolution (144p, 320p, 480p, 540p, 720p, 1080p, 2K, 4K), duration, detail/quality, frame rate, aspect ratio and relevant advanced controls. Resolve each selection against the exact model, Runtime, host and post-processing capabilities. Report native generation resolution separately from final upscaled/downscaled output resolution.
+
+Optimize local generation for throughput while keeping resource use, memory pressure, fan/thermal load and system responsiveness within configurable limits. Use available Apple Silicon compute paths only when positively detected and supported by the exact Runtime build.
+
+## Known repository constraints at registration
+
+- Current Chat dispatch calls NativeInferenceService.generateVideo with defaults; no user-facing quality configuration is currently passed from Chat.
+- Current Wan adapter validates width/height in the range 256–1280 and multiples of 32; frame count 5–121 with (num_frames - 1) % 4 == 0; steps 1–50; FPS 1–24; CFG 1–10.
+- Current adapter invokes sd-cli with --auto-fit on and logs --list-devices plus verbose runtime diagnostics. This is diagnostic/device discovery, not proof that Metal is selected.
+- The current managed stable-diffusion.cpp Runtime is conservatively registered for macOS arm64 CPU. The official prebuilt package is documented as not explicitly built with SD_METAL=ON; generic GGML Metal availability/selection remains unverified.
+- The existing adapter reports duration as num_frames / fps; frame-timing semantics must be checked against the exact CLI output before defining the public duration contract.
+- 144p is below the adapter's current native minimum, while 2K/4K exceed its current native maximum. These presets therefore require a validated resampling/upscaling/downscaling stage or must be shown as unavailable. Never silently label a resized result as native generation.
+- Apple Neural Engine (ANE) is not a generic compute target for arbitrary GGUF/stable-diffusion.cpp inference. ANE use requires an explicitly supported model conversion and Core ML execution path; it must not be assumed or advertised as active.
+
+## Work packages and tasks
+
+### VG-02.1 — Chat intent-to-configuration UX
+- Detect the typed video-generation route from the selected Video Provider/model; do not infer video mode solely from ambiguous natural-language wording when no video model is selected.
+- Insert a preflight configuration panel in the same Chat flow before the generation request is submitted.
+- Preserve the original prompt and conversation/model binding; allow edit, cancel and confirm.
+- Provide sensible model/host-supported defaults and a clear estimated-cost/resource hint where measurable.
+- Keep the panel accessible and responsive; do not block ordinary text/image Chat flows.
+
+### VG-02.2 — Quality preset and output pipeline contract
+- Define a versioned request contract for resolution preset, native dimensions, final dimensions, aspect ratio, duration, FPS, detail/steps, CFG, seed and optional negative prompt.
+- Define deterministic resolution mapping for 144p/320p/480p/540p/720p/1080p/2K/4K, respecting aspect ratio and encoder/model alignment constraints.
+- Distinguish native generation from post-processing. Add explicit capability negotiation for native dimensions and any upscaler; 144p downscale and 2K/4K upscale must be validated paths, not assumed capabilities.
+- Validate duration-to-frame mapping against the CLI's actual frame/timestamp semantics and Wan's frame-count constraints; reject or explain unsupported durations rather than silently changing them.
+- Define detail levels as bounded, model-aware presets over steps and other supported parameters; do not imply that a subjective detail slider directly guarantees perceptual quality.
+- Persist the effective settings and actual output metadata with the request-owned video asset.
+
+### VG-02.3 — Backend contract, capability and validation
+- Extend the typed Chat/Backend request and response schemas with the versioned generation profile and effective-output metadata.
+- Validate every numeric option server-side and enforce exact model/Runtime capability bounds; Desktop values are untrusted.
+- Add a capability response describing native resolution/frame/duration bounds, supported post-processing and available compute backends.
+- Keep unsupported choices disabled or explain the required conversion/upscaler/runtime; no silent cloud fallback.
+- Add focused unit and API regression tests for boundary values, malformed combinations, unsupported presets, cancellation and backward-compatible defaults.
+
+### VG-02.4 — Apple Silicon compute qualification
+- Inspect and qualify the exact managed sd-cli binary/build flags and linked backend capabilities; add a bounded, trustworthy Metal capability/selection probe.
+- Verify actual per-stage device selection from runtime diagnostics (text encoder, diffusion, VAE and post-processing where observable); distinguish available devices from devices actually used.
+- Evaluate a Metal-enabled stable-diffusion.cpp/GGML Runtime build and its artifact provenance, compatibility matrix, install/activation probe and rollback path before changing the current CPU target.
+- Keep CPU fallback explicit and observable. Never infer GPU acceleration from Apple Silicon presence, --auto-fit on, or device enumeration alone.
+- Measure CPU/GPU utilization, unified-memory use, peak memory, generation latency and thermal/power behavior on representative M-series hosts.
+
+### VG-02.5 — Resource-aware scheduling and thermal policy
+- Introduce bounded resource profiles (e.g. Balanced, Performance, Quiet) with documented throughput-versus-system-responsiveness trade-offs.
+- Schedule supported CPU and GPU work with memory-aware concurrency and per-stage placement; avoid oversubscribing unified memory or launching duplicate generations.
+- Add cancellation, deadlines, queue limits, backpressure and safe cleanup for temporary model/output buffers.
+- Use available OS/runtime telemetry to reduce concurrency or pause/defer work under memory pressure or sustained thermal constraints; do not promise direct thermal control where macOS exposes no supported API.
+- Keep the machine responsive by reserving configurable CPU capacity and applying conservative GPU/memory budgets. Performance mode may consume more power/thermal headroom and must be explicit.
+- Treat ANE as a separate feasibility spike: verify Core ML model/operator coverage, conversion fidelity, memory transfer overhead and measurable benefit. Do not route Wan GGUF inference to ANE unless a supported implementation and benchmark prove it.
+
+### VG-02.6 — Output quality and observability acceptance
+- Decode and inspect generated frames; validate dimensions, frame count, timestamps, color/variance and non-empty visual content rather than checking only the AVI signature.
+- Add bounded, privacy-safe diagnostics for effective settings, selected backend/device, per-stage timing, peak memory when available, fallback reason and post-processing.
+- Benchmark a fixed prompt/model/seed/profile matrix on supported M-series hardware and compare latency, quality, memory and thermal behavior.
+- Add regression coverage for gray/near-uniform output detection as a diagnostic signal, not as a substitute for human/model-quality evaluation.
+
+### VG-02.7 — Documentation and release acceptance
+- Update Chat/Desktop, Backend, Runtime and video protocol documentation plus ADRs where execution placement or Runtime compatibility changes.
+- Record local developer validation and real hardware/model acceptance separately; GitHub Actions alone is not acceptance evidence.
+- Update the validation log only with actual commands/results and record exact tested commit SHA.
+- Do not mark the batch complete until focused tests, static checks, macOS Debug verification, real Wan generation, device-selection evidence and thermal/resource benchmarks pass.
+
+## Acceptance criteria
+
+1. A video request opens the configuration panel before any generation work begins; cancel sends no generation request.
+2. All eight resolution choices have deterministic, visible capability states. Native and final output dimensions are accurately identified; unsupported options cannot silently degrade.
+3. Duration and FPS produce a validated frame/timing contract with no hidden truncation or frame-count coercion.
+4. Effective settings are bound to the exact selected model and request-owned output metadata.
+5. The Runtime reports the actual compute backend used, not merely available devices. Metal acceleration is claimed only after positive runtime evidence.
+6. CPU/GPU scheduling respects bounded memory/concurrency and maintains system responsiveness under measured load.
+7. ANE is used only if a separately qualified Core ML path exists; otherwise it is explicitly reported as unsupported/not used.
+8. Tests, local validation, real hardware generation, visual output inspection and thermal/resource benchmark evidence are documented before PASS.
+
+## Dependencies / open engineering gates
+
+- VG-01 Wan T2V local validation and real model-backed acceptance.
+- Exact stable-diffusion.cpp build/Metal capability and upstream Wan TI2V backend support.
+- Validated image resizer/upscaler and its model/runtime/license/provenance requirements, if 2K/4K final output is required.
+- M-series host benchmark matrix; do not extrapolate one chip's results to every M-series generation.
+- ANE feasibility evidence; no ANE commitment is implied by this batch registration.
+
+**Registration note:** This is a bounded roadmap batch definition only. No source code, API, UI, Runtime binary, model or hardware behavior is changed by this entry.
