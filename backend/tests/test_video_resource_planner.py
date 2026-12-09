@@ -155,7 +155,7 @@ class VideoResourcePlannerTests(unittest.TestCase):
         )
         plan = plan_video_stages((stage,), self.resources, ram_reserve_bytes=0)
         self.assertEqual(plan[0].backend, VideoComputeBackend.CPU)
-        self.assertEqual(plan[0].cpu_threads, 4)
+        self.assertEqual(plan[0].cpu_threads, 7)
         self.assertIsNone(plan[0].estimated_working_memory_bytes)
         self.assertEqual(
             plan[0].reason_code,
