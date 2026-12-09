@@ -18,11 +18,15 @@ class ChatVideoAssetManagerTests(unittest.TestCase):
     def test_create_and_read_transient_video_with_exact_owner(self):
         asset = self.manager.create_transient(
             _avi(), "video/x-msvideo", **self.owner,
-            model_id="wan-model", duration_seconds=2.0,
+            model_id="wan-model", duration_seconds=33 / 16,
             width=480, height=832, fps=16, frame_count=33,
         )
         self.assertFalse(asset["saved"])
-        profile = {"schema_version": 1, "resolution_preset": "480p", "native_width": 480}
+        profile = {
+            "schema_version": 1, "resolution_preset": "480p",
+            "native_width": 480, "native_height": 864,
+            "fps": 16, "frame_count": 33, "duration_seconds": 33 / 16,
+        }
         asset_with_profile = self.manager.create_transient(
             _avi(), "video/x-msvideo", request_id="req-profile", conversation_id="conv-profile",
             model_id="wan-model", duration_seconds=33 / 16,
@@ -33,6 +37,27 @@ class ChatVideoAssetManagerTests(unittest.TestCase):
         data, media_type = self.manager.get_bytes(asset["asset_id"], **self.owner)
         self.assertEqual(data, _avi())
         self.assertEqual(media_type, "video/x-msvideo")
+
+    def test_rejects_duration_that_does_not_match_frame_count_and_fps(self):
+        with self.assertRaisesRegex(ChatVideoAssetError, "metadata_invalid"):
+            self.manager.create_transient(
+                _avi(), "video/x-msvideo", **self.owner,
+                model_id="wan-model", duration_seconds=2.0,
+                width=480, height=832, fps=16, frame_count=33,
+            )
+
+    def test_rejects_profile_metadata_that_differs_from_asset_metadata(self):
+        profile = {
+            "schema_version": 1, "native_width": 640, "native_height": 832,
+            "fps": 16, "frame_count": 33, "duration_seconds": 33 / 16,
+        }
+        with self.assertRaisesRegex(ChatVideoAssetError, "profile_metadata_mismatch"):
+            self.manager.create_transient(
+                _avi(), "video/x-msvideo", **self.owner,
+                model_id="wan-model", duration_seconds=33 / 16,
+                width=480, height=832, fps=16, frame_count=33,
+                generation_profile=profile,
+            )
 
     def test_video_asset_is_not_visible_to_another_conversation(self):
         asset = self.manager.create_transient(
