@@ -249,21 +249,9 @@ class StableDiffusionCppVideoAdapter:
 
     @staticmethod
     def _stage_backend_assignments(
-        stage_plan: tuple[VideoStagePlan, ...] | None,
+        stage_plan: tuple[VideoStagePlan, ...],
     ) -> tuple[str, str, tuple[VideoStagePlan, ...]]:
-        """Translate the qualified stage plan to stable-diffusion.cpp modules."""
-        if stage_plan is None:
-            stage_plan = tuple(
-                VideoStagePlan(stage, VideoComputeBackend.CPU, 512, None, "CPU_DEFAULT")
-                for stage in (
-                    VideoPipelineStage.MODEL_LOAD,
-                    VideoPipelineStage.TEXT_ENCODING,
-                    VideoPipelineStage.LATENT_INITIALIZATION,
-                    VideoPipelineStage.DENOISING,
-                    VideoPipelineStage.FRAME_DECODE,
-                    VideoPipelineStage.VIDEO_ENCODING,
-                )
-            )
+        """Translate the scheduler-qualified stage plan to CLI modules."""
         required_stages = {
             VideoPipelineStage.MODEL_LOAD,
             VideoPipelineStage.TEXT_ENCODING,
@@ -334,7 +322,7 @@ class StableDiffusionCppVideoAdapter:
         timeout_seconds: int = MAX_TIMEOUT_SECONDS,
         process_priority: str = "normal",
         cpu_threads: int = 1,
-        stage_plan: tuple[VideoStagePlan, ...] | None = None,
+        stage_plan: tuple[VideoStagePlan, ...],
     ) -> dict[str, Any]:
         """Generate one AVI video; the caller owns asset storage."""
         if (
