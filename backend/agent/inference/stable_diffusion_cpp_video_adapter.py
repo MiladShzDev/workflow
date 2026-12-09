@@ -22,7 +22,6 @@ from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceHostTarget,
 )
 
-
 logger = logging.getLogger(__name__)
 
 
