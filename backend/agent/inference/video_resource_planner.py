@@ -35,9 +35,9 @@ class VideoBackendCapability:
 
     def __post_init__(self) -> None:
         if not isinstance(self.backend, VideoComputeBackend):
-            raise ValueError("invalid_video_compute_backend")
+            raise TypeError("invalid_video_compute_backend")
         if not isinstance(self.qualified, bool):
-            raise ValueError("invalid_video_backend_qualification")
+            raise TypeError("invalid_video_backend_qualification")
         if (
             not isinstance(self.reason_code, str)
             or not self.reason_code
@@ -86,7 +86,7 @@ class VideoStageRequirement:
 
     def __post_init__(self) -> None:
         if not isinstance(self.stage, VideoPipelineStage):
-            raise ValueError("invalid_video_pipeline_stage")
+            raise TypeError("invalid_video_pipeline_stage")
         if (
             not isinstance(self.preferred_backends, tuple)
             or not self.preferred_backends
