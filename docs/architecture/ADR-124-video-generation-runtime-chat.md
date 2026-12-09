@@ -1,8 +1,16 @@
+## 2026-12-09 — VG-02.5 adapter-side CPU-only enforcement (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The stable-diffusion.cpp video adapter now independently rejects non-CPU stage assignments. A caller-supplied plan cannot authorize Metal or ANE merely by constructing a `VideoStagePlan`; the active managed executable is CPU-only. A future accelerator path must pass explicit trusted Runtime/build/model qualification into the adapter before this allowlist changes. Focused regressions cover both model parameter residency and denoising placement. Local Ruff, unittest, compileall and diff-check are pending.
+
+---
+
 ## 2026-12-09 — VG-02.5 scheduler-integrated stage planning and CPU module dispatch
 
 **Decision:** The Backend scheduler MUST create the typed stage plan only after queue admission and a second fresh host-memory sample immediately before planning, then pass that plan to the exact adapter invocation. The current admitted CPU Runtime maps text encoding to `te`, latent initialization and denoising to `diffusion`, frame decode to `vae`, model parameter residency to `--params-backend`, and host video encoding to CPU. The fixed adapter emits explicit `--backend diffusion=cpu,te=cpu,vae=cpu` and `--params-backend diffusion=cpu,te=cpu,vae=cpu` assignments. The bounded install/startup CLI probe requires both options on the exact managed executable.
 
 **Safety and qualification:** Stage requirements without calibrated working-set estimates may select CPU only under the scheduler's host-memory reserve and in-flight memory/thermal guards. An accelerator requires an explicitly qualified runtime capability and a non-null stage working-set estimate. Metal remains unqualified; ANE remains unimplemented. Device enumeration is diagnostic only. `--params-backend` disables auto-fit in the pinned CLI, so the adapter does not pass `--auto-fit`.
+
+**Adapter enforcement:** The adapter independently rejects every non-CPU stage assignment with `TASK_UNSUPPORTED`; it does not treat a caller-provided `VideoStagePlan` as proof of Runtime qualification. This second boundary is required because the currently managed executable is registered CPU-only. A future Metal route must add trusted Runtime/build/model qualification to the adapter invocation before the allowlist can change. Regression coverage exercises Metal and ANE attempts in both parameter-residency and execution stages.
 
 **Execution boundary:** The mapping is per-module placement within one serial stable-diffusion.cpp CLI process. It does not imply independent stage scheduling, parallel stages, or an active Metal/ANE route. Upscale remains unsupported. Local Ruff, focused Backend tests, compileall and diff-check are pending.
 
