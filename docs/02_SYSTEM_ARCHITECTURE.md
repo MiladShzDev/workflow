@@ -1,3 +1,13 @@
+## 2026-12-09 — Computer Use CU-J architecture extension
+
+ADR-139 extends ADR-080 without introducing another Computer Use runtime. The existing Session/Provider Tool/Operation/approval/Action execution boundaries remain canonical. CU-J reuses AX observation, ScreenCaptureKit one-shot capture, VisualEvidenceStore, evidence projection, target resolution and the trusted native input bridge. It adds only the missing integration, perception/grounding, reviewed Action promotion and logical-pointer scheduling.
+
+Visual processing remains default-deny and requires exact Operation consent, Runner Screen Recording TCC and an exact supported CU-G Vision destination. AX remains primary; visual/OCR observations are untrusted evidence. Tool Results never contain raw screenshot bytes. Logical pointers are independent request/session-scoped contexts, not simultaneous physical macOS cursors; native input is serialized when cursor, keyboard, focus or window state is shared. See ADR-139, the CU-J amendment in the Session Contract and `docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md`.
+
+**Status:** architecture registered; implementation and local/macOS acceptance not started.
+
+---
+
 ## 2026-12-09 — VG-02.5 scheduler-to-adapter stage-plan data flow
 
 After a video request acquires the scheduler's single execution slot and passes thermal admission, the scheduler takes a second fresh host-memory sample and creates a typed, canonical stage plan from the request's declared pipeline requirements and current qualified backend capabilities. The plan is passed directly to the fixed stable-diffusion.cpp adapter operation. The adapter validates stage completeness/order and translates stages to the CLI's module assignment surface: `te`, `diffusion`, `vae`, and CPU-only host video encoding. Model parameter residency is passed separately through `--params-backend`.
