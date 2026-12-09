@@ -1,3 +1,17 @@
+## ADR-144 — Video Generation Resource-Aware Scheduling (2026-12-09)
+
+**Decision:** The local video-generation API MUST use the application-scoped, bounded VideoGenerationScheduler described in ADR-124. It admits one active stable-diffusion.cpp process, limits queued requests, rejects duplicate active/queued request IDs, checks physical-memory headroom before launch, applies profile-specific queue/generation deadlines, and defers new work when an explicit macOS CPU/Scheduler thermal throttle persists across two bounded samples. Balanced, Performance and Quiet are strict request profiles. Quiet lowers the fixed CLI process priority; Performance does not activate GPU/Metal.
+
+**Context:** The current Wan adapter is CPU-only and serial. Unbounded parallel generation would compete for unified memory and could degrade the interactive Desktop. The existing generic RequestWorker semaphore does not own this separate local video process lifecycle.
+
+**Rationale:** An app-scoped scheduler gives every video API request one admission boundary and one cancellation/cleanup owner. Absolute-plus-relative memory reserves, bounded waiters and thermal deferral prevent avoidable resource oversubscription without inventing a GPU execution route.
+
+**Consequences:** Maximum concurrency remains one. Memory thresholds are generic headroom heuristics; memory is rechecked before launch but is not continuously monitored while a CLI process is active. The current CLI contract does not expose a verified CPU-thread reservation or per-stage placement control. Thermal telemetry may remain unknown on unsupported macOS versions. See ADR-124 VG-02.5 amendment and the normative Video Generation Runtime and Chat Contract.
+
+**Status:** Source implementation committed on main; local Backend/Flutter validation and hardware benchmarks pending.
+
+---
+
 ## ADR-143 — Wan TI2V runtime auto-fit and diagnostic evidence (2026-12-08)
 
 **Decision:** The stable-diffusion.cpp Wan adapter MUST allow the CLI's auto-fit runtime placement to select an available accelerated backend and must not unconditionally force CPU parameter residency. The adapter MUST enumerate available compute devices using the fixed `--list-devices` command, enable bounded verbose diagnostics for the actual generation, and preserve a bounded amount of stdout/stderr while continuously draining both pipes. The adapter MUST record elapsed time and relevant backend/device/VAE/diffusion/memory diagnostics in Backend logs. It MUST send the model's task-appropriate negative prompt, including terms addressing gray, still and low-quality output.
