@@ -70,8 +70,7 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_custom_negative_prompt_is_passed_and_null_bytes_rejected(self):
         cli = self._cli(
-            "assert sys.argv[sys.argv.index('-n') + 1] == 'avoid rain'
-"
+            "assert sys.argv[sys.argv.index('-n') + 1] == 'avoid rain'\n"
             "open(sys.argv[sys.argv.index('-o') + 1], 'wb')"
             ".write(b'RIFF0000AVI ' + b'x' * 32)"
         )
