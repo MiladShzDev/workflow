@@ -4812,3 +4812,10 @@ The widget test suite must be rerun after the finder correction. Dart format val
 ### VG-02.1 analyzer follow-up — source correction, local rerun pending
 
 After reviewing the two developer-reported info diagnostics, the Chat video handler now checks `mounted` immediately after awaiting conversation creation before using the State's BuildContext, and uses a null-aware map entry for the optional `video_asset_id`. Source commit: `756f986ec525693554d4980ba1c1a165cf4710a1`. This is a source-level correction only; the developer must rerun targeted `flutter analyze` and the corrected widget tests. No clean analyzer/test result is claimed.
+### VG-02.1 corrected widget test + analyzer validation — developer-reported PASS (2026-12-09)
+
+Developer reran the focused macOS Flutter checks after commits `038809565f8fb1f528d4c7d2bdfdb9bf7216c725` and `756f986ec525693554d4980ba1c1a165cf4710a1`:
+- `flutter test test/widgets/video_generation_preflight_dialog_test.dart`: **4 tests passed**.
+- Targeted `flutter analyze` over `lib/main.dart`, the preflight dialog and its widget test: **No issues found**.
+
+This closes the focused widget-test and targeted analyzer gates based on developer-provided output. Dart format validation and macOS Debug visual/integration acceptance (confirm/cancel behavior in the running app and unchanged ordinary text/image routes) have not been reported; VG-02.1 remains source implemented with those acceptance checks pending.
