@@ -483,7 +483,9 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
             "CPU_SELECTED_WITH_SCHEDULER_MEMORY_GUARD",
         )
 
-    async def test_stage_plan_fails_closed_when_no_backend_is_qualified(self):
+    async def test_stage_plan_fails_closed_when_no_backend_is_qualified(
+        self,
+    ):
         operation = AsyncMock()
         with self.assertRaises(VideoGenerationAdmissionError) as raised:
             await self.scheduler.execute(
@@ -500,7 +502,6 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
             )
         self.assertEqual(raised.exception.code, "VIDEO_STAGE_PLAN_UNAVAILABLE")
         operation.assert_not_awaited()
-
 
     async def test_stage_planning_rechecks_memory_after_preflight(self):
         _Profiler.memory = [
