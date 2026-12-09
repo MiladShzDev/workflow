@@ -207,6 +207,32 @@ class SystemProfiler:
         return None
 
     @staticmethod
+    def _physical_cpu_count() -> int:
+        """Return the physical CPU-core count reported by macOS, never a guess."""
+        if sys.platform != "darwin":
+            raise RuntimeError("physical_cpu_topology_unsupported")
+        try:
+            result = subprocess.run(
+                ["/usr/sbin/sysctl", "-n", "hw.physicalcpu"],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=1.0,
+                env={"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C"},
+            )
+        except (OSError, subprocess.SubprocessError, TimeoutError, UnicodeDecodeError) as exc:
+            raise RuntimeError("physical_cpu_topology_unavailable") from exc
+        if not isinstance(result.stdout, str) or len(result.stdout) > 16:
+            raise RuntimeError("physical_cpu_topology_invalid")
+        match = re.fullmatch(r"\s*(\d{1,3})\s*", result.stdout)
+        if match is None:
+            raise RuntimeError("physical_cpu_topology_invalid")
+        count = int(match.group(1))
+        if not 1 <= count <= 512:
+            raise RuntimeError("physical_cpu_topology_invalid")
+        return count
+
+    @staticmethod
     def _thermal_pressure() -> str:
         """Return constrained only when macOS reports an active scheduler/CPU limit.
 

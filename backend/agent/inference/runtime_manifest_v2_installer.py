@@ -2713,6 +2713,7 @@ class RuntimeManifestV2Installer:
             "--t5xxl",
             "--video-frames",
             "--cfg-scale",
+            "--threads",
         )
         if result.return_code != 0 or any(
             option not in output for option in required_video_options

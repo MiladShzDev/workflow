@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import os
 from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from enum import Enum
@@ -20,6 +21,18 @@ T = TypeVar("T")
 _GIB = 1024**3
 _DEFAULT_MEMORY_RECHECK_INTERVAL_SECONDS = 5.0
 _DEFAULT_MEMORY_PRESSURE_SAMPLES = 2
+_DEFAULT_RESERVED_CPU_CORES = 1
+_RESERVED_CPU_CORES_ENV = "MYAGENT_VIDEO_RESERVED_CPU_CORES"
+
+
+def _configured_reserved_cpu_cores() -> int:
+    raw = os.environ.get(_RESERVED_CPU_CORES_ENV, str(_DEFAULT_RESERVED_CPU_CORES))
+    if not isinstance(raw, str) or not raw.isascii() or not raw.isdecimal():
+        raise ValueError("invalid_reserved_cpu_cores")
+    value = int(raw)
+    if not 0 <= value <= 64:
+        raise ValueError("invalid_reserved_cpu_cores")
+    return value
 
 
 class VideoResourceProfile(str, Enum):
@@ -94,6 +107,7 @@ class VideoGenerationScheduler:
         thermal_recheck_delay_seconds: float = 3.0,
         memory_recheck_interval_seconds: float = _DEFAULT_MEMORY_RECHECK_INTERVAL_SECONDS,
         memory_pressure_samples: int = _DEFAULT_MEMORY_PRESSURE_SAMPLES,
+        reserved_cpu_cores: int | None = None,
     ) -> None:
         if (
             isinstance(thermal_recheck_delay_seconds, bool)
@@ -113,6 +127,15 @@ class VideoGenerationScheduler:
             or not 1 <= memory_pressure_samples <= 5
         ):
             raise ValueError("invalid_memory_pressure_samples")
+        if reserved_cpu_cores is None:
+            reserved_cpu_cores = _configured_reserved_cpu_cores()
+        if (
+            isinstance(reserved_cpu_cores, bool)
+            or not isinstance(reserved_cpu_cores, int)
+            or not 0 <= reserved_cpu_cores <= 64
+        ):
+            raise ValueError("invalid_reserved_cpu_cores")
+        self._reserved_cpu_cores = reserved_cpu_cores
         self._profiler = profiler
         self._thermal_recheck_delay_seconds = float(thermal_recheck_delay_seconds)
         self._memory_recheck_interval_seconds = float(memory_recheck_interval_seconds)
@@ -190,15 +213,36 @@ class VideoGenerationScheduler:
             else:
                 consecutive_pressure_samples = 0
 
+    async def _cpu_threads(self) -> int:
+        """Apply a soft CLI thread budget while retaining at least one worker."""
+        try:
+            physical_cores = await asyncio.to_thread(self._profiler._physical_cpu_count)
+        except (OSError, RuntimeError, TypeError, ValueError) as exc:
+            logger.warning(
+                "Video CPU topology unavailable; using one inference thread (%s)",
+                type(exc).__name__,
+            )
+            return 1
+        if (
+            isinstance(physical_cores, bool)
+            or not isinstance(physical_cores, int)
+            or not 1 <= physical_cores <= 512
+        ):
+            logger.warning("Video CPU topology invalid; using one inference thread")
+            return 1
+        effective_reserve = min(self._reserved_cpu_cores, physical_cores - 1)
+        return max(1, physical_cores - effective_reserve)
+
     async def _run_with_memory_guard(
         self,
         *,
-        operation: Callable[[int, str], Awaitable[T]],
+        operation: Callable[[int, str, int], Awaitable[T]],
         policy: VideoResourcePolicy,
         profile: VideoResourceProfile,
+        cpu_threads: int,
     ) -> T:
         operation_task = asyncio.create_task(
-            operation(policy.generation_deadline_seconds, policy.process_priority)
+            operation(policy.generation_deadline_seconds, policy.process_priority, cpu_threads)
         )
         monitor_task = asyncio.create_task(
             self._monitor_memory(profile=profile, policy=policy)
@@ -299,10 +343,12 @@ class VideoGenerationScheduler:
                     "single-process and memory-bounded"
                 )
 
+            cpu_threads = await self._cpu_threads()
             return await self._run_with_memory_guard(
                 operation=operation,
                 policy=policy,
                 profile=profile,
+                cpu_threads=cpu_threads,
             )
         finally:
             async with self._lock:
@@ -313,6 +359,7 @@ class VideoGenerationScheduler:
 
     @staticmethod
     def capabilities() -> dict[str, dict[str, int | float | str]]:
+        reserved_cpu_cores = _configured_reserved_cpu_cores()
         return {
             profile.value: {
                 "minimum_free_bytes": policy.minimum_free_bytes,
@@ -321,6 +368,8 @@ class VideoGenerationScheduler:
                 "queue_timeout_seconds": policy.queue_timeout_seconds,
                 "generation_deadline_seconds": policy.generation_deadline_seconds,
                 "process_priority": policy.process_priority,
+                "cpu_cores_reserved": reserved_cpu_cores,
+                "cpu_threads_limit_policy": "max(1, physical_cores - cpu_cores_reserved)",
                 "description": policy.description,
                 "max_concurrent_generations": 1,
                 "inflight_memory_recheck_interval_seconds": (
