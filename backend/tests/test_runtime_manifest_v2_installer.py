@@ -1198,6 +1198,42 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
             )
         self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
 
+
+    def test_stable_diffusion_cpp_runtime_is_not_published_without_module_backend_options(self):
+        from types import SimpleNamespace
+
+        from agent.inference.runtime_probe_runner import RuntimeProbeRunner
+        from agent.inference.system_profiler import SystemProfiler
+
+        review, asset, download_result = self._stable_diffusion_cpp_release_fixture()
+        with (
+            patch("sys.platform", "darwin"),
+            patch("platform.machine", return_value="arm64"),
+            patch.object(SystemProfiler, "_metal_support", return_value=True),
+            patch.object(
+                RuntimeProbeRunner,
+                "run",
+                return_value=SimpleNamespace(
+                    return_code=0,
+                    stdout=(
+                        b"--diffusion-model --vae --t5xxl --video-frames "
+                        b"--cfg-scale --threads --backend"
+                    ),
+                    stderr=b"",
+                ),
+            ),
+            self.assertRaisesRegex(
+                RuntimeV2InstallError,
+                "stable_diffusion_cpp_video_capability_probe_failed",
+            ),
+        ):
+            self.installer.install_stable_diffusion_cpp_release(
+                review=review,
+                asset=asset,
+                download_result=download_result,
+            )
+        self.assertEqual(ManagedRuntimeRegistry(self.state_root).list(), [])
+
     def test_stable_diffusion_cpp_runtime_is_not_published_when_video_probe_fails(self):
         from types import SimpleNamespace
 
