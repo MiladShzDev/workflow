@@ -5387,3 +5387,6 @@ git diff --check
 
 
 **CU-J.1 follow-up source/test commits:** `VisualEvidenceStore.put` now requires the exact matching attempt claim and atomically consumes its single upload allowance under the lock. Added regression coverage for rejecting uploads without a claim. Source: `1791e54d8fbef47e6e0da638a32a4fa69c73f216`; tests: `e0f4dc22d279fe0eddf1ef8fd9f7602fff00e4eb`, `0b97fc33b350ac260ae19f93ffcb945b7d8b9b51`. The same local validation commands above remain pending; no PASS is claimed.
+
+
+**CU-J.1 consent-boundary follow-up:** the observation API now validates the full authenticated Desktop consent binding against exact Operation/Request/Conversation/digest/application and strict one-shot/one-frame/retention fields before consuming the attempt. A negative regression rejects consent copied from another Operation and confirms that rejection leaves the legitimate attempt available. Source commits: `c4967494be02cd77591e96aa4d0ed006fc50250b`, `8bf330fa59b87e4ae63f4a4f2b3199ce93f13cdc`; test commits: `0912eda5eecb56f472ef565e8a8d6b7b145ed942`, `92027e0190f8eb2e2ebdbbd6b22c5b13c23caf17`, `424da28573de9c3af6dbb766b7065a1e13501b99`. All local validation commands remain pending.
