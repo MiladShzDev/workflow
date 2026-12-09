@@ -1,3 +1,22 @@
+## 2026-12-09 — VG-02.5 cancellation cleanup regression (DEVELOPER-REPORTED LOCAL PASS)
+
+**Validated revision:** `b507152ce193ac3b6c9ef069dfbb3935cc7b790a` (after fast-forward pull from `origin/main`).  
+**Test source commit:** `4bb538f94c689774c15ce1a023a4b6a0ef44a84a`.
+
+Developer-reported macOS results:
+- `ruff check agent/inference/stable_diffusion_cpp_video_adapter.py tests/test_stable_diffusion_cpp_video_adapter.py`: PASS.
+- `python -m unittest tests.test_stable_diffusion_cpp_video_adapter`: PASS, 12 tests in 4.686s. The logged one-second generation deadline message is expected from the timeout regression; the suite completed with `OK`.
+- Targeted `compileall`: PASS.
+- `git diff --check`: NOT RUN successfully; the supplied base revision was mistyped and Git returned `fatal: ambiguous argument`. This is a command/reference error, not a reported whitespace failure. Re-run using the exact base SHA below.
+
+Correct diff-check base from the preceding validated source baseline: `9a127fb60f16e0c8d114c7f351d3589a26e69603`. Run from repository root:
+```bash
+git diff --check 9a127fb60f16e0c8d114c7f351d3589a26e69603..HEAD
+```
+
+**Scope:** adapter cancellation regression validated locally. This does not qualify independent stage processes, durable stage artifact handoff, real Wan inference/output quality, Metal/ANE, or hardware performance.
+
+
 ## 2026-12-09 — VG-02.5 generation-process cancellation regression added (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Test commit:** `4bb538f94c689774c15ce1a023a4b6a0ef44a84a` (`backend/tests/test_stable_diffusion_cpp_video_adapter.py`).
