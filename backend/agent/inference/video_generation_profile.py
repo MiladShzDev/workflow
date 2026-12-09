@@ -66,7 +66,7 @@ def _native_dimensions(preset: str, aspect_ratio: str) -> tuple[int, int]:
                 abs(width - requested_width) / requested_width
                 + abs(height - requested_height) / requested_height
             )
-            score = ratio_error * 200.0 + resolution_error + size_error
+            score = ratio_error * 20.0 + resolution_error + size_error
             candidate = (score, size_error, -short_edge, width, height)
             if best is None or candidate < best:
                 best = candidate
