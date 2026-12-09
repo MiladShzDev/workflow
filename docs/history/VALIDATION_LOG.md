@@ -1,3 +1,24 @@
+## 2026-12-09 — VG-02.5 first developer-local validation (FAIL; source corrections committed; rerun pending)
+
+**Validated revision:** 15eb730cf2cc2930a8a273e1dc0431e57b906ff7 on macOS, developer-reported from backend/.
+
+**Observed evidence:**
+- git pull origin main — PASS; fast-forward from 7f67dad7e to 15eb730cf.
+- Ruff — FAIL: UP035 in video_generation_scheduler.py (Awaitable/Callable imported from typing) and I001 in api/video_generation.py (scheduler import group ordering).
+- Focused unittest — FAIL: 62 tests ran; two thermal telemetry tests failed because their mocked pmset output encoded literal backslash-n characters instead of actual line separators, so the line-anchored parser correctly returned unknown.
+- compileall — no diagnostics were printed after the failing unittest command; treat syntax compilation as provisionally clean, not a passing batch gate.
+- No Dart/Flutter commands or root git diff --check evidence were supplied in this run.
+
+**Corrections committed directly to main:**
+- a82e748cabcfcb3e5575b9f8d6344fa11b8193c8: use collections.abc for scheduler Awaitable/Callable types.
+- fb99a2a8ec10c33b41347647f8ecccf4e33b95de: move API scheduler imports into Ruff's expected order.
+- 14a4dc0adacdeee0fd12721bac8db25e6dc9a506: change both thermal fixtures to actual newline escapes.
+- 83b95ac76e9da4b089723cba5e0b2699fb196035: order standard-library imports in the scheduler module.
+
+**Status:** FAIL on the tested revision; source fixes are committed but have not yet been rerun locally. Do not mark VG-02.5 accepted until Ruff, all focused Backend tests, compileall, Desktop format/widget/analyzer and root diff-check are rerun against the corrected HEAD. This does not constitute a PASS.
+
+---
+
 ## 2026-12-09 — VG-02.5 resource-aware scheduling (PARTIAL SOURCE IMPLEMENTATION; LOCAL VALIDATION PENDING; PLACEMENT OPEN)
 
 **Scope:** request-scoped resource profiles, Backend memory/queue/deadline admission, macOS thermal-throttle deferral, Quiet process priority and Chat preflight propagation.
