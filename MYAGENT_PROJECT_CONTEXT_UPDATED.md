@@ -5989,3 +5989,9 @@ The developer reran the focused Backend checks after the previous source update:
 
 ### Validation maintenance — 2026-12-09
 - Updated `application_intent.py` import grouping to follow Ruff's displayed diff, separating `collections.abc.Iterable` from the preceding imports. Local lint confirmation remains pending.
+
+
+### Validation maintenance — 2026-12-09 (Ruff import order)
+- The developer's latest Ruff output showed the exact required grouping: `import re`, `import threading`, then `from collections.abc import Iterable` after a blank line.
+- Corrected `backend/agent/computer_use/application_intent.py` to match that diagnostic in commit `a6bbab0329387f65e8b00939ec866138634ec1ca`.
+- Local Ruff confirmation is pending; do not record lint as passed until the developer reruns it.
