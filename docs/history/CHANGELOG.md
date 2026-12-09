@@ -6472,3 +6472,6 @@ Developer-local macOS validation is now complete for the focused CU-J.0 Python s
 - Added store and API regressions for failed-attempt consumption, duplicate rejection, cleanup and repeated observation.
 - Source commits: a488aeeb420c80daf7fb9dd6fefef64e7671cb44, 48e80bf0297d50ce44a5f139da6bae1dbea9f468, 33e891ab36f21fa24c8623f32a197d8a68fe7ada. Test commits: e114b499ff436cdd3a50a9e6dd0f8825fadfeec2, a4a0b287c95b120ebd0619625e46cead4af9e66a.
 - Developer-local pytest/Ruff/compileall/diff-check pending; no PASS claimed. Live macOS TCC/ScreenCaptureKit and Provider Vision acceptance remain open.
+
+
+- Follow-up hardening: `VisualEvidenceStore.put` requires the exact matching capture-attempt claim and atomically consumes its single upload allowance, preventing direct unclaimed and concurrent duplicate uploads. Source commit: `1791e54d8fbef47e6e0da638a32a4fa69c73f216`; regression commits: `e0f4dc22d279fe0eddf1ef8fd9f7602fff00e4eb`, `0b97fc33b350ac260ae19f93ffcb945b7d8b9b51`. Local validation remains pending.
