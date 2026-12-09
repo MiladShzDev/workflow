@@ -602,3 +602,7 @@ Developer-reported macOS Flutter rerun: the preflight widget test selection pass
 Added a typed, fail-closed stage planning module and focused tests. The planner models CPU, Metal and ANE, validates host RAM/thread snapshots, and selects only explicitly qualified backends whose estimated memory fits the host reserve and backend budget. Unknown capability does not enable a device; CPU fallback must be declared by the stage.
 
 This is a planner foundation only. The current Wan adapter is still monolithic and CPU-targeted; per-stage execution dispatch, measured working-set estimates, Metal/ANE runtime qualification and local validation remain open. Do not mark VG-02.5 complete based on this source slice.
+
+### VG-02.5 stage planner validation hardening — 2026-12-09
+
+The pure stage planner now requires a non-empty plan, unique stages and canonical pipeline ordering; it rejects a non-`VideoResourceSnapshot` input with a stable `TypeError`. Optional stages may be omitted while preserving order. Added four focused regression tests for empty plans, duplicate stages, reordered stages and invalid resource snapshot type. This is planning-layer hardening only; live dispatch and exact Runtime/model qualification remain open. Local Ruff/unittest/compileall/diff-check are pending.
