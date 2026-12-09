@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 cancellation regression validation
+
+The adapter cancellation/process-cleanup regression has developer-reported local PASS for Ruff, 12 focused unittests, and targeted compileall. The initial root diff-check was inconclusive due to a mistyped base SHA and must be rerun. No claim is made for independent stage execution or durable stage artifacts.
+
 ## 2026-12-09 — VG-02.5 cancellation lifecycle regression
 
 The video adapter regression suite now checks that cancelling an active CLI generation exits the owned process and removes its private temporary workspace. This tests the existing process-group lifecycle contract; it does not implement independent stages. Local validation is pending. See ADR-124, the video runtime protocol, VG-02.5 roadmap and Validation Log.
