@@ -26,6 +26,8 @@ cd ..
 git diff --check
 ```
 
+**Source/test commits:** VisualEvidenceStore `61bbbf954a6bb7b99ec2d545d07f2b41bcf574bf`; approvals API `53efa3862c45805fc9180bea6c48083a2cc277b7`; focused test `9705d60101f3b5b87f24d847766a14e13bc85cc5`.
+
 **Status:** source/test corrections committed; developer-local rerun pending. No post-correction pytest, Ruff, compileall or diff-check PASS is claimed. Live macOS TCC/ScreenCaptureKit and Provider Vision acceptance remain separate gates.
 
 ---
