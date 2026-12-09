@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 execution topology disclosure
+
+Video-generation capability responses now distinguish per-module CLI placement from independent stage orchestration. The admitted stable-diffusion.cpp path is a single serial CLI process; independent stage processes and durable stage-artifact handoff are not enabled. Local validation of the API contract change is pending. See ADR-124, the Video Generation Runtime and Chat Contract, the VG-02.5 roadmap and Validation Log.
+
 
 ## 2026-12-09 — CU-J.0 source reconciliation complete (LOCAL VALIDATION PENDING)
 
