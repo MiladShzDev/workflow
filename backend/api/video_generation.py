@@ -163,6 +163,17 @@ class VideoResolutionCapability(BaseModel):
     reason: StrictStr | None
 
 
+class VideoExecutionTopologyResponse(BaseModel):
+    """Describe the actual process boundary of the admitted video driver."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    execution_mode: Literal["single_process_serial_cli"]
+    independent_stage_processes_enabled: Literal[False]
+    durable_stage_artifact_handoff_enabled: Literal[False]
+    cancellation_scope: Literal["generation_process_group"]
+
+
 class VideoGenerationCapabilitiesResponse(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -174,6 +185,7 @@ class VideoGenerationCapabilitiesResponse(BaseModel):
     post_processing: dict[Literal["resize", "upscale"], StrictBool]
     native_dimension_constraints: dict[Literal["min", "max", "alignment"], StrictInt]
     compute_backends: VideoComputeBackendsResponse
+    execution_topology: VideoExecutionTopologyResponse
     resource_profiles: dict[StrictStr, dict[StrictStr, StrictStr | StrictInt | float]]
 
 
@@ -657,6 +669,12 @@ async def get_video_generation_capabilities():
         "post_processing": {"resize": False, "upscale": False},
         "native_dimension_constraints": {"min": 256, "max": 1280, "alignment": 32},
         "compute_backends": _video_compute_backend_capabilities(runtime_status),
+        "execution_topology": {
+            "execution_mode": "single_process_serial_cli",
+            "independent_stage_processes_enabled": False,
+            "durable_stage_artifact_handoff_enabled": False,
+            "cancellation_scope": "generation_process_group",
+        },
         "resource_profiles": VideoGenerationScheduler.capabilities(),
     }
 
