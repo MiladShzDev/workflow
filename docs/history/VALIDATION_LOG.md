@@ -1,3 +1,18 @@
+## 2026-12-09 — VG-02.4 Metal/ANE capability contract (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+**Scope:** typed video compute-backend capability response and fail-closed Metal/ANE qualification policy.
+
+**Source changes:**
+- `backend/api/video_generation.py`: typed `VideoComputeBackendsResponse`; Metal host capability is reported separately from the active CPU-only managed Runtime; CPU/Metal/ANE route state and stable reason codes are explicit.
+- `backend/tests/test_video_generation_api.py`: regressions cover positive host Metal evidence without Metal Runtime eligibility and unknown host Metal evidence.
+- The current Wan video Runtime remains `darwin/arm64/cpu/macos-arm64`. A host Metal probe does not activate a GPU route. ANE remains not implemented because no Core ML video adapter or approved converted artifact exists.
+
+**Validation:** NOT RUN in the source-edit environment. Developer-local Ruff, focused Backend unittest suite, targeted compileall and repository-root `git diff --check` are required after pulling. No PASS is claimed. Real Metal/ANE inference and full VG-02 E2E remain deferred until all VG-02 work packages are implemented.
+
+**Status: SOURCE IMPLEMENTED — LOCAL VALIDATION PENDING; Metal and ANE activation remain BLOCKED by missing trusted Runtime/model evidence.**
+
+---
+
 ## 2026-12-09 — VG-02.3 focused local validation (PASS)
 
 **Validated revision:** `c0bb7076f5567ca0553b688799ecdce4c53baf75` on `main`; developer reported a successful fast-forward from `e0434cf0e` to this revision.
