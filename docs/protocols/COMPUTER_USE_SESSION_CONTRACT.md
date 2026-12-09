@@ -2062,8 +2062,8 @@ No PASS is inferred from source presence, candidate tests, repository review, Gi
 
 ## CU-J.0 — Source Reconciliation and Contract Freeze (2026-12-09; NORMATIVE CLARIFICATION)
 
-**Authority:** ADR-139.  
-**Source inventory:** `docs/computer-use/CU-J_SOURCE_RECONCILIATION.md`.  
+**Authority:** ADR-139. \
+**Source inventory:** `docs/computer-use/CU-J_SOURCE_RECONCILIATION.md`. \
 **Roadmap:** `docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md`.
 
 ### A. Two distinct existing surfaces
