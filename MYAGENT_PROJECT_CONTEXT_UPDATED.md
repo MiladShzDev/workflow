@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 validation checkpoint
+
+Backend focused validation: Ruff PASS, 62/62 unittests PASS, compileall clean. Desktop preflight widget tests: 6/6 PASS. Targeted Flutter analyze: 97 info-level diagnostics, no warning/error diagnostics shown; not a clean analyzer result. Diff-check clean. Dart format and macOS Debug/runtime acceptance remain pending; VG-02.5 is still partial. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-09 — VG-02.5 validation corrections
 
 The first local run on 15eb730cf exposed two Ruff findings and two thermal fixture failures (62 tests total). Fixes are committed on main (a82e748c, fb99a2a8, 14a4dc0a, 83b95ac7). Rerun is pending; VG-02.5 is not accepted. See docs/history/VALIDATION_LOG.md.
