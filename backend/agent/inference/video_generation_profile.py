@@ -59,8 +59,28 @@ def _requested_dimensions(preset: str, aspect_ratio: str) -> tuple[int, int]:
 
 
 def _native_dimensions(preset: str, aspect_ratio: str) -> tuple[int, int]:
+    """Choose aligned dimensions minimizing aspect-ratio and target-size error."""
     requested_width, requested_height = _requested_dimensions(preset, aspect_ratio)
-    return _align_dimension(requested_width), _align_dimension(requested_height)
+    ratio_w, ratio_h = ASPECT_RATIOS[aspect_ratio]
+    target_ratio = ratio_w / ratio_h
+    target_edge = RESOLUTION_PRESETS[preset]
+    best: tuple[float, float, int, int, int] | None = None
+    for width in range(MIN_NATIVE_DIMENSION, MAX_NATIVE_DIMENSION + 1, DIMENSION_ALIGNMENT):
+        for height in range(MIN_NATIVE_DIMENSION, MAX_NATIVE_DIMENSION + 1, DIMENSION_ALIGNMENT):
+            actual_ratio = width / height
+            ratio_error = abs(actual_ratio / target_ratio - 1.0)
+            short_edge = min(width, height)
+            resolution_error = abs(short_edge - target_edge) / target_edge
+            size_error = (
+                abs(width - requested_width) / requested_width
+                + abs(height - requested_height) / requested_height
+            )
+            score = ratio_error * 500.0 + resolution_error + size_error
+            candidate = (score, size_error, -short_edge, width, height)
+            if best is None or candidate < best:
+                best = candidate
+    assert best is not None
+    return best[3], best[4]
 
 
 def frames_for_duration(duration_seconds: float, fps: int) -> int:
@@ -141,6 +161,12 @@ def resolve_video_generation_profile(
         and width % DIMENSION_ALIGNMENT == 0
         and height % DIMENSION_ALIGNMENT == 0
     )
+    native_short_edge = min(width, height)
+    resolution_error = abs(
+        native_short_edge - RESOLUTION_PRESETS[resolution_preset]
+    ) / RESOLUTION_PRESETS[resolution_preset]
+    native_aspect = math.gcd(width, height)
+    native_aspect_ratio = f"{width // native_aspect}:{height // native_aspect}"
     if resolution_preset == "144p":
         native_supported = False
         pipeline = "requires_downscale"
@@ -149,6 +175,10 @@ def resolve_video_generation_profile(
         native_supported = False
         pipeline = "requires_upscale"
         unsupported_reason = "native_dimensions_exceed_runtime_bounds"
+    elif resolution_error > 0.10:
+        native_supported = False
+        pipeline = "requires_upscale"
+        unsupported_reason = "native_resolution_below_requested_target"
     else:
         native_supported = True
         pipeline = "native_only"
@@ -165,6 +195,9 @@ def resolve_video_generation_profile(
         "requested_height": requested_height,
         "native_width": width,
         "native_height": height,
+        "native_short_edge": native_short_edge,
+        "native_aspect_ratio": native_aspect_ratio,
+        "resolution_error_ratio": resolution_error,
         "final_width": final_width,
         "final_height": final_height,
         "pipeline": pipeline,
