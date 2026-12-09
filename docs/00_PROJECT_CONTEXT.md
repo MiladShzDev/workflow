@@ -2961,3 +2961,6 @@ The developer reran the focused Backend checks after the previous source update:
 ### Latest validation maintenance — 2026-12-09
 - Applied a formatting-only import-order correction in `backend/agent/computer_use/application_intent.py` for the final reported Ruff `I001` finding.
 - Awaiting the user's local Ruff rerun; do not treat lint as passed until its output confirms success.
+
+### Validation maintenance — 2026-12-09
+- The latest Ruff `I001` diagnostic was followed literally for `backend/agent/computer_use/application_intent.py`: `re`, `threading`, then `collections.abc.Iterable` with no blank line between them. Awaiting local Ruff confirmation.
