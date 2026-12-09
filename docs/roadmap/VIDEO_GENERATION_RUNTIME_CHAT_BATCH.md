@@ -1,6 +1,6 @@
-## 2026-12-09 — VG-02.5 resource-aware scheduling and thermal policy (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-12-09 — VG-02.5 resource-aware scheduling and thermal policy (PARTIAL SOURCE IMPLEMENTATION; LOCAL VALIDATION PENDING; PLACEMENT OPEN)
 
-The VG-02.5 source slice is implemented directly on main. The Chat preflight exposes Balanced, Performance and Quiet; Desktop passes the selected strict resource_profile to the Backend; the typed effective profile and request-owned video asset retain the selection.
+A bounded VG-02.5 source slice is implemented directly on main; the full work package remains partial because configurable CPU-core reservation and per-stage CPU/GPU placement are not yet available on the admitted Runtime. The Chat preflight exposes Balanced, Performance and Quiet; Desktop passes the selected strict resource_profile to the Backend; the typed effective profile and request-owned video asset retain the selection.
 
 Backend owns one application-scoped scheduler. It serializes generation (maximum one active CLI process), rejects duplicate queued/active request IDs, bounds waiters, enforces queue deadlines, rechecks available physical RAM before launch, and applies profile-specific generation deadlines. Balanced reserves max(2 GiB, 25% total RAM), Performance max(1 GiB, 10%), and Quiet max(3 GiB, 40%). Quiet launches the fixed CLI through /usr/bin/nice -n 10. Performance does not increase OS priority or activate GPU/Metal.
 
@@ -536,7 +536,7 @@ Source commits: API 7d597723b8ff132214e4b1f0edd267a04c782fea (follow-ups 0a6d74a
 - API regressions cover positive, negative and unknown Metal host probes. Source commits: API `220a2c95da4288a651dd3f7db26f04191bb8da91`, `a32e2b2e7993672773c1b26978320c472181df2d`, `8f300764b1d141d8c32975d347a5146b4a216a2e`; tests `15266d284a068840fc221f5fccca2e9ae8086d05`, `d0f479d69adcfef97fbfa06905f2180731ea34f6`, `2a89484126fd475ebd4233ccd5764d6e96b11075`.
 - **Status: PARTIAL / BLOCKED.** The capability-contract source is committed, but Metal and ANE are not activated. Developer-local Ruff, focused Backend unittests, compileall and repository-root diff-check are pending. Full VG-02 E2E and real model/device qualification remain deferred until all VG-02 packages are implemented.
 
-### VG-02.5 — Resource-aware scheduling and thermal policy (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+### VG-02.5 — Resource-aware scheduling and thermal policy (PARTIAL SOURCE IMPLEMENTATION; LOCAL VALIDATION PENDING; PLACEMENT OPEN)
 - Introduce bounded resource profiles (e.g. Balanced, Performance, Quiet) with documented throughput-versus-system-responsiveness trade-offs.
 - Schedule supported CPU and GPU work with memory-aware concurrency and per-stage placement; avoid oversubscribing unified memory or launching duplicate generations.
 - Add cancellation, deadlines, queue limits, backpressure and safe cleanup for temporary model/output buffers.
