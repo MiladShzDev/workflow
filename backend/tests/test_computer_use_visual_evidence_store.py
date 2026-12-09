@@ -115,6 +115,10 @@ class VisualEvidenceStoreTests(unittest.TestCase):
                 retention_seconds=30,
             )
 
+    def test_rejects_image_upload_without_a_capture_attempt_claim(self):
+        with self.assertRaises(VisualEvidenceValidationError):
+            self.store.put(_png(), **self.identity)
+
     def test_rejects_duplicate_capture_for_one_shot_operation(self):
         self._claim_attempt()
         self.store.put(_png(), **self.identity)
