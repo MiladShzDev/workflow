@@ -6347,3 +6347,11 @@ Set the resolution preset `DropdownButtonFormField` to expand within its availab
 - Targeted Flutter analyzer reported **97 info-level diagnostics** and no warning/error diagnostics in the supplied output; six are deprecated dropdown `value` usages in the preflight dialog. Analyzer is not recorded as clean.
 - Repository diff-check from `7f67dad7ecba5f2018f56dbecbeec033cd50cd7c` to HEAD completed without diagnostics.
 - Dart format and macOS Debug/runtime acceptance remain pending. VG-02.5 remains partial because CPU-core reservation and per-stage placement are open.
+
+
+## 2026-12-09 — VG-02.5 CPU thread-budget source slice
+
+- Added a configurable soft inference-thread budget based on macOS physical-core telemetry and the managed CLI `--threads N` option.
+- Added strict `MYAGENT_VIDEO_RESERVED_CPU_CORES` configuration (default 1; range 0–64), conservative one-thread fallback for unavailable topology, and a managed Runtime help-probe requirement for `--threads`.
+- Per-stage CPU/GPU placement, Metal activation, real model inference and hardware qualification remain open. Local Backend validation for this source slice is pending.
+- Source commits: `0150a817`, `4a8c3fb0`, `1f0f175c`, `3f4a0088`.
