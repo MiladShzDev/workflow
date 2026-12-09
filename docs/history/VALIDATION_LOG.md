@@ -1,3 +1,25 @@
+## 2026-12-09 — VG-02.2 versioned quality profile (LOCAL VALIDATION PENDING)
+
+Source scope: Added a schema-v1 generation profile and deterministic preset/aspect-ratio mapping; preflight controls for resolution, aspect, frame-count duration, FPS, detail/steps, CFG, seed and negative prompt; Backend profile validation and capability endpoint; fixed-argument adapter negative-prompt handling; and effective profile metadata persisted on the transient Chat video asset. 144p downscale and 2K/4K upscale are explicitly unavailable; native-bound unsupported combinations fail closed.
+
+Relevant source commits (all on main): profile fc56f16cb71b3b8d840426a19fbed69bb00e2cea; API 0cbbc1056377930bbc758368b66c64e543fb2c0b; adapter fe51278ce2ccc38f28343e05c6a981c4e192889e; asset metadata 047bf4f58311ffb9b8f2150f9f4304d1b99ee2b2; Desktop service 316baeec55d0e008f050f5be147422d8627eccb0; preflight UI b92667daf1a9d8e3f89de63ffa918b6a1e9d23a7; Chat dispatch 9ee5ef2bbd8a50171c8eb6534b1d8a0eab1e99b2.
+
+Regression source added/updated: profile mapping and frame constraints; capability API and invalid version/frame/upscale requests; asset profile retention; custom negative prompt and null-byte rejection; preflight profile controls/confirm/cancel/barrier. Latest test commits: profile e1e59461f5d4c33343332127827fe54aa23b024f; API 94b07f43391ab0874f748a55a2af4d1f6f9de011; asset 2c1c7f0613dde1a7b445e1f804ef5f9fc94844a6; adapter 6b62f1ae678f836d82ae713cbd58b983b5857b21; widget 3fc6a0d50cf245aa4efb232cba813f5b5db73cff.
+
+Developer-local commands required after pulling main (format is intentionally omitted per maintainer instruction):
+
+    cd backend
+    ruff check agent/inference/video_generation_profile.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/chat_video_asset_manager.py api/video_generation.py tests/test_video_generation_profile.py tests/test_video_generation_api.py tests/test_chat_video_asset_manager.py tests/test_stable_diffusion_cpp_video_adapter.py
+    python -m unittest tests.test_video_generation_profile tests.test_video_generation_api tests.test_chat_video_asset_manager tests.test_stable_diffusion_cpp_video_adapter
+    python -m compileall -q agent/inference/video_generation_profile.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/chat_video_asset_manager.py api/video_generation.py tests/test_video_generation_profile.py tests/test_video_generation_api.py tests/test_chat_video_asset_manager.py tests/test_stable_diffusion_cpp_video_adapter.py
+    cd ../desktop
+    flutter test test/widgets/video_generation_preflight_dialog_test.dart
+    flutter analyze lib/main.dart lib/services/native_inference_service.dart lib/widgets/video_generation_preflight_dialog.dart test/widgets/video_generation_preflight_dialog_test.dart
+    cd ..
+    git diff --check
+
+Result: Not run by the source-editing agent. No PASS is claimed. Also verify in macOS Debug that aspect-ratio changes disable/reset incompatible resolution choices, profile values are transmitted exactly, cancel does not dispatch, and confirm dispatches one request. Do not run a long model inference solely to validate this profile slice; actual model/device/quality acceptance remains VG-02.4/VG-02.6.
+
 ## 2026-12-09 — VG-02.1 Chat video-generation preflight (LOCAL VALIDATION PENDING)
 
 **Source scope:** Added a request-scoped Flutter preflight dialog to the selected Video Provider Chat route. It presents the selected model and original prompt. The dispatch handler waits for explicit confirmation before conversation creation, request ID/client allocation, Composer clearing, transcript mutation, and NativeInferenceService.generateVideo. Cancel, Escape/barrier dismissal and any non-true dialog result return without dispatch. Added focused Widget tests for prompt/model presentation and cancel/confirm outcomes.
