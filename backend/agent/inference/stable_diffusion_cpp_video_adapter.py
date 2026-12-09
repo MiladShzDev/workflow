@@ -16,7 +16,10 @@ import time
 from pathlib import Path
 from typing import Any
 
-from agent.inference.avi_video_inspector import AviVideoInspectionError, inspect_avi_video
+from agent.inference.avi_video_inspector import (
+    AviVideoInspectionError,
+    inspect_avi_video,
+)
 from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceError,
     RuntimeInferenceFailureCode,
@@ -160,7 +163,9 @@ class StableDiffusionCppVideoAdapter:
                 continue
         await process.wait()
 
-    def _read_video(self, output: Path, request: dict[str, Any]) -> tuple[bytes, dict[str, int]]:
+    def _read_video(
+        self, output: Path, request: dict[str, Any]
+    ) -> tuple[bytes, dict[str, int]]:
         invalid = RuntimeInferenceFailureCode.RESPONSE_INVALID
         try:
             info = output.lstat()
@@ -348,7 +353,9 @@ class StableDiffusionCppVideoAdapter:
                     "extension": ".avi",
                     "width": actual["width"],
                     "height": actual["height"],
-                    "duration_seconds": actual["duration_numerator"] / actual["duration_denominator"],
+                    "duration_seconds": (
+                        actual["duration_numerator"] / actual["duration_denominator"]
+                    ),
                     "fps": actual["fps_numerator"] // actual["fps_denominator"],
                     "frame_count": actual["frame_count"],
                     "bytes": video,
