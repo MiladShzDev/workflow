@@ -355,7 +355,8 @@ class StableDiffusionCppVideoAdapter:
             "Wan video stage plan: %s",
             "; ".join(
                 f"{item.stage.value}={item.backend.value}"
-                f"(threads={item.cpu_threads},estimate={item.estimated_working_memory_bytes},"
+                f"(threads={item.cpu_threads},"
+                f"estimate={item.estimated_working_memory_bytes},"
                 f"reason={item.reason_code})"
                 for item in resolved_stage_plan
             ),
