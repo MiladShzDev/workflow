@@ -2,7 +2,7 @@
 
 **Source scope:** Added a request-scoped Flutter preflight dialog to the selected Video Provider Chat route. It presents the selected model and original prompt. The dispatch handler waits for explicit confirmation before conversation creation, request ID/client allocation, Composer clearing, transcript mutation, and NativeInferenceService.generateVideo. Cancel, Escape/barrier dismissal and any non-true dialog result return without dispatch. Added focused Widget tests for prompt/model presentation and cancel/confirm outcomes.
 
-**Commits:** dialog 5e56b48fc9224efc3e4fd91c8ca13ad967af4c5c; Chat dispatch eeafc8d134d48764480d72e2eeae479e2a0d2ab5; Widget tests 04711c1f53c2b06b44121a42b588a08647222556.
+**Commits:** dialog 5e56b48fc9224efc3e4fd91c8ca13ad967af4c5c; Chat dispatch eeafc8d134d48764480d72e2eeae479e2a0d2ab5; Widget tests 04711c1f53c2b06b44121a42b588a08647222556, 0a55b4ff3cb347f3f085de8119b5ee6bd9ada355.
 
 **Developer-local commands required after pulling main** (run from desktop/):
 ```bash
