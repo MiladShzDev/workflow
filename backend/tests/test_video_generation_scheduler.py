@@ -502,5 +502,28 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
         operation.assert_not_awaited()
 
 
+    async def test_stage_planning_rechecks_memory_after_preflight(self):
+        _Profiler.memory = [
+            (16 * 1024**3, 12 * 1024**3),
+            (16 * 1024**3, 1 * 1024**3),
+        ]
+        operation = AsyncMock()
+        with self.assertRaises(VideoGenerationAdmissionError) as raised:
+            await self.scheduler.execute(
+                request_id="stage-plan-fresh-memory",
+                profile=VideoResourceProfile.BALANCED,
+                operation=operation,
+                stage_requirements=(
+                    VideoStageRequirement(
+                        VideoPipelineStage.DENOISING,
+                        (VideoComputeBackend.METAL, VideoComputeBackend.CPU),
+                        None,
+                    ),
+                ),
+            )
+        self.assertEqual(raised.exception.code, "VIDEO_MEMORY_PRESSURE")
+        operation.assert_not_awaited()
+
+
 if __name__ == "__main__":
     unittest.main()
