@@ -5,9 +5,10 @@ import asyncio
 import logging
 import os
 from pathlib import Path
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-from pydantic import BaseModel, ConfigDict, StrictBool, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 
 from agent.inference.chat_video_asset_manager import (
     ChatVideoAssetError,
@@ -78,21 +79,126 @@ class EnableVideoProviderPayload(BaseModel):
 class GenerateVideoPayload(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    provider_id: StrictStr
-    model_id: StrictStr
-    prompt: StrictStr
-    request_id: StrictStr
-    conversation_id: StrictStr
-    profile_version: int = PROFILE_SCHEMA_VERSION
+    provider_id: StrictStr = Field(min_length=1, max_length=128)
+    model_id: StrictStr = Field(min_length=1, max_length=512)
+    prompt: StrictStr = Field(min_length=1, max_length=StableDiffusionCppVideoAdapter.MAX_PROMPT_CHARS)
+    request_id: StrictStr = Field(min_length=1, max_length=128)
+    conversation_id: StrictStr = Field(min_length=1, max_length=128)
+    profile_version: StrictInt = PROFILE_SCHEMA_VERSION
     resolution_preset: StrictStr = "480p"
     aspect_ratio: StrictStr = "9:16"
-    duration_frames: int = 33
-    fps: int = 16
+    duration_frames: StrictInt = Field(default=33, ge=5, le=121)
+    fps: StrictInt = Field(default=16, ge=1, le=24)
     detail_preset: StrictStr = "standard"
-    cfg_scale: float = 6.0
-    seed: int = 42
-    negative_prompt: StrictStr = ""
+    cfg_scale: float = Field(default=6.0, ge=1.0, le=10.0, allow_inf_nan=False)
+    seed: StrictInt = Field(default=42, ge=0, le=2**31 - 1)
+    negative_prompt: StrictStr = Field(default="", max_length=1000)
 
+
+class VideoResolutionCapability(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    supported: bool
+    requested_width: StrictInt
+    requested_height: StrictInt
+    native_width: StrictInt
+    native_height: StrictInt
+    native_short_edge: StrictInt
+    native_aspect_ratio: StrictStr
+    resolution_error_ratio: float
+    pipeline: Literal["native_only", "requires_downscale", "requires_upscale"]
+    reason: StrictStr | None
+
+
+class VideoGenerationCapabilitiesResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    profile_version: StrictInt
+    resolution_presets: dict[StrictStr, dict[StrictStr, VideoResolutionCapability]]
+    fps: dict[Literal["min", "max"], StrictInt]
+    duration_frame_constraints: dict[StrictStr, StrictInt | StrictStr]
+    detail_presets: dict[StrictStr, StrictInt]
+    post_processing: dict[Literal["resize", "upscale"], StrictBool]
+    native_dimension_constraints: dict[Literal["min", "max", "alignment"], StrictInt]
+    compute_backends: dict[StrictStr, StrictStr | StrictBool]
+
+
+class VideoGenerationProfileResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    schema_version: StrictInt
+    resolution_preset: StrictStr
+    aspect_ratio: StrictStr
+    requested_short_edge: StrictInt
+    requested_width: StrictInt
+    requested_height: StrictInt
+    native_width: StrictInt
+    native_height: StrictInt
+    native_short_edge: StrictInt
+    native_aspect_ratio: StrictStr
+    resolution_error_ratio: float
+    final_width: StrictInt | None
+    final_height: StrictInt | None
+    pipeline: Literal["native_only", "requires_downscale", "requires_upscale"]
+    post_processing: dict[Literal["resize_available", "upscale_available", "required"], StrictBool]
+    duration_seconds: float
+    fps: StrictInt
+    frame_count: StrictInt
+    detail_preset: StrictStr
+    steps: StrictInt
+    cfg_scale: float
+    seed: StrictInt
+    negative_prompt: StrictStr
+    negative_prompt_source: Literal["user", "adapter_default"]
+    supported: StrictBool
+    unsupported_reason: StrictStr | None
+
+
+class VideoGenerationAssetResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    asset_id: StrictStr
+    purpose: Literal["generated"]
+    media_type: Literal["video/x-msvideo"]
+    extension: Literal[".avi"]
+    size_bytes: StrictInt
+    sha256: StrictStr
+    saved: StrictBool
+    request_id: StrictStr
+    conversation_id: StrictStr
+    model_id: StrictStr
+    duration_seconds: float
+    width: StrictInt
+    height: StrictInt
+    fps: StrictInt
+    frame_count: StrictInt
+    generation_profile: VideoGenerationProfileResponse
+
+
+class GenerateVideoResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    status: Literal["completed"]
+    asset: VideoGenerationAssetResponse
+    saved: StrictBool
+    provider_id: StrictStr
+    model_id: StrictStr
+    generation_profile: VideoGenerationProfileResponse
+    generation_enabled: StrictBool
+    model_loaded: StrictBool
+
+
+async def _cancel_video_task(task: asyncio.Task) -> None:
+    """Cancel and reap the request-owned generation task before returning."""
+    if not task.done():
+        task.cancel()
+    try:
+        await task
+    except asyncio.CancelledError:
+        pass
+    except Exception:
+        # Consume a concurrent task failure while cancellation is in flight.
+        logger.debug("Video generation task ended during cancellation.")
 
 def _error(status: int, code: str, message: str) -> HTTPException:
     return HTTPException(status_code=status, detail={"code": code, "message": message})
@@ -393,7 +499,7 @@ def _safe_runtime_executable(storage: ManagedInferenceStorage) -> Path:
     return resolved
 
 
-@router.get("/capabilities")
+@router.get("/capabilities", response_model=VideoGenerationCapabilitiesResponse)
 async def get_video_generation_capabilities():
     """Expose only native dimensions supported by the currently registered path."""
     presets = {}
@@ -429,6 +535,7 @@ async def get_video_generation_capabilities():
         "native_dimension_constraints": {"min": 256, "max": 1280, "alignment": 32},
         "compute_backends": {
             "registered_runtime_target": "darwin/arm64/cpu/macos-arm64",
+            "runtime_active": _engine_active(_storage()),
             "actual_device_selection": "unverified",
             "metal_qualified": False,
             "ane_qualified": False,
@@ -436,7 +543,7 @@ async def get_video_generation_capabilities():
     }
 
 
-@router.post("/generate")
+@router.post("/generate", response_model=GenerateVideoResponse)
 async def generate_video(payload: GenerateVideoPayload, request: Request):
     if any(
         not value.strip() or len(value) > 128
@@ -517,18 +624,14 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
     try:
         while not task.done():
             if await request.is_disconnected():
-                task.cancel()
-                try:
-                    await task
-                except asyncio.CancelledError:
-                    pass
+                await _cancel_video_task(task)
                 raise _error(499, "VIDEO_GENERATION_CANCELLED", "Video generation was cancelled.")
             await asyncio.sleep(0.5)
         result = await task
     except StableDiffusionCppVideoError as exc:
         raise _error(500, getattr(exc, "code", "VIDEO_GENERATION_FAILED"), "Local video generation failed.") from exc
     except asyncio.CancelledError:
-        task.cancel()
+        await _cancel_video_task(task)
         raise
     try:
         asset = _video_assets(request).create_transient(
