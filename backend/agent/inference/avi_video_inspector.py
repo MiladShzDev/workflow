@@ -2,7 +2,6 @@
 from __future__ import annotations
 
 import struct
-from fractions import Fraction
 from typing import Iterator
 
 
@@ -51,7 +50,8 @@ def inspect_avi_video(data: bytes) -> dict[str, int]:
                 if payload_size < 4:
                     raise AviVideoInspectionError("avi_list_header_invalid")
                 child_kind = data[payload_start:payload_start + 4]
-                walk(payload_start + 4, payload_end, child_kind)
+                if child_kind in (b"hdrl", b"strl"):
+                    walk(payload_start + 4, payload_end, child_kind)
             elif tag == b"avih" and list_kind == b"hdrl":
                 if payload_size < 56:
                     raise AviVideoInspectionError("avi_main_header_truncated")
