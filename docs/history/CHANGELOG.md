@@ -6366,3 +6366,9 @@ Added `backend/agent/inference/video_resource_planner.py` and focused regression
 - Reject empty stage plans, duplicate stages and non-canonical stage order in the typed video resource planner.
 - Reject invalid resource snapshot types before planning.
 - Add focused regression coverage. Live stage dispatch remains unimplemented; local validation pending.
+
+### VG-02.5 — Active-generation thermal protection
+
+- Monitor explicit macOS thermal constraints while video inference is running.
+- Cancel only after repeated constrained samples; unknown/malformed telemetry resets the streak and does not independently cancel.
+- Publish monitor policy and add cancellation/telemetry-gap regression tests. Local validation pending.
