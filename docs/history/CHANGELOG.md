@@ -6437,3 +6437,9 @@ Added `backend/agent/inference/video_resource_planner.py` and focused regression
 - Targeted compileall and `git diff --check` completed without diagnostics.
 - Initial Ruff reported four findings (UP035, UP037, I001 and SIM117); all four were corrected in source/test commits `e8925d49f52968874d5a277985e0ce3a6448a975` and `f2d00b5205585681be3aad16ac4a9b4390e3120b`.
 - The 58-test and compile/diff results predate those corrections. Post-correction local rerun is pending; no final validation PASS is claimed. One non-failing AnyIO pytest deprecation warning was observed.
+
+
+### 2026-12-09 — CU-J.0 final Ruff import-order follow-up
+- Developer-local focused pytest passed **58/58**; targeted compileall and repository-root diff-check completed without diagnostics.
+- Ruff identified one remaining `I001` import-order issue in `operation_models.py`; corrected by moving `collections.abc.Mapping` before `dataclasses.dataclass`.
+- Correction commit: `c65f347d87b8e2e10b8a61d2b5d9777d29872951`. Final Ruff rerun after this lint-only edit remains pending; no full validation PASS is claimed.
