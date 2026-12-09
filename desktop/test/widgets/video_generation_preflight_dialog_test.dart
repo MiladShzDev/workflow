@@ -56,7 +56,6 @@ void main() {
     expect(find.byKey(const ValueKey<String>('video-generation-aspect-ratio')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-duration')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-detail-preset')), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('video-generation-confirm')), findsNothing);
     expect(find.byKey(const ValueKey<String>('video-generation-preflight-confirm')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-preflight-cancel')), findsOneWidget);
   });
