@@ -3043,3 +3043,7 @@ The typed video stage planner now rejects an empty plan, duplicate pipeline stag
 ## 2026-12-09 — VG-02.5 in-flight thermal guard (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The video scheduler now monitors explicit macOS thermal telemetry during an active generation, in addition to pre-launch admission. Two consecutive valid `constrained` samples at a configurable internal interval (default 3 seconds) cancel the request through the existing adapter-owned process-group cleanup. `normal` resets the streak; unknown, malformed or unavailable telemetry resets the streak and does not itself cancel. Capability metadata publishes the default interval and threshold. Focused scheduler regressions were added; local validation is pending.
+
+## 2026-12-09 — VG-02.5 scheduler/planner focused tests (PASS)
+
+Developer-local macOS run passed the combined scheduler and typed stage planner unittest suite: **30/30 tests** at the source revision pulled from `f9e6f8038`. The planner's canonical stage-order validation remains strict; its fallback test fixture now supplies stages in canonical order. This closes the focused unittest gate only. The pure planner is not connected to live adapter stage dispatch, and Metal/ANE execution, real model-backed generation, macOS integration and M-series hardware qualification remain open. See `docs/history/VALIDATION_LOG.md` for exact command evidence.
