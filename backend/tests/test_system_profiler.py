@@ -116,6 +116,30 @@ class MacAcceleratorProbeTests(unittest.TestCase):
 
     @patch("agent.inference.system_profiler.sys.platform", "darwin")
     @patch("agent.inference.system_profiler.subprocess.run")
+    def test_thermal_probe_reports_constrained_only_for_explicit_throttling(self, run):
+        run.return_value = Mock(stdout="CPU_Speed_Limit: 80\\nScheduler_Limit: 100\\n")
+        self.assertEqual(SystemProfiler._thermal_pressure(), "constrained")
+        self.assertEqual(run.call_args.args[0], ["/usr/bin/pmset", "-g", "therm"])
+
+    @patch("agent.inference.system_profiler.sys.platform", "darwin")
+    @patch("agent.inference.system_profiler.subprocess.run")
+    def test_thermal_probe_requires_both_normal_limits(self, run):
+        run.return_value = Mock(stdout="CPU_Speed_Limit: 100\\nScheduler_Limit: 100\\n")
+        self.assertEqual(SystemProfiler._thermal_pressure(), "normal")
+
+    @patch("agent.inference.system_profiler.sys.platform", "darwin")
+    @patch("agent.inference.system_profiler.subprocess.run")
+    def test_thermal_probe_unknown_output_is_not_treated_as_normal(self, run):
+        run.return_value = Mock(stdout="Thermal level: 0\\n")
+        self.assertEqual(SystemProfiler._thermal_pressure(), "unknown")
+
+    @patch("agent.inference.system_profiler.sys.platform", "darwin")
+    @patch("agent.inference.system_profiler.subprocess.run", side_effect=TimeoutError("timed out"))
+    def test_thermal_probe_timeout_is_unknown(self, _run):
+        self.assertEqual(SystemProfiler._thermal_pressure(), "unknown")
+
+    @patch("agent.inference.system_profiler.sys.platform", "darwin")
+    @patch("agent.inference.system_profiler.subprocess.run")
     def test_metal_probe_requires_explicit_reported_support(self, run):
         run.return_value = Mock(stdout="Graphics/Displays:\n  Apple M-series:\n    Metal Support: Metal 3\n")
         self.assertIs(SystemProfiler._metal_support(), True)
