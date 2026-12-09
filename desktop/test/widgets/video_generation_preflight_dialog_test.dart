@@ -55,9 +55,14 @@ void main() {
       find.text('Wan 2.2 TI2V'),
       findsOneWidget,
     );
+    final promptPreview = tester.widget<SelectableText>(
+      find.byKey(
+        const ValueKey<String>('video-generation-preflight-prompt'),
+      ),
+    );
     expect(
-      find.text('A cinematic shot of a mountain lake at sunrise.'),
-      findsOneWidget,
+      promptPreview.data,
+      'A cinematic shot of a mountain lake at sunrise.',
     );
     expect(
       find.byKey(
