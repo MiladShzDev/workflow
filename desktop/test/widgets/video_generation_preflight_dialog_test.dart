@@ -4,12 +4,12 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/widgets/video_generation_preflight_dialog.dart';
 
 void main() {
-  Future<Future<bool?> Function()> mountDialog(
+  Future<Future<Map<String, dynamic>?> Function()> mountDialog(
     WidgetTester tester, {
     required String modelLabel,
     required String prompt,
   }) async {
-    Future<bool?>? result;
+    Future<Map<String, dynamic>?>? result;
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
@@ -17,7 +17,7 @@ void main() {
             builder: (context) => FilledButton(
               key: const ValueKey<String>('open-video-preflight'),
               onPressed: () {
-                result = showDialog<bool>(
+                result = showDialog<Map<String, dynamic>>(
                   context: context,
                   builder: (_) => VideoGenerationPreflightDialog(
                     modelLabel: modelLabel,
@@ -36,107 +36,72 @@ void main() {
     return () => result!;
   }
 
-  testWidgets('preflight shows the selected model and original prompt', (
-    tester,
-  ) async {
+  testWidgets('preflight shows model, prompt and profile controls', (tester) async {
     await mountDialog(
       tester,
       modelLabel: 'Wan 2.2 TI2V',
       prompt: 'A cinematic shot of a mountain lake at sunrise.',
     );
 
-    expect(
-      find.byKey(
-        const ValueKey<String>('video-generation-preflight-dialog'),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.text('Wan 2.2 TI2V'),
-      findsOneWidget,
-    );
+    expect(find.byKey(const ValueKey<String>('video-generation-preflight-dialog')), findsOneWidget);
+    expect(find.text('Wan 2.2 TI2V'), findsOneWidget);
     final promptPreview = tester.widget<SelectableText>(
       find.descendant(
-        of: find.byKey(
-          const ValueKey<String>('video-generation-preflight-prompt'),
-        ),
+        of: find.byKey(const ValueKey<String>('video-generation-preflight-prompt')),
         matching: find.byType(SelectableText),
       ),
     );
-    expect(
-      promptPreview.data,
-      'A cinematic shot of a mountain lake at sunrise.',
-    );
-    expect(
-      find.byKey(
-        const ValueKey<String>('video-generation-preflight-confirm'),
-      ),
-      findsOneWidget,
-    );
-    expect(
-      find.byKey(
-        const ValueKey<String>('video-generation-preflight-cancel'),
-      ),
-      findsOneWidget,
-    );
+    expect(promptPreview.data, 'A cinematic shot of a mountain lake at sunrise.');
+    expect(find.byKey(const ValueKey<String>('video-generation-resolution-preset')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('video-generation-aspect-ratio')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('video-generation-duration')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('video-generation-detail-preset')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('video-generation-confirm')), findsNothing);
+    expect(find.byKey(const ValueKey<String>('video-generation-preflight-confirm')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('video-generation-preflight-cancel')), findsOneWidget);
   });
 
-  testWidgets('cancel returns false without confirming generation', (
-    tester,
-  ) async {
+  testWidgets('cancel returns no profile and does not confirm generation', (tester) async {
     final result = await mountDialog(
       tester,
       modelLabel: 'Wan 2.2 TI2V',
       prompt: 'Keep the original prompt.',
     );
-
-    await tester.tap(
-      find.byKey(
-        const ValueKey<String>('video-generation-preflight-cancel'),
-      ),
-    );
+    await tester.tap(find.byKey(const ValueKey<String>('video-generation-preflight-cancel')));
     await tester.pumpAndSettle();
-
-    expect(await result(), isFalse);
-    expect(
-      find.byKey(
-        const ValueKey<String>('video-generation-preflight-dialog'),
-      ),
-      findsNothing,
-    );
+    expect(await result(), isNull);
+    expect(find.byKey(const ValueKey<String>('video-generation-preflight-dialog')), findsNothing);
   });
 
-  testWidgets('confirm returns true to allow the caller to dispatch', (
-    tester,
-  ) async {
+  testWidgets('confirm returns a complete versioned native profile', (tester) async {
     final result = await mountDialog(
       tester,
       modelLabel: 'Wan 2.2 TI2V',
       prompt: 'Generate this scene.',
     );
-
-    await tester.tap(
-      find.byKey(
-        const ValueKey<String>('video-generation-preflight-confirm'),
-      ),
-    );
+    await tester.tap(find.byKey(const ValueKey<String>('video-generation-preflight-confirm')));
     await tester.pumpAndSettle();
-
-    expect(await result(), isTrue);
+    final profile = await result();
+    expect(profile, isNotNull);
+    expect(profile!['profile_version'], 1);
+    expect(profile['resolution_preset'], '480p');
+    expect(profile['aspect_ratio'], '9:16');
+    expect(profile['fps'], 16);
+    expect(profile['duration_seconds'], 33 / 16);
+    expect(profile['detail_preset'], 'standard');
+    expect(profile['cfg_scale'], 6.0);
+    expect(profile['seed'], 42);
+    expect(profile['negative_prompt'], '');
   });
-  testWidgets('barrier dismissal returns null and is not confirmation', (
-    tester,
-  ) async {
+
+  testWidgets('barrier dismissal is not confirmation', (tester) async {
     final result = await mountDialog(
       tester,
       modelLabel: 'Wan 2.2 TI2V',
       prompt: 'Dismiss without starting.',
     );
-
     await tester.tapAt(const Offset(8, 8));
     await tester.pumpAndSettle();
-
     expect(await result(), isNull);
   });
-
 }
