@@ -86,7 +86,7 @@ def inspect_avi_video(data: bytes) -> dict[str, int]:
         total_frames <= 0 or width <= 0 or height <= 0
         or total_frames != stream_frames
         or video_frame_chunks != stream_frames
-        or abs(microseconds_per_frame - round(1_000_000 * scale / rate)) > 1
+        or abs(microseconds_per_frame - (1_000_000 * scale + rate // 2) // rate) > 1
         or stream_width < 0 or stream_height < 0
         or (stream_width > 0 and stream_width != width)
         or (stream_height > 0 and stream_height != height)
