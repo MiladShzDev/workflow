@@ -62,7 +62,7 @@ class ChatVideoAssetManagerTests(unittest.TestCase):
     def test_video_asset_is_not_visible_to_another_conversation(self):
         asset = self.manager.create_transient(
             _avi(), "video/x-msvideo", **self.owner,
-            model_id="wan-model", duration_seconds=2.0,
+            model_id="wan-model", duration_seconds=33 / 16,
             width=480, height=832, fps=16, frame_count=33,
         )
         with self.assertRaises(ChatVideoAssetError):
@@ -74,19 +74,19 @@ class ChatVideoAssetManagerTests(unittest.TestCase):
         with self.assertRaises(ChatVideoAssetError):
             self.manager.create_transient(
                 b"not an avi video payload", "video/mp4", **self.owner,
-                model_id="wan-model", duration_seconds=2.0,
+                model_id="wan-model", duration_seconds=33 / 16,
                 width=480, height=832, fps=16, frame_count=33,
             )
 
     def test_release_request_clears_only_matching_owner(self):
         first = self.manager.create_transient(
             _avi(), "video/x-msvideo", **self.owner,
-            model_id="wan-model", duration_seconds=2.0,
+            model_id="wan-model", duration_seconds=33 / 16,
             width=480, height=832, fps=16, frame_count=33,
         )
         second = self.manager.create_transient(
             _avi(), "video/x-msvideo", request_id="req-2", conversation_id="conv-2",
-            model_id="wan-model", duration_seconds=2.0,
+            model_id="wan-model", duration_seconds=33 / 16,
             width=480, height=832, fps=16, frame_count=33,
         )
         self.assertEqual(self.manager.release_request(**self.owner), 1)
