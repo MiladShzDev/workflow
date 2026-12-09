@@ -1,3 +1,15 @@
+## 2026-12-09 — VG-02.5 configurable CPU thread budget
+
+**Decision:** The scheduler reads the physical CPU-core count from the fixed macOS `sysctl -n hw.physicalcpu` probe and computes the stable-diffusion.cpp soft thread limit as `max(1, physical_cores - reserved_cores)`. `MYAGENT_VIDEO_RESERVED_CPU_CORES` configures the number of cores to leave outside the inference thread budget (default `1`, accepted range `0..64`); restart the Backend after changing it. The exact managed CLI must advertise `--threads` in its bounded `--help` probe before installation/startup reconciliation can activate it. The adapter passes the resolved value as `--threads N`.
+
+**Safety semantics:** This is a soft inference-thread budget, not CPU affinity, core pinning or a guarantee that the operating system will leave those cores idle. The configured reserve is clamped so at least one inference thread remains. If physical-core telemetry is missing or malformed, the adapter is invoked with one thread rather than guessing host topology. The API capability response publishes the configured reserve and calculation policy.
+
+**Placement boundary:** Upstream stable-diffusion.cpp documents per-module `--backend` and `--params-backend` assignments, but the currently admitted MYAGENT Runtime remains CPU-targeted. The installed package's stage-placement option surface and a Metal-enabled trusted Runtime have not been qualified; no GPU/Metal stage route is enabled. Per-stage CPU/GPU placement therefore remains open.
+
+**Status:** Source and regression coverage committed on main; developer-local validation pending.
+
+---
+
 ## 2026-12-09 — VG-02.5 resource-aware scheduling and thermal deferral
 
 **Decision:** Video generation admission is owned by one Backend-process **VideoGenerationScheduler**, stored on FastAPI application state and reused by every request. It permits one active stable-diffusion.cpp generation, bounds the waiting queue, rejects duplicate active/queued request IDs, rechecks available physical memory immediately before launch, and applies a profile-specific deadline and process priority. It does not create a second Runtime, worker pool, execution authority or GPU route.
