@@ -110,7 +110,6 @@ class MacAcceleratorProbeTests(unittest.TestCase):
         self.assertIsNone(profile.available_device_memory_bytes)
 
     @patch("agent.inference.system_profiler.sys.platform", "darwin")
-    @patch("agent.inference.system_profiler.sys.platform", "darwin")
     @patch("agent.inference.system_profiler.subprocess.run")
     def test_thermal_probe_rejects_unbounded_numeric_values(self, run):
         run.return_value = Mock(stdout="CPU_Speed_Limit: " + "9" * 4000)
