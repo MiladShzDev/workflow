@@ -33,11 +33,11 @@ Pinned CLI reference: https://github.com/leejet/stable-diffusion.cpp/blob/master
 
 **Thermal policy:** On macOS, pmset -g therm is read with a fixed executable, bounded timeout/output and strict parsing. Only explicit CPU/Scheduler limits below 100 count as constrained. A constrained result is sampled again after three seconds; a second constrained result defers the new request. Unsupported, missing or malformed telemetry remains unknown and is never represented as normal. No direct thermal control is claimed.
 
-**Rationale:** The admitted stable-diffusion.cpp video path is CPU-only and the adapter already serializes its process. Increasing parallelism would oversubscribe memory and conflict with that execution boundary. Bounded queueing, per-request admission and a lower-priority Quiet process preserve responsiveness without claiming unsupported per-stage placement or accelerator selection.
+**Rationale:** The admitted stable-diffusion.cpp video path is CPU-only and the adapter already serializes its process. Increasing parallelism would oversubscribe memory and conflict with that execution boundary. Bounded queueing, per-request admission and a lower-priority Quiet process preserve responsiveness without claiming independent stage scheduling or accelerator selection.
 
 **Consequences:** Memory thresholds are conservative host-headroom heuristics, not proof that a particular model fits. Unknown thermal telemetry does not establish thermal safety. The scheduler cannot reserve a configurable number of CPU cores or monitor memory continuously during a running CLI process; those remain open qualification work. Cancellation propagates to the owned adapter operation, which terminates its process group and cleans its temporary directory.
 
-**Status:** Partial source implementation committed on main; developer-local Backend/Flutter validation and real M-series resource/thermal benchmarks are pending. Configurable CPU-core reservation and per-stage CPU/GPU placement remain open.
+**Status:** Partial source implementation committed on main; developer-local Backend/Flutter validation and real M-series resource/thermal benchmarks are pending. Configurable CPU-core reservation is implemented in source; independent stage scheduling and GPU/Metal placement remain open.
 
 ---
 
