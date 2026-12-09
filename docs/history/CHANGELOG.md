@@ -1,3 +1,9 @@
+## 2026-12-09 — VG-02.2 versioned video quality profile (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added schema-v1 native video profile mapping and capability reporting; resolution/aspect controls, exact frame-count duration, FPS, detail preset, CFG, seed and optional negative prompt in Chat preflight; Backend validation; and effective profile metadata on request-owned AVI assets. Unsupported downscale/upscale paths fail closed. No formatter was run as requested; local Backend/Flutter validation and macOS Debug acceptance remain pending.
+
+Source commits: profile fc56f16cb71b3b8d840426a19fbed69bb00e2cea; API 0cbbc1056377930bbc758368b66c64e543fb2c0b; adapter fe51278ce2ccc38f28343e05c6a981c4e192889e; asset 047bf4f58311ffb9b8f2150f9f4304d1b99ee2b2; Desktop service 316baeec55d0e008f050f5be147422d8627eccb0; preflight b92667daf1a9d8e3f89de63ffa918b6a1e9d23a7; Chat dispatch 9ee5ef2bbd8a50171c8eb6534b1d8a0eab1e99b2. See roadmap and Validation Log for test files and required local commands.
+
 ## 2026-12-09 — VG-02.1 Chat video-generation preflight
 
 - Added a compact pre-generation dialog to the selected local Video Provider Chat path. It displays the selected model and the original prompt, with explicit return-to-chat and confirm-and-generate actions.
