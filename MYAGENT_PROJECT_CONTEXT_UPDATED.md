@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 cancellation regression validation update
+
+Developer-reported macOS results: Ruff PASS; focused stable-diffusion.cpp adapter unittest PASS (12 tests); targeted compileall PASS. Root diff-check remains pending because the base revision in the command was mistyped; see Validation Log for the exact corrected command and SHA. This validation is limited to adapter cancellation/process cleanup.
+
 ## 2026-12-09 — VG-02.5 generation cancellation cleanup regression
 
 Added a POSIX adapter regression for cancelling an active CLI generation, asserting process exit and request-scoped temporary-directory cleanup. Runtime behavior is unchanged; local Ruff, focused adapter tests, compileall and root diff-check are pending. Independent stage invocation and durable artifact handoff remain blocked on an engine with source-supported stage-level entry points.
