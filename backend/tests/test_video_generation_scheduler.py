@@ -139,6 +139,47 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
             operation=lambda _: asyncio.sleep(0, result="reused"),
         ), "reused")
 
+    async def test_waiting_queue_is_bounded_and_cancelled_waiters_are_removed(self):
+        started = asyncio.Event()
+        release = asyncio.Event()
+
+        async def operation(_):
+            started.set()
+            await release.wait()
+
+        first = asyncio.create_task(self.scheduler.execute(
+            request_id="queue-active",
+            profile=VideoResourceProfile.BALANCED,
+            operation=operation,
+        ))
+        await started.wait()
+        second = asyncio.create_task(self.scheduler.execute(
+            request_id="queue-2",
+            profile=VideoResourceProfile.BALANCED,
+            operation=operation,
+        ))
+        third = asyncio.create_task(self.scheduler.execute(
+            request_id="queue-3",
+            profile=VideoResourceProfile.BALANCED,
+            operation=operation,
+        ))
+        await asyncio.sleep(0)
+        await asyncio.sleep(0)
+        with self.assertRaises(VideoGenerationAdmissionError) as raised:
+            await self.scheduler.execute(
+                request_id="queue-overflow",
+                profile=VideoResourceProfile.BALANCED,
+                operation=operation,
+            )
+        self.assertEqual(raised.exception.code, "VIDEO_QUEUE_FULL")
+        second.cancel()
+        third.cancel()
+        for waiter in (second, third):
+            with self.assertRaises(asyncio.CancelledError):
+                await waiter
+        release.set()
+        await first
+
     async def test_invalid_telemetry_fails_closed(self):
         _Profiler.memory = (16 * 1024**3, 20 * 1024**3)
         with self.assertRaises(VideoGenerationAdmissionError) as raised:
