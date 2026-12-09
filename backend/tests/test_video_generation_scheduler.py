@@ -30,7 +30,9 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         _Profiler.memory = (16 * 1024**3, 12 * 1024**3)
         _Profiler.thermal = "normal"
-        self.scheduler = VideoGenerationScheduler(profiler=_Profiler, thermal_recheck_delay_seconds=0)
+        self.scheduler = VideoGenerationScheduler(
+            profiler=_Profiler, thermal_recheck_delay_seconds=0
+        )
 
     async def test_profiles_have_bounded_and_distinct_memory_policies(self):
         balanced = POLICIES[VideoResourceProfile.BALANCED]
@@ -57,7 +59,9 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
             profile=VideoResourceProfile.BALANCED,
             operation=operation,
         )
-        self.assertEqual(result, POLICIES[VideoResourceProfile.BALANCED].generation_deadline_seconds)
+        self.assertEqual(
+            result, POLICIES[VideoResourceProfile.BALANCED].generation_deadline_seconds
+        )
 
     async def test_memory_pressure_fails_before_starting_operation(self):
         _Profiler.memory = (16 * 1024**3, 1 * 1024**3)
