@@ -94,6 +94,7 @@ void main() {
     expect(find.byKey(const ValueKey<String>('video-generation-aspect-ratio')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-duration')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-detail-preset')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('video-generation-resource-profile')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-preflight-confirm')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-preflight-cancel')), findsOneWidget);
   });
@@ -164,6 +165,26 @@ void main() {
     expect(profile['cfg_scale'], 6.0);
     expect(profile['seed'], 42);
     expect(profile['negative_prompt'], '');
+    expect(profile['resource_profile'], 'balanced');
+  });
+
+  testWidgets('resource profile selection is returned with the request', (tester) async {
+    final result = await mountDialog(
+      tester,
+      modelLabel: 'Wan 2.2 TI2V',
+      prompt: 'Choose a resource policy.',
+    );
+    final profileDropdown = find.byKey(
+      const ValueKey<String>('video-generation-resource-profile'),
+    );
+    await tester.ensureVisible(profileDropdown);
+    await tester.tap(profileDropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Performance · lower memory reserve').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('video-generation-preflight-confirm')));
+    await tester.pumpAndSettle();
+    expect((await result())!['resource_profile'], 'performance');
   });
 
   testWidgets('barrier dismissal is not confirmation', (tester) async {
