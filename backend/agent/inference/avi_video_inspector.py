@@ -43,17 +43,25 @@ def inspect_avi_video(data: bytes) -> dict[str, int]:
     main_headers: list[tuple[int, int, int, int]] = []
     video_streams: list[tuple[int, int, int, int, int]] = []
     video_frame_chunks = 0
+    chunks_seen = 0
 
-    def walk(start: int, end: int, list_kind: bytes | None = None) -> None:
-        nonlocal video_frame_chunks
+    def walk(
+        start: int, end: int, list_kind: bytes | None = None, depth: int = 0
+    ) -> None:
+        nonlocal chunks_seen, video_frame_chunks
+        if depth > 8:
+            raise AviVideoInspectionError("avi_list_nesting_exceeded")
         for tag, payload_start, payload_end in _chunks(data, start, end):
+            chunks_seen += 1
+            if chunks_seen > 100_000:
+                raise AviVideoInspectionError("avi_chunk_count_exceeded")
             payload_size = payload_end - payload_start
             if tag == b"LIST":
                 if payload_size < 4:
                     raise AviVideoInspectionError("avi_list_header_invalid")
                 child_kind = data[payload_start:payload_start + 4]
                 if child_kind in (b"hdrl", b"strl", b"movi", b"rec "):
-                    walk(payload_start + 4, payload_end, child_kind)
+                    walk(payload_start + 4, payload_end, child_kind, depth + 1)
             elif tag == b"avih" and list_kind == b"hdrl":
                 if payload_size < 56:
                     raise AviVideoInspectionError("avi_main_header_truncated")
