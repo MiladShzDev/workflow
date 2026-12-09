@@ -120,6 +120,37 @@ class VideoStagePlan:
     estimated_working_memory_bytes: int | None
     reason_code: str
 
+    def __post_init__(self) -> None:
+        if not isinstance(self.stage, VideoPipelineStage):
+            raise TypeError("invalid_video_stage_plan_stage")
+        if self.backend is not None and not isinstance(
+            self.backend, VideoComputeBackend
+        ):
+            raise TypeError("invalid_video_stage_plan_backend")
+        if type(self.cpu_threads) is not int or self.cpu_threads < 0:
+            raise ValueError("invalid_video_stage_plan_cpu_threads")
+        if self.estimated_working_memory_bytes is not None and (
+            type(self.estimated_working_memory_bytes) is not int
+            or self.estimated_working_memory_bytes < 0
+        ):
+            raise ValueError("invalid_video_stage_plan_memory_estimate")
+        if (
+            not isinstance(self.reason_code, str)
+            or not self.reason_code
+            or self.reason_code != self.reason_code.strip()
+            or len(self.reason_code) > 128
+        ):
+            raise ValueError("invalid_video_stage_plan_reason")
+        if self.backend is None and self.cpu_threads != 0:
+            raise ValueError("unavailable_video_stage_has_cpu_threads")
+        if self.backend is VideoComputeBackend.CPU and self.cpu_threads < 1:
+            raise ValueError("cpu_video_stage_requires_threads")
+        if (
+            self.backend in {VideoComputeBackend.METAL, VideoComputeBackend.ANE}
+            and self.cpu_threads != 0
+        ):
+            raise ValueError("accelerator_video_stage_cannot_claim_cpu_threads")
+
 
 def plan_video_stages(
     stages: tuple[VideoStageRequirement, ...],
