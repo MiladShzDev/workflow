@@ -836,3 +836,14 @@ This is configuration and identity resolution only. No mediator transport call, 
 ## ADR-080 CU-I.5 — constrained mediator route (SOURCE COMMITTED; VALIDATION PENDING)
 
 The mediator route is opt-in and separate from the primary Provider identity. AgentContainer selects it only when trusted primary Tool negotiation produces an empty Tool set and the configured mediator profile resolves. The one-shot mediator call uses protocol-owned bounded HTTP transport, a minimal Task/Tool projection, strict single-intent parsing, a durable Request-fenced attempt event and Backend-generated mediator provenance. Proposals pass the same Request-bound Tool admission and TrustedProviderToolConsumer as native/structured-output calls; the mediator cannot execute Tools, Actions, approvals or follow-up operations. Local focused validation remains pending; primary continuation and Desktop disclosure are separate later milestones.
+
+
+## 2026-12-09 — CU-J.0 source reconciliation and contract freeze
+
+The authoritative comparison is recorded in `docs/computer-use/CU-J_SOURCE_RECONCILIATION.md`.
+
+**Important distinction:** the ADR-080 Task-level Provider Tool path and the existing per-Operation Chat/Approval API are separate surfaces. Provider Tools currently expose AX-only `observe_application` and a launch/focus-only, one-Action `propose_operation`. The per-Operation API already owns one-shot ScreenCaptureKit capture, consent, VisualEvidenceStore, dual observation, API Vision processing and Action admission/execution. Existing components must be reused; the per-Operation API does not imply that these capabilities are already exposed through Provider Tools.
+
+ADR-073 is the text-only default; ADR-080 Decision 7 is the narrow consented visual exception. The current native-input foundations include an older bounded pointer/keyboard boundary and an Operation-bound helper for semantic checkbox click, Tab and approved text, plus candidate visual click mapped to a unique AX checkbox. Production Action descriptors remain launch/focus only. General local OCR and a Logical Pointer/Input Scheduler are not present.
+
+CU-J.0 also corrected the Operation model to enforce ADR-080's one-application-per-Operation invariant when an explicit action plan is supplied. Regression is committed; developer-local validation is pending. No new Tool or Action is enabled.
