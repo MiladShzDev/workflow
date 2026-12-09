@@ -280,7 +280,8 @@ class _VideoGenerationPreflightDialogState
               Text(
                 'The Backend enforces memory headroom, one active generation, '
                 'a bounded queue and available thermal throttling signals. '
-                'Quiet lowers process priority; Performance does not enable GPU/Metal acceleration.',
+                'Quiet lowers process priority; Performance does not enable '
+                    'GPU/Metal acceleration.',
                 style: Theme.of(context).textTheme.bodySmall,
               ),
               const SizedBox(height: 8),
