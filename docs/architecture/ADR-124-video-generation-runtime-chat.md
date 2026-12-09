@@ -1,3 +1,22 @@
+## 2026-12-09 — VG-02.5 resource-aware scheduling and thermal deferral
+
+**Decision:** Video generation admission is owned by one Backend-process **VideoGenerationScheduler**, stored on FastAPI application state and reused by every request. It permits one active stable-diffusion.cpp generation, bounds the waiting queue, rejects duplicate active/queued request IDs, rechecks available physical memory immediately before launch, and applies a profile-specific deadline and process priority. It does not create a second Runtime, worker pool, execution authority or GPU route.
+
+**Profiles:**
+- Balanced reserves at least 2 GiB and 25% of total RAM, allows at most two waiters, uses a 60-second queue wait and a four-hour generation deadline.
+- Performance reserves at least 1 GiB and 10% of total RAM, allows one waiter, uses a 30-second queue wait and a six-hour deadline. It does not raise OS process priority or enable GPU acceleration.
+- Quiet reserves at least 3 GiB and 40% of total RAM, allows one waiter, uses a 90-second queue wait and a three-hour deadline; the fixed local CLI is launched through /usr/bin/nice -n 10 to lower its scheduling priority.
+
+**Thermal policy:** On macOS, pmset -g therm is read with a fixed executable, bounded timeout/output and strict parsing. Only explicit CPU/Scheduler limits below 100 count as constrained. A constrained result is sampled again after three seconds; a second constrained result defers the new request. Unsupported, missing or malformed telemetry remains unknown and is never represented as normal. No direct thermal control is claimed.
+
+**Rationale:** The admitted stable-diffusion.cpp video path is CPU-only and the adapter already serializes its process. Increasing parallelism would oversubscribe memory and conflict with that execution boundary. Bounded queueing, per-request admission and a lower-priority Quiet process preserve responsiveness without claiming unsupported per-stage placement or accelerator selection.
+
+**Consequences:** Memory thresholds are conservative host-headroom heuristics, not proof that a particular model fits. Unknown thermal telemetry does not establish thermal safety. The scheduler cannot reserve a configurable number of CPU cores or monitor memory continuously during a running CLI process; those remain open qualification work. Cancellation propagates to the owned adapter operation, which terminates its process group and cleans its temporary directory.
+
+**Status:** Source implementation committed on main; developer-local Backend/Flutter validation and real M-series resource/thermal benchmarks are pending.
+
+---
+
 # ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
 
 ## 2026-12-09 — VG-02.4 Metal and Apple Neural Engine video execution qualification
