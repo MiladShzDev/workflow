@@ -1564,6 +1564,80 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "visual_capture_attempt_already_consumed",
         )
 
+    def test_visual_capture_rejects_consent_bound_to_another_operation(self):
+        operation = {
+            "operation_id": self.operation_id,
+            "approval_id": self.approval_id,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "operation_digest": self.digest,
+            "decision_request_digest": self.digest,
+            "status": "approved",
+            "created_at": datetime.now(UTC).isoformat(),
+            "envelope": {
+                "scope": {
+                    "application_targets": ["com.example.editor"],
+                    "deadline_seconds": 120,
+                },
+                "visual_observation": {
+                    "desktop_consent": {
+                        "schema_version": 1,
+                        "granted": True,
+                        "source": "authenticated_desktop_decision",
+                        "operation_id": "x" * 32,
+                        "request_id": self.request_id,
+                        "conversation_id": self.conversation_id,
+                        "approved_proposal_digest": self.digest,
+                        "target_application_id": "com.example.editor",
+                        "capture_mode": "one_shot",
+                        "max_frames": 1,
+                        "retention_seconds": 30,
+                    },
+                },
+            },
+        }
+        with (
+            patch.object(approval_api.approval_store, "get_operation", return_value=operation),
+            patch.object(
+                approval_api.conversation_store,
+                "find_request_conversation",
+                return_value=self.conversation_id,
+            ),
+            patch.object(
+                approval_api.container.request_manager,
+                "get",
+                return_value={
+                    "status": "awaiting_computer_use",
+                    "computer_use_enabled": True,
+                    "computer_use_operation_id": self.operation_id,
+                },
+            ),
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/observations",
+                json={
+                    **self.identity_payload,
+                    "ax_requested": False,
+                    "visual_capture_status": "unavailable",
+                },
+            )
+
+        self.assertEqual(
+            response.json()["status"],
+            "visual_capture_consent_scope_mismatch",
+        )
+        self.assertTrue(
+            approval_api.visual_evidence_store.claim_capture_attempt(
+                operation_id=self.operation_id,
+                approval_id=self.approval_id,
+                request_id=self.request_id,
+                conversation_id=self.conversation_id,
+                operation_digest=self.digest,
+                application_id="com.example.editor",
+                retention_seconds=30,
+            )
+        )
+
     def test_visual_bytes_are_rejected_without_backend_verified_consent(self):
         import base64
         from datetime import datetime
