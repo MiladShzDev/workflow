@@ -1,4 +1,4 @@
-## 2026-12-09 — VG-02.5 resource-aware video scheduling and Chat profiles (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-12-09 — VG-02.5 resource-aware video scheduling and Chat profiles (PARTIAL SOURCE IMPLEMENTATION; LOCAL VALIDATION PENDING)
 
 - Added Backend resource profiles Balanced, Performance and Quiet, exposed their policy through the video capability response, and persisted the selected profile with the effective generation profile and transient video asset.
 - Added one application-scoped scheduler: one active generation, bounded waiters, duplicate active/queued request rejection, queue deadlines, memory headroom checks, profile-specific generation deadlines and cancellation cleanup.
