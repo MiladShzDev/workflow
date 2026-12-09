@@ -3035,3 +3035,7 @@ Developer-local macOS validation is confirmed for exact source commit `b54dd0b36
 ## 2026-12-09 — VG-02.5 typed stage planner foundation (LOCAL VALIDATION PENDING)
 
 A pure typed video stage planner is committed at `backend/agent/inference/video_resource_planner.py`. It models CPU/Metal/ANE qualification, stage working-memory estimates, host RAM reserve and backend memory budgets; unknown/unqualified accelerators fail closed. The planner is not wired to live stage dispatch because the current Wan adapter remains monolithic and CPU-targeted. Focused tests are committed; local validation and runtime integration remain pending.
+
+## 2026-12-09 — VG-02.5 stage-plan validation hardening (LOCAL VALIDATION PENDING)
+
+The typed video stage planner now rejects an empty plan, duplicate pipeline stages, non-canonical stage ordering, and an invalid resource snapshot type before planning. Optional stages may be omitted, but supplied stages must preserve the declared pipeline order. This prevents a future dispatcher from treating duplicate or reordered stage entries as a valid plan. The planner remains separate from the live CPU-only monolithic Wan adapter; no accelerator dispatch is enabled. Focused local validation is pending.
