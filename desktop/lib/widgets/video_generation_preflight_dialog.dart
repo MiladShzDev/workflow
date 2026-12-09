@@ -21,6 +21,10 @@ class _VideoGenerationPreflightDialogState
   static const _resolutionPresets = <String>[
     '144p', '320p', '480p', '540p', '720p', '1080p', '2k', '4k',
   ];
+  static const _nativeResolutionPresets = <String>{
+    '320p', '480p', '540p', '720p',
+  };
+  static const _upscalePresets = <String>{'1080p', '2k', '4k'};
   static const _aspectRatios = <String>['16:9', '9:16', '1:1', '4:3', '3:2'];
   static const _frameCounts = <int>[9, 17, 25, 33, 49, 65, 81, 97, 121];
   static const _fpsValues = <int>[8, 12, 16, 24];
@@ -87,7 +91,7 @@ class _VideoGenerationPreflightDialogState
         ],
       ),
       content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520, maxHeight: 620),
+        constraints: const BoxConstraints(maxWidth: 520, maxHeight: 420),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -135,11 +139,11 @@ class _VideoGenerationPreflightDialogState
                   for (final preset in _resolutionPresets)
                     DropdownMenuItem<String>(
                       value: preset,
-                      enabled: const {'320p', '480p', '540p', '720p'}.contains(preset),
+                      enabled: _nativeResolutionPresets.contains(preset),
                       child: Text(
                         preset == '144p'
                             ? '$preset · downscale unavailable'
-                            : const {'1080p', '2k', '4k'}.contains(preset)
+                            : _upscalePresets.contains(preset)
                                 ? '$preset · upscale unavailable'
                                 : preset,
                       ),
@@ -147,7 +151,7 @@ class _VideoGenerationPreflightDialogState
                 ],
                 onChanged: (value) {
                   if (value != null &&
-                      const {'320p', '480p', '540p', '720p'}.contains(value)) {
+                      _nativeResolutionPresets.contains(value)) {
                     setState(() => _resolutionPreset = value);
                   }
                 },
@@ -237,7 +241,7 @@ class _VideoGenerationPreflightDialogState
               ),
               const SizedBox(height: 8),
               const Text(
-                'Native output only. ابعاد نهایی با محدودیت alignment مدل تنظیم می‌شود؛ 1080p و بالاتر به upscaler نیاز دارند و فعلاً غیرفعال‌اند. مدت دقیق از frame count / FPS محاسبه می‌شود.',
+                'Native output only. 144p به downscale و 1080p به بالا به upscaler نیاز دارند و فعلاً غیرفعال‌اند. ابعاد خروجی با alignment مدل تنظیم می‌شود؛ مدت دقیق از frame count / FPS محاسبه می‌شود.',
               ),
               if (_validationError != null) ...[
                 const SizedBox(height: 8),
