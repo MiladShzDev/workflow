@@ -5317,3 +5317,10 @@ After fast-forwarding to `896deb03fbf6cb15d321f563c78df3c98f9db2bf`, the develop
 - Ruff still reported one `I001` import-order finding in `operation_models.py`: `collections.abc.Mapping` needed to precede `dataclasses.dataclass`.
 
 Corrected that exact import ordering on main in commit `c65f347d87b8e2e10b8a61d2b5d9777d29872951`. The 58-test, compileall and diff-check evidence is from the immediately preceding developer run and is not a post-correction validation of this final lint-only commit. **Final targeted Ruff rerun is pending.** The focused tests remain green at the developer-reported pre-correction revision; do not close the complete CU-J.0 local validation gate until Ruff passes on the corrected HEAD.
+
+
+## 2026-12-09 — CU-J.0 focused local validation CLOSED (PASS)
+
+Developer-reported macOS/Python 3.14 validation is complete for the CU-J.0 focused source/test slice. After pulling `46e84475bf387d227acda7b2459f6c2e98ca87f9`, targeted Ruff reported **All checks passed** for `agent/computer_use/operation_models.py` and `tests/test_computer_use_operation_contract.py`. The immediately preceding developer run on the same functional source/test state reported **58/58 pytest tests passed** across the Operation contract, Operation API and Provider Tool definition suites; targeted compileall and repository-root `git diff --check` completed without diagnostics. The final intervening source change only corrected import ordering, and the final Ruff run validates that correction. Pytest emitted one non-failing AnyIO deprecation warning.
+
+**Disposition:** CU-J.0 source reconciliation, contract correction, focused regression tests and developer-local validation are complete. This PASS is limited to the named Python source/test slice and checks; it does not claim live macOS TCC/ScreenCaptureKit/Provider acceptance, which remains a later CU-J.8/CU-H gate. CU-J.1 may proceed.
