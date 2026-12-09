@@ -71,7 +71,7 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_thermal_pressure_fails_closed(self):
         _Profiler.thermal = "constrained"
-        operation = unittest.mock.AsyncMock()
+        operation = AsyncMock()
         with self.assertRaises(VideoGenerationAdmissionError) as raised:
             await self.scheduler.execute(
                 request_id="request-thermal",
@@ -118,7 +118,7 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
         started = asyncio.Event()
         cleaned = asyncio.Event()
 
-        async def operation(_):
+        async def operation(_, __):
             started.set()
             try:
                 await asyncio.Event().wait()
@@ -165,8 +165,11 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
             profile=VideoResourceProfile.BALANCED,
             operation=operation,
         ))
-        await asyncio.sleep(0)
-        await asyncio.sleep(0)
+        for _ in range(10):
+            if len(self.scheduler._queued) == 2:
+                break
+            await asyncio.sleep(0)
+        self.assertEqual(len(self.scheduler._queued), 2)
         with self.assertRaises(VideoGenerationAdmissionError) as raised:
             await self.scheduler.execute(
                 request_id="queue-overflow",
