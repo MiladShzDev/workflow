@@ -6360,4 +6360,3 @@ Set the resolution preset `DropdownButtonFormField` to expand within its availab
 ## 2026-12-09 — VG-02.5 typed stage resource planner foundation
 
 Added `backend/agent/inference/video_resource_planner.py` and focused regression tests. The pure planner models CPU/Metal/ANE stage preferences, explicit qualification, host RAM reserve and backend memory budgets; unknown/unqualified accelerators fail closed. This does not activate Metal/ANE or connect stage dispatch to the current monolithic CPU Wan adapter. Local Ruff, unittest, compileall and diff-check are pending.
-
