@@ -1,3 +1,15 @@
+## 2026-12-09 — VG-02.5 generation-process cancellation regression added (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Test commit:** `4bb538f94c689774c15ce1a023a4b6a0ef44a84a` (`backend/tests/test_stable_diffusion_cpp_video_adapter.py`).
+
+Added a POSIX adapter regression that starts the managed CLI, waits for it to publish its PID and private temporary-directory path, cancels the owning generation task, and asserts that the process has exited and the temporary directory has been removed. This directly exercises the cancellation scope advertised by the capability contract (`generation_process_group`) and the adapter's owned cleanup boundary. No runtime implementation or scheduling behavior changed.
+
+**Validation:** Not run in this source-edit session. Developer-local Ruff, focused adapter unittest, targeted compileall and root diff-check are required. No PASS is claimed.
+
+**Not established:** descendant-process behavior beyond the process-group implementation, independent stage processes, durable stage artifact handoff, real Wan inference or accelerator qualification.
+
+---
+
 ## 2026-12-09 — VG-02.5 execution-topology API contract validation PASS
 
 **Developer-reported macOS revision:** latest main after the execution-topology API and regression commits (d54076a8, 5a1f7304); git pull --ff-only origin main returned "Already up to date."
