@@ -5345,3 +5345,28 @@ Corrected that exact import ordering on main in commit `c65f347d87b8e2e10b8a61d2
 Developer-reported macOS/Python 3.14 validation is complete for the CU-J.0 focused source/test slice. After pulling `46e84475bf387d227acda7b2459f6c2e98ca87f9`, targeted Ruff reported **All checks passed** for `agent/computer_use/operation_models.py` and `tests/test_computer_use_operation_contract.py`. The immediately preceding developer run on the same functional source/test state reported **58/58 pytest tests passed** across the Operation contract, Operation API and Provider Tool definition suites; targeted compileall and repository-root `git diff --check` completed without diagnostics. The final intervening source change only corrected import ordering, and the final Ruff run validates that correction. Pytest emitted one non-failing AnyIO deprecation warning.
 
 **Disposition:** CU-J.0 source reconciliation, contract correction, focused regression tests and developer-local validation are complete. This PASS is limited to the named Python source/test slice and checks; it does not claim live macOS TCC/ScreenCaptureKit/Provider acceptance, which remains a later CU-J.8/CU-H gate. CU-J.1 may proceed.
+
+
+## 2026-12-09 — CU-J.1 Visual Evidence Lifecycle Integration (SOURCE/TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** Backend one-shot visual capture-attempt claim and per-Operation observation API integration.
+
+**Changed source:**
+- `backend/agent/computer_use/visual_evidence_store.py` — atomic owner-bound capture-attempt claim, bounded count, operation-lifetime expiry, and request/operation cleanup.
+- `backend/api/computer_use_approvals.py` — consumes the claim for every consented capture result before storing any PNG.
+
+**Regression source:**
+- `backend/tests/test_computer_use_visual_evidence_store.py` — one-shot consumption, cleanup/reclaim and validation bounds.
+- `backend/tests/test_computer_use_operation_api.py` — repeated unsuccessful observation attempt is rejected by Backend lifecycle.
+
+**Commits:** source `a488aeeb420c80daf7fb9dd6fefef64e7671cb44`, `48e80bf0297d50ce44a5f139da6bae1dbea9f468`, `33e891ab36f21fa24c8623f32a197d8a68fe7ada`; tests `e114b499ff436cdd3a50a9e6dd0f8825fadfeec2`, `a4a0b287c95b120ebd0619625e46cead4af9e66a`.
+
+**Developer-local validation — NOT RUN in this environment.** Run from `backend/`:
+```bash
+python -m pytest -q tests/test_computer_use_visual_evidence_store.py tests/test_computer_use_operation_api.py
+ruff check agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py tests/test_computer_use_visual_evidence_store.py tests/test_computer_use_operation_api.py
+python -m compileall -q agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py
+git diff --check
+```
+
+**Status:** SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING. No test PASS, compile PASS, Ruff PASS or diff-check PASS is claimed. Live Runner TCC/ScreenCaptureKit and Provider Vision acceptance are not established by these source changes and remain separate runtime gates.
