@@ -121,4 +121,19 @@ void main() {
 
     expect(await result(), isTrue);
   });
+  testWidgets('barrier dismissal returns null and is not confirmation', (
+    tester,
+  ) async {
+    final result = await mountDialog(
+      tester,
+      modelLabel: 'Wan 2.2 TI2V',
+      prompt: 'Dismiss without starting.',
+    );
+
+    await tester.tapAt(const Offset(8, 8));
+    await tester.pumpAndSettle();
+
+    expect(await result(), isNull);
+  });
+
 }
