@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 adapter qualification regression expansion
+
+The adapter regression matrix now attempts Metal and ANE placement at every mapped pipeline stage and verifies fail-closed rejection of malformed, incomplete, reordered and duplicate stage plans before CLI launch. Runtime remains CPU-only. Developer-reported Ruff and 10 adapter unittests passed on the preceding revision; the expanded test suite needs a fresh local rerun. Compileall emitted no reported diagnostics but its exit code was not supplied; root diff-check output/exit code was not included. See the latest VG-02.5 entry in `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-09 — VG-02.5 adapter-side CPU-only qualification guard
 
 The stable-diffusion.cpp video adapter now independently rejects any non-CPU stage plan before launching the managed CLI. A caller-supplied typed plan cannot authorize Metal/ANE while the registered Runtime is CPU-only. Regression coverage includes Metal and ANE at model-load parameter residency and denoising. Source/docs are committed on main; local Ruff, focused adapter unittest, compileall and root diff-check remain pending. No accelerator route or real model/hardware acceptance is claimed. See ADR-124, the Video Generation Runtime and Chat Contract, roadmap and Validation Log.
