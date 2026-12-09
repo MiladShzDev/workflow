@@ -1,3 +1,11 @@
+## 2026-12-09 — VG-02.5 Chat resource profile
+
+The video-generation preflight now includes a request-scoped Resource profile selector. Balanced is the default; Performance uses a lower memory reserve and a longer generation deadline; Quiet requests a larger memory reserve and lowers the local CLI process priority. The selected value is passed unchanged through NativeInferenceService.generateVideo to the strict Backend request contract and is retained with the effective generation profile/asset metadata. The Backend remains authoritative for queue, memory and thermal admission; UI selection does not bypass those checks. Performance does not imply Metal/GPU acceleration.
+
+Local Flutter formatting, focused Widget tests, analyzer and macOS Debug verification are pending.
+
+---
+
 ## 2026-12-09 — VG-02.1 video-generation preflight
 
 When a ready Video Provider is selected in Chat, submitting a prompt opens a compact confirmation dialog before any video request lifecycle starts. It shows the exact selected model label and original prompt. Return to Chat dismisses the dialog without creating a conversation turn, allocating a video request/client, clearing the Composer, or calling the generation API. Confirm and generate continues through the existing local T2V lifecycle. Barrier dismissal is also treated as cancellation. The selected model and prompt are validated before the dialog; the exact selection is retained for the ensuing dispatch.
