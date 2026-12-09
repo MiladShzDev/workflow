@@ -19,7 +19,7 @@ Fixed scheduler typing imports for Ruff UP035, reordered the API scheduler impor
 - Added a bounded macOS thermal-throttle probe. Only explicit CPU/Scheduler limits are constrained; a second sample after three seconds is required before deferring a new request. Unknown telemetry remains unknown.
 - Quiet starts the fixed CLI at lower OS scheduling priority using /usr/bin/nice -n 10. All profiles retain one active process; Performance does not enable GPU/Metal.
 - Chat preflight and NativeInferenceService now pass the selected resource profile to Backend.
-- Known limits: no continuous memory monitoring during active generation, configurable CPU-core reservation, per-stage CPU/GPU placement, Metal/ANE activation or real hardware benchmark is included.
+- Known limits: in-flight host-wide memory monitoring is implemented, but configurable CPU-core reservation, per-stage CPU/GPU placement, Metal/ANE activation and real hardware benchmarks remain out of scope.
 - Source and regression commits are recorded in docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md and docs/history/VALIDATION_LOG.md. Local Backend/Flutter validation is pending; no PASS is claimed.
 
 ---

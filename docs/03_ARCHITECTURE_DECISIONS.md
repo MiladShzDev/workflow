@@ -6,7 +6,7 @@
 
 **Rationale:** An app-scoped scheduler gives every video API request one admission boundary and one cancellation/cleanup owner. Absolute-plus-relative memory reserves, bounded waiters and thermal deferral prevent avoidable resource oversubscription without inventing a GPU execution route.
 
-**Consequences:** Maximum concurrency remains one. Memory thresholds are generic headroom heuristics; memory is rechecked before launch but is not continuously monitored while a CLI process is active. The current CLI contract does not expose a verified CPU-thread reservation or per-stage placement control. Thermal telemetry may remain unknown on unsupported macOS versions. See ADR-124 VG-02.5 amendment and the normative Video Generation Runtime and Chat Contract.
+**Consequences:** Maximum concurrency remains one. Memory thresholds are generic headroom heuristics; memory is checked before launch and monitored during an active CLI run every five seconds; two consecutive valid samples below the profile reserve cancel the request, while a recovered, malformed or unavailable sample resets the pressure counter. The current CLI contract does not expose a verified CPU-thread reservation or per-stage placement control. Thermal telemetry may remain unknown on unsupported macOS versions. See ADR-124 VG-02.5 amendment and the normative Video Generation Runtime and Chat Contract.
 
 **Status:** Partial source implementation committed on main; local Backend/Flutter validation and hardware benchmarks pending. Configurable CPU-core reservation and per-stage CPU/GPU placement remain open.
 

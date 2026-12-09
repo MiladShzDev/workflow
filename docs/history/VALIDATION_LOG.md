@@ -79,7 +79,9 @@ Required Desktop commands from desktop/:
 
 Also run repository-root git diff --check <previous-main-sha>..HEAD. Record actual outputs and exact tested SHA after local execution. Do not treat GitHub Actions as acceptance evidence.
 
-**Known limits:** no continuous memory monitoring while a CLI process is active; no configurable CPU-core reservation or verified per-stage CPU/GPU placement; no Metal/ANE activation; no real M-series benchmark or model-backed generation has been run in this source-edit session.
+**Follow-up regressions:** added async cases where an invalid memory snapshot or an unavailable telemetry sample separates two low-memory observations; neither may trigger cancellation because the samples are not consecutive valid pressure observations.
+
+**Known limits:** the guard monitors host-wide available memory, not process RSS; no configurable CPU-core reservation or verified per-stage CPU/GPU placement; no Metal/ANE activation; no real M-series benchmark or model-backed generation has been run in this source-edit session.
 
 **Status: PARTIAL SOURCE IMPLEMENTATION / LOCAL VALIDATION PENDING. VG-02.5 is not accepted; CPU-core reservation and per-stage CPU/GPU placement remain open.**
 
