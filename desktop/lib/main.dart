@@ -2444,6 +2444,7 @@ class _AgentShellState extends State<AgentShell> {
         cfgScale: configuration['cfg_scale'] as double,
         seed: configuration['seed'] as int,
         negativePrompt: configuration['negative_prompt'] as String,
+        resourceProfile: configuration['resource_profile'] as String,
         client: videoClient,
       );
       if (!mounted || activeRequestId != requestId) return;
