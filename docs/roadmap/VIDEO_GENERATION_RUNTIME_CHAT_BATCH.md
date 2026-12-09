@@ -536,7 +536,7 @@ Source commits: API 7d597723b8ff132214e4b1f0edd267a04c782fea (follow-ups 0a6d74a
 - API regressions cover positive, negative and unknown Metal host probes. Source commits: API `220a2c95da4288a651dd3f7db26f04191bb8da91`, `a32e2b2e7993672773c1b26978320c472181df2d`, `8f300764b1d141d8c32975d347a5146b4a216a2e`; tests `15266d284a068840fc221f5fccca2e9ae8086d05`, `d0f479d69adcfef97fbfa06905f2180731ea34f6`, `2a89484126fd475ebd4233ccd5764d6e96b11075`.
 - **Status: PARTIAL / BLOCKED.** The capability-contract source is committed, but Metal and ANE are not activated. Developer-local Ruff, focused Backend unittests, compileall and repository-root diff-check are pending. Full VG-02 E2E and real model/device qualification remain deferred until all VG-02 packages are implemented.
 
-### VG-02.5 — Resource-aware scheduling and thermal policy
+### VG-02.5 — Resource-aware scheduling and thermal policy (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 - Introduce bounded resource profiles (e.g. Balanced, Performance, Quiet) with documented throughput-versus-system-responsiveness trade-offs.
 - Schedule supported CPU and GPU work with memory-aware concurrency and per-stage placement; avoid oversubscribing unified memory or launching duplicate generations.
 - Add cancellation, deadlines, queue limits, backpressure and safe cleanup for temporary model/output buffers.
