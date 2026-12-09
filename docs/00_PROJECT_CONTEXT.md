@@ -3030,3 +3030,9 @@ The developer reran the focused Backend checks after the previous source update:
 ## 2026-12-09 — VG-02.5 Backend validation checkpoint
 
 Developer-local macOS validation is confirmed for exact source commit `b54dd0b36bc428aba0146fa096998a5e18ee49dc`: focused Backend Ruff passed, 65 focused unittests passed, targeted compileall completed without diagnostics, and repository diff-check completed without diagnostics. The scheduler-only rerun passed 15/15 tests (a subset of the 65). This closes the focused Backend validation gate only; VG-02.5 remains partial while CPU-core reservation, per-stage CPU/GPU placement, macOS Debug/runtime integration, real model-backed generation, output inspection and hardware resource/thermal qualification remain open. Full command details are in `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-09 — VG-02.5 typed stage planner foundation (LOCAL VALIDATION PENDING)
+
+A pure typed video stage planner is committed at `backend/agent/inference/video_resource_planner.py`. It models CPU/Metal/ANE qualification, stage working-memory estimates, host RAM reserve and backend memory budgets; unknown/unqualified accelerators fail closed. The planner is not wired to live stage dispatch because the current Wan adapter remains monolithic and CPU-targeted. Focused tests are committed; local validation and runtime integration remain pending.
+
