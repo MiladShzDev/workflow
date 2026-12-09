@@ -43,9 +43,11 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
             required_free_memory(16 * 1024**3, quiet),
         )
         self.assertEqual(self.scheduler.capabilities()["quiet"]["max_concurrent_generations"], 1)
+        self.assertEqual(self.scheduler.capabilities()["quiet"]["process_priority"], "low")
 
     async def test_executes_with_policy_deadline(self):
-        async def operation(deadline):
+        async def operation(deadline, priority):
+            self.assertEqual(priority, "normal")
             return deadline
 
         result = await self.scheduler.execute(
@@ -84,7 +86,7 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
         result = await self.scheduler.execute(
             request_id="request-unknown-thermal",
             profile=VideoResourceProfile.BALANCED,
-            operation=lambda _: asyncio.sleep(0, result="ok"),
+            operation=lambda *_: asyncio.sleep(0, result="ok"),
         )
         self.assertEqual(result, "ok")
 
@@ -92,7 +94,7 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
         started = asyncio.Event()
         release = asyncio.Event()
 
-        async def operation(_):
+        async def operation(_, __):
             started.set()
             await release.wait()
 
@@ -136,7 +138,7 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(await self.scheduler.execute(
             request_id="cancel-request",
             profile=VideoResourceProfile.BALANCED,
-            operation=lambda _: asyncio.sleep(0, result="reused"),
+            operation=lambda *_: asyncio.sleep(0, result="reused"),
         ), "reused")
 
     async def test_waiting_queue_is_bounded_and_cancelled_waiters_are_removed(self):
@@ -186,7 +188,7 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
             await self.scheduler.execute(
                 request_id="bad-telemetry",
                 profile=VideoResourceProfile.BALANCED,
-                operation=lambda _: asyncio.sleep(0),
+                operation=lambda *_: asyncio.sleep(0),
             )
         self.assertEqual(raised.exception.code, "VIDEO_RESOURCE_TELEMETRY_INVALID")
 
