@@ -200,6 +200,7 @@ async def _cancel_video_task(task: asyncio.Task) -> None:
         # Consume a concurrent task failure while cancellation is in flight.
         logger.debug("Video generation task ended during cancellation.")
 
+
 def _error(status: int, code: str, message: str) -> HTTPException:
     return HTTPException(status_code=status, detail={"code": code, "message": message})
 
