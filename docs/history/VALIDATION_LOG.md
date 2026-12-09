@@ -1,3 +1,15 @@
+## 2026-12-09 — VG-02.5 planner lint and repository diff-check correction (LOCAL RERUN PENDING)
+
+**Developer-reported local evidence:** the focused planner unittest completed with 15/15 tests passing; targeted `compileall` emitted no diagnostics. Ruff failed on SIM117 in `backend/tests/test_video_resource_planner.py`. Repository-root `git diff --check d9be4aa56c99821552f5e414c4744243bb440535..HEAD` reported six trailing-whitespace lines in the CU-J ADR, Session Contract amendment and roadmap metadata. The exact tested HEAD was not included in the supplied terminal output.
+
+**Source corrections committed on main:** combined the nested test context managers into one parenthesized `with` statement and normalized its indentation. Replaced the six Markdown hard-break trailing spaces with explicit backslash hard breaks, preserving rendered line breaks without whitespace violations.
+
+**Correction commits:** `0ce8f0c214343ed8be67d03f7904d56678d16497`, `32ca5cc8d8e6ff2b70141af484493975dcafb01a`, `ce39d3d09488b9a14c7b3d3ad7114558727d3494`, `82c7bb622d1980f518481b2d99f5d9675a57e86c`, `124161d6eac8cda4c80a54a55aaf9ff1c0a85ada`.
+
+**Validation disposition:** developer-local Ruff, unittest, compileall and root diff-check rerun against the corrected main revision are pending. The prior 15-test PASS applies to the pre-correction revision only; no post-correction PASS is claimed.
+
+---
+
 ## 2026-12-09 — VG-02.5 immutable stage-plan boundary validation (SOURCE COMMITTED; LOCAL VALIDATION NOT RUN)
 
 **Scope:** backend/agent/inference/video_resource_planner.py and backend/tests/test_video_resource_planner.py.
