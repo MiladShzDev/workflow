@@ -5151,3 +5151,13 @@ The scheduler now cancels an active generation after two consecutive explicit co
 User-reported local run: Ruff passed, but the combined scheduler/planner unittest run failed in `test_unqualified_accelerators_fall_back_to_declared_cpu` because its fixture supplied `DENOISING` before `TEXT_ENCODING`, contrary to the planner's canonical stage order. The planner's fail-closed ordering check is intentional. Corrected the test fixture to declare `TEXT_ENCODING` before `DENOISING` and adjusted expected CPU thread results to `[3, 7]`. Source commit: `29f2deb57c99468488e4a345b52059af38960dbe`.
 
 **Validation status for the fixture correction: PENDING user rerun.** The previous run had Ruff, compileall and diff-check passing, but the unittest suite failed with one error (`Ran 30 tests`). No overall PASS is claimed until rerun.
+
+## 2026-12-09 — VG-02.5 scheduler and stage planner regression validation (PASS)
+
+Developer-reported local macOS validation after fast-forward pull to `f9e6f8038`:
+
+- Command: `python -m unittest tests.test_video_generation_scheduler tests.test_video_resource_planner` (from `backend/`).
+- Result: **30 tests passed**, `Ran 30 tests in 0.128s`, `OK`.
+- The run exercised scheduler queue/resource/thermal paths and planner stage-order/backend-fallback behavior. Expected warning logs were emitted by tests covering constrained thermal telemetry, memory pressure, unavailable telemetry and queue saturation; the suite completed successfully.
+
+This PASS validates only the reported 30-test focused unittest suite at the pulled source revision. Ruff, compileall and diff-check passed in the developer's preceding run before the fixture-only correction; they were not rerun in the latest output and are not re-attributed to this revision. Full VG-02.5 remains partial: the planner is not wired to live stage dispatch, and Metal/ANE, real model inference, macOS integration and M-series hardware qualification remain unverified.
