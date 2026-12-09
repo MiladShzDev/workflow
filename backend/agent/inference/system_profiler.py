@@ -231,7 +231,7 @@ class SystemProfiler:
         values: dict[str, int] = {}
         for key in ("CPU_Speed_Limit", "Scheduler_Limit"):
             match = re.search(
-                rf"^\\s*{key}:\\s*(\\d+)\\s*$",
+                rf"^\s*{key}:\s*(\d+)\s*$",
                 result.stdout,
                 flags=re.IGNORECASE | re.MULTILINE,
             )
