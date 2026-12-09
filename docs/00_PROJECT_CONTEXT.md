@@ -1,3 +1,9 @@
+## 2026-12-09 — VG-02.3 focused validation PASS
+
+Developer-local validation on `c0bb7076f5567ca0553b688799ecdce4c53baf75` passed: targeted Ruff (`All checks passed!`), 41 focused Backend unittests, targeted compileall and repository-root diff-check. The unittest output contained a non-failing Wan 1-second deadline diagnostic but ended `OK`; this does not prove real model inference. VG-02.3 focused Backend/API validation is PASS. Full VG-02 end-to-end testing and real Wan/device qualification remain deferred until all VG-02 work packages are implemented. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md`.
+
+---
+
 ## 2026-12-09 — VG-02.3 validation-driven correction (LOCAL RERUN PENDING)
 
 Developer validation identified a Ruff BLE001 issue in cancellation cleanup, two non-finite CFG tests that were rejected by the HTTP client's JSON encoder before reaching the API, and contract EOF whitespace. Cancellation now reaps the request-owned task via `asyncio.gather(return_exceptions=True)`; NaN/Infinity are tested directly at the Pydantic boundary; contract EOF whitespace is normalized. Corrective source commits: `904afe4d908f258cc5247847e61eb5800130842b`, `fdee63c4c1f754f5f602330102c60c9fd60ba16e`, `836543512342ec06c62c1ce9641b0f2e77a59c48`. Post-fix local validation is pending; VG-02.3 is not yet marked PASS.
