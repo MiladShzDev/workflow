@@ -3,6 +3,11 @@ import os
 import unittest
 from unittest.mock import AsyncMock, patch
 
+from agent.inference.video_resource_planner import (
+    VideoComputeBackend,
+    VideoPipelineStage,
+    VideoStageRequirement,
+)
 from agent.inference.video_generation_scheduler import (
     POLICIES,
     VideoGenerationAdmissionError,
@@ -446,6 +451,54 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
                 operation=lambda *_: asyncio.sleep(0),
             )
         self.assertEqual(raised.exception.code, "VIDEO_RESOURCE_TELEMETRY_INVALID")
+
+
+    async def test_stage_plan_is_built_after_resource_admission_and_passed_to_operation(self):
+        received = []
+
+        async def operation(_, __, cpu_threads, stage_plan):
+            received.extend(stage_plan)
+            self.assertEqual(cpu_threads, 7)
+            return "planned"
+
+        result = await self.scheduler.execute(
+            request_id="stage-plan-cpu-fallback",
+            profile=VideoResourceProfile.BALANCED,
+            operation=operation,
+            stage_requirements=(
+                VideoStageRequirement(
+                    VideoPipelineStage.DENOISING,
+                    (VideoComputeBackend.METAL, VideoComputeBackend.CPU),
+                    None,
+                    cpu_thread_demand=8,
+                ),
+            ),
+        )
+        self.assertEqual(result, "planned")
+        self.assertEqual(len(received), 1)
+        self.assertEqual(received[0].backend, VideoComputeBackend.CPU)
+        self.assertEqual(
+            received[0].reason_code,
+            "CPU_SELECTED_WITH_SCHEDULER_MEMORY_GUARD",
+        )
+
+    async def test_stage_plan_fails_closed_when_no_backend_is_qualified(self):
+        operation = AsyncMock()
+        with self.assertRaises(VideoGenerationAdmissionError) as raised:
+            await self.scheduler.execute(
+                request_id="stage-plan-no-qualified-backend",
+                profile=VideoResourceProfile.BALANCED,
+                operation=operation,
+                stage_requirements=(
+                    VideoStageRequirement(
+                        VideoPipelineStage.DENOISING,
+                        (VideoComputeBackend.METAL,),
+                        None,
+                    ),
+                ),
+            )
+        self.assertEqual(raised.exception.code, "VIDEO_STAGE_PLAN_UNAVAILABLE")
+        operation.assert_not_awaited()
 
 
 if __name__ == "__main__":
