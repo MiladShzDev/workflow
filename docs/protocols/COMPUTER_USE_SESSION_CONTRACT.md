@@ -2043,7 +2043,7 @@ Implementations MUST extend these components or their existing composition point
 
 ### CU-J.7 Activation and acceptance
 
-All CU-J work is initially planned and unactivated. Existing production Tool/Action allowlists remain unchanged until the corresponding task passes source tests and developer-local validation. Documentation alone never activates a capability.
+At initial ADR-139 acceptance, CU-J work was planned and unactivated. CU-J.1 now has source and regression tests committed, but developer-local validation is pending; its capability remains unactivated. CU-J.2–CU-J.8 remain planned. Existing production Tool/Action allowlists remain unchanged until the corresponding task passes source tests and developer-local validation. Documentation alone never activates a capability.
 
 Acceptance requires, as applicable:
 
