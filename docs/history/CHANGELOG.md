@@ -6355,3 +6355,9 @@ Set the resolution preset `DropdownButtonFormField` to expand within its availab
 - Added strict `MYAGENT_VIDEO_RESERVED_CPU_CORES` configuration (default 1; range 0–64), conservative one-thread fallback for unavailable topology, and a managed Runtime help-probe requirement for `--threads`.
 - Per-stage CPU/GPU placement, Metal activation, real model inference and hardware qualification remain open. Local Backend validation for this source slice is pending.
 - Source commits: `0150a817`, `4a8c3fb0`, `1f0f175c`, `3f4a0088`.
+
+
+## 2026-12-09 — VG-02.5 typed stage resource planner foundation
+
+Added `backend/agent/inference/video_resource_planner.py` and focused regression tests. The pure planner models CPU/Metal/ANE stage preferences, explicit qualification, host RAM reserve and backend memory budgets; unknown/unqualified accelerators fail closed. This does not activate Metal/ANE or connect stage dispatch to the current monolithic CPU Wan adapter. Local Ruff, unittest, compileall and diff-check are pending.
+
