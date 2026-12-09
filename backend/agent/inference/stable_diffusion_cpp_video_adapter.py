@@ -7,10 +7,12 @@ identifiers or downloads are accepted.
 from __future__ import annotations
 
 import asyncio
+import logging
 import os
 import signal
 import stat
 import tempfile
+import time
 from pathlib import Path
 from typing import Any
 
@@ -21,12 +23,34 @@ from agent.inference.runtime_inference_adapters import (
 )
 
 
+logger = logging.getLogger(__name__)
+
+
 class StableDiffusionCppVideoError(RuntimeInferenceError):
     """Stable failure raised by the stable-diffusion.cpp video driver."""
 
 
 def _fail(code: RuntimeInferenceFailureCode) -> StableDiffusionCppVideoError:
     return StableDiffusionCppVideoError(code)
+
+
+async def _drain_bounded(stream: asyncio.StreamReader, limit: int = 64 * 1024) -> bytes:
+    """Drain a child stream without allowing verbose CLI output to grow unbounded."""
+    chunks: list[bytes] = []
+    captured = 0
+    while chunk := await stream.read(8192):
+        if captured < limit:
+            kept = chunk[: limit - captured]
+            chunks.append(kept)
+            captured += len(kept)
+    return b"".join(chunks)
+
+
+_WAN_NEGATIVE_PROMPT = (
+    "overexposed, static, blurry, low detail, subtitles, watermark, "
+    "still image, gray overall, low quality, jpeg artifacts, deformed anatomy, "
+    "extra limbs, fused fingers, distorted face, cluttered background"
+)
 
 
 class StableDiffusionCppVideoAdapter:
@@ -194,30 +218,55 @@ class StableDiffusionCppVideoAdapter:
                     "--flow-shift", "3.0",
                     "--fps", str(request["fps"]),
                     "--seed", str(request["seed"]),
+                    "-n", _WAN_NEGATIVE_PROMPT,
+                    "--auto-fit", "on",
                     "--diffusion-fa",
-                    "--offload-to-cpu",
+                    "-v",
                     "-o", str(output),
                 ]
                 try:
                     process = await asyncio.create_subprocess_exec(
                         *arguments,
                         stdin=asyncio.subprocess.DEVNULL,
-                        stdout=asyncio.subprocess.DEVNULL,
-                        stderr=asyncio.subprocess.DEVNULL,
+                        stdout=asyncio.subprocess.PIPE,
+                        stderr=asyncio.subprocess.PIPE,
                         cwd=temp,
                         env=env,
                         start_new_session=True,
                     )
                 except OSError as exc:
                     raise _fail(RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE) from exc
+                assert process.stdout is not None and process.stderr is not None
+                stream_tasks = (
+                    asyncio.create_task(_drain_bounded(process.stdout)),
+                    asyncio.create_task(_drain_bounded(process.stderr)),
+                )
+                started_at = time.monotonic()
                 try:
                     await asyncio.wait_for(process.wait(), timeout=timeout_seconds)
                 except TimeoutError as exc:
                     await self._stop(process)
+                    await asyncio.gather(*stream_tasks, return_exceptions=True)
+                    logger.warning("Wan video generation exceeded its %ss deadline", timeout_seconds)
                     raise _fail(RuntimeInferenceFailureCode.DEADLINE_EXCEEDED) from exc
                 except asyncio.CancelledError:
                     await self._stop(process)
+                    await asyncio.gather(*stream_tasks, return_exceptions=True)
                     raise
+                stdout_data, stderr_data = await asyncio.gather(*stream_tasks)
+                elapsed = time.monotonic() - started_at
+                diagnostic = (stderr_data + b"\\n" + stdout_data).decode("utf-8", errors="replace")
+                relevant = [
+                    line.strip()[:500] for line in diagnostic.splitlines()
+                    if any(token in line.casefold() for token in (
+                        "backend", "device", "auto-fit", "offload", "vae", "diffusion",
+                        "error", "warning", "step", "alloc", "memory",
+                    ))
+                ][:60]
+                logger.info(
+                    "Wan video CLI finished in %.1fs (exit=%s); runtime diagnostics: %s",
+                    elapsed, process.returncode, " | ".join(relevant)[:12_000] or "no backend detail",
+                )
                 if process.returncode != 0:
                     raise _fail(RuntimeInferenceFailureCode.EXECUTION_FAILED)
                 video = self._read_video(output)
