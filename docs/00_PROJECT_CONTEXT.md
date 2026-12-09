@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 execution-topology API contract validation
+
+The execution-topology capability contract has developer-reported focused macOS validation: API Ruff PASS, 25 API unittests PASS, targeted compileall PASS and repository-root diff-check PASS. This is contract/API validation only; the current runtime remains single-process serial CLI and independent stage execution is not implemented. See ADR-124, the Video Generation Runtime and Chat Contract, VG-02.5 roadmap and Validation Log.
+
 ## 2026-12-09 — VG-02.5 execution topology disclosure
 
 Video-generation capability responses now distinguish per-module CLI placement from independent stage orchestration. The admitted stable-diffusion.cpp path is a single serial CLI process; independent stage processes and durable stage-artifact handoff are not enabled. Local validation of the API contract change is pending. See ADR-124, the Video Generation Runtime and Chat Contract, the VG-02.5 roadmap and Validation Log.
