@@ -1,3 +1,4 @@
+import asyncio
 import os
 import struct
 import sys
@@ -213,6 +214,32 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
             + ")"
         )
         await self._assert_fails("RESPONSE_INVALID", cli)
+
+    async def test_cancellation_terminates_cli_process_and_cleans_temporary_directory(self):
+        marker = self.root / "active-process.txt"
+        cli = self._cli(
+            "import os\n"
+            "from pathlib import Path\n"
+            + "Path(" + repr(str(marker)) + ").write_text("
+            + "f'{os.getpid()}|{os.environ[\"TMPDIR\"]}')\n"
+            + "time.sleep(30)"
+        )
+        task = asyncio.create_task(self._run(cli))
+        for _ in range(200):
+            if marker.exists():
+                break
+            await asyncio.sleep(0.01)
+        self.assertTrue(marker.exists(), "CLI did not publish its process marker")
+        process_id_text, temporary_directory = marker.read_text().split("|", 1)
+        process_id = int(process_id_text)
+
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+
+        self.assertFalse(Path(temporary_directory).exists())
+        with self.assertRaises(ProcessLookupError):
+            os.kill(process_id, 0)
 
     async def test_failures_are_reported_with_stable_codes(self):
         await self._assert_fails("EXECUTION_FAILED", self._cli("sys.exit(1)"))
