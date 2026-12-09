@@ -25,7 +25,12 @@ from agent.inference.runtime_registry import (
     ManagedRuntimeRegistry,
     ManagedRuntimeRegistryError,
 )
-from agent.inference.video_generation_profile import (\n    PROFILE_SCHEMA_VERSION,\n    VideoGenerationProfileError,\n    resolve_video_generation_profile,\n)\nfrom agent.inference.stable_diffusion_cpp_video_adapter import (
+from agent.inference.video_generation_profile import (
+    PROFILE_SCHEMA_VERSION,
+    VideoGenerationProfileError,
+    resolve_video_generation_profile,
+)
+from agent.inference.stable_diffusion_cpp_video_adapter import (
     StableDiffusionCppVideoAdapter,
     StableDiffusionCppVideoError,
 )
