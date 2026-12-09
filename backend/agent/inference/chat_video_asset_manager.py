@@ -58,6 +58,7 @@ class ChatVideoAssetManager:
         height: int,
         fps: int,
         frame_count: int,
+        generation_profile: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         self._validate_video(data, media_type)
         if any(
@@ -99,6 +100,7 @@ class ChatVideoAssetManager:
                 "height": height,
                 "fps": fps,
                 "frame_count": frame_count,
+                "generation_profile": dict(generation_profile or {}),
             }
             self._entries[asset_id] = {
                 "bytes": bytes(data),
