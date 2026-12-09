@@ -94,6 +94,15 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["fps"], 16)
         self.assertTrue(result["bytes"].startswith(b"RIFF"))
 
+    async def test_quiet_profile_runs_cli_with_lower_process_priority(self):
+        cli = self._cli(
+            "import os\\n"
+            "assert os.nice(0) >= 10\\n"
+            "open(sys.argv[sys.argv.index('-o') + 1], 'wb').write(" + repr(_avi()) + ")"
+        )
+        result = await self._run(cli, process_priority="low")
+        self.assertEqual(result["frame_count"], 33)
+
     async def test_rejects_avi_whose_stream_metadata_differs_from_request(self):
         cli = self._cli(
             "open(sys.argv[sys.argv.index('-o') + 1], 'wb').write("
