@@ -94,7 +94,7 @@ class VideoResourcePlannerTests(unittest.TestCase):
             (VideoComputeBackend.ANE,),
             256 * 1024**2,
         )
-        plan = plan_video_stages((stage,), self.resources, ram_reserve_bytes=1)
+        plan = plan_video_stages((stage,), self.resources, ram_reserve_bytes=1)[0]
         self.assertIsNone(plan.backend)
         self.assertEqual(plan.reason_code, "ANE_NOT_IMPLEMENTED")
 
