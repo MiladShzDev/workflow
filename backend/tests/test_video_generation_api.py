@@ -168,6 +168,15 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(body["compute_backends"]["runtime_status"], "inactive")
         self.assertFalse(body["compute_backends"]["metal_qualified"])
         self.assertFalse(body["compute_backends"]["ane_qualified"])
+        self.assertEqual(
+            body["execution_topology"],
+            {
+                "execution_mode": "single_process_serial_cli",
+                "independent_stage_processes_enabled": False,
+                "durable_stage_artifact_handoff_enabled": False,
+                "cancellation_scope": "generation_process_group",
+            },
+        )
 
     def test_compute_backend_policy_does_not_promote_cpu_runtime_to_metal_or_ane(self):
         with patch.object(
