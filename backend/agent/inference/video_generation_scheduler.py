@@ -159,7 +159,8 @@ class VideoGenerationScheduler:
             required = required_free_memory(total_bytes, policy)
             if available_bytes < required:
                 logger.warning(
-                    "Video generation deferred by memory policy profile=%s available_bytes=%s required_bytes=%s",
+                    "Video generation deferred by memory policy "
+                    "profile=%s available_bytes=%s required_bytes=%s",
                     profile.value,
                     available_bytes,
                     required,
@@ -175,7 +176,10 @@ class VideoGenerationScheduler:
             if thermal_pressure not in {"normal", "unknown"}:
                 raise VideoGenerationAdmissionError("VIDEO_THERMAL_TELEMETRY_INVALID")
             if thermal_pressure == "unknown":
-                logger.info("Video thermal telemetry unavailable; admission remains single-process and memory-bounded")
+                logger.info(
+                    "Video thermal telemetry unavailable; admission remains "
+                    "single-process and memory-bounded"
+                )
 
             return await operation(policy.generation_deadline_seconds, policy.process_priority)
         finally:
