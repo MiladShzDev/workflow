@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 adapter regression matrix validated (LOCAL FOCUSED VALIDATION PASS; RUNTIME ACCEPTANCE OPEN)
+
+Developer-reported macOS validation on `0b97fc33b`: focused adapter Ruff, 11 adapter unittests, targeted compileall and repository-root diff-check all passed. The timeout warning is an expected negative-path test. Adapter-side CPU-only enforcement and malformed-plan rejection are now locally validated. This does not close real Wan inference/output inspection, independently scheduled stage processes, Metal/ANE qualification, or M-series thermal/memory benchmarks.
+
 ## 2026-12-09 — VG-02.5 adapter regression matrix expansion (SOURCE COMMITTED; LOCAL RERUN PENDING)
 
 Adapter qualification regressions now cover Metal and ANE attempts at all six stages mapped by the current CLI adapter: model load, text encoding, latent initialization, denoising, frame decode and video encoding. Additional cases verify that malformed/noncanonical stage-plan containers, missing stages, reordered stages and duplicate stages fail before CLI launch. This strengthens the existing CPU-only boundary; it does not enable independent stage processes, Metal, ANE or real model inference. The developer's immediately preceding 10-test/Ruff PASS applies to the prior commit; rerun the expanded focused suite on the new main revision.
