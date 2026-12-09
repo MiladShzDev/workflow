@@ -595,3 +595,11 @@ A follow-up source correction also addressed the two analyzer info findings by g
 ### VG-02.1 focused validation checkpoint — 2026-12-09
 
 Developer-reported macOS Flutter rerun: the preflight widget test selection passed **4 tests**, and targeted `flutter analyze` returned **No issues found**. The earlier Container/SelectableText test finder issue and two analyzer infos have been corrected and these focused gates now pass. Dart format and macOS Debug visual/integration acceptance are still pending; do not mark the entire VG-02.1 acceptance complete until those are recorded.
+
+
+### VG-02.5 stage-resource planner source follow-up — 2026-12-09
+
+Added a typed, fail-closed stage planning module and focused tests. The planner models CPU, Metal and ANE, validates host RAM/thread snapshots, and selects only explicitly qualified backends whose estimated memory fits the host reserve and backend budget. Unknown capability does not enable a device; CPU fallback must be declared by the stage.
+
+This is a planner foundation only. The current Wan adapter is still monolithic and CPU-targeted; per-stage execution dispatch, measured working-set estimates, Metal/ANE runtime qualification and local validation remain open. Do not mark VG-02.5 complete based on this source slice.
+
