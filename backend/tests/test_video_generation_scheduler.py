@@ -69,6 +69,10 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
         balanced_capabilities = self.scheduler.capabilities()["balanced"]
         self.assertEqual(balanced_capabilities["inflight_memory_recheck_interval_seconds"], 5.0)
         self.assertEqual(balanced_capabilities["inflight_memory_pressure_samples"], 2)
+        self.assertEqual(
+            balanced_capabilities["inflight_thermal_recheck_interval_seconds"], 3.0
+        )
+        self.assertEqual(balanced_capabilities["inflight_thermal_pressure_samples"], 2)
         self.assertEqual(balanced_capabilities["cpu_cores_reserved"], 1)
         self.assertEqual(
             balanced_capabilities["cpu_threads_limit_policy"],
@@ -162,6 +166,50 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
             operation=lambda *_: asyncio.sleep(0.02, result="completed"),
         )
         self.assertEqual(result, "completed")
+
+    async def test_sustained_inflight_thermal_pressure_cancels_operation(self):
+        _Profiler.thermal = ["normal", "constrained", "constrained"]
+        cancelled = asyncio.Event()
+        scheduler = VideoGenerationScheduler(
+            profiler=_Profiler,
+            thermal_recheck_delay_seconds=0,
+            thermal_recheck_interval_seconds=0.001,
+            thermal_pressure_samples=2,
+            reserved_cpu_cores=1,
+        )
+
+        async def operation(*_):
+            try:
+                await asyncio.sleep(0.1)
+            except asyncio.CancelledError:
+                cancelled.set()
+                raise
+
+        with self.assertRaises(VideoGenerationAdmissionError) as raised:
+            await scheduler.execute(
+                request_id="inflight-thermal-pressure",
+                profile=VideoResourceProfile.BALANCED,
+                operation=operation,
+            )
+        self.assertEqual(raised.exception.code, "VIDEO_THERMAL_PRESSURE")
+        self.assertTrue(cancelled.is_set())
+
+    async def test_inflight_unknown_thermal_sample_resets_pressure_streak(self):
+        _Profiler.thermal = ["constrained", "unknown", "constrained", "constrained"]
+        scheduler = VideoGenerationScheduler(
+            profiler=_Profiler,
+            thermal_recheck_delay_seconds=0,
+            thermal_recheck_interval_seconds=0.001,
+            thermal_pressure_samples=2,
+            reserved_cpu_cores=1,
+        )
+        with self.assertRaises(VideoGenerationAdmissionError) as raised:
+            await scheduler.execute(
+                request_id="inflight-thermal-gap",
+                profile=VideoResourceProfile.BALANCED,
+                operation=lambda *_: asyncio.sleep(0.1, result="finished"),
+            )
+        self.assertEqual(raised.exception.code, "VIDEO_THERMAL_PRESSURE")
 
     async def test_memory_pressure_fails_before_starting_operation(self):
         _Profiler.memory = (16 * 1024**3, 1 * 1024**3)
