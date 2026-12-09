@@ -1263,6 +1263,23 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
             or consent.get("max_frames") != 1
         ):
             return {"success": False, "status": "visual_capture_consent_scope_mismatch"}
+        elif not visual_evidence_store.claim_capture_attempt(
+            operation_id=operation_id,
+            approval_id=payload.approval_id,
+            request_id=payload.request_id,
+            conversation_id=payload.conversation_id,
+            operation_digest=payload.digest,
+            application_id=application_id,
+            retention_seconds=max(1, min(900, int(operation_remaining_seconds))),
+        ):
+            visual_result.update({
+                "status": "failed",
+                "reason": "visual_capture_attempt_already_consumed",
+            })
+            lifecycle.visual.transition(
+                "failed",
+                metadata={"reason": "visual_capture_attempt_already_consumed"},
+            )
         elif payload.visual_capture_status == "complete":
             if payload.visual_image_base64 is None:
                 return {"success": False, "status": "visual_capture_bytes_missing"}
