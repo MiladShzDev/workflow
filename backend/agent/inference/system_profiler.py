@@ -207,6 +207,43 @@ class SystemProfiler:
         return None
 
     @staticmethod
+    def _thermal_pressure() -> str:
+        """Return constrained only when macOS reports an active scheduler/CPU limit.
+
+        pmset thermal output is optional and version-dependent. Missing or
+        malformed telemetry remains unknown; it is never interpreted as normal.
+        """
+        if sys.platform != "darwin":
+            return "unknown"
+        try:
+            result = subprocess.run(
+                ["/usr/bin/pmset", "-g", "therm"],
+                check=True,
+                capture_output=True,
+                text=True,
+                timeout=1.5,
+                env={"PATH": "/usr/bin:/bin", "LANG": "C", "LC_ALL": "C"},
+            )
+        except (OSError, subprocess.SubprocessError, UnicodeDecodeError):
+            return "unknown"
+        if not isinstance(result.stdout, str) or len(result.stdout) > 16 * 1024:
+            return "unknown"
+        values: dict[str, int] = {}
+        for key in ("CPU_Speed_Limit", "Scheduler_Limit"):
+            match = re.search(
+                rf"^\\s*{key}:\\s*(\\d+)\\s*$",
+                result.stdout,
+                flags=re.IGNORECASE | re.MULTILINE,
+            )
+            if match:
+                values[key] = int(match.group(1))
+        if not values or any(value < 0 or value > 100 for value in values.values()):
+            return "unknown"
+        if any(value < 100 for value in values.values()):
+            return "constrained"
+        return "normal" if len(values) == 2 else "unknown"
+
+    @staticmethod
     def _memory_bytes() -> tuple[int, int]:
         if os.name == "nt":
             return SystemProfiler._windows_memory_bytes()
