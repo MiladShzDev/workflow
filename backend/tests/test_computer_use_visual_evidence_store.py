@@ -63,6 +63,47 @@ class VisualEvidenceStoreTests(unittest.TestCase):
             operation_digest=self.identity["operation_digest"],
         ))
 
+    def test_capture_attempt_is_consumed_even_when_no_image_is_stored(self):
+        claim = {
+            key: self.identity[key]
+            for key in (
+                "operation_id", "approval_id", "request_id", "conversation_id",
+                "operation_digest", "application_id",
+            )
+        }
+        claim["retention_seconds"] = 120
+        self.assertTrue(self.store.claim_capture_attempt(**claim))
+        self.assertFalse(self.store.claim_capture_attempt(**claim))
+
+    def test_capture_attempt_is_released_with_its_request(self):
+        claim = {
+            key: self.identity[key]
+            for key in (
+                "operation_id", "approval_id", "request_id", "conversation_id",
+                "operation_digest", "application_id",
+            )
+        }
+        claim["retention_seconds"] = 120
+        self.assertTrue(self.store.claim_capture_attempt(**claim))
+        self.assertEqual(self.store.clear_request(self.identity["request_id"]), 0)
+        self.assertTrue(self.store.claim_capture_attempt(**claim))
+
+    def test_capture_attempt_rejects_invalid_retention_and_identity(self):
+        claim = {
+            key: self.identity[key]
+            for key in (
+                "operation_id", "approval_id", "request_id", "conversation_id",
+                "operation_digest", "application_id",
+            )
+        }
+        with self.assertRaises(VisualEvidenceValidationError):
+            self.store.claim_capture_attempt(**claim, retention_seconds=0)
+        with self.assertRaises(VisualEvidenceValidationError):
+            self.store.claim_capture_attempt(
+                **{**claim, "operation_digest": "not-a-digest"},
+                retention_seconds=30,
+            )
+
     def test_rejects_duplicate_capture_for_one_shot_operation(self):
         self.store.put(_png(), **self.identity)
         with self.assertRaises(VisualEvidenceValidationError):
