@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 execution topology capability disclosure
+
+Added a strict typed execution-topology object to video capabilities, explicitly reporting the current single-process serial CLI boundary, disabled independent stage processes and durable stage artifact handoff, and generation-process-group cancellation scope. Added an API regression for the exact response. No scheduling behavior or accelerator route changed; local validation is pending.
+
 ## 2026-12-09 — VG-02.5 adapter qualification regression validation
 
 Developer-local validation on `0b97fc33b`: adapter Ruff PASS, 11 focused unittests PASS, targeted compileall PASS and repository-root diff-check PASS. The timeout warning was an expected regression diagnostic. No real model inference or accelerator/hardware qualification is implied. Evidence is recorded in `docs/history/VALIDATION_LOG.md`.
