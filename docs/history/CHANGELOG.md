@@ -6475,3 +6475,6 @@ Developer-local macOS validation is now complete for the focused CU-J.0 Python s
 
 
 - Follow-up hardening: `VisualEvidenceStore.put` requires the exact matching capture-attempt claim and atomically consumes its single upload allowance, preventing direct unclaimed and concurrent duplicate uploads. Source commit: `1791e54d8fbef47e6e0da638a32a4fa69c73f216`; regression commits: `e0f4dc22d279fe0eddf1ef8fd9f7602fff00e4eb`, `0b97fc33b350ac260ae19f93ffcb945b7d8b9b51`. Local validation remains pending.
+
+
+- Hardened visual observation consent validation: exact authenticated Desktop source, Operation/Request/Conversation, approved proposal digest, application, one-shot/one-frame mode and strict retention bounds are required before claim consumption. Added a cross-Operation consent rejection regression. Source commits: c4967494be02cd77591e96aa4d0ed006fc50250b, 8bf330fa59b87e4ae63f4a4f2b3199ce93f13cdc; tests: 0912eda5eecb56f472ef565e8a8d6b7b145ed942, 92027e0190f8eb2e2ebdbbd6b22c5b13c23caf17, 424da28573de9c3af6dbb766b7065a1e13501b99. Local validation pending.
