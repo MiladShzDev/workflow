@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 execution-topology API contract validation
+
+Developer-reported macOS validation passed: Ruff on the video-generation API and its tests, all 25 focused API unittests, targeted compileall, and repository-root diff-check from 8bf330fa5. This validates the capability contract and API regression suite only; independent stage execution, real inference and accelerator qualification remain open.
+
 ## 2026-12-09 — VG-02.5 execution topology capability disclosure
 
 Added a strict typed execution-topology object to video capabilities, explicitly reporting the current single-process serial CLI boundary, disabled independent stage processes and durable stage artifact handoff, and generation-process-group cancellation scope. Added an API regression for the exact response. No scheduling behavior or accelerator route changed; local validation is pending.
