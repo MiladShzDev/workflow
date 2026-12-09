@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 adapter qualification regression validation
+
+Developer-local validation on `0b97fc33b`: adapter Ruff PASS, 11 focused unittests PASS, targeted compileall PASS and repository-root diff-check PASS. The timeout warning was an expected regression diagnostic. No real model inference or accelerator/hardware qualification is implied. Evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-09 — VG-02.5 adapter qualification regression coverage
 
 Expanded stable-diffusion.cpp adapter tests to reject Metal and ANE assignments at every pipeline stage, not only model-load residency and denoising. Added fail-closed regression cases for non-tuple, incomplete, reordered and duplicate stage plans. No runtime behavior or accelerator eligibility changed. Local rerun of the expanded suite is pending.
