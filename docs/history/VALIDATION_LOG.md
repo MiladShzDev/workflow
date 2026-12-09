@@ -4866,3 +4866,16 @@ This closes the focused widget-test and targeted analyzer gates based on develop
 - Reviewed the developer's latest exact diagnostic: imports were already in the requested order; the suggested diff removes one excess blank line between the import block and `_ENGLISH_LAUNCH`.
 - Applied that whitespace-only correction in `backend/agent/computer_use/application_intent.py`; source commit: `22d818377cd8a71368417103be9162660eeede57`.
 - Local focused Ruff rerun is pending. No post-change lint PASS is claimed.
+
+### 2026-12-09 — VG-02.2 developer-local validation: Flutter layout failure and source follow-up
+Developer-reported local commands:
+- Backend `ruff check` over the VG-02.2 inference/API/test scope: passed.
+- Backend focused unittest suite: 30 tests passed.
+- Backend focused `compileall -q`: completed without diagnostics.
+- Desktop `flutter test test/widgets/video_generation_preflight_dialog_test.dart`: failed; five widget tests encountered a 25 px horizontal RenderFlex overflow in the resolution `DropdownButtonFormField` at `video_generation_preflight_dialog.dart:157`. Subsequent deactivated-ancestor Widget Inspector diagnostics were secondary reporting noise after the layout failures.
+- Targeted `flutter analyze`: 96 info-level findings in the supplied output; no error-level diagnostic was shown.
+- Repository-root `git diff --check`: reported no diagnostics.
+
+Source follow-up on main: set `isExpanded: true` on the resolution dropdown so its selected-value row uses the available field width; the widget-test mount helper now asserts that no Flutter exception was captured after layout. Commits: `d6b65d0c4feb853d153758d109e0a3848e822079`, `5ddac99a6fd296b925095767a995af2d1a49ca28`.
+
+Post-fix local Flutter test/analyzer rerun is pending. This record is not a PASS; VG-02.2 remains unaccepted until developer-local rerun and the remaining contract acceptance evidence are recorded.
