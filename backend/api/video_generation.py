@@ -35,6 +35,11 @@ from agent.inference.video_component_sources import (
     VideoComponentSourceError,
     resolve_component_sources,
 )
+from agent.inference.video_resource_planner import (
+    VideoComputeBackend,
+    VideoPipelineStage,
+    VideoStageRequirement,
+)
 from agent.inference.video_generation_profile import (
     PROFILE_SCHEMA_VERSION,
     VideoGenerationProfileError,
@@ -61,6 +66,46 @@ router = APIRouter(
     prefix="/api/v1/video-generation",
     tags=["video-generation"],
     dependencies=[Depends(require_local_desktop_client)],
+)
+
+
+_VIDEO_STAGE_REQUIREMENTS = (
+    VideoStageRequirement(
+        VideoPipelineStage.MODEL_LOAD,
+        (VideoComputeBackend.CPU,),
+        None,
+        cpu_thread_demand=4096,
+    ),
+    VideoStageRequirement(
+        VideoPipelineStage.TEXT_ENCODING,
+        (VideoComputeBackend.METAL, VideoComputeBackend.CPU),
+        None,
+        cpu_thread_demand=4096,
+    ),
+    VideoStageRequirement(
+        VideoPipelineStage.LATENT_INITIALIZATION,
+        (VideoComputeBackend.CPU,),
+        None,
+        cpu_thread_demand=4096,
+    ),
+    VideoStageRequirement(
+        VideoPipelineStage.DENOISING,
+        (VideoComputeBackend.METAL, VideoComputeBackend.CPU),
+        None,
+        cpu_thread_demand=4096,
+    ),
+    VideoStageRequirement(
+        VideoPipelineStage.FRAME_DECODE,
+        (VideoComputeBackend.METAL, VideoComputeBackend.CPU),
+        None,
+        cpu_thread_demand=4096,
+    ),
+    VideoStageRequirement(
+        VideoPipelineStage.VIDEO_ENCODING,
+        (VideoComputeBackend.CPU,),
+        None,
+        cpu_thread_demand=4096,
+    ),
 )
 
 
@@ -691,7 +736,12 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
         scheduler = VideoGenerationScheduler()
         request.app.state.video_generation_scheduler = scheduler
 
-    async def run_generation(deadline_seconds: int, process_priority: str, cpu_threads: int):
+    async def run_generation(
+        deadline_seconds: int,
+        process_priority: str,
+        cpu_threads: int,
+        stage_plan,
+    ):
         return await adapter.generate_video(
             executable=executable,
             diffusion_model=resolved_model,
@@ -702,12 +752,14 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             timeout_seconds=deadline_seconds,
             process_priority=process_priority,
             cpu_threads=cpu_threads,
+            stage_plan=stage_plan,
         )
 
     task = asyncio.create_task(scheduler.execute(
         request_id=payload.request_id,
         profile=VideoResourceProfile(payload.resource_profile),
         operation=run_generation,
+        stage_requirements=_VIDEO_STAGE_REQUIREMENTS,
     ))
     try:
         while not task.done():
