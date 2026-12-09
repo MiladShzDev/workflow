@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 adapter cancellation regression validated
+
+Developer-reported macOS validation passed Ruff, all 12 focused stable-diffusion.cpp video adapter tests, and targeted compileall for the cancellation-cleanup regression. The root diff-check command did not execute because its base commit SHA was mistyped; corrected command is recorded in the Validation Log. No runtime behavior changed.
+
 ## 2026-12-09 — VG-02.5 process cancellation regression
 
 Added a POSIX regression for cancellation of an active stable-diffusion.cpp CLI generation: the test verifies the CLI process exits and its request-scoped temporary directory is cleaned. This tests the existing process-group cancellation contract; no runtime behavior changed. Local validation is pending.
