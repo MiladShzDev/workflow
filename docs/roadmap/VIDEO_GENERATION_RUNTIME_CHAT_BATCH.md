@@ -424,6 +424,15 @@ The builder emits a hashed requirements lock, resolver report, deterministic whe
 Focused tests and target-host execution have not yet been run locally. No PASS or completed wheelhouse is claimed.
 
 
+## 2026-12-09 — VG-02.1 Chat video-generation preflight (SOURCE + WIDGET TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+The selected Video Provider Chat path now presents a request-scoped preflight dialog after validating the selected model/runtime and before creating a conversation turn or invoking video generation. The dialog displays the selected model and the unchanged prompt, and offers explicit return-to-chat/cancel or confirm-and-generate actions. Dismissing/cancelling is treated as no confirmation; the handler returns before conversation creation, request/client allocation, transcript mutation, or the generation API call. The Composer text is cleared only after confirmation when the generation lifecycle begins. Ordinary text/image Chat routing is unchanged.
+
+This is VG-02.1 only: it does not add resolution, duration, FPS, detail, resource profile, capability negotiation or hardware scheduling controls; those remain in VG-02.2–VG-02.5. No request/API contract changed.
+
+Implementation commits: dialog 5e56b48fc9224efc3e4fd91c8ca13ad967af4c5c, Chat dispatch eeafc8d134d48764480d72e2eeae479e2a0d2ab5, Widget tests 04711c1f53c2b06b44121a42b588a08647222556.
+Local Flutter formatting, focused Widget tests, scoped analyzer and macOS Debug visual verification have not been run by the source-editing agent. No validation PASS is claimed. See docs/history/VALIDATION_LOG.md.
+
 # VG-02 — Chat Video Quality Controls and Apple Silicon Resource Optimization
 
 **Status:** BATCH REGISTERED — DESIGN / REPOSITORY REVIEW PENDING; NO IMPLEMENTATION OR VALIDATION CLAIMED  
