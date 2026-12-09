@@ -8,6 +8,7 @@ from agent.inference.video_resource_planner import (
     VideoComputeBackend,
     VideoPipelineStage,
     VideoResourceSnapshot,
+    VideoStagePlan,
     VideoStageRequirement,
     plan_video_stages,
 )
@@ -29,6 +30,59 @@ class VideoResourcePlannerTests(unittest.TestCase):
                 ),
             ),
         )
+
+    def test_stage_plan_rejects_invalid_cpu_thread_contracts(self):
+        invalid_plans = (
+            (VideoComputeBackend.CPU, 0, "cpu_video_stage_requires_threads"),
+            (VideoComputeBackend.METAL, 1, "accelerator_video_stage_cannot_claim_cpu_threads"),
+            (None, 1, "unavailable_video_stage_has_cpu_threads"),
+            (VideoComputeBackend.CPU, True, "invalid_video_stage_plan_cpu_threads"),
+        )
+        for backend, cpu_threads, reason in invalid_plans:
+            with self.subTest(backend=backend, cpu_threads=cpu_threads):
+                with self.assertRaisesRegex(ValueError, reason):
+                    VideoStagePlan(
+                        VideoPipelineStage.DENOISING,
+                        backend,
+                        cpu_threads,
+                        1024,
+                        "TEST_PLAN",
+                    )
+
+    def test_stage_plan_rejects_invalid_identity_memory_and_reason(self):
+        invalid_values = (
+            {"stage": "denoising"},
+            {"backend": "cpu"},
+            {"estimated_working_memory_bytes": True},
+            {"estimated_working_memory_bytes": -1},
+            {"reason_code": ""},
+            {"reason_code": " INVALID"},
+        )
+        for override in invalid_values:
+            values = {
+                "stage": VideoPipelineStage.DENOISING,
+                "backend": VideoComputeBackend.CPU,
+                "cpu_threads": 1,
+                "estimated_working_memory_bytes": 1024,
+                "reason_code": "TEST_PLAN",
+            }
+            values.update(override)
+            with self.subTest(override=override), self.assertRaises((TypeError, ValueError)):
+                VideoStagePlan(**values)
+
+    def test_stage_plan_accepts_unavailable_and_accelerator_contracts(self):
+        unavailable = VideoStagePlan(
+            VideoPipelineStage.DENOISING, None, 0, None, "NO_QUALIFIED_BACKEND"
+        )
+        accelerator = VideoStagePlan(
+            VideoPipelineStage.DENOISING,
+            VideoComputeBackend.METAL,
+            0,
+            1024,
+            "QUALIFIED_BACKEND_SELECTED",
+        )
+        self.assertIsNone(unavailable.backend)
+        self.assertIs(accelerator.backend, VideoComputeBackend.METAL)
 
     def test_unqualified_accelerators_fall_back_to_declared_cpu(self):
         stages = (
