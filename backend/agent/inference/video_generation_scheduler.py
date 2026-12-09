@@ -141,6 +141,7 @@ class VideoGenerationScheduler:
     ) -> None:
         """Abort an active generation only after repeated, valid low-headroom samples."""
         consecutive_pressure_samples = 0
+        telemetry_unavailable_logged = False
         while True:
             await asyncio.sleep(self._memory_recheck_interval_seconds)
             try:
@@ -149,16 +150,24 @@ class VideoGenerationScheduler:
                 )
             except (OSError, RuntimeError, TypeError, ValueError) as exc:
                 consecutive_pressure_samples = 0
-                logger.warning(
-                    "Video generation in-flight memory telemetry unavailable (%s)",
-                    type(exc).__name__,
-                )
+                if not telemetry_unavailable_logged:
+                    logger.warning(
+                        "Video generation in-flight memory telemetry unavailable (%s)",
+                        type(exc).__name__,
+                    )
+                    telemetry_unavailable_logged = True
                 continue
 
             if not self._valid_memory_snapshot(total_bytes, available_bytes):
                 consecutive_pressure_samples = 0
-                logger.warning("Video generation in-flight memory telemetry invalid")
+                if not telemetry_unavailable_logged:
+                    logger.warning("Video generation in-flight memory telemetry invalid")
+                    telemetry_unavailable_logged = True
                 continue
+
+            if telemetry_unavailable_logged:
+                logger.info("Video generation in-flight memory telemetry recovered")
+                telemetry_unavailable_logged = False
 
             required = required_free_memory(total_bytes, policy)
             if available_bytes < required:
