@@ -1,3 +1,12 @@
+## 2026-12-08 — Wan video runtime placement and generation diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Replaced the unconditional CPU parameter-offload flag with explicit stable-diffusion.cpp auto-fit, allowing its default GPU-first runtime selection and memory-aware parameter placement to operate. This does not guarantee GPU execution: the installed binary may expose CPU only.
+- Added a bounded `--list-devices` probe before generation and records the available device list in Backend logs. Generation now enables verbose CLI diagnostics, drains stdout/stderr without unbounded capture, records elapsed time and selected backend/device/allocator-related lines, and no longer discards all CLI output.
+- Added the Wan TI2V negative prompt, including the upstream Chinese negative prompt terms for gray/low-quality/still output, and removed the forced legacy diffusion flash-attention switch so the CLI can use its automatic attention policy.
+- These changes improve device selection and observability but do not yet prove a GPU was selected or that the gray-frame defect is resolved. Backend restart, local Ruff/unittest/compileall, actual selected-device log inspection, and visual output acceptance remain pending.
+
+---
+
 ## 2026-12-08 — Automatic installed-application catalog and Settings cleanup
 
 - Added a bounded, local-only macOS installed-app scanner over standard application roots. It reads bundle identity/display-name metadata only and maintains an exact process-memory index.
