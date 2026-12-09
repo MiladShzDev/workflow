@@ -1,3 +1,9 @@
+## 2026-12-09 — VG-02.5 explicit execution-topology capability contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+`GET /api/v1/video-generation/capabilities` now publishes a typed `execution_topology` object. The current admitted driver is explicitly `single_process_serial_cli`; `independent_stage_processes_enabled` and `durable_stage_artifact_handoff_enabled` are false, and cancellation scope is the generation process group. This makes the distinction between per-module CLI placement and independently scheduled stage processes machine-readable. It does not add process isolation, stage artifact persistence, concurrency, or accelerator execution. Focused API regression coverage asserts the exact contract; developer-local Ruff, focused API tests, compileall and root diff-check are pending.
+
+---
+
 ## 2026-12-09 — VG-02.5 adapter-side backend qualification boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The stable-diffusion.cpp adapter independently enforces the active Runtime's CPU-only qualification. It rejects caller-supplied Metal or ANE stage plans with `TASK_UNSUPPORTED` before launching the CLI, including accelerator assignments for model parameter residency. The scheduler's current CPU-only capability snapshot remains the primary planner input; adapter-side enforcement is a second fail-closed boundary and prevents direct or future alternate callers from bypassing Runtime qualification. Enabling Metal later requires trusted Runtime/build/model qualification to be supplied to the adapter, not merely a planner enum or device listing.
