@@ -1,7 +1,6 @@
 import struct
 import unittest
 import zlib
-from datetime import timedelta
 from unittest.mock import patch
 
 from agent.computer_use.visual_evidence_store import (
@@ -155,9 +154,11 @@ class VisualEvidenceStoreTests(unittest.TestCase):
             {"x": 10.0, "y": 20.0, "width": float("nan"), "height": 600.0},
             {"x": 10.0, "y": 20.0, "width": 800.0, "height": 600.0, "extra": 1.0},
         ):
-            with self.subTest(frame=frame):
-                with self.assertRaises(VisualEvidenceValidationError):
-                    self.store.put(_png(), **{**self.identity, "window_frame": frame})
+            with (
+                self.subTest(frame=frame),
+                self.assertRaises(VisualEvidenceValidationError),
+            ):
+                self.store.put(_png(), **{**self.identity, "window_frame": frame})
 
     def test_rejects_invalid_retention_and_byte_limits(self):
         self._claim_attempt()
