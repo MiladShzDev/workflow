@@ -3021,3 +3021,8 @@ The developer reran the focused Backend checks after the previous source update:
 
 ### Validation maintenance — 2026-12-09
 - Updated `application_intent.py` import grouping to follow Ruff's displayed diff, separating `collections.abc.Iterable` from the preceding imports. Local lint confirmation remains pending.
+
+
+## 2026-12-09 — VG-02.5 Backend validation checkpoint
+
+Developer-local macOS validation is confirmed for exact source commit `b54dd0b36bc428aba0146fa096998a5e18ee49dc`: focused Backend Ruff passed, 65 focused unittests passed, targeted compileall completed without diagnostics, and repository diff-check completed without diagnostics. The scheduler-only rerun passed 15/15 tests (a subset of the 65). This closes the focused Backend validation gate only; VG-02.5 remains partial while CPU-core reservation, per-stage CPU/GPU placement, macOS Debug/runtime integration, real model-backed generation, output inspection and hardware resource/thermal qualification remain open. Full command details are in `docs/history/VALIDATION_LOG.md`.

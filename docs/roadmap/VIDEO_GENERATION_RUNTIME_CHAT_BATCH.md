@@ -542,13 +542,15 @@ Source commits: API 7d597723b8ff132214e4b1f0edd267a04c782fea (follow-ups 0a6d74a
 - API regressions cover positive, negative and unknown Metal host probes. Source commits: API `220a2c95da4288a651dd3f7db26f04191bb8da91`, `a32e2b2e7993672773c1b26978320c472181df2d`, `8f300764b1d141d8c32975d347a5146b4a216a2e`; tests `15266d284a068840fc221f5fccca2e9ae8086d05`, `d0f479d69adcfef97fbfa06905f2180731ea34f6`, `2a89484126fd475ebd4233ccd5764d6e96b11075`.
 - **Status: PARTIAL / BLOCKED.** The capability-contract source is committed, but Metal and ANE are not activated. Developer-local Ruff, focused Backend unittests, compileall and repository-root diff-check are pending. Full VG-02 E2E and real model/device qualification remain deferred until all VG-02 packages are implemented.
 
-### VG-02.5 — Resource-aware scheduling and thermal policy (PARTIAL SOURCE IMPLEMENTATION; LOCAL VALIDATION PENDING; PLACEMENT OPEN)
+### VG-02.5 — Resource-aware scheduling and thermal policy (PARTIAL SOURCE IMPLEMENTATION; BACKEND LOCAL VALIDATION PASS ON `b54dd0b36bc428aba0146fa096998a5e18ee49dc`; PLACEMENT AND HARDWARE ACCEPTANCE OPEN)
 - Introduce bounded resource profiles (e.g. Balanced, Performance, Quiet) with documented throughput-versus-system-responsiveness trade-offs.
 - Schedule supported CPU and GPU work with memory-aware concurrency and per-stage placement; avoid oversubscribing unified memory or launching duplicate generations.
 - Add cancellation, deadlines, queue limits, backpressure and safe cleanup for temporary model/output buffers.
 - Use available OS/runtime telemetry to reduce concurrency or pause/defer work under memory pressure or sustained thermal constraints; do not promise direct thermal control where macOS exposes no supported API.
 - Keep the machine responsive by reserving configurable CPU capacity and applying conservative GPU/memory budgets. Performance mode may consume more power/thermal headroom and must be explicit.
 - Treat ANE as a separate feasibility spike: verify Core ML model/operator coverage, conversion fidelity, memory transfer overhead and measurable benefit. Do not route Wan GGUF inference to ANE unless a supported implementation and benchmark prove it.
+- Developer-local Backend validation on exact commit `b54dd0b36bc428aba0146fa096998a5e18ee49dc`: Ruff passed, 65 focused unittests passed, targeted compileall completed, and repository diff-check completed without diagnostics. The scheduler-only rerun also passed 15/15 tests (included within the 65). See `docs/history/VALIDATION_LOG.md` for commands and scope.
+- Remaining acceptance is not waived: configurable CPU-core reservation, per-stage CPU/GPU placement, macOS Debug/runtime integration, real model-backed generation, output inspection and M-series thermal/resource benchmarks remain open.
 
 ### VG-02.6 — Output quality and observability acceptance
 - Decode and inspect generated frames; validate dimensions, frame count, timestamps, color/variance and non-empty visual content rather than checking only the AVI signature.

@@ -5041,3 +5041,20 @@ Developer-reported local commands:
 Source follow-up on main: set `isExpanded: true` on the resolution dropdown so its selected-value row uses the available field width; the widget-test mount helper now asserts that no Flutter exception was captured after layout. Commits: `d6b65d0c4feb853d153758d109e0a3848e822079`, `5ddac99a6fd296b925095767a995af2d1a49ca28`.
 
 Post-fix local Flutter test/analyzer rerun is pending. This record is not a PASS; VG-02.2 remains unaccepted until developer-local rerun and the remaining contract acceptance evidence are recorded.
+
+
+## 2026-12-09 — VG-02.5 developer-local Backend validation (PASS; placement and hardware acceptance open)
+
+**Exact validated commit:** `b54dd0b36bc428aba0146fa096998a5e18ee49dc` (developer-reported `git rev-parse HEAD`; matches the then-current `origin/main` / local `main` HEAD).
+
+**Developer-reported macOS commands and results:**
+- Ruff over `agent/inference/video_generation_scheduler.py`, `agent/inference/system_profiler.py`, `agent/inference/stable_diffusion_cpp_video_adapter.py`, `api/video_generation.py`, and the four corresponding focused test modules: **All checks passed**.
+- Focused unittest modules (`test_video_generation_scheduler`, `test_system_profiler`, `test_stable_diffusion_cpp_video_adapter`, `test_video_generation_api`): **65 tests passed** in 6.184s.
+- Targeted `compileall -q` over the same implementation/API/test scope: completed without diagnostics.
+- Repository-root `git diff --check e0fa201c01f4944c8d7ed3dfb5cd4a892ae58dcd..HEAD`: completed without diagnostics.
+- Additional scheduler-only Ruff passed; scheduler unittest suite: **15 tests passed** in 0.108s; scheduler `compileall -q` completed without diagnostics. The 15 scheduler tests are a subset of the 65-test run, not additional unique tests.
+- Both telemetry-gap regressions passed: invalid in-flight sample and unavailable in-flight sample each reset the consecutive-pressure sequence.
+
+**Working-tree note:** at the time the SHA was captured, the developer reported numerous modified/untracked runtime data, request, artifact, session and model-related paths. These were not included in the tested commit and were not cleaned, staged or modified as part of this validation record.
+
+**Scope and remaining gates:** Backend focused validation is PASS for the exact commit above. This does not constitute full VG-02.5 acceptance. Configurable CPU-core reservation and per-stage CPU/GPU placement remain open; Desktop/macOS Debug integration, real Wan/model-backed generation, output-quality inspection, and M-series thermal/resource benchmarking remain unverified. Keep VG-02.5 PARTIAL until the roadmap acceptance criteria are met.
