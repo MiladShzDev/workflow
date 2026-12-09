@@ -1,3 +1,12 @@
+## 2026-12-09 — VG-02.5 scheduler-integrated stage placement
+
+- Connected the typed video stage planner to scheduler admission after the request acquires the single execution slot and passes the current host-memory check.
+- Passed the immutable plan into the stable-diffusion.cpp adapter and translated pipeline stages to the `te`, `diffusion` and `vae` module assignments; model parameter residency is separately controlled through `--params-backend`.
+- Added strict CLI activation-probe requirements for `--backend` and `--params-backend`; added regression coverage for CPU-only planning, missing accelerator estimates, stage-plan handoff and missing CLI placement options.
+- Explicit parameter placement disables CLI auto-fit; the adapter now intentionally omits `--auto-fit`.
+- The current route remains one serial CPU-targeted CLI process. Metal/ANE and independent stage scheduling are not enabled. Local validation pending.
+
+---
 ## 2026-12-09 — VG-02.5 in-flight memory guard
 
 - Added bounded in-flight host-memory monitoring to the single-process video scheduler: five-second samples, cancellation after two consecutive valid samples below the selected profile reserve, and counter reset after recovery.
