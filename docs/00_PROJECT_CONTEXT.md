@@ -1,3 +1,8 @@
+## 2026-12-09 — VG-02.5 stage planner connected to adapter (LOCAL VALIDATION PENDING)
+
+The typed stage planner is now wired through scheduler admission into the stable-diffusion.cpp adapter. The scheduler plans after queue admission and a fresh host-memory sample; the adapter translates the plan into explicit `te`, `diffusion` and `vae` module assignments, with model parameter residency expressed separately. Current Runtime qualification remains CPU-only, so all assignments are CPU. Missing CPU stage working-set estimates rely on the scheduler's existing host-memory reserve/monitor; non-CPU placement requires an explicit qualified capability and measured stage estimate. The exact CLI install/startup probe now requires `--backend` and `--params-backend`. This is module-level placement inside one serial process, not independent stage scheduling. Metal remains unqualified, ANE remains unimplemented, and upscale remains unavailable. Local validation is pending.
+
+---
 ## 2026-12-09 — VG-02.5 CPU thread-budget source checkpoint (LOCAL VALIDATION PENDING)
 
 A configurable soft CPU thread budget is now wired through the Backend scheduler and managed stable-diffusion.cpp adapter. `MYAGENT_VIDEO_RESERVED_CPU_CORES` defaults to `1`; physical-core count is obtained from the bounded macOS `sysctl` probe and the CLI receives `--threads max(1, physical_cores - reserved_cores)`. The install/startup probe requires the CLI's `--threads` option. This is not hard CPU affinity. Per-stage CPU/GPU placement remains open; the current managed Runtime is still CPU-targeted. Local validation is pending. See the VG-02.5 protocol, ADR-124, roadmap and Validation Log.
