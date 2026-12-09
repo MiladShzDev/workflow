@@ -105,10 +105,7 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
             VideoPipelineStage.VIDEO_ENCODING,
         )
         for backend in (VideoComputeBackend.METAL, VideoComputeBackend.ANE):
-            for target_stage in (
-                VideoPipelineStage.MODEL_LOAD,
-                VideoPipelineStage.DENOISING,
-            ):
+            for target_stage in stages:
                 with self.subTest(backend=backend, stage=target_stage):
                     stage_plan = tuple(
                         VideoStagePlan(
@@ -125,6 +122,33 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
                         cli,
                         stage_plan=stage_plan,
                     )
+
+    async def test_rejects_noncanonical_stage_plans_before_cli_execution(self):
+        cli = self._cli("raise SystemExit('must not execute')")
+        canonical = tuple(
+            VideoStagePlan(stage, VideoComputeBackend.CPU, 512, None, "TEST_CPU")
+            for stage in (
+                VideoPipelineStage.MODEL_LOAD,
+                VideoPipelineStage.TEXT_ENCODING,
+                VideoPipelineStage.LATENT_INITIALIZATION,
+                VideoPipelineStage.DENOISING,
+                VideoPipelineStage.FRAME_DECODE,
+                VideoPipelineStage.VIDEO_ENCODING,
+            )
+        )
+        invalid_plans = (
+            list(canonical),
+            canonical[:-1],
+            (canonical[1], canonical[0], *canonical[2:]),
+            (*canonical, canonical[-1]),
+        )
+        for stage_plan in invalid_plans:
+            with self.subTest(stage_plan=stage_plan):
+                await self._assert_fails(
+                    "RESPONSE_INVALID",
+                    cli,
+                    stage_plan=stage_plan,
+                )
 
     async def test_returns_generated_avi_with_measured_stream_metadata(self):
         cli = self._cli(
