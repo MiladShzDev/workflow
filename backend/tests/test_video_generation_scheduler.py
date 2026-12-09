@@ -1,5 +1,6 @@
 import asyncio
 import unittest
+from unittest.mock import AsyncMock
 
 from agent.inference.video_generation_scheduler import (
     POLICIES,
@@ -56,7 +57,7 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_memory_pressure_fails_before_starting_operation(self):
         _Profiler.memory = (16 * 1024**3, 1 * 1024**3)
-        operation = unittest.mock.AsyncMock()
+        operation = AsyncMock()
         with self.assertRaises(VideoGenerationAdmissionError) as raised:
             await self.scheduler.execute(
                 request_id="request-memory",
