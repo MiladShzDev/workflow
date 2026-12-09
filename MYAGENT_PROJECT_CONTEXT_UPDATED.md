@@ -1,3 +1,9 @@
+## 2026-12-09 — VG-02.5 adapter-side CPU-only qualification guard
+
+The stable-diffusion.cpp video adapter now independently rejects any non-CPU stage plan before launching the managed CLI. A caller-supplied typed plan cannot authorize Metal/ANE while the registered Runtime is CPU-only. Regression coverage includes Metal and ANE at model-load parameter residency and denoising. Source/docs are committed on main; local Ruff, focused adapter unittest, compileall and root diff-check remain pending. No accelerator route or real model/hardware acceptance is claimed. See ADR-124, the Video Generation Runtime and Chat Contract, roadmap and Validation Log.
+
+---
+
 ## 2026-12-09 — CU-J.0 repository diff-check PASS
 
 The developer pulled the latest `main` (`Already up to date`) and reran `git diff --check d9be4aa56c99821552f5e414c4744243bb440535..HEAD`; it emitted no diagnostics and `echo $?` returned `0`. The documentation whitespace correction is verified locally. This closes only the diff-check item; it does not change the separate source/runtime/hardware acceptance status. See `docs/history/VALIDATION_LOG.md`.
