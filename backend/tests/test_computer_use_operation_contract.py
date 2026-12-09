@@ -66,6 +66,12 @@ class ComputerUseOperationContractTests(unittest.TestCase):
         self.assertEqual(envelope["scope"]["workspace_root_id"], "trusted-workspace")
         self.assertEqual(envelope["provider_binding"], {"provider_id": "provider-local", "model_id": "model.gguf"})
 
+    def test_operation_rejects_multiple_application_targets_even_with_exact_action_plan(self):
+        value = proposal()
+        value["scope"]["application_targets"].append("com.example.other")
+        with self.assertRaisesRegex(OperationValidationError, "exactly one application"):
+            build(value)
+
     def test_path_traversal_absolute_and_backslash_paths_are_rejected(self):
         for path in ("../escape.py", "/tmp/escape.py", "src/../escape.py", "src\\escape.py"):
             with self.subTest(path=path):
