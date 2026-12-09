@@ -2354,12 +2354,26 @@ class _AgentShellState extends State<AgentShell> {
     final modelLabel = (selected['display_name']?.toString().trim().isNotEmpty ?? false)
         ? selected['display_name'].toString().trim()
         : selected['model_id']?.toString() ?? 'Wan video model';
+    Map<String, dynamic> capabilities;
+    try {
+      capabilities = await NativeInferenceService.getVideoGenerationCapabilities();
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Could not load local video-generation capabilities. Check the Backend.'),
+        ),
+      );
+      return;
+    }
+    if (!mounted) return;
     final configuration = await showDialog<Map<String, dynamic>>(
       context: context,
       barrierDismissible: true,
       builder: (dialogContext) => VideoGenerationPreflightDialog(
         modelLabel: modelLabel,
         prompt: prompt,
+        capabilities: capabilities,
       ),
     );
     if (!mounted || configuration == null) return;
