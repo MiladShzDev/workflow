@@ -983,7 +983,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
                     return_code=0,
                     stdout=(
                         b"--diffusion-model --vae --t5xxl "
-                        b"--video-frames --cfg-scale --threads"
+                        b"--video-frames --cfg-scale --threads --backend --params-backend"
                     ),
                     stderr=b"",
                 ),
@@ -1029,7 +1029,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
         review, asset, download_result = self._stable_diffusion_cpp_release_fixture()
         successful_probe = SimpleNamespace(
             return_code=0,
-            stdout=b"--diffusion-model --vae --t5xxl --video-frames --cfg-scale --threads",
+            stdout=b"--diffusion-model --vae --t5xxl --video-frames --cfg-scale --threads --backend --params-backend",
             stderr=b"",
         )
         with (
@@ -1085,7 +1085,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
                 "run",
                 return_value=SimpleNamespace(
                     return_code=0,
-                    stdout=b"--diffusion-model --vae --t5xxl --video-frames --cfg-scale --threads",
+                    stdout=b"--diffusion-model --vae --t5xxl --video-frames --cfg-scale --threads --backend --params-backend",
                     stderr=b"",
                 ),
             ),
@@ -1139,7 +1139,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
                 "run",
                 return_value=SimpleNamespace(
                     return_code=0,
-                    stdout=b"--diffusion-model --vae --t5xxl --video-frames --cfg-scale --threads",
+                    stdout=b"--diffusion-model --vae --t5xxl --video-frames --cfg-scale --threads --backend --params-backend",
                     stderr=b"",
                 ),
             ) as probe,
