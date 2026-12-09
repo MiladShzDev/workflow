@@ -86,7 +86,7 @@ void main() {
     expect(profile['resolution_preset'], '480p');
     expect(profile['aspect_ratio'], '9:16');
     expect(profile['fps'], 16);
-    expect(profile['duration_seconds'], 33 / 16);
+    expect(profile['duration_frames'], 33);
     expect(profile['detail_preset'], 'standard');
     expect(profile['cfg_scale'], 6.0);
     expect(profile['seed'], 42);
