@@ -96,8 +96,8 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_quiet_profile_runs_cli_with_lower_process_priority(self):
         cli = self._cli(
-            "import os\\n"
-            "assert os.nice(0) >= 10\\n"
+            "import os\n"
+            "assert os.nice(0) >= 10\n"
             "open(sys.argv[sys.argv.index('-o') + 1], 'wb').write(" + repr(_avi()) + ")"
         )
         result = await self._run(cli, process_priority="low")
