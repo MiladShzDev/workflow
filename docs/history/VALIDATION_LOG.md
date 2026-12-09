@@ -6,7 +6,7 @@ Added regressions for physical-core probe parsing/failure, configured reserve bo
 
 **Source commits:** `0150a81781693d9415593e55064fc607b501f089`, `4a8c3fb08c45bf8a470c719740f6d638ac922009`, `1f0f175c102b339220289eaddddadaebe20e6b9e`, `3f4a00882821607f3b0f05bb9b43c9c46461c73d`, `6522fc755a637982f56fa17ccf2d54c8d536a358`.
 
-**Validation status:** NOT RUN in this source-edit session. No PASS is claimed.
+**Developer-local validation report (base SHA `eb6572c17c8af0ce6cd74a0f9246773ed2c6ed2e`):** Ruff found one `SIM117` style issue in the invalid-reserved-CPU test; the focused unittest run executed 113 tests with 2 errors because two successful startup-reconciliation probe fixtures omitted the newly required `--threads` option; targeted `compileall` completed successfully; `git diff --check` reported an extra blank line at EOF in this log. The two successful probe fixtures and the Ruff style issue have been corrected in follow-up commits; the intentionally negative probe fixture still omits `--threads` to preserve fail-closed coverage. Full validation remains pending on the updated HEAD; no PASS is claimed.
 
 **Required local commands** (from `backend/`):
 - `ruff check agent/inference/video_generation_scheduler.py agent/inference/system_profiler.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/runtime_manifest_v2_installer.py api/video_generation.py tests/test_video_generation_scheduler.py tests/test_system_profiler.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_runtime_manifest_v2_installer.py tests/test_video_generation_api.py`
@@ -5079,5 +5079,3 @@ Post-fix local Flutter test/analyzer rerun is pending. This record is not a PASS
 **Working-tree note:** at the time the SHA was captured, the developer reported numerous modified/untracked runtime data, request, artifact, session and model-related paths. These were not included in the tested commit and were not cleaned, staged or modified as part of this validation record.
 
 **Scope and remaining gates:** Backend focused validation is PASS for the exact commit above. This does not constitute full VG-02.5 acceptance. Configurable CPU-core reservation and per-stage CPU/GPU placement remain open; Desktop/macOS Debug integration, real Wan/model-backed generation, output-quality inspection, and M-series thermal/resource benchmarking remain unverified. Keep VG-02.5 PARTIAL until the roadmap acceptance criteria are met.
-
-
