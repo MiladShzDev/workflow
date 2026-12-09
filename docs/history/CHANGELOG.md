@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 process cancellation regression
+
+Added a POSIX regression for cancellation of an active stable-diffusion.cpp CLI generation: the test verifies the CLI process exits and its request-scoped temporary directory is cleaned. This tests the existing process-group cancellation contract; no runtime behavior changed. Local validation is pending.
+
 ## 2026-12-09 — VG-02.5 execution-topology API contract validation
 
 Developer-reported macOS validation passed: Ruff on the video-generation API and its tests, all 25 focused API unittests, targeted compileall, and repository-root diff-check from 8bf330fa5. This validates the capability contract and API regression suite only; independent stage execution, real inference and accelerator qualification remain open.
