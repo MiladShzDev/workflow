@@ -314,7 +314,9 @@ class VideoGenerationScheduler:
                 "process_priority": policy.process_priority,
                 "description": policy.description,
                 "max_concurrent_generations": 1,
-                "inflight_memory_recheck_interval_seconds": _DEFAULT_MEMORY_RECHECK_INTERVAL_SECONDS,
+                "inflight_memory_recheck_interval_seconds": (
+                    _DEFAULT_MEMORY_RECHECK_INTERVAL_SECONDS
+                ),
                 "inflight_memory_pressure_samples": _DEFAULT_MEMORY_PRESSURE_SAMPLES,
             }
             for profile, policy in POLICIES.items()
