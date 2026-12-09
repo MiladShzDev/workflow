@@ -1,3 +1,13 @@
+## 2026-12-09 — CU-J Computer Use Visual Grounding and Input Orchestration (ARCHITECTURE REGISTERED)
+
+ADR-139 and the CU-J amendment to the canonical Computer Use Session Contract register the next additive Computer Use capability expansion. Repository comparison confirmed reusable AX observation, ScreenCaptureKit one-shot capture, VisualEvidenceStore, evidence projection, target resolution, durable Operation approval/execution and native input foundations. The production Provider proposal and Action catalogue remain launch/focus-only; candidate interaction descriptors are not production authority. No logical multi-pointer scheduler or general native input action surface is currently established.
+
+The registered plan is **CU-J.0–CU-J.8**: source/contract freeze; visual evidence integration; hybrid perception/local OCR; semantic-visual grounding; reviewed mouse/keyboard catalogue; native input completion; logical pointer registry/scheduler; multi-step Session integration; reliability/security/macOS acceptance.
+
+**No source implementation or local validation is claimed for CU-J.** See `docs/03_ARCHITECTURE_DECISIONS.md` (ADR-139), `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md` (normative CU-J amendment), `docs/computer-use/COMPUTER_USE_ARCHITECTURE.md` and `docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md`.
+
+---
+
 ## 2026-12-09 — VG-02.5 stage planner connected to adapter (LOCAL VALIDATION PENDING)
 
 The typed stage planner is now wired through scheduler admission into the stable-diffusion.cpp adapter. The scheduler plans after queue admission and thermal admission, then takes a second fresh host-memory sample immediately before planning; the adapter translates the plan into explicit `te`, `diffusion` and `vae` module assignments, with model parameter residency expressed separately. Current Runtime qualification remains CPU-only, so all assignments are CPU. Missing CPU stage working-set estimates rely on the scheduler's existing host-memory reserve/monitor; non-CPU placement requires an explicit qualified capability and measured stage estimate. The exact CLI install/startup probe now requires `--backend` and `--params-backend`. This is module-level placement inside one serial process, not independent stage scheduling. Metal remains unqualified, ANE remains unimplemented, and upscale remains unavailable. Local validation is pending.
