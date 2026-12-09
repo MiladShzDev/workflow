@@ -1,3 +1,9 @@
+## 2026-12-09 — VG-02.2 resolution dropdown layout follow-up (LOCAL REVALIDATION PENDING)
+
+Developer-local validation reported Backend Ruff, 30 focused Python tests and compileall passing, but five Flutter widget tests failed on a 25 px horizontal overflow in the resolution preset dropdown. Main now sets that dropdown to expand within the available width and asserts no captured layout exception during test mounting. Source/test commits: d6b65d0c4feb853d153758d109e0a3848e822079, 5ddac99a6fd296b925095767a995af2d1a49ca28. Post-fix Flutter test and analyzer reruns remain pending; VG-02.2 is not accepted. See docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-09 — VG-02.2 video quality profile implementation
 
 VG-02.2 source is implemented directly on main: Chat preflight profile controls; schema-v1 request; exact frame-count duration validation; deterministic resolution/aspect/native alignment; per-aspect capability endpoint consumed by Desktop preflight; native-only fail-closed post-processing; and profile metadata retained with the transient AVI asset. 144p downscale and 2K/4K upscale are not available. Local Backend/Flutter validation and macOS Debug acceptance are pending; no PASS is claimed. Formatting was intentionally omitted per maintainer instruction. See the roadmap and Validation Log.
