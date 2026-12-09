@@ -5283,3 +5283,20 @@ Developer-reported local macOS validation after fast-forward pull to `f9e6f8038`
 - The run exercised scheduler queue/resource/thermal paths and planner stage-order/backend-fallback behavior. Expected warning logs were emitted by tests covering constrained thermal telemetry, memory pressure, unavailable telemetry and queue saturation; the suite completed successfully.
 
 This PASS validates only the reported 30-test focused unittest suite at the pulled source revision. Ruff, compileall and diff-check passed in the developer's preceding run before the fixture-only correction; they were not rerun in the latest output and are not re-attributed to this revision. Full VG-02.5 remains partial: the planner is not wired to live stage dispatch, and Metal/ANE, real model inference, macOS integration and M-series hardware qualification remain unverified.
+
+
+## 2026-12-09 — CU-J.0 developer-local validation report and Ruff corrections
+
+The developer fast-forwarded `origin/main` to `ffb32ee458bb2d393d48f64471481fe4d9c3382e` and reported the following local macOS/Python 3.14 results for the CU-J.0 focused selection:
+
+- `python -m pytest tests/test_computer_use_operation_contract.py tests/test_computer_use_operation_api.py tests/test_computer_use_provider_tool_definitions.py`: **58 passed** in 1.87s.
+- `python -m compileall -q agent/computer_use/operation_models.py`: completed without diagnostics.
+- `git diff --check`: completed without diagnostics.
+- Initial targeted Ruff run reported four findings: UP035 (import `Mapping` from `collections.abc`), UP037 (unquoted return annotation), I001 (test import formatting), and SIM117 (combine nested test contexts). The Ruff run therefore did not pass.
+- Pytest emitted one non-failing AnyIO `PytestRemovedIn10Warning`.
+
+The four Ruff findings were corrected on `main` without changing the Operation contract, schema version, digest format or test assertions:
+- Source: `e8925d49f52968874d5a277985e0ce3a6448a975`.
+- Test: `f2d00b5205585681be3aad16ac4a9b4390e3120b`.
+
+**Post-correction validation is PENDING.** The 58-test, compileall and diff-check evidence above predates the two Ruff correction commits and must not be attributed to their resulting HEAD. Rerun targeted Ruff, the same three pytest files, compileall and repository-root `git diff --check` after pulling the latest `main`. CU-J.0 focused validation is not yet fully closed; live macOS/TCC/ScreenCaptureKit acceptance remains a separate later gate.
