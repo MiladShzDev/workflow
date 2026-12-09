@@ -21,6 +21,8 @@ class _Profiler:
 
     @classmethod
     def _thermal_pressure(cls):
+        if isinstance(cls.thermal, list):
+            return cls.thermal.pop(0)
         return cls.thermal
 
 
@@ -28,7 +30,7 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         _Profiler.memory = (16 * 1024**3, 12 * 1024**3)
         _Profiler.thermal = "normal"
-        self.scheduler = VideoGenerationScheduler(profiler=_Profiler)
+        self.scheduler = VideoGenerationScheduler(profiler=_Profiler, thermal_recheck_delay_seconds=0)
 
     async def test_profiles_have_bounded_and_distinct_memory_policies(self):
         balanced = POLICIES[VideoResourceProfile.BALANCED]
@@ -80,6 +82,15 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
             )
         self.assertEqual(raised.exception.code, "VIDEO_THERMAL_PRESSURE")
         operation.assert_not_awaited()
+
+    async def test_transient_thermal_signal_is_rechecked_before_deferral(self):
+        _Profiler.thermal = ["constrained", "normal"]
+        result = await self.scheduler.execute(
+            request_id="transient-thermal",
+            profile=VideoResourceProfile.BALANCED,
+            operation=lambda *_: asyncio.sleep(0, result="started"),
+        )
+        self.assertEqual(result, "started")
 
     async def test_unknown_thermal_state_does_not_claim_thermal_safety(self):
         _Profiler.thermal = "unknown"
