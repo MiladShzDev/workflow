@@ -165,6 +165,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(body["post_processing"], {"resize": False, "upscale": False})
         self.assertEqual(body["compute_backends"]["actual_device_selection"], "unverified")
         self.assertFalse(body["compute_backends"]["runtime_active"])
+        self.assertEqual(body["compute_backends"]["runtime_status"], "inactive")
         self.assertFalse(body["compute_backends"]["metal_qualified"])
         self.assertFalse(body["compute_backends"]["ane_qualified"])
 
@@ -257,6 +258,16 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             self.assertTrue(cleaned.is_set())
 
         asyncio.run(exercise())
+
+    def test_capabilities_distinguish_unavailable_runtime_registry(self):
+        with patch.object(
+            video_generation.ManagedRuntimeRegistry, "list",
+            side_effect=video_generation.ManagedRuntimeRegistryError("registry_unavailable"),
+        ):
+            response = self.client.get("/api/v1/video-generation/capabilities")
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()["compute_backends"]["runtime_active"])
+        self.assertEqual(response.json()["compute_backends"]["runtime_status"], "unavailable")
 
     def test_generation_rejects_unknown_profile_version(self):
         response = self.client.post("/api/v1/video-generation/generate", json={
