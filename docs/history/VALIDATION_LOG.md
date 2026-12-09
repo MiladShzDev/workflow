@@ -5092,3 +5092,18 @@ Added typed stage/backend/resource planning source and five focused regression t
 
 This checkpoint is source-only. It does not validate live adapter stage dispatch, Metal/ANE execution, real model inference or full VG-02.5 acceptance.
 
+
+## 2026-12-09 — VG-02.5 stage planner source revision c3ba48ea (LOCAL VALIDATION PENDING)
+
+Source/test revision: `c3ba48ea19aa06784b7d2ad8348e8e66e7f086eb` (planner and regression test files; subsequent commits only document this checkpoint). The new pure planner is not wired to live adapter stage dispatch. Developer-local validation is required:
+
+From `backend/`:
+- `ruff check agent/inference/video_resource_planner.py tests/test_video_resource_planner.py`
+- `python -m unittest tests.test_video_resource_planner`
+- `python -m compileall -q agent/inference/video_resource_planner.py tests/test_video_resource_planner.py`
+
+From repository root:
+- `git diff --check 71a051925b12943170c4d6c568042076c4d304da..HEAD`
+
+Record the exact local HEAD and unedited command outputs after running. No test PASS is claimed in this entry.
+
