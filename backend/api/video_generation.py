@@ -455,9 +455,17 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             negative_prompt=payload.negative_prompt,
         )
     except VideoGenerationProfileError as exc:
-        raise _error(422, "INVALID_VIDEO_GENERATION_PROFILE", "The video generation profile is invalid or unsupported.") from exc
+        raise _error(
+            422,
+            "INVALID_VIDEO_GENERATION_PROFILE",
+            "The video generation profile is invalid or unsupported.",
+        ) from exc
     if not profile["supported"]:
-        raise _error(422, "VIDEO_PROFILE_REQUIRES_UNAVAILABLE_POSTPROCESSING", "The selected output resolution requires a resize/upscale stage that is not available in this Runtime.")
+        raise _error(
+            422,
+            "VIDEO_PROFILE_REQUIRES_UNAVAILABLE_POSTPROCESSING",
+            "The selected output resolution requires a resize/upscale stage that is not available in this Runtime.",
+        )
     provider = next((
         item for item in _store(_storage()).list()
         if item["provider_id"] == payload.provider_id
