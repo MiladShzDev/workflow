@@ -163,7 +163,8 @@ def resolve_video_generation_profile(
         "steps": DETAIL_STEPS[detail_preset],
         "cfg_scale": float(cfg_scale),
         "seed": seed,
-        "negative_prompt": negative_prompt.strip(),\n        "negative_prompt_source": "user" if negative_prompt.strip() else "adapter_default",
+        "negative_prompt": negative_prompt.strip(),
+        "negative_prompt_source": "user" if negative_prompt.strip() else "adapter_default",
         "supported": native_supported,
         "unsupported_reason": None if native_supported else "native_dimensions_exceed_runtime_bounds",
     }
