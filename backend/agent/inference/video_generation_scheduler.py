@@ -32,6 +32,7 @@ class VideoResourcePolicy:
     max_queued_requests: int
     queue_timeout_seconds: int
     generation_deadline_seconds: int
+    process_priority: str
     description: str
 
 
@@ -42,6 +43,7 @@ POLICIES: dict[VideoResourceProfile, VideoResourcePolicy] = {
         max_queued_requests=2,
         queue_timeout_seconds=60,
         generation_deadline_seconds=4 * 60 * 60,
+        process_priority="normal",
         description="Balanced memory headroom and bounded waiting.",
     ),
     VideoResourceProfile.PERFORMANCE: VideoResourcePolicy(
@@ -50,6 +52,7 @@ POLICIES: dict[VideoResourceProfile, VideoResourcePolicy] = {
         max_queued_requests=1,
         queue_timeout_seconds=30,
         generation_deadline_seconds=6 * 60 * 60,
+        process_priority="normal",
         description="Lower memory reserve and a longer generation deadline.",
     ),
     VideoResourceProfile.QUIET: VideoResourcePolicy(
@@ -58,6 +61,7 @@ POLICIES: dict[VideoResourceProfile, VideoResourcePolicy] = {
         max_queued_requests=1,
         queue_timeout_seconds=90,
         generation_deadline_seconds=3 * 60 * 60,
+        process_priority="low",
         description="Conservative memory headroom and a shorter execution window.",
     ),
 }
@@ -92,7 +96,7 @@ class VideoGenerationScheduler:
         *,
         request_id: str,
         profile: VideoResourceProfile,
-        operation: Callable[[int], Awaitable[T]],
+        operation: Callable[[int, str], Awaitable[T]],
     ) -> T:
         if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 128:
             raise VideoGenerationAdmissionError("INVALID_REQUEST_ID")
@@ -158,7 +162,7 @@ class VideoGenerationScheduler:
             if thermal_pressure == "unknown":
                 logger.info("Video thermal telemetry unavailable; admission remains single-process and memory-bounded")
 
-            return await operation(policy.generation_deadline_seconds)
+            return await operation(policy.generation_deadline_seconds, policy.process_priority)
         finally:
             async with self._lock:
                 self._queued.discard(request_id)
@@ -175,6 +179,7 @@ class VideoGenerationScheduler:
                 "max_queued_requests": policy.max_queued_requests,
                 "queue_timeout_seconds": policy.queue_timeout_seconds,
                 "generation_deadline_seconds": policy.generation_deadline_seconds,
+                "process_priority": policy.process_priority,
                 "description": policy.description,
                 "max_concurrent_generations": 1,
             }
