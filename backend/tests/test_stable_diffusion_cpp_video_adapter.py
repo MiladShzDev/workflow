@@ -36,7 +36,7 @@ def _avi(
         list_chunk(b"strl", chunk(b"strh", stream_header)),
     )
     frame_count = frames if movi_frames is None else movi_frames
-    frame_chunks = tuple(chunk(b"00dc", b"\\x00") for _ in range(frame_count))
+    frame_chunks = tuple(chunk(b"00dc", b"x") for _ in range(frame_count))
     body = b"AVI " + headers + list_chunk(b"movi", *frame_chunks)
     return b"RIFF" + struct.pack("<I", len(body)) + body
 
