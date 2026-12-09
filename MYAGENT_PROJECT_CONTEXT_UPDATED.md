@@ -1,6 +1,6 @@
 ## 2026-12-09 — VG-02.2 video quality profile implementation
 
-VG-02.2 source is implemented directly on main: Chat preflight profile controls; schema-v1 request; exact frame-count duration validation; deterministic resolution/aspect/native alignment; per-aspect capability endpoint; native-only fail-closed post-processing; and profile metadata retained with the transient AVI asset. 144p downscale and 2K/4K upscale are not available. Local Backend/Flutter validation and macOS Debug acceptance are pending; no PASS is claimed. Formatting was intentionally omitted per maintainer instruction. See the roadmap and Validation Log.
+VG-02.2 source is implemented directly on main: Chat preflight profile controls; schema-v1 request; exact frame-count duration validation; deterministic resolution/aspect/native alignment; per-aspect capability endpoint consumed by Desktop preflight; native-only fail-closed post-processing; and profile metadata retained with the transient AVI asset. 144p downscale and 2K/4K upscale are not available. Local Backend/Flutter validation and macOS Debug acceptance are pending; no PASS is claimed. Formatting was intentionally omitted per maintainer instruction. See the roadmap and Validation Log.
 
 ---
 
