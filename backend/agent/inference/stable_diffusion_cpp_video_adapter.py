@@ -16,6 +16,7 @@ import time
 from pathlib import Path
 from typing import Any
 
+from agent.inference.avi_video_inspector import AviVideoInspectionError, inspect_avi_video
 from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceError,
     RuntimeInferenceFailureCode,
@@ -159,7 +160,7 @@ class StableDiffusionCppVideoAdapter:
                 continue
         await process.wait()
 
-    def _read_video(self, output: Path) -> bytes:
+    def _read_video(self, output: Path, request: dict[str, Any]) -> tuple[bytes, dict[str, int]]:
         invalid = RuntimeInferenceFailureCode.RESPONSE_INVALID
         try:
             info = output.lstat()
@@ -171,9 +172,18 @@ class StableDiffusionCppVideoAdapter:
             data = output.read_bytes()
         except OSError as exc:
             raise _fail(invalid) from exc
-        if data[:4] != b"RIFF" or data[8:12] != b"AVI ":
+        try:
+            metadata = inspect_avi_video(data)
+        except AviVideoInspectionError as exc:
+            raise _fail(invalid) from exc
+        if (
+            metadata["width"] != request["width"]
+            or metadata["height"] != request["height"]
+            or metadata["frame_count"] != request["num_frames"]
+            or metadata["fps_numerator"] != request["fps"] * metadata["fps_denominator"]
+        ):
             raise _fail(invalid)
-        return data
+        return data, metadata
 
     async def _log_available_devices(self, executable: Path) -> None:
         """Record the exact compute devices exposed by this managed CLI."""
@@ -332,14 +342,14 @@ class StableDiffusionCppVideoAdapter:
                 )
                 if process.returncode != 0:
                     raise _fail(RuntimeInferenceFailureCode.EXECUTION_FAILED)
-                video = self._read_video(output)
+                video, actual = self._read_video(output, request)
                 return {
                     "media_type": "video/x-msvideo",
                     "extension": ".avi",
-                    "width": request["width"],
-                    "height": request["height"],
-                    "duration_seconds": request["num_frames"] / request["fps"],
-                    "fps": request["fps"],
-                    "frame_count": request["num_frames"],
+                    "width": actual["width"],
+                    "height": actual["height"],
+                    "duration_seconds": actual["duration_numerator"] / actual["duration_denominator"],
+                    "fps": actual["fps_numerator"] // actual["fps_denominator"],
+                    "frame_count": actual["frame_count"],
                     "bytes": video,
                 }
