@@ -1,3 +1,18 @@
+## 2026-12-09 — VG-02.5 integrated stage-planner local validation (FAIL; source correction committed; rerun pending)
+
+**Validated revision:** `2e49927261bde4bb089b4db725ed2b1ff8a4555d` (developer-reported macOS run after fast-forward pull).
+
+**Observed evidence:**
+- `git pull --ff-only origin main`: PASS; fast-forward from `f9e6f8038` to `2e4992726`.
+- Targeted Ruff: FAIL with F401 for unused `required_free_memory` and F821 because `require_local_desktop_client` was referenced by the router but not imported.
+- Focused unittest: module import failed with `NameError: require_local_desktop_client is not defined`; the suite did not execute.
+- The supplied output contains no compileall diagnostics and no diff-check diagnostics. These are recorded as **no diagnostics observed**, not as a complete passing validation gate because command exit statuses were not independently supplied.
+- Corrective source commit: `7bda739113b5f070da46b86ed9d49fb8eccef578` adds the established local-client authentication dependency import and removes the unused scheduler import. Local rerun is pending.
+
+**Required rerun:** repeat the same targeted Ruff, five-module unittest, compileall and root diff-check commands against the updated `main`. No PASS is claimed for the integrated stage-planner batch until that rerun succeeds.
+
+---
+
 ## 2026-12-09 — VG-02.5 scheduler-integrated CPU module stage placement (LOCAL VALIDATION PENDING)
 
 **Scope:** Connect the typed planner to the live scheduler/API/adapter path, explicitly assign current CPU modules, and require the exact managed CLI's backend-assignment option surface.
