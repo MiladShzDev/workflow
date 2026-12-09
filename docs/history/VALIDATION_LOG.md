@@ -5106,3 +5106,19 @@ From repository root:
 - `git diff --check 71a051925b12943170c4d6c568042076c4d304da..HEAD`
 
 Record the exact local HEAD and unedited command outputs after running. No test PASS is claimed in this entry.
+
+
+## 2026-12-09 — VG-02.5 stage planner developer validation (FAIL; source corrections committed; rerun pending)
+
+Developer-reported validation of the stage planner:
+- Ruff: **FAIL**, three TRY004 findings where invalid enum/bool types raised ValueError instead of TypeError.
+- python -m unittest tests.test_video_resource_planner: **FAIL**, 5 tests ran and one errored. The unknown-backend test accessed .backend on the planner's tuple return instead of selecting its single plan.
+- Targeted compileall -q: completed without diagnostics.
+- Repository-root git diff --check 71a051925b12943170c4d6c568042076c4d304da..HEAD: **FAIL**, six documentation files had an extra blank line at EOF.
+
+Corrections committed on main:
+- Planner now raises TypeError for the three invalid-type cases flagged by Ruff.
+- The unknown-backend test indexes the one-item tuple returned by plan_video_stages.
+- Removed the extra EOF blank line from the six reported documentation files.
+
+The reported compileall result is for the pre-correction source. Ruff, the focused unittest, compileall and repository-root git diff --check must be rerun after pulling the corrected HEAD. No post-correction PASS is claimed.
