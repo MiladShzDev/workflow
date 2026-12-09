@@ -1,3 +1,14 @@
+
+
+## 2026-12-09 — CU-J.0 source reconciliation and contract freeze
+
+- Distinguished the ADR-080 Task-level Provider Tool path from the existing per-Operation Chat/Approval API. Provider Tools remain AX-only observation plus one-action launch/focus proposal; the per-Operation API already owns one-shot ScreenCaptureKit/TCC capture, VisualEvidenceStore, consented API Vision processing and Action admission/execution.
+- Reconciled ADR-073 text-only default with ADR-080 Decision 7's narrow, separately consented visual path; WebView and implicit media transfer remain prohibited.
+- Mapped existing AX, capture, evidence, target resolution, native input, Action catalogue, composition and regression-test owners. No active general local OCR or Logical Pointer/Input Scheduler was found.
+- Corrected Operation proposal validation to reject more than one application target even with an explicit action plan, matching ADR-080. Added regression test. Source commit a5eb5d13e19136d0f246aa59bbda968c2503fbc3; test commit cb26ee1959e55639e8b875708ee4db5e83e949f2.
+- Added the detailed CU-J.0 reconciliation report. No production Tool/Action allowlist was expanded. Local pytest/Ruff/compile validation is pending; no PASS is claimed.
+
+---
 ## 2026-12-09 — VG-02.5 planner lint and Markdown whitespace corrections
 
 Combined the planner regression test's nested context managers to satisfy Ruff SIM117. Replaced CU-J metadata hard-break trailing spaces with explicit Markdown hard-break escapes in the ADR, Session Contract and roadmap. Source/documentation corrections are committed on main; developer-local rerun is pending. See `docs/history/VALIDATION_LOG.md`.
