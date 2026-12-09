@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 repository diff-check rerun PASS
+
+Developer-reported root `git diff --check 9a127fb60f16e0c8d114c7f351d3589a26e69603..HEAD` completed without diagnostics. This closes the previously pending whitespace-check item for the cancellation-regression validation; exact local HEAD was not supplied. No runtime behavior changed. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-09 — CU-J.1 Ruff correction
 
 - Corrected the reported import-order, UTC alias, Mapping import, exception-boundary lint, invalid Session exception type, nested condition, ISO-8601 UTC parsing, and test cleanup findings.
