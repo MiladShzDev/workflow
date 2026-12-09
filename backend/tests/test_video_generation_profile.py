@@ -20,7 +20,7 @@ class VideoGenerationProfileTests(unittest.TestCase):
         self.assertEqual(profile["post_processing"]["required"], False)
 
     def test_native_resolution_mapping_covers_supported_presets(self):
-        for preset in ("144p", "320p", "480p", "540p", "720p"):
+        for preset in ("320p", "480p", "540p", "720p"):
             with self.subTest(preset=preset):
                 profile = resolve_video_generation_profile(
                     resolution_preset=preset, aspect_ratio="16:9"
@@ -30,6 +30,16 @@ class VideoGenerationProfileTests(unittest.TestCase):
                 self.assertEqual(profile["native_height"] % 32, 0)
                 self.assertLessEqual(profile["native_width"], 1280)
                 self.assertLessEqual(profile["native_height"], 1280)
+
+    def test_144p_requires_a_validated_downscale_stage(self):
+        profile = resolve_video_generation_profile(
+            resolution_preset="144p", aspect_ratio="16:9"
+        )
+        self.assertFalse(profile["supported"])
+        self.assertEqual(profile["pipeline"], "requires_downscale")
+        self.assertEqual(profile["unsupported_reason"], "downscale_not_available")
+        self.assertEqual((profile["requested_width"], profile["requested_height"]), (256, 144))
+        self.assertEqual((profile["native_width"], profile["native_height"]), (256, 160))
 
     def test_high_resolution_requires_explicit_upscale_capability(self):
         for preset in ("1080p", "2k", "4k"):
