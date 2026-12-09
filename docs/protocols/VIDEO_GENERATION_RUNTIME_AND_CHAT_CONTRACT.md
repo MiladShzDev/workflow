@@ -379,3 +379,7 @@ This planner does not activate accelerators or imply that the current Wan stable
 ### VG-02.5 stage-plan validation update — 2026-12-09 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The typed stage planner rejects empty plans, duplicate stages and stage sequences that do not follow the canonical pipeline order. Optional stages can be omitted. Invalid resource-snapshot types fail with `TypeError` before resource fields are accessed. This validates plan structure only; it does not dispatch stages or qualify CPU/Metal/ANE execution. The Wan adapter remains CPU-only and monolithic.
+
+### VG-02.5 active-generation thermal monitoring — 2026-12-09 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+During generation, a separate thermal monitor samples the fixed macOS thermal probe every 3 seconds by default. Two consecutive explicit `constrained` readings cancel the request with `VIDEO_THERMAL_PRESSURE`; cancellation is propagated to the adapter's existing child-process cleanup path. `normal` resets the streak. Unknown, malformed or unavailable samples reset the streak and do not independently cancel. The capability response publishes `inflight_thermal_recheck_interval_seconds` and `inflight_thermal_pressure_samples`. This is a cancellation/defer policy, not direct control of clocks, fans or temperature.
