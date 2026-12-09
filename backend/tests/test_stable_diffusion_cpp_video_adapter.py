@@ -9,6 +9,11 @@ from agent.inference.stable_diffusion_cpp_video_adapter import (
     StableDiffusionCppVideoAdapter,
     StableDiffusionCppVideoError,
 )
+from agent.inference.video_resource_planner import (
+    VideoComputeBackend,
+    VideoPipelineStage,
+    VideoStagePlan,
+)
 
 
 def _avi(
@@ -69,6 +74,17 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
             "vae": self.vae,
             "text_encoder": self.encoder,
             "prompt": "a lovely cat",
+            "stage_plan": tuple(
+                VideoStagePlan(stage, VideoComputeBackend.CPU, 512, None, "TEST_CPU")
+                for stage in (
+                    VideoPipelineStage.MODEL_LOAD,
+                    VideoPipelineStage.TEXT_ENCODING,
+                    VideoPipelineStage.LATENT_INITIALIZATION,
+                    VideoPipelineStage.DENOISING,
+                    VideoPipelineStage.FRAME_DECODE,
+                    VideoPipelineStage.VIDEO_ENCODING,
+                )
+            ),
             **overrides,
         }
         return await self.adapter.generate_video(**arguments)
