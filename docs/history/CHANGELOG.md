@@ -6272,3 +6272,6 @@ Developer-reported rerun after the prompt finder and analyzer corrections: prefl
 
 ### 2026-12-09
 - Corrected the final Ruff `I001` import-order finding in `backend/agent/computer_use/application_intent.py`; formatting-only, with no runtime behavior change.
+
+### 2026-12-09
+- Adjusted the `application_intent.py` import block to match Ruff's explicit suggested grouping; formatting-only.
