@@ -277,7 +277,9 @@ class _VideoGenerationPreflightDialogState
               ),
               const SizedBox(height: 8),
               const Text(
-                'Native output only. Capability از Backend محلی خوانده می‌شود؛ 144p به downscale نیاز دارد و تا زمان وجود stage معتبر غیرفعال است. ابعاد واقعی خروجی با alignment مدل در metadata ثبت می‌شود.',
+                '''Native output only. Capability از Backend محلی خوانده می‌شود؛
+144p به downscale نیاز دارد و تا زمان وجود stage معتبر غیرفعال است.
+ابعاد واقعی خروجی با alignment مدل در metadata ثبت می‌شود.''',
               ),
               if (_validationError != null) ...[
                 const SizedBox(height: 8),
