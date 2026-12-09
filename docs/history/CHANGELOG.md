@@ -6257,3 +6257,6 @@ The developer reran the focused Backend checks after the previous source update:
 ## 2026-12-09 — VG-02.1 preflight test finder correction
 
 Corrected the prompt-preview widget test to find the nested `SelectableText` inside the keyed `Container`, rather than casting the keyed wrapper itself. Source/test commit: `038809565f8fb1f528d4c7d2bdfdb9bf7216c725`. Developer's initial focused Flutter run had 3 tests pass and 1 fail; targeted analyzer reported two info-level diagnostics. Test rerun and local acceptance remain pending.
+### VG-02.1 analyzer follow-up
+
+Added an explicit mounted guard after asynchronous conversation creation and replaced the optional video asset map conditional with a null-aware map entry. Source commit: `756f986ec525693554d4980ba1c1a165cf4710a1`. Local analyzer and widget-test reruns remain pending.
