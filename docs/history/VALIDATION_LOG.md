@@ -5306,3 +5306,14 @@ The four Ruff findings were corrected on `main` without changing the Operation c
 - Test: `f2d00b5205585681be3aad16ac4a9b4390e3120b`.
 
 **Post-correction validation is PENDING.** The 58-test, compileall and diff-check evidence above predates the two Ruff correction commits and must not be attributed to their resulting HEAD. Rerun targeted Ruff, the same three pytest files, compileall and repository-root `git diff --check` after pulling the latest `main`. CU-J.0 focused validation is not yet fully closed; live macOS/TCC/ScreenCaptureKit acceptance remains a separate later gate.
+
+
+## 2026-12-09 — CU-J.0 developer-local rerun and final Ruff import correction
+
+After fast-forwarding to `896deb03fbf6cb15d321f563c78df3c98f9db2bf`, the developer reported:
+- Focused pytest selection (Operation contract, Operation API, Provider Tool definitions): **58 passed** in 1.79s.
+- Targeted `compileall -q agent/computer_use/operation_models.py`: completed without diagnostics.
+- Repository-root `git diff --check`: completed without diagnostics.
+- Ruff still reported one `I001` import-order finding in `operation_models.py`: `collections.abc.Mapping` needed to precede `dataclasses.dataclass`.
+
+Corrected that exact import ordering on main in commit `c65f347d87b8e2e10b8a61d2b5d9777d29872951`. The 58-test, compileall and diff-check evidence is from the immediately preceding developer run and is not a post-correction validation of this final lint-only commit. **Final targeted Ruff rerun is pending.** The focused tests remain green at the developer-reported pre-correction revision; do not close the complete CU-J.0 local validation gate until Ruff passes on the corrected HEAD.
