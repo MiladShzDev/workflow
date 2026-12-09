@@ -499,6 +499,8 @@ Optimize local generation for throughput while keeping resource use, memory pres
 
 Source commits: API 7d597723b8ff132214e4b1f0edd267a04c782fea (follow-ups 0a6d74a0d8e971de0ee6c461c14ef5aaa7ea93a, 07af5db8052365c4e096d3c3553fe438c9a673e1, b5af6d11cf88a0ba0fca1f65e9d1d3c8101de412); regression tests ae39c3c628e6307890211b95e33a853e51a40e0c, a38a28c332ef33cb6401b5015b5db150835d8639.
 
+**VG-02.3 validation follow-up (2026-12-09):** Developer-local validation exposed BLE001 in cancellation cleanup, two non-finite CFG cases that failed in the HTTP client's JSON serializer before reaching the API, and a trailing blank line in the contract. The cancellation helper now reaps with `asyncio.gather(return_exceptions=True)`; NaN/Infinity are checked directly at the Pydantic boundary; contract EOF whitespace is normalized. Corrective commits: `904afe4d908f258cc5247847e61eb5800130842b`, `fdee63c4c1f754f5f602330102c60c9fd60ba16e`, `836543512342ec06c62c1ce9641b0f2e77a59c48`. Post-fix local validation is pending.
+
 ### VG-02.4 — Apple Silicon compute qualification
 - Inspect and qualify the exact managed sd-cli binary/build flags and linked backend capabilities; add a bounded, trustworthy Metal capability/selection probe.
 - Verify actual per-stage device selection from runtime diagnostics (text encoder, diffusion, VAE and post-processing where observable); distinguish available devices from devices actually used.
