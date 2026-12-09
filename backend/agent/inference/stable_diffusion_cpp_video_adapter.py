@@ -47,9 +47,12 @@ async def _drain_bounded(stream: asyncio.StreamReader, limit: int = 64 * 1024) -
 
 
 _WAN_NEGATIVE_PROMPT = (
-    "overexposed, static, blurry, low detail, subtitles, watermark, "
-    "still image, gray overall, low quality, jpeg artifacts, deformed anatomy, "
-    "extra limbs, fused fingers, distorted face, cluttered background"
+    "色调艳丽，过曝，静态，细节模糊不清，字幕，风格，作品，画作，画面，静止，"
+    "整体发灰，最差质量，低质量，JPEG压缩残留，丑陋的，残缺的，多余的手指，"
+    "画得不好的手部，画得不好的脸部，畸形的，毁容的，形态畸形的肢体，手指融合，"
+    "静止不动的画面，杂乱的背景，三条腿，背景人很多，倒着走； "
+    "overexposed, static, blurry, low detail, watermark, gray overall, low quality, "
+    "jpeg artifacts, deformed anatomy, extra limbs, fused fingers, distorted face"
 )
 
 
@@ -167,7 +170,7 @@ class StableDiffusionCppVideoAdapter:
     async def _log_available_devices(self, executable: Path) -> None:
         """Record the exact compute devices exposed by this managed CLI."""
         env = {
-            "HOME": str(Path.home()),
+            "HOME": tempfile.gettempdir(),
             "TMPDIR": tempfile.gettempdir(),
             "PATH": "/usr/bin:/bin",
             "LANG": "en_US.UTF-8",
