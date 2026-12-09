@@ -1,3 +1,9 @@
+## 2026-12-09 — VG-02.4 compute-backend qualification (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Video capability responses now distinguish host Metal support from the exact managed Runtime target and expose explicit CPU/Metal/ANE eligibility and reason codes. The current stable-diffusion.cpp video Runtime remains CPU-targeted; host Metal detection does not activate GPU execution. ANE remains unavailable because the Wan GGUF video path has no approved Core ML video adapter or converted model artifact. Focused API regressions are added; local Ruff/unittest/compileall/diff-check are pending. Real accelerator inference and full VG-02 E2E remain deferred until all VG-02 packages are implemented. See the VG-02.4 roadmap, video contract, ADR-124 and Validation Log.
+
+---
+
 ## 2026-12-09 — VG-02.3 focused validation PASS
 
 Developer-local validation on `c0bb7076f5567ca0553b688799ecdce4c53baf75` passed: targeted Ruff (`All checks passed!`), 41 focused Backend unittests, targeted compileall and repository-root diff-check. The unittest output contained a non-failing Wan 1-second deadline diagnostic but ended `OK`; this does not prove real model inference. VG-02.3 focused Backend/API validation is PASS. Full VG-02 end-to-end testing and real Wan/device qualification remain deferred until all VG-02 work packages are implemented. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md`.
