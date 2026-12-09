@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 execution topology API disclosure
+
+The video capabilities API now reports the current execution boundary as `single_process_serial_cli`; independent stage processes and durable stage-artifact handoff are explicitly disabled, with cancellation scoped to the generation process group. This is a typed capability disclosure plus API regression, not independent stage execution. Local validation is pending. See the VG-02.5 roadmap, Video Generation Runtime and Chat Contract, ADR-124 and Validation Log.
+
 ## 2026-12-09 — VG-02.5 adapter regression validation PASS
 
 Developer-reported macOS validation on `0b97fc33b350ac260ae19f93ffcb945b7d8b9b51`: focused adapter Ruff PASS; 11 adapter unittests PASS; targeted compileall PASS; root diff-check PASS. The one-second Wan deadline warning came from the expected timeout regression. The adapter rejects Metal/ANE at all six mapped stages and malformed/noncanonical plans. Real Wan generation, independent stage processes, Metal/ANE qualification and hardware thermal/memory acceptance remain open. See `docs/history/VALIDATION_LOG.md`.
