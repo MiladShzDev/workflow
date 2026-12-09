@@ -1,3 +1,9 @@
+## 2026-12-09 — VG-02.5 planner lint and diff-check corrections (LOCAL RERUN PENDING)
+
+Developer-local output reported 15/15 planner tests passing and compileall without diagnostics, but Ruff SIM117 and six CU-J Markdown trailing-whitespace findings. Main now combines the test context managers and preserves Markdown hard breaks using explicit escapes rather than trailing spaces. Correction commits: 0ce8f0c2, 32ca5cc8, ce39d3d0, 82c7bb62, 124161d6. Rerun of focused Ruff/unittest/compileall and root diff-check is pending; no post-correction PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-09 — VG-02.5 immutable stage-plan boundary hardening (LOCAL VALIDATION PENDING)
 
 VideoStagePlan now enforces typed stage/backend identity, bounded reason codes, strict non-negative memory/thread values and backend/thread consistency at construction. Focused planner regressions were added. This protects the scheduler-to-adapter contract but does not implement independent stage processes or enable Metal/ANE. Source is committed on main; local Ruff/unittest/compileall/diff-check are pending. See the Video Generation Runtime and Chat Contract, Changelog and Validation Log.
