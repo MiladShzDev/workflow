@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 in-flight memory guard source update (LOCAL VALIDATION PENDING)
+
+The Backend video scheduler now rechecks host-wide available RAM every five seconds during generation and cancels only after two consecutive valid samples fall below the selected profile reserve. Recovery resets the pressure counter; unavailable/invalid in-flight samples are logged and do not independently cancel. The capability response publishes the guard interval and sample threshold. Focused regression tests cover sustained pressure cancellation, cleanup, scheduler-slot release and published policy. Local Ruff/unittest/compileall rerun is pending. CPU-core reservation and per-stage CPU/GPU placement remain open because no verified CLI control exists. See the VG-02.5 roadmap, video protocol and Validation Log.
+
 ## 2026-12-09 — VG-02.5 focused local validation checkpoint
 
 Developer-local Backend validation passed: targeted Ruff, **62 focused unittests**, and targeted compileall. Desktop preflight widget tests passed **6/6**. Targeted Flutter analyze reported **97 info-level diagnostics** (no warning/error diagnostics shown); six are deprecated dropdown `value` usages in the preflight dialog. Repository diff-check completed without diagnostics. Dart format, macOS Debug integration, real model inference and remaining resource-placement work are still open. See `docs/history/VALIDATION_LOG.md` and the VG-02.5 roadmap section.
