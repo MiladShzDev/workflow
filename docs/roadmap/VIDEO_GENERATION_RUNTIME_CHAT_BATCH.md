@@ -505,7 +505,7 @@ Source commits: API 7d597723b8ff132214e4b1f0edd267a04c782fea (follow-ups 0a6d74a
 
 **VG-02.3 validation follow-up (2026-12-09):** Developer-local validation exposed BLE001 in cancellation cleanup, two non-finite CFG cases that failed in the HTTP client's JSON serializer before reaching the API, and a trailing blank line in the contract. The cancellation helper now reaps with `asyncio.gather(return_exceptions=True)`; NaN/Infinity are checked directly at the Pydantic boundary; contract EOF whitespace is normalized. Corrective commits: `904afe4d908f258cc5247847e61eb5800130842b`, `fdee63c4c1f754f5f602330102c60c9fd60ba16e`, `836543512342ec06c62c1ce9641b0f2e77a59c48`. Post-fix local validation is pending.
 
-### VG-02.4 — Apple Silicon compute qualification
+### VG-02.4 — Apple Silicon compute qualification (PARTIAL: CAPABILITY CONTRACT IMPLEMENTED; METAL/ANE ACTIVATION BLOCKED)
 
 - Inspect and qualify the exact managed sd-cli binary/build flags and linked backend capabilities; add a bounded, trustworthy Metal capability/selection probe.
 - Verify actual per-stage device selection from runtime diagnostics (text encoder, diffusion, VAE and post-processing where observable); distinguish available devices from devices actually used.
@@ -513,12 +513,12 @@ Source commits: API 7d597723b8ff132214e4b1f0edd267a04c782fea (follow-ups 0a6d74a
 - Keep CPU fallback explicit and observable. Never infer GPU acceleration from Apple Silicon presence, --auto-fit on, or device enumeration alone.
 - Measure CPU/GPU utilization, unified-memory use, peak memory, generation latency and thermal/power behavior on representative M-series hosts.
 
-**Current source implementation (LOCAL VALIDATION PENDING):**
+**Current source slice (LOCAL VALIDATION PENDING; ACCELERATOR ACTIVATION BLOCKED):**
 - The typed video capability response now separates Metal host support from the exact registered CPU Runtime and exposes explicit CPU/Metal route state and fail-closed reason codes. Positive host Metal support does not promote or activate the CPU package.
 - ANE is explicitly reported as `not_implemented` with `COREML_VIDEO_ADAPTER_NOT_IMPLEMENTED`. The current Wan GGUF video path has no approved Core ML video adapter or converted artifact; ADR-137's blocked Gemma 3 text-generation study is not video support.
 - Metal host status is `supported` / `unsupported` / `unknown`; route eligibility remains false until a trusted Metal-enabled Runtime package/build identity and real Wan Metal inference evidence exist. The existing `--list-devices` call is diagnostic enumeration only.
 - API regressions cover positive, negative and unknown Metal host probes. Source commits: API `220a2c95da4288a651dd3f7db26f04191bb8da91`, `a32e2b2e7993672773c1b26978320c472181df2d`, `8f300764b1d141d8c32975d347a5146b4a216a2e`; tests `15266d284a068840fc221f5fccca2e9ae8086d05`, `d0f479d69adcfef97fbfa06905f2180731ea34f6`, `2a89484126fd475ebd4233ccd5764d6e96b11075`.
-- Developer-local Ruff, focused Backend unittests, compileall and repository-root diff-check are pending. Full VG-02 E2E and real model/device qualification remain deferred until all VG-02 packages are implemented.
+- **Status: PARTIAL / BLOCKED.** The capability-contract source is committed, but Metal and ANE are not activated. Developer-local Ruff, focused Backend unittests, compileall and repository-root diff-check are pending. Full VG-02 E2E and real model/device qualification remain deferred until all VG-02 packages are implemented.
 
 ### VG-02.5 — Resource-aware scheduling and thermal policy
 - Introduce bounded resource profiles (e.g. Balanced, Performance, Quiet) with documented throughput-versus-system-responsiveness trade-offs.
