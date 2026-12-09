@@ -490,6 +490,15 @@ Optimize local generation for throughput while keeping resource use, memory pres
 - Keep unsupported choices disabled or explain the required conversion/upscaler/runtime; no silent cloud fallback.
 - Add focused unit and API regression tests for boundary values, malformed combinations, unsupported presets, cancellation and backward-compatible defaults.
 
+**VG-02.3 implementation record (2026-12-09; SOURCE COMMITTED, LOCAL VALIDATION PENDING)**
+
+- Added strict Pydantic request bounds and type checks for profile version, duration frames, FPS, CFG, seed, prompt/identity lengths and negative prompt length. Boolean and floating-point values cannot masquerade as integer controls; profile-specific enumerations and Wan frame congruence remain enforced by the canonical resolver.
+- Added typed response schemas for the capability matrix, effective generation profile, generated AVI asset metadata and generation result. Capability output now reports whether the compatible CPU Runtime is actually active in the managed Registry, separately from the supported target and unverified device selection.
+- Cancellation now awaits cleanup of the request-owned generation task before propagating cancellation or returning the client-disconnect response.
+- Added API regressions for numeric/type boundaries, schema-v1 defaults, runtime-active capability reporting and cancellation cleanup. Developer-local validation remains pending; end-to-end and real Wan acceptance remain deferred until the complete VG-02 exit gate.
+
+Source commits: API 7d597723b8ff132214e4b1f0edd267a04c782fea; regression tests 64a5b104f87fcd88b8d8d2bb77b8776a0da7ce5b.
+
 ### VG-02.4 — Apple Silicon compute qualification
 - Inspect and qualify the exact managed sd-cli binary/build flags and linked backend capabilities; add a bounded, trustworthy Metal capability/selection probe.
 - Verify actual per-stage device selection from runtime diagnostics (text encoder, diffusion, VAE and post-processing where observable); distinguish available devices from devices actually used.
