@@ -16,7 +16,7 @@ Pinned CLI reference: https://github.com/leejet/stable-diffusion.cpp/blob/master
 
 **Safety semantics:** This is a soft inference-thread budget, not CPU affinity, core pinning or a guarantee that the operating system will leave those cores idle. The configured reserve is clamped so at least one inference thread remains. If physical-core telemetry is missing or malformed, the adapter is invoked with one thread rather than guessing host topology. The API capability response publishes the configured reserve and calculation policy.
 
-**Placement boundary:** Upstream stable-diffusion.cpp documents per-module `--backend` and `--params-backend` assignments, but the currently admitted MYAGENT Runtime remains CPU-targeted. The installed package's stage-placement option surface and a Metal-enabled trusted Runtime have not been qualified; no GPU/Metal stage route is enabled. Per-stage CPU/GPU placement therefore remains open.
+**Placement boundary:** The typed stage planner is connected to the scheduler and adapter. The exact managed CLI's `--backend` and `--params-backend` options are required by the bounded install/startup probe; the current CPU Runtime receives explicit `te`, `diffusion` and `vae` CPU assignments. This is module-level placement within one process, not independent stage execution. A Metal-enabled trusted Runtime and measured per-stage working-set estimates remain unqualified; no GPU/Metal route is enabled.
 
 **Status:** Source and regression coverage committed on main; developer-local validation pending.
 
