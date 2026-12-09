@@ -1,3 +1,21 @@
+## 2026-12-09 — VG-02.5 developer-local focused validation (Backend PASS; Desktop widget PASS; analyzer INFO findings; formatting pending)
+
+Developer-reported local macOS validation after pulling main at `e0fa201c01f4944c8d7ed3dfb5cd4a892ae58dcd`:
+
+Backend (from `backend/`):
+- Targeted Ruff over the scheduler, profiler, adapter, video API and four focused test modules: **All checks passed**.
+- Focused unittest suite (`test_video_generation_scheduler`, `test_system_profiler`, `test_stable_diffusion_cpp_video_adapter`, `test_video_generation_api`): **62 tests passed**.
+- Targeted `compileall -q`: completed without diagnostics.
+
+Desktop (from `desktop/`):
+- `flutter test test/widgets/video_generation_preflight_dialog_test.dart`: **6 tests passed**.
+- `flutter analyze lib/main.dart lib/services/native_inference_service.dart lib/widgets/video_generation_preflight_dialog.dart`: **97 info-level diagnostics** were reported. The supplied output shows no warning- or error-level diagnostics. Six findings are deprecated `DropdownButtonFormField.value` uses in the preflight dialog; the remaining findings are style/modernization infos in the large native inference service. This is **not** a clean analyzer result and no zero-issue claim is made.
+- `git diff --check 7f67dad7ecba5f2018f56dbecbeec033cd50cd7c..HEAD`: completed with no diagnostics.
+
+Dart format validation was not reported. The focused Backend and Desktop widget-test gates pass, but analyzer infos remain; formatting, macOS Debug integration, real model-backed inference, hardware benchmarking, configurable CPU-core reservation and per-stage CPU/GPU placement remain open. VG-02.5 stays a **partial source implementation**, not full work-package acceptance.
+
+---
+
 ## 2026-12-09 — VG-02.5 first developer-local validation (FAIL; source corrections committed; rerun pending)
 
 **Validated revision:** 15eb730cf2cc2930a8a273e1dc0431e57b906ff7 on macOS, developer-reported from backend/.
