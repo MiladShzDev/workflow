@@ -146,7 +146,6 @@ class VideoResourcePlannerTests(unittest.TestCase):
                 ),
             )
 
-
     def test_unknown_stage_memory_estimate_is_cpu_only_under_scheduler_guard(self):
         stage = VideoStageRequirement(
             VideoPipelineStage.DENOISING,
