@@ -430,7 +430,7 @@ The selected Video Provider Chat path now presents a request-scoped preflight di
 
 This is VG-02.1 only: it does not add resolution, duration, FPS, detail, resource profile, capability negotiation or hardware scheduling controls; those remain in VG-02.2–VG-02.5. No request/API contract changed.
 
-Implementation commits: dialog 5e56b48fc9224efc3e4fd91c8ca13ad967af4c5c, Chat dispatch eeafc8d134d48764480d72e2eeae479e2a0d2ab5, Widget tests 04711c1f53c2b06b44121a42b588a08647222556, 0a55b4ff3cb347f3f085de8119b5ee6bd9ada355.
+Implementation commits: dialog 5e56b48fc9224efc3e4fd91c8ca13ad967af4c5c, Chat dispatch eeafc8d134d48764480d72e2eeae479e2a0d2ab5, Widget tests 04711c1f53c2b06b44121a42b588a08647222556, 0a55b4ff3cb347f3f085de8119b5ee6bd9ada355, a20953a89e7824d944bb42d0276f907c269c3192.
 Local Flutter formatting, focused Widget tests, scoped analyzer and macOS Debug visual verification have not been run by the source-editing agent. No validation PASS is claimed. See docs/history/VALIDATION_LOG.md.
 
 # VG-02 — Chat Video Quality Controls and Apple Silicon Resource Optimization
