@@ -24,6 +24,7 @@ class VisualEvidenceStore:
 
     def __init__(self) -> None:
         self._entries: dict[str, dict[str, Any]] = {}
+        self._capture_attempts: dict[str, dict[str, Any]] = {}
         self._total_bytes = 0
         self._lock = threading.RLock()
 
@@ -76,6 +77,66 @@ class VisualEvidenceStore:
         if not (saw_header and saw_data and saw_end):
             raise VisualEvidenceValidationError("visual PNG is incomplete")
         return width, height
+
+    def claim_capture_attempt(
+        self,
+        *,
+        operation_id: str,
+        approval_id: str,
+        request_id: str,
+        conversation_id: str,
+        operation_digest: str,
+        application_id: str,
+        retention_seconds: int,
+    ) -> bool:
+        """Atomically consume the Operation's one-shot visual capture attempt.
+
+        The claim is recorded for successful and unsuccessful native captures.
+        It is memory-only, owner-bound, bounded and expires no later than the
+        Operation's remaining lifetime. A duplicate or mismatched claim fails.
+        """
+        identities = (operation_id, approval_id, request_id, conversation_id, application_id)
+        if any(not isinstance(value, str) or not value.strip() or len(value) > 256 for value in identities):
+            raise VisualEvidenceValidationError("visual capture attempt identity is invalid")
+        if not isinstance(operation_digest, str) or len(operation_digest) != 64 or any(
+            char not in "0123456789abcdef" for char in operation_digest
+        ):
+            raise VisualEvidenceValidationError("visual capture attempt digest is invalid")
+        if type(retention_seconds) is not int or not 1 <= retention_seconds <= 900:
+            raise VisualEvidenceValidationError("visual capture attempt retention is invalid")
+
+        now = self._now()
+        with self._lock:
+            self._purge_expired(now)
+            if operation_id in self._capture_attempts:
+                return False
+            if len(self._capture_attempts) >= self.MAX_ENTRIES:
+                raise VisualEvidenceValidationError("visual capture attempt budget is exhausted")
+            expires = now + timedelta(seconds=retention_seconds)
+            timer = threading.Timer(
+                retention_seconds, self._expire_capture_attempt, args=(operation_id,)
+            )
+            timer.daemon = True
+            self._capture_attempts[operation_id] = {
+                "operation_id": operation_id,
+                "approval_id": approval_id,
+                "request_id": request_id,
+                "conversation_id": conversation_id,
+                "operation_digest": operation_digest,
+                "application_id": application_id,
+                "expires_at_epoch": expires.timestamp(),
+                "timer": timer,
+            }
+            timer.start()
+            return True
+
+    def _expire_capture_attempt(self, operation_id: str) -> None:
+        with self._lock:
+            attempt = self._capture_attempts.pop(operation_id, None)
+            if attempt is not None:
+                timer = attempt.get("timer")
+                if isinstance(timer, threading.Timer):
+                    timer.cancel()
 
     def put(
         self,
@@ -241,6 +302,15 @@ class VisualEvidenceStore:
     def clear_request(self, request_id: str) -> int:
         with self._lock:
             refs = [ref for ref, item in self._entries.items() if item["request_id"] == request_id]
+            attempts = [
+                operation_id for operation_id, item in self._capture_attempts.items()
+                if item["request_id"] == request_id
+            ]
+            for operation_id in attempts:
+                attempt = self._capture_attempts.pop(operation_id)
+                timer = attempt.get("timer")
+                if isinstance(timer, threading.Timer):
+                    timer.cancel()
             for ref in refs:
                 entry = self._entries.pop(ref)
                 timer = entry.get("timer")
@@ -252,6 +322,11 @@ class VisualEvidenceStore:
     def clear_operation(self, operation_id: str) -> int:
         with self._lock:
             refs = [ref for ref, item in self._entries.items() if item["operation_id"] == operation_id]
+            attempt = self._capture_attempts.pop(operation_id, None)
+            if attempt is not None:
+                timer = attempt.get("timer")
+                if isinstance(timer, threading.Timer):
+                    timer.cancel()
             for ref in refs:
                 entry = self._entries.pop(ref)
                 timer = entry.get("timer")
@@ -271,6 +346,15 @@ class VisualEvidenceStore:
 
     def _purge_expired(self, now: datetime) -> None:
         timestamp = now.timestamp()
+        expired_attempts = [
+            operation_id for operation_id, item in self._capture_attempts.items()
+            if item["expires_at_epoch"] <= timestamp
+        ]
+        for operation_id in expired_attempts:
+            attempt = self._capture_attempts.pop(operation_id)
+            timer = attempt.get("timer")
+            if isinstance(timer, threading.Timer):
+                timer.cancel()
         expired = [ref for ref, item in self._entries.items() if item["expires_at_epoch"] <= timestamp]
         for ref in expired:
             entry = self._entries.pop(ref)
