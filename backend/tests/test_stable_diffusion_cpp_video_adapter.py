@@ -27,7 +27,7 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
         return path
 
     def _cli(self, body: str) -> Path:
-        path = self._file("sd-cli", f"#!{sys.executable}\nimport sys, time\n{body}\n".encode())
+        path = self._file("sd-cli", f"#!{sys.executable}\nimport sys, time\nif '--list-devices' in sys.argv:\n print('CPU test device')\n raise SystemExit(0)\n{body}\n".encode())
         path.chmod(0o700)
         return path
 
@@ -50,6 +50,9 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
     async def test_returns_generated_avi(self):
         cli = self._cli(
             "assert sys.argv[1:3] == ['-M', 'vid_gen']\n"
+            "assert '-n' in sys.argv and 'gray overall' in sys.argv[sys.argv.index('-n') + 1]\n"
+            "assert sys.argv[sys.argv.index('--auto-fit') + 1] == 'on'\n"
+            "assert '--offload-to-cpu' not in sys.argv\n"
             "open(sys.argv[sys.argv.index('-o') + 1], 'wb')"
             ".write(b'RIFF0000AVI ' + b'x' * 32)"
         )
