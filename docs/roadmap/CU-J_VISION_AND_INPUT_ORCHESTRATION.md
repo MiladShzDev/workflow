@@ -217,3 +217,8 @@ A source mismatch was corrected: Operation proposal validation now rejects multi
 ## CU-J.0 focused validation update — 2026-12-09
 
 Developer-reported macOS/Python 3.14 validation passed the three focused pytest files (**58 tests**), targeted compileall and `git diff --check`. The initial Ruff run reported UP035, UP037, I001 and SIM117; corrections are committed on main (source `e8925d49f52968874d5a277985e0ce3a6448a975`, test `f2d00b5205585681be3aad16ac4a9b4390e3120b`). The reported tests/static checks predate these corrections. Post-correction local rerun remains required; CU-J.0 local validation is not yet fully closed. Live macOS/TCC/ScreenCaptureKit acceptance remains a separate later gate.
+
+
+## CU-J.0 focused local validation closure — 2026-12-09
+
+Developer-local validation is complete: targeted Ruff **All checks passed** on the final import-order correction; the focused Operation contract/API/Provider Tool pytest selection passed **58/58**; targeted compileall and repository-root `git diff --check` completed without diagnostics. One non-failing AnyIO deprecation warning was emitted by pytest. CU-J.0 is closed for source reconciliation and its focused Python validation scope. Live macOS TCC/ScreenCaptureKit/Provider acceptance remains a separate later gate. CU-J.1 is unblocked.
