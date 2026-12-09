@@ -3043,7 +3043,7 @@ A pure typed video stage planner is committed at `backend/agent/inference/video_
 
 ## 2026-12-09 — VG-02.5 stage-plan validation hardening (LOCAL VALIDATION PENDING)
 
-The typed video stage planner now rejects an empty plan, duplicate pipeline stages, non-canonical stage ordering, and an invalid resource snapshot type before planning. Optional stages may be omitted, but supplied stages must preserve the declared pipeline order. This prevents a future dispatcher from treating duplicate or reordered stage entries as a valid plan. The planner remains separate from the live CPU-only monolithic Wan adapter; no accelerator dispatch is enabled. Focused local validation is pending.
+The typed video stage planner now rejects an empty plan, duplicate pipeline stages, non-canonical stage ordering, and an invalid resource snapshot type before planning. Optional stages may be omitted, but supplied stages must preserve the declared pipeline order. This prevents a future dispatcher from treating duplicate or reordered stage entries as a valid plan. The planner is now connected to scheduler admission and the live adapter's explicit CPU module assignments. Execution remains one monolithic CPU-targeted CLI process; no accelerator dispatch or independent stage scheduling is enabled. Focused local validation of this integration is pending.
 
 ## 2026-12-09 — VG-02.5 in-flight thermal guard (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
@@ -3051,4 +3051,4 @@ The video scheduler now monitors explicit macOS thermal telemetry during an acti
 
 ## 2026-12-09 — VG-02.5 scheduler/planner focused tests (PASS)
 
-Developer-local macOS run passed the combined scheduler and typed stage planner unittest suite: **30/30 tests** at the source revision pulled from `f9e6f8038`. The planner's canonical stage-order validation remains strict; its fallback test fixture now supplies stages in canonical order. This closes the focused unittest gate only. The pure planner is not connected to live adapter stage dispatch, and Metal/ANE execution, real model-backed generation, macOS integration and M-series hardware qualification remain open. See `docs/history/VALIDATION_LOG.md` for exact command evidence.
+Developer-local macOS run passed the combined scheduler and typed stage planner unittest suite: **30/30 tests** at the source revision pulled from `f9e6f8038`. The planner's canonical stage-order validation remains strict; its fallback test fixture now supplies stages in canonical order. This closes the earlier focused unittest gate only; those tests predate the scheduler-to-adapter stage-plan integration. The planner is now connected for CPU module placement, while Metal/ANE execution, real model-backed generation, macOS integration and M-series hardware qualification remain open. See `docs/history/VALIDATION_LOG.md` for exact command evidence.
