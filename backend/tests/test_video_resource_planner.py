@@ -39,9 +39,11 @@ class VideoResourcePlannerTests(unittest.TestCase):
             (VideoComputeBackend.CPU, True, "invalid_video_stage_plan_cpu_threads"),
         )
         for backend, cpu_threads, reason in invalid_plans:
-            with self.subTest(backend=backend, cpu_threads=cpu_threads):
-                with self.assertRaisesRegex(ValueError, reason):
-                    VideoStagePlan(
+            with (
+                self.subTest(backend=backend, cpu_threads=cpu_threads),
+                self.assertRaisesRegex(ValueError, reason),
+            ):
+                VideoStagePlan(
                         VideoPipelineStage.DENOISING,
                         backend,
                         cpu_threads,
