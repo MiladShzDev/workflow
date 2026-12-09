@@ -1,3 +1,27 @@
+## 2026-12-09 — VG-02.5 resource-aware scheduling contract (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+POST /api/v1/video-generation/generate accepts an optional strict resource_profile value: balanced (default), performance, or quiet. The capability response publishes the effective policy bounds. The selected profile is retained in the typed effective generation profile and request-owned video asset metadata.
+
+A single VideoGenerationScheduler instance is owned by FastAPI application state. It admits one active generation, bounds queued requests, rejects duplicate request IDs while queued or active, enforces a profile-specific queue wait, and rechecks available physical RAM after acquiring the execution slot. Memory admission requires the larger of the profile's absolute reserve and percentage of total physical RAM. Unavailable or invalid memory telemetry fails closed. Queue-full and queue-timeout conditions return 429; duplicate active/queued requests return 409; resource/thermal admission failures return 503.
+
+| Profile | Minimum free RAM | Total-RAM reserve | Max waiters | Queue wait | Generation deadline | Process priority |
+|---|---:|---:|---:|---:|---:|---|
+| Balanced | 2 GiB | 25% | 2 | 60 s | 4 h | normal |
+| Performance | 1 GiB | 10% | 1 | 30 s | 6 h | normal |
+| Quiet | 3 GiB | 40% | 1 | 90 s | 3 h | low (nice -n 10) |
+
+The currently admitted stable-diffusion.cpp adapter is CPU-only and serializes its own process. All profiles therefore retain a maximum concurrency of one; Performance does not enable GPU/Metal, increase process priority or promise faster inference. Quiet lowers the child CLI process priority to reduce CPU scheduling contention. These are admission and scheduling policies, not model-specific RAM-fit guarantees.
+
+On macOS, thermal pressure is considered constrained only when the fixed /usr/bin/pmset -g therm probe explicitly reports a CPU or scheduler limit below 100. A constrained signal is rechecked after three seconds; a sustained signal defers the new request. Missing, unsupported or malformed thermal telemetry is unknown, not normal, and is logged without fabricating a safe thermal state. No API is claimed to directly control fans, clocks or thermal state.
+
+Request cancellation and client disconnect cancel and await the scheduler-owned operation. The adapter terminates its owned process group, drains child output and exits its temporary-directory scope before releasing the slot. The queue is in-process only and is not durable across Backend restarts.
+
+**Known limits:** current admission rechecks memory before launch but does not continuously sample memory during an active CLI run. The current CLI contract exposes no verified thread-count or per-stage placement option, so the implementation does not claim configurable CPU-core reservation or CPU/GPU stage scheduling. Metal and ANE remain outside this slice and fail-closed under VG-02.4.
+
+**Status:** Source and regression tests are committed; local Ruff, focused Backend unittests, compileall, Flutter formatting/tests/analyzer and macOS resource/thermal benchmarks remain pending.
+
+---
+
 ## 2026-12-09 — VG-02.4 Apple Silicon compute-backend qualification boundary (SOURCE SLICE IMPLEMENTED; LOCAL VALIDATION PENDING; METAL/ANE ACTIVATION BLOCKED)
 
 The typed `GET /api/v1/video-generation/capabilities` response now separates the macOS host's Metal support probe from the registered video Runtime target and its executable route. The current managed stable-diffusion.cpp Runtime remains `darwin/arm64/cpu/macos-arm64`; therefore the API reports a CPU-only Runtime when active, keeps Metal route enablement and qualification false, and returns a stable reason code. Unknown or negative host Metal evidence never enables Metal. A host capability result alone cannot change a Registry target or activate a different Runtime.
