@@ -2,7 +2,7 @@
 
 Added bounded RIFF/AVI inspection to the Wan adapter. Generated output must contain one consistent video stream; AVI dimensions, stream rate, header frame counts and counted video frame chunks must match the request profile. Asset duration now comes from the AVI stream timing fields. Added synthetic-container regression coverage for valid and inconsistent outputs. Local Ruff/unittest/compileall and real managed-CLI output inspection remain pending; this is not a VG-02.2 acceptance PASS.
 
-Source commits: inspector `759112558e7b6ffcf4deccea9777ab940c599fa3`, `760408d969bbb07ab86dde17c21d62827ccc10a1`, `ef55b65a97fb9b1e27189d1e53d04a86228961bb`; adapter `fa51d21650ecb87ebe9729e573df507bd9f3de73`, `03338f7ba4f2d7136ce529bd95cfb13f842f44c1`; tests `2170931084211217fbffc41d8dbce56cbacdf588`, `43066c578d55140d7fd30f911f22507eb27d7e75`, `87c2d1d555da5b2f1ce4f3a02859fa671e42befc`.
+Source commits: inspector `759112558e7b6ffcf4deccea9777ab940c599fa3`, `760408d969bbb07ab86dde17c21d62827ccc10a1`, `ef55b65a97fb9b1e27189d1e53d04a86228961bb`, `d85758e921339a03e26103b062a587f0e4848c2d`; adapter `fa51d21650ecb87ebe9729e573df507bd9f3de73`, `03338f7ba4f2d7136ce529bd95cfb13f842f44c1`; tests `2170931084211217fbffc41d8dbce56cbacdf588`, `43066c578d55140d7fd30f911f22507eb27d7e75`, `87c2d1d555da5b2f1ce4f3a02859fa671e42befc`, `6484f50f497038b6f204e3a06fe835b510b45d66`.
 
 ## 2026-12-09 — VG-02.2 versioned video quality profile (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
