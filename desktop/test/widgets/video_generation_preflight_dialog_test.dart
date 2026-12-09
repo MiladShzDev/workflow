@@ -13,6 +13,18 @@ void main() {
             ratio: {'supported': true, 'native_width': 480, 'native_height': 864, 'native_aspect_ratio': '5:9'},
         },
     },
+    'resolution_presets': {
+      '1080p': {
+        '1:1': {
+          'supported': true, 'native_width': 1088, 'native_height': 1088,
+          'native_aspect_ratio': '1:1',
+        },
+        '16:9': {
+          'supported': false, 'native_width': 1248, 'native_height': 704,
+          'native_aspect_ratio': '39:22',
+        },
+      },
+    },
     'post_processing': {'resize': false, 'upscale': false},
   };
 
@@ -73,6 +85,40 @@ void main() {
     expect(find.byKey(const ValueKey<String>('video-generation-detail-preset')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-preflight-confirm')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-preflight-cancel')), findsOneWidget);
+  });
+
+  testWidgets('resolution options follow Backend capability for aspect ratio', (tester) async {
+    await mountDialog(
+      tester,
+      modelLabel: 'Wan 2.2 TI2V',
+      prompt: 'Check supported dimensions.',
+    );
+    var resolutionField = tester.widget<DropdownButtonFormField<String>>(
+      find.byKey(const ValueKey<String>('video-generation-resolution-preset')),
+    );
+    expect(
+      resolutionField.items!.firstWhere((item) => item.value == '144p').enabled,
+      isFalse,
+    );
+    expect(
+      resolutionField.items!.firstWhere((item) => item.value == '1080p').enabled,
+      isFalse,
+    );
+
+    final aspectFinder = find.byKey(const ValueKey<String>('video-generation-aspect-ratio'));
+    await tester.ensureVisible(aspectFinder);
+    await tester.tap(aspectFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('1:1').last);
+    await tester.pumpAndSettle();
+
+    resolutionField = tester.widget<DropdownButtonFormField<String>>(
+      find.byKey(const ValueKey<String>('video-generation-resolution-preset')),
+    );
+    expect(
+      resolutionField.items!.firstWhere((item) => item.value == '1080p').enabled,
+      isTrue,
+    );
   });
 
   testWidgets('cancel returns no profile and does not confirm generation', (tester) async {
