@@ -177,7 +177,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         (component_folder / "umt5-xxl-encoder-Q8_0.gguf").write_bytes(b"encoder")
         provider = video_generation._store(self.storage).add(MODEL_ID, "Wan 2.2 TI2V")
         generated = {
-            "bytes": b"RIFF" + (20).to_bytes(4, "little") + b"AVI " + b"\\x00" * 16,
+            "bytes": b"RIFF" + (20).to_bytes(4, "little") + b"AVI " + b"\x00" * 16,
             "media_type": "video/x-msvideo", "duration_seconds": 33 / 16,
             "width": 480, "height": 864, "fps": 16, "frame_count": 33,
         }
