@@ -1,3 +1,9 @@
+## 2026-12-09 — VG-02.5 adapter-side accelerator rejection
+
+The stable-diffusion.cpp video adapter now rejects caller-supplied Metal and ANE stage plans before CLI launch while the managed Runtime remains CPU-only. Added regressions for model-load parameter residency and denoising assignments. This is a fail-closed boundary correction, not accelerator enablement. Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-09 — CU-J.0 repository diff-check passed
 
 Developer-reported macOS rerun of the repository-root `git diff --check d9be4aa56c99821552f5e414c4744243bb440535..HEAD` returned exit code `0` with no diagnostics after pulling the latest `main`. The five documentation whitespace corrections are now locally verified. This is a diff hygiene check only; it does not imply additional code, runtime or hardware validation. See `docs/history/VALIDATION_LOG.md`.
