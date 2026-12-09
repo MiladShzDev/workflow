@@ -452,8 +452,9 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
             )
         self.assertEqual(raised.exception.code, "VIDEO_RESOURCE_TELEMETRY_INVALID")
 
-
-    async def test_stage_plan_is_built_after_resource_admission_and_passed_to_operation(self):
+    async def test_stage_plan_is_built_after_resource_admission_and_passed_to_operation(
+        self,
+    ):
         received = []
 
         async def operation(_, __, cpu_threads, stage_plan):
