@@ -606,3 +606,7 @@ This is a planner foundation only. The current Wan adapter is still monolithic a
 ### VG-02.5 stage planner validation hardening — 2026-12-09
 
 The pure stage planner now requires a non-empty plan, unique stages and canonical pipeline ordering; it rejects a non-`VideoResourceSnapshot` input with a stable `TypeError`. Optional stages may be omitted while preserving order. Added four focused regression tests for empty plans, duplicate stages, reordered stages and invalid resource snapshot type. This is planning-layer hardening only; live dispatch and exact Runtime/model qualification remain open. Local Ruff/unittest/compileall/diff-check are pending.
+
+### VG-02.5 sustained in-flight thermal guard — 2026-12-09 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Beyond the pre-launch thermal recheck, the scheduler now runs a thermal monitor concurrently with generation and the existing memory monitor. Two consecutive explicit constrained samples (default 3-second interval, threshold 2) raise `VIDEO_THERMAL_PRESSURE`, cancel the operation and rely on the adapter's existing process-group termination/reaping/temp-directory cleanup. A normal sample or telemetry gap resets the streak; unknown/malformed telemetry never counts as safe and never independently triggers cancellation. The capability response publishes the monitor defaults. Focused tests cover sustained-pressure cancellation and telemetry-gap streak reset. Local validation is pending.
