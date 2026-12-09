@@ -1,3 +1,9 @@
+## 2026-12-09 — VG-02.5 immutable stage-plan boundary hardening (LOCAL VALIDATION PENDING)
+
+VideoStagePlan now enforces typed stage/backend identity, bounded reason codes, strict non-negative memory/thread values and backend/thread consistency at construction. Focused planner regressions were added. This protects the scheduler-to-adapter contract but does not implement independent stage processes or enable Metal/ANE. Source is committed on main; local Ruff/unittest/compileall/diff-check are pending. See the Video Generation Runtime and Chat Contract, Changelog and Validation Log.
+
+---
+
 ## 2026-12-09 — CU-J Computer Use Visual Grounding and Input Orchestration (ARCHITECTURE REGISTERED)
 
 ADR-139 and the normative CU-J amendment to `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md` register the next additive Computer Use expansion. The source comparison confirmed existing AX observation, ScreenCaptureKit one-shot capture, VisualEvidenceStore, evidence projection, target resolution, Operation approval/execution and native input foundations. The current production Provider proposal and Action catalogue remain restricted to launch/focus; candidate interaction descriptors are not production authorization. No logical multi-pointer scheduler or general native input action surface was found.
