@@ -1969,8 +1969,8 @@ The GGUF Computer Use server MUST use a unique Unix-domain socket in a private t
 
 ## 2026-12-09 — CU-J Visual Grounding and Input Orchestration Amendment (NORMATIVE; IMPLEMENTATION PLANNED)
 
-**Authority:** ADR-139.  
-**Task plan:** `docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md`.  
+**Authority:** ADR-139. \
+**Task plan:** `docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md`. \
 **Parent contract:** ADR-080 and this unified Session Contract. This section is an amendment to the existing contract, not a standalone or parallel Computer Use protocol.
 
 ### CU-J.1 Reuse and ownership
