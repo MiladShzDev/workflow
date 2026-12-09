@@ -1,3 +1,17 @@
+## 2026-12-09 — VG-02.5 adapter qualification regression matrix validation PASS
+
+**Developer-reported revision:** `0b97fc33b350ac260ae19f93ffcb945b7d8b9b51`, pulled by fast-forward from `00bed22c5`.
+
+- `ruff check agent/inference/stable_diffusion_cpp_video_adapter.py tests/test_stable_diffusion_cpp_video_adapter.py`: PASS (`All checks passed!`).
+- `python -m unittest tests.test_stable_diffusion_cpp_video_adapter`: PASS (11 tests; suite completed `OK`). The `Wan video generation exceeded its 1s deadline` warning is emitted by the intentional timeout regression; it did not fail the suite.
+- Targeted `python -m compileall -q ...`: PASS (`compileall PASS`).
+- Repository-root `git diff --check d9be4aa56c99821552f5e414c4744243bb440535..HEAD`: PASS (`diff-check PASS`).
+- `git pull --ff-only origin main`: PASS; fast-forward from `00bed22c5` to `0b97fc33b`.
+
+**Validated scope:** expanded adapter regressions reject Metal and ANE assignments at all six mapped stages, and reject malformed, incomplete, reordered and duplicate stage plans before CLI execution. This confirms adapter-side CPU-only enforcement and test/lint/compile/whitespace hygiene on the reported revision.
+
+**Not established:** actual Wan model inference, output quality, independent stage processes, Metal/ANE Runtime qualification, or M-series thermal/memory acceptance. The validation evidence is local developer-reported; it is not represented as a run by CI or this assistant.
+
 ## 2026-12-09 — VG-02.5 adapter qualification local evidence and regression expansion
 
 **Developer-reported revision:** `00bed22c58bec3f36c397c2988bf28ced4a08b21` (the revision pulled immediately before the supplied validation commands).
