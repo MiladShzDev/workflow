@@ -153,3 +153,10 @@ No signed release, trust configuration, replay checkpoint, actual offline instal
 
 **Status:** Source committed; developer-local Ruff/unittest/compileall/diff-check pending. No accelerator execution or VG-02.5 acceptance is claimed.
 
+## 2026-12-09 — VG-02.5 in-flight thermal policy
+
+**Decision:** Keep the existing pre-launch thermal admission check and add a concurrent monitor during the active CLI generation. Two consecutive explicit CPU/Scheduler-constrained readings (default 3-second interval, threshold 2) cancel the request using the scheduler's normal cancellation path. A normal sample resets the streak; unknown, malformed or unavailable telemetry resets it and cannot independently cancel or be reported as thermally safe.
+
+**Rationale:** Sustained thermal constraints may emerge after a long CPU-bound generation starts. Cancellation preserves the single-process resource boundary and delegates termination/reaping/temp-directory cleanup to the already-owned adapter task. The monitor does not claim direct thermal control.
+
+**Status:** Source and focused regression tests committed on main; local validation pending.
