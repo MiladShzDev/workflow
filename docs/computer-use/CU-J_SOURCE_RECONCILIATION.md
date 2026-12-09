@@ -1,10 +1,10 @@
 # CU-J.0 — Source Reconciliation and Contract Freeze
 
-**Status:** SOURCE RECONCILIATION COMPLETE; ONE-APPLICATION INVARIANT CORRECTED IN SOURCE; FOCUSED LOCAL VALIDATION PENDING.  
-**Authority:** ADR-139, subordinate to ADR-080.  
-**Normative protocol:** docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md (CU-J amendment).  
-**Implementation roadmap:** docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md.  
-**Frozen inspection baseline:** main at 0adf7ead7fcaa2efe116f429abf0549c6e6ca4c9 (2026-12-09).  
+**Status:** SOURCE RECONCILIATION COMPLETE; ONE-APPLICATION INVARIANT CORRECTED IN SOURCE; FOCUSED LOCAL VALIDATION PENDING. \
+**Authority:** ADR-139, subordinate to ADR-080. \
+**Normative protocol:** docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md (CU-J amendment). \
+**Implementation roadmap:** docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md. \
+**Frozen inspection baseline:** main at 0adf7ead7fcaa2efe116f429abf0549c6e6ca4c9 (2026-12-09). \
 **CU-J.0 source correction:** backend/agent/computer_use/operation_models.py commit a5eb5d13e19136d0f246aa59bbda968c2503fbc3; regression backend/tests/test_computer_use_operation_contract.py commit cb26ee1959e55639e8b875708ee4db5e83e949f2.
 
 ## 1. Purpose and freeze result
