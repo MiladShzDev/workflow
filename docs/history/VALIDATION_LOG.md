@@ -1,3 +1,9 @@
+## 2026-12-09 — VG-02.5 repository diff-check rerun PASS
+
+Developer-reported macOS evidence: from the repository root, `git diff --check 9a127fb60f16e0c8d114c7f351d3589a26e69603..HEAD` returned to the shell prompt with no diagnostics. This confirms the requested commit-range whitespace/error-marker check passed on the developer's local HEAD. The exact local HEAD SHA was not included in the terminal output, so this record does not assign a revision identifier. Together with the previously reported focused Ruff, 12 adapter unittests and targeted compileall PASS, the adapter cancellation regression's focused local validation checklist is complete. This is not evidence of independent stage execution, durable artifact handoff, real Wan inference/output quality, Metal/ANE qualification or hardware acceptance.
+
+---
+
 ## 2026-12-09 — CU-J.1 Ruff correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Developer-reported pre-correction evidence:** the focused pytest command completed with 46 passed and 15 subtests passed (one non-failing AnyIO deprecation warning). The same report showed 19 Ruff findings across the two source files and the VisualEvidenceStore test. These test results predate the correction below and are not post-fix validation.
