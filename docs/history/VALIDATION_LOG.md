@@ -1,3 +1,9 @@
+## 2026-12-09 — CU-J.0 repository diff-check rerun PASS
+
+Developer-reported local macOS evidence after `git pull --ff-only origin main` returned `Already up to date`: `git diff --check d9be4aa56c99821552f5e414c4744243bb440535..HEAD` emitted no diagnostics and the immediately-following `echo $?` returned `0`. This confirms the repository-root diff-check passed against the pulled `main` revision. This result validates whitespace/error-marker hygiene only; it does not rerun or extend the planner Ruff, unittest or compileall evidence, and it is not a runtime or hardware acceptance result.
+
+---
+
 ## 2026-12-09 — CU-J.0 developer-local focused validation and whitespace correction (PARTIAL PASS; DIFF-CHECK RERUN PENDING)
 
 **Developer-reported command results on pulled revision `4fa98e3e3`:**
