@@ -1,6 +1,6 @@
 ## 2026-12-09 — VG-02.2 AVI output metadata verification (LOCAL VALIDATION PENDING)
 
-The Wan adapter now parses bounded RIFF/AVI headers, verifies exactly one video stream, checks dimensions/rate/frame counts against the requested profile, counts video frame chunks in `movi`, derives returned duration from stream timing metadata, and enforces duration/frame/FPS plus profile/asset consistency at the asset boundary. Regression fixtures cover consistent and inconsistent AVI containers. Local Ruff/unittest/compileall/diff-check and real managed-CLI/macOS Debug output inspection are pending; no PASS is claimed. See docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md and docs/history/VALIDATION_LOG.md.
+The Wan adapter now parses bounded RIFF/AVI headers, verifies exactly one video stream, checks dimensions/rate/frame counts against the requested profile, counts video frame chunks in `movi`, derives returned duration from stream timing metadata, and enforces duration/frame/FPS plus profile/asset consistency at the asset boundary. Regression fixtures cover consistent and inconsistent AVI containers. Developer-local focused unittests passed (35 tests), compileall and diff-check completed cleanly. Ruff found UP035, fixed on main in `4d0e568457ef03c913c44af6d1cfcdf9951da0af`; rerun is pending. Real managed-CLI/macOS Debug output inspection remains pending; no PASS is claimed. See docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md and docs/history/VALIDATION_LOG.md.
 
 ---
 
