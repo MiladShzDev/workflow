@@ -22,7 +22,7 @@ macOS thermal telemetry uses a bounded fixed pmset -g therm probe. Only explicit
 
 **CPU thread budget (source committed; local validation pending):** the scheduler reads the physical core count using fixed macOS `sysctl -n hw.physicalcpu`, subtracts `MYAGENT_VIDEO_RESERVED_CPU_CORES` (default `1`, bounded `0..64`), clamps to at least one inference thread, and passes the result through the adapter as `--threads N`. The bounded Runtime install/startup `--help` probe now requires `--threads`. If CPU topology is unavailable or invalid, execution uses one thread. This is a soft thread cap, not OS affinity or a hard reservation.
 
-**Remaining boundaries:** per-stage CPU/GPU placement remains open. Upstream documents module-level `--backend` and `--params-backend`, but the exact installed Runtime's support for those options is not yet qualified and the admitted Runtime remains CPU-targeted; no Metal/GPU stage route is enabled. The adapter remains CPU-only and serial. Memory reserves remain generic headroom heuristics, not exact model-fit guarantees. Metal/ANE remain fail-closed under VG-02.4. Telemetry-gap regressions remain part of the pending local rerun.
+**Remaining boundaries:** CPU module-level placement is now connected to the typed planner and the exact CLI option surface is required by install/startup probes. The adapter remains one CPU-targeted serial process; independently scheduled stages, measured per-stage working sets, Metal/GPU execution and ANE remain open. Memory reserves remain generic host-headroom heuristics, not exact model-fit guarantees. Local validation of the latest stage-plan integration is pending.
 
 CPU thread-budget source commits: `0150a817`, `4a8c3fb0`, `1f0f175c`, `3f4a0088`, `6522fc75`. Local validation is pending.
 
@@ -609,7 +609,7 @@ Developer-reported macOS Flutter rerun: the preflight widget test selection pass
 
 Added a typed, fail-closed stage planning module and focused tests. The planner models CPU, Metal and ANE, validates host RAM/thread snapshots, and selects only explicitly qualified backends whose estimated memory fits the host reserve and backend budget. Unknown capability does not enable a device; CPU fallback must be declared by the stage.
 
-This is a planner foundation only. The current Wan adapter is still monolithic and CPU-targeted; per-stage execution dispatch, measured working-set estimates, Metal/ANE runtime qualification and local validation remain open. Do not mark VG-02.5 complete based on this source slice.
+The planner is now connected to scheduler admission and adapter module assignments. The current Wan adapter remains monolithic and CPU-targeted; independent stage processes, measured per-stage working-set estimates, Metal/ANE Runtime qualification and local validation remain open. Do not mark VG-02.5 complete based on module-level CPU placement alone.
 
 ### VG-02.5 stage planner validation hardening — 2026-12-09
 
