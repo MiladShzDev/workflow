@@ -497,7 +497,7 @@ Optimize local generation for throughput while keeping resource use, memory pres
 - Cancellation now awaits cleanup of the request-owned generation task before propagating cancellation or returning the client-disconnect response.
 - Added API regressions for numeric/type boundaries, schema-v1 defaults, runtime-active capability reporting, typed successful response metadata and cancellation cleanup. Developer-local validation remains pending; end-to-end and real Wan acceptance remain deferred until the complete VG-02 exit gate.
 
-Source commits: API 7d597723b8ff132214e4b1f0edd267a04c782fea; regression tests 707ff43ff6a4ccec22fe610fbff25fdda9b48004.
+Source commits: API 7d597723b8ff132214e4b1f0edd267a04c782fea; regression tests ae39c3c628e6307890211b95e33a853e51a40e0c.
 
 ### VG-02.4 — Apple Silicon compute qualification
 - Inspect and qualify the exact managed sd-cli binary/build flags and linked backend capabilities; add a bounded, trustworthy Metal capability/selection probe.
