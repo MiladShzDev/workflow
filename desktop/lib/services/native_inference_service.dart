@@ -2100,8 +2100,10 @@ Fresh local AX evidence:
   static Future<Map<String, dynamic>> generateVideo({
     required String providerId, required String modelId, required String prompt,
     required String requestId, required String conversationId,
-    int width = 480, int height = 832, int numFrames = 33, int steps = 20,
-    double cfgScale = 6.0, int fps = 16, int seed = 42, http.Client? client,
+    int profileVersion = 1, String resolutionPreset = '480p',
+    String aspectRatio = '9:16', double durationSeconds = 33 / 16,
+    int fps = 16, String detailPreset = 'standard', double cfgScale = 6.0,
+    int seed = 42, String negativePrompt = '', http.Client? client,
   }) async {
     if (providerId.trim().isEmpty || modelId.trim().isEmpty || prompt.trim().isEmpty ||
         requestId.trim().isEmpty || conversationId.trim().isEmpty) {
@@ -2116,14 +2118,22 @@ Fresh local AX evidence:
         body: jsonEncode({
           'provider_id': providerId, 'model_id': modelId, 'prompt': prompt,
           'request_id': requestId, 'conversation_id': conversationId,
-          'width': width, 'height': height, 'num_frames': numFrames,
-          'steps': steps, 'cfg_scale': cfgScale, 'fps': fps, 'seed': seed,
+          'profile_version': profileVersion,
+          'resolution_preset': resolutionPreset,
+          'aspect_ratio': aspectRatio,
+          'duration_seconds': durationSeconds,
+          'fps': fps,
+          'detail_preset': detailPreset,
+          'cfg_scale': cfgScale,
+          'seed': seed,
+          'negative_prompt': negativePrompt,
         }),
       ).timeout(const Duration(hours: 6, minutes: 5));
       final decoded = jsonDecode(response.body);
       if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
           decoded['status'] != 'completed' || decoded['asset'] is! Map ||
-          decoded['saved'] != false || decoded['generation_enabled'] != true) {
+          decoded['saved'] != false || decoded['generation_enabled'] != true ||
+          decoded['generation_profile'] is! Map<String, dynamic>) {
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
         throw StateError('Local video generation failed: ' +
