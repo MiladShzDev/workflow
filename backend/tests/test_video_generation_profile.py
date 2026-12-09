@@ -45,7 +45,7 @@ class VideoGenerationProfileTests(unittest.TestCase):
     def test_duration_must_map_to_exact_wan_frame_count(self):
         self.assertEqual(frames_for_duration(33 / 16, 16), 33)
         with self.assertRaisesRegex(VideoGenerationProfileError, "duration_not_representable"):
-            frames_for_duration(2.0, 16)
+            frames_for_duration(2.01, 16)
         with self.assertRaisesRegex(VideoGenerationProfileError, "wan_frame_count"):
             frames_for_duration(32 / 16, 16)
 
