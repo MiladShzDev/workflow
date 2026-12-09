@@ -5145,3 +5145,9 @@ Added rejection of empty plans, duplicate stages, non-canonical stage order and 
 Source commits: thermal monitor `c9bd1f64d2c584540f777c07b7f9006f4dcf637c`, malformed telemetry correction `ff169f1570684a42ff2b0d984e3f960c2e873ca4`, scheduler tests `2ca25d079c746125aeb931a4e3abaf990671e21d` and fixture sequence correction `3a83b804a4ac7800fa1e2855e28b163b9b7f9652`. Stage planner hardening: `e65ed2fc445785719349233ae4187dddbd6c549f`; tests: `f8223a0006d976c3731293b0a565bcf5df0ca861`.
 
 The scheduler now cancels an active generation after two consecutive explicit constrained thermal samples (default 3 seconds); normal and telemetry-gap samples reset the streak. Added focused tests for cancellation and telemetry gaps. Planner tests cover empty, duplicate, reordered stages and invalid resource snapshots. **Validation status: NOT RUN in this environment.** Run targeted Ruff, scheduler and planner unittests, compileall and diff-check locally. No PASS is claimed. This remains partial VG-02.5; live stage dispatch and hardware/model acceptance are open.
+
+## VG-02.5 planner test fixture correction — 2026-12-09
+
+User-reported local run: Ruff passed, but the combined scheduler/planner unittest run failed in `test_unqualified_accelerators_fall_back_to_declared_cpu` because its fixture supplied `DENOISING` before `TEXT_ENCODING`, contrary to the planner's canonical stage order. The planner's fail-closed ordering check is intentional. Corrected the test fixture to declare `TEXT_ENCODING` before `DENOISING` and adjusted expected CPU thread results to `[3, 7]`. Source commit: `29f2deb57c99468488e4a345b52059af38960dbe`.
+
+**Validation status for the fixture correction: PENDING user rerun.** The previous run had Ruff, compileall and diff-check passing, but the unittest suite failed with one error (`Ran 30 tests`). No overall PASS is claimed until rerun.
