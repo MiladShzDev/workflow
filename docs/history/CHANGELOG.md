@@ -2,7 +2,7 @@
 
 Added schema-v1 native video profile mapping and capability reporting; resolution/aspect controls, exact frame-count duration, FPS, detail preset, CFG, seed and optional negative prompt in Chat preflight; Backend validation; and effective profile metadata on request-owned AVI assets. Unsupported downscale/upscale paths fail closed. No formatter was run as requested; local Backend/Flutter validation and macOS Debug acceptance remain pending.
 
-Source commits: profile fc56f16cb71b3b8d840426a19fbed69bb00e2cea; API 0cbbc1056377930bbc758368b66c64e543fb2c0b; adapter fe51278ce2ccc38f28343e05c6a981c4e192889e; asset 047bf4f58311ffb9b8f2150f9f4304d1b99ee2b2; Desktop service 30c5e198027a724f06d8cfa217ede831ba371494; preflight 64b7d9d7583448ac6e6ef7830f785f87fd7dc541; Chat dispatch 34af0da3b3dcecc613733df47efab251903b901f. See roadmap and Validation Log for test files and required local commands.
+Source commits: profile fc56f16cb71b3b8d840426a19fbed69bb00e2cea; API 802b5b0a5e55c5db1ef9edbc4e96f884ec037b99; adapter fe51278ce2ccc38f28343e05c6a981c4e192889e; asset 047bf4f58311ffb9b8f2150f9f4304d1b99ee2b2; Desktop service 30c5e198027a724f06d8cfa217ede831ba371494; preflight 64b7d9d7583448ac6e6ef7830f785f87fd7dc541; Chat dispatch 34af0da3b3dcecc613733df47efab251903b901f. See roadmap and Validation Log for test files and required local commands.
 
 ## 2026-12-09 — VG-02.1 Chat video-generation preflight
 
