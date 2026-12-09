@@ -2,6 +2,7 @@
 
 - Corrected the reported import-order, UTC alias, Mapping import, exception-boundary lint, invalid Session exception type, nested condition, ISO-8601 UTC parsing, and test cleanup findings.
 - Preserved fail-closed behavior around durable rejection-ledger lookup and best-effort Provider feedback dispatch; broad catches remain limited to those API boundaries and do not expose exception messages.
+- Source/test commits: `61bbbf954a6bb7b99ec2d545d07f2b41bcf574bf`, `53efa3862c45805fc9180bea6c48083a2cc277b7`, `9705d60101f3b5b87f24d847766a14e13bc85cc5`.
 - Developer-local focused pytest, Ruff, compileall and root diff-check are pending after this correction.
 
 ## 2026-12-09 — VG-02.5 adapter cancellation regression validated
