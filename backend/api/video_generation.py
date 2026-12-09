@@ -189,16 +189,10 @@ class GenerateVideoResponse(BaseModel):
 
 
 async def _cancel_video_task(task: asyncio.Task) -> None:
-    """Cancel and reap the request-owned generation task before returning."""
+    """Cancel and reap the request-owned task, consuming its terminal result."""
     if not task.done():
         task.cancel()
-    try:
-        await task
-    except asyncio.CancelledError:
-        pass
-    except Exception:
-        # Consume a concurrent task failure while cancellation is in flight.
-        logger.debug("Video generation task ended during cancellation.")
+    await asyncio.gather(task, return_exceptions=True)
 
 
 def _error(status: int, code: str, message: str) -> HTTPException:
