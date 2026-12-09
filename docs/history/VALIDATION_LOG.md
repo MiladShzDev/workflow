@@ -7,6 +7,8 @@
 - `backend/tests/test_video_generation_api.py`: regressions cover positive host Metal evidence without Metal Runtime eligibility and unknown host Metal evidence.
 - The current Wan video Runtime remains `darwin/arm64/cpu/macos-arm64`. A host Metal probe does not activate a GPU route. ANE remains not implemented because no Core ML video adapter or approved converted artifact exists.
 
+**Source commits:** API `220a2c95da4288a651dd3f7db26f04191bb8da91`, `a32e2b2e7993672773c1b26978320c472181df2d`; tests `15266d284a068840fc221f5fccca2e9ae8086d05`, `d0f479d69adcfef97fbfa06905f2180731ea34f6`.
+
 **Validation:** NOT RUN in the source-edit environment. Developer-local Ruff, focused Backend unittest suite, targeted compileall and repository-root `git diff --check` are required after pulling. No PASS is claimed. Real Metal/ANE inference and full VG-02 E2E remain deferred until all VG-02 work packages are implemented.
 
 **Status: SOURCE IMPLEMENTED — LOCAL VALIDATION PENDING; Metal and ANE activation remain BLOCKED by missing trusted Runtime/model evidence.**
