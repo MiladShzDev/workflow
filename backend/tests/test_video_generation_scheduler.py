@@ -195,7 +195,7 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(cancelled.is_set())
 
     async def test_inflight_unknown_thermal_sample_resets_pressure_streak(self):
-        _Profiler.thermal = ["constrained", "unknown", "constrained", "constrained"]
+        _Profiler.thermal = ["normal", "constrained", "unknown", "constrained", "constrained"]
         scheduler = VideoGenerationScheduler(
             profiler=_Profiler,
             thermal_recheck_delay_seconds=0,
