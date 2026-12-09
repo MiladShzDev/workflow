@@ -1,3 +1,11 @@
+## 2026-12-09 — VG-02.5 scheduler-to-adapter stage-plan data flow
+
+After a video request acquires the scheduler's single execution slot and passes the current host-memory admission check, the scheduler creates a typed, canonical stage plan from the request's declared pipeline requirements and current qualified backend capabilities. The plan is passed directly to the fixed stable-diffusion.cpp adapter operation. The adapter validates stage completeness/order and translates stages to the CLI's module assignment surface: `te`, `diffusion`, `vae`, and CPU-only host video encoding. Model parameter residency is passed separately through `--params-backend`.
+
+The current managed Runtime target qualifies CPU only. Unknown per-stage memory estimates are accepted only for CPU stages under the scheduler's existing host reserve and in-flight guards; accelerator selection requires an explicit qualification and a measured working-set estimate. Metal and ANE are not enabled. The adapter remains one serial CLI process, so this is module placement, not independent stage scheduling or concurrency.
+
+---
+
 ## 2026-12-09 — Video-generation resource admission lifecycle (VG-02.5)
 
 The local Wan video-generation route has a dedicated lifecycle alongside (not inside) the generic Agent RequestWorker lifecycle. FastAPI application state owns one VideoGenerationScheduler. Requests pass through strict profile validation, bounded queue admission, active/queued request-ID de-duplication, memory-headroom admission, a bounded thermal-throttle recheck and one fixed stable-diffusion.cpp adapter invocation. The selected effective resource profile is persisted with the request-owned transient video asset. Client disconnect/cancellation propagates through the scheduler to the adapter's process-group termination and temporary-directory cleanup.
