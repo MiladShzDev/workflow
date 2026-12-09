@@ -111,7 +111,7 @@ class VisualEvidenceStore:
             if operation_id in self._capture_attempts:
                 return False
             if len(self._capture_attempts) >= self.MAX_ENTRIES:
-                raise VisualEvidenceValidationError("visual capture attempt budget is exhausted")
+                return False
             expires = now + timedelta(seconds=retention_seconds)
             timer = threading.Timer(
                 retention_seconds, self._expire_capture_attempt, args=(operation_id,)
