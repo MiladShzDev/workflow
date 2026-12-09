@@ -12,7 +12,7 @@ The first developer-local run at 15eb730cf found two Ruff issues and two failing
 
 ## 2026-12-09 — VG-02.5 resource-aware scheduling and thermal policy (PARTIAL SOURCE IMPLEMENTATION; CPU THREAD BUDGET ADDED; LOCAL VALIDATION PENDING; STAGE PLACEMENT OPEN)
 
-A bounded VG-02.5 source slice is implemented directly on main; configurable soft CPU-thread budgeting is now implemented, while per-stage CPU/GPU placement remains unavailable on the admitted Runtime. The full work package remains partial. The Chat preflight exposes Balanced, Performance and Quiet; Desktop passes the selected strict resource_profile to the Backend; the typed effective profile and request-owned video asset retain the selection.
+A bounded VG-02.5 source slice is implemented directly on main; configurable soft CPU-thread budgeting and CPU module-level stage placement are now implemented. Independent stage execution and GPU placement remain unavailable on the admitted Runtime. The full work package remains partial. The Chat preflight exposes Balanced, Performance and Quiet; Desktop passes the selected strict resource_profile to the Backend; the typed effective profile and request-owned video asset retain the selection.
 
 Backend owns one application-scoped scheduler. It serializes generation (maximum one active CLI process), rejects duplicate queued/active request IDs, bounds waiters, enforces queue deadlines, rechecks available physical RAM before launch, and applies profile-specific generation deadlines. Balanced reserves max(2 GiB, 25% total RAM), Performance max(1 GiB, 10%), and Quiet max(3 GiB, 40%). Quiet launches the fixed CLI through /usr/bin/nice -n 10. Performance does not increase OS priority or activate GPU/Metal.
 
@@ -562,7 +562,7 @@ Source commits: API 7d597723b8ff132214e4b1f0edd267a04c782fea (follow-ups 0a6d74a
 - Keep the machine responsive by reserving configurable CPU capacity and applying conservative GPU/memory budgets. Performance mode may consume more power/thermal headroom and must be explicit.
 - Treat ANE as a separate feasibility spike: verify Core ML model/operator coverage, conversion fidelity, memory transfer overhead and measurable benefit. Do not route Wan GGUF inference to ANE unless a supported implementation and benchmark prove it.
 - Developer-local Backend validation on exact commit `b54dd0b36bc428aba0146fa096998a5e18ee49dc`: Ruff passed, 65 focused unittests passed, targeted compileall completed, and repository diff-check completed without diagnostics. The scheduler-only rerun also passed 15/15 tests (included within the 65). See `docs/history/VALIDATION_LOG.md` for commands and scope.
-- Remaining acceptance is not waived: configurable CPU-core reservation, per-stage CPU/GPU placement, macOS Debug/runtime integration, real model-backed generation, output inspection and M-series thermal/resource benchmarks remain open.
+- Remaining acceptance is not waived: CPU module-level placement is implemented, while independent stage scheduling, accelerator/Metal placement, macOS Debug/runtime integration, real model-backed generation, output inspection and M-series thermal/resource benchmarks remain open.
 
 ### VG-02.6 — Output quality and observability acceptance
 - Decode and inspect generated frames; validate dimensions, frame count, timestamps, color/variance and non-empty visual content rather than checking only the AVI signature.
@@ -613,7 +613,7 @@ The planner is now connected to scheduler admission and adapter module assignmen
 
 ### VG-02.5 stage planner validation hardening — 2026-12-09
 
-The pure stage planner now requires a non-empty plan, unique stages and canonical pipeline ordering; it rejects a non-`VideoResourceSnapshot` input with a stable `TypeError`. Optional stages may be omitted while preserving order. Added four focused regression tests for empty plans, duplicate stages, reordered stages and invalid resource snapshot type. This is planning-layer hardening only; live dispatch and exact Runtime/model qualification remain open. Local Ruff/unittest/compileall/diff-check are pending.
+The pure stage planner now requires a non-empty plan, unique stages and canonical pipeline ordering; it rejects a non-`VideoResourceSnapshot` input with a stable `TypeError`. Optional stages may be omitted while preserving order. Added four focused regression tests for empty plans, duplicate stages, reordered stages and invalid resource snapshot type. Canonical plan validation now protects the live scheduler-to-adapter module-assignment handoff; independent stage execution and exact Runtime/model accelerator qualification remain open. Local Ruff/unittest/compileall/diff-check are pending.
 
 ### VG-02.5 sustained in-flight thermal guard — 2026-12-09 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
