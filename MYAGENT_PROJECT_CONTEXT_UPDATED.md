@@ -5,8 +5,8 @@ CU-J.0 froze the current Computer Use source/contract boundaries and corrected o
 
 ADR-073 remains text-only by default; ADR-080 Decision 7 is the narrow consented visual exception. The Operation model now enforces exactly one application target even with an explicit action_plan. Source commit: a5eb5d13e19136d0f246aa59bbda968c2503fbc3; regression commit: cb26ee1959e55639e8b875708ee4db5e83e949f2.
 
-**Detailed source/test inventory:** docs/computer-use/CU-J_SOURCE_RECONCILIATION.md.  
-**Task roadmap:** docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md.  
+**Detailed source/test inventory:** docs/computer-use/CU-J_SOURCE_RECONCILIATION.md. \
+**Task roadmap:** docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md. \
 **Status:** source/regression committed; developer-local pytest/Ruff/compile validation pending; CU-J.1–CU-J.8 planned. No new visual or input Action is enabled.
 
 ---
