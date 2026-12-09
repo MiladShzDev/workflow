@@ -351,6 +351,20 @@ class StableDiffusionCppVideoAdapter:
         ]
         if planned_cpu_threads:
             cpu_threads = min(cpu_threads, *planned_cpu_threads)
+        logger.info(
+            "Wan video stage plan: %s",
+            "; ".join(
+                f"{item.stage.value}={item.backend.value}"
+                f"(threads={item.cpu_threads},estimate={item.estimated_working_memory_bytes},"
+                f"reason={item.reason_code})"
+                for item in resolved_stage_plan
+            ),
+        )
+        logger.info(
+            "Wan video module placement: backend=%s params_backend=%s",
+            backend_assignment,
+            params_assignment,
+        )
         await self._log_available_devices(executable)
 
         async with self._lock:
