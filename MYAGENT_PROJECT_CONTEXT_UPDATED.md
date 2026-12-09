@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 execution-topology API contract validation PASS
+
+Developer-reported macOS validation on the pulled main: API Ruff PASS; 25 focused video-generation API unittests PASS; targeted compileall PASS; root diff-check from 8bf330fa5..HEAD PASS. This validates the typed execution-topology capability contract and API regression suite. Independent stage processes, durable artifact handoff, real Wan inference and Metal/ANE/hardware qualification remain unimplemented or unverified. See the VG-02.5 roadmap and Validation Log.
+
 ## 2026-12-09 — VG-02.5 execution topology API disclosure
 
 The video capabilities API now reports the current execution boundary as `single_process_serial_cli`; independent stage processes and durable stage-artifact handoff are explicitly disabled, with cancellation scoped to the generation process group. This is a typed capability disclosure plus API regression, not independent stage execution. Local validation is pending. See the VG-02.5 roadmap, Video Generation Runtime and Chat Contract, ADR-124 and Validation Log.
