@@ -31,6 +31,22 @@ class VideoGenerationProfileTests(unittest.TestCase):
                 self.assertLessEqual(profile["native_width"], 1280)
                 self.assertLessEqual(profile["native_height"], 1280)
 
+    def test_native_dimensions_balance_aspect_ratio_and_target_resolution(self):
+        landscape = resolve_video_generation_profile(
+            resolution_preset="480p", aspect_ratio="16:9"
+        )
+        self.assertEqual((landscape["native_width"], landscape["native_height"]), (864, 480))
+        self.assertLess(
+            abs(landscape["native_width"] / landscape["native_height"] - 16 / 9),
+            0.03,
+        )
+        near_720 = resolve_video_generation_profile(
+            resolution_preset="720p", aspect_ratio="16:9"
+        )
+        self.assertEqual((near_720["native_width"], near_720["native_height"]), (1248, 704))
+        self.assertTrue(near_720["supported"])
+        self.assertLess(near_720["resolution_error_ratio"], 0.03)
+
     def test_144p_requires_a_validated_downscale_stage(self):
         profile = resolve_video_generation_profile(
             resolution_preset="144p", aspect_ratio="16:9"
