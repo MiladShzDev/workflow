@@ -6260,3 +6260,6 @@ Corrected the prompt-preview widget test to find the nested `SelectableText` ins
 ### VG-02.1 analyzer follow-up
 
 Added an explicit mounted guard after asynchronous conversation creation and replaced the optional video asset map conditional with a null-aware map entry. Source commit: `756f986ec525693554d4980ba1c1a165cf4710a1`. Local analyzer and widget-test reruns remain pending.
+### VG-02.1 focused Flutter validation update — 2026-12-09
+
+Developer-reported rerun after the prompt finder and analyzer corrections: preflight widget tests **4 passed** and targeted Flutter analyzer **No issues found**. This closes the focused test/analyzer gates. Dart format and macOS Debug end-to-end UI acceptance remain pending.
