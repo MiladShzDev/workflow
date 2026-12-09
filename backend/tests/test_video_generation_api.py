@@ -238,6 +238,12 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         ), patch.object(
             video_generation.StableDiffusionCppVideoAdapter, "generate_video",
             new=AsyncMock(return_value=generated),
+        ), patch.object(
+            video_generation.SystemProfiler, "_memory_bytes",
+            return_value=(16 * 1024**3, 12 * 1024**3),
+        ), patch.object(
+            video_generation.SystemProfiler, "_thermal_pressure",
+            return_value="normal",
         ):
             response = self.client.post("/api/v1/video-generation/generate", json={
                 "provider_id": provider["provider_id"], "model_id": MODEL_ID,
