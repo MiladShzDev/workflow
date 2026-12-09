@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 cancellation lifecycle regression
+
+The video adapter regression suite now checks that cancelling an active CLI generation exits the owned process and removes its private temporary workspace. This tests the existing process-group lifecycle contract; it does not implement independent stages. Local validation is pending. See ADR-124, the video runtime protocol, VG-02.5 roadmap and Validation Log.
+
 ## 2026-12-09 — VG-02.5 execution-topology API contract validation
 
 The execution-topology capability contract has developer-reported focused macOS validation: API Ruff PASS, 25 API unittests PASS, targeted compileall PASS and repository-root diff-check PASS. This is contract/API validation only; the current runtime remains single-process serial CLI and independent stage execution is not implemented. See ADR-124, the Video Generation Runtime and Chat Contract, VG-02.5 roadmap and Validation Log.
