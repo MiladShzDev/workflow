@@ -897,3 +897,10 @@ Source: `backend/agent/core/request_state.py`, `backend/agent/computer_use/provi
 Validation: NOT RUN by explicit request. No pytest, Ruff, formatter, compileall, static/type checks, Provider calls, Tool dispatch, macOS/TCC or E2E were executed. No PASS is claimed. CU-B remains partial; Provider transport/TaskRunner integration, response ingress wiring and trusted Tool dispatch remain open.
 
 Implementation commit: `b6997bfdc0e00d3bcc9c9e7ea81a0d9c588a25a0`.
+
+
+## 2026-12-09 — CU-J.0 frozen Computer Use integration boundaries
+
+CU-J.0's source-level inventory is maintained at `docs/computer-use/CU-J_SOURCE_RECONCILIATION.md`. It distinguishes the ADR-080 Task-level Provider Tool surface from the existing per-Operation Chat/Approval API. The Provider surface remains AX observation plus one-action launch/focus proposal; the per-Operation API already owns one-shot ScreenCaptureKit/TCC capture, VisualEvidenceStore, separate Vision processing consent, target resolution and Action admission/execution. These are existing owners, not services to duplicate.
+
+ADR-073 remains text-only by default; ADR-080 Decision 7 defines a narrowly consented visual exception. AX observer/snapshot registry, capture service/ledger, VisualEvidenceStore, dual observation lifecycle, observation result assembler, OperationTargetResolver, Action execution chain and native input helper remain canonical. CU-J adds missing integration/perception/action coverage and logical pointer scheduling only. The one-application-per-Operation validation mismatch was corrected in CU-J.0; local validation is pending.
