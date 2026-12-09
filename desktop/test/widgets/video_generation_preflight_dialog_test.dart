@@ -10,7 +10,7 @@ void main() {
       for (final preset in ['320p', '480p', '540p', '720p'])
         preset: {
           for (final ratio in ['16:9', '9:16', '1:1', '4:3', '3:2'])
-            ratio: {'supported': true, 'native_width': 480, 'native_height': 864},
+            ratio: {'supported': true, 'native_width': 480, 'native_height': 864, 'native_aspect_ratio': '5:9'},
         },
     },
     'post_processing': {'resize': false, 'upscale': false},
@@ -67,7 +67,7 @@ void main() {
     expect(promptPreview.data, 'A cinematic shot of a mountain lake at sunrise.');
     expect(find.byKey(const ValueKey<String>('video-generation-resolution-preset')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-resolution-dimensions')), findsOneWidget);
-    expect(find.text('480 × 864 px · native aligned output'), findsOneWidget);
+    expect(find.text('480 × 864 px · actual ratio 5:9'), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-aspect-ratio')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-duration')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-detail-preset')), findsOneWidget);
