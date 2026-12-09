@@ -20,15 +20,15 @@ from agent.inference.avi_video_inspector import (
     AviVideoInspectionError,
     inspect_avi_video,
 )
-from agent.inference.video_resource_planner import (
-    VideoComputeBackend,
-    VideoPipelineStage,
-    VideoStagePlan,
-)
 from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceError,
     RuntimeInferenceFailureCode,
     RuntimeInferenceHostTarget,
+)
+from agent.inference.video_resource_planner import (
+    VideoComputeBackend,
+    VideoPipelineStage,
+    VideoStagePlan,
 )
 
 logger = logging.getLogger(__name__)
