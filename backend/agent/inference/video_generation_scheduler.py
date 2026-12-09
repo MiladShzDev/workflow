@@ -268,7 +268,7 @@ class VideoGenerationScheduler:
         *,
         request_id: str,
         profile: VideoResourceProfile,
-        operation: Callable[[int, str], Awaitable[T]],
+        operation: Callable[[int, str, int], Awaitable[T]],
     ) -> T:
         if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 128:
             raise VideoGenerationAdmissionError("INVALID_REQUEST_ID")

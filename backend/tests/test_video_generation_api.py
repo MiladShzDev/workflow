@@ -245,6 +245,9 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         ), patch.object(
             video_generation.SystemProfiler, "_thermal_pressure",
             return_value="normal",
+        ), patch.object(
+            video_generation.SystemProfiler, "_physical_cpu_count",
+            return_value=2,
         ):
             response = self.client.post("/api/v1/video-generation/generate", json={
                 "provider_id": provider["provider_id"], "model_id": MODEL_ID,
