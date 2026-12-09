@@ -6372,3 +6372,8 @@ Added `backend/agent/inference/video_resource_planner.py` and focused regression
 - Monitor explicit macOS thermal constraints while video inference is running.
 - Cancel only after repeated constrained samples; unknown/malformed telemetry resets the streak and does not independently cancel.
 - Publish monitor policy and add cancellation/telemetry-gap regression tests. Local validation pending.
+
+### 2026-12-09 — VG-02.5 planner fixture correction verified
+- Reordered the fallback-planning test fixture to match canonical pipeline stage order and adjusted its expected CPU thread allocation.
+- Developer-local combined scheduler/planner regression suite passed: 30/30 tests.
+- This confirms the fixture correction without weakening the planner's fail-closed stage-order validation. Live stage dispatch and hardware/model acceptance remain open.
