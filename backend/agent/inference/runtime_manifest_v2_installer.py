@@ -2714,6 +2714,8 @@ class RuntimeManifestV2Installer:
             "--video-frames",
             "--cfg-scale",
             "--threads",
+            "--backend",
+            "--params-backend",
         )
         if result.return_code != 0 or any(
             option not in output for option in required_video_options
