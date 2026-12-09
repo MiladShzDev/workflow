@@ -1,8 +1,8 @@
-"""Bounded resource admission for local video generation.
+"""Bounded resource admission and in-flight memory protection for local video generation.
 
-The current stable-diffusion.cpp adapter is CPU-only and serializes its own
+The current stable-diffusion.cpp adapter is CPU-only and serializes its
 process execution. This scheduler preserves that single-generation boundary,
-bounds waiting requests, and rechecks host headroom immediately before launch.
+bounds waiting requests, and monitors host headroom while a generation runs.
 """
 from __future__ import annotations
 
@@ -90,6 +90,8 @@ class VideoGenerationScheduler:
         *,
         profiler: type[SystemProfiler] = SystemProfiler,
         thermal_recheck_delay_seconds: float = 3.0,
+        memory_recheck_interval_seconds: float = 5.0,
+        memory_pressure_samples: int = 2,
     ) -> None:
         if (
             isinstance(thermal_recheck_delay_seconds, bool)
@@ -97,12 +99,114 @@ class VideoGenerationScheduler:
             or not 0 <= thermal_recheck_delay_seconds <= 30
         ):
             raise ValueError("invalid_thermal_recheck_delay")
+        if (
+            isinstance(memory_recheck_interval_seconds, bool)
+            or not isinstance(memory_recheck_interval_seconds, (int, float))
+            or not 0 <= memory_recheck_interval_seconds <= 60
+        ):
+            raise ValueError("invalid_memory_recheck_interval")
+        if (
+            isinstance(memory_pressure_samples, bool)
+            or not isinstance(memory_pressure_samples, int)
+            or not 1 <= memory_pressure_samples <= 5
+        ):
+            raise ValueError("invalid_memory_pressure_samples")
         self._profiler = profiler
         self._thermal_recheck_delay_seconds = float(thermal_recheck_delay_seconds)
+        self._memory_recheck_interval_seconds = float(memory_recheck_interval_seconds)
+        self._memory_pressure_samples = memory_pressure_samples
         self._semaphore = asyncio.Semaphore(1)
         self._lock = asyncio.Lock()
         self._queued: set[str] = set()
         self._active: set[str] = set()
+
+    @staticmethod
+    def _valid_memory_snapshot(total_bytes: object, available_bytes: object) -> bool:
+        return (
+            not isinstance(total_bytes, bool)
+            and not isinstance(available_bytes, bool)
+            and isinstance(total_bytes, int)
+            and isinstance(available_bytes, int)
+            and total_bytes > 0
+            and 0 <= available_bytes <= total_bytes
+        )
+
+    async def _monitor_memory(
+        self,
+        *,
+        profile: VideoResourceProfile,
+        policy: VideoResourcePolicy,
+    ) -> None:
+        """Abort an active generation only after repeated, valid low-headroom samples."""
+        consecutive_pressure_samples = 0
+        while True:
+            await asyncio.sleep(self._memory_recheck_interval_seconds)
+            try:
+                total_bytes, available_bytes = await asyncio.to_thread(
+                    self._profiler._memory_bytes
+                )
+            except (OSError, RuntimeError, TypeError, ValueError) as exc:
+                consecutive_pressure_samples = 0
+                logger.warning(
+                    "Video generation in-flight memory telemetry unavailable (%s)",
+                    type(exc).__name__,
+                )
+                continue
+
+            if not self._valid_memory_snapshot(total_bytes, available_bytes):
+                consecutive_pressure_samples = 0
+                logger.warning("Video generation in-flight memory telemetry invalid")
+                continue
+
+            required = required_free_memory(total_bytes, policy)
+            if available_bytes < required:
+                consecutive_pressure_samples += 1
+                logger.warning(
+                    "Video generation memory headroom below policy "
+                    "profile=%s available_bytes=%s required_bytes=%s sample=%s/%s",
+                    profile.value,
+                    available_bytes,
+                    required,
+                    consecutive_pressure_samples,
+                    self._memory_pressure_samples,
+                )
+                if consecutive_pressure_samples >= self._memory_pressure_samples:
+                    logger.error(
+                        "Cancelling video generation after sustained memory pressure profile=%s",
+                        profile.value,
+                    )
+                    raise VideoGenerationAdmissionError("VIDEO_MEMORY_PRESSURE")
+            else:
+                consecutive_pressure_samples = 0
+
+    async def _run_with_memory_guard(
+        self,
+        *,
+        operation: Callable[[int, str], Awaitable[T]],
+        policy: VideoResourcePolicy,
+        profile: VideoResourceProfile,
+    ) -> T:
+        operation_task = asyncio.create_task(
+            operation(policy.generation_deadline_seconds, policy.process_priority)
+        )
+        monitor_task = asyncio.create_task(
+            self._monitor_memory(profile=profile, policy=policy)
+        )
+        try:
+            done, _ = await asyncio.wait(
+                (operation_task, monitor_task),
+                return_when=asyncio.FIRST_COMPLETED,
+            )
+            if operation_task in done:
+                return await operation_task
+            # The monitor normally completes only by raising a pressure error.
+            await monitor_task
+            raise RuntimeError("video_memory_monitor_exited_unexpectedly")
+        finally:
+            for task in (operation_task, monitor_task):
+                if not task.done():
+                    task.cancel()
+            await asyncio.gather(operation_task, monitor_task, return_exceptions=True)
 
     async def execute(
         self,
@@ -152,15 +256,7 @@ class VideoGenerationScheduler:
             except (OSError, RuntimeError, TypeError, ValueError) as exc:
                 raise VideoGenerationAdmissionError("VIDEO_RESOURCE_TELEMETRY_UNAVAILABLE") from exc
 
-            if (
-                isinstance(total_bytes, bool)
-                or isinstance(available_bytes, bool)
-                or not isinstance(total_bytes, int)
-                or not isinstance(available_bytes, int)
-                or total_bytes <= 0
-                or available_bytes < 0
-                or available_bytes > total_bytes
-            ):
+            if not self._valid_memory_snapshot(total_bytes, available_bytes):
                 raise VideoGenerationAdmissionError("VIDEO_RESOURCE_TELEMETRY_INVALID")
 
             required = required_free_memory(total_bytes, policy)
@@ -192,7 +288,11 @@ class VideoGenerationScheduler:
                     "single-process and memory-bounded"
                 )
 
-            return await operation(policy.generation_deadline_seconds, policy.process_priority)
+            return await self._run_with_memory_guard(
+                operation=operation,
+                policy=policy,
+                profile=profile,
+            )
         finally:
             async with self._lock:
                 self._queued.discard(request_id)
