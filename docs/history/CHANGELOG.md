@@ -6423,3 +6423,11 @@ Added `backend/agent/inference/video_resource_planner.py` and focused regression
 - Reordered the fallback-planning test fixture to match canonical pipeline stage order and adjusted its expected CPU thread allocation.
 - Developer-local combined scheduler/planner regression suite passed: 30/30 tests.
 - This confirms the fixture correction without weakening the planner's fail-closed stage-order validation. Live stage dispatch and hardware/model acceptance remain open.
+
+
+## 2026-12-09 — CU-J.0 focused validation report and lint follow-up
+
+- Developer-reported macOS focused pytest selection passed **58 tests** across the Operation contract, Operation API and Provider Tool definition suites.
+- Targeted compileall and `git diff --check` completed without diagnostics.
+- Initial Ruff reported four findings (UP035, UP037, I001 and SIM117); all four were corrected in source/test commits `e8925d49f52968874d5a277985e0ce3a6448a975` and `f2d00b5205585681be3aad16ac4a9b4390e3120b`.
+- The 58-test and compile/diff results predate those corrections. Post-correction local rerun is pending; no final validation PASS is claimed. One non-failing AnyIO pytest deprecation warning was observed.
