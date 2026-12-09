@@ -431,6 +431,13 @@ class VideoGenerationScheduler:
                     )
                 stage_required = required_free_memory(stage_total_bytes, policy)
                 if stage_available_bytes < stage_required:
+                    logger.warning(
+                        "Video generation stage planning deferred by memory policy "
+                        "profile=%s available_bytes=%s required_bytes=%s",
+                        profile.value,
+                        stage_available_bytes,
+                        stage_required,
+                    )
                     raise VideoGenerationAdmissionError("VIDEO_MEMORY_PRESSURE")
                 resources = VideoResourceSnapshot(
                     total_ram_bytes=stage_total_bytes,
