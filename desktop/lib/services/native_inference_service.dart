@@ -2101,7 +2101,7 @@ Fresh local AX evidence:
     required String providerId, required String modelId, required String prompt,
     required String requestId, required String conversationId,
     int profileVersion = 1, String resolutionPreset = '480p',
-    String aspectRatio = '9:16', double durationSeconds = 33 / 16,
+    String aspectRatio = '9:16', int durationFrames = 33,
     int fps = 16, String detailPreset = 'standard', double cfgScale = 6.0,
     int seed = 42, String negativePrompt = '', http.Client? client,
   }) async {
@@ -2121,7 +2121,7 @@ Fresh local AX evidence:
           'profile_version': profileVersion,
           'resolution_preset': resolutionPreset,
           'aspect_ratio': aspectRatio,
-          'duration_seconds': durationSeconds,
+          'duration_frames': durationFrames,
           'fps': fps,
           'detail_preset': detailPreset,
           'cfg_scale': cfgScale,
