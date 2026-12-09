@@ -21,10 +21,6 @@ class _VideoGenerationPreflightDialogState
   static const _resolutionPresets = <String>[
     '144p', '320p', '480p', '540p', '720p', '1080p', '2k', '4k',
   ];
-  static const _nativeResolutionPresets = <String>{
-    '320p', '480p', '540p', '720p',
-  };
-  static const _upscalePresets = <String>{'1080p', '2k', '4k'};
   static const _aspectRatios = <String>['16:9', '9:16', '1:1', '4:3', '3:2'];
   static const _frameCounts = <int>[9, 17, 25, 33, 49, 65, 81, 97, 121];
   static const _fpsValues = <int>[8, 12, 16, 24];
@@ -51,6 +47,33 @@ class _VideoGenerationPreflightDialogState
     _seedController.dispose();
     _negativePromptController.dispose();
     super.dispose();
+  }
+
+  bool _isNativePreset(String preset, String ratio) {
+    if (preset == '144p') return false; // Requires a real downscale stage.
+    const edges = <String, int>{
+      '320p': 320, '480p': 480, '540p': 540, '720p': 720,
+      '1080p': 1080, '2k': 2048, '4k': 3840,
+    };
+    final edge = edges[preset];
+    if (edge == null) return false;
+    final ratioParts = ratio.split(':');
+    final ratioWidth = int.parse(ratioParts[0]);
+    final ratioHeight = int.parse(ratioParts[1]);
+    final double targetWidth;
+    final double targetHeight;
+    if (ratioWidth >= ratioHeight) {
+      targetWidth = edge * ratioWidth / ratioHeight;
+      targetHeight = edge.toDouble();
+    } else {
+      targetWidth = edge.toDouble();
+      targetHeight = edge * ratioHeight / ratioWidth;
+    }
+    int align(double value) => (((value + 16) / 32).floor()) * 32;
+    final width = align(targetWidth);
+    final height = align(targetHeight);
+    return width >= 256 && width <= 1280 &&
+        height >= 256 && height <= 1280;
   }
 
   String _durationLabel(int frames) =>
@@ -139,19 +162,18 @@ class _VideoGenerationPreflightDialogState
                   for (final preset in _resolutionPresets)
                     DropdownMenuItem<String>(
                       value: preset,
-                      enabled: _nativeResolutionPresets.contains(preset),
+                      enabled: _isNativePreset(preset, _aspectRatio),
                       child: Text(
-                        preset == '144p'
-                            ? '$preset · downscale unavailable'
-                            : _upscalePresets.contains(preset)
-                                ? '$preset · upscale unavailable'
-                                : preset,
+                        !_isNativePreset(preset, _aspectRatio)
+                            ? preset == '144p'
+                                ? '$preset · downscale unavailable'
+                                : '$preset · upscale unavailable'
+                            : preset,
                       ),
                     ),
                 ],
                 onChanged: (value) {
-                  if (value != null &&
-                      _nativeResolutionPresets.contains(value)) {
+                  if (value != null && _isNativePreset(value, _aspectRatio)) {
                     setState(() => _resolutionPreset = value);
                   }
                 },
@@ -166,7 +188,14 @@ class _VideoGenerationPreflightDialogState
                     DropdownMenuItem<String>(value: ratio, child: Text(ratio)),
                 ],
                 onChanged: (value) {
-                  if (value != null) setState(() => _aspectRatio = value);
+                  if (value != null) {
+                    setState(() {
+                      _aspectRatio = value;
+                      if (!_isNativePreset(_resolutionPreset, value)) {
+                        _resolutionPreset = '720p';
+                      }
+                    });
+                  }
                 },
               ),
               const SizedBox(height: 10),
@@ -241,7 +270,7 @@ class _VideoGenerationPreflightDialogState
               ),
               const SizedBox(height: 8),
               const Text(
-                'Native output only. 144p به downscale و 1080p به بالا به upscaler نیاز دارند و فعلاً غیرفعال‌اند. ابعاد خروجی با alignment مدل تنظیم می‌شود؛ مدت دقیق از frame count / FPS محاسبه می‌شود.',
+                'Native output only. 144p به downscale نیاز دارد؛ رزولوشن‌های خارج از محدوده native برای نسبت تصویر انتخاب‌شده غیرفعال‌اند. ابعاد خروجی با alignment مدل تنظیم می‌شود؛ مدت دقیق از frame count / FPS محاسبه می‌شود.',
               ),
               if (_validationError != null) ...[
                 const SizedBox(height: 8),
