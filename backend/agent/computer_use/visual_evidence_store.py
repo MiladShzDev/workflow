@@ -124,6 +124,7 @@ class VisualEvidenceStore:
                 "conversation_id": conversation_id,
                 "operation_digest": operation_digest,
                 "application_id": application_id,
+                "upload_started": False,
                 "expires_at_epoch": expires.timestamp(),
                 "timer": timer,
             }
@@ -192,6 +193,23 @@ class VisualEvidenceStore:
         digest = hashlib.sha256(image).hexdigest()
         with self._lock:
             self._purge_expired(now)
+            attempt = self._capture_attempts.get(operation_id)
+            if attempt is None or any(attempt.get(key) != value for key, value in {
+                "operation_id": operation_id,
+                "approval_id": approval_id,
+                "request_id": request_id,
+                "conversation_id": conversation_id,
+                "operation_digest": operation_digest,
+                "application_id": application_id,
+            }.items()):
+                raise VisualEvidenceValidationError(
+                    "visual evidence upload has no matching one-shot capture attempt"
+                )
+            if attempt.get("upload_started") is True:
+                raise VisualEvidenceValidationError(
+                    "visual evidence upload already consumed this capture attempt"
+                )
+            attempt["upload_started"] = True
             if any(item["operation_id"] == operation_id for item in self._entries.values()):
                 raise VisualEvidenceValidationError("one-shot visual evidence already exists for this Operation")
             if len(self._entries) >= self.MAX_ENTRIES or self._total_bytes + len(image) > self.MAX_TOTAL_BYTES:
