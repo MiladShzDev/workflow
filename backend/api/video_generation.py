@@ -121,7 +121,7 @@ class VideoGenerationCapabilitiesResponse(BaseModel):
     detail_presets: dict[StrictStr, StrictInt]
     post_processing: dict[Literal["resize", "upscale"], StrictBool]
     native_dimension_constraints: dict[Literal["min", "max", "alignment"], StrictInt]
-    compute_backends: "VideoComputeBackendsResponse"
+    compute_backends: VideoComputeBackendsResponse
 
 
 class VideoComputeBackendsResponse(BaseModel):
