@@ -94,6 +94,38 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
             await self._run(executable, **overrides)
         self.assertEqual(raised.exception.code, code)
 
+    async def test_rejects_unqualified_accelerator_stage_plans_before_cli_execution(self):
+        cli = self._cli("raise SystemExit('must not execute')")
+        stages = (
+            VideoPipelineStage.MODEL_LOAD,
+            VideoPipelineStage.TEXT_ENCODING,
+            VideoPipelineStage.LATENT_INITIALIZATION,
+            VideoPipelineStage.DENOISING,
+            VideoPipelineStage.FRAME_DECODE,
+            VideoPipelineStage.VIDEO_ENCODING,
+        )
+        for backend in (VideoComputeBackend.METAL, VideoComputeBackend.ANE):
+            for target_stage in (
+                VideoPipelineStage.MODEL_LOAD,
+                VideoPipelineStage.DENOISING,
+            ):
+                with self.subTest(backend=backend, stage=target_stage):
+                    stage_plan = tuple(
+                        VideoStagePlan(
+                            stage,
+                            backend if stage is target_stage else VideoComputeBackend.CPU,
+                            0 if stage is target_stage else 512,
+                            None,
+                            "UNQUALIFIED_ACCELERATOR" if stage is target_stage else "TEST_CPU",
+                        )
+                        for stage in stages
+                    )
+                    await self._assert_fails(
+                        "TASK_UNSUPPORTED",
+                        cli,
+                        stage_plan=stage_plan,
+                    )
+
     async def test_returns_generated_avi_with_measured_stream_metadata(self):
         cli = self._cli(
             "assert sys.argv[sys.argv.index('-M') + 1] == 'vid_gen'\n"
