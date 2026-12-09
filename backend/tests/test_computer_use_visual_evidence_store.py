@@ -41,7 +41,18 @@ class VisualEvidenceStoreTests(unittest.TestCase):
     def tearDown(self):
         self.store.clear_request(self.identity["request_id"])
 
+    def _claim_attempt(self):
+        identity = {
+            key: self.identity[key]
+            for key in (
+                "operation_id", "approval_id", "request_id", "conversation_id",
+                "operation_digest", "application_id",
+            )
+        }
+        return self.store.claim_capture_attempt(**identity, retention_seconds=30)
+
     def test_stores_one_operation_bound_png_only_in_memory(self):
+        self._claim_attempt()
         image = _png()
         metadata = self.store.put(image, **self.identity)
         self.assertEqual(len(metadata["sha256"]), 64)
@@ -105,11 +116,13 @@ class VisualEvidenceStoreTests(unittest.TestCase):
             )
 
     def test_rejects_duplicate_capture_for_one_shot_operation(self):
+        self._claim_attempt()
         self.store.put(_png(), **self.identity)
         with self.assertRaises(VisualEvidenceValidationError):
             self.store.put(_png(), **self.identity)
 
     def test_rejects_invalid_png_crc_and_oversized_pixel_dimensions(self):
+        self._claim_attempt()
         image = bytearray(_png())
         image[29] ^= 0x01
         with self.assertRaises(VisualEvidenceValidationError):
@@ -118,6 +131,7 @@ class VisualEvidenceStoreTests(unittest.TestCase):
             self.store.put(_png(4096, 4096), **self.identity)
 
     def test_rejects_animated_png_chunks(self):
+        self._claim_attempt()
         header = struct.pack(">IIBBBBB", 1, 1, 8, 6, 0, 0, 0)
         animated = (
             b"\x89PNG\r\n\x1a\n"
@@ -130,6 +144,7 @@ class VisualEvidenceStoreTests(unittest.TestCase):
             self.store.put(animated, **self.identity)
 
     def test_rejects_missing_or_invalid_capture_time_window_frame(self):
+        self._claim_attempt()
         for frame in (
             None,
             {"x": 10.0, "y": 20.0, "width": 0.0, "height": 600.0},
@@ -141,12 +156,14 @@ class VisualEvidenceStoreTests(unittest.TestCase):
                     self.store.put(_png(), **{**self.identity, "window_frame": frame})
 
     def test_rejects_invalid_retention_and_byte_limits(self):
+        self._claim_attempt()
         with self.assertRaises(VisualEvidenceValidationError):
             self.store.put(_png(), **{**self.identity, "retention_seconds": 31})
         with self.assertRaises(VisualEvidenceValidationError):
             self.store.put(b"x" * (VisualEvidenceStore.MAX_IMAGE_BYTES + 1), **self.identity)
 
     def test_retention_timer_releases_memory_without_a_follow_up_read(self):
+        self._claim_attempt()
         class ImmediateTimer:
             def __init__(self, interval, function, args=()):
                 self.function = function
@@ -170,6 +187,7 @@ class VisualEvidenceStoreTests(unittest.TestCase):
         self.assertEqual(self.store._total_bytes, 0)
 
     def test_clear_request_releases_operation_owned_image(self):
+        self._claim_attempt()
         metadata = self.store.put(_png(), **self.identity)
         self.assertEqual(self.store.clear_request("request-1"), 1)
         self.assertIsNone(self.store.get(
