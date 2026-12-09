@@ -1,3 +1,18 @@
+## 2026-12-09 — VG-02.5 execution-topology API contract validation PASS
+
+**Developer-reported macOS revision:** latest main after the execution-topology API and regression commits (d54076a8, 5a1f7304); git pull --ff-only origin main returned "Already up to date."
+
+- ruff check api/video_generation.py tests/test_video_generation_api.py: PASS (All checks passed!).
+- python -m unittest tests.test_video_generation_api: PASS (25 tests; suite completed OK).
+- python -m compileall -q api/video_generation.py tests/test_video_generation_api.py: PASS (compileall PASS).
+- Repository-root git diff --check 8bf330fa5..HEAD: PASS (diff-check PASS).
+
+**Validated scope:** the typed capability response's exact execution_topology contract and focused video-generation API regression suite, plus targeted lint, compile and whitespace checks. These results were reported by the developer from the pulled local revision.
+
+**Not established:** independent stage processes, durable stage artifact handoff, real Wan inference/output quality, Metal/ANE qualification, or M-series thermal/memory acceptance. Runtime remains single-process serial CLI and CPU-only.
+
+---
+
 ## 2026-12-09 — VG-02.5 execution-topology capability contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Source commits:** API `d54076a87f34c6f9e96a9983bc30ae1b64e3d32b`; API regression `5a1f73042ebe9a6278b54d48031c0853788c52cf`.
