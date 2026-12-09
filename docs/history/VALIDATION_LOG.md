@@ -4850,3 +4850,7 @@ This closes the focused widget-test and targeted analyzer gates based on develop
 ### 2026-12-09 — Ruff import grouping follow-up
 - Reapplied the import order exactly as shown in the user's latest Ruff diagnostic: standard-library imports followed by `collections.abc`, without an intervening blank line.
 - Local Ruff rerun remains pending; no lint PASS is claimed.
+
+### 2026-12-09 — Ruff import-block grouping follow-up
+- Applied Ruff's latest suggested diff literally: standard-library imports remain together, followed by a blank line and `collections.abc.Iterable`.
+- Awaiting local Ruff rerun; no lint PASS is claimed.
