@@ -276,7 +276,6 @@ class StableDiffusionCppVideoAdapter:
                     "--seed", str(request["seed"]),
                     "-n", _WAN_NEGATIVE_PROMPT,
                     "--auto-fit", "on",
-                    "--diffusion-fa",
                     "-v",
                     "-o", str(output),
                 ]
@@ -311,7 +310,7 @@ class StableDiffusionCppVideoAdapter:
                     raise
                 stdout_data, stderr_data = await asyncio.gather(*stream_tasks)
                 elapsed = time.monotonic() - started_at
-                diagnostic = (stderr_data + b"\\n" + stdout_data).decode("utf-8", errors="replace")
+                diagnostic = (stderr_data + b"\n" + stdout_data).decode("utf-8", errors="replace")
                 relevant = [
                     line.strip()[:500] for line in diagnostic.splitlines()
                     if any(token in line.casefold() for token in (
