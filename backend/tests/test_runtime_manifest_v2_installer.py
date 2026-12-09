@@ -1085,7 +1085,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
                 "run",
                 return_value=SimpleNamespace(
                     return_code=0,
-                    stdout=b"--diffusion-model --vae --t5xxl --video-frames --cfg-scale",
+                    stdout=b"--diffusion-model --vae --t5xxl --video-frames --cfg-scale --threads",
                     stderr=b"",
                 ),
             ),
@@ -1139,7 +1139,7 @@ class RuntimeManifestV2InstallerTests(unittest.TestCase):
                 "run",
                 return_value=SimpleNamespace(
                     return_code=0,
-                    stdout=b"--diffusion-model --vae --t5xxl --video-frames --cfg-scale",
+                    stdout=b"--diffusion-model --vae --t5xxl --video-frames --cfg-scale --threads",
                     stderr=b"",
                 ),
             ) as probe,
