@@ -1,6 +1,6 @@
 ## 2026-12-09 — VG-02.2 AVI output metadata verification (LOCAL VALIDATION PENDING)
 
-The Wan adapter now inspects generated AVI headers and video frame chunks, verifies the measured dimensions/FPS/frame count against the request profile, and derives asset duration from AVI stream timing fields. Focused regression coverage is committed. Ruff, focused Backend tests, compileall, diff-check and real managed-CLI/macOS Debug output inspection remain pending; VG-02.2 is not accepted. See the protocol, roadmap and Validation Log.
+The Wan adapter now inspects generated AVI headers and video frame chunks, verifies the measured dimensions/FPS/frame count against the request profile, derives asset duration from AVI stream timing fields, and enforces profile-versus-asset metadata consistency at storage. Focused regression coverage is committed. Ruff, focused Backend tests, compileall, diff-check and real managed-CLI/macOS Debug output inspection remain pending; VG-02.2 is not accepted. See the protocol, roadmap and Validation Log.
 
 ## 2026-12-09 — VG-02.2 Flutter layout follow-up
 
