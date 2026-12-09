@@ -163,12 +163,24 @@ class VideoResourcePlannerTests(unittest.TestCase):
         )
 
     def test_unknown_stage_memory_estimate_never_qualifies_accelerator(self):
+        resources = VideoResourceSnapshot(
+            total_ram_bytes=self.resources.total_ram_bytes,
+            available_ram_bytes=self.resources.available_ram_bytes,
+            cpu_thread_budget=self.resources.cpu_thread_budget,
+            capabilities=(
+                VideoBackendCapability(
+                    VideoComputeBackend.METAL,
+                    True,
+                    "METAL_RUNTIME_QUALIFIED",
+                ),
+            ),
+        )
         stage = VideoStageRequirement(
             VideoPipelineStage.DENOISING,
             (VideoComputeBackend.METAL,),
             None,
         )
-        plan = plan_video_stages((stage,), self.resources, ram_reserve_bytes=0)
+        plan = plan_video_stages((stage,), resources, ram_reserve_bytes=0)
         self.assertIsNone(plan[0].backend)
         self.assertEqual(plan[0].cpu_threads, 0)
         self.assertEqual(plan[0].reason_code, "STAGE_MEMORY_ESTIMATE_UNAVAILABLE")
