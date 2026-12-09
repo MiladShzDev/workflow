@@ -4,6 +4,18 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:desktop/widgets/video_generation_preflight_dialog.dart';
 
 void main() {
+  Map<String, dynamic> testCapabilities() => {
+    'profile_version': 1,
+    'resolution_presets': {
+      for (final preset in ['320p', '480p', '540p', '720p'])
+        preset: {
+          for (final ratio in ['16:9', '9:16', '1:1', '4:3', '3:2'])
+            ratio: {'supported': true},
+        },
+    },
+    'post_processing': {'resize': false, 'upscale': false},
+  };
+
   Future<Future<Map<String, dynamic>?> Function()> mountDialog(
     WidgetTester tester, {
     required String modelLabel,
@@ -22,6 +34,7 @@ void main() {
                   builder: (_) => VideoGenerationPreflightDialog(
                     modelLabel: modelLabel,
                     prompt: prompt,
+                    capabilities: testCapabilities(),
                   ),
                 );
               },
