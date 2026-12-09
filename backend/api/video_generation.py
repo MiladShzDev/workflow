@@ -31,11 +31,6 @@ from agent.inference.stable_diffusion_cpp_video_adapter import (
     StableDiffusionCppVideoError,
 )
 from agent.inference.system_profiler import SystemProfiler
-from agent.inference.video_generation_scheduler import (
-    VideoGenerationAdmissionError,
-    VideoGenerationScheduler,
-    VideoResourceProfile,
-)
 from agent.inference.video_component_sources import (
     VideoComponentSourceError,
     resolve_component_sources,
@@ -52,6 +47,11 @@ from agent.inference.video_generation_providers import (
     VideoGenerationProviderStore,
     find_components,
     is_supported_video_model,
+)
+from agent.inference.video_generation_scheduler import (
+    VideoGenerationAdmissionError,
+    VideoGenerationScheduler,
+    VideoResourceProfile,
 )
 from api.local_client_auth import require_local_desktop_client
 
