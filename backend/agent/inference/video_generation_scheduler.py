@@ -1,0 +1,182 @@
+"""Bounded resource admission for local video generation.
+
+The current stable-diffusion.cpp adapter is CPU-only and serializes its own
+process execution. This scheduler preserves that single-generation boundary,
+bounds waiting requests, and rechecks host headroom immediately before launch.
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+from dataclasses import dataclass
+from enum import Enum
+from typing import Awaitable, Callable, TypeVar
+
+from agent.inference.system_profiler import SystemProfiler
+
+logger = logging.getLogger(__name__)
+T = TypeVar("T")
+_GIB = 1024**3
+
+
+class VideoResourceProfile(str, Enum):
+    BALANCED = "balanced"
+    PERFORMANCE = "performance"
+    QUIET = "quiet"
+
+
+@dataclass(frozen=True, slots=True)
+class VideoResourcePolicy:
+    minimum_free_bytes: int
+    reserve_ratio: float
+    max_queued_requests: int
+    queue_timeout_seconds: int
+    generation_deadline_seconds: int
+    description: str
+
+
+POLICIES: dict[VideoResourceProfile, VideoResourcePolicy] = {
+    VideoResourceProfile.BALANCED: VideoResourcePolicy(
+        minimum_free_bytes=2 * _GIB,
+        reserve_ratio=0.25,
+        max_queued_requests=2,
+        queue_timeout_seconds=60,
+        generation_deadline_seconds=4 * 60 * 60,
+        description="Balanced memory headroom and bounded waiting.",
+    ),
+    VideoResourceProfile.PERFORMANCE: VideoResourcePolicy(
+        minimum_free_bytes=1 * _GIB,
+        reserve_ratio=0.10,
+        max_queued_requests=1,
+        queue_timeout_seconds=30,
+        generation_deadline_seconds=6 * 60 * 60,
+        description="Lower memory reserve and a longer generation deadline.",
+    ),
+    VideoResourceProfile.QUIET: VideoResourcePolicy(
+        minimum_free_bytes=3 * _GIB,
+        reserve_ratio=0.40,
+        max_queued_requests=1,
+        queue_timeout_seconds=90,
+        generation_deadline_seconds=3 * 60 * 60,
+        description="Conservative memory headroom and a shorter execution window.",
+    ),
+}
+
+
+class VideoGenerationAdmissionError(RuntimeError):
+    """Stable, safe failure from resource-aware generation admission."""
+
+    def __init__(self, code: str) -> None:
+        super().__init__(code)
+        self.code = code
+
+
+def required_free_memory(total_bytes: int, policy: VideoResourcePolicy) -> int:
+    if isinstance(total_bytes, bool) or not isinstance(total_bytes, int) or total_bytes <= 0:
+        raise ValueError("invalid_total_memory")
+    return max(policy.minimum_free_bytes, int(total_bytes * policy.reserve_ratio))
+
+
+class VideoGenerationScheduler:
+    """One active video process, bounded FIFO waiters, and request de-duplication."""
+
+    def __init__(self, *, profiler: type[SystemProfiler] = SystemProfiler) -> None:
+        self._profiler = profiler
+        self._semaphore = asyncio.Semaphore(1)
+        self._lock = asyncio.Lock()
+        self._queued: set[str] = set()
+        self._active: set[str] = set()
+
+    async def execute(
+        self,
+        *,
+        request_id: str,
+        profile: VideoResourceProfile,
+        operation: Callable[[int], Awaitable[T]],
+    ) -> T:
+        if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 128:
+            raise VideoGenerationAdmissionError("INVALID_REQUEST_ID")
+        if not isinstance(profile, VideoResourceProfile):
+            raise VideoGenerationAdmissionError("INVALID_RESOURCE_PROFILE")
+        policy = POLICIES[profile]
+
+        async with self._lock:
+            if request_id in self._queued or request_id in self._active:
+                raise VideoGenerationAdmissionError("DUPLICATE_VIDEO_REQUEST")
+            if len(self._queued) >= policy.max_queued_requests:
+                raise VideoGenerationAdmissionError("VIDEO_QUEUE_FULL")
+            self._queued.add(request_id)
+
+        acquired = False
+        try:
+            try:
+                await asyncio.wait_for(
+                    self._semaphore.acquire(),
+                    timeout=policy.queue_timeout_seconds,
+                )
+                acquired = True
+            except TimeoutError as exc:
+                raise VideoGenerationAdmissionError("VIDEO_QUEUE_TIMEOUT") from exc
+
+            async with self._lock:
+                self._queued.discard(request_id)
+                self._active.add(request_id)
+
+            try:
+                total_bytes, available_bytes = await asyncio.to_thread(
+                    self._profiler._memory_bytes
+                )
+            except (OSError, RuntimeError, TypeError, ValueError) as exc:
+                raise VideoGenerationAdmissionError("VIDEO_RESOURCE_TELEMETRY_UNAVAILABLE") from exc
+
+            if (
+                isinstance(total_bytes, bool)
+                or isinstance(available_bytes, bool)
+                or not isinstance(total_bytes, int)
+                or not isinstance(available_bytes, int)
+                or total_bytes <= 0
+                or available_bytes < 0
+                or available_bytes > total_bytes
+            ):
+                raise VideoGenerationAdmissionError("VIDEO_RESOURCE_TELEMETRY_INVALID")
+
+            required = required_free_memory(total_bytes, policy)
+            if available_bytes < required:
+                logger.warning(
+                    "Video generation deferred by memory policy profile=%s available_bytes=%s required_bytes=%s",
+                    profile.value,
+                    available_bytes,
+                    required,
+                )
+                raise VideoGenerationAdmissionError("VIDEO_MEMORY_PRESSURE")
+
+            thermal_pressure = await asyncio.to_thread(self._profiler._thermal_pressure)
+            if thermal_pressure == "constrained":
+                raise VideoGenerationAdmissionError("VIDEO_THERMAL_PRESSURE")
+            if thermal_pressure not in {"normal", "unknown"}:
+                raise VideoGenerationAdmissionError("VIDEO_THERMAL_TELEMETRY_INVALID")
+            if thermal_pressure == "unknown":
+                logger.info("Video thermal telemetry unavailable; admission remains single-process and memory-bounded")
+
+            return await operation(policy.generation_deadline_seconds)
+        finally:
+            async with self._lock:
+                self._queued.discard(request_id)
+                self._active.discard(request_id)
+            if acquired:
+                self._semaphore.release()
+
+    @staticmethod
+    def capabilities() -> dict[str, dict[str, int | float | str]]:
+        return {
+            profile.value: {
+                "minimum_free_bytes": policy.minimum_free_bytes,
+                "reserve_ratio": policy.reserve_ratio,
+                "max_queued_requests": policy.max_queued_requests,
+                "queue_timeout_seconds": policy.queue_timeout_seconds,
+                "generation_deadline_seconds": policy.generation_deadline_seconds,
+                "description": policy.description,
+                "max_concurrent_generations": 1,
+            }
+            for profile, policy in POLICIES.items()
+        }
