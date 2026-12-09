@@ -42,7 +42,7 @@ During an active CLI run, the scheduler samples physical-memory headroom every f
 
 **Known placement limits:** the exact managed CLI's `--backend` and `--params-backend` options are now required by the bounded install/startup probe and used for explicit CPU module assignment (`te`, `diffusion`, `vae`). This is module-level placement inside one monolithic process, not independently scheduled stages. No GPU/Metal assignment is enabled; independent stage execution, a trusted Metal Runtime and measured accelerator working sets remain open. ANE remains fail-closed under VG-02.4. The memory monitor remains host-wide available-RAM protection, not per-process RSS accounting or a guarantee against sudden memory exhaustion.
 
-**Status:** CPU thread-budget source and regression tests are committed on main; developer-local Ruff, focused Backend unittests, compileall and diff-check for this source slice remain pending. Flutter formatting/tests/analyzer, per-stage placement qualification, real model inference and macOS resource/thermal benchmarks remain separate acceptance gates.
+**Status:** CPU thread-budget source and regression tests are committed on main; developer-local Ruff, focused Backend unittests, compileall and diff-check for this source slice remain pending. Flutter formatting/tests/analyzer, independent stage scheduling, accelerator placement qualification, real model inference and macOS resource/thermal benchmarks remain separate acceptance gates.
 
 ---
 
