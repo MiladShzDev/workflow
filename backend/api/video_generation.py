@@ -419,6 +419,12 @@ async def get_video_generation_capabilities():
         "detail_presets": {"draft": 12, "standard": 20, "high": 30},
         "post_processing": {"resize": False, "upscale": False},
         "native_dimension_constraints": {"min": 256, "max": 1280, "alignment": 32},
+        "compute_backends": {
+            "registered_runtime_target": "darwin/arm64/cpu/macos-arm64",
+            "actual_device_selection": "unverified",
+            "metal_qualified": False,
+            "ane_qualified": False,
+        },
     }
 
 
