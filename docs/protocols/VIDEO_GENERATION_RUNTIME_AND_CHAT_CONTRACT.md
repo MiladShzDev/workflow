@@ -1,3 +1,11 @@
+## 2026-12-09 — VG-02.5 immutable stage-plan value contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+VideoStagePlan now validates its own boundary invariants when constructed: stage/backend identity must be typed, memory estimates and CPU thread counts must be non-negative strict integers, reason codes must be bounded and canonical, unavailable stages cannot claim CPU threads, CPU stages require at least one thread, and accelerator stages cannot claim CPU threads. This protects the scheduler-to-adapter handoff even if a plan is constructed outside the canonical planner. It does not introduce independent stage processes or qualify Metal/ANE.
+
+Focused planner regressions cover invalid CPU/accelerator/unavailable thread combinations, malformed identity/memory/reason values, and valid unavailable/accelerator plan values. Developer-local Ruff, focused unittests, compileall and root diff-check have not yet been run for this source update.
+
+---
+
 ## 2026-12-09 — VG-02.5 scheduler-integrated stage planning (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The generation scheduler now accepts the canonical stage requirements for the current Wan route. It creates the plan only after acquiring the single execution slot and taking a second fresh host-memory sample immediately before planning. The resulting immutable stage plan is passed to the adapter operation; an invalid or incomplete plan fails closed before process launch.
