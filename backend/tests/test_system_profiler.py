@@ -81,6 +81,31 @@ class LinuxNvidiaAcceleratorProbeTests(unittest.TestCase):
         self.assertEqual(SystemProfiler._accelerator_info(), (None, None))
 
 
+class MacCpuTopologyProbeTests(unittest.TestCase):
+    @patch("agent.inference.system_profiler.sys.platform", "darwin")
+    @patch("agent.inference.system_profiler.subprocess.run")
+    def test_reports_bounded_physical_cpu_count_from_fixed_sysctl(self, run):
+        run.return_value = SimpleNamespace(stdout="8\n")
+        self.assertEqual(SystemProfiler._physical_cpu_count(), 8)
+        self.assertEqual(run.call_args.args[0], ["/usr/sbin/sysctl", "-n", "hw.physicalcpu"])
+        self.assertEqual(run.call_args.kwargs["timeout"], 1.0)
+        self.assertEqual(run.call_args.kwargs["env"]["PATH"], "/usr/bin:/bin")
+
+    @patch("agent.inference.system_profiler.sys.platform", "darwin")
+    @patch("agent.inference.system_profiler.subprocess.run")
+    def test_rejects_malformed_or_out_of_range_physical_cpu_count(self, run):
+        for value in ("0\n", "513\n", "eight\n", "8\nextra"):
+            run.return_value = SimpleNamespace(stdout=value)
+            with self.subTest(value=value), self.assertRaises(RuntimeError):
+                SystemProfiler._physical_cpu_count()
+
+    @patch("agent.inference.system_profiler.sys.platform", "darwin")
+    @patch("agent.inference.system_profiler.subprocess.run", side_effect=TimeoutError("timeout"))
+    def test_cpu_topology_timeout_is_not_guessed(self, _run):
+        with self.assertRaisesRegex(RuntimeError, "physical_cpu_topology_unavailable"):
+            SystemProfiler._physical_cpu_count()
+
+
 class MacAcceleratorProbeTests(unittest.TestCase):
     @patch("agent.inference.system_profiler.sys.platform", "darwin")
     @patch("agent.inference.system_profiler.subprocess.run")

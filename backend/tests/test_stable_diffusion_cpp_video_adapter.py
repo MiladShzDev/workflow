@@ -83,6 +83,7 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
             "assert sys.argv[1:3] == ['-M', 'vid_gen']\n"
             "assert '-n' in sys.argv and 'gray overall' in sys.argv[sys.argv.index('-n') + 1]\n"
             "assert sys.argv[sys.argv.index('--auto-fit') + 1] == 'on'\n"
+            "assert sys.argv[sys.argv.index('--threads') + 1] == '1'\n"
             "assert '--offload-to-cpu' not in sys.argv\n"
             "open(sys.argv[sys.argv.index('-o') + 1], 'wb').write(" + repr(_avi()) + ")"
         )
@@ -98,10 +99,17 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
         cli = self._cli(
             "import os\n"
             "assert os.nice(0) >= 10\n"
+            "assert sys.argv[sys.argv.index('--threads') + 1] == '3'\n"
             "open(sys.argv[sys.argv.index('-o') + 1], 'wb').write(" + repr(_avi()) + ")"
         )
-        result = await self._run(cli, process_priority="low")
+        result = await self._run(cli, process_priority="low", cpu_threads=3)
         self.assertEqual(result["frame_count"], 33)
+
+    async def test_rejects_invalid_cpu_thread_budget_before_execution(self):
+        cli = self._cli("raise SystemExit('must not run')")
+        for value in (True, 0, -1, 4097):
+            with self.subTest(value=value):
+                await self._assert_fails("RUNTIME_UNAVAILABLE", cli, cpu_threads=value)
 
     async def test_rejects_avi_whose_stream_metadata_differs_from_request(self):
         cli = self._cli(

@@ -260,6 +260,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertFalse(body["asset"]["saved"])
         self.assertEqual(body["generation_profile"]["resource_profile"], "quiet")
         self.assertEqual(generation.await_args.kwargs["process_priority"], "low")
+        self.assertEqual(generation.await_args.kwargs["cpu_threads"], 1)
         self.assertEqual(generation.await_args.kwargs["timeout_seconds"], 3 * 60 * 60)
 
     def test_generation_payload_enforces_numeric_schema_bounds(self):

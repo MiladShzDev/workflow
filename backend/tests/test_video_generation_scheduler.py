@@ -1,6 +1,7 @@
 import asyncio
+import os
 import unittest
-from unittest.mock import AsyncMock
+from unittest.mock import AsyncMock, patch
 
 from agent.inference.video_generation_scheduler import (
     POLICIES,
@@ -14,6 +15,7 @@ from agent.inference.video_generation_scheduler import (
 class _Profiler:
     memory = (16 * 1024**3, 12 * 1024**3)
     thermal = "normal"
+    physical_cores = 8
 
     @classmethod
     def _memory_bytes(cls):
@@ -29,6 +31,12 @@ class _Profiler:
         return sample
 
     @classmethod
+    def _physical_cpu_count(cls):
+        if isinstance(cls.physical_cores, BaseException):
+            raise cls.physical_cores
+        return cls.physical_cores
+
+    @classmethod
     def _thermal_pressure(cls):
         if isinstance(cls.thermal, list):
             return cls.thermal.pop(0)
@@ -39,8 +47,9 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
     async def asyncSetUp(self):
         _Profiler.memory = (16 * 1024**3, 12 * 1024**3)
         _Profiler.thermal = "normal"
+        _Profiler.physical_cores = 8
         self.scheduler = VideoGenerationScheduler(
-            profiler=_Profiler, thermal_recheck_delay_seconds=0
+            profiler=_Profiler, thermal_recheck_delay_seconds=0, reserved_cpu_cores=1
         )
 
     async def test_profiles_have_bounded_and_distinct_memory_policies(self):
@@ -60,10 +69,16 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
         balanced_capabilities = self.scheduler.capabilities()["balanced"]
         self.assertEqual(balanced_capabilities["inflight_memory_recheck_interval_seconds"], 5.0)
         self.assertEqual(balanced_capabilities["inflight_memory_pressure_samples"], 2)
+        self.assertEqual(balanced_capabilities["cpu_cores_reserved"], 1)
+        self.assertEqual(
+            balanced_capabilities["cpu_threads_limit_policy"],
+            "max(1, physical_cores - cpu_cores_reserved)",
+        )
 
     async def test_executes_with_policy_deadline(self):
-        async def operation(deadline, priority):
+        async def operation(deadline, priority, cpu_threads):
             self.assertEqual(priority, "normal")
+            self.assertEqual(cpu_threads, 7)
             return deadline
 
         result = await self.scheduler.execute(
@@ -74,6 +89,58 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(
             result, POLICIES[VideoResourceProfile.BALANCED].generation_deadline_seconds
         )
+
+    async def test_reserved_cpu_cores_are_configurable_and_bounded(self):
+        scheduler = VideoGenerationScheduler(
+            profiler=_Profiler, thermal_recheck_delay_seconds=0, reserved_cpu_cores=3
+        )
+        received = []
+
+        async def operation(_, __, cpu_threads):
+            received.append(cpu_threads)
+            return "ok"
+
+        await scheduler.execute(
+            request_id="reserved-cpu-cores",
+            profile=VideoResourceProfile.BALANCED,
+            operation=operation,
+        )
+        self.assertEqual(received, [5])
+        for invalid in (True, -1, 65):
+            with self.assertRaises(ValueError):
+                VideoGenerationScheduler(profiler=_Profiler, reserved_cpu_cores=invalid)
+
+    async def test_reserved_cpu_cores_can_be_configured_by_environment(self):
+        with patch.dict(os.environ, {"MYAGENT_VIDEO_RESERVED_CPU_CORES": "2"}):
+            scheduler = VideoGenerationScheduler(profiler=_Profiler, thermal_recheck_delay_seconds=0)
+            self.assertEqual(scheduler.capabilities()["balanced"]["cpu_cores_reserved"], 2)
+            result = await scheduler.execute(
+                request_id="environment-reserved-cpu-cores",
+                profile=VideoResourceProfile.BALANCED,
+                operation=lambda *_: asyncio.sleep(0, result="ok"),
+            )
+        self.assertEqual(result, "ok")
+
+    async def test_unknown_cpu_topology_uses_one_inference_thread(self):
+        _Profiler.physical_cores = OSError("sysctl unavailable")
+        received = []
+
+        async def operation(_, __, cpu_threads):
+            received.append(cpu_threads)
+            return "ok"
+
+        result = await self.scheduler.execute(
+            request_id="unknown-cpu-topology",
+            profile=VideoResourceProfile.BALANCED,
+            operation=operation,
+        )
+        self.assertEqual(result, "ok")
+        self.assertEqual(received, [1])
+
+    async def test_invalid_reserved_cpu_environment_fails_closed(self):
+        with patch.dict(os.environ, {"MYAGENT_VIDEO_RESERVED_CPU_CORES": "-1"}):
+            with self.assertRaises(ValueError):
+                VideoGenerationScheduler(profiler=_Profiler)
 
     async def test_transient_inflight_memory_pressure_does_not_cancel_operation(self):
         _Profiler.memory = [
@@ -140,7 +207,7 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
         started = asyncio.Event()
         release = asyncio.Event()
 
-        async def operation(_, __):
+        async def operation(_, __, ___):
             started.set()
             await release.wait()
 
