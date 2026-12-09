@@ -251,6 +251,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(body["asset"]["generation_profile"]["frame_count"], 33)
         self.assertEqual(body["asset"]["duration_seconds"], 33 / 16)
         self.assertFalse(body["asset"]["saved"])
+        self.assertEqual(body["generation_profile"]["resource_profile"], "balanced")
 
     def test_generation_payload_enforces_numeric_schema_bounds(self):
         base = {
@@ -263,6 +264,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             {"cfg_scale": 0.99}, {"cfg_scale": 10.01},
             {"seed": -1}, {"seed": 2**31}, {"seed": True},
             {"profile_version": True}, {"negative_prompt": "x" * 1001},
+            {"resource_profile": "turbo"},
         )
         for override in invalid_values:
             with self.subTest(override=override):
@@ -270,6 +272,29 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
                     "/api/v1/video-generation/generate", json={**base, **override},
                 )
                 self.assertEqual(response.status_code, 422)
+
+    def test_capabilities_publish_bounded_resource_profiles(self):
+        response = self.client.get("/api/v1/video-generation/capabilities")
+        self.assertEqual(response.status_code, 200)
+        profiles = response.json()["resource_profiles"]
+        self.assertEqual(set(profiles), {"balanced", "performance", "quiet"})
+        self.assertEqual(profiles["balanced"]["max_concurrent_generations"], 1)
+        self.assertLess(
+            profiles["performance"]["reserve_ratio"],
+            profiles["balanced"]["reserve_ratio"],
+        )
+        self.assertGreater(
+            profiles["quiet"]["reserve_ratio"],
+            profiles["balanced"]["reserve_ratio"],
+        )
+
+    def test_generation_rejects_invalid_resource_profile(self):
+        response = self.client.post("/api/v1/video-generation/generate", json={
+            "provider_id": "provider", "model_id": MODEL_ID, "prompt": "scene",
+            "request_id": "request", "conversation_id": "conversation",
+            "resource_profile": "unbounded",
+        })
+        self.assertEqual(response.status_code, 422)
 
     def test_generation_payload_rejects_non_finite_cfg_values(self):
         base = {
@@ -296,6 +321,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(payload.cfg_scale, 6.0)
         self.assertEqual(payload.seed, 42)
         self.assertEqual(payload.negative_prompt, "")
+        self.assertEqual(payload.resource_profile, "balanced")
 
     def test_cancel_video_task_waits_for_owned_task_cleanup(self):
         async def exercise():
