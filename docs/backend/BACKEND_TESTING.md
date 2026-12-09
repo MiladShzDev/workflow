@@ -1,3 +1,17 @@
+## VG-02.5 Video Generation Scheduler regressions
+
+Focused tests cover profile memory-reserve ordering, one-active-process policy, bounded queue/backpressure, duplicate active request rejection, cancellation/slot release, invalid memory telemetry, transient versus sustained thermal signals, Quiet child-process priority, API profile validation/capability disclosure and Chat preflight propagation.
+
+Required local command from backend/:
+python -m unittest tests.test_video_generation_scheduler tests.test_system_profiler tests.test_stable_diffusion_cpp_video_adapter tests.test_video_generation_api
+
+Flutter preflight regression:
+flutter test test/widgets/video_generation_preflight_dialog_test.dart
+
+These tests have been added to source but have not yet been run in the developer-local environment. Do not mark the batch accepted until the actual output, Ruff, compileall, Dart format/analyzer and diff-check evidence is recorded in docs/history/VALIDATION_LOG.md.
+
+---
+
 # Backend Testing & Validation
 
 ## Policy
