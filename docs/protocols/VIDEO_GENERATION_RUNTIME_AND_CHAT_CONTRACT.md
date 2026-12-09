@@ -1,4 +1,4 @@
-## 2026-12-09 — VG-02.5 resource-aware scheduling contract (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 2026-12-09 — VG-02.5 resource-aware scheduling contract (PARTIAL SOURCE IMPLEMENTATION; LOCAL VALIDATION PENDING; PLACEMENT OPEN)
 
 POST /api/v1/video-generation/generate accepts an optional strict resource_profile value: balanced (default), performance, or quiet. The capability response publishes the effective policy bounds. The selected profile is retained in the typed effective generation profile and request-owned video asset metadata.
 
