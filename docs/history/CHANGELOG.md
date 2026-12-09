@@ -1,3 +1,9 @@
+## 2026-12-09 — VG-02.3 typed Backend request/response contract
+
+Video generation now uses strict bounded request fields and typed capability, effective-profile, asset and generation response schemas. The capability matrix reports managed Runtime activity separately from the registered CPU target and unverified device selection. Request cancellation awaits owned generation-task cleanup. API regressions cover numeric/type boundaries, schema-v1 defaults, capability state and cancellation cleanup. Local validation is pending; full end-to-end acceptance remains deferred until VG-02 is complete.
+
+Commits: 7d597723b8ff132214e4b1f0edd267a04c782fea, 64a5b104f87fcd88b8d8d2bb77b8776a0da7ce5b.
+
 ## 2026-12-09 — VG-02.2 AVI output metadata verification
 
 Added bounded RIFF/AVI inspection to the Wan adapter. Generated output must contain one consistent video stream; AVI dimensions, stream rate, header frame counts and counted video frame chunks must match the request profile. Asset duration now comes from the AVI stream timing fields. Added synthetic-container regression coverage for valid and inconsistent outputs. The transient asset manager now cross-checks duration/frame/FPS and the persisted profile against the stored asset metadata. Developer-local focused unittests passed (35 tests), compileall and diff-check completed cleanly; Ruff reported one UP035 import issue, fixed in `4d0e568457ef03c913c44af6d1cfcdf9951da0af` and awaiting rerun. Real managed-CLI output inspection remains pending; this is not a VG-02.2 acceptance PASS.
