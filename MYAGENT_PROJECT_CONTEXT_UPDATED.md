@@ -1,3 +1,13 @@
+## 2026-12-09 — VG-02.5 source implementation checkpoint (LOCAL VALIDATION PENDING)
+
+VG-02.5 now has a source implementation on main: request-scoped Balanced/Performance/Quiet profiles; a single-process Backend scheduler with bounded queue, duplicate-request rejection, memory headroom checks, queue/generation deadlines and cancellation cleanup; a bounded macOS thermal-throttle probe with sustained-signal recheck; Quiet child-process priority reduction; and Chat preflight/API propagation. Current execution remains one CPU-only stable-diffusion.cpp process at a time. No Metal/ANE, parallel GPU scheduling, continuous memory monitor, configurable CPU-core reservation or hardware benchmark is claimed. Developer-local Backend/Flutter validation remains pending. Details: docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md, docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md, ADR-124 and docs/history/VALIDATION_LOG.md.
+
+## 2026-12-09 — VG-02.4 focused validation accepted
+
+Developer-reported validation on 7f67dad7ecba5f2018f56dbecbeec033cd50cd7 passed targeted Ruff, 44 focused Backend unittests, compileall and repository-root diff-check. The non-failing one-second Wan deadline diagnostic does not establish real model inference. Metal/ANE activation and full VG-02 end-to-end acceptance remain open.
+
+---
+
 ## 2026-12-09 — VG-02.4 Metal/GPU and Apple Neural Engine qualification (PARTIAL; METAL/ANE ACTIVATION BLOCKED; LOCAL VALIDATION PENDING)
 
 The VG-02.4 capability-contract source slice reports host Metal support independently from the registered Runtime target and actual execution eligibility; this is not accelerator activation. The current stable-diffusion.cpp Runtime remains CPU-only; Metal is not activated without a trusted Metal-enabled package/build identity and real Wan Metal inference evidence. ANE is explicitly not implemented for video because no model-specific Core ML video adapter or approved converted artifact exists. Typed API fields and fail-closed regression tests are committed; local validation is pending. Full VG-02 E2E remains deferred until all VG-02 work packages are implemented. Source commits: API `220a2c95da4288a651dd3f7db26f04191bb8da91`, `a32e2b2e7993672773c1b26978320c472181df2d`, `8f300764b1d141d8c32975d347a5146b4a216a2e`; tests `15266d284a068840fc221f5fccca2e9ae8086d05`, `d0f479d69adcfef97fbfa06905f2180731ea34f6`, `2a89484126fd475ebd4233ccd5764d6e96b11075`. See the VG-02.4 roadmap, video protocol, ADR-124 and Validation Log.
