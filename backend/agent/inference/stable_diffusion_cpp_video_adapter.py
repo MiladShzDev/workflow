@@ -252,6 +252,7 @@ class StableDiffusionCppVideoAdapter:
         prompt: str,
         options: dict[str, Any] | None = None,
         timeout_seconds: int = MAX_TIMEOUT_SECONDS,
+        process_priority: str = "normal",
     ) -> dict[str, Any]:
         """Generate one AVI video; the caller owns asset storage."""
         if (
@@ -261,6 +262,7 @@ class StableDiffusionCppVideoAdapter:
             or not os.access(executable, os.X_OK)
             or type(timeout_seconds) is not int
             or not 1 <= timeout_seconds <= self.MAX_TIMEOUT_SECONDS
+            or process_priority not in {"normal", "low"}
         ):
             raise _fail(RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE)
         model = self._validate_weights(diffusion_model, (".gguf",))
@@ -281,8 +283,12 @@ class StableDiffusionCppVideoAdapter:
                     "DYLD_LIBRARY_PATH": library_path,
                     "LD_LIBRARY_PATH": library_path,
                 }
+                command = (
+                    ["/usr/bin/nice", "-n", "10", str(executable)]
+                    if process_priority == "low" else [str(executable)]
+                )
                 arguments = [
-                    str(executable),
+                    *command,
                     "-M", "vid_gen",
                     "--diffusion-model", str(model),
                     "--vae", str(vae_path),
