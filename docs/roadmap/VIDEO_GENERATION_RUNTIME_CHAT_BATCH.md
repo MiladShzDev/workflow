@@ -530,3 +530,4 @@ Optimize local generation for throughput while keeping resource use, memory pres
 ### VG-02.1 validation follow-up — 2026-12-09
 
 Developer-reported first focused Flutter run: 3 passed, 1 failed due to the test treating the keyed prompt `Container` as `SelectableText`. The finder was corrected in commit `038809565f8fb1f528d4c7d2bdfdb9bf7216c725`. Rerun is pending. Targeted analyzer showed two info-level diagnostics in `main.dart`; formatter and macOS Debug acceptance are still pending. Status remains SOURCE IMPLEMENTED / VALIDATION PENDING.
+A follow-up source correction also addressed the two analyzer info findings by guarding BuildContext use after the conversation-creation await and using a null-aware optional map entry (commit `756f986ec525693554d4980ba1c1a165cf4710a1`). Local analyzer/test rerun is required; no PASS is claimed.
