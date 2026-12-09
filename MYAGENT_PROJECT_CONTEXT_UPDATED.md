@@ -6066,4 +6066,3 @@ The developer reran the focused Backend checks after the previous source update:
 ## 2026-12-09 — VG-02.5 typed stage planner foundation (LOCAL VALIDATION PENDING)
 
 A pure typed video stage planner is now committed at `backend/agent/inference/video_resource_planner.py`. It models CPU/Metal/ANE capability, explicit qualification, per-stage working-memory estimates, host RAM reserve and backend memory budget. Unknown/unqualified accelerators fail closed, and CPU fallback is only considered when declared by the stage. Focused regression tests are added. This is not live stage dispatch: the current Wan adapter remains monolithic and CPU-targeted; stage instrumentation, measured memory estimates, trusted accelerator Runtime/model qualification and local validation remain open.
-
