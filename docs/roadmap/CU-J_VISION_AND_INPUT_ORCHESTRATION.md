@@ -212,3 +212,8 @@ A source mismatch was corrected: Operation proposal validation now rejects multi
 - Test commit `cb26ee1959e55639e8b875708ee4db5e83e949f2`
 
 **Disposition:** CU-J.0 source reconciliation/contract freeze is complete; focused local pytest/Ruff/compile validation is pending. CU-J.1–CU-J.8 remain planned. Production Provider Tool schemas and Action catalogues have not been expanded.
+
+
+## CU-J.0 focused validation update — 2026-12-09
+
+Developer-reported macOS/Python 3.14 validation passed the three focused pytest files (**58 tests**), targeted compileall and `git diff --check`. The initial Ruff run reported UP035, UP037, I001 and SIM117; corrections are committed on main (source `e8925d49f52968874d5a277985e0ce3a6448a975`, test `f2d00b5205585681be3aad16ac4a9b4390e3120b`). The reported tests/static checks predate these corrections. Post-correction local rerun remains required; CU-J.0 local validation is not yet fully closed. Live macOS/TCC/ScreenCaptureKit acceptance remains a separate later gate.
