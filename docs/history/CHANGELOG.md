@@ -6254,3 +6254,6 @@ The developer reran the focused Backend checks after the previous lint cleanup. 
 ## 2026-12-09 — Final application intent import-order correction
 
 The developer reran the focused Backend checks after the previous source update: Ruff reported one remaining I001 import-order finding in application_intent.py; the focused unittest suite passed **123 tests**, and compileall completed without diagnostics. The import block was corrected in commit 4e08907443cfd12e16ab10d1fa3af704f9059449. The 123-test and compileall evidence predates this final import-only edit. A final Ruff rerun is still required; no post-edit lint PASS is claimed.
+## 2026-12-09 — VG-02.1 preflight test finder correction
+
+Corrected the prompt-preview widget test to find the nested `SelectableText` inside the keyed `Container`, rather than casting the keyed wrapper itself. Source/test commit: `038809565f8fb1f528d4c7d2bdfdb9bf7216c725`. Developer's initial focused Flutter run had 3 tests pass and 1 fail; targeted analyzer reported two info-level diagnostics. Test rerun and local acceptance remain pending.
