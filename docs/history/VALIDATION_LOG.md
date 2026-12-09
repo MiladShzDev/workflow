@@ -1,8 +1,8 @@
 ## 2026-12-09 — VG-02.3 typed Backend contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-**Scope:** Added strict typed request bounds for video generation, typed capability/generation responses, explicit managed-Registry Runtime activity in the capability response, and awaited cleanup for cancelled request-owned generation tasks. Regression tests cover invalid numeric/type boundaries, v1 defaults, capability Runtime state and cancellation cleanup.
+**Scope:** Added strict typed request bounds for video generation, typed capability/generation responses, explicit managed-Registry Runtime activity in the capability response, and awaited cleanup for cancelled request-owned generation tasks. Regression tests cover invalid numeric/type boundaries, v1 defaults, capability Runtime state, typed successful response metadata and cancellation cleanup.
 
-**Source commits:** API 7d597723b8ff132214e4b1f0edd267a04c782fea; API tests 64a5b104f87fcd88b8d8d2bb77b8776a0da7ce5b.
+**Source commits:** API 7d597723b8ff132214e4b1f0edd267a04c782fea; API tests 707ff43ff6a4ccec22fe610fbff25fdda9b48004.
 
 **Validation:** Not run in the source-edit environment. Developer-local focused unittest, Ruff, compileall and repository-root diff-check are required after pulling the commits. End-to-end generation and real AVI/frame inspection remain intentionally deferred until all VG-02 work packages are implemented; this entry does not claim VG-02.3 PASS or VG-02 acceptance.
 
