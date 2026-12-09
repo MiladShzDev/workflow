@@ -1,3 +1,11 @@
+## 2026-12-09 — VG-02.5 execution topology exposed by capability API (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The typed video capabilities response now declares the actual execution topology: `single_process_serial_cli`, independent stage processes disabled, durable stage-artifact handoff disabled, and cancellation scoped to the generation process group. This is a machine-readable guard against confusing existing `--backend`/`--params-backend` module assignments with independent stage execution. A focused API regression asserts the exact values. No runtime scheduling behavior, process isolation, artifact persistence, concurrency, or accelerator eligibility changes. Local Ruff, focused API unittest, compileall and root diff-check remain pending.
+
+**Next implementation gate:** before enabling independent stages, establish that the selected engine exposes a supported invocation per stage; define immutable stage input/output artifact contracts and bounded ownership/cleanup; then implement per-stage process lifecycle, cancellation and aggregate resource admission. Do not emulate this with repeated monolithic CLI invocations or claim stage independence without engine-level support.
+
+---
+
 ## 2026-12-09 — VG-02.5 adapter regression matrix validated (LOCAL FOCUSED VALIDATION PASS; RUNTIME ACCEPTANCE OPEN)
 
 Developer-reported macOS validation on `0b97fc33b`: focused adapter Ruff, 11 adapter unittests, targeted compileall and repository-root diff-check all passed. The timeout warning is an expected negative-path test. Adapter-side CPU-only enforcement and malformed-plan rejection are now locally validated. This does not close real Wan inference/output inspection, independently scheduled stage processes, Metal/ANE qualification, or M-series thermal/memory benchmarks.
