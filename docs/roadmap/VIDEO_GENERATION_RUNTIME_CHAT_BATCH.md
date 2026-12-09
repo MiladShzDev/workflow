@@ -506,11 +506,19 @@ Source commits: API 7d597723b8ff132214e4b1f0edd267a04c782fea (follow-ups 0a6d74a
 **VG-02.3 validation follow-up (2026-12-09):** Developer-local validation exposed BLE001 in cancellation cleanup, two non-finite CFG cases that failed in the HTTP client's JSON serializer before reaching the API, and a trailing blank line in the contract. The cancellation helper now reaps with `asyncio.gather(return_exceptions=True)`; NaN/Infinity are checked directly at the Pydantic boundary; contract EOF whitespace is normalized. Corrective commits: `904afe4d908f258cc5247847e61eb5800130842b`, `fdee63c4c1f754f5f602330102c60c9fd60ba16e`, `836543512342ec06c62c1ce9641b0f2e77a59c48`. Post-fix local validation is pending.
 
 ### VG-02.4 — Apple Silicon compute qualification
+
 - Inspect and qualify the exact managed sd-cli binary/build flags and linked backend capabilities; add a bounded, trustworthy Metal capability/selection probe.
 - Verify actual per-stage device selection from runtime diagnostics (text encoder, diffusion, VAE and post-processing where observable); distinguish available devices from devices actually used.
 - Evaluate a Metal-enabled stable-diffusion.cpp/GGML Runtime build and its artifact provenance, compatibility matrix, install/activation probe and rollback path before changing the current CPU target.
 - Keep CPU fallback explicit and observable. Never infer GPU acceleration from Apple Silicon presence, --auto-fit on, or device enumeration alone.
 - Measure CPU/GPU utilization, unified-memory use, peak memory, generation latency and thermal/power behavior on representative M-series hosts.
+
+**Current source implementation (LOCAL VALIDATION PENDING):**
+- The typed video capability response now separates Metal host support from the exact registered CPU Runtime and exposes explicit CPU/Metal route state and fail-closed reason codes. Positive host Metal support does not promote or activate the CPU package.
+- ANE is explicitly reported as `not_implemented` with `COREML_VIDEO_ADAPTER_NOT_IMPLEMENTED`. The current Wan GGUF video path has no approved Core ML video adapter or converted artifact; ADR-137's blocked Gemma 3 text-generation study is not video support.
+- Metal host status is `supported` / `unsupported` / `unknown`; route eligibility remains false until a trusted Metal-enabled Runtime package/build identity and real Wan Metal inference evidence exist. The existing `--list-devices` call is diagnostic enumeration only.
+- API regressions cover positive, negative and unknown Metal host probes. Source commits: API `220a2c95da4288a651dd3f7db26f04191bb8da91`, `a32e2b2e7993672773c1b26978320c472181df2d`; tests `15266d284a068840fc221f5fccca2e9ae8086d05`, `d0f479d69adcfef97fbfa06905f2180731ea34f6`, `2a89484126fd475ebd4233ccd5764d6e96b11075`.
+- Developer-local Ruff, focused Backend unittests, compileall and repository-root diff-check are pending. Full VG-02 E2E and real model/device qualification remain deferred until all VG-02 packages are implemented.
 
 ### VG-02.5 — Resource-aware scheduling and thermal policy
 - Introduce bounded resource profiles (e.g. Balanced, Performance, Quiet) with documented throughput-versus-system-responsiveness trade-offs.
@@ -559,30 +567,3 @@ A follow-up source correction also addressed the two analyzer info findings by g
 ### VG-02.1 focused validation checkpoint — 2026-12-09
 
 Developer-reported macOS Flutter rerun: the preflight widget test selection passed **4 tests**, and targeted `flutter analyze` returned **No issues found**. The earlier Container/SelectableText test finder issue and two analyzer infos have been corrected and these focused gates now pass. Dart format and macOS Debug visual/integration acceptance are still pending; do not mark the entire VG-02.1 acceptance complete until those are recorded.
-
-
-## VG-02.4 — Apple Silicon Metal/GPU and Neural Engine qualification (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
-
-**Scope:** make the Chat video capability response distinguish host hardware support, registered Runtime target, actual device selection and model/runtime-specific accelerator qualification. Preserve CPU behavior and fail closed for unsupported accelerators.
-
-**Repository findings:**
-- The managed stable-diffusion.cpp Runtime is registered and dispatched only as `darwin/arm64/cpu/macos-arm64`; `backend/api/video_generation.py` resolves that exact CPU target.
-- The adapter's bounded `sd-cli --list-devices` call is diagnostic enumeration only. It does not prove which backend a generation used, and it cannot promote the CPU Registry record.
-- Upstream stable-diffusion.cpp defines `SD_METAL` OFF by default; Metal builds require explicit `-DSD_METAL=ON`. The current managed macOS release package was admitted conservatively as CPU and has no MYAGENT-verified Metal build identity or real Wan Metal inference evidence.
-- The current Wan 2.2 path is GGUF + stable-diffusion.cpp. It has no Core ML video adapter or approved Core ML video artifact. ADR-137 / LGCF-ANE-T1 is a separate, blocked text-generation feasibility effort; it does not establish a video-to-ANE route.
-
-**Implemented:**
-- Replaced the unstructured compute-backend capability dictionary with a typed `VideoComputeBackendsResponse`.
-- Exposed Metal host support as `supported` / `unsupported` / `unknown`, independently of the managed Runtime's CPU-only/inactive/unavailable state.
-- Exposed explicit CPU route state, Metal route state and stable fail-closed reason codes. Even a positive host Metal probe leaves Metal disabled while the registered Runtime is CPU-only.
-- Exposed ANE as `not_implemented` with `COREML_VIDEO_ADAPTER_NOT_IMPLEMENTED`; no Core ML/ANE readiness is inferred.
-- Added API regressions for positive Metal host evidence with a CPU-only Runtime and unknown Metal host evidence. Existing CPU generation contract and default profile remain unchanged.
-
-**Not activated / acceptance gates still open:**
-- Metal: no trusted Metal-enabled stable-diffusion.cpp package, exact target registration, build/provenance record or real Wan Metal generation smoke is present. Do not change the active CPU Runtime or select Metal until those gates pass.
-- ANE: no model-specific Core ML video conversion, adapter, package, or measured ANE execution evidence exists. The existing ADR-137 Gemma 3 text-generation study is not a video conversion path.
-- No CPU↔GPU↔ANE automatic fallback or hidden route substitution is introduced.
-
-**Source commits:** API `220a2c95da4288a651dd3f7db26f04191bb8da91` (reason-code refinement `a32e2b2e7993672773c1b26978320c472181df2d`); API tests `15266d284a068840fc221f5fccca2e9ae8086d05` (explicit unsupported-host regression `d0f479d69adcfef97fbfa06905f2180731ea34f6`, unknown-host reason-code correction `2a89484126fd475ebd4233ccd5764d6e96b11075`). Documentation sync commits are recorded in the repository history.
-
-**Validation:** source and regression tests committed; developer-local Ruff, focused Backend unittests, compileall and repository-root diff-check are pending. Full VG-02 E2E and real model/device qualification remain deferred until every VG-02 work package is implemented.
