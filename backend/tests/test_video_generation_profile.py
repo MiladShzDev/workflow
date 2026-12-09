@@ -96,10 +96,12 @@ class VideoGenerationProfileTests(unittest.TestCase):
             {"negative_prompt": "x" * 1001},
         )
         for kwargs in cases:
-            with self.subTest(kwargs=kwargs):
-                with self.assertRaises(VideoGenerationProfileError):
-                    resolve_video_generation_profile(**kwargs)
+            with (
+                self.subTest(kwargs=kwargs),
+                self.assertRaises(VideoGenerationProfileError),
+            ):
+                resolve_video_generation_profile(**kwargs)
 
 
-if ( __name__ == "__main__" ):
+if __name__ == "__main__":
     unittest.main()
