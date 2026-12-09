@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 adapter qualification regression coverage
+
+Expanded stable-diffusion.cpp adapter tests to reject Metal and ANE assignments at every pipeline stage, not only model-load residency and denoising. Added fail-closed regression cases for non-tuple, incomplete, reordered and duplicate stage plans. No runtime behavior or accelerator eligibility changed. Local rerun of the expanded suite is pending.
+
 ## 2026-12-09 — VG-02.5 adapter-side accelerator rejection
 
 The stable-diffusion.cpp video adapter now rejects caller-supplied Metal and ANE stage plans before CLI launch while the managed Runtime remains CPU-only. Added regressions for model-load parameter residency and denoising assignments. This is a fail-closed boundary correction, not accelerator enablement. Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
