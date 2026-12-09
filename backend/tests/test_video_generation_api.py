@@ -230,6 +230,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             "media_type": "video/x-msvideo", "duration_seconds": 33 / 16,
             "width": 480, "height": 864, "fps": 16, "frame_count": 33,
         }
+        generation = AsyncMock(return_value=generated)
         with patch.object(
             video_generation, "_inventory_models",
             AsyncMock(return_value=[{"model_id": MODEL_ID, "path": str(model_file)}]),
@@ -237,7 +238,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             video_generation, "_safe_runtime_executable", return_value=self.state / "sd-cli",
         ), patch.object(
             video_generation.StableDiffusionCppVideoAdapter, "generate_video",
-            new=AsyncMock(return_value=generated),
+            new=generation,
         ), patch.object(
             video_generation.SystemProfiler, "_memory_bytes",
             return_value=(16 * 1024**3, 12 * 1024**3),
@@ -248,7 +249,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             response = self.client.post("/api/v1/video-generation/generate", json={
                 "provider_id": provider["provider_id"], "model_id": MODEL_ID,
                 "prompt": "A quiet mountain lake", "request_id": "request-1",
-                "conversation_id": "conversation-1",
+                "conversation_id": "conversation-1", "resource_profile": "quiet",
             })
         self.assertEqual(response.status_code, 200, response.text)
         body = response.json()
@@ -257,7 +258,9 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(body["asset"]["generation_profile"]["frame_count"], 33)
         self.assertEqual(body["asset"]["duration_seconds"], 33 / 16)
         self.assertFalse(body["asset"]["saved"])
-        self.assertEqual(body["generation_profile"]["resource_profile"], "balanced")
+        self.assertEqual(body["generation_profile"]["resource_profile"], "quiet")
+        self.assertEqual(generation.await_args.kwargs["process_priority"], "low")
+        self.assertEqual(generation.await_args.kwargs["timeout_seconds"], 3 * 60 * 60)
 
     def test_generation_payload_enforces_numeric_schema_bounds(self):
         base = {
