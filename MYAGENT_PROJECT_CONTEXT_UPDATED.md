@@ -1,3 +1,9 @@
+## 2026-12-09 — VG-02.2 AVI output metadata verification (LOCAL VALIDATION PENDING)
+
+The Wan adapter now parses bounded RIFF/AVI headers, verifies exactly one video stream, checks dimensions/rate/frame counts against the requested profile, counts video frame chunks in `movi`, and derives returned duration from stream timing metadata. Regression fixtures cover consistent and inconsistent AVI containers. Local Ruff/unittest/compileall/diff-check and real managed-CLI/macOS Debug output inspection are pending; no PASS is claimed. See docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md and docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-09 — VG-02.2 resolution dropdown layout follow-up (LOCAL REVALIDATION PENDING)
 
 Developer-local validation reported Backend Ruff, 30 focused Python tests and compileall passing, but five Flutter widget tests failed on a 25 px horizontal overflow in the resolution preset dropdown. Main now sets that dropdown to expand within the available width and asserts no captured layout exception during test mounting. Source/test commits: d6b65d0c4feb853d153758d109e0a3848e822079, 5ddac99a6fd296b925095767a995af2d1a49ca28. Post-fix Flutter test and analyzer reruns remain pending; VG-02.2 is not accepted. See docs/history/VALIDATION_LOG.md.
