@@ -5384,3 +5384,6 @@ git diff --check
 ```
 
 **Status:** SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING. No test PASS, compile PASS, Ruff PASS or diff-check PASS is claimed. Live Runner TCC/ScreenCaptureKit and Provider Vision acceptance are not established by these source changes and remain separate runtime gates.
+
+
+**CU-J.1 follow-up source/test commits:** `VisualEvidenceStore.put` now requires the exact matching attempt claim and atomically consumes its single upload allowance under the lock. Added regression coverage for rejecting uploads without a claim. Source: `1791e54d8fbef47e6e0da638a32a4fa69c73f216`; tests: `e0f4dc22d279fe0eddf1ef8fd9f7602fff00e4eb`, `0b97fc33b350ac260ae19f93ffcb945b7d8b9b51`. The same local validation commands above remain pending; no PASS is claimed.
