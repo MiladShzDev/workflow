@@ -100,11 +100,11 @@ def resolve_video_generation_profile(
     """Return the canonical effective profile or fail closed."""
     if type(profile_version) is not int or profile_version != PROFILE_SCHEMA_VERSION:
         raise VideoGenerationProfileError("profile_version_unsupported")
-    if resolution_preset not in RESOLUTION_PRESETS:
+    if not isinstance(resolution_preset, str) or resolution_preset not in RESOLUTION_PRESETS:
         raise VideoGenerationProfileError("resolution_preset_unsupported")
-    if aspect_ratio not in ASPECT_RATIOS:
+    if not isinstance(aspect_ratio, str) or aspect_ratio not in ASPECT_RATIOS:
         raise VideoGenerationProfileError("aspect_ratio_unsupported")
-    if detail_preset not in DETAIL_STEPS:
+    if not isinstance(detail_preset, str) or detail_preset not in DETAIL_STEPS:
         raise VideoGenerationProfileError("detail_preset_unsupported")
     if (
         type(cfg_scale) not in (int, float)
@@ -113,7 +113,7 @@ def resolve_video_generation_profile(
         or type(seed) is not int
         or not 0 <= seed <= 2**31 - 1
         or not isinstance(negative_prompt, str)
-        or "\\x00" in negative_prompt
+        or "\x00" in negative_prompt
         or len(negative_prompt) > 1000
     ):
         raise VideoGenerationProfileError("profile_parameter_invalid")
@@ -151,7 +151,7 @@ def resolve_video_generation_profile(
         "steps": DETAIL_STEPS[detail_preset],
         "cfg_scale": float(cfg_scale),
         "seed": seed,
-        "negative_prompt": negative_prompt.strip(),
+        "negative_prompt": negative_prompt.strip(),\n        "negative_prompt_source": "user" if negative_prompt.strip() else "adapter_default",
         "supported": native_supported,
         "unsupported_reason": None if native_supported else "native_dimensions_exceed_runtime_bounds",
     }
