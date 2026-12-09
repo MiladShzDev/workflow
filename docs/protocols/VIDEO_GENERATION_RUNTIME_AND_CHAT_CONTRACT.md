@@ -328,4 +328,3 @@ The schema keeps the existing v1 defaults for clients that omit optional profile
 Local Backend unittest, Ruff, compileall and repository-root diff-check are pending. This source slice is not an end-to-end or VG-02 acceptance result.
 
 ---
-
