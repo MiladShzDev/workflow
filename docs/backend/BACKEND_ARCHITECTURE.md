@@ -1,3 +1,7 @@
+## VG-02.5 — Local video-generation scheduling boundary
+
+The dedicated video scheduler is scoped to the FastAPI application and owns only local video admission. It is not RequestWorker, does not schedule generic Agent requests, and does not execute Actions. One active stable-diffusion.cpp CLI process is permitted; queued requests are bounded and cancellation is propagated to the exact adapter task. Physical-memory headroom and explicit macOS thermal-throttle signals are checked before process launch. Balanced/Performance/Quiet policy and error codes are normative in the video-generation protocol.
+
 # Backend Architecture
 
 ## Layers
