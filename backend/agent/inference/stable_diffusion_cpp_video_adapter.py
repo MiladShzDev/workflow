@@ -117,7 +117,7 @@ class StableDiffusionCppVideoAdapter:
         negative_prompt = value["negative_prompt"]
         if (
             not isinstance(negative_prompt, str)
-            or "\\x00" in negative_prompt
+            or "\x00" in negative_prompt
             or len(negative_prompt) > 1000
         ):
             raise _fail(invalid)
