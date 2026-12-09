@@ -7,7 +7,7 @@
 - Targeted Ruff: FAIL with F401 for unused `required_free_memory` and F821 because `require_local_desktop_client` was referenced by the router but not imported.
 - Focused unittest: module import failed with `NameError: require_local_desktop_client is not defined`; the suite did not execute.
 - The supplied output contains no compileall diagnostics and no diff-check diagnostics. These are recorded as **no diagnostics observed**, not as a complete passing validation gate because command exit statuses were not independently supplied.
-- Corrective source commit: `7bda739113b5f070da46b86ed9d49fb8eccef578` adds the established local-client authentication dependency import and removes the unused scheduler import. Local rerun is pending.
+- Corrective source commits: `7bda739113b5f070da46b86ed9d49fb8eccef578` adds the established local-client authentication dependency import and removes the unused scheduler import; `54364e739c2c35e591188ea8cc3779be32d7354f` places that import in the repository's sorted import group. Local rerun is pending.
 
 **Required rerun:** repeat the same targeted Ruff, five-module unittest, compileall and root diff-check commands against the updated `main`. No PASS is claimed for the integrated stage-planner batch until that rerun succeeds.
 
