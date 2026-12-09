@@ -1,3 +1,34 @@
+## 2026-12-09 — VG-02.5 scheduler-integrated CPU module stage placement (LOCAL VALIDATION PENDING)
+
+**Scope:** Connect the typed planner to the live scheduler/API/adapter path, explicitly assign current CPU modules, and require the exact managed CLI's backend-assignment option surface.
+
+**Changed source/tests:**
+- `backend/agent/inference/video_resource_planner.py`
+- `backend/agent/inference/video_generation_scheduler.py`
+- `backend/agent/inference/stable_diffusion_cpp_video_adapter.py`
+- `backend/agent/inference/runtime_manifest_v2_installer.py`
+- `backend/api/video_generation.py`
+- `backend/tests/test_video_resource_planner.py`
+- `backend/tests/test_video_generation_scheduler.py`
+- `backend/tests/test_stable_diffusion_cpp_video_adapter.py`
+- `backend/tests/test_runtime_manifest_v2_installer.py`
+- `backend/tests/test_video_generation_api.py`
+
+**Behavior:** The scheduler creates a canonical plan after admission and passes it to the adapter. The adapter maps model load to CPU parameter residency, text encoding to `te`, latent initialization/denoising to `diffusion`, frame decode to `vae`, and host video encoding to CPU. Unknown CPU stage estimates rely only on the existing scheduler host-memory guard. Metal/ANE remain unqualified; no accelerator route is enabled. The exact CLI probe now requires `--backend` and `--params-backend`.
+
+**Source commits:** `5f34ae0d`, `27a9e7a2`, `a827b915`, `22e4acd5`, `873a2f7c`, `aa014bbf`, `3d3571fb`, `0c2b4917`, `b4a3514f`, `f54892be`, `150baaaac`, `1b7b8a27`, `e0c3a11f`, `46a8ee49`, `06882a0d`, `758b2810`, `5528763d`, `da99359b`, `1a0a7c9b`, `61e18208`, `97e04f4d`, `f1710616`.
+
+**Required developer-local validation** (from `backend/`):
+- `ruff check agent/inference/video_resource_planner.py agent/inference/video_generation_scheduler.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/runtime_manifest_v2_installer.py api/video_generation.py tests/test_video_resource_planner.py tests/test_video_generation_scheduler.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_runtime_manifest_v2_installer.py tests/test_video_generation_api.py`
+- `python -m unittest tests.test_video_resource_planner tests.test_video_generation_scheduler tests.test_stable_diffusion_cpp_video_adapter tests.test_runtime_manifest_v2_installer tests.test_video_generation_api`
+- `python -m compileall -q agent/inference/video_resource_planner.py agent/inference/video_generation_scheduler.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/runtime_manifest_v2_installer.py api/video_generation.py tests/test_video_resource_planner.py tests/test_video_generation_scheduler.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_runtime_manifest_v2_installer.py tests/test_video_generation_api.py`
+- From repository root: `git diff --check d9be4aa56c99821552f5e414c4744243bb440535..HEAD`
+
+**Result:** NOT RUN in this environment. No Ruff, unittest, compileall or diff-check PASS is claimed for this batch. The previous 30-test PASS applies only to the earlier scheduler/planner revision and does not validate these changes.
+
+**Remaining acceptance:** exact managed Runtime install/startup probe on the developer Mac; real Wan model-backed CPU generation and output inspection; M-series memory/thermal benchmarks; Metal Runtime provenance/build/model qualification; ANE adapter/artifact qualification; and full VG-02.5 acceptance remain open.
+
+---
 ## 2026-12-09 — VG-02.5 configurable CPU thread budget source slice (LOCAL VALIDATION PENDING)
 
 The Backend scheduler now accepts `MYAGENT_VIDEO_RESERVED_CPU_CORES` (default `1`, strict integer range `0..64`) and computes a soft inference thread budget from macOS `hw.physicalcpu`: `max(1, physical_cores - reserved_cores)`. Missing or malformed CPU-topology telemetry falls back to one inference thread; no logical-core or hardware-generation guess is made. The adapter passes the computed value as `sd-cli --threads N`. The bounded managed Runtime install/startup `--help` probe now requires `--threads` before activation. This is a soft thread limit, not CPU affinity, pinning or a hard guarantee that reserved cores remain idle.
