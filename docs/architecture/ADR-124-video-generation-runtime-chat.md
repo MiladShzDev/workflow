@@ -13,7 +13,7 @@
 
 **Consequences:** Memory thresholds are conservative host-headroom heuristics, not proof that a particular model fits. Unknown thermal telemetry does not establish thermal safety. The scheduler cannot reserve a configurable number of CPU cores or monitor memory continuously during a running CLI process; those remain open qualification work. Cancellation propagates to the owned adapter operation, which terminates its process group and cleans its temporary directory.
 
-**Status:** Source implementation committed on main; developer-local Backend/Flutter validation and real M-series resource/thermal benchmarks are pending.
+**Status:** Partial source implementation committed on main; developer-local Backend/Flutter validation and real M-series resource/thermal benchmarks are pending. Configurable CPU-core reservation and per-stage CPU/GPU placement remain open.
 
 ---
 
