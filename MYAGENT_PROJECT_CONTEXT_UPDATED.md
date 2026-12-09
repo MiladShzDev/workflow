@@ -6125,3 +6125,8 @@ The developer's local macOS run after pulling `f9e6f8038` passed `python -m unit
 ## 2026-12-09 — CU-J.0 developer validation update
 
 The developer reported a local macOS/Python 3.14 run with 58 focused pytest tests passing across the Operation contract/API/Provider Tool definition suites; targeted compileall and git diff-check also completed without diagnostics. The initial Ruff run found UP035, UP037, I001 and SIM117. These four findings were corrected on main in source commit `e8925d49f52968874d5a277985e0ce3a6448a975` and test commit `f2d00b5205585681be3aad16ac4a9b4390e3120b`. Because all reported local checks predate those corrections, post-correction Ruff/pytest/compileall/diff-check reruns remain pending. The pytest run emitted one non-failing AnyIO deprecation warning. Do not mark the CU-J.0 local validation gate closed until the rerun is reported.
+
+
+## 2026-12-09 — CU-J.0 final local validation follow-up
+
+The developer reran the focused macOS pytest selection after pulling `896deb03fbf6cb15d321f563c78df3c98f9db2bf`: **58 tests passed**. Targeted compileall and repository-root git diff-check completed without diagnostics. Ruff found one final I001 import-order issue in `backend/agent/computer_use/operation_models.py`, corrected on main in `c65f347d87b8e2e10b8a61d2b5d9777d29872951`. The reported pytest/compile/diff evidence predates this formatting-only correction; final Ruff rerun is pending. Do not mark the complete CU-J.0 local validation gate closed until Ruff passes on the corrected HEAD.
