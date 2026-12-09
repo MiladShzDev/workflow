@@ -1,3 +1,4 @@
+import asyncio
 import tempfile
 import unittest
 from pathlib import Path
@@ -163,8 +164,64 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertTrue(body["resolution_presets"]["1080p"]["1:1"]["supported"])
         self.assertEqual(body["post_processing"], {"resize": False, "upscale": False})
         self.assertEqual(body["compute_backends"]["actual_device_selection"], "unverified")
+        self.assertFalse(body["compute_backends"]["runtime_active"])
         self.assertFalse(body["compute_backends"]["metal_qualified"])
         self.assertFalse(body["compute_backends"]["ane_qualified"])
+
+    def test_generation_payload_enforces_numeric_schema_bounds(self):
+        base = {
+            "provider_id": "provider", "model_id": MODEL_ID, "prompt": "scene",
+            "request_id": "request", "conversation_id": "conversation",
+        }
+        invalid_values = (
+            {"duration_frames": 4}, {"duration_frames": 122},
+            {"duration_frames": True}, {"fps": 0}, {"fps": 25}, {"fps": 16.0},
+            {"cfg_scale": 0.99}, {"cfg_scale": 10.01},
+            {"cfg_scale": float("nan")}, {"cfg_scale": float("inf")},
+            {"seed": -1}, {"seed": 2**31}, {"seed": True},
+            {"profile_version": True}, {"negative_prompt": "x" * 1001},
+        )
+        for override in invalid_values:
+            with self.subTest(override=override):
+                response = self.client.post(
+                    "/api/v1/video-generation/generate", json={**base, **override},
+                )
+                self.assertEqual(response.status_code, 422)
+
+    def test_generation_payload_preserves_version_one_defaults(self):
+        payload = video_generation.GenerateVideoPayload.model_validate({
+            "provider_id": "provider", "model_id": MODEL_ID, "prompt": "scene",
+            "request_id": "request", "conversation_id": "conversation",
+        })
+        self.assertEqual(payload.profile_version, 1)
+        self.assertEqual(payload.resolution_preset, "480p")
+        self.assertEqual(payload.aspect_ratio, "9:16")
+        self.assertEqual(payload.duration_frames, 33)
+        self.assertEqual(payload.fps, 16)
+        self.assertEqual(payload.detail_preset, "standard")
+        self.assertEqual(payload.cfg_scale, 6.0)
+        self.assertEqual(payload.seed, 42)
+        self.assertEqual(payload.negative_prompt, "")
+
+    def test_cancel_video_task_waits_for_owned_task_cleanup(self):
+        async def exercise():
+            started = asyncio.Event()
+            cleaned = asyncio.Event()
+
+            async def generation():
+                started.set()
+                try:
+                    await asyncio.Event().wait()
+                finally:
+                    cleaned.set()
+
+            task = asyncio.create_task(generation())
+            await started.wait()
+            await video_generation._cancel_video_task(task)
+            self.assertTrue(task.cancelled())
+            self.assertTrue(cleaned.is_set())
+
+        asyncio.run(exercise())
 
     def test_generation_rejects_unknown_profile_version(self):
         response = self.client.post("/api/v1/video-generation/generate", json={
