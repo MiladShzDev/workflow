@@ -135,17 +135,19 @@ class _VideoGenerationPreflightDialogState
                   for (final preset in _resolutionPresets)
                     DropdownMenuItem<String>(
                       value: preset,
-                      enabled: const {'144p', '320p', '480p', '540p', '720p'}.contains(preset),
+                      enabled: const {'320p', '480p', '540p', '720p'}.contains(preset),
                       child: Text(
-                        const {'1080p', '2k', '4k'}.contains(preset)
-                            ? '$preset · upscale unavailable'
-                            : preset,
+                        preset == '144p'
+                            ? '$preset · downscale unavailable'
+                            : const {'1080p', '2k', '4k'}.contains(preset)
+                                ? '$preset · upscale unavailable'
+                                : preset,
                       ),
                     ),
                 ],
                 onChanged: (value) {
                   if (value != null &&
-                      const {'144p', '320p', '480p', '540p', '720p'}.contains(value)) {
+                      const {'320p', '480p', '540p', '720p'}.contains(value)) {
                     setState(() => _resolutionPreset = value);
                   }
                 },
