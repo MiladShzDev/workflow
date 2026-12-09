@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 cancellation cleanup regression
+
+The adapter test suite now includes a POSIX cancellation regression: cancel an active generation, then assert the CLI process has exited and its request-scoped temporary directory has been removed. This validates the existing process-group cancellation/temporary-workspace ownership contract; it does not change runtime behavior. Local Ruff, focused unittest, compileall and diff-check remain pending.
+
 ## 2026-12-09 — VG-02.5 explicit execution-topology capability contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 `GET /api/v1/video-generation/capabilities` now publishes a typed `execution_topology` object. The current admitted driver is explicitly `single_process_serial_cli`; `independent_stage_processes_enabled` and `durable_stage_artifact_handoff_enabled` are false, and cancellation scope is the generation process group. This makes the distinction between per-module CLI placement and independently scheduled stage processes machine-readable. It does not add process isolation, stage artifact persistence, concurrency, or accelerator execution. Focused API regression coverage asserts the exact contract; developer-local Ruff, focused API tests, compileall and root diff-check are pending.
