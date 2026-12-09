@@ -4860,3 +4860,9 @@ This closes the focused widget-test and targeted analyzer gates based on develop
 - The developer's latest Ruff `I001` diagnostic specified standard-library imports (`re`, `threading`) followed by a blank line and `collections.abc.Iterable`.
 - Updated `backend/agent/computer_use/application_intent.py` to match the displayed Ruff diff; source commit: `a6bbab0329387f65e8b00939ec866138634ec1ca`.
 - This import-only correction changes no runtime behavior. The developer must rerun the focused Ruff command; no post-change lint PASS is claimed.
+
+
+### 2026-12-09 — Ruff I001 excess-blank-line correction (local validation pending)
+- Reviewed the developer's latest exact diagnostic: imports were already in the requested order; the suggested diff removes one excess blank line between the import block and `_ENGLISH_LAUNCH`.
+- Applied that whitespace-only correction in `backend/agent/computer_use/application_intent.py`; source commit: `22d818377cd8a71368417103be9162660eeede57`.
+- Local focused Ruff rerun is pending. No post-change lint PASS is claimed.
