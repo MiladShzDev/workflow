@@ -120,6 +120,11 @@ class VideoGenerationScheduler:
             if request_id in self._queued or request_id in self._active:
                 raise VideoGenerationAdmissionError("DUPLICATE_VIDEO_REQUEST")
             if len(self._queued) >= policy.max_queued_requests:
+                logger.warning(
+                    "Video generation queue is full profile=%s queued=%s",
+                    profile.value,
+                    len(self._queued),
+                )
                 raise VideoGenerationAdmissionError("VIDEO_QUEUE_FULL")
             self._queued.add(request_id)
 
@@ -132,6 +137,7 @@ class VideoGenerationScheduler:
                 )
                 acquired = True
             except TimeoutError as exc:
+                logger.warning("Video generation queue wait expired profile=%s", profile.value)
                 raise VideoGenerationAdmissionError("VIDEO_QUEUE_TIMEOUT") from exc
 
             async with self._lock:
@@ -172,6 +178,10 @@ class VideoGenerationScheduler:
                 await asyncio.sleep(self._thermal_recheck_delay_seconds)
                 thermal_pressure = await asyncio.to_thread(self._profiler._thermal_pressure)
                 if thermal_pressure == "constrained":
+                    logger.warning(
+                        "Video generation deferred by sustained thermal throttling profile=%s",
+                        profile.value,
+                    )
                     raise VideoGenerationAdmissionError("VIDEO_THERMAL_PRESSURE")
             if thermal_pressure not in {"normal", "unknown"}:
                 raise VideoGenerationAdmissionError("VIDEO_THERMAL_TELEMETRY_INVALID")
