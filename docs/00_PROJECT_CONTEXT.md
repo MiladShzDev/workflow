@@ -14,7 +14,7 @@ Developer-local validation at 15eb730cf found two Ruff findings and two failing 
 
 Chat video preflight now collects Balanced, Performance or Quiet resource profile. Backend capability response publishes the strict profile policy; generation enforces one active CLI process, bounded waiters, duplicate queued/active request rejection, queue deadlines, RAM headroom admission and profile-specific generation deadlines. Quiet runs the fixed local CLI at lower OS scheduling priority. macOS thermal throttling is treated as constrained only when explicit CPU/Scheduler limits below 100 persist across two probes three seconds apart; unknown telemetry remains unknown. Cancellation propagates to process-group termination and temporary-directory cleanup.
 
-The current stable-diffusion.cpp video path remains CPU-only and serial. Performance does not activate GPU/Metal. This source slice does not provide continuous in-flight memory monitoring, configurable CPU-core reservation, per-stage placement or hardware benchmarks. Local Backend/Flutter validation is pending; no PASS is claimed. See the VG-02.5 roadmap, video protocol, ADR-124 and Validation Log.
+The current stable-diffusion.cpp video path remains CPU-only and serial. Performance does not activate GPU/Metal. The scheduler now monitors in-flight host-wide available RAM and cancels after sustained pressure; it still does not provide configurable CPU-core reservation, per-stage placement or hardware benchmarks. Local Backend/Flutter validation is pending; no PASS is claimed. See the VG-02.5 roadmap, video protocol, ADR-124 and Validation Log.
 
 ## 2026-12-09 — VG-02.4 focused local validation PASS
 
