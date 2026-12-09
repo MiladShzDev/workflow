@@ -1,3 +1,18 @@
+## 2026-12-09 — VG-02.5 in-flight memory guard source update (LOCAL VALIDATION PENDING)
+
+**Source commits:** scheduler `167959f259d8ff8ede0efb77189cba4e183f6bd2`, scheduler capability policy `e0abd752f20b8f3491785bf96df11a9914ba0b42`, scheduler tests `1834198a0317a37c98689e740457bdad1ae05146`, scheduler/API capability assertions `348aaecd752ee81637302c6059c48c7248bcd0c5` and `eeb86e4eae48ea55bc80e67a8c4eb29d9ff7e853`.
+
+**Implementation evidence:**
+- Scheduler rechecks host-wide available RAM every five seconds while the operation is active.
+- It cancels only after two consecutive valid samples fall below the selected profile reserve; a recovered sample resets the counter.
+- Missing or malformed in-flight telemetry is logged and does not independently cancel the generation.
+- The API capability response publishes the interval and sample threshold; regression assertions cover both published fields.
+- A focused async test asserts pressure cancellation, operation cleanup and scheduler-slot release.
+
+**Validation status:** NOT RUN in this source-edit session. Developer-local Ruff, the four focused Backend unittest modules, targeted compileall and repository-root `git diff --check` are required. No PASS is claimed. Configurable CPU-core reservation and per-stage CPU/GPU placement remain open; the admitted CLI has no verified thread-count/stage-placement contract.
+
+---
+
 ## 2026-12-09 — VG-02.5 developer-local focused validation (Backend PASS; Desktop widget PASS; analyzer INFO findings; formatting pending)
 
 Developer-reported local macOS validation after pulling main at `e0fa201c01f4944c8d7ed3dfb5cd4a892ae58dcd`:
