@@ -26,11 +26,11 @@ from agent.inference.runtime_registry import (
     ManagedRuntimeRegistry,
     ManagedRuntimeRegistryError,
 )
-from agent.inference.system_profiler import SystemProfiler
 from agent.inference.stable_diffusion_cpp_video_adapter import (
     StableDiffusionCppVideoAdapter,
     StableDiffusionCppVideoError,
 )
+from agent.inference.system_profiler import SystemProfiler
 from agent.inference.video_component_sources import (
     VideoComponentSourceError,
     resolve_component_sources,
