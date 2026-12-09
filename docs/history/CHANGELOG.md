@@ -1,3 +1,7 @@
+## 2026-12-08 — VG-02 video quality and Apple Silicon optimization batch registered
+
+Registered a bounded roadmap batch for pre-generation Chat video settings, resolution/duration/detail capability contracts, native versus post-processed output, Apple Silicon CPU/GPU qualification, resource-aware scheduling and thermal policy, and a separate ANE feasibility investigation. This is documentation/roadmap registration only; no implementation or validation PASS is claimed. Roadmap commit: 9644c9a9c0e11b0226700c0cf9f09ea8fb2f0255; project-context commit: 9e96ebe1b0c5a7c26247598859134644f931686f.
+
 ## 2026-12-08 — Wan video runtime placement and generation diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Replaced the unconditional CPU parameter-offload flag with explicit stable-diffusion.cpp auto-fit, allowing its default GPU-first runtime selection and memory-aware parameter placement to operate. This does not guarantee GPU execution: the installed binary may expose CPU only.
