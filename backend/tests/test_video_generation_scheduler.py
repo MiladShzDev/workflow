@@ -70,6 +70,25 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
             result, POLICIES[VideoResourceProfile.BALANCED].generation_deadline_seconds
         )
 
+    async def test_transient_inflight_memory_pressure_does_not_cancel_operation(self):
+        _Profiler.memory = [
+            (16 * 1024**3, 12 * 1024**3),
+            (16 * 1024**3, 1 * 1024**3),
+            (16 * 1024**3, 12 * 1024**3),
+        ]
+        scheduler = VideoGenerationScheduler(
+            profiler=_Profiler,
+            thermal_recheck_delay_seconds=0,
+            memory_recheck_interval_seconds=0.001,
+            memory_pressure_samples=2,
+        )
+        result = await scheduler.execute(
+            request_id="transient-inflight-memory-pressure",
+            profile=VideoResourceProfile.BALANCED,
+            operation=lambda *_: asyncio.sleep(0.02, result="completed"),
+        )
+        self.assertEqual(result, "completed")
+
     async def test_memory_pressure_fails_before_starting_operation(self):
         _Profiler.memory = (16 * 1024**3, 1 * 1024**3)
         operation = AsyncMock()
