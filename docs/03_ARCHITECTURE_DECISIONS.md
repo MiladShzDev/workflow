@@ -7159,10 +7159,10 @@ A local Python inspection of the supplied base inventory JSON confirmed 10 struc
 
 ## ADR-139 — Computer Use Visual Grounding and Input Orchestration
 
-**Date:** 2026-12-09  
-**Status:** ACCEPTED ARCHITECTURE AMENDMENT; SOURCE IMPLEMENTATION NOT STARTED; LOCAL AND LIVE ACCEPTANCE OPEN  
-**Parent authority:** ADR-080 — Task-Level Computer Use Session and Unified Provider Tool Contract  
-**Normative contract:** CU-J amendment in `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`  
+**Date:** 2026-12-09 \
+**Status:** ACCEPTED ARCHITECTURE AMENDMENT; SOURCE IMPLEMENTATION NOT STARTED; LOCAL AND LIVE ACCEPTANCE OPEN \
+**Parent authority:** ADR-080 — Task-Level Computer Use Session and Unified Provider Tool Contract \
+**Normative contract:** CU-J amendment in `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md` \
 **Task plan:** `docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md`
 
 ### Context
