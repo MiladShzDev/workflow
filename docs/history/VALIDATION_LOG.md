@@ -11,9 +11,9 @@
 **Commands after pulling main:**
 ```bash
 cd backend
-ruff check agent/inference/avi_video_inspector.py agent/inference/stable_diffusion_cpp_video_adapter.py tests/test_stable_diffusion_cpp_video_adapter.py
+ruff check agent/inference/avi_video_inspector.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/chat_video_asset_manager.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_chat_video_asset_manager.py
 python -m unittest tests.test_stable_diffusion_cpp_video_adapter tests.test_video_generation_profile tests.test_video_generation_api tests.test_chat_video_asset_manager
-python -m compileall -q agent/inference/avi_video_inspector.py agent/inference/stable_diffusion_cpp_video_adapter.py tests/test_stable_diffusion_cpp_video_adapter.py
+python -m compileall -q agent/inference/avi_video_inspector.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/chat_video_asset_manager.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_chat_video_asset_manager.py
 cd ..
 git diff --check
 ```
