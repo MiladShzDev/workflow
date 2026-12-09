@@ -147,5 +147,33 @@ class VideoResourcePlannerTests(unittest.TestCase):
             )
 
 
+    def test_unknown_stage_memory_estimate_is_cpu_only_under_scheduler_guard(self):
+        stage = VideoStageRequirement(
+            VideoPipelineStage.DENOISING,
+            (VideoComputeBackend.METAL, VideoComputeBackend.CPU),
+            None,
+            cpu_thread_demand=8,
+        )
+        plan = plan_video_stages((stage,), self.resources, ram_reserve_bytes=0)
+        self.assertEqual(plan[0].backend, VideoComputeBackend.CPU)
+        self.assertEqual(plan[0].cpu_threads, 4)
+        self.assertIsNone(plan[0].estimated_working_memory_bytes)
+        self.assertEqual(
+            plan[0].reason_code,
+            "CPU_SELECTED_WITH_SCHEDULER_MEMORY_GUARD",
+        )
+
+    def test_unknown_stage_memory_estimate_never_qualifies_accelerator(self):
+        stage = VideoStageRequirement(
+            VideoPipelineStage.DENOISING,
+            (VideoComputeBackend.METAL,),
+            None,
+        )
+        plan = plan_video_stages((stage,), self.resources, ram_reserve_bytes=0)
+        self.assertIsNone(plan[0].backend)
+        self.assertEqual(plan[0].cpu_threads, 0)
+        self.assertEqual(plan[0].reason_code, "STAGE_MEMORY_ESTIMATE_UNAVAILABLE")
+
+
 if __name__ == "__main__":
     unittest.main()
