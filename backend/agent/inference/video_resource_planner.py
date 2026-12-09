@@ -90,7 +90,10 @@ class VideoStageRequirement:
         if (
             not isinstance(self.preferred_backends, tuple)
             or not self.preferred_backends
-            or any(not isinstance(item, VideoComputeBackend) for item in self.preferred_backends)
+            or any(
+                not isinstance(item, VideoComputeBackend)
+                for item in self.preferred_backends
+            )
             or len(set(self.preferred_backends)) != len(self.preferred_backends)
         ):
             raise ValueError("invalid_video_stage_backend_preferences")
@@ -168,7 +171,9 @@ def plan_video_stages(
                     if selected is VideoComputeBackend.CPU
                     else 0
                 ),
-                estimated_working_memory_bytes=requirement.estimated_working_memory_bytes,
+                estimated_working_memory_bytes=(
+                    requirement.estimated_working_memory_bytes
+                ),
                 reason_code=reason,
             )
         )
