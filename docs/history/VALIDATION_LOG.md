@@ -1,3 +1,21 @@
+## 2026-12-09 — VG-02.2 AVI output metadata verification (SOURCE COMMITTED; LOCAL VALIDATION NOT RUN)
+
+**Scope:** Added a bounded AVI RIFF/header inspector. The stable-diffusion.cpp adapter now requires a consistent `avih` main header and exactly one video `strh`, validates dimensions, nominal frame interval and stream rate, compares main/stream frame counts, counts actual `00db`/`00dc` video chunks under `movi`/`rec `, and matches measured container metadata against the requested profile. Duration returned to the asset/API path is derived from AVI stream length/scale/rate rather than request options. Regression fixtures cover a valid AVI, mismatched dimensions, missing frame chunks and inconsistent frame-count headers.
+
+**Source commits:** inspector `759112558e7b6ffcf4deccea9777ab940c599fa3`, bounds/frame-count hardening `760408d969bbb07ab86dde17c21d62827ccc10a1`, final integer timing `ef55b65a97fb9b1e27189d1e53d04a86228961bb`; adapter `fa51d21650ecb87ebe9729e573df507bd9f3de73`, formatting `03338f7ba4f2d7136ce529bd95cfb13f842f44c1`; regression tests `2170931084211217fbffc41d8dbce56cbacdf588`, frame-chunk coverage `43066c578d55140d7fd30f911f22507eb27d7e75`, final fixture `87c2d1d555da5b2f1ce4f3a02859fa671e42befc`.
+
+**Validation:** Not run by the source-editing agent. Developer-local Ruff, focused unittest, compileall and repository-root `git diff --check` are required. The fixture's AVI header/chunk layout was independently exercised during source review, but that is not a substitute for running the repository tests. Real output from the exact managed `sd-cli`, decoded frame inspection, and macOS Debug generation remain pending. No PASS is claimed.
+
+**Commands after pulling main:**
+```bash
+cd backend
+ruff check agent/inference/avi_video_inspector.py agent/inference/stable_diffusion_cpp_video_adapter.py tests/test_stable_diffusion_cpp_video_adapter.py
+python -m unittest tests.test_stable_diffusion_cpp_video_adapter tests.test_video_generation_profile tests.test_video_generation_api tests.test_chat_video_asset_manager
+python -m compileall -q agent/inference/avi_video_inspector.py agent/inference/stable_diffusion_cpp_video_adapter.py tests/test_stable_diffusion_cpp_video_adapter.py
+cd ..
+git diff --check
+```
+
 ## 2026-12-09 — VG-02.2 versioned quality profile (LOCAL VALIDATION PENDING)
 
 Source scope: Added a schema-v1 generation profile and deterministic preset/aspect-ratio mapping; preflight controls for resolution, aspect, frame-count duration, FPS, detail/steps, CFG, seed and negative prompt; Backend profile validation and capability endpoint consumed by Desktop preflight; fixed-argument adapter negative-prompt handling; and effective profile metadata persisted on the transient Chat video asset. 144p downscale and 2K/4K upscale are explicitly unavailable; native-bound or >10%-resolution-error combinations fail closed.
