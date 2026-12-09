@@ -87,6 +87,9 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "digest": self.digest,
         }
 
+    def tearDown(self):
+        approval_api.visual_evidence_store.clear_operation(self.operation_id)
+
     def test_unknown_action_reconciliation_route_uses_exact_backend_operation_identity(self):
         operation = {
             "operation_id": self.operation_id,
@@ -1481,6 +1484,70 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         })
         self.assertNotIn("private-image-payload", response.text)
         self.assertNotIn("visual_image_base64", response.json())
+
+    def test_backend_consumes_visual_capture_attempt_after_native_failure(self):
+        operation = {
+            "operation_id": self.operation_id,
+            "approval_id": self.approval_id,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "operation_digest": self.digest,
+            "status": "approved",
+            "created_at": datetime.now(UTC).isoformat(),
+            "envelope": {
+                "scope": {
+                    "application_targets": ["com.example.editor"],
+                    "deadline_seconds": 120,
+                },
+                "visual_observation": {
+                    "desktop_consent": {
+                        "granted": True,
+                        "target_application_id": "com.example.editor",
+                        "capture_mode": "one_shot",
+                        "max_frames": 1,
+                    },
+                },
+            },
+        }
+        request_state = {
+            "status": "awaiting_computer_use",
+            "computer_use_enabled": True,
+            "computer_use_operation_id": self.operation_id,
+        }
+        with (
+            patch.object(approval_api.approval_store, "get_operation", return_value=operation),
+            patch.object(
+                approval_api.conversation_store,
+                "find_request_conversation",
+                return_value=self.conversation_id,
+            ),
+            patch.object(approval_api.container.request_manager, "get", return_value=request_state),
+        ):
+            first = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/observations",
+                json={
+                    **self.identity_payload,
+                    "ax_requested": False,
+                    "visual_capture_status": "unavailable",
+                },
+            )
+            second = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/observations",
+                json={
+                    **self.identity_payload,
+                    "ax_requested": False,
+                    "visual_capture_status": "unavailable",
+                },
+            )
+
+        self.assertTrue(first.json()["success"])
+        self.assertEqual(first.json()["visual"]["status"], "unavailable")
+        self.assertTrue(second.json()["success"])
+        self.assertEqual(second.json()["visual"]["status"], "failed")
+        self.assertEqual(
+            second.json()["visual"]["reason"],
+            "visual_capture_attempt_already_consumed",
+        )
 
     def test_visual_bytes_are_rejected_without_backend_verified_consent(self):
         import base64
