@@ -65,7 +65,7 @@ def inspect_avi_video(data: bytes) -> dict[str, int]:
                     scale, rate, length = values[6], values[7], values[9]
                     if scale <= 0 or rate <= 0 or length <= 0:
                         raise AviVideoInspectionError("avi_video_timing_invalid")
-                    video_streams.append((scale, rate, length, values[13], values[14]))
+                    video_streams.append((scale, rate, length, values[15] - values[13], values[16] - values[14]))
 
     walk(12, riff_end)
     if len(main_headers) != 1 or len(video_streams) != 1:
