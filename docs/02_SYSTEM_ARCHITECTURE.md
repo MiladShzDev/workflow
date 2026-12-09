@@ -1,3 +1,9 @@
+## 2026-12-09 — VG-02.5 adapter-side CPU-only enforcement
+
+The stable-diffusion.cpp video adapter independently rejects non-CPU stage plans before process launch. This prevents a direct caller or malformed scheduler handoff from converting a typed `metal`/`ane` enum into CLI module placement while the managed Runtime remains CPU-only. Accelerator activation requires trusted Runtime/build/model qualification at the adapter boundary; device enumeration and caller-created plans are not authorization.
+
+---
+
 ## 2026-12-09 — Computer Use CU-J architecture extension
 
 ADR-139 extends ADR-080 without introducing another Computer Use runtime. The existing Session/Provider Tool/Operation/approval/Action execution boundaries remain canonical. CU-J reuses AX observation, ScreenCaptureKit one-shot capture, VisualEvidenceStore, evidence projection, target resolution and the trusted native input bridge. It adds only the missing integration, perception/grounding, reviewed Action promotion and logical-pointer scheduling.
