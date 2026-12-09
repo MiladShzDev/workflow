@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 cancellation regression local validation
+
+Developer-reported macOS validation: Ruff PASS; focused adapter suite PASS (12 tests); targeted compileall PASS. The first root diff-check attempt was inconclusive because the base SHA was mistyped. Re-run with `9a127fb60f16e0c8d114c7f351d3589a26e69603` as recorded in the Validation Log. The lifecycle regression is locally validated; independent stage execution and durable artifact handoff remain blocked on an engine with source-supported stage-level entry points.
+
 ## 2026-12-09 — VG-02.5 generation cancellation cleanup regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added an adapter regression that cancels an active CLI generation and verifies both process exit and request-scoped temporary-directory cleanup. This covers the currently declared `generation_process_group` cancellation boundary without changing runtime behavior. Focused local Ruff, adapter unittests, compileall and root diff-check are pending.
