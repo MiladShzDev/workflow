@@ -1,3 +1,12 @@
+## 2026-12-09 — CU-J Computer Use visual grounding and input orchestration architecture
+
+- Compared the current ADR-080 Session/Tool/Operation path with AX observation, ScreenCaptureKit one-shot capture, VisualEvidenceStore, evidence projection, target resolution, Action descriptors and macOS native input.
+- Registered ADR-139 and the normative CU-J amendment in the existing Computer Use Session Contract; no competing contract or parallel execution stack was created.
+- Added the CU-J.0–CU-J.8 task roadmap covering visual evidence integration, local OCR/Vision, semantic-visual grounding, reviewed input Actions, native input completion, logical pointer scheduling, multi-step Session integration and macOS acceptance.
+- Recorded the key current gaps: production proposal/catalogue remain launch/focus-only; candidate interaction descriptors are not production authorization; visual capture is one-shot and its full perception-to-action flow is not activated; no logical multi-pointer scheduler exists.
+- Documentation-only registration. No source implementation, local tests, native build or live macOS/Provider acceptance is claimed.
+
+---
 ## 2026-12-09 — VG-02.5 scheduler-integrated stage placement
 
 - Connected the typed video stage planner after the request acquires the single execution slot, passes thermal admission and receives a second fresh host-memory sample immediately before planning.
