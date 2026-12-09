@@ -1,3 +1,13 @@
+## 2026-12-09 — VG-02.5 adapter-side CPU-only enforcement (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Source:** `backend/agent/inference/stable_diffusion_cpp_video_adapter.py`. The adapter now rejects every non-CPU backend in the stage plan with `TASK_UNSUPPORTED` before CLI launch. This closes a trust-boundary gap: previously the adapter accepted a caller-created Metal plan even though the installed Runtime was registered CPU-only. The scheduler remains CPU-only; no accelerator route is enabled.
+
+**Regression:** `backend/tests/test_stable_diffusion_cpp_video_adapter.py` now attempts Metal and ANE assignments for both model parameter residency (`MODEL_LOAD`) and denoising. The fake CLI is configured to fail if launched, proving the rejection must occur before process execution.
+
+**Validation:** Not run in this source-edit session. Developer-local Ruff, `python -m unittest tests.test_stable_diffusion_cpp_video_adapter`, targeted compileall and repository-root `git diff --check` are required after pulling. No PASS is claimed. This does not close real Wan inference, Metal/ANE qualification or M-series hardware acceptance.
+
+---
+
 ## 2026-12-09 — CU-J.0 repository diff-check rerun PASS
 
 Developer-reported local macOS evidence after `git pull --ff-only origin main` returned `Already up to date`: `git diff --check d9be4aa56c99821552f5e414c4744243bb440535..HEAD` emitted no diagnostics and the immediately-following `echo $?` returned `0`. This confirms the repository-root diff-check passed against the pulled `main` revision. This result validates whitespace/error-marker hygiene only; it does not rerun or extend the planner Ruff, unittest or compileall evidence, and it is not a runtime or hardware acceptance result.
