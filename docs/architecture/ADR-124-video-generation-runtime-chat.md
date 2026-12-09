@@ -142,3 +142,14 @@ No signed release, trust configuration, replay checkpoint, actual offline instal
 
 **Status:** Source and regression changes committed. Developer-local Backend pytest/Ruff/compileall and Flutter format/test/analyze validation are pending; a live macOS Diffusers installation has not yet been rerun. No install success is claimed.
 
+
+## 2026-12-09 — VG-02.5 typed per-stage resource planning foundation
+
+**Source change:** Added `backend/agent/inference/video_resource_planner.py` with typed pipeline stages, CPU/Metal/ANE capability records, RAM/thread snapshots and deterministic stage planning. A backend is selectable only when its capability is explicitly qualified and its estimated working set fits both host headroom and any reported backend memory budget. Unknown capability and missing qualification fail closed; CPU is not silently added to a stage's declared backend preferences.
+
+**Boundary:** This is the planner contract and pure decision layer, not stage execution. The current stable-diffusion.cpp Wan adapter remains a monolithic CPU-targeted process and does not expose independently schedulable model stages. Metal and ANE are not enabled. Adapter stage instrumentation, measured per-stage working-set estimates, trusted Runtime qualification and actual execution dispatch remain required before this planner can be wired to live inference.
+
+**Tests added:** `backend/tests/test_video_resource_planner.py` covers unqualified accelerator fallback, qualified Metal selection only when memory fits, memory-pressure blocking, unknown ANE state and duplicate capability rejection.
+
+**Status:** Source committed; developer-local Ruff/unittest/compileall/diff-check pending. No accelerator execution or VG-02.5 acceptance is claimed.
+
