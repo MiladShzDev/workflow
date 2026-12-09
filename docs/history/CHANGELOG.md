@@ -6263,3 +6263,6 @@ Added an explicit mounted guard after asynchronous conversation creation and rep
 ### VG-02.1 focused Flutter validation update — 2026-12-09
 
 Developer-reported rerun after the prompt finder and analyzer corrections: preflight widget tests **4 passed** and targeted Flutter analyzer **No issues found**. This closes the focused test/analyzer gates. Dart format and macOS Debug end-to-end UI acceptance remain pending.
+
+### 2026-12-09
+- Corrected the final Ruff `I001` import-order finding in `backend/agent/computer_use/application_intent.py`; formatting-only, with no runtime behavior change.
