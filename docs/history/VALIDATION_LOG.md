@@ -2,8 +2,8 @@
 
 ## 2026-12-09 — CU-J.0 source reconciliation and one-application invariant correction (LOCAL VALIDATION PENDING)
 
-**Frozen inspection baseline:** main at `0adf7ead7fcaa2efe116f429abf0549c6e6ca4c9`.  
-**Source correction:** `backend/agent/computer_use/operation_models.py`, commit `a5eb5d13e19136d0f246aa59bbda968c2503fbc3`.  
+**Frozen inspection baseline:** main at `0adf7ead7fcaa2efe116f429abf0549c6e6ca4c9`. \
+**Source correction:** `backend/agent/computer_use/operation_models.py`, commit `a5eb5d13e19136d0f246aa59bbda968c2503fbc3`. \
 **Regression:** `backend/tests/test_computer_use_operation_contract.py::test_operation_rejects_multiple_application_targets_even_with_exact_action_plan`, commit `cb26ee1959e55639e8b875708ee4db5e83e949f2`.
 
 **Source review:** reconciled ADR-073/ADR-080/ADR-139, canonical Session Contract, Provider Tool definitions/consumer, per-Operation Chat/Approval API, Operation model/approval/admission/execution, production and candidate Action catalogues, AX observation/snapshot registry, ScreenCaptureKit Runner bridge, VisualEvidenceStore, dual observation, target resolver, native input and current Backend/Desktop test inventory. Detailed report: `docs/computer-use/CU-J_SOURCE_RECONCILIATION.md`.
