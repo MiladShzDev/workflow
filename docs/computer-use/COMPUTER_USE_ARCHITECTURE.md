@@ -1,3 +1,17 @@
+## 2026-12-09 — CU-J Visual Grounding and Input Orchestration architecture amendment
+
+ADR-139 and the CU-J amendment to the canonical Computer Use Session Contract establish the next extension of ADR-080. This is an additive integration plan, not a parallel runtime.
+
+**Reuse confirmed in source:** request-owned AX observation/snapshots; ScreenCaptureKit Runner bridge; one-shot capture ledger; bounded VisualEvidenceStore; ObservationToolResultAssembler; OperationTargetResolver; existing Session/Provider Tool/Operation/approval/execution/verification lifecycle; ActionProtocol/ActionValidator/ActionExecutor/ComputerUseEngine; macOS input boundary and native helper.
+
+**Current production limits:** Provider Tools include `observe_application` and `propose_operation`; the latter admits only one application target and one `LAUNCH_APPLICATION` or `FOCUS_APPLICATION` Action, with visual capture/disclosure disabled. The production Action descriptor catalogue contains only launch/focus. Candidate click/key/text/visual-click descriptors are not production authorization. The native visual click candidate is limited to a point mapped to a unique AX checkbox. The current input boundary/helper is not a general mouse/keyboard scheduler. No logical multi-pointer registry or input scheduler was found.
+
+**Design decision:** AX-first observation with optional Operation-consented one-shot visual evidence; local OCR and exact CU-G Vision adapters may be added within current evidence ownership and consent boundaries. Multiple logical pointer contexts are supported as planning/target lanes, while actual native input is serialized whenever cursor, keyboard, focus or window state is shared. Multiple simultaneous physical macOS cursors are not assumed. All mutation continues through ADR-080's existing approved Operation and trusted Action execution path.
+
+**Task plan:** `docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md` (CU-J.0–CU-J.8). Source implementation and local/macOS acceptance have not started by this documentation amendment.
+
+---
+
 ## 2026-12-08 — Installed application identity resolution
 
 Application launch identity resolution now uses the exact Backend in-memory installed-app catalog in addition to the small canonical alias set. The catalog is refreshed from local macOS bundle metadata on each Desktop launch. Semantic intent binding and the macOS adapter share the same resolver; known installed names become bundle IDs, and duplicate display-name matches fail closed. This does not change the Computer Use Action/approval/execution contract. The legacy Running Applications Diagnostic is separate and is not a source of startup catalog data. Local validation remains pending.
