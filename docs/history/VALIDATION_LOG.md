@@ -1,3 +1,18 @@
+## 2026-12-09 — VG-02.1 Chat video-generation preflight (LOCAL VALIDATION PENDING)
+
+**Source scope:** Added a request-scoped Flutter preflight dialog to the selected Video Provider Chat route. It presents the selected model and original prompt. The dispatch handler waits for explicit confirmation before conversation creation, request ID/client allocation, Composer clearing, transcript mutation, and NativeInferenceService.generateVideo. Cancel, Escape/barrier dismissal and any non-true dialog result return without dispatch. Added focused Widget tests for prompt/model presentation and cancel/confirm outcomes.
+
+**Commits:** dialog 5e56b48fc9224efc3e4fd91c8ca13ad967af4c5c; Chat dispatch eeafc8d134d48764480d72e2eeae479e2a0d2ab5; Widget tests 04711c1f53c2b06b44121a42b588a08647222556.
+
+**Developer-local commands required after pulling main** (run from desktop/):
+```bash
+dart format --output=none --set-exit-if-changed lib/main.dart lib/widgets/video_generation_preflight_dialog.dart test/widgets/video_generation_preflight_dialog_test.dart
+flutter test test/widgets/video_generation_preflight_dialog_test.dart
+flutter analyze lib/main.dart lib/widgets/video_generation_preflight_dialog.dart test/widgets/video_generation_preflight_dialog_test.dart
+```
+
+**Result:** Not run by the source-editing agent. No PASS is claimed. Also verify in macOS Debug that selecting a ready Video model and submitting a prompt opens the dialog; Cancel leaves the prompt in the Composer and causes no generation request or new transcript turn; Confirm starts the existing local T2V lifecycle exactly once. Ordinary text/image Chat flows must remain unchanged. No model inference is part of VG-02.1 acceptance.
+
 ## 2026-12-08 — Wan 2.2 slow generation and flat-gray output follow-up (LOCAL VALIDATION PENDING)
 
 **Reported symptom:** Developer observed approximately 45 minutes for a roughly 2-second Wan 2.2 TI2V-5B video, high system temperature, and a uniform gray output. This is a developer-reported live run; no generated AVI/frame sample or CLI logs were available for forensic inspection.
