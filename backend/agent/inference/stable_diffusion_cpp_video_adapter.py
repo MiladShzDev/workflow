@@ -20,6 +20,11 @@ from agent.inference.avi_video_inspector import (
     AviVideoInspectionError,
     inspect_avi_video,
 )
+from agent.inference.video_resource_planner import (
+    VideoComputeBackend,
+    VideoPipelineStage,
+    VideoStagePlan,
+)
 from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceError,
     RuntimeInferenceFailureCode,
@@ -242,6 +247,69 @@ class StableDiffusionCppVideoAdapter:
             " | ".join(devices) or "no device details returned",
         )
 
+    @staticmethod
+    def _stage_backend_assignments(
+        stage_plan: tuple[VideoStagePlan, ...] | None,
+    ) -> tuple[str, str, tuple[VideoStagePlan, ...]]:
+        """Translate the qualified stage plan to stable-diffusion.cpp modules."""
+        if stage_plan is None:
+            stage_plan = tuple(
+                VideoStagePlan(stage, VideoComputeBackend.CPU, 1, None, "CPU_DEFAULT")
+                for stage in (
+                    VideoPipelineStage.MODEL_LOAD,
+                    VideoPipelineStage.TEXT_ENCODING,
+                    VideoPipelineStage.LATENT_INITIALIZATION,
+                    VideoPipelineStage.DENOISING,
+                    VideoPipelineStage.FRAME_DECODE,
+                    VideoPipelineStage.VIDEO_ENCODING,
+                )
+            )
+        required_stages = {
+            VideoPipelineStage.MODEL_LOAD,
+            VideoPipelineStage.TEXT_ENCODING,
+            VideoPipelineStage.LATENT_INITIALIZATION,
+            VideoPipelineStage.DENOISING,
+            VideoPipelineStage.FRAME_DECODE,
+            VideoPipelineStage.VIDEO_ENCODING,
+        }
+        if (
+            not isinstance(stage_plan, tuple)
+            or any(not isinstance(item, VideoStagePlan) for item in stage_plan)
+            or {item.stage for item in stage_plan} != required_stages
+            or len(stage_plan) != len(required_stages)
+        ):
+            raise _fail(RuntimeInferenceFailureCode.RESPONSE_INVALID)
+        by_stage = {item.stage: item for item in stage_plan}
+        if any(item.backend is None for item in stage_plan):
+            raise _fail(RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE)
+
+        def backend_name(stage: VideoPipelineStage) -> str:
+            backend = by_stage[stage].backend
+            if backend not in {VideoComputeBackend.CPU, VideoComputeBackend.METAL}:
+                raise _fail(RuntimeInferenceFailureCode.TASK_UNSUPPORTED)
+            return backend.value
+
+        assignments = {
+            "te": backend_name(VideoPipelineStage.TEXT_ENCODING),
+            "diffusion": backend_name(VideoPipelineStage.DENOISING),
+            "vae": backend_name(VideoPipelineStage.FRAME_DECODE),
+        }
+        if (
+            backend_name(VideoPipelineStage.LATENT_INITIALIZATION)
+            != assignments["diffusion"]
+            or backend_name(VideoPipelineStage.VIDEO_ENCODING) != "cpu"
+        ):
+            raise _fail(RuntimeInferenceFailureCode.RESPONSE_INVALID)
+        params_backend = backend_name(VideoPipelineStage.MODEL_LOAD)
+        assignment = ",".join(
+            f"{module}={assignments[module]}"
+            for module in ("diffusion", "te", "vae")
+        )
+        params_assignment = ",".join(
+            f"{module}={params_backend}" for module in ("diffusion", "te", "vae")
+        )
+        return assignment, params_assignment, stage_plan
+
     async def generate_video(
         self,
         *,
@@ -254,6 +322,7 @@ class StableDiffusionCppVideoAdapter:
         timeout_seconds: int = MAX_TIMEOUT_SECONDS,
         process_priority: str = "normal",
         cpu_threads: int = 1,
+        stage_plan: tuple[VideoStagePlan, ...] | None = None,
     ) -> dict[str, Any]:
         """Generate one AVI video; the caller owns asset storage."""
         if (
@@ -272,6 +341,16 @@ class StableDiffusionCppVideoAdapter:
         vae_path = self._validate_weights(vae, (".safetensors", ".gguf"))
         encoder = self._validate_weights(text_encoder, (".safetensors", ".gguf"))
         request = self._validate_options(prompt, {} if options is None else options)
+        backend_assignment, params_assignment, resolved_stage_plan = (
+            self._stage_backend_assignments(stage_plan)
+        )
+        planned_cpu_threads = [
+            item.cpu_threads
+            for item in resolved_stage_plan
+            if item.backend is VideoComputeBackend.CPU and item.cpu_threads > 0
+        ]
+        if planned_cpu_threads:
+            cpu_threads = min(cpu_threads, *planned_cpu_threads)
         await self._log_available_devices(executable)
 
         async with self._lock:
@@ -293,6 +372,8 @@ class StableDiffusionCppVideoAdapter:
                 arguments = [
                     *command,
                     "--threads", str(cpu_threads),
+                    "--backend", backend_assignment,
+                    "--params-backend", params_assignment,
                     "-M", "vid_gen",
                     "--diffusion-model", str(model),
                     "--vae", str(vae_path),
@@ -308,7 +389,6 @@ class StableDiffusionCppVideoAdapter:
                     "--fps", str(request["fps"]),
                     "--seed", str(request["seed"]),
                     "-n", request["negative_prompt"] or _WAN_NEGATIVE_PROMPT,
-                    "--auto-fit", "on",
                     "-v",
                     "-o", str(output),
                 ]
