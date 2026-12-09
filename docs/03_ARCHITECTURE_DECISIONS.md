@@ -7153,3 +7153,48 @@ A separate bounded GGUFCompatibilityInspector now inventories tensor descriptors
 ### T1 embedded-tokenizer inventory consistency check (2026-12-06)
 
 A local Python inspection of the supplied base inventory JSON confirmed 10 structural conditions: architecture is gemma3; token, score and token-type counts are each 262,144 and mutually equal; BOS/EOS/padding/unknown IDs (2/1/0/3) are within the vocabulary range; add_bos_token is true; add_eos_token is false; the canonical Hugging Face tokenizer JSON fingerprint is absent; and merges/added-token inventories are null. All 10 checks passed against the inventory summary. This is a metadata consistency check only: the JSON contains counts and SHA-256 fingerprints, not the underlying token strings/scores/types, and the raw GGUF was not available in this runtime. It does not test tokenization behavior or canonical parity.
+
+
+---
+
+## ADR-139 — Computer Use Visual Grounding and Input Orchestration
+
+**Date:** 2026-12-09  
+**Status:** ACCEPTED ARCHITECTURE AMENDMENT; SOURCE IMPLEMENTATION NOT STARTED; LOCAL AND LIVE ACCEPTANCE OPEN  
+**Parent authority:** ADR-080 — Task-Level Computer Use Session and Unified Provider Tool Contract  
+**Normative contract:** CU-J amendment in `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`  
+**Task plan:** `docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md`
+
+### Context
+
+The current Repository already contains reusable AX observation, request-owned observation snapshots, one-shot ScreenCaptureKit capture, Runner/TCC checks, a bounded VisualEvidenceStore, a one-shot capture ledger, AX/visual evidence projection, target resolution, native input helpers, durable Operation approval/execution, candidate interaction descriptors and independent verification.
+
+The remaining limitation is not the absence of all vision/input infrastructure. It is the incomplete end-to-end composition and deliberately narrow production allowlists:
+
+- The production Provider Tool Registry exposes `observe_application` and `propose_operation`; the latter currently allows only one `LAUNCH_APPLICATION` or `FOCUS_APPLICATION` Action and disables visual capture/disclosure.
+- The production Action descriptor catalogue currently authorizes only launch/focus. Interaction descriptors and visual click exist only in candidate/test catalogues.
+- The visual capture/evidence pipeline is bounded and one-shot, but the complete consented perception → grounded target → approved Action → independent verification loop is not yet a generally available Provider workflow.
+- Existing native input support is narrow; enum values for double-click, hotkey, scroll and drag do not authorize or prove those operations.
+- No logical pointer registry or input scheduler with focus/resource arbitration was found.
+- ADR-073 establishes text-only as the default model boundary, while ADR-080 defines a narrow consented Visual Evidence/Vision boundary. The permitted exception must be explicit and bounded.
+
+### Decision
+
+1. **No parallel Computer Use stack.** CU-J MUST extend ADR-080's existing Session, Provider Tool Registry/consumer, OperationCoordinator, approval store, ActionProtocol, ActionValidator/ComputerUsePolicy, ActionDescriptorCatalogue, OperationActionExecutionUseCase, ActionExecutor/ActionRegistry, ComputerUseEngine, trusted adapter and verification/evidence boundaries. No replacement or duplicate dispatcher, approval system, Session store, evidence store, capture service or native input authority is permitted.
+2. **Reuse existing visual infrastructure.** AX observer/snapshot registry, ScreenCaptureKit Runner bridge, one-shot capture ledger, VisualEvidenceStore, ObservationToolResultAssembler and OperationTargetResolver remain canonical. New code may extend these components but MUST NOT recreate their ownership or lifecycle responsibilities.
+3. **Text-only remains the default.** Visual capture is one-shot, Operation-bound and requires explicit user consent plus the actual Runner's Screen Recording TCC grant. Image processing is default-deny and may occur only through the exact consented, supported local/API Vision adapter and exact Provider/Model/protocol destination. No implicit provider fallback, fan-out, WebView image injection or unsupported Local GGUF image path is allowed. Tool Results contain bounded textual projections and opaque evidence references, never raw image bytes.
+4. **Clarify ADR-073 narrowly.** ADR-073's text-only rule remains the default and continues to prohibit unrestricted media exchange. Its prohibition is amended only for the explicit ADR-080 Visual Evidence path described in this decision and the CU-J normative contract. The exception does not authorize general binary payload transfer, continuous recording, arbitrary screenshot disclosure or bypass of consent/TCC.
+5. **AX-first, visual-assisted grounding.** Accessibility remains the primary semantic source. Visual perception/OCR supplements incomplete or ambiguous AX data. A model-proposed coordinate is never sufficient authorization: target identity, evidence freshness, application/window/process identity and coordinate transforms must be validated and revalidated through the trusted resolver/native adapter immediately before dispatch. Unsupported or ambiguous targets fail closed.
+6. **Promote Actions only through the existing catalogue.** `ComputerUseAction` enum membership and candidate descriptors do not confer production authority. Each mouse/keyboard Action must have a reviewed Provider schema, Operation shape, immutable descriptor, intent guard, target strategy, policy/risk classification, trusted adapter capability, bounded cancellation/deadline behavior and independent postcondition verifier before it can be advertised.
+7. **Logical multi-pointer model.** CU-J may create multiple request/session-scoped Logical Pointer contexts with independent IDs, target/window bindings, coordinate state and bounded queues. This is not a promise of multiple simultaneous physical macOS cursors. Native input MUST be scheduled through a bounded trusted scheduler; operations sharing cursor, keyboard, focus or window state are serialized and protected by resource locks. Concurrency is permitted only for proven independent read-only preparation/observation.
+8. **Input state cleanup is mandatory.** Mouse buttons and keyboard modifiers/keys MUST be released on success, failure, timeout and cancellation. Stale target/window/process/geometry, queue overflow, focus drift and expired deadlines prevent dispatch. The scheduler cannot bypass ActionExecutor or directly accept Provider-authored OS events.
+9. **Preserve ADR-080 approval and Task semantics.** Every mutating Operation requires its own explicit approval. An Operation remains scoped to one application target. Multi-application Tasks use separate sequential Operations within the same Task-level Session. Dependent Actions proceed only after independent verification; unknown side effects are reconciled and never automatically replayed.
+10. **Incremental delivery.** Implementation follows CU-J.0 through CU-J.8 in `docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md`. No candidate Action is promoted and no runtime capability is enabled by documentation alone. Each task requires focused local regression, relevant macOS/Flutter validation and evidence before acceptance.
+
+### Consequences
+
+- Existing visual capture, AX, evidence, approval and execution code is retained as the implementation foundation.
+- The principal new work is integration, capability promotion, robust visual grounding, missing native input semantics, logical pointer scheduling and end-to-end Session workflow.
+- Current production Tool/Action allowlists remain unchanged until the corresponding CU-J implementation and validation gates pass.
+- macOS does not gain a general multi-cursor guarantee; the product-level abstraction is multiple logical pointer contexts over safely scheduled native input.
+- ADR-080 remains the parent architecture and the Computer Use Session Contract remains the sole normative protocol. CU-J is an amendment/task plan, not a second Computer Use contract.
