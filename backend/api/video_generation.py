@@ -401,6 +401,8 @@ async def get_video_generation_capabilities():
             )
             presets[preset][ratio] = {
                 "supported": profile["supported"],
+                "requested_width": profile["requested_width"],
+                "requested_height": profile["requested_height"],
                 "native_width": profile["native_width"],
                 "native_height": profile["native_height"],
                 "pipeline": profile["pipeline"],
