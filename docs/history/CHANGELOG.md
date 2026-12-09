@@ -6443,3 +6443,8 @@ Added `backend/agent/inference/video_resource_planner.py` and focused regression
 - Developer-local focused pytest passed **58/58**; targeted compileall and repository-root diff-check completed without diagnostics.
 - Ruff identified one remaining `I001` import-order issue in `operation_models.py`; corrected by moving `collections.abc.Mapping` before `dataclasses.dataclass`.
 - Correction commit: `c65f347d87b8e2e10b8a61d2b5d9777d29872951`. Final Ruff rerun after this lint-only edit remains pending; no full validation PASS is claimed.
+
+
+## 2026-12-09 — CU-J.0 focused local validation closed
+
+Developer-local macOS validation is now complete for the focused CU-J.0 Python slice: targeted Ruff **All checks passed**, focused pytest **58/58 passed**, targeted compileall and repository-root diff-check completed without diagnostics. One non-failing AnyIO deprecation warning appeared during pytest. Live macOS TCC/ScreenCaptureKit/Provider acceptance remains a separate later gate. CU-J.0 is closed; CU-J.1 is unblocked.
