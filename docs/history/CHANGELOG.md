@@ -1,3 +1,9 @@
+## 2026-12-09 — CU-J.0 repository diff-check passed
+
+Developer-reported macOS rerun of the repository-root `git diff --check d9be4aa56c99821552f5e414c4744243bb440535..HEAD` returned exit code `0` with no diagnostics after pulling the latest `main`. The five documentation whitespace corrections are now locally verified. This is a diff hygiene check only; it does not imply additional code, runtime or hardware validation. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-09 — CU-J.0 Markdown whitespace correction
 
 Developer-local planner Ruff and 15 unit tests passed; the root diff-check found trailing whitespace in CU-J.0 metadata. Replaced the affected hard-break trailing spaces with explicit Markdown backslash hard breaks in project context, source reconciliation, validation log, Session Contract and roadmap. Local diff-check rerun is pending. See `docs/history/VALIDATION_LOG.md`.
