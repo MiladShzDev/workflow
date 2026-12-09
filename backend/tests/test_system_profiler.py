@@ -122,14 +122,14 @@ class MacAcceleratorProbeTests(unittest.TestCase):
     @patch("agent.inference.system_profiler.sys.platform", "darwin")
     @patch("agent.inference.system_profiler.subprocess.run")
     def test_thermal_probe_reports_constrained_only_for_explicit_throttling(self, run):
-        run.return_value = Mock(stdout="CPU_Speed_Limit: 80\\nScheduler_Limit: 100\\n")
+        run.return_value = Mock(stdout="CPU_Speed_Limit: 80\nScheduler_Limit: 100\n")
         self.assertEqual(SystemProfiler._thermal_pressure(), "constrained")
         self.assertEqual(run.call_args.args[0], ["/usr/bin/pmset", "-g", "therm"])
 
     @patch("agent.inference.system_profiler.sys.platform", "darwin")
     @patch("agent.inference.system_profiler.subprocess.run")
     def test_thermal_probe_requires_both_normal_limits(self, run):
-        run.return_value = Mock(stdout="CPU_Speed_Limit: 100\\nScheduler_Limit: 100\\n")
+        run.return_value = Mock(stdout="CPU_Speed_Limit: 100\nScheduler_Limit: 100\n")
         self.assertEqual(SystemProfiler._thermal_pressure(), "normal")
 
     @patch("agent.inference.system_profiler.sys.platform", "darwin")
