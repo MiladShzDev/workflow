@@ -1963,3 +1963,96 @@ The local GGUF Computer Use completion path MUST stream and bound the HTTP respo
 ## 2026-12-06 — CU-GGUF.2 local server transport isolation
 
 The GGUF Computer Use server MUST use a unique Unix-domain socket in a private temporary directory, not an ephemeral TCP port obtained by bind-and-close probing. The HTTP client MUST connect to the exact socket path using UDS transport. The temporary directory MUST remain until the child is terminated and reaped, then be removed. This avoids TCP port squatting and unauthenticated /health endpoint confusion. Local validation and real bundled llama-server UDS compatibility remain pending; this transport change does not add Tool admission or execution authority.
+
+
+---
+
+## 2026-12-09 — CU-J Visual Grounding and Input Orchestration Amendment (NORMATIVE; IMPLEMENTATION PLANNED)
+
+**Authority:** ADR-139.  
+**Task plan:** `docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md`.  
+**Parent contract:** ADR-080 and this unified Session Contract. This section is an amendment to the existing contract, not a standalone or parallel Computer Use protocol.
+
+### CU-J.1 Reuse and ownership
+
+The following existing components remain the only canonical owners of their responsibilities:
+
+- Task/Session, Provider Tool correlation, continuation and recovery: ADR-080 Session/Request lifecycle and existing Provider Tool infrastructure.
+- Semantic observation: `MacOSAccessibilityObserver` and `ObservationSnapshotRegistry`.
+- Visual evidence: `MacOSVisualCaptureService`, Runner ScreenCaptureKit bridge, `ComputerUseVisualCaptureLedger` and `VisualEvidenceStore`.
+- Evidence projection and target binding: `ObservationToolResultAssembler`, `OperationTargetResolver`, existing Operation models and target-binding strategies.
+- Mutation/approval/execution: ActionProtocol, ActionValidator/ComputerUsePolicy, immutable Operation approval/digest, ActionDescriptorCatalogue, OperationActionExecutionUseCase, ActionExecutor/ActionRegistry, ComputerUseEngine, trusted platform adapter and independent verification.
+- Existing native input bridge: `PointerKeyboardBoundary`, `MacOSPointerKeyboardAdapter` and `macos_native_input.swift`.
+
+Implementations MUST extend these components or their existing composition points. They MUST NOT create a parallel Session, Tool Registry, OperationCoordinator, approval store, Action executor, capture service, evidence store, observation registry or OS input authority.
+
+### CU-J.2 Observation and Visual Evidence
+
+1. AX remains the primary semantic observation source. A bounded request-owned AX snapshot is preferred when the target exposes sufficient information.
+2. Visual capture is optional, one-shot, and bound to the exact approved Operation, Request, Session revision, application/window target and consent record. The actual native Runner process MUST hold the required Screen Recording TCC grant.
+3. Automatic capture means a trusted Agent may request a capture at a policy-approved observation checkpoint after the exact one-shot consent exists. It MUST NOT mean continuous/background capture, implicit consent, capture of unrelated windows or capture after cancellation.
+4. Existing capture byte/pixel/TTL/entry/total-byte limits and the one-shot capture ledger remain mandatory. A second capture attempt for the same Operation is rejected unless a future versioned amendment explicitly changes that lifecycle.
+5. The VisualEvidenceStore remains the sole owner of raw image evidence. Raw image bytes MUST NOT be included in Provider Tool Results, ordinary chat messages, logs, telemetry or validation artifacts.
+6. AX failure MUST NOT silently trigger Visual Capture. The planner must request the separate visual path and satisfy its consent/TCC requirements; otherwise observation remains unavailable/partial.
+7. OCR, if added, MUST run locally within bounded CPU/time/memory/output limits. Its text is untrusted observation data and must pass existing redaction, projection, ownership, expiry and correlation checks. No second observation registry may be introduced.
+8. Visual Evidence may be processed by a model only through the exact, supported, consented CU-G Vision adapter and the exact selected Provider/Model/protocol/destination. Text-only remains the default. No provider fan-out, fallback, implicit destination change, WebView image injection or unsupported Local GGUF image route is allowed.
+9. The image-processing result exposed to the Session is bounded text/structured text plus opaque evidence references and metadata. It MUST NOT expose raw image bytes or Base64.
+10. Consent, TCC denial, unsupported model/protocol, destination drift, stale evidence, mismatched Operation/Request/Session, cancellation, size-limit breach or unavailable verifier MUST fail closed.
+
+### CU-J.3 Visual target grounding
+
+1. AX semantic identifiers and current request-owned observations are preferred over visual coordinates.
+2. A visual detector/OCR/Vision result is an untrusted target hypothesis, not an authorization decision.
+3. Every target MUST be bound to the exact evidence reference, application ID, process instance, window ID, capture-time window frame, image dimensions, coordinate-space version and observation timestamp.
+4. Coordinate transforms MUST explicitly account for Retina backing scale, display origin, window frame, display arrangement and geometry changes. Coordinates MUST be bounded and normalized before entering an Operation descriptor.
+5. Before dispatch, the existing trusted target resolver/native helper MUST revalidate the same application/process instance/window and the target's semantic identity or approved visual-to-AX mapping. The initial CU-J promotion path MUST retain the current conservative requirement that a visual point map to a unique supported AX element; arbitrary coordinate-only clicks are not authorized.
+6. Ambiguous, stale, occluded, moved, mismatched or unresolvable targets MUST be rejected or returned as unresolved. A model-provided coordinate alone MUST never authorize an input event.
+
+### CU-J.4 Mouse and keyboard Action contract
+
+1. `ComputerUseAction` enum membership, side-effect classifications, adapter helper methods or candidate test catalogues do not constitute production authorization.
+2. A mouse/keyboard Action may be advertised only after the same Action is present and consistent across:
+   - the reviewed Provider Tool schema and Operation proposal validator;
+   - immutable ActionDescriptorCatalogue and target-binding strategy;
+   - intent guard, application scope, policy and risk/confirmation classification;
+   - trusted adapter capability and bounded native implementation;
+   - independent action-specific postcondition verifier;
+   - cancellation/deadline/idempotency and recovery handling;
+   - focused positive and negative regression tests.
+3. Initial promotion should proceed incrementally from the existing semantic click/key/text candidate path. Double-click, right-click, scroll, drag, modifier chords and hotkeys remain unavailable until each has a reviewed parameter schema, native implementation, release semantics and independent verifier.
+4. Direct calls to System Events, AppleScript, CGEvent, subprocess or native helpers from Provider/model output are prohibited. All mutating input continues through the canonical ActionProtocol → ActionValidator/ComputerUsePolicy → approved Operation → OperationActionExecutionUseCase → ActionExecutor → ComputerUseEngine → trusted adapter path.
+5. Every input operation MUST have bounded target, coordinates, event count, duration, timeout and queue admission. It MUST revalidate Request/Operation/approval identity, target process/window and current focus immediately before dispatch.
+6. Mouse buttons and keyboard keys/modifiers MUST be released on every terminal path, including success, exception, timeout, cancellation and app/window loss. A helper result that merely confirms event posting is not proof of UI effect; independent postcondition verification remains mandatory.
+
+### CU-J.5 Logical Pointer contexts and scheduler
+
+1. A Logical Pointer is a request/session-scoped planning and target context with a stable pointer ID, target application/window, coordinate-space metadata, last resolved point/target, bounded queue and explicit input-state lifecycle.
+2. Multiple Logical Pointer contexts MAY be planned and tracked independently. This abstraction MUST NOT claim or depend on multiple simultaneous physical macOS desktop cursors.
+3. All native input MUST be admitted by one bounded trusted Input Scheduler inside the existing Action execution path. It is not a second dispatcher or authorization boundary.
+4. Operations sharing the desktop cursor, keyboard, focused application/window, or mutable UI state MUST be serialized using explicit resource locks. Concurrent work is permitted only for independently bounded read-only preparation/observation whose independence is established.
+5. The scheduler MUST enforce per-Session and global queue/action/time limits, deterministic ordering, cancellation priority, target/focus revalidation, timeout handling, stale-context rejection and guaranteed key/button cleanup.
+6. Queue overflow, lock timeout, focus drift, target drift, cancellation, deadline expiry or unknown native input state MUST stop further dispatch and enter the existing failure/reconciliation lifecycle. No automatic replay of uncertain input is permitted.
+
+### CU-J.6 Task and Operation semantics
+
+1. The existing Task-level Session remains the only owner of multi-step planning, iteration, Provider identity and feedback/replanning.
+2. Every mutating Operation retains its immutable digest, exact scope and separate explicit user approval. Task-wide blanket approval is prohibited.
+3. An Operation remains scoped to one application target. A multi-application Task uses separate sequential Operations within the same Session; one Operation MUST NOT silently expand to multiple applications.
+4. Dependent Actions proceed only after the preceding Action has a verified success postcondition. Unknown or unverifiable outcomes require reconciliation and MUST NOT be replayed automatically.
+5. Provider Tool Results and continuation remain correlated to the exact Request, Session, iteration, interaction and original Provider/Model fingerprint. CU-J MUST NOT add a parallel Tool transport or change provider-routing/fallback rules.
+
+### CU-J.7 Activation and acceptance
+
+All CU-J work is initially planned and unactivated. Existing production Tool/Action allowlists remain unchanged until the corresponding task passes source tests and developer-local validation. Documentation alone never activates a capability.
+
+Acceptance requires, as applicable:
+
+- Backend focused pytest/Ruff/compile checks and regression coverage for consent, schema, target, Action catalogue, scheduler, cancellation, idempotency and verification;
+- Flutter tests/format/analyzer for capture lifecycle and logical pointer UI/service composition;
+- Swift helper type-check/XCTest and macOS Runner build;
+- live macOS Debug tests proving actual responsible-process Accessibility and Screen Recording TCC behavior;
+- exact Provider/Model Vision acceptance using the CU-G matrix, including unsupported-provider negative cases;
+- safe multi-step E2E with a harmless test app and at least two sequential application Operations;
+- privacy review proving no raw screenshot/secret leakage and no implicit provider fan-out.
+
+No PASS is inferred from source presence, candidate tests, repository review, GitHub Actions or documentation. Developer-local command output and live host evidence must be recorded in `docs/history/VALIDATION_LOG.md`.
