@@ -1,3 +1,36 @@
+## 2026-12-09 — VG-02.5 resource-aware scheduling (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+**Scope:** request-scoped resource profiles, Backend memory/queue/deadline admission, macOS thermal-throttle deferral, Quiet process priority and Chat preflight propagation.
+
+**Implementation:**
+- Added application-scoped VideoGenerationScheduler with one active process, bounded waiters, duplicate active/queued request rejection, profile-specific queue timeouts and generation deadlines.
+- Added strict Balanced/Performance/Quiet API profile, published capability policy and retained selected profile in effective profile/asset metadata.
+- Added memory admission using SystemProfiler physical-memory counters and absolute-plus-percentage reserves. Missing/invalid memory telemetry fails closed.
+- Added a bounded macOS pmset thermal probe. Only explicit CPU/Scheduler throttling is constrained; the signal is sampled again after three seconds before new work is deferred. Unknown telemetry is not called normal.
+- Quiet launches the fixed CLI with lower OS scheduling priority through /usr/bin/nice -n 10. All profiles remain at one concurrent generation because the currently admitted adapter is CPU-only and serial.
+- Cancellation and disconnect propagate through the scheduler; the adapter owns process-group termination and temporary-directory cleanup.
+- Desktop preflight selection is passed to the Backend and included in request-owned effective metadata.
+
+**Source commits:** scheduler 44994a47f17d3836957fba22df1f938d62f9ba5a, 530a602c0404577557bb540b5ac5274adc8853c0, 1eae62aaa1935a50a09b676e47f928eaa8213cae; SystemProfiler ced87e8be790b38817071810bc5f7d926b4ba938; adapter d8d38a0cfb1aeaf490e29097eb3b94510c522c55; API ca2524e285585200fe0843b519b7982dbc0e2a0e, 9514334691b6110096270bf3f8e6d6b81b6046f0; Desktop service 898324c3bb388755dd1c1a8f85005b0998c9a1a2, preflight 5c472cb3d83f83b8fad55c9efd58e1645c8544d1, Chat dispatch c2122af7899d046f6b8b73803baf80f124164118. Regression tests: API 7746008b4bd409db113571a80734e43bece60806; scheduler b12ba729eb9d2e1329aecdd6e150197095177445; profiler 6650470528d171c42213fdfa5ecf043c50dddbe5; adapter 94a6a9c4e072d4c499a1a533a872647a787fa8e4.
+
+**Validation:** NOT RUN in a local macOS developer environment. Required Backend commands from backend/:
+- ruff check agent/inference/video_generation_scheduler.py agent/inference/system_profiler.py agent/inference/stable_diffusion_cpp_video_adapter.py api/video_generation.py tests/test_video_generation_scheduler.py tests/test_system_profiler.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_video_generation_api.py
+- python -m unittest tests.test_video_generation_scheduler tests.test_system_profiler tests.test_stable_diffusion_cpp_video_adapter tests.test_video_generation_api
+- python -m compileall -q agent/inference/video_generation_scheduler.py agent/inference/system_profiler.py agent/inference/stable_diffusion_cpp_video_adapter.py api/video_generation.py tests/test_video_generation_scheduler.py tests/test_system_profiler.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_video_generation_api.py
+
+Required Desktop commands from desktop/:
+- dart format --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart lib/widgets/video_generation_preflight_dialog.dart test/widgets/video_generation_preflight_dialog_test.dart
+- flutter test test/widgets/video_generation_preflight_dialog_test.dart
+- flutter analyze lib/main.dart lib/services/native_inference_service.dart lib/widgets/video_generation_preflight_dialog.dart
+
+Also run repository-root git diff --check <previous-main-sha>..HEAD. Record actual outputs and exact tested SHA after local execution. Do not treat GitHub Actions as acceptance evidence.
+
+**Known limits:** no continuous memory monitoring while a CLI process is active; no configurable CPU-core reservation or verified per-stage CPU/GPU placement; no Metal/ANE activation; no real M-series benchmark or model-backed generation has been run in this source-edit session.
+
+**Status: SOURCE IMPLEMENTED / LOCAL VALIDATION PENDING. VG-02.5 is not accepted.**
+
+---
+
 ## 2026-12-09 — VG-02.4 Metal/ANE capability contract (SOURCE SLICE IMPLEMENTED; LOCAL VALIDATION PENDING; ACCELERATOR ACTIVATION BLOCKED)
 
 **Scope:** typed video compute-backend capability response and fail-closed Metal/ANE qualification policy.
