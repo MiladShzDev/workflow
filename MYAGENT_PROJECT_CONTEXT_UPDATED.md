@@ -1,3 +1,8 @@
+## 2026-12-09 — VG-02.3 Backend typed contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Video generation requests now enforce strict server-side numeric/type/length bounds, and capability plus generation responses use typed schemas for the effective profile and transient AVI metadata. Capability output reports actual managed CPU Runtime activation separately from the supported target; actual device selection remains unverified and Metal/ANE remain unqualified. Cancellation awaits cleanup of the owned generation task. API regression tests cover invalid numeric/type boundaries, schema-v1 defaults, Runtime capability state and cancellation cleanup. Local validation is pending; E2E/real Wan validation remains deferred until all VG-02 work packages are implemented. See the VG-02.3 roadmap record, video contract and Validation Log.
+
+---
 ## 2026-12-09 — VG-02.2 AVI output metadata verification (LOCAL VALIDATION PENDING)
 
 The Wan adapter now parses bounded RIFF/AVI headers, verifies exactly one video stream, checks dimensions/rate/frame counts against the requested profile, counts video frame chunks in `movi`, derives returned duration from stream timing metadata, and enforces duration/frame/FPS plus profile/asset consistency at the asset boundary. Regression fixtures cover consistent and inconsistent AVI containers. Developer-local focused unittests passed (35 tests), compileall and diff-check completed cleanly. Ruff found UP035, fixed on main in `4d0e568457ef03c913c44af6d1cfcdf9951da0af`; rerun is pending. Real managed-CLI/macOS Debug output inspection remains pending; no PASS is claimed. See docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md and docs/history/VALIDATION_LOG.md.
