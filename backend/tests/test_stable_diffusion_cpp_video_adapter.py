@@ -82,9 +82,10 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
         cli = self._cli(
             "assert sys.argv[sys.argv.index('-M') + 1] == 'vid_gen'\n"
             "assert '-n' in sys.argv and 'gray overall' in sys.argv[sys.argv.index('-n') + 1]\n"
-            "assert sys.argv[sys.argv.index('--auto-fit') + 1] == 'on'\n"
+            "assert '--auto-fit' not in sys.argv\n"
             "assert sys.argv[sys.argv.index('--threads') + 1] == '1'\n"
-            "assert '--offload-to-cpu' not in sys.argv\n"
+            "assert sys.argv[sys.argv.index('--backend') + 1] == 'diffusion=cpu,te=cpu,vae=cpu'\n"
+            "assert sys.argv[sys.argv.index('--params-backend') + 1] == 'diffusion=cpu,te=cpu,vae=cpu'\n""assert '--offload-to-cpu' not in sys.argv\n"
             "open(sys.argv[sys.argv.index('-o') + 1], 'wb').write(" + repr(_avi()) + ")"
         )
         result = await self._run(cli)
