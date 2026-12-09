@@ -1,3 +1,11 @@
+## 2026-12-09 — VG-02.5 in-flight memory guard
+
+- Added bounded in-flight host-memory monitoring to the single-process video scheduler: five-second samples, cancellation after two consecutive valid samples below the selected profile reserve, and counter reset after recovery.
+- Invalid/unavailable monitoring samples are logged and do not independently cancel an active request.
+- Published monitor interval and pressure sample threshold in the video capability resource-profile entries; added scheduler and API regression assertions.
+- CPU-core reservation and per-stage CPU/GPU placement remain unimplemented; no unverified stable-diffusion.cpp CLI flags are assumed.
+- Local Ruff, focused tests and compileall for this follow-up are pending.
+
 ## 2026-12-09 — VG-02.5 validation-driven corrections
 
 Fixed scheduler typing imports for Ruff UP035, reordered the API scheduler import group for I001, corrected macOS thermal test fixtures to contain actual newline separators, and normalized scheduler standard-library import order. Changes are committed directly to main. The developer-local rerun is pending; this is not a validation PASS.
