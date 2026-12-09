@@ -74,8 +74,9 @@ class _VideoGenerationPreflightDialogState
     }
     final width = ratioCapabilities['native_width'];
     final height = ratioCapabilities['native_height'];
-    if (width is! int || height is! int) return null;
-    return '$width × $height px · native aligned output';
+    final actualRatio = ratioCapabilities['native_aspect_ratio'];
+    if (width is! int || height is! int || actualRatio is! String) return null;
+    return '$width × $height px · actual ratio $actualRatio';
   }
 
   void _confirm() {
