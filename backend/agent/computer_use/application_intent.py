@@ -7,9 +7,10 @@ command from the latest User turn and compares it with the proposed target.
 
 from __future__ import annotations
 
+from collections.abc import Iterable
+
 import re
 import threading
-from collections.abc import Iterable
 
 
 _ENGLISH_LAUNCH = re.compile(
