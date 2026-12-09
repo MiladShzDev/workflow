@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 cancellation regression focused validation complete
+
+Developer-reported macOS checks are now complete for this focused adapter slice: Ruff PASS, 12 adapter unittests PASS, targeted compileall PASS, and repository-root `git diff --check 9a127fb60f16e0c8d114c7f351d3589a26e69603..HEAD` PASS (no diagnostics). The exact local HEAD SHA was not supplied. This closes only the adapter cancellation/process-cleanup regression validation. The runtime remains a single-process serial CLI; independent stage execution, durable stage artifact handoff, real Wan inference/output inspection, Metal/ANE qualification and hardware resource/thermal acceptance remain open.
+
 ## 2026-12-09 — VG-02.5 cancellation regression local validation
 
 Developer-reported macOS validation: Ruff PASS; focused adapter suite PASS (12 tests); targeted compileall PASS. The first root diff-check attempt was inconclusive because the base SHA was mistyped. Re-run with `9a127fb60f16e0c8d114c7f351d3589a26e69603` as recorded in the Validation Log. The lifecycle regression is locally validated; independent stage execution and durable artifact handoff remain blocked on an engine with source-supported stage-level entry points.
