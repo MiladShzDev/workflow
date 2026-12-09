@@ -1,3 +1,14 @@
+## 2026-12-09 — VG-02.3 developer validation feedback and corrective patch
+
+**Developer-reported run:** focused Ruff found BLE001 in the cancellation helper. The 40-test unittest invocation completed with 2 errors: the `nan` and `inf` cases were rejected by the HTTP client's JSON encoder before reaching the API; the other 38 tests completed without reported failures. `compileall` completed without diagnostics. `git diff --check` found a trailing blank line at EOF in the video contract.
+
+**Corrections committed:** cancellation now awaits `asyncio.gather(task, return_exceptions=True)` to reap the owned task and consume its terminal result without broad exception handling. Non-finite CFG values are now tested directly against the strict Pydantic request model, while HTTP-level tests continue to exercise finite out-of-range values. The contract EOF whitespace was normalized.
+
+**Corrective commits:** API 904afe4d908f258cc5247847e61eb5800130842b; tests fdee63c4c1f754f5f602330102c60c9fd60ba16e; contract 836543512342ec06c62c1ce9641b0f2e77a59c48.
+
+**Status:** corrective changes are committed, but post-fix Ruff, focused unittest, compileall and diff-check reruns are pending. VG-02.3 is not marked PASS yet. Full end-to-end testing remains deferred until all VG-02 work packages are implemented.
+
+---
 ## 2026-12-09 — VG-02.3 typed Backend contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Scope:** Added strict typed request bounds for video generation, typed capability/generation responses, explicit managed-Registry Runtime active/inactive/unavailable state in the capability response, and awaited cleanup for cancelled request-owned generation tasks. Regression tests cover invalid numeric/type boundaries, v1 defaults, capability Runtime active/inactive/unavailable state, typed successful response metadata and cancellation cleanup.
