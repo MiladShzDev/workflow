@@ -33,23 +33,23 @@ class VideoResourcePlannerTests(unittest.TestCase):
     def test_unqualified_accelerators_fall_back_to_declared_cpu(self):
         stages = (
             VideoStageRequirement(
-                VideoPipelineStage.DENOISING,
-                (VideoComputeBackend.METAL, VideoComputeBackend.CPU),
-                2 * 1024**3,
-                12,
-            ),
-            VideoStageRequirement(
                 VideoPipelineStage.TEXT_ENCODING,
                 (VideoComputeBackend.ANE, VideoComputeBackend.CPU),
                 512 * 1024**2,
                 3,
+            ),
+            VideoStageRequirement(
+                VideoPipelineStage.DENOISING,
+                (VideoComputeBackend.METAL, VideoComputeBackend.CPU),
+                2 * 1024**3,
+                12,
             ),
         )
         plans = plan_video_stages(stages, self.resources, ram_reserve_bytes=2 * 1024**3)
         self.assertEqual(
             [item.backend for item in plans], [VideoComputeBackend.CPU] * 2
         )
-        self.assertEqual([item.cpu_threads for item in plans], [7, 3])
+        self.assertEqual([item.cpu_threads for item in plans], [3, 7])
         self.assertEqual(plans[0].reason_code, "QUALIFIED_BACKEND_SELECTED")
 
     def test_qualified_metal_selected_only_when_memory_fits(self):
