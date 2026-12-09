@@ -41,15 +41,6 @@ class VideoGenerationProfileError(ValueError):
     """Invalid or unsupported versioned generation profile."""
 
 
-def _align_dimension(value: int) -> int:
-    """Round to nearest 32; ties round upward, independent of banker's rounding."""
-    return max(
-        DIMENSION_ALIGNMENT,
-        ((value + DIMENSION_ALIGNMENT // 2) // DIMENSION_ALIGNMENT)
-        * DIMENSION_ALIGNMENT,
-    )
-
-
 def _requested_dimensions(preset: str, aspect_ratio: str) -> tuple[int, int]:
     edge = RESOLUTION_PRESETS[preset]
     ratio_w, ratio_h = ASPECT_RATIOS[aspect_ratio]
@@ -75,7 +66,7 @@ def _native_dimensions(preset: str, aspect_ratio: str) -> tuple[int, int]:
                 abs(width - requested_width) / requested_width
                 + abs(height - requested_height) / requested_height
             )
-            score = ratio_error * 500.0 + resolution_error + size_error
+            score = ratio_error * 200.0 + resolution_error + size_error
             candidate = (score, size_error, -short_edge, width, height)
             if best is None or candidate < best:
                 best = candidate
