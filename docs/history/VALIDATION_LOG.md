@@ -1,3 +1,14 @@
+## 2026-12-09 — VG-02.5 adapter qualification local evidence and regression expansion
+
+**Developer-reported revision:** `00bed22c58bec3f36c397c2988bf28ced4a08b21` (the revision pulled immediately before the supplied validation commands).
+
+- `ruff check agent/inference/stable_diffusion_cpp_video_adapter.py tests/test_stable_diffusion_cpp_video_adapter.py`: PASS (`All checks passed!`).
+- `python -m unittest tests.test_stable_diffusion_cpp_video_adapter`: PASS (10 tests; suite completed `OK`). The one-second Wan deadline warning was emitted by the intentional timeout regression and did not fail the suite.
+- Targeted `compileall -q`: command was issued and no diagnostics were shown; an independent exit code was not supplied.
+- Repository-root `git diff --check`: command was issued, but its output and exit code were not included in the supplied transcript; not recorded as PASS.
+
+**Follow-up regression hardening committed:** expanded accelerator rejection coverage from model-load/denoising to every required stage (model load, text encoding, latent initialization, denoising, frame decode and video encoding), for both Metal and ANE. Added malformed/noncanonical plan rejection cases (non-tuple, missing stage, reordered stages and duplicate stage). These tests are on the subsequent main revision and require a fresh local rerun. No post-change PASS is claimed.
+
 ## 2026-12-09 — VG-02.5 adapter-side CPU-only enforcement (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Source:** `backend/agent/inference/stable_diffusion_cpp_video_adapter.py`. The adapter now rejects every non-CPU backend in the stage plan with `TASK_UNSUPPORTED` before CLI launch. This closes a trust-boundary gap: previously the adapter accepted a caller-created Metal plan even though the installed Runtime was registered CPU-only. The scheduler remains CPU-only; no accelerator route is enabled.
