@@ -52,6 +52,8 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(self.scheduler.capabilities()["quiet"]["max_concurrent_generations"], 1)
         self.assertEqual(self.scheduler.capabilities()["quiet"]["process_priority"], "low")
+        self.assertEqual(self.scheduler.capabilities()["balanced"]["inflight_memory_recheck_interval_seconds"], 5.0)
+        self.assertEqual(self.scheduler.capabilities()["balanced"]["inflight_memory_pressure_samples"], 2)
 
     async def test_executes_with_policy_deadline(self):
         async def operation(deadline, priority):
