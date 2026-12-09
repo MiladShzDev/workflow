@@ -161,6 +161,9 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertFalse(body["resolution_presets"]["1080p"]["9:16"]["supported"])
         self.assertTrue(body["resolution_presets"]["1080p"]["1:1"]["supported"])
         self.assertEqual(body["post_processing"], {"resize": False, "upscale": False})
+        self.assertEqual(body["compute_backends"]["actual_device_selection"], "unverified")
+        self.assertFalse(body["compute_backends"]["metal_qualified"])
+        self.assertFalse(body["compute_backends"]["ane_qualified"])
 
     def test_generation_rejects_unknown_profile_version(self):
         response = self.client.post("/api/v1/video-generation/generate", json={
