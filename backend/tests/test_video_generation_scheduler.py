@@ -1,6 +1,5 @@
 import asyncio
 import unittest
-from unittest.mock import patch
 
 from agent.inference.video_generation_scheduler import (
     POLICIES,
