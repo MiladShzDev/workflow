@@ -1258,9 +1258,17 @@ async def observe_operation_api(operation_id: str, payload: OperationObservation
             visual_result["reason"] = "visual_capture_consent_missing"
             lifecycle.visual.transition("unavailable", metadata={"reason": "visual_capture_consent_missing"})
         elif (
-            consent.get("target_application_id") != application_id
+            consent.get("schema_version") != 1
+            or consent.get("source") != "authenticated_desktop_decision"
+            or consent.get("operation_id") != operation_id
+            or consent.get("request_id") != payload.request_id
+            or consent.get("conversation_id") != payload.conversation_id
+            or consent.get("approved_proposal_digest") != operation.get("decision_request_digest")
+            or consent.get("target_application_id") != application_id
             or consent.get("capture_mode") != "one_shot"
             or consent.get("max_frames") != 1
+            or type(consent.get("retention_seconds")) is not int
+            or not 1 <= consent["retention_seconds"] <= 30
         ):
             return {"success": False, "status": "visual_capture_consent_scope_mismatch"}
         elif not visual_evidence_store.claim_capture_attempt(
