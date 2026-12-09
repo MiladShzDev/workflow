@@ -1,3 +1,7 @@
+## 2026-12-08 — VG-02 video quality controls and Apple Silicon optimization (BATCH REGISTERED)
+
+Registered roadmap batch VG-02 under docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md. Scope: pre-generation Chat configuration, resolution/duration/detail contract, native-versus-upscaled output, capability validation, Apple Silicon CPU/GPU qualification, resource-aware scheduling/thermal policy, and a separate ANE feasibility gate. This is a roadmap registration only; implementation and local/hardware validation have not started. The current stable-diffusion.cpp Wan path is conservatively CPU-targeted; Metal execution is unverified and ANE support is not established. See the VG-02 task breakdown and acceptance criteria in the roadmap.
+
 ## 2026-12-08 — Computer Use installed-application catalog (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Desktop schedules a local-only installed macOS app catalog refresh after Backend readiness on every launch. The Backend reads only bundle metadata from bounded standard application roots and keeps exact display-name/bundle-name/bundle-ID mappings in process memory. Semantic resolution and the macOS launch adapter use the same mapping; ambiguous names fail closed. Running Applications Diagnostic has been removed from Settings. See ADR-142, docs/desktop/COMPUTER_USE_MACOS_TCC_ACCEPTANCE.md and docs/history/VALIDATION_LOG.md.
