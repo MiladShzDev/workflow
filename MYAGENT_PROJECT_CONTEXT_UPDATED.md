@@ -5986,3 +5986,6 @@ The developer reran the focused Backend checks after the previous source update:
 
 ### Validation maintenance — 2026-12-09
 - The latest Ruff `I001` diagnostic was followed literally for `backend/agent/computer_use/application_intent.py`: `re`, `threading`, then `collections.abc.Iterable` with no blank line between them. Awaiting local Ruff confirmation.
+
+### Validation maintenance — 2026-12-09
+- Updated `application_intent.py` import grouping to follow Ruff's displayed diff, separating `collections.abc.Iterable` from the preceding imports. Local lint confirmation remains pending.
