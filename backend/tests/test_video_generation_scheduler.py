@@ -3,17 +3,17 @@ import os
 import unittest
 from unittest.mock import AsyncMock, patch
 
-from agent.inference.video_resource_planner import (
-    VideoComputeBackend,
-    VideoPipelineStage,
-    VideoStageRequirement,
-)
 from agent.inference.video_generation_scheduler import (
     POLICIES,
     VideoGenerationAdmissionError,
     VideoGenerationScheduler,
     VideoResourceProfile,
     required_free_memory,
+)
+from agent.inference.video_resource_planner import (
+    VideoComputeBackend,
+    VideoPipelineStage,
+    VideoStageRequirement,
 )
 
 
