@@ -6,10 +6,12 @@ class VideoGenerationPreflightDialog extends StatefulWidget {
     super.key,
     required this.modelLabel,
     required this.prompt,
+    required this.capabilities,
   });
 
   final String modelLabel;
   final String prompt;
+  final Map<String, dynamic> capabilities;
 
   @override
   State<VideoGenerationPreflightDialog> createState() =>
@@ -50,30 +52,12 @@ class _VideoGenerationPreflightDialogState
   }
 
   bool _isNativePreset(String preset, String ratio) {
-    if (preset == '144p') return false; // Requires a real downscale stage.
-    const edges = <String, int>{
-      '320p': 320, '480p': 480, '540p': 540, '720p': 720,
-      '1080p': 1080, '2k': 2048, '4k': 3840,
-    };
-    final edge = edges[preset];
-    if (edge == null) return false;
-    final ratioParts = ratio.split(':');
-    final ratioWidth = int.parse(ratioParts[0]);
-    final ratioHeight = int.parse(ratioParts[1]);
-    final double targetWidth;
-    final double targetHeight;
-    if (ratioWidth >= ratioHeight) {
-      targetWidth = edge * ratioWidth / ratioHeight;
-      targetHeight = edge.toDouble();
-    } else {
-      targetWidth = edge.toDouble();
-      targetHeight = edge * ratioHeight / ratioWidth;
-    }
-    int align(double value) => (((value + 16) / 32).floor()) * 32;
-    final width = align(targetWidth);
-    final height = align(targetHeight);
-    return width >= 256 && width <= 1280 &&
-        height >= 256 && height <= 1280;
+    final presets = widget.capabilities['resolution_presets'];
+    if (presets is! Map) return false;
+    final presetCapabilities = presets[preset];
+    if (presetCapabilities is! Map) return false;
+    final ratioCapabilities = presetCapabilities[ratio];
+    return ratioCapabilities is Map && ratioCapabilities['supported'] == true;
   }
 
   String _durationLabel(int frames) =>
@@ -167,7 +151,7 @@ class _VideoGenerationPreflightDialogState
                         !_isNativePreset(preset, _aspectRatio)
                             ? preset == '144p'
                                 ? '$preset · downscale unavailable'
-                                : '$preset · upscale unavailable'
+                                : '$preset · native output unavailable'
                             : preset,
                       ),
                     ),
@@ -270,7 +254,7 @@ class _VideoGenerationPreflightDialogState
               ),
               const SizedBox(height: 8),
               const Text(
-                'Native output only. 144p به downscale نیاز دارد؛ رزولوشن‌های خارج از محدوده native برای نسبت تصویر انتخاب‌شده غیرفعال‌اند. ابعاد خروجی با alignment مدل تنظیم می‌شود؛ مدت دقیق از frame count / FPS محاسبه می‌شود.',
+                'Native output only. Capability از Backend محلی خوانده می‌شود؛ 144p به downscale نیاز دارد و تا زمان وجود stage معتبر غیرفعال است. ابعاد واقعی خروجی با alignment مدل در metadata ثبت می‌شود.',
               ),
               if (_validationError != null) ...[
                 const SizedBox(height: 8),
