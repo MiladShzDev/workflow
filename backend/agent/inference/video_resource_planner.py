@@ -106,8 +106,6 @@ class VideoStageRequirement:
         value = self.cpu_thread_demand
         if isinstance(value, bool) or not isinstance(value, int) or value < 1:
             raise ValueError("invalid_video_stage_cpu_thread_demand")
-        if self.cpu_thread_demand < 1:
-            raise ValueError("invalid_video_stage_cpu_demand")
 
 
 @dataclass(frozen=True, slots=True)
