@@ -159,6 +159,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertFalse(body["resolution_presets"]["144p"]["16:9"]["supported"])
         self.assertTrue(body["resolution_presets"]["480p"]["9:16"]["supported"])
         self.assertFalse(body["resolution_presets"]["1080p"]["9:16"]["supported"])
+        self.assertTrue(body["resolution_presets"]["1080p"]["1:1"]["supported"])
         self.assertEqual(body["post_processing"], {"resize": False, "upscale": False})
 
     def test_generation_rejects_unknown_profile_version(self):
