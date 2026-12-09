@@ -6114,3 +6114,8 @@ A pure typed video stage planner is now committed at `backend/agent/inference/vi
 ## 2026-12-09 — VG-02.5 scheduler and planner test update
 
 The developer's local macOS run after pulling `f9e6f8038` passed `python -m unittest tests.test_video_generation_scheduler tests.test_video_resource_planner`: **30 tests, OK**. The test fixture correction preserves strict canonical stage-order enforcement in the planner. This is focused unit-test evidence only and predates the later scheduler-to-adapter integration. CPU module-level planning is now implemented; Metal/ANE qualification, real model inference and hardware acceptance remain incomplete. Exact evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-09 — CU-J.0 developer validation update
+
+The developer reported a local macOS/Python 3.14 run with 58 focused pytest tests passing across the Operation contract/API/Provider Tool definition suites; targeted compileall and git diff-check also completed without diagnostics. The initial Ruff run found UP035, UP037, I001 and SIM117. These four findings were corrected on main in source commit `e8925d49f52968874d5a277985e0ce3a6448a975` and test commit `f2d00b5205585681be3aad16ac4a9b4390e3120b`. Because all reported local checks predate those corrections, post-correction Ruff/pytest/compileall/diff-check reruns remain pending. The pytest run emitted one non-failing AnyIO deprecation warning. Do not mark the CU-J.0 local validation gate closed until the rerun is reported.
