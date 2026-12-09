@@ -1,8 +1,8 @@
 ## 2026-12-09 — VG-02.3 typed Backend request/response contract
 
-Video generation now uses strict bounded request fields and typed capability, effective-profile, asset and generation response schemas. The capability matrix reports managed Runtime activity separately from the registered CPU target and unverified device selection. Request cancellation awaits owned generation-task cleanup. API regressions cover numeric/type boundaries, schema-v1 defaults, capability state, typed successful response metadata and cancellation cleanup. Local validation is pending; full end-to-end acceptance remains deferred until VG-02 is complete.
+Video generation now uses strict bounded request fields and typed capability, effective-profile, asset and generation response schemas. The capability matrix reports managed Runtime activity separately from the registered CPU target and unverified device selection. Request cancellation awaits owned generation-task cleanup. API regressions cover numeric/type boundaries, schema-v1 defaults, capability active/inactive/unavailable state, typed successful response metadata and cancellation cleanup. Local validation is pending; full end-to-end acceptance remains deferred until VG-02 is complete.
 
-Commits: 7d597723b8ff132214e4b1f0edd267a04c782fea, 0a6d74a0d8e971de0ee6c461c14ef5aaa7ea93a, ae39c3c628e6307890211b95e33a853e51a40e0c.
+Commits: 7d597723b8ff132214e4b1f0edd267a04c782fea, 0a6d74a0d8e971de0ee6c461c14ef5aaa7ea93a, 07af5db8052365c4e096d3c3553fe438c9a673e1, ae39c3c628e6307890211b95e33a853e51a40e0c, a38a28c332ef33cb6401b5015b5db150835d8639.
 
 ## 2026-12-09 — VG-02.2 AVI output metadata verification
 
