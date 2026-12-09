@@ -1,3 +1,23 @@
+## 2026-12-08 — Wan 2.2 slow generation and flat-gray output follow-up (LOCAL VALIDATION PENDING)
+
+**Reported symptom:** Developer observed approximately 45 minutes for a roughly 2-second Wan 2.2 TI2V-5B video, high system temperature, and a uniform gray output. This is a developer-reported live run; no generated AVI/frame sample or CLI logs were available for forensic inspection.
+
+**Source changes:** The video adapter now requests stable-diffusion.cpp auto-fit rather than forcing `--offload-to-cpu`, enumerates available CLI compute devices with a bounded `--list-devices` call, enables verbose runtime logging, captures only bounded stdout/stderr while continuing to drain the pipes, and logs elapsed time plus backend/device/VAE/diffusion/memory diagnostic lines. The adapter also sends the Wan TI2V negative prompt (including the upstream gray/still/low-quality terms) and no longer forces the deprecated `--diffusion-fa` mode. This is intended to let the runtime choose an available GPU and provide evidence if it falls back to CPU; it is not proof of GPU execution or a confirmed gray-output fix. The Registry's conservative CPU compatibility target remains distinct from the actual compute device reported by the CLI.
+
+**Source commits:** `3e2323e4c61f5d3d4ffd76b6c509b5cd70fcf8bb`, `3fa4fb5bd59b06f9996ae59a73d4f383204f6e6d`, `53bc87815e645cbb404b8ea61358f101b03802ac`, `897929c50e76d2ad1c2588f5c1f75654e94dd8f7`, `5a655edad76468258b5facd260b7dd4ee394e0a1`.
+
+**Developer-local commands required after pulling main:**
+```bash
+cd backend
+ruff check agent/inference/stable_diffusion_cpp_video_adapter.py tests/test_stable_diffusion_cpp_video_adapter.py
+python -m unittest tests.test_stable_diffusion_cpp_video_adapter
+python -m compileall -q agent/inference/stable_diffusion_cpp_video_adapter.py tests/test_stable_diffusion_cpp_video_adapter.py
+```
+
+**Result:** Not run by the source-editing agent. Do not claim PASS. After those checks, restart Backend and perform one controlled generation only if device diagnostics show a usable accelerated backend and thermals are acceptable. Confirm the log's available device list and verbose selected-backend lines, record elapsed time, and inspect decoded frames for actual image variation/color. If the CLI lists CPU only or selects CPU for diffusion/VAE, the binary needs a Metal-capable build/validated accelerator path before repeated video-generation attempts. If GPU is selected but output remains flat gray, retain the bounded logs and sample frames for VAE/model-format investigation.
+
+---
+
 ## 2026-12-08 — Automatic installed-application catalog for Computer Use (LOCAL VALIDATION PENDING)
 
 **Source scope:** Added a bounded macOS application-bundle scanner that reads only Info.plist bundle identity/display-name metadata from standard application roots. Desktop schedules an authenticated loopback refresh in the background after Backend readiness on every app launch; the Backend coalesces concurrent refresh requests and performs the scan off the event loop. Exact app display names, bundle names and bundle IDs feed the existing Semantic Layer / macOS adapter resolver. Ambiguous discovered names are rejected. The Settings diagnostic tile was removed.
