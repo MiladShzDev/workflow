@@ -1,3 +1,9 @@
+## 2026-12-09 — CU-J.1 Ruff correction
+
+- Corrected the reported import-order, UTC alias, Mapping import, exception-boundary lint, invalid Session exception type, nested condition, ISO-8601 UTC parsing, and test cleanup findings.
+- Preserved fail-closed behavior around durable rejection-ledger lookup and best-effort Provider feedback dispatch; broad catches remain limited to those API boundaries and do not expose exception messages.
+- Developer-local focused pytest, Ruff, compileall and root diff-check are pending after this correction.
+
 ## 2026-12-09 — VG-02.5 adapter cancellation regression validated
 
 Developer-reported macOS validation passed Ruff, all 12 focused stable-diffusion.cpp video adapter tests, and targeted compileall for the cancellation-cleanup regression. The root diff-check command did not execute because its base commit SHA was mistyped; corrected command is recorded in the Validation Log. No runtime behavior changed.
