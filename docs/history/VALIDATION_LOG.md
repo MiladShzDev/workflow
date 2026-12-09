@@ -15,7 +15,7 @@ ruff check agent/inference/avi_video_inspector.py agent/inference/stable_diffusi
 python -m unittest tests.test_stable_diffusion_cpp_video_adapter tests.test_video_generation_profile tests.test_video_generation_api tests.test_chat_video_asset_manager
 python -m compileall -q agent/inference/avi_video_inspector.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/chat_video_asset_manager.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_chat_video_asset_manager.py
 cd ..
-git diff --check
+git diff --check 77d05aded199426ad4b812b0fa543fbdbf288a66..HEAD
 ```
 
 ## 2026-12-09 — VG-02.2 versioned quality profile (LOCAL VALIDATION PENDING)
