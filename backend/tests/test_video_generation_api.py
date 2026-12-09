@@ -231,7 +231,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             "width": 480, "height": 864, "fps": 16, "frame_count": 33,
         }
         generation = AsyncMock(return_value=generated)
-        with patch.object(
+        with patch.dict("os.environ", {"MYAGENT_VIDEO_RESERVED_CPU_CORES": "1"}), patch.object(
             video_generation, "_inventory_models",
             AsyncMock(return_value=[{"model_id": MODEL_ID, "path": str(model_file)}]),
         ), patch.object(

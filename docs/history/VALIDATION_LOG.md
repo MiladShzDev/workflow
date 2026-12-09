@@ -1,3 +1,17 @@
+## 2026-12-09 — VG-02.5 configurable CPU thread budget source slice (LOCAL VALIDATION PENDING)
+
+The Backend scheduler now accepts `MYAGENT_VIDEO_RESERVED_CPU_CORES` (default `1`, strict integer range `0..64`) and computes a soft inference thread budget from macOS `hw.physicalcpu`: `max(1, physical_cores - reserved_cores)`. Missing or malformed CPU-topology telemetry falls back to one inference thread; no logical-core or hardware-generation guess is made. The adapter passes the computed value as `sd-cli --threads N`. The bounded managed Runtime install/startup `--help` probe now requires `--threads` before activation. This is a soft thread limit, not CPU affinity, pinning or a hard guarantee that reserved cores remain idle.
+
+Added regressions for physical-core probe parsing/failure, configured reserve bounds/environment override, thread-budget calculation/fallback, adapter argument validation/forwarding, API propagation and Runtime probe rejection when `--threads` is absent.
+
+**Source commits:** `0150a81781693d9415593e55064fc607b501f089`, `4a8c3fb08c45bf8a470c719740f6d638ac922009`, `1f0f175c102b339220289eaddddadaebe20e6b9e`, `3f4a00882821607f3b0f05bb9b43c9c46461c73d`.
+
+**Validation status:** NOT RUN in this source-edit session. Developer-local Ruff, focused scheduler/system-profiler/adapter/installer/API unittests, targeted compileall and repository-root `git diff --check` are required. No PASS is claimed.
+
+**Remaining VG-02.5 scope:** per-stage CPU/GPU placement remains open. Upstream documents module-level `--backend` and `--params-backend`, but the exact installed Runtime's support for these flags is not yet capability-probed and the admitted Runtime remains CPU-targeted. No Metal/GPU route is enabled. Real model inference and M-series thermal/resource benchmarks remain separate acceptance gates.
+
+---
+
 ## 2026-12-09 — VG-02.5 in-flight memory guard source update (LOCAL VALIDATION PENDING)
 
 **Source commits:** scheduler `167959f259d8ff8ede0efb77189cba4e183f6bd2`, capability policy `e0abd752f20b8f3491785bf96df11a9914ba0b42`, scheduler tests `1834198a0317a37c98689e740457bdad1ae05146`, API assertions `348aaecd752ee81637302c6059c48c7248bcd0c5` and `eeb86e4eae48ea55bc80e67a8c4eb29d9ff7e853`, style fixes `46a651285239431a5487c678354c7341987d79e2` and `b99f063d2b3808a2b6eeb2b701a92c5950a540d6`, transient-pressure regression `ec99e50543eadd5e24b523d432675476787dabc2`, telemetry log de-duplication `170aaaaba68e7f94b3c1c16dcf9dac7610042879`.
@@ -81,9 +95,9 @@ Also run repository-root git diff --check <previous-main-sha>..HEAD. Record actu
 
 **Follow-up regressions:** added async cases where an invalid memory snapshot or an unavailable telemetry sample separates two low-memory observations; neither may trigger cancellation because the samples are not consecutive valid pressure observations.
 
-**Known limits:** the guard monitors host-wide available memory, not process RSS; no configurable CPU-core reservation or verified per-stage CPU/GPU placement; no Metal/ANE activation; no real M-series benchmark or model-backed generation has been run in this source-edit session.
+**Known limits:** the guard monitors host-wide available memory, not process RSS. Configurable soft CPU-thread budgeting is now source-implemented but local validation is pending; per-stage CPU/GPU placement remains open. No Metal/ANE activation, real M-series benchmark or model-backed generation has been established.
 
-**Status: PARTIAL SOURCE IMPLEMENTATION / LOCAL VALIDATION PENDING. VG-02.5 is not accepted; CPU-core reservation and per-stage CPU/GPU placement remain open.**
+**Status: PARTIAL SOURCE IMPLEMENTATION / LOCAL VALIDATION PENDING. VG-02.5 is not accepted; soft CPU thread budgeting is source-implemented but unvalidated, and per-stage CPU/GPU placement remains open.**
 
 ---
 
@@ -5060,14 +5074,3 @@ Post-fix local Flutter test/analyzer rerun is pending. This record is not a PASS
 **Scope and remaining gates:** Backend focused validation is PASS for the exact commit above. This does not constitute full VG-02.5 acceptance. Configurable CPU-core reservation and per-stage CPU/GPU placement remain open; Desktop/macOS Debug integration, real Wan/model-backed generation, output-quality inspection, and M-series thermal/resource benchmarking remain unverified. Keep VG-02.5 PARTIAL until the roadmap acceptance criteria are met.
 
 
-## 2026-12-09 — VG-02.5 configurable CPU thread budget source slice (LOCAL VALIDATION PENDING)
-
-The Backend scheduler now accepts `MYAGENT_VIDEO_RESERVED_CPU_CORES` (default `1`, strict integer range `0..64`) and computes a soft inference thread budget from macOS `hw.physicalcpu`: `max(1, physical_cores - reserved_cores)`. Missing or malformed CPU-topology telemetry falls back to one inference thread; no logical-core or hardware-generation guess is made. The adapter passes the computed value as `sd-cli --threads N`. The bounded managed Runtime install/startup `--help` probe now requires `--threads` before activation. This is a soft thread limit, not CPU affinity, pinning or a hard guarantee that reserved cores remain idle.
-
-Added regressions for physical-core probe parsing/failure, configured reserve bounds/environment override, thread-budget calculation/fallback, adapter argument validation/forwarding, API propagation and Runtime probe rejection when `--threads` is absent.
-
-**Source commits:** `0150a81781693d9415593e55064fc607b501f089`, `4a8c3fb08c45bf8a470c719740f6d638ac922009`, `1f0f175c102b339220289eaddddadaebe20e6b9e`, `3f4a00882821607f3b0f05bb9b43c9c46461c73d`.
-
-**Validation status:** NOT RUN in this source-edit session. Developer-local Ruff, focused scheduler/system-profiler/adapter/installer/API unittests, targeted compileall and repository-root `git diff --check` are required. No PASS is claimed.
-
-**Remaining VG-02.5 scope:** per-stage CPU/GPU placement remains open. Upstream documents module-level `--backend` and `--params-backend`, but the exact installed Runtime's support for these flags is not yet capability-probed and the admitted Runtime remains CPU-targeted. No Metal/GPU route is enabled. Real model inference and M-series thermal/resource benchmarks remain separate acceptance gates.

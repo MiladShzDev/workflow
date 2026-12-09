@@ -217,7 +217,7 @@ class VideoGenerationScheduler:
         """Apply a soft CLI thread budget while retaining at least one worker."""
         try:
             physical_cores = await asyncio.to_thread(self._profiler._physical_cpu_count)
-        except (OSError, RuntimeError, TypeError, ValueError) as exc:
+        except (AttributeError, OSError, RuntimeError, TypeError, ValueError) as exc:
             logger.warning(
                 "Video CPU topology unavailable; using one inference thread (%s)",
                 type(exc).__name__,
