@@ -1,4 +1,5 @@
 import os
+import struct
 import sys
 import tempfile
 import unittest
@@ -8,6 +9,31 @@ from agent.inference.stable_diffusion_cpp_video_adapter import (
     StableDiffusionCppVideoAdapter,
     StableDiffusionCppVideoError,
 )
+
+
+def _avi(width: int = 480, height: int = 832, fps: int = 16, frames: int = 33) -> bytes:
+    def chunk(tag: bytes, payload: bytes) -> bytes:
+        padding = b"\x00" if len(payload) & 1 else b""
+        return tag + struct.pack("<I", len(payload)) + payload + padding
+
+    def list_chunk(kind: bytes, *children: bytes) -> bytes:
+        return chunk(b"LIST", kind + b"".join(children))
+
+    main_header = struct.pack(
+        "<14I", 1_000_000 // fps, 0, 0, 0, frames, 0, 1, 0,
+        width, height, 0, 0, 0, 0,
+    )
+    stream_header = struct.pack(
+        "<4s4sIHH8I4h", b"vids", b"MJPG", 0, 0, 0,
+        0, 1, fps, 0, frames, 0, 0, 0, 0, 0, width, height,
+    )
+    headers = list_chunk(
+        b"hdrl",
+        chunk(b"avih", main_header),
+        list_chunk(b"strl", chunk(b"strh", stream_header)),
+    )
+    body = b"AVI " + headers + list_chunk(b"movi")
+    return b"RIFF" + struct.pack("<I", len(body)) + body
 
 
 @unittest.skipIf(os.name == "nt", "POSIX process groups")
@@ -47,19 +73,40 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
             await self._run(executable, **overrides)
         self.assertEqual(raised.exception.code, code)
 
-    async def test_returns_generated_avi(self):
+    async def test_returns_generated_avi_with_measured_stream_metadata(self):
         cli = self._cli(
             "assert sys.argv[1:3] == ['-M', 'vid_gen']\n"
             "assert '-n' in sys.argv and 'gray overall' in sys.argv[sys.argv.index('-n') + 1]\n"
             "assert sys.argv[sys.argv.index('--auto-fit') + 1] == 'on'\n"
             "assert '--offload-to-cpu' not in sys.argv\n"
-            "open(sys.argv[sys.argv.index('-o') + 1], 'wb')"
-            ".write(b'RIFF0000AVI ' + b'x' * 32)"
+            "open(sys.argv[sys.argv.index('-o') + 1], 'wb').write(" + repr(_avi()) + ")"
         )
         result = await self._run(cli)
         self.assertEqual(result["media_type"], "video/x-msvideo")
         self.assertEqual(result["frame_count"], 33)
+        self.assertEqual(result["duration_seconds"], 33 / 16)
+        self.assertEqual((result["width"], result["height"]), (480, 832))
+        self.assertEqual(result["fps"], 16)
         self.assertTrue(result["bytes"].startswith(b"RIFF"))
+
+    async def test_rejects_avi_whose_stream_metadata_differs_from_request(self):
+        cli = self._cli(
+            "open(sys.argv[sys.argv.index('-o') + 1], 'wb').write("
+            + repr(_avi(width=640))
+            + ")"
+        )
+        await self._assert_fails("RESPONSE_INVALID", cli)
+
+    async def test_rejects_avi_with_inconsistent_main_and_stream_frame_counts(self):
+        malformed = bytearray(_avi())
+        main_header_offset = 12 + 12 + 8
+        struct.pack_into("<I", malformed, main_header_offset + 16, 32)
+        cli = self._cli(
+            "open(sys.argv[sys.argv.index('-o') + 1], 'wb').write("
+            + repr(bytes(malformed))
+            + ")"
+        )
+        await self._assert_fails("RESPONSE_INVALID", cli)
 
     async def test_failures_are_reported_with_stable_codes(self):
         await self._assert_fails("EXECUTION_FAILED", self._cli("sys.exit(1)"))
@@ -71,8 +118,7 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
     async def test_custom_negative_prompt_is_passed_and_null_bytes_rejected(self):
         cli = self._cli(
             "assert sys.argv[sys.argv.index('-n') + 1] == 'avoid rain'\n"
-            "open(sys.argv[sys.argv.index('-o') + 1], 'wb')"
-            ".write(b'RIFF0000AVI ' + b'x' * 32)"
+            "open(sys.argv[sys.argv.index('-o') + 1], 'wb').write(" + repr(_avi()) + ")"
         )
         await self._run(cli, options={"negative_prompt": "avoid rain"})
         with self.assertRaises(StableDiffusionCppVideoError) as raised:
