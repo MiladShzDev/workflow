@@ -300,3 +300,16 @@ PyTorch 2.15 requires macOS 15+ for MPS. Its CPython 3.14 arm64 wheel exists but
 The package scope is CogVideoX T2V only; model weights remain separate. Training, CUDA/ROCm/XPU, audio and quantization extras are excluded absent a demonstrated requirement. `torchaudio`, `torchcodec` and `torchvision` must not be added gratuitously. Video export dependencies and all tokenizer/Hub/native dependencies must be established from the exact import graph and locked metadata.
 
 No wheelhouse archive, complete transitive lock, SBOM, offline install, signed manifest, trust/replay configuration or MPS video adapter has been delivered. The CogVideoX adapter host matrix remains Linux x86_64 CUDA only; macOS MPS execution is not enabled.
+
+
+## VG-02.2 — Versioned generation profile schema v1 (2026-12-09; source implemented)
+
+The current Chat request carries an exact profile version and the following fields: resolution preset, aspect ratio, duration frame count, FPS, detail preset, CFG scale, seed and optional negative prompt. The effective profile reports requested dimensions, aligned native dimensions, final dimensions when produced natively, pipeline type, post-processing capability, frame count and computed duration. The effective profile is persisted in request/conversation-owned transient video asset metadata.
+
+Resolution presets use the nominal shorter edge with one of 16:9, 9:16, 1:1, 4:3 or 3:2. Dimensions are rounded to the nearest 32 pixels (ties upward) to satisfy the current stable-diffusion.cpp adapter. The exact native dimensions—not the preset label—are the actual generated output and are returned in metadata. Native bounds are 256–1280 per dimension, multiples of 32.
+
+The current native-only capability matrix is resolved per preset and aspect ratio through GET /api/v1/video-generation/capabilities. The preflight UI disables 144p because exact 144p requires an unimplemented downscale, and disables any aspect/preset combination exceeding native bounds. 2K/4K require an unimplemented upscaler. No resize/upscale is inferred from a preset label. Unsupported profile requests fail with a stable 422 response; no cloud fallback occurs.
+
+Duration is canonicalized as an integer frame count on the wire. The actual duration is frame_count / fps; valid FPS is 1–24, valid frames are 5–121, and Wan requires (frame_count - 1) % 4 == 0. The backend rejects invalid counts without snapping/rounding. Detail levels map to 12/20/30 steps (Draft/Standard/High), while CFG is 1–10, seed is 0–2^31−1 and negative prompt is at most 1000 characters. A detail preset does not guarantee perceptual quality.
+
+The profile is currently wired to the Wan 2.2 TI2V stable-diffusion.cpp adapter and AVI asset path. It does not qualify accelerator selection, post-processing, real inference quality or durable asset storage. Local validation is pending.
