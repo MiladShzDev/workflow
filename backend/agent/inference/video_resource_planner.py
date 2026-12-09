@@ -174,6 +174,9 @@ def plan_video_stages(
                 if backend is not VideoComputeBackend.CPU:
                     reason = "STAGE_MEMORY_ESTIMATE_UNAVAILABLE"
                     continue
+                if resources.available_ram_bytes < ram_reserve_bytes:
+                    reason = "HOST_MEMORY_RESERVE_NOT_MET"
+                    continue
                 reason = "CPU_SELECTED_WITH_SCHEDULER_MEMORY_GUARD"
             else:
                 if estimate > host_budget:
