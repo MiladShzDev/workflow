@@ -4,6 +4,8 @@
 
 **Source commits:** inspector `759112558e7b6ffcf4deccea9777ab940c599fa3`, bounds/frame-count hardening `760408d969bbb07ab86dde17c21d62827ccc10a1`, final integer timing `ef55b65a97fb9b1e27189d1e53d04a86228961bb`, parser resource bounds `d85758e921339a03e26103b062a587f0e4848c2d`; adapter `fa51d21650ecb87ebe9729e573df507bd9f3de73`, formatting `03338f7ba4f2d7136ce529bd95cfb13f842f44c1`; regression tests `2170931084211217fbffc41d8dbce56cbacdf588`, frame-chunk coverage `43066c578d55140d7fd30f911f22507eb27d7e75`, final fixture `87c2d1d555da5b2f1ce4f3a02859fa671e42befc`, minimal frame payload `6484f50f497038b6f204e3a06fe835b510b45d66`.
 
+**Asset-boundary follow-up:** `ChatVideoAssetManager` now rejects duration values that do not equal frame_count/FPS and rejects schema-v1 profile metadata whose native dimensions, FPS, frame count or duration differ from the stored asset. Regression tests cover both mismatch classes. Source commits: asset manager `8a232d3b83d32d6f8cf43cc2a0d76e27791c7122`, typed profile checks `d12778ee21c2d205346d12f077571f00df894f46`; tests `cbde694c11ecd5265332c5368298d4fe883d0d55`, fixture alignment `f32cf988db06f34fc61c357ad25877c1c9643caf`.
+
 **Validation:** Not run by the source-editing agent. Developer-local Ruff, focused unittest, compileall and repository-root `git diff --check` are required. The fixture's AVI header/chunk layout was independently exercised during source review, but that is not a substitute for running the repository tests. Real output from the exact managed `sd-cli`, decoded frame inspection, and macOS Debug generation remain pending. No PASS is claimed.
 
 **Commands after pulling main:**
