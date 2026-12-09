@@ -4846,3 +4846,7 @@ This closes the focused widget-test and targeted analyzer gates based on develop
 - The remaining `I001` finding in `backend/agent/computer_use/application_intent.py` was corrected by matching Ruff's required import grouping.
 - This is a formatting-only change; no runtime behavior changed.
 - Local Ruff rerun is pending; no new lint PASS is claimed.
+
+### 2026-12-09 — Ruff import grouping follow-up
+- Reapplied the import order exactly as shown in the user's latest Ruff diagnostic: standard-library imports followed by `collections.abc`, without an intervening blank line.
+- Local Ruff rerun remains pending; no lint PASS is claimed.
