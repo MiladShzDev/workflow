@@ -1,3 +1,35 @@
+## 2026-12-09 — CU-J.1 Ruff correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Developer-reported pre-correction evidence:** the focused pytest command completed with 46 passed and 15 subtests passed (one non-failing AnyIO deprecation warning). The same report showed 19 Ruff findings across the two source files and the VisualEvidenceStore test. These test results predate the correction below and are not post-fix validation.
+
+**Source correction on main:**
+- Moved `Mapping` to `collections.abc`, adopted `datetime.UTC`, and sorted the API import block.
+- Kept the three intended broad exception boundaries fail-closed and explicitly scoped their BLE001 suppressions; unexpected retry-ledger failures return unavailable, and post-decision feedback failures remain isolated from durable decisions.
+- Changed the invalid durable Session type signal to `TypeError`, combined the nested action predicate, and removed the redundant UTC-Z string replacement while preserving timezone-aware deadline checks.
+- Removed the unused test import and combined nested test context managers.
+
+**Required local commands on this commit:**
+```bash
+cd backend
+python -m pytest -q \
+  tests/test_computer_use_visual_evidence_store.py \
+  tests/test_computer_use_operation_api.py
+ruff check \
+  agent/computer_use/visual_evidence_store.py \
+  api/computer_use_approvals.py \
+  tests/test_computer_use_visual_evidence_store.py \
+  tests/test_computer_use_operation_api.py
+python -m compileall -q \
+  agent/computer_use/visual_evidence_store.py \
+  api/computer_use_approvals.py
+cd ..
+git diff --check
+```
+
+**Status:** source/test corrections committed; developer-local rerun pending. No post-correction pytest, Ruff, compileall or diff-check PASS is claimed. Live macOS TCC/ScreenCaptureKit and Provider Vision acceptance remain separate gates.
+
+---
+
 ## 2026-12-09 — VG-02.5 cancellation cleanup regression (DEVELOPER-REPORTED LOCAL PASS)
 
 **Validated revision:** `b507152ce193ac3b6c9ef069dfbb3935cc7b790a` (after fast-forward pull from `origin/main`).  
