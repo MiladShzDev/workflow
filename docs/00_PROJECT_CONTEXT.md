@@ -1,3 +1,9 @@
+## 2026-12-09 — VG-02.2 versioned video generation profile (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Chat preflight now collects a versioned quality profile: resolution/aspect, exact frame-count duration, FPS, detail/steps, CFG, seed and optional negative prompt. Backend resolves native dimensions and reports per-aspect capabilities; no resize/upscale is assumed. 144p downscale and 2K/4K upscale remain unavailable; unsupported profiles fail closed. Effective settings are retained with the request-owned AVI asset. Local Backend/Flutter validation and macOS Debug acceptance remain pending. Source commits: profile fc56f16cb71b3b8d840426a19fbed69bb00e2cea; API 0cbbc1056377930bbc758368b66c64e543fb2c0b; preflight b92667daf1a9d8e3f89de63ffa918b6a1e9d23a7; Chat dispatch 9ee5ef2bbd8a50171c8eb6534b1d8a0eab1e99b2. See docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md and docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-09 — VG-02.1 Chat video-generation preflight (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Chat now pauses selected local video-generation submissions at a compact confirmation dialog showing the selected model and unchanged prompt. Cancel/dismiss returns before creating a conversation turn or dispatching the video API; confirmation continues the existing T2V flow. This is only the VG-02.1 preflight UX; quality controls and hardware scheduling remain future tasks. No Backend contract changed. Local Flutter validation and macOS Debug verification are pending. See docs/desktop/UNIFIED_CHAT_MODEL_SELECTION.md, docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md and docs/history/VALIDATION_LOG.md. Source/test commits: 5e56b48fc9224efc3e4fd91c8ca13ad967af4c5c, eeafc8d134d48764480d72e2eeae479e2a0d2ab5, 04711c1f53c2b06b44121a42b588a08647222556, 0a55b4ff3cb347f3f085de8119b5ee6bd9ada355, a20953a89e7824d944bb42d0276f907c269c3192.
