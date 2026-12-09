@@ -66,6 +66,7 @@ void main() {
     );
     expect(promptPreview.data, 'A cinematic shot of a mountain lake at sunrise.');
     expect(find.byKey(const ValueKey<String>('video-generation-resolution-preset')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('video-generation-resolution-dimensions')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-aspect-ratio')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-duration')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-detail-preset')), findsOneWidget);
