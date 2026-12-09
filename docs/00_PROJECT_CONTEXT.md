@@ -1,3 +1,10 @@
+
+## 2026-12-09 — CU-J.0 source reconciliation complete (LOCAL VALIDATION PENDING)
+
+CU-J.0 now freezes the actual Computer Use source inventory and compatibility rules. It distinguishes the ADR-080 Provider Tool surface (AX observation; one-action launch/focus proposal) from the existing per-Operation Chat/Approval API (one-shot ScreenCaptureKit/TCC capture, VisualEvidenceStore, separate Vision consent/processing and Action lifecycle). Existing owners are reused; no parallel capture, evidence, Tool or input runtime is allowed.
+
+ADR-073 remains text-only by default, with only ADR-080's narrowly consented visual path as an exception. The source now enforces exactly one application target per Operation and has a regression test. CU-J.0 source/regression are committed; local pytest/Ruff/compile validation is pending. Detailed inventory: docs/computer-use/CU-J_SOURCE_RECONCILIATION.md. CU-J.1–CU-J.8 remain planned.
+---
 ## 2026-12-09 — CU-J Computer Use Visual Grounding and Input Orchestration (ARCHITECTURE REGISTERED)
 
 ADR-139 and the CU-J amendment to the canonical Computer Use Session Contract register the next additive Computer Use capability expansion. Repository comparison confirmed reusable AX observation, ScreenCaptureKit one-shot capture, VisualEvidenceStore, evidence projection, target resolution, durable Operation approval/execution and native input foundations. The production Provider proposal and Action catalogue remain launch/focus-only; candidate interaction descriptors are not production authority. No logical multi-pointer scheduler or general native input action surface is currently established.
