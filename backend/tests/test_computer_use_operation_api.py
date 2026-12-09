@@ -1422,7 +1422,13 @@ class ComputerUseOperationApiTests(unittest.TestCase):
 
         image = b"\x89PNG\r\n\x1a\n" + b"private-image-payload"
         consent = {
+            "schema_version": 1,
             "granted": True,
+            "source": "authenticated_desktop_decision",
+            "operation_id": self.operation_id,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "approved_proposal_digest": self.digest,
             "target_application_id": "com.example.editor",
             "capture_mode": "one_shot",
             "max_frames": 1,
@@ -1434,6 +1440,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "request_id": self.request_id,
             "conversation_id": self.conversation_id,
             "operation_digest": self.digest,
+            "decision_request_digest": self.digest,
             "status": "executing",
             "created_at": datetime.now(UTC).isoformat(),
             "envelope": {
@@ -1492,6 +1499,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "request_id": self.request_id,
             "conversation_id": self.conversation_id,
             "operation_digest": self.digest,
+            "decision_request_digest": self.digest,
             "status": "approved",
             "created_at": datetime.now(UTC).isoformat(),
             "envelope": {
@@ -1501,10 +1509,17 @@ class ComputerUseOperationApiTests(unittest.TestCase):
                 },
                 "visual_observation": {
                     "desktop_consent": {
+                        "schema_version": 1,
                         "granted": True,
+                        "source": "authenticated_desktop_decision",
+                        "operation_id": self.operation_id,
+                        "request_id": self.request_id,
+                        "conversation_id": self.conversation_id,
+                        "approved_proposal_digest": self.digest,
                         "target_application_id": "com.example.editor",
                         "capture_mode": "one_shot",
                         "max_frames": 1,
+                        "retention_seconds": 30,
                     },
                 },
             },
@@ -1604,6 +1619,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "request_id": self.request_id,
             "conversation_id": self.conversation_id,
             "operation_digest": self.digest,
+            "decision_request_digest": self.digest,
             "status": "executing",
             "created_at": datetime.now(UTC).isoformat(),
             "envelope": {
