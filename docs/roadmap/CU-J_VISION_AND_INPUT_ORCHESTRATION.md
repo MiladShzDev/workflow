@@ -1,9 +1,9 @@
 # CU-J — Computer Use Visual Grounding and Input Orchestration
 
-**Status:** Architecture accepted; implementation planned; local/runtime acceptance not started.  
-**Architecture authority:** ADR-139 in `docs/03_ARCHITECTURE_DECISIONS.md`.  
-**Normative contract:** The CU-J amendment in `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`. This roadmap is a task plan, not a competing protocol.  
-**Parent architecture:** ADR-080 — Task-Level Computer Use Session and Unified Provider Tool Contract.  
+**Status:** Architecture accepted; implementation planned; local/runtime acceptance not started. \
+**Architecture authority:** ADR-139 in `docs/03_ARCHITECTURE_DECISIONS.md`. \
+**Normative contract:** The CU-J amendment in `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`. This roadmap is a task plan, not a competing protocol. \
+**Parent architecture:** ADR-080 — Task-Level Computer Use Session and Unified Provider Tool Contract. \
 **Inspected source baseline:** `main` at `b5b1df1ad85be307de9bf8aebee9e961dd7832e0` (2026-12-09 repository review).
 
 ## 1. Objective
