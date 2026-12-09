@@ -5995,3 +5995,9 @@ The developer reran the focused Backend checks after the previous source update:
 - The developer's latest Ruff output showed the exact required grouping: `import re`, `import threading`, then `from collections.abc import Iterable` after a blank line.
 - Corrected `backend/agent/computer_use/application_intent.py` to match that diagnostic in commit `a6bbab0329387f65e8b00939ec866138634ec1ca`.
 - Local Ruff confirmation is pending; do not record lint as passed until the developer reruns it.
+
+
+### Validation maintenance — 2026-12-09 (Ruff I001 follow-up)
+- The latest developer Ruff diagnostic showed no import reordering; its suggested diff removes one excess blank line between the final import and `_ENGLISH_LAUNCH`.
+- Removed that extra blank line in `backend/agent/computer_use/application_intent.py`, commit `22d818377cd8a71368417103be9162660eeede57`.
+- Awaiting developer-local Ruff rerun; no lint PASS is claimed.
