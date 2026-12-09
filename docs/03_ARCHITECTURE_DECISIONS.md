@@ -8,7 +8,7 @@
 
 **Consequences:** Maximum concurrency remains one. Memory thresholds are generic headroom heuristics; memory is rechecked before launch but is not continuously monitored while a CLI process is active. The current CLI contract does not expose a verified CPU-thread reservation or per-stage placement control. Thermal telemetry may remain unknown on unsupported macOS versions. See ADR-124 VG-02.5 amendment and the normative Video Generation Runtime and Chat Contract.
 
-**Status:** Source implementation committed on main; local Backend/Flutter validation and hardware benchmarks pending.
+**Status:** Partial source implementation committed on main; local Backend/Flutter validation and hardware benchmarks pending. Configurable CPU-core reservation and per-stage CPU/GPU placement remain open.
 
 ---
 
