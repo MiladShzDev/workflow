@@ -77,7 +77,7 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
         )
         await self._run(cli, options={"negative_prompt": "avoid rain"})
         with self.assertRaises(StableDiffusionCppVideoError) as raised:
-            self.adapter._validate_options("a prompt", {"negative_prompt": "bad\\x00prompt"})
+            self.adapter._validate_options("a prompt", {"negative_prompt": "bad\x00prompt"})
         self.assertEqual(raised.exception.code, "RESPONSE_INVALID")
 
     async def test_invalid_inputs_are_rejected_before_execution(self):
