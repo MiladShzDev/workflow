@@ -583,4 +583,6 @@ Developer-reported macOS Flutter rerun: the preflight widget test selection pass
 - ANE: no model-specific Core ML video conversion, adapter, package, or measured ANE execution evidence exists. The existing ADR-137 Gemma 3 text-generation study is not a video conversion path.
 - No CPU↔GPU↔ANE automatic fallback or hidden route substitution is introduced.
 
+**Source commits:** API `220a2c95da4288a651dd3f7db26f04191bb8da91` (reason-code refinement `a32e2b2e7993672773c1b26978320c472181df2d`); API tests `15266d284a068840fc221f5fccca2e9ae8086d05` (explicit unsupported-host regression `d0f479d69adcfef97fbfa06905f2180731ea34f6`). Documentation sync commits are recorded in the repository history.
+
 **Validation:** source and regression tests committed; developer-local Ruff, focused Backend unittests, compileall and repository-root diff-check are pending. Full VG-02 E2E and real model/device qualification remain deferred until every VG-02 work package is implemented.
