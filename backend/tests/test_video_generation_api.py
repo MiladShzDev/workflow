@@ -169,6 +169,15 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 422)
         self.assertEqual(response.json()["detail"]["code"], "INVALID_VIDEO_GENERATION_PROFILE")
 
+    def test_generation_rejects_wan_invalid_frame_count(self):
+        response = self.client.post("/api/v1/video-generation/generate", json={
+            "provider_id": "provider", "model_id": MODEL_ID, "prompt": "scene",
+            "request_id": "request", "conversation_id": "conversation",
+            "duration_frames": 32,
+        })
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(response.json()["detail"]["code"], "INVALID_VIDEO_GENERATION_PROFILE")
+
     def test_generation_rejects_resolution_that_requires_missing_upscaler(self):
         response = self.client.post("/api/v1/video-generation/generate", json={
             "provider_id": "provider", "model_id": MODEL_ID, "prompt": "scene",
