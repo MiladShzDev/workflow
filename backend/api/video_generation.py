@@ -31,6 +31,11 @@ from agent.inference.stable_diffusion_cpp_video_adapter import (
     StableDiffusionCppVideoError,
 )
 from agent.inference.system_profiler import SystemProfiler
+from agent.inference.video_generation_scheduler import (
+    VideoGenerationAdmissionError,
+    VideoGenerationScheduler,
+    VideoResourceProfile,
+)
 from agent.inference.video_component_sources import (
     VideoComponentSourceError,
     resolve_component_sources,
@@ -94,6 +99,7 @@ class GenerateVideoPayload(BaseModel):
     cfg_scale: float = Field(default=6.0, ge=1.0, le=10.0, allow_inf_nan=False)
     seed: StrictInt = Field(default=42, ge=0, le=2**31 - 1)
     negative_prompt: StrictStr = Field(default="", max_length=1000)
+    resource_profile: Literal["balanced", "performance", "quiet"] = "balanced"
 
 
 class VideoResolutionCapability(BaseModel):
@@ -122,6 +128,7 @@ class VideoGenerationCapabilitiesResponse(BaseModel):
     post_processing: dict[Literal["resize", "upscale"], StrictBool]
     native_dimension_constraints: dict[Literal["min", "max", "alignment"], StrictInt]
     compute_backends: VideoComputeBackendsResponse
+    resource_profiles: dict[StrictStr, dict[StrictStr, StrictStr | StrictInt | float]]
 
 
 class VideoComputeBackendsResponse(BaseModel):
@@ -172,6 +179,7 @@ class VideoGenerationProfileResponse(BaseModel):
     seed: StrictInt
     negative_prompt: StrictStr
     negative_prompt_source: Literal["user", "adapter_default"]
+    resource_profile: Literal["balanced", "performance", "quiet"]
     supported: StrictBool
     unsupported_reason: StrictStr | None
 
@@ -603,6 +611,7 @@ async def get_video_generation_capabilities():
         "post_processing": {"resize": False, "upscale": False},
         "native_dimension_constraints": {"min": 256, "max": 1280, "alignment": 32},
         "compute_backends": _video_compute_backend_capabilities(runtime_status),
+        "resource_profiles": VideoGenerationScheduler.capabilities(),
     }
 
 
@@ -633,6 +642,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             "INVALID_VIDEO_GENERATION_PROFILE",
             "The video generation profile is invalid or unsupported.",
         ) from exc
+    profile["resource_profile"] = payload.resource_profile
     if not profile["supported"]:
         raise _error(
             422,
@@ -676,13 +686,26 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
         "seed": profile["seed"],
         "negative_prompt": profile["negative_prompt"],
     }
-    task = asyncio.create_task(adapter.generate_video(
-        executable=executable,
-        diffusion_model=resolved_model,
-        vae=vae,
-        text_encoder=encoder,
-        prompt=payload.prompt,
-        options=options,
+    scheduler = getattr(request.app.state, "video_generation_scheduler", None)
+    if not isinstance(scheduler, VideoGenerationScheduler):
+        scheduler = VideoGenerationScheduler()
+        request.app.state.video_generation_scheduler = scheduler
+
+    async def run_generation(deadline_seconds: int):
+        return await adapter.generate_video(
+            executable=executable,
+            diffusion_model=resolved_model,
+            vae=vae,
+            text_encoder=encoder,
+            prompt=payload.prompt,
+            options=options,
+            timeout_seconds=deadline_seconds,
+        )
+
+    task = asyncio.create_task(scheduler.execute(
+        request_id=payload.request_id,
+        profile=VideoResourceProfile(payload.resource_profile),
+        operation=run_generation,
     ))
     try:
         while not task.done():
@@ -691,6 +714,12 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
                 raise _error(499, "VIDEO_GENERATION_CANCELLED", "Video generation was cancelled.")
             await asyncio.sleep(0.5)
         result = await task
+    except VideoGenerationAdmissionError as exc:
+        code = exc.code
+        status = 409 if code == "DUPLICATE_VIDEO_REQUEST" else (
+            429 if code in {"VIDEO_QUEUE_FULL", "VIDEO_QUEUE_TIMEOUT"} else 503
+        )
+        raise _error(status, code, "Local video generation is temporarily unavailable under the selected resource policy.") from exc
     except StableDiffusionCppVideoError as exc:
         raise _error(500, getattr(exc, "code", "VIDEO_GENERATION_FAILED"), "Local video generation failed.") from exc
     except asyncio.CancelledError:
