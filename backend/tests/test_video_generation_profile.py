@@ -1,0 +1,69 @@
+import unittest
+
+from agent.inference.video_generation_profile import (
+    PROFILE_SCHEMA_VERSION,
+    VideoGenerationProfileError,
+    frames_for_duration,
+    resolve_video_generation_profile,
+)
+
+
+class VideoGenerationProfileTests(unittest.TestCase):
+    def test_native_resolution_mapping_is_deterministic_and_aligned(self):
+        profile = resolve_video_generation_profile(
+            resolution_preset="480p", aspect_ratio="9:16"
+        )
+        self.assertEqual(profile["schema_version"], PROFILE_SCHEMA_VERSION)
+        self.assertEqual((profile["native_width"], profile["native_height"]), (480, 864))
+        self.assertEqual(profile["pipeline"], "native_only")
+        self.assertEqual((profile["final_width"], profile["final_height"]), (480, 864))
+        self.assertEqual(profile["post_processing"]["required"], False)
+
+    def test_native_resolution_mapping_covers_supported_presets(self):
+        for preset in ("144p", "320p", "480p", "540p", "720p"):
+            with self.subTest(preset=preset):
+                profile = resolve_video_generation_profile(
+                    resolution_preset=preset, aspect_ratio="16:9"
+                )
+                self.assertTrue(profile["supported"])
+                self.assertEqual(profile["native_width"] % 32, 0)
+                self.assertEqual(profile["native_height"] % 32, 0)
+                self.assertLessEqual(profile["native_width"], 1280)
+                self.assertLessEqual(profile["native_height"], 1280)
+
+    def test_high_resolution_requires_explicit_upscale_capability(self):
+        for preset in ("1080p", "2k", "4k"):
+            with self.subTest(preset=preset):
+                profile = resolve_video_generation_profile(
+                    resolution_preset=preset, aspect_ratio="16:9"
+                )
+                self.assertFalse(profile["supported"])
+                self.assertEqual(profile["pipeline"], "requires_upscale")
+                self.assertIsNone(profile["final_width"])
+                self.assertTrue(profile["post_processing"]["required"])
+
+    def test_duration_must_map_to_exact_wan_frame_count(self):
+        self.assertEqual(frames_for_duration(33 / 16, 16), 33)
+        with self.assertRaisesRegex(VideoGenerationProfileError, "duration_not_representable"):
+            frames_for_duration(2.0, 16)
+        with self.assertRaisesRegex(VideoGenerationProfileError, "wan_frame_count"):
+            frames_for_duration(32 / 16, 16)
+
+    def test_invalid_profile_values_fail_closed(self):
+        cases = (
+            {"profile_version": 2},
+            {"resolution_preset": "8k"},
+            {"aspect_ratio": "21:9"},
+            {"detail_preset": "ultra"},
+            {"cfg_scale": 99.0},
+            {"seed": -1},
+            {"negative_prompt": "x" * 1001},
+        )
+        for kwargs in cases:
+            with self.subTest(kwargs=kwargs):
+                with self.assertRaises(VideoGenerationProfileError):
+                    resolve_video_generation_profile(**kwargs)
+
+
+if ( __name__ == "__main__" ):
+    unittest.main()
