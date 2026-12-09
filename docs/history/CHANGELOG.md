@@ -1,3 +1,9 @@
+## 2026-12-09 — VG-02.3 validation-driven corrections
+
+Replaced broad exception handling in generation-task cancellation with `asyncio.gather(..., return_exceptions=True)` so task cleanup is awaited and terminal errors are consumed. Moved NaN/Infinity CFG checks to direct Pydantic validation because the HTTP test client's strict JSON encoder rejects these values before sending a request. Removed trailing EOF whitespace from the video contract. Post-fix local validation is pending.
+
+Commits: 904afe4d908f258cc5247847e61eb5800130842b, fdee63c4c1f754f5f602330102c60c9fd60ba16e, 836543512342ec06c62c1ce9641b0f2e77a59c48.
+
 ## 2026-12-09 — VG-02.3 typed Backend request/response contract
 
 Video generation now uses strict bounded request fields and typed capability, effective-profile, asset and generation response schemas. The capability matrix reports managed Runtime activity separately from the registered CPU target and unverified device selection. Request cancellation awaits owned generation-task cleanup. API regressions cover numeric/type boundaries, schema-v1 defaults, capability active/inactive/unavailable state, typed successful response metadata and cancellation cleanup. Local validation is pending; full end-to-end acceptance remains deferred until VG-02 is complete.
