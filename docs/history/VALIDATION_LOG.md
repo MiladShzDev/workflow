@@ -31,7 +31,7 @@ Also run repository-root git diff --check <previous-main-sha>..HEAD. Record actu
 
 ---
 
-## 2026-12-09 — VG-02.4 Metal/ANE capability contract (SOURCE SLICE IMPLEMENTED; LOCAL VALIDATION PENDING; ACCELERATOR ACTIVATION BLOCKED)
+## 2026-12-09 — VG-02.4 Metal/ANE capability contract (FOCUSED STATIC VALIDATION PASS; ACCELERATOR ACTIVATION BLOCKED)
 
 **Scope:** typed video compute-backend capability response and fail-closed Metal/ANE qualification policy.
 
@@ -42,9 +42,9 @@ Also run repository-root git diff --check <previous-main-sha>..HEAD. Record actu
 
 **Source commits:** API `220a2c95da4288a651dd3f7db26f04191bb8da91`, `a32e2b2e7993672773c1b26978320c472181df2d`, `8f300764b1d141d8c32975d347a5146b4a216a2e`; tests `15266d284a068840fc221f5fccca2e9ae8086d05`, `d0f479d69adcfef97fbfa06905f2180731ea34f6`, `2a89484126fd475ebd4233ccd5764d6e96b11075`.
 
-**Validation:** NOT RUN in the source-edit environment. Developer-local Ruff, focused Backend unittest suite, targeted compileall and repository-root `git diff --check` are required after pulling. No PASS is claimed. Real Metal/ANE inference and full VG-02 E2E remain deferred until all VG-02 work packages are implemented.
+**Validation:** Developer-reported local validation after commit `7f67dad7ecba5f2018f56dbecbeec033cd50cd7c`: targeted Ruff reported `All checks passed!`; four focused unittest modules completed **44 tests, OK**; targeted compileall and repository-root `git diff --check 61b0db1c354ceeaf16b8eca1bd2ee18173943bf0..HEAD` completed without diagnostics. The non-failing `Wan video generation exceeded its 1s deadline` line appeared in the test output; it is a timeout-path diagnostic and does not prove real model inference. Real Metal/ANE inference and full VG-02 E2E remain deferred until all VG-02 work packages are implemented.
 
-**Status: PARTIAL / BLOCKED — capability-contract source is committed; local validation is pending, and Metal/ANE activation is blocked by missing trusted Runtime/model evidence.**
+**Status: VG-02.4 focused static/API validation PASS. Metal/ANE activation remains blocked by missing trusted Runtime/model evidence; full VG-02 E2E remains open.**
 
 ---
 
