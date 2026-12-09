@@ -138,9 +138,11 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(received, [1])
 
     async def test_invalid_reserved_cpu_environment_fails_closed(self):
-        with patch.dict(os.environ, {"MYAGENT_VIDEO_RESERVED_CPU_CORES": "-1"}):
-            with self.assertRaises(ValueError):
-                VideoGenerationScheduler(profiler=_Profiler)
+        with (
+            patch.dict(os.environ, {"MYAGENT_VIDEO_RESERVED_CPU_CORES": "-1"}),
+            self.assertRaises(ValueError),
+        ):
+            VideoGenerationScheduler(profiler=_Profiler)
 
     async def test_transient_inflight_memory_pressure_does_not_cancel_operation(self):
         _Profiler.memory = [
