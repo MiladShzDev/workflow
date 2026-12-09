@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 cancellation contract regression
+
+A focused POSIX adapter regression now exercises cancellation during active CLI execution and verifies process exit plus request-scoped temporary-directory cleanup. The implementation remains a single process group per generation. This adds evidence for the existing lifecycle decision without introducing per-stage processes or changing cancellation semantics. Local validation is pending.
+
 ## 2026-12-09 — VG-02.5 execution-topology disclosure
 
 **Decision:** The video capability API MUST report the actual execution boundary separately from the per-stage placement plan. The currently admitted stable-diffusion.cpp route is `single_process_serial_cli`; independent stage processes and durable stage-artifact handoff are disabled. Cancellation is scoped to the generation process group.
