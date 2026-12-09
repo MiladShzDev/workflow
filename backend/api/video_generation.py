@@ -219,16 +219,20 @@ def _store(storage: ManagedInferenceStorage) -> VideoGenerationProviderStore:
         raise _error(503, str(exc).upper(), "Video Provider registry is not available.") from exc
 
 
-def _engine_active(storage: ManagedInferenceStorage) -> bool:
+def _engine_status(storage: ManagedInferenceStorage) -> str:
     try:
         records = ManagedRuntimeRegistry(storage.app_state_root).list()
     except ManagedRuntimeRegistryError:
-        return False
+        return "unavailable"
     target = PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
-    return any(
+    return "active" if any(
         record.runtime_id == RUNTIME_ID and record.active and record.target == target
         for record in records
-    )
+    ) else "inactive"
+
+
+def _engine_active(storage: ManagedInferenceStorage) -> bool:
+    return _engine_status(storage) == "active"
 
 
 def _engine_installed(storage: ManagedInferenceStorage) -> bool:
@@ -503,6 +507,7 @@ def _safe_runtime_executable(storage: ManagedInferenceStorage) -> Path:
 @router.get("/capabilities", response_model=VideoGenerationCapabilitiesResponse)
 async def get_video_generation_capabilities():
     """Expose only native dimensions supported by the currently registered path."""
+    runtime_status = _engine_status(_storage())
     presets = {}
     for preset in ("144p", "320p", "480p", "540p", "720p", "1080p", "2k", "4k"):
         presets[preset] = {}
@@ -536,7 +541,8 @@ async def get_video_generation_capabilities():
         "native_dimension_constraints": {"min": 256, "max": 1280, "alignment": 32},
         "compute_backends": {
             "registered_runtime_target": "darwin/arm64/cpu/macos-arm64",
-            "runtime_active": _engine_active(_storage()),
+            "runtime_active": runtime_status == "active",
+            "runtime_status": runtime_status,
             "actual_device_selection": "unverified",
             "metal_qualified": False,
             "ane_qualified": False,
