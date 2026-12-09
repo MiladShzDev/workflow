@@ -7198,3 +7198,19 @@ The remaining limitation is not the absence of all vision/input infrastructure. 
 - Current production Tool/Action allowlists remain unchanged until the corresponding CU-J implementation and validation gates pass.
 - macOS does not gain a general multi-cursor guarantee; the product-level abstraction is multiple logical pointer contexts over safely scheduled native input.
 - ADR-080 remains the parent architecture and the Computer Use Session Contract remains the sole normative protocol. CU-J is an amendment/task plan, not a second Computer Use contract.
+
+
+### ADR-139 implementation amendment — CU-J.0 source reconciliation freeze (2026-12-09)
+
+**Status:** SOURCE RECONCILIATION COMPLETE; ONE-APPLICATION INVARIANT CORRECTED; DEVELOPER-LOCAL VALIDATION PENDING.
+
+The frozen source review distinguishes two existing surfaces that MUST NOT be conflated:
+
+1. **ADR-080 Task-level Provider Tool path:** production Tools are `observe_application` and `propose_operation`. Observation currently returns request-owned AX data; the proposal schema permits one application, one Action and only launch/focus, with visual capture/disclosure fixed false. `ObservationToolResultAssembler` has an optional visual-reference projection seam, but this does not activate visual capture in the current Provider Tool handler/registry.
+2. **Per-Operation Chat/Approval API path:** existing routes separately handle one-shot visual capture, consent, API Vision inference, Action admission/execution, reconciliation and finalization. Desktop ScreenCaptureKit, Runner TCC, the one-shot capture ledger, `VisualEvidenceStore`, `DualObservationLifecycle` and `OperationTargetResolver` are existing owners and MUST be reused. This path is not a second Provider Tool transport.
+
+ADR-073 remains the text-only default. ADR-080 Decision 7 is the narrow exception for Operation-consented one-shot capture and exact-destination image processing. It does not revive unrestricted media exchange, continuous recording, WebView image transport or implicit Provider fallback. No general local OCR implementation or logical multi-pointer scheduler was found; these remain CU-J.2 and CU-J.6 work.
+
+The review also found that `ComputerUseOperation.from_proposal` accepted multiple application targets when an explicit action plan was supplied, although the action plan bound to the first target and ADR-080 requires one application per Operation. CU-J.0 now enforces exactly one application target and adds a regression test. Source commit: `a5eb5d13e19136d0f246aa59bbda968c2503fbc3`; test commit: `cb26ee1959e55639e8b875708ee4db5e83e949f2`. Local validation remains pending.
+
+Detailed component/test inventory and compatibility rules: `docs/computer-use/CU-J_SOURCE_RECONCILIATION.md`. This amendment does not activate any new Tool or Action.
