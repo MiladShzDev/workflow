@@ -7,7 +7,7 @@
 - It cancels only after two consecutive valid samples fall below the selected profile reserve; a recovered sample resets the counter.
 - Missing or malformed in-flight telemetry is logged and does not independently cancel the generation.
 - The API capability response publishes the interval and sample threshold; regression assertions cover both published fields.
-- A focused async test asserts pressure cancellation, operation cleanup and scheduler-slot release.
+- Focused async tests assert sustained-pressure cancellation, cleanup, scheduler-slot release, and that a transient low-memory sample followed by recovery does not cancel the operation.
 
 **Validation status:** NOT RUN in this source-edit session. Developer-local Ruff, the four focused Backend unittest modules, targeted compileall and repository-root `git diff --check` are required. No PASS is claimed. Configurable CPU-core reservation and per-stage CPU/GPU placement remain open; the admitted CLI has no verified thread-count/stage-placement contract.
 
