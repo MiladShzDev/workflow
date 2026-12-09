@@ -1,3 +1,20 @@
+## 2026-12-09 — CU-J.0 developer-local focused validation and whitespace correction (PARTIAL PASS; DIFF-CHECK RERUN PENDING)
+
+**Developer-reported command results on pulled revision `4fa98e3e3`:**
+- `git pull --ff-only origin main`: PASS; fast-forward from `d737ece98` to `4fa98e3e3`.
+- Focused Ruff for `video_resource_planner.py` and its test: PASS (`All checks passed!`).
+- `python -m unittest tests.test_video_resource_planner`: PASS (15 tests).
+- Targeted `compileall`: no diagnostics reported.
+- Repository-root `git diff --check d9be4aa56c99821552f5e414c4744243bb440535..HEAD`: FAIL due to 15 trailing-whitespace lines across project context, CU-J source reconciliation, validation log, Session Contract and CU-J roadmap. The output did not include shell exit codes for compileall; no independent exit-code claim is made.
+
+**Correction committed on main:** replaced the affected Markdown trailing-space hard breaks with explicit backslash hard breaks in all five files, preserving rendered line breaks. This is a documentation-only correction; no application source changed.
+
+**Correction commits:** `a515c901701a2719a03b11f9959435c36e9d94c0`, `4c7d4063871d23679f7572cd310644921c6cbd81`, `fc52b079079436451235b5dc8b2f9b10599bd5a0`, `8469c660eb8e1734af0d65097f91ebd25eebdf20`, `118733ef319b57d83c6f97d0cd92c1e0791f22e3`.
+
+**Disposition:** planner Ruff and 15 unit tests passed on the developer-tested revision. The diff-check failure has been corrected in source; developer-local rerun of root `git diff --check` is pending. No post-correction diff-check PASS is claimed.
+
+---
+
 
 
 ## 2026-12-09 — CU-J.0 source reconciliation and one-application invariant correction (LOCAL VALIDATION PENDING)
