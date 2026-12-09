@@ -6331,3 +6331,11 @@ Developer-reported rerun after the prompt finder and analyzer corrections: prefl
 
 ### 2026-12-09 — VG-02.2 resolution dropdown layout follow-up
 Set the resolution preset `DropdownButtonFormField` to expand within its available width and strengthened the widget-test mount helper to fail immediately on captured layout exceptions. The developer's preceding local run had 30 Backend tests passing but all five Flutter widget tests failing on a 25 px horizontal overflow. Post-fix local Flutter validation is pending; no PASS is claimed. Commits: `d6b65d0c4feb853d153758d109e0a3848e822079`, `5ddac99a6fd296b925095767a995af2d1a49ca28`.
+
+
+## 2026-12-09 — VG-02.5 focused local validation evidence
+- Developer-local Backend Ruff passed, all 62 focused Backend unittests passed, and targeted compileall completed without diagnostics.
+- Developer-local Desktop preflight widget suite passed **6/6**.
+- Targeted Flutter analyzer reported **97 info-level diagnostics** and no warning/error diagnostics in the supplied output; six are deprecated dropdown `value` usages in the preflight dialog. Analyzer is not recorded as clean.
+- Repository diff-check from `7f67dad7ecba5f2018f56dbecbeec033cd50cd7c` to HEAD completed without diagnostics.
+- Dart format and macOS Debug/runtime acceptance remain pending. VG-02.5 remains partial because CPU-core reservation and per-stage placement are open.
