@@ -24,10 +24,10 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.models = root / "models"
         self.state.mkdir()
         self.models.mkdir()
-        storage = ManagedInferenceStorage(self.state, root / "runtimes", self.models)
+        self.storage = ManagedInferenceStorage(self.state, root / "runtimes", self.models)
         inventory = [{"model_id": MODEL_ID, "detected_capabilities": ["video-generation"]}]
         for patcher in (
-            patch.object(video_generation, "_storage", return_value=storage),
+            patch.object(video_generation, "_storage", return_value=self.storage),
             patch.object(video_generation, "_engine_installed", return_value=True),
             patch.object(video_generation, "_inventory_models", AsyncMock(return_value=inventory)),
         ):
@@ -167,6 +167,41 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertFalse(body["compute_backends"]["runtime_active"])
         self.assertFalse(body["compute_backends"]["metal_qualified"])
         self.assertFalse(body["compute_backends"]["ane_qualified"])
+
+    def test_generation_returns_typed_effective_profile_and_asset_metadata(self):
+        model_file = self.models / "wan-model.gguf"
+        model_file.write_bytes(b"model")
+        component_folder = self.models / "video-components"
+        component_folder.mkdir()
+        (component_folder / "wan2.2_vae.safetensors").write_bytes(b"vae")
+        (component_folder / "umt5-xxl-encoder-Q8_0.gguf").write_bytes(b"encoder")
+        provider = video_generation._store(self.storage).add(MODEL_ID, "Wan 2.2 TI2V")
+        generated = {
+            "bytes": b"RIFF" + (20).to_bytes(4, "little") + b"AVI " + b"\\x00" * 16,
+            "media_type": "video/x-msvideo", "duration_seconds": 33 / 16,
+            "width": 480, "height": 864, "fps": 16, "frame_count": 33,
+        }
+        with patch.object(
+            video_generation, "_inventory_models",
+            AsyncMock(return_value=[{"model_id": MODEL_ID, "path": str(model_file)}]),
+        ), patch.object(
+            video_generation, "_safe_runtime_executable", return_value=self.state / "sd-cli",
+        ), patch.object(
+            video_generation.StableDiffusionCppVideoAdapter, "generate_video",
+            new=AsyncMock(return_value=generated),
+        ):
+            response = self.client.post("/api/v1/video-generation/generate", json={
+                "provider_id": provider["provider_id"], "model_id": MODEL_ID,
+                "prompt": "A quiet mountain lake", "request_id": "request-1",
+                "conversation_id": "conversation-1",
+            })
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertEqual(body["generation_profile"]["schema_version"], 1)
+        self.assertEqual(body["generation_profile"]["native_width"], 480)
+        self.assertEqual(body["asset"]["generation_profile"]["frame_count"], 33)
+        self.assertEqual(body["asset"]["duration_seconds"], 33 / 16)
+        self.assertFalse(body["asset"]["saved"])
 
     def test_generation_payload_enforces_numeric_schema_bounds(self):
         base = {
