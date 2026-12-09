@@ -1,3 +1,11 @@
+## VG-02.5 — Video thermal telemetry
+
+SystemProfiler retains its existing physical-memory counters and now exposes a bounded macOS thermal-pressure probe for local video admission. The probe executes only the fixed /usr/bin/pmset -g therm command, caps output, applies a short timeout and accepts only explicit CPU_Speed_Limit / Scheduler_Limit values. Any reported limit below 100 is constrained. Missing, unsupported or malformed output is unknown, never normal. VideoGenerationScheduler requires a second constrained sample three seconds later before deferring a new request.
+
+This telemetry is advisory host state, not a fan/clock control API or proof of model-specific memory fit. See ADR-124, ADR-144 and the video-generation protocol. Local validation is pending.
+
+---
+
 # Native Inference System Profile Follow-up
 
 **Status:** Implemented in source; local validation pending.
