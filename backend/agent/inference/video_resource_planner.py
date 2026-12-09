@@ -104,7 +104,7 @@ class VideoStageRequirement:
         ):
             raise ValueError("invalid_video_stage_estimated_working_memory_bytes")
         value = self.cpu_thread_demand
-        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+        if isinstance(value, bool) or not isinstance(value, int) or not 1 <= value <= 512:
             raise ValueError("invalid_video_stage_cpu_thread_demand")
 
 
