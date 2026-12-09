@@ -103,15 +103,16 @@ void main() {
       modelLabel: 'Wan 2.2 TI2V',
       prompt: 'Check supported dimensions.',
     );
-    var resolutionField = tester.widget<DropdownButtonFormField<String>>(
-      find.byKey(const ValueKey<String>('video-generation-resolution-preset')),
+
+    var resolutionDropdown = tester.widget<DropdownButton<String>>(
+      find.byType(DropdownButton<String>).first,
     );
     expect(
-      resolutionField.items!.firstWhere((item) => item.value == '144p').enabled,
+      resolutionDropdown.items!.firstWhere((item) => item.value == '144p').enabled,
       isFalse,
     );
     expect(
-      resolutionField.items!.firstWhere((item) => item.value == '1080p').enabled,
+      resolutionDropdown.items!.firstWhere((item) => item.value == '1080p').enabled,
       isFalse,
     );
 
@@ -122,11 +123,11 @@ void main() {
     await tester.tap(find.text('1:1').last);
     await tester.pumpAndSettle();
 
-    resolutionField = tester.widget<DropdownButtonFormField<String>>(
-      find.byKey(const ValueKey<String>('video-generation-resolution-preset')),
+    resolutionDropdown = tester.widget<DropdownButton<String>>(
+      find.byType(DropdownButton<String>).first,
     );
     expect(
-      resolutionField.items!.firstWhere((item) => item.value == '1080p').enabled,
+      resolutionDropdown.items!.firstWhere((item) => item.value == '1080p').enabled,
       isTrue,
     );
   });
