@@ -1,6 +1,6 @@
 ## 2026-12-09 — CU-J.1 Ruff correction source update
 
-The Ruff findings from the developer's focused CU-J.1 run have been corrected on main. The focused pytest result of 46 passed predates these edits. Post-correction local pytest, Ruff, compileall and repository-root diff-check are pending; no new PASS is claimed. Fail-closed Computer Use consent, ownership and execution boundaries remain unchanged. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+The Ruff findings from the developer's focused CU-J.1 run have been corrected on main. Source commits: VisualEvidenceStore `61bbbf954a6bb7b99ec2d545d07f2b41bcf574bf`; approvals API `53efa3862c45805fc9180bea6c48083a2cc277b7`; focused tests `9705d60101f3b5b87f24d847766a14e13bc85cc5`. The focused pytest result of 46 passed predates these edits. Post-correction local pytest, Ruff, compileall and repository-root diff-check are pending; no new PASS is claimed. Fail-closed Computer Use consent, ownership and execution boundaries remain unchanged. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
 
 ## 2026-12-09 — VG-02.5 cancellation regression validation update
 
