@@ -1,3 +1,9 @@
+## 2026-12-09 — CU-J.0 validation result and whitespace correction (DIFF-CHECK RERUN PENDING)
+
+Developer-local output: planner Ruff PASS, 15/15 unit tests PASS, compileall produced no diagnostics; root diff-check reported trailing whitespace in five CU-J.0 documentation/context files. Replaced those metadata hard breaks with explicit Markdown backslash hard breaks on main. The developer only needs to rerun the root diff-check; no post-fix PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 
 ## 2026-12-09 — CU-J.0 SOURCE RECONCILIATION COMPLETE (LOCAL VALIDATION PENDING)
 
