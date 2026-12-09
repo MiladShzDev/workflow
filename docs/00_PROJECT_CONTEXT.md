@@ -3039,3 +3039,7 @@ A pure typed video stage planner is committed at `backend/agent/inference/video_
 ## 2026-12-09 — VG-02.5 stage-plan validation hardening (LOCAL VALIDATION PENDING)
 
 The typed video stage planner now rejects an empty plan, duplicate pipeline stages, non-canonical stage ordering, and an invalid resource snapshot type before planning. Optional stages may be omitted, but supplied stages must preserve the declared pipeline order. This prevents a future dispatcher from treating duplicate or reordered stage entries as a valid plan. The planner remains separate from the live CPU-only monolithic Wan adapter; no accelerator dispatch is enabled. Focused local validation is pending.
+
+## 2026-12-09 — VG-02.5 in-flight thermal guard (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The video scheduler now monitors explicit macOS thermal telemetry during an active generation, in addition to pre-launch admission. Two consecutive valid `constrained` samples at a configurable internal interval (default 3 seconds) cancel the request through the existing adapter-owned process-group cleanup. `normal` resets the streak; unknown, malformed or unavailable telemetry resets the streak and does not itself cancel. Capability metadata publishes the default interval and threshold. Focused scheduler regressions were added; local validation is pending.
