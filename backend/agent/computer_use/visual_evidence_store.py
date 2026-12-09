@@ -7,8 +7,9 @@ import secrets
 import struct
 import threading
 import zlib
-from datetime import datetime, timedelta, timezone
-from typing import Any, Mapping
+from collections.abc import Mapping
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
 
 class VisualEvidenceValidationError(ValueError):
@@ -30,7 +31,7 @@ class VisualEvidenceStore:
 
     @staticmethod
     def _now() -> datetime:
-        return datetime.now(timezone.utc)
+        return datetime.now(UTC)
 
     @staticmethod
     def _validate_png(image: bytes) -> tuple[int, int]:
