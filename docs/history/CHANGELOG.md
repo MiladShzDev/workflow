@@ -1,3 +1,9 @@
+## 2026-12-09 — VG-02.5 validation-driven corrections
+
+Fixed scheduler typing imports for Ruff UP035, reordered the API scheduler import group for I001, corrected macOS thermal test fixtures to contain actual newline separators, and normalized scheduler standard-library import order. Changes are committed directly to main. The developer-local rerun is pending; this is not a validation PASS.
+
+---
+
 ## 2026-12-09 — VG-02.5 resource-aware video scheduling and Chat profiles (PARTIAL SOURCE IMPLEMENTATION; LOCAL VALIDATION PENDING)
 
 - Added Backend resource profiles Balanced, Performance and Quiet, exposed their policy through the video capability response, and persisted the selected profile with the effective generation profile and transient video asset.
