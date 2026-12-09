@@ -1,7 +1,10 @@
 import unittest
 from unittest.mock import patch
 
-from agent.computer_use.operation_models import ComputerUseOperation, OperationValidationError
+from agent.computer_use.operation_models import (
+    ComputerUseOperation,
+    OperationValidationError,
+)
 
 
 def proposal():
@@ -170,9 +173,8 @@ class ComputerUseOperationContractTests(unittest.TestCase):
         outside["visual_observation"]["local_capture_allowed"] = True
         invalid_values.append(outside)
         for invalid in invalid_values:
-            with self.subTest(invalid=invalid):
-                with self.assertRaises(OperationValidationError):
-                    build(invalid)
+            with self.subTest(invalid=invalid), self.assertRaises(OperationValidationError):
+                build(invalid)
 
     def test_unverified_native_action_families_cannot_enter_an_operation_plan(self):
         value = proposal()
