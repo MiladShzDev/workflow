@@ -1,6 +1,6 @@
 # CU-J — Computer Use Visual Grounding and Input Orchestration
 
-**Status:** Architecture accepted; implementation planned; local/runtime acceptance not started. \
+**Status:** CU-J.0 complete; CU-J.1 source implementation committed; focused local validation pending; CU-J.2–CU-J.8 planned. \
 **Architecture authority:** ADR-139 in `docs/03_ARCHITECTURE_DECISIONS.md`. \
 **Normative contract:** The CU-J amendment in `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`. This roadmap is a task plan, not a competing protocol. \
 **Parent architecture:** ADR-080 — Task-Level Computer Use Session and Unified Provider Tool Contract. \
@@ -125,7 +125,7 @@ A Task spanning multiple applications uses separate sequential Operations. Each 
 
 ## 4. CU-J task breakdown
 
-CU-J.0 source reconciliation and contract freeze are complete and committed, including the one-application invariant correction and regression. Developer-local validation is pending. CU-J.1–CU-J.8 remain **PLANNED**.
+CU-J.0 source reconciliation, contract freeze and focused local validation are complete. CU-J.1 source implementation is committed on `main`; focused local validation is pending. CU-J.2–CU-J.8 remain **PLANNED**.
 
 | Task | Name | Scope / deliverable | Depends on |
 |---|---|---|---|
@@ -222,3 +222,16 @@ Developer-reported macOS/Python 3.14 validation passed the three focused pytest 
 ## CU-J.0 focused local validation closure — 2026-12-09
 
 Developer-local validation is complete: targeted Ruff **All checks passed** on the final import-order correction; the focused Operation contract/API/Provider Tool pytest selection passed **58/58**; targeted compileall and repository-root `git diff --check` completed without diagnostics. One non-failing AnyIO deprecation warning was emitted by pytest. CU-J.0 is closed for source reconciliation and its focused Python validation scope. Live macOS TCC/ScreenCaptureKit/Provider acceptance remains a separate later gate. CU-J.1 is unblocked.
+
+
+## CU-J.1 — Visual Evidence Lifecycle Integration (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+**Scope:** Reuse the existing per-Operation observation route and canonical VisualEvidenceStore; no new capture service, image store, Provider Tool schema or media transport was introduced.
+
+The Backend VisualEvidenceStore now owns a bounded, memory-only, Operation-keyed capture-attempt claim in addition to its existing successful-image storage. The API observation route consumes that claim for every consented native-capture outcome (complete, unavailable, failed, timed out or cancelled). A second attempt is represented as a failed visual modality with reason `visual_capture_attempt_already_consumed`; it cannot replace the original result or upload a second image. Claims are bound to Operation/approval/Request/Conversation/digest/application identity, expire no later than the Operation deadline (maximum 900 seconds), and are released with request/operation cleanup. Existing PNG validation, 4 MiB/4,194,304-pixel/64-entry/16 MiB/30-second evidence limits remain unchanged.
+
+Regression coverage added for consuming failed attempts, duplicate claim rejection, request cleanup/reclaim and the API's repeated-unavailable observation behavior. Production Provider Tool remains AX-only; API Vision remains a separate exact-consent/destination route. No image bytes are added to Tool Results or logs.
+
+Source commits: `a488aeeb420c80daf7fb9dd6fefef64e7671cb44`, `48e80bf0297d50ce44a5f139da6bae1dbea9f468`, `33e891ab36f21fa24c8623f32a197d8a68fe7ada`. Test commits: `e114b499ff436cdd3a50a9e6dd0f8825fadfeec2`, `a4a0b287c95b120ebd0619625e46cead4af9e66a`.
+
+**Disposition:** source and regression tests committed; developer-local pytest/Ruff/compileall/diff-check pending. Live Runner TCC/ScreenCaptureKit and Provider Vision acceptance remain separate CU-J.8/CU-G gates. CU-J.1 is not yet PASS.
