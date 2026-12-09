@@ -1,3 +1,19 @@
+## 2026-12-09 — VG-02.5 resource-aware scheduling and thermal policy (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The VG-02.5 source slice is implemented directly on main. The Chat preflight exposes Balanced, Performance and Quiet; Desktop passes the selected strict resource_profile to the Backend; the typed effective profile and request-owned video asset retain the selection.
+
+Backend owns one application-scoped scheduler. It serializes generation (maximum one active CLI process), rejects duplicate queued/active request IDs, bounds waiters, enforces queue deadlines, rechecks available physical RAM before launch, and applies profile-specific generation deadlines. Balanced reserves max(2 GiB, 25% total RAM), Performance max(1 GiB, 10%), and Quiet max(3 GiB, 40%). Quiet launches the fixed CLI through /usr/bin/nice -n 10. Performance does not increase OS priority or activate GPU/Metal.
+
+macOS thermal telemetry uses a bounded fixed pmset -g therm probe. Only explicit CPU/Scheduler limits below 100 count as constrained; the scheduler rechecks after three seconds and defers new work only when the constrained signal persists. Unsupported/malformed telemetry remains unknown. Cancellation propagates through the scheduler to the adapter-owned process group and temporary directory cleanup.
+
+**Known boundaries:** this is admission control and OS process-priority scheduling, not continuous in-flight memory monitoring, configurable CPU-core reservation or per-stage CPU/GPU placement. The current stable-diffusion.cpp adapter remains CPU-only and serial. Memory reserves are generic headroom heuristics, not proof of exact model fit. Metal/ANE remain fail-closed under VG-02.4.
+
+Source commits: scheduler 44994a47f17d3836957fba22df1f938d62f9ba5a, 530a602c0404577557bb540b5ac5274adc8853c0, 1eae62aaa1935a50a09b676e47f928eaa8213cae; profiler ced87e8be790b38817071810bc5f7d926b4ba938; adapter d8d38a0cfb1aeaf490e29097eb3b94510c522c55; API ca2524e285585200fe0843b519b7982dbc0e2a0e and 9514334691b6110096270bf3f8e6d6b81b6046f0; Desktop main c2122af7899d046f6b8b73803baf80f124164118, service 898324c3bb388755dd1c1a8f85005b0998c9a1a2, preflight f6e2bf9f414a5617935ed59383891644aec5285d and 5c472cb3d83f83b8fad55c9efd58e1645c8544d1. Regression commits include API 7746008b4bd409db113571a80734e43bece60806, scheduler b12ba729eb9d2e1329aecdd6e150197095177445, profiler 6650470528d171c42213fdfa5ecf043c50dddbe5 and adapter 94a6a9c4e072d4c499a1a533a872647a787fa8e4.
+
+**Validation:** source editor did not run local tests. Backend Ruff/unittest/compileall/diff-check and Flutter format/widget tests/analyzer/macOS Debug checks are pending. No PASS is claimed. Real M-series memory/thermal benchmarks and real model-backed video generation remain separate acceptance gates.
+
+---
+
 ## 2026-12-09 — VG-02.3 typed Backend contract (IMPLEMENTED; FOCUSED LOCAL VALIDATION PASS)
 
 The typed video-generation request/response contract, strict request bounds, managed Runtime active/inactive/unavailable capability state and request-owned task cancellation cleanup are implemented on `main`. Developer-local validation on `c0bb7076f5567ca0553b688799ecdce4c53baf75` passed: targeted Ruff clean; **41 focused Backend unittests passed** across the API, profile, stable-diffusion.cpp adapter and Chat asset manager; targeted compileall clean; repository-root diff-check clean. The suite emitted a non-failing `Wan video generation exceeded its 1s deadline` diagnostic; no real model inference is established by this unit suite. Full E2E, real Wan generation and hardware/device qualification remain deferred until every VG-02 work package is implemented. Exact commands and evidence are recorded in `docs/history/VALIDATION_LOG.md`.
