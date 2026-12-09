@@ -22,6 +22,14 @@ class ChatVideoAssetManagerTests(unittest.TestCase):
             width=480, height=832, fps=16, frame_count=33,
         )
         self.assertFalse(asset["saved"])
+        profile = {"schema_version": 1, "resolution_preset": "480p", "native_width": 480}
+        asset_with_profile = self.manager.create_transient(
+            _avi(), "video/x-msvideo", request_id="req-profile", conversation_id="conv-profile",
+            model_id="wan-model", duration_seconds=33 / 16,
+            width=480, height=864, fps=16, frame_count=33,
+            generation_profile=profile,
+        )
+        self.assertEqual(asset_with_profile["generation_profile"], profile)
         data, media_type = self.manager.get_bytes(asset["asset_id"], **self.owner)
         self.assertEqual(data, _avi())
         self.assertEqual(media_type, "video/x-msvideo")
