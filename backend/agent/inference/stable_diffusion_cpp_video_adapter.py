@@ -254,7 +254,7 @@ class StableDiffusionCppVideoAdapter:
         """Translate the qualified stage plan to stable-diffusion.cpp modules."""
         if stage_plan is None:
             stage_plan = tuple(
-                VideoStagePlan(stage, VideoComputeBackend.CPU, 1, None, "CPU_DEFAULT")
+                VideoStagePlan(stage, VideoComputeBackend.CPU, 4096, None, "CPU_DEFAULT")
                 for stage in (
                     VideoPipelineStage.MODEL_LOAD,
                     VideoPipelineStage.TEXT_ENCODING,
