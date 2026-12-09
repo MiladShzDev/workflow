@@ -15,6 +15,13 @@ from enum import Enum
 from typing import TypeVar
 
 from agent.inference.system_profiler import SystemProfiler
+from agent.inference.video_resource_planner import (
+    VideoBackendCapability,
+    VideoComputeBackend,
+    VideoResourceSnapshot,
+    VideoStageRequirement,
+    plan_video_stages,
+)
 
 logger = logging.getLogger(__name__)
 T = TypeVar("T")
@@ -328,7 +335,8 @@ class VideoGenerationScheduler:
         *,
         request_id: str,
         profile: VideoResourceProfile,
-        operation: Callable[[int, str, int], Awaitable[T]],
+        operation: Callable[..., Awaitable[T]],
+        stage_requirements: tuple[VideoStageRequirement, ...] | None = None,
     ) -> T:
         if not isinstance(request_id, str) or not request_id.strip() or len(request_id) > 128:
             raise VideoGenerationAdmissionError("INVALID_REQUEST_ID")
@@ -404,8 +412,61 @@ class VideoGenerationScheduler:
                 )
 
             cpu_threads = await self._cpu_threads()
+            scheduled_operation = operation
+            if stage_requirements is not None:
+                resources = VideoResourceSnapshot(
+                    total_ram_bytes=total_bytes,
+                    available_ram_bytes=available_bytes,
+                    cpu_thread_budget=cpu_threads,
+                    capabilities=(
+                        VideoBackendCapability(
+                            VideoComputeBackend.CPU,
+                            True,
+                            "CPU_RUNTIME_ACTIVE",
+                        ),
+                        VideoBackendCapability(
+                            VideoComputeBackend.METAL,
+                            False,
+                            "RUNTIME_NOT_BUILT_WITH_METAL",
+                        ),
+                        VideoBackendCapability(
+                            VideoComputeBackend.ANE,
+                            False,
+                            "COREML_VIDEO_ADAPTER_NOT_IMPLEMENTED",
+                        ),
+                    ),
+                )
+                try:
+                    stage_plan = plan_video_stages(
+                        stage_requirements,
+                        resources,
+                        ram_reserve_bytes=required,
+                    )
+                except (TypeError, ValueError) as exc:
+                    raise VideoGenerationAdmissionError(
+                        "VIDEO_STAGE_PLAN_INVALID"
+                    ) from exc
+                if any(item.backend is None for item in stage_plan):
+                    raise VideoGenerationAdmissionError(
+                        "VIDEO_STAGE_PLAN_UNAVAILABLE"
+                    )
+
+                async def run_with_stage_plan(
+                    deadline_seconds: int,
+                    process_priority: str,
+                    effective_cpu_threads: int,
+                ) -> T:
+                    return await operation(
+                        deadline_seconds,
+                        process_priority,
+                        effective_cpu_threads,
+                        stage_plan,
+                    )
+
+                scheduled_operation = run_with_stage_plan
+
             return await self._run_with_memory_guard(
-                operation=operation,
+                operation=scheduled_operation,
                 policy=policy,
                 profile=profile,
                 cpu_threads=cpu_threads,
