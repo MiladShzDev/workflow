@@ -5375,11 +5375,13 @@ Developer-reported macOS/Python 3.14 validation is complete for the CU-J.0 focus
 
 **Commits:** source `a488aeeb420c80daf7fb9dd6fefef64e7671cb44`, `48e80bf0297d50ce44a5f139da6bae1dbea9f468`, `33e891ab36f21fa24c8623f32a197d8a68fe7ada`; tests `e114b499ff436cdd3a50a9e6dd0f8825fadfeec2`, `a4a0b287c95b120ebd0619625e46cead4af9e66a`.
 
-**Developer-local validation — NOT RUN in this environment.** Run from `backend/`:
+**Developer-local validation — NOT RUN in this environment.** Run from the repository root:
 ```bash
+cd backend
 python -m pytest -q tests/test_computer_use_visual_evidence_store.py tests/test_computer_use_operation_api.py
 ruff check agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py tests/test_computer_use_visual_evidence_store.py tests/test_computer_use_operation_api.py
 python -m compileall -q agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py
+cd ..
 git diff --check
 ```
 
