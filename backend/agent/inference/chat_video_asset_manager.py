@@ -84,9 +84,13 @@ class ChatVideoAssetManager:
             not isinstance(generation_profile, dict)
             or type(generation_profile.get("schema_version")) is not int
             or generation_profile.get("schema_version") != 1
+            or type(generation_profile.get("native_width")) is not int
             or generation_profile.get("native_width") != width
+            or type(generation_profile.get("native_height")) is not int
             or generation_profile.get("native_height") != height
+            or type(generation_profile.get("fps")) is not int
             or generation_profile.get("fps") != fps
+            or type(generation_profile.get("frame_count")) is not int
             or generation_profile.get("frame_count") != frame_count
             or type(generation_profile.get("duration_seconds")) not in (int, float)
             or not math.isclose(
