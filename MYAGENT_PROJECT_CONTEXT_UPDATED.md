@@ -5,7 +5,7 @@ The stage planner is now connected to the live video-generation scheduler and ad
 ---
 ## 2026-12-09 — VG-02.5 CPU thread-budget source checkpoint (LOCAL VALIDATION PENDING)
 
-A configurable soft CPU thread budget is now wired through the Backend scheduler and managed stable-diffusion.cpp adapter. `MYAGENT_VIDEO_RESERVED_CPU_CORES` defaults to `1`; physical-core count is obtained from the bounded macOS `sysctl` probe and the CLI receives `--threads max(1, physical_cores - reserved_cores)`. The install/startup probe requires the CLI's `--threads` option. This is not hard CPU affinity. Per-stage CPU/GPU placement remains open; the current managed Runtime is still CPU-targeted. Local validation is pending. See the VG-02.5 protocol, ADR-124, roadmap and Validation Log.
+A configurable soft CPU thread budget is now wired through the Backend scheduler and managed stable-diffusion.cpp adapter. `MYAGENT_VIDEO_RESERVED_CPU_CORES` defaults to `1`; physical-core count is obtained from the bounded macOS `sysctl` probe and the CLI receives `--threads max(1, physical_cores - reserved_cores)`. The install/startup probe requires the CLI's `--threads` option. This is not hard CPU affinity. CPU module-level stage placement is now wired through the typed planner; independent stage execution and GPU/Metal placement remain open because the managed Runtime is still CPU-targeted. Local validation of the latest integration is pending. See the VG-02.5 protocol, ADR-124, roadmap and Validation Log.
 
 ## 2026-12-09 — VG-02.5 in-flight memory guard source update (LOCAL VALIDATION PENDING)
 
