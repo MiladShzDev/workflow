@@ -44,12 +44,12 @@ class VideoResourcePlannerTests(unittest.TestCase):
                 self.assertRaisesRegex(ValueError, reason),
             ):
                 VideoStagePlan(
-                        VideoPipelineStage.DENOISING,
-                        backend,
-                        cpu_threads,
-                        1024,
-                        "TEST_PLAN",
-                    )
+                    VideoPipelineStage.DENOISING,
+                    backend,
+                    cpu_threads,
+                    1024,
+                    "TEST_PLAN",
+                )
 
     def test_stage_plan_rejects_invalid_identity_memory_and_reason(self):
         invalid_values = (
