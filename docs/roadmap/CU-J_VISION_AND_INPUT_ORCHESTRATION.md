@@ -198,7 +198,7 @@ No task is complete until source changes, regression tests, local validation evi
 
 ## CU-J.0 implementation record — SOURCE/REGRESSION COMMITTED; LOCAL VALIDATION PENDING
 
-**Frozen source baseline:** `main` at `0adf7ead7fcaa2efe116f429abf0549c6e6ca4c9`.  
+**Frozen source baseline:** `main` at `0adf7ead7fcaa2efe116f429abf0549c6e6ca4c9`. \
 **Reconciliation report:** `docs/computer-use/CU-J_SOURCE_RECONCILIATION.md`.
 
 CU-J.0 confirmed and froze two distinct existing surfaces: the ADR-080 Task-level Provider Tool path (AX-only observation; one-action launch/focus proposal schema) and the existing per-Operation Chat/Approval API path (one-shot ScreenCaptureKit evidence, consent, API Vision route and Action admission/execution). The latter already owns the capture/evidence pipeline and must be reused; it must not be duplicated or assumed available through the Provider Tool schema.
