@@ -156,6 +156,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         body = response.json()
         self.assertEqual(body["profile_version"], 1)
+        self.assertFalse(body["resolution_presets"]["144p"]["16:9"]["supported"])
         self.assertTrue(body["resolution_presets"]["480p"]["9:16"]["supported"])
         self.assertFalse(body["resolution_presets"]["1080p"]["9:16"]["supported"])
         self.assertEqual(body["post_processing"], {"resize": False, "upscale": False})
