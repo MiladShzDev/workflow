@@ -264,6 +264,25 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(body["generation_profile"]["resource_profile"], "quiet")
         self.assertEqual(generation.await_args.kwargs["process_priority"], "low")
         self.assertEqual(generation.await_args.kwargs["cpu_threads"], 1)
+        stage_plan = generation.await_args.kwargs["stage_plan"]
+        self.assertEqual(
+            [item.stage.value for item in stage_plan],
+            [
+                "model_load",
+                "text_encoding",
+                "latent_initialization",
+                "denoising",
+                "frame_decode",
+                "video_encoding",
+            ],
+        )
+        self.assertTrue(all(item.backend.value == "cpu" for item in stage_plan))
+        self.assertTrue(
+            all(
+                item.reason_code == "CPU_SELECTED_WITH_SCHEDULER_MEMORY_GUARD"
+                for item in stage_plan
+            )
+        )
         self.assertEqual(generation.await_args.kwargs["timeout_seconds"], 3 * 60 * 60)
 
     def test_generation_payload_enforces_numeric_schema_bounds(self):
