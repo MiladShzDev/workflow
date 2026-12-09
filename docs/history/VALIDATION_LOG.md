@@ -1,3 +1,20 @@
+
+
+## 2026-12-09 — CU-J.0 source reconciliation and one-application invariant correction (LOCAL VALIDATION PENDING)
+
+**Frozen inspection baseline:** main at `0adf7ead7fcaa2efe116f429abf0549c6e6ca4c9`.  
+**Source correction:** `backend/agent/computer_use/operation_models.py`, commit `a5eb5d13e19136d0f246aa59bbda968c2503fbc3`.  
+**Regression:** `backend/tests/test_computer_use_operation_contract.py::test_operation_rejects_multiple_application_targets_even_with_exact_action_plan`, commit `cb26ee1959e55639e8b875708ee4db5e83e949f2`.
+
+**Source review:** reconciled ADR-073/ADR-080/ADR-139, canonical Session Contract, Provider Tool definitions/consumer, per-Operation Chat/Approval API, Operation model/approval/admission/execution, production and candidate Action catalogues, AX observation/snapshot registry, ScreenCaptureKit Runner bridge, VisualEvidenceStore, dual observation, target resolver, native input and current Backend/Desktop test inventory. Detailed report: `docs/computer-use/CU-J_SOURCE_RECONCILIATION.md`.
+
+**Finding/correction:** the Operation model previously accepted multiple application targets when an explicit action_plan was present, although ADR-080 requires one application per Operation and the plan bound to the first target. Proposal validation now requires exactly one application target. No schema-version or digest-format change was made. Existing persisted records are not rewritten.
+
+**Validation commands:** not run in this environment. Developer-local focused pytest, Ruff and compileall remain pending. No PASS is claimed. Live macOS TCC/ScreenCaptureKit/Provider acceptance is not a CU-J.0 gate and remains open under CU-J.8/CU-H.
+
+**Disposition:** source reconciliation and contract freeze complete; source/regression committed; local validation pending. No visual or input capability was enabled.
+
+---
 ## 2026-12-09 — VG-02.5 planner lint and repository diff-check correction (LOCAL RERUN PENDING)
 
 **Developer-reported local evidence:** the focused planner unittest completed with 15/15 tests passing; targeted `compileall` emitted no diagnostics. Ruff failed on SIM117 in `backend/tests/test_video_resource_planner.py`. Repository-root `git diff --check d9be4aa56c99821552f5e414c4744243bb440535..HEAD` reported six trailing-whitespace lines in the CU-J ADR, Session Contract amendment and roadmap metadata. The exact tested HEAD was not included in the supplied terminal output.
