@@ -1,3 +1,9 @@
+## 2026-12-09 — VG-02.5 execution-topology capability contract validated (LOCAL FOCUSED VALIDATION PASS; RUNTIME ACCEPTANCE OPEN)
+
+Developer-reported macOS validation on the pulled main passed: ruff check api/video_generation.py tests/test_video_generation_api.py; python -m unittest tests.test_video_generation_api (25 tests, OK); targeted compileall; and repository-root git diff --check 8bf330fa5..HEAD. This closes the focused API contract validation gate. It does not implement or validate independent stage processes, durable artifact handoff, real Wan inference, Metal/ANE, or thermal/memory acceptance.
+
+**Next implementation gate remains:** prove a supported engine invocation for each independent stage; specify immutable, validated stage input/output artifacts with bounded storage and ownership; then implement per-stage process lifecycle, cancellation and aggregate resource admission. No stage independence may be inferred from CLI module flags.
+
 ## 2026-12-09 — VG-02.5 execution topology exposed by capability API (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The typed video capabilities response now declares the actual execution topology: `single_process_serial_cli`, independent stage processes disabled, durable stage-artifact handoff disabled, and cancellation scoped to the generation process group. This is a machine-readable guard against confusing existing `--backend`/`--params-backend` module assignments with independent stage execution. A focused API regression asserts the exact values. No runtime scheduling behavior, process isolation, artifact persistence, concurrency, or accelerator eligibility changes. Local Ruff, focused API unittest, compileall and root diff-check remain pending.
