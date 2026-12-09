@@ -81,7 +81,7 @@ class VideoResourceSnapshot:
 class VideoStageRequirement:
     stage: VideoPipelineStage
     preferred_backends: tuple[VideoComputeBackend, ...]
-    estimated_working_memory_bytes: int
+    estimated_working_memory_bytes: int | None
     cpu_thread_demand: int = 1
 
     def __post_init__(self) -> None:
@@ -97,10 +97,15 @@ class VideoStageRequirement:
             or len(set(self.preferred_backends)) != len(self.preferred_backends)
         ):
             raise ValueError("invalid_video_stage_backend_preferences")
-        for name in ("estimated_working_memory_bytes", "cpu_thread_demand"):
-            value = getattr(self, name)
-            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
-                raise ValueError(f"invalid_video_stage_{name}")
+        if self.estimated_working_memory_bytes is not None and (
+            isinstance(self.estimated_working_memory_bytes, bool)
+            or not isinstance(self.estimated_working_memory_bytes, int)
+            or self.estimated_working_memory_bytes < 0
+        ):
+            raise ValueError("invalid_video_stage_estimated_working_memory_bytes")
+        value = self.cpu_thread_demand
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            raise ValueError("invalid_video_stage_cpu_thread_demand")
         if self.cpu_thread_demand < 1:
             raise ValueError("invalid_video_stage_cpu_demand")
 
@@ -110,7 +115,7 @@ class VideoStagePlan:
     stage: VideoPipelineStage
     backend: VideoComputeBackend | None
     cpu_threads: int
-    estimated_working_memory_bytes: int
+    estimated_working_memory_bytes: int | None
     reason_code: str
 
 
@@ -123,8 +128,10 @@ def plan_video_stages(
     """Plan each stage against qualified backends and conservative memory limits.
 
     CPU is not implicitly inserted into a stage's preferences. The caller must
-    declare CPU support for that stage. Accelerator qualification and memory
-    telemetry are mandatory; unknown capability never means available.
+    declare CPU support for that stage. A missing stage-memory estimate may use
+    the CPU route only because the scheduler separately enforces host headroom;
+    accelerator routes always require an explicit working-set estimate.
+    Unknown capability never means available.
     """
     if not isinstance(stages, tuple) or any(
         not isinstance(stage, VideoStageRequirement) for stage in stages
@@ -160,17 +167,24 @@ def plan_video_stages(
                     else "BACKEND_CAPABILITY_UNKNOWN"
                 )
                 continue
-            if requirement.estimated_working_memory_bytes > host_budget:
-                reason = "HOST_MEMORY_BUDGET_EXCEEDED"
-                continue
-            if capability.available_memory_bytes is not None and (
-                requirement.estimated_working_memory_bytes
-                > capability.available_memory_bytes
-            ):
-                reason = "BACKEND_MEMORY_BUDGET_EXCEEDED"
-                continue
+            estimate = requirement.estimated_working_memory_bytes
+            if estimate is None:
+                if backend is not VideoComputeBackend.CPU:
+                    reason = "STAGE_MEMORY_ESTIMATE_UNAVAILABLE"
+                    continue
+                reason = "CPU_SELECTED_WITH_SCHEDULER_MEMORY_GUARD"
+            else:
+                if estimate > host_budget:
+                    reason = "HOST_MEMORY_BUDGET_EXCEEDED"
+                    continue
+                if (
+                    capability.available_memory_bytes is not None
+                    and estimate > capability.available_memory_bytes
+                ):
+                    reason = "BACKEND_MEMORY_BUDGET_EXCEEDED"
+                    continue
+                reason = "QUALIFIED_BACKEND_SELECTED"
             selected = backend
-            reason = "QUALIFIED_BACKEND_SELECTED"
             break
         plans.append(
             VideoStagePlan(
