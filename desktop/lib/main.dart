@@ -2365,6 +2365,7 @@ class _AgentShellState extends State<AgentShell> {
     if (!mounted || confirmed != true) return;
 
     final conversationId = await _ensureActiveConversation();
+    if (!mounted) return;
     if (conversationId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Could not start this chat. Please try again.')),
@@ -2482,7 +2483,7 @@ class _AgentShellState extends State<AgentShell> {
             {
               'role': 'assistant',
               'content': message,
-              if (completedAssetId != null) 'video_asset_id': completedAssetId,
+              'video_asset_id': ?completedAssetId,
               'request_id': requestId,
             },
           ];
