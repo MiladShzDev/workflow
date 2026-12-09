@@ -4,7 +4,7 @@ Source scope: Added a schema-v1 generation profile and deterministic preset/aspe
 
 Relevant source commits (all on main): profile 417143e86c26eb3c4471c76a84d1360f8ddcc4ab; API 0b56ad345da91763aa79a9d1fda3a1e932c31d57; adapter fe51278ce2ccc38f28343e05c6a981c4e192889e; asset metadata 047bf4f58311ffb9b8f2150f9f4304d1b99ee2b2; Desktop service 30c5e198027a724f06d8cfa217ede831ba371494; preflight UI c0671d78b44f4c8c591107502bd63005cad50bc4; Chat dispatch 34af0da3b3dcecc613733df47efab251903b901f.
 
-Regression source added/updated: profile mapping and frame constraints; capability API and invalid version/frame/upscale requests; asset profile retention; custom negative prompt and null-byte rejection; preflight profile controls/confirm/cancel/barrier. Latest test commits: profile 7247d3c4da99479526f80d7cbdbe7bc59a9f3fea; API 5e9d99eea2c391d9135afd3b265cd1bffa306e70; asset 2c1c7f0613dde1a7b445e1f804ef5f9fc94844a6; adapter 6b62f1ae678f836d82ae713cbd58b983b5857b21; widget 52964a7615ef184725e64aebc20bee4cbdc63b5c.
+Regression source added/updated: profile mapping and frame constraints; capability API and invalid version/frame/upscale requests; asset profile retention; custom negative prompt and null-byte rejection; preflight profile controls/confirm/cancel/barrier. Latest test commits: profile c784a3625420c7ad32fe3f274784d26452960b12; API 5e9d99eea2c391d9135afd3b265cd1bffa306e70; asset 2c1c7f0613dde1a7b445e1f804ef5f9fc94844a6; adapter 6b62f1ae678f836d82ae713cbd58b983b5857b21; widget 52964a7615ef184725e64aebc20bee4cbdc63b5c.
 
 Developer-local commands required after pulling main (format is intentionally omitted per maintainer instruction):
 
