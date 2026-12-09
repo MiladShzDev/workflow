@@ -68,6 +68,7 @@ void main() {
     );
     await tester.tap(find.byKey(const ValueKey<String>('open-video-preflight')));
     await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
     return () => result!;
   }
 
