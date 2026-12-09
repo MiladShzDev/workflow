@@ -1,3 +1,7 @@
+## 2026-12-09 — CU-J.1 Ruff correction source update
+
+The Ruff findings from the developer's focused CU-J.1 run have been corrected on main. The focused pytest result of 46 passed predates these edits. Post-correction local pytest, Ruff, compileall and repository-root diff-check are pending; no new PASS is claimed. Fail-closed Computer Use consent, ownership and execution boundaries remain unchanged. See `docs/history/VALIDATION_LOG.md` and `docs/history/CHANGELOG.md`.
+
 ## 2026-12-09 — VG-02.5 cancellation regression validation update
 
 Developer-reported macOS results: Ruff PASS; focused stable-diffusion.cpp adapter unittest PASS (12 tests); targeted compileall PASS. Root diff-check remains pending because the base revision in the command was mistyped; see Validation Log for the exact corrected command and SHA. This validation is limited to adapter cancellation/process cleanup.
