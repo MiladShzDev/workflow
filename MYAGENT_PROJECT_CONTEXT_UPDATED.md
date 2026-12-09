@@ -1,3 +1,12 @@
+## 2026-12-09 — CU-J Computer Use Visual Grounding and Input Orchestration (ARCHITECTURE REGISTERED)
+
+ADR-139 and the normative CU-J amendment to `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md` register the next additive Computer Use expansion. The source comparison confirmed existing AX observation, ScreenCaptureKit one-shot capture, VisualEvidenceStore, evidence projection, target resolution, Operation approval/execution and native input foundations. The current production Provider proposal and Action catalogue remain restricted to launch/focus; candidate interaction descriptors are not production authorization. No logical multi-pointer scheduler or general native input action surface was found.
+
+**Task plan:** `docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md` — CU-J.0 through CU-J.8.
+
+**Status:** documentation/architecture registration committed; source implementation, local validation and live macOS/Provider acceptance are not started by this registration. No test PASS is claimed.
+
+---
 ## 2026-12-09 — VG-02.5 scheduler-integrated CPU stage placement (LOCAL VALIDATION PENDING)
 
 The stage planner is now connected to the live video-generation scheduler and adapter. The scheduler creates the plan after queue admission and thermal admission, using a second fresh host-memory sample immediately before planning; the adapter translates it into explicit stable-diffusion.cpp module assignments for `te`, `diffusion` and `vae`, with model parameter residency expressed separately. The current Runtime is CPU-targeted, so the generated assignments are CPU-only. Unknown CPU stage working-set estimates are accepted only under the scheduler's existing host-memory guard; accelerator plans require explicit qualification and a measured estimate. The install/startup probe now requires `--backend` and `--params-backend`. This is module-level placement in one serial CLI process, not independent stage scheduling. Metal remains unqualified, ANE unimplemented, and upscale unavailable. Local Ruff/unittest/compileall/diff-check are pending; no PASS is claimed. See the roadmap, protocol, ADR-143/144 and Validation Log.
