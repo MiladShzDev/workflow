@@ -1,3 +1,15 @@
+## 2026-12-09 — VG-02.5 scheduler-integrated stage planning and CPU module dispatch
+
+**Decision:** The Backend scheduler MUST create the typed stage plan only after queue admission and the current host-memory admission sample, then pass that plan to the exact adapter invocation. The current admitted CPU Runtime maps text encoding to `te`, latent initialization and denoising to `diffusion`, frame decode to `vae`, model parameter residency to `--params-backend`, and host video encoding to CPU. The fixed adapter emits explicit `--backend diffusion=cpu,te=cpu,vae=cpu` and `--params-backend diffusion=cpu,te=cpu,vae=cpu` assignments. The bounded install/startup CLI probe requires both options on the exact managed executable.
+
+**Safety and qualification:** Stage requirements without calibrated working-set estimates may select CPU only under the scheduler's host-memory reserve and in-flight memory/thermal guards. An accelerator requires an explicitly qualified runtime capability and a non-null stage working-set estimate. Metal remains unqualified; ANE remains unimplemented. Device enumeration is diagnostic only. `--params-backend` disables auto-fit in the pinned CLI, so the adapter does not pass `--auto-fit`.
+
+**Execution boundary:** The mapping is per-module placement within one serial stable-diffusion.cpp CLI process. It does not imply independent stage scheduling, parallel stages, or an active Metal/ANE route. Upscale remains unsupported. Local Ruff, focused Backend tests, compileall and diff-check are pending.
+
+Pinned CLI reference: https://github.com/leejet/stable-diffusion.cpp/blob/master-1202-825c96f/docs/guides/backend.md
+
+---
+
 ## 2026-12-09 — VG-02.5 configurable CPU thread budget
 
 **Decision:** The scheduler reads the physical CPU-core count from the fixed macOS `sysctl -n hw.physicalcpu` probe and computes the stable-diffusion.cpp soft thread limit as `max(1, physical_cores - reserved_cores)`. `MYAGENT_VIDEO_RESERVED_CPU_CORES` configures the number of cores to leave outside the inference thread budget (default `1`, accepted range `0..64`); restart the Backend after changing it. The exact managed CLI must advertise `--threads` in its bounded `--help` probe before installation/startup reconciliation can activate it. The adapter passes the resolved value as `--threads N`.
