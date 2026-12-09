@@ -1,6 +1,6 @@
 ## 2026-12-09 — VG-02.3 Backend typed contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-Video generation API now enforces strict request bounds and publishes typed capability, effective-profile, asset and generation response schemas. Runtime activation is reported from the managed Registry separately from the supported CPU target; device selection remains unverified. Cancellation awaits request-owned task cleanup. Focused API regressions were added. Developer-local validation remains pending; full E2E is deferred until all VG-02 work packages are implemented. See the video protocol, roadmap and Validation Log.
+Video generation API now enforces strict request bounds and publishes typed capability, effective-profile, asset and generation response schemas. Runtime activation is reported as active, inactive or unavailable from the managed Registry, separately from the supported CPU target; device selection remains unverified. Cancellation awaits request-owned task cleanup. Focused API regressions were added. Developer-local validation remains pending; full E2E is deferred until all VG-02 work packages are implemented. See the video protocol, roadmap and Validation Log.
 
 ---
 ## 2026-12-09 — VG-02.2 AVI output metadata verification (LOCAL VALIDATION PENDING)
