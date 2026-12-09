@@ -80,7 +80,7 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_returns_generated_avi_with_measured_stream_metadata(self):
         cli = self._cli(
-            "assert sys.argv[1:3] == ['-M', 'vid_gen']\n"
+            "assert sys.argv[sys.argv.index('-M') + 1] == 'vid_gen'\n"
             "assert '-n' in sys.argv and 'gray overall' in sys.argv[sys.argv.index('-n') + 1]\n"
             "assert sys.argv[sys.argv.index('--auto-fit') + 1] == 'on'\n"
             "assert sys.argv[sys.argv.index('--threads') + 1] == '1'\n"

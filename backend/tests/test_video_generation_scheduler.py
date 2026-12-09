@@ -258,7 +258,7 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
         started = asyncio.Event()
         release = asyncio.Event()
 
-        async def operation(_, __):
+        async def operation(_, __, ___):
             started.set()
             await release.wait()
 
