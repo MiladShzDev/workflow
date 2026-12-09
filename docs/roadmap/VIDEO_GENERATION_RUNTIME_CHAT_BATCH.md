@@ -473,6 +473,16 @@ Optimize local generation for throughput while keeping resource use, memory pres
 - Define detail levels as bounded, model-aware presets over steps and other supported parameters; do not imply that a subjective detail slider directly guarantees perceptual quality.
 - Persist the effective settings and actual output metadata with the request-owned video asset.
 
+**VG-02.2 implementation record (2026-12-09; SOURCE COMMITTED, LOCAL VALIDATION PENDING)**
+
+- Added versioned generation-profile schema v1 and deterministic resolution/aspect-ratio mapping. Preset target dimensions are reported separately from 32-pixel-aligned native dimensions; actual native/final dimensions are persisted with the generated request-owned AVI asset.
+- The preflight dialog now edits resolution, aspect ratio, exact frame-count duration, FPS, detail preset, CFG, seed and optional negative prompt. Detail maps to bounded steps: Draft 12, Standard 20, High 30; this is a parameter preset, not a perceptual-quality guarantee.
+- Duration is transmitted as an exact integer frame count, not a rounded floating-point duration. Backend computes duration as frame_count/FPS and enforces FPS 1–24, frames 5–121, and (frames−1)%4==0.
+- Capability negotiation is exposed at GET /api/v1/video-generation/capabilities. The current adapter is native-only: 144p is disabled because it needs an unimplemented downscale; 2K/4K and aspect-ratio combinations outside native 256–1280 aligned dimensions are rejected rather than silently resized/upscaled. 1080p is enabled only for aspect ratios whose aligned dimensions fit the current native bounds.
+- Effective profile metadata is attached to the transient video asset. Custom negative prompt is bounded to 1000 characters; the adapter retains its model-default negative prompt when the user leaves it blank.
+- Scope remains Wan T2V / AVI / stable-diffusion.cpp only. This does not qualify Metal/GPU execution, add an upscaler, prove model quality, or complete VG-02.3–VG-02.7.
+- Focused Backend and Flutter regression tests were added. Developer-local validation, macOS Debug UI acceptance and git diff --check are pending. Formatting is not required for this slice per maintainer instruction.
+
 ### VG-02.3 — Backend contract, capability and validation
 - Extend the typed Chat/Backend request and response schemas with the versioned generation profile and effective-output metadata.
 - Validate every numeric option server-side and enforce exact model/Runtime capability bounds; Desktop values are untrusted.
