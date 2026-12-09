@@ -6061,3 +6061,9 @@ The developer reran the focused Backend checks after the previous source update:
 - The latest developer Ruff diagnostic showed no import reordering; its suggested diff removes one excess blank line between the final import and `_ENGLISH_LAUNCH`.
 - Removed that extra blank line in `backend/agent/computer_use/application_intent.py`, commit `22d818377cd8a71368417103be9162660eeede57`.
 - Awaiting developer-local Ruff rerun; no lint PASS is claimed.
+
+
+## 2026-12-09 — VG-02.5 typed stage planner foundation (LOCAL VALIDATION PENDING)
+
+A pure typed video stage planner is now committed at `backend/agent/inference/video_resource_planner.py`. It models CPU/Metal/ANE capability, explicit qualification, per-stage working-memory estimates, host RAM reserve and backend memory budget. Unknown/unqualified accelerators fail closed, and CPU fallback is only considered when declared by the stage. Focused regression tests are added. This is not live stage dispatch: the current Wan adapter remains monolithic and CPU-targeted; stage instrumentation, measured memory estimates, trusted accelerator Runtime/model qualification and local validation remain open.
+
