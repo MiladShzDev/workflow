@@ -1,4 +1,4 @@
-## 2026-12-09 — VG-02.5 source implementation checkpoint (LOCAL VALIDATION PENDING)
+## 2026-12-09 — VG-02.5 partial source implementation checkpoint (LOCAL VALIDATION PENDING; PLACEMENT OPEN)
 
 VG-02.5 now has a source implementation on main: request-scoped Balanced/Performance/Quiet profiles; a single-process Backend scheduler with bounded queue, duplicate-request rejection, memory headroom checks, queue/generation deadlines and cancellation cleanup; a bounded macOS thermal-throttle probe with sustained-signal recheck; Quiet child-process priority reduction; and Chat preflight/API propagation. Current execution remains one CPU-only stable-diffusion.cpp process at a time. No Metal/ANE, parallel GPU scheduling, continuous memory monitor, configurable CPU-core reservation or hardware benchmark is claimed. Developer-local Backend/Flutter validation remains pending. Details: docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md, docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md, ADR-124, ADR-144 and docs/history/VALIDATION_LOG.md.
 
