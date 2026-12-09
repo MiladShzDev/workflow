@@ -40,12 +40,6 @@ from agent.inference.video_generation_profile import (
     VideoGenerationProfileError,
     resolve_video_generation_profile,
 )
-from agent.inference.video_resource_planner import (
-    VideoComputeBackend,
-    VideoPipelineStage,
-    VideoStagePlan,
-    VideoStageRequirement,
-)
 from agent.inference.video_generation_providers import (
     COMPONENT_DIRECTORY,
     RUNTIME_ID,
@@ -58,8 +52,14 @@ from agent.inference.video_generation_scheduler import (
     VideoGenerationAdmissionError,
     VideoGenerationScheduler,
     VideoResourceProfile,
+    required_free_memory,
 )
-from api.local_client_auth import require_local_desktop_client
+from agent.inference.video_resource_planner import (
+    VideoComputeBackend,
+    VideoPipelineStage,
+    VideoStagePlan,
+    VideoStageRequirement,
+)
 
 logger = logging.getLogger(__name__)
 
