@@ -11,7 +11,10 @@ from agent.inference.stable_diffusion_cpp_video_adapter import (
 )
 
 
-def _avi(width: int = 480, height: int = 832, fps: int = 16, frames: int = 33) -> bytes:
+def _avi(
+    width: int = 480, height: int = 832, fps: int = 16,
+    frames: int = 33, movi_frames: int | None = None,
+) -> bytes:
     def chunk(tag: bytes, payload: bytes) -> bytes:
         padding = b"\x00" if len(payload) & 1 else b""
         return tag + struct.pack("<I", len(payload)) + payload + padding
@@ -32,7 +35,9 @@ def _avi(width: int = 480, height: int = 832, fps: int = 16, frames: int = 33) -
         chunk(b"avih", main_header),
         list_chunk(b"strl", chunk(b"strh", stream_header)),
     )
-    body = b"AVI " + headers + list_chunk(b"movi")
+    frame_count = frames if movi_frames is None else movi_frames
+    frame_chunks = tuple(chunk(b"00dc", b"\\x00") for _ in range(frame_count))
+    body = b"AVI " + headers + list_chunk(b"movi", *frame_chunks)
     return b"RIFF" + struct.pack("<I", len(body)) + body
 
 
@@ -93,6 +98,14 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
         cli = self._cli(
             "open(sys.argv[sys.argv.index('-o') + 1], 'wb').write("
             + repr(_avi(width=640))
+            + ")"
+        )
+        await self._assert_fails("RESPONSE_INVALID", cli)
+
+    async def test_rejects_avi_with_missing_video_frame_chunks(self):
+        cli = self._cli(
+            "open(sys.argv[sys.argv.index('-o') + 1], 'wb').write("
+            + repr(_avi(movi_frames=32))
             + ")"
         )
         await self._assert_fails("RESPONSE_INVALID", cli)
