@@ -37,7 +37,7 @@ def inspect_avi_video(data: bytes) -> dict[str, int]:
         raise AviVideoInspectionError("avi_riff_header_invalid")
     riff_size = struct.unpack_from("<I", data, 4)[0]
     riff_end = 8 + riff_size
-    if riff_size < 4 or riff_end > len(data) or data[8:12] != b"AVI ":
+    if riff_size < 4 or riff_end != len(data) or data[8:12] != b"AVI ":
         raise AviVideoInspectionError("avi_riff_bounds_invalid")
 
     main_headers: list[tuple[int, int, int, int]] = []
@@ -73,7 +73,9 @@ def inspect_avi_video(data: bytes) -> dict[str, int]:
                     scale, rate, length = values[6], values[7], values[9]
                     if scale <= 0 or rate <= 0 or length <= 0:
                         raise AviVideoInspectionError("avi_video_timing_invalid")
-                    video_streams.append((scale, rate, length, values[15] - values[13], values[16] - values[14]))
+                    stream_width = values[15] - values[13]
+                    stream_height = values[16] - values[14]
+                    video_streams.append((scale, rate, length, stream_width, stream_height))
 
     walk(12, riff_end)
     if len(main_headers) != 1 or len(video_streams) != 1:
@@ -85,6 +87,7 @@ def inspect_avi_video(data: bytes) -> dict[str, int]:
         or total_frames != stream_frames
         or video_frame_chunks != stream_frames
         or abs(microseconds_per_frame - round(1_000_000 * scale / rate)) > 1
+        or stream_width < 0 or stream_height < 0
         or (stream_width > 0 and stream_width != width)
         or (stream_height > 0 and stream_height != height)
         or microseconds_per_frame <= 0
