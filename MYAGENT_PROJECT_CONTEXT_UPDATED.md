@@ -6130,3 +6130,8 @@ The developer reported a local macOS/Python 3.14 run with 58 focused pytest test
 ## 2026-12-09 — CU-J.0 final local validation follow-up
 
 The developer reran the focused macOS pytest selection after pulling `896deb03fbf6cb15d321f563c78df3c98f9db2bf`: **58 tests passed**. Targeted compileall and repository-root git diff-check completed without diagnostics. Ruff found one final I001 import-order issue in `backend/agent/computer_use/operation_models.py`, corrected on main in `c65f347d87b8e2e10b8a61d2b5d9777d29872951`. The reported pytest/compile/diff evidence predates this formatting-only correction; final Ruff rerun is pending. Do not mark the complete CU-J.0 local validation gate closed until Ruff passes on the corrected HEAD.
+
+
+## 2026-12-09 — CU-J.0 local validation CLOSED
+
+The developer confirmed final targeted Ruff **All checks passed** after pulling `46e84475bf387d227acda7b2459f6c2e98ca87f9`. The associated focused pytest run passed **58 tests**, and targeted compileall plus repository-root diff-check completed without diagnostics. The final source adjustment was import-order-only. CU-J.0 focused local validation is closed; live macOS/TCC/ScreenCaptureKit/Provider acceptance remains a later gate. CU-J.1 is unblocked.
