@@ -2107,3 +2107,6 @@ The per-Operation observation API now consumes the VisualEvidenceStore's atomic 
 
 
 **CU-J.1 store-boundary hardening:** `VisualEvidenceStore.put` also requires the exact matching unexpired capture-attempt claim and atomically marks its single upload as started under the store lock. This prevents direct unclaimed image insertion and concurrent duplicate upload attempts. The regression suite covers rejection when no claim exists. Source commit: `1791e54d8fbef47e6e0da638a32a4fa69c73f216`; regression commits: `e0f4dc22d279fe0eddf1ef8fd9f7602fff00e4eb`, `0b97fc33b350ac260ae19f93ffcb945b7d8b9b51`. Local validation remains pending.
+
+
+**CU-J.1 consent binding:** before consuming a capture attempt, the Backend observation route MUST validate the complete consent record against the current Operation: schema version 1, authenticated Desktop decision source, exact Operation/Request/Conversation identities, exact approved proposal digest, exact single application target, one-shot capture mode, exactly one frame and a strict integer retention of 1–30 seconds. Boolean values MUST NOT pass integer fields. Any mismatch fails closed before claim consumption or image storage.
