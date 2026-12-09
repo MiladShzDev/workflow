@@ -2130,7 +2130,8 @@ Fresh local AX evidence:
     int profileVersion = 1, String resolutionPreset = '480p',
     String aspectRatio = '9:16', int durationFrames = 33,
     int fps = 16, String detailPreset = 'standard', double cfgScale = 6.0,
-    int seed = 42, String negativePrompt = '', http.Client? client,
+    int seed = 42, String negativePrompt = '',
+    String resourceProfile = 'balanced', http.Client? client,
   }) async {
     if (providerId.trim().isEmpty || modelId.trim().isEmpty || prompt.trim().isEmpty ||
         requestId.trim().isEmpty || conversationId.trim().isEmpty) {
@@ -2154,6 +2155,7 @@ Fresh local AX evidence:
           'cfg_scale': cfgScale,
           'seed': seed,
           'negative_prompt': negativePrompt,
+          'resource_profile': resourceProfile,
         }),
       ).timeout(const Duration(hours: 6, minutes: 5));
       final decoded = jsonDecode(response.body);
