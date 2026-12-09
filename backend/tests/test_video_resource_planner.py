@@ -162,6 +162,20 @@ class VideoResourcePlannerTests(unittest.TestCase):
             "CPU_SELECTED_WITH_SCHEDULER_MEMORY_GUARD",
         )
 
+    def test_unknown_cpu_stage_estimate_requires_host_reserve(self):
+        stage = VideoStageRequirement(
+            VideoPipelineStage.DENOISING,
+            (VideoComputeBackend.CPU,),
+            None,
+        )
+        plan = plan_video_stages(
+            (stage,),
+            self.resources,
+            ram_reserve_bytes=self.resources.available_ram_bytes + 1,
+        )
+        self.assertIsNone(plan[0].backend)
+        self.assertEqual(plan[0].reason_code, "HOST_MEMORY_RESERVE_NOT_MET")
+
     def test_unknown_stage_memory_estimate_never_qualifies_accelerator(self):
         resources = VideoResourceSnapshot(
             total_ram_bytes=self.resources.total_ram_bytes,
