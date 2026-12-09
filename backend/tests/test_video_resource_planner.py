@@ -21,8 +21,12 @@ class VideoResourcePlannerTests(unittest.TestCase):
             cpu_thread_budget=7,
             capabilities=(
                 VideoBackendCapability(VideoComputeBackend.CPU, True, "CPU_READY"),
-                VideoBackendCapability(VideoComputeBackend.METAL, False, "METAL_RUNTIME_UNQUALIFIED"),
-                VideoBackendCapability(VideoComputeBackend.ANE, False, "ANE_NOT_IMPLEMENTED"),
+                VideoBackendCapability(
+                    VideoComputeBackend.METAL, False, "METAL_RUNTIME_UNQUALIFIED"
+                ),
+                VideoBackendCapability(
+                    VideoComputeBackend.ANE, False, "ANE_NOT_IMPLEMENTED"
+                ),
             ),
         )
 
@@ -42,7 +46,9 @@ class VideoResourcePlannerTests(unittest.TestCase):
             ),
         )
         plans = plan_video_stages(stages, self.resources, ram_reserve_bytes=2 * 1024**3)
-        self.assertEqual([item.backend for item in plans], [VideoComputeBackend.CPU] * 2)
+        self.assertEqual(
+            [item.backend for item in plans], [VideoComputeBackend.CPU] * 2
+        )
         self.assertEqual([item.cpu_threads for item in plans], [7, 3])
         self.assertEqual(plans[0].reason_code, "QUALIFIED_BACKEND_SELECTED")
 
@@ -76,7 +82,9 @@ class VideoResourcePlannerTests(unittest.TestCase):
             9 * 1024**3,
             4,
         )
-        plan = plan_video_stages((stage,), self.resources, ram_reserve_bytes=2 * 1024**3)[0]
+        plan = plan_video_stages(
+            (stage,), self.resources, ram_reserve_bytes=2 * 1024**3
+        )[0]
         self.assertIsNone(plan.backend)
         self.assertEqual(plan.reason_code, "HOST_MEMORY_BUDGET_EXCEEDED")
 
