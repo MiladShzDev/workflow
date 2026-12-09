@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 focused local validation checkpoint
+
+Developer-local Backend validation passed: targeted Ruff, **62 focused unittests**, and targeted compileall. Desktop preflight widget tests passed **6/6**. Targeted Flutter analyze reported **97 info-level diagnostics** (no warning/error diagnostics shown); six are deprecated dropdown `value` usages in the preflight dialog. Repository diff-check completed without diagnostics. Dart format, macOS Debug integration, real model inference and remaining resource-placement work are still open. See `docs/history/VALIDATION_LOG.md` and the VG-02.5 roadmap section.
+
 ## 2026-12-09 — VG-02.5 validation correction status
 
 Developer-local validation at 15eb730cf found two Ruff findings and two failing thermal telemetry tests (62 tests total). Source corrections are committed on main: a82e748c, fb99a2a8, 14a4dc0a and 83b95ac7. Local rerun remains pending; do not treat VG-02.5 as validated or accepted. See docs/history/VALIDATION_LOG.md.
