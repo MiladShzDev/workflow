@@ -1,3 +1,9 @@
+## 2026-12-09 — VG-02.5 adapter-side CPU-only enforcement (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The stable-diffusion.cpp video adapter now rejects caller-supplied Metal and ANE plans independently of the scheduler. The active managed executable remains CPU-only; plan data alone is not trusted Runtime qualification. Regression coverage targets both model parameter residency and denoising placement. This closes a fail-open adapter boundary without enabling accelerator execution. Local Ruff, focused Backend unittests, compileall and root diff-check are pending. A future Metal route still requires a trusted Metal Runtime/build/model qualification contract and model-backed execution evidence.
+
+---
+
 ## 2026-12-09 — VG-02.5 scheduler-integrated CPU stage placement (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The typed stage planner is now connected to the live video request path. After queue admission and thermal admission, the scheduler takes a second fresh host-memory sample immediately before building the canonical plan for model load, text encoding, latent initialization, denoising, frame decode and video encoding, then passes that plan to the adapter. The current admitted Runtime qualifies CPU only. Stage-to-CLI mapping is: model-load residency -> `--params-backend`; text encoding -> `te`; latent initialization and denoising -> `diffusion`; frame decode -> `vae`; host video encoding remains CPU. The adapter now emits explicit module assignments `--backend diffusion=cpu,te=cpu,vae=cpu` and `--params-backend diffusion=cpu,te=cpu,vae=cpu`.
