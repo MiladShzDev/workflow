@@ -11,6 +11,7 @@ import 'screens/project_overview.dart';
 import 'screens/settings_hub_screen.dart';
 import 'widgets/conversation_timeline.dart';
 import 'widgets/chat_model_selection.dart';
+import 'widgets/video_generation_preflight_dialog.dart';
 import 'design_system/myagent_components.dart';
 import 'design_system/myagent_theme.dart';
 import 'design_system/myagent_tokens.dart';
@@ -2350,6 +2351,19 @@ class _AgentShellState extends State<AgentShell> {
       );
       return;
     }
+    final modelLabel = (selected['display_name']?.toString().trim().isNotEmpty ?? false)
+        ? selected['display_name'].toString().trim()
+        : selected['model_id']?.toString() ?? 'Wan video model';
+    final confirmed = await showDialog<bool>(
+      context: context,
+      barrierDismissible: true,
+      builder: (dialogContext) => VideoGenerationPreflightDialog(
+        modelLabel: modelLabel,
+        prompt: prompt,
+      ),
+    );
+    if (!mounted || confirmed != true) return;
+
     final conversationId = await _ensureActiveConversation();
     if (conversationId == null) {
       ScaffoldMessenger.of(context).showSnackBar(
