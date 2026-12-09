@@ -5079,3 +5079,16 @@ Post-fix local Flutter test/analyzer rerun is pending. This record is not a PASS
 **Working-tree note:** at the time the SHA was captured, the developer reported numerous modified/untracked runtime data, request, artifact, session and model-related paths. These were not included in the tested commit and were not cleaned, staged or modified as part of this validation record.
 
 **Scope and remaining gates:** Backend focused validation is PASS for the exact commit above. This does not constitute full VG-02.5 acceptance. Configurable CPU-core reservation and per-stage CPU/GPU placement remain open; Desktop/macOS Debug integration, real Wan/model-backed generation, output-quality inspection, and M-series thermal/resource benchmarking remain unverified. Keep VG-02.5 PARTIAL until the roadmap acceptance criteria are met.
+
+
+## 2026-12-09 — VG-02.5 stage planner source checkpoint (LOCAL VALIDATION PENDING)
+
+Added typed stage/backend/resource planning source and five focused regression tests in `backend/tests/test_video_resource_planner.py`. No local test output has been supplied for this commit. Required developer validation from `backend/`:
+
+- `ruff check agent/inference/video_resource_planner.py tests/test_video_resource_planner.py`
+- `python -m unittest tests.test_video_resource_planner`
+- `python -m compileall -q agent/inference/video_resource_planner.py tests/test_video_resource_planner.py`
+- repository-root `git diff --check <previous-tested-sha>..HEAD`
+
+This checkpoint is source-only. It does not validate live adapter stage dispatch, Metal/ANE execution, real model inference or full VG-02.5 acceptance.
+
