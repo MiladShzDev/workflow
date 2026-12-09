@@ -11,7 +11,6 @@ import re
 import threading
 from collections.abc import Iterable
 
-
 _ENGLISH_LAUNCH = re.compile(
     r"(?:please\s+)?(?:open|launch|start)\s+(?:the\s+)?(.+?)"
     r"(?:\s+(?:app|application))?[.!?؟]*",
