@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 planner lint and Markdown whitespace corrections
+
+Combined the planner regression test's nested context managers to satisfy Ruff SIM117. Replaced CU-J metadata hard-break trailing spaces with explicit Markdown hard-break escapes in the ADR, Session Contract and roadmap. Source/documentation corrections are committed on main; developer-local rerun is pending. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-09 — VG-02.5 immutable stage-plan boundary validation
 
 - Added construction-time validation to the immutable VideoStagePlan value so invalid backend/stage identity, memory estimates, CPU thread counts and reason codes are rejected at the boundary.
