@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.4 video compute-backend qualification boundary
+
+The video capability API now uses a typed compute-backend response. It reports Metal host support separately from the active managed CPU Runtime, explicitly keeps Metal disabled until a trusted Metal-enabled Runtime and real Wan Metal smoke are admitted, and reports ANE as not implemented until a model-specific Core ML video adapter/artifact and measured execution evidence exist. Regression tests cover positive and unknown Metal host probes. No accelerator activation or automatic fallback is claimed; local validation is pending.
+
 ## 2026-12-09 — VG-02.3 focused Backend validation PASS
 
 Developer-reported local validation on `c0bb7076f5567ca0553b688799ecdce4c53baf75`: targeted Ruff passed (`All checks passed!`); the focused API/profile/adapter/asset-manager unittest selection passed **41 tests** in 4.962s; targeted compileall completed without diagnostics; and repository-root `git diff --check 2760d58ca577dc6b35fe01c023d1e385d8d8a7bd..HEAD` completed without diagnostics. The suite printed `Wan video generation exceeded its 1s deadline` while still ending `OK`; this is not evidence of real model inference. VG-02.3 focused validation is PASS; full VG-02 E2E and real Wan/device qualification remain deferred until all VG-02 work packages are implemented.
