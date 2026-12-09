@@ -1,3 +1,21 @@
+## 2026-12-09 — VG-02.5 resource-aware video scheduling and Chat profiles (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+- Added Backend resource profiles Balanced, Performance and Quiet, exposed their policy through the video capability response, and persisted the selected profile with the effective generation profile and transient video asset.
+- Added one application-scoped scheduler: one active generation, bounded waiters, duplicate active/queued request rejection, queue deadlines, memory headroom checks, profile-specific generation deadlines and cancellation cleanup.
+- Added a bounded macOS thermal-throttle probe. Only explicit CPU/Scheduler limits are constrained; a second sample after three seconds is required before deferring a new request. Unknown telemetry remains unknown.
+- Quiet starts the fixed CLI at lower OS scheduling priority using /usr/bin/nice -n 10. All profiles retain one active process; Performance does not enable GPU/Metal.
+- Chat preflight and NativeInferenceService now pass the selected resource profile to Backend.
+- Known limits: no continuous memory monitoring during active generation, configurable CPU-core reservation, per-stage CPU/GPU placement, Metal/ANE activation or real hardware benchmark is included.
+- Source and regression commits are recorded in docs/roadmap/VIDEO_GENERATION_RUNTIME_CHAT_BATCH.md and docs/history/VALIDATION_LOG.md. Local Backend/Flutter validation is pending; no PASS is claimed.
+
+---
+
+## 2026-12-09 — VG-02.4 focused local validation PASS
+
+Developer-reported local validation after commit 7f67dad7ecba5f2018f56dbecbeec033cd50cd7c: Ruff reported “All checks passed”; 44 focused Backend unittests completed with OK; compileall and repository-root git diff --check completed without diagnostics. The non-failing Wan one-second deadline diagnostic appeared within the passing unittest run and is not evidence of live model inference. This accepts the VG-02.4 focused static/API regression slice only; Metal/ANE activation, real Wan generation and full VG-02 E2E remain open.
+
+---
+
 ## 2026-12-09 — VG-02.4 video compute-backend qualification boundary (PARTIAL)
 
 The video capability API now uses a typed compute-backend response as a partial VG-02.4 source slice. It reports Metal host support separately from the active managed CPU Runtime, explicitly keeps Metal disabled until a trusted Metal-enabled Runtime and real Wan Metal smoke are admitted, and reports ANE as not implemented until a model-specific Core ML video adapter/artifact and measured execution evidence exist. Regression tests cover positive, negative and unknown Metal host probes. No accelerator activation or automatic fallback is claimed; local validation is pending. Source commits: API `220a2c95da4288a651dd3f7db26f04191bb8da91`, `a32e2b2e7993672773c1b26978320c472181df2d`, `8f300764b1d141d8c32975d347a5146b4a216a2e`; tests `15266d284a068840fc221f5fccca2e9ae8086d05`, `d0f479d69adcfef97fbfa06905f2180731ea34f6`, `2a89484126fd475ebd4233ccd5764d6e96b11075`.
