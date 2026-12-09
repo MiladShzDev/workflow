@@ -4819,3 +4819,8 @@ Developer reran the focused macOS Flutter checks after commits `038809565f8fb1f5
 - Targeted `flutter analyze` over `lib/main.dart`, the preflight dialog and its widget test: **No issues found**.
 
 This closes the focused widget-test and targeted analyzer gates based on developer-provided output. Dart format validation and macOS Debug visual/integration acceptance (confirm/cancel behavior in the running app and unchanged ordinary text/image routes) have not been reported; VG-02.1 remains source implemented with those acceptance checks pending.
+
+### 2026-12-09 — Final Ruff import-order correction
+- The remaining `I001` finding in `backend/agent/computer_use/application_intent.py` was corrected by matching Ruff's required import grouping.
+- This is a formatting-only change; no runtime behavior changed.
+- Local Ruff rerun is pending; no new lint PASS is claimed.
