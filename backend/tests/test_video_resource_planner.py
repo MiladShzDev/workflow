@@ -98,6 +98,42 @@ class VideoResourcePlannerTests(unittest.TestCase):
         self.assertIsNone(plan.backend)
         self.assertEqual(plan.reason_code, "ANE_NOT_IMPLEMENTED")
 
+    def test_rejects_empty_stage_plan(self):
+        with self.assertRaisesRegex(ValueError, "empty_video_stage_requirements"):
+            plan_video_stages((), self.resources, ram_reserve_bytes=0)
+
+    def test_rejects_duplicate_pipeline_stage(self):
+        stage = VideoStageRequirement(
+            VideoPipelineStage.DENOISING,
+            (VideoComputeBackend.CPU,),
+            1,
+        )
+        with self.assertRaisesRegex(ValueError, "duplicate_video_pipeline_stage"):
+            plan_video_stages((stage, stage), self.resources, ram_reserve_bytes=0)
+
+    def test_rejects_noncanonical_stage_order(self):
+        later = VideoStageRequirement(
+            VideoPipelineStage.VIDEO_ENCODING,
+            (VideoComputeBackend.CPU,),
+            1,
+        )
+        earlier = VideoStageRequirement(
+            VideoPipelineStage.DENOISING,
+            (VideoComputeBackend.CPU,),
+            1,
+        )
+        with self.assertRaisesRegex(ValueError, "video_pipeline_stage_order_invalid"):
+            plan_video_stages((later, earlier), self.resources, ram_reserve_bytes=0)
+
+    def test_rejects_invalid_resource_snapshot_type(self):
+        stage = VideoStageRequirement(
+            VideoPipelineStage.DENOISING,
+            (VideoComputeBackend.CPU,),
+            1,
+        )
+        with self.assertRaisesRegex(TypeError, "invalid_video_resource_snapshot"):
+            plan_video_stages((stage,), object(), ram_reserve_bytes=0)
+
     def test_rejects_duplicate_backend_capability(self):
         with self.assertRaises(ValueError):
             VideoResourceSnapshot(
