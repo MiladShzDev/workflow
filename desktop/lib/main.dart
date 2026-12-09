@@ -2354,7 +2354,7 @@ class _AgentShellState extends State<AgentShell> {
     final modelLabel = (selected['display_name']?.toString().trim().isNotEmpty ?? false)
         ? selected['display_name'].toString().trim()
         : selected['model_id']?.toString() ?? 'Wan video model';
-    final confirmed = await showDialog<bool>(
+    final configuration = await showDialog<Map<String, dynamic>>(
       context: context,
       barrierDismissible: true,
       builder: (dialogContext) => VideoGenerationPreflightDialog(
@@ -2362,7 +2362,7 @@ class _AgentShellState extends State<AgentShell> {
         prompt: prompt,
       ),
     );
-    if (!mounted || confirmed != true) return;
+    if (!mounted || configuration == null) return;
 
     final conversationId = await _ensureActiveConversation();
     if (!mounted) return;
@@ -2421,6 +2421,15 @@ class _AgentShellState extends State<AgentShell> {
         prompt: prompt,
         requestId: requestId,
         conversationId: conversationId,
+        profileVersion: configuration['profile_version'] as int,
+        resolutionPreset: configuration['resolution_preset'] as String,
+        aspectRatio: configuration['aspect_ratio'] as String,
+        durationSeconds: configuration['duration_seconds'] as double,
+        fps: configuration['fps'] as int,
+        detailPreset: configuration['detail_preset'] as String,
+        cfgScale: configuration['cfg_scale'] as double,
+        seed: configuration['seed'] as int,
+        negativePrompt: configuration['negative_prompt'] as String,
         client: videoClient,
       );
       if (!mounted || activeRequestId != requestId) return;
