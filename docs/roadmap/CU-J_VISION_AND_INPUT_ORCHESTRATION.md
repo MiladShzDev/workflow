@@ -1,3 +1,11 @@
+## 2026-12-10 — CU-J.2 UTF-8 byte-budget enforcement (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+**Gap closed:** the Desktop local OCR prompt adapter previously compared Dart `String.length` to the 32 KiB text limit. Since Dart counts UTF-16 code units, multibyte text could exceed the Backend byte budget. The adapter now measures `utf8.encode(text).length`; the 100 KiB combined prompt limit is likewise measured in UTF-8 bytes. Added a regression using four-byte Unicode scalars: 8,193 scalars are rejected, while 8,192 scalars (exactly 32 KiB) are accepted.
+
+This is a bounded input-accounting correction only. It does not change OCR consent, evidence ownership, ProcessManager use, prompt trust labels, AX locator authority, Operation approval or Action execution.
+
+Commits: implementation `557dc9de8fa61e352293808960283990dfb6edc2`; regression `76ca5b392ff09cdd45259b05b672e7b6dec58fbf`. Local validation pending; formatting is excluded from acceptance by developer preference. macOS runtime smoke and end-to-end integration remain open.
+
 **Developer validation feedback / correction:** the first reported local run found a sensitive-label redaction regression; the label regex was narrowed and its focused tests/import ordering corrected in commits `576165d326fc5c5cfcd9e79c92074aa771dcf221`, `66d3fc51ee9ee6886a83cd8662c1e4bebda7c38f`, `6f947481c149bf292bb88ae62e297d7626a4d76f`, `482c5464d76e63daedb467174bda1ac27c931a91`, `74a8b9101553fe122a373450ee87b51e46752659`. Latest developer-reported Desktop validation on the OCR prompt-hardening revision passed 137 focused native inference tests, 50 Operation/timeline tests and all 869 Flutter tests; analyzer reported 176 info-only issues with no warning/error. The format check still reports three files as changed (it used `--output=none` and did not apply formatting). Focused Backend validation is separately recorded below. macOS SDK/runtime OCR smoke and end-to-end Desktop/Backend integration acceptance remain pending.
 
 # CU-J — Computer Use Visual Grounding and Input Orchestration
