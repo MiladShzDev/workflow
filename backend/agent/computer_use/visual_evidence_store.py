@@ -319,6 +319,64 @@ class VisualEvidenceStore:
                 return None
             return bytes(entry["image"])
 
+    def claim_local_ocr_attempt(
+        self,
+        reference: str,
+        *,
+        operation_id: str,
+        approval_id: str,
+        request_id: str,
+        conversation_id: str,
+        operation_digest: str,
+        application_id: str,
+    ) -> bool:
+        """Atomically consume the single OCR attempt for exact owned evidence.
+
+        The claim lives on the canonical evidence entry, so it inherits the
+        evidence TTL and request/operation cleanup. Failed OCR attempts remain
+        consumed; retries must not repeatedly spawn the local Vision process.
+        """
+        identities = (
+            operation_id,
+            approval_id,
+            request_id,
+            conversation_id,
+            application_id,
+        )
+        if (
+            not isinstance(reference, str)
+            or not reference
+            or len(reference) > 128
+            or any(
+                not isinstance(value, str) or not value.strip() or len(value) > 256
+                for value in identities
+            )
+            or not isinstance(operation_digest, str)
+            or len(operation_digest) != 64
+            or any(char not in "0123456789abcdef" for char in operation_digest)
+        ):
+            return False
+
+        with self._lock:
+            self._purge_expired(self._now())
+            entry = self._entries.get(reference)
+            if entry is None or any(
+                entry.get(key) != value
+                for key, value in {
+                    "operation_id": operation_id,
+                    "approval_id": approval_id,
+                    "request_id": request_id,
+                    "conversation_id": conversation_id,
+                    "operation_digest": operation_digest,
+                    "application_id": application_id,
+                }.items()
+            ):
+                return False
+            if entry.get("local_ocr_attempted") is True:
+                return False
+            entry["local_ocr_attempted"] = True
+            return True
+
     def clear_request(self, request_id: str) -> int:
         with self._lock:
             refs = [ref for ref, item in self._entries.items() if item["request_id"] == request_id]
