@@ -6492,3 +6492,7 @@ Developer-reported macOS results on pulled revision `29c85d3e079ee961693044de6e7
 ## 2026-12-10 — VG-02.8 Backend validation correction checkpoint (SOURCE CORRECTED; LOCAL RERUN PENDING)
 
 The first developer-local Backend run installed the pinned imageio-ffmpeg 0.8.1 dependency successfully, then reported 63 passing tests, one H.264 transcoder smoke error, one Wan progress assertion failure, and four Ruff findings. The H.264 probe parser now accepts FFmpeg's High 4:2:0 profile annotation while still enforcing 8-bit yuv420p; binary hashing now runs off the asyncio event loop; progress percentage rounding uses deterministic half-up integer arithmetic; and the Ruff import-order/context findings were corrected. These are source corrections only. Focused Backend tests, Ruff, compileall, repository diff-check, Flutter tests/analyzer, and the macOS packaged-runtime gate must be rerun/accepted before closure. See the VG-02.8 entry in docs/history/VALIDATION_LOG.md.
+
+## 2026-12-10 — VG-02 Desktop video progress semantics test failure
+
+The developer-local conversation timeline widget test failed because its semantics-label finder was run without enabling the semantics owner. Production already exposes a `Semantics` label for the video progress frame; adding `tester.ensureSemantics()` in the test is the likely test-only correction, pending rerun. The formatter check reported six files needing formatting and is not clean. No PASS is claimed. The full changelog history was restored after an accidental truncation.
