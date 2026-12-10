@@ -1,3 +1,7 @@
+## 2026-12-10 — CU-J.2 follow-up test repair (LOCAL RERUN PENDING)
+
+A developer-local rerun caught an undefined test variable caused by an over-broad lint cleanup. Restored the durable-admission receipt binding, removed the unused binding from the separate scope-mismatch test, and formatted the import block. Commit: `4d303f2e9858008a22c64440d74d6da7e9a3b31c`. Re-run Backend focused pytest, Ruff and compileall; no PASS is claimed yet. Details: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-10 — CU-J.2 Backend validation correction (LOCAL RERUN PENDING)
 
 Developer-local focused validation reported 1 failing regression, 73 passed and 21 subtests passed; Ruff reported 8 findings. The failure was a stale test expectation conflicting with the canonical exactly-one-application Operation invariant. The test and approval-store lint findings are corrected on main. Correction commits: `62d7d270f10638332d6d458c8f71ca0c1a128bad`, `da9efe2713b106c45f3b2c54f32bc74c61cd11b1`, `f0951697093b4872580853a0bb925a097db46d01`. Developer-local post-fix pytest/Ruff/compileall are pending; no PASS is claimed. Desktop and macOS OCR runtime gates also remain open. See `docs/history/VALIDATION_LOG.md`.
