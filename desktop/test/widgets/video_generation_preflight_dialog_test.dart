@@ -34,7 +34,7 @@ void main() {
     return {'profile_version': 1, 'resolution_presets': presets};
   }
 
-  Future<Map<String, dynamic>?> Function() mountPanel(
+  Future<Map<String, dynamic>? Function()> mountPanel(
     WidgetTester tester, {
     required String modelLabel,
     required String prompt,
