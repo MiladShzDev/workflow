@@ -44,6 +44,20 @@ class VideoTranscoderContractTests(unittest.TestCase):
                 with self.assertRaises(VideoTranscodeError):
                     _target_args(container, codec)
 
+    def test_h264_probe_requires_high_profile_and_eight_bit_pixel_format(self):
+        pixel_format, bit_depth, profile = _verify_probe_line(
+            "Stream #0:0: Video: h264 (High) (avc1), yuv420p, 480x864",
+            "h264",
+        )
+        self.assertEqual((pixel_format, bit_depth, profile), ("yuv420p", 8, "High"))
+
+    def test_h264_probe_rejects_baseline_profile(self):
+        with self.assertRaises(VideoTranscodeError):
+            _verify_probe_line(
+                "Stream #0:0: Video: h264 (Baseline) (avc1), yuv420p, 480x864",
+                "h264",
+            )
+
     def test_h265_probe_requires_main10_and_ten_bit_pixel_format(self):
         pixel_format, bit_depth, profile = _verify_probe_line(
             "Stream #0:0: Video: hevc (Main 10) (hvc1), yuv420p10le, 480x864",
