@@ -845,9 +845,9 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
         final width = math.min(380.0, constraints.maxWidth).toDouble();
         final progress = widget.progressPercent.clamp(0, 100);
         return Semantics(
-          label: '${isVideoGeneration ? 'Video' : 'Image'} generation progress $progress percent.',
+          label: '${widget.isVideoGeneration ? 'Video' : 'Image'} generation progress $progress percent.',
           child: SizedBox(
-            key: ValueKey<String>(isVideoGeneration ? 'video-generation-loading-frame' : 'image-generation-loading-frame'),
+            key: ValueKey<String>(widget.isVideoGeneration ? 'video-generation-loading-frame' : 'image-generation-loading-frame'),
             width: width,
             child: AspectRatio(
               aspectRatio: 1,
@@ -858,7 +858,7 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
                     child: AnimatedBuilder(
                       animation: _phase,
                       builder: (context, _) => CustomPaint(
-                        key: ValueKey<String>(isVideoGeneration ? 'video-generation-wave-matrix' : 'image-generation-dot-matrix'),
+                        key: ValueKey<String>(widget.isVideoGeneration ? 'video-generation-wave-matrix' : 'image-generation-dot-matrix'),
                         painter: _ImageGenerationDotMatrixPainter(
                           phase: _phase.value,
                           isVideoGeneration: widget.isVideoGeneration,
@@ -897,7 +897,7 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
                     right: 14,
                     bottom: 30,
                     child: Container(
-                      key: ValueKey<String>(isVideoGeneration ? 'video-generation-progress-pill' : 'image-generation-progress-pill'),
+                      key: ValueKey<String>(widget.isVideoGeneration ? 'video-generation-progress-pill' : 'image-generation-progress-pill'),
                       width: 56,
                       height: 29,
                       alignment: Alignment.center,
@@ -928,14 +928,14 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
                         curve: Curves.easeOutCubic,
                         builder: (context, value, _) => Text(
                           '${value.round()}%',
-                          key: ValueKey<String>(isVideoGeneration ? 'video-generation-progress-value' : 'image-generation-progress-value'),
+                          key: ValueKey<String>(widget.isVideoGeneration ? 'video-generation-progress-value' : 'image-generation-progress-value'),
                           style: const TextStyle(
-                            color: isVideoGeneration ? _videoProgressColor(_phase.value) : MyAgentTokens.primaryBright,
+                            color: MyAgentTokens.primaryBright,
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
                             shadows: [
                               Shadow(
-                                color: isVideoGeneration ? _videoProgressColor(_phase.value) : MyAgentTokens.primaryBright,
+                                color: MyAgentTokens.primaryBright,
                                 blurRadius: 9,
                               ),
                             ],
@@ -975,6 +975,12 @@ class _ImageGenerationDotMatrixPainter extends CustomPainter {
 
   /// Monotonically increasing elapsed seconds; deliberately not normalized.
   final double phase;
+  final bool isVideoGeneration;
+
+  Color get _dotColor {
+    if (!isVideoGeneration) return MyAgentTokens.primaryBright;
+    return _videoProgressColor(phase);
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
