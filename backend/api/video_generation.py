@@ -41,7 +41,6 @@ from agent.inference.video_generation_profile import (
     VideoGenerationProfileError,
     resolve_video_generation_profile,
 )
-from agent.inference.video_transcoder import VideoTranscodeError, transcode_video_output
 from agent.inference.video_generation_providers import (
     COMPONENT_DIRECTORY,
     RUNTIME_ID,
@@ -61,6 +60,7 @@ from agent.inference.video_resource_planner import (
     VideoStagePlan,
     VideoStageRequirement,
 )
+from agent.inference.video_transcoder import VideoTranscodeError, transcode_video_output
 from api.local_client_auth import require_local_desktop_client
 
 logger = logging.getLogger(__name__)
