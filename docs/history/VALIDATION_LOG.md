@@ -1,3 +1,18 @@
+## 2026-12-10 — CU-J.2 Desktop validation and Backend byte-budget follow-up
+
+**Desktop evidence supplied by developer** (after `git pull --ff-only origin main` to `2cf615c22eaf4fd1e2073552fc5f9cfd2b9d12b8`):
+- `flutter test test/native_inference_service_test.dart`: **138 passed**.
+- `flutter test`: **870 passed**.
+- `flutter analyze`: completed with **176 info-level issues**; no warning/error was reported in the supplied output.
+- Formatting is not an acceptance gate per developer preference.
+
+**Backend source correction:** `backend/agent/computer_use/local_ocr.py` now counts UTF-8 bytes, including newline separators, for the 32 KiB joined OCR text budget. Added multibyte over-budget and exact 32 KiB boundary regressions in `backend/tests/test_computer_use_local_ocr.py`.
+
+Commits: source `72b66847842133a27fd26ce2b301b56cf44e98e7` and `45beb49d01963cde6585b1f457fa1f6aec8e1b7a`; regression `4efe0834f8f328c115e9462478783384da103c76`.
+
+**Backend validation:** PENDING — run focused pytest, Ruff, compileall and repository-root diff-check after pulling these commits. The previously accepted 90-test Backend evidence predates this byte-budget correction. macOS Apple Vision SDK/runtime smoke and full Desktop/Backend end-to-end acceptance remain OPEN. CU-J.2 remains PARTIAL.
+
+
 ## 2026-12-10 — CU-J.2 UTF-8 byte-budget enforcement (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 **Source change:** `NativeInferenceService.buildComputerUseOperationActionPrompt` now measures local OCR text size with `utf8.encode(text).length`, enforcing the 32 KiB limit in bytes. The aggregate prompt budget is also measured in UTF-8 bytes. This prevents multibyte Unicode text from bypassing the intended byte limit.
