@@ -1,3 +1,7 @@
+## 2026-12-10 — CU-J.2 Desktop test pass (ANALYZER AND FORMAT FOLLOW-UP PENDING)
+
+Developer-local focused Operation service tests and full Flutter suite passed; full suite reported 865 tests passing. `flutter analyze` reported 182 issues (180 info, 2 warnings). Removed the incorrect `@visibleForTesting` annotation from the production-used response image embedding method and a redundant test import. The reported `dart format --output=none --set-exit-if-changed` detected a formatting difference but did not write changes; format remains pending. Source commits: 4a8f3d9, 66607a953552d4f81313f27e342956d54af05537. Rerun Desktop format, tests and analyzer after pulling. CU-J.2 remains partial pending these reruns plus macOS OCR runtime/integration acceptance. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-10 — CU-J.2 Desktop consent payload regression correction (LOCAL RERUN PENDING)
 
 The Visual Capture Operation-decision test now asserts the default-off `visual_local_ocr_consent: false` field, matching the current Desktop service request contract. Production consent behavior is unchanged. Test commit: `3b0d6aa9664aecaba0cca708f9afd03a8ce9c0d6`. The developer's supplied full Flutter run had one failure at this stale expectation; `flutter analyze` reported 182 issues and remains non-clean. Format result was not included. Validation Log: `docs/history/VALIDATION_LOG.md`. CU-J.2 remains partial pending local Desktop rerun and macOS OCR runtime/integration acceptance.
