@@ -38,6 +38,9 @@ void main() {
   });
 
   testWidgets('shows the video wave and live percentage in the conversation', (tester) async {
+    final semantics = tester.ensureSemantics();
+    addTearDown(semantics.dispose);
+
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
