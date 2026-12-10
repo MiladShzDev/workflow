@@ -383,6 +383,10 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             body["asset"]["generation_diagnostics"]["output_inspection"]["visual_content_signal"],
             "unavailable",
         )
+        self.assertEqual(
+            body["asset"]["generation_diagnostics"]["source_output_inspection"]["visual_content_signal"],
+            "gray_near_uniform",
+        )
         self.assertEqual(generation.await_args.kwargs["process_priority"], "low")
         self.assertEqual(generation.await_args.kwargs["cpu_threads"], 1)
         stage_plan = generation.await_args.kwargs["stage_plan"]
