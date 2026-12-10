@@ -1,3 +1,27 @@
+## 2026-12-10 — VG-02.B Unified Runtime Observability (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Source commits:** 834a2639a1aa3ba54284957405bc2584eb256390, bb0f0cb6cb4d62a43361cd92d208cdbaad510172, b23a1e4873ab6221f8eba0d02c15db8ed847405b, 7b23f6b64eb3ba9f5845130b8a408f0b9b82bba3, 56c6b71bb985b840bbb52bf71edfed51b7bef6ac.
+
+**Implemented slice:** immutable event envelope; request/runtime/model correlation; stable driver dispatch/completion/failure/cancellation events; allowlisted bounded attributes; thread-safe bounded in-memory recorder with eviction count; best-effort observer delivery; execution-registry instrumentation. The current Wan Chat path is not migrated and VG-02.6 output inspection is unchanged.
+
+**Required developer-local validation from `backend/`:**
+```bash
+ruff check agent/inference/video_runtime_observability.py agent/inference/video_generation_execution_contract.py tests/test_video_runtime_observability.py tests/test_video_generation_execution_contract.py
+
+python -m unittest tests.test_video_runtime_observability tests.test_video_generation_execution_contract
+
+python -m compileall -q agent/inference/video_runtime_observability.py agent/inference/video_generation_execution_contract.py tests/test_video_runtime_observability.py tests/test_video_generation_execution_contract.py
+```
+
+**Required repository-root check:**
+```bash
+git diff --check 9ffbbc57e9e5021495409cf0a2dc5562dae3ace2..HEAD
+```
+
+**Evidence:** not run in the assistant editing environment. No Ruff, unittest, compileall or diff-check PASS is claimed. Developer-local execution is required by project policy.
+
+**Status:** SOURCE COMMITTED; LOCAL VALIDATION PENDING. Persistent telemetry, remote export, OpenTelemetry, production Wan Chat migration, stage timings, per-process memory and actual accelerator/device proof are out of scope.
+
 ## 2026-12-10 — CU-J.2 local OCR consent/route integration (SOURCE COMMITTED; LOCAL VALIDATION NOT RUN)
 
 **Source/test revision:** `db9afb2650630853d5e6e97b91d419869d929821`.
