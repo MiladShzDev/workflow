@@ -2,7 +2,7 @@
 
 The output contract is explicit: MP4/H.264 8-bit (default), MP4/H.265 Main10 10-bit, or AVI/MJPEG 8-bit. A common Backend transcoder converts adapter-native bytes before transient asset registration. The selected container/codec pair is validated, and the final file is checked for container, dimensions, frame count, FPS, codec profile and pixel format. Conversion is shell-free, version/digest-pinned, bounded, cancellable and fail-closed. Flutter exposes the matching controls and accepts MP4/AVI assets. See docs/architecture/ADR-124-video-generation-runtime-chat.md and docs/protocols/VIDEO_OUTPUT_INSPECTION_CONTRACT.md.
 
-The macOS arm64 FFmpeg binary is pinned to imageio-ffmpeg 0.8.1 / FFmpeg 9.0 and verified by SHA-256 at runtime. Its upstream binary source does not publish an upstream checksum/signature, and the exact GPL/LGPL build configuration/source offer still needs review. Local validation and release/legal acceptance remain pending.
+The macOS arm64 FFmpeg binary is pinned to imageio-ffmpeg 0.8.1 / FFmpeg 9.0 and verified by SHA-256 at runtime. Developer-local Mach-O inspection showed PyInstaller rewrites the collected executable's signature and bytes; the packaging script now restores the independently digest-verified wheel executable after collection and verifies byte identity before app assembly. Its upstream binary source does not publish an upstream checksum/signature, and the exact GPL/LGPL build configuration/source offer still needs review. Local packaging validation and release/legal acceptance remain pending.
 
 ---
 
