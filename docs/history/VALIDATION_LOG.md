@@ -14,8 +14,8 @@ MP4 validation hardening and regression: implementation commit `001cd4976302d5fd
 
 **Required developer-local validation from `backend/`:**
 ```bash
-ruff check agent/inference/video_output_inspector.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/diffusers_video_runtime_adapter.py agent/inference/chat_video_asset_manager.py api/video_generation.py tests/test_video_output_inspector.py tests/test_diffusers_video_runtime_adapter.py tests/test_avi_video_inspector.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_chat_video_asset_manager.py
-python -m unittest tests.test_video_output_inspector tests.test_diffusers_video_runtime_adapter tests.test_avi_video_inspector tests.test_stable_diffusion_cpp_video_adapter tests.test_chat_video_asset_manager
+ruff check agent/inference/video_output_inspector.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/diffusers_video_runtime_adapter.py agent/inference/chat_video_asset_manager.py api/video_generation.py tests/test_video_output_inspector.py tests/test_diffusers_video_runtime_adapter.py tests/test_avi_video_inspector.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_chat_video_asset_manager.py tests/test_video_generation_api.py
+python -m unittest tests.test_video_output_inspector tests.test_diffusers_video_runtime_adapter tests.test_avi_video_inspector tests.test_stable_diffusion_cpp_video_adapter tests.test_chat_video_asset_manager tests.test_video_generation_api
 python -m compileall -q agent/inference/video_output_inspector.py agent/inference/avi_video_inspector.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/diffusers_video_runtime_adapter.py agent/inference/chat_video_asset_manager.py api/video_generation.py tests/test_video_output_inspector.py tests/test_diffusers_video_runtime_adapter.py tests/test_avi_video_inspector.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_chat_video_asset_manager.py
 ```
 
