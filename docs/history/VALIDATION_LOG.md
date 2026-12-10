@@ -1,3 +1,25 @@
+## 2026-12-10 — Desktop video preflight analyzer correction (SOURCE COMMITTED; LOCAL RERUN PENDING)
+
+Developer-reported local validation before the source correction:
+- Backend focused pytest: **118 passed, 25 subtests passed** in 3.72s; one non-failing AnyIO CallSpec2 deprecation warning.
+- Backend Ruff: **PASS**; targeted compileall and repository-root diff-check completed without diagnostics.
+- flutter test test/native_inference_service_test.dart: **139 tests passed**.
+- flutter analyze: **202 issues**, including compile-time errors in desktop/lib/main.dart and desktop/test/widgets/video_generation_preflight_dialog_test.dart. The reported source errors traced to video preflight stateful logic being placed in the AgentHome StatelessWidget; the test helper also declared the wrong async return type. Analyzer output included additional info-level findings. No Desktop analyzer PASS is claimed for this pre-fix run.
+
+Correction committed on main:
+- Moved _buildPendingVideoConfiguration into the owning StatefulWidget state and passed the resulting optional widget into AgentHome; AgentHome now only renders the supplied widget and does not access parent state.
+- Corrected mountPanel to return Future<Map<String, dynamic>? Function()>, matching its async body and caller.
+- Source commit: 39dd778c22a2c6c15c028d0762f945fe7a209caa.
+- Widget-test correction commit: e40faf7e5ac3a2c856f2b07253f74aab43752f7f.
+
+Post-correction focused widget test and flutter analyze have not yet been run locally. Required next checks from desktop/:
+flutter test test/widgets/video_generation_preflight_dialog_test.dart
+flutter test test/native_inference_service_test.dart
+flutter analyze
+If focused tests pass, run the full flutter test suite. Existing info-level lint findings are not part of this targeted correction; analyzer must report no errors. Dart formatting is not an acceptance gate. The source fix is committed, but local validation remains pending.
+
+
+
 ## 2026-12-10 — VG-02.7 video progress and Chat wave animation (NOT VALIDATED)
 
 Source changes and focused regression tests are committed on branch `feat/video-generation-live-progress-animation`. No local validation evidence was supplied or executed in this environment. Do not treat this batch as accepted.
