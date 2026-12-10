@@ -1,3 +1,12 @@
+## 2026-12-10 — VG-02.E focused local validation accepted
+
+- Developer-reported local Ruff passed: `All checks passed!`.
+- All **23 focused unittests** passed (`Ran 23 tests in 1.028s`, `OK`).
+- Targeted compileall completed without diagnostics.
+- Repository-root `git diff --check b23608f1e6d26adb9ebedf3380be9f7703a12c90..HEAD` completed without diagnostics.
+- Validation was run after fast-forward pull to `fe9acd255731cda9df4733cef9462e69245967c9`; the focused contract/fixture validation gate is accepted.
+- This does not establish real model-backed inference, visual quality, MP4 frame decode or hardware/resource acceptance; those gates remain open. Full evidence: `docs/history/VALIDATION_LOG.md`; milestone: `docs/roadmap/VG-02E_CROSS_MODEL_ACCEPTANCE.md`.
+
 ## 2026-12-10 — VG-02.E fixture constructor correction
 
 - Corrected the remaining cross-model rejection fixture to supply its required model identity and exact artifact manifest after the fixture-driver contract was tightened.
