@@ -12,15 +12,15 @@ import re
 import tempfile
 import threading
 import uuid
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
 from agent.computer_use.operation_models import ComputerUseOperation
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _stamp(value: datetime) -> str:
@@ -83,7 +83,7 @@ class ComputerUseApprovalStore:
         if any(not isinstance(item, str) or not item.strip() or len(item) > 256 for item in values):
             raise ValueError("approval identity fields must be non-empty bounded strings")
         if not isinstance(parameters, dict):
-            raise ValueError("parameters must be an object")
+            raise TypeError("parameters must be an object")
         if type(timeout_seconds) is not int or not 1 <= timeout_seconds <= 120:
             raise ValueError("timeout_seconds must be between 1 and 120")
         if type(destructive) is not bool:
@@ -371,7 +371,7 @@ class ComputerUseApprovalStore:
     # Operation records have a separate schema and directory, but share this
     # store instance's process lock and storage root with legacy proposal-v1.
     OPERATION_SCHEMA_VERSION = 1
-    OPERATION_STATES = {
+    OPERATION_STATES: ClassVar[set[str]] = {
         "awaiting_user_approval", "approved", "rejected", "expired", "cancelled",
         "executing", "verifying", "succeeded", "failed", "unknown",
         "needs_reconciliation",
@@ -379,7 +379,7 @@ class ComputerUseApprovalStore:
 
     def create_operation(self, operation: ComputerUseOperation, *, idempotency_key: str) -> dict[str, Any]:
         if not isinstance(operation, ComputerUseOperation):
-            raise ValueError("operation must be a canonical ComputerUseOperation")
+            raise TypeError("operation must be a canonical ComputerUseOperation")
         if not isinstance(idempotency_key, str) or not idempotency_key.strip() or len(idempotency_key) > 256:
             raise ValueError("idempotency_key must be a non-empty bounded string")
         envelope = operation.to_dict()
@@ -1396,7 +1396,7 @@ class ComputerUseApprovalStore:
             raise ValueError("Operation digest does not match canonical envelope")
         visual = envelope.get("visual_observation")
         if not isinstance(visual, dict):
-            raise ValueError("Operation visual observation contract is invalid")
+            raise TypeError("Operation visual observation contract must be an object")
         consent = visual.get("desktop_consent")
         if consent is not None:
             required_consent = {
