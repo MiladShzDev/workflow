@@ -96,6 +96,15 @@ class AviVideoInspectorTests(unittest.TestCase):
         self.assertEqual(metadata["visual_content_signal"], "varied")
         self.assertEqual(metadata["decoded_frame_count"], 4)
 
+    def test_black_and_white_frames_are_flagged_as_blank_visual_signal(self):
+        frames = (
+            _jpeg(32, 24, (0, 0, 0)),
+            _jpeg(32, 24, (255, 255, 255)),
+        )
+        metadata = inspect_avi_video(_avi(frames))
+        self.assertEqual(metadata["blank_frame_count"], 2)
+        self.assertEqual(metadata["visual_content_signal"], "blank_or_near_uniform")
+
     def test_corrupt_frame_payload_is_rejected(self):
         with self.assertRaisesRegex(AviVideoInspectionError, "frame_decode_failed"):
             inspect_avi_video(_avi((b"not-a-jpeg",)))
