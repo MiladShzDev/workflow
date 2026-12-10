@@ -203,6 +203,7 @@ void main() {
           'visual_capture_consent': false,
           'visual_model_processing_consent': false,
           'visual_api_processing_consent': false,
+          'visual_local_ocr_consent': false,
         });
         return http.Response(
           jsonEncode({
@@ -238,6 +239,7 @@ void main() {
         'visual_capture_consent': true,
         'visual_model_processing_consent': false,
         'visual_api_processing_consent': true,
+        'visual_local_ocr_consent': false,
       });
       return http.Response(
         jsonEncode({
