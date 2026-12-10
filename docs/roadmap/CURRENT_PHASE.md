@@ -1,3 +1,7 @@
+## 2026-12-10 — CU-J.2 Backend focused validation rerun required
+
+The developer's latest focused run exposed one test-fixture scope failure (second OCR request ran outside mocks), one Ruff import-order finding and two trailing-whitespace lines in a roadmap file. The test, import and whitespace corrections are committed on main; compileall had completed without diagnostics. All Backend checks must be rerun against the corrected HEAD. No validation PASS is claimed. CU-J.2 remains partial; macOS runtime smoke and end-to-end acceptance are also pending.
+
 ## 2026-12-10 — CU-J.2 one-shot OCR attempt hardening (SOURCE COMMITTED; BACKEND RERUN + MACOS RUNTIME PENDING)
 
 The separate default-off local OCR consent, per-Operation authenticated route and Desktop same-local-Ollama projection are integrated. The latest source batch adds an atomic one-attempt claim directly to the exact VisualEvidenceStore entry; the claim binds Operation/approval/Request/Conversation/digest/application/evidence reference, remains consumed on helper failure, and follows evidence TTL and existing cleanup. Duplicate calls are rejected before another Swift process starts. This reuses the canonical evidence owner and creates no parallel registry.
