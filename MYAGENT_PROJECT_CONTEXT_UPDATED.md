@@ -1,3 +1,20 @@
+## 2026-12-10 — CU-J.2 Backend UTF-8 OCR byte-budget alignment (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Backend OCR normalization now enforces the shared 32 KiB text budget using UTF-8 encoded bytes, including newline separators, rather than Python character count. Added multibyte regressions for over-budget rejection and exact 32 KiB acceptance. This closes a Desktop/Backend accounting mismatch while preserving redaction, consent, one-shot evidence ownership, untrusted OCR classification and AX-only locator authority.
+
+Source commits: `72b66847842133a27fd26ce2b301b56cf44e98e7`, `45beb49d01963cde6585b1f457fa1f6aec8e1b7a`; regression commit: `4efe0834f8f328c115e9462478783384da103c76`. Local Backend pytest/Ruff/compileall/diff-check are pending. CU-J.2 remains partial pending these checks plus non-sensitive macOS Apple Vision runtime smoke and Desktop/Backend end-to-end acceptance.
+
+## 2026-12-10 — CU-J.2 latest Desktop local validation
+
+Developer-reported after fast-forward pull to `2cf615c22eaf4fd1e2073552fc5f9cfd2b9d12b8`:
+- `flutter test test/native_inference_service_test.dart`: **138 tests passed**.
+- `flutter test`: **870 tests passed**.
+- `flutter analyze`: **176 info-level issues**, with no warning/error reported in the supplied output.
+- Dart formatting is not an acceptance gate per developer preference.
+
+This accepts the Desktop focused and full Flutter test gates for the pulled revision. It does not establish macOS Apple Vision helper runtime behavior or the full Desktop/Backend integration path; both remain open.
+
+
 ## 2026-12-10 — CU-J.2 UTF-8 byte-budget enforcement (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 Desktop now enforces the local OCR 32 KiB limit using UTF-8 encoded bytes, not Dart UTF-16 code-unit count. The combined 100,000-byte prompt budget is also measured in UTF-8 bytes. Added multibyte regression coverage for over-limit rejection and exact 32 KiB acceptance. This preserves the existing untrusted OCR / AX-only locator boundary and does not change consent or Action authority.
