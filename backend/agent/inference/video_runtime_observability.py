@@ -1,0 +1,135 @@
+"""Bounded, privacy-preserving event contract for video Runtime observability."""
+from __future__ import annotations
+
+import json
+import math
+import threading
+import uuid
+from collections import deque
+from collections.abc import Mapping
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from types import MappingProxyType
+from typing import Protocol
+
+_EVENT_NAMES = frozenset({"driver_dispatched", "driver_completed", "driver_failed", "driver_cancelled"})
+_OUTCOMES = frozenset({"started", "succeeded", "failed", "cancelled"})
+_COMPONENTS = frozenset({"execution_registry", "scheduler", "driver", "asset_manager"})
+_ATTRIBUTE_KEYS = frozenset({
+    "duration_ms", "timeout_seconds", "artifact_count", "output_bytes",
+    "frame_count", "width", "height", "fps", "resource_profile",
+    "queue_wait_ms", "queue_depth", "planned_backend",
+    "actual_backend_status", "device_selection_status", "execution_mode",
+    "failure_code",
+})
+
+
+@dataclass(frozen=True, slots=True)
+class VideoRuntimeEvent:
+    """Immutable lifecycle event; prompts, paths and media are excluded."""
+    event_id: str
+    occurred_at: str
+    request_id: str
+    runtime_id: str
+    model_id: str
+    component: str
+    event_name: str
+    outcome: str
+    reason_code: str | None = None
+    duration_ms: float | None = None
+    attributes: Mapping[str, str | int | float | bool | None] | None = None
+
+    def __post_init__(self) -> None:
+        tokens = (self.event_id, self.occurred_at, self.request_id, self.runtime_id,
+                  self.model_id, self.component, self.event_name, self.outcome)
+        if any(not isinstance(value, str) or not value or len(value) > 256 for value in tokens):
+            raise ValueError("video_observability_identity_invalid")
+        if self.component not in _COMPONENTS or self.event_name not in _EVENT_NAMES:
+            raise ValueError("video_observability_event_invalid")
+        if self.outcome not in _OUTCOMES:
+            raise ValueError("video_observability_outcome_invalid")
+        if self.reason_code is not None and (
+            not isinstance(self.reason_code, str) or not self.reason_code.isascii()
+            or len(self.reason_code) > 128
+            or not self.reason_code.replace("_", "").isalnum()
+        ):
+            raise ValueError("video_observability_reason_invalid")
+        if self.duration_ms is not None and (
+            isinstance(self.duration_ms, bool) or not isinstance(self.duration_ms, (int, float))
+            or not math.isfinite(float(self.duration_ms)) or self.duration_ms < 0
+        ):
+            raise ValueError("video_observability_duration_invalid")
+        attributes = dict(self.attributes or {})
+        if len(attributes) > 16 or any(
+            key not in _ATTRIBUTE_KEYS
+            or type(value) not in (str, int, float, bool, type(None))
+            or (isinstance(value, str) and len(value) > 256)
+            or (isinstance(value, float) and not math.isfinite(value))
+            for key, value in attributes.items()
+        ):
+            raise ValueError("video_observability_attributes_invalid")
+        encoded = json.dumps(attributes, allow_nan=False, separators=(",", ":"), sort_keys=True).encode()
+        if len(encoded) > 4096:
+            raise ValueError("video_observability_attributes_too_large")
+        object.__setattr__(self, "attributes", MappingProxyType(attributes))
+
+
+class VideoRuntimeEventObserver(Protocol):
+    """Synchronous sink; implementations must not block inference execution."""
+    def record(self, event: VideoRuntimeEvent) -> None: ...
+
+
+class BoundedVideoRuntimeEventRecorder:
+    """Thread-safe in-memory ring buffer; events are intentionally not persisted."""
+    def __init__(self, capacity: int = 1024) -> None:
+        if type(capacity) is not int or not 1 <= capacity <= 10_000:
+            raise ValueError("video_observability_capacity_invalid")
+        self._events: deque[VideoRuntimeEvent] = deque(maxlen=capacity)
+        self._capacity = capacity
+        self._dropped = 0
+        self._lock = threading.RLock()
+
+    def record(self, event: VideoRuntimeEvent) -> None:
+        if not isinstance(event, VideoRuntimeEvent):
+            raise TypeError("video_observability_event_type_invalid")
+        with self._lock:
+            if len(self._events) == self._capacity:
+                self._dropped += 1
+            self._events.append(event)
+
+    def snapshot(self, request_id: str | None = None) -> tuple[VideoRuntimeEvent, ...]:
+        with self._lock:
+            events = tuple(self._events)
+        if request_id is None:
+            return events
+        if not isinstance(request_id, str) or not request_id:
+            raise ValueError("video_observability_request_id_invalid")
+        return tuple(event for event in events if event.request_id == request_id)
+
+    @property
+    def dropped_count(self) -> int:
+        with self._lock:
+            return self._dropped
+
+
+def emit_video_runtime_event(
+    observer: VideoRuntimeEventObserver | None, *, request_id: str, runtime_id: str,
+    model_id: str, event_name: str, outcome: str, reason_code: str | None = None,
+    duration_ms: float | None = None,
+    attributes: Mapping[str, str | int | float | bool | None] | None = None,
+) -> bool:
+    """Best-effort event delivery; telemetry failure never changes inference outcome."""
+    if observer is None:
+        return False
+    event = VideoRuntimeEvent(
+        event_id=uuid.uuid4().hex,
+        occurred_at=datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+        request_id=request_id, runtime_id=runtime_id, model_id=model_id,
+        component="execution_registry", event_name=event_name, outcome=outcome,
+        reason_code=reason_code, duration_ms=duration_ms, attributes=attributes,
+    )
+    try:
+        observer.record(event)
+    except Exception:
+        return False
+    return True
