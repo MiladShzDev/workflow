@@ -153,10 +153,10 @@ class LocalOCRServiceTests(unittest.TestCase):
             patch("agent.computer_use.local_ocr.VisualEvidenceStore._validate_png",
                   return_value=(10, 10)),
             patch.object(Path, "is_symlink", return_value=False),
-            patch.object(Path, "is_file", return_value=True),
         ):
             with TemporaryDirectory() as directory:
                 service._helper_path = Path(directory) / "helper.swift"
+                service._helper_path.write_text("// test helper", encoding="utf-8")
                 with self.assertRaisesRegex(LocalOCRError, "runtime_failed"):
                     service.recognize(
                         b"x" * 45, consent=_consent(),
@@ -186,6 +186,7 @@ class LocalOCRServiceTests(unittest.TestCase):
         ):
             with TemporaryDirectory() as directory:
                 service._helper_path = Path(directory) / "helper.swift"
+                service._helper_path.write_text("// test helper", encoding="utf-8")
                 result = service.recognize(
                     b"x" * 45, consent=_consent(),
                     operation_id="operation-1", request_id="request-1",
@@ -218,6 +219,7 @@ class LocalOCRServiceTests(unittest.TestCase):
                 TemporaryDirectory() as directory,
             ):
                 service._helper_path = Path(directory) / "helper.swift"
+                service._helper_path.write_text("// test helper", encoding="utf-8")
                 service.recognize(
                     b"x" * 45, consent=_consent(),
                     operation_id="operation-1", request_id="request-1",
