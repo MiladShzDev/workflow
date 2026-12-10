@@ -1,3 +1,15 @@
+## 2026-12-10 — VG-02.8 managed multi-format video output: focused macOS Backend validation PASS
+
+Developer-reported local validation after fast-forward pull to tested HEAD `0259b2332` (full local SHA not separately supplied):
+
+- Focused unittest selection: **66 tests passed** (`Ran 66 tests in 6.887s`; `OK`). This includes the managed macOS FFmpeg real-encoder smoke for MP4/H.264, MP4/H.265 Main10 and AVI/MJPEG. The earlier H.264 `yuvj420p` failure is resolved; the strict H.264 High / `yuv420p` / 8-bit probe gate passed.
+- Ruff: **PASS** (`All checks passed!`) for the targeted transcoder, API and test files.
+- Targeted `python -m compileall -q` for the transcoder and video-generation API completed without diagnostics.
+- Repository-root `git diff --check d557fe44d..HEAD` completed without diagnostics.
+- The logged `Rejected H.264 ... Baseline` line is expected from a negative probe-validation fixture; it did not fail the suite. The Wan one-second deadline message was emitted by its intentional regression and did not fail the suite.
+
+This accepts the focused Backend source, contract and local managed-encoder smoke validation slice. It does **not** establish Flutter widget/analyzer validation, PyInstaller packaged-app verification, full model-backed video generation/visual quality, or FFmpeg binary provenance/license release approval. Those gates remain open.
+
 ## 2026-12-10 — VG-02.8 H.264 full-range source normalization (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 Developer-local macOS arm64 runtime smoke reported 65 passed and one error across 66 focused tests. The diagnostic stream descriptor was H.264 High with yuvj420p(pc, ...): codec/profile were correct, but the source's full-range JPEG pixel format propagated to the MP4 output and violated the required limited-range yuv420p contract. The separate Baseline descriptor was an expected negative fixture rejection.
