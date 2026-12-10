@@ -1,5 +1,6 @@
 import struct
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 import zlib
 from unittest.mock import patch
 
@@ -97,6 +98,32 @@ class VisualEvidenceStoreTests(unittest.TestCase):
         )
         self.assertTrue(self.store.claim_local_ocr_attempt(**claim))
         self.assertFalse(self.store.claim_local_ocr_attempt(**claim))
+
+    def test_local_ocr_attempt_claim_is_atomic_under_concurrency(self):
+        self._claim_attempt()
+        metadata = self.store.put(_png(), **self.identity)
+        claim = {
+            "reference": metadata["reference"],
+            **{
+                key: self.identity[key]
+                for key in (
+                    "operation_id",
+                    "approval_id",
+                    "request_id",
+                    "conversation_id",
+                    "operation_digest",
+                    "application_id",
+                )
+            },
+        }
+        with ThreadPoolExecutor(max_workers=8) as executor:
+            outcomes = list(
+                executor.map(
+                    lambda _index: self.store.claim_local_ocr_attempt(**claim),
+                    range(8),
+                )
+            )
+        self.assertEqual(sum(outcomes), 1)
 
     def test_local_ocr_attempt_rejects_missing_or_malformed_evidence_identity(self):
         self.assertFalse(
