@@ -261,6 +261,42 @@ void main() {
     );
   });
 
+  test('records separate local OCR consent in Operation decision', () async {
+    final client = MockClient((request) async {
+      expect(
+        request.url.path,
+        '/api/v1/computer-use/operations/$operationId/decision',
+      );
+      expect(jsonDecode(request.body), {
+        'conversation_id': conversationId,
+        'approval_id': approvalId,
+        'digest': digest,
+        'decision': 'approved',
+        'visual_capture_consent': true,
+        'visual_model_processing_consent': false,
+        'visual_api_processing_consent': false,
+        'visual_local_ocr_consent': true,
+      });
+      return http.Response(
+        jsonEncode({
+          'success': true,
+          'operation': {'operation_id': operationId, 'status': 'approved'},
+        }),
+        200,
+      );
+    });
+    await ComputerUseOperationService.decide(
+      operationId: operationId,
+      conversationId: conversationId,
+      approvalId: approvalId,
+      digest: digest,
+      decision: 'approved',
+      visualCaptureConsent: true,
+      visualLocalOcrConsent: true,
+      client: client,
+    );
+  });
+
   test('sends exact Operation-bound local OCR evidence request', () async {
     final client = MockClient((request) async {
       expect(
