@@ -253,5 +253,5 @@ Added the fixed Apple Vision helper and typed `LocalOCRService`, then connected 
 - OCR text is cached only in memory for the active Desktop Operation run. It is not persisted, returned as Action authority, or sent to remote/API Providers. OCR failure leaves the existing AX path available.
 - Added Backend store/API regressions and Desktop decision/transport/widget regressions. No Provider Tool, Action catalogue, target resolver authority or general Vision route was added.
 
-Integration source commits are on `main`, latest focused source/test commit: `db9afb2650630853d5e6e97b91d419869d929821`. Local Backend pytest/Ruff/compileall, Desktop format/test/analyze, Swift type-check and a non-sensitive macOS OCR smoke test are still pending. No PASS is claimed.
+Integration source commits are on `main`, latest focused source/test commit: `074df5aac671bd577da82bfd212406179cf8250b`. Local Backend pytest/Ruff/compileall, Desktop format/test/analyze, Swift type-check and a non-sensitive macOS OCR smoke test are still pending. No PASS is claimed.
 
