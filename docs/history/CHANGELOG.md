@@ -1,3 +1,11 @@
+## 2026-12-10 — CU-J.2 Backend UTF-8 byte-budget validation accepted
+
+- Developer-local focused Backend pytest: **92 passed, 25 subtests passed**.
+- Targeted Ruff passed; targeted compileall and repository-root diff-check completed without diagnostics.
+- One non-failing AnyIO/pytest `CallSpec2` deprecation warning was emitted.
+- This accepts the UTF-8 byte-budget source/regression validation only. macOS Apple Vision runtime smoke and Desktop/Backend end-to-end acceptance remain open; CU-J.2 remains partial.
+- Full evidence and exact commands: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-10 — CU-J.2 UTF-8 OCR budget parity and Desktop validation
 
 - Backend OCR normalization now enforces the 32 KiB joined-text budget in UTF-8 bytes, including newline separators, matching Desktop behavior.
