@@ -34,9 +34,9 @@ from agent.computer_use.approval_store import (
 from agent.computer_use.data_envelope import ComputerUseDataDirection
 from agent.computer_use.dual_observation_runtime import DualObservationLifecycle
 from agent.computer_use.execution_models import ComputerUseExecutionRequest
+from agent.computer_use.local_ocr import LocalOCRError, LocalOCRService
 from agent.computer_use.macos_accessibility_observer import MacOSAccessibilityObserver
 from agent.computer_use.models import ComputerUseAction, ComputerUseRequest
-from agent.computer_use.local_ocr import LocalOCRError, LocalOCRService
 from agent.computer_use.operation_action_admission import admit_operation_action
 from agent.computer_use.operation_action_execution import (
     OperationActionExecutionRequest,
