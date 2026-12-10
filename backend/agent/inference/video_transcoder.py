@@ -311,7 +311,15 @@ async def transcode_video_output(
                 timeout=60,
             )
             log = (probe_stdout + probe_stderr).decode("utf-8", errors="replace")
-            video_lines = [line for line in log.splitlines() if "Video:" in line]
+            expected_probe_codec = {
+                "h264": r"Video:\\s*h264\\b",
+                "h265_main10": r"Video:\\s*hevc\\b",
+                "mjpeg": r"Video:\\s*mjpeg\\b",
+            }[output_codec]
+            video_lines = [
+                line for line in log.splitlines()
+                if re.search(expected_probe_codec, line)
+            ]
             if probe_code != 0 or len(video_lines) != 1:
                 raise VideoTranscodeError("VIDEO_TRANSCODE_DECODE_FAILED")
             pixel_format, bit_depth, profile = _verify_probe_line(
