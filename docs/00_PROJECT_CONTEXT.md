@@ -1,3 +1,9 @@
+## 2026-12-10 — Desktop video preflight analyzer correction (LOCAL VALIDATION PENDING)
+
+The latest developer-local Backend focused validation passed (118 tests + 25 subtests; Ruff, compileall and diff-check clean) and the focused native inference Flutter test passed (139 tests). The same Desktop run's flutter analyze reported compile-time errors in the inline video preflight integration and its widget-test helper. Both source causes are corrected on main in commits 39dd778c22a2c6c15c028d0762f945fe7a209caa and e40faf7e5ac3a2c856f2b07253f74aab43752f7f. Focused video preflight widget test and analyzer rerun are pending; no Desktop analyzer PASS is claimed. See docs/history/VALIDATION_LOG.md and docs/desktop/UNIFIED_CHAT_MODEL_SELECTION.md.
+
+
+
 ## 2026-12-10 — VG-02.7 video generation progress and Chat animation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 Video generation now has a request/conversation-bound progress endpoint fed by explicit step counters from the managed Wan CLI. Chat shows the image-inspired dot matrix with a dedicated palette transitioning every three seconds and the same in-frame percentage pill. Backend/Flutter focused validation and macOS visual QA remain pending; see `docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md`, `docs/desktop/UNIFIED_CHAT_MODEL_SELECTION.md` and `docs/history/VALIDATION_LOG.md`.
