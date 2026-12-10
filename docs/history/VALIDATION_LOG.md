@@ -6338,3 +6338,19 @@ Developer-local macOS validation was reported after fast-forward pull to `29c85d
 - Dependency resolution succeeded; 24 package updates remain outside current dependency constraints and were not applied.
 
 The reported test/analyzer evidence is tied to the pulled revision above, not later `main` commits. `test/widgets/conversation_timeline_test.dart`, formatter verification, full Flutter suite and post-latest-main reruns remain pending. This checkpoint closes only the two reported focused test selections; it does not claim a clean analyzer or full Desktop validation.
+## 2026-12-10 — VG-02.8 developer-local Backend validation findings and source corrections (RERUN PENDING)
+
+Developer-reported macOS arm64 run after installing the pinned dependencies:
+- `python -m pip install -r requirements.txt`: **PASS**; installed `imageio-ffmpeg==0.8.1` and `packaging==25.0`.
+- Focused unittest selection: **63 passed, 1 failure, 1 error** across 65 tests. The H.264 MP4 smoke case failed at FFmpeg codec-profile verification (`VIDEO_OUTPUT_CODEC_VALIDATION_FAILED`). The Wan progress regression expected step 10/20 to report 48%, while Python's ties-to-even `round()` produced 47%.
+- Ruff: **4 findings** — two import-order findings, one blocking file read inside an async function, and one nested-context simplification.
+- The subsequent targeted `compileall` command emitted no diagnostics; because the shell sequence did not use `set -e` and no exit status was captured, it is not recorded as a confirmed PASS.
+- The `Wan video generation exceeded its 1s deadline` warning is emitted by the intentional deadline regression and is not the reported failing test.
+
+Source corrections committed directly to `main`:
+- Relax H.264 High-profile parsing to accept FFmpeg's `High 4:2:0` annotation while still requiring 8-bit `yuv420p` and rejecting 10-bit output; added a regression fixture for that annotation.
+- Move the bounded FFmpeg binary digest read to `asyncio.to_thread`, keeping blocking file I/O off the event loop.
+- Replace ties-to-even progress rounding with deterministic integer half-up rounding, preserving 9% for step 1/20 and producing 48% for step 10/20.
+- Correct the two import-order findings and the nested test context.
+
+The developer must rerun the focused Backend tests, Ruff, compileall and repository-root diff-check against the latest `main`. The H.264 runtime smoke test remains unaccepted until the real managed FFmpeg encoder path passes locally. No PASS is claimed for the corrected revision.
