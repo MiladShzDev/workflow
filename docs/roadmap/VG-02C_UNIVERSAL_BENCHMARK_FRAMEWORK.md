@@ -1,6 +1,6 @@
 # VG-02.C — Universal Benchmark Framework
 
-**Status:** Source implementation and validation-driven corrections committed on `main`; developer-local Ruff, focused unittest and compileall passed. Repository-root diff-check remains pending.
+**Status:** ACCEPTED — focused local source/regression validation complete on `main`.
 
 ## Scope
 
@@ -22,7 +22,7 @@ Build an engine-neutral, deterministic benchmark runner and bounded evidence led
 - [x] Developer-local Ruff (`All checks passed!`).
 - [x] Developer-local focused unittest (12 tests, OK).
 - [x] Developer-local targeted compileall (no diagnostics).
-- [ ] Repository-root diff-check (result not yet provided).
+- [x] Repository-root diff-check (`git diff --check 3527c67361770d863605f06722f84f4212f4b284..HEAD`; no diagnostics).
 
 ## Explicit boundaries
 
@@ -44,4 +44,4 @@ From repository root:
 git diff --check 3527c67361770d863605f06722f84f4212f4b284..HEAD
 ```
 
-Developer-local Ruff, focused unittest and compileall PASS are recorded in `docs/history/VALIDATION_LOG.md`. The repository-root diff-check is still required before the complete local validation checklist is closed.
+Developer-local Ruff, focused unittest and compileall PASS are recorded in `docs/history/VALIDATION_LOG.md`. The complete focused local validation checklist is closed. Real Wan/model-backed inference, visual quality review, actual backend/device proof, measured process memory/thermal performance and hardware acceptance remain separate gates.
