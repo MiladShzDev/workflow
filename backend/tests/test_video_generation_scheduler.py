@@ -5,10 +5,9 @@ from unittest.mock import AsyncMock, patch
 
 from agent.inference.video_generation_scheduler import (
     POLICIES,
-    VideoGenerationAdmissionError,
+        VideoGenerationAdmissionError,
     VideoGenerationScheduler,
     VideoResourceProfile,
-    required_free_memory,
 )
 from agent.inference.video_resource_planner import (
     VideoComputeBackend,
@@ -57,23 +56,14 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
             profiler=_Profiler, thermal_recheck_delay_seconds=0, reserved_cpu_cores=1
         )
 
-    async def test_profiles_have_bounded_and_distinct_memory_policies(self):
-        balanced = POLICIES[VideoResourceProfile.BALANCED]
-        performance = POLICIES[VideoResourceProfile.PERFORMANCE]
-        quiet = POLICIES[VideoResourceProfile.QUIET]
-        self.assertLess(
-            required_free_memory(16 * 1024**3, performance),
-            required_free_memory(16 * 1024**3, balanced),
-        )
-        self.assertLess(
-            required_free_memory(16 * 1024**3, balanced),
-            required_free_memory(16 * 1024**3, quiet),
-        )
+    async def test_profiles_have_bounded_policies_and_no_ram_limit(self):
         self.assertEqual(self.scheduler.capabilities()["quiet"]["max_concurrent_generations"], 1)
         self.assertEqual(self.scheduler.capabilities()["quiet"]["process_priority"], "low")
         balanced_capabilities = self.scheduler.capabilities()["balanced"]
-        self.assertEqual(balanced_capabilities["inflight_memory_recheck_interval_seconds"], 5.0)
-        self.assertEqual(balanced_capabilities["inflight_memory_pressure_samples"], 2)
+        for key in ("minimum_free_bytes", "reserve_ratio",
+                    "inflight_memory_recheck_interval_seconds",
+                    "inflight_memory_pressure_samples"):
+            self.assertNotIn(key, balanced_capabilities)
         self.assertEqual(
             balanced_capabilities["inflight_thermal_recheck_interval_seconds"], 3.0
         )
@@ -153,25 +143,6 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
         ):
             VideoGenerationScheduler(profiler=_Profiler)
 
-    async def test_transient_inflight_memory_pressure_does_not_cancel_operation(self):
-        _Profiler.memory = [
-            (16 * 1024**3, 12 * 1024**3),
-            (16 * 1024**3, 1 * 1024**3),
-            (16 * 1024**3, 12 * 1024**3),
-        ]
-        scheduler = VideoGenerationScheduler(
-            profiler=_Profiler,
-            thermal_recheck_delay_seconds=0,
-            memory_recheck_interval_seconds=0.001,
-            memory_pressure_samples=2,
-        )
-        result = await scheduler.execute(
-            request_id="transient-inflight-memory-pressure",
-            profile=VideoResourceProfile.BALANCED,
-            operation=lambda *_: asyncio.sleep(0.02, result="completed"),
-        )
-        self.assertEqual(result, "completed")
-
     async def test_sustained_inflight_thermal_pressure_cancels_operation(self):
         _Profiler.thermal = ["normal", "constrained", "constrained"]
         cancelled = asyncio.Event()
@@ -215,18 +186,6 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
                 operation=lambda *_: asyncio.sleep(0.1, result="finished"),
             )
         self.assertEqual(raised.exception.code, "VIDEO_THERMAL_PRESSURE")
-
-    async def test_memory_pressure_fails_before_starting_operation(self):
-        _Profiler.memory = (16 * 1024**3, 1 * 1024**3)
-        operation = AsyncMock()
-        with self.assertRaises(VideoGenerationAdmissionError) as raised:
-            await self.scheduler.execute(
-                request_id="request-memory",
-                profile=VideoResourceProfile.BALANCED,
-                operation=operation,
-            )
-        self.assertEqual(raised.exception.code, "VIDEO_MEMORY_PRESSURE")
-        operation.assert_not_awaited()
 
     async def test_thermal_pressure_fails_closed(self):
         _Profiler.thermal = "constrained"
@@ -353,105 +312,6 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
         release.set()
         await first
 
-    async def test_sustained_inflight_memory_pressure_cancels_and_cleans_operation(self):
-        _Profiler.memory = [
-            (16 * 1024**3, 12 * 1024**3),
-            (16 * 1024**3, 1 * 1024**3),
-            (16 * 1024**3, 1 * 1024**3),
-        ]
-        scheduler = VideoGenerationScheduler(
-            profiler=_Profiler,
-            thermal_recheck_delay_seconds=0,
-            memory_recheck_interval_seconds=0.001,
-            memory_pressure_samples=2,
-        )
-        started = asyncio.Event()
-        cleaned = asyncio.Event()
-
-        async def operation(_, __, ___):
-            started.set()
-            try:
-                await asyncio.Event().wait()
-            finally:
-                cleaned.set()
-
-        task = asyncio.create_task(scheduler.execute(
-            request_id="inflight-memory-pressure",
-            profile=VideoResourceProfile.BALANCED,
-            operation=operation,
-        ))
-        await started.wait()
-        with self.assertRaises(VideoGenerationAdmissionError) as raised:
-            await task
-        self.assertEqual(raised.exception.code, "VIDEO_MEMORY_PRESSURE")
-        self.assertTrue(cleaned.is_set())
-
-        _Profiler.memory = (16 * 1024**3, 12 * 1024**3)
-        result = await scheduler.execute(
-            request_id="after-memory-pressure",
-            profile=VideoResourceProfile.BALANCED,
-            operation=lambda *_: asyncio.sleep(0, result="slot-released"),
-        )
-        self.assertEqual(result, "slot-released")
-
-    async def test_invalid_inflight_sample_breaks_consecutive_pressure_sequence(self):
-        _Profiler.memory = [
-            (16 * 1024**3, 12 * 1024**3),
-            (16 * 1024**3, 1 * 1024**3),
-            (16 * 1024**3, 20 * 1024**3),
-            (16 * 1024**3, 1 * 1024**3),
-            (16 * 1024**3, 12 * 1024**3),
-        ]
-        scheduler = VideoGenerationScheduler(
-            profiler=_Profiler,
-            thermal_recheck_delay_seconds=0,
-            memory_recheck_interval_seconds=0.001,
-            memory_pressure_samples=2,
-        )
-        result = await scheduler.execute(
-            request_id="invalid-sample-breaks-pressure",
-            profile=VideoResourceProfile.BALANCED,
-            operation=lambda *_: asyncio.sleep(0.015, result="completed"),
-        )
-        self.assertEqual(result, "completed")
-
-    async def test_unavailable_inflight_sample_breaks_consecutive_pressure_sequence(self):
-        _Profiler.memory = [
-            (16 * 1024**3, 12 * 1024**3),
-            (16 * 1024**3, 1 * 1024**3),
-            OSError("telemetry unavailable"),
-            (16 * 1024**3, 1 * 1024**3),
-            (16 * 1024**3, 12 * 1024**3),
-        ]
-        scheduler = VideoGenerationScheduler(
-            profiler=_Profiler,
-            thermal_recheck_delay_seconds=0,
-            memory_recheck_interval_seconds=0.001,
-            memory_pressure_samples=2,
-        )
-        result = await scheduler.execute(
-            request_id="unavailable-sample-breaks-pressure",
-            profile=VideoResourceProfile.BALANCED,
-            operation=lambda *_: asyncio.sleep(0.015, result="completed"),
-        )
-        self.assertEqual(result, "completed")
-
-    def test_memory_monitor_configuration_is_bounded(self):
-        with self.assertRaises(ValueError):
-            VideoGenerationScheduler(memory_recheck_interval_seconds=61)
-        with self.assertRaises(ValueError):
-            VideoGenerationScheduler(memory_pressure_samples=0)
-
-    async def test_invalid_telemetry_fails_closed(self):
-        _Profiler.memory = (16 * 1024**3, 20 * 1024**3)
-        with self.assertRaises(VideoGenerationAdmissionError) as raised:
-            await self.scheduler.execute(
-                request_id="bad-telemetry",
-                profile=VideoResourceProfile.BALANCED,
-                operation=lambda *_: asyncio.sleep(0),
-            )
-        self.assertEqual(raised.exception.code, "VIDEO_RESOURCE_TELEMETRY_INVALID")
-
     async def test_stage_plan_is_built_after_resource_admission_and_passed_to_operation(
         self,
     ):
@@ -503,58 +363,22 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(raised.exception.code, "VIDEO_STAGE_PLAN_UNAVAILABLE")
         operation.assert_not_awaited()
 
-    async def test_stage_planning_rechecks_memory_after_preflight(self):
-        _Profiler.memory = [
-            (16 * 1024**3, 12 * 1024**3),
-            (16 * 1024**3, 1 * 1024**3),
-        ]
-        operation = AsyncMock()
-        with self.assertRaises(VideoGenerationAdmissionError) as raised:
-            await self.scheduler.execute(
-                request_id="stage-plan-fresh-memory",
-                profile=VideoResourceProfile.BALANCED,
-                operation=operation,
-                stage_requirements=(
-                    VideoStageRequirement(
-                        VideoPipelineStage.DENOISING,
-                        (VideoComputeBackend.METAL, VideoComputeBackend.CPU),
-                        None,
-                    ),
-                ),
+
+
+class VideoNoRamLimitTests(unittest.IsolatedAsyncioTestCase):
+    async def test_very_low_free_memory_does_not_block_generation(self):
+        class LowRamProfiler(_Profiler):
+            memory = (16 * 1024**3, 64 * 1024**2)
+
+        scheduler = VideoGenerationScheduler(
+            profiler=LowRamProfiler, thermal_recheck_delay_seconds=0, reserved_cpu_cores=1
+        )
+
+        async def operation(deadline, priority, cpu_threads):
+            return "done"
+
+        for profile in VideoResourceProfile:
+            result = await scheduler.execute(
+                request_id=f"low-ram-{profile.value}", profile=profile, operation=operation
             )
-        self.assertEqual(raised.exception.code, "VIDEO_MEMORY_PRESSURE")
-        operation.assert_not_awaited()
-
-
-    async def test_monitor_pressure_wins_when_operation_finishes_in_same_turn(self):
-        operation_finished = asyncio.Event()
-
-        async def operation(*_):
-            operation_finished.set()
-            await asyncio.sleep(0)
-            return "completed"
-
-        async def memory_monitor(**_):
-            await operation_finished.wait()
-            raise VideoGenerationAdmissionError("VIDEO_MEMORY_PRESSURE")
-
-        async def thermal_monitor(**_):
-            await asyncio.Event().wait()
-
-        with (
-            patch.object(self.scheduler, "_monitor_memory", side_effect=memory_monitor),
-            patch.object(self.scheduler, "_monitor_thermal", side_effect=thermal_monitor),
-            self.assertRaises(VideoGenerationAdmissionError) as raised,
-        ):
-            await self.scheduler._run_with_memory_guard(
-                operation=operation,
-                policy=POLICIES[VideoResourceProfile.BALANCED],
-                profile=VideoResourceProfile.BALANCED,
-                cpu_threads=1,
-            )
-
-        self.assertEqual(raised.exception.code, "VIDEO_MEMORY_PRESSURE")
-
-
-if __name__ == "__main__":
-    unittest.main()
+            self.assertEqual(result, "done")
