@@ -438,6 +438,9 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         profiles = response.json()["resource_profiles"]
         self.assertEqual(set(profiles), {"balanced", "performance", "quiet"})
         self.assertEqual(profiles["balanced"]["max_concurrent_generations"], 1)
+        output_formats = response.json()["output_formats"]
+        self.assertEqual(output_formats["mp4"], ["h264", "h265_main10"])
+        self.assertEqual(output_formats["avi"], ["mjpeg"])
         self.assertNotIn("reserve_ratio", profiles["balanced"])
         self.assertNotIn("minimum_free_bytes", profiles["balanced"])
 
