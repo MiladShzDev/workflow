@@ -168,7 +168,7 @@ class StableDiffusionCppVideoAdapter:
                 continue
         await process.wait()
 
-    async def _read_video(
+    def _read_video_sync(
         self, output: Path, request: dict[str, Any]
     ) -> tuple[bytes, dict[str, int | float | str | bool]]:
         invalid = RuntimeInferenceFailureCode.RESPONSE_INVALID
@@ -182,9 +182,27 @@ class StableDiffusionCppVideoAdapter:
             data = output.read_bytes()
         except OSError as exc:
             raise _fail(invalid) from exc
-        inspection_task = asyncio.create_task(asyncio.to_thread(inspect_avi_video, data))
         try:
-            metadata = await asyncio.shield(inspection_task)
+            metadata = inspect_avi_video(data)
+        except AviVideoInspectionError as exc:
+            raise _fail(invalid) from exc
+        if (
+            metadata["width"] != request["width"]
+            or metadata["height"] != request["height"]
+            or metadata["frame_count"] != request["num_frames"]
+            or metadata["fps_numerator"] != request["fps"] * metadata["fps_denominator"]
+        ):
+            raise _fail(invalid)
+        return data, metadata
+
+    async def _read_video(
+        self, output: Path, request: dict[str, Any]
+    ) -> tuple[bytes, dict[str, int | float | str | bool]]:
+        inspection_task = asyncio.create_task(
+            asyncio.to_thread(self._read_video_sync, output, request)
+        )
+        try:
+            return await asyncio.shield(inspection_task)
         except asyncio.CancelledError:
             while not inspection_task.done():
                 try:
@@ -196,16 +214,6 @@ class StableDiffusionCppVideoAdapter:
             if inspection_task.done() and not inspection_task.cancelled():
                 inspection_task.exception()
             raise
-        except AviVideoInspectionError as exc:
-            raise _fail(invalid) from exc
-        if (
-            metadata["width"] != request["width"]
-            or metadata["height"] != request["height"]
-            or metadata["frame_count"] != request["num_frames"]
-            or metadata["fps_numerator"] != request["fps"] * metadata["fps_denominator"]
-        ):
-            raise _fail(invalid)
-        return data, metadata
 
     @staticmethod
     def _stage_backend_assignments(
