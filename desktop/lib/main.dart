@@ -416,6 +416,7 @@ class _AgentShellState extends State<AgentShell> {
               'queued' => 'Video generation is queued…',
               'denoising' => 'Generating video · denoising steps…',
               'output_inspection' => 'Inspecting generated video…',
+              'output_transcoding' => 'Converting to the selected video format…',
               'registering_asset' => 'Adding video to this conversation…',
               'completed' => 'Video ready in this conversation.',
               _ => 'Generating Wan 2.2 video locally…',
