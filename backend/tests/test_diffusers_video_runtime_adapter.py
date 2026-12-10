@@ -18,20 +18,20 @@ def _box(kind: bytes, payload: bytes) -> bytes:
 
 
 def _fullbox(kind: bytes, payload: bytes) -> bytes:
-    return _box(kind, b"\\x00" * 4 + payload)
+    return _box(kind, b"\x00" * 4 + payload)
 
 
 def _mp4(*, frame_count: int = 9) -> bytes:
     ftyp = _box(b"ftyp", b"isom" + struct.pack(">I", 0) + b"isom")
     mdat = _box(b"mdat", b"x" * (frame_count * 10))
     mvhd = _fullbox(
-        b"mvhd", struct.pack(">IIII", 0, 0, 1000, frame_count * 125) + b"\\x00" * 80
+        b"mvhd", struct.pack(">IIII", 0, 0, 1000, frame_count * 125) + b"\x00" * 80
     )
     mdhd = _fullbox(
-        b"mdhd", struct.pack(">IIII", 0, 0, 1000, frame_count * 125) + b"\\x00" * 4
+        b"mdhd", struct.pack(">IIII", 0, 0, 1000, frame_count * 125) + b"\x00" * 4
     )
-    hdlr = _fullbox(b"hdlr", struct.pack(">I4s", 0, b"vide") + b"\\x00" * 12)
-    sample_entry = _box(b"avc1", b"\\x00" * 24 + struct.pack(">HH", 64, 48) + b"\\x00" * 8)
+    hdlr = _fullbox(b"hdlr", struct.pack(">I4s", 0, b"vide") + b"\x00" * 12)
+    sample_entry = _box(b"avc1", b"\x00" * 24 + struct.pack(">HH", 64, 48) + b"\x00" * 8)
     stsd = _fullbox(b"stsd", struct.pack(">I", 1) + sample_entry)
     stts = _fullbox(b"stts", struct.pack(">III", 1, frame_count, 125))
     stsz = _fullbox(b"stsz", struct.pack(">II", 10, frame_count))
