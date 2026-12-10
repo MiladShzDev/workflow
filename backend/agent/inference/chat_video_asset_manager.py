@@ -32,9 +32,12 @@ class ChatVideoAssetManager:
         if (
             not isinstance(data, bytes)
             or not 16 <= len(data) <= ChatVideoAssetManager.MAX_ASSET_BYTES
-            or media_type != "video/x-msvideo"
-            or data[:4] != b"RIFF"
-            or data[8:12] != b"AVI "
+            or media_type not in {"video/x-msvideo", "video/mp4"}
+            or (
+                media_type == "video/x-msvideo"
+                and (data[:4] != b"RIFF" or data[8:12] != b"AVI ")
+            )
+            or (media_type == "video/mp4" and data[4:8] != b"ftyp")
         ):
             raise ChatVideoAssetError("video_asset_invalid")
 
@@ -133,7 +136,7 @@ class ChatVideoAssetManager:
                 "asset_id": asset_id,
                 "purpose": "generated",
                 "media_type": media_type,
-                "extension": ".avi",
+                "extension": ".avi" if media_type == "video/x-msvideo" else ".mp4",
                 "size_bytes": len(data),
                 "sha256": hashlib.sha256(data).hexdigest(),
                 "saved": False,
