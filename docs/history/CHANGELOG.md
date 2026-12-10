@@ -1,6 +1,7 @@
 ## 2026-12-10 — VG-02.6 AVI frame inspection and observability source slice
 
-- Added bounded sequential MJPEG frame decoding off the asyncio event loop; enforce stream start, per-frame payload size, format, dimensions, frame count and rational timing; report luma and per-channel RGB statistics plus blank/near-uniform visual signals without treating heuristics as perceptual-quality acceptance.
+- Added bounded sequential MJPEG frame decoding off the asyncio event loop; file reads and frame inspection run in a reaped worker thread, and cancellation waits for worker completion. Enforce stream start, per-frame payload size, format, dimensions, frame count and rational timing;
+- Record the measured AVI read/inspection elapsed time separately from CLI generation elapsed time. report luma and per-channel RGB statistics plus blank/near-uniform visual signals without treating heuristics as perceptual-quality acceptance.
 - Added typed generation diagnostics to the Backend response and transient asset metadata, including effective settings, CPU plan, unverified actual-device status, elapsed CLI time and output inspection.
 - Report measured output-inspection elapsed time; explicitly report per-stage timings and peak memory as unavailable on the current monolithic CLI; avoid fabricated values. Stop logging raw CLI output and retain only bounded diagnostic categories.
 - Added focused inspector, adapter, API and asset-manager regression coverage plus a fixed M-series benchmark protocol.
