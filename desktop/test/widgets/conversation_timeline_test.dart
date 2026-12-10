@@ -8,6 +8,33 @@ import 'package:desktop/widgets/conversation_timeline.dart';
 import 'package:desktop/widgets/rich_response_renderer.dart';
 
 void main() {
+  testWidgets('shows the video wave and live percentage in the conversation', (tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            messages: [
+              {'role': 'user', 'content': 'Create a short video'},
+            ],
+            isAssistantLoading: true,
+            isImageGenerationLoading: true,
+            isVideoGenerationLoading: true,
+            imageGenerationRequestId: 'local-video-test',
+            imageGenerationProgressPercent: 48,
+          ),
+        ),
+      ),
+    );
+    expect(find.byKey(const ValueKey<String>('video-generation-loading-frame')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('video-generation-wave-matrix')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('video-generation-progress-pill')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('video-generation-progress-value')), findsOneWidget);
+    expect(find.text('48%'), findsOneWidget);
+    expect(find.bySemanticsLabel('Video generation progress 48 percent.'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 3));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('shows empty state', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(

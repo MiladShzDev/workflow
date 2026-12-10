@@ -4460,6 +4460,32 @@ Return only the text actually captured by the trusted local observation mechanis
     expect(result['total_steps'], 22);
   });
 
+  test('reads request-owned local video generation progress', () async {
+    await _initializeLocalBackendAuthForTest();
+    final client = MockClient((request) async {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/v1/video-generation/progress/request-id');
+      expect(request.url.queryParameters['conversation_id'], 'conversation-id');
+      expect(request.headers['authorization'], startsWith('Bearer '));
+      return http.Response(
+        jsonEncode({
+          'request_id': 'request-id',
+          'progress_percent': 48,
+          'stage': 'denoising',
+          'status': 'running',
+        }),
+        200,
+      );
+    });
+    final result = await NativeInferenceService.getVideoGenerationProgress(
+      requestId: 'request-id',
+      conversationId: 'conversation-id',
+      client: client,
+    );
+    expect(result['progress_percent'], 48);
+    expect(result['stage'], 'denoising');
+  });
+
   test(
     'requests local image generation and returns only a transient asset',
     () async {

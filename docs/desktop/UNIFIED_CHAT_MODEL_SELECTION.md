@@ -1,3 +1,11 @@
+## 2026-12-10 — Video generation wave animation and live progress (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Chat reuses the image-generation dot-matrix composition for video generation with a separate four-color palette (teal, indigo, amber, magenta). Video wave colors transition smoothly on a three-second cycle without restarting the animation. The same in-frame progress pill displays the request-owned Backend percentage. Desktop polls the exact request/conversation pair every 350 ms with non-overlapping requests; it cancels the timer when the request ends or the widget is disposed.
+
+The Backend derives denoising progress only from explicit step/total records emitted by the managed CLI. Queue, output inspection, asset registration and completion are represented as lifecycle phases. This is not a measured stage-time estimate; when no parseable denoising step is emitted, the UI remains at the last confirmed percentage. Local Flutter tests/analyzer and Backend focused tests/Ruff/compileall are pending.
+
+---
+
 ## 2026-12-10 — Inline video-generation configuration in Chat (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 The video profile editor is now designed to render as an inline Chat panel instead of a modal dialog. It appears in the conversation flow after the selected Video Provider and Backend capabilities have been validated. The original prompt remains in the Composer until the user confirms. Cancel returns to the Composer without creating a conversation turn, allocating a request/client, clearing text or invoking generation. Confirm forwards the same versioned profile through the existing NativeInferenceService and Backend request contract. No Backend schema, model routing or generation lifecycle changes are intended.

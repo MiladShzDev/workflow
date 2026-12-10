@@ -1,3 +1,11 @@
+## 2026-12-10 — Video generation live progress and themed Chat animation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added bounded streaming parsing of explicit Wan CLI step counters and request-owned Backend progress records/API.
+- Added exact request/conversation ownership checks for progress reads and bounded retention/expiry.
+- Added Desktop polling and a video-specific dot-matrix palette that transitions every three seconds; image-generation visuals remain unchanged.
+- Added focused regression source for adapter step parsing, progress ownership and Chat video loading/percentage.
+- Local Backend/Flutter tests, Ruff, compileall, analyzer and macOS visual QA have not been run; no validation PASS is claimed.
+- Branch: `feat/video-generation-live-progress-animation`.
 ## 2026-12-10 — CU-J.2 private helper source validation accepted
 
 - Developer-local focused Backend pytest: **118 passed, 25 subtests passed** in 3.72s.

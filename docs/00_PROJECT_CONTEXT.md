@@ -1,3 +1,6 @@
+## 2026-12-10 — VG-02.7 video generation progress and Chat animation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+Video generation now has a request/conversation-bound progress endpoint fed by explicit step counters from the managed Wan CLI. Chat shows the image-inspired dot matrix with a dedicated palette transitioning every three seconds and the same in-frame percentage pill. Backend/Flutter focused validation and macOS visual QA remain pending; see `docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md`, `docs/desktop/UNIFIED_CHAT_MODEL_SELECTION.md` and `docs/history/VALIDATION_LOG.md`.
 ## 2026-12-10 — CU-J.2 Backend source validation accepted (RUNTIME ACCEPTANCE OPEN)
 
 Developer-reported local validation after fast-forward pull to abbreviated revision `e0d65cacb`: focused pytest **118 passed, 25 subtests passed**; Ruff passed; targeted compileall and root diff-check completed without diagnostics. One non-failing AnyIO `CallSpec2` deprecation warning. Full tested local HEAD SHA was not supplied. This accepts the focused Backend source/regression slice only. macOS Apple Vision SDK/runtime smoke and Desktop/Backend end-to-end acceptance remain open; CU-J.2 remains **PARTIAL**. See `docs/history/VALIDATION_LOG.md`.

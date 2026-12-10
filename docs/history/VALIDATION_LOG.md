@@ -1,3 +1,26 @@
+## 2026-12-10 — VG-02.7 video progress and Chat wave animation (NOT VALIDATED)
+
+Source changes and focused regression tests are committed on branch `feat/video-generation-live-progress-animation`. No local validation evidence was supplied or executed in this environment. Do not treat this batch as accepted.
+
+Required developer-local commands:
+
+Backend (from `backend/`):
+```bash
+python -m pytest -q tests/test_stable_diffusion_cpp_video_adapter.py tests/test_video_generation_api.py
+ruff check agent/inference/stable_diffusion_cpp_video_adapter.py api/video_generation.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_video_generation_api.py
+python -m compileall -q agent/inference/stable_diffusion_cpp_video_adapter.py api/video_generation.py
+```
+
+Desktop (from `desktop/`):
+```bash
+flutter test test/widgets/conversation_timeline_test.dart
+flutter test test/native_inference_service_test.dart
+flutter analyze
+```
+
+Also perform macOS visual QA for both welcome and active-conversation Chat layouts and confirm that the packaged managed CLI emits parseable step counters. If it does not, progress must remain at the last confirmed lifecycle phase; no synthetic percentage may be substituted.
+
+---
 ## 2026-12-10 — CU-J.2 private OCR helper working-directory isolation: LOCAL SOURCE VALIDATION PASS (RUNTIME ACCEPTANCE OPEN)
 
 Developer-reported local validation after `git pull --ff-only origin main` fast-forwarded the checkout from `5710d427e` to `e0d65cacb`:

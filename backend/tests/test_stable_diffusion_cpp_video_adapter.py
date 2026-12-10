@@ -199,6 +199,19 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertTrue(finished.is_set(), "inspection worker was not reaped on cancellation")
 
+    async def test_streams_real_denoising_step_progress_without_capturing_unbounded_output(self):
+        cli = self._cli(
+            "import sys\n"
+            "print('step 1/20', file=sys.stderr, flush=True)\n"
+            "print('step 10/20', file=sys.stderr, flush=True)\n"
+            "open(sys.argv[sys.argv.index('-o') + 1], 'wb').write(" + repr(_avi()) + ")"
+        )
+        progress = []
+        await self._run(cli, progress_callback=lambda value, stage: progress.append((value, stage)))
+        self.assertIn((9, "denoising"), progress)
+        self.assertIn((48, "denoising"), progress)
+        self.assertEqual(progress[-1], (95, "output_inspection"))
+
     async def test_returns_generated_avi_with_measured_stream_metadata(self):
         cli = self._cli(
             "assert sys.argv[sys.argv.index('-M') + 1] == 'vid_gen'\n"
