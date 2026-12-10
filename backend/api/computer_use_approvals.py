@@ -40,12 +40,12 @@ from agent.computer_use.operation_action_admission import admit_operation_action
 from agent.computer_use.operation_action_execution import (
     OperationActionExecutionRequest,
 )
+from agent.computer_use.local_ocr import LocalOCRError, LocalOCRService
 from agent.computer_use.operation_content_preview import (
     OperationContentPreviewError,
     OperationContentPreviewResolver,
 )
 from agent.computer_use.operation_feedback import build_approval_rejection_feedback
-from agent.computer_use.local_ocr import LocalOCRError, LocalOCRService
 from agent.computer_use.operation_models import (
     ComputerUseOperation,
     OperationValidationError,
@@ -1179,6 +1179,28 @@ async def infer_with_local_ocr(operation_id: str, payload: OperationLocalOCRRequ
         )
     except LocalOCRError as exc:
         return {"success": False, "status": str(exc)}
+
+    latest_operation = await run_in_threadpool(approval_store.get_operation, operation_id)
+    latest_request = container.request_manager.get(payload.request_id)
+    if (
+        not isinstance(latest_operation, dict)
+        or latest_operation.get("status") not in {"approved", "executing"}
+        or latest_operation.get("operation_id") != operation_id
+        or latest_operation.get("request_id") != payload.request_id
+        or latest_operation.get("conversation_id") != payload.conversation_id
+        or latest_operation.get("approval_id") != payload.approval_id
+        or latest_operation.get("operation_digest") != payload.digest
+        or not isinstance(latest_request, dict)
+        or latest_request.get("status") != "awaiting_computer_use"
+        or latest_request.get("computer_use_enabled") is not True
+        or latest_request.get("computer_use_operation_id") != operation_id
+        or latest_request.get("provider") != latest_operation.get("provider_id")
+        or latest_request.get("computer_use_model_id") != latest_operation.get("model_id")
+    ):
+        return {"success": False, "status": "operation_or_request_changed"}
+    deadline_status = _operation_deadline_status(latest_operation)
+    if deadline_status is not None:
+        return {"success": False, "status": deadline_status}
     return {"success": True, "result": result.to_dict()}
 
 
