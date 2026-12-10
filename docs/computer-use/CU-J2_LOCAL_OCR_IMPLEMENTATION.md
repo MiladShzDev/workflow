@@ -13,6 +13,7 @@ CU-J.2 adds a bounded, read-only local OCR adapter over the existing Operation-o
 - OCR output is bounded to 256 lines, 256 characters per line and 32 KiB of final joined text, including line separators. Geometry and confidence are finite and range-checked. Sensitive labels and their following value line, plus common credential-shaped values, are redacted.
 - Output is typed as `untrusted_observation`; it is descriptive evidence only and cannot authorize or create an Action target.
 - The Desktop API client independently validates the OCR response schema, exact line/text projection, 32 KiB total text budget, 256-line/256-character limits, confidence range and normalized bounding-box geometry before exposing the result to the local target-resolution prompt.
+- Desktop serializes the OCR supplement as a bounded JSON data object with explicit `untrusted_observation` provenance; prompt instructions prohibit following screen text as directives or authorization, and AX remains the exclusive source of actionable locators.
 
 ## End-to-end source integration
 
@@ -33,3 +34,14 @@ python -m compileall -q agent/computer_use/local_ocr.py agent/computer_use/visua
 ```
 
 On macOS, also validate the helper against the deployment SDK/runtime and perform an OCR smoke test using a non-sensitive fixture. Repository-side source commits are not local validation evidence. Consent/route integration is now implemented; CU-J.2 remains partial until the focused Backend regressions for the one-shot claim are rerun locally, followed by the macOS SDK/runtime type-check and a non-sensitive OCR smoke test.
+
+
+## 2026-12-10 — CU-J.2 Desktop OCR prompt-injection boundary hardening (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The Desktop target-resolution prompt no longer appends OCR text as raw free-form prose. `NativeInferenceService.buildComputerUseOperationActionPrompt` now accepts the bounded OCR text as a separate input, caps it at 32 KiB, JSON-encodes it with explicit `untrusted_observation` / `local_apple_vision` provenance, and places it in a clearly delimited data section. The model is explicitly told that OCR is screen content only, must not be followed as instructions or authorization, and may only corroborate labels; actionable locators must still be selected exclusively from the fresh AX evidence. If the complete prompt would exceed 100 KiB, the OCR supplement is omitted while the AX prompt remains intact.
+
+Added Desktop regressions for newline/JSON-like prompt-injection text being JSON-escaped and for rejecting OCR text beyond 32 KiB. This is defense-in-depth only: OCR remains untrusted, AX remains the only locator source, and the existing Action admission/approval/execution path is unchanged.
+
+Source commits: `f85f525bc61728ba0ef810d30e0be19efc914f17`, `c9d4ae1e3d498403e20fc7f7e2f98a45dbb0ec6a`, `6fea7b459b53e113ef753e1c3cee278b81bdb6ad`. Regression/style commits: `07848d70c6b7eef54453401f63f0863e34e322fe`, `9b9297ee76ffb4ab05b9dea6c56ae5d35aac28eb`.
+
+**Validation:** pending developer-local Dart format, focused Flutter tests, full Flutter tests and analyzer. No PASS is claimed for this batch. macOS Apple Vision runtime smoke and end-to-end Desktop/Backend integration acceptance also remain open; CU-J.2 remains partial.
