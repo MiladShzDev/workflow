@@ -1104,6 +1104,8 @@ async def infer_with_local_ocr(operation_id: str, payload: OperationLocalOCRRequ
         or operation.get("operation_digest") != payload.digest
         or conversation_store.find_request_conversation(payload.request_id) != payload.conversation_id
         or not isinstance(capture_consent, dict)
+        or type(capture_consent.get("schema_version")) is not int
+        or capture_consent.get("schema_version") != 1
         or capture_consent.get("granted") is not True
         or capture_consent.get("operation_id") != operation_id
         or capture_consent.get("request_id") != payload.request_id
@@ -1115,7 +1117,10 @@ async def infer_with_local_ocr(operation_id: str, payload: OperationLocalOCRRequ
         or capture_consent.get("max_frames") != 1
         or not isinstance(targets, list)
         or len(targets) != 1
+        or not isinstance(targets[0], str)
+        or not targets[0].strip()
         or capture_consent.get("target_application_id") != targets[0]
+        or capture_consent.get("target_scope") != "unique_visible_application_window"
         or not isinstance(ocr_consent, dict)
         or type(ocr_consent.get("schema_version")) is not int
         or ocr_consent.get("schema_version") != 1
@@ -1181,6 +1186,10 @@ async def infer_with_local_ocr(operation_id: str, payload: OperationLocalOCRRequ
     if (
         not isinstance(latest_operation, dict)
         or latest_operation.get("status") not in {"approved", "executing"}
+        or latest_operation.get("operation_id") != operation_id
+        or latest_operation.get("request_id") != payload.request_id
+        or latest_operation.get("conversation_id") != payload.conversation_id
+        or latest_operation.get("approval_id") != payload.approval_id
         or latest_operation.get("operation_digest") != payload.digest
         or latest_operation.get("decision_request_digest") != operation.get("decision_request_digest")
         or not isinstance(latest_request, dict)
