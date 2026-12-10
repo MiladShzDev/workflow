@@ -211,8 +211,8 @@ def inspect_avi_video(data: bytes) -> dict[str, int | float | str | bool]:
         96.0 <= mean_luma <= 160.0 and near_uniform_ratio >= 0.9
     )
     visual_signal = (
-        "gray_near_uniform" if gray_near_uniform
-        else "blank_or_near_uniform" if blank_frames == stream_frames
+        "blank_or_near_uniform" if blank_frames == stream_frames
+        else "gray_near_uniform" if gray_near_uniform
         else "near_uniform" if near_uniform_ratio >= 0.9
         else "varied"
     )
