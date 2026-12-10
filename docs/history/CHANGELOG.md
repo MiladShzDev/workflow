@@ -1,3 +1,10 @@
+## 2026-12-10 — CU-J.2 Backend validation-driven correction
+
+- Corrected the multi-application regression to assert the canonical exactly-one-application Operation invariant at construction, while preserving the negative local-capture-consent approval case.
+- Resolved approval-store Ruff findings with `datetime.UTC`, `ClassVar`, and type-appropriate `TypeError`; cleaned test context managers and unused assignments.
+- Commits: `62d7d270f10638332d6d458c8f71ca0c1a128bad`, `da9efe2713b106c45f3b2c54f32bc74c61cd11b1`, `f0951697093b4872580853a0bb925a097db46d01`.
+- Developer-local post-fix pytest, Ruff and compileall are pending; no PASS is claimed.
+
 ## VG-02.C — Universal Benchmark Framework (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Implementation: `backend/agent/inference/video_benchmark_framework.py` (source commit `aeabc0bf66a66458652fa7ac829c94c0ba1b5ef2`); focused regression suite `backend/tests/test_video_benchmark_framework.py` (latest test commit `0768a81c3b763924ea5eda24cc81fadb28cc43bc`). Contract: `docs/protocols/VIDEO_BENCHMARK_FRAMEWORK_CONTRACT.md`; roadmap: `docs/roadmap/VG-02C_UNIVERSAL_BENCHMARK_FRAMEWORK.md`.
