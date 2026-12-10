@@ -620,7 +620,7 @@ Source commits: API 7d597723b8ff132214e4b1f0edd267a04c782fea (follow-ups 0a6d74a
 - Benchmark a fixed prompt/model/seed/profile matrix on supported M-series hardware and compare latency, quality, memory and thermal behavior.
 - Add regression coverage for gray/near-uniform output detection as a diagnostic signal, not as a substitute for human/model-quality evaluation.
 
- 
+
 **2026-12-10 implementation checkpoint — SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION AND HARDWARE ACCEPTANCE PENDING**
 
 - Added bounded AVI MJPEG frame decoding and inspection off the asyncio event loop: all frames are decoded sequentially; per-frame payload size, stream start, dimensions, frame count and rational timing are checked; luma and per-channel RGB means/variances, blank-frame and near-uniform signals are reported as diagnostics. Cancellation waits for the bounded inspection worker to finish before releasing the request lifecycle.
