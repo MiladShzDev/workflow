@@ -6729,3 +6729,11 @@ Added the Backend's typed, engine-neutral video execution contract and focused r
 - Both first and repeated requests now run under the same patched stores/helper; assertions run after the patch context.
 - Developer-local pytest stopped during collection with `IndentationError`; no tests executed in that attempt. Post-fix local rerun remains pending.
 - Commit: `7e23593f20af129043d7f33cd84b7c56c888be7c`.
+
+
+## 2026-12-10 — CU-J.2 Backend focused validation PASS
+
+- Developer-local focused pytest passed **90 tests and 25 subtests** on revision `b23608f1e6d26adb9ebedf3380be9f7703a12c90`.
+- Targeted Ruff reported **All checks passed!**; targeted compileall and repository-root diff-check completed without diagnostics.
+- Pytest emitted one non-failing AnyIO `PytestRemovedIn10Warning` for the `CallSpec2` alias.
+- This accepts the focused Backend source/regression slice only. CU-J.2 remains partial pending non-sensitive macOS Apple Vision runtime smoke and end-to-end Desktop/Backend integration acceptance.
