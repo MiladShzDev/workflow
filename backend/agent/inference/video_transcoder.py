@@ -61,7 +61,7 @@ def _target_args(container: str, codec: str) -> tuple[str, ...]:
 def _verify_probe_line(line: str, codec: str) -> tuple[str, int, str]:
     if codec == "h264":
         valid = (
-            re.search(r"Video:\\s*h264\\s*\\(High\\)", line)
+            re.search(r"Video:\s*h264\s*\(High\)", line)
             and "yuv420p" in line
             and "yuv420p10le" not in line
         )
