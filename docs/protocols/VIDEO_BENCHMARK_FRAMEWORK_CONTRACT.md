@@ -12,7 +12,7 @@ A scenario has a stable caller-defined ID, an immutable `VideoExecutionRequest` 
 
 ## Environment and subject identity
 
-Host identity binds the exact Runtime host target, OS version, chip identifier and unified-memory capacity. The app commit is recorded separately and must match for comparisons. Subject identity binds Runtime ID/build, canonical model ID/fingerprint and sorted model-artifact SHA-256 values. No machine serial, filesystem path or artifact bytes are retained.
+Host identity binds OS name, architecture/ABI, OS version, chip identifier and unified-memory capacity; the selected backend is deliberately excluded so CPU/accelerator subjects on the same physical host can be compared. The app commit is recorded separately and must match for comparisons. Subject identity binds Runtime ID/build, canonical model ID/fingerprint and sorted model-artifact SHA-256 values. No machine serial, filesystem path or artifact bytes are retained.
 
 Comparisons are rejected unless host fingerprint, app commit, scenario ID and scenario fingerprint match. Different model/Runtime subjects may be compared on that same host and scenario. Results from different hosts, OS versions, memory sizes, application commits or scenario parameters must remain separate.
 
@@ -26,7 +26,7 @@ Comparisons are rejected unless host fingerprint, app commit, scenario ID and sc
 
 ## Measurement contract
 
-Each metric is typed by a strict name/unit/source allowlist. Initial runner measurements are generation wall duration, output byte count, dimensions, decoded frame count and FPS from the typed execution result. The schema also admits measured process memory, host CPU/thermal monitor and human-review scores when a trusted collector supplies them. A missing measurement must be represented as `status=unavailable`, `value=null` and a stable reason code; zero is never a substitute.
+Each metric is typed by a strict name/unit/source allowlist. Initial runner measurements are generation wall duration, output byte count, dimensions, decoded frame count and FPS from the typed execution result. The typed metric schema admits measured process memory, host CPU/thermal monitor and human-review scores. A trusted external collector can submit a complete typed run through the framework ledger; it must not claim unsupported measurements. A missing measurement must be represented as `status=unavailable`, `value=null` and a stable reason code; zero is never a substitute.
 
 The runner does not infer peak process memory from host-wide free RAM, device execution from a planned backend, or perceptual quality from output dimensions/luma. VG-02.6 remains authoritative for decoded-frame inspection and video quality triage. Human quality scores remain human-supplied evidence.
 
