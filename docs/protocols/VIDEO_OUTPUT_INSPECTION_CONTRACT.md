@@ -23,7 +23,7 @@ Pixel statistics and blank/near-uniform signals are diagnostic only. They are no
 
 ### MP4 / ISO-BMFF
 
-The parser validates bounded box headers and extents, requires `ftyp`, `moov` and `mdat`, parses movie/media timebases, requires exactly one video track, validates a supported video sample-entry identifier, dimensions, `stts` timing runs and `stsz` sample-size count/bounds. Sample count is bounded to 1,000,000; box count is bounded to 100,000; individual declared sample sizes are bounded to 64 MiB.
+The parser validates bounded box headers and extents, requires `ftyp`, `moov` and `mdat`, parses movie/media timebases, requires exactly one video track, validates a supported video sample-entry identifier, dimensions, `stts` timing runs, `stsz` sample-size count/bounds, aggregate sample bytes within the `mdat` payload, and tight movie/media duration agreement. Sample count is bounded to 1,000,000; box count is bounded to 100,000; individual declared sample sizes are bounded to 64 MiB.
 
 It reports container and timing metadata only. No H.264/HEVC/VP9/AV1 frame decoder is included. Decoded-frame count, pixel statistics and visual-content classification are null/unavailable rather than fabricated. Average FPS and timestamps are derived from sample timing; they are not claimed to be independent presentation-timestamp verification.
 
