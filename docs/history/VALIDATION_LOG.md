@@ -5947,3 +5947,22 @@ git diff --check
 ```
 
 The Desktop 865-test/analyzer/format PASS and prior Swift type-check are recorded separately; they do not prove the latest Backend batch or macOS OCR runtime. A non-sensitive live OCR smoke test and end-to-end integration acceptance remain pending. No new validation PASS is claimed.
+
+
+## 2026-12-10 — CU-J.2 Desktop OCR response contract hardening (SOURCE/REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** enforce the typed, bounded Backend OCR result contract again at the authenticated Desktop API boundary before OCR text is appended to the same local Ollama target-resolution prompt.
+
+**Implementation:** Desktop now validates schema version, fixed source, untrusted trust label, complete/truncated consistency, media-byte exclusion, maximum 32 KiB joined text, at most 256 lines, 256 characters per line, finite confidence in [0,1], exact normalized bounding-box keys/ranges, and equality between joined line text and the projected text. Malformed results fail with `FormatException` and are not passed to the model.
+
+**Commits:** source `e251fcd629c83acb9c96227458315a0c316d2ac6`; regressions `df29401ac4b955ccf41faff65c5112cb40fc3d36`, `8d63e72cfb2e521d011707991c0154544f08774a`, `2654bda888cb8b8ab8a477f86fab683938a26c1f`.
+
+**Local validation:** NOT RUN in this environment. Previous 865-test Desktop PASS predates this change. Run from `desktop/`:
+
+```bash
+dart format --output=none --set-exit-if-changed lib/services/computer_use_operation_service.dart test/computer_use_operation_service_test.dart
+flutter test test/computer_use_operation_service_test.dart
+flutter analyze
+```
+
+The full Flutter suite should also be rerun before accepting the Desktop batch. No post-change format/test/analyzer PASS is claimed.
