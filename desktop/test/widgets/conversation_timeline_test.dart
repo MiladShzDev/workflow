@@ -707,7 +707,7 @@ void main() {
               expand: true,
               operations: [operation],
               onOperationDecision:
-                  (value, choice, consent, modelConsent, apiConsent) async {
+                  (value, choice, consent, modelConsent, apiConsent, localOcrConsent) async {
                     decided = value;
                     decision = choice;
                     visualConsent = consent;
@@ -779,7 +779,7 @@ void main() {
             body: ConversationTimeline(
               messages: const [],
               operations: [operation],
-              onOperationDecision: (_, __, ___, ____, _____) async {},
+              onOperationDecision: (_, __, ___, ____, _____, ______) async {},
             ),
           ),
         ),
