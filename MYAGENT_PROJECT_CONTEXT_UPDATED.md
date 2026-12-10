@@ -1,3 +1,7 @@
+## 2026-12-10 — CU-J.2 Backend test syntax correction (LOCAL RERUN PENDING)
+
+Post-pull pytest collection found an indentation error in the duplicate OCR API regression; the test is corrected on main in `7e23593f20af129043d7f33cd84b7c56c888be7c`. The attempt did not execute the test suite. Rerun focused pytest, Ruff, compileall and root diff-check; no PASS is claimed.
+
 ## 2026-12-10 — CU-J.2 Backend validation correction (LOCAL RERUN PENDING)
 
 The latest focused local Backend run reported 89 passed, 1 failed and 25 subtests passed. The duplicate OCR regression's second request was outside the patch context; the test now performs both requests under the same mocks. One Ruff import-order finding and two roadmap trailing-whitespace findings were also corrected on main. Targeted compileall completed without diagnostics. Rerun focused pytest, Ruff, compileall and root diff-check before accepting this slice. CU-J.2 remains partial.
