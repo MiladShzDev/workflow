@@ -1092,18 +1092,19 @@ class _ConversationVideoAssetCardState extends State<_ConversationVideoAssetCard
     if (_saving) return;
     setState(() => _saving = true);
     try {
+      final extension = widget.metadata['extension'] == '.mp4' ? '.mp4' : '.avi';
       final path = await FilePicker.saveFile(
         dialogTitle: 'Save generated video',
-        fileName: 'myagent-generated-video.avi',
+        fileName: 'myagent-generated-video$extension',
         type: FileType.custom,
-        allowedExtensions: const ['avi'],
+        allowedExtensions: [extension.substring(1)],
         bytes: bytes,
       );
       if (!mounted || path == null) return;
       final opened = await launchUrl(path, mode: LaunchMode.externalApplication);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(opened ? 'Video saved and opened in the default player.' : 'Video saved. Open the AVI file with a video player.'),
+        content: Text(opened ? 'Video saved and opened in the default player.' : 'Video saved. Open the video file with a compatible player.'),
       ));
     } catch (error) {
       if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save/open video: $error')));
@@ -1115,7 +1116,7 @@ class _ConversationVideoAssetCardState extends State<_ConversationVideoAssetCard
   @override
   Widget build(BuildContext context) {
     final duration = widget.metadata['duration_seconds'];
-    final durationText = duration is num ? '${duration.toStringAsFixed(1)} s' : 'AVI video';
+    final durationText = duration is num ? '${duration.toStringAsFixed(1)} s' : 'Video file';
     return FutureBuilder<Uint8List>(
       future: _bytesFuture,
       builder: (context, snapshot) {
