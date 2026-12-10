@@ -177,7 +177,7 @@ def _normalize_result(raw: Any) -> LocalOCRResult:
         redact_next = sensitive_label
         if not text:
             continue
-        total_chars += len(text)
+        total_chars += len(text) + (1 if normalized else 0)
         if total_chars > _MAX_TEXT_CHARS:
             raise LocalOCRError("local_ocr_text_budget_exceeded")
         normalized.append(OCRTextLine(text, float(confidence), normalized_box))
