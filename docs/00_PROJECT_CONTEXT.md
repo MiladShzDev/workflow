@@ -3342,3 +3342,8 @@ The Desktop Operation API client now rejects malformed local OCR responses befor
 ## 2026-12-10 — CU-J.2 OCR projection budget alignment (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Backend now includes newline separators when enforcing the 32 KiB final OCR text budget, matching Desktop's exact joined-line projection validator. A regression covers the near-limit 256-line case. Backend focused pytest/Ruff/compileall remain pending after this change. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-10 — VG-02 Desktop preflight dialog validation checkpoint
+
+Developer-reported macOS validation on pulled revision `29c85d3e079ee961693044de6e747ac1ec8f2ab5`: preflight dialog Widget tests passed (5 tests), native inference service tests passed (141 tests), and `flutter analyze` completed with 179 info-level findings and no warning/error-severity findings. Eight deprecated DropdownButtonFormField `value` infos are localized to the preflight dialog. Conversation timeline test, formatter verification and full Desktop suite remain pending; focused evidence must not be presented as full Desktop acceptance. See `docs/history/VALIDATION_LOG.md`.
