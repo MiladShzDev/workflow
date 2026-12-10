@@ -1,3 +1,9 @@
+## 2026-12-10 — VG-02.6 focused local validation accepted
+
+- Developer-local validation on revision `482c5464d76e63daedb467174bda1ac27c931a91`: focused unittest suite **52 passed**; Ruff on all eight VG-02.6 files **passed**; targeted compileall and repository-root diff-check completed without diagnostics.
+- The one-second Wan deadline message appeared in the timeout regression output, but the unittest suite completed with `OK`.
+- VG-02.6 focused source/regression validation is accepted. Real Wan inference, human visual review, and M-series benchmark/hardware evidence remain open; actual backend/device selection remains unverified.
+
 ## 2026-12-10 — VG-02.6 cancellation cleanup lint correction
 
 - Narrowed the worker cleanup exception handler to the adapter's typed StableDiffusionCppVideoError, preserving cancellation precedence and worker reaping without a blind exception catch.
