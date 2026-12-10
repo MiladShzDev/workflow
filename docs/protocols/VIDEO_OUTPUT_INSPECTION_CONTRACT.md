@@ -1,6 +1,6 @@
 # VG-02.D — Video Output Inspection Contract
 
-**Status:** Implemented for AVI/MJPEG and MP4 container/timing inspection; developer-local validation pending.
+**Status:** Implemented and focused developer-local source/regression validation ACCEPTED for AVI/MJPEG and MP4 container/timing inspection (62 focused tests, Ruff, targeted compileall and repository-root diff-check). Real model-backed generation, MP4 frame decoding, visual quality and hardware qualification remain separate gates.
 
 ## Public boundary
 
@@ -39,3 +39,14 @@ It reports container and timing metadata only. No H.264/HEVC/VP9/AV1 frame decod
 Unknown formats, declared-type mismatches, malformed boxes, ambiguous video tracks, unsupported codecs, invalid dimensions, inconsistent timing/sample metadata and output-size violations are rejected. The contract does not claim that MP4 samples are decodable, does not inspect audio, does not support WebM/fragmented MP4/MOV brands, and does not provide perceptual-quality acceptance.
 
 No external FFmpeg executable or new third-party decoder dependency is introduced.
+
+## Focused validation evidence
+
+Developer-local validation after fast-forward pull to revision `51d6c2335`:
+
+- Targeted Ruff: PASS (`All checks passed!`).
+- Focused unittest suite: PASS (62 tests; `OK`).
+- Targeted compileall: PASS (no diagnostics).
+- Repository-root `git diff --check e521bd0d27c5df237ccba6da251d708c46b7dda7..HEAD`: PASS (no diagnostics).
+
+This evidence accepts the focused source/regression slice only. MP4 frame decoding, visual quality, real model-backed generation and hardware qualification remain separate gates.
