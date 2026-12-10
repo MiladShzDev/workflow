@@ -2195,6 +2195,11 @@ $ocrEvidence''';
         requestId.trim().isEmpty || conversationId.trim().isEmpty) {
       throw ArgumentError('An exact video Provider and Chat request are required.');
     }
+    if ((outputContainer == 'avi' && outputCodec != 'mjpeg') ||
+        (outputContainer == 'mp4' && !{'h264', 'h265_main10'}.contains(outputCodec)) ||
+        !{'mp4', 'avi'}.contains(outputContainer)) {
+      throw ArgumentError('The selected video container and codec are incompatible.');
+    }
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
