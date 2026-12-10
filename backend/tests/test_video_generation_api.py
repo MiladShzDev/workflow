@@ -418,6 +418,8 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             {"seed": -1}, {"seed": 2**31}, {"seed": True},
             {"profile_version": True}, {"negative_prompt": "x" * 1001},
             {"resource_profile": "turbo"},
+            {"output_container": "avi", "output_codec": "h264"},
+            {"output_container": "mp4", "output_codec": "mjpeg"},
         )
         for override in invalid_values:
             with self.subTest(override=override):
