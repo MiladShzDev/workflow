@@ -848,7 +848,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "media_bytes_included": False,
         })
         with (
-            patch.object(approval_api.approval_store, "get_operation", side_effect=[operation, operation]),
+            patch.object(approval_api.approval_store, "get_operation", side_effect=[operation, operation, operation]),
             patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
             patch.object(approval_api.container.request_manager, "get", return_value=request_state),
             patch.object(approval_api.visual_evidence_store, "get_metadata", return_value=metadata),
