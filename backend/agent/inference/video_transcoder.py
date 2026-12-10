@@ -265,11 +265,15 @@ async def transcode_video_output(
             source_path = root / ("source.avi" if source["container"] == "avi" else "source.mp4")
             output_path = root / ("output.avi" if output_container == "avi" else "output.mp4")
             source_path.write_bytes(data)
+            effective_target_args = tuple(
+                f"pools={cpu_threads}:frame-threads=1" if item == "pools=2:frame-threads=1" else item
+                for item in target_args
+            )
             command = (
                 "-hide_banner", "-nostdin", "-loglevel", "error", "-y",
                 "-i", str(source_path), "-map", "0:v:0", "-an", "-sn", "-dn",
                 "-map_metadata", "-1", "-map_chapters", "-1", "-fps_mode", "passthrough",
-                "-threads", str(cpu_threads), *target_args, str(output_path),
+                "-threads", str(cpu_threads), *effective_target_args, str(output_path),
             )
             conversion_code, _, _ = await _run(
                 executable, command, timeout=MAX_TRANSCODE_SECONDS
