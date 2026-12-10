@@ -1,3 +1,10 @@
+## 2026-12-10 — Backend UTF-8 byte-budget alignment (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Backend normalization now measures the joined OCR text projection in UTF-8 bytes, including newline separators, matching the Desktop 32 KiB contract. Added regressions for multibyte over-budget rejection and exact 32 KiB acceptance. Per-line limits, sensitive-value redaction, geometry validation, consent, one-shot evidence ownership and untrusted-observation semantics are unchanged.
+
+Source commits: `72b66847842133a27fd26ce2b301b56cf44e98e7`, `45beb49d01963cde6585b1f457fa1f6aec8e1b7a`; test commit: `4efe0834f8f328c115e9462478783384da103c76`. Run focused Backend pytest, Ruff, compileall and repository-root diff-check. macOS helper SDK/runtime smoke and full Desktop/Backend acceptance remain required.
+
+
 ## 2026-12-10 — CU-J.2 UTF-8 byte-budget enforcement (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The Desktop prompt adapter measures the 32 KiB OCR text budget using UTF-8 encoded bytes, not Dart UTF-16 code units. The aggregate 100,000-byte prompt budget is also checked in UTF-8 bytes. This aligns Desktop accounting with the Backend byte-oriented output limit for multibyte text. A regression verifies 8,193 four-byte Unicode scalars are rejected and exactly 8,192 are accepted.
