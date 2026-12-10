@@ -24,6 +24,7 @@ class ProcessResult:
     cancelled: bool = False
     process_started: bool = False
     deadline_expired: bool = False
+    output_truncated: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -328,6 +329,10 @@ class ProcessManager:
                             process.returncode,
                             timed_out=True,
                             process_started=True,
+                            output_truncated=(
+                                len(stdout) > self.MAX_OUTPUT_BYTES
+                                or len(stderr) > self.MAX_OUTPUT_BYTES
+                            ),
                         ),
                         enabled=capture_terminal_evidence,
                     )
@@ -352,6 +357,10 @@ class ProcessManager:
                             process.returncode,
                             cancelled=True,
                             process_started=True,
+                            output_truncated=(
+                                len(stdout) > self.MAX_OUTPUT_BYTES
+                                or len(stderr) > self.MAX_OUTPUT_BYTES
+                            ),
                         ),
                         enabled=capture_terminal_evidence,
                     )
@@ -366,6 +375,10 @@ class ProcessManager:
                         self._decode_output(stderr),
                         process.returncode,
                         process_started=True,
+                        output_truncated=(
+                            len(stdout) > self.MAX_OUTPUT_BYTES
+                            or len(stderr) > self.MAX_OUTPUT_BYTES
+                        ),
                     ),
                     enabled=capture_terminal_evidence,
                 )
@@ -384,6 +397,10 @@ class ProcessManager:
                         process.returncode,
                         timed_out=True,
                         process_started=True,
+                        output_truncated=(
+                            len(stdout) > self.MAX_OUTPUT_BYTES
+                            or len(stderr) > self.MAX_OUTPUT_BYTES
+                        ),
                     ),
                     enabled=capture_terminal_evidence,
                 )
