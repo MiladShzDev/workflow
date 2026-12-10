@@ -1502,12 +1502,13 @@ class _AgentShellState extends State<AgentShell> {
         if ([
           'local_ocr_cancelled',
           'local_ocr_deadline_expired',
+          'local_ocr_deadline_invalid',
           'operation_deadline_expired',
           'operation_or_request_changed',
           'computer_use_session_not_active',
           'local_ocr_consent_or_operation_mismatch',
           'local_ocr_provider_unavailable',
-        ].any(errorMessage.contains)) {
+        ].any((status) => errorMessage.contains(status))) {
           rethrow;
         }
         debugPrint('LOCAL OCR OBSERVATION UNAVAILABLE: ${error.runtimeType}');
