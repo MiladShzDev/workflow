@@ -1,3 +1,18 @@
+## 2026-12-10 — VG-02.8 second local validation findings (CORRECTIONS COMMITTED; RERUN PENDING)
+
+Developer-reported macOS arm64 validation after pulling the preceding correction set:
+- Focused unittest selection: **64 passed, 2 errors** across 66 tests. Both errors were H.264 probe validation: the contract fixture reports `yuv420p,` (comma delimiter), while the validator accepted only whitespace or `(` after `yuv420p`; the managed FFmpeg H.264 smoke case failed at the same validator boundary. The separate `High 4:2:0` fixture now passes; the failure is specifically the pixel-format token delimiter.
+- Ruff: **2 findings**, both in `backend/agent/inference/stable_diffusion_cpp_video_adapter.py`: import ordering (`I001`) and importing `Callable` from `typing` instead of `collections.abc` (`UP035`).
+- Targeted `compileall -q` completed without diagnostics; this is recorded as no reported syntax diagnostics, not as behavioral validation.
+- `Wan video generation exceeded its 1s deadline` was printed by the intentional deadline regression and was not a reported test failure.
+
+Corrections committed directly to `main`:
+- H.264 probe parsing now accepts a comma after the exact `yuv420p` token, in addition to whitespace or the FFmpeg parenthesized color-range annotation. Ten-bit `yuv420p10le` remains explicitly rejected.
+- Sorted adapter imports and moved `Callable` to `collections.abc`.
+
+The corrected HEAD still requires developer-local rerun of the same focused unittest selection, Ruff, targeted compileall and repository-root diff-check. No post-correction PASS is claimed.
+
+
 ## 2026-12-10 — Desktop inline video preflight bounded-layout correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The developer reported that the focused preflight widget suite failed in Cancel and Confirm because the panel's fixed 460 px scroll viewport caused a 24 px bottom RenderFlex overflow in a bounded desktop test viewport. The action controls were consequently outside the hit-testable root bounds.
