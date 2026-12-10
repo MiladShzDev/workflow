@@ -338,6 +338,7 @@ class ConversationTimeline extends StatelessWidget {
                           visualConsent,
                           modelConsent,
                           apiConsent,
+                          localOcrConsent,
                         ),
               supportsLocalVisionModel: localOllamaProviderIds.contains(
                 operation['provider_id'],
@@ -1539,6 +1540,7 @@ class _ComputerUseOperationCard extends StatefulWidget {
     bool visualConsent,
     bool modelConsent,
     bool apiConsent,
+    bool localOcrConsent,
   )?
   onDecision;
   final bool supportsLocalVisionModel;
@@ -1556,6 +1558,7 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
   bool _visualCaptureConsent = false;
   bool _visualModelProcessingConsent = false;
   bool _visualApiProcessingConsent = false;
+  bool _visualLocalOcrConsent = false;
   bool _contentPreviewLoading = false;
   String? _contentPreviewText;
   String? _contentPreviewError;
@@ -1578,6 +1581,7 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
       _visualCaptureConsent = false;
       _visualModelProcessingConsent = false;
       _visualApiProcessingConsent = false;
+      _visualLocalOcrConsent = false;
       _contentPreviewText = null;
       _contentPreviewError = null;
       _contentPreviewIdentity = null;
@@ -1700,6 +1704,14 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
     final visualModelProcessingGranted =
         modelConsent is Map && modelConsent['granted'] == true;
     final apiConsent = visual is Map ? visual['api_model_consent'] : null;
+    final localOcrConsent = visual is Map ? visual['local_ocr_consent'] : null;
+    final visualLocalOcrGranted =
+        localOcrConsent is Map &&
+        localOcrConsent['granted'] == true &&
+        localOcrConsent['operation_id'] == operation['operation_id'] &&
+        localOcrConsent['provider_id'] == operation['provider_id'] &&
+        localOcrConsent['model_id'] == operation['model_id'] &&
+        localOcrConsent['destination'] == 'local_ocr';
     final visualApiProcessingGranted =
         apiConsent is Map &&
         apiConsent['granted'] == true &&
@@ -1919,6 +1931,37 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
                     ),
                   ),
                 ],
+                if (visualConsentEligible &&
+                    widget.supportsLocalVisionModel &&
+                    _visualCaptureConsent &&
+                    !visualLocalOcrGranted &&
+                    pending) ...[
+                  CheckboxListTile(
+                    key: ValueKey<String>(
+                      'visual-local-ocr-consent-${operation['operation_id']}',
+                    ),
+                    contentPadding: EdgeInsets.zero,
+                    value: _visualLocalOcrConsent,
+                    onChanged: widget.isDeciding
+                        ? null
+                        : (value) {
+                            setState(
+                              () => _visualLocalOcrConsent = value == true,
+                            );
+                          },
+                    controlAffinity: ListTileControlAffinity.leading,
+                    title: const Text('Allow local Apple Vision OCR'),
+                    subtitle: Text(
+                      'Optional on-device text extraction for this Operation. Extracted text stays on this device and is provided only to the original local Ollama model; no image is sent by this consent.',
+                    ),
+                  ),
+                ],
+                if (visualLocalOcrGranted) ...[
+                  const SizedBox(height: 6),
+                  const Text(
+                    'Local OCR consent: explicitly granted for this Operation and its original local model.',
+                  ),
+                ],
                 if (visualRequested && !visualConsentEligible && pending) ...[
                   const SizedBox(height: 6),
                   const Text(
@@ -2020,6 +2063,7 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
                                 false,
                                 false,
                                 false,
+                                false,
                               ),
                         child: const Text('Reject Operation'),
                       ),
@@ -2038,6 +2082,7 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
                                 _visualCaptureConsent,
                                 _visualModelProcessingConsent,
                                 _visualApiProcessingConsent,
+                                _visualLocalOcrConsent,
                               ),
                         child: widget.isDeciding
                             ? const SizedBox(
