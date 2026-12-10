@@ -7,6 +7,8 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
+from agent.process_manager import ProcessManager
+
 from agent.computer_use.local_ocr import (
     LocalOCRError,
     LocalOCRService,
@@ -117,7 +119,7 @@ class LocalOCRContractTests(unittest.TestCase):
 
 class LocalOCRServiceTests(unittest.TestCase):
     def test_rejects_non_macos_before_launch(self):
-        manager = Mock()
+        manager = Mock(spec=ProcessManager)
         service = LocalOCRService(manager)
         with patch("agent.computer_use.local_ocr.platform.system", return_value="Linux"):
             with self.assertRaisesRegex(LocalOCRError, "requires_macos"):
