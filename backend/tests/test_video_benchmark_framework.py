@@ -11,17 +11,17 @@ from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceFailureCode,
     RuntimeInferenceHostTarget,
 )
-from agent.inference.video_generation_execution_contract import (
-    VideoExecutionRequest,
-    VideoExecutionResult,
-    VideoModelArtifact,
-    VideoModelIdentity,
-)
 from agent.inference.video_benchmark_framework import (
     VideoBenchmarkEnvironment,
     VideoBenchmarkFramework,
     VideoBenchmarkMetric,
     VideoBenchmarkScenario,
+)
+from agent.inference.video_generation_execution_contract import (
+    VideoExecutionRequest,
+    VideoExecutionResult,
+    VideoModelArtifact,
+    VideoModelIdentity,
 )
 
 
@@ -91,7 +91,7 @@ class VideoBenchmarkFrameworkTests(unittest.TestCase):
             self.environment, execute, runtime_build="runtime-1",
         ))
         self.assertEqual(calls, 2)
-        self.assertEqual([record.reason_code for record in records], ["deadline_exceeded"] * 2)
+        self.assertEqual([record.reason_code for record in records], ["DEADLINE_EXCEEDED"] * 2)
         self.assertTrue(all(record.outcome == "failed" for record in records))
         self.assertTrue(all(record.output_sha256 is None for record in records))
 
@@ -179,6 +179,46 @@ class VideoBenchmarkFrameworkTests(unittest.TestCase):
         )
         with self.assertRaisesRegex(ValueError, "comparison_scope_mismatch"):
             framework.compare(baseline, other_summary)
+
+    def test_rejects_mismatched_result_provenance(self):
+        framework = VideoBenchmarkFramework()
+        other_model = VideoModelIdentity(
+            "publisher/other", "revision-1", "architecture-b", "video_generation",
+            "gguf", "d" * 64,
+        )
+        mismatched = VideoExecutionResult(
+            "engine-a", other_model, "video/mp4", b"2" * 16, 640, 360, 12, 24.0,
+        )
+
+        async def execute(_request):
+            return mismatched
+
+        records = asyncio.run(framework.run_scenario(
+            VideoBenchmarkScenario("provenance-scene", self.request, repetitions=1),
+            self.environment, execute, runtime_build="runtime-1",
+        ))
+        self.assertEqual(records[0].outcome, "failed")
+        self.assertEqual(records[0].reason_code, "RESPONSE_INVALID")
+        self.assertIsNone(records[0].output_sha256)
+
+    def test_rejects_duplicate_run_ids_and_evicts_oldest(self):
+        framework = VideoBenchmarkFramework(capacity=1)
+
+        async def execute(_request):
+            return self.result
+
+        first = asyncio.run(framework.run_scenario(
+            VideoBenchmarkScenario("bounded-scene", self.request, repetitions=1),
+            self.environment, execute, runtime_build="runtime-1",
+        ))[0]
+        with self.assertRaisesRegex(ValueError, "duplicate_run"):
+            framework.record(first)
+
+        second = asyncio.run(framework.run_scenario(
+            VideoBenchmarkScenario("bounded-scene", self.request, repetitions=1),
+            self.environment, execute, runtime_build="runtime-1",
+        ))[0]
+        self.assertEqual(framework.snapshot(), (second,))
 
     def test_external_measurements_can_be_added_as_typed_run_evidence(self):
         framework = VideoBenchmarkFramework()
