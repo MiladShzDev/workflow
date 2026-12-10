@@ -766,6 +766,50 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             ),
         )
 
+    def test_operation_decision_persists_local_ocr_consent_flag(self):
+        operation = {
+            "operation_id": self.operation_id,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "provider_id": "provider-local",
+            "model_id": "model-local",
+            "approval_id": self.approval_id,
+            "operation_digest": self.digest,
+            "status": "awaiting_user_approval",
+        }
+        request_state = {
+            "request_id": self.request_id,
+            "status": "awaiting_computer_use",
+            "computer_use_enabled": True,
+            "computer_use_operation_id": self.operation_id,
+            "provider": "provider-local",
+            "computer_use_model_id": "model-local",
+        }
+        with (
+            patch.object(approval_api.approval_store, "get_operation", return_value=operation),
+            patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
+            patch.object(approval_api.container.request_manager, "get", return_value=request_state),
+            patch.object(approval_api.container.request_manager, "bind_computer_use_operation", return_value=True),
+            patch.object(approval_api.approval_store, "decide_operation", return_value={
+                **operation,
+                "status": "approved",
+            }) as decide_operation,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/decision",
+                json={
+                    "conversation_id": self.conversation_id,
+                    "approval_id": self.approval_id,
+                    "digest": self.digest,
+                    "decision": "approved",
+                    "visual_capture_consent": True,
+                    "visual_local_ocr_consent": True,
+                },
+            )
+        self.assertTrue(response.json()["success"])
+        self.assertTrue(decide_operation.call_args.kwargs["visual_local_ocr_consent"])
+        self.assertTrue(decide_operation.call_args.kwargs["visual_capture_consent"])
+
     def test_local_ocr_route_requires_distinct_consent_before_evidence_access(self):
         operation = {
             "operation_id": self.operation_id,
