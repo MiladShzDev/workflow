@@ -1,3 +1,7 @@
+## 2026-12-10 — CU-J.2 follow-up test repair (LOCAL RERUN PENDING)
+
+The developer's post-correction rerun exposed a regression introduced during lint cleanup: an assignment used by `test_action_admission_is_durable_and_idempotent` had been removed instead of the unused assignment in a separate test. The durable-admission test now retains `first = self.admit()`; the unrelated unused assignment is removed from the scope-mismatch test, and the long operation-model import is formatted as a parenthesized block. Source commit: `4d303f2e9858008a22c64440d74d6da7e9a3b31c`. Rerun focused pytest, Ruff and compileall before claiming PASS. Previous post-fix attempt: 1 failed, 73 passed, 21 subtests passed; Ruff reported 5 findings (I001 and four F821/F841 name findings). CU-J.2 remains partial.
+
 ## 2026-12-10 — CU-J.2 Backend validation-driven correction (POST-FIX VALIDATION PENDING)
 
 Developer-local validation exposed one stale regression expectation and eight Ruff findings. The multi-application test attempted to construct an Operation that the canonical model correctly rejects before approval; the test now asserts the single-application contract directly while retaining the missing-capture-consent rejection case. Approval-store lint fixes use `datetime.UTC`, `ClassVar`, and `TypeError` for invalid object types; test lint fixes remove unused assignments and combine context managers. Correction commits: `62d7d270f10638332d6d458c8f71ca0c1a128bad`, `da9efe2713b106c45f3b2c54f32bc74c61cd11b1`, `f0951697093b4872580853a0bb925a097db46d01`.
