@@ -14,6 +14,7 @@ class AviVideoInspectionError(ValueError):
 
 MAX_VIDEO_FRAMES = 121
 MAX_FRAME_DIMENSION = 1280
+MAX_FRAME_BYTES = 16 * 1024 * 1024
 _NEAR_UNIFORM_STDDEV = 5.0
 
 
@@ -165,6 +166,8 @@ def inspect_avi_video(data: bytes) -> dict[str, int | float | str | bool]:
     rgb_variances: list[tuple[float, float, float]] = []
     blank_frames = 0
     for frame_start, frame_end in frame_payloads:
+        if frame_end - frame_start > MAX_FRAME_BYTES:
+            raise AviVideoInspectionError("avi_video_frame_too_large")
         frame_data = data[frame_start:frame_end]
         try:
             with Image.open(io.BytesIO(frame_data)) as frame:
