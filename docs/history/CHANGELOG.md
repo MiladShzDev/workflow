@@ -1,3 +1,9 @@
+## 2026-12-10 — Desktop video progress semantics test teardown correction
+
+Updated the conversation timeline regression to inspect the explicit video-frame `Semantics` widget properties directly, rather than creating a `SemanticsHandle` and querying the generated semantics tree. This verifies the exact progress label and container configuration without leaking a handle at test teardown. Test commit: `3fcada1f35bbf6a6269bfaf82b99e869be2883f7`. Focused local Flutter rerun pending.
+
+---
+
 ## 2026-12-10 — H.264 limited-range pixel-format normalization
 
 - Normalized H.264 transcoding output to limited-range TV using the scale filter and explicit output color-range metadata, preventing full-range MJPEG source frames from being reported as yuvj420p in MP4.
