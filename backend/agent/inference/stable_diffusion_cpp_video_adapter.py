@@ -195,58 +195,6 @@ class StableDiffusionCppVideoAdapter:
             raise _fail(invalid)
         return data, metadata
 
-    async def _log_available_devices(self, executable: Path) -> None:
-        """Record the exact compute devices exposed by this managed CLI."""
-        env = {
-            "HOME": tempfile.gettempdir(),
-            "TMPDIR": tempfile.gettempdir(),
-            "PATH": "/usr/bin:/bin",
-            "LANG": "en_US.UTF-8",
-            "DYLD_LIBRARY_PATH": str(executable.parent),
-            "LD_LIBRARY_PATH": str(executable.parent),
-        }
-        try:
-            process = await asyncio.create_subprocess_exec(
-                str(executable), "--list-devices",
-                stdin=asyncio.subprocess.DEVNULL,
-                stdout=asyncio.subprocess.PIPE,
-                stderr=asyncio.subprocess.PIPE,
-                cwd=str(executable.parent),
-                env=env,
-                start_new_session=True,
-            )
-        except OSError as exc:
-            logger.warning("Could not enumerate stable-diffusion.cpp devices (%s)", type(exc).__name__)
-            return
-        assert process.stdout is not None and process.stderr is not None
-        streams = (
-            asyncio.create_task(_drain_bounded(process.stdout, 16 * 1024)),
-            asyncio.create_task(_drain_bounded(process.stderr, 16 * 1024)),
-        )
-        try:
-            await asyncio.wait_for(process.wait(), timeout=8)
-        except TimeoutError:
-            await self._stop(process)
-            await asyncio.gather(*streams, return_exceptions=True)
-            logger.warning("stable-diffusion.cpp device enumeration timed out")
-            return
-        stdout_data, stderr_data = await asyncio.gather(*streams)
-        if process.returncode != 0:
-            logger.warning(
-                "stable-diffusion.cpp device enumeration failed (exit=%s): %s",
-                process.returncode,
-                stderr_data.decode("utf-8", errors="replace")[:2000],
-            )
-            return
-        devices = [
-            line.strip()[:300] for line in stdout_data.decode("utf-8", errors="replace").splitlines()
-            if line.strip()
-        ][:32]
-        logger.info(
-            "stable-diffusion.cpp available compute devices: %s",
-            " | ".join(devices) or "no device details returned",
-        )
-
     @staticmethod
     def _stage_backend_assignments(
         stage_plan: tuple[VideoStagePlan, ...],
