@@ -1,3 +1,15 @@
+## 2026-12-10 — VG-02.6 cancellation cleanup lint correction (LOCAL RERUN PENDING)
+
+**Developer-local evidence before correction (reported by developer):**
+- Focused unittest command covering AVI inspector, video adapter, transient asset manager and API: 52 tests, PASS (7.138s).
+- Ruff on the eight VG-02.6 implementation/test files: FAIL, one BLE001 finding at stable_diffusion_cpp_video_adapter.py:212 for a broad except Exception in worker cancellation cleanup.
+- compileall: PASS (no diagnostics).
+- Root git diff --check d7270c0d8f35b83ad4dba316b82d00772f4b6215..HEAD: PASS (no diagnostics).
+
+**Correction:** narrowed the worker-failure handler to StableDiffusionCppVideoError, the typed failure emitted by _read_video_sync after mapping expected filesystem/AVI inspection failures. This preserves cancellation precedence while still reaping and retrieving the worker result. Source commit: 68af161ec700b23b86e94590b6b54c1891371abd.
+
+**Status:** local Ruff, focused unittest, compileall and diff-check reruns after the correction are pending. The earlier 52-test PASS does not validate this follow-up commit.
+
 ## 2026-12-10 — VG-02.6 output inspection and observability (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 **Source commits:** AVI inspector `5bca87d76bab0c822de3358fc7bdd5a74b0074d4`; adapter `83d8930e6e2d243b4fbbfe8aedf2b404650c2922`; API `e99f9e703a95ff6447104701617c2c03b0cba47b`; transient asset manager `b6c4981fced532bad3ea292287c27f02dd364e17`.
