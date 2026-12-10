@@ -1,3 +1,7 @@
+## 2026-12-10 — VG-02.5 validation correction (LOCAL RERUN PENDING)
+
+Corrected the reported Ruff SIM117 finding in the scheduler regression by combining the monitor patches and `assertRaises` in one context-manager statement. Removed the reported trailing whitespace from the corresponding Validation Log metadata line. Source/test commit: `841ca41a3f1c8cf29eacb9cead87fa9d7517fec3`; Validation Log commit: `dda59acf5355fe5cd1497abdbf15a2b765900d97`; Changelog commit: `86b61cef4a7e8d1e515cfaa06e5cc1e4ef4687fd`. Developer-local post-correction Ruff, focused unittest, compileall and repository-root diff-check are pending. The pre-correction 25-test result is not treated as post-fix evidence.
+
 ## 2026-12-09 — VG-02.5 resource-monitor race correction
 
 The video scheduler now prioritizes completed in-flight memory/thermal monitor failures over a simultaneously completed generation result, and treats unexpected normal monitor exit as a lifecycle failure. A regression covers the completion race. Source/test commits: 86525f08706fe5173a6426f399f0dbe783d67251, a0ce859b7c2a5ccfe4b69eb959c94b19cb7e6125. Developer-local focused Ruff, scheduler unittest, compileall and root diff-check remain pending. The runtime remains a single-process serial CLI; independent stage processes and durable stage artifacts remain unavailable.
