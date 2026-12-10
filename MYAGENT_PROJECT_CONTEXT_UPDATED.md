@@ -6,10 +6,6 @@ The framework runs fixed repetitions sequentially through a caller-supplied trus
 
 **Validation:** developer-local Ruff, focused unittest, compileall and root diff-check are pending. No PASS is claimed.
 
-## 2026-12-10 — VG-02.C Universal Benchmark Framework (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
-
-Added a model/runtime-agnostic sequential benchmark runner and bounded in-memory evidence ledger. Immutable scenarios fingerprint prompt text without retaining it; host and Runtime/model/artifact subject identities are separated; every repetition uses a fresh request ID and runs through a caller-supplied trusted executor without retries or fallback. Typed metrics enforce name/unit/source contracts and distinguish unavailable from zero. Summaries provide min/median/max; comparisons require the exact same host, app commit and scenario fingerprint. The framework records only stable failure codes, never exception text, paths or media bytes. It does not migrate the current Wan Chat path, persist results, infer hardware/device execution or claim real model quality. See `docs/protocols/VIDEO_BENCHMARK_FRAMEWORK_CONTRACT.md` and `docs/roadmap/VG-02C_UNIVERSAL_BENCHMARK_FRAMEWORK.md`.
-
 ### VG-02.B Ruff correction (POST-FIX VALIDATION PENDING)
 
 Developer-local Ruff reported UP017 and BLE001 in the event emitter. The timestamp now uses `datetime.UTC`; the intentional broad catch around the optional observer is explicitly documented with a targeted BLE001 suppression because the observability contract requires arbitrary sink failures not to affect inference. Source commit: `66fe653cf767f0fda51b19f9e334f55258e8542b`. Focused Ruff, unittest, compileall and root diff-check must be rerun; no post-fix PASS is claimed.
