@@ -32,6 +32,7 @@ class ChatVideoAssetManager:
         if (
             not isinstance(data, bytes)
             or not 16 <= len(data) <= ChatVideoAssetManager.MAX_ASSET_BYTES
+            or not isinstance(media_type, str)
             or media_type not in {"video/x-msvideo", "video/mp4"}
             or (
                 media_type == "video/x-msvideo"
