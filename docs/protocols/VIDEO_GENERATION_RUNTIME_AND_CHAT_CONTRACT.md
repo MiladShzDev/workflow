@@ -1,3 +1,11 @@
+## 2026-12-09 — VG-02.5 resource-monitor completion race
+
+The scheduler's active-operation race is fail-safe: when an operation and either in-flight resource monitor are both observed complete in the same asyncio.wait(FIRST_COMPLETED) result, completed monitor tasks are awaited before an operation result is returned. A memory/thermal admission error therefore takes precedence over a near-simultaneous successful process result. A monitor that exits normally is treated as an unexpected lifecycle failure. Monitor tasks are always cancelled and reaped with the operation task in the common cleanup path.
+
+Regression: test_monitor_pressure_wins_when_operation_finishes_in_same_turn. Local Ruff, scheduler unittest, compileall and root diff-check are pending on the committed revision. This changes only scheduler race handling; execution remains a single-process serial CLI.
+
+---
+
 ## 2026-12-09 — VG-02.5 cancellation cleanup regression
 
 The adapter test suite now includes a POSIX cancellation regression: cancel an active generation, then assert the CLI process has exited and its request-scoped temporary directory has been removed. This validates the existing process-group cancellation/temporary-workspace ownership contract; it does not change runtime behavior. Local Ruff, focused unittest, compileall and diff-check remain pending.
