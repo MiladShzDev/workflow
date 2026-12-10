@@ -38,6 +38,31 @@ class ChatVideoAssetManagerTests(unittest.TestCase):
         self.assertEqual(data, _avi())
         self.assertEqual(media_type, "video/x-msvideo")
 
+    def test_generation_diagnostics_are_persisted_with_asset_metadata(self):
+        diagnostics = {
+            "schema_version": 1,
+            "selected_backend": "cpu",
+            "output_inspection": {"visual_content_signal": "varied"},
+        }
+        asset = self.manager.create_transient(
+            _avi(), "video/x-msvideo", **self.owner,
+            model_id="wan-model", duration_seconds=33 / 16,
+            width=480, height=832, fps=16, frame_count=33,
+            generation_diagnostics=diagnostics,
+        )
+        self.assertEqual(asset["generation_diagnostics"], diagnostics)
+        metadata = self.manager.get_metadata(asset["asset_id"], **self.owner)
+        self.assertEqual(metadata["generation_diagnostics"], diagnostics)
+
+    def test_rejects_unbounded_generation_diagnostics(self):
+        with self.assertRaisesRegex(ChatVideoAssetError, "diagnostics_too_large"):
+            self.manager.create_transient(
+                _avi(), "video/x-msvideo", **self.owner,
+                model_id="wan-model", duration_seconds=33 / 16,
+                width=480, height=832, fps=16, frame_count=33,
+                generation_diagnostics={"detail": "x" * (33 * 1024)},
+            )
+
     def test_rejects_duration_that_does_not_match_frame_count_and_fps(self):
         with self.assertRaisesRegex(ChatVideoAssetError, "metadata_invalid"):
             self.manager.create_transient(
