@@ -1,3 +1,22 @@
+## 2026-12-10 — CU-J.2 local OCR source slice (LOCAL VALIDATION PENDING)
+
+**Source commits:** Python adapter `c2ba4a0028635f7f25b35b6e43fe6b60f487b78c`; Swift Vision helper `59a6aef6499c01c644470783cfa3b1d0556f3427`; focused tests `34476d0098feac90b0b2fb67fe19a9d91789a98e`. Adapter hardening: `0ef3bf83d4c2e462d6ac65ac20b0ec3334d8eeb1`; test cleanup: `1cd388c3e220cd441e19d36f210013489156eb4a`.
+
+**Scope:** bounded local Apple Vision OCR over one Operation-owned PNG; distinct exact-destination consent validator; managed ProcessManager invocation; private temporary input cleanup; bounded typed output; sensitive-text redaction; no image bytes in result.
+
+**Required developer-local commands from `backend/`:**
+```bash
+python -m pytest -q tests/test_computer_use_local_ocr.py
+ruff check agent/computer_use/local_ocr.py tests/test_computer_use_local_ocr.py
+python -m compileall -q agent/computer_use/local_ocr.py tests/test_computer_use_local_ocr.py
+```
+
+**Additional macOS gates:** compile/type-check the Swift helper with the project's deployment SDK and run a non-sensitive OCR fixture smoke test. Validate cancellation/timeout cleanup and inspect that the temporary image file is removed. The OCR adapter is not yet connected to a Desktop-issued `local_ocr` consent or API route; this is an explicit integration gap, not permission to reuse capture or local-model consent.
+
+**Status:** SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION AND END-TO-END CONSENT/ROUTE INTEGRATION PENDING. No pytest, Ruff, compileall, Swift or OCR runtime PASS is claimed.
+
+---
+
 ## 2026-12-10 — VG-02.5 local validation findings and source correction (LOCAL RERUN PENDING)
 
 **Developer-reported pre-correction results on pulled main:**
