@@ -2,9 +2,9 @@
 
 Developer-reported local validation after fast-forward pull to `fe9acd255731cda9df4733cef9462e69245967c9`: targeted Ruff passed; all 23 focused unittests passed; targeted compileall completed without diagnostics; and repository-root `git diff --check b23608f1e6d26adb9ebedf3380be9f7703a12c90..HEAD` completed without diagnostics. The VG-02.E fixture/contract source-validation gate is accepted. Real Wan/CogVideoX inference, visual review, MP4 frame decoding and hardware/resource qualification remain open. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/VG-02E_CROSS_MODEL_ACCEPTANCE.md`.
 
-## 2026-12-10 — VG-02.E artifact digest mismatch regression (LOCAL VALIDATION PENDING)
+## 2026-12-10 — VG-02.E artifact digest mismatch regression (LOCAL VALIDATION COMPLETE)
 
-Added a negative fixture case proving that a Wan sidecar with the correct role but incorrect SHA-256 is rejected before driver execution. This complements revision/fingerprint drift and missing-sidecar cases. Test commit: `523176324e57fec8b8957c9a000fd8b583ca6e97`. The updated focused suite is expected to contain 23 tests; local Ruff, unittest, compileall and root diff-check remain pending.
+Added a negative fixture case proving that a Wan sidecar with the correct role but incorrect SHA-256 is rejected before driver execution. This complements revision/fingerprint drift and missing-sidecar cases. Test commit: `523176324e57fec8b8957c9a000fd8b583ca6e97`. The expanded 23-test suite subsequently passed local Ruff, unittest, compileall and repository-root diff-check on `fe9acd255731cda9df4733cef9462e69245967c9`; see the validation record immediately above.
 
 ## 2026-12-10 — CU-J.2 focused Backend validation PASS (LOCAL; macOS runtime acceptance OPEN)
 
