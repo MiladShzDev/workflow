@@ -5527,3 +5527,17 @@ git diff --check
 
 
 **CU-J.1 consent-boundary follow-up:** the observation API now validates the full authenticated Desktop consent binding against exact Operation/Request/Conversation/digest/application and strict one-shot/one-frame/retention fields before consuming the attempt. A negative regression rejects consent copied from another Operation and confirms that rejection leaves the legitimate attempt available. Source commits: `c4967494be02cd77591e96aa4d0ed006fc50250b`, `8bf330fa59b87e4ae63f4a4f2b3199ce93f13cdc`; test commits: `0912eda5eecb56f472ef565e8a8d6b7b145ed942`, `92027e0190f8eb2e2ebdbbd6b22c5b13c23caf17`, `424da28573de9c3af6dbb766b7065a1e13501b99`. All local validation commands remain pending.
+
+
+## 2026-12-10 — CU-J.1 developer-local validation and final lint follow-up
+
+Developer-reported local macOS/Python 3.14 validation after pulling the then-current `main`:
+- Focused pytest selection (`test_computer_use_visual_evidence_store.py` and `test_computer_use_operation_api.py`): **46 passed**, 15 subtests passed, with one non-blocking AnyIO/pytest deprecation warning.
+- Targeted Ruff: **FAIL**, one remaining `I001` import-spacing finding in `backend/api/computer_use_approvals.py`.
+- Targeted `compileall -q`: no diagnostics reported.
+- Repository-root `git diff --check f735710196b35835e621e299b5131e974faf0482..HEAD`: **FAIL** on the then-current checkout, reporting trailing whitespace in the newly added source-commit metadata line in this log. That line is already free of trailing whitespace in the current fetched `main` version.
+
+Correction committed on `main`:
+- Added the required blank line between the final import and module logger in `backend/api/computer_use_approvals.py`; source commit: `577a1b10d46f2f49613b6b051609c4a8a5cfc491`.
+
+**Post-correction local validation is PENDING.** The 46-test PASS and compileall result predate the import correction and are not attributed to the resulting HEAD. Rerun targeted Ruff, the same focused pytest command, targeted compileall and repository-root `git diff --check` after pulling latest `main`. No post-correction PASS is claimed.
