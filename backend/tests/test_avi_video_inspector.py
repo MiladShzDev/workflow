@@ -4,7 +4,7 @@ import struct
 import unittest
 from io import BytesIO
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 from agent.inference.avi_video_inspector import (
     AviVideoInspectionError,
@@ -77,13 +77,19 @@ class AviVideoInspectorTests(unittest.TestCase):
         self.assertEqual(metadata["near_uniform_frame_count"], 4)
 
     def test_varied_frames_are_not_flagged_as_near_uniform(self):
-        frames = (
-            _jpeg(32, 24, (240, 20, 20)),
-            _jpeg(32, 24, (20, 240, 20)),
-            _jpeg(32, 24, (20, 20, 240)),
-            _jpeg(32, 24, (240, 240, 20)),
-        )
-        metadata = inspect_avi_video(_avi(frames))
+        frames = []
+        for base, accent in (
+            ((240, 20, 20), (20, 240, 20)),
+            ((20, 240, 20), (20, 20, 240)),
+            ((20, 20, 240), (240, 240, 20)),
+            ((240, 240, 20), (20, 20, 20)),
+        ):
+            image = Image.new("RGB", (32, 24), base)
+            ImageDraw.Draw(image).rectangle((0, 0, 15, 23), fill=accent)
+            buffer = BytesIO()
+            image.save(buffer, format="JPEG", quality=85)
+            frames.append(buffer.getvalue())
+        metadata = inspect_avi_video(_avi(tuple(frames)))
         self.assertEqual(metadata["visual_content_signal"], "varied")
         self.assertEqual(metadata["decoded_frame_count"], 4)
 
