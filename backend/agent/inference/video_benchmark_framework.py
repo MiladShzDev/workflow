@@ -237,9 +237,9 @@ class VideoBenchmarkMetricStatistics:
     unit: str
     measured_count: int
     unavailable_count: int
-    minimum: float
-    median: float
-    maximum: float
+    minimum: float | None
+    median: float | None
+    maximum: float | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -467,13 +467,13 @@ class VideoBenchmarkFramework:
             name: VideoBenchmarkMetricStatistics(
                 name=name,
                 unit=units[name],
-                measured_count=len(samples),
+                measured_count=len(values[name]),
                 unavailable_count=unavailable[name],
-                minimum=min(samples),
-                median=float(median(samples)),
-                maximum=max(samples),
+                minimum=min(values[name]) if values[name] else None,
+                median=float(median(values[name])) if values[name] else None,
+                maximum=max(values[name]) if values[name] else None,
             )
-            for name, samples in values.items() if samples
+            for name in sorted(set(values) | set(unavailable))
         }
         first = runs[0]
         return VideoBenchmarkSummary(
