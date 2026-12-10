@@ -1,3 +1,26 @@
+## 2026-12-10 — CU-J.2 focused Backend validation PASS (LOCAL; macOS runtime acceptance OPEN)
+
+Developer-local validation after fast-forward pull to `b23608f1e6d26adb9ebedf3380be9f7703a12c90`:
+- Focused pytest selection: **90 passed, 25 subtests passed** in 1.88s.
+- Ruff: **PASS** — `All checks passed!`.
+- Targeted `python -m compileall -q agent/computer_use/local_ocr.py agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py`: completed without diagnostics.
+- Repository-root `git diff --check 5048392710c351534b880bebd03020cd7804679f..HEAD`: completed without diagnostics.
+- Pytest emitted one non-failing AnyIO `PytestRemovedIn10Warning` concerning the `CallSpec2` alias.
+
+Exact local commands (pytest/Ruff/compileall from `backend/`):
+```bash
+python -m pytest -q tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_operation_store.py tests/test_computer_use_visual_evidence_store.py
+ruff check agent/computer_use/local_ocr.py agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_visual_evidence_store.py
+python -m compileall -q agent/computer_use/local_ocr.py agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py
+```
+Then from repository root:
+```bash
+git diff --check 5048392710c351534b880bebd03020cd7804679f..HEAD
+```
+
+**Disposition:** the focused CU-J.2 Backend source/regression validation slice is PASS on the pulled revision. CU-J.2 remains **partial** pending non-sensitive macOS Apple Vision runtime smoke and end-to-end Desktop/Backend integration acceptance. This evidence does not claim those runtime gates.
+
+
 ## 2026-12-10 — CU-J.2 Backend test syntax correction (RERUN PENDING)
 
 Post-pull pytest collection exposed an IndentationError in the duplicate OCR API regression; Ruff reported the same syntax issue. The mock-scope test has been corrected on main (commit `7e23593f20af129043d7f33cd84b7c56c888be7c`): both requests are within the mock context, assertions are outside. This run did not execute tests. Focused pytest, Ruff, compileall and root diff-check must be rerun. CU-J.2 remains partial.
