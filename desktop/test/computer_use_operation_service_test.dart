@@ -261,6 +261,44 @@ void main() {
     );
   });
 
+  test('sends exact Operation-bound local OCR evidence request', () async {
+    final client = MockClient((request) async {
+      expect(
+        request.url.path,
+        '/api/v1/computer-use/operations/$operationId/local-ocr',
+      );
+      expect(jsonDecode(request.body), {
+        'request_id': requestId,
+        'conversation_id': conversationId,
+        'approval_id': approvalId,
+        'digest': digest,
+        'evidence_ref': 'evidence-reference',
+      });
+      return http.Response(
+        jsonEncode({
+          'success': true,
+          'result': {
+            'content_trust': 'untrusted_observation',
+            'text': 'Visible label',
+            'media_bytes_included': false,
+          },
+        }),
+        200,
+      );
+    });
+    final result = await ComputerUseOperationService.recognizeLocalOCR(
+      operationId: operationId,
+      requestId: requestId,
+      conversationId: conversationId,
+      approvalId: approvalId,
+      digest: digest,
+      evidenceRef: 'evidence-reference',
+      client: client,
+    );
+    expect(result['text'], 'Visible label');
+    expect(result['content_trust'], 'untrusted_observation');
+  });
+
   test('sends exact API image inference binding', () async {
     final client = MockClient((request) async {
       expect(
