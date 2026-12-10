@@ -1708,7 +1708,12 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
     final visualLocalOcrGranted =
         localOcrConsent is Map &&
         localOcrConsent['granted'] == true &&
+        localOcrConsent['source'] == 'authenticated_desktop_decision' &&
         localOcrConsent['operation_id'] == operation['operation_id'] &&
+        localOcrConsent['request_id'] == operation['request_id'] &&
+        localOcrConsent['conversation_id'] == operation['conversation_id'] &&
+        localOcrConsent['approved_proposal_digest'] ==
+            operation['decision_request_digest'] &&
         localOcrConsent['provider_id'] == operation['provider_id'] &&
         localOcrConsent['model_id'] == operation['model_id'] &&
         localOcrConsent['destination'] == 'local_ocr';
