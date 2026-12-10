@@ -1,3 +1,11 @@
+## 2026-12-10 — Inline video-generation configuration in Chat (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+The video profile editor is now designed to render as an inline Chat panel instead of a modal dialog. It appears in the conversation flow after the selected Video Provider and Backend capabilities have been validated. The original prompt remains in the Composer until the user confirms. Cancel returns to the Composer without creating a conversation turn, allocating a request/client, clearing text or invoking generation. Confirm forwards the same versioned profile through the existing NativeInferenceService and Backend request contract. No Backend schema, model routing or generation lifecycle changes are intended.
+
+The panel uses the active MyAgent theme surface, outline, typography and primary action styling. Local Flutter formatting, focused widget tests, analyzer and macOS visual QA are pending; no validation PASS is claimed.
+
+---
+
 ## 2026-12-09 — VG-02.5 Chat resource profile
 
 The video-generation preflight now includes a request-scoped Resource profile selector. Balanced is the default; Performance uses a lower memory reserve and a longer generation deadline; Quiet requests a larger memory reserve and lowers the local CLI process priority. The selected value is passed unchanged through NativeInferenceService.generateVideo to the strict Backend request contract and is retained with the effective generation profile/asset metadata. The Backend remains authoritative for queue, memory and thermal admission; UI selection does not bypass those checks. Performance does not imply Metal/GPU acceleration.
