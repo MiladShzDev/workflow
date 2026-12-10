@@ -426,6 +426,7 @@ class StableDiffusionCppVideoAdapter:
                     )
                 }
                 warnings = [
+                    "ACTUAL_BACKEND_UNVERIFIED",
                     "DEVICE_SELECTION_UNVERIFIED",
                     "STAGE_TIMINGS_UNAVAILABLE_MONOLITHIC_CLI",
                     "PEAK_MEMORY_UNAVAILABLE",
