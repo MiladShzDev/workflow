@@ -1,3 +1,7 @@
+## 2026-12-10 — VG-02.E fixture constructor correction (LOCAL RE-RUN PENDING)
+
+The first developer-local 23-test run found one stale fixture-driver constructor missing the newly required model identity and artifact manifest. Corrected in commit 6f8408420f92cf1435390535f57a3e19db31a8e2. Ruff and compileall passed in that run, but unittest failed with one error; rerun the full focused validation before claiming PASS. Preserve unrelated local data and artifact files.
+
 # VG-02.E — Cross-Model Acceptance
 
 **Status:** Exact model identity and artifact-manifest regression expansion committed on `main`; developer-local validation of the latest change is PENDING. Real model-backed acceptance remains OPEN.
