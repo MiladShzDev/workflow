@@ -120,6 +120,29 @@ class LocalOCRContractTests(unittest.TestCase):
         with self.assertRaisesRegex(LocalOCRError, "text_budget_exceeded"):
             _normalize_result(_raw([line] * 256))
 
+    def test_text_budget_counts_utf8_bytes_for_multibyte_observations(self):
+        lines = [{
+            "text": "😀" * 256,
+            "confidence": 0.9,
+            "bounding_box": {"x": 0.1, "y": 0.1, "width": 0.2, "height": 0.1},
+        } for _ in range(128)]
+        with self.assertRaisesRegex(LocalOCRError, "text_budget_exceeded"):
+            _normalize_result(_raw(lines))
+
+    def test_accepts_exact_32_kib_utf8_text_budget(self):
+        lines = [{
+            "text": "😀" * 256,
+            "confidence": 0.9,
+            "bounding_box": {"x": 0.1, "y": 0.1, "width": 0.2, "height": 0.1},
+        } for _ in range(127)]
+        lines.append({
+            "text": ("😀" * 32) + "aa",
+            "confidence": 0.9,
+            "bounding_box": {"x": 0.1, "y": 0.1, "width": 0.2, "height": 0.1},
+        })
+        result = _normalize_result(_raw(lines))
+        self.assertEqual(len(result.to_dict()["text"].encode("utf-8")), 32_768)
+
     def test_rejects_more_than_bounded_line_count(self):
         with self.assertRaisesRegex(LocalOCRError, "result_shape_invalid"):
             _normalize_result(_raw([_raw()["lines"][0]] * 257))
