@@ -127,6 +127,7 @@ class VideoBenchmarkScenario:
             "mode": request.mode,
             "prompt_sha256": hashlib.sha256(request.prompt.encode("utf-8")).hexdigest(),
             "parameters": dict(request.parameters),
+            "timeout_seconds": request.timeout_seconds,
         })
 
 
@@ -141,6 +142,8 @@ class VideoBenchmarkMetric:
     reason_code: str | None = None
 
     def __post_init__(self) -> None:
+        if not isinstance(self.name, str):
+            raise ValueError("video_benchmark_metric_contract_invalid")
         expected = _METRIC_CONTRACT.get(self.name)
         if expected is None or (self.unit, self.source) != expected:
             raise ValueError("video_benchmark_metric_contract_invalid")
@@ -305,13 +308,6 @@ class VideoBenchmarkFramework:
         if template.host_target != environment.host_target:
             raise ValueError("video_benchmark_host_target_mismatch")
 
-        subject_fingerprint = _canonical_digest({
-            "runtime_id": template.runtime_id,
-            "runtime_build": runtime_build,
-            "model_id": template.model.model_id,
-            "model_fingerprint": template.model.fingerprint,
-            "artifact_fingerprints": sorted(item.sha256 for item in template.artifacts),
-        })
         records: list[VideoBenchmarkRun] = []
         for repetition in range(1, scenario.repetitions + 1):
             request_id = f"benchmark-{uuid.uuid4().hex}"
@@ -338,7 +334,7 @@ class VideoBenchmarkFramework:
                 duration_ms = (time.monotonic() - started) * 1000
                 record = self._make_record(
                     run_id, request_id, scenario, environment, repetition, runtime_build,
-                    subject_fingerprint, started_at, duration_ms, outcome, reason_code, None,
+                    started_at, duration_ms, outcome, reason_code, None,
                 )
                 self._record(record)
                 records.append(record)
@@ -351,7 +347,7 @@ class VideoBenchmarkFramework:
             duration_ms = (time.monotonic() - started) * 1000
             record = self._make_record(
                 run_id, request_id, scenario, environment, repetition, runtime_build,
-                subject_fingerprint, started_at, duration_ms, outcome, reason_code, result,
+                started_at, duration_ms, outcome, reason_code, result,
             )
             self._record(record)
             records.append(record)
@@ -365,7 +361,6 @@ class VideoBenchmarkFramework:
         environment: VideoBenchmarkEnvironment,
         repetition: int,
         runtime_build: str,
-        subject_fingerprint: str,
         started_at: str,
         duration_ms: float,
         outcome: Literal["succeeded", "failed", "cancelled"],
@@ -434,12 +429,21 @@ class VideoBenchmarkFramework:
         self,
         scenario_id: str,
         subject_fingerprint: str,
+        *,
+        host_fingerprint: str | None = None,
+        app_commit: str | None = None,
     ) -> VideoBenchmarkSummary:
         _token(scenario_id, "scenario_id")
         _digest(subject_fingerprint, "subject_fingerprint")
+        if host_fingerprint is not None:
+            _digest(host_fingerprint, "host_fingerprint")
+        if app_commit is not None and not _COMMIT.fullmatch(app_commit):
+            raise ValueError("video_benchmark_app_commit_invalid")
         runs = tuple(
             run for run in self.snapshot(scenario_id)
             if run.subject_fingerprint == subject_fingerprint
+            and (host_fingerprint is None or run.host_fingerprint == host_fingerprint)
+            and (app_commit is None or run.app_commit == app_commit)
         )
         if not runs:
             raise ValueError("video_benchmark_runs_not_found")
