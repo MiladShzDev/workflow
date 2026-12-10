@@ -1,3 +1,9 @@
+## 2026-12-10 — Desktop video progress semantics source correction (LOCAL RERUN PENDING)
+
+The developer-local rerun after commit `839d3c89d56eb5043a33db7d3d5a394f5848b94d` still failed the conversation timeline video progress semantics-label assertion. The earlier test-only semantics-owner correction was insufficient. The production generation frame now exposes a dedicated semantics container and excludes decorative descendant semantics; source commit: `86da189bd55db4d7c1be025cf0b83064dd2b5cf2`. Focused local Flutter rerun is pending; no PASS is claimed. See `docs/desktop/UNIFIED_CHAT_MODEL_SELECTION.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-10 — VG-02.8 managed multi-format output focused Backend validation PASS (DESKTOP/RELEASE GATES OPEN)
 
 Developer-reported validation on tested HEAD 0259b2332: 66 focused Backend tests passed, including real managed FFmpeg smoke for H.264, H.265 Main10 and MJPEG; targeted Ruff passed; compileall and repository-root diff-check completed without diagnostics. The H.264 limited-range normalization resolved the prior yuvj420p mismatch while preserving the strict High / yuv420p / 8-bit contract. Flutter widget/analyzer, packaged-app, model-backed visual-quality and FFmpeg legal/supply-chain gates remain open.
