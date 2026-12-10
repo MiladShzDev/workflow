@@ -266,6 +266,7 @@ class VideoGenerationDiagnosticsResponse(BaseModel):
 
     schema_version: Literal[1]
     effective_settings: dict[StrictStr, StrictInt | float | StrictStr]
+    execution_mode: Literal["single_process_serial_cli"]
     selected_backend: Literal["cpu"]
     device_selection_status: Literal["unverified"]
     selected_device: StrictStr | None
