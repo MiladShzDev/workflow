@@ -318,11 +318,13 @@ class VideoGenerationScheduler:
         tasks = (operation_task, *monitor_tasks)
         try:
             done, _ = await asyncio.wait(tasks, return_when=asyncio.FIRST_COMPLETED)
+            completed_monitors = [task for task in monitor_tasks if task in done]
+            for monitor_task in completed_monitors:
+                await monitor_task
+            if completed_monitors:
+                raise RuntimeError("video_resource_monitor_exited_unexpectedly")
             if operation_task in done:
                 return await operation_task
-            for monitor_task in monitor_tasks:
-                if monitor_task in done:
-                    await monitor_task
             raise RuntimeError("video_resource_monitor_exited_unexpectedly")
         finally:
             for task in tasks:
