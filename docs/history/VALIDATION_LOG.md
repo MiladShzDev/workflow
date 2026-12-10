@@ -1,3 +1,9 @@
+## 2026-12-10 — VG-02.E exact model/artifact manifest regression (LOCAL VALIDATION PENDING)
+
+Added regression coverage in commit `1894ab2ffa07764155a8561ab747f50c584c51c1` to require exact model ID, revision, architecture, task, artifact format and fingerprint, plus the sorted artifact-role/SHA-256 manifest before fixture dispatch. Wan fixtures now contain separate primary-model, VAE and UMT5 text-encoder artifacts; CogVideoX has an independent primary-model fixture.
+
+**Validation status:** PENDING. The earlier 22-test/Ruff/compileall evidence predates this test change and does not validate it. Run the focused Ruff, unittest (expected 23 tests), compileall and repository-root diff-check against the current main revision. No post-change PASS is claimed. Fixtures remain synthetic and do not prove real inference, output quality or hardware readiness.
+
 ## 2026-12-10 — VG-02.E developer-local focused validation (3 CHECKS PASS; ROOT DIFF-CHECK PENDING)
 
 Developer-reported macOS run from `backend/`:
