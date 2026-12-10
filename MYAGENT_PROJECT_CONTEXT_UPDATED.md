@@ -1,3 +1,7 @@
+## 2026-12-10 — CU-J.2 bounded local OCR source slice (INTEGRATION / LOCAL VALIDATION PENDING)
+
+CU-J.2 now has a committed, bounded local Apple Vision OCR source slice: a fixed Swift Vision helper, a typed Python adapter, exact-destination `local_ocr` consent validation, ProcessManager execution, bounded normalized text/geometry, sensitive-text redaction and untrusted-observation labeling. It does not add Action authority or image disclosure. Existing API Vision and local Ollama adapters remain unchanged. Desktop consent issuance and the per-Operation route are not yet wired, and developer-local pytest/Ruff/compileall plus Swift/macOS runtime validation remain pending. This is partial implementation, not CU-J.2 acceptance. See `docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md` and `docs/computer-use/CU-J2_LOCAL_OCR_IMPLEMENTATION.md`.
+
 ## 2026-12-10 — VG-02.5 scheduler lint and diff-check correction
 
 The scheduler regression now uses one parenthesized `with` statement for both monitor patches and the expected admission exception, resolving the developer-reported Ruff SIM117 finding without changing test intent. The reported trailing whitespace in the VG-02.5 Validation Log source-commit line was removed. Test correction: `841ca41a3f1c8cf29eacb9cead87fa9d7517fec3`; Validation Log correction: `dda59acf5355fe5cd1497abdbf15a2b765900d97`; Changelog update: `86b61cef4a7e8d1e515cfaa06e5cc1e4ef4687fd`. Developer-local post-correction Ruff, scheduler unittest, compileall and root diff-check are pending; no post-fix PASS is claimed.
