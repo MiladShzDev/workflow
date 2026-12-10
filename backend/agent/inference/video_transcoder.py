@@ -174,6 +174,7 @@ async def transcode_video_output(
     expected_height: int,
     expected_frame_count: int,
     expected_fps: int,
+    cpu_threads: int = 2,
 ) -> dict[str, Any]:
     """Convert one bounded adapter output and verify the final container/codec.
 
@@ -181,6 +182,8 @@ async def transcode_video_output(
     reaped before the private temporary directory is removed.
     """
     target_args = _target_args(output_container, output_codec)
+    if type(cpu_threads) is not int or not 1 <= cpu_threads <= 64:
+        raise VideoTranscodeError("VIDEO_TRANSCODE_THREAD_BUDGET_INVALID")
     try:
         source = inspect_video_output(data, media_type=source_media_type)
     except VideoOutputInspectionError as exc:
@@ -266,7 +269,7 @@ async def transcode_video_output(
                 "-hide_banner", "-nostdin", "-loglevel", "error", "-y",
                 "-i", str(source_path), "-map", "0:v:0", "-an", "-sn", "-dn",
                 "-map_metadata", "-1", "-map_chapters", "-1", "-fps_mode", "passthrough",
-                "-threads", "2", *target_args, str(output_path),
+                "-threads", str(cpu_threads), *target_args, str(output_path),
             )
             conversion_code, _, _ = await _run(
                 executable, command, timeout=MAX_TRANSCODE_SECONDS
