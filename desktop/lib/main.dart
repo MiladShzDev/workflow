@@ -1357,6 +1357,7 @@ class _AgentShellState extends State<AgentShell> {
         isLocalProvider &&
         modelKind == 'ollama' &&
         localOcrConsent is Map &&
+        localOcrConsent['schema_version'] == 1 &&
         localOcrConsent['granted'] == true &&
         localOcrConsent['source'] == 'authenticated_desktop_decision' &&
         localOcrConsent['operation_id'] == operationId &&
