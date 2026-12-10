@@ -1,14 +1,18 @@
-## 2026-12-10 — VG-02.6 cancellation cleanup lint correction (LOCAL RERUN PENDING)
+## 2026-12-10 — VG-02.6 focused local validation ACCEPTED
 
-**Developer-local evidence before correction (reported by developer):**
-- Focused unittest command covering AVI inspector, video adapter, transient asset manager and API: 52 tests, PASS (7.138s).
-- Ruff on the eight VG-02.6 implementation/test files: FAIL, one BLE001 finding at stable_diffusion_cpp_video_adapter.py:212 for a broad except Exception in worker cancellation cleanup.
-- compileall: PASS (no diagnostics).
-- Root git diff --check d7270c0d8f35b83ad4dba316b82d00772f4b6215..HEAD: PASS (no diagnostics).
+**Validated local revision:** `482c5464d76e63daedb467174bda1ac27c931a91` (developer fast-forwarded from `bb1ed7204` to this revision before running the checks).
 
-**Correction:** narrowed the worker-failure handler to StableDiffusionCppVideoError, the typed failure emitted by _read_video_sync after mapping expected filesystem/AVI inspection failures. This preserves cancellation precedence while still reaping and retrieving the worker result. Source commit: 68af161ec700b23b86e94590b6b54c1891371abd.
+**Developer-reported macOS validation after the cancellation-cleanup Ruff correction:**
+- Focused unittest command covering AVI inspector, video adapter, transient asset manager and video-generation API: **52 tests, PASS** (`Ran 52 tests in 5.871s; OK`).
+- Ruff over all eight VG-02.6 implementation/test files: **PASS** (`All checks passed!`).
+- Targeted `python -m compileall -q`: **PASS**, no diagnostics.
+- Repository-root `git diff --check d7270c0d8f35b83ad4dba316b82d00772f4b6215..HEAD`: **PASS**, no diagnostics.
 
-**Status:** local Ruff, focused unittest, compileall and diff-check reruns after the correction are pending. The earlier 52-test PASS does not validate this follow-up commit.
+The `Wan video generation exceeded its 1s deadline` line appeared during the focused suite; the unittest process completed with `OK`, so it is recorded as a non-failing timeout-test log message.
+
+**Status:** `ACCEPTED — Local Validation Complete` for the VG-02.6 focused source/regression slice and its lint, compile and whitespace checks. This does **not** establish real Wan model-backed generation, human visual quality acceptance, measured M-series latency/memory/thermal performance, or verified actual backend/device selection. Those remain separate open gates.
+
+---
 
 ## 2026-12-10 — VG-02.6 output inspection and observability (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
