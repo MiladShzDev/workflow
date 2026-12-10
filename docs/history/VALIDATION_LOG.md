@@ -1,3 +1,23 @@
+## 2026-12-10 — VG-02.C validation-driven corrections (POST-FIX LOCAL VALIDATION PENDING)
+
+Developer-local output reported one Ruff TRY004 finding and one focused unittest failure. The implementation now raises TypeError for a non-string metric name. The comparison regression no longer assumes an undocumented positional ordering of metric deltas; it asserts that the common frame_count metric is present, and a dedicated regression covers the invalid metric-name type. These changes correct input-type semantics and remove an order-dependent test expectation without changing comparison scope or metric calculations.
+
+Correction commits: 617207da953711dc96a07aef8e82c50fc50ee860, 7e6da370ed8c81442c551be5b4076094e9f5b399.
+
+Required developer-local rerun from backend/:
+```bash
+ruff check agent/inference/video_benchmark_framework.py tests/test_video_benchmark_framework.py
+python -m unittest tests.test_video_benchmark_framework
+python -m compileall -q agent/inference/video_benchmark_framework.py tests/test_video_benchmark_framework.py
+```
+
+Required repository-root check:
+```bash
+git diff --check 3527c67361770d863605f06722f84f4212f4b284..HEAD
+```
+
+No post-fix local validation PASS is claimed. Real model-backed inference, visual review, actual backend/device proof, process-memory/thermal instrumentation and hardware acceptance remain separate gates.
+
 ## 2026-12-10 — CU-J.2 follow-up test repair (LOCAL RERUN PENDING)
 
 Developer-local rerun after the prior correction reported **1 failed, 73 passed, 21 subtests passed**. The failing test referenced `first` after a previous cleanup accidentally removed its assignment; Ruff reported the import block plus undefined/unused `first` references. Corrected by restoring `first = self.admit()` in the durable/idempotent admission test, removing the truly unused assignment in the scope-mismatch test, and formatting the operation-model import. Commit: `4d303f2e9858008a22c64440d74d6da7e9a3b31c`. Compileall produced no diagnostics. Post-repair pytest/Ruff/compileall are pending; no PASS is claimed.
