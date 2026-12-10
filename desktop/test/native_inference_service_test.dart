@@ -5314,6 +5314,30 @@ Return only the text actually captured by the trusted local observation mechanis
         );
       },
     );
+    test('accepts MP4 signatures when loading a request-owned Chat video asset', () async {
+      await _initializeLocalBackendAuthForTest();
+      final mp4 = <int>[
+        0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70,
+        0x69, 0x73, 0x6f, 0x6d, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+      ];
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(request.url.path, '/api/v1/video-generation/assets/vid_0123456789abcdef0123456789abcdef');
+        expect(request.url.queryParameters['request_id'], 'request');
+        expect(request.url.queryParameters['conversation_id'], 'conversation');
+        return http.Response.bytes(mp4, 200);
+      });
+      final bytes = await NativeInferenceService.getChatVideoAssetBytes(
+        assetId: 'vid_0123456789abcdef0123456789abcdef',
+        requestId: 'request',
+        conversationId: 'conversation',
+        client: client,
+      );
+      expect(bytes[4], 0x66);
+      expect(bytes[7], 0x70);
+    });
+
     test('sends the selected output container and codec with video generation', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
