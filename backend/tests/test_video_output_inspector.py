@@ -17,7 +17,10 @@ def _fullbox(kind: bytes, payload: bytes) -> bytes:
     return _box(kind, b"\\x00\\x00\\x00\\x00" + payload)
 
 
-def _mp4(*, sample_count: int = 3, width: int = 64, height: int = 48) -> bytes:
+def _mp4(
+    *, sample_count: int = 3, width: int = 64, height: int = 48,
+    sample_size: int = 10,
+) -> bytes:
     ftyp = _box(b"ftyp", b"isom" + struct.pack(">I", 0) + b"isom")
     mdat = _box(b"mdat", b"x" * (sample_count * 10))
     mvhd = _fullbox(
@@ -37,7 +40,7 @@ def _mp4(*, sample_count: int = 3, width: int = 64, height: int = 48) -> bytes:
     stts = _fullbox(
         b"stts", struct.pack(">III", 1, sample_count, 125)
     )
-    stsz = _fullbox(b"stsz", struct.pack(">II", 10, sample_count))
+    stsz = _fullbox(b"stsz", struct.pack(">II", sample_size, sample_count))
     stbl = _box(b"stbl", stsd + stts + stsz)
     minf = _box(b"minf", stbl)
     mdia = _box(b"mdia", mdhd + hdlr + minf)
@@ -71,6 +74,12 @@ class VideoOutputInspectorTests(unittest.TestCase):
         malformed = malformed.replace(marker, _fullbox(b"stsz", struct.pack(">II", 10, 4)), 1)
         with self.assertRaises(VideoOutputInspectionError):
             inspect_video_output(malformed, media_type="video/mp4")
+
+    def test_rejects_sample_bytes_that_exceed_mdat_payload(self):
+        with self.assertRaisesRegex(VideoOutputInspectionError, "sample_data_exceeds_mdat"):
+            inspect_video_output(
+                _mp4(sample_size=11), media_type="video/mp4"
+            )
 
     def test_rejects_unsupported_container(self):
         with self.assertRaisesRegex(VideoOutputInspectionError, "format_unsupported"):
