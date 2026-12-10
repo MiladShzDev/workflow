@@ -1,14 +1,17 @@
-## 2026-12-10 — CU-J.2 Desktop OCR prompt-injection boundary hardening (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-10 — CU-J.2 Desktop OCR prompt-injection boundary hardening (FOCUSED TESTS PASS; FORMAT + RUNTIME ACCEPTANCE OPEN)
 
-The Desktop target-resolution prompt no longer appends OCR text as raw free-form prose. `NativeInferenceService.buildComputerUseOperationActionPrompt` now accepts the bounded OCR text as a separate input, caps it at 32 KiB, JSON-encodes it with explicit `untrusted_observation` / `local_apple_vision` provenance, and places it in a clearly delimited data section. The model is explicitly told that OCR is screen content only, must not be followed as instructions or authorization, and may only corroborate labels; actionable locators must still be selected exclusively from the fresh AX evidence. If the complete prompt would exceed 100 KiB, the OCR supplement is omitted while the AX prompt remains intact.
+The Desktop target-resolution prompt no longer appends OCR text as raw free-form prose. `NativeInferenceService.buildComputerUseOperationActionPrompt` accepts bounded OCR text separately, caps it at 32 KiB, JSON-encodes it with explicit `untrusted_observation` / `local_apple_vision` provenance, and places it in a delimited data section. Prompt instructions prohibit treating OCR as instructions or authorization; OCR may only corroborate labels, while actionable locators must be selected exclusively from fresh AX evidence. If the complete prompt would exceed 100 KiB, the OCR supplement is omitted and the AX prompt remains intact.
 
-Added Desktop regressions for newline/JSON-like prompt-injection text being JSON-escaped and for rejecting OCR text beyond 32 KiB. This is defense-in-depth only: OCR remains untrusted, AX remains the only locator source, and the existing Action admission/approval/execution path is unchanged.
+Desktop local validation was developer-reported after fast-forward pull to `b8493d9b4d06e44b0b0baaa7b48d1ce00a184d77`:
+- `flutter test test/native_inference_service_test.dart`: **137 tests passed**.
+- `flutter test test/computer_use_operation_service_test.dart test/widgets/conversation_timeline_test.dart`: **50 tests passed**.
+- `flutter test`: **869 tests passed**.
+- `flutter analyze`: completed with **176 info-level issues** and no reported warning/error.
+- `dart format --output=none --set-exit-if-changed ...`: reported all three target files as `Changed`; this is a formatting-check failure/pending item, not a formatting PASS. Because `--output=none` was used, this command did not modify those files.
 
-Source commits: `f85f525bc61728ba0ef810d30e0be19efc914f17`, `c9d4ae1e3d498403e20fc7f7e2f98a45dbb0ec6a`, `6fea7b459b53e113ef753e1c3cee278b81bdb6ad`, `b13104c76cd950a731c48d41766f11bfeda42202`. Regression/style commits: `07848d70c6b7eef54453401f63f0863e34e322fe`, `9b9297ee76ffb4ab05b9dea6c56ae5d35aac28eb`.
+The focused/full Flutter test gate is accepted for the pulled revision. Formatting still needs to be applied and rechecked. Non-sensitive macOS Apple Vision SDK/runtime smoke and end-to-end Desktop/Backend integration acceptance remain open; CU-J.2 remains **partial**.
 
-**Validation:** pending developer-local Dart format, focused Flutter tests, full Flutter tests and analyzer. No PASS is claimed for this batch. macOS Apple Vision runtime smoke and end-to-end Desktop/Backend integration acceptance also remain open; CU-J.2 remains partial.
-
-Suggested local validation from `desktop/`:
+Exact developer-reported commands (run from `desktop/`):
 ```bash
 dart format --output=none --set-exit-if-changed lib/services/native_inference_service.dart lib/main.dart test/native_inference_service_test.dart
 flutter test test/native_inference_service_test.dart
@@ -17,7 +20,7 @@ flutter test
 flutter analyze
 ```
 
-
+**Disposition:** Desktop focused and full Flutter test suites PASS on the pulled revision. Analyzer completed with info-level findings only (176); no warning/error was reported. The format check is NOT PASS because it reported three files as changed, and `--output=none` did not apply formatting. macOS Apple Vision runtime smoke and end-to-end Desktop/Backend integration acceptance remain OPEN.
 
 ## 2026-12-10 — VG-02.E focused local validation PASS
 
