@@ -1,3 +1,15 @@
+## 2026-12-10 — VG-02.C focused local validation CLOSED
+
+Developer-confirmed local validation on the committed `main` implementation:
+- Ruff: **PASS** (`All checks passed!`).
+- Focused unittest suite: **PASS**, 12 tests (`Ran 12 tests; OK`).
+- Targeted compileall: **PASS**, no diagnostics.
+- Repository-root `git diff --check 3527c67361770d863605f06722f84f4212f4b284..HEAD`: **PASS**, no diagnostics; command returned to the shell prompt.
+
+**Status:** ACCEPTED — focused local source/regression validation complete for VG-02.C. This does not establish real model-backed inference, visual quality acceptance, actual backend/device selection, measured process memory/thermal performance, or hardware acceptance; those remain separate acceptance gates.
+
+---
+
 ## 2026-12-10 — VG-02.C post-fix local validation update
 
 Developer-reported local validation from `backend/` after the VG-02.C corrections:
