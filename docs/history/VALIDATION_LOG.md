@@ -1,3 +1,7 @@
+## 2026-12-10 — CU-J.2 follow-up test repair (LOCAL RERUN PENDING)
+
+Developer-local rerun after the prior correction reported **1 failed, 73 passed, 21 subtests passed**. The failing test referenced `first` after a previous cleanup accidentally removed its assignment; Ruff reported the import block plus undefined/unused `first` references. Corrected by restoring `first = self.admit()` in the durable/idempotent admission test, removing the truly unused assignment in the scope-mismatch test, and formatting the operation-model import. Commit: `4d303f2e9858008a22c64440d74d6da7e9a3b31c`. Compileall produced no diagnostics. Post-repair pytest/Ruff/compileall are pending; no PASS is claimed.
+
 ## 2026-12-10 — CU-J.2 Backend validation failure and source correction (LOCAL RERUN PENDING)
 
 **Developer-reported pre-correction results from `backend/`:**
