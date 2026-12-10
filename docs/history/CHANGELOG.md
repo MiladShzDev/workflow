@@ -1,3 +1,9 @@
+## 2026-12-10 — CU-J.2 Desktop local OCR consent test correction
+
+- Updated the explicit Visual Capture decision regression to assert the default-off `visual_local_ocr_consent: false` field now emitted by the Operation service.
+- Production consent behavior is unchanged; the test now covers the complete request contract.
+- Test correction commit: `3b0d6aa9664aecaba0cca708f9afd03a8ce9c0d6`. Local focused/full Flutter rerun remains pending; the supplied run reported one failure before this correction and 182 analyzer issues.
+
 ## 2026-12-10 — VG-02.D multi-format output inspection (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added a format-aware output inspector for bounded AVI/MJPEG and MP4/ISO-BMFF payloads.
