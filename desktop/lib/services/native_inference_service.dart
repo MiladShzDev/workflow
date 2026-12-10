@@ -2187,7 +2187,9 @@ $ocrEvidence''';
     String aspectRatio = '9:16', int durationFrames = 33,
     int fps = 16, String detailPreset = 'standard', double cfgScale = 6.0,
     int seed = 42, String negativePrompt = '',
-    String resourceProfile = 'balanced', http.Client? client,
+    String resourceProfile = 'balanced',
+    String outputContainer = 'mp4', String outputCodec = 'h264',
+    http.Client? client,
   }) async {
     if (providerId.trim().isEmpty || modelId.trim().isEmpty || prompt.trim().isEmpty ||
         requestId.trim().isEmpty || conversationId.trim().isEmpty) {
@@ -2212,6 +2214,8 @@ $ocrEvidence''';
           'seed': seed,
           'negative_prompt': negativePrompt,
           'resource_profile': resourceProfile,
+          'output_container': outputContainer,
+          'output_codec': outputCodec,
         }),
       ).timeout(const Duration(hours: 6, minutes: 5));
       final decoded = jsonDecode(response.body);
@@ -2248,10 +2252,16 @@ $ocrEvidence''';
       final response = await requestClient.get(uri, headers: LocalBackendAuth.headers())
           .timeout(const Duration(minutes: 2));
       final bytes = response.bodyBytes;
+      final isAvi = bytes.length >= 12 &&
+          bytes[0] == 0x52 && bytes[1] == 0x49 &&
+          bytes[2] == 0x46 && bytes[3] == 0x46 &&
+          bytes[8] == 0x41 && bytes[9] == 0x56 &&
+          bytes[10] == 0x49 && bytes[11] == 0x20;
+      final isMp4 = bytes.length >= 12 &&
+          bytes[4] == 0x66 && bytes[5] == 0x74 &&
+          bytes[6] == 0x79 && bytes[7] == 0x70;
       if (response.statusCode != 200 || bytes.length < 16 ||
-          bytes.length > 256 * 1024 * 1024 || bytes[0] != 0x52 ||
-          bytes[1] != 0x49 || bytes[2] != 0x46 || bytes[3] != 0x46 ||
-          bytes[8] != 0x41 || bytes[9] != 0x56 || bytes[10] != 0x49 || bytes[11] != 0x20) {
+          bytes.length > 256 * 1024 * 1024 || (!isAvi && !isMp4)) {
         throw StateError('Could not load the generated Chat video asset.');
       }
       return bytes;
