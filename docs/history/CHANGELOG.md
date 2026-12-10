@@ -1,3 +1,10 @@
+## 2026-12-09 — VG-02.5 resource-monitor completion race hardening
+
+- Scheduler now gives completed in-flight memory/thermal monitor outcomes precedence over a simultaneously completed generation operation, preventing a resource-pressure error from being hidden by an operation success.
+- Added a regression for the simultaneous completion race.
+- Source/test commits: 86525f08706fe5173a6426f399f0dbe783d67251, a0ce859b7c2a5ccfe4b69eb959c94b19cb7e6125.
+- Developer-local Ruff, focused scheduler unittest, compileall and root diff-check are pending.
+
 ## 2026-12-09 — VG-02.5 repository diff-check rerun PASS
 
 Developer-reported root `git diff --check 9a127fb60f16e0c8d114c7f351d3589a26e69603..HEAD` completed without diagnostics. This closes the previously pending whitespace-check item for the cancellation-regression validation; exact local HEAD was not supplied. No runtime behavior changed. See `docs/history/VALIDATION_LOG.md`.
