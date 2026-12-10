@@ -124,10 +124,16 @@ class _VideoGenerationPreflightPanelState
       ),
       child: Padding(
         padding: const EdgeInsets.all(20),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
+        child: LayoutBuilder(
+          builder: (context, constraints) {
+            // Keep the action row visible while the profile form scrolls.
+            final scrollMaxHeight = constraints.maxHeight.isFinite
+                ? (constraints.maxHeight - 168).clamp(0.0, 460.0).toDouble()
+                : 460.0;
+            return Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
             Row(
               children: [
                 Icon(Icons.movie_creation_outlined,
@@ -147,7 +153,7 @@ class _VideoGenerationPreflightPanelState
             ),
             const SizedBox(height: 12),
               ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 760, maxHeight: 460),
+        constraints: BoxConstraints(maxWidth: 760, maxHeight: scrollMaxHeight),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -415,7 +421,9 @@ class _VideoGenerationPreflightPanelState
                 ),
               ],
             ),
-          ],
+              ],
+            );
+          },
         ),
       ),
     );
