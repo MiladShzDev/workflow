@@ -353,7 +353,9 @@ void main() {
     expect(result['content_trust'], 'untrusted_observation');
   });
 
-  test('rejects local OCR text beyond the 32 KiB contract budget', () async {
+  test(
+    'rejects local OCR text beyond the 32 KiB contract budget',
+    () async {
     final client = MockClient(
       (_) async => http.Response(
         jsonEncode({
@@ -384,9 +386,12 @@ void main() {
       ),
       throwsA(isA<FormatException>()),
     );
-  });
+    },
+  );
 
-  test('rejects local OCR geometry outside normalized image bounds', () async {
+  test(
+    'rejects local OCR geometry outside normalized image bounds',
+    () async {
     final client = MockClient(
       (_) async => http.Response(
         jsonEncode({
@@ -428,7 +433,8 @@ void main() {
       ),
       throwsA(isA<FormatException>()),
     );
-  });
+    },
+  );
 
   test('sends exact API image inference binding', () async {
     final client = MockClient((request) async {
