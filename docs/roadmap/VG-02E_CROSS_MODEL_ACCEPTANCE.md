@@ -4,9 +4,9 @@ Developer-reported macOS validation after fast-forward pull to `fe9acd255731cda9
 
 The focused fixture/contract validation gate is **ACCEPTED** on the tested revision. This does not close real Wan/CogVideoX inference, complete-clip visual review, MP4 frame decoding, actual backend/device evidence or hardware/resource/thermal qualification. Those gates remain OPEN.
 
-## 2026-12-10 — VG-02.E fixture constructor correction (LOCAL RE-RUN PENDING)
+## 2026-12-10 — VG-02.E fixture constructor correction (CORRECTED; LOCAL RE-RUN PASS)
 
-The first developer-local 23-test run found one stale fixture-driver constructor missing the newly required model identity and artifact manifest. Corrected in commit 6f8408420f92cf1435390535f57a3e19db31a8e2. Ruff and compileall passed in that run, but unittest failed with one error; rerun the full focused validation before claiming PASS. Preserve unrelated local data and artifact files.
+The first developer-local 23-test run found one stale fixture-driver constructor missing the newly required model identity and artifact manifest. Corrected in commit 6f8408420f92cf1435390535f57a3e19db31a8e2. The subsequent focused local rerun passed all 23 unittests, Ruff, compileall and repository-root diff-check on fe9acd255731cda9df4733cef9462e69245967c9. Preserve unrelated local data and artifact files.
 
 # VG-02.E — Cross-Model Acceptance
 
