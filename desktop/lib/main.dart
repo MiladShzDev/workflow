@@ -1353,6 +1353,7 @@ class _AgentShellState extends State<AgentShell> {
         ).hasMatch(apiModelConsent['destination_sha256'] as String) &&
         apiModelConsent['destination'] == 'exact_api_provider_model';
     final localOcrConsentBound =
+        visualConsentBound &&
         isLocalProvider &&
         modelKind == 'ollama' &&
         localOcrConsent is Map &&
