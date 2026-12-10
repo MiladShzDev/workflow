@@ -1,7 +1,6 @@
-## 2026-12-10 — Desktop video progress semantics test teardown correction (LOCAL RERUN PENDING)
+## 2026-12-10 — Desktop video progress semantics test API correction (LOCAL RERUN PENDING)
 
-The focused test on `23dfd8384d6787676e5028aa44ff9e450a0704e8` failed at teardown because its `tester.ensureSemantics()` handle remained active. The regression now verifies the explicit `Semantics` widget properties directly, without creating a handle or querying the generated semantics tree. Test commit: `3fcada1f35bbf6a6269bfaf82b99e869be2883f7`. Focused rerun is pending; no PASS is claimed. See `docs/history/VALIDATION_LOG.md`.
-
+The focused test's Flutter compile failure was caused by reading container and excludeSemantics from SemanticsProperties. The test now reads these flags from the Semantics widget itself and retains the exact progress-label assertion. Test commit: 8dd23c5dae13671fa8d5fccfb2bdf02f5c418859. Local focused rerun remains pending; no PASS is claimed. See docs/history/VALIDATION_LOG.md.
 ## 2026-12-10 — Desktop video progress semantics source correction (LOCAL RERUN PENDING)
 
 The developer-reported rerun after `839d3c89d56eb5043a33db7d3d5a394f5848b94d` still failed the conversation timeline video progress semantics assertion; enabling the semantics owner in the test was not sufficient. The production frame now exposes a dedicated semantics container and excludes decorative descendants. Source commit: `86da189bd55db4d7c1be025cf0b83064dd2b5cf2`. Focused local rerun remains pending; no PASS is claimed. Evidence and next command: `docs/history/VALIDATION_LOG.md`.
