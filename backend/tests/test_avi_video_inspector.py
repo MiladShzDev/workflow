@@ -75,6 +75,9 @@ class AviVideoInspectorTests(unittest.TestCase):
         self.assertTrue(metadata["timestamp_monotonic"])
         self.assertEqual(metadata["visual_content_signal"], "gray_near_uniform")
         self.assertEqual(metadata["near_uniform_frame_count"], 4)
+        self.assertAlmostEqual(metadata["mean_red"], 128.0, delta=2.0)
+        self.assertAlmostEqual(metadata["mean_green"], 128.0, delta=2.0)
+        self.assertAlmostEqual(metadata["mean_blue"], 128.0, delta=2.0)
 
     def test_varied_frames_are_not_flagged_as_near_uniform(self):
         frames = []
