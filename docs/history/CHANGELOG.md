@@ -1,3 +1,8 @@
+## 2026-12-10 — H.264 limited-range pixel-format normalization
+
+- Normalized H.264 transcoding output to limited-range TV using the scale filter and explicit output color-range metadata, preventing full-range MJPEG source frames from being reported as yuvj420p in MP4.
+- Added a focused target-argument regression; real macOS arm64 FFmpeg smoke and local validation remain pending.
+
 ## 2026-12-10 — Responsive video preflight panel layout
 
 - Replaced the fixed 460 px form viewport with a height derived from the panel's available constraints, reserving vertical space for the header and action row.
