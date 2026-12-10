@@ -1,3 +1,7 @@
+### VG-02.B Ruff correction (POST-FIX VALIDATION PENDING)
+
+Applied the developer-reported UP017 correction using `datetime.UTC`. Kept best-effort observer isolation and documented the narrow BLE001 suppression at the sink boundary, where arbitrary observer exceptions must not alter inference. Commit: `66fe653cf767f0fda51b19f9e334f55258e8542b`. Local focused validation must be rerun; no post-fix PASS is claimed.
+
 ### VG-02.B follow-up instrumentation/test refinement
 
 Execution-registry driver-resolution failures now emit the same stable failure event before dispatch; the focused execution-contract test asserts the dispatch/completion event sequence. Test imports were normalized. Follow-up commits: `0184f1e8ac3c04f5aa86064b4b69ce2982cacd54`, `5a092d44940c56bb19156d89d44d2796e2727d1f`, `7abb367d47085e5bc0db1d210af6a0c432e56a9f`. Developer-local Ruff, focused unittests, compileall and root diff-check remain pending.
