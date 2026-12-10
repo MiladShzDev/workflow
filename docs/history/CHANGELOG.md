@@ -1,3 +1,11 @@
+## 2026-12-10 — VG-02.C validation-driven corrections
+
+- Use TypeError when a benchmark metric name has an invalid runtime type.
+- Make the comparison regression assert the presence of the shared frame_count metric rather than relying on an undocumented tuple position; add a focused type-validation regression.
+- Developer-local Ruff, focused unittest, compileall and root diff-check reruns remain pending.
+
+Correction commits: 617207da953711dc96a07aef8e82c50fc50ee860, 7e6da370ed8c81442c551be5b4076094e9f5b399.
+
 ## 2026-12-10 — CU-J.2 follow-up regression repair
 
 - Restored the `first` admission receipt binding in the durable/idempotent admission test; removed the unused assignment only from the separate scope-mismatch test.
