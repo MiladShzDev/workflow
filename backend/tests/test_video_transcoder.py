@@ -77,9 +77,11 @@ class VideoTranscoderContractTests(unittest.TestCase):
             ("avi", "h264"), ("avi", "h265_main10"),
             ("mp4", "mjpeg"), ("webm", "h264"),
         ):
-            with self.subTest(container=container, codec=codec):
-                with self.assertRaises(VideoTranscodeError):
-                    _target_args(container, codec)
+            with (
+                self.subTest(container=container, codec=codec),
+                self.assertRaises(VideoTranscodeError),
+            ):
+                _target_args(container, codec)
 
     def test_h264_probe_requires_high_profile_and_eight_bit_pixel_format(self):
         pixel_format, bit_depth, profile = _verify_probe_line(
