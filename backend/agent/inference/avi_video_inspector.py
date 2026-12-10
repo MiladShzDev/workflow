@@ -125,7 +125,7 @@ def inspect_avi_video(data: bytes) -> dict[str, int | float | str | bool]:
                 if (
                     header_size < 40
                     or planes != 1
-                    or bit_count not in {24, 32}
+                    or bit_count not in {0, 24, 32}
                     or width == 0
                     or height == 0
                 ):
