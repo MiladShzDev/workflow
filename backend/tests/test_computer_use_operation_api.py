@@ -793,7 +793,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             patch.object(
                 approval_api.container.provider_registry,
                 "get",
-                return_value=Mock(provider_type=ProviderType.LOCAL, enabled=True),
+                return_value=Mock(provider_type=ProviderType.LOCAL, enabled=True, configuration={"model_kind": "ollama"}),
             ),
             patch.object(approval_api.container.request_manager, "bind_computer_use_operation") as bind,
         ):
@@ -840,7 +840,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             patch.object(
                 approval_api.container.provider_registry,
                 "get",
-                return_value=Mock(provider_type=ProviderType.LOCAL, enabled=True),
+                return_value=Mock(provider_type=ProviderType.LOCAL, enabled=True, configuration={"model_kind": "ollama"}),
             ),
             patch.object(approval_api.container.request_manager, "bind_computer_use_operation", return_value=True),
             patch.object(approval_api.approval_store, "decide_operation", return_value={
@@ -972,7 +972,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             patch.object(
                 approval_api.container.provider_registry,
                 "get",
-                return_value=Mock(provider_type=ProviderType.LOCAL, enabled=True),
+                return_value=Mock(provider_type=ProviderType.LOCAL, enabled=True, configuration={"model_kind": "ollama"}),
             ),
             patch.object(approval_api.visual_evidence_store, "get_metadata", return_value=metadata),
             patch.object(approval_api.visual_evidence_store, "get", return_value=b"png-bytes") as get_image,
