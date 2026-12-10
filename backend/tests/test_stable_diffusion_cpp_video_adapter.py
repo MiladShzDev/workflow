@@ -226,6 +226,7 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertIsNone(diagnostics["actual_backend"])
         self.assertNotIn("a lovely cat", repr(diagnostics))
         self.assertEqual(diagnostics["device_selection_status"], "unverified")
+        self.assertGreaterEqual(diagnostics["output_inspection_elapsed_seconds"], 0.0)
         self.assertEqual(diagnostics["stage_timing_status"], "unavailable_monolithic_cli")
         self.assertEqual(diagnostics["peak_memory_bytes"], None)
         self.assertEqual(diagnostics["output_inspection"]["decoded_frame_count"], 33)
