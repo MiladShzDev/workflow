@@ -1,3 +1,7 @@
+## 2026-12-10 — CU-J.2 Backend test syntax correction (RERUN PENDING)
+
+Post-pull pytest collection exposed an IndentationError in the duplicate OCR API regression; Ruff reported the same syntax issue. The mock-scope test has been corrected on main (commit `7e23593f20af129043d7f33cd84b7c56c888be7c`): both requests are within the mock context, assertions are outside. This run did not execute tests. Focused pytest, Ruff, compileall and root diff-check must be rerun. CU-J.2 remains partial.
+
 ## 2026-12-10 — CU-J.2 Backend focused validation rerun required
 
 The developer's latest focused run exposed one test-fixture scope failure (second OCR request ran outside mocks), one Ruff import-order finding and two trailing-whitespace lines in a roadmap file. The test, import and whitespace corrections are committed on main; compileall had completed without diagnostics. All Backend checks must be rerun against the corrected HEAD. No validation PASS is claimed. CU-J.2 remains partial; macOS runtime smoke and end-to-end acceptance are also pending.
