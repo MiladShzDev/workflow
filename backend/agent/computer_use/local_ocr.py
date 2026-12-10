@@ -210,7 +210,7 @@ class LocalOCRService:
         self._helper_path = (
             Path(helper_path) if helper_path is not None
             else Path(__file__).with_name("local_ocr_vision.swift")
-        )
+        ).absolute()
         self._timeout_seconds = timeout_seconds
 
     def recognize(
@@ -264,7 +264,7 @@ class LocalOCRService:
                 managed = self._process_manager.run(
                     "/usr/bin/swift",
                     [str(helper), str(image_path)],
-                    Path.cwd(),
+                    Path(directory),
                     self._timeout_seconds,
                     deadline_epoch=deadline_epoch,
                 )
