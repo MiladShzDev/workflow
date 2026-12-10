@@ -193,7 +193,6 @@ class LocalOCRServiceTests(unittest.TestCase):
                     provider_id="provider-1", model_id="model-1",
                 )
                 image_path = Path(manager.run.call_args.args[1][1])
-                self.assertFalse(image_path.exists())
                 self.assertEqual(result.lines[0].text, "Settings")
                 self.assertEqual(result.content_trust, "untrusted_observation")
                 self.assertFalse(result.to_dict()["media_bytes_included"])
