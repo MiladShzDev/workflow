@@ -1,8 +1,8 @@
 ## 2026-12-10 — VG-02.6 AVI frame inspection and observability source slice
 
-- Added sequential MJPEG frame decoding and validation for stream format, dimensions, frame count and rational timing; report luma and per-channel RGB statistics plus blank/near-uniform visual signals without treating heuristics as perceptual-quality acceptance.
+- Added bounded sequential MJPEG frame decoding off the asyncio event loop; enforce stream start, per-frame payload size, format, dimensions, frame count and rational timing; report luma and per-channel RGB statistics plus blank/near-uniform visual signals without treating heuristics as perceptual-quality acceptance.
 - Added typed generation diagnostics to the Backend response and transient asset metadata, including effective settings, CPU plan, unverified actual-device status, elapsed CLI time and output inspection.
-- Explicitly report per-stage timings and peak memory as unavailable on the current monolithic CLI; avoid fabricated values. Stop logging raw CLI output and retain only bounded diagnostic categories.
+- Report measured output-inspection elapsed time; explicitly report per-stage timings and peak memory as unavailable on the current monolithic CLI; avoid fabricated values. Stop logging raw CLI output and retain only bounded diagnostic categories.
 - Added focused inspector, adapter, API and asset-manager regression coverage plus a fixed M-series benchmark protocol.
 - Follow-up hardening distinguishes the planned CPU assignment from the unverified actual backend/device and flags fully black or white decoded frames. Follow-up commits: adapter `5aed28bdf4c93d38644d486962de95cceb83abe1`; API `d50b9840c4e768316a5c9c9e16ef190914f29671`; inspector `e8194cf38d955de0b76578961c813ff785acb4fc`; adapter test `d15b6eb67b39088807ed221680c459c1a26abe8a`; API test `d338dc4d66f6633a3c68a17b9a76cba834a1bc56`.
 - Source commits: AVI inspector `5bca87d76bab0c822de3358fc7bdd5a74b0074d4`; adapter `83d8930e6e2d243b4fbbfe8aedf2b404650c2922`; API `e99f9e703a95ff6447104701617c2c03b0cba47b`; asset manager `b6c4981fced532bad3ea292287c27f02dd364e17`.
