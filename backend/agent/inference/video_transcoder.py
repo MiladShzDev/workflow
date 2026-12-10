@@ -48,9 +48,10 @@ def _target_args(container: str, codec: str) -> tuple[str, ...]:
         return ("-c:v", "mjpeg", "-q:v", "2", "-pix_fmt", "yuvj420p", "-f", "avi")
     if container == "mp4" and codec == "h264":
         return (
+            "-vf", "scale=out_range=tv,format=yuv420p",
             "-c:v", "libx264", "-preset", "medium", "-crf", "18",
-            "-profile:v", "high", "-pix_fmt", "yuv420p", "-tag:v", "avc1",
-            "-movflags", "+faststart", "-f", "mp4",
+            "-profile:v", "high", "-pix_fmt", "yuv420p", "-color_range", "tv",
+            "-tag:v", "avc1", "-movflags", "+faststart", "-f", "mp4",
         )
     if container == "mp4" and codec == "h265_main10":
         return (
