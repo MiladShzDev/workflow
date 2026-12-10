@@ -174,6 +174,7 @@ class _AgentShellState extends State<AgentShell> {
   String? _pendingVideoPrompt;
   String? _pendingVideoModelLabel;
   Map<String, dynamic>? _pendingVideoCapabilities;
+  Map<String, dynamic>? _pendingVideoProvider;
   final String _imageTaskMode = 'auto';
   String? _selectedImageSourceAssetId;
   String? _selectedImageSourceLabel;
@@ -2384,6 +2385,7 @@ class _AgentShellState extends State<AgentShell> {
   Future<void> _sendVideoGenerationPrompt({
     String? promptOverride,
     Map<String, dynamic>? configurationOverride,
+    Map<String, dynamic>? providerOverride,
   }) async {
     final prompt = (promptOverride ?? controller.text).trim();
     if (prompt.isEmpty || taskRunning) return;
@@ -2402,7 +2404,7 @@ class _AgentShellState extends State<AgentShell> {
     final matching = _videoProviders.where(
       (provider) => provider['provider_id'] == _selectedVideoProviderId,
     );
-    final selected = matching.isEmpty ? null : matching.first;
+    final selected = providerOverride ?? (matching.isEmpty ? null : matching.first);
     if (selected == null ||
         selected['components_ready'] != true ||
         selected['runtime_active'] != true) {
@@ -2437,6 +2439,7 @@ class _AgentShellState extends State<AgentShell> {
         _pendingVideoPrompt = prompt;
         _pendingVideoModelLabel = modelLabel;
         _pendingVideoCapabilities = capabilities;
+        _pendingVideoProvider = Map<String, dynamic>.from(selected);
       });
       return;
     }
@@ -2445,8 +2448,8 @@ class _AgentShellState extends State<AgentShell> {
       _pendingVideoPrompt = null;
       _pendingVideoModelLabel = null;
       _pendingVideoCapabilities = null;
+      _pendingVideoProvider = null;
     });
-
 
     final conversationId = await _ensureActiveConversation();
     if (!mounted) return;
@@ -4474,6 +4477,44 @@ class AgentHome extends StatelessWidget {
             ),
           ),
       ],
+    );
+  }
+
+  Widget _buildPendingVideoConfiguration() {
+    final prompt = _pendingVideoPrompt;
+    final modelLabel = _pendingVideoModelLabel;
+    final capabilities = _pendingVideoCapabilities;
+    final provider = _pendingVideoProvider;
+    if (prompt == null ||
+        modelLabel == null ||
+        capabilities == null ||
+        provider == null) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: VideoGenerationPreflightPanel(
+        modelLabel: modelLabel,
+        prompt: prompt,
+        capabilities: capabilities,
+        onCancel: () {
+          setState(() {
+            _pendingVideoPrompt = null;
+            _pendingVideoModelLabel = null;
+            _pendingVideoCapabilities = null;
+            _pendingVideoProvider = null;
+          });
+        },
+        onConfirm: (configuration) {
+          unawaited(
+            _sendVideoGenerationPrompt(
+              promptOverride: prompt,
+              configurationOverride: configuration,
+              providerOverride: provider,
+            ),
+          );
+        },
+      ),
     );
   }
 
