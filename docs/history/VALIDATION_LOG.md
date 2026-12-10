@@ -6400,3 +6400,7 @@ Source corrections committed directly to `main`:
 - Correct the two import-order findings and the nested test context.
 
 The developer must rerun the focused Backend tests, Ruff, compileall and repository-root diff-check against the latest `main`. The H.264 runtime smoke test remains unaccepted until the real managed FFmpeg encoder path passes locally. No PASS is claimed for the corrected revision.
+
+## 2026-12-10 — VG-02 Desktop conversation video progress semantics regression (LOCAL TEST FAILURE; FIX PENDING)
+
+Developer-local macOS run after pulling `b45cb0806` failed the `shows the video wave and live percentage in the conversation` widget test: the semantics-label finder could not locate `Video generation progress 48 percent.` The production widget already supplies this label through a `Semantics` wrapper; the test did not enable semantics with `tester.ensureSemantics()`. This is the leading test-side diagnosis, not yet a verified fix. `dart format --output=none --set-exit-if-changed` reported six files as changed, so the format check is not clean. No PASS is claimed. The same pull unexpectedly reduced `docs/history/CHANGELOG.md` from 713,100 characters to 1,125; the full parent content is restored in the companion documentation correction.
