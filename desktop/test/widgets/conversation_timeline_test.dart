@@ -8,6 +8,35 @@ import 'package:desktop/widgets/conversation_timeline.dart';
 import 'package:desktop/widgets/rich_response_renderer.dart';
 
 void main() {
+  testWidgets('renders generated MP4 asset metadata in the conversation', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            conversationId: 'conversation-1',
+            messages: [
+              {
+                'role': 'assistant',
+                'content': '',
+                'video_asset_id': 'vid_00000000000000000000000000000000',
+                'video_bytes': List<int>.filled(24, 0),
+                'video_metadata': {
+                  'extension': '.mp4',
+                  'media_type': 'video/mp4',
+                  'duration_seconds': 1.5,
+                },
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Generated video'), findsOneWidget);
+    expect(find.text('1.5 s'), findsOneWidget);
+    expect(find.text('Save / Open video'), findsOneWidget);
+  });
+
   testWidgets('shows the video wave and live percentage in the conversation', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
