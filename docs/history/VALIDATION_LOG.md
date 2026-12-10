@@ -1,3 +1,28 @@
+## 2026-12-10 — Desktop inline video preflight bounded-layout correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The developer reported that the focused preflight widget suite failed in Cancel and Confirm because the panel's fixed 460 px scroll viewport caused a 24 px bottom RenderFlex overflow in a bounded desktop test viewport. The action controls were consequently outside the hit-testable root bounds.
+
+Source correction:
+- The panel now derives the scroll viewport from its available height, reserving 168 px for panel padding, header, spacing and actions; the form remains independently scrollable.
+- Unbounded vertical parents retain the 460 px content cap.
+- Cancel and Confirm regressions now mount the panel in a bounded 760 × 560 viewport, assert no rendering exception, bring the action into view, and verify callback/profile behavior.
+- Source commit: `50f37637558bc86b225f4beff8c22f3af895fc25`.
+- Test commit: `d1605d533086e7bacaf87849cdad103bba1bcae2`.
+
+No Flutter command was executed in this environment. This batch is NOT VALIDATED and must not be marked PASS.
+
+Required developer-local validation (from `desktop/`):
+```bash
+flutter test test/widgets/video_generation_preflight_dialog_test.dart
+flutter test test/native_inference_service_test.dart
+flutter test test/widgets/conversation_timeline_test.dart
+flutter analyze
+```
+
+Record the exact local revision, command output and any analyzer diagnostics after the run. If the focused test fails, provide the complete failure output before accepting the batch.
+
+---
+
 ## 2026-12-10 — VG-02.8 managed video output conversion (NOT VALIDATED)
 
 Source changes are committed directly to main. No tests were executed in this environment. The source-level test additions are not validation evidence. Do not treat this batch as accepted.
