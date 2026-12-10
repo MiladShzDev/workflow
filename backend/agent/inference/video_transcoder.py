@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import logging
 import os
 import platform
 import re
@@ -31,6 +32,7 @@ FFMPEG_BINARY_VERSION = "9.0"
 FFMPEG_MACOS_ARM64_SHA256 = "591260c945d0eef150e3bf82b0ef988bd36a9cecc18ff05d6679617159f0a95e"
 MAX_TRANSCODE_SECONDS = 300
 MAX_PROBE_OUTPUT_BYTES = 64 * 1024
+logger = logging.getLogger(__name__)
 
 
 class VideoTranscodeError(RuntimeError):
@@ -69,6 +71,8 @@ def _verify_probe_line(line: str, codec: str) -> tuple[str, int, str]:
             and "yuv420p10le" not in line
         )
         if not valid:
+            safe_line = "".join(char if char.isprintable() else " " for char in line)[:512]
+            logger.warning("Rejected H.264 FFmpeg probe stream descriptor: %s", safe_line)
             raise VideoTranscodeError("VIDEO_OUTPUT_CODEC_VALIDATION_FAILED")
         profile = "High"
         pixel_format = "yuv420p"
