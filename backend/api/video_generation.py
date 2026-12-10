@@ -187,6 +187,7 @@ class VideoGenerationCapabilitiesResponse(BaseModel):
     duration_frame_constraints: dict[StrictStr, StrictInt | StrictStr]
     detail_presets: dict[StrictStr, StrictInt]
     post_processing: dict[Literal["resize", "upscale"], StrictBool]
+    output_formats: dict[StrictStr, list[StrictStr]]
     native_dimension_constraints: dict[Literal["min", "max", "alignment"], StrictInt]
     compute_backends: VideoComputeBackendsResponse
     execution_topology: VideoExecutionTopologyResponse
@@ -732,6 +733,10 @@ async def get_video_generation_capabilities():
         },
         "detail_presets": {"draft": 12, "standard": 20, "high": 30},
         "post_processing": {"resize": False, "upscale": False},
+        "output_formats": {
+            "mp4": ["h264", "h265_main10"],
+            "avi": ["mjpeg"],
+        },
         "native_dimension_constraints": {"min": 256, "max": 1280, "alignment": 32},
         "compute_backends": _video_compute_backend_capabilities(runtime_status),
         "execution_topology": {
