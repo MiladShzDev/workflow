@@ -51,6 +51,7 @@ mkdir -p "$DIST_ROOT" "$WORK_ROOT" "$SPEC_ROOT" "$RESOURCES_PATH"
   --collect-submodules agent \
   --collect-submodules api \
   --collect-submodules core \
+  --collect-all imageio_ffmpeg \
   --hidden-import scripts.runtime_batch06_preflight \
   --hidden-import scripts.runtime_batch06_acceptance \
   --add-data "$REPO_ROOT/backend/data:backend/data" \
