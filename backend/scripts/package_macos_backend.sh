@@ -36,6 +36,21 @@ if [[ ! -f "$REPO_ROOT/backend/main.py" || ! -d "$REPO_ROOT/backend/data" ]]; th
   exit 1
 fi
 
+# PyInstaller's macOS binary processing rewrites Mach-O signatures. Keep the
+# package's pinned FFmpeg payload outside that transformation by restoring the
+# exact wheel-provided executable after collection and before app signing.
+EXPECTED_FFMPEG_SHA256="591260c945d0eef150e3bf82b0ef988bd36a9cecc18ff05d6679617159f0a95e"
+SOURCE_FFMPEG="$("$PYTHON" -c 'from importlib.resources import files; from imageio_ffmpeg._definitions import FNAME_PER_PLATFORM; print(files("imageio_ffmpeg.binaries").joinpath(FNAME_PER_PLATFORM["macos-aarch64"]))')"
+if [[ ! -f "$SOURCE_FFMPEG" || -L "$SOURCE_FFMPEG" || ! -x "$SOURCE_FFMPEG" ]]; then
+  echo "ERROR: pinned source macOS arm64 FFmpeg binary is missing or unsafe: $SOURCE_FFMPEG" >&2
+  exit 1
+fi
+SOURCE_FFMPEG_SHA256="$(/usr/bin/shasum -a 256 "$SOURCE_FFMPEG" | /usr/bin/awk '{print $1}')"
+if [[ "$SOURCE_FFMPEG_SHA256" != "$EXPECTED_FFMPEG_SHA256" ]]; then
+  echo "ERROR: source FFmpeg digest mismatch: $SOURCE_FFMPEG_SHA256" >&2
+  exit 1
+fi
+
 rm -rf "$PACKAGE_ROOT"
 mkdir -p "$DIST_ROOT" "$WORK_ROOT" "$SPEC_ROOT" "$RESOURCES_PATH"
 
@@ -87,9 +102,20 @@ if [[ ! -x "$DESTINATION/myagent-backend" || ! -d "$DESTINATION/_internal" ]]; t
 fi
 
 PACKAGED_FFMPEG="$DESTINATION/_internal/imageio_ffmpeg/binaries/ffmpeg-macos-aarch64-v9.0"
-EXPECTED_FFMPEG_SHA256="591260c945d0eef150e3bf82b0ef988bd36a9cecc18ff05d6679617159f0a95e"
+if [[ ! -d "$(dirname "$PACKAGED_FFMPEG")" || -L "$(dirname "$PACKAGED_FFMPEG")" || -L "$PACKAGED_FFMPEG" ]]; then
+  echo "ERROR: packaged imageio-ffmpeg binary directory or target is missing or unsafe" >&2
+  exit 1
+fi
+# Restore the original pinned Mach-O after PyInstaller's collection/signing
+# pass. This preserves the runtime digest contract instead of accepting a
+# rewritten executable or weakening the integrity check.
+/bin/cp -p "$SOURCE_FFMPEG" "$PACKAGED_FFMPEG"
 if [[ ! -x "$PACKAGED_FFMPEG" || -L "$PACKAGED_FFMPEG" ]]; then
-  echo "ERROR: pinned macOS arm64 FFmpeg binary is missing or not executable: $PACKAGED_FFMPEG" >&2
+  echo "ERROR: restored macOS arm64 FFmpeg binary is missing or unsafe: $PACKAGED_FFMPEG" >&2
+  exit 1
+fi
+if ! /usr/bin/cmp -s "$SOURCE_FFMPEG" "$PACKAGED_FFMPEG"; then
+  echo "ERROR: packaged FFmpeg differs from the verified source payload" >&2
   exit 1
 fi
 ACTUAL_FFMPEG_SHA256="$(/usr/bin/shasum -a 256 "$PACKAGED_FFMPEG" | /usr/bin/awk '{print $1}')"
