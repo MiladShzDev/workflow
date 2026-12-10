@@ -1,25 +1,29 @@
 import 'package:flutter/material.dart';
 
-/// Request-scoped video profile editor shown before a Chat turn is created.
-class VideoGenerationPreflightDialog extends StatefulWidget {
-  const VideoGenerationPreflightDialog({
+/// Request-scoped video profile editor embedded directly in the Chat timeline.
+class VideoGenerationPreflightPanel extends StatefulWidget {
+  const VideoGenerationPreflightPanel({
     super.key,
     required this.modelLabel,
     required this.prompt,
     required this.capabilities,
+    required this.onConfirm,
+    required this.onCancel,
   });
 
   final String modelLabel;
   final String prompt;
   final Map<String, dynamic> capabilities;
+  final ValueChanged<Map<String, dynamic>> onConfirm;
+  final VoidCallback onCancel;
 
   @override
-  State<VideoGenerationPreflightDialog> createState() =>
-      _VideoGenerationPreflightDialogState();
+  State<VideoGenerationPreflightPanel> createState() =>
+      _VideoGenerationPreflightPanelState();
 }
 
-class _VideoGenerationPreflightDialogState
-    extends State<VideoGenerationPreflightDialog> {
+class _VideoGenerationPreflightPanelState
+    extends State<VideoGenerationPreflightPanel> {
   static const _resolutionPresets = <String>[
     '144p', '320p', '480p', '540p', '720p', '1080p', '2k', '4k',
   ];
@@ -90,7 +94,7 @@ class _VideoGenerationPreflightDialogState
       setState(() => _validationError = 'Negative prompt حداکثر ۱۰۰۰ نویسه است.');
       return;
     }
-    Navigator.of(context).pop(<String, dynamic>{
+    widget.onConfirm(<String, dynamic>{
       'profile_version': 1,
       'resolution_preset': _resolutionPreset,
       'aspect_ratio': _aspectRatio,
@@ -106,17 +110,40 @@ class _VideoGenerationPreflightDialogState
 
   @override
   Widget build(BuildContext context) {
-    return AlertDialog(
-      key: const ValueKey<String>('video-generation-preflight-dialog'),
-      title: const Row(
-        children: [
-          Icon(Icons.movie_creation_outlined, size: 22),
-          SizedBox(width: 10),
-          Expanded(child: Text('آماده‌سازی تولید ویدیو')),
-        ],
+    return Card(
+      key: const ValueKey<String>('video-generation-preflight-panel'),
+      margin: EdgeInsets.zero,
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
       ),
-      content: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520, maxHeight: 500),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.movie_creation_outlined,
+                    size: 22, color: Theme.of(context).colorScheme.primary),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text('تنظیمات تولید ویدیو',
+                      style: Theme.of(context).textTheme.titleMedium),
+                ),
+                IconButton(
+                  key: const ValueKey<String>('video-generation-preflight-close'),
+                  tooltip: 'لغو تنظیمات',
+                  onPressed: widget.onCancel,
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+              ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 760, maxHeight: 460),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -329,19 +356,27 @@ class _VideoGenerationPreflightDialogState
           ),
         ),
       ),
-      actions: [
-        TextButton(
-          key: const ValueKey<String>('video-generation-preflight-cancel'),
-          onPressed: () => Navigator.of(context).pop(),
-          child: const Text('بازگشت به چت'),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  key: const ValueKey<String>('video-generation-preflight-cancel'),
+                  onPressed: widget.onCancel,
+                  child: const Text('بازگشت به چت'),
+                ),
+                const SizedBox(width: 10),
+                FilledButton.icon(
+                  key: const ValueKey<String>('video-generation-preflight-confirm'),
+                  onPressed: _confirm,
+                  icon: const Icon(Icons.play_arrow_rounded),
+                  label: const Text('تأیید و تولید ویدیو'),
+                ),
+              ],
+            ),
+          ],
         ),
-        FilledButton.icon(
-          key: const ValueKey<String>('video-generation-preflight-confirm'),
-          onPressed: _confirm,
-          icon: const Icon(Icons.play_arrow_rounded),
-          label: const Text('تأیید و تولید ویدیو'),
-        ),
-      ],
+      ),
     );
   }
 }
