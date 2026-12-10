@@ -88,6 +88,13 @@ class VideoTranscoderContractTests(unittest.TestCase):
         )
         self.assertEqual((pixel_format, bit_depth, profile), ("yuv420p", 8, "High"))
 
+    def test_h264_probe_accepts_ffmpeg_high_420_profile_annotation(self):
+        pixel_format, bit_depth, profile = _verify_probe_line(
+            "Stream #0:0: Video: h264 (High 4:2:0) (avc1), yuv420p(tv), 480x864",
+            "h264",
+        )
+        self.assertEqual((pixel_format, bit_depth, profile), ("yuv420p", 8, "High"))
+
     def test_h264_probe_rejects_baseline_profile(self):
         with self.assertRaises(VideoTranscodeError):
             _verify_probe_line(
