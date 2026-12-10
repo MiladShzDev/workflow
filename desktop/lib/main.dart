@@ -1381,7 +1381,8 @@ class _AgentShellState extends State<AgentShell> {
     String? visualEvidenceRef =
         _computerUseVisualCaptureLedger.evidenceReference(operationId);
     Map<String, dynamic> observation;
-    final visualInferenceRequested = modelConsentBound || apiModelConsentBound || localOcrConsentBound;
+    final visualProcessingRequested =
+        modelConsentBound || apiModelConsentBound || localOcrConsentBound;
     final captureCreatedAt = DateTime.tryParse(
       operation['created_at']?.toString() ?? '',
     );
@@ -1397,11 +1398,11 @@ class _AgentShellState extends State<AgentShell> {
                 .inSeconds >=
             1;
     final shouldCaptureVisual =
-        visualInferenceRequested &&
+        visualProcessingRequested &&
         visualEvidenceRef == null &&
         captureDeadlineAllows &&
         _computerUseVisualCaptureLedger.beginCapture(operationId);
-    if (visualInferenceRequested && !captureDeadlineAllows) {
+    if (visualProcessingRequested && !captureDeadlineAllows) {
       throw const FormatException(
         'The approved Operation deadline expired before visual acquisition.',
       );
@@ -1446,7 +1447,7 @@ class _AgentShellState extends State<AgentShell> {
       }
     } else {
       final visualStatus =
-          visualInferenceRequested &&
+          visualProcessingRequested &&
               _computerUseVisualCaptureLedger.wasCaptureAttempted(operationId) &&
               visualEvidenceRef == null
           ? 'unavailable'
@@ -1480,7 +1481,9 @@ class _AgentShellState extends State<AgentShell> {
     final goal = intent is Map ? intent['goal']?.toString() : null;
     final originalPrompt = _computerUseRequestPrompts.get(requestId);
     String? localOcrText = localOcrCache[operationId];
-    if (localOcrConsentBound && visualEvidenceRef != null && localOcrText == null) {
+    if (localOcrConsentBound &&
+        visualEvidenceRef != null &&
+        localOcrText == null) {
       try {
         final ocrResult = await ComputerUseOperationService.recognizeLocalOCR(
           operationId: operationId,
@@ -1496,7 +1499,8 @@ class _AgentShellState extends State<AgentShell> {
         debugPrint('LOCAL OCR OBSERVATION UNAVAILABLE: ${error.runtimeType}');
       }
     }
-    final basePrompt = NativeInferenceService.buildComputerUseOperationActionPrompt(
+    final basePrompt =
+        NativeInferenceService.buildComputerUseOperationActionPrompt(
       actionType: actionType,
       sequence: sequence,
       userGoal: originalPrompt ?? goal ?? '',
