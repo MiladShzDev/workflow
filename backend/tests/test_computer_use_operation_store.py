@@ -6,7 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from agent.computer_use.approval_store import ApprovalConflict, ComputerUseApprovalStore
-from agent.computer_use.operation_models import ComputerUseOperation
+from agent.computer_use.operation_models import ComputerUseOperation, OperationValidationError
 
 
 def make_operation(policy_version="policy-v1"):
@@ -103,16 +103,18 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
         record = self.create()
         from agent.computer_use import approval_store as module
         future = module._now() + timedelta(minutes=2)
-        with patch("agent.computer_use.approval_store._now", return_value=future):
-            with self.assertRaises(ApprovalConflict):
-                self.store.decide_operation(
+        with (
+            patch("agent.computer_use.approval_store._now", return_value=future),
+            self.assertRaises(ApprovalConflict),
+        ):
+            self.store.decide_operation(
                     self.operation.operation_id, approval_id=record["approval_id"], decision="approved",
                     expected_digest=record["operation_digest"], request_id="request-1", conversation_id="conversation-1",
                 )
         self.assertEqual(self.store.get_operation(self.operation.operation_id)["status"], "expired")
 
     def test_terminal_request_cancels_pending_and_approved_operations_only(self):
-        pending = self.create("terminal-pending")
+        self.create("terminal-pending")
         approved_operation = make_operation()
         approved = self.store.create_operation(
             approved_operation, idempotency_key="terminal-approved",
@@ -185,7 +187,7 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
 
     def test_action_admission_is_durable_and_idempotent(self):
         self.approve()
-        first = self.admit()
+        self.admit()
         self.assertEqual(first["sequence"], 1)
         self.assertEqual(self.admit()["action_id"], first["action_id"])
         reopened = ComputerUseApprovalStore(self.temp.name).get_operation(self.operation.operation_id)
@@ -537,8 +539,12 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
         self.assertEqual(approved["operation_digest"], pending["operation_digest"])
         self.assertNotIn("desktop_consent", approved["envelope"]["visual_observation"])
 
-    def test_visual_consent_rejects_provider_hint_false_and_multi_application_scope(self):
-        for index, (hint, targets) in enumerate(((False, ["com.example.editor"]), (True, ["com.example.editor", "com.example.browser"]))):
+    def test_visual_consent_rejects_missing_capture_consent_and_multi_application_scope(self):
+        cases = (
+            (False, ["com.example.editor"]),
+            (True, ["com.example.editor", "com.example.browser"]),
+        )
+        for index, (hint, targets) in enumerate(cases):
             proposal = {
                 "intent": {"goal": "Inspect apps", "success_conditions": ["Observation complete"]},
                 "scope": {
@@ -548,10 +554,7 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
                 },
                 "action_plan": [{
                     "action_type": "FOCUS_APPLICATION",
-                    "target": {
-                        "kind": "application",
-                        "application_id": targets[0],
-                    },
+                    "target": {"kind": "application", "application_id": targets[0]},
                 }],
                 "content_bindings": [],
                 "visual_observation": {
@@ -559,6 +562,15 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
                     "remote_provider_disclosure_allowed": False,
                 },
             }
+            if len(targets) != 1:
+                with self.assertRaisesRegex(OperationValidationError, "exactly one application"):
+                    ComputerUseOperation.from_proposal(
+                        proposal, request_id="request-1", conversation_id="conversation-1",
+                        provider_id="provider-local", model_id="model.gguf",
+                        workspace_root_id="workspace-1", policy_version="policy-v1",
+                    )
+                continue
+
             operation = ComputerUseOperation.from_proposal(
                 proposal, request_id="request-1", conversation_id="conversation-1",
                 provider_id="provider-local", model_id="model.gguf",
