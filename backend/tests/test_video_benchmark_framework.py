@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
@@ -168,17 +169,16 @@ class VideoBenchmarkFrameworkTests(unittest.TestCase):
         other_environment = VideoBenchmarkEnvironment(
             self.host, "27.1", "Apple M-series", 16 * 1024**3, "c" * 40,
         )
-        other_framework = VideoBenchmarkFramework()
-        other_runs = asyncio.run(other_framework.run_scenario(
+        other_runs = asyncio.run(framework.run_scenario(
             VideoBenchmarkScenario("same-scene", self.request, repetitions=1),
             other_environment, execute_baseline, runtime_build="runtime-1",
         ))
-        other_summary = other_framework.summarize(
+        other_summary = framework.summarize(
             "same-scene", other_runs[0].subject_fingerprint,
+            host_fingerprint=other_environment.host_fingerprint,
         )
         with self.assertRaisesRegex(ValueError, "comparison_scope_mismatch"):
             framework.compare(baseline, other_summary)
-        _ = baseline_runs
 
     def test_external_measurements_can_be_added_as_typed_run_evidence(self):
         framework = VideoBenchmarkFramework()
@@ -190,8 +190,6 @@ class VideoBenchmarkFrameworkTests(unittest.TestCase):
             VideoBenchmarkScenario("measured-scene", self.request, repetitions=1),
             self.environment, execute, runtime_build="runtime-1",
         ))
-        from dataclasses import replace
-
         measured = replace(
             runs[0],
             run_id="external-measurement-1",
