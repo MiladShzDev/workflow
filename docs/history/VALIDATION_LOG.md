@@ -1,3 +1,9 @@
+## 2026-12-10 — macOS PyInstaller FFmpeg Mach-O preservation (SOURCE COMMITTED; LOCAL BUILD VALIDATION PENDING)
+
+Developer-provided macOS arm64 evidence isolated the packaged FFmpeg digest mismatch to PyInstaller's Mach-O processing: the source wheel executable was 52,070,376 bytes with SHA-256 `591260c945d0eef150e3bf82b0ef988bd36a9cecc18ff05d6679617159f0a95e`; the collected output was 51,767,824 bytes with SHA-256 `680401726d18226a9ec60fb4a664968b8659945903fc96f6d933a7a101d1b324`. The output also had a rewritten Mach-O identifier and CodeDirectory. The packaging script now validates the wheel-provided source executable before PyInstaller, restores that exact executable after collection, and requires byte-for-byte equality plus the existing pinned SHA-256 check. Runtime integrity enforcement is unchanged.
+
+Source commit: `adf04a937269db710f655c43ebdce660f1ce4b33`. Developer-local macOS Debug build, packaged FFmpeg digest verification, runtime encoder smoke and full app launch remain pending. No PASS is claimed.
+
 ## 2026-12-10 — VG-02 video progress semantics test API correction (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 The developer-reported Flutter compile failure showed that SemanticsProperties does not expose container or excludeSemantics. The regression now reads these configuration flags from the Semantics widget itself (semantics.container and semantics.excludeSemantics) while continuing to assert the widget's progress label. Production semantics behavior is unchanged.
