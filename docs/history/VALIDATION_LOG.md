@@ -11,6 +11,8 @@ Developer-reported macOS validation after fast-forward pull to `fe9acd255731cda9
   - Result: **PASS** — completed without diagnostics; the command returned to the shell prompt normally.
 
 **Status:** ACCEPTED — the focused VG-02.E fixture/contract source-validation gate is complete on `fe9acd255731cda9df4733cef9462e69245967c9`. This evidence is developer-reported and does not claim real Wan/CogVideoX inference, visual review, MP4 frame decoding or hardware/resource qualification; those acceptance gates remain OPEN. The diff-check covers the committed range from the stated base to HEAD, not unrelated working-tree changes.
+
+**CI (supplementary only):** GitHub Actions for the tested source revision reported Backend CI **failure** and Desktop CI **cancelled**. The returned job records contain no executed steps, so the cause cannot be established from the available run metadata. These CI results do not replace or invalidate the developer-local PASS above; investigate CI separately if its runner/setup status needs to be restored.
 ## 2026-12-10 — VG-02.E fixture constructor correction (LOCAL RE-RUN PENDING)
 
 The first developer-local run of the 23-test focused suite exposed one stale _ModelFamilyDriver construction in test_wrong_host_or_model_architecture_fails_before_driver_execution: the fixture did not pass the newly required canonical model identity and artifact manifest. Corrected in commit 6f8408420f92cf1435390535f57a3e19db31a8e2. Ruff and compileall passed in the reported run, but unittest failed with one error; therefore the suite is NOT PASS yet. Re-run Ruff, all 23 focused unittests, compileall and repository-root diff-check against the corrected revision. Existing unrelated local data/artifact files must remain untouched.
