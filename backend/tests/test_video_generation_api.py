@@ -23,6 +23,7 @@ def _generation_diagnostics():
             "resource_profile": "quiet", "process_priority": "low",
             "cpu_threads": 1, "negative_prompt_source": "adapter_default",
         },
+        "execution_mode": "single_process_serial_cli",
         "selected_backend": "cpu",
         "device_selection_status": "unverified",
         "selected_device": None,
@@ -55,7 +56,6 @@ def _generation_diagnostics():
             "OUTPUT_NEAR_UNIFORM_VISUAL_SIGNAL",
         ],
     }
-
 
 
 class VideoGenerationProviderApiTests(unittest.TestCase):
