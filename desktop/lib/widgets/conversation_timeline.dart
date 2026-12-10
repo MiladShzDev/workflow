@@ -331,7 +331,7 @@ class ConversationTimeline extends StatelessWidget {
               operation: operation,
               onDecision: onOperationDecision == null
                   ? null
-                  : (decision, visualConsent, modelConsent, apiConsent) =>
+                  : (decision, visualConsent, modelConsent, apiConsent, localOcrConsent) =>
                         onOperationDecision!(
                           operation,
                           decision,
