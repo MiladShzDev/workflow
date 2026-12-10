@@ -1,3 +1,12 @@
+## 2026-12-10 — VG-02.B unified Runtime observability source slice
+
+- Added an immutable engine-neutral video Runtime event envelope with request/runtime/model correlation, stable lifecycle names, UTC timestamps, optional measured duration and allowlisted scalar attributes.
+- Added a thread-safe bounded in-memory recorder with request filtering and explicit eviction accounting. Observer failures are best-effort and cannot change inference outcomes.
+- Instrumented the VG-02.A execution registry for dispatch, completion, failure, timeout and cancellation without changing its one-shot/no-fallback semantics.
+- Prompts, negative prompts, model paths, command arguments, raw CLI output, secrets and media bytes are excluded by schema.
+- Existing Wan Chat execution remains on its current scheduler/adapter route; VG-02.6 output diagnostics remain authoritative for decoded-frame inspection. No production migration or persistent telemetry is claimed.
+- Source commits: 834a2639a1aa3ba54284957405bc2584eb256390, bb0f0cb6cb4d62a43361cd92d208cdbaad510172, b23a1e4873ab6221f8eba0d02c15db8ed847405b, 7b23f6b64eb3ba9f5845130b8a408f0b9b82bba3, 56c6b71bb985b840bbb52bf71edfed51b7bef6ac. Developer-local Ruff, focused unittest, compileall and root diff-check remain pending.
+
 ## 2026-12-10 — CU-J.2 local OCR consent and Operation route integration
 
 - Added a distinct `visual_local_ocr_consent` decision field and persisted exact `local_ocr_consent` binding; it requires separately approved one-shot Visual Capture consent.
