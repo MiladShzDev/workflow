@@ -1,3 +1,9 @@
+## 2026-12-10 — VG-02.D second validation follow-up (REVALIDATION PENDING)
+
+- Corrected the remaining escaped-byte FullBox fixture in the Diffusers adapter tests and removed blank separators between first-party imports in the Diffusers and Wan adapters.
+- Developer-local second run: Ruff still reported 2 import-order findings and the focused 62-test suite reported 1 MP4 fixture error; compileall and root diff-check completed without diagnostics. These results predate the latest corrections. Local rerun remains pending; no PASS is claimed.
+- Correction commits: `fcd5678b7f5944ae5159e99ab3d9086c0ee5db73`, `95752adc18015e86ad7ad251c0ad55aebe81b8f0`, `107f220893e93f4c9f0b93d9fa94bbf78f7fd70d`.
+
 ## 2026-12-10 — VG-02.D local validation correction (REVALIDATION PENDING)
 
 - Corrected the MP4 test fixtures to emit actual binary zero bytes, fixing the malformed movie/media time headers and the transient MP4 `ftyp` signature used by the tests.
