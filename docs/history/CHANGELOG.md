@@ -1,3 +1,10 @@
+## 2026-12-10 — CU-J.2 macOS signing configuration correction
+
+- Restored the expected default `MYAGENT_MACOS_SIGNING_IDENTITY = -` and empty Team setting in Runner's target-level AppInfo configuration.
+- Included optional ignored `LocalSigning.xcconfig` at target-config scope, allowing developer-local Apple Development identity and Team values to override the local default. Team-bound App Group/XPC operation still requires a valid local signing configuration.
+- Source commit: `4dbd65124430f823bdc207e444cc380cf710c9ae`.
+- Developer-local Desktop rerun remains pending; the preceding Flutter test run had 2 failures and analyzer reported 182 issues.
+
 ## 2026-12-10 — VG-02.C validation-driven corrections
 
 - Use TypeError when a benchmark metric name has an invalid runtime type.
