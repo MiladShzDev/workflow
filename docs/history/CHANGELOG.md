@@ -6673,3 +6673,12 @@ Developer-local macOS validation is now complete for the focused CU-J.0 Python s
 ## 2026-12-10 — VG-02.A Model-Agnostic Execution Contract
 
 Added the Backend's typed, engine-neutral video execution contract and focused regression suite. The contract binds canonical model identity and exact Runtime/host selection, constrains local artifact references and scalar parameters, requires bounded media results with exact provenance, and dispatches once through an application-owned driver allowlist with deadline/cancellation semantics. Existing production adapter dispatch is unchanged. Local validation is pending; no acceptance PASS is claimed.
+
+
+## 2026-12-10 — CU-J.2 one-shot local OCR attempt
+
+- Bound the single local OCR invocation to the exact Operation-owned VisualEvidenceStore entry and exact approval/Request/Conversation/digest/application/evidence reference.
+- Consume the claim atomically before starting the Apple Vision helper; failed, timed-out or cancelled attempts remain consumed. The claim expires and is cleared with the existing evidence entry.
+- Reject duplicate OCR route calls before spawning another process. No second registry or new screenshot store was introduced.
+- Added store and API regressions for exact-owner claim and duplicate rejection; amended the Computer Use Session contract (§7.5).
+- Local Backend validation and non-sensitive macOS OCR runtime smoke test remain pending; no PASS is claimed.
