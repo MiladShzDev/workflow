@@ -1,3 +1,12 @@
+## 2026-12-10 — CU-J.2 bounded local OCR source slice
+
+- Added a consent-gated, read-only local OCR adapter using Apple's Vision framework through a fixed Swift helper and the existing ProcessManager.
+- Reused VisualEvidenceStore PNG/pixel ceilings; bounded output lines/text/geometry; marked all OCR content as untrusted; redacted sensitive labels/adjacent values and common credential-shaped strings.
+- Added focused contract/service regressions. No Action, Provider Tool or target-resolution capability was promoted.
+- The new distinct `local_ocr` consent is not yet emitted by Desktop or consumed by an API route; adapter remains unconnected until that contract is integrated.
+- Source/helper/test commits: `c2ba4a0028635f7f25b35b6e43fe6b60f487b78c`, `59a6aef6499c01c644470783cfa3b1d0556f3427`, `34476d0098feac90b0b2fb67fe19a9d91789a98e`. Follow-ups: `0ef3bf83d4c2e462d6ac65ac20b0ec3334d8eeb1`, `1cd388c3e220cd441e19d36f210013489156eb4a`, `cfbd88d4c823237468449382bdde135b4df3122d`, `f9331c2753739466ce7ba5f8df9370019059de8c`.
+- Developer-local pytest, Ruff, compileall, Swift/macOS SDK validation and OCR smoke test remain pending; no PASS is claimed. See the CU-J roadmap and Validation Log.
+
 ## 2026-12-10 — VG-02.5 scheduler lint and diff-check corrections
 
 - Combined the scheduler regression's nested patch/assertRaises context managers to resolve Ruff SIM117 without changing the asserted behavior.
