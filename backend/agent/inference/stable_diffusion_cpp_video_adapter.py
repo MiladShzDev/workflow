@@ -21,7 +21,6 @@ from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceFailureCode,
     RuntimeInferenceHostTarget,
 )
-
 from agent.inference.video_output_inspector import (
     VideoOutputInspectionError,
     inspect_video_output,
