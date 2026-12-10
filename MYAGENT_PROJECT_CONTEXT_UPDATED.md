@@ -1,3 +1,7 @@
+### VG-02.B Ruff correction (POST-FIX VALIDATION PENDING)
+
+Developer-local Ruff reported UP017 and BLE001 in the event emitter. The timestamp now uses `datetime.UTC`; the intentional broad catch around the optional observer is explicitly documented with a targeted BLE001 suppression because the observability contract requires arbitrary sink failures not to affect inference. Source commit: `66fe653cf767f0fda51b19f9e334f55258e8542b`. Focused Ruff, unittest, compileall and root diff-check must be rerun; no post-fix PASS is claimed.
+
 ### VG-02.B follow-up instrumentation/test refinement
 
 Execution-registry driver-resolution failures now emit the same stable failure event before dispatch; the focused execution-contract test asserts the dispatch/completion event sequence. Test imports were normalized. Follow-up commits: `0184f1e8ac3c04f5aa86064b4b69ce2982cacd54`, `5a092d44940c56bb19156d89d44d2796e2727d1f`, `7abb367d47085e5bc0db1d210af6a0c432e56a9f`. Developer-local Ruff, focused unittests, compileall and root diff-check remain pending.
