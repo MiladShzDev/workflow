@@ -462,6 +462,8 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             "request_id": "request", "conversation_id": "conversation",
         })
         self.assertEqual(payload.profile_version, 1)
+        self.assertEqual(payload.output_container, "mp4")
+        self.assertEqual(payload.output_codec, "h264")
         self.assertEqual(payload.resolution_preset, "480p")
         self.assertEqual(payload.aspect_ratio, "9:16")
         self.assertEqual(payload.duration_frames, 33)
