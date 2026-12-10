@@ -1,3 +1,12 @@
+## 2026-12-10 — Video generation live progress and themed Chat animation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added bounded streaming parsing of explicit Wan CLI step counters and request-owned Backend progress records/API.
+- Added exact request/conversation ownership checks for progress reads and bounded retention/expiry.
+- Added Desktop polling and a video-specific dot-matrix palette that transitions every three seconds; image-generation visuals remain unchanged.
+- Added focused regression source for adapter step parsing, progress ownership and Chat video loading/percentage.
+- Local Backend/Flutter tests, Ruff, compileall, analyzer and macOS visual QA have not been run; no validation PASS is claimed.
+- Branch: `feat/video-generation-live-progress-animation`.
+
 ## 2026-12-10 — CU-J.2 ProcessManager output-truncation contract (LOCAL SOURCE VALIDATION PASS; RUNTIME ACCEPTANCE OPEN)
 
 The ProcessResult output-truncation contract and LocalOCR fail-closed integration regression passed developer-reported local validation: **118 pytest tests + 25 subtests**; Ruff passed; targeted compileall and repository-root diff-check completed without diagnostics. One non-failing AnyIO/pytest `CallSpec2` deprecation warning was emitted. The supplied output did not include the tested local HEAD SHA. This accepts the focused Backend source/regression slice only; non-sensitive macOS Apple Vision runtime smoke and Desktop/Backend end-to-end acceptance remain open. CU-J.2 remains **PARTIAL**.
