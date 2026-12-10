@@ -253,6 +253,12 @@ class VideoOutputInspectionResponse(BaseModel):
     timestamp_monotonic: StrictBool
     mean_luma: float
     mean_luma_variance: float
+    mean_red: float
+    mean_green: float
+    mean_blue: float
+    mean_red_variance: float
+    mean_green_variance: float
+    mean_blue_variance: float
     near_uniform_frame_count: StrictInt
     near_uniform_ratio: float
     blank_frame_count: StrictInt
