@@ -891,6 +891,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
         operation=run_generation,
         stage_requirements=_VIDEO_STAGE_REQUIREMENTS,
     ))
+    transcoding_task: asyncio.Task | None = None
     try:
         while not task.done():
             if await request.is_disconnected():
@@ -949,7 +950,15 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
         raise _error(500, exc.code, "The requested video format could not be produced and verified.") from exc
     except asyncio.CancelledError:
         progress_records[payload.request_id].update({"status": "cancelled", "stage": "cancelled", "updated_at": time.monotonic()})
+        if transcoding_task is not None:
+            await _cancel_video_task(transcoding_task)
         await _cancel_video_task(task)
+        raise
+    except HTTPException as exc:
+        if exc.status_code == 499:
+            progress_records[payload.request_id].update({"status": "cancelled", "stage": "cancelled", "updated_at": time.monotonic()})
+        else:
+            progress_records[payload.request_id].update({"status": "failed", "stage": "request_rejected", "updated_at": time.monotonic()})
         raise
     except Exception:
         progress_records[payload.request_id].update({"status": "failed", "stage": "internal_error", "updated_at": time.monotonic()})
