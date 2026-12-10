@@ -1,3 +1,26 @@
+## 2026-12-10 — CU-J.2 focused Backend validation PASS (LOCAL; macOS runtime acceptance OPEN)
+
+Developer-local validation after fast-forward pull to `b23608f1e6d26adb9ebedf3380be9f7703a12c90`:
+- Focused pytest selection: **90 passed, 25 subtests passed** in 1.88s.
+- Ruff: **PASS** — `All checks passed!`.
+- Targeted `python -m compileall -q agent/computer_use/local_ocr.py agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py`: completed without diagnostics.
+- Repository-root `git diff --check 5048392710c351534b880bebd03020cd7804679f..HEAD`: completed without diagnostics.
+- Pytest emitted one non-failing AnyIO `PytestRemovedIn10Warning` concerning the `CallSpec2` alias.
+
+Exact local commands (pytest/Ruff/compileall from `backend/`):
+```bash
+python -m pytest -q tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_operation_store.py tests/test_computer_use_visual_evidence_store.py
+ruff check agent/computer_use/local_ocr.py agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_visual_evidence_store.py
+python -m compileall -q agent/computer_use/local_ocr.py agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py
+```
+Then from repository root:
+```bash
+git diff --check 5048392710c351534b880bebd03020cd7804679f..HEAD
+```
+
+**Disposition:** the focused CU-J.2 Backend source/regression validation slice is PASS on the pulled revision. CU-J.2 remains **partial** pending non-sensitive macOS Apple Vision runtime smoke and end-to-end Desktop/Backend integration acceptance. This evidence does not claim those runtime gates.
+
+
 ## 2026-12-10 — VG-02.E exact model/artifact manifest regression expansion (LOCAL VALIDATION PENDING)
 
 Strengthened `backend/tests/test_video_cross_model_acceptance.py` so fixture drivers require the full canonical model identity (model ID, revision, architecture, task, artifact format and fingerprint) and exact sorted artifact role/SHA-256 manifests. Wan fixtures now model primary GGUF, VAE and UMT5 text-encoder artifacts separately; CogVideoX has its own primary-model fixture. Negative regressions reject revision drift, fingerprint drift and missing Wan sidecars before driver execution.
