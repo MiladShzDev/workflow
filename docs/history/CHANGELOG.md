@@ -10,6 +10,9 @@
 
 ## 2026-12-10 — CU-J.2 bounded local OCR source slice
 
+- Latest helper/test follow-ups: `503f7f7b2a4f711dadeec199d5ab5d2bf5b2b14d`, `d33ed2df18f5c8fdcb688376ffa77aff1083b3b1`, `c3c92e6c56aedb2d98b8aa44b68ddb2c1c38c113`, `78fa88a4e50b4bbee83df135ffa78702cf4bfa21`, `6edfcc23bd8a380ae497b198f35cedcba5f28ab1`.
+
+
 - Added a consent-gated, read-only local OCR adapter using Apple's Vision framework through a fixed Swift helper and the existing ProcessManager.
 - Reused VisualEvidenceStore PNG/pixel ceilings; bounded output lines/text/geometry; marked all OCR content as untrusted; redacted sensitive labels/adjacent values and common credential-shaped strings.
 - Added focused contract/service regressions. No Action, Provider Tool or target-resolution capability was promoted.
