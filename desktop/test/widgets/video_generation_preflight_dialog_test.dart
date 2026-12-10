@@ -142,7 +142,9 @@ void main() {
     await tester.pumpAndSettle();
     await tester.tap(find.text('H.265 Main10 · 10-bit').last);
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('video-generation-preflight-confirm')));
+    final confirmFinder = find.byKey(const ValueKey<String>('video-generation-preflight-confirm'));
+    await tester.ensureVisible(confirmFinder);
+    await tester.tap(confirmFinder);
     expect(result()!['output_container'], 'mp4');
     expect(result()!['output_codec'], 'h265_main10');
   });
