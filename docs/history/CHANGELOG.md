@@ -1,3 +1,11 @@
+## 2026-12-10 — VG-02.E cross-model acceptance contract matrix
+
+- Added a fixture-based regression matrix for Wan 2.2 TI2V and CogVideoX T2V through the neutral execution registry and benchmark ledger.
+- Verified by test design: exact model/Runtime/artifact-format/host tuple selection, one-shot execution, result provenance, separate subject/host evidence and cross-host comparison rejection. Developer-local execution has not yet been run.
+- Added explicit candidate boundaries and separate real-model, output-inspection, human-review and hardware acceptance gates. No production model/host/Chat route was enabled.
+- Real model-backed inference and visual/hardware acceptance remain open. Local Ruff, focused unittest, compileall and root diff-check are pending.
+- Regression: `backend/tests/test_video_cross_model_acceptance.py`; roadmap: `docs/roadmap/VG-02E_CROSS_MODEL_ACCEPTANCE.md`; contract: `docs/protocols/VIDEO_CROSS_MODEL_ACCEPTANCE_CONTRACT.md`.
+
 ## 2026-12-10 — VG-02.D focused local validation accepted
 
 - Developer-local Ruff passed on all 11 targeted implementation/API/test files.
