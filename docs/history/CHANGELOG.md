@@ -1,3 +1,13 @@
+## 2026-12-10 — VG-02.6 AVI frame inspection and observability source slice
+
+- Added sequential MJPEG frame decoding and validation for stream format, dimensions, frame count and rational timing; report luma/variance and blank/near-uniform visual signals without treating heuristics as perceptual-quality acceptance.
+- Added typed generation diagnostics to the Backend response and transient asset metadata, including effective settings, CPU plan, unverified actual-device status, elapsed CLI time and output inspection.
+- Explicitly report per-stage timings and peak memory as unavailable on the current monolithic CLI; avoid fabricated values. Stop logging raw CLI output and retain only bounded diagnostic categories.
+- Added focused inspector, adapter, API and asset-manager regression coverage plus a fixed M-series benchmark protocol.
+- Source commits: AVI inspector `5bca87d76bab0c822de3358fc7bdd5a74b0074d4`; adapter `83d8930e6e2d243b4fbbfe8aedf2b404650c2922`; API `e99f9e703a95ff6447104701617c2c03b0cba47b`; asset manager `b6c4981fced532bad3ea292287c27f02dd364e17`.
+- Regression commits: inspector `e9c9e96b03c2dd462149cf2476c8c9287fc015aa`; adapter `6232d7c7a78ce4def15af1db62111a7a9efb7ffd`; API `36ef6f90f2e0b68854d64177c28f68f19ad9320c`; asset manager `bd55e9f02554162f0da1bad95936a977cc40fdae`.
+- Developer-local Ruff, focused unittests, compileall and root diff-check are pending. Real Wan inference, human output review and M-series benchmark evidence remain open.
+
 ## 2026-12-10 — CU-J.2 bounded local OCR source slice
 
 - Added a consent-gated, read-only local OCR adapter using Apple's Vision framework through a fixed Swift helper and the existing ProcessManager.
