@@ -44,7 +44,7 @@ def _fail(code: RuntimeInferenceFailureCode) -> StableDiffusionCppVideoError:
 
 
 _STEP_PROGRESS_PATTERN = re.compile(
-    rb"(?:step|sampling(?:\\s+step)?)\\s*[:#]?\\s*(\\d{1,3})\\s*(?:/|of)\\s*(\\d{1,3})",
+    rb"(?:step|sampling(?:\s+step)?)\s*[:#]?\s*(\d{1,3})\s*(?:/|of)\s*(\d{1,3})",
     re.IGNORECASE,
 )
 
@@ -65,9 +65,9 @@ async def _drain_bounded(
             captured += len(kept)
         if progress_callback is not None:
             pending = (pending + chunk)[-4096:]
-            while b"\\n" in pending or b"\\r" in pending:
+            while b"\n" in pending or b"\r" in pending:
                 split_at = min(
-                    (index for index in (pending.find(b"\\n"), pending.find(b"\\r")) if index >= 0),
+                    (index for index in (pending.find(b"\n"), pending.find(b"\r")) if index >= 0),
                     default=-1,
                 )
                 if split_at < 0:
@@ -78,8 +78,7 @@ async def _drain_bounded(
                     continue
                 step, total = (int(value) for value in match.groups())
                 if 1 <= total <= 1000 and 0 <= step <= total:
-                    progress = 5 + round((step / total) * 85)
-                    progress_callback(progress, "denoising")
+                    progress_callback(5 + round((step / total) * 85), "denoising")
     if progress_callback is not None:
         match = _STEP_PROGRESS_PATTERN.search(pending)
         if match is not None:
