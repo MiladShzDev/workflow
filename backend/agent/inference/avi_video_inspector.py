@@ -51,7 +51,7 @@ def inspect_avi_video(data: bytes) -> dict[str, int | float | str | bool]:
         raise AviVideoInspectionError("avi_riff_bounds_invalid")
 
     main_headers: list[tuple[int, int, int, int]] = []
-    video_streams: list[tuple[int, int, int, int, int, int]] = []
+    video_streams: list[tuple[int, int, int, int, int, int, int]] = []
     stream_formats: dict[int, tuple[str, int, int]] = {}
     frame_payloads: list[tuple[int, int]] = []
     stream_list_count = 0
@@ -110,12 +110,12 @@ def inspect_avi_video(data: bytes) -> dict[str, int | float | str | bool]:
                     raise AviVideoInspectionError("avi_stream_header_truncated")
                 values = struct.unpack_from("<4s4sIHH8I4h", data, payload_start)
                 if values[0] == b"vids":
-                    scale, rate, length = values[6], values[7], values[9]
+                    scale, rate, start, length = values[6], values[7], values[8], values[9]
                     width = values[15] - values[13]
                     height = values[16] - values[14]
                     if scale <= 0 or rate <= 0 or length <= 0:
                         raise AviVideoInspectionError("avi_video_timing_invalid")
-                    video_streams.append((stream_index, scale, rate, length, width, height))
+                    video_streams.append((stream_index, scale, rate, start, length, width, height))
             elif tag == b"strf" and list_kind == b"strl":
                 if payload_size < 40 or stream_index is None:
                     raise AviVideoInspectionError("avi_stream_format_truncated")
@@ -138,7 +138,7 @@ def inspect_avi_video(data: bytes) -> dict[str, int | float | str | bool]:
         raise AviVideoInspectionError("avi_video_stream_ambiguous")
 
     microseconds_per_frame, total_frames, width, height = main_headers[0]
-    stream_index, scale, rate, stream_frames, stream_width, stream_height = video_streams[0]
+    stream_index, scale, rate, stream_start, stream_frames, stream_width, stream_height = video_streams[0]
     stream_format = stream_formats.get(stream_index)
     if stream_format is None:
         raise AviVideoInspectionError("avi_video_format_missing")
@@ -148,6 +148,7 @@ def inspect_avi_video(data: bytes) -> dict[str, int | float | str | bool]:
         or width <= 0 or height <= 0
         or width > MAX_FRAME_DIMENSION or height > MAX_FRAME_DIMENSION
         or stream_index != 0
+        or stream_start != 0
         or total_frames != stream_frames
         or len(frame_payloads) != stream_frames
         or abs(microseconds_per_frame - (1_000_000 * scale + rate // 2) // rate) > 1
