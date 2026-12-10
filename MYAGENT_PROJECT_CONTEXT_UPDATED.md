@@ -1,3 +1,9 @@
+## 2026-12-10 — CU-J.2 Backend validation-driven correction (POST-FIX VALIDATION PENDING)
+
+Developer-local validation exposed one stale regression expectation and eight Ruff findings. The multi-application test attempted to construct an Operation that the canonical model correctly rejects before approval; the test now asserts the single-application contract directly while retaining the missing-capture-consent rejection case. Approval-store lint fixes use `datetime.UTC`, `ClassVar`, and `TypeError` for invalid object types; test lint fixes remove unused assignments and combine context managers. Correction commits: `62d7d270f10638332d6d458c8f71ca0c1a128bad`, `da9efe2713b106c45f3b2c54f32bc74c61cd11b1`, `f0951697093b4872580853a0bb925a097db46d01`.
+
+The developer must rerun the focused pytest, Ruff and compileall commands below. The previous run had 1 failure, 73 passed and 21 subtests passed; Ruff reported 8 errors. Compileall produced no diagnostics. No post-fix PASS is claimed. CU-J.2 remains partial pending Backend/Desktop local validation, Swift type-check and macOS OCR smoke acceptance.
+
 ## VG-02.C — Universal Benchmark Framework (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Implementation: `backend/agent/inference/video_benchmark_framework.py` (source commit `67170ac440f1daeb013fd715a3fcaa2ac1e7b38b`); focused regression suite `backend/tests/test_video_benchmark_framework.py` (latest test commit `0768a81c3b763924ea5eda24cc81fadb28cc43bc`). Contract: `docs/protocols/VIDEO_BENCHMARK_FRAMEWORK_CONTRACT.md`; roadmap: `docs/roadmap/VG-02C_UNIVERSAL_BENCHMARK_FRAMEWORK.md`.
