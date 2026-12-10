@@ -131,7 +131,7 @@ class LocalOCRServiceTests(unittest.TestCase):
         manager.run.assert_not_called()
 
     def test_rejects_unconsented_request_before_helper_launch(self):
-        manager = Mock()
+        manager = Mock(spec=ProcessManager)
         service = LocalOCRService(manager)
         with self.assertRaisesRegex(LocalOCRError, "consent_missing"):
             service.recognize(
@@ -143,7 +143,7 @@ class LocalOCRServiceTests(unittest.TestCase):
         manager.run.assert_not_called()
 
     def test_managed_helper_failure_is_fail_closed(self):
-        manager = Mock()
+        manager = Mock(spec=ProcessManager)
         manager.run.return_value = Mock(
             cancelled=False, timed_out=False, success=False, stdout="", stderr="",
         )
@@ -182,7 +182,6 @@ class LocalOCRServiceTests(unittest.TestCase):
             patch("agent.computer_use.local_ocr.VisualEvidenceStore._validate_png",
                   return_value=(10, 10)),
             patch.object(Path, "is_symlink", return_value=False),
-            patch.object(Path, "is_file", return_value=True),
         ):
             with TemporaryDirectory() as directory:
                 service._helper_path = Path(directory) / "helper.swift"
@@ -194,7 +193,7 @@ class LocalOCRServiceTests(unittest.TestCase):
                     provider_id="provider-1", model_id="model-1",
                 )
                 image_path = Path(manager.run.call_args.args[1][1])
-                self.assertTrue(image_path.is_file())
+                self.assertFalse(image_path.exists())
                 self.assertEqual(result.lines[0].text, "Settings")
                 self.assertEqual(result.content_trust, "untrusted_observation")
                 self.assertFalse(result.to_dict()["media_bytes_included"])
@@ -202,7 +201,7 @@ class LocalOCRServiceTests(unittest.TestCase):
 
     def test_rejects_helper_timeout_and_cancellation(self):
         for field, code in (("timed_out", "timed_out"), ("cancelled", "cancelled")):
-            manager = Mock()
+            manager = Mock(spec=ProcessManager)
             manager.run.return_value = Mock(
                 cancelled=field == "cancelled", timed_out=field == "timed_out",
                 success=False, stdout="", stderr="",
@@ -214,7 +213,6 @@ class LocalOCRServiceTests(unittest.TestCase):
                 patch("agent.computer_use.local_ocr.VisualEvidenceStore._validate_png",
                       return_value=(10, 10)),
                 patch.object(Path, "is_symlink", return_value=False),
-                patch.object(Path, "is_file", return_value=True),
                 self.assertRaisesRegex(LocalOCRError, code),
                 TemporaryDirectory() as directory,
             ):
