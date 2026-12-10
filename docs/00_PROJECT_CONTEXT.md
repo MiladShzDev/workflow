@@ -2,11 +2,11 @@
 
 The latest developer-local Backend run reported 89 passed / 1 failed / 25 subtests passed; the failure was traced to a duplicate OCR request outside its test mock context. The test scope and Ruff import ordering are corrected on main, as are two roadmap trailing-whitespace findings. Compileall completed without diagnostics. Post-correction pytest/Ruff/compileall/diff-check are pending; CU-J.2 remains partial.
 
-## 2026-12-10 — VG-02.E Cross-Model Acceptance (CONTRACT MATRIX COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-10 — VG-02.E Cross-Model Acceptance (FOCUSED LOCAL CHECKS PASS; ROOT DIFF-CHECK PENDING)
 
 Added `backend/tests/test_video_cross_model_acceptance.py` and the VG-02.E acceptance contract/roadmap. Fixture drivers exercise distinct Wan 2.2 TI2V and CogVideoX T2V model identities, artifact formats, Runtime IDs and host tuples through the VG-02.A execution registry and VG-02.C benchmark ledger. The matrix checks exact allowlist/host matching, one-shot execution, result provenance and rejects cross-host metric comparison. Fixtures do not run real model weights or prove Runtime/device readiness.
 
-Current production boundaries remain unchanged: Wan's Chat path is stable-diffusion.cpp on macOS arm64 CPU; CogVideoX's adapter is Diffusers on Linux x86_64 CUDA and is not Chat-asset integrated; ComfyUI remains T2I-only. Real model inference, complete-clip human review, MP4 visual decoding and hardware/resource evidence remain OPEN. Local Ruff, focused unittests, compileall and root diff-check are pending. See `docs/roadmap/VG-02E_CROSS_MODEL_ACCEPTANCE.md` and `docs/protocols/VIDEO_CROSS_MODEL_ACCEPTANCE_CONTRACT.md`.
+Current production boundaries remain unchanged: Wan's Chat path is stable-diffusion.cpp on macOS arm64 CPU; CogVideoX's adapter is Diffusers on Linux x86_64 CUDA and is not Chat-asset integrated; ComfyUI remains T2I-only. Real model inference, complete-clip human review, MP4 visual decoding and hardware/resource evidence remain OPEN. Developer-local targeted Ruff passed, all 22 focused unittests passed, and targeted compileall completed without diagnostics. Repository-root diff-check remains pending. See `docs/roadmap/VG-02E_CROSS_MODEL_ACCEPTANCE.md` and `docs/protocols/VIDEO_CROSS_MODEL_ACCEPTANCE_CONTRACT.md`.
 
 ## 2026-12-10 — VG-02.D focused local validation ACCEPTED
 
