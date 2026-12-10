@@ -210,6 +210,10 @@ class ComputerUseOperationService {
     );
     final result = response['result'];
     if (result is! Map<String, dynamic> ||
+        result['schema_version'] != 1 ||
+        result['source'] != 'local_apple_vision' ||
+        !const {'complete', 'truncated'}.contains(result['status']) ||
+        result['truncated'] is! bool ||
         result['content_trust'] != 'untrusted_observation' ||
         result['media_bytes_included'] != false ||
         result['text'] is! String) {
