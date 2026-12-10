@@ -1,3 +1,16 @@
+## 2026-12-10 — VG-02.E focused local validation PASS
+
+Developer-reported macOS validation after fast-forward pull to `fe9acd255731cda9df4733cef9462e69245967c9`:
+- Command: `ruff check tests/test_video_cross_model_acceptance.py agent/inference/video_generation_execution_contract.py agent/inference/video_benchmark_framework.py`
+  - Result: **PASS** — `All checks passed!`
+- Command: `python -m unittest tests.test_video_cross_model_acceptance tests.test_video_generation_execution_contract tests.test_video_benchmark_framework`
+  - Result: **PASS** — 23 tests, `Ran 23 tests in 1.028s`, `OK`.
+- Command: `python -m compileall -q tests/test_video_cross_model_acceptance.py agent/inference/video_generation_execution_contract.py agent/inference/video_benchmark_framework.py`
+  - Result: **PASS** — completed without diagnostics; shell returned normally.
+- Repository-root command: `git diff --check b23608f1e6d26adb9ebedf3380be9f7703a12c90..HEAD`
+  - Result: **PASS** — completed without diagnostics; the command returned to the shell prompt normally.
+
+**Status:** ACCEPTED — the focused VG-02.E fixture/contract source-validation gate is complete on `fe9acd255731cda9df4733cef9462e69245967c9`. This evidence is developer-reported and does not claim real Wan/CogVideoX inference, visual review, MP4 frame decoding or hardware/resource qualification; those acceptance gates remain OPEN. The diff-check covers the committed range from the stated base to HEAD, not unrelated working-tree changes.
 ## 2026-12-10 — VG-02.E fixture constructor correction (LOCAL RE-RUN PENDING)
 
 The first developer-local run of the 23-test focused suite exposed one stale _ModelFamilyDriver construction in test_wrong_host_or_model_architecture_fails_before_driver_execution: the fixture did not pass the newly required canonical model identity and artifact manifest. Corrected in commit 6f8408420f92cf1435390535f57a3e19db31a8e2. Ruff and compileall passed in the reported run, but unittest failed with one error; therefore the suite is NOT PASS yet. Re-run Ruff, all 23 focused unittests, compileall and repository-root diff-check against the corrected revision. Existing unrelated local data/artifact files must remain untouched.
