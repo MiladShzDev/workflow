@@ -1,3 +1,12 @@
+## 2026-12-10 — VG-02.E focused local validation update
+
+- Developer-reported macOS Ruff check passed for the cross-model regression, execution contract and benchmark framework: `All checks passed!`.
+- The focused unittest command passed **22 tests** (`Ran 22 tests in 1.028s`, `OK`).
+- Targeted compileall completed without diagnostics.
+- Repository-root `git diff --check <BASE_SHA>..HEAD` has not yet been reported; the complete local validation gate remains partial.
+- Fixture tests do not establish real model-backed inference, visual quality or hardware/resource acceptance; those gates remain open.
+- Full evidence: `docs/history/VALIDATION_LOG.md`; milestone: `docs/roadmap/VG-02E_CROSS_MODEL_ACCEPTANCE.md`.
+
 ## 2026-12-10 — VG-02.E cross-model acceptance contract matrix
 
 - Added a fixture-based regression matrix for Wan 2.2 TI2V and CogVideoX T2V through the neutral execution registry and benchmark ledger.
