@@ -1,3 +1,9 @@
+## 2026-12-10 — Video progress semantics test teardown correction (TEST COMMITTED; LOCAL RERUN PENDING)
+
+The conversation timeline regression no longer creates a `SemanticsHandle` or relies on a generated semantics-tree finder. It locates the explicit `Semantics` widget wrapping the keyed video frame and asserts the exact progress label, `container` and `excludeSemantics` configuration. This avoids leaking a semantics handle at test teardown while still verifying the production accessibility contract. Test commit: `3fcada1f35bbf6a6269bfaf82b99e869be2883f7`. Focused Flutter rerun remains pending; no PASS is claimed.
+
+---
+
 ## 2026-12-10 — Generation progress accessibility semantics correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The image/video generation frame exposes its progress description as a dedicated semantics container. Decorative descendants are excluded from that node so assistive technology receives one stable status label rather than a merged/duplicated label. The widget regression enables the semantics owner and checks the exact video progress description. A developer-local rerun showed the prior test-only semantics-owner change was insufficient; production source correction is committed as `86da189bd55db4d7c1be025cf0b83064dd2b5cf2`. Focused Flutter rerun is pending; no PASS is claimed.
