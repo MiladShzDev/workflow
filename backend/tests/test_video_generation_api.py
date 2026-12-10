@@ -316,6 +316,27 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             "diagnostics": _generation_diagnostics(),
         }
         generation = AsyncMock(return_value=generated)
+        converted = {
+            "bytes": b"\\x00\\x00\\x00\\x18ftypisom" + b"\\x00" * 16,
+            "media_type": "video/mp4",
+            "extension": ".mp4",
+            "inspection": {
+                "container": "mp4", "inspection_level": "container_and_timing",
+                "frame_decode_status": "unavailable_no_approved_video_decoder",
+                "major_brand": "isom", "codec": "avc1", "pixel_format": "yuv420p",
+                "bit_depth": 8, "codec_profile": "High", "decoded_frame_count": None,
+                "timestamp_start_seconds": 0.0, "timestamp_end_seconds": 2.0,
+                "timestamp_interval_seconds": 1 / 16, "timestamp_monotonic": True,
+                "fps": 16.0, "duration_seconds": 33 / 16,
+                "mean_luma": None, "mean_luma_variance": None, "mean_red": None,
+                "mean_green": None, "mean_blue": None, "mean_red_variance": None,
+                "mean_green_variance": None, "mean_blue_variance": None,
+                "near_uniform_frame_count": None, "near_uniform_ratio": None,
+                "blank_frame_count": None, "visual_content_signal": "unavailable",
+            },
+            "post_processing": "transcoded",
+        }
+        transcoding = AsyncMock(return_value=converted)
         with patch.dict("os.environ", {"MYAGENT_VIDEO_RESERVED_CPU_CORES": "1"}), patch.object(
             video_generation, "_inventory_models",
             AsyncMock(return_value=[{"model_id": MODEL_ID, "path": str(model_file)}]),
@@ -324,6 +345,8 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         ), patch.object(
             video_generation.StableDiffusionCppVideoAdapter, "generate_video",
             new=generation,
+        ), patch.object(
+            video_generation, "transcode_video_output", new=transcoding,
         ), patch.object(
             video_generation.SystemProfiler, "_memory_bytes",
             return_value=(16 * 1024**3, 12 * 1024**3),
@@ -346,6 +369,11 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(body["asset"]["generation_profile"]["frame_count"], 33)
         self.assertEqual(body["asset"]["duration_seconds"], 33 / 16)
         self.assertFalse(body["asset"]["saved"])
+        self.assertEqual(body["asset"]["media_type"], "video/mp4")
+        self.assertEqual(body["diagnostics"]["post_processing"], "transcoded")
+        self.assertEqual(body["diagnostics"]["output_inspection"]["bit_depth"], 8)
+        self.assertEqual(transcoding.await_args.kwargs["output_container"], "mp4")
+        self.assertEqual(transcoding.await_args.kwargs["output_codec"], "h264")
         self.assertEqual(body["generation_profile"]["resource_profile"], "quiet")
         self.assertEqual(body["diagnostics"]["planned_backend"], "cpu")
         self.assertEqual(body["diagnostics"]["actual_backend_status"], "unverified")
