@@ -8,6 +8,16 @@ Source commits: `f85f525bc61728ba0ef810d30e0be19efc914f17`, `c9d4ae1e3d498403e20
 
 **Validation:** pending developer-local Dart format, focused Flutter tests, full Flutter tests and analyzer. No PASS is claimed for this batch. macOS Apple Vision runtime smoke and end-to-end Desktop/Backend integration acceptance also remain open; CU-J.2 remains partial.
 
+Suggested local validation from `desktop/`:
+```bash
+dart format --output=none --set-exit-if-changed lib/services/native_inference_service.dart lib/main.dart test/native_inference_service_test.dart
+flutter test test/native_inference_service_test.dart
+flutter test test/computer_use_operation_service_test.dart test/widgets/conversation_timeline_test.dart
+flutter test
+flutter analyze
+```
+
+
 
 ## 2026-12-10 — VG-02.E focused local validation PASS
 
