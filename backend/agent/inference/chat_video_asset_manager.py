@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import math
 import secrets
 import threading
@@ -60,6 +61,7 @@ class ChatVideoAssetManager:
         fps: int,
         frame_count: int,
         generation_profile: dict[str, Any] | None = None,
+        generation_diagnostics: dict[str, Any] | None = None,
     ) -> dict[str, Any]:
         self._validate_video(data, media_type)
         if any(
@@ -101,6 +103,23 @@ class ChatVideoAssetManager:
             )
         ):
             raise ChatVideoAssetError("video_asset_profile_metadata_mismatch")
+        if generation_diagnostics is not None:
+            if not isinstance(generation_diagnostics, dict):
+                raise ChatVideoAssetError("video_asset_diagnostics_invalid")
+            try:
+                diagnostics_json = json.dumps(
+                    generation_diagnostics,
+                    allow_nan=False,
+                    separators=(",", ":"),
+                )
+            except (TypeError, ValueError) as exc:
+                raise ChatVideoAssetError("video_asset_diagnostics_invalid") from exc
+            if len(diagnostics_json.encode("utf-8")) > 32 * 1024:
+                raise ChatVideoAssetError("video_asset_diagnostics_too_large")
+            safe_diagnostics = json.loads(diagnostics_json)
+        else:
+            safe_diagnostics = {}
+
         now = time.monotonic()
         with self._lock:
             self._purge_locked(now)
@@ -127,6 +146,7 @@ class ChatVideoAssetManager:
                 "fps": fps,
                 "frame_count": frame_count,
                 "generation_profile": dict(generation_profile or {}),
+                "generation_diagnostics": safe_diagnostics,
             }
             self._entries[asset_id] = {
                 "bytes": bytes(data),
