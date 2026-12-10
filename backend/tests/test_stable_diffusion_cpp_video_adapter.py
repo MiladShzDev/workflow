@@ -181,13 +181,13 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
             "fps_numerator": 16, "fps_denominator": 1,
         }
 
-        def slow_inspector(_data):
+        def slow_inspector(_data, *, media_type=None):
             time.sleep(0.05)
             finished.set()
             return metadata
 
         with patch(
-            "agent.inference.stable_diffusion_cpp_video_adapter.inspect_avi_video",
+            "agent.inference.stable_diffusion_cpp_video_adapter.inspect_video_output",
             side_effect=slow_inspector,
         ):
             task = asyncio.create_task(self.adapter._read_video(output, request))
