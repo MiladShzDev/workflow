@@ -1022,6 +1022,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "local_ocr_attempt_already_consumed",
         )
         self.assertEqual(claim_ocr_attempt.call_count, 2)
+        self.assertEqual(get_image.call_count, 1)
         self.assertEqual(recognize.call_count, 1)
 
     def test_api_image_inference_rejects_changed_endpoint_before_reading_evidence(self):
