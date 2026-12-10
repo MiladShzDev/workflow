@@ -1,3 +1,7 @@
+## 2026-12-10 — CU-J.2 Desktop validation correction (LOCAL RERUN PENDING)
+
+The first developer-local Desktop validation run reported 2 Flutter test failures; one identified failure was the missing default `MYAGENT_MACOS_SIGNING_IDENTITY = -` in Runner's target-level AppInfo config. Restored that default and included the optional ignored `LocalSigning.xcconfig` at target scope so local Team/identity settings can override it. Source commit: `4dbd65124430f823bdc207e444cc380cf710c9ae`. The same run reported 182 analyzer issues; no format/test/analyzer PASS is claimed. Desktop rerun and macOS OCR runtime smoke acceptance remain pending. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-10 — CU-J.2 follow-up test repair (LOCAL RERUN PENDING)
 
 A developer-local rerun caught an undefined test variable caused by an over-broad lint cleanup. Restored the durable-admission receipt binding, removed the unused binding from the separate scope-mismatch test, and formatted the import block. Commit: `4d303f2e9858008a22c64440d74d6da7e9a3b31c`. Re-run Backend focused pytest, Ruff and compileall; no PASS is claimed yet. Details: `docs/history/VALIDATION_LOG.md`.
