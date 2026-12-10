@@ -1135,6 +1135,8 @@ async def infer_with_local_ocr(operation_id: str, payload: OperationLocalOCRRequ
     request_state = container.request_manager.get(payload.request_id)
     if (
         not isinstance(request_state, dict)
+        or request_state.get("request_id") != payload.request_id
+        or request_state.get("conversation_id") != payload.conversation_id
         or request_state.get("status") != "awaiting_computer_use"
         or request_state.get("computer_use_enabled") is not True
         or request_state.get("computer_use_operation_id") != operation_id
@@ -1175,6 +1177,8 @@ async def infer_with_local_ocr(operation_id: str, payload: OperationLocalOCRRequ
         or latest_operation.get("operation_digest") != payload.digest
         or latest_operation.get("decision_request_digest") != operation.get("decision_request_digest")
         or not isinstance(latest_request, dict)
+        or latest_request.get("request_id") != payload.request_id
+        or latest_request.get("conversation_id") != payload.conversation_id
         or latest_request.get("status") != "awaiting_computer_use"
         or latest_request.get("computer_use_operation_id") != operation_id
         or latest_request.get("provider") != latest_operation.get("provider_id")
