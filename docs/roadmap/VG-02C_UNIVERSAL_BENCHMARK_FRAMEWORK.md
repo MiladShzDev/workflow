@@ -38,7 +38,7 @@ python -m compileall -q agent/inference/video_benchmark_framework.py tests/test_
 From repository root:
 
 ```bash
-git diff --check 110168f3df102be2a73bc0262fae76d193b2451a..HEAD
+git diff --check 3527c67361770d863605f06722f84f4212f4b284..HEAD
 ```
 
 No validation PASS is claimed until these commands are run locally after pulling the committed revision.
