@@ -6712,3 +6712,11 @@ Added the Backend's typed, engine-neutral video execution contract and focused r
 - Removed two trailing-whitespace findings from the VG-02.E roadmap surfaced by the developer's root diff-check.
 - Developer-local pytest reported 89 passed / 1 failed / 25 subtests passed before these fixes; compileall completed without diagnostics. Post-fix local rerun is pending; no PASS is claimed.
 - Commits: `76b1d094656739dfabc9a9ef488618fa28d9b862`, `d7f7a79921f97324c4b2dc800d2e3cf7be367f0e`, `5a6b67ec7ef182787a3f3c3407ac91386aa82a29`.
+
+
+## 2026-12-10 — CU-J.2 Backend test syntax correction
+
+- Corrected the indentation error introduced while keeping the duplicate local-OCR API request within the test's mock context.
+- Both first and repeated requests now run under the same patched stores/helper; assertions run after the patch context.
+- Developer-local pytest stopped during collection with `IndentationError`; no tests executed in that attempt. Post-fix local rerun remains pending.
+- Commit: `7e23593f20af129043d7f33cd84b7c56c888be7c`.
