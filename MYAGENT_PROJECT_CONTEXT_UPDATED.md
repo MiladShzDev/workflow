@@ -1,3 +1,11 @@
+## 2026-12-10 — VG-02.8 H.264 runtime probe follow-up (DIAGNOSTIC SOURCE COMMITTED; LOCAL RERUN PENDING)
+
+Developer-reported rerun after the H.264 delimiter and Ruff corrections: **65 tests passed, 1 error** across 66 tests. The pure H.264 contract fixtures now pass; only the real managed FFmpeg H.264 runtime smoke subtest still fails at profile/pixel-format verification. The other two output profiles and remaining focused tests did not report failures. The Wan one-second deadline message remained non-failing.
+
+To avoid guessing at the actual macOS FFmpeg 9.0 stream descriptor, the transcoder now emits a bounded, printable-only warning containing the H.264 probe stream descriptor when that validation fails. This diagnostic is limited to 512 characters and does not change the stable API error code or relax codec/pixel-format requirements. Commit: `5ad6c12c0f2e9a40a832e893d449f572296b23a5`.
+
+Pull latest `main` and rerun the focused unittest selection. If the H.264 smoke still fails, include the warning line beginning `Rejected H.264 FFmpeg probe stream descriptor:`. Ruff, targeted compileall and root diff-check for the newest diagnostic commit also remain pending. No post-diagnostic PASS is claimed.
+
 ## 2026-12-10 — VG-02.8 second local validation findings (CORRECTIONS COMMITTED; RERUN PENDING)
 
 Developer-reported macOS arm64 validation after pulling the preceding correction set:
