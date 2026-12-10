@@ -24,7 +24,7 @@ Execution-registry driver-resolution failures now emit the same stable failure e
 - Bound the fixed Apple Vision helper to ProcessManager Request cancellation and the Operation deadline.
 - Desktop now offers a default-off local OCR consent for the original local Ollama Provider, invokes the exact evidence route, and supplies only bounded untrusted OCR text to that same local model. The image is not sent under OCR consent; local image inference remains separately consented. OCR text is ephemeral and not persisted.
 - Added Backend store/API/deadline regressions and Desktop decision, transport and widget regressions.
-- Latest focused source/test commit: `db9afb2650630853d5e6e97b91d419869d929821`. Developer-local Backend/Desktop validation, Swift type-check and macOS OCR smoke test are pending; no PASS is claimed.
+- Latest focused source/test commit: `074df5aac671bd577da82bfd212406179cf8250b`. Developer-local Backend/Desktop validation, Swift type-check and macOS OCR smoke test are pending; no PASS is claimed.
 
 ## 2026-12-10 — CU-J.2 local OCR validation-driven fixes
 
