@@ -104,7 +104,7 @@ class ConversationTimeline extends StatelessWidget {
   final List<Map<String, dynamic>> workspaceOperations;
   final Future<void> Function(Map<String, dynamic>, String)? onWorkspaceOperationDecision;
   final Set<String> decidingWorkspaceOperationIds;
-  final Future<void> Function(Map<String, dynamic>, String, bool, bool, bool)?
+  final Future<void> Function(Map<String, dynamic>, String, bool, bool, bool, bool)?
   onOperationDecision;
   final Set<String> localOllamaProviderIds;
   final Set<String> apiVisionProviderModels;
