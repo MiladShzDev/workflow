@@ -200,7 +200,7 @@ class LocalOCRService:
         process_manager: ProcessManager,
         *,
         helper_path: str | Path | None = None,
-        timeout_seconds: int = 10,
+        timeout_seconds: int = 20,
     ) -> None:
         if not isinstance(process_manager, ProcessManager):
             raise TypeError("A managed ProcessManager is required")
