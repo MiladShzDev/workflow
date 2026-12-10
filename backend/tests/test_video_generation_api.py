@@ -30,6 +30,7 @@ def _generation_diagnostics():
         "device_selection_status": "unverified",
         "selected_device": None,
         "generation_elapsed_seconds": 1.25,
+        "output_inspection_elapsed_seconds": 0.03,
         "stage_timing_status": "unavailable_monolithic_cli",
         "stage_timings_seconds": {
             "model_load": None, "text_encoding": None,
