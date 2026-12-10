@@ -34,6 +34,7 @@ def _avi(
     height: int = 24,
     fps: int = 8,
     codec: bytes = b"MJPG",
+    start: int = 0,
 ) -> bytes:
     count = len(frames)
     main_header = struct.pack(
@@ -42,7 +43,7 @@ def _avi(
     )
     stream_header = struct.pack(
         "<4s4sIHH8I4h", b"vids", codec, 0, 0, 0,
-        0, 1, fps, 0, count, 0, 0, 0, 0, 0, width, height,
+        0, 1, fps, start, count, 0, 0, 0, 0, 0, width, height,
     )
     bitmap_header = struct.pack(
         "<IiiHH4sIiiII", 40, width, height, 1, 24, codec, 0, 0, 0, 0, 0,
@@ -108,6 +109,11 @@ class AviVideoInspectorTests(unittest.TestCase):
     def test_corrupt_frame_payload_is_rejected(self):
         with self.assertRaisesRegex(AviVideoInspectionError, "frame_decode_failed"):
             inspect_avi_video(_avi((b"not-a-jpeg",)))
+
+    def test_nonzero_stream_start_is_rejected(self):
+        frame = _jpeg(32, 24, (20, 40, 60))
+        with self.assertRaisesRegex(AviVideoInspectionError, "metadata_inconsistent"):
+            inspect_avi_video(_avi((frame,), start=1))
 
     def test_non_mjpeg_codec_is_rejected(self):
         frame = _jpeg(32, 24, (20, 40, 60))
