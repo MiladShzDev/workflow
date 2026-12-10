@@ -845,7 +845,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             return
         previous = record["progress_percent"]
         record.update({
-            "progress_percent": max(previous, min(95, progress_percent)),
+            "progress_percent": max(previous, min(98, progress_percent)),
             "stage": stage,
             "updated_at": time.monotonic(),
         })
