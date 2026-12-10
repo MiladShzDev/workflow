@@ -2,7 +2,7 @@
 
 Backend now counts UTF-8 encoded bytes, including joined-line separators, when enforcing the 32 KiB OCR text projection limit. Added multibyte rejection and exact-boundary acceptance regressions. This matches the Desktop adapter and preserves all consent, evidence ownership, redaction, untrusted-observation and AX locator boundaries.
 
-Source commits: `72b66847842133a27fd26ce2b301b56cf44e98e7`, `45beb49d01963cde6585b1f457fa1f6aec8e1b7a`; regression: `4efe0834f8f328c115e9462478783384da103c76`. Backend local validation is pending. macOS Apple Vision runtime smoke and end-to-end Desktop/Backend acceptance remain open; CU-J.2 remains partial.
+Source commits: `72b66847842133a27fd26ce2b301b56cf44e98e7`, `45beb49d01963cde6585b1f457fa1f6aec8e1b7a`; regression: `c0ad15ed7ddc9f79acebd1b8ae21eb14d30f153c`. Backend local validation is pending. macOS Apple Vision runtime smoke and end-to-end Desktop/Backend acceptance remain open; CU-J.2 remains partial.
 
 ## 2026-12-10 — CU-J.2 Desktop local validation update
 
