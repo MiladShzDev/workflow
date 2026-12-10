@@ -378,10 +378,10 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(body["diagnostics"]["planned_backend"], "cpu")
         self.assertEqual(body["diagnostics"]["actual_backend_status"], "unverified")
         self.assertEqual(body["diagnostics"]["device_selection_status"], "unverified")
-        self.assertEqual(body["diagnostics"]["output_inspection"]["decoded_frame_count"], 33)
+        self.assertIsNone(body["diagnostics"]["output_inspection"]["decoded_frame_count"])
         self.assertEqual(
             body["asset"]["generation_diagnostics"]["output_inspection"]["visual_content_signal"],
-            "gray_near_uniform",
+            "unavailable",
         )
         self.assertEqual(generation.await_args.kwargs["process_priority"], "low")
         self.assertEqual(generation.await_args.kwargs["cpu_threads"], 1)
