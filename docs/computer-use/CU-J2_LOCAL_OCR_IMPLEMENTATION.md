@@ -2,7 +2,7 @@
 
 Backend normalization now measures the joined OCR text projection in UTF-8 bytes, including newline separators, matching the Desktop 32 KiB contract. Added regressions for multibyte over-budget rejection and exact 32 KiB acceptance. Per-line limits, sensitive-value redaction, geometry validation, consent, one-shot evidence ownership and untrusted-observation semantics are unchanged.
 
-Source commits: `72b66847842133a27fd26ce2b301b56cf44e98e7`, `45beb49d01963cde6585b1f457fa1f6aec8e1b7a`; test commit: `4efe0834f8f328c115e9462478783384da103c76`. Run focused Backend pytest, Ruff, compileall and repository-root diff-check. macOS helper SDK/runtime smoke and full Desktop/Backend acceptance remain required.
+Source commits: `72b66847842133a27fd26ce2b301b56cf44e98e7`, `45beb49d01963cde6585b1f457fa1f6aec8e1b7a`; test commit: `c0ad15ed7ddc9f79acebd1b8ae21eb14d30f153c`. Run focused Backend pytest, Ruff, compileall and repository-root diff-check. macOS helper SDK/runtime smoke and full Desktop/Backend acceptance remain required.
 
 
 ## 2026-12-10 — CU-J.2 UTF-8 byte-budget enforcement (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
