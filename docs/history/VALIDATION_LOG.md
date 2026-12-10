@@ -1,3 +1,15 @@
+## 2026-12-10 — VG-02 video progress semantics test API correction (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+The developer-reported Flutter compile failure showed that SemanticsProperties does not expose container or excludeSemantics. The regression now reads these configuration flags from the Semantics widget itself (semantics.container and semantics.excludeSemantics) while continuing to assert the widget's progress label. Production semantics behavior is unchanged.
+
+Test commit: 8dd23c5dae13671fa8d5fccfb2bdf02f5c418859. No local Flutter command can be executed through the repository write operation; the focused test and full conversation timeline test file must be rerun locally. No PASS is claimed.
+
+Required developer-local validation (from desktop/):
+```bash
+flutter test test/widgets/conversation_timeline_test.dart --plain-name "shows the video wave and live percentage in the conversation"
+flutter test test/widgets/conversation_timeline_test.dart
+```
+
 ## 2026-12-10 — VG-02 Desktop video progress semantics test teardown correction (LOCAL RERUN PENDING)
 
 Developer-reported focused rerun on `23dfd8384d6787676e5028aa44ff9e450a0704e8` reached test teardown but failed because the test left a `SemanticsHandle` active. The test no longer enables a global semantics handle or queries the generated semantics tree. Instead, it inspects the production `Semantics` widget that directly wraps the keyed video frame and asserts its exact label, `container` and `excludeSemantics` properties. This follows the established widget-test pattern already used for Chat chip semantics. Test commit: `3fcada1f35bbf6a6269bfaf82b99e869be2883f7`. Focused rerun is pending; no PASS is claimed.
