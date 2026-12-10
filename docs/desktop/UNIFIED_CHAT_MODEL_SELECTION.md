@@ -1,3 +1,9 @@
+## 2026-12-10 — Video output format controls (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The inline video preflight panel now defaults to MP4/H.264 and exposes AVI/MJPEG, MP4/H.264 and MP4/H.265 Main10. AVI selection forces and disables MJPEG; returning to MP4 resets H.264. The confirmed values flow through NativeInferenceService and Backend. The generated asset card accepts both container signatures and saves with the metadata-provided .mp4 or .avi extension. Focused widget/service tests and flutter analyze remain pending.
+
+---
+
 ## 2026-12-10 — Inline video preflight state ownership correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The inline preflight panel's stateful lifecycle now remains in the owning Chat State rather than the StatelessWidget AgentHome. The parent builds the optional configuration panel and supplies it to AgentHome through a widget property; AgentHome only places that widget in the welcome/active conversation layouts. This preserves the existing cancel/confirm callbacks and request flow while respecting Flutter state ownership. The widget-test helper's async return type now accurately represents the result closure returned after mounting.
