@@ -1,3 +1,14 @@
+## 2026-12-10 — VG-02.8 H.264 full-range source normalization (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Developer-local macOS arm64 runtime smoke reported 65 passed and one error across 66 focused tests. The diagnostic stream descriptor was H.264 High with yuvj420p(pc, ...): codec/profile were correct, but the source's full-range JPEG pixel format propagated to the MP4 output and violated the required limited-range yuv420p contract. The separate Baseline descriptor was an expected negative fixture rejection.
+
+Correction on main:
+- H.264 target arguments now apply scale=out_range=tv,format=yuv420p and -color_range tv, allowing FFmpeg to infer the source range while normalizing the output to limited-range TV.
+- The H.264 argument contract test asserts both the explicit range-normalization filter and output range flag.
+- The strict final probe requirement remains High / yuv420p / 8-bit; no acceptance relaxation was made.
+
+Developer-local focused unittests, Ruff, targeted compileall and repository-root diff-check are pending. The previous 65/1 result is not a PASS for this correction. Wan one-second deadline output remains a non-failing expected regression message.
+
 ## 2026-12-10 — VG-02.8 H.264 runtime probe follow-up (DIAGNOSTIC SOURCE COMMITTED; LOCAL RERUN PENDING)
 
 Developer-reported rerun after the H.264 delimiter and Ruff corrections: **65 tests passed, 1 error** across 66 tests. The pure H.264 contract fixtures now pass; only the real managed FFmpeg H.264 runtime smoke subtest still fails at profile/pixel-format verification. The other two output profiles and remaining focused tests did not report failures. The Wan one-second deadline message remained non-failing.
