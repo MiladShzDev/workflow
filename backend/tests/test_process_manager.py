@@ -17,6 +17,31 @@ class ProcessManagerTests(unittest.TestCase):
         self.assertEqual(result.return_code, 0)
         self.assertIn("ok", result.stdout)
 
+    def test_reports_stdout_and_stderr_truncation(self):
+        manager = ProcessManager()
+        with tempfile.TemporaryDirectory() as directory:
+            for stream in ("stdout", "stderr"):
+                code = (
+                    "import sys; "
+                    f"sys.{stream}.write('x' * {manager.MAX_OUTPUT_BYTES + 1})"
+                )
+                result = manager.run(sys.executable, ["-c", code], Path(directory), 10)
+                self.assertTrue(result.success)
+                self.assertTrue(result.output_truncated)
+                self.assertEqual(
+                    len(getattr(result, stream).encode("utf-8")),
+                    manager.MAX_OUTPUT_BYTES,
+                )
+
+    def test_reports_output_at_exact_limit_as_not_truncated(self):
+        manager = ProcessManager()
+        with tempfile.TemporaryDirectory() as directory:
+            code = f"import sys; sys.stdout.write('x' * {manager.MAX_OUTPUT_BYTES})"
+            result = manager.run(sys.executable, ["-c", code], Path(directory), 10)
+        self.assertTrue(result.success)
+        self.assertFalse(result.output_truncated)
+        self.assertEqual(len(result.stdout.encode("utf-8")), manager.MAX_OUTPUT_BYTES)
+
     def test_timeout_terminates_process_group(self):
         with tempfile.TemporaryDirectory() as directory:
             result = ProcessManager().run("python", ["-c", "import time; time.sleep(30)"], Path(directory), 1)
