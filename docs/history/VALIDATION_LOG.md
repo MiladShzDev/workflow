@@ -1,3 +1,15 @@
+## 2026-12-10 — VG-02.D focused local validation ACCEPTED
+
+Developer-reported macOS validation after fast-forward pull to local revision `51d6c2335`:
+- Ruff: **PASS** — `All checks passed!` for all 11 targeted implementation/API/test files.
+- Focused unittest suite: **PASS** — 62 tests, `OK`.
+- Targeted compileall: **PASS** — completed without diagnostics.
+- Repository-root `git diff --check e521bd0d27c5df237ccba6da251d708c46b7dda7..HEAD`: **PASS** — completed without diagnostics.
+
+The Wan adapter emitted its expected one-second deadline log during the suite; the unittest process completed successfully with all 62 tests passing. The developer was already in `backend/`, so the redundant `cd backend` command returned “No such file or directory”; subsequent checks ran from the correct directory. The supplied evidence validates the focused source/regression slice only. MP4 remains container/timing inspected, not frame-decoded; visual quality, real model-backed generation and hardware qualification are separate gates.
+
+**Status:** ACCEPTED — focused VG-02.D local code validation complete.
+
 ## 2026-12-10 — CU-J.2 Desktop validation update (TESTS PASS; ANALYZER CLEANUP PARTIAL)
 
 Developer-local rerun from `desktop/`:
