@@ -1,23 +1,43 @@
-## 2026-12-10 — CU-J.2 ProcessManager output-truncation contract (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-10 — CU-J.2 ProcessManager output-truncation contract (LOCAL SOURCE VALIDATION PASS; RUNTIME ACCEPTANCE OPEN)
 
-Code inspection found that `LocalOCRService` checked `ProcessResult.output_truncated`, but the actual `ProcessResult` dataclass did not expose that field. Consequently the real ProcessManager return object could raise `AttributeError` after a successful Swift helper run. ProcessManager also clipped stdout/stderr to its per-stream byte cap without reporting that clipping to callers.
+Developer-reported local validation for the ProcessManager/LocalOCR integration batch:
+- Focused pytest across ProcessManager, LocalOCR, Operation API/store and VisualEvidenceStore: **118 passed, 25 subtests passed** in 3.63s.
+- Ruff: **PASS** — `All checks passed!`.
+- Targeted `python -m compileall -q` for ProcessManager, LocalOCR, VisualEvidenceStore and approvals API: completed without diagnostics.
+- Repository-root `git diff --check 3e549f7e01b47dad9e8adb95fc9551f9b679ea2f..HEAD`: completed without diagnostics.
+- One non-failing AnyIO `PytestRemovedIn10Warning` concerning the `CallSpec2` alias was emitted.
 
-The ProcessResult contract now exposes a backward-compatible `output_truncated: bool = False` field. ProcessManager sets it when the original stdout or stderr byte stream exceeds `MAX_OUTPUT_BYTES`, including normal, timeout, cancellation-after-start and deadline-after-start completion paths. Added tests for stdout/stderr truncation, exact-cap non-truncation, and LocalOCR fail-closed behavior using the real ProcessResult type. This does not change OCR consent, helper invocation, output trust, or AX-only locator authority.
+The focused source/regression validation for the ProcessResult output-truncation contract is accepted. The supplied output did not include a local HEAD SHA, so this record does not assert an exact tested commit. The warning did not fail the test run. Non-sensitive macOS Apple Vision SDK/runtime smoke and end-to-end Desktop/Backend acceptance remain open; CU-J.2 remains **PARTIAL**.
 
-Implementation commit: `fd24f1ab4c61556a6788e94fe3e163df5427bbbd`; ProcessManager regressions: `c6d556554dcc293df4b9c8b15aec3b9523f38899`; LocalOCR integration regression: `d2c1e8a5143c644c23f050398b53364a40e19beb`.
-
-Local validation is pending; no tests are claimed as passed. Run from `backend/`:
+Exact commands (run from `backend/`):
 ```bash
-python -m pytest -q tests/test_process_manager.py tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_operation_store.py tests/test_computer_use_visual_evidence_store.py
-ruff check agent/process_manager.py agent/computer_use/local_ocr.py agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py tests/test_process_manager.py tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_visual_evidence_store.py
-python -m compileall -q agent/process_manager.py agent/computer_use/local_ocr.py agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py
+python -m pytest -q \
+  tests/test_process_manager.py \
+  tests/test_computer_use_local_ocr.py \
+  tests/test_computer_use_operation_api.py \
+  tests/test_computer_use_operation_store.py \
+  tests/test_computer_use_visual_evidence_store.py
+
+ruff check \
+  agent/process_manager.py \
+  agent/computer_use/local_ocr.py \
+  agent/computer_use/visual_evidence_store.py \
+  api/computer_use_approvals.py \
+  tests/test_process_manager.py \
+  tests/test_computer_use_local_ocr.py \
+  tests/test_computer_use_operation_api.py \
+  tests/test_computer_use_visual_evidence_store.py
+
+python -m compileall -q \
+  agent/process_manager.py \
+  agent/computer_use/local_ocr.py \
+  agent/computer_use/visual_evidence_store.py \
+  api/computer_use_approvals.py
 ```
 Then from repository root:
 ```bash
 git diff --check 3e549f7e01b47dad9e8adb95fc9551f9b679ea2f..HEAD
 ```
-
-This is a source-level integration correction only. Non-sensitive macOS Apple Vision SDK/runtime smoke and end-to-end Desktop/Backend acceptance remain open; CU-J.2 remains **PARTIAL**.
 ## 2026-12-10 — CU-J.2 Backend UTF-8 OCR byte-budget validation PASS (LOCAL; RUNTIME ACCEPTANCE OPEN)
 
 Developer-reported macOS validation after `git pull --ff-only origin main` fast-forwarded local Backend from `2cf615c22` to `d3f2219f1`:
