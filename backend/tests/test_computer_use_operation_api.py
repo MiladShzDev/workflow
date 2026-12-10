@@ -905,6 +905,14 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "content_trust": "untrusted_observation", "text": "Visible label",
             "media_bytes_included": False,
         })
+
+        def recognize_with_request_context(*args, **kwargs):
+            self.assertEqual(
+                approval_api.ProcessManager.current_request_id(),
+                self.request_id,
+            )
+            return result
+
         with (
             patch.object(approval_api.approval_store, "get_operation", side_effect=[operation, operation, operation]),
             patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
@@ -916,7 +924,11 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             ),
             patch.object(approval_api.visual_evidence_store, "get_metadata", return_value=metadata),
             patch.object(approval_api.visual_evidence_store, "get", return_value=b"png-bytes") as get_image,
-            patch.object(approval_api.LocalOCRService, "recognize", return_value=result) as recognize,
+            patch.object(
+                approval_api.LocalOCRService,
+                "recognize",
+                side_effect=recognize_with_request_context,
+            ) as recognize,
         ):
             response = self.client.post(
                 f"/api/v1/computer-use/operations/{self.operation_id}/local-ocr",
@@ -935,6 +947,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         self.assertEqual(recognize.call_args.kwargs["approved_proposal_digest"], self.digest)
         self.assertEqual(recognize.call_args.kwargs["provider_id"], "provider-local")
         self.assertEqual(recognize.call_args.kwargs["model_id"], "model-local")
+        self.assertIsNone(approval_api.ProcessManager.current_request_id())
 
     def test_api_image_inference_rejects_changed_endpoint_before_reading_evidence(self):
         original_digest = approval_api._api_destination_digest(
