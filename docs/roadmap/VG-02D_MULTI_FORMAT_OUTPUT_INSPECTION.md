@@ -1,3 +1,13 @@
+## VG-02.8 amendment — Native output conversion (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The original VG-02.D scope intentionally avoided launching an external FFmpeg process for pure container inspection. VG-02.8 extends the generation pipeline with an explicit, separately owned conversion stage; the inspector itself remains a pure byte parser. Adapter-native output is transcoded before asset registration to MP4/H.264, MP4/H.265 Main10, or AVI/MJPEG. The output inspector validates container/timing metadata, while the managed FFmpeg probe checks the first frame's actual codec profile and pixel format. This does not claim full MP4 frame decoding.
+
+The current implementation pins imageio-ffmpeg 0.8.1 / FFmpeg 9.0 for macOS arm64, checks executable SHA-256/version/encoder availability, bundles the package in the PyInstaller Backend, and uses bounded process execution with timeout, thread limits, cancellation and cleanup. The macOS binary's upstream source has no published upstream checksum/signature; exact GPL/LGPL configuration and corresponding source obligations must be reviewed before distribution.
+
+The previous no-external-FFmpeg inspection decision remains valid for inspect_video_output; it does not prohibit the new generation-time conversion boundary. Focused source tests and developer-local validation are pending.
+
+---
+
 # VG-02.D — Multi-Format Output Inspection
 
 **Status:** Source implementation committed directly to `main`; focused developer-local validation ACCEPTED (62 tests, Ruff, compileall and repository-root diff-check). Real model/visual/hardware acceptance remains separate.
