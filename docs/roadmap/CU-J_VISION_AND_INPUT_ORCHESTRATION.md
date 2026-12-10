@@ -245,9 +245,9 @@ Source commits: `a488aeeb420c80daf7fb9dd6fefef64e7671cb44`, `48e80bf0297d50ce44a
 Added `LocalOCRService` and a fixed Apple Vision `VNRecognizeTextRequest` helper. The adapter reuses VisualEvidenceStore's PNG/pixel limits and ProcessManager, requires a distinct authenticated consent bound to the exact Operation, Request, Conversation, proposal digest, Provider, Model and `local_ocr` destination, and emits bounded normalized text/geometry marked `untrusted_observation`. Sensitive labels/adjacent values and common credential-shaped strings are redacted. The helper is read-only; OCR output is not an Action target or authorization.
 
 Source commits:
-- Python adapter: `c2ba4a0028635f7f25b35b6e43fe6b60f487b78c` (hardening follow-up `0ef3bf83d4c2e462d6ac65ac20b0ec3334d8eeb1`)
+- Python adapter: `c2ba4a0028635f7f25b35b6e43fe6b60f487b78c` (hardening `0ef3bf83d4c2e462d6ac65ac20b0ec3334d8eeb1`, bounded startup timeout `503f7f7b2a4f711dadeec199d5ab5d2bf5b2b14d`)
 - Apple Vision helper: `59a6aef6499c01c644470783cfa3b1d0556f3427`
-- Regression tests: `63cfb7cee728dcea2213707acf6885906776bac8` (follow-ups `1cd388c3e220cd441e19d36f210013489156eb4a`, `34476d0098feac90b0b2fb67fe19a9d91789a98e`)
+- Regression tests: `63cfb7cee728dcea2213707acf6885906776bac8` (follow-ups `1cd388c3e220cd441e19d36f210013489156eb4a`, `34476d0098feac90b0b2fb67fe19a9d91789a98e`, `d33ed2df18f5c8fdcb688376ffa77aff1083b3b1`, `c3c92e6c56aedb2d98b8aa44b68ddb2c1c38c113`, `78fa88a4e50b4bbee83df135ffa78702cf4bfa21`, `6edfcc23bd8a380ae497b198f35cedcba5f28ab1`)
 - Design record: `docs/computer-use/CU-J2_LOCAL_OCR_IMPLEMENTATION.md`.
 
 The existing typed API Vision adapter and local Ollama vision adapter remain the only Provider image paths; this batch does not duplicate or widen them. The local OCR adapter is deliberately not exposed through an API route because the Desktop decision schema does not yet issue the distinct `local_ocr` consent. Capture consent and local-model consent are not silently reused as OCR consent. No Provider Tool, Action catalogue, target resolver or execution authority is expanded.
