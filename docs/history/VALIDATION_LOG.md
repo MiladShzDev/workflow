@@ -1,3 +1,31 @@
+## 2026-12-10 — CU-J.2 local OCR consent/route integration (SOURCE COMMITTED; LOCAL VALIDATION NOT RUN)
+
+**Source/test revision:** `db9afb2650630853d5e6e97b91d419869d929821`.
+
+**Implemented slice:** distinct Operation-bound `local_ocr` consent; authenticated per-Operation Backend OCR route; enabled-local-Provider and evidence ownership checks; ProcessManager Request cancellation and Operation-deadline enforcement; Desktop default-off consent control for original local Ollama; bounded untrusted OCR text passed only to that local model; ephemeral per-run cache; Backend and Desktop regression source.
+
+**Required developer-local validation:**
+
+Backend, from `backend/`:
+```bash
+python -m pytest -q tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_operation_store.py
+ruff check agent/computer_use/local_ocr.py agent/computer_use/approval_store.py api/computer_use_approvals.py tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_operation_store.py
+python -m compileall -q agent/computer_use/local_ocr.py agent/computer_use/approval_store.py api/computer_use_approvals.py tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_operation_store.py
+```
+
+Desktop, from `desktop/`:
+```bash
+dart format --output=none --set-exit-if-changed lib/main.dart lib/services/computer_use_operation_service.dart lib/widgets/conversation_timeline.dart test/computer_use_operation_service_test.dart test/widgets/conversation_timeline_test.dart
+flutter test test/computer_use_operation_service_test.dart test/widgets/conversation_timeline_test.dart
+flutter analyze lib/main.dart lib/services/computer_use_operation_service.dart lib/widgets/conversation_timeline.dart test/computer_use_operation_service_test.dart test/widgets/conversation_timeline_test.dart
+```
+
+macOS, from `backend/`: `swiftc -typecheck agent/computer_use/local_ocr_vision.swift`, followed by a non-sensitive OCR smoke test through an approved local-Ollama Operation.
+
+**Result:** NOT RUN in this environment. No local PASS is claimed. CU-J.2 remains partial pending developer-local Backend/Desktop validation and macOS runtime acceptance.
+
+---
+
 ## 2026-12-10 — CU-J.2 local OCR developer validation feedback and corrections
 
 **Developer-reported initial run:** `python -m pytest -q tests/test_computer_use_local_ocr.py` produced 1 failure, 10 passed and 9 subtests passed; the AnyIO `CallSpec2` deprecation warning was non-blocking. The failing sensitive-redaction case showed that the broad label regex treated the value `secret-value` as another sensitive label, keeping the one-line redaction state active and incorrectly redacting the following `Continue` line. Ruff reported I001 in the adapter and three SIM117 findings in the tests. The shell sequence reached compileall without diagnostics, but this is not a rerun after corrections.
