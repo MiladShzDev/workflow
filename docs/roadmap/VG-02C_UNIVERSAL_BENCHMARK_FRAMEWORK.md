@@ -1,0 +1,43 @@
+# VG-02.C — Universal Benchmark Framework
+
+**Status:** Source implementation committed; developer-local validation pending.
+
+## Scope
+
+Build an engine-neutral, deterministic benchmark runner and bounded evidence ledger on top of the VG-02.A execution contract. Reuse VG-02.B correlation/privacy principles and keep VG-02.6 output/frame-quality diagnostics authoritative.
+
+## Implementation checklist
+
+- [x] Define immutable benchmark environment, scenario, metric, run, summary and comparison records.
+- [x] Fingerprint host, scenario and Runtime/model/artifact subject independently.
+- [x] Execute fixed repetitions sequentially through a caller-supplied trusted executor.
+- [x] Generate a fresh request ID for every repetition; never retry or reroute.
+- [x] Record success, stable failure and cancellation outcomes without exception text.
+- [x] Validate exact Runtime/model result provenance.
+- [x] Measure wall duration and typed output metadata; support explicit unavailable metrics and trusted external measurement sources.
+- [x] Aggregate min/median/max and compare only identical host/app/scenario scopes.
+- [x] Bound in-memory run retention and reject duplicate run IDs.
+- [x] Add focused regression coverage for execution, cancellation, failure, provenance, scope and metric validation.
+- [ ] Developer-local Ruff, focused unittest, compileall and repository-root diff-check.
+
+## Explicit boundaries
+
+The framework does not persist runs, expose an API, launch benchmark jobs in the background, parallelize repetitions, choose models, activate Runtime, infer actual device selection, infer peak process memory, or score perceptual quality. The existing Wan Chat scheduler/adapter path is not migrated. Real Wan/model/hardware benchmark evidence remains a separate acceptance gate.
+
+## Required local validation
+
+From `backend/`:
+
+```bash
+ruff check agent/inference/video_benchmark_framework.py tests/test_video_benchmark_framework.py
+python -m unittest tests.test_video_benchmark_framework
+python -m compileall -q agent/inference/video_benchmark_framework.py tests/test_video_benchmark_framework.py
+```
+
+From repository root:
+
+```bash
+git diff --check 110168f3df102be2a73bc0262fae76d193b2451a..HEAD
+```
+
+No validation PASS is claimed until these commands are run locally after pulling the committed revision.
