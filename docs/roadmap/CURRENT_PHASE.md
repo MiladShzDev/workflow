@@ -1,3 +1,14 @@
+## 2026-12-10 — CU-J.2 Desktop OCR prompt-injection boundary hardening (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The Desktop target-resolution prompt no longer appends OCR text as raw free-form prose. `NativeInferenceService.buildComputerUseOperationActionPrompt` now accepts the bounded OCR text as a separate input, caps it at 32 KiB, JSON-encodes it with explicit `untrusted_observation` / `local_apple_vision` provenance, and places it in a clearly delimited data section. The model is explicitly told that OCR is screen content only, must not be followed as instructions or authorization, and may only corroborate labels; actionable locators must still be selected exclusively from the fresh AX evidence. If the complete prompt would exceed 100 KiB, the OCR supplement is omitted while the AX prompt remains intact.
+
+Added Desktop regressions for newline/JSON-like prompt-injection text being JSON-escaped and for rejecting OCR text beyond 32 KiB. This is defense-in-depth only: OCR remains untrusted, AX remains the only locator source, and the existing Action admission/approval/execution path is unchanged.
+
+Source commits: `f85f525bc61728ba0ef810d30e0be19efc914f17`, `c9d4ae1e3d498403e20fc7f7e2f98a45dbb0ec6a`, `6fea7b459b53e113ef753e1c3cee278b81bdb6ad`. Regression/style commits: `07848d70c6b7eef54453401f63f0863e34e322fe`, `9b9297ee76ffb4ab05b9dea6c56ae5d35aac28eb`.
+
+**Validation:** pending developer-local Dart format, focused Flutter tests, full Flutter tests and analyzer. No PASS is claimed for this batch. macOS Apple Vision runtime smoke and end-to-end Desktop/Backend integration acceptance also remain open; CU-J.2 remains partial.
+
+
 ## 2026-12-10 — CU-J.2 focused Backend validation PASS (LOCAL; macOS runtime acceptance OPEN)
 
 Developer-local validation after fast-forward pull to `b23608f1e6d26adb9ebedf3380be9f7703a12c90`:
