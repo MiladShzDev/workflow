@@ -6327,3 +6327,14 @@ git diff --check 5048392710c351534b880bebd03020cd7804679f..HEAD
 ```
 
 **Disposition:** the focused CU-J.2 Backend source/regression validation slice is PASS on the pulled revision. CU-J.2 remains **partial** pending non-sensitive macOS Apple Vision runtime smoke and end-to-end Desktop/Backend integration acceptance. This evidence does not claim those runtime gates.
+
+
+## 2026-12-10 — VG-02 Desktop preflight dialog local validation checkpoint
+
+Developer-local macOS validation was reported after fast-forward pull to `29c85d3e079ee961693044de6e747ac1ec8f2ab5`:
+- `flutter test test/widgets/video_generation_preflight_dialog_test.dart`: **PASS**, all tests passed (5 tests reported by the runner).
+- `flutter test test/native_inference_service_test.dart`: **PASS**, **141 tests passed**.
+- `flutter analyze`: completed with **179 info-level findings** and no warning/error-severity findings. Eight `deprecated_member_use` infos are in `lib/widgets/video_generation_preflight_dialog.dart` for DropdownButtonFormField `value`; the remaining findings are pre-existing style/deprecation infos across Desktop source/tests.
+- Dependency resolution succeeded; 24 package updates remain outside current dependency constraints and were not applied.
+
+The reported test/analyzer evidence is tied to the pulled revision above, not later `main` commits. `test/widgets/conversation_timeline_test.dart`, formatter verification, full Flutter suite and post-latest-main reruns remain pending. This checkpoint closes only the two reported focused test selections; it does not claim a clean analyzer or full Desktop validation.
