@@ -1498,6 +1498,18 @@ class _AgentShellState extends State<AgentShell> {
         localOcrText = ocrResult['text'] as String;
         localOcrCache[operationId] = localOcrText;
       } catch (error) {
+        final errorMessage = error.toString();
+        if ([
+          'local_ocr_cancelled',
+          'local_ocr_deadline_expired',
+          'operation_deadline_expired',
+          'operation_or_request_changed',
+          'computer_use_session_not_active',
+          'local_ocr_consent_or_operation_mismatch',
+          'local_ocr_provider_unavailable',
+        ].any(errorMessage.contains)) {
+          rethrow;
+        }
         debugPrint('LOCAL OCR OBSERVATION UNAVAILABLE: ${error.runtimeType}');
       }
     }
