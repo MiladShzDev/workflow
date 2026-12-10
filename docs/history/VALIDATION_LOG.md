@@ -1,3 +1,24 @@
+## 2026-12-10 — CU-J.2 Desktop validation first run (FAIL; CORRECTION COMMITTED, RERUN PENDING)
+
+Developer-provided local output from `desktop/`:
+- `flutter pub get`: dependencies resolved successfully.
+- `flutter test`: **2 failures** (the run reached 731 passing tests before completion). The supplied transcript identifies one failure in `test/macos_permission_manifest_test.dart`: `Runner/Configs/AppInfo.xcconfig` lacked the required `MYAGENT_MACOS_SIGNING_IDENTITY = -` default. The transcript does not expose the second failure's stack trace, so its cause remains unknown.
+- `flutter analyze`: **182 issues** reported, including info-level lints and two `invalid_use_of_visible_for_testing_member` warnings; analyzer is not clean.
+- No conclusive `dart format --output=none --set-exit-if-changed` result was included in the submitted output.
+
+**Correction on main:** restored the default ad-hoc identity and empty Team setting in `AppInfo.xcconfig`, and included optional ignored `LocalSigning.xcconfig` at target-config scope so developer-local signing values can override the defaults. Team-bound App Group/XPC use still requires a valid local Apple Development identity and Team ID; the ad-hoc default is not evidence of XPC acceptance.
+Source commit: `4dbd65124430f823bdc207e444cc380cf710c9ae`.
+
+**Required local rerun from `desktop/`:**
+```bash
+git pull origin main
+dart format --output=none --set-exit-if-changed lib test
+flutter test
+flutter analyze
+```
+
+**Status:** Desktop validation remains pending. Do not mark CU-J.2 accepted until the rerun is clean and the separate macOS OCR runtime smoke test/integration acceptance is completed.
+
 ## 2026-12-10 — VG-02.C focused local validation CLOSED
 
 Developer-confirmed local validation on the committed `main` implementation:
