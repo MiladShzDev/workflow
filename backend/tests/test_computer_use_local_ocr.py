@@ -144,10 +144,26 @@ class LocalOCRServiceTests(unittest.TestCase):
             )
         manager.run.assert_not_called()
 
+    def test_rejects_invalid_operation_deadline_before_helper_launch(self):
+        manager = Mock(spec=ProcessManager)
+        service = LocalOCRService(manager)
+        with (
+            patch("agent.computer_use.local_ocr.platform.system", return_value="Darwin"),
+            self.assertRaisesRegex(LocalOCRError, "deadline_invalid"),
+        ):
+            service.recognize(
+                b"invalid", consent=_consent(),
+                operation_id="operation-1", request_id="request-1",
+                conversation_id="c" * 32, approved_proposal_digest="a" * 64,
+                provider_id="provider-1", model_id="model-1",
+                deadline_epoch=float("nan"),
+            )
+        manager.run.assert_not_called()
+
     def test_managed_helper_failure_is_fail_closed(self):
         manager = Mock(spec=ProcessManager)
         manager.run.return_value = Mock(
-            cancelled=False, timed_out=False, success=False, stdout="", stderr="",
+            cancelled=False, timed_out=False, deadline_expired=False, success=False, stdout="", stderr="",
         )
         service = LocalOCRService(manager)
         with (
@@ -173,6 +189,7 @@ class LocalOCRServiceTests(unittest.TestCase):
         manager.run.return_value = Mock(
             cancelled=False,
             timed_out=False,
+            deadline_expired=False,
             success=True,
             output_truncated=False,
             stdout=json.dumps(_raw()),
@@ -205,7 +222,7 @@ class LocalOCRServiceTests(unittest.TestCase):
             manager = Mock(spec=ProcessManager)
             manager.run.return_value = Mock(
                 cancelled=field == "cancelled", timed_out=field == "timed_out",
-                success=False, stdout="", stderr="",
+                deadline_expired=False, success=False, stdout="", stderr="",
             )
             service = LocalOCRService(manager)
             with (
