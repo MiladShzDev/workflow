@@ -1,3 +1,13 @@
+## 2026-12-10 — CU-J.2 focused Backend validation PASS
+
+Developer-local validation after pulling through `d3f2219f1`:
+- Focused pytest: **92 passed, 25 subtests passed**.
+- Ruff: **All checks passed!**
+- Targeted compileall and repository-root diff-check completed without diagnostics.
+- One non-failing AnyIO `PytestRemovedIn10Warning` concerning `CallSpec2` was emitted.
+
+This validates the Backend UTF-8 byte-budget implementation and multibyte exact-boundary regressions. The local source-validation slice is accepted. CU-J.2 remains partial pending the non-sensitive macOS Apple Vision SDK/runtime smoke test and end-to-end Desktop/Backend acceptance. See `docs/history/VALIDATION_LOG.md` for exact commands and evidence.
+
 ## 2026-12-10 — Backend UTF-8 byte-budget alignment (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 Backend normalization now measures the joined OCR text projection in UTF-8 bytes, including newline separators, matching the Desktop 32 KiB contract. Added regressions for multibyte over-budget rejection and exact 32 KiB acceptance. Per-line limits, sensitive-value redaction, geometry validation, consent, one-shot evidence ownership and untrusted-observation semantics are unchanged.
