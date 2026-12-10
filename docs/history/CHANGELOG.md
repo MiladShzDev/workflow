@@ -1,3 +1,10 @@
+## 2026-12-10 — VG-02.D focused local validation accepted
+
+- Developer-local Ruff passed on all 11 targeted implementation/API/test files.
+- All 62 focused unittests passed. The Wan one-second deadline message was non-failing; the suite ended with `OK`.
+- Targeted compileall and repository-root `git diff --check e521bd0d27c5df237ccba6da251d708c46b7dda7..HEAD` completed without diagnostics.
+- Validation was performed after fast-forward pull to local revision `51d6c2335`. VG-02.D's focused source/regression validation is accepted; MP4 frame decoding, visual quality and real model/hardware acceptance remain out of scope.
+
 ## 2026-12-10 — VG-02.D second validation follow-up (REVALIDATION PENDING)
 
 - Corrected the remaining escaped-byte FullBox fixture in the Diffusers adapter tests and removed blank separators between first-party imports in the Diffusers and Wan adapters.
