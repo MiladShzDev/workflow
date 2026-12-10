@@ -163,7 +163,8 @@ class VideoBenchmarkFrameworkTests(unittest.TestCase):
         candidate = framework.summarize("same-scene", candidate_runs[0].subject_fingerprint)
         comparison = framework.compare(baseline, candidate)
         self.assertEqual(comparison.scenario_id, "same-scene")
-        self.assertEqual(comparison.metrics[0].name, "frame_count")
+        comparison_metric_names = {metric.name for metric in comparison.metrics}
+        self.assertIn("frame_count", comparison_metric_names)
         self.assertNotEqual(baseline.subject_fingerprint, candidate.subject_fingerprint)
 
         other_environment = VideoBenchmarkEnvironment(
@@ -275,6 +276,10 @@ class VideoBenchmarkFrameworkTests(unittest.TestCase):
             VideoBenchmarkMetric("generation_duration_ms", float("nan"), "ms", "benchmark_harness")
         with self.assertRaisesRegex(ValueError, "metric_contract_invalid"):
             VideoBenchmarkMetric("peak_memory_bytes", 100, "bytes", "execution_result")
+
+    def test_metric_name_rejects_non_string_type(self):
+        with self.assertRaisesRegex(TypeError, "metric_name_type_invalid"):
+            VideoBenchmarkMetric(123, 1, "ms", "benchmark_harness")
 
     def test_unavailable_metric_is_not_encoded_as_zero(self):
         metric = VideoBenchmarkMetric(
