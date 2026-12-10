@@ -242,6 +242,34 @@ class VideoBenchmarkFrameworkTests(unittest.TestCase):
         summary = framework.summarize("measured-scene", measured.subject_fingerprint)
         self.assertEqual(summary.metrics["peak_memory_bytes"].median, 1024.0)
 
+    def test_summary_preserves_metrics_that_are_entirely_unavailable(self):
+        framework = VideoBenchmarkFramework()
+
+        async def execute(_request):
+            return self.result
+
+        run = asyncio.run(framework.run_scenario(
+            VideoBenchmarkScenario("unavailable-scene", self.request, repetitions=1),
+            self.environment, execute, runtime_build="runtime-1",
+        ))[0]
+        unavailable = replace(
+            run,
+            run_id="unavailable-memory-run",
+            repetition=2,
+            metrics=run.metrics + (
+                VideoBenchmarkMetric(
+                    "peak_memory_bytes", None, "bytes", "process_monitor",
+                    status="unavailable", reason_code="measurement_not_supported",
+                ),
+            ),
+        )
+        framework.record(unavailable)
+        summary = framework.summarize("unavailable-scene", run.subject_fingerprint)
+        memory = summary.metrics["peak_memory_bytes"]
+        self.assertEqual(memory.measured_count, 0)
+        self.assertEqual(memory.unavailable_count, 1)
+        self.assertIsNone(memory.median)
+
     def test_metric_rejects_non_finite_or_wrong_source(self):
         with self.assertRaisesRegex(ValueError, "metric_value_invalid"):
             VideoBenchmarkMetric("generation_duration_ms", float("nan"), "ms", "benchmark_harness")
