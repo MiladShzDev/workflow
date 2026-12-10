@@ -828,6 +828,13 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
             "success": False,
             "status": "local_model_visual_processing_unavailable_for_provider",
         }
+    if payload.visual_local_ocr_consent and (
+        payload.decision != "approved" or not payload.visual_capture_consent
+    ):
+        return {
+            "success": False,
+            "status": "local_ocr_requires_visual_capture_consent",
+        }
     if payload.visual_local_ocr_consent:
         definition = container.provider_registry.get(existing.get("provider_id", ""))
         if (
