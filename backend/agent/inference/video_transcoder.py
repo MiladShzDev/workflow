@@ -220,7 +220,6 @@ async def transcode_video_output(
             or not 1 <= info.st_size <= 100 * 1024 * 1024
         ):
             raise VideoTranscodeError("VIDEO_FFMPEG_BINARY_INVALID")
-        digest = hashlib.sha256()
         digest_value = await asyncio.to_thread(
             lambda: hashlib.sha256(executable.read_bytes()).hexdigest()
         )
