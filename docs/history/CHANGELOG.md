@@ -6842,3 +6842,10 @@ Added the Backend's typed, engine-neutral video execution contract and focused r
 - Targeted Ruff reported **All checks passed!**; targeted compileall and repository-root diff-check completed without diagnostics.
 - Pytest emitted one non-failing AnyIO `PytestRemovedIn10Warning` for the `CallSpec2` alias.
 - This accepts the focused Backend source/regression slice only. CU-J.2 remains partial pending non-sensitive macOS Apple Vision runtime smoke and end-to-end Desktop/Backend integration acceptance.
+
+
+## 2026-12-10 — VG-02 Desktop preflight dialog validation checkpoint
+
+- Developer-local macOS focused preflight-dialog Widget tests passed (5 tests); native inference service tests passed (141 tests) on pulled revision `29c85d3e079ee961693044de6e747ac1ec8f2ab5`.
+- `flutter analyze` completed with 179 info-level findings and no warning/error-severity findings. Eight deprecated DropdownButtonFormField `value` usages are localized to the preflight dialog; cleanup is tracked separately rather than mixed into the layout fix.
+- Conversation timeline regression test, formatter verification and full Desktop suite remain unreported. This is a focused validation checkpoint, not full Desktop acceptance.
