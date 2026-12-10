@@ -1,3 +1,10 @@
+## 2026-12-10 — CU-J.2 follow-up regression repair
+
+- Restored the `first` admission receipt binding in the durable/idempotent admission test; removed the unused assignment only from the separate scope-mismatch test.
+- Formatted the Operation model import to satisfy Ruff.
+- Source commit: `4d303f2e9858008a22c64440d74d6da7e9a3b31c`.
+- Developer-local post-repair pytest, Ruff and compileall are pending.
+
 ## 2026-12-10 — CU-J.2 Backend validation-driven correction
 
 - Corrected the multi-application regression to assert the canonical exactly-one-application Operation invariant at construction, while preserving the negative local-capture-consent approval case.
