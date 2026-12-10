@@ -24,7 +24,9 @@ def _generation_diagnostics():
             "cpu_threads": 1, "negative_prompt_source": "adapter_default",
         },
         "execution_mode": "single_process_serial_cli",
-        "selected_backend": "cpu",
+        "planned_backend": "cpu",
+        "actual_backend_status": "unverified",
+        "actual_backend": None,
         "device_selection_status": "unverified",
         "selected_device": None,
         "generation_elapsed_seconds": 1.25,
@@ -315,7 +317,8 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(body["asset"]["duration_seconds"], 33 / 16)
         self.assertFalse(body["asset"]["saved"])
         self.assertEqual(body["generation_profile"]["resource_profile"], "quiet")
-        self.assertEqual(body["diagnostics"]["selected_backend"], "cpu")
+        self.assertEqual(body["diagnostics"]["planned_backend"], "cpu")
+        self.assertEqual(body["diagnostics"]["actual_backend_status"], "unverified")
         self.assertEqual(body["diagnostics"]["device_selection_status"], "unverified")
         self.assertEqual(body["diagnostics"]["output_inspection"]["decoded_frame_count"], 33)
         self.assertEqual(
