@@ -6691,3 +6691,6 @@ Added the Backend's typed, engine-neutral video execution contract and focused r
 - Desktop now validates the full local OCR projection before using it: schema/trust/status, truncation consistency, exact line/text join, 32 KiB total text, 256-line/256-character limits, confidence range and normalized geometry.
 - Added Flutter regressions for oversized text and out-of-bounds OCR geometry.
 - Local formatter, focused Flutter test, analyzer and full-suite rerun are pending; no PASS is claimed.
+
+
+**CU-J.2 joined-text budget alignment:** Backend now counts newline separators in the 32 KiB OCR projection budget, matching the Desktop client. Added a 256-line near-budget regression. Local Backend validation remains pending.
