@@ -161,6 +161,8 @@ def inspect_avi_video(data: bytes) -> dict[str, int | float | str | bool]:
 
     luma_means: list[float] = []
     luma_variances: list[float] = []
+    rgb_means: list[tuple[float, float, float]] = []
+    rgb_variances: list[tuple[float, float, float]] = []
     blank_frames = 0
     for frame_start, frame_end in frame_payloads:
         frame_data = data[frame_start:frame_end]
@@ -170,14 +172,19 @@ def inspect_avi_video(data: bytes) -> dict[str, int | float | str | bool]:
                     raise AviVideoInspectionError("avi_video_frame_format_mismatch")
                 frame.load()
                 grayscale = frame.convert("L")
-                statistics = ImageStat.Stat(grayscale)
-                mean_luma = float(statistics.mean[0])
-                variance = float(statistics.var[0])
+                rgb_frame = frame.convert("RGB")
+                luma_statistics = ImageStat.Stat(grayscale)
+                rgb_statistics = ImageStat.Stat(rgb_frame)
+                mean_luma = float(luma_statistics.mean[0])
+                variance = float(luma_statistics.var[0])
                 if (mean_luma <= 1.0 or mean_luma >= 254.0) and variance == 0.0:
                     blank_frames += 1
                 luma_means.append(mean_luma)
                 luma_variances.append(variance)
+                rgb_means.append(tuple(float(value) for value in rgb_statistics.mean))
+                rgb_variances.append(tuple(float(value) for value in rgb_statistics.var))
                 grayscale.close()
+                rgb_frame.close()
         except AviVideoInspectionError:
             raise
         except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as exc:
@@ -188,6 +195,14 @@ def inspect_avi_video(data: bytes) -> dict[str, int | float | str | bool]:
 
     mean_luma = sum(luma_means) / len(luma_means)
     mean_variance = sum(luma_variances) / len(luma_variances)
+    mean_rgb = tuple(
+        sum(values[channel] for values in rgb_means) / len(rgb_means)
+        for channel in range(3)
+    )
+    mean_rgb_variance = tuple(
+        sum(values[channel] for values in rgb_variances) / len(rgb_variances)
+        for channel in range(3)
+    )
     near_uniform_frames = sum(
         variance < _NEAR_UNIFORM_STDDEV**2 for variance in luma_variances
     )
@@ -222,6 +237,12 @@ def inspect_avi_video(data: bytes) -> dict[str, int | float | str | bool]:
         "timestamp_monotonic": True,
         "mean_luma": mean_luma,
         "mean_luma_variance": mean_variance,
+        "mean_red": mean_rgb[0],
+        "mean_green": mean_rgb[1],
+        "mean_blue": mean_rgb[2],
+        "mean_red_variance": mean_rgb_variance[0],
+        "mean_green_variance": mean_rgb_variance[1],
+        "mean_blue_variance": mean_rgb_variance[2],
         "near_uniform_frame_count": near_uniform_frames,
         "near_uniform_ratio": near_uniform_ratio,
         "blank_frame_count": blank_frames,
