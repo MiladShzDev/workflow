@@ -78,13 +78,19 @@ async def _drain_bounded(
                     continue
                 step, total = (int(value) for value in match.groups())
                 if 1 <= total <= 1000 and 0 <= step <= total:
-                    progress_callback(5 + round((step / total) * 85), "denoising")
+                    progress_callback(
+                        5 + ((step * 85 + total // 2) // total),
+                        "denoising",
+                    )
     if progress_callback is not None:
         match = _STEP_PROGRESS_PATTERN.search(pending)
         if match is not None:
             step, total = (int(value) for value in match.groups())
             if 1 <= total <= 1000 and 0 <= step <= total:
-                progress_callback(5 + round((step / total) * 85), "denoising")
+                progress_callback(
+                    5 + ((step * 85 + total // 2) // total),
+                    "denoising",
+                )
     return b"".join(chunks)
 
 
