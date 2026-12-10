@@ -5926,3 +5926,24 @@ Developer-reported rerun from `desktop/` after pulling the formatting and analyz
 - Pub dependency resolution succeeded; 24 newer package versions are outside the current dependency constraints. No upgrade was attempted.
 
 **Disposition:** Desktop test and analyzer gates are PASS for the developer-reported checkout. Analyzer is not info-clean; the remaining findings are informational lints/deprecation notices and are not promoted to warnings. This does not close CU-J.2: macOS local OCR runtime smoke test and end-to-end integration acceptance remain pending. No claim is made that those runtime checks were executed.
+
+
+## 2026-12-10 — CU-J.2 one-shot local OCR attempt claim (SOURCE/REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** prevent repeated Apple Vision helper launches for one Operation-owned visual evidence item, including concurrent/retried calls.
+
+**Implementation:** `VisualEvidenceStore` now stores `local_ocr_attempted` on the existing evidence entry and exposes an atomic exact-owner claim. The authenticated local OCR route consumes that claim only after revalidating the Operation, Request, deadline, consent, Provider and evidence ownership, and before starting ProcessManager. The claim is consumed on success, failure, timeout or cancellation and naturally expires/clears with the existing evidence entry. Duplicate calls return `local_ocr_attempt_already_consumed`; no parallel registry was added.
+
+**Commits:** `85369420674502744972c3856ec87fb8093a4ce6`, `9f101af7a73e09cb100f667b7d6f2b56b9dd011d`, `a233fbf5cc3e400fbd9b6317d9398b2510d22dbe`; regressions `76ca2c4f15786b80671cf501495b9c08bab209b6`, `dc40c2ae492487d0841acfe3fe3c606946c93ab1`; protocol amendment `781efcf6342c9ffe4254f8387c1b7a42dfb62dbc`.
+
+**Local validation:** NOT RUN in this GitHub/documentation environment. Prior developer-reported Backend focused tests (74 passed, 21 subtests), Ruff and compileall predate this batch and are not attributed to the new HEAD. Rerun from `backend/`:
+
+```bash
+python -m pytest -q tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_operation_store.py tests/test_computer_use_visual_evidence_store.py
+ruff check agent/computer_use/local_ocr.py agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_visual_evidence_store.py
+python -m compileall -q agent/computer_use/local_ocr.py agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py
+cd ..
+git diff --check
+```
+
+The Desktop 865-test/analyzer/format PASS and prior Swift type-check are recorded separately; they do not prove the latest Backend batch or macOS OCR runtime. A non-sensitive live OCR smoke test and end-to-end integration acceptance remain pending. No new validation PASS is claimed.
