@@ -1,3 +1,20 @@
+## 2026-12-10 — CU-J.2 local OCR developer validation feedback and corrections
+
+**Developer-reported initial run:** `python -m pytest -q tests/test_computer_use_local_ocr.py` produced 1 failure, 10 passed and 9 subtests passed; the AnyIO `CallSpec2` deprecation warning was non-blocking. The failing sensitive-redaction case showed that the broad label regex treated the value `secret-value` as another sensitive label, keeping the one-line redaction state active and incorrectly redacting the following `Continue` line. Ruff reported I001 in the adapter and three SIM117 findings in the tests. The shell sequence reached compileall without diagnostics, but this is not a rerun after corrections.
+
+**Corrections committed:** sensitive-label matching now requires a label terminator (end-of-line or colon), so a credential value containing the word `secret` does not re-arm the adjacent-line redaction state. Test context managers were consolidated and indentation corrected; the adapter import block was reordered. Commits: regex fix `576165d326fc5c5cfcd9e79c92074aa771dcf221`, import cleanup `66d3fc51ee9ee6886a83cd8662c1e4bebda7c38f`, test context cleanup `6f947481c149bf292bb88ae62e297d7626a4d76f`, `482c5464d76e63daedb467174bda1ac27c931a91`, `74a8b9101553fe122a373450ee87b51e46752659`.
+
+**Required developer rerun from `backend/`:**
+```bash
+python -m pytest -q tests/test_computer_use_local_ocr.py
+ruff check agent/computer_use/local_ocr.py tests/test_computer_use_local_ocr.py
+python -m compileall -q agent/computer_use/local_ocr.py tests/test_computer_use_local_ocr.py
+```
+
+**Status:** correction commits are on `main`; post-fix local pytest/Ruff/compileall evidence is still pending. CU-J.2 remains partial pending its Desktop/API consent integration and macOS Swift/OCR smoke validation.
+
+---
+
 ## 2026-12-10 — VG-02.6 focused local validation ACCEPTED
 
 **Validated local revision:** `482c5464d76e63daedb467174bda1ac27c931a91` (developer fast-forwarded from `bb1ed7204` to this revision before running the checks).
