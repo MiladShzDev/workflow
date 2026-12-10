@@ -828,8 +828,17 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "envelope": {
                 "scope": {"application_targets": ["com.example.editor"], "deadline_seconds": 120},
                 "visual_observation": {
-                    "desktop_consent": {"granted": True, "operation_id": self.operation_id,
-                        "request_id": self.request_id, "conversation_id": self.conversation_id},
+                    "desktop_consent": {
+                        "granted": True,
+                        "source": "authenticated_desktop_decision",
+                        "operation_id": self.operation_id,
+                        "request_id": self.request_id,
+                        "conversation_id": self.conversation_id,
+                        "approved_proposal_digest": self.digest,
+                        "target_application_id": "com.example.editor",
+                        "capture_mode": "one_shot",
+                        "max_frames": 1,
+                    },
                     "local_ocr_consent": {"granted": True, "source": "authenticated_desktop_decision",
                         "operation_id": self.operation_id, "request_id": self.request_id,
                         "conversation_id": self.conversation_id, "approved_proposal_digest": self.digest,
