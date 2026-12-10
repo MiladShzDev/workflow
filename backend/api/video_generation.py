@@ -245,25 +245,29 @@ class VideoGenerationProfileResponse(BaseModel):
 class VideoOutputInspectionResponse(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
+    container: StrictStr | None = None
+    inspection_level: Literal["decoded_frames", "container_and_timing"] | None = None
+    frame_decode_status: StrictStr | None = None
     codec: StrictStr
-    decoded_frame_count: StrictInt
+    decoded_frame_count: StrictInt | None = None
     timestamp_start_seconds: float
     timestamp_end_seconds: float
     timestamp_interval_seconds: float
     timestamp_monotonic: StrictBool
-    mean_luma: float
-    mean_luma_variance: float
-    mean_red: float
-    mean_green: float
-    mean_blue: float
-    mean_red_variance: float
-    mean_green_variance: float
-    mean_blue_variance: float
-    near_uniform_frame_count: StrictInt
-    near_uniform_ratio: float
-    blank_frame_count: StrictInt
+    mean_luma: float | None = None
+    mean_luma_variance: float | None = None
+    mean_red: float | None = None
+    mean_green: float | None = None
+    mean_blue: float | None = None
+    mean_red_variance: float | None = None
+    mean_green_variance: float | None = None
+    mean_blue_variance: float | None = None
+    near_uniform_frame_count: StrictInt | None = None
+    near_uniform_ratio: float | None = None
+    blank_frame_count: StrictInt | None = None
     visual_content_signal: Literal[
-        "varied", "near_uniform", "gray_near_uniform", "blank_or_near_uniform"
+        "varied", "near_uniform", "gray_near_uniform",
+        "blank_or_near_uniform", "unavailable",
     ]
 
 
@@ -295,8 +299,8 @@ class VideoGenerationAssetResponse(BaseModel):
 
     asset_id: StrictStr
     purpose: Literal["generated"]
-    media_type: Literal["video/x-msvideo"]
-    extension: Literal[".avi"]
+    media_type: StrictStr
+    extension: StrictStr
     size_bytes: StrictInt
     sha256: StrictStr
     saved: StrictBool
