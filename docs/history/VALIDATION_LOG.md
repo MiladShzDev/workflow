@@ -32,7 +32,7 @@ Required developer-local validation:
 Backend (from backend/):
 ```bash
 python -m pip install -r requirements.txt
-python -m pytest -q tests/test_video_transcoder.py tests/test_video_generation_api.py tests/test_video_output_inspector.py tests/test_chat_video_asset_manager.py tests/test_stable_diffusion_cpp_video_adapter.py
+python -m unittest tests.test_video_transcoder tests.test_video_generation_api tests.test_video_output_inspector tests.test_chat_video_asset_manager tests.test_stable_diffusion_cpp_video_adapter
 ruff check agent/inference/video_transcoder.py api/video_generation.py tests/test_video_transcoder.py tests/test_video_generation_api.py
 python -m compileall -q agent/inference/video_transcoder.py api/video_generation.py
 ```
