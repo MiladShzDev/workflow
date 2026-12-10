@@ -1,0 +1,55 @@
+# VG-02.D — Multi-Format Output Inspection
+
+**Status:** Source implementation committed directly to `main`; developer-local validation pending.
+
+## Objective
+
+Provide one application-owned inspection boundary for video outputs produced by the currently implemented AVI and MP4 adapters. Detect the actual container from bytes, validate it against the declared media type, and return a format-neutral metadata contract without launching shell commands or relying on a host-installed FFmpeg executable.
+
+## Scope delivered
+
+- [x] Add `video_output_inspector.py` as the shared format-dispatch boundary.
+- [x] Preserve the existing AVI parser and full sequential MJPEG frame decoding, now exposed through the common inspector.
+- [x] Add bounded ISO-BMFF/MP4 structural and timing inspection: top-level box bounds, movie/media timebases, one unambiguous video track, codec sample description, dimensions, sample timing and sample-size consistency.
+- [x] Integrate the common inspector into the existing Wan AVI adapter.
+- [x] Integrate MP4 inspection into the existing Diffusers/CogVideoX adapter; returned dimensions, frame count, FPS and duration now come from parsed output metadata rather than request echo.
+- [x] Extend transient video asset validation to recognize AVI and MP4 media signatures while retaining exact Request/Conversation ownership, byte limits, TTL and quotas.
+- [x] Make the API inspection response schema capable of representing decoded-frame and metadata-only inspection results.
+- [x] Add MP4 parser and MP4 transient-asset regression tests.
+
+## Inspection semantics
+
+| Format | Container validation | Timing/metadata | Pixel decode and visual statistics |
+|---|---|---|---|
+| AVI / MJPEG | RIFF/AVI and stream/header consistency | Rational stream timebase | Every bounded JPEG frame decoded sequentially; existing luma/RGB/blank/uniform diagnostics retained |
+| MP4 / ISO-BMFF | Bounded box parsing, ftyp/moov/mdat, one video track, sample description and sample-table consistency | Movie/media timescales, sample count, duration and derived average FPS | Explicitly unavailable: no approved video decoder is bundled in the Backend dependency set |
+
+MP4 is not reported as visually decoded. Its `decoded_frame_count` and pixel metrics remain null, with `frame_decode_status=unavailable_no_approved_video_decoder` and `inspection_level=container_and_timing`. The inspector does not claim perceptual quality, sample-level decode integrity, or visual statistics for MP4.
+
+## Explicit non-goals
+
+- WebM, QuickTime-only MOV brands, fragmented MP4, multi-video-track selection, audio inspection and arbitrary codec support.
+- Adding FFmpeg, OpenCV, PyAV or another decoder dependency.
+- Enabling the Diffusers Runtime, registering a new Provider, or migrating the existing Wan Chat route.
+- Persistent video library, background inspection, transcoding, normalization or output repair.
+- Human visual acceptance or real model/hardware qualification.
+
+Unsupported containers/codecs and malformed or ambiguous MP4 metadata fail closed with stable inspection errors. No fallback parser or external process is invoked.
+
+## Local validation
+
+Run from `backend/`:
+
+```bash
+ruff check agent/inference/video_output_inspector.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/diffusers_video_runtime_adapter.py agent/inference/chat_video_asset_manager.py api/video_generation.py tests/test_video_output_inspector.py tests/test_avi_video_inspector.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_chat_video_asset_manager.py
+python -m unittest tests.test_video_output_inspector tests.test_avi_video_inspector tests.test_stable_diffusion_cpp_video_adapter tests.test_chat_video_asset_manager
+python -m compileall -q agent/inference/video_output_inspector.py agent/inference/avi_video_inspector.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/diffusers_video_runtime_adapter.py agent/inference/chat_video_asset_manager.py api/video_generation.py tests/test_video_output_inspector.py tests/test_avi_video_inspector.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_chat_video_asset_manager.py
+```
+
+From repository root:
+
+```bash
+git diff --check <BASE_SHA>..HEAD
+```
+
+Local execution is the acceptance gate. No Ruff, unittest, compileall, diff-check or real MP4 decode PASS is claimed until developer-local evidence is recorded.
