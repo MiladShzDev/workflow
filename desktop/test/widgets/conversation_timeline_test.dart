@@ -836,7 +836,7 @@ void main() {
             body: ConversationTimeline(
               messages: const [],
               operations: [operation],
-              onOperationDecision: (_, __, ___, ____, _____) async {
+              onOperationDecision: (_, __, ___, ____, _____, ______) async {
                 decided = true;
               },
             ),
@@ -1267,6 +1267,7 @@ void main() {
     (tester) async {
       bool? granted;
       bool? modelGranted;
+      bool? localOcrGranted;
       String? decision;
       final operation = {
         'operation_id': 'v' * 32,
@@ -1303,10 +1304,11 @@ void main() {
               operations: [operation],
               localOllamaProviderIds: const {'provider-local'},
               onOperationDecision:
-                  (value, choice, consent, modelConsent, apiConsent) async {
+                  (value, choice, consent, modelConsent, apiConsent, localOcrConsent) async {
                     decision = choice;
                     granted = consent;
                     modelGranted = modelConsent;
+                    localOcrGranted = localOcrConsent;
                   },
             ),
           ),
@@ -1336,6 +1338,17 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(modelConsentFinder);
       await tester.pump();
+      final localOcrConsentFinder = find.byKey(
+        const ValueKey<String>(
+          'visual-local-ocr-consent-'
+          'vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv',
+        ),
+      );
+      expect(localOcrConsentFinder, findsOneWidget);
+      await tester.ensureVisible(localOcrConsentFinder);
+      await tester.pumpAndSettle();
+      await tester.tap(localOcrConsentFinder);
+      await tester.pump();
       await tester.ensureVisible(find.text('Approve Operation'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Approve Operation'));
@@ -1343,6 +1356,7 @@ void main() {
       expect(decision, 'approved');
       expect(granted, isTrue);
       expect(modelGranted, isTrue);
+      expect(localOcrGranted, isTrue);
     },
   );
 
@@ -1392,7 +1406,7 @@ void main() {
             messages: const [],
             operations: [operation],
             apiVisionProviderModels: const {'provider-api::gpt-4o-mini'},
-            onOperationDecision: (_, choice, capture, __, api) async {
+            onOperationDecision: (_, choice, capture, __, api, ___) async {
               if (choice == 'approved') {
                 captureGranted = capture;
                 apiGranted = api;
