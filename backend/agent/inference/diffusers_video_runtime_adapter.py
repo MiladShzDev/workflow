@@ -15,6 +15,10 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
+from agent.inference.video_output_inspector import (
+    VideoOutputInspectionError,
+    inspect_video_output,
+)
 from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceError,
     RuntimeInferenceFailureCode,
@@ -251,17 +255,28 @@ export_to_video(frames, str(output_path), fps=request["fps"])
                         video_bytes = stream.read(self.MAX_OUTPUT_BYTES + 1)
                     if len(video_bytes) != info.st_size:
                         raise ValueError
-                except (OSError, ValueError) as exc:
+                    inspection = inspect_video_output(
+                        video_bytes, media_type="video/mp4"
+                    )
+                    if (
+                        inspection["width"] <= 0
+                        or inspection["height"] <= 0
+                        or inspection["frame_count"] != request["num_frames"]
+                        or abs(inspection["fps"] - request["fps"]) > 0.01
+                    ):
+                        raise ValueError
+                except (OSError, ValueError, VideoOutputInspectionError) as exc:
                     raise DiffusersVideoRuntimeError(
                         RuntimeInferenceFailureCode.RESPONSE_INVALID
                     ) from exc
                 return {
-                    "media_type": "video/mp4",
-                    "extension": ".mp4",
-                    "width": None,
-                    "height": None,
-                    "duration_seconds": request["num_frames"] / request["fps"],
-                    "fps": request["fps"],
-                    "frame_count": request["num_frames"],
+                    "media_type": inspection["media_type"],
+                    "extension": inspection["extension"],
+                    "width": inspection["width"],
+                    "height": inspection["height"],
+                    "duration_seconds": inspection["duration_seconds"],
+                    "fps": inspection["fps"],
+                    "frame_count": inspection["frame_count"],
+                    "inspection": inspection,
                     "bytes": video_bytes,
                 }
