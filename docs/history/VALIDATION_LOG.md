@@ -1,3 +1,9 @@
+## 2026-12-10 — CU-J.2 Desktop local OCR consent payload regression (SOURCE CORRECTED; LOCAL RERUN PENDING)
+
+Developer-local `flutter test` output reported one failing test: `sends separate explicit Visual Capture consent with Operation decision` expected the three pre-existing visual-consent fields but omitted the newly added default-off `visual_local_ocr_consent: false` field. The service correctly emits this independent consent field on every Operation decision. Updated the regression expectation to assert the explicit `false` value; production behavior and consent defaults are unchanged.
+
+Correction commit: `3b0d6aa9664aecaba0cca708f9afd03a8ce9c0d6`. The same developer run reported 182 analyzer issues (including two `invalid_use_of_visible_for_testing_member` warnings); analyzer remains non-clean. The transcript does not include a conclusive format command result. Rerun the focused test first, then the full Desktop validation. No post-correction PASS is claimed; CU-J.2 remains partial pending Desktop validation and macOS OCR runtime/integration acceptance.
+
 ## 2026-12-10 — VG-02.D Multi-Format Output Inspection (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 **Implementation scope:** common AVI/MJPEG + MP4/ISO-BMFF inspector; Wan AVI adapter integration; Diffusers/CogVideoX MP4 metadata validation; bounded AVI/MP4 transient-asset signatures; nullable format-aware API inspection schema; MP4 parser and asset regressions.
