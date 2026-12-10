@@ -9,8 +9,8 @@
 
 ## 2026-12-10 — VG-02.E fixture constructor correction
 
-- Corrected the remaining cross-model rejection fixture to supply its required model identity and exact artifact manifest after the fixture-driver contract was tightened.
-- Developer-local rerun is pending; the first 23-test run exposed this missing constructor data, while Ruff and compileall passed. No passing unittest claim is made until the corrected revision is rerun.
+- Corrected the remaining cross-model rejection fixture to supply its required model identity and exact artifact manifest after the fixture-driver contract was tightened (commit `6f8408420f92cf1435390535f57a3e19db31a8e2`).
+- The subsequent developer-local rerun passed all 23 focused unittests, Ruff, compileall and repository-root diff-check. See the accepted validation record above.
 
 ## 2026-12-10 — VG-02.E exact model and artifact manifest enforcement in acceptance fixtures
 
