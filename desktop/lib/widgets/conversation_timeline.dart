@@ -1870,9 +1870,14 @@ class _ComputerUseOperationCardState extends State<_ComputerUseOperationCard> {
                     onChanged: widget.isDeciding
                         ? null
                         : (value) {
-                            setState(
-                              () => _visualCaptureConsent = value == true,
-                            );
+                            setState(() {
+                              _visualCaptureConsent = value == true;
+                              if (!_visualCaptureConsent) {
+                                _visualModelProcessingConsent = false;
+                                _visualApiProcessingConsent = false;
+                                _visualLocalOcrConsent = false;
+                              }
+                            });
                           },
                     controlAffinity: ListTileControlAffinity.leading,
                     title: const Text('Allow one local visual capture'),
