@@ -171,6 +171,9 @@ class _AgentShellState extends State<AgentShell> {
   String? _selectedImageModelId;
   List<Map<String, dynamic>> _videoProviders = const [];
   String? _selectedVideoProviderId;
+  String? _pendingVideoPrompt;
+  String? _pendingVideoModelLabel;
+  Map<String, dynamic>? _pendingVideoCapabilities;
   final String _imageTaskMode = 'auto';
   String? _selectedImageSourceAssetId;
   String? _selectedImageSourceLabel;
@@ -2378,7 +2381,10 @@ class _AgentShellState extends State<AgentShell> {
     return true;
   }
 
-  Future<void> _sendVideoGenerationPrompt({String? promptOverride}) async {
+  Future<void> _sendVideoGenerationPrompt({
+    String? promptOverride,
+    Map<String, dynamic>? configurationOverride,
+  }) async {
     final prompt = (promptOverride ?? controller.text).trim();
     if (prompt.isEmpty || taskRunning) return;
     if (_computerUseEnabled) {
@@ -2412,29 +2418,35 @@ class _AgentShellState extends State<AgentShell> {
     final modelLabel = (selected['display_name']?.toString().trim().isNotEmpty ?? false)
         ? selected['display_name'].toString().trim()
         : selected['model_id']?.toString() ?? 'Wan video model';
-    Map<String, dynamic> capabilities;
-    try {
-      capabilities = await NativeInferenceService.getVideoGenerationCapabilities();
-    } catch (_) {
+    final configuration = configurationOverride;
+    if (configuration == null) {
+      Map<String, dynamic> capabilities;
+      try {
+        capabilities = await NativeInferenceService.getVideoGenerationCapabilities();
+      } catch (_) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not load local video-generation capabilities. Check the Backend.'),
+          ),
+        );
+        return;
+      }
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Could not load local video-generation capabilities. Check the Backend.'),
-        ),
-      );
+      setState(() {
+        _pendingVideoPrompt = prompt;
+        _pendingVideoModelLabel = modelLabel;
+        _pendingVideoCapabilities = capabilities;
+      });
       return;
     }
     if (!mounted) return;
-    final configuration = await showDialog<Map<String, dynamic>>(
-      context: context,
-      barrierDismissible: true,
-      builder: (dialogContext) => VideoGenerationPreflightDialog(
-        modelLabel: modelLabel,
-        prompt: prompt,
-        capabilities: capabilities,
-      ),
-    );
-    if (!mounted || configuration == null) return;
+    setState(() {
+      _pendingVideoPrompt = null;
+      _pendingVideoModelLabel = null;
+      _pendingVideoCapabilities = null;
+    });
+
 
     final conversationId = await _ensureActiveConversation();
     if (!mounted) return;
@@ -4516,6 +4528,7 @@ class AgentHome extends StatelessWidget {
                         ? null
                         : onEditUserMessage,
                   ),
+                  _buildPendingVideoConfiguration(),
                   const SizedBox(height: 28),
                   composer,
                   const SizedBox(height: 18),
@@ -4582,6 +4595,7 @@ class AgentHome extends StatelessWidget {
                         : onEditUserMessage,
                   ),
                 ),
+                if (_pendingVideoPrompt != null) _buildPendingVideoConfiguration(),
               ],
             ),
           ),
