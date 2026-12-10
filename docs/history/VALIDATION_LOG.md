@@ -1,3 +1,24 @@
+## 2026-12-09 — VG-02.5 resource-monitor completion race (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Source commit:** 86525f08706fe5173a6426f399f0dbe783d67251.  
+**Regression commit:** a0ce859b7c2a5ccfe4b69eb959c94b19cb7e6125.
+
+Changed scheduler completion ordering so a completed in-flight memory/thermal monitor is awaited before returning a simultaneously completed operation result. This prevents resource-pressure failures from being masked by a near-simultaneous successful operation. Added test_monitor_pressure_wins_when_operation_finishes_in_same_turn.
+
+**Required local commands after pulling latest main:**
+```bash
+cd backend
+ruff check agent/inference/video_generation_scheduler.py tests/test_video_generation_scheduler.py
+python -m unittest tests.test_video_generation_scheduler
+python -m compileall -q agent/inference/video_generation_scheduler.py tests/test_video_generation_scheduler.py
+cd ..
+git diff --check fc638da0d61b76ebdebf68b79fe57b6b5344a463..HEAD
+```
+
+**Status:** source and regression committed; developer-local validation pending. No Ruff, unittest, compileall or diff-check PASS is claimed for these commits. The change does not alter CLI topology, model inference, stage independence or accelerator eligibility.
+
+---
+
 ## 2026-12-09 — VG-02.5 repository diff-check rerun PASS
 
 Developer-reported macOS evidence: from the repository root, `git diff --check 9a127fb60f16e0c8d114c7f351d3589a26e69603..HEAD` returned to the shell prompt with no diagnostics. This confirms the requested commit-range whitespace/error-marker check passed on the developer's local HEAD. The exact local HEAD SHA was not included in the terminal output, so this record does not assign a revision identifier. Together with the previously reported focused Ruff, 12 adapter unittests and targeted compileall PASS, the adapter cancellation regression's focused local validation checklist is complete. This is not evidence of independent stage execution, durable artifact handoff, real Wan inference/output quality, Metal/ANE qualification or hardware acceptance.
