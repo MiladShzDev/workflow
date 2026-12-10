@@ -214,10 +214,55 @@ class ComputerUseOperationService {
         result['source'] != 'local_apple_vision' ||
         !const {'complete', 'truncated'}.contains(result['status']) ||
         result['truncated'] is! bool ||
+        (result['status'] == 'truncated') != result['truncated'] ||
         result['content_trust'] != 'untrusted_observation' ||
         result['media_bytes_included'] != false ||
-        result['text'] is! String) {
+        result['text'] is! String ||
+        (result['text'] as String).length > 32768 ||
+        result['lines'] is! List ||
+        (result['lines'] as List).length > 256) {
       throw const FormatException('Invalid local OCR result.');
+    }
+    final lines = result['lines'] as List;
+    final projectedLines = <String>[];
+    for (final rawLine in lines) {
+      if (rawLine is! Map ||
+          rawLine['text'] is! String ||
+          (rawLine['text'] as String).length > 256 ||
+          rawLine['confidence'] is! num ||
+          !(rawLine['confidence'] as num).isFinite ||
+          (rawLine['confidence'] as num) < 0 ||
+          (rawLine['confidence'] as num) > 1 ||
+          rawLine['bounding_box'] is! Map) {
+        throw const FormatException('Invalid local OCR line.');
+      }
+      final box = rawLine['bounding_box'] as Map;
+      if (box.keys.toSet().difference({
+            'x',
+            'y',
+            'width',
+            'height',
+          }).isNotEmpty ||
+          box.length != 4 ||
+          box.values.any((value) => value is! num || !value.isFinite)) {
+        throw const FormatException('Invalid local OCR geometry.');
+      }
+      final x = box['x'] as num;
+      final y = box['y'] as num;
+      final width = box['width'] as num;
+      final height = box['height'] as num;
+      if (x < 0 ||
+          y < 0 ||
+          width <= 0 ||
+          height <= 0 ||
+          x + width > 1.000001 ||
+          y + height > 1.000001) {
+        throw const FormatException('Local OCR geometry is out of bounds.');
+      }
+      projectedLines.add(rawLine['text'] as String);
+    }
+    if ((result['text'] as String) != projectedLines.join('\n')) {
+      throw const FormatException('Local OCR text projection is inconsistent.');
     }
     return Map<String, dynamic>.from(result);
   }
