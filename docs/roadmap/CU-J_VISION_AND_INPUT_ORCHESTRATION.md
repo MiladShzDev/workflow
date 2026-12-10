@@ -1,3 +1,9 @@
+## 2026-12-10 — CU-J.2 ProcessManager output-truncation contract (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Fixed a runtime contract mismatch: LocalOCRService consumed `ProcessResult.output_truncated`, but ProcessResult lacked that field. ProcessResult now exposes backward-compatible `output_truncated=False`; ProcessManager marks it when original stdout or stderr exceeds its per-stream byte cap. Added ProcessManager stream-boundary tests and a LocalOCR regression using the actual ProcessResult type to prove truncated helper output fails closed.
+
+Commits: implementation `fd24f1ab4c61556a6788e94fe3e163df5427bbbd`; ProcessManager tests `c6d556554dcc293df4b9c8b15aec3b9523f38899`; LocalOCR test `d2c1e8a5143c644c23f050398b53364a40e19beb`. Local validation pending. macOS runtime smoke and end-to-end acceptance remain open; CU-J.2 remains partial.
+
 ## 2026-12-10 — CU-J.2 Backend/Desktop UTF-8 budget parity
 
 Backend and Desktop now both enforce the 32 KiB joined OCR text budget in UTF-8 bytes, including newline separators. Backend regression cases cover multibyte over-budget rejection and exact-boundary acceptance. This is a contract-parity correction only; OCR remains untrusted descriptive evidence and AX remains the exclusive source of actionable locators. Backend source/test commits: `72b66847842133a27fd26ce2b301b56cf44e98e7`, `45beb49d01963cde6585b1f457fa1f6aec8e1b7a`, `c0ad15ed7ddc9f79acebd1b8ae21eb14d30f153c`. Developer-local focused Backend validation subsequently passed: 92 tests, 25 subtests, Ruff, compileall and root diff-check; see `docs/history/VALIDATION_LOG.md`.
