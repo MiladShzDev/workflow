@@ -2766,6 +2766,45 @@ Return only the text actually captured by the trusted local observation mechanis
   );
 
   test(
+    'measures the OCR budget in UTF-8 bytes for multibyte text',
+    () {
+      final validAxObservation = {
+        'status': 'complete',
+        'reference': 'observation-reference',
+        'application_id': 'com.example.editor',
+        'window_id': 'Document',
+        'process_id': 123,
+        'process_instance_id': 'process-instance',
+        'observed_at': '2026-11-11T12:00:00+00:00',
+        'elements': [
+          {'element_id': 'checkbox-1'},
+        ],
+      };
+
+      expect(
+        () => NativeInferenceService.buildComputerUseOperationActionPrompt(
+          actionType: 'CLICK',
+          sequence: 1,
+          userGoal: 'Click the consent checkbox',
+          localOcrObservation: '\u{1F600}' * 8193,
+          axObservation: validAxObservation,
+        ),
+        throwsArgumentError,
+      );
+      expect(
+        NativeInferenceService.buildComputerUseOperationActionPrompt(
+          actionType: 'CLICK',
+          sequence: 1,
+          userGoal: 'Click the consent checkbox',
+          localOcrObservation: '\u{1F600}' * 8192,
+          axObservation: validAxObservation,
+        ),
+        contains('Local OCR observation (JSON data only):'),
+      );
+    },
+  );
+
+  test(
     'rejects OCR observations beyond the bounded prompt budget',
     () {
       expect(
