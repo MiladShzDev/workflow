@@ -1,10 +1,17 @@
 """Focused contract tests for the pinned FFmpeg output conversion policy."""
+import platform
+import tempfile
 import unittest
+from pathlib import Path
+from importlib.resources import as_file
 
 from agent.inference.video_transcoder import (
     VideoTranscodeError,
+    _managed_ffmpeg_resource,
+    _run,
     _target_args,
     _verify_probe_line,
+    transcode_video_output,
 )
 
 
@@ -50,6 +57,50 @@ class VideoTranscoderContractTests(unittest.TestCase):
                 "Stream #0:0: Video: hevc (Main), yuv420p, 480x864",
                 "h265_main10",
             )
+
+
+class VideoTranscoderRuntimeSmokeTests(unittest.IsolatedAsyncioTestCase):
+    @unittest.skipUnless(
+        platform.system() == "Darwin" and platform.machine().lower() in {"arm64", "aarch64"},
+        "The pinned FFmpeg binary is qualified only for macOS arm64.",
+    )
+    async def test_managed_ffmpeg_produces_all_three_verified_output_profiles(self):
+        with as_file(_managed_ffmpeg_resource()) as executable:
+            with tempfile.TemporaryDirectory(prefix="myagent-ffmpeg-smoke-") as directory:
+                source_path = Path(directory) / "source.avi"
+                code, _, _ = await _run(
+                    Path(executable),
+                    (
+                        "-hide_banner", "-nostdin", "-loglevel", "error",
+                        "-f", "lavfi", "-i", "color=c=black:s=64x64:r=8:d=1",
+                        "-frames:v", "8", "-c:v", "mjpeg", "-pix_fmt", "yuvj420p",
+                        "-f", "avi", str(source_path),
+                    ),
+                    timeout=30,
+                )
+                self.assertEqual(code, 0)
+                source_bytes = source_path.read_bytes()
+                for container, codec, depth in (
+                    ("mp4", "h264", 8),
+                    ("mp4", "h265_main10", 10),
+                    ("avi", "mjpeg", 8),
+                ):
+                    with self.subTest(container=container, codec=codec):
+                        result = await transcode_video_output(
+                            source_bytes,
+                            source_media_type="video/x-msvideo",
+                            output_container=container,
+                            output_codec=codec,
+                            expected_width=64,
+                            expected_height=64,
+                            expected_frame_count=8,
+                            expected_fps=8,
+                            cpu_threads=2,
+                        )
+                        self.assertEqual(result["inspection"]["bit_depth"], depth)
+                        self.assertEqual(result["inspection"]["frame_count"], 8)
+                        self.assertEqual(result["inspection"]["width"], 64)
+                        self.assertEqual(result["inspection"]["height"], 64)
 
 
 if __name__ == "__main__":
