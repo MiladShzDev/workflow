@@ -1515,7 +1515,7 @@ class _AgentShellState extends State<AgentShell> {
       }
       localOcrCache[operationId] = localOcrText;
     }
-    final basePrompt =
+    final prompt =
         NativeInferenceService.buildComputerUseOperationActionPrompt(
       actionType: actionType,
       sequence: sequence,
@@ -1524,7 +1524,6 @@ class _AgentShellState extends State<AgentShell> {
       visualEvidenceAvailable: modelConsentBound && visualEvidenceRef != null,
       localOcrObservation: localOcrText,
     );
-    final prompt = basePrompt;
     final ggufTuning = modelKind == 'gguf'
         ? await NativeInferenceTuningSettingsStore().load()
         : null;
