@@ -487,6 +487,9 @@ class StableDiffusionCppVideoAdapter:
                     "fallback_reason": None,
                     "post_processing": "none",
                     "output_inspection": {
+                        "container": actual["container"],
+                        "inspection_level": actual["inspection_level"],
+                        "frame_decode_status": actual["frame_decode_status"],
                         "codec": actual["codec"],
                         "decoded_frame_count": actual["decoded_frame_count"],
                         "timestamp_start_seconds": actual["timestamp_start_seconds"],
