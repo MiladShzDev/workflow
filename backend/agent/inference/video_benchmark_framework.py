@@ -205,7 +205,10 @@ class VideoBenchmarkRun:
             or not isinstance(self.duration_ms, (int, float))
             or not math.isfinite(self.duration_ms) or self.duration_ms < 0
             or not isinstance(self.artifact_fingerprints, tuple) or not self.artifact_fingerprints
-            or any(not _SHA256.fullmatch(item) for item in self.artifact_fingerprints)
+            or any(
+                not isinstance(item, str) or not _SHA256.fullmatch(item)
+                for item in self.artifact_fingerprints
+            )
             or not isinstance(self.metrics, tuple) or len(self.metrics) > _MAX_METRICS_PER_RUN
             or any(not isinstance(item, VideoBenchmarkMetric) for item in self.metrics)
             or len({item.name for item in self.metrics}) != len(self.metrics)
@@ -213,7 +216,9 @@ class VideoBenchmarkRun:
             raise ValueError("video_benchmark_run_invalid")
         if self.output_sha256 is not None:
             _digest(self.output_sha256, "output_sha256")
-        if self.reason_code is not None and not _REASON.fullmatch(self.reason_code):
+        if self.reason_code is not None and (
+            not isinstance(self.reason_code, str) or not _REASON.fullmatch(self.reason_code)
+        ):
             raise ValueError("video_benchmark_reason_invalid")
         if self.outcome == "succeeded" and (self.output_sha256 is None or self.reason_code is not None):
             raise ValueError("video_benchmark_success_evidence_invalid")
@@ -437,7 +442,9 @@ class VideoBenchmarkFramework:
         _digest(subject_fingerprint, "subject_fingerprint")
         if host_fingerprint is not None:
             _digest(host_fingerprint, "host_fingerprint")
-        if app_commit is not None and not _COMMIT.fullmatch(app_commit):
+        if app_commit is not None and (
+            not isinstance(app_commit, str) or not _COMMIT.fullmatch(app_commit)
+        ):
             raise ValueError("video_benchmark_app_commit_invalid")
         runs = tuple(
             run for run in self.snapshot(scenario_id)
