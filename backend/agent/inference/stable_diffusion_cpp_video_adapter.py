@@ -335,7 +335,9 @@ class StableDiffusionCppVideoAdapter:
             or not os.access(executable, os.X_OK)
             or type(timeout_seconds) is not int
             or not 1 <= timeout_seconds <= self.MAX_TIMEOUT_SECONDS
+            or not isinstance(process_priority, str)
             or process_priority not in {"normal", "low"}
+            or not isinstance(resource_profile, str)
             or resource_profile not in {"balanced", "performance", "quiet"}
             or type(cpu_threads) is not int
             or not 1 <= cpu_threads <= 4096
@@ -499,6 +501,7 @@ class StableDiffusionCppVideoAdapter:
                             "adapter_default" if not request["negative_prompt"] else "user"
                         ),
                     },
+                    "execution_mode": "single_process_serial_cli",
                     "selected_backend": "cpu",
                     "device_selection_status": "unverified",
                     "selected_device": None,
