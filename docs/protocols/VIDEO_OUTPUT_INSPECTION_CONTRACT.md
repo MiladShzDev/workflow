@@ -1,4 +1,4 @@
-## VG-02.8 — Requested output conversion (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## VG-02.8 — Requested output conversion (FOCUSED BACKEND VALIDATION PASS; PACKAGED/RELEASE GATES OPEN)
 
 The output request adds strict output_container (mp4 or avi) and output_codec (h264, h265_main10 or mjpeg) fields. Defaults are MP4/H.264. AVI/MJPEG is the only valid AVI pair; MP4 accepts H.264 or H.265 Main10. Desktop preflight enforces the same pairing and disables codec selection when AVI is selected.
 
@@ -6,7 +6,7 @@ Every adapter still emits its native output. Before asset registration, video_tr
 
 The managed dependency is pinned to imageio-ffmpeg==0.8.1 and the bundled macOS arm64 FFmpeg 9.0 executable SHA-256 is checked before use. System PATH and IMAGEIO_FFMPEG_EXE overrides are not used. PyInstaller collects the package. Conversion has a 300-second timeout, bounded stderr/stdout, scheduler-derived thread budget, process-group cancellation/reaping, temporary-file cleanup and a 256 MiB output ceiling. Any mismatch or conversion failure fails closed; the Backend does not register a fallback or partial asset.
 
-**Release gate:** the package wheel's publishing provenance does not independently authenticate the upstream macOS binary. Its upstream source entry publishes no upstream checksum/signature. The binary's build flags, GPL/LGPL status and corresponding source offer require a legal/supply-chain review before app distribution. Local validation remains pending.
+**Release gate:** the package wheel's publishing provenance does not independently authenticate the upstream macOS binary. Its upstream source entry publishes no upstream checksum/signature. The binary's build flags, GPL/LGPL status and corresponding source offer require a legal/supply-chain review before app distribution. Focused macOS Backend tests, managed FFmpeg encoder smoke, targeted Ruff, compileall and repository diff-check passed on developer-reported tested HEAD 0259b2332. Flutter, packaged-app, model-backed visual-quality and legal/supply-chain gates remain open.
 
 The existing AVI/MP4 asset manager already enforces container signatures and request/conversation ownership. Desktop retrieval now accepts either the RIFF/AVI or MP4 ftyp signature, and Save/Open uses the verified .avi/.mp4 extension.
 
