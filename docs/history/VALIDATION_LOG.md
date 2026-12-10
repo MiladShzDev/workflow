@@ -5891,3 +5891,14 @@ Correction committed on `main`:
 
 **Result:** NOT RUN in the developer-local environment available to the project owner.  
 **Status:** PENDING — no PASS is claimed. Existing video API, scheduler and stable-diffusion.cpp adapter regression suites must also be run locally before this batch is accepted. GitHub Actions is not a substitute for these local checks.
+
+
+## 2026-12-10 — CU-J.2 Desktop validation follow-up (FULL TEST PASS; WARNINGS CLEARED)
+
+Developer-local rerun from `desktop/`:
+- Full `flutter test`: **PASS**, 865 tests passed.
+- `flutter analyze`: **179 info-level issues**, with no warning or error diagnostics. The two prior `invalid_use_of_visible_for_testing_member` warnings are no longer present. Remaining info findings are non-blocking lint/style/deprecation notices.
+- `dart format --output=show test/computer_use_operation_service_test.dart` exposed two formatting-only differences (multiline map formatting and `http.Response` layout). Applied those exact formatting changes on `main` in commit `51d6c233530949b47d1817d9738724b7080ae7cb`.
+- Dependency resolution succeeded. The 24 newer package versions reported by Pub are incompatible with current dependency constraints; no dependency upgrade was performed.
+
+The reported tests/analyzer results were run against the preceding source state; rerun format check, focused/full tests and analyzer after pulling the formatting commit before recording final post-commit validation. CU-J.2 remains partial pending those reruns and macOS OCR runtime/integration acceptance.
