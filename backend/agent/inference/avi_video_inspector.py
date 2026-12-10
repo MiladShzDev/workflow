@@ -167,7 +167,7 @@ def inspect_avi_video(data: bytes) -> dict[str, int | float | str | bool]:
                 statistics = ImageStat.Stat(grayscale)
                 mean_luma = float(statistics.mean[0])
                 variance = float(statistics.var[0])
-                if mean_luma <= 0.0 and variance == 0.0:
+                if (mean_luma <= 1.0 or mean_luma >= 254.0) and variance == 0.0:
                     blank_frames += 1
                 luma_means.append(mean_luma)
                 luma_variances.append(variance)
