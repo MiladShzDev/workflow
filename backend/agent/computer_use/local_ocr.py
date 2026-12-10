@@ -270,6 +270,8 @@ class LocalOCRService:
                 )
                 if managed.cancelled:
                     raise LocalOCRError("local_ocr_cancelled")
+                if managed.deadline_expired:
+                    raise LocalOCRError("local_ocr_deadline_expired")
                 if managed.timed_out:
                     raise LocalOCRError("local_ocr_timed_out")
                 if not managed.success or managed.output_truncated:
