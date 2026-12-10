@@ -26,7 +26,7 @@ Comparisons are rejected unless host fingerprint, app commit, scenario ID and sc
 
 ## Measurement contract
 
-Each metric is typed by a strict name/unit/source allowlist. Initial runner measurements are generation wall duration, output byte count, dimensions, decoded frame count and FPS from the typed execution result. The typed metric schema admits measured process memory, host CPU/thermal monitor and human-review scores. A trusted external collector can submit a complete typed run through the framework ledger; it must not claim unsupported measurements. A missing measurement must be represented as `status=unavailable`, `value=null` and a stable reason code; zero is never a substitute.
+Each metric is typed by a strict name/unit/source allowlist. Initial runner measurements are generation wall duration, output byte count, dimensions, reported frame count and FPS from the typed execution result. The typed metric schema admits measured process memory, host CPU/thermal monitor and human-review scores. A trusted external collector can submit a complete typed run through the framework ledger; it must not claim unsupported measurements. A missing measurement must be represented as `status=unavailable`, `value=null` and a stable reason code; zero is never a substitute.
 
 The runner does not infer peak process memory from host-wide free RAM, device execution from a planned backend, or perceptual quality from output dimensions/luma. VG-02.6 remains authoritative for decoded-frame inspection and video quality triage. Human quality scores remain human-supplied evidence.
 
