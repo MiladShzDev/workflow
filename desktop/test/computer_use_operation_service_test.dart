@@ -154,7 +154,10 @@ void main() {
       final client = MockClient((request) async {
         if (request.url.path == '/api/v1/computer-use/operations') {
           return http.Response(
-            jsonEncode({'success': true, 'operations': [legacyOperation]}),
+            jsonEncode({
+              'success': true,
+              'operations': [legacyOperation],
+            }),
             200,
           );
         }
@@ -389,11 +392,14 @@ void main() {
         'prompt',
       });
       expect(body['prompt'], 'Resolve only from the AX snapshot.');
-      return http.Response(jsonEncode({
-        'success': true,
-        'model_id': 'gpt-4o-mini',
-        'response': '{"parameters":{"target":{}}}',
-      }), 200);
+      return http.Response(
+        jsonEncode({
+          'success': true,
+          'model_id': 'gpt-4o-mini',
+          'response': '{"parameters":{"target":{}}}',
+        }),
+        200,
+      );
     });
     final result = await ComputerUseOperationService.inferWithApiText(
       operationId: operationId,
