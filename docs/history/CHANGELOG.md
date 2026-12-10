@@ -6682,3 +6682,5 @@ Added the Backend's typed, engine-neutral video execution contract and focused r
 - Reject duplicate OCR route calls before spawning another process. No second registry or new screenshot store was introduced.
 - Added store and API regressions for exact-owner claim and duplicate rejection; amended the Computer Use Session contract (§7.5).
 - Local Backend validation and non-sensitive macOS OCR runtime smoke test remain pending; no PASS is claimed.
+
+**CU-J.2 follow-up:** moved the atomic claim ahead of evidence-byte retrieval so duplicate calls do not copy image bytes or start a helper; added an eight-way concurrent claim regression proving only one caller can acquire the attempt. Commits: `65b314a4e9537ce9265c37cfef12e4f55a7beaee`, `03d52ba4ad63d38cd2082d31eae43a8d0b6c4136`, `cf963cbc8ea47ef0644247ec47db6f4680836503`. Local validation remains pending.
