@@ -5973,3 +5973,10 @@ The full Flutter suite should also be rerun before accepting the Desktop batch. 
 Backend previously counted OCR line characters without accounting for newline separators added by the final `text` projection. It now applies the 32 KiB budget to the exact joined text, matching Desktop's defensive response validation. Added a regression with 256 lines where raw line characters fit the limit but the joined projection exceeds it.
 
 Commits: source `29cd292ef1bd1eb1c2c445174be5b996d2398e00`; test `f03d6b54b49c2bd0731c22f3d9cad31dd0b4ff78`. Focused Backend pytest/Ruff/compileall remain pending; no PASS is claimed.
+
+
+## 2026-12-10 — CU-J.2 Backend local validation follow-up (FAILURES TRIAGED; CORRECTIONS COMMITTED; RERUN PENDING)
+
+Developer-local focused Backend run reported **89 passed, 1 failed, 25 subtests passed**. The failing duplicate local-OCR route regression issued its second request after the test's patch context had exited, so the real stores were consulted and the response was `not_found`; the test now keeps both requests inside the same mocked context and verifies the one-shot claim is called twice while image retrieval/helper invocation remain once. Ruff reported one I001 import-order finding in `test_computer_use_visual_evidence_store.py`, now corrected. Targeted compileall completed without diagnostics. Repository-root `git diff --check 5048392710c351534b880bebd03020cd7804679f..HEAD` reported two trailing-whitespace lines in the VG-02.E roadmap; corrected. The AnyIO/PytestRemovedIn10Warning is non-failing. These corrections are committed on `main`; pytest, Ruff, compileall and diff-check must all be rerun against the corrected HEAD. No PASS is claimed.
+
+Correction commits: `76b1d094656739dfabc9a9ef488618fa28d9b862` (test mock scope), `d7f7a79921f97324c4b2dc800d2e3cf7be367f0e` (Ruff import order), `5a6b67ec7ef182787a3f3c3407ac91386aa82a29` (roadmap whitespace).
