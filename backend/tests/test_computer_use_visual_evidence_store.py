@@ -1,7 +1,7 @@
 import struct
 import unittest
-from concurrent.futures import ThreadPoolExecutor
 import zlib
+from concurrent.futures import ThreadPoolExecutor
 from unittest.mock import patch
 
 from agent.computer_use.visual_evidence_store import (
