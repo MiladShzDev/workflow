@@ -63,6 +63,7 @@ class ConversationTimeline extends StatelessWidget {
     this.showEmptyState = true,
     this.isAssistantLoading = false,
     this.isImageGenerationLoading = false,
+    this.isVideoGenerationLoading = false,
     this.imageGenerationRequestId,
     this.imageGenerationProgress,
     this.imageGenerationProgressPercent,
@@ -96,6 +97,7 @@ class ConversationTimeline extends StatelessWidget {
   final bool showEmptyState;
   final bool isAssistantLoading;
   final bool isImageGenerationLoading;
+  final bool isVideoGenerationLoading;
   final String? imageGenerationRequestId;
   final String? imageGenerationProgress;
   final int? imageGenerationProgressPercent;
@@ -401,6 +403,7 @@ class ConversationTimeline extends StatelessWidget {
                     'image-generation-placeholder-${imageGenerationRequestId ?? 'active'}',
                   ),
                   progressPercent: imageGenerationProgressPercent ?? 0,
+                  isVideoGeneration: isVideoGenerationLoading,
                 ),
               ),
             );
@@ -799,9 +802,14 @@ class _ConversationMessageActionsState
 }
 
 class _ImageGenerationPlaceholder extends StatefulWidget {
-  const _ImageGenerationPlaceholder({super.key, required this.progressPercent});
+  const _ImageGenerationPlaceholder({
+    super.key,
+    required this.progressPercent,
+    this.isVideoGeneration = false,
+  });
 
   final int progressPercent;
+  final bool isVideoGeneration;
 
   @override
   State<_ImageGenerationPlaceholder> createState() =>
@@ -837,9 +845,9 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
         final width = math.min(380.0, constraints.maxWidth).toDouble();
         final progress = widget.progressPercent.clamp(0, 100);
         return Semantics(
-          label: 'Image generation progress $progress percent.',
+          label: '${isVideoGeneration ? 'Video' : 'Image'} generation progress $progress percent.',
           child: SizedBox(
-            key: const ValueKey<String>('image-generation-loading-frame'),
+            key: ValueKey<String>(isVideoGeneration ? 'video-generation-loading-frame' : 'image-generation-loading-frame'),
             width: width,
             child: AspectRatio(
               aspectRatio: 1,
@@ -850,11 +858,10 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
                     child: AnimatedBuilder(
                       animation: _phase,
                       builder: (context, _) => CustomPaint(
-                        key: const ValueKey<String>(
-                          'image-generation-dot-matrix',
-                        ),
+                        key: ValueKey<String>(isVideoGeneration ? 'video-generation-wave-matrix' : 'image-generation-dot-matrix'),
                         painter: _ImageGenerationDotMatrixPainter(
                           phase: _phase.value,
+                          isVideoGeneration: widget.isVideoGeneration,
                         ),
                       ),
                     ),
@@ -890,9 +897,7 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
                     right: 14,
                     bottom: 30,
                     child: Container(
-                      key: const ValueKey<String>(
-                        'image-generation-progress-pill',
-                      ),
+                      key: ValueKey<String>(isVideoGeneration ? 'video-generation-progress-pill' : 'image-generation-progress-pill'),
                       width: 56,
                       height: 29,
                       alignment: Alignment.center,
@@ -923,16 +928,14 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
                         curve: Curves.easeOutCubic,
                         builder: (context, value, _) => Text(
                           '${value.round()}%',
-                          key: const ValueKey<String>(
-                            'image-generation-progress-value',
-                          ),
+                          key: ValueKey<String>(isVideoGeneration ? 'video-generation-progress-value' : 'image-generation-progress-value'),
                           style: const TextStyle(
-                            color: MyAgentTokens.primaryBright,
+                            color: isVideoGeneration ? _videoProgressColor(_phase.value) : MyAgentTokens.primaryBright,
                             fontSize: 15,
                             fontWeight: FontWeight.w600,
                             shadows: [
                               Shadow(
-                                color: MyAgentTokens.primaryBright,
+                                color: isVideoGeneration ? _videoProgressColor(_phase.value) : MyAgentTokens.primaryBright,
                                 blurRadius: 9,
                               ),
                             ],
@@ -951,15 +954,31 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
   }
 }
 
+Color _videoProgressColor(double phase) {
+  const palette = <Color>[
+    Color(0xFF36D6C5),
+    Color(0xFF7C83FF),
+    Color(0xFFFFA45B),
+    Color(0xFFE879C8),
+  ];
+  final cycle = phase / 3.0;
+  final index = cycle.floor() % palette.length;
+  final blend = Curves.easeInOutCubic.transform(cycle - cycle.floor());
+  return Color.lerp(palette[index], palette[(index + 1) % palette.length], blend)!;
+}
+
 class _ImageGenerationDotMatrixPainter extends CustomPainter {
-  const _ImageGenerationDotMatrixPainter({required this.phase});
+  const _ImageGenerationDotMatrixPainter({
+    required this.phase,
+    this.isVideoGeneration = false,
+  });
 
   /// Monotonically increasing elapsed seconds; deliberately not normalized.
   final double phase;
 
   @override
   void paint(Canvas canvas, Size size) {
-    const dotColor = MyAgentTokens.primaryBright;
+    final dotColor = _dotColor;
     const columns = 28;
     const rows = 26;
     final left = size.width * 0.025;
@@ -1016,7 +1035,8 @@ class _ImageGenerationDotMatrixPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(covariant _ImageGenerationDotMatrixPainter oldDelegate) =>
-      oldDelegate.phase != phase;
+      oldDelegate.phase != phase ||
+      oldDelegate.isVideoGeneration != isVideoGeneration;
 }
 
 class _ConversationVideoAssetCard extends StatefulWidget {
