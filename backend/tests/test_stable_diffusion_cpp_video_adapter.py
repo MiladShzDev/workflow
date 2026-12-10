@@ -1,10 +1,10 @@
 import asyncio
-from io import BytesIO
 import os
 import struct
 import sys
 import tempfile
 import unittest
+from io import BytesIO
 from pathlib import Path
 
 from PIL import Image
