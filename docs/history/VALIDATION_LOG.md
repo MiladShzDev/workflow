@@ -5966,3 +5966,10 @@ flutter analyze
 ```
 
 The full Flutter suite should also be rerun before accepting the Desktop batch. No post-change format/test/analyzer PASS is claimed.
+
+
+## 2026-12-10 — CU-J.2 joined OCR text budget alignment (SOURCE/REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Backend previously counted OCR line characters without accounting for newline separators added by the final `text` projection. It now applies the 32 KiB budget to the exact joined text, matching Desktop's defensive response validation. Added a regression with 256 lines where raw line characters fit the limit but the joined projection exceeds it.
+
+Commits: source `29cd292ef1bd1eb1c2c445174be5b996d2398e00`; test `f03d6b54b49c2bd0731c22f3d9cad31dd0b4ff78`. Focused Backend pytest/Ruff/compileall remain pending; no PASS is claimed.
