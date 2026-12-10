@@ -1,3 +1,5 @@
+**Developer validation feedback / correction:** the first reported local run found one regression in the sensitive-label redaction state: `secret-value` matched the broad `secret` label token, so the following ordinary line was also redacted. The label regex now requires an end-of-line or colon terminator; the test context managers were consolidated to address SIM117 and the adapter import block reordered for I001. Correction commits: `576165d326fc5c5cfcd9e79c92074aa771dcf221`, `66d3fc51ee9ee6886a83cd8662c1e4bebda7c38f`, `6f947481c149bf292bb88ae62e297d7626a4d76f`, `482c5464d76e63daedb467174bda1ac27c931a91`, `74a8b9101553fe122a373450ee87b51e46752659`. Developer rerun of pytest/Ruff/compileall is pending; the earlier run is not a PASS. Desktop consent/route integration and macOS SDK/OCR smoke test remain pending.
+
 # CU-J — Computer Use Visual Grounding and Input Orchestration
 
 **Status:** CU-J.0 complete; CU-J.1 focused local validation PASS (developer-reported); CU-J.2 bounded local OCR source slice committed, consent/route integration and local validation pending; CU-J.3–CU-J.8 planned. \
