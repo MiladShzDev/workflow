@@ -185,7 +185,9 @@ async def transcode_video_output(
     if type(cpu_threads) is not int or not 1 <= cpu_threads <= 64:
         raise VideoTranscodeError("VIDEO_TRANSCODE_THREAD_BUDGET_INVALID")
     try:
-        source = inspect_video_output(data, media_type=source_media_type)
+        source = await asyncio.to_thread(
+            inspect_video_output, data, media_type=source_media_type
+        )
     except VideoOutputInspectionError as exc:
         raise VideoTranscodeError("VIDEO_SOURCE_INSPECTION_FAILED") from exc
     if (
@@ -195,26 +197,6 @@ async def transcode_video_output(
         or abs(float(source["fps"]) - expected_fps) > 0.01
     ):
         raise VideoTranscodeError("VIDEO_SOURCE_PROFILE_MISMATCH")
-
-    passthrough = (
-        output_container == "avi"
-        and output_codec == "mjpeg"
-        and source["container"] == "avi"
-        and source["codec"].upper() == "MJPG"
-    )
-    if passthrough:
-        return {
-            "bytes": data,
-            "media_type": "video/x-msvideo",
-            "extension": ".avi",
-            "inspection": {
-                **source,
-                "pixel_format": "yuvj420p",
-                "bit_depth": 8,
-                "codec_profile": "MJPEG",
-            },
-            "post_processing": "none",
-        }
 
     resource = _managed_ffmpeg_resource()
     with as_file(resource) as binary:
@@ -294,7 +276,9 @@ async def transcode_video_output(
 
             media_type = "video/mp4" if output_container == "mp4" else "video/x-msvideo"
             try:
-                inspection = inspect_video_output(output_bytes, media_type=media_type)
+                inspection = await asyncio.to_thread(
+                    inspect_video_output, output_bytes, media_type=media_type
+                )
             except VideoOutputInspectionError as exc:
                 raise VideoTranscodeError("VIDEO_TRANSCODE_OUTPUT_INVALID") from exc
             expected_sample_codec = {
