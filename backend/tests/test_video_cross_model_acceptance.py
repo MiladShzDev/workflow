@@ -329,6 +329,13 @@ class VideoCrossModelAcceptanceTests(unittest.TestCase):
             artifact_format=self.wan_model.artifact_format,
             fingerprint="e" * 64,
         )
+        wrong_artifact = VideoModelArtifact(
+            role=self.wan_artifacts[-1].role,
+            path=self.wan_artifacts[-1].path,
+            size_bytes=self.wan_artifacts[-1].size_bytes,
+            sha256="f" * 64,
+        )
+        wrong_artifact_manifest = (*self.wan_artifacts[:-1], wrong_artifact)
         requests = (
             self._request(
                 request_id="wan-wrong-revision",
@@ -350,6 +357,13 @@ class VideoCrossModelAcceptanceTests(unittest.TestCase):
                 host_target=self.wan_host,
                 model=self.wan_model,
                 artifacts=self.wan_artifacts[:-1],
+            ),
+            self._request(
+                request_id="wan-wrong-artifact-digest",
+                runtime_id="stable-diffusion-cpp",
+                host_target=self.wan_host,
+                model=self.wan_model,
+                artifacts=wrong_artifact_manifest,
             ),
         )
         for request in requests:
