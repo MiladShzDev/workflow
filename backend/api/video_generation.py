@@ -899,7 +899,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             await asyncio.sleep(0.5)
         result = await task
         report_progress(96, "output_transcoding")
-        converted = await transcode_video_output(
+        transcoding_task = asyncio.create_task(transcode_video_output(
             result["bytes"],
             source_media_type=result["media_type"],
             output_container=payload.output_container,
@@ -908,7 +908,14 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             expected_height=profile["native_height"],
             expected_frame_count=profile["frame_count"],
             expected_fps=profile["fps"],
-        )
+            cpu_threads=result["diagnostics"]["effective_settings"].get("cpu_threads", 1),
+        ))
+        while not transcoding_task.done():
+            if await request.is_disconnected():
+                await _cancel_video_task(transcoding_task)
+                raise _error(499, "VIDEO_GENERATION_CANCELLED", "Video generation was cancelled.")
+            await asyncio.sleep(0.25)
+        converted = await transcoding_task
         diagnostics = dict(result["diagnostics"])
         diagnostics["post_processing"] = converted["post_processing"]
         diagnostics["output_inspection"] = converted["inspection"]
