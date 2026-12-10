@@ -147,38 +147,72 @@ void main() {
     expect(result()!['output_codec'], 'h265_main10');
   });
 
-  testWidgets('cancel invokes inline dismissal without navigation', (tester) async {
+  testWidgets('cancel stays reachable in a bounded desktop viewport', (tester) async {
     var cancelled = false;
     await tester.pumpWidget(MaterialApp(
-      home: Scaffold(body: VideoGenerationPreflightPanel(
-        modelLabel: 'Wan 2.2 TI2V',
-        prompt: 'Keep the original prompt.',
-        capabilities: testCapabilities(),
-        onConfirm: (_) {},
-        onCancel: () => cancelled = true,
-      )),
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 760,
+            height: 560,
+            child: VideoGenerationPreflightPanel(
+              modelLabel: 'Wan 2.2 TI2V',
+              prompt: 'Keep the original prompt.',
+              capabilities: testCapabilities(),
+              onConfirm: (_) {},
+              onCancel: () => cancelled = true,
+            ),
+          ),
+        ),
+      ),
     ));
-    await tester.tap(find.byKey(const ValueKey<String>('video-generation-preflight-cancel')));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final cancelFinder =
+        find.byKey(const ValueKey<String>('video-generation-preflight-cancel'));
+    await tester.ensureVisible(cancelFinder);
+    await tester.tap(cancelFinder);
     expect(cancelled, isTrue);
     expect(find.byType(AlertDialog), findsNothing);
   });
 
-  testWidgets('confirm returns a complete versioned native profile', (tester) async {
-    final result = await mountPanel(tester, modelLabel: 'Wan 2.2 TI2V', prompt: 'Generate this scene.');
-    await tester.tap(find.byKey(const ValueKey<String>('video-generation-preflight-confirm')));
-    final profile = result();
+  testWidgets('confirm stays reachable and returns a complete native profile', (tester) async {
+    Map<String, dynamic>? profile;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(
+        body: Center(
+          child: SizedBox(
+            width: 760,
+            height: 560,
+            child: VideoGenerationPreflightPanel(
+              modelLabel: 'Wan 2.2 TI2V',
+              prompt: 'Generate this scene.',
+              capabilities: testCapabilities(),
+              onConfirm: (value) => profile = value,
+              onCancel: () {},
+            ),
+          ),
+        ),
+      ),
+    ));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull);
+    final confirmFinder =
+        find.byKey(const ValueKey<String>('video-generation-preflight-confirm'));
+    await tester.ensureVisible(confirmFinder);
+    await tester.tap(confirmFinder);
     expect(profile, isNotNull);
     expect(profile!['profile_version'], 1);
-    expect(profile['resolution_preset'], '480p');
-    expect(profile['aspect_ratio'], '9:16');
-    expect(profile['fps'], 16);
-    expect(profile['duration_frames'], 33);
-    expect(profile['detail_preset'], 'standard');
-    expect(profile['cfg_scale'], 6.0);
-    expect(profile['seed'], 42);
-    expect(profile['negative_prompt'], '');
-    expect(profile['resource_profile'], 'balanced');
-    expect(profile['output_container'], 'mp4');
-    expect(profile['output_codec'], 'h264');
+    expect(profile!['resolution_preset'], '480p');
+    expect(profile!['aspect_ratio'], '9:16');
+    expect(profile!['fps'], 16);
+    expect(profile!['duration_frames'], 33);
+    expect(profile!['detail_preset'], 'standard');
+    expect(profile!['cfg_scale'], 6.0);
+    expect(profile!['seed'], 42);
+    expect(profile!['negative_prompt'], '');
+    expect(profile!['resource_profile'], 'balanced');
+    expect(profile!['output_container'], 'mp4');
+    expect(profile!['output_codec'], 'h264');
   });
 }
