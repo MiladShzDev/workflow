@@ -45,6 +45,7 @@ from agent.computer_use.operation_content_preview import (
     OperationContentPreviewResolver,
 )
 from agent.computer_use.operation_feedback import build_approval_rejection_feedback
+from agent.computer_use.local_ocr import LocalOCRError, LocalOCRService
 from agent.computer_use.operation_models import (
     ComputerUseOperation,
     OperationValidationError,
@@ -491,6 +492,7 @@ class OperationDecisionRequest(BaseModel):
     visual_capture_consent: bool = Field(default=False, strict=True)
     visual_model_processing_consent: bool = Field(default=False, strict=True)
     visual_api_processing_consent: bool = Field(default=False, strict=True)
+    visual_local_ocr_consent: bool = Field(default=False, strict=True)
 
 
 class OperationObservationRequest(BaseModel):
@@ -526,6 +528,14 @@ class OperationTerminalVerificationApiRequest(BaseModel):
     conversation_id: str = Field(min_length=32, max_length=32, strict=True)
     request_id: str = Field(min_length=1, max_length=256, strict=True)
     digest: str = Field(min_length=64, max_length=64, strict=True)
+
+
+class OperationLocalOCRRequest(BaseModel):
+    request_id: str = Field(min_length=1, max_length=256, strict=True)
+    conversation_id: str = Field(min_length=32, max_length=32, strict=True)
+    approval_id: str = Field(min_length=32, max_length=32, strict=True)
+    digest: str = Field(min_length=64, max_length=64, strict=True)
+    evidence_ref: str = Field(min_length=1, max_length=128, strict=True)
 
 
 class OperationApiVisionRequest(BaseModel):
@@ -882,6 +892,7 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
             visual_capture_consent=payload.visual_capture_consent,
             visual_model_processing_consent=payload.visual_model_processing_consent,
             visual_api_processing_consent=payload.visual_api_processing_consent,
+            visual_local_ocr_consent=payload.visual_local_ocr_consent,
             visual_api_destination_sha256=api_destination_digest,
         )
     except ApprovalNotFound:
@@ -1047,6 +1058,128 @@ async def infer_with_api_text(
     except ApiVisionInferenceError as exc:
         return {"success": False, "status": str(exc)}
     return {"success": True, **result}
+
+
+@router.post("/operations/{operation_id}/local-ocr")
+async def infer_with_local_ocr(operation_id: str, payload: OperationLocalOCRRequest):
+    """Run read-only local OCR over exact Operation-owned evidence and consent."""
+    try:
+        operation = await run_in_threadpool(approval_store.get_operation, operation_id)
+    except ValueError:
+        return {"success": False, "status": "invalid_request"}
+    if not isinstance(operation, dict):
+        return {"success": False, "status": "not_found"}
+    envelope = operation.get("envelope")
+    visual = envelope.get("visual_observation") if isinstance(envelope, dict) else None
+    capture_consent = visual.get("desktop_consent") if isinstance(visual, dict) else None
+    ocr_consent = visual.get("local_ocr_consent") if isinstance(visual, dict) else None
+    if (
+        operation.get("status") not in {"approved", "executing"}
+        or operation.get("operation_id") != operation_id
+        or operation.get("request_id") != payload.request_id
+        or operation.get("conversation_id") != payload.conversation_id
+        or operation.get("approval_id") != payload.approval_id
+        or operation.get("operation_digest") != payload.digest
+        or conversation_store.find_request_conversation(payload.request_id) != payload.conversation_id
+        or not isinstance(capture_consent, dict)
+        or capture_consent.get("granted") is not True
+        or capture_consent.get("operation_id") != operation_id
+        or capture_consent.get("request_id") != payload.request_id
+        or capture_consent.get("conversation_id") != payload.conversation_id
+        or not isinstance(ocr_consent, dict)
+        or ocr_consent.get("granted") is not True
+        or ocr_consent.get("source") != "authenticated_desktop_decision"
+        or ocr_consent.get("operation_id") != operation_id
+        or ocr_consent.get("request_id") != payload.request_id
+        or ocr_consent.get("conversation_id") != payload.conversation_id
+        or ocr_consent.get("approved_proposal_digest") != operation.get("decision_request_digest")
+        or ocr_consent.get("provider_id") != operation.get("provider_id")
+        or ocr_consent.get("model_id") != operation.get("model_id")
+        or ocr_consent.get("destination") != "local_ocr"
+    ):
+        return {"success": False, "status": "local_ocr_consent_or_operation_mismatch"}
+
+    request_state = container.request_manager.get(payload.request_id)
+    if (
+        not isinstance(request_state, dict)
+        or request_state.get("status") != "awaiting_computer_use"
+        or request_state.get("computer_use_enabled") is not True
+        or request_state.get("computer_use_operation_id") != operation_id
+        or request_state.get("provider") != operation.get("provider_id")
+        or request_state.get("computer_use_model_id") != operation.get("model_id")
+    ):
+        return {"success": False, "status": "computer_use_session_not_active"}
+    deadline_status = _operation_deadline_status(operation)
+    if deadline_status is not None:
+        return {"success": False, "status": deadline_status}
+
+    metadata = visual_evidence_store.get_metadata(
+        payload.evidence_ref,
+        operation_id=operation_id,
+        approval_id=payload.approval_id,
+        request_id=payload.request_id,
+        conversation_id=payload.conversation_id,
+        operation_digest=payload.digest,
+    )
+    targets = envelope.get("scope", {}).get("application_targets") if isinstance(envelope.get("scope"), dict) else None
+    if (
+        metadata is None or not isinstance(targets, list) or len(targets) != 1
+        or metadata.get("application_id") != targets[0]
+    ):
+        return {"success": False, "status": "visual_evidence_not_available"}
+    image = visual_evidence_store.get(
+        payload.evidence_ref,
+        operation_id=operation_id,
+        approval_id=payload.approval_id,
+        request_id=payload.request_id,
+        conversation_id=payload.conversation_id,
+        operation_digest=payload.digest,
+    )
+    if image is None:
+        return {"success": False, "status": "visual_evidence_not_available"}
+
+    latest_operation = await run_in_threadpool(approval_store.get_operation, operation_id)
+    latest_request = container.request_manager.get(payload.request_id)
+    if (
+        not isinstance(latest_operation, dict)
+        or latest_operation.get("status") not in {"approved", "executing"}
+        or latest_operation.get("operation_digest") != payload.digest
+        or latest_operation.get("decision_request_digest") != operation.get("decision_request_digest")
+        or not isinstance(latest_request, dict)
+        or latest_request.get("status") != "awaiting_computer_use"
+        or latest_request.get("computer_use_operation_id") != operation_id
+    ):
+        return {"success": False, "status": "operation_or_request_changed"}
+    deadline_status = _operation_deadline_status(latest_operation)
+    if deadline_status is not None:
+        return {"success": False, "status": deadline_status}
+
+    consent = {
+        "granted": True,
+        "source": "authenticated_desktop_decision",
+        "operation_id": operation_id,
+        "request_id": payload.request_id,
+        "conversation_id": payload.conversation_id,
+        "approved_proposal_digest": operation.get("decision_request_digest"),
+        "provider_id": operation.get("provider_id"),
+        "model_id": operation.get("model_id"),
+        "destination": "local_ocr",
+    }
+    try:
+        result = await run_in_threadpool(
+            LocalOCRService(container.process_manager).recognize,
+            image,
+            consent=consent,
+            operation_id=operation_id,
+            request_id=payload.request_id,
+            conversation_id=payload.conversation_id,
+            approved_proposal_digest=operation.get("decision_request_digest"),
+            provider_id=operation.get("provider_id"),
+            model_id=operation.get("model_id"),
+        )
+    except LocalOCRError as exc:
+        return {"success": False, "status": str(exc)}
+    return {"success": True, "result": result.to_dict()}
 
 
 @router.post("/operations/{operation_id}/vision-inference")
