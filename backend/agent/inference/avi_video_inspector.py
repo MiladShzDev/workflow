@@ -1,12 +1,20 @@
-"""Bounded AVI header inspection for generated video output."""
+"""Bounded AVI parsing and frame-level inspection for generated video output."""
 from __future__ import annotations
 
+import io
 import struct
 from collections.abc import Iterator
 
+from PIL import Image, ImageStat
+
 
 class AviVideoInspectionError(ValueError):
-    """The AVI container does not expose one consistent video stream."""
+    """The AVI container or its decoded video frames are inconsistent."""
+
+
+MAX_VIDEO_FRAMES = 121
+MAX_FRAME_DIMENSION = 1280
+_NEAR_UNIFORM_STDDEV = 5.0
 
 
 def _chunks(data: bytes, start: int, end: int) -> Iterator[tuple[bytes, int, int]]:
@@ -27,11 +35,12 @@ def _chunks(data: bytes, start: int, end: int) -> Iterator[tuple[bytes, int, int
         raise AviVideoInspectionError("avi_chunk_alignment_invalid")
 
 
-def inspect_avi_video(data: bytes) -> dict[str, int]:
-    """Read the AVI main/video stream headers without decoding frame payloads.
+def inspect_avi_video(data: bytes) -> dict[str, int | float | str | bool]:
+    """Validate AVI timing and decode every bounded MJPEG frame.
 
-    The returned timing values come from AVIStreamHeader; frame chunks in movi
-    are counted independently so a header cannot claim missing video frames.
+    Frame timestamps are derived from the AVI stream's rational time base.
+    Pixel statistics are diagnostic signals only; they do not claim perceptual
+    quality or reject a near-uniform image by themselves.
     """
     if not isinstance(data, bytes) or len(data) < 12 or data[:4] != b"RIFF":
         raise AviVideoInspectionError("avi_riff_header_invalid")
@@ -42,13 +51,19 @@ def inspect_avi_video(data: bytes) -> dict[str, int]:
 
     main_headers: list[tuple[int, int, int, int]] = []
     video_streams: list[tuple[int, int, int, int, int]] = []
-    video_frame_chunks = 0
+    stream_formats: dict[int, tuple[str, int, int]] = {}
+    frame_payloads: list[tuple[int, int]] = []
+    stream_list_count = 0
     chunks_seen = 0
 
     def walk(
-        start: int, end: int, list_kind: bytes | None = None, depth: int = 0
+        start: int,
+        end: int,
+        list_kind: bytes | None = None,
+        depth: int = 0,
+        stream_index: int | None = None,
     ) -> None:
-        nonlocal chunks_seen, video_frame_chunks
+        nonlocal chunks_seen, stream_list_count
         if depth > 8:
             raise AviVideoInspectionError("avi_list_nesting_exceeded")
         for tag, payload_start, payload_end in _chunks(data, start, end):
@@ -60,8 +75,18 @@ def inspect_avi_video(data: bytes) -> dict[str, int]:
                 if payload_size < 4:
                     raise AviVideoInspectionError("avi_list_header_invalid")
                 child_kind = data[payload_start:payload_start + 4]
+                child_stream_index = stream_index
+                if child_kind == b"strl":
+                    child_stream_index = stream_list_count
+                    stream_list_count += 1
                 if child_kind in (b"hdrl", b"strl", b"movi", b"rec "):
-                    walk(payload_start + 4, payload_end, child_kind, depth + 1)
+                    walk(
+                        payload_start + 4,
+                        payload_end,
+                        child_kind,
+                        depth + 1,
+                        child_stream_index,
+                    )
             elif tag == b"avih" and list_kind == b"hdrl":
                 if payload_size < 56:
                     raise AviVideoInspectionError("avi_main_header_truncated")
@@ -69,38 +94,111 @@ def inspect_avi_video(data: bytes) -> dict[str, int]:
                 main_headers.append((values[0], values[4], values[8], values[9]))
             elif (
                 list_kind in (b"movi", b"rec ")
+                and len(tag) == 4
+                and tag[:2].isascii()
                 and tag[:2].isdigit()
                 and tag[2:] in (b"db", b"dc")
             ):
-                video_frame_chunks += 1
+                stream_number = int(tag[:2].decode("ascii"))
+                if stream_number == 0:
+                    frame_payloads.append((payload_start, payload_end))
+                    if len(frame_payloads) > MAX_VIDEO_FRAMES:
+                        raise AviVideoInspectionError("avi_video_frame_count_exceeded")
             elif tag == b"strh" and list_kind == b"strl":
-                if payload_size < 56:
+                if payload_size < 56 or stream_index is None:
                     raise AviVideoInspectionError("avi_stream_header_truncated")
                 values = struct.unpack_from("<4s4sIHH8I4h", data, payload_start)
                 if values[0] == b"vids":
                     scale, rate, length = values[6], values[7], values[9]
+                    width = values[15] - values[13]
+                    height = values[16] - values[14]
                     if scale <= 0 or rate <= 0 or length <= 0:
                         raise AviVideoInspectionError("avi_video_timing_invalid")
-                    stream_width = values[15] - values[13]
-                    stream_height = values[16] - values[14]
-                    video_streams.append((scale, rate, length, stream_width, stream_height))
+                    video_streams.append((stream_index, scale, rate, length, width, height))
+            elif tag == b"strf" and list_kind == b"strl":
+                if payload_size < 40 or stream_index is None:
+                    raise AviVideoInspectionError("avi_stream_format_truncated")
+                header_size, width, height, planes, bit_count, compression = (
+                    struct.unpack_from("<IiiHH4s", data, payload_start)
+                )
+                if header_size < 40 or planes != 1 or width == 0 or height == 0:
+                    raise AviVideoInspectionError("avi_stream_format_invalid")
+                codec = compression.decode("ascii", errors="replace").strip("\x00 ")
+                stream_formats[stream_index] = (codec, abs(width), abs(height))
 
     walk(12, riff_end)
     if len(main_headers) != 1 or len(video_streams) != 1:
         raise AviVideoInspectionError("avi_video_stream_ambiguous")
+
     microseconds_per_frame, total_frames, width, height = main_headers[0]
-    scale, rate, stream_frames, stream_width, stream_height = video_streams[0]
+    stream_index, scale, rate, stream_frames, stream_width, stream_height = video_streams[0]
+    stream_format = stream_formats.get(stream_index)
+    if stream_format is None:
+        raise AviVideoInspectionError("avi_video_format_missing")
+    codec, format_width, format_height = stream_format
     if (
-        total_frames <= 0 or width <= 0 or height <= 0
+        total_frames <= 0 or total_frames > MAX_VIDEO_FRAMES
+        or width <= 0 or height <= 0
+        or width > MAX_FRAME_DIMENSION or height > MAX_FRAME_DIMENSION
         or total_frames != stream_frames
-        or video_frame_chunks != stream_frames
+        or len(frame_payloads) != stream_frames
         or abs(microseconds_per_frame - (1_000_000 * scale + rate // 2) // rate) > 1
         or stream_width < 0 or stream_height < 0
         or (stream_width > 0 and stream_width != width)
         or (stream_height > 0 and stream_height != height)
+        or format_width != width or format_height != height
+        or codec not in {"MJPG", "JPEG"}
         or microseconds_per_frame <= 0
     ):
         raise AviVideoInspectionError("avi_header_metadata_inconsistent")
+
+    luma_means: list[float] = []
+    luma_variances: list[float] = []
+    blank_frames = 0
+    for frame_start, frame_end in frame_payloads:
+        frame_data = data[frame_start:frame_end]
+        try:
+            with Image.open(io.BytesIO(frame_data)) as frame:
+                if frame.format != "JPEG" or frame.size != (width, height):
+                    raise AviVideoInspectionError("avi_video_frame_format_mismatch")
+                frame.load()
+                grayscale = frame.convert("L")
+                statistics = ImageStat.Stat(grayscale)
+                mean_luma = float(statistics.mean[0])
+                variance = float(statistics.var[0])
+                if not mean_luma > 0.0 and variance == 0.0:
+                    blank_frames += 1
+                luma_means.append(mean_luma)
+                luma_variances.append(variance)
+                grayscale.close()
+        except AviVideoInspectionError:
+            raise
+        except (OSError, SyntaxError, ValueError, Image.DecompressionBombError) as exc:
+            raise AviVideoInspectionError("avi_video_frame_decode_failed") from exc
+
+    if len(luma_means) != stream_frames or not luma_means:
+        raise AviVideoInspectionError("avi_video_frame_decode_incomplete")
+
+    mean_luma = sum(luma_means) / len(luma_means)
+    mean_variance = sum(luma_variances) / len(luma_variances)
+    near_uniform_frames = sum(
+        variance < _NEAR_UNIFORM_STDDEV**2 for variance in luma_variances
+    )
+    near_uniform_ratio = near_uniform_frames / stream_frames
+    gray_near_uniform = (
+        96.0 <= mean_luma <= 160.0 and near_uniform_ratio >= 0.9
+    )
+    visual_signal = (
+        "gray_near_uniform" if gray_near_uniform
+        else "blank_or_near_uniform" if blank_frames == stream_frames
+        else "near_uniform" if near_uniform_ratio >= 0.9
+        else "varied"
+    )
+
+    timestamp_start = 0.0
+    timestamp_interval = scale / rate
+    timestamp_end = (stream_frames - 1) * timestamp_interval
+    duration = stream_frames * timestamp_interval
     return {
         "width": width,
         "height": height,
@@ -109,4 +207,17 @@ def inspect_avi_video(data: bytes) -> dict[str, int]:
         "fps_denominator": scale,
         "duration_numerator": stream_frames * scale,
         "duration_denominator": rate,
+        "codec": codec,
+        "decoded_frame_count": len(luma_means),
+        "timestamp_start_seconds": timestamp_start,
+        "timestamp_end_seconds": timestamp_end,
+        "timestamp_interval_seconds": timestamp_interval,
+        "timestamp_monotonic": True,
+        "mean_luma": mean_luma,
+        "mean_luma_variance": mean_variance,
+        "near_uniform_frame_count": near_uniform_frames,
+        "near_uniform_ratio": near_uniform_ratio,
+        "blank_frame_count": blank_frames,
+        "visual_content_signal": visual_signal,
+        "duration_seconds": duration,
     }
