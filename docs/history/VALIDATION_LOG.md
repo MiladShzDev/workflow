@@ -1,3 +1,27 @@
+## 2026-12-10 — VG-02.B Ruff correction (POST-FIX VALIDATION PENDING)
+
+**Developer-reported findings:** Ruff UP017 for `timezone.utc` and BLE001 for catching an arbitrary observer exception. The 13 focused unittests had passed; compileall and repository-root `git diff --check` had completed without diagnostics. Ruff had two findings, so the VG-02.B local validation gate was not accepted.
+
+**Correction:** switched to `datetime.UTC`. Retained a deliberately broad catch only around the optional observer callback and added a targeted BLE001 suppression with rationale: arbitrary telemetry sink failures must not change inference outcomes, as required by the observability contract.
+
+**Source commit:** `66fe653cf767f0fda51b19f9e334f55258e8542b`.
+
+**Required rerun from `backend/`:**
+```bash
+ruff check agent/inference/video_runtime_observability.py agent/inference/video_generation_execution_contract.py tests/test_video_runtime_observability.py tests/test_video_generation_execution_contract.py
+
+python -m unittest tests.test_video_runtime_observability tests.test_video_generation_execution_contract
+
+python -m compileall -q agent/inference/video_runtime_observability.py agent/inference/video_generation_execution_contract.py tests/test_video_runtime_observability.py tests/test_video_generation_execution_contract.py
+```
+
+**Required repository-root check:**
+```bash
+git diff --check 9ffbbc57e9e5021495409cf0a2dc5562dae3ace2..HEAD
+```
+
+**Status:** POST-FIX VALIDATION PENDING. No post-fix PASS is claimed.
+
 ### VG-02.B follow-up instrumentation/test refinement
 
 Execution-registry driver-resolution failures now emit the same stable failure event before dispatch; the focused execution-contract test asserts the dispatch/completion event sequence. Test imports were normalized. Follow-up commits: `0184f1e8ac3c04f5aa86064b4b69ce2982cacd54`, `5a092d44940c56bb19156d89d44d2796e2727d1f`, `7abb367d47085e5bc0db1d210af6a0c432e56a9f`. Developer-local Ruff, focused unittests, compileall and root diff-check remain pending.
