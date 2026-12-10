@@ -869,7 +869,9 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         get_image.assert_called_once()
         recognize.assert_called_once()
         self.assertEqual(recognize.call_args.args[0], b"png-bytes")
-        self.assertEqual(recognize.call_args.kwargs["destination"] if "destination" in recognize.call_args.kwargs else "local_ocr", "local_ocr")
+        self.assertEqual(recognize.call_args.kwargs["approved_proposal_digest"], self.digest)
+        self.assertEqual(recognize.call_args.kwargs["provider_id"], "provider-local")
+        self.assertEqual(recognize.call_args.kwargs["model_id"], "model-local")
 
     def test_api_image_inference_rejects_changed_endpoint_before_reading_evidence(self):
         original_digest = approval_api._api_destination_digest(
