@@ -5914,3 +5914,15 @@ Developer-local rerun from `desktop/`:
 - Dependency resolution succeeded. The 24 newer package versions reported by Pub are incompatible with current dependency constraints; no dependency upgrade was performed.
 
 The reported tests/analyzer results were run against the preceding source state; rerun format check, focused/full tests and analyzer after pulling the formatting commit before recording final post-commit validation. CU-J.2 remains partial pending those reruns and macOS OCR runtime/integration acceptance.
+
+
+## 2026-12-10 — CU-J.2 post-format Desktop validation (TESTS + ANALYZER PASS; RUNTIME GATE OPEN)
+
+Developer-reported rerun from `desktop/` after pulling the formatting and analyzer-warning fixes:
+- `dart format --output=none --set-exit-if-changed test/computer_use_operation_service_test.dart`: **PASS**, 0 files changed.
+- Focused `flutter test test/computer_use_operation_service_test.dart`: **PASS**, 20 tests (reported twice).
+- Full `flutter test`: **PASS**, 865 tests.
+- `flutter analyze`: **179 info-level findings**, **zero warnings and zero errors**.
+- Pub dependency resolution succeeded; 24 newer package versions are outside the current dependency constraints. No upgrade was attempted.
+
+**Disposition:** Desktop test and analyzer gates are PASS for the developer-reported checkout. Analyzer is not info-clean; the remaining findings are informational lints/deprecation notices and are not promoted to warnings. This does not close CU-J.2: macOS local OCR runtime smoke test and end-to-end integration acceptance remain pending. No claim is made that those runtime checks were executed.
