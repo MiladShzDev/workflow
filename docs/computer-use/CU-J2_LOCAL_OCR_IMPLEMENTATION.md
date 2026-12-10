@@ -1,3 +1,23 @@
+## 2026-12-10 — CU-J.2 ProcessManager output-truncation contract (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Code inspection found that `LocalOCRService` checked `ProcessResult.output_truncated`, but the actual `ProcessResult` dataclass did not expose that field. Consequently the real ProcessManager return object could raise `AttributeError` after a successful Swift helper run. ProcessManager also clipped stdout/stderr to its per-stream byte cap without reporting that clipping to callers.
+
+The ProcessResult contract now exposes a backward-compatible `output_truncated: bool = False` field. ProcessManager sets it when the original stdout or stderr byte stream exceeds `MAX_OUTPUT_BYTES`, including normal, timeout, cancellation-after-start and deadline-after-start completion paths. Added tests for stdout/stderr truncation, exact-cap non-truncation, and LocalOCR fail-closed behavior using the real ProcessResult type. This does not change OCR consent, helper invocation, output trust, or AX-only locator authority.
+
+Implementation commit: `fd24f1ab4c61556a6788e94fe3e163df5427bbbd`; ProcessManager regressions: `c6d556554dcc293df4b9c8b15aec3b9523f38899`; LocalOCR integration regression: `d2c1e8a5143c644c23f050398b53364a40e19beb`.
+
+Local validation is pending; no tests are claimed as passed. Run from `backend/`:
+```bash
+python -m pytest -q tests/test_process_manager.py tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_operation_store.py tests/test_computer_use_visual_evidence_store.py
+ruff check agent/process_manager.py agent/computer_use/local_ocr.py agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py tests/test_process_manager.py tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_visual_evidence_store.py
+python -m compileall -q agent/process_manager.py agent/computer_use/local_ocr.py agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py
+```
+Then from repository root:
+```bash
+git diff --check 3e549f7e01b47dad9e8adb95fc9551f9b679ea2f..HEAD
+```
+
+This is a source-level integration correction only. Non-sensitive macOS Apple Vision SDK/runtime smoke and end-to-end Desktop/Backend acceptance remain open; CU-J.2 remains **PARTIAL**.
 ## 2026-12-10 — CU-J.2 focused Backend validation PASS
 
 Developer-local validation after pulling through `d3f2219f1`:
