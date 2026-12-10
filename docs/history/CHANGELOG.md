@@ -1,3 +1,10 @@
+## 2026-12-10 — VG-02.D local validation correction (REVALIDATION PENDING)
+
+- Corrected the MP4 test fixtures to emit actual binary zero bytes, fixing the malformed movie/media time headers and the transient MP4 `ftyp` signature used by the tests.
+- Reordered the Diffusers and Wan adapter imports to satisfy Ruff without changing runtime behavior.
+- Developer-local first run: Ruff reported 2 import-order findings; focused unittest ran 62 tests with 3 errors and 1 failure; compileall and root diff-check completed without diagnostics. These results predate the corrections. Local rerun remains pending; no PASS is claimed.
+- Correction commits: `b2b4237bc8a5e963731fd89aaca8a1a51f1109b5`, `d1a59fd69ca189a9b9a763e6d860e40141521f91`, `f2a20b43fab7b570b352436dd3d07b2ef851652d`, `7a885a2193751aec0d75b8932d83327fe0b299b7`.
+
 ## 2026-12-10 — CU-J.2 Desktop local OCR consent test correction
 
 - Updated the explicit Visual Capture decision regression to assert the default-off `visual_local_ocr_consent: false` field now emitted by the Operation service.
