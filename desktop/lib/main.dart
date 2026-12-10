@@ -1250,7 +1250,7 @@ class _AgentShellState extends State<AgentShell> {
     required Map<String, dynamic> operation,
     required String actionType,
     required int sequence,
-    required Map<String, String> localOcrCache,
+    required Map<String, String?> localOcrCache,
   }) async {
     final operationId = operation['operation_id']?.toString();
     final approvalId = operation['approval_id']?.toString();
@@ -1482,10 +1482,11 @@ class _AgentShellState extends State<AgentShell> {
 
     final goal = intent is Map ? intent['goal']?.toString() : null;
     final originalPrompt = _computerUseRequestPrompts.get(requestId);
+    final localOcrAttempted = localOcrCache.containsKey(operationId);
     String? localOcrText = localOcrCache[operationId];
     if (localOcrConsentBound &&
         visualEvidenceRef != null &&
-        localOcrText == null) {
+        !localOcrAttempted) {
       try {
         final ocrResult = await ComputerUseOperationService.recognizeLocalOCR(
           operationId: operationId,
@@ -1496,7 +1497,6 @@ class _AgentShellState extends State<AgentShell> {
           evidenceRef: visualEvidenceRef,
         );
         localOcrText = ocrResult['text'] as String;
-        localOcrCache[operationId] = localOcrText;
       } catch (error) {
         final errorMessage = error.toString();
         if ([
@@ -1513,6 +1513,7 @@ class _AgentShellState extends State<AgentShell> {
         }
         debugPrint('LOCAL OCR OBSERVATION UNAVAILABLE: ${error.runtimeType}');
       }
+      localOcrCache[operationId] = localOcrText;
     }
     final basePrompt =
         NativeInferenceService.buildComputerUseOperationActionPrompt(
@@ -1611,7 +1612,7 @@ class _AgentShellState extends State<AgentShell> {
     }
 
     setState(() => _computerUseOperationExecutingIds.add(operationId));
-    final localOcrCache = <String, String>{};
+    final localOcrCache = <String, String?>{};
     try {
       final result = await ComputerUseOperationRunner.run(
         operation: operation,
