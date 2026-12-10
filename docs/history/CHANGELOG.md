@@ -1,3 +1,14 @@
+## 2026-12-10 — VG-02.D multi-format output inspection (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a format-aware output inspector for bounded AVI/MJPEG and MP4/ISO-BMFF payloads.
+- Preserved sequential JPEG frame decode and pixel diagnostics for AVI; added MP4 container, video-track, sample-count, dimensions and rational timing inspection with explicit metadata-only decode status.
+- Routed the existing Wan AVI adapter through the common inspector and made the Diffusers/CogVideoX adapter validate actual MP4 metadata against requested output settings.
+- Extended transient video assets to accept explicit AVI/MP4 signatures and media types without changing request/conversation ownership, TTL or quota rules.
+- Extended the API inspection response schema for format and unavailable decode/pixel metrics.
+- Added MP4 inspector and asset-lifecycle regression tests.
+- Developer-local Ruff, focused unittest, compileall and repository-root diff-check remain pending. No PASS is claimed.
+- Roadmap: `docs/roadmap/VG-02D_MULTI_FORMAT_OUTPUT_INSPECTION.md`; contract: `docs/protocols/VIDEO_OUTPUT_INSPECTION_CONTRACT.md`.
+
 ## 2026-12-10 — CU-J.2 macOS signing configuration correction
 
 - Restored the expected default `MYAGENT_MACOS_SIGNING_IDENTITY = -` and empty Team setting in Runner's target-level AppInfo configuration.
