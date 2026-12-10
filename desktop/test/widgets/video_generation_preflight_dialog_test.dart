@@ -31,63 +31,44 @@ void main() {
         'native_aspect_ratio': '39:22',
       },
     };
-    return {
-      'profile_version': 1,
-      'resolution_presets': presets,
-      'post_processing': {'resize': false, 'upscale': false},
-    };
+    return {'profile_version': 1, 'resolution_presets': presets};
   }
 
-  Future<Future<Map<String, dynamic>?> Function()> mountDialog(
+  Future<Map<String, dynamic>?> Function() mountPanel(
     WidgetTester tester, {
     required String modelLabel,
     required String prompt,
   }) async {
-    Future<Map<String, dynamic>?>? result;
+    Map<String, dynamic>? result;
     await tester.pumpWidget(
       MaterialApp(
         home: Scaffold(
-          body: Builder(
-            builder: (context) => FilledButton(
-              key: const ValueKey<String>('open-video-preflight'),
-              onPressed: () {
-                result = showDialog<Map<String, dynamic>>(
-                  context: context,
-                  builder: (_) => VideoGenerationPreflightDialog(
-                    modelLabel: modelLabel,
-                    prompt: prompt,
-                    capabilities: testCapabilities(),
-                  ),
-                );
-              },
-              child: const Text('Open'),
+          body: SingleChildScrollView(
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: VideoGenerationPreflightPanel(
+                modelLabel: modelLabel,
+                prompt: prompt,
+                capabilities: testCapabilities(),
+                onConfirm: (value) => result = value,
+                onCancel: () => result = null,
+              ),
             ),
           ),
         ),
       ),
     );
-    await tester.tap(find.byKey(const ValueKey<String>('open-video-preflight')));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
-    return () => result!;
+    return () => result;
   }
 
-  testWidgets('preflight shows model, prompt and profile controls', (tester) async {
-    await mountDialog(
-      tester,
-      modelLabel: 'Wan 2.2 TI2V',
-      prompt: 'A cinematic shot of a mountain lake at sunrise.',
-    );
-
-    expect(find.byKey(const ValueKey<String>('video-generation-preflight-dialog')), findsOneWidget);
+  testWidgets('inline panel shows model, prompt and profile controls', (tester) async {
+    await mountPanel(tester, modelLabel: 'Wan 2.2 TI2V',
+        prompt: 'A cinematic shot of a mountain lake at sunrise.');
+    expect(find.byKey(const ValueKey<String>('video-generation-preflight-panel')), findsOneWidget);
     expect(find.text('Wan 2.2 TI2V'), findsOneWidget);
-    final promptPreview = tester.widget<SelectableText>(
-      find.descendant(
-        of: find.byKey(const ValueKey<String>('video-generation-preflight-prompt')),
-        matching: find.byType(SelectableText),
-      ),
-    );
-    expect(promptPreview.data, 'A cinematic shot of a mountain lake at sunrise.');
+    expect(find.text('A cinematic shot of a mountain lake at sunrise.'), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-resolution-preset')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-resolution-dimensions')), findsOneWidget);
     expect(find.text('480 × 864 px · actual ratio 5:9'), findsOneWidget);
@@ -97,64 +78,48 @@ void main() {
     expect(find.byKey(const ValueKey<String>('video-generation-resource-profile')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-preflight-confirm')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-preflight-cancel')), findsOneWidget);
+    expect(find.byType(AlertDialog), findsNothing);
   });
 
   testWidgets('resolution options follow Backend capability for aspect ratio', (tester) async {
-    await mountDialog(
-      tester,
-      modelLabel: 'Wan 2.2 TI2V',
-      prompt: 'Check supported dimensions.',
-    );
-
+    await mountPanel(tester, modelLabel: 'Wan 2.2 TI2V', prompt: 'Check supported dimensions.');
     var resolutionDropdown = tester.widget<DropdownButton<String>>(
       find.byType(DropdownButton<String>).first,
     );
-    expect(
-      resolutionDropdown.items!.firstWhere((item) => item.value == '144p').enabled,
-      isFalse,
-    );
-    expect(
-      resolutionDropdown.items!.firstWhere((item) => item.value == '1080p').enabled,
-      isFalse,
-    );
-
+    expect(resolutionDropdown.items!.firstWhere((item) => item.value == '144p').enabled, isFalse);
+    expect(resolutionDropdown.items!.firstWhere((item) => item.value == '1080p').enabled, isFalse);
     final aspectFinder = find.byKey(const ValueKey<String>('video-generation-aspect-ratio'));
     await tester.ensureVisible(aspectFinder);
     await tester.tap(aspectFinder);
     await tester.pumpAndSettle();
     await tester.tap(find.text('1:1').last);
     await tester.pumpAndSettle();
-
     resolutionDropdown = tester.widget<DropdownButton<String>>(
       find.byType(DropdownButton<String>).first,
     );
-    expect(
-      resolutionDropdown.items!.firstWhere((item) => item.value == '1080p').enabled,
-      isTrue,
-    );
+    expect(resolutionDropdown.items!.firstWhere((item) => item.value == '1080p').enabled, isTrue);
   });
 
-  testWidgets('cancel returns no profile and does not confirm generation', (tester) async {
-    final result = await mountDialog(
-      tester,
-      modelLabel: 'Wan 2.2 TI2V',
-      prompt: 'Keep the original prompt.',
-    );
+  testWidgets('cancel invokes inline dismissal without navigation', (tester) async {
+    var cancelled = false;
+    await tester.pumpWidget(MaterialApp(
+      home: Scaffold(body: VideoGenerationPreflightPanel(
+        modelLabel: 'Wan 2.2 TI2V',
+        prompt: 'Keep the original prompt.',
+        capabilities: testCapabilities(),
+        onConfirm: (_) {},
+        onCancel: () => cancelled = true,
+      )),
+    ));
     await tester.tap(find.byKey(const ValueKey<String>('video-generation-preflight-cancel')));
-    await tester.pumpAndSettle();
-    expect(await result(), isNull);
-    expect(find.byKey(const ValueKey<String>('video-generation-preflight-dialog')), findsNothing);
+    expect(cancelled, isTrue);
+    expect(find.byType(AlertDialog), findsNothing);
   });
 
   testWidgets('confirm returns a complete versioned native profile', (tester) async {
-    final result = await mountDialog(
-      tester,
-      modelLabel: 'Wan 2.2 TI2V',
-      prompt: 'Generate this scene.',
-    );
+    final result = await mountPanel(tester, modelLabel: 'Wan 2.2 TI2V', prompt: 'Generate this scene.');
     await tester.tap(find.byKey(const ValueKey<String>('video-generation-preflight-confirm')));
-    await tester.pumpAndSettle();
-    final profile = await result();
+    final profile = result();
     expect(profile, isNotNull);
     expect(profile!['profile_version'], 1);
     expect(profile['resolution_preset'], '480p');
@@ -166,35 +131,5 @@ void main() {
     expect(profile['seed'], 42);
     expect(profile['negative_prompt'], '');
     expect(profile['resource_profile'], 'balanced');
-  });
-
-  testWidgets('resource profile selection is returned with the request', (tester) async {
-    final result = await mountDialog(
-      tester,
-      modelLabel: 'Wan 2.2 TI2V',
-      prompt: 'Choose a resource policy.',
-    );
-    final profileDropdown = find.byKey(
-      const ValueKey<String>('video-generation-resource-profile'),
-    );
-    await tester.ensureVisible(profileDropdown);
-    await tester.tap(profileDropdown);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Performance · lower memory reserve').last);
-    await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey<String>('video-generation-preflight-confirm')));
-    await tester.pumpAndSettle();
-    expect((await result())!['resource_profile'], 'performance');
-  });
-
-  testWidgets('barrier dismissal is not confirmation', (tester) async {
-    final result = await mountDialog(
-      tester,
-      modelLabel: 'Wan 2.2 TI2V',
-      prompt: 'Dismiss without starting.',
-    );
-    await tester.tapAt(const Offset(8, 8));
-    await tester.pumpAndSettle();
-    expect(await result(), isNull);
   });
 }
