@@ -1,6 +1,6 @@
 # VG-02.D — Multi-Format Output Inspection
 
-**Status:** Source implementation and first validation-driven corrections committed directly to `main`; developer-local revalidation pending.
+**Status:** Source implementation committed directly to `main`; focused developer-local validation ACCEPTED (62 tests, Ruff, compileall and repository-root diff-check). Real model/visual/hardware acceptance remains separate.
 
 ## Objective
 
@@ -17,7 +17,8 @@ Provide one application-owned inspection boundary for video outputs produced by 
 - [x] Make the API inspection response schema capable of representing decoded-frame and metadata-only inspection results.
 - [x] Add MP4 parser, Diffusers adapter, API schema and transient-asset regression tests.
 - [x] Correct MP4 binary test fixtures and Ruff import ordering based on the developer's first local validation report; rerun remains pending.
-- [x] Correct the remaining Diffusers MP4 binary fixture and make first-party import blocks contiguous following the second local validation report; final rerun remains pending.
+- [x] Correct the remaining Diffusers MP4 binary fixture and make first-party import blocks contiguous following the second local validation report.
+- [x] Complete developer-local focused validation after pulling the corrections: Ruff passed, all 62 focused unittests passed, compileall completed without diagnostics, and repository-root diff-check completed without diagnostics.
 
 ## Inspection semantics
 
@@ -54,4 +55,4 @@ From repository root:
 git diff --check <BASE_SHA>..HEAD
 ```
 
-Local execution is the acceptance gate. No Ruff, unittest, compileall, diff-check or real MP4 decode PASS is claimed until developer-local evidence is recorded.
+Local execution is the acceptance gate. Focused local source/regression validation is accepted: Ruff passed, 62 focused unittests passed, compileall and repository-root diff-check completed without diagnostics (developer-local revision `51d6c2335`). This does not claim MP4 frame decoding, visual quality, real model-backed generation or hardware acceptance.
