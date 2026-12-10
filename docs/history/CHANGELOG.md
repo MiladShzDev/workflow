@@ -1,3 +1,10 @@
+## 2026-12-10 — VG-02.5 scheduler lint and diff-check corrections
+
+- Combined the scheduler regression's nested patch/assertRaises context managers to resolve Ruff SIM117 without changing the asserted behavior.
+- Removed trailing whitespace from the VG-02.5 source-commit metadata line in the Validation Log.
+- Test correction commit: `841ca41a3f1c8cf29eacb9cead87fa9d7517fec3`; Validation Log correction commit: `dda59acf5355fe5cd1497abdbf15a2b765900d97`.
+- Developer-local post-correction Ruff, focused unittest, compileall and repository-root diff-check remain pending. No post-correction PASS is claimed.
+
 ## 2026-12-09 — VG-02.5 resource-monitor completion race hardening
 
 - Scheduler now gives completed in-flight memory/thermal monitor outcomes precedence over a simultaneously completed generation operation, preventing a resource-pressure error from being hidden by an operation success.
