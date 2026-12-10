@@ -1,3 +1,9 @@
+## 2026-12-10 — Responsive inline video preflight panel (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The inline video preflight panel now derives the profile form's maximum scroll height from its available vertical constraints, reserving space for the fixed header and action row. The form scrolls independently while Cancel/Confirm remain in the visible action area. When the panel is hosted in an unbounded vertical parent, the existing 460 px content cap remains. Widget regressions exercise Cancel and Confirm in a bounded 760 × 560 desktop viewport and assert that layout completes without a rendering exception. Local Flutter validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-10 — Video output format controls (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The inline video preflight panel now defaults to MP4/H.264 and exposes AVI/MJPEG, MP4/H.264 and MP4/H.265 Main10. AVI selection forces and disables MJPEG; returning to MP4 resets H.264. The confirmed values flow through NativeInferenceService and Backend. The generated asset card accepts both container signatures and saves with the metadata-provided .mp4 or .avi extension. Focused widget/service tests and flutter analyze remain pending.
