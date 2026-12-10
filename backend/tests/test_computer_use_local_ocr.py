@@ -218,11 +218,19 @@ class LocalOCRServiceTests(unittest.TestCase):
             self.assertFalse(image_path.exists())
 
     def test_rejects_helper_timeout_and_cancellation(self):
-        for field, code in (("timed_out", "timed_out"), ("cancelled", "cancelled")):
+        for field, code in (
+            ("timed_out", "timed_out"),
+            ("cancelled", "cancelled"),
+            ("deadline_expired", "deadline_expired"),
+        ):
             manager = Mock(spec=ProcessManager)
             manager.run.return_value = Mock(
-                cancelled=field == "cancelled", timed_out=field == "timed_out",
-                deadline_expired=False, success=False, stdout="", stderr="",
+                cancelled=field == "cancelled",
+                timed_out=field == "timed_out",
+                deadline_expired=field == "deadline_expired",
+                success=False,
+                stdout="",
+                stderr="",
             )
             service = LocalOCRService(manager)
             with (
