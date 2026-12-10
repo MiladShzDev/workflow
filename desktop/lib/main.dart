@@ -388,6 +388,53 @@ class _AgentShellState extends State<AgentShell> {
     );
   }
 
+  void _startVideoProgressPolling({
+    required String requestId,
+    required String conversationId,
+    required http.Client client,
+  }) {
+    _imageProgressPollingTimer?.cancel();
+    var pollInFlight = false;
+    Future<void> pollOnce() async {
+      if (!mounted || activeRequestId != requestId || pollInFlight) return;
+      pollInFlight = true;
+      try {
+        final progress = await NativeInferenceService.getVideoGenerationProgress(
+          requestId: requestId,
+          conversationId: conversationId,
+          client: client,
+        );
+        final value = progress['progress_percent'];
+        if (mounted && activeRequestId == requestId && value is int) {
+          final nextValue = value.clamp(0, 100);
+          if (_imageProgressPercent != nextValue) {
+            setState(() => _imageProgressPercent = nextValue);
+          }
+          final stage = progress['stage']?.toString();
+          if (stage != null && mounted && activeRequestId == requestId) {
+            setState(() => _imageProgressLabel = switch (stage) {
+              'queued' => 'Video generation is queued…',
+              'denoising' => 'Generating video · denoising steps…',
+              'output_inspection' => 'Inspecting generated video…',
+              'registering_asset' => 'Adding video to this conversation…',
+              'completed' => 'Video ready in this conversation.',
+              _ => 'Generating Wan 2.2 video locally…',
+            });
+          }
+        }
+      } catch (_) {
+        // The generation POST remains authoritative for success/failure.
+      } finally {
+        pollInFlight = false;
+      }
+    }
+    unawaited(pollOnce());
+    _imageProgressPollingTimer = Timer.periodic(
+      const Duration(milliseconds: 350),
+      (_) => unawaited(pollOnce()),
+    );
+  }
+
   Future<void> _sendImageGenerationPrompt({
     String? promptOverride,
     String? taskSelectionOverride,
@@ -2471,7 +2518,7 @@ class _AgentShellState extends State<AgentShell> {
       _imageAbortTrigger = abortTrigger;
       _imageHttpClient = videoClient;
       _imageProgressLabel = 'Preparing local video generation…';
-      _imageProgressPercent = null;
+      _imageProgressPercent = 0;
       _pendingChatAttachment = null;
       controller.clear();
       conversationMessages = [
@@ -2502,6 +2549,11 @@ class _AgentShellState extends State<AgentShell> {
       }
       if (!mounted || activeRequestId != requestId) return;
       setState(() => _imageProgressLabel = 'Generating Wan 2.2 video locally…');
+      _startVideoProgressPolling(
+        requestId: requestId,
+        conversationId: conversationId,
+        client: videoClient,
+      );
       final result = await NativeInferenceService.generateVideo(
         providerId: selected['provider_id'] as String,
         modelId: selected['model_id'] as String,
@@ -2593,6 +2645,8 @@ class _AgentShellState extends State<AgentShell> {
         );
       }
     } finally {
+      _imageProgressPollingTimer?.cancel();
+      _imageProgressPollingTimer = null;
       videoClient.close();
       if (mounted && activeRequestId == requestId) {
         setState(() {
@@ -4561,6 +4615,8 @@ class AgentHome extends StatelessWidget {
                     isAssistantLoading: taskRunning,
                     isImageGenerationLoading: taskRunning &&
                         ((activeImageGenerationRequestId?.startsWith('local-image-') ?? false) || (activeImageGenerationRequestId?.startsWith('local-video-') ?? false)),
+                    isVideoGenerationLoading: taskRunning &&
+                        (activeImageGenerationRequestId?.startsWith('local-video-') ?? false),
                     imageGenerationRequestId: activeImageGenerationRequestId,
                     imageGenerationProgress: imageProgressLabel,
                     imageGenerationProgressPercent: imageProgressPercent,
@@ -4626,7 +4682,9 @@ class AgentHome extends StatelessWidget {
                     showEmptyState: false,
                     isAssistantLoading: taskRunning,
                     isImageGenerationLoading: taskRunning &&
-                        (activeImageGenerationRequestId?.startsWith('local-image-') ?? false),
+                        ((activeImageGenerationRequestId?.startsWith('local-image-') ?? false) || (activeImageGenerationRequestId?.startsWith('local-video-') ?? false)),
+                    isVideoGenerationLoading: taskRunning &&
+                        (activeImageGenerationRequestId?.startsWith('local-video-') ?? false),
                     imageGenerationRequestId: activeImageGenerationRequestId,
                     imageGenerationProgress: imageProgressLabel,
                     imageGenerationProgressPercent: imageProgressPercent,
