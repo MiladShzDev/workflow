@@ -1,3 +1,13 @@
+## 2026-12-10 — VG-02.E Cross-Model Acceptance (CONTRACT MATRIX COMMITTED; LOCAL VALIDATION PENDING)
+
+The VG-02.E bounded acceptance matrix and regression test are registered. Distinct Wan 2.2 TI2V and CogVideoX T2V fixture identities are exercised through the VG-02.A execution registry and VG-02.C benchmark ledger, including exact model/Runtime/artifact/host matching, one-shot dispatch, provenance and cross-host comparison rejection. The fixture matrix is not real model inference.
+
+Candidate boundaries, real-host evidence requirements and the prohibition on cross-host performance ranking are defined in `docs/roadmap/VG-02E_CROSS_MODEL_ACCEPTANCE.md` and `docs/protocols/VIDEO_CROSS_MODEL_ACCEPTANCE_CONTRACT.md`. Wan remains macOS arm64 CPU with its existing Chat route; CogVideoX remains Linux x86_64 CUDA and lacks production Chat asset integration; ComfyUI remains T2I-only. Local Ruff, focused unittests, compileall and root diff-check are pending. Real model, visual and hardware acceptance remain open.
+
+Regression: `backend/tests/test_video_cross_model_acceptance.py`.
+
+---
+
 ## 2026-12-09 — VG-02.5 resource-monitor completion race hardening (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 Hardened VideoGenerationScheduler._run_with_memory_guard: if an operation and an in-flight memory/thermal monitor complete in the same event-loop wait result, the scheduler now awaits monitor outcomes first. A sustained-resource-pressure exception cannot be masked by a simultaneous successful operation result; an unexpectedly normal monitor exit is also treated as a lifecycle failure. Added a focused regression for the memory-pressure race.
