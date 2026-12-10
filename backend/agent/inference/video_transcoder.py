@@ -65,7 +65,7 @@ def _verify_probe_line(line: str, codec: str) -> tuple[str, int, str]:
         valid = (
             re.search(r"Video:\s*h264\b", line)
             and re.search(r"\(\s*High(?:\s|,|\))", line, re.IGNORECASE)
-            and re.search(r",\s*yuv420p(?:\s|\()", line)
+            and re.search(r",\s*yuv420p(?:\s|,|\()", line)
             and "yuv420p10le" not in line
         )
         if not valid:
