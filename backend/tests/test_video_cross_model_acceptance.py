@@ -384,6 +384,10 @@ class VideoCrossModelAcceptanceTests(unittest.TestCase):
             artifact_format="gguf",
             host_target=self.wan_host,
             media_type="video/x-msvideo",
+            model=self.wan_model,
+            artifact_manifest=tuple(
+                sorted((item.role, item.sha256) for item in self.wan_artifacts)
+            ),
         )
         registry.register(wan_driver)
         wrong_host_request = self._request(
