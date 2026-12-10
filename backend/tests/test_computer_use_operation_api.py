@@ -888,7 +888,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
                         "capture_mode": "one_shot",
                         "max_frames": 1,
                     },
-                    "local_ocr_consent": {"granted": True, "source": "authenticated_desktop_decision",
+                    "local_ocr_consent": {"schema_version": 1, "granted": True, "source": "authenticated_desktop_decision",
                         "operation_id": self.operation_id, "request_id": self.request_id,
                         "conversation_id": self.conversation_id, "approved_proposal_digest": self.digest,
                         "provider_id": "provider-local", "model_id": "model-local", "destination": "local_ocr"},
