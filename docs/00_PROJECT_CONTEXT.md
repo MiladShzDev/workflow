@@ -1,3 +1,10 @@
+## 2026-12-10 — VG-02.E exact model/artifact manifest regression expansion (LOCAL VALIDATION PENDING)
+
+Strengthened `backend/tests/test_video_cross_model_acceptance.py` so fixture drivers require the full canonical model identity (model ID, revision, architecture, task, artifact format and fingerprint) and exact sorted artifact role/SHA-256 manifests. Wan fixtures now model primary GGUF, VAE and UMT5 text-encoder artifacts separately; CogVideoX has its own primary-model fixture. Negative regressions reject revision drift, fingerprint drift and missing Wan sidecars before driver execution.
+
+Commit: `1894ab2ffa07764155a8561ab747f50c584c51c1`. The earlier 22-test local evidence predates this change; targeted Ruff, focused unittests (expected 23), compileall and root diff-check must be rerun. This does not execute real model weights or alter production Runtime/Chat paths. See `docs/roadmap/VG-02E_CROSS_MODEL_ACCEPTANCE.md`, `docs/protocols/VIDEO_CROSS_MODEL_ACCEPTANCE_CONTRACT.md` and `docs/history/VALIDATION_LOG.md`.
+
+
 ## 2026-12-10 — CU-J.2 Backend test syntax correction (LOCAL RERUN PENDING)
 
 The latest post-pull attempt stopped at pytest collection because the duplicate OCR API regression had an indentation error. The test is corrected on main; the attempt provides no test execution evidence. Re-run focused pytest, Ruff, compileall and root diff-check. CU-J.2 remains partial.
