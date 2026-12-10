@@ -1,6 +1,6 @@
 # VG-02.C — Universal Video Benchmark Contract
 
-**Status:** Source implementation committed; developer-local validation pending.
+**Status:** Source implementation and validation-driven corrections committed on `fix/vg-02c-benchmark-validation`; developer-local validation pending.
 
 ## Purpose
 
