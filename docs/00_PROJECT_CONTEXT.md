@@ -1,3 +1,14 @@
+## 2026-12-10 — CU-J.2 Backend UTF-8 OCR byte-budget alignment (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Backend now counts UTF-8 encoded bytes, including joined-line separators, when enforcing the 32 KiB OCR text projection limit. Added multibyte rejection and exact-boundary acceptance regressions. This matches the Desktop adapter and preserves all consent, evidence ownership, redaction, untrusted-observation and AX locator boundaries.
+
+Source commits: `72b66847842133a27fd26ce2b301b56cf44e98e7`, `45beb49d01963cde6585b1f457fa1f6aec8e1b7a`; regression: `4efe0834f8f328c115e9462478783384da103c76`. Backend local validation is pending. macOS Apple Vision runtime smoke and end-to-end Desktop/Backend acceptance remain open; CU-J.2 remains partial.
+
+## 2026-12-10 — CU-J.2 Desktop local validation update
+
+Developer-reported after pull to `2cf615c22eaf4fd1e2073552fc5f9cfd2b9d12b8`: focused native inference suite **138 passed**; full Flutter suite **870 passed**; analyzer completed with **176 info-level findings** and no reported warning/error. Dart formatting is not an acceptance gate. These results accept Desktop test gates only; macOS OCR runtime and end-to-end integration remain open.
+
+
 ## 2026-12-10 — CU-J.2 UTF-8 byte-budget enforcement (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The Desktop OCR adapter now checks both the 32 KiB OCR text limit and the 100,000-byte combined prompt limit against UTF-8 encoded bytes. This closes the multibyte-text discrepancy caused by using Dart String.length (UTF-16 code units). Regression coverage rejects 8,193 four-byte Unicode scalars and accepts exactly 8,192 (32 KiB). OCR remains explicitly untrusted and can only corroborate labels; AX remains the sole source of actionable locators. No consent, approval, or Action authority changed.
