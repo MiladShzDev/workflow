@@ -178,13 +178,18 @@ def _inspect_mp4(data: bytes) -> dict[str, Any]:
         if constant_size:
             if stsz_offset + 8 != stsz[2] or constant_size > MAX_MP4_SAMPLE_BYTES:
                 raise VideoOutputInspectionError("mp4_constant_sample_size_invalid")
+            sample_bytes = constant_size * size_count
         else:
             if stsz_offset + 8 + size_count * 4 != stsz[2]:
                 raise VideoOutputInspectionError("mp4_sample_size_bounds_invalid")
+            sample_bytes = 0
             for index in range(size_count):
                 sample_size = struct.unpack_from(">I", data, stsz_offset + 8 + index * 4)[0]
                 if sample_size <= 0 or sample_size > MAX_MP4_SAMPLE_BYTES:
                     raise VideoOutputInspectionError("mp4_sample_size_invalid")
+                sample_bytes += sample_size
+        if sample_bytes > mdat[2] - mdat[1]:
+            raise VideoOutputInspectionError("mp4_sample_data_exceeds_mdat")
         if total_ticks <= 0 or media_duration < total_ticks:
             raise VideoOutputInspectionError("mp4_media_duration_inconsistent")
         video_tracks.append({
@@ -200,7 +205,11 @@ def _inspect_mp4(data: bytes) -> dict[str, Any]:
     track = video_tracks[0]
     duration = track["duration_ticks"] / track["timescale"]
     movie_seconds = movie_duration / movie_timescale
-    if duration <= 0 or movie_seconds <= 0 or abs(movie_seconds - duration) > max(1.0, duration * 0.1):
+    duration_tolerance = max(
+        (1 / movie_timescale) + (1 / track["timescale"]),
+        duration * 0.01,
+    )
+    if duration <= 0 or movie_seconds <= 0 or abs(movie_seconds - duration) > duration_tolerance:
         raise VideoOutputInspectionError("mp4_movie_duration_inconsistent")
     frames = track["frame_count"]
     average_interval = duration / frames
