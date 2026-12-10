@@ -13,14 +13,14 @@ from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Protocol
 
-from agent.inference.video_runtime_observability import (
-    VideoRuntimeEventObserver,
-    emit_video_runtime_event,
-)
 from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceError,
     RuntimeInferenceFailureCode,
     RuntimeInferenceHostTarget,
+)
+from agent.inference.video_runtime_observability import (
+    VideoRuntimeEventObserver,
+    emit_video_runtime_event,
 )
 
 _TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/+-]{0,255}")
@@ -197,13 +197,23 @@ class VideoGenerationExecutionRegistry:
 
     async def execute(self, request: VideoExecutionRequest) -> VideoExecutionResult:
         """Dispatch once; timeout/cancellation never retries or silently reroutes."""
-        driver = self.resolve(request)
+        if not isinstance(request, VideoExecutionRequest):
+            return self.resolve(request)
         started = time.monotonic()
         context = {
             "request_id": request.request_id,
             "runtime_id": request.runtime_id,
             "model_id": request.model.model_id,
         }
+        try:
+            driver = self.resolve(request)
+        except RuntimeInferenceError as exc:
+            emit_video_runtime_event(
+                self._observer, **context, event_name="driver_failed",
+                outcome="failed", reason_code=exc.code,
+                duration_ms=(time.monotonic() - started) * 1000,
+            )
+            raise
         emit_video_runtime_event(
             self._observer, **context, event_name="driver_dispatched",
             outcome="started",
