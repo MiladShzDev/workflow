@@ -8,6 +8,8 @@
 
 **Scope:** sequential MJPEG frame decode; AVI stream/dimension/count/timebase checks; luma/variance and blank/near-uniform signals; typed API/asset diagnostics; privacy-safe bounded CLI logging; explicit unavailable stage timing/peak memory and unverified device selection.
 
+**Additional diagnostics follow-ups:** actual-backend warning `114dccd5bdc83caeb1f1c5930e422eddbf76bc86`; RGB inspection/schema/adapter commits `70ed6085aea4c933b5d5178307a4611991cad30c`, `8172b8006bb23be2fa529e02d70f633dcf1a4a63`, `dc178489a9dc0589729708a544e38bcfb1bb586d`; API/adapter tests `4110895e83dec0367cd5de22d2ba18a5f33f9e28`, `2acbfa28c1f2815f36e661506be77a11d33e0851`, `53ffa20740b684579ce87edf930749676dd9fbff`; blank-frame classification/tests `926d3e57a32fb846c435944f37ca5c2110eca333`, `4327d24f44a7f54a3cbdf2bb206e163c56e95a28`, `3e54c0651611af08c1c792950cb536e79460570b`.
+
 **Required developer-local commands from `backend/`:**
 ```bash
 python -m unittest tests.test_avi_video_inspector tests.test_stable_diffusion_cpp_video_adapter tests.test_chat_video_asset_manager tests.test_video_generation_api
