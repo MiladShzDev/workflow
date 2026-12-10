@@ -15,7 +15,7 @@ class ChatVideoAssetError(RuntimeError):
 
 
 class ChatVideoAssetManager:
-    """In-memory AVI assets with strict request/conversation ownership."""
+    """In-memory AVI/MP4 assets with strict request/conversation ownership."""
 
     MAX_ENTRIES = 8
     MAX_BYTES = 512 * 1024 * 1024
