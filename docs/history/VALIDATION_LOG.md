@@ -8,7 +8,7 @@
 
 **Backend source correction:** `backend/agent/computer_use/local_ocr.py` now counts UTF-8 bytes, including newline separators, for the 32 KiB joined OCR text budget. Added multibyte over-budget and exact 32 KiB boundary regressions in `backend/tests/test_computer_use_local_ocr.py`.
 
-Commits: source `72b66847842133a27fd26ce2b301b56cf44e98e7` and `45beb49d01963cde6585b1f457fa1f6aec8e1b7a`; regression `4efe0834f8f328c115e9462478783384da103c76`.
+Commits: source `72b66847842133a27fd26ce2b301b56cf44e98e7` and `45beb49d01963cde6585b1f457fa1f6aec8e1b7a`; regression `c0ad15ed7ddc9f79acebd1b8ae21eb14d30f153c`.
 
 **Backend validation:** PENDING — run focused pytest, Ruff, compileall and repository-root diff-check after pulling these commits. The previously accepted 90-test Backend evidence predates this byte-budget correction. macOS Apple Vision SDK/runtime smoke and full Desktop/Backend end-to-end acceptance remain OPEN. CU-J.2 remains PARTIAL.
 
