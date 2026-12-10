@@ -1,3 +1,15 @@
+## 2026-12-10 — VG-02.8 managed multi-format video output (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Chat video request now carries an explicit output container/codec contract. Default is MP4/H.264 8-bit; MP4 supports H.264 or H.265 Main10 10-bit; AVI supports MJPEG 8-bit only. The inline Flutter preflight panel enforces this pairing and locks AVI to MJPEG. Backend converts adapter-native output through a shared managed FFmpeg boundary before asset registration, verifies the actual container/timing/codec/pixel format, and rejects conversion failures without registering an asset. Desktop asset retrieval and Save/Open now accept the actual MP4 or AVI extension.
+
+The managed runtime is pinned to imageio-ffmpeg 0.8.1 / FFmpeg 9.0 for macOS arm64, verifies the executable SHA-256 and version, ignores system PATH and environment overrides, and is collected into the PyInstaller Backend bundle. Conversion uses argument-vector process launch (no shell), a 300-second timeout, scheduler-derived thread budget, bounded output capture, process-group cancellation/reaping, private temporary storage and a 256 MiB output ceiling. H.265 is accepted only when libx265 is present and the final stream reports Main 10 / yuv420p10le.
+
+Supply-chain/release gate: the package wheel has PyPI publishing provenance, but the pinned macOS arm64 executable's upstream source entry has no upstream checksum/signature published. The executable digest is pinned and checked at runtime, but this does not independently establish the upstream publisher's identity. The FFmpeg build's exact GPL/LGPL configuration and corresponding source offer also require review before distributing the bundled binary. Do not treat this batch as release/legal acceptance.
+
+Local Backend tests, Flutter tests/analyzer, macOS arm64 real-encoder smoke tests and packaged-app verification remain pending. See ADR-124, the video output contracts, docs/history/VALIDATION_LOG.md and the VG-02.D roadmap amendment.
+
+---
+
 ## 2026-12-09 — VG-02.5 cancellation contract regression
 
 A focused POSIX adapter regression now exercises cancellation during active CLI execution and verifies process exit plus request-scoped temporary-directory cleanup. The implementation remains a single process group per generation. This adds evidence for the existing lifecycle decision without introducing per-stage processes or changing cancellation semantics. Local validation is pending.
