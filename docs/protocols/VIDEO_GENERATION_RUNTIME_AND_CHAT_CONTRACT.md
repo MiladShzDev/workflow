@@ -1,3 +1,13 @@
+## 2026-12-10 — VG-02.8 requested video output format (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The versioned generation request now carries output_container and output_codec. Defaults: MP4/H.264. Supported pairs: MP4/H.264 8-bit (libx264, yuv420p), MP4/H.265 Main10 10-bit (libx265, yuv420p10le, hvc1), and AVI/MJPEG 8-bit (mjpeg, yuvj420p). Invalid container/codec pairs return VIDEO_OUTPUT_FORMAT_CODEC_MISMATCH.
+
+The Chat preflight panel offers Container and Codec dropdowns. Selecting AVI forces MJPEG and disables the Codec control; switching back to MP4 resets the codec to H.264. The same values are sent through NativeInferenceService. The common Backend transcoder runs after the adapter completes and before ChatVideoAssetManager.create_transient. Conversion progress is exposed as output_transcoding. A failed conversion never creates a Chat asset. Cancellation kills/reaps the conversion process group; the private temporary directory is cleaned after process exit.
+
+The Desktop asset byte reader accepts both MP4 and AVI signatures, and the generated-video card saves/opens using the asset metadata extension. Local tests, analyzer, real encoder smoke tests and packaged app verification remain pending. FFmpeg upstream binary provenance and license/source obligations are a separate release gate.
+
+---
+
 ## 2026-12-10 — VG-02.7 request-owned live generation progress (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 The Wan adapter drains stdout/stderr with bounded capture while parsing only explicit CLI denoising-step counters. It reports monotonic progress events to a request-scoped Backend record; no elapsed-time or frame-count percentage is fabricated. The authenticated progress endpoint requires the exact request ID and conversation ID, returns only bounded stage/status/percentage fields, and retains a bounded in-memory record with a six-hour expiry. Progress advances from queued (0%) through observed denoising steps (5–90%), output inspection (95%), asset registration (98%) and completed (100%). The denoising percentage is derived from the CLI's reported step/total pair; the remaining lifecycle values are phase markers, not measured per-stage timings. If the managed CLI emits no parseable step lines, the display remains at the last confirmed phase rather than inventing progress.
