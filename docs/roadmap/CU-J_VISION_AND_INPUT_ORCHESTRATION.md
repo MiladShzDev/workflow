@@ -1,6 +1,6 @@
 # CU-J — Computer Use Visual Grounding and Input Orchestration
 
-**Status:** CU-J.0 complete; CU-J.1 source implementation committed; focused local validation pending; CU-J.2–CU-J.8 planned. \
+**Status:** CU-J.0 complete; CU-J.1 focused local validation PASS (developer-reported); CU-J.2 bounded local OCR source slice committed, consent/route integration and local validation pending; CU-J.3–CU-J.8 planned. \
 **Architecture authority:** ADR-139 in `docs/03_ARCHITECTURE_DECISIONS.md`. \
 **Normative contract:** The CU-J amendment in `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`. This roadmap is a task plan, not a competing protocol. \
 **Parent architecture:** ADR-080 — Task-Level Computer Use Session and Unified Provider Tool Contract. \
@@ -125,7 +125,7 @@ A Task spanning multiple applications uses separate sequential Operations. Each 
 
 ## 4. CU-J task breakdown
 
-CU-J.0 source reconciliation, contract freeze and focused local validation are complete. CU-J.1 source implementation is committed on `main`; focused local validation is pending. CU-J.2–CU-J.8 remain **PLANNED**.
+CU-J.0 source reconciliation, contract freeze and focused local validation are complete. CU-J.1 focused local validation is developer-reported PASS (46 tests and 15 subtests; one non-blocking AnyIO warning). CU-J.2 has a bounded Apple Vision OCR source slice committed; its Desktop consent/route integration and developer-local validation remain pending. CU-J.3–CU-J.8 remain **PLANNED**.
 
 | Task | Name | Scope / deliverable | Depends on |
 |---|---|---|---|
@@ -238,3 +238,18 @@ Source commits: `a488aeeb420c80daf7fb9dd6fefef64e7671cb44`, `48e80bf0297d50ce44a
 
 
 **Consent binding hardening:** the observation API now validates the complete persisted Desktop consent record before consuming an attempt: schema version, authenticated Desktop source, exact Operation/Request/Conversation, approved proposal digest, exact application, one-shot mode, one frame and strict 1–30 second retention. Schema/frame-count/retention fields are type-fenced. Regression coverage rejects a consent record copied from another Operation and proves the rejected request does not consume the valid Operation's attempt. Source commit: `c4967494be02cd77591e96aa4d0ed006fc50250b`, strict type follow-up `8bf330fa59b87e4ae63f4a4f2b3199ce93f13cdc`; regression commits `0912eda5eecb56f472ef565e8a8d6b7b145ed942`, `92027e0190f8eb2e2ebdbbd6b22c5b13c23caf17`, `424da28573de9c3af6dbb766b7065a1e13501b99`. Local validation remains pending.
+
+
+## CU-J.2 implementation record — BOUNDED LOCAL OCR SOURCE SLICE (INTEGRATION / LOCAL VALIDATION PENDING)
+
+Added `LocalOCRService` and a fixed Apple Vision `VNRecognizeTextRequest` helper. The adapter reuses VisualEvidenceStore's PNG/pixel limits and ProcessManager, requires a distinct authenticated consent bound to the exact Operation, Request, Conversation, proposal digest, Provider, Model and `local_ocr` destination, and emits bounded normalized text/geometry marked `untrusted_observation`. Sensitive labels/adjacent values and common credential-shaped strings are redacted. The helper is read-only; OCR output is not an Action target or authorization.
+
+Source commits:
+- Python adapter: `c2ba4a0028635f7f25b35b6e43fe6b60f487b78c` (hardening follow-up `0ef3bf83d4c2e462d6ac65ac20b0ec3334d8eeb1`)
+- Apple Vision helper: `59a6aef6499c01c644470783cfa3b1d0556f3427`
+- Regression tests: `63cfb7cee728dcea2213707acf6885906776bac8` (follow-ups `1cd388c3e220cd441e19d36f210013489156eb4a`, `34476d0098feac90b0b2fb67fe19a9d91789a98e`)
+- Design record: `docs/computer-use/CU-J2_LOCAL_OCR_IMPLEMENTATION.md`.
+
+The existing typed API Vision adapter and local Ollama vision adapter remain the only Provider image paths; this batch does not duplicate or widen them. The local OCR adapter is deliberately not exposed through an API route because the Desktop decision schema does not yet issue the distinct `local_ocr` consent. Capture consent and local-model consent are not silently reused as OCR consent. No Provider Tool, Action catalogue, target resolver or execution authority is expanded.
+
+**Status:** partial source implementation committed; Desktop consent/route integration, local pytest/Ruff/compileall, Swift/macOS SDK validation and non-sensitive OCR smoke test are pending. No local validation PASS is claimed.
