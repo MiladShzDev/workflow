@@ -1,3 +1,11 @@
+## 2026-12-09 — VG-02.5 resource-monitor completion race hardening (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Hardened VideoGenerationScheduler._run_with_memory_guard: if an operation and an in-flight memory/thermal monitor complete in the same event-loop wait result, the scheduler now awaits monitor outcomes first. A sustained-resource-pressure exception cannot be masked by a simultaneous successful operation result; an unexpectedly normal monitor exit is also treated as a lifecycle failure. Added a focused regression for the memory-pressure race.
+
+Source commit: 86525f08706fe5173a6426f399f0dbe783d67251; regression commit: a0ce859b7c2a5ccfe4b69eb959c94b19cb7e6125.
+
+Required developer-local validation after pulling latest main: targeted Ruff, python -m unittest tests.test_video_generation_scheduler, targeted compileall and repository-root diff-check. No local PASS is claimed yet. This is a scheduler lifecycle correction, not stage independence or accelerator enablement.
+
 ## 2026-12-09 — VG-02.5 cancellation regression focused validation complete
 
 Developer-reported macOS checks are now complete for this focused adapter slice: Ruff PASS, 12 adapter unittests PASS, targeted compileall PASS, and repository-root `git diff --check 9a127fb60f16e0c8d114c7f351d3589a26e69603..HEAD` PASS (no diagnostics). The exact local HEAD SHA was not supplied. This closes only the adapter cancellation/process-cleanup regression validation. The runtime remains a single-process serial CLI; independent stage execution, durable stage artifact handoff, real Wan inference/output inspection, Metal/ANE qualification and hardware resource/thermal acceptance remain open.
