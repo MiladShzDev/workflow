@@ -1,3 +1,12 @@
+## 2026-12-10 — Managed multi-format video output (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added MP4/H.264 8-bit (default), MP4/H.265 Main10 10-bit and AVI/MJPEG 8-bit output choices.
+- Added strict container/codec pairing validation, inline Chat controls, request payload propagation and MP4/AVI Desktop asset retrieval/Save/Open.
+- Added shared Backend conversion after adapter-native generation and before asset registration; validates final container, dimensions, frame count, FPS, codec profile and pixel format.
+- Pinned imageio-ffmpeg 0.8.1 / FFmpeg 9.0 for macOS arm64, verifies binary digest/version/encoder availability, bundles it in the PyInstaller Backend, and applies timeout, thread budget, cancellation and cleanup.
+- Added focused contract tests and macOS real-encoder smoke coverage. No local test/analyzer/packaged-app PASS is claimed.
+- Release/legal gate remains open: upstream macOS binary checksum/signature is not published, and FFmpeg build license/source obligations require review.
+
 ## 2026-12-10 — Desktop inline video preflight analyzer fix
 
 - Moved inline video preflight panel construction and stateful callbacks out of the AgentHome StatelessWidget and into the owning parent State; passed the optional panel widget into AgentHome for layout placement.
