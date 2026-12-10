@@ -1,10 +1,16 @@
+## 2026-12-10 — VG-02.E focused local validation PASS
+
+Developer-reported macOS validation after fast-forward pull to `fe9acd255731cda9df4733cef9462e69245967c9`: targeted Ruff passed (`All checks passed!`); all 23 focused unittests passed (`Ran 23 tests in 1.028s`, `OK`); targeted compileall completed without diagnostics; and repository-root `git diff --check b23608f1e6d26adb9ebedf3380be9f7703a12c90..HEAD` completed without diagnostics.
+
+The focused fixture/contract validation gate is **ACCEPTED** on the tested revision. This does not close real Wan/CogVideoX inference, complete-clip visual review, MP4 frame decoding, actual backend/device evidence or hardware/resource/thermal qualification. Those gates remain OPEN.
+
 ## 2026-12-10 — VG-02.E fixture constructor correction (LOCAL RE-RUN PENDING)
 
 The first developer-local 23-test run found one stale fixture-driver constructor missing the newly required model identity and artifact manifest. Corrected in commit 6f8408420f92cf1435390535f57a3e19db31a8e2. Ruff and compileall passed in that run, but unittest failed with one error; rerun the full focused validation before claiming PASS. Preserve unrelated local data and artifact files.
 
 # VG-02.E — Cross-Model Acceptance
 
-**Status:** Exact model identity and artifact-manifest regression expansion committed on `main`; developer-local validation of the latest change is PENDING. Real model-backed acceptance remains OPEN.
+**Status:** Exact model identity and artifact-manifest regression expansion committed on `main`; focused developer-local fixture/contract validation is ACCEPTED. Real model-backed acceptance remains OPEN.
 
 **Parent:** VG-02 — Model-Agnostic Video Generation Runtime and Chat Integration.
 **Architecture:** ADR-124.
@@ -33,10 +39,10 @@ These rows describe current source boundaries. They do not promote candidates to
 - [x] Record separate subject and host fingerprints through the existing benchmark framework.
 - [x] Verify cross-host benchmark comparisons fail closed.
 - [x] Define real-model, output, human-quality and hardware evidence requirements.
-- [ ] Developer-local targeted Ruff after exact-manifest regression expansion.
-- [ ] Developer-local focused cross-model, execution-contract and benchmark unittests (expected 23 tests after expansion).
-- [ ] Developer-local targeted compileall after test changes.
-- [ ] Repository-root diff-check after latest commit.
+- [x] Developer-local targeted Ruff after exact-manifest regression expansion.
+- [x] Developer-local focused cross-model, execution-contract and benchmark unittests (23 tests passed).
+- [x] Developer-local targeted compileall after test changes.
+- [x] Repository-root diff-check after latest commit.
 - [ ] Real Wan 2.2 model-backed acceptance on the exact supported macOS host.
 - [ ] Real CogVideoX model-backed acceptance on the exact supported Linux/CUDA host.
 - [ ] Human visual review and trustworthy hardware/resource evidence for each candidate.
@@ -65,7 +71,7 @@ Replace `<BASE_SHA>` with the exact parent revision used for the local validatio
 
 ## Acceptance gates
 
-- **Contract matrix:** PASS only after local targeted validation passes.
+- **Contract matrix:** PASS — focused local Ruff, 23 unittests, compileall and root diff-check completed successfully.
 - **Wan real inference:** OPEN until exact managed Runtime/model artifacts generate an AVI that passes VG-02.D frame decode and complete-clip human review.
 - **CogVideoX real inference:** OPEN until the exact Linux/CUDA Runtime and model generate MP4; current MP4 metadata-only inspection is insufficient for visual acceptance.
 - **Cross-host comparison:** prohibited by the current VG-02.C comparison contract when host fingerprints differ. Keep independent per-host acceptance reports; do not rank their latency/quality metrics.
@@ -75,6 +81,6 @@ Replace `<BASE_SHA>` with the exact parent revision used for the local validatio
 
 No production adapter migration, new Runtime installation/activation, new host or accelerator eligibility, Chat route changes, ComfyUI video support, MP4 decoder dependency, automatic model ranking, or fabricated real-model/human/hardware evidence.
 
-**Previous local validation (2026-12-10):** The pre-expansion source passed targeted Ruff, 22 focused unittests and targeted compileall. That evidence predates the exact model/artifact manifest regressions added in commits `1894ab2ffa07764155a8561ab747f50c584c51c1` and `523176324e57fec8b8957c9a000fd8b583ca6e97`; rerun all focused checks and repository-root diff-check before accepting the updated matrix. See `docs/history/VALIDATION_LOG.md`.
+**Local validation (2026-12-10):** The expanded 23-test fixture matrix passed developer-local Ruff, unittest, compileall and repository-root diff-check after fast-forward pull to `fe9acd255731cda9df4733cef9462e69245967c9`. See `docs/history/VALIDATION_LOG.md`.
 
-**Exit status:** VG-02.E is not complete when the fixture suite passes. The earlier fixture slice passed local lint/test/compile checks, but this regression expansion is pending local validation. The milestone remains PARTIAL until the updated local checks, root diff-check and the separate real-model acceptance gates above are closed for each eligible candidate.
+**Exit status:** The focused fixture/contract validation slice is ACCEPTED. VG-02.E remains PARTIAL overall until the separate real-model, output/visual-review and hardware/resource acceptance gates above are closed for each eligible candidate.
