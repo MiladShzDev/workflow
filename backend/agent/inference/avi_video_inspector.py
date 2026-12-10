@@ -121,7 +121,13 @@ def inspect_avi_video(data: bytes) -> dict[str, int | float | str | bool]:
                 header_size, width, height, planes, bit_count, compression = (
                     struct.unpack_from("<IiiHH4s", data, payload_start)
                 )
-                if header_size < 40 or planes != 1 or width == 0 or height == 0:
+                if (
+                    header_size < 40
+                    or planes != 1
+                    or bit_count not in {24, 32}
+                    or width == 0
+                    or height == 0
+                ):
                     raise AviVideoInspectionError("avi_stream_format_invalid")
                 codec = compression.decode("ascii", errors="replace").strip("\x00 ")
                 stream_formats[stream_index] = (codec, abs(width), abs(height))
