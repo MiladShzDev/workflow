@@ -827,6 +827,9 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             key=lambda item: progress_records[item].get("updated_at", 0),
         )
         progress_records.pop(oldest_id, None)
+    existing_progress = progress_records.get(payload.request_id)
+    if isinstance(existing_progress, dict) and existing_progress.get("status") == "running":
+        raise _error(409, "DUPLICATE_VIDEO_REQUEST", "This video request is already active.")
     progress_records[payload.request_id] = {
         "request_id": payload.request_id,
         "conversation_id": payload.conversation_id,
@@ -900,6 +903,9 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
         progress_records[payload.request_id].update({"status": "cancelled", "stage": "cancelled", "updated_at": time.monotonic()})
         await _cancel_video_task(task)
         raise
+    except Exception:
+        progress_records[payload.request_id].update({"status": "failed", "stage": "internal_error", "updated_at": time.monotonic()})
+        raise
     try:
         asset = _video_assets(request).create_transient(
             result["bytes"], result["media_type"],
@@ -911,6 +917,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             generation_diagnostics=result["diagnostics"],
         )
     except ChatVideoAssetError as exc:
+        progress_records[payload.request_id].update({"status": "failed", "stage": "asset_registration_failed", "updated_at": time.monotonic()})
         raise _error(413, str(exc).upper(), "The generated video could not be retained in Chat.") from exc
     progress_records[payload.request_id].update({"progress_percent": 100, "stage": "completed", "status": "completed", "updated_at": time.monotonic()})
     return {
