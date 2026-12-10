@@ -1,3 +1,12 @@
+## 2026-12-10 — Desktop inline video preflight analyzer fix
+
+- Moved inline video preflight panel construction and stateful callbacks out of the AgentHome StatelessWidget and into the owning parent State; passed the optional panel widget into AgentHome for layout placement.
+- Corrected the async return type of the video preflight widget-test mount helper.
+- Source commit: 39dd778c22a2c6c15c028d0762f945fe7a209caa; test commit: e40faf7e5ac3a2c856f2b07253f74aab43752f7f.
+- Local focused widget-test and analyzer rerun pending.
+
+
+
 ## 2026-12-10 — Video generation live progress and themed Chat animation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added bounded streaming parsing of explicit Wan CLI step counters and request-owned Backend progress records/API.
