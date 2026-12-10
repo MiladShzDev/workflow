@@ -38,7 +38,7 @@ Developer-provided local output from `backend/`:
 - Targeted compileall: completed without diagnostics.
 - Repository-root `git diff --check`: completed without diagnostics.
 
-Corrected both MP4 binary fixtures and normalized the two import blocks to Ruff's requested order. The production MP4 parser and asset signature checks were not weakened or bypassed. Correction commits: `b2b4237bc8a5e963731fd89aaca8a1a51f1109b5`, `d1a59fd69ca189a9b9a763e6d860e40141521f91`, `f2a20b43fab7b570b352436dd3d07b2ef851652d`, `7a885a2193751aec0d75b8932d83327fe0b299b7`. The supplied validation predates these corrections; rerun all four local commands before acceptance. No PASS is claimed.
+Corrected both MP4 binary fixtures and normalized the two import blocks to Ruff's requested order. The production MP4 parser and asset signature checks were not weakened or bypassed. Correction commits: `b2b4237bc8a5e963731fd89aaca8a1a51f1109b5`, `d1a59fd69ca189a9b9a763e6d860e40141521f91`, `f2a20b43fab7b570b352436dd3d07b2ef851652d`, `7a885a2193751aec0d75b8932d83327fe0b299b7`, `9008ab314eaf764a7f5871030cb591e50700ac42`. The supplied validation predates these corrections; rerun all four local commands before acceptance. No PASS is claimed.
 
 ## 2026-12-10 — CU-J.2 Desktop validation first run (FAIL; CORRECTION COMMITTED, RERUN PENDING)
 
