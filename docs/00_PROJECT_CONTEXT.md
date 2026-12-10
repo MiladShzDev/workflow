@@ -1,3 +1,11 @@
+## VG-02.C — Universal Benchmark Framework (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Implementation: `backend/agent/inference/video_benchmark_framework.py` (source commit `68e46d9b001c3a3203ddc5e1cfed3491eb9b3950`); focused regression suite `backend/tests/test_video_benchmark_framework.py` (latest test commit `96a58dd3125abb8eda21ab8d5c6e179df7ec6daf`). Contract: `docs/protocols/VIDEO_BENCHMARK_FRAMEWORK_CONTRACT.md`; roadmap: `docs/roadmap/VG-02C_UNIVERSAL_BENCHMARK_FRAMEWORK.md`.
+
+The framework runs fixed repetitions sequentially through a caller-supplied trusted executor, records immutable prompt-hash/scenario/host/subject identity, validates exact Runtime/model result provenance, stores stable failure/cancellation codes, and keeps a bounded in-memory ledger. Typed metrics distinguish unavailable from zero; summaries expose min/median/max; comparisons require identical host, app commit and scenario. It does not persist data, choose models, enable accelerators, migrate Wan Chat or claim real model/hardware quality.
+
+**Validation:** developer-local Ruff, focused unittest, compileall and root diff-check are pending. No PASS is claimed.
+
 ## 2026-12-10 — VG-02.C Universal Benchmark Framework (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added a model/runtime-agnostic sequential benchmark runner and bounded in-memory evidence ledger. Immutable scenarios fingerprint prompt text without retaining it; host and Runtime/model/artifact subject identities are separated; every repetition uses a fresh request ID and runs through a caller-supplied trusted executor without retries or fallback. Typed metrics enforce name/unit/source contracts and distinguish unavailable from zero. Summaries provide min/median/max; comparisons require the exact same host, app commit and scenario fingerprint. The framework records only stable failure codes, never exception text, paths or media bytes. It does not migrate the current Wan Chat path, persist results, infer hardware/device execution or claim real model quality. See `docs/protocols/VIDEO_BENCHMARK_FRAMEWORK_CONTRACT.md` and `docs/roadmap/VG-02C_UNIVERSAL_BENCHMARK_FRAMEWORK.md`.
