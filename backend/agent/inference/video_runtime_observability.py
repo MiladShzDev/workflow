@@ -8,7 +8,7 @@ import uuid
 from collections import deque
 from collections.abc import Mapping
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from types import MappingProxyType
 from typing import Protocol
 
@@ -123,13 +123,13 @@ def emit_video_runtime_event(
         return False
     event = VideoRuntimeEvent(
         event_id=uuid.uuid4().hex,
-        occurred_at=datetime.now(timezone.utc).isoformat(timespec="milliseconds"),
+        occurred_at=datetime.now(UTC).isoformat(timespec="milliseconds"),
         request_id=request_id, runtime_id=runtime_id, model_id=model_id,
         component="execution_registry", event_name=event_name, outcome=outcome,
         reason_code=reason_code, duration_ms=duration_ms, attributes=attributes,
     )
     try:
         observer.record(event)
-    except Exception:
+    except Exception:  # noqa: BLE001 - observer failures must never affect inference
         return False
     return True
