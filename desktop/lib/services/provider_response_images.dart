@@ -350,7 +350,6 @@ class ProviderResponseImages {
   /// are replaced one-to-one in order; otherwise each image is placed after the
   /// text that preceded it on the Provider page, or appended at the end when
   /// that text cannot be located.
-  @visibleForTesting
   static String embed(String response, List<ProviderResponseImage> images) {
     if (images.isEmpty) return response;
     var remaining = List<ProviderResponseImage>.of(images);
