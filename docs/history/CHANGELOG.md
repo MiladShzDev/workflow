@@ -1,3 +1,10 @@
+## 2026-12-10 — CU-J.2 local OCR validation-driven fixes
+
+- Narrowed sensitive-label matching to require end-of-line or a label colon. This prevents values such as `secret-value` from being mistaken for a second label and accidentally redacting subsequent unrelated text.
+- Consolidated nested test context managers and corrected test indentation; reordered adapter imports in response to developer-reported Ruff findings.
+- Commits: `576165d326fc5c5cfcd9e79c92074aa771dcf221`, `66d3fc51ee9ee6886a83cd8662c1e4bebda7c38f`, `6f947481c149bf292bb88ae62e297d7626a4d76f`, `482c5464d76e63daedb467174bda1ac27c931a91`, `74a8b9101553fe122a373450ee87b51e46752659`.
+- Developer must rerun focused pytest, Ruff and compileall; no post-fix PASS is claimed. CU-J.2 remains partial pending end-to-end consent integration and macOS runtime validation.
+
 ## 2026-12-10 — VG-02.6 focused local validation accepted
 
 - Developer-local validation on revision `482c5464d76e63daedb467174bda1ac27c931a91`: focused unittest suite **52 passed**; Ruff on all eight VG-02.6 files **passed**; targeted compileall and repository-root diff-check completed without diagnostics.
