@@ -16,7 +16,7 @@ from agent.inference.video_transcoder import (
 
 def _avi(width=64, height=64, fps=8, frames=8):
     def chunk(tag, payload):
-        padding = b"\\x00" if len(payload) & 1 else b""
+        padding = b"\x00" if len(payload) & 1 else b""
         return tag + struct.pack("<I", len(payload)) + payload + padding
 
     def list_chunk(kind, *children):
