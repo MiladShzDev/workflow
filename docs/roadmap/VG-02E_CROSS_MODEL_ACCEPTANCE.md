@@ -71,6 +71,6 @@ Replace `<BASE_SHA>` with the exact parent revision used for the local validatio
 
 No production adapter migration, new Runtime installation/activation, new host or accelerator eligibility, Chat route changes, ComfyUI video support, MP4 decoder dependency, automatic model ranking, or fabricated real-model/human/hardware evidence.
 
-**Previous local validation (2026-12-10):** The pre-expansion source passed targeted Ruff, 22 focused unittests and targeted compileall. That evidence predates the exact model/artifact manifest regression added in commit `1894ab2ffa07764155a8561ab747f50c584c51c1`; rerun all focused checks and repository-root diff-check before accepting the updated matrix. See `docs/history/VALIDATION_LOG.md`.
+**Previous local validation (2026-12-10):** The pre-expansion source passed targeted Ruff, 22 focused unittests and targeted compileall. That evidence predates the exact model/artifact manifest regressions added in commits `1894ab2ffa07764155a8561ab747f50c584c51c1` and `523176324e57fec8b8957c9a000fd8b583ca6e97`; rerun all focused checks and repository-root diff-check before accepting the updated matrix. See `docs/history/VALIDATION_LOG.md`.
 
 **Exit status:** VG-02.E is not complete when the fixture suite passes. The earlier fixture slice passed local lint/test/compile checks, but this regression expansion is pending local validation. The milestone remains PARTIAL until the updated local checks, root diff-check and the separate real-model acceptance gates above are closed for each eligible candidate.
