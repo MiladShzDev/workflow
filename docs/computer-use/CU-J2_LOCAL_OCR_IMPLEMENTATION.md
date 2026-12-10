@@ -12,6 +12,7 @@ CU-J.2 adds a bounded, read-only local OCR adapter over the existing Operation-o
 - Input is placed in a private request-scoped temporary directory and removed on exit. No image bytes are returned, logged, persisted or sent to a Provider.
 - OCR output is bounded to 256 lines, 256 characters per line and 32 KiB total text. Geometry and confidence are finite and range-checked. Sensitive labels and their following value line, plus common credential-shaped values, are redacted.
 - Output is typed as `untrusted_observation`; it is descriptive evidence only and cannot authorize or create an Action target.
+- The Desktop API client independently validates the OCR response schema, exact line/text projection, 32 KiB total text budget, 256-line/256-character limits, confidence range and normalized bounding-box geometry before exposing the result to the local target-resolution prompt.
 
 ## End-to-end source integration
 
