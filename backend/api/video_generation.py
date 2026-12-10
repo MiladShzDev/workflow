@@ -242,6 +242,44 @@ class VideoGenerationProfileResponse(BaseModel):
     unsupported_reason: StrictStr | None
 
 
+class VideoOutputInspectionResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    codec: StrictStr
+    decoded_frame_count: StrictInt
+    timestamp_start_seconds: float
+    timestamp_end_seconds: float
+    timestamp_interval_seconds: float
+    timestamp_monotonic: StrictBool
+    mean_luma: float
+    mean_luma_variance: float
+    near_uniform_frame_count: StrictInt
+    near_uniform_ratio: float
+    blank_frame_count: StrictInt
+    visual_content_signal: Literal[
+        "varied", "near_uniform", "gray_near_uniform", "blank_or_near_uniform"
+    ]
+
+
+class VideoGenerationDiagnosticsResponse(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    schema_version: Literal[1]
+    effective_settings: dict[StrictStr, StrictInt | float | StrictStr]
+    selected_backend: Literal["cpu"]
+    device_selection_status: Literal["unverified"]
+    selected_device: StrictStr | None
+    generation_elapsed_seconds: float
+    stage_timing_status: Literal["unavailable_monolithic_cli"]
+    stage_timings_seconds: dict[StrictStr, float | None]
+    peak_memory_bytes: StrictInt | None
+    peak_memory_status: Literal["unavailable"]
+    fallback_reason: StrictStr | None
+    post_processing: Literal["none"]
+    output_inspection: VideoOutputInspectionResponse
+    warnings: list[StrictStr]
+
+
 class VideoGenerationAssetResponse(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -261,6 +299,7 @@ class VideoGenerationAssetResponse(BaseModel):
     fps: StrictInt
     frame_count: StrictInt
     generation_profile: VideoGenerationProfileResponse
+    generation_diagnostics: VideoGenerationDiagnosticsResponse
 
 
 class GenerateVideoResponse(BaseModel):
@@ -272,6 +311,7 @@ class GenerateVideoResponse(BaseModel):
     provider_id: StrictStr
     model_id: StrictStr
     generation_profile: VideoGenerationProfileResponse
+    diagnostics: VideoGenerationDiagnosticsResponse
     generation_enabled: StrictBool
     model_loaded: StrictBool
 
@@ -771,6 +811,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             timeout_seconds=deadline_seconds,
             process_priority=process_priority,
             cpu_threads=cpu_threads,
+            resource_profile=payload.resource_profile,
             stage_plan=stage_plan,
         )
 
@@ -810,6 +851,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             width=result["width"], height=result["height"], fps=result["fps"],
             frame_count=result["frame_count"],
             generation_profile=profile,
+            generation_diagnostics=result["diagnostics"],
         )
     except ChatVideoAssetError as exc:
         raise _error(413, str(exc).upper(), "The generated video could not be retained in Chat.") from exc
@@ -817,6 +859,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
         "status": "completed", "asset": asset, "saved": False,
         "provider_id": payload.provider_id, "model_id": payload.model_id,
         "generation_profile": profile,
+        "diagnostics": result["diagnostics"],
         "generation_enabled": True, "model_loaded": False,
     }
 
