@@ -442,6 +442,73 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
                 visual_api_destination_sha256="b" * 64,
             )
 
+    def test_local_ocr_consent_is_distinct_and_bound_to_operation(self):
+        proposal = {
+            "intent": {"goal": "Read visible text", "success_conditions": ["Text observed"]},
+            "scope": {
+                "application_targets": ["com.example.editor"], "allowed_paths": [],
+                "allowed_effects": ["application.focus"], "allowed_action_types": ["FOCUS_APPLICATION"],
+                "max_action_count": 1, "deadline_seconds": 120,
+            },
+            "content_bindings": [],
+            "visual_observation": {
+                "local_capture_allowed": True,
+                "remote_provider_disclosure_allowed": False,
+            },
+        }
+        operation = ComputerUseOperation.from_proposal(
+            proposal, request_id="request-local-ocr", conversation_id="c" * 32,
+            provider_id="provider-local", model_id="model-local",
+            workspace_root_id="workspace-1", policy_version="policy-v1",
+        )
+        pending = self.store.create_operation(operation, idempotency_key="local-ocr-consent")
+        approved = self.store.decide_operation(
+            operation.operation_id, approval_id=pending["approval_id"], decision="approved",
+            expected_digest=pending["operation_digest"], request_id="request-local-ocr",
+            conversation_id="c" * 32, visual_capture_consent=True,
+            visual_local_ocr_consent=True,
+        )
+        visual = approved["envelope"]["visual_observation"]
+        consent = visual["local_ocr_consent"]
+        self.assertEqual(consent["source"], "authenticated_desktop_decision")
+        self.assertEqual(consent["operation_id"], operation.operation_id)
+        self.assertEqual(consent["request_id"], "request-local-ocr")
+        self.assertEqual(consent["conversation_id"], "c" * 32)
+        self.assertEqual(consent["approved_proposal_digest"], pending["operation_digest"])
+        self.assertEqual(consent["provider_id"], "provider-local")
+        self.assertEqual(consent["model_id"], "model-local")
+        self.assertEqual(consent["destination"], "local_ocr")
+        self.assertNotIn("local_model_consent", visual)
+        self.assertNotIn("api_model_consent", visual)
+
+    def test_local_ocr_consent_requires_capture_and_approved_decision(self):
+        proposal = {
+            "intent": {"goal": "Read visible text", "success_conditions": ["Text observed"]},
+            "scope": {
+                "application_targets": ["com.example.editor"], "allowed_paths": [],
+                "allowed_effects": ["application.focus"], "allowed_action_types": ["FOCUS_APPLICATION"],
+                "max_action_count": 1, "deadline_seconds": 120,
+            },
+            "content_bindings": [],
+            "visual_observation": {
+                "local_capture_allowed": True,
+                "remote_provider_disclosure_allowed": False,
+            },
+        }
+        operation = ComputerUseOperation.from_proposal(
+            proposal, request_id="request-local-ocr", conversation_id="c" * 32,
+            provider_id="provider-local", model_id="model-local",
+            workspace_root_id="workspace-1", policy_version="policy-v1",
+        )
+        pending = self.store.create_operation(operation, idempotency_key="local-ocr-without-capture")
+        with self.assertRaises(ApprovalConflict):
+            self.store.decide_operation(
+                operation.operation_id, approval_id=pending["approval_id"], decision="approved",
+                expected_digest=pending["operation_digest"], request_id="request-local-ocr",
+                conversation_id="c" * 32, visual_capture_consent=False,
+                visual_local_ocr_consent=True,
+            )
+
     def test_visual_hint_without_explicit_desktop_consent_never_creates_consent_record(self):
         proposal = {
             "intent": {"goal": "Inspect one app", "success_conditions": ["Observation complete"]},
