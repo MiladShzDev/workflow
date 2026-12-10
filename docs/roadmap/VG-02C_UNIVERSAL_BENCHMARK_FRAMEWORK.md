@@ -16,6 +16,7 @@ Build an engine-neutral, deterministic benchmark runner and bounded evidence led
 - [x] Validate exact Runtime/model result provenance.
 - [x] Measure wall duration and typed output metadata; support explicit unavailable metrics and trusted external measurement sources.
 - [x] Aggregate min/median/max and compare only identical host/app/scenario scopes.
+- [x] Accept externally measured metrics only through the typed run-recording boundary.
 - [x] Bound in-memory run retention and reject duplicate run IDs.
 - [x] Add focused regression coverage for execution, cancellation, failure, provenance, scope and metric validation.
 - [ ] Developer-local Ruff, focused unittest, compileall and repository-root diff-check.
