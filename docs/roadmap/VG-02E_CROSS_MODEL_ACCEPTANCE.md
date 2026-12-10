@@ -1,6 +1,6 @@
 # VG-02.E — Cross-Model Acceptance
 
-**Status:** Contract-level acceptance matrix committed on `main`; developer-local Ruff, focused unittests and compileall PASS. Repository-root diff-check remains pending. Real model-backed acceptance remains OPEN.
+**Status:** Exact model identity and artifact-manifest regression expansion committed on `main`; developer-local validation of the latest change is PENDING. Real model-backed acceptance remains OPEN.
 
 **Parent:** VG-02 — Model-Agnostic Video Generation Runtime and Chat Integration.
 **Architecture:** ADR-124.
@@ -23,22 +23,23 @@ These rows describe current source boundaries. They do not promote candidates to
 ## Implementation checklist
 
 - [x] Add a cross-model acceptance regression matrix using distinct canonical model identities, artifact formats, Runtime IDs and host targets.
-- [x] Verify explicit driver allowlisting and exact model/Runtime/host tuple matching.
+- [x] Verify explicit driver allowlisting and exact model ID/revision/architecture/task/format/fingerprint plus Runtime/host tuple matching.
+- [x] Verify exact sorted artifact role/SHA-256 manifests, including Wan primary-model, VAE and UMT5 sidecars.
 - [x] Verify one-shot execution and exact result provenance for each fixture model.
 - [x] Record separate subject and host fingerprints through the existing benchmark framework.
 - [x] Verify cross-host benchmark comparisons fail closed.
 - [x] Define real-model, output, human-quality and hardware evidence requirements.
-- [x] Developer-local targeted Ruff.
-- [x] Developer-local focused cross-model, execution-contract and benchmark unittests (22 tests).
-- [x] Developer-local targeted compileall.
-- [ ] Repository-root diff-check.
+- [ ] Developer-local targeted Ruff after exact-manifest regression expansion.
+- [ ] Developer-local focused cross-model, execution-contract and benchmark unittests (expected 23 tests after expansion).
+- [ ] Developer-local targeted compileall after test changes.
+- [ ] Repository-root diff-check after latest commit.
 - [ ] Real Wan 2.2 model-backed acceptance on the exact supported macOS host.
 - [ ] Real CogVideoX model-backed acceptance on the exact supported Linux/CUDA host.
 - [ ] Human visual review and trustworthy hardware/resource evidence for each candidate.
 
 ## Regression scope
 
-`backend/tests/test_video_cross_model_acceptance.py` exercises fixture drivers through `VideoGenerationExecutionRegistry` and `VideoBenchmarkFramework`. It validates contract interoperability only. The fixtures do not load model artifacts or invoke either production inference adapter.
+`backend/tests/test_video_cross_model_acceptance.py` exercises fixture drivers through `VideoGenerationExecutionRegistry` and `VideoBenchmarkFramework`. It validates the complete canonical model identity and exact artifact role/digest manifest before dispatch, as well as contract interoperability only. Fixture bytes are synthetic and do not load model weights or invoke either production inference adapter.
 
 ## Required developer-local validation
 
@@ -70,6 +71,6 @@ Replace `<BASE_SHA>` with the exact parent revision used for the local validatio
 
 No production adapter migration, new Runtime installation/activation, new host or accelerator eligibility, Chat route changes, ComfyUI video support, MP4 decoder dependency, automatic model ranking, or fabricated real-model/human/hardware evidence.
 
-**Local validation update (2026-12-10):** Developer-reported macOS run from `backend/` passed targeted Ruff (`All checks passed!`), the three focused unittest modules (22 tests, `OK`) and targeted compileall (no diagnostics). The repository-root `git diff --check <BASE_SHA>..HEAD` has not yet been reported and remains pending. See `docs/history/VALIDATION_LOG.md`.
+**Previous local validation (2026-12-10):** The pre-expansion source passed targeted Ruff, 22 focused unittests and targeted compileall. That evidence predates the exact model/artifact manifest regression added in commit `1894ab2ffa07764155a8561ab747f50c584c51c1`; rerun all focused checks and repository-root diff-check before accepting the updated matrix. See `docs/history/VALIDATION_LOG.md`.
 
-**Exit status:** VG-02.E is not complete when the fixture suite passes. The focused lint/test/compile checks are now PASS, but the local batch gate remains PARTIAL until root diff-check and the separate real-model acceptance gates above are closed for each eligible candidate.
+**Exit status:** VG-02.E is not complete when the fixture suite passes. The earlier fixture slice passed local lint/test/compile checks, but this regression expansion is pending local validation. The milestone remains PARTIAL until the updated local checks, root diff-check and the separate real-model acceptance gates above are closed for each eligible candidate.
