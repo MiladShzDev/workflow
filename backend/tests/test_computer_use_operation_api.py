@@ -999,6 +999,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         self.assertEqual(recognize.call_args.kwargs["approved_proposal_digest"], self.digest)
         self.assertEqual(recognize.call_args.kwargs["provider_id"], "provider-local")
         self.assertEqual(recognize.call_args.kwargs["model_id"], "model-local")
+        self.assertGreater(recognize.call_args.kwargs["deadline_epoch"], 0)
         self.assertIsNone(approval_api.ProcessManager.current_request_id())
 
     def test_api_image_inference_rejects_changed_endpoint_before_reading_evidence(self):
