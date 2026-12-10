@@ -1,3 +1,7 @@
+## 2026-12-10 — VG-02 Desktop video progress semantics test teardown correction (LOCAL RERUN PENDING)
+
+Developer-reported focused rerun on `23dfd8384d6787676e5028aa44ff9e450a0704e8` reached test teardown but failed because the test left a `SemanticsHandle` active. The test no longer enables a global semantics handle or queries the generated semantics tree. Instead, it inspects the production `Semantics` widget that directly wraps the keyed video frame and asserts its exact label, `container` and `excludeSemantics` properties. This follows the established widget-test pattern already used for Chat chip semantics. Test commit: `3fcada1f35bbf6a6269bfaf82b99e869be2883f7`. Focused rerun is pending; no PASS is claimed.
+
 ## 2026-12-10 — VG-02.8 managed multi-format video output: focused macOS Backend validation PASS
 
 Developer-reported local validation after fast-forward pull to tested HEAD `0259b2332` (full local SHA not separately supplied):
