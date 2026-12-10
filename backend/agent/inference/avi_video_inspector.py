@@ -208,7 +208,8 @@ def inspect_avi_video(data: bytes) -> dict[str, int | float | str | bool]:
         for channel in range(3)
     )
     near_uniform_frames = sum(
-        variance < _NEAR_UNIFORM_STDDEV**2 for variance in luma_variances
+        sum(channel_variances) / 3 < _NEAR_UNIFORM_STDDEV**2
+        for channel_variances in rgb_variances
     )
     near_uniform_ratio = near_uniform_frames / stream_frames
     gray_near_uniform = (
