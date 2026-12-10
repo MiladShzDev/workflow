@@ -100,7 +100,6 @@ class VideoBenchmarkEnvironment:
             "os_name": self.host_target.os_name,
             "architecture": self.host_target.architecture,
             "abi": self.host_target.abi,
-            "backend": self.host_target.backend,
             "os_version": self.os_version,
             "chip": self.chip,
             "unified_memory_bytes": self.unified_memory_bytes,
@@ -217,6 +216,16 @@ class VideoBenchmarkRun:
             raise ValueError("video_benchmark_success_evidence_invalid")
         if self.outcome != "succeeded" and (self.output_sha256 is not None or self.reason_code is None):
             raise ValueError("video_benchmark_non_success_output_invalid")
+
+    @property
+    def subject_fingerprint(self) -> str:
+        return _canonical_digest({
+            "runtime_id": self.runtime_id,
+            "runtime_build": self.runtime_build,
+            "model_id": self.model_id,
+            "model_fingerprint": self.model_fingerprint,
+            "artifact_fingerprints": list(self.artifact_fingerprints),
+        })
 
 
 @dataclass(frozen=True, slots=True)
@@ -397,6 +406,12 @@ class VideoBenchmarkFramework:
             reason_code=reason_code,
         )
 
+    def record(self, run: VideoBenchmarkRun) -> None:
+        """Record a typed run assembled by a trusted external measurement collector."""
+        if not isinstance(run, VideoBenchmarkRun):
+            raise TypeError("video_benchmark_run_type_invalid")
+        self._record(run)
+
     def _record(self, run: VideoBenchmarkRun) -> None:
         with self._lock:
             if run.run_id in self._run_ids:
@@ -424,13 +439,7 @@ class VideoBenchmarkFramework:
         _digest(subject_fingerprint, "subject_fingerprint")
         runs = tuple(
             run for run in self.snapshot(scenario_id)
-            if _canonical_digest({
-                "runtime_id": run.runtime_id,
-                "runtime_build": run.runtime_build,
-                "model_id": run.model_id,
-                "model_fingerprint": run.model_fingerprint,
-                "artifact_fingerprints": list(run.artifact_fingerprints),
-            }) == subject_fingerprint
+            if run.subject_fingerprint == subject_fingerprint
         )
         if not runs:
             raise ValueError("video_benchmark_runs_not_found")
