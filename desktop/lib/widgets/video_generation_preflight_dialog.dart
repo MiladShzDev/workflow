@@ -35,6 +35,8 @@ class _VideoGenerationPreflightPanelState
   String _aspectRatio = '9:16';
   String _detailPreset = 'standard';
   String _resourceProfile = 'balanced';
+  String _outputContainer = 'mp4';
+  String _outputCodec = 'h264';
   int _fps = 16;
   int _frameCount = 33;
   double _cfgScale = 6.0;
@@ -105,6 +107,8 @@ class _VideoGenerationPreflightPanelState
       'seed': seed,
       'negative_prompt': _negativePromptController.text.trim(),
       'resource_profile': _resourceProfile,
+      'output_container': _outputContainer,
+      'output_codec': _outputCodec,
     });
   }
 
@@ -181,6 +185,43 @@ class _VideoGenerationPreflightPanelState
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: SelectableText(widget.prompt),
+              ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                key: const ValueKey<String>('video-generation-output-container'),
+                value: _outputContainer,
+                decoration: const InputDecoration(labelText: 'Container'),
+                items: const [
+                  DropdownMenuItem(value: 'mp4', child: Text('MP4')),
+                  DropdownMenuItem(value: 'avi', child: Text('AVI')),
+                ],
+                onChanged: (value) {
+                  if (value != null) {
+                    setState(() {
+                      _outputContainer = value;
+                      _outputCodec = value == 'avi' ? 'mjpeg' : 'h264';
+                    });
+                  }
+                },
+              ),
+              const SizedBox(height: 10),
+              DropdownButtonFormField<String>(
+                key: const ValueKey<String>('video-generation-output-codec'),
+                value: _outputCodec,
+                decoration: const InputDecoration(labelText: 'Codec'),
+                items: _outputContainer == 'avi'
+                    ? const [
+                        DropdownMenuItem(value: 'mjpeg', child: Text('MJPEG · 8-bit')),
+                      ]
+                    : const [
+                        DropdownMenuItem(value: 'h264', child: Text('H.264 · 8-bit')),
+                        DropdownMenuItem(value: 'h265_main10', child: Text('H.265 Main10 · 10-bit')),
+                      ],
+                onChanged: _outputContainer == 'avi'
+                    ? null
+                    : (value) {
+                        if (value != null) setState(() => _outputCodec = value);
+                      },
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
