@@ -16,9 +16,9 @@ import time
 from pathlib import Path
 from typing import Any
 
-from agent.inference.avi_video_inspector import (
-    AviVideoInspectionError,
-    inspect_avi_video,
+from agent.inference.video_output_inspector import (
+    VideoOutputInspectionError,
+    inspect_video_output,
 )
 from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceError,
@@ -183,8 +183,8 @@ class StableDiffusionCppVideoAdapter:
         except OSError as exc:
             raise _fail(invalid) from exc
         try:
-            metadata = inspect_avi_video(data)
-        except AviVideoInspectionError as exc:
+            metadata = inspect_video_output(data, media_type="video/x-msvideo")
+        except VideoOutputInspectionError as exc:
             raise _fail(invalid) from exc
         if (
             metadata["width"] != request["width"]
