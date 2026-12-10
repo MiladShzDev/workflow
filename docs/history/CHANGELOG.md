@@ -1,3 +1,10 @@
+## 2026-12-10 — Responsive video preflight panel layout
+
+- Replaced the fixed 460 px form viewport with a height derived from the panel's available constraints, reserving vertical space for the header and action row.
+- Kept the profile form independently scrollable and Cancel/Confirm in the fixed action area.
+- Added bounded 760 × 560 viewport regressions for Cancel and Confirm and asserted that layout produces no rendering exception.
+- Local Flutter widget tests and analyzer have not been run in this environment; no validation PASS is claimed.
+
 ## 2026-12-10 — Managed multi-format video output (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added MP4/H.264 8-bit (default), MP4/H.265 Main10 10-bit and AVI/MJPEG 8-bit output choices.
