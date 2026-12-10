@@ -189,6 +189,7 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
         diagnostics = result["diagnostics"]
         self.assertEqual(diagnostics["planned_backend"], "cpu")
         self.assertEqual(diagnostics["actual_backend_status"], "unverified")
+        self.assertIn("ACTUAL_BACKEND_UNVERIFIED", diagnostics["warnings"])
         self.assertIsNone(diagnostics["actual_backend"])
         self.assertNotIn("a lovely cat", repr(diagnostics))
         self.assertEqual(diagnostics["device_selection_status"], "unverified")
