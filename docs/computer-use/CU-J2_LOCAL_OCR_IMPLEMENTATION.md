@@ -45,3 +45,15 @@ Added Desktop regressions for newline/JSON-like prompt-injection text being JSON
 Source commits: `f85f525bc61728ba0ef810d30e0be19efc914f17`, `c9d4ae1e3d498403e20fc7f7e2f98a45dbb0ec6a`, `6fea7b459b53e113ef753e1c3cee278b81bdb6ad`, `b13104c76cd950a731c48d41766f11bfeda42202`. Regression/style commits: `07848d70c6b7eef54453401f63f0863e34e322fe`, `9b9297ee76ffb4ab05b9dea6c56ae5d35aac28eb`.
 
 **Validation:** pending developer-local Dart format, focused Flutter tests, full Flutter tests and analyzer. No PASS is claimed for this batch. macOS Apple Vision runtime smoke and end-to-end Desktop/Backend integration acceptance also remain open; CU-J.2 remains partial.
+
+
+## 2026-12-10 — Desktop prompt hardening validation
+
+Developer-reported local validation after fast-forward pull to `b8493d9b4d06e44b0b0baaa7b48d1ce00a184d77`:
+- Focused native inference tests: **137 passed**.
+- Operation service + conversation timeline regressions: **50 passed**.
+- Full Flutter suite: **869 passed**.
+- `flutter analyze`: **176 info-level issues**, no reported warning/error.
+- The `dart format --output=none --set-exit-if-changed` check reported all three touched files as changed; formatting remains pending (the command did not write files).
+
+These results accept the Desktop test gate only. The macOS Apple Vision SDK/runtime type-check and non-sensitive OCR smoke, plus end-to-end Desktop/Backend integration acceptance, remain required. CU-J.2 remains partial.
