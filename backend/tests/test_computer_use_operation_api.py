@@ -829,7 +829,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             "request_id": self.request_id,
             "status": "awaiting_computer_use",
             "computer_use_enabled": True,
-            "computer_use_operation_id": self.operation_id,
+            "computer_use_operation_id": None,
             "provider": "provider-local",
             "computer_use_model_id": "model-local",
         }
