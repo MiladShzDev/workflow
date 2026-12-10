@@ -1,6 +1,24 @@
+## 2026-12-10 — VG-02.5 local validation findings and source correction (LOCAL RERUN PENDING)
+
+**Developer-reported pre-correction results on pulled main:**
+- Ruff: FAIL — SIM117 in `tests/test_video_generation_scheduler.py` due to nested context managers.
+- Focused scheduler unittest: PASS — 25 tests completed with `OK`.
+- Targeted compileall: no diagnostics were shown; the terminal transcript did not include an explicit exit-code check.
+- Repository-root `git diff --check`: FAIL — trailing whitespace on the source-commit metadata line in this log.
+
+**Corrections committed on main:**
+- Combined the two `patch.object` contexts and `assertRaises` into one parenthesized `with` statement in the focused scheduler regression.
+- Removed the trailing Markdown hard-break spaces from the VG-02.5 source-commit metadata line above.
+
+**Correction commit:** test `841ca41a3f1c8cf29eacb9cead87fa9d7517fec3`; documentation correction is recorded in the subsequent commit history.
+
+**Required local rerun:** focused Ruff, scheduler unittest, targeted compileall and the same repository-root diff-check command against the corrected main HEAD. The 25-test PASS predates the Ruff correction; no post-correction PASS is claimed.
+
+---
+
 ## 2026-12-09 — VG-02.5 resource-monitor completion race (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-**Source commit:** 86525f08706fe5173a6426f399f0dbe783d67251.  
+**Source commit:** 86525f08706fe5173a6426f399f0dbe783d67251.
 **Regression commit:** a0ce859b7c2a5ccfe4b69eb959c94b19cb7e6125.
 
 Changed scheduler completion ordering so a completed in-flight memory/thermal monitor is awaited before returning a simultaneously completed operation result. This prevents resource-pressure failures from being masked by a near-simultaneous successful operation. Added test_monitor_pressure_wins_when_operation_finishes_in_same_turn.
