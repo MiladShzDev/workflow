@@ -481,7 +481,7 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
         self.assertNotIn("local_model_consent", visual)
         self.assertNotIn("api_model_consent", visual)
 
-    def test_local_ocr_consent_requires_capture_and_approved_decision(self):
+    def test_local_ocr_consent_requires_visual_capture_consent(self):
         proposal = {
             "intent": {"goal": "Read visible text", "success_conditions": ["Text observed"]},
             "scope": {
