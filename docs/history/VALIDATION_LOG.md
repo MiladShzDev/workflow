@@ -1,3 +1,13 @@
+## 2026-12-10 — CU-J.2 Desktop validation update (TESTS PASS; ANALYZER CLEANUP PARTIAL)
+
+Developer-local rerun from `desktop/`:
+- Focused `flutter test test/computer_use_operation_service_test.dart`: **PASS**, all tests in the file passed.
+- Full `flutter test`: **PASS**, 865 tests passed. The log line `WORKSPACE SCAN failed reason=invalid_entry_fields index=1` was emitted during the run, but the test process completed with `All tests passed!`; it is not a test failure in this run.
+- `flutter analyze`: **182 issues**, comprising 180 info-level findings and 2 warnings (`invalid_use_of_visible_for_testing_member` on production calls to `ProviderResponseImages.embed`). Analyzer is not clean. The production method was annotated `@visibleForTesting` despite legitimate production use; removed that incorrect annotation. Also removed the redundant `dart:typed_data` import from the Operation service test.
+- `dart format --output=none --set-exit-if-changed test/computer_use_operation_service_test.dart` reported the file as changed. Because `--output=none` does not write formatted content, formatting remains pending; do not treat this as a format PASS.
+
+Source commits: 4a8f3d9 (production annotation correction), 66607a953552d4f81313f27e342956d54af05537 (test import cleanup). Local rerun of focused/full tests, formatter and analyzer is required after pulling these commits. The remaining info lints are recorded, not silently suppressed. CU-J.2 remains partial pending Desktop rerun and macOS OCR runtime/integration acceptance.
+
 ## 2026-12-10 — CU-J.2 Desktop local OCR consent payload regression (SOURCE CORRECTED; LOCAL RERUN PENDING)
 
 Developer-local `flutter test` output reported one failing test: `sends separate explicit Visual Capture consent with Operation decision` expected the three pre-existing visual-consent fields but omitted the newly added default-off `visual_local_ocr_consent: false` field. The service correctly emits this independent consent field on every Operation decision. Updated the regression expectation to assert the explicit `false` value; production behavior and consent defaults are unchanged.
