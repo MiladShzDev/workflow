@@ -995,8 +995,8 @@ class ComputerUseOperationApiTests(unittest.TestCase):
                     "evidence_ref": "evidence-1",
                 },
             )
-        self.assertTrue(response.json()["success"])
-        self.assertEqual(response.json()["result"]["content_trust"], "untrusted_observation")
+            self.assertTrue(response.json()["success"])
+            self.assertEqual(response.json()["result"]["content_trust"], "untrusted_observation")
         self.assertFalse(response.json()["result"]["media_bytes_included"])
         get_image.assert_called_once()
         recognize.assert_called_once()
@@ -1007,23 +1007,23 @@ class ComputerUseOperationApiTests(unittest.TestCase):
         self.assertGreater(recognize.call_args.kwargs["deadline_epoch"], 0)
         self.assertIsNone(approval_api.ProcessManager.current_request_id())
 
-        repeated = self.client.post(
-            f"/api/v1/computer-use/operations/{self.operation_id}/local-ocr",
-            json={
-                "request_id": self.request_id,
-                "conversation_id": self.conversation_id,
-                "approval_id": self.approval_id,
-                "digest": self.digest,
-                "evidence_ref": "evidence-1",
-            },
-        )
-        self.assertEqual(
-            repeated.json()["status"],
-            "local_ocr_attempt_already_consumed",
-        )
-        self.assertEqual(claim_ocr_attempt.call_count, 2)
-        self.assertEqual(get_image.call_count, 1)
-        self.assertEqual(recognize.call_count, 1)
+            repeated = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/local-ocr",
+                json={
+                    "request_id": self.request_id,
+                    "conversation_id": self.conversation_id,
+                    "approval_id": self.approval_id,
+                    "digest": self.digest,
+                    "evidence_ref": "evidence-1",
+                },
+            )
+            self.assertEqual(
+                repeated.json()["status"],
+                "local_ocr_attempt_already_consumed",
+            )
+            self.assertEqual(claim_ocr_attempt.call_count, 2)
+            self.assertEqual(get_image.call_count, 1)
+            self.assertEqual(recognize.call_count, 1)
 
     def test_api_image_inference_rejects_changed_endpoint_before_reading_evidence(self):
         original_digest = approval_api._api_destination_digest(
