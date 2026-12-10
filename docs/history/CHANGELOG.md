@@ -1,3 +1,11 @@
+## 2026-12-10 — VG-02.E exact model and artifact manifest enforcement in acceptance fixtures
+
+- Strengthened fixture-driver matching to require the complete canonical model identity, including revision and model fingerprint, and the exact sorted artifact role/SHA-256 manifest.
+- Added separate Wan primary-model, VAE and UMT5 fixture artifacts and an independent CogVideoX model fixture.
+- Added negative regressions for wrong model revision, wrong fingerprint and a missing Wan sidecar; all must fail before driver execution.
+- This is test-contract hardening only. Production Runtime registration, model adapters, Chat routing and accelerator eligibility are unchanged.
+- Local Ruff, focused unittests, compileall and repository-root diff-check are pending. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-10 — VG-02.E focused local validation update
 
 - Developer-reported macOS Ruff check passed for the cross-model regression, execution contract and benchmark framework: `All checks passed!`.
