@@ -86,7 +86,20 @@ if [[ ! -x "$DESTINATION/myagent-backend" || ! -d "$DESTINATION/_internal" ]]; t
   exit 1
 fi
 
+PACKAGED_FFMPEG="$DESTINATION/_internal/imageio_ffmpeg/binaries/ffmpeg-macos-aarch64-v9.0"
+EXPECTED_FFMPEG_SHA256="591260c945d0eef150e3bf82b0ef988bd36a9cecc18ff05d6679617159f0a95e"
+if [[ ! -x "$PACKAGED_FFMPEG" || -L "$PACKAGED_FFMPEG" ]]; then
+  echo "ERROR: pinned macOS arm64 FFmpeg binary is missing or not executable: $PACKAGED_FFMPEG" >&2
+  exit 1
+fi
+ACTUAL_FFMPEG_SHA256="$(/usr/bin/shasum -a 256 "$PACKAGED_FFMPEG" | /usr/bin/awk '{print $1}')"
+if [[ "$ACTUAL_FFMPEG_SHA256" != "$EXPECTED_FFMPEG_SHA256" ]]; then
+  echo "ERROR: packaged FFmpeg digest mismatch: $ACTUAL_FFMPEG_SHA256" >&2
+  exit 1
+fi
+
 echo "Packaged MYAGENT backend: $DESTINATION/myagent-backend"
+echo "Verified bundled FFmpeg 9.0 SHA-256: $ACTUAL_FFMPEG_SHA256"
 
 
 # Bundle a dedicated, pinned CPython runtime for the future no-network XPC
