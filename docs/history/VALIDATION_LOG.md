@@ -1,8 +1,8 @@
 ## 2026-12-10 — VG-02.C Universal Benchmark Framework (LOCAL VALIDATION PENDING)
 
-**Source commit:** `68e46d9b001c3a3203ddc5e1cfed3491eb9b3950`.
-**Regression tests:** `96a58dd3125abb8eda21ab8d5c6e179df7ec6daf`.
-**Protocol:** `a87b8004548bebf6407431ab32b1f7b9f9a19c43`.
+**Source commit:** `aeabc0bf66a66458652fa7ac829c94c0ba1b5ef2`.
+**Regression tests:** `0768a81c3b763924ea5eda24cc81fadb28cc43bc`.
+**Protocol:** `06fd2a8878580fc9386d16a7e2a6bea61d4c516b`.
 **Roadmap:** `bbe240490868d4068e45f74d9f8f0c274be13338`.
 **Parent revision for diff-check:** `3527c67361770d863605f06722f84f4212f4b284`.
 
