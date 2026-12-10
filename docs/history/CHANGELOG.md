@@ -1,3 +1,12 @@
+## 2026-12-10 — Video progress semantics test API correction
+
+- Corrected the Widget regression to read container and excludeSemantics from the Semantics widget instead of SemanticsProperties.
+- Production widget behavior is unchanged; the progress label and accessibility configuration assertions remain in place.
+- Test commit: 8dd23c5dae13671fa8d5fccfb2bdf02f5c418859.
+- Local focused Flutter test rerun is pending; no validation PASS is claimed.
+
+---
+
 ## 2026-12-10 — Desktop video progress semantics test teardown correction
 
 Updated the conversation timeline regression to inspect the explicit video-frame `Semantics` widget properties directly, rather than creating a `SemanticsHandle` and querying the generated semantics tree. This verifies the exact progress label and container configuration without leaking a handle at test teardown. Test commit: `3fcada1f35bbf6a6269bfaf82b99e869be2883f7`. Focused local Flutter rerun pending.
