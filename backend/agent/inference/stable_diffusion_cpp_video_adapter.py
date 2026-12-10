@@ -8,13 +8,14 @@ from __future__ import annotations
 
 import asyncio
 import logging
+import re
 import os
 import signal
 import stat
 import tempfile
 import time
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceError,
@@ -42,15 +43,49 @@ def _fail(code: RuntimeInferenceFailureCode) -> StableDiffusionCppVideoError:
     return StableDiffusionCppVideoError(code)
 
 
-async def _drain_bounded(stream: asyncio.StreamReader, limit: int = 64 * 1024) -> bytes:
-    """Drain a child stream without allowing verbose CLI output to grow unbounded."""
+_STEP_PROGRESS_PATTERN = re.compile(
+    rb"(?:step|sampling(?:\\s+step)?)\\s*[:#]?\\s*(\\d{1,3})\\s*(?:/|of)\\s*(\\d{1,3})",
+    re.IGNORECASE,
+)
+
+
+async def _drain_bounded(
+    stream: asyncio.StreamReader,
+    limit: int = 64 * 1024,
+    progress_callback: Callable[[int, str], None] | None = None,
+) -> bytes:
+    """Drain bounded CLI output and report only explicitly emitted denoising steps."""
     chunks: list[bytes] = []
     captured = 0
+    pending = b""
     while chunk := await stream.read(8192):
         if captured < limit:
             kept = chunk[: limit - captured]
             chunks.append(kept)
             captured += len(kept)
+        if progress_callback is not None:
+            pending = (pending + chunk)[-4096:]
+            while b"\\n" in pending or b"\\r" in pending:
+                split_at = min(
+                    (index for index in (pending.find(b"\\n"), pending.find(b"\\r")) if index >= 0),
+                    default=-1,
+                )
+                if split_at < 0:
+                    break
+                line, pending = pending[:split_at], pending[split_at + 1:]
+                match = _STEP_PROGRESS_PATTERN.search(line)
+                if match is None:
+                    continue
+                step, total = (int(value) for value in match.groups())
+                if 1 <= total <= 1000 and 0 <= step <= total:
+                    progress = 5 + round((step / total) * 85)
+                    progress_callback(progress, "denoising")
+    if progress_callback is not None:
+        match = _STEP_PROGRESS_PATTERN.search(pending)
+        if match is not None:
+            step, total = (int(value) for value in match.groups())
+            if 1 <= total <= 1000 and 0 <= step <= total:
+                progress_callback(5 + round((step / total) * 85), "denoising")
     return b"".join(chunks)
 
 
@@ -294,6 +329,7 @@ class StableDiffusionCppVideoAdapter:
         cpu_threads: int = 1,
         resource_profile: str = "balanced",
         stage_plan: tuple[VideoStagePlan, ...],
+        progress_callback: Callable[[int, str], None] | None = None,
     ) -> dict[str, Any]:
         """Generate one AVI video; the caller owns asset storage."""
         if (
@@ -393,8 +429,8 @@ class StableDiffusionCppVideoAdapter:
                     raise _fail(RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE) from exc
                 assert process.stdout is not None and process.stderr is not None
                 stream_tasks = (
-                    asyncio.create_task(_drain_bounded(process.stdout)),
-                    asyncio.create_task(_drain_bounded(process.stderr)),
+                    asyncio.create_task(_drain_bounded(process.stdout, progress_callback=progress_callback)),
+                    asyncio.create_task(_drain_bounded(process.stderr, progress_callback=progress_callback)),
                 )
                 started_at = time.monotonic()
                 try:
@@ -434,6 +470,8 @@ class StableDiffusionCppVideoAdapter:
                 )
                 if process.returncode != 0:
                     raise _fail(RuntimeInferenceFailureCode.EXECUTION_FAILED)
+                if progress_callback is not None:
+                    progress_callback(95, "output_inspection")
                 inspection_started = time.monotonic()
                 video, actual = await self._read_video(output, request)
                 inspection_elapsed = time.monotonic() - inspection_started
