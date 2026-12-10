@@ -15,12 +15,13 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from agent.inference.video_output_inspector import inspect_video_output
 from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceError,
     RuntimeInferenceFailureCode,
     RuntimeInferenceHostTarget,
 )
+
+from agent.inference.video_output_inspector import inspect_video_output
 
 
 class DiffusersVideoRuntimeError(RuntimeInferenceError):
