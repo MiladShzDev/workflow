@@ -1,3 +1,32 @@
+## 2026-12-10 — VG-02.8 managed video output conversion (NOT VALIDATED)
+
+Source changes are committed directly to main. No tests were executed in this environment. The source-level test additions are not validation evidence. Do not treat this batch as accepted.
+
+Required developer-local validation:
+
+Backend (from backend/):
+```bash
+python -m pip install -r requirements.txt
+python -m pytest -q tests/test_video_transcoder.py tests/test_video_generation_api.py tests/test_video_output_inspector.py tests/test_chat_video_asset_manager.py tests/test_stable_diffusion_cpp_video_adapter.py
+ruff check agent/inference/video_transcoder.py api/video_generation.py tests/test_video_transcoder.py tests/test_video_generation_api.py
+python -m compileall -q agent/inference/video_transcoder.py api/video_generation.py
+```
+
+The test_video_transcoder.py real-encoder smoke test is qualified only for macOS arm64 and must exercise H.264, H.265 Main10 and AVI/MJPEG using the pinned bundled binary. Confirm libx264 and libx265 are actually present; the application fails closed if a required encoder is missing.
+
+Desktop (from desktop/):
+```bash
+flutter test test/widgets/video_generation_preflight_dialog_test.dart
+flutter test test/native_inference_service_test.dart
+flutter test test/widgets/conversation_timeline_test.dart
+flutter analyze
+```
+
+Then build the packaged macOS app and verify the bundled FFmpeg executable is present, executable, correctly signed/launchable, has the pinned digest/version, and can create each output profile. Verify MP4 and AVI save/open extensions. Record exact commands, environment, commit SHA and results here only after the developer reports them. No local validation PASS or release/legal acceptance is claimed.
+
+Supply-chain/legal review remains open: imageio-ffmpeg's PyPI wheel provenance does not independently authenticate the upstream macOS binary; its source entry has no upstream checksum/signature. Verify the FFmpeg -buildconf / -L output, GPL/LGPL licensing and corresponding source offer before distributing the bundled binary.
+
+---
 ## 2026-12-10 — Desktop video preflight analyzer correction (SOURCE COMMITTED; LOCAL RERUN PENDING)
 
 Developer-reported local validation before the source correction:
