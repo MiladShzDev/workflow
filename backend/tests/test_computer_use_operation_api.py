@@ -766,6 +766,111 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             ),
         )
 
+    def test_local_ocr_route_requires_distinct_consent_before_evidence_access(self):
+        operation = {
+            "operation_id": self.operation_id,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "provider_id": "provider-local",
+            "model_id": "model-local",
+            "approval_id": self.approval_id,
+            "operation_digest": self.digest,
+            "decision_request_digest": self.digest,
+            "status": "approved",
+            "created_at": datetime.now(UTC).isoformat(),
+            "envelope": {
+                "scope": {"application_targets": ["com.example.editor"], "deadline_seconds": 120},
+                "visual_observation": {
+                    "desktop_consent": {
+                        "granted": True,
+                        "operation_id": self.operation_id,
+                        "request_id": self.request_id,
+                        "conversation_id": self.conversation_id,
+                    },
+                },
+            },
+        }
+        with (
+            patch.object(approval_api.approval_store, "get_operation", return_value=operation),
+            patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
+            patch.object(approval_api.visual_evidence_store, "get_metadata") as get_metadata,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/local-ocr",
+                json={
+                    "request_id": self.request_id,
+                    "conversation_id": self.conversation_id,
+                    "approval_id": self.approval_id,
+                    "digest": self.digest,
+                    "evidence_ref": "evidence-1",
+                },
+            )
+        self.assertEqual(
+            response.json()["status"],
+            "local_ocr_consent_or_operation_mismatch",
+        )
+        get_metadata.assert_not_called()
+
+    def test_local_ocr_route_uses_exact_evidence_and_untrusted_result(self):
+        from types import SimpleNamespace
+
+        operation = {
+            "operation_id": self.operation_id,
+            "request_id": self.request_id,
+            "conversation_id": self.conversation_id,
+            "provider_id": "provider-local",
+            "model_id": "model-local",
+            "approval_id": self.approval_id,
+            "operation_digest": self.digest,
+            "decision_request_digest": self.digest,
+            "status": "approved",
+            "created_at": datetime.now(UTC).isoformat(),
+            "envelope": {
+                "scope": {"application_targets": ["com.example.editor"], "deadline_seconds": 120},
+                "visual_observation": {
+                    "desktop_consent": {"granted": True, "operation_id": self.operation_id,
+                        "request_id": self.request_id, "conversation_id": self.conversation_id},
+                    "local_ocr_consent": {"granted": True, "source": "authenticated_desktop_decision",
+                        "operation_id": self.operation_id, "request_id": self.request_id,
+                        "conversation_id": self.conversation_id, "approved_proposal_digest": self.digest,
+                        "provider_id": "provider-local", "model_id": "model-local", "destination": "local_ocr"},
+                },
+            },
+        }
+        request_state = {
+            "request_id": self.request_id, "status": "awaiting_computer_use",
+            "computer_use_enabled": True, "computer_use_operation_id": self.operation_id,
+            "provider": "provider-local", "computer_use_model_id": "model-local",
+        }
+        metadata = {"application_id": "com.example.editor"}
+        result = SimpleNamespace(to_dict=lambda: {
+            "content_trust": "untrusted_observation", "text": "Visible label",
+            "media_bytes_included": False,
+        })
+        with (
+            patch.object(approval_api.approval_store, "get_operation", side_effect=[operation, operation]),
+            patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
+            patch.object(approval_api.container.request_manager, "get", return_value=request_state),
+            patch.object(approval_api.visual_evidence_store, "get_metadata", return_value=metadata),
+            patch.object(approval_api.visual_evidence_store, "get", return_value=b"png-bytes") as get_image,
+            patch.object(approval_api.LocalOCRService, "recognize", return_value=result) as recognize,
+        ):
+            response = self.client.post(
+                f"/api/v1/computer-use/operations/{self.operation_id}/local-ocr",
+                json={
+                    "request_id": self.request_id, "conversation_id": self.conversation_id,
+                    "approval_id": self.approval_id, "digest": self.digest,
+                    "evidence_ref": "evidence-1",
+                },
+            )
+        self.assertTrue(response.json()["success"])
+        self.assertEqual(response.json()["result"]["content_trust"], "untrusted_observation")
+        self.assertFalse(response.json()["result"]["media_bytes_included"])
+        get_image.assert_called_once()
+        recognize.assert_called_once()
+        self.assertEqual(recognize.call_args.args[0], b"png-bytes")
+        self.assertEqual(recognize.call_args.kwargs["destination"] if "destination" in recognize.call_args.kwargs else "local_ocr", "local_ocr")
+
     def test_api_image_inference_rejects_changed_endpoint_before_reading_evidence(self):
         original_digest = approval_api._api_destination_digest(
             "provider-api",
