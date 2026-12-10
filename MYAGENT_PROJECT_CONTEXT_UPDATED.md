@@ -6194,3 +6194,6 @@ Regression tests were added for failed-attempt consumption, duplicate rejection,
 
 
 **CU-J.1 consent boundary hardening:** the observation API validates exact authenticated Desktop consent ownership, approved proposal digest, application target, one-shot/one-frame mode and strict retention bounds before consuming the Backend capture-attempt claim. Cross-Operation consent is rejected without consuming the legitimate attempt. Source commits: c4967494be02cd77591e96aa4d0ed006fc50250b, 8bf330fa59b87e4ae63f4a4f2b3199ce93f13cdc; regression commits: 0912eda5eecb56f472ef565e8a8d6b7b145ed942, 92027e0190f8eb2e2ebdbbd6b22c5b13c23caf17, 424da28573de9c3af6dbb766b7065a1e13501b99. Local validation remains pending.
+
+
+**CU-J.1 validation follow-up (2026-12-10):** local focused pytest evidence: 46 passed, 15 subtests passed, one non-blocking AnyIO deprecation warning; targeted compileall reported no diagnostics. One Ruff I001 import-spacing finding was corrected in `backend/api/computer_use_approvals.py`, source commit `577a1b10d46f2f49613b6b051609c4a8a5cfc491`. The reported trailing whitespace in `docs/history/VALIDATION_LOG.md` is absent from the current main version. Post-correction local validation remains pending; the pre-correction test PASS is not promoted to the corrected HEAD.
