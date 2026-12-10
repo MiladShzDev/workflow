@@ -143,7 +143,7 @@ class VideoBenchmarkMetric:
 
     def __post_init__(self) -> None:
         if not isinstance(self.name, str):
-            raise ValueError("video_benchmark_metric_contract_invalid")
+            raise TypeError("video_benchmark_metric_name_type_invalid")
         expected = _METRIC_CONTRACT.get(self.name)
         if expected is None or (self.unit, self.source) != expected:
             raise ValueError("video_benchmark_metric_contract_invalid")
