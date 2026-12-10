@@ -13,7 +13,7 @@ from agent.computer_use.local_ocr import (
     _normalize_result,
     validate_local_ocr_consent,
 )
-from agent.process_manager import ProcessManager
+from agent.process_manager import ProcessManager, ProcessResult
 
 
 def _consent(**overrides):
@@ -218,14 +218,13 @@ class LocalOCRServiceTests(unittest.TestCase):
 
     def test_success_returns_typed_untrusted_text_and_cleans_temp_image(self):
         manager = Mock(spec=ProcessManager)
-        manager.run.return_value = Mock(
-            cancelled=False,
-            timed_out=False,
-            deadline_expired=False,
+        manager.run.return_value = ProcessResult(
             success=True,
-            output_truncated=False,
+            message="Process completed successfully",
             stdout=json.dumps(_raw()),
             stderr="",
+            return_code=0,
+            process_started=True,
         )
         service = LocalOCRService(manager)
         with (
@@ -248,6 +247,35 @@ class LocalOCRServiceTests(unittest.TestCase):
             self.assertEqual(result.content_trust, "untrusted_observation")
             self.assertFalse(result.to_dict()["media_bytes_included"])
             self.assertFalse(image_path.exists())
+
+    def test_rejects_truncated_managed_process_output(self):
+        manager = Mock(spec=ProcessManager)
+        manager.run.return_value = ProcessResult(
+            success=True,
+            message="Process completed successfully",
+            stdout=json.dumps(_raw()),
+            stderr="",
+            return_code=0,
+            process_started=True,
+            output_truncated=True,
+        )
+        service = LocalOCRService(manager)
+        with (
+            patch("agent.computer_use.local_ocr.platform.system", return_value="Darwin"),
+            patch("agent.computer_use.local_ocr.VisualEvidenceStore._validate_png",
+                  return_value=(10, 10)),
+            patch.object(Path, "is_symlink", return_value=False),
+            TemporaryDirectory() as directory,
+        ):
+            service._helper_path = Path(directory) / "helper.swift"
+            service._helper_path.write_text("// test helper", encoding="utf-8")
+            with self.assertRaisesRegex(LocalOCRError, "runtime_failed"):
+                service.recognize(
+                    b"x" * 45, consent=_consent(),
+                    operation_id="operation-1", request_id="request-1",
+                    conversation_id="c" * 32, approved_proposal_digest="a" * 64,
+                    provider_id="provider-1", model_id="model-1",
+                )
 
     def test_rejects_helper_timeout_and_cancellation(self):
         for field, code in (
