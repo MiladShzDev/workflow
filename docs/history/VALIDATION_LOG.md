@@ -1,3 +1,26 @@
+## 2026-12-10 — VG-02.6 output inspection and observability (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+**Source commits:** AVI inspector `5bca87d76bab0c822de3358fc7bdd5a74b0074d4`; adapter `83d8930e6e2d243b4fbbfe8aedf2b404650c2922`; API `e99f9e703a95ff6447104701617c2c03b0cba47b`; transient asset manager `b6c4981fced532bad3ea292287c27f02dd364e17`.
+
+**Regression commits:** AVI inspector `e9c9e96b03c2dd462149cf2476c8c9287fc015aa`; adapter `6232d7c7a78ce4def15af1db62111a7a9efb7ffd`; API `36ef6f90f2e0b68854d64177c28f68f19ad9320c`; transient asset manager `bd55e9f02554162f0da1bad95936a977cc40fdae`.
+
+**Scope:** sequential MJPEG frame decode; AVI stream/dimension/count/timebase checks; luma/variance and blank/near-uniform signals; typed API/asset diagnostics; privacy-safe bounded CLI logging; explicit unavailable stage timing/peak memory and unverified device selection.
+
+**Required developer-local commands from `backend/`:**
+```bash
+python -m unittest tests.test_avi_video_inspector tests.test_stable_diffusion_cpp_video_adapter tests.test_chat_video_asset_manager tests.test_video_generation_api
+ruff check agent/inference/avi_video_inspector.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/chat_video_asset_manager.py api/video_generation.py tests/test_avi_video_inspector.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_chat_video_asset_manager.py tests/test_video_generation_api.py
+python -m compileall -q agent/inference/avi_video_inspector.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/chat_video_asset_manager.py api/video_generation.py
+```
+
+**Required repository-root check:** `git diff --check d7270c0d8f35b83ad4dba316b82d00772f4b6215..HEAD`.
+
+**Not run / still required:** real Wan model-backed generation; inspection of the generated clip by a human; fixed prompt/model/seed/profile benchmark on each claimed M-series host; measured latency, memory and thermal evidence. Per-stage timings and per-process peak memory remain unavailable on the current monolithic CLI; actual device selection remains unverified.
+
+**Status:** SOURCE + REGRESSION COMMITTED; developer-local validation pending. No test, static-check, inference-quality or hardware PASS is claimed.
+
+---
+
 ## 2026-12-10 — CU-J.2 local OCR source slice (LOCAL VALIDATION PENDING)
 
 **Source commits:** Python adapter `c2ba4a0028635f7f25b35b6e43fe6b60f487b78c`; Swift Vision helper `59a6aef6499c01c644470783cfa3b1d0556f3427`; focused tests `34476d0098feac90b0b2fb67fe19a9d91789a98e`. Adapter hardening: `0ef3bf83d4c2e462d6ac65ac20b0ec3334d8eeb1`; test cleanup: `1cd388c3e220cd441e19d36f210013489156eb4a`.
