@@ -1,3 +1,7 @@
+## 2026-12-10 — Video preflight bounded-viewport correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Closed the reported 24 px bottom overflow in the inline video preflight panel by deriving the form scroll viewport from the panel's available height and reserving space for its header/actions. Added bounded 760 × 560 viewport regressions for Cancel and Confirm, including a no-rendering-exception assertion. This is a Desktop presentation correction; it does not change the video profile contract or Backend execution. Local focused Flutter tests and analyzer rerun are required before acceptance. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-10 — Desktop video preflight analyzer correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Developer-local flutter test test/native_inference_service_test.dart passed 139 tests, but flutter analyze reported 202 issues, including compile-time errors caused by stateful video preflight logic being referenced from StatelessWidget AgentHome and a malformed async return type in the preflight widget test. Both source causes are corrected on main: stateful panel construction is owned by the parent State and passed to AgentHome as an optional Widget; the test helper's Future/function return type is corrected. Commits: 39dd778c22a2c6c15c028d0762f945fe7a209caa, e40faf7e5ac3a2c856f2b07253f74aab43752f7f. Focused widget test and analyzer rerun are required before accepting the Desktop slice. Existing info-level lint findings and unrelated full-suite coverage remain separate.
