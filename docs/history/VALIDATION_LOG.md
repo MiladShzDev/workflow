@@ -5934,7 +5934,7 @@ Developer-reported rerun from `desktop/` after pulling the formatting and analyz
 
 **Implementation:** `VisualEvidenceStore` now stores `local_ocr_attempted` on the existing evidence entry and exposes an atomic exact-owner claim. The authenticated local OCR route consumes that claim only after revalidating the Operation, Request, deadline, consent, Provider and evidence ownership, and before starting ProcessManager. The claim is consumed on success, failure, timeout or cancellation and naturally expires/clears with the existing evidence entry. Duplicate calls return `local_ocr_attempt_already_consumed`; no parallel registry was added.
 
-**Commits:** `85369420674502744972c3856ec87fb8093a4ce6`, `9f101af7a73e09cb100f667b7d6f2b56b9dd011d`, `a233fbf5cc3e400fbd9b6317d9398b2510d22dbe`, `65b314a4e9537ce9265c37cfef12e4f55a7beaee`; regressions `76ca2c4f15786b80671cf501495b9c08bab209b6`, `dc40c2ae492487d0841acfe3fe3c606946c93ab1`, `03d52ba4ad63d38cd2082d31eae43a8d0b6c4136`; protocol amendment `781efcf6342c9ffe4254f8387c1b7a42dfb62dbc`.
+**Commits:** `85369420674502744972c3856ec87fb8093a4ce6`, `9f101af7a73e09cb100f667b7d6f2b56b9dd011d`, `a233fbf5cc3e400fbd9b6317d9398b2510d22dbe`, `65b314a4e9537ce9265c37cfef12e4f55a7beaee`; regressions `76ca2c4f15786b80671cf501495b9c08bab209b6`, `dc40c2ae492487d0841acfe3fe3c606946c93ab1`, `03d52ba4ad63d38cd2082d31eae43a8d0b6c4136`, `cf963cbc8ea47ef0644247ec47db6f4680836503`; protocol amendment `781efcf6342c9ffe4254f8387c1b7a42dfb62dbc`.
 
 **Local validation:** NOT RUN in this GitHub/documentation environment. Prior developer-reported Backend focused tests (74 passed, 21 subtests), Ruff and compileall predate this batch and are not attributed to the new HEAD. Rerun from `backend/`:
 
