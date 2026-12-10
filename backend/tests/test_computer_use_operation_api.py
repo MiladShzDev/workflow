@@ -926,6 +926,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
                 "scope": {"application_targets": ["com.example.editor"], "deadline_seconds": 120},
                 "visual_observation": {
                     "desktop_consent": {
+                        "schema_version": 1,
                         "granted": True,
                         "source": "authenticated_desktop_decision",
                         "operation_id": self.operation_id,
@@ -933,6 +934,7 @@ class ComputerUseOperationApiTests(unittest.TestCase):
                         "conversation_id": self.conversation_id,
                         "approved_proposal_digest": self.digest,
                         "target_application_id": "com.example.editor",
+                        "target_scope": "unique_visible_application_window",
                         "capture_mode": "one_shot",
                         "max_frames": 1,
                     },
