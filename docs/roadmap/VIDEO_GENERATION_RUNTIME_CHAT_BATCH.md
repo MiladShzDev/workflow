@@ -623,7 +623,7 @@ Source commits: API 7d597723b8ff132214e4b1f0edd267a04c782fea (follow-ups 0a6d74a
  
 **2026-12-10 implementation checkpoint — SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION AND HARDWARE ACCEPTANCE PENDING**
 
-- Added bounded AVI MJPEG frame decoding and inspection: all frames are decoded sequentially; stream dimensions, frame count and rational timing are checked; luma and per-channel RGB means/variances, blank-frame and near-uniform signals are reported as diagnostics.
+- Added bounded AVI MJPEG frame decoding and inspection off the asyncio event loop: all frames are decoded sequentially; per-frame payload size, stream start, dimensions, frame count and rational timing are checked; luma and per-channel RGB means/variances, blank-frame and near-uniform signals are reported as diagnostics. Cancellation waits for the bounded inspection worker to finish before releasing the request lifecycle.
 - Added typed, request-owned generation diagnostics to the adapter/API and transient asset metadata. Diagnostics include effective non-prompt settings, planned CPU backend, actual-device status, total CLI elapsed time, output inspection and explicit unavailable states for per-stage timings and peak memory.
 - Raw CLI output is no longer written to logs; only bounded diagnostic categories and aggregate output signals are logged. Prompt and negative-prompt text are not copied into diagnostics.
 - The current monolithic CLI cannot provide trustworthy per-stage timings or per-process peak memory; those fields remain null/unavailable. The diagnostics distinguish the planned CPU backend from the actual backend, which remains unverified; actual device selection is also unverified. No Metal/ANE execution or hardware result is claimed.
