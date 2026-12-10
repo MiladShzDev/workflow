@@ -1,3 +1,23 @@
+## 2026-12-10 — CU-J.2 Backend validation failure and source correction (LOCAL RERUN PENDING)
+
+**Developer-reported pre-correction results from `backend/`:**
+- Focused pytest command: **1 failed, 73 passed, 21 subtests passed**. The failing multi-application test attempted to build a canonical Operation with two application targets; `ComputerUseOperation.from_proposal` correctly rejects this before consent approval because Contract v1 requires exactly one application.
+- Ruff: **8 errors** — UP017, three TRY004 findings, RUF012, SIM117 and two F841 findings.
+- Targeted compileall produced no diagnostics; the terminal transcript did not include a separate exit-code assertion.
+- AnyIO emitted a non-blocking `PytestRemovedIn10Warning`.
+
+**Corrections on main:** the regression now asserts the single-application validation boundary and separately verifies missing capture consent is rejected. Approval-store fixes apply `datetime.UTC`, annotate the mutable state collection as `ClassVar`, and use `TypeError` for invalid object types. Test cleanup combines context managers and removes unused local assignments. Commits: `62d7d270f10638332d6d458c8f71ca0c1a128bad`, `da9efe2713b106c45f3b2c54f32bc74c61cd11b1`, `f0951697093b4872580853a0bb925a097db46d01`.
+
+**Required developer-local rerun from `backend/`:**
+```bash
+git pull origin main
+python -m pytest -q tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_operation_store.py
+ruff check agent/computer_use/local_ocr.py agent/computer_use/approval_store.py api/computer_use_approvals.py tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_operation_store.py
+python -m compileall -q agent/computer_use/local_ocr.py agent/computer_use/approval_store.py api/computer_use_approvals.py tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_operation_store.py
+```
+
+**Status:** POST-FIX LOCAL VALIDATION PENDING. No PASS is claimed. Desktop format/test/analyze, Swift type-check and macOS OCR smoke validation remain separate CU-J.2 acceptance gates.
+
 ## 2026-12-10 — VG-02.C Universal Benchmark Framework (LOCAL VALIDATION PENDING)
 
 **Source commit:** `aeabc0bf66a66458652fa7ac829c94c0ba1b5ef2`.
