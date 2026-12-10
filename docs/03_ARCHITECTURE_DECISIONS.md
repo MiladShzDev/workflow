@@ -1,3 +1,11 @@
+## ADR-124 amendment — VG-02.8 managed multi-format video output (2026-12-10)
+
+The output contract is explicit: MP4/H.264 8-bit (default), MP4/H.265 Main10 10-bit, or AVI/MJPEG 8-bit. A common Backend transcoder converts adapter-native bytes before transient asset registration. The selected container/codec pair is validated, and the final file is checked for container, dimensions, frame count, FPS, codec profile and pixel format. Conversion is shell-free, version/digest-pinned, bounded, cancellable and fail-closed. Flutter exposes the matching controls and accepts MP4/AVI assets. See docs/architecture/ADR-124-video-generation-runtime-chat.md and docs/protocols/VIDEO_OUTPUT_INSPECTION_CONTRACT.md.
+
+The macOS arm64 FFmpeg binary is pinned to imageio-ffmpeg 0.8.1 / FFmpeg 9.0 and verified by SHA-256 at runtime. Its upstream binary source does not publish an upstream checksum/signature, and the exact GPL/LGPL build configuration/source offer still needs review. Local validation and release/legal acceptance remain pending.
+
+---
+
 ## ADR-144 amendment — Scheduler-integrated stage planning (2026-12-09)
 
 **Decision:** After queue admission and a second fresh host-memory sample immediately before planning, VideoGenerationScheduler MUST create the canonical stage plan for the selected video request and pass it to the adapter-owned operation. The current stable-diffusion.cpp CPU Runtime is explicitly assigned by module: text encoder `te`, diffusion model `diffusion`, VAE `vae`; model parameters use an explicit CPU `--params-backend` assignment. Host video encoding remains CPU-only. The install/startup probe MUST verify `--backend` and `--params-backend` on the exact managed CLI before activation.
