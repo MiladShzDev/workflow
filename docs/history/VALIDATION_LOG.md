@@ -6,7 +6,7 @@ Developer-local rerun from `desktop/`:
 - `flutter analyze`: **182 issues**, comprising 180 info-level findings and 2 warnings (`invalid_use_of_visible_for_testing_member` on production calls to `ProviderResponseImages.embed`). Analyzer is not clean. The production method was annotated `@visibleForTesting` despite legitimate production use; removed that incorrect annotation. Also removed the redundant `dart:typed_data` import from the Operation service test.
 - `dart format --output=none --set-exit-if-changed test/computer_use_operation_service_test.dart` reported the file as changed. Because `--output=none` does not write formatted content, formatting remains pending; do not treat this as a format PASS.
 
-Source commits: 4a8f3d9 (production annotation correction), 66607a953552d4f81313f27e342956d54af05537 (test import cleanup). Local rerun of focused/full tests, formatter and analyzer is required after pulling these commits. The remaining info lints are recorded, not silently suppressed. CU-J.2 remains partial pending Desktop rerun and macOS OCR runtime/integration acceptance.
+Source commits: 13d83614a957240e3aad32c005fc91460b7f8fb6 (production annotation correction), 66607a953552d4f81313f27e342956d54af05537 (test import cleanup). Local rerun of focused/full tests, formatter and analyzer is required after pulling these commits. The remaining info lints are recorded, not silently suppressed. CU-J.2 remains partial pending Desktop rerun and macOS OCR runtime/integration acceptance.
 
 ## 2026-12-10 — CU-J.2 Desktop local OCR consent payload regression (SOURCE CORRECTED; LOCAL RERUN PENDING)
 
