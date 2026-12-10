@@ -227,6 +227,10 @@ class ComputerUseOperationService {
     final projectedLines = <String>[];
     for (final rawLine in lines) {
       if (rawLine is! Map ||
+          rawLine.length != 3 ||
+          !rawLine.containsKey('text') ||
+          !rawLine.containsKey('confidence') ||
+          !rawLine.containsKey('bounding_box') ||
           rawLine['text'] is! String ||
           (rawLine['text'] as String).length > 256 ||
           rawLine['confidence'] is! num ||
@@ -252,9 +256,13 @@ class ComputerUseOperationService {
       final width = box['width'] as num;
       final height = box['height'] as num;
       if (x < 0 ||
+          x > 1 ||
           y < 0 ||
+          y > 1 ||
           width <= 0 ||
+          width > 1 ||
           height <= 0 ||
+          height > 1 ||
           x + width > 1.000001 ||
           y + height > 1.000001) {
         throw const FormatException('Local OCR geometry is out of bounds.');
