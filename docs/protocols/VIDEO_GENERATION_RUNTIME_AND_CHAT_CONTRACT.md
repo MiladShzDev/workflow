@@ -1,3 +1,17 @@
+## 2026-12-10 — VG-02.6 frame inspection and generation diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The stable-diffusion.cpp AVI output path now performs bounded frame-level inspection before registering a Chat asset. The inspector requires one video stream on stream index 0, MJPEG/JPEG format metadata, consistent main/stream/bitmap dimensions and frame counts, a positive rational frame timebase, and a decodable JPEG payload for every frame. The current generated AVI contract is MJPEG; the pinned upstream CLI documentation describes AVI output as MJPG by default. `avih`/stream timing and the number of decoded frame chunks must agree with the effective request.
+
+Frame timestamps are derived from the AVI stream's rational `dwScale/dwRate` timebase. They are not independent per-frame presentation timestamps. The inspector reports decoded-frame count, timestamp start/end/interval, average luma and variance, blank-frame count, and near-uniform ratio. Gray/near-uniform output is a diagnostic warning only; it does not fail a generation or replace human review of temporal coherence and prompt adherence.
+
+The generation response and request-owned transient asset metadata now include a typed diagnostics object: effective numeric/profile settings without prompt text, CPU backend plan, actual-device selection status, total CLI elapsed time, output inspection, fallback reason and post-processing state. Actual device selection remains `unverified`. Per-stage timings and peak process memory are explicitly null with unavailable status because the current single-process serial CLI does not expose trustworthy values. No zero or estimated values are substituted. Raw CLI stdout/stderr content is not logged; only bounded diagnostic categories and aggregate output signals are logged.
+
+The transient asset manager validates that diagnostics are JSON-safe and bounded to 32 KiB. The diagnostics schema is additive to the existing typed generation response and does not change process topology, model routing, workspace authority or accelerator eligibility. Benchmark protocol: `docs/video-generation/VG-02.6_OUTPUT_QUALITY_AND_BENCHMARK.md`.
+
+Source/test validation, real Wan model-backed output review and M-series benchmarks remain pending. No runtime, visual-quality or hardware PASS is claimed.
+
+---
+
 ## 2026-12-09 — VG-02.5 resource-monitor completion race
 
 The scheduler's active-operation race is fail-safe: when an operation and either in-flight resource monitor are both observed complete in the same asyncio.wait(FIRST_COMPLETED) result, completed monitor tasks are awaited before an operation result is returned. A memory/thermal admission error therefore takes precedence over a near-simultaneous successful process result. A monitor that exits normally is treated as an unexpected lifecycle failure. Monitor tasks are always cancelled and reaped with the operation task in the common cleanup path.
