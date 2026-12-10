@@ -1,3 +1,11 @@
+## 2026-12-10 — VG-02.8 focused Backend validation accepted
+
+- Developer-reported local macOS validation: 66 focused Backend tests passed, including all three managed FFmpeg output profiles.
+- H.264 limited-range normalization now passes the strict High / yuv420p / 8-bit smoke verification.
+- Targeted Ruff passed; targeted compileall and repository-root diff-check completed without diagnostics.
+- Desktop Flutter validation, packaged-app verification, model-backed visual-quality acceptance and FFmpeg supply-chain/legal release gates remain open.
+- Detailed evidence: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-10 — VG-02.8 H.264 range-normalization follow-up (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The latest developer-local diagnostic showed H.264 High output but yuvj420p(pc, ...), caused by full-range MJPEG source propagation. The H.264 target now normalizes to limited-range TV and explicitly selects yuv420p; a focused argument-contract regression was added. The strict High / yuv420p / 8-bit output gate remains unchanged. Local focused tests, Ruff, compileall and diff-check are pending; no PASS is claimed.
