@@ -6,12 +6,17 @@ import hashlib
 import json
 import math
 import re
+import time
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Protocol
 
+from agent.inference.video_runtime_observability import (
+    VideoRuntimeEventObserver,
+    emit_video_runtime_event,
+)
 from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceError,
     RuntimeInferenceFailureCode,
@@ -161,8 +166,9 @@ class VideoGenerationDriver(Protocol):
 
 class VideoGenerationExecutionRegistry:
     """Explicit allowlist; model metadata cannot register or select a driver."""
-    def __init__(self) -> None:
+    def __init__(self, *, observer: VideoRuntimeEventObserver | None = None) -> None:
         self._drivers: dict[str, VideoGenerationDriver] = {}
+        self._observer = observer
 
     def register(self, driver: VideoGenerationDriver) -> None:
         runtime_id = getattr(driver, "runtime_id", None)
@@ -192,23 +198,73 @@ class VideoGenerationExecutionRegistry:
     async def execute(self, request: VideoExecutionRequest) -> VideoExecutionResult:
         """Dispatch once; timeout/cancellation never retries or silently reroutes."""
         driver = self.resolve(request)
+        started = time.monotonic()
+        context = {
+            "request_id": request.request_id,
+            "runtime_id": request.runtime_id,
+            "model_id": request.model.model_id,
+        }
+        emit_video_runtime_event(
+            self._observer, **context, event_name="driver_dispatched",
+            outcome="started",
+            attributes={
+                "timeout_seconds": request.timeout_seconds,
+                "artifact_count": len(request.artifacts),
+                "execution_mode": request.mode,
+            },
+        )
         try:
             result = await asyncio.wait_for(
                 driver.execute(request), timeout=request.timeout_seconds
             )
         except asyncio.CancelledError:
+            emit_video_runtime_event(
+                self._observer, **context, event_name="driver_cancelled",
+                outcome="cancelled", duration_ms=(time.monotonic() - started) * 1000,
+            )
             raise
         except TimeoutError as exc:
+            emit_video_runtime_event(
+                self._observer, **context, event_name="driver_failed",
+                outcome="failed",
+                reason_code=RuntimeInferenceFailureCode.DEADLINE_EXCEEDED.value,
+                duration_ms=(time.monotonic() - started) * 1000,
+            )
             raise RuntimeInferenceError(
                 RuntimeInferenceFailureCode.DEADLINE_EXCEEDED, retryable=False
             ) from exc
-        except RuntimeInferenceError:
+        except RuntimeInferenceError as exc:
+            emit_video_runtime_event(
+                self._observer, **context, event_name="driver_failed",
+                outcome="failed", reason_code=exc.code,
+                duration_ms=(time.monotonic() - started) * 1000,
+            )
             raise
         except Exception as exc:
+            emit_video_runtime_event(
+                self._observer, **context, event_name="driver_failed",
+                outcome="failed",
+                reason_code=RuntimeInferenceFailureCode.EXECUTION_FAILED.value,
+                duration_ms=(time.monotonic() - started) * 1000,
+            )
             raise RuntimeInferenceError(RuntimeInferenceFailureCode.EXECUTION_FAILED) from exc
         if (
             not isinstance(result, VideoExecutionResult)
             or result.runtime_id != request.runtime_id or result.model != request.model
         ):
+            emit_video_runtime_event(
+                self._observer, **context, event_name="driver_failed",
+                outcome="failed",
+                reason_code=RuntimeInferenceFailureCode.RESPONSE_INVALID.value,
+                duration_ms=(time.monotonic() - started) * 1000,
+            )
             raise RuntimeInferenceError(RuntimeInferenceFailureCode.RESPONSE_INVALID)
+        emit_video_runtime_event(
+            self._observer, **context, event_name="driver_completed",
+            outcome="succeeded", duration_ms=(time.monotonic() - started) * 1000,
+            attributes={
+                "output_bytes": len(result.data), "frame_count": result.frame_count,
+                "width": result.width, "height": result.height, "fps": float(result.fps),
+            },
+        )
         return result
