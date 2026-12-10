@@ -789,6 +789,11 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             patch.object(approval_api.approval_store, "get_operation", return_value=operation),
             patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
             patch.object(approval_api.container.request_manager, "get", return_value=request_state),
+            patch.object(
+                approval_api.container.provider_registry,
+                "get",
+                return_value=Mock(provider_type=ProviderType.LOCAL, enabled=True),
+            ),
             patch.object(approval_api.container.request_manager, "bind_computer_use_operation", return_value=True),
             patch.object(approval_api.approval_store, "decide_operation", return_value={
                 **operation,
@@ -904,6 +909,11 @@ class ComputerUseOperationApiTests(unittest.TestCase):
             patch.object(approval_api.approval_store, "get_operation", side_effect=[operation, operation, operation]),
             patch.object(approval_api.conversation_store, "find_request_conversation", return_value=self.conversation_id),
             patch.object(approval_api.container.request_manager, "get", return_value=request_state),
+            patch.object(
+                approval_api.container.provider_registry,
+                "get",
+                return_value=Mock(provider_type=ProviderType.LOCAL, enabled=True),
+            ),
             patch.object(approval_api.visual_evidence_store, "get_metadata", return_value=metadata),
             patch.object(approval_api.visual_evidence_store, "get", return_value=b"png-bytes") as get_image,
             patch.object(approval_api.LocalOCRService, "recognize", return_value=result) as recognize,
