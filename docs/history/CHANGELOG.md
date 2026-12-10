@@ -6684,3 +6684,10 @@ Added the Backend's typed, engine-neutral video execution contract and focused r
 - Local Backend validation and non-sensitive macOS OCR runtime smoke test remain pending; no PASS is claimed.
 
 **CU-J.2 follow-up:** moved the atomic claim ahead of evidence-byte retrieval so duplicate calls do not copy image bytes or start a helper; added an eight-way concurrent claim regression proving only one caller can acquire the attempt. Commits: `65b314a4e9537ce9265c37cfef12e4f55a7beaee`, `03d52ba4ad63d38cd2082d31eae43a8d0b6c4136`, `cf963cbc8ea47ef0644247ec47db6f4680836503`. Local validation remains pending.
+
+
+## 2026-12-10 — CU-J.2 Desktop OCR response contract validation
+
+- Desktop now validates the full local OCR projection before using it: schema/trust/status, truncation consistency, exact line/text join, 32 KiB total text, 256-line/256-character limits, confidence range and normalized geometry.
+- Added Flutter regressions for oversized text and out-of-bounds OCR geometry.
+- Local formatter, focused Flutter test, analyzer and full-suite rerun are pending; no PASS is claimed.
