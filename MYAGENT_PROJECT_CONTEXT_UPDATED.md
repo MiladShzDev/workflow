@@ -6495,4 +6495,4 @@ The first developer-local Backend run installed the pinned imageio-ffmpeg 0.8.1 
 
 ## 2026-12-10 — VG-02 Desktop video progress semantics test failure
 
-The developer-local conversation timeline widget test failed because its semantics-label finder was run without enabling the semantics owner. Production already exposes a `Semantics` label for the video progress frame; adding `tester.ensureSemantics()` in the test is the likely test-only correction, pending rerun. The formatter check reported six files needing formatting and is not clean. No PASS is claimed. The full changelog history was restored after an accidental truncation.
+The developer-local conversation timeline widget test failed because its semantics-label finder was run without enabling the semantics owner. The test-only correction now calls `tester.ensureSemantics()` and disposes the handle at teardown; committed as `e9bce27eeda97ef07cbd8c2a9f41cc8c97764b48`. Focused rerun remains pending. The formatter check reported six files needing formatting and is not clean. No PASS is claimed. The full changelog history was restored after an accidental truncation.
