@@ -1174,17 +1174,6 @@ async def infer_with_local_ocr(operation_id: str, payload: OperationLocalOCRRequ
     )
     if metadata is None or metadata.get("application_id") != targets[0]:
         return {"success": False, "status": "visual_evidence_not_available"}
-    image = visual_evidence_store.get(
-        payload.evidence_ref,
-        operation_id=operation_id,
-        approval_id=payload.approval_id,
-        request_id=payload.request_id,
-        conversation_id=payload.conversation_id,
-        operation_digest=payload.digest,
-    )
-    if image is None:
-        return {"success": False, "status": "visual_evidence_not_available"}
-
     latest_operation = await run_in_threadpool(approval_store.get_operation, operation_id)
     latest_request = container.request_manager.get(payload.request_id)
     if (
@@ -1219,6 +1208,17 @@ async def infer_with_local_ocr(operation_id: str, payload: OperationLocalOCRRequ
         application_id=targets[0],
     ):
         return {"success": False, "status": "local_ocr_attempt_already_consumed"}
+
+    image = visual_evidence_store.get(
+        payload.evidence_ref,
+        operation_id=operation_id,
+        approval_id=payload.approval_id,
+        request_id=payload.request_id,
+        conversation_id=payload.conversation_id,
+        operation_digest=payload.digest,
+    )
+    if image is None:
+        return {"success": False, "status": "visual_evidence_not_available"}
 
     consent = {
         "granted": True,
