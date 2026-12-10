@@ -170,7 +170,7 @@ class StableDiffusionCppVideoAdapter:
 
     def _read_video(
         self, output: Path, request: dict[str, Any]
-    ) -> tuple[bytes, dict[str, int]]:
+    ) -> tuple[bytes, dict[str, int | float | str | bool]]:
         invalid = RuntimeInferenceFailureCode.RESPONSE_INVALID
         try:
             info = output.lstat()
@@ -324,6 +324,7 @@ class StableDiffusionCppVideoAdapter:
         timeout_seconds: int = MAX_TIMEOUT_SECONDS,
         process_priority: str = "normal",
         cpu_threads: int = 1,
+        resource_profile: str = "balanced",
         stage_plan: tuple[VideoStagePlan, ...],
     ) -> dict[str, Any]:
         """Generate one AVI video; the caller owns asset storage."""
@@ -335,6 +336,7 @@ class StableDiffusionCppVideoAdapter:
             or type(timeout_seconds) is not int
             or not 1 <= timeout_seconds <= self.MAX_TIMEOUT_SECONDS
             or process_priority not in {"normal", "low"}
+            or resource_profile not in {"balanced", "performance", "quiet"}
             or type(cpu_threads) is not int
             or not 1 <= cpu_threads <= 4096
         ):
@@ -368,8 +370,6 @@ class StableDiffusionCppVideoAdapter:
             backend_assignment,
             params_assignment,
         )
-        await self._log_available_devices(executable)
-
         async with self._lock:
             with tempfile.TemporaryDirectory(prefix="myagent-sdcpp-video-") as temp:
                 output = Path(temp) / "generated.avi"
@@ -440,21 +440,98 @@ class StableDiffusionCppVideoAdapter:
                     raise
                 stdout_data, stderr_data = await asyncio.gather(*stream_tasks)
                 elapsed = time.monotonic() - started_at
-                diagnostic = (stderr_data + b"\n" + stdout_data).decode("utf-8", errors="replace")
-                relevant = [
-                    line.strip()[:500] for line in diagnostic.splitlines()
-                    if any(token in line.casefold() for token in (
-                        "backend", "device", "auto-fit", "offload", "vae", "diffusion",
-                        "error", "warning", "step", "alloc", "memory",
-                    ))
-                ][:60]
+                diagnostic_text = (stderr_data + b"\n" + stdout_data).decode(
+                    "utf-8", errors="replace"
+                )
+                diagnostic_categories = tuple(
+                    category for category, tokens in {
+                        "backend": ("backend",),
+                        "device": ("device",),
+                        "memory": ("memory", "alloc"),
+                        "offload": ("offload", "auto-fit"),
+                        "warning": ("warning",),
+                        "error": ("error",),
+                        "progress": ("step",),
+                    }.items()
+                    if any(token in diagnostic_text.casefold() for token in tokens)
+                )
                 logger.info(
-                    "Wan video CLI finished in %.1fs (exit=%s); runtime diagnostics: %s",
-                    elapsed, process.returncode, " | ".join(relevant)[:12_000] or "no backend detail",
+                    "Wan video CLI completed elapsed_seconds=%.3f exit_code=%s "
+                    "diagnostic_categories=%s",
+                    elapsed,
+                    process.returncode,
+                    ",".join(diagnostic_categories) or "none",
                 )
                 if process.returncode != 0:
                     raise _fail(RuntimeInferenceFailureCode.EXECUTION_FAILED)
                 video, actual = self._read_video(output, request)
+                stage_timings = {
+                    stage.value: None for stage in (
+                        VideoPipelineStage.MODEL_LOAD,
+                        VideoPipelineStage.TEXT_ENCODING,
+                        VideoPipelineStage.LATENT_INITIALIZATION,
+                        VideoPipelineStage.DENOISING,
+                        VideoPipelineStage.FRAME_DECODE,
+                        VideoPipelineStage.VIDEO_ENCODING,
+                    )
+                }
+                warnings = [
+                    "DEVICE_SELECTION_UNVERIFIED",
+                    "STAGE_TIMINGS_UNAVAILABLE_MONOLITHIC_CLI",
+                    "PEAK_MEMORY_UNAVAILABLE",
+                ]
+                if actual["visual_content_signal"] != "varied":
+                    warnings.append("OUTPUT_NEAR_UNIFORM_VISUAL_SIGNAL")
+                diagnostics = {
+                    "schema_version": 1,
+                    "effective_settings": {
+                        "width": request["width"],
+                        "height": request["height"],
+                        "frame_count": request["num_frames"],
+                        "fps": request["fps"],
+                        "steps": request["steps"],
+                        "cfg_scale": float(request["cfg_scale"]),
+                        "seed": request["seed"],
+                        "resource_profile": resource_profile,
+                        "process_priority": process_priority,
+                        "cpu_threads": cpu_threads,
+                        "negative_prompt_source": (
+                            "adapter_default" if not request["negative_prompt"] else "user"
+                        ),
+                    },
+                    "selected_backend": "cpu",
+                    "device_selection_status": "unverified",
+                    "selected_device": None,
+                    "generation_elapsed_seconds": round(elapsed, 6),
+                    "stage_timing_status": "unavailable_monolithic_cli",
+                    "stage_timings_seconds": stage_timings,
+                    "peak_memory_bytes": None,
+                    "peak_memory_status": "unavailable",
+                    "fallback_reason": None,
+                    "post_processing": "none",
+                    "output_inspection": {
+                        "codec": actual["codec"],
+                        "decoded_frame_count": actual["decoded_frame_count"],
+                        "timestamp_start_seconds": actual["timestamp_start_seconds"],
+                        "timestamp_end_seconds": actual["timestamp_end_seconds"],
+                        "timestamp_interval_seconds": actual["timestamp_interval_seconds"],
+                        "timestamp_monotonic": actual["timestamp_monotonic"],
+                        "mean_luma": actual["mean_luma"],
+                        "mean_luma_variance": actual["mean_luma_variance"],
+                        "near_uniform_frame_count": actual["near_uniform_frame_count"],
+                        "near_uniform_ratio": actual["near_uniform_ratio"],
+                        "blank_frame_count": actual["blank_frame_count"],
+                        "visual_content_signal": actual["visual_content_signal"],
+                    },
+                    "warnings": warnings,
+                }
+                logger.info(
+                    "Wan video output inspected frames=%s visual_signal=%s "
+                    "near_uniform_ratio=%.3f",
+                    actual["decoded_frame_count"],
+                    actual["visual_content_signal"],
+                    actual["near_uniform_ratio"],
+                )
                 return {
                     "media_type": "video/x-msvideo",
                     "extension": ".avi",
@@ -465,5 +542,6 @@ class StableDiffusionCppVideoAdapter:
                     ),
                     "fps": actual["fps_numerator"] // actual["fps_denominator"],
                     "frame_count": actual["frame_count"],
+                    "diagnostics": diagnostics,
                     "bytes": video,
                 }
