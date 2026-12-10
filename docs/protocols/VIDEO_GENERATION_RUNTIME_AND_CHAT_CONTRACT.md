@@ -66,7 +66,7 @@ Current stage mapping:
 
 The current registered Runtime qualifies CPU only. The adapter emits explicit module assignments via `--backend diffusion=cpu,te=cpu,vae=cpu` and explicit parameter residency via `--params-backend diffusion=cpu,te=cpu,vae=cpu`. The install/startup probe requires both flags on the exact managed CLI. The explicit parameter assignment disables CLI auto-fit, so `--auto-fit` is intentionally omitted.
 
-Per-stage working-set estimates are not yet calibrated. A missing estimate can select CPU only because the scheduler has already enforced its profile host-memory reserve and continues in-flight memory/thermal monitoring. An accelerator requires an explicit qualified capability and a non-null stage working-set estimate; unknown or unqualified Metal/ANE never becomes eligible. This is module-level placement within one monolithic CLI process, not independently schedulable stage processes.
+Per-stage working-set estimates are not yet calibrated. A missing estimate can select CPU; the scheduler no longer enforces a host-memory reserve (planner reserve is 0) and monitors thermal state only. An accelerator requires an explicit qualified capability and a non-null stage working-set estimate; unknown or unqualified Metal/ANE never becomes eligible. This is module-level placement within one monolithic CLI process, not independently schedulable stage processes.
 
 Metal remains unqualified and disabled; ANE remains unimplemented. Local Ruff, focused unittests, compileall and diff-check are pending.
 
@@ -76,21 +76,21 @@ Metal remains unqualified and disabled; ANE remains unimplemented. Local Ruff, f
 
 POST /api/v1/video-generation/generate accepts an optional strict resource_profile value: balanced (default), performance, or quiet. The capability response publishes the effective policy bounds. The selected profile is retained in the typed effective generation profile and request-owned video asset metadata.
 
-A single VideoGenerationScheduler instance is owned by FastAPI application state. It admits one active generation, bounds queued requests, rejects duplicate request IDs while queued or active, enforces a profile-specific queue wait, and rechecks available physical RAM after acquiring the execution slot. Memory admission requires the larger of the profile's absolute reserve and percentage of total physical RAM. Unavailable or invalid memory telemetry fails closed. Queue-full and queue-timeout conditions return 429; duplicate active/queued requests return 409; resource/thermal admission failures return 503.
+A single VideoGenerationScheduler instance is owned by FastAPI application state. It admits one active generation, bounds queued requests, rejects duplicate request IDs while queued or active, enforces a profile-specific queue wait, and checks thermal state after acquiring the execution slot. **No RAM limit is enforced** (removed 2026-12-10): generation is never refused or cancelled for low physical memory, and unavailable or invalid memory telemetry does not block it. Queue-full and queue-timeout conditions return 429; duplicate active/queued requests return 409; resource/thermal admission failures return 503.
 
-| Profile | Minimum free RAM | Total-RAM reserve | Max waiters | Queue wait | Generation deadline | Process priority |
-|---|---:|---:|---:|---:|---:|---|
-| Balanced | 2 GiB | 25% | 2 | 60 s | 4 h | normal |
-| Performance | 1 GiB | 10% | 1 | 30 s | 6 h | normal |
-| Quiet | 3 GiB | 40% | 1 | 90 s | 3 h | low (nice -n 10) |
+| Profile | Max waiters | Queue wait | Generation deadline | Process priority |
+|---|---:|---:|---:|---|
+| Balanced | 2 | 60 s | 4 h | normal |
+| Performance | 1 | 30 s | 6 h | normal |
+| Quiet | 1 | 90 s | 3 h | low (nice -n 10) |
 
-The currently admitted stable-diffusion.cpp adapter is CPU-only and serializes its own process. All profiles therefore retain a maximum concurrency of one; Performance does not enable GPU/Metal, increase process priority or promise faster inference. Quiet lowers the child CLI process priority to reduce CPU scheduling contention. These are admission and scheduling policies, not model-specific RAM-fit guarantees.
+The currently admitted stable-diffusion.cpp adapter is CPU-only and serializes its own process. All profiles therefore retain a maximum concurrency of one; Performance does not enable GPU/Metal, increase process priority or promise faster inference. Quiet lowers the child CLI process priority to reduce CPU scheduling contention. These are admission and scheduling policies; they impose no RAM requirement and give no model-specific RAM-fit guarantee, so a model that exceeds physical memory may be terminated by the operating system.
 
 On macOS, thermal pressure is considered constrained only when the fixed /usr/bin/pmset -g therm probe explicitly reports a CPU or scheduler limit below 100. A constrained signal is rechecked after three seconds; a sustained signal defers the new request. Missing, unsupported or malformed thermal telemetry is unknown, not normal, and is logged without fabricating a safe thermal state. No API is claimed to directly control fans, clocks or thermal state.
 
 Request cancellation and client disconnect cancel and await the scheduler-owned operation. The adapter terminates its owned process group, drains child output and exits its temporary-directory scope before releasing the slot. The queue is in-process only and is not durable across Backend restarts.
 
-During an active CLI run, the scheduler samples physical-memory headroom every five seconds. It cancels the request only after two consecutive valid samples fall below the same profile reserve used for admission. A recovered, malformed, or unavailable sample resets the consecutive-pressure counter, so pressure observations separated by a telemetry gap cannot be combined. Failed or malformed in-flight telemetry is logged and does not by itself cancel an active generation. The defaults are published in each resource-profile capability entry as `inflight_memory_recheck_interval_seconds` and `inflight_memory_pressure_samples`.
+During an active CLI run, the scheduler monitors thermal state only; there is no in-flight memory monitor and the former `inflight_memory_*`, `minimum_free_bytes` and `reserve_ratio` capability fields were removed.
 
 **CPU thread budget:** the scheduler reads physical cores through the bounded fixed macOS `sysctl -n hw.physicalcpu` probe and passes `max(1, physical_cores - reserved_cores)` to the managed CLI as `--threads N`. `MYAGENT_VIDEO_RESERVED_CPU_CORES` configures the reserve (default `1`, integer range `0..64`); changing it requires a Backend restart. If topology telemetry is unavailable or malformed, the generation is limited to one thread. This is a soft inference-thread limit, not CPU affinity, pinning or a hard guarantee that reserved cores remain idle. The bounded Runtime `--help` probe now requires `--threads` before activation.
 

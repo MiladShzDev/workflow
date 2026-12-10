@@ -379,16 +379,8 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         profiles = response.json()["resource_profiles"]
         self.assertEqual(set(profiles), {"balanced", "performance", "quiet"})
         self.assertEqual(profiles["balanced"]["max_concurrent_generations"], 1)
-        self.assertEqual(profiles["balanced"]["inflight_memory_recheck_interval_seconds"], 5.0)
-        self.assertEqual(profiles["balanced"]["inflight_memory_pressure_samples"], 2)
-        self.assertLess(
-            profiles["performance"]["reserve_ratio"],
-            profiles["balanced"]["reserve_ratio"],
-        )
-        self.assertGreater(
-            profiles["quiet"]["reserve_ratio"],
-            profiles["balanced"]["reserve_ratio"],
-        )
+        self.assertNotIn("reserve_ratio", profiles["balanced"])
+        self.assertNotIn("minimum_free_bytes", profiles["balanced"])
 
     def test_generation_rejects_invalid_resource_profile(self):
         response = self.client.post("/api/v1/video-generation/generate", json={
