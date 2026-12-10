@@ -828,6 +828,19 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
             "success": False,
             "status": "local_model_visual_processing_unavailable_for_provider",
         }
+    if payload.visual_local_ocr_consent:
+        definition = container.provider_registry.get(existing.get("provider_id", ""))
+        if (
+            definition is None
+            or definition.provider_type is not ProviderType.LOCAL
+            or not definition.enabled
+            or request_state.get("provider") != existing.get("provider_id")
+            or request_state.get("computer_use_model_id") != existing.get("model_id")
+        ):
+            return {
+                "success": False,
+                "status": "local_ocr_unavailable_for_provider",
+            }
     api_destination_digest = None
     if payload.visual_api_processing_consent:
         definition = container.provider_registry.get(existing.get("provider_id", ""))
@@ -1091,11 +1104,13 @@ async def infer_with_local_ocr(operation_id: str, payload: OperationLocalOCRRequ
         or capture_consent.get("source") != "authenticated_desktop_decision"
         or capture_consent.get("approved_proposal_digest") != operation.get("decision_request_digest")
         or capture_consent.get("capture_mode") != "one_shot"
+        or type(capture_consent.get("max_frames")) is not int
         or capture_consent.get("max_frames") != 1
         or not isinstance(targets, list)
         or len(targets) != 1
         or capture_consent.get("target_application_id") != targets[0]
         or not isinstance(ocr_consent, dict)
+        or type(ocr_consent.get("schema_version")) is not int
         or ocr_consent.get("schema_version") != 1
         or ocr_consent.get("granted") is not True
         or ocr_consent.get("source") != "authenticated_desktop_decision"
@@ -1108,6 +1123,14 @@ async def infer_with_local_ocr(operation_id: str, payload: OperationLocalOCRRequ
         or ocr_consent.get("destination") != "local_ocr"
     ):
         return {"success": False, "status": "local_ocr_consent_or_operation_mismatch"}
+
+    provider = container.provider_registry.get(operation.get("provider_id", ""))
+    if (
+        provider is None
+        or provider.provider_type is not ProviderType.LOCAL
+        or not provider.enabled
+    ):
+        return {"success": False, "status": "local_ocr_provider_unavailable"}
 
     request_state = container.request_manager.get(payload.request_id)
     if (
