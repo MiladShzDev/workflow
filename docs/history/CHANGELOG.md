@@ -1,3 +1,7 @@
+### VG-02.B follow-up instrumentation/test refinement
+
+Execution-registry driver-resolution failures now emit the same stable failure event before dispatch; the focused execution-contract test asserts the dispatch/completion event sequence. Test imports were normalized. Follow-up commits: `0184f1e8ac3c04f5aa86064b4b69ce2982cacd54`, `5a092d44940c56bb19156d89d44d2796e2727d1f`, `7abb367d47085e5bc0db1d210af6a0c432e56a9f`. Developer-local Ruff, focused unittests, compileall and root diff-check remain pending.
+
 ## 2026-12-10 — VG-02.B unified Runtime observability source slice
 
 - Added an immutable engine-neutral video Runtime event envelope with request/runtime/model correlation, stable lifecycle names, UTC timestamps, optional measured duration and allowlisted scalar attributes.
