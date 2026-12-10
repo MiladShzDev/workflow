@@ -8,6 +8,17 @@ Developer-local rerun from `desktop/`:
 
 Source commits: 13d83614a957240e3aad32c005fc91460b7f8fb6 (production annotation correction), 66607a953552d4f81313f27e342956d54af05537 (test import cleanup). Local rerun of focused/full tests, formatter and analyzer is required after pulling these commits. The remaining info lints are recorded, not silently suppressed. CU-J.2 remains partial pending Desktop rerun and macOS OCR runtime/integration acceptance.
 
+
+### Second developer-local validation report and follow-up correction
+
+Developer-provided rerun after the prior fixture/import corrections:
+- Ruff: **FAIL**, the same two `I001` findings remained because blank lines still separated first-party import modules. The imports have now been made contiguous.
+- Focused unittest suite: **FAIL**, 62 tests run; 1 error remained in `test_returns_mp4_metadata_parsed_from_output`. Inspection found that `tests/test_diffusers_video_runtime_adapter.py` still encoded FullBox zero bytes as escaped text (`b"\\\\x00"`) rather than binary zero bytes. This fixture has now been corrected; no production parser behavior was changed.
+- Targeted compileall: completed without diagnostics.
+- Repository-root `git diff --check`: completed without diagnostics.
+
+Follow-up correction commits: `fcd5678b7f5944ae5159e99ab3d9086c0ee5db73`, `95752adc18015e86ad7ad251c0ad55aebe81b8f0`, `107f220893e93f4c9f0b93d9fa94bbf78f7fd70d`. The supplied validation predates these commits. Rerun Ruff and the focused unittest suite, plus compileall and diff-check, before acceptance. No PASS is claimed.
+
 ## 2026-12-10 — CU-J.2 Desktop local OCR consent payload regression (SOURCE CORRECTED; LOCAL RERUN PENDING)
 
 Developer-local `flutter test` output reported one failing test: `sends separate explicit Visual Capture consent with Operation decision` expected the three pre-existing visual-consent fields but omitted the newly added default-off `visual_local_ocr_consent: false` field. The service correctly emits this independent consent field on every Operation decision. Updated the regression expectation to assert the explicit `false` value; production behavior and consent defaults are unchanged.
