@@ -1,5 +1,4 @@
 import 'dart:convert';
-import 'dart:typed_data';
 
 import 'package:desktop/services/computer_use_operation_service.dart';
 import 'package:desktop/services/macos_visual_capture_service.dart';
