@@ -122,8 +122,11 @@ def _normalize_result(raw: Any) -> LocalOCRResult:
         or set(raw) != {"schema_version", "status", "lines", "truncated"}
         or type(raw.get("schema_version")) is not int
         or raw["schema_version"] != 1
+        or not isinstance(raw.get("status"), str)
         or raw.get("status") not in {"complete", "truncated"}
         or type(raw.get("truncated")) is not bool
+        or (raw.get("status") == "truncated" and raw.get("truncated") is not True)
+        or (raw.get("status") == "complete" and raw.get("truncated") is not False)
         or not isinstance(raw.get("lines"), list)
         or len(raw["lines"]) > _MAX_LINES
     ):
@@ -260,12 +263,12 @@ class LocalOCRService:
                     raise LocalOCRError("local_ocr_cancelled")
                 if managed.timed_out:
                     raise LocalOCRError("local_ocr_timed_out")
-                if not managed.success:
+                if not managed.success or managed.output_truncated:
                     raise LocalOCRError("local_ocr_runtime_failed")
                 output = managed.stdout.encode("utf-8")
         except LocalOCRError:
             raise
-        except (OSError, RuntimeError, ValueError) as exc:
+        except (OSError, RuntimeError, ValueError, UnicodeEncodeError) as exc:
             raise LocalOCRError("local_ocr_runtime_failed") from exc
 
         if not output or len(output) > _MAX_OUTPUT_BYTES:
