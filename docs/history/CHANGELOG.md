@@ -6,16 +6,6 @@ The framework runs fixed repetitions sequentially through a caller-supplied trus
 
 **Validation:** developer-local Ruff, focused unittest, compileall and root diff-check are pending. No PASS is claimed.
 
-## 2026-12-10 — VG-02.C Universal Benchmark Framework (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
-
-Added a model/runtime-agnostic sequential benchmark runner and bounded in-memory evidence ledger. Immutable scenarios fingerprint prompt text without retaining it; host and Runtime/model/artifact subject identities are separated; every repetition uses a fresh request ID and runs through a caller-supplied trusted executor without retries or fallback. Typed metrics enforce name/unit/source contracts and distinguish unavailable from zero. Summaries provide min/median/max; comparisons require the exact same host, app commit and scenario fingerprint. The framework records only stable failure codes, never exception text, paths or media bytes. It does not migrate the current Wan Chat path, persist results, infer hardware/device execution or claim real model quality. See `docs/protocols/VIDEO_BENCHMARK_FRAMEWORK_CONTRACT.md` and `docs/roadmap/VG-02C_UNIVERSAL_BENCHMARK_FRAMEWORK.md`.
-
-## 2026-12-10 — VG-02.B observability lint correction
-
-- Replaced `timezone.utc` with `datetime.UTC` per UP017.
-- Kept the best-effort observer exception boundary and documented a targeted BLE001 suppression: arbitrary optional telemetry sink failures must never affect inference outcomes.
-- Source commit: `66fe653cf767f0fda51b19f9e334f55258e8542b`. Post-fix local validation is pending.
-
 ### VG-02.B follow-up instrumentation/test refinement
 
 Execution-registry driver-resolution failures now emit the same stable failure event before dispatch; the focused execution-contract test asserts the dispatch/completion event sequence. Test imports were normalized. Follow-up commits: `0184f1e8ac3c04f5aa86064b4b69ce2982cacd54`, `5a092d44940c56bb19156d89d44d2796e2727d1f`, `7abb367d47085e5bc0db1d210af6a0c432e56a9f`. Developer-local Ruff, focused unittests, compileall and root diff-check remain pending.
