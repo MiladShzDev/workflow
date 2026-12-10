@@ -229,6 +229,7 @@ class VisualEvidenceStore:
                 "application_id": application_id,
                 "window_id": window_id,
                 "window_frame": normalized_frame,
+                "local_ocr_attempted": False,
                 "width": width,
                 "height": height,
                 "sha256": digest,
