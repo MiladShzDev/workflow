@@ -16,7 +16,7 @@ Provide one application-owned inspection boundary for video outputs produced by 
 - [x] Extend transient video asset validation to recognize AVI and MP4 media signatures while retaining exact Request/Conversation ownership, byte limits, TTL and quotas.
 - [x] Make the API inspection response schema capable of representing decoded-frame and metadata-only inspection results.
 - [x] Add MP4 parser, Diffusers adapter, API schema and transient-asset regression tests.
-- [x] Correct MP4 binary test fixtures and Ruff import ordering based on the developer's first local validation report; rerun remains pending.
+- [x] Correct MP4 binary test fixtures and Ruff import ordering based on the developer's first local validation report.
 - [x] Correct the remaining Diffusers MP4 binary fixture and make first-party import blocks contiguous following the second local validation report.
 - [x] Complete developer-local focused validation after pulling the corrections: Ruff passed, all 62 focused unittests passed, compileall completed without diagnostics, and repository-root diff-check completed without diagnostics.
 
