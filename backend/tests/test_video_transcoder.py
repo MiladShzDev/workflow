@@ -1,18 +1,55 @@
 """Focused contract tests for the pinned FFmpeg output conversion policy."""
 import platform
-import tempfile
+import struct
 import unittest
-from importlib.resources import as_file
-from pathlib import Path
+from io import BytesIO
+
+from PIL import Image
 
 from agent.inference.video_transcoder import (
     VideoTranscodeError,
-    _managed_ffmpeg_resource,
-    _run,
     _target_args,
     _verify_probe_line,
     transcode_video_output,
 )
+
+
+def _avi(width=64, height=64, fps=8, frames=8):
+    def chunk(tag, payload):
+        padding = b"\\x00" if len(payload) & 1 else b""
+        return tag + struct.pack("<I", len(payload)) + payload + padding
+
+    def list_chunk(kind, *children):
+        return chunk(b"LIST", kind + b"".join(children))
+
+    main_header = struct.pack(
+        "<14I", 1_000_000 // fps, 0, 0, 0, frames, 0, 1, 0,
+        width, height, 0, 0, 0, 0,
+    )
+    stream_header = struct.pack(
+        "<4s4sIHH8I4h", b"vids", b"MJPG", 0, 0, 0,
+        0, 1, fps, 0, frames, 0, 0, 0, 0, 0, width, height,
+    )
+    bitmap_header = struct.pack(
+        "<IiiHH4sIiiII", 40, width, height, 1, 24, b"MJPG", 0, 0, 0, 0, 0,
+    )
+    headers = list_chunk(
+        b"hdrl",
+        chunk(b"avih", main_header),
+        list_chunk(
+            b"strl",
+            chunk(b"strh", stream_header),
+            chunk(b"strf", bitmap_header),
+        ),
+    )
+    frame_buffer = BytesIO()
+    Image.new("RGB", (width, height), (128, 128, 128)).save(
+        frame_buffer, format="JPEG", quality=75,
+    )
+    jpeg_frame = frame_buffer.getvalue()
+    frame_chunks = tuple(chunk(b"00dc", jpeg_frame) for _ in range(frames))
+    body = b"AVI " + headers + list_chunk(b"movi", *frame_chunks)
+    return b"RIFF" + struct.pack("<I", len(body)) + body
 
 
 class VideoTranscoderContractTests(unittest.TestCase):
@@ -79,42 +116,28 @@ class VideoTranscoderRuntimeSmokeTests(unittest.IsolatedAsyncioTestCase):
         "The pinned FFmpeg binary is qualified only for macOS arm64.",
     )
     async def test_managed_ffmpeg_produces_all_three_verified_output_profiles(self):
-        with as_file(_managed_ffmpeg_resource()) as executable:
-            with tempfile.TemporaryDirectory(prefix="myagent-ffmpeg-smoke-") as directory:
-                source_path = Path(directory) / "source.avi"
-                code, _, _ = await _run(
-                    Path(executable),
-                    (
-                        "-hide_banner", "-nostdin", "-loglevel", "error",
-                        "-f", "lavfi", "-i", "color=c=black:s=64x64:r=8:d=1",
-                        "-frames:v", "8", "-c:v", "mjpeg", "-pix_fmt", "yuvj420p",
-                        "-f", "avi", str(source_path),
-                    ),
-                    timeout=30,
+        source_bytes = _avi()
+        for container, codec, depth in (
+            ("mp4", "h264", 8),
+            ("mp4", "h265_main10", 10),
+            ("avi", "mjpeg", 8),
+        ):
+            with self.subTest(container=container, codec=codec):
+                result = await transcode_video_output(
+                    source_bytes,
+                    source_media_type="video/x-msvideo",
+                    output_container=container,
+                    output_codec=codec,
+                    expected_width=64,
+                    expected_height=64,
+                    expected_frame_count=8,
+                    expected_fps=8,
+                    cpu_threads=2,
                 )
-                self.assertEqual(code, 0)
-                source_bytes = source_path.read_bytes()
-                for container, codec, depth in (
-                    ("mp4", "h264", 8),
-                    ("mp4", "h265_main10", 10),
-                    ("avi", "mjpeg", 8),
-                ):
-                    with self.subTest(container=container, codec=codec):
-                        result = await transcode_video_output(
-                            source_bytes,
-                            source_media_type="video/x-msvideo",
-                            output_container=container,
-                            output_codec=codec,
-                            expected_width=64,
-                            expected_height=64,
-                            expected_frame_count=8,
-                            expected_fps=8,
-                            cpu_threads=2,
-                        )
-                        self.assertEqual(result["inspection"]["bit_depth"], depth)
-                        self.assertEqual(result["inspection"]["frame_count"], 8)
-                        self.assertEqual(result["inspection"]["width"], 64)
-                        self.assertEqual(result["inspection"]["height"], 64)
+                self.assertEqual(result["inspection"]["bit_depth"], depth)
+                self.assertEqual(result["inspection"]["frame_count"], 8)
+                self.assertEqual(result["inspection"]["width"], 64)
+                self.assertEqual(result["inspection"]["height"], 64)
 
 
 if __name__ == "__main__":
