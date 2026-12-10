@@ -7,14 +7,13 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import Mock, patch
 
-from agent.process_manager import ProcessManager
-
 from agent.computer_use.local_ocr import (
     LocalOCRError,
     LocalOCRService,
     _normalize_result,
     validate_local_ocr_consent,
 )
+from agent.process_manager import ProcessManager
 
 
 def _consent(**overrides):
@@ -166,6 +165,39 @@ class LocalOCRServiceTests(unittest.TestCase):
                         provider_id="provider-1", model_id="model-1",
                     )
         manager.run.assert_called_once()
+
+    def test_success_returns_typed_untrusted_text_and_cleans_temp_image(self):
+        manager = Mock(spec=ProcessManager)
+        manager.run.return_value = Mock(
+            cancelled=False,
+            timed_out=False,
+            success=True,
+            output_truncated=False,
+            stdout=json.dumps(_raw()),
+            stderr="",
+        )
+        service = LocalOCRService(manager)
+        with (
+            patch("agent.computer_use.local_ocr.platform.system", return_value="Darwin"),
+            patch("agent.computer_use.local_ocr.VisualEvidenceStore._validate_png",
+                  return_value=(10, 10)),
+            patch.object(Path, "is_symlink", return_value=False),
+            patch.object(Path, "is_file", return_value=True),
+        ):
+            with TemporaryDirectory() as directory:
+                service._helper_path = Path(directory) / "helper.swift"
+                result = service.recognize(
+                    b"x" * 45, consent=_consent(),
+                    operation_id="operation-1", request_id="request-1",
+                    conversation_id="c" * 32, approved_proposal_digest="a" * 64,
+                    provider_id="provider-1", model_id="model-1",
+                )
+                image_path = Path(manager.run.call_args.args[1][1])
+                self.assertTrue(image_path.is_file())
+                self.assertEqual(result.lines[0].text, "Settings")
+                self.assertEqual(result.content_trust, "untrusted_observation")
+                self.assertFalse(result.to_dict()["media_bytes_included"])
+                self.assertFalse(image_path.exists())
 
     def test_rejects_helper_timeout_and_cancellation(self):
         for field, code in (("timed_out", "timed_out"), ("cancelled", "cancelled")):
