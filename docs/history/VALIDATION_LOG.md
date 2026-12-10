@@ -52,7 +52,7 @@ git diff --check 9ffbbc57e9e5021495409cf0a2dc5562dae3ace2..HEAD
 
 ## 2026-12-10 — CU-J.2 local OCR consent/route integration (SOURCE COMMITTED; LOCAL VALIDATION NOT RUN)
 
-**Source/test revision:** `db9afb2650630853d5e6e97b91d419869d929821`.
+**Source/test revision:** `074df5aac671bd577da82bfd212406179cf8250b`.
 
 **Implemented slice:** distinct Operation-bound `local_ocr` consent; authenticated per-Operation Backend OCR route; enabled-local-Provider and evidence ownership checks; ProcessManager Request cancellation and Operation-deadline enforcement; Desktop default-off consent control for original local Ollama; bounded untrusted OCR text passed only to that local model; ephemeral per-run cache; Backend and Desktop regression source.
 
