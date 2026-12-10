@@ -73,6 +73,55 @@ class VisualEvidenceStoreTests(unittest.TestCase):
             operation_digest=self.identity["operation_digest"],
         ))
 
+    def test_local_ocr_attempt_is_one_shot_and_bound_to_exact_evidence(self):
+        self._claim_attempt()
+        metadata = self.store.put(_png(), **self.identity)
+        claim = {
+            "reference": metadata["reference"],
+            **{
+                key: self.identity[key]
+                for key in (
+                    "operation_id",
+                    "approval_id",
+                    "request_id",
+                    "conversation_id",
+                    "operation_digest",
+                    "application_id",
+                )
+            },
+        }
+        self.assertFalse(
+            self.store.claim_local_ocr_attempt(
+                **{**claim, "request_id": "foreign-request"}
+            )
+        )
+        self.assertTrue(self.store.claim_local_ocr_attempt(**claim))
+        self.assertFalse(self.store.claim_local_ocr_attempt(**claim))
+
+    def test_local_ocr_attempt_rejects_missing_or_malformed_evidence_identity(self):
+        self.assertFalse(
+            self.store.claim_local_ocr_attempt(
+                "missing-reference",
+                operation_id=self.identity["operation_id"],
+                approval_id=self.identity["approval_id"],
+                request_id=self.identity["request_id"],
+                conversation_id=self.identity["conversation_id"],
+                operation_digest=self.identity["operation_digest"],
+                application_id=self.identity["application_id"],
+            )
+        )
+        self.assertFalse(
+            self.store.claim_local_ocr_attempt(
+                "x" * 129,
+                operation_id=self.identity["operation_id"],
+                approval_id=self.identity["approval_id"],
+                request_id=self.identity["request_id"],
+                conversation_id=self.identity["conversation_id"],
+                operation_digest=self.identity["operation_digest"],
+                application_id=self.identity["application_id"],
+            )
+        )
+
     def test_capture_attempt_is_consumed_even_when_no_image_is_stored(self):
         claim = {
             key: self.identity[key]
