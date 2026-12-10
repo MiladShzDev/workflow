@@ -152,8 +152,9 @@ If the task is complete based on available evidence, return exactly:
 Otherwise return one safe Action proposal. Never claim an OS action was executed merely because a proposal was created or approved.
 ''';
 
-  /// Builds a bounded continuation prompt from a fresh, request-owned AX
-  /// observation. Element text/value fields are intentionally not forwarded.
+  /// Builds a bounded continuation prompt from fresh, request-owned AX
+  /// evidence and optional local OCR. AX values are excluded; OCR is encoded
+  /// separately as bounded, explicitly untrusted JSON data.
   static String buildComputerUseOperationActionPrompt({
     required String actionType,
     required int sequence,
