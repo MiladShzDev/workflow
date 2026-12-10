@@ -104,6 +104,7 @@ async def _terminate(process: asyncio.subprocess.Process) -> None:
     try:
         os.killpg(process.pid, signal.SIGTERM)
     except ProcessLookupError:
+        await process.wait()
         return
     try:
         await asyncio.wait_for(process.wait(), timeout=5)
@@ -223,16 +224,17 @@ async def transcode_video_output(
         if digest.hexdigest() != FFMPEG_MACOS_ARM64_SHA256:
             raise VideoTranscodeError("VIDEO_FFMPEG_BINARY_DIGEST_MISMATCH")
 
-        version_code, version_out, _ = await _run(
+        version_code, version_out, version_err = await _run(
             executable, ("-hide_banner", "-version"), timeout=10
         )
-        first_line = version_out.decode("utf-8", errors="replace").splitlines()[:1]
+        version_text = (version_out + version_err).decode("utf-8", errors="replace")
+        first_line = version_text.splitlines()[:1]
         if version_code != 0 or not first_line or not first_line[0].startswith(
             f"ffmpeg version {FFMPEG_BINARY_VERSION}"
         ):
             raise VideoTranscodeError("VIDEO_FFMPEG_BINARY_VERSION_MISMATCH")
 
-        encoder_code, encoder_out, _ = await _run(
+        encoder_code, encoder_out, encoder_err = await _run(
             executable, ("-hide_banner", "-encoders"), timeout=15
         )
         required_encoder = {
@@ -242,7 +244,7 @@ async def transcode_video_output(
         }[output_codec]
         if encoder_code != 0 or not re.search(
             rf"\b{re.escape(required_encoder)}\b",
-            encoder_out.decode("utf-8", errors="replace"),
+            (encoder_out + encoder_err).decode("utf-8", errors="replace"),
         ):
             raise VideoTranscodeError("VIDEO_FFMPEG_ENCODER_UNAVAILABLE")
 
@@ -300,7 +302,7 @@ async def transcode_video_output(
             ):
                 raise VideoTranscodeError("VIDEO_TRANSCODE_OUTPUT_PROFILE_MISMATCH")
 
-            probe_code, _, probe_stderr = await _run(
+            probe_code, probe_stdout, probe_stderr = await _run(
                 executable,
                 (
                     "-hide_banner", "-nostdin", "-i", str(output_path),
@@ -308,7 +310,7 @@ async def transcode_video_output(
                 ),
                 timeout=60,
             )
-            log = probe_stderr.decode("utf-8", errors="replace")
+            log = (probe_stdout + probe_stderr).decode("utf-8", errors="replace")
             video_lines = [line for line in log.splitlines() if "Video:" in line]
             if probe_code != 0 or len(video_lines) != 1:
                 raise VideoTranscodeError("VIDEO_TRANSCODE_DECODE_FAILED")
