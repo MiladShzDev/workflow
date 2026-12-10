@@ -27,9 +27,10 @@ _MAX_LINES = 256
 _MAX_LINE_CHARS = 256
 _MAX_TEXT_CHARS = 32_768
 _SENSITIVE_LABEL = re.compile(
-    r"(?:password|passcode|one[- ]?time|otp|verification|recovery|security|"
-    r"secret|token|api[ _-]?key|access[ _-]?key|credential|"
-    r"رمز|گذرواژه|کد\s*تایید|کد\s*یکبار\s*مصرف|بازیابی)",
+    r"(?:password|passcode|one[- ]?time|otp|verification(?:\s+code)?|"
+    r"recovery|security|secret|token|api[ _-]?key|access[ _-]?key|"
+    r"credential|رمز|گذرواژه|کد\s*تایید|کد\s*یکبار\s*مصرف|بازیابی)"
+    r"\s*(?:[:：]|$)",
     re.IGNORECASE,
 )
 _SENSITIVE_VALUE = re.compile(
