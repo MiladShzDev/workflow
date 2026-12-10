@@ -1,3 +1,9 @@
+## 2026-12-10 — Inline video preflight bounded-layout correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The inline Flutter video preflight panel now derives its form scroll height from available vertical constraints, preserving the fixed header and Cancel/Confirm action area. Added bounded 760 × 560 viewport widget regressions for both actions, including a no-layout-exception assertion. Source commit: `50f37637558bc86b225f4beff8c22f3af895fc25`; test commit: `d1605d533086e7bacaf87849cdad103bba1bcae2`. Local Flutter widget tests and analyzer remain pending; no validation PASS is claimed. See `docs/desktop/UNIFIED_CHAT_MODEL_SELECTION.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-10 — VG-02.8 managed multi-format video output (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Chat video request now carries an explicit output container/codec contract. Default is MP4/H.264 8-bit; MP4 supports H.264 or H.265 Main10 10-bit; AVI supports MJPEG 8-bit only. The inline Flutter preflight panel enforces this pairing and locks AVI to MJPEG. Backend converts adapter-native output through a shared managed FFmpeg boundary before asset registration, verifies the actual container/timing/codec/pixel format, and rejects conversion failures without registering an asset. Desktop asset retrieval and Save/Open now accept the actual MP4 or AVI extension.
