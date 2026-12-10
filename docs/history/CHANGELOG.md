@@ -1,3 +1,8 @@
+## 2026-12-10 — VG-02.6 cancellation cleanup lint correction
+
+- Narrowed the worker cleanup exception handler to the adapter's typed StableDiffusionCppVideoError, preserving cancellation precedence and worker reaping without a blind exception catch.
+- Source commit: 68af161ec700b23b86e94590b6b54c1891371abd; developer-local validation rerun pending.
+
 ## 2026-12-10 — VG-02.6 AVI frame inspection and observability source slice
 
 - Added bounded sequential MJPEG frame decoding off the asyncio event loop; file reads and frame inspection run in a reaped worker thread, and cancellation waits for worker completion. Enforce stream start, per-frame payload size, format, dimensions, frame count and rational timing;
