@@ -84,7 +84,10 @@ void main() {
   testWidgets('resolution options follow Backend capability for aspect ratio', (tester) async {
     await mountPanel(tester, modelLabel: 'Wan 2.2 TI2V', prompt: 'Check supported dimensions.');
     var resolutionDropdown = tester.widget<DropdownButton<String>>(
-      find.byType(DropdownButton<String>).first,
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('video-generation-resolution-preset')),
+        matching: find.byType(DropdownButton<String>),
+      ),
     );
     expect(resolutionDropdown.items!.firstWhere((item) => item.value == '144p').enabled, isFalse);
     expect(resolutionDropdown.items!.firstWhere((item) => item.value == '1080p').enabled, isFalse);
@@ -95,9 +98,53 @@ void main() {
     await tester.tap(find.text('1:1').last);
     await tester.pumpAndSettle();
     resolutionDropdown = tester.widget<DropdownButton<String>>(
-      find.byType(DropdownButton<String>).first,
+      find.descendant(
+        of: find.byKey(const ValueKey<String>('video-generation-resolution-preset')),
+        matching: find.byType(DropdownButton<String>),
+      ),
     );
     expect(resolutionDropdown.items!.firstWhere((item) => item.value == '1080p').enabled, isTrue);
+  });
+
+  testWidgets('AVI locks MJPEG while MP4 allows H.264 and H.265 Main10', (tester) async {
+    final result = await mountPanel(
+      tester,
+      modelLabel: 'Wan 2.2 TI2V',
+      prompt: 'Choose a container and codec.',
+    );
+    final containerFinder = find.descendant(
+      of: find.byKey(const ValueKey<String>('video-generation-output-container')),
+      matching: find.byType(DropdownButton<String>),
+    );
+    await tester.ensureVisible(containerFinder);
+    await tester.tap(containerFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('AVI').last);
+    await tester.pumpAndSettle();
+
+    final codecFinder = find.descendant(
+      of: find.byKey(const ValueKey<String>('video-generation-output-codec')),
+      matching: find.byType(DropdownButton<String>),
+    );
+    var codec = tester.widget<DropdownButton<String>>(codecFinder);
+    expect(codec.value, 'mjpeg');
+    expect(codec.onChanged, isNull);
+
+    await tester.tap(containerFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('MP4').last);
+    await tester.pumpAndSettle();
+    codec = tester.widget<DropdownButton<String>>(codecFinder);
+    expect(codec.value, 'h264');
+    expect(codec.onChanged, isNotNull);
+
+    await tester.tap(codecFinder);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('H.265 Main10 · 10-bit').last);
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey<String>('video-generation-preflight-confirm')));
+    expect(result()!['output_container'], 'mp4');
+    expect(result()!['output_codec'], 'h265_main10');
   });
 
   testWidgets('cancel invokes inline dismissal without navigation', (tester) async {
@@ -131,5 +178,7 @@ void main() {
     expect(profile['seed'], 42);
     expect(profile['negative_prompt'], '');
     expect(profile['resource_profile'], 'balanced');
+    expect(profile['output_container'], 'mp4');
+    expect(profile['output_codec'], 'h264');
   });
 }
