@@ -1,3 +1,15 @@
+## 2026-12-10 — VG-02.C post-fix local validation update
+
+Developer-reported local validation from `backend/` after the VG-02.C corrections:
+- Ruff: **PASS** (`All checks passed!`).
+- Focused unittest suite: **PASS**, 12 tests (`Ran 12 tests; OK`).
+- Targeted compileall: **PASS**, no diagnostics; the command completed and the shell prompt returned.
+- Repository-root `git diff --check`: **not included in the submitted terminal output; still pending confirmation**.
+
+This closes the developer-local lint, focused unit-test and compile gates only. The repository whitespace check is not marked PASS until its output is confirmed. Real model-backed inference, visual review, actual backend/device proof, process-memory/thermal instrumentation and hardware acceptance remain separate gates.
+
+---
+
 ## 2026-12-10 — VG-02.C validation-driven corrections (POST-FIX LOCAL VALIDATION PENDING)
 
 Developer-local output reported one Ruff TRY004 finding and one focused unittest failure. The implementation now raises TypeError for a non-string metric name. The comparison regression no longer assumes an undocumented positional ordering of metric deltas; it asserts that the common frame_count metric is present, and a dedicated regression covers the invalid metric-name type. These changes correct input-type semantics and remove an order-dependent test expectation without changing comparison scope or metric calculations.
