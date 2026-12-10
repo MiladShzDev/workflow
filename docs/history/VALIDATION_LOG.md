@@ -1,3 +1,16 @@
+## 2026-12-10 — VG-02.E developer-local focused validation (3 CHECKS PASS; ROOT DIFF-CHECK PENDING)
+
+Developer-reported macOS run from `backend/`:
+- Command: `ruff check tests/test_video_cross_model_acceptance.py agent/inference/video_generation_execution_contract.py agent/inference/video_benchmark_framework.py`
+  - Result: **PASS** — `All checks passed!`
+- Command: `python -m unittest tests.test_video_cross_model_acceptance tests.test_video_generation_execution_contract tests.test_video_benchmark_framework`
+  - Result: **PASS** — 22 tests, `Ran 22 tests in 1.028s`, `OK`.
+- Command: `python -m compileall -q tests/test_video_cross_model_acceptance.py agent/inference/video_generation_execution_contract.py agent/inference/video_benchmark_framework.py`
+  - Result: **PASS** — completed without diagnostics; shell returned normally.
+- Repository-root `git diff --check <BASE_SHA>..HEAD`: **PENDING` — no execution evidence supplied.
+
+**Status:** focused Ruff, unittest and compile checks PASS. The complete local source-validation gate remains PARTIAL until the repository-root diff-check is run. The local HEAD/base SHA were not included in the supplied terminal output. These checks validate fixture/contract code only; real Wan/CogVideoX inference, visual review and hardware/resource qualification remain OPEN.
+
 ## 2026-12-10 — VG-02.D focused local validation ACCEPTED
 
 Developer-reported macOS validation after fast-forward pull to local revision `51d6c2335`:
