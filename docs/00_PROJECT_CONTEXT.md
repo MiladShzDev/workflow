@@ -1,3 +1,7 @@
+## 2026-12-10 — VG-02.8 H.264 limited-range normalization (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The managed H.264 conversion now explicitly converts input color range to limited-range TV (scale=out_range=tv,format=yuv420p) and declares -color_range tv, preventing full-range MJPEG input from producing a yuvj420p H.264 stream. Focused argument-contract regression added. Developer-local macOS arm64 real-encoder smoke, Ruff, compileall and root diff-check are pending; no PASS is claimed.
+
 ## 2026-12-10 — Inline video preflight responsive layout (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The inline Chat video preflight form now sizes its scrollable content from the available vertical constraints and reserves room for the header and fixed Cancel/Confirm actions. This removes the fixed 460 px form-height assumption when the panel is placed in a bounded desktop viewport. Added bounded-viewport widget regressions for both actions. No local Flutter validation has been run in this environment; acceptance remains pending. See `docs/desktop/UNIFIED_CHAT_MODEL_SELECTION.md` and `docs/history/VALIDATION_LOG.md`.
