@@ -2,7 +2,8 @@
 
 - Strengthened fixture-driver matching to require the complete canonical model identity, including revision and model fingerprint, and the exact sorted artifact role/SHA-256 manifest.
 - Added separate Wan primary-model, VAE and UMT5 fixture artifacts and an independent CogVideoX model fixture.
-- Added negative regressions for wrong model revision, wrong fingerprint and a missing Wan sidecar; all must fail before driver execution.
+- Added negative regressions for wrong model revision, wrong fingerprint, a missing Wan sidecar and an incorrect sidecar digest; all must fail before driver execution.
+- Follow-up test commit: `523176324e57fec8b8957c9a000fd8b583ca6e97`.
 - This is test-contract hardening only. Production Runtime registration, model adapters, Chat routing and accelerator eligibility are unchanged.
 - Local Ruff, focused unittests, compileall and repository-root diff-check are pending. See `docs/history/VALIDATION_LOG.md`.
 
