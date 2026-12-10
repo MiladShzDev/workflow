@@ -3197,3 +3197,8 @@ The local OCR consent, per-Operation API route and Desktop projection into the s
 ## 2026-12-10 — CU-J.2 Desktop OCR response validation (SOURCE COMMITTED; LOCAL RERUN PENDING)
 
 The Desktop Operation API client now rejects malformed local OCR responses before projection into target-resolution reasoning. It validates the 32 KiB text budget, line count/length, exact joined text, confidence and normalized geometry in addition to schema/trust/status. Focused Flutter test, format, analyzer and full-suite reruns are pending for this newest Dart change. The earlier 865-test/analyzer/format evidence predates it. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-10 — CU-J.2 OCR projection budget alignment (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Backend now includes newline separators when enforcing the 32 KiB final OCR text budget, matching Desktop's exact joined-line projection validator. A regression covers the near-limit 256-line case. Backend focused pytest/Ruff/compileall remain pending after this change. See `docs/history/VALIDATION_LOG.md`.
