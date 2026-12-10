@@ -2,8 +2,8 @@
 import platform
 import tempfile
 import unittest
-from pathlib import Path
 from importlib.resources import as_file
+from pathlib import Path
 
 from agent.inference.video_transcoder import (
     VideoTranscodeError,
