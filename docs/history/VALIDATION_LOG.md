@@ -4,7 +4,7 @@ Developer-local `flutter test` output reported one failing test: `sends separate
 
 Correction commit: `3b0d6aa9664aecaba0cca708f9afd03a8ce9c0d6`. The same developer run reported 182 analyzer issues (including two `invalid_use_of_visible_for_testing_member` warnings); analyzer remains non-clean. The transcript does not include a conclusive format command result. Rerun the focused test first, then the full Desktop validation. No post-correction PASS is claimed; CU-J.2 remains partial pending Desktop validation and macOS OCR runtime/integration acceptance.
 
-## 2026-12-10 — VG-02.D Multi-Format Output Inspection (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-10 — VG-02.D Multi-Format Output Inspection (SOURCE CORRECTED; LOCAL REVALIDATION PENDING)
 
 **Implementation scope:** common AVI/MJPEG + MP4/ISO-BMFF inspector; Wan AVI adapter integration; Diffusers/CogVideoX MP4 metadata validation; bounded AVI/MP4 transient-asset signatures; nullable format-aware API inspection schema; MP4 parser and asset regressions.
 
@@ -28,6 +28,17 @@ python -m compileall -q agent/inference/video_output_inspector.py agent/inferenc
 **Required repository-root check:** `git diff --check <BASE_SHA>..HEAD`.
 
 **Evidence/status:** No local command has been executed in the developer environment for this batch. Ruff, unittest, compileall and diff-check are **PENDING**. MP4 is container/timing inspected only; frame decode and pixel-quality metrics remain explicitly unavailable. WebM, fragmented MP4, MOV-only brands, audio inspection and human/model-backed quality acceptance are out of scope.
+
+
+### Developer-local first validation report and source correction
+
+Developer-provided local output from `backend/`:
+- Ruff: **FAIL**, two `I001` import-order findings in the Diffusers and Wan video adapters.
+- Focused unittest suite: **FAIL**, 62 tests run; 3 errors and 1 failure. The MP4 inspector and Diffusers errors originated from test fixtures encoding the text characters `\\x00` instead of binary zero bytes. The sample-payload-overflow assertion consequently failed before reaching its intended validation. The transient MP4 asset fixture had the same escaped-text issue and did not contain the expected `ftyp` signature at byte offset 4.
+- Targeted compileall: completed without diagnostics.
+- Repository-root `git diff --check`: completed without diagnostics.
+
+Corrected both MP4 binary fixtures and normalized the two import blocks to Ruff's requested order. The production MP4 parser and asset signature checks were not weakened or bypassed. Correction commits: `b2b4237bc8a5e963731fd89aaca8a1a51f1109b5`, `d1a59fd69ca189a9b9a763e6d860e40141521f91`, `f2a20b43fab7b570b352436dd3d07b2ef851652d`, `7a885a2193751aec0d75b8932d83327fe0b299b7`. The supplied validation predates these corrections; rerun all four local commands before acceptance. No PASS is claimed.
 
 ## 2026-12-10 — CU-J.2 Desktop validation first run (FAIL; CORRECTION COMMITTED, RERUN PENDING)
 
