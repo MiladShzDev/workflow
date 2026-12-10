@@ -1,6 +1,6 @@
 # VG-02.E — Cross-Model Acceptance
 
-**Status:** Contract-level acceptance matrix and regression source committed on `main`; developer-local validation pending. Real model-backed acceptance remains OPEN.
+**Status:** Contract-level acceptance matrix committed on `main`; developer-local Ruff, focused unittests and compileall PASS. Repository-root diff-check remains pending. Real model-backed acceptance remains OPEN.
 
 **Parent:** VG-02 — Model-Agnostic Video Generation Runtime and Chat Integration.
 **Architecture:** ADR-124.
@@ -28,9 +28,9 @@ These rows describe current source boundaries. They do not promote candidates to
 - [x] Record separate subject and host fingerprints through the existing benchmark framework.
 - [x] Verify cross-host benchmark comparisons fail closed.
 - [x] Define real-model, output, human-quality and hardware evidence requirements.
-- [ ] Developer-local targeted Ruff.
-- [ ] Developer-local focused cross-model, execution-contract and benchmark unittests.
-- [ ] Developer-local targeted compileall.
+- [x] Developer-local targeted Ruff.
+- [x] Developer-local focused cross-model, execution-contract and benchmark unittests (22 tests).
+- [x] Developer-local targeted compileall.
 - [ ] Repository-root diff-check.
 - [ ] Real Wan 2.2 model-backed acceptance on the exact supported macOS host.
 - [ ] Real CogVideoX model-backed acceptance on the exact supported Linux/CUDA host.
@@ -70,4 +70,6 @@ Replace `<BASE_SHA>` with the exact parent revision used for the local validatio
 
 No production adapter migration, new Runtime installation/activation, new host or accelerator eligibility, Chat route changes, ComfyUI video support, MP4 decoder dependency, automatic model ranking, or fabricated real-model/human/hardware evidence.
 
-**Exit status:** VG-02.E is not complete when the fixture suite passes. It remains PARTIAL until the local source-validation gate and the separate real-model acceptance gates above are closed for each eligible candidate.
+**Local validation update (2026-12-10):** Developer-reported macOS run from `backend/` passed targeted Ruff (`All checks passed!`), the three focused unittest modules (22 tests, `OK`) and targeted compileall (no diagnostics). The repository-root `git diff --check <BASE_SHA>..HEAD` has not yet been reported and remains pending. See `docs/history/VALIDATION_LOG.md`.
+
+**Exit status:** VG-02.E is not complete when the fixture suite passes. The focused lint/test/compile checks are now PASS, but the local batch gate remains PARTIAL until root diff-check and the separate real-model acceptance gates above are closed for each eligible candidate.
