@@ -77,6 +77,7 @@ from agent.providers.models import ProviderType
 from api.conversations import store as conversation_store
 from api.local_client_auth import require_local_desktop_client
 from core.agent_container import container
+
 _logger = logging.getLogger(__name__)
 
 router = APIRouter(
