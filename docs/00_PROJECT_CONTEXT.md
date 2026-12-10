@@ -1,3 +1,25 @@
+## 2026-12-10 — CU-J.2 Backend UTF-8 OCR byte-budget validation PASS (LOCAL; RUNTIME ACCEPTANCE OPEN)
+
+Developer-reported macOS validation after `git pull --ff-only origin main` fast-forwarded local Backend from `2cf615c22` to `d3f2219f1`:
+- Focused pytest: **92 passed, 25 subtests passed** in 1.89s.
+- Ruff: **PASS** — `All checks passed!`.
+- Targeted `python -m compileall -q agent/computer_use/local_ocr.py agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py`: completed without diagnostics.
+- Repository-root `git diff --check b23608f1e6d26adb9ebedf3380be9f7703a12c90..HEAD`: completed without diagnostics.
+- Pytest emitted one non-failing AnyIO `PytestRemovedIn10Warning` concerning the `CallSpec2` alias.
+
+The focused Backend source/regression validation now covers the UTF-8 byte-budget correction and exact 32 KiB multibyte boundary tests. The warning is from the installed AnyIO/pytest compatibility layer and did not fail the run. This evidence accepts only the focused Backend validation slice. CU-J.2 remains **PARTIAL** pending a non-sensitive macOS Apple Vision SDK/runtime smoke test and end-to-end Desktop/Backend acceptance; neither is claimed by this run.
+
+Exact commands (run from `backend/`, except the final command from repository root):
+```bash
+python -m pytest -q tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_operation_store.py tests/test_computer_use_visual_evidence_store.py
+ruff check agent/computer_use/local_ocr.py agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_visual_evidence_store.py
+python -m compileall -q agent/computer_use/local_ocr.py agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py
+```
+Repository-root:
+```bash
+git diff --check b23608f1e6d26adb9ebedf3380be9f7703a12c90..HEAD
+```
+
 ## 2026-12-10 — CU-J.2 Backend UTF-8 OCR byte-budget alignment (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 Backend now counts UTF-8 encoded bytes, including joined-line separators, when enforcing the 32 KiB OCR text projection limit. Added multibyte rejection and exact-boundary acceptance regressions. This matches the Desktop adapter and preserves all consent, evidence ownership, redaction, untrusted-observation and AX locator boundaries.
