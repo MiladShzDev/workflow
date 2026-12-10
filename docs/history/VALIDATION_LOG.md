@@ -20,7 +20,7 @@ python -m compileall -q agent/computer_use/local_ocr.py agent/computer_use/appro
 
 ## 2026-12-10 — VG-02.C Universal Benchmark Framework (LOCAL VALIDATION PENDING)
 
-**Source commit:** `aeabc0bf66a66458652fa7ac829c94c0ba1b5ef2`.
+**Source commit:** `67170ac440f1daeb013fd715a3fcaa2ac1e7b38b`.
 **Regression tests:** `0768a81c3b763924ea5eda24cc81fadb28cc43bc`.
 **Protocol:** `06fd2a8878580fc9386d16a7e2a6bea61d4c516b`.
 **Roadmap:** `bbe240490868d4068e45f74d9f8f0c274be13338`.
