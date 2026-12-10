@@ -526,5 +526,35 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
         operation.assert_not_awaited()
 
 
+    async def test_monitor_pressure_wins_when_operation_finishes_in_same_turn(self):
+        operation_finished = asyncio.Event()
+
+        async def operation(*_):
+            operation_finished.set()
+            await asyncio.sleep(0)
+            return "completed"
+
+        async def memory_monitor(**_):
+            await operation_finished.wait()
+            raise VideoGenerationAdmissionError("VIDEO_MEMORY_PRESSURE")
+
+        async def thermal_monitor(**_):
+            await asyncio.Event().wait()
+
+        with (
+            patch.object(self.scheduler, "_monitor_memory", side_effect=memory_monitor),
+            patch.object(self.scheduler, "_monitor_thermal", side_effect=thermal_monitor),
+        ):
+            with self.assertRaises(VideoGenerationAdmissionError) as raised:
+                await self.scheduler._run_with_memory_guard(
+                    operation=operation,
+                    policy=POLICIES[VideoResourceProfile.BALANCED],
+                    profile=VideoResourceProfile.BALANCED,
+                    cpu_threads=1,
+                )
+
+        self.assertEqual(raised.exception.code, "VIDEO_MEMORY_PRESSURE")
+
+
 if __name__ == "__main__":
     unittest.main()
