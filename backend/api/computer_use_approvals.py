@@ -1073,6 +1073,8 @@ async def infer_with_local_ocr(operation_id: str, payload: OperationLocalOCRRequ
     visual = envelope.get("visual_observation") if isinstance(envelope, dict) else None
     capture_consent = visual.get("desktop_consent") if isinstance(visual, dict) else None
     ocr_consent = visual.get("local_ocr_consent") if isinstance(visual, dict) else None
+    scope = envelope.get("scope") if isinstance(envelope, dict) else None
+    targets = scope.get("application_targets") if isinstance(scope, dict) else None
     if (
         operation.get("status") not in {"approved", "executing"}
         or operation.get("operation_id") != operation_id
@@ -1086,7 +1088,15 @@ async def infer_with_local_ocr(operation_id: str, payload: OperationLocalOCRRequ
         or capture_consent.get("operation_id") != operation_id
         or capture_consent.get("request_id") != payload.request_id
         or capture_consent.get("conversation_id") != payload.conversation_id
+        or capture_consent.get("source") != "authenticated_desktop_decision"
+        or capture_consent.get("approved_proposal_digest") != operation.get("decision_request_digest")
+        or capture_consent.get("capture_mode") != "one_shot"
+        or capture_consent.get("max_frames") != 1
+        or not isinstance(targets, list)
+        or len(targets) != 1
+        or capture_consent.get("target_application_id") != targets[0]
         or not isinstance(ocr_consent, dict)
+        or ocr_consent.get("schema_version") != 1
         or ocr_consent.get("granted") is not True
         or ocr_consent.get("source") != "authenticated_desktop_decision"
         or ocr_consent.get("operation_id") != operation_id
@@ -1121,11 +1131,7 @@ async def infer_with_local_ocr(operation_id: str, payload: OperationLocalOCRRequ
         conversation_id=payload.conversation_id,
         operation_digest=payload.digest,
     )
-    targets = envelope.get("scope", {}).get("application_targets") if isinstance(envelope.get("scope"), dict) else None
-    if (
-        metadata is None or not isinstance(targets, list) or len(targets) != 1
-        or metadata.get("application_id") != targets[0]
-    ):
+    if metadata is None or metadata.get("application_id") != targets[0]:
         return {"success": False, "status": "visual_evidence_not_available"}
     image = visual_evidence_store.get(
         payload.evidence_ref,
@@ -1148,6 +1154,8 @@ async def infer_with_local_ocr(operation_id: str, payload: OperationLocalOCRRequ
         or not isinstance(latest_request, dict)
         or latest_request.get("status") != "awaiting_computer_use"
         or latest_request.get("computer_use_operation_id") != operation_id
+        or latest_request.get("provider") != latest_operation.get("provider_id")
+        or latest_request.get("computer_use_model_id") != latest_operation.get("model_id")
     ):
         return {"success": False, "status": "operation_or_request_changed"}
     deadline_status = _operation_deadline_status(latest_operation)
