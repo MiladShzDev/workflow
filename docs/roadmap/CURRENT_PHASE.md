@@ -1,6 +1,6 @@
 ## 2026-12-10 — CU-J.2 Backend UTF-8 byte-budget alignment (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
-The Backend now enforces the same 32 KiB UTF-8 byte limit as Desktop for joined OCR text, including newline separators. Added multibyte over-limit and exact-boundary regressions. Source: `72b66847842133a27fd26ce2b301b56cf44e98e7`, `45beb49d01963cde6585b1f457fa1f6aec8e1b7a`; tests: `4efe0834f8f328c115e9462478783384da103c76`. Local Backend validation is pending. macOS Apple Vision runtime smoke and Desktop/Backend end-to-end acceptance remain open; CU-J.2 remains partial.
+The Backend now enforces the same 32 KiB UTF-8 byte limit as Desktop for joined OCR text, including newline separators. Added multibyte over-limit and exact-boundary regressions. Source: `72b66847842133a27fd26ce2b301b56cf44e98e7`, `45beb49d01963cde6585b1f457fa1f6aec8e1b7a`; tests: `c0ad15ed7ddc9f79acebd1b8ae21eb14d30f153c`. Local Backend validation is pending. macOS Apple Vision runtime smoke and Desktop/Backend end-to-end acceptance remain open; CU-J.2 remains partial.
 
 ## 2026-12-10 — CU-J.2 Desktop local validation update
 
