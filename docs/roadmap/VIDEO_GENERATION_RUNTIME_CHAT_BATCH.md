@@ -1,8 +1,8 @@
 ## 2026-12-10 — VG-02.E exact model/artifact manifest regression expansion (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-Strengthened `backend/tests/test_video_cross_model_acceptance.py`: fixture drivers now match the full canonical model identity (including revision and fingerprint) and exact sorted artifact role/SHA-256 manifest before dispatch. Wan fixture inputs represent primary model, VAE and UMT5 text encoder as distinct artifacts; CogVideoX uses a separate primary-model fixture. Negative regressions reject model revision drift, model fingerprint drift and a missing Wan sidecar without invoking the driver.
+Strengthened `backend/tests/test_video_cross_model_acceptance.py`: fixture drivers now match the full canonical model identity (including revision and fingerprint) and exact sorted artifact role/SHA-256 manifest before dispatch. Wan fixture inputs represent primary model, VAE and UMT5 text encoder as distinct artifacts; CogVideoX uses a separate primary-model fixture. Negative regressions reject model revision drift, model fingerprint drift, a missing Wan sidecar and a mismatched sidecar digest without invoking the driver.
 
-Source/test commit: `1894ab2ffa07764155a8561ab747f50c584c51c1`. The previous 22-test/Ruff/compileall evidence predates this expansion. Rerun targeted Ruff, the three focused unittest modules (expected 23 tests), targeted compileall and repository-root diff-check. Real model, visual and hardware acceptance remain open.
+Source/test commits: `1894ab2ffa07764155a8561ab747f50c584c51c1`, `523176324e57fec8b8957c9a000fd8b583ca6e97`. The previous 22-test/Ruff/compileall evidence predates this expansion. Rerun targeted Ruff, the three focused unittest modules (expected 23 tests), targeted compileall and repository-root diff-check. Real model, visual and hardware acceptance remain open.
 
 ---
 
