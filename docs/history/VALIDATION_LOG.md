@@ -6,11 +6,14 @@
 
 **Documentation commits:** roadmap `ddaba7719c8e5782b44106994f0eb606d6c69481`; contract `fd52865b85ea5bd216ee4afc0ef0b9cafbe4dcde`.
 
+
+Additional Diffusers adapter integration test commit: `4ecf6d8e8202a56b217037a15a5ae554271e3f96`; test import cleanup: `4cba232d429fda562c0d9f701700c045df3ade5f`; MP4 box/timebase hardening: `5d39bb4a2bbe44b44cced1c52f69bc8bd5f07c23`.
+
 **Required developer-local validation from `backend/`:**
 ```bash
-ruff check agent/inference/video_output_inspector.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/diffusers_video_runtime_adapter.py agent/inference/chat_video_asset_manager.py api/video_generation.py tests/test_video_output_inspector.py tests/test_avi_video_inspector.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_chat_video_asset_manager.py
+ruff check agent/inference/video_output_inspector.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/diffusers_video_runtime_adapter.py agent/inference/chat_video_asset_manager.py api/video_generation.py tests/test_video_output_inspector.py tests/test_diffusers_video_runtime_adapter.py tests/test_avi_video_inspector.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_chat_video_asset_manager.py
 python -m unittest tests.test_video_output_inspector tests.test_avi_video_inspector tests.test_stable_diffusion_cpp_video_adapter tests.test_chat_video_asset_manager
-python -m compileall -q agent/inference/video_output_inspector.py agent/inference/avi_video_inspector.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/diffusers_video_runtime_adapter.py agent/inference/chat_video_asset_manager.py api/video_generation.py tests/test_video_output_inspector.py tests/test_avi_video_inspector.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_chat_video_asset_manager.py
+python -m compileall -q agent/inference/video_output_inspector.py agent/inference/avi_video_inspector.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/diffusers_video_runtime_adapter.py agent/inference/chat_video_asset_manager.py api/video_generation.py tests/test_video_output_inspector.py tests/test_diffusers_video_runtime_adapter.py tests/test_avi_video_inspector.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_chat_video_asset_manager.py
 ```
 
 **Required repository-root check:** `git diff --check <BASE_SHA>..HEAD`.
