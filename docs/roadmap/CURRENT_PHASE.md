@@ -1,3 +1,7 @@
+## 2026-12-10 — CU-J.2 bounded local OCR source slice (INTEGRATION / LOCAL VALIDATION PENDING)
+
+Added a read-only Apple Vision OCR helper and typed Backend adapter for Operation-owned visual evidence. It requires a distinct exact Operation/Request/Conversation/proposal-digest/Provider/Model consent for destination `local_ocr`, reuses VisualEvidenceStore and ProcessManager, bounds output, redacts sensitive text and marks OCR as untrusted. No Action or target authority is added. Desktop consent issuance and API route integration are not yet implemented, so this is a partial source milestone. Local pytest/Ruff/compileall, Swift/macOS SDK validation and OCR smoke testing remain pending. See `docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md` and `docs/computer-use/CU-J2_LOCAL_OCR_IMPLEMENTATION.md`.
+
 
 
 ## 2026-12-09 — CU-J.0 source reconciliation and contract freeze (SOURCE/REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
