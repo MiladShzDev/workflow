@@ -1,10 +1,13 @@
 import asyncio
+from io import BytesIO
 import os
 import struct
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+
+from PIL import Image
 
 from agent.inference.stable_diffusion_cpp_video_adapter import (
     StableDiffusionCppVideoAdapter,
@@ -36,13 +39,25 @@ def _avi(
         "<4s4sIHH8I4h", b"vids", b"MJPG", 0, 0, 0,
         0, 1, fps, 0, frames, 0, 0, 0, 0, 0, width, height,
     )
+    bitmap_header = struct.pack(
+        "<IiiHH4sIiiII", 40, width, height, 1, 24, b"MJPG", 0, 0, 0, 0, 0,
+    )
     headers = list_chunk(
         b"hdrl",
         chunk(b"avih", main_header),
-        list_chunk(b"strl", chunk(b"strh", stream_header)),
+        list_chunk(
+            b"strl",
+            chunk(b"strh", stream_header),
+            chunk(b"strf", bitmap_header),
+        ),
     )
     frame_count = frames if movi_frames is None else movi_frames
-    frame_chunks = tuple(chunk(b"00dc", b"x") for _ in range(frame_count))
+    frame_buffer = BytesIO()
+    Image.new("RGB", (width, height), (128, 128, 128)).save(
+        frame_buffer, format="JPEG", quality=75,
+    )
+    jpeg_frame = frame_buffer.getvalue()
+    frame_chunks = tuple(chunk(b"00dc", jpeg_frame) for _ in range(frame_count))
     body = b"AVI " + headers + list_chunk(b"movi", *frame_chunks)
     return b"RIFF" + struct.pack("<I", len(body)) + body
 
@@ -171,6 +186,16 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual((result["width"], result["height"]), (480, 832))
         self.assertEqual(result["fps"], 16)
         self.assertTrue(result["bytes"].startswith(b"RIFF"))
+        diagnostics = result["diagnostics"]
+        self.assertEqual(diagnostics["selected_backend"], "cpu")
+        self.assertEqual(diagnostics["device_selection_status"], "unverified")
+        self.assertEqual(diagnostics["stage_timing_status"], "unavailable_monolithic_cli")
+        self.assertEqual(diagnostics["peak_memory_bytes"], None)
+        self.assertEqual(diagnostics["output_inspection"]["decoded_frame_count"], 33)
+        self.assertEqual(
+            diagnostics["output_inspection"]["visual_content_signal"], "gray_near_uniform",
+        )
+        self.assertIn("OUTPUT_NEAR_UNIFORM_VISUAL_SIGNAL", diagnostics["warnings"])
 
     async def test_quiet_profile_runs_cli_with_lower_process_priority(self):
         cli = self._cli(
