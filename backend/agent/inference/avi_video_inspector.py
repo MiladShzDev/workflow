@@ -50,7 +50,7 @@ def inspect_avi_video(data: bytes) -> dict[str, int | float | str | bool]:
         raise AviVideoInspectionError("avi_riff_bounds_invalid")
 
     main_headers: list[tuple[int, int, int, int]] = []
-    video_streams: list[tuple[int, int, int, int, int]] = []
+    video_streams: list[tuple[int, int, int, int, int, int]] = []
     stream_formats: dict[int, tuple[str, int, int]] = {}
     frame_payloads: list[tuple[int, int]] = []
     stream_list_count = 0
@@ -140,6 +140,7 @@ def inspect_avi_video(data: bytes) -> dict[str, int | float | str | bool]:
         total_frames <= 0 or total_frames > MAX_VIDEO_FRAMES
         or width <= 0 or height <= 0
         or width > MAX_FRAME_DIMENSION or height > MAX_FRAME_DIMENSION
+        or stream_index != 0
         or total_frames != stream_frames
         or len(frame_payloads) != stream_frames
         or abs(microseconds_per_frame - (1_000_000 * scale + rate // 2) // rate) > 1
@@ -166,7 +167,7 @@ def inspect_avi_video(data: bytes) -> dict[str, int | float | str | bool]:
                 statistics = ImageStat.Stat(grayscale)
                 mean_luma = float(statistics.mean[0])
                 variance = float(statistics.var[0])
-                if not mean_luma > 0.0 and variance == 0.0:
+                if mean_luma <= 0.0 and variance == 0.0:
                     blank_frames += 1
                 luma_means.append(mean_luma)
                 luma_variances.append(variance)
