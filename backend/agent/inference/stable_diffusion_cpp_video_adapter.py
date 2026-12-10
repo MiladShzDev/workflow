@@ -168,7 +168,7 @@ class StableDiffusionCppVideoAdapter:
                 continue
         await process.wait()
 
-    def _read_video(
+    async def _read_video(
         self, output: Path, request: dict[str, Any]
     ) -> tuple[bytes, dict[str, int | float | str | bool]]:
         invalid = RuntimeInferenceFailureCode.RESPONSE_INVALID
@@ -182,8 +182,20 @@ class StableDiffusionCppVideoAdapter:
             data = output.read_bytes()
         except OSError as exc:
             raise _fail(invalid) from exc
+        inspection_task = asyncio.create_task(asyncio.to_thread(inspect_avi_video, data))
         try:
-            metadata = inspect_avi_video(data)
+            metadata = await asyncio.shield(inspection_task)
+        except asyncio.CancelledError:
+            while not inspection_task.done():
+                try:
+                    await asyncio.shield(inspection_task)
+                except asyncio.CancelledError:
+                    continue
+                except Exception:
+                    break
+            if inspection_task.done() and not inspection_task.cancelled():
+                inspection_task.exception()
+            raise
         except AviVideoInspectionError as exc:
             raise _fail(invalid) from exc
         if (
@@ -414,7 +426,7 @@ class StableDiffusionCppVideoAdapter:
                 )
                 if process.returncode != 0:
                     raise _fail(RuntimeInferenceFailureCode.EXECUTION_FAILED)
-                video, actual = self._read_video(output, request)
+                video, actual = await self._read_video(output, request)
                 stage_timings = {
                     stage.value: None for stage in (
                         VideoPipelineStage.MODEL_LOAD,
