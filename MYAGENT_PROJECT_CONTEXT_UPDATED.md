@@ -1,3 +1,7 @@
+## 2026-12-10 — CU-J.2 Swift helper working-directory isolation: LOCAL SOURCE VALIDATION PASS (RUNTIME ACCEPTANCE OPEN)
+
+Developer-reported local validation after fast-forward pull from `5710d427e` to abbreviated revision `e0d65cacb`: focused pytest **118 passed, 25 subtests passed** in 3.72s; Ruff passed; targeted compileall and repository-root diff-check completed without diagnostics. One non-failing AnyIO `CallSpec2` deprecation warning was emitted. The complete tested local HEAD SHA was not supplied. The focused Backend source/regression slice is accepted; macOS Apple Vision SDK/runtime smoke and Desktop/Backend end-to-end acceptance remain open. CU-J.2 remains **PARTIAL**. Exact commands/evidence are in `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-10 — CU-J.2 Swift helper working-directory isolation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The fixed Apple Vision helper now runs with the private per-invocation temporary directory as its working directory instead of inheriting the Backend process's current working directory. The helper script path is converted to an absolute path at service construction so the invocation remains valid after changing cwd. The evidence image remains inside the same private directory with mode 0600 and is removed when the invocation exits.
