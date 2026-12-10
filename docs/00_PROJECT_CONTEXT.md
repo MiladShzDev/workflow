@@ -1,6 +1,6 @@
-## 2026-12-10 — VG-02.8 H.264 limited-range normalization (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-10 — VG-02.8 managed multi-format output focused Backend validation PASS (DESKTOP/RELEASE GATES OPEN)
 
-The managed H.264 conversion now explicitly converts input color range to limited-range TV (scale=out_range=tv,format=yuv420p) and declares -color_range tv, preventing full-range MJPEG input from producing a yuvj420p H.264 stream. Focused argument-contract regression added. Developer-local macOS arm64 real-encoder smoke, Ruff, compileall and root diff-check are pending; no PASS is claimed.
+Developer-reported validation on tested HEAD 0259b2332: 66 focused Backend tests passed, including real managed FFmpeg smoke for H.264, H.265 Main10 and MJPEG; targeted Ruff passed; compileall and repository-root diff-check completed without diagnostics. The H.264 limited-range normalization resolved the prior yuvj420p mismatch while preserving the strict High / yuv420p / 8-bit contract. Flutter widget/analyzer, packaged-app, model-backed visual-quality and FFmpeg legal/supply-chain gates remain open.
 
 ## 2026-12-10 — Inline video preflight responsive layout (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
