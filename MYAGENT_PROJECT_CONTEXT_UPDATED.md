@@ -1,6 +1,6 @@
 ## 2026-12-10 — VG-02.C validation-driven correction (LOCAL RERUN PENDING)
 
-The developer's focused validation reported Ruff TRY004 for a non-string metric name and a test failure caused by assuming the first comparison delta must be `frame_count`. The metric constructor now raises TypeError for an invalid name type. The test asserts membership of the shared `frame_count` metric instead of relying on an undocumented tuple order, and a dedicated invalid-type regression was added. Changes are committed on `fix/vg-02c-benchmark-validation`: `617207da953711dc96a07aef8e82c50fc50ee860` and `7e6da370ed8c81442c551be5b4076094e9f5b399`. Developer-local Ruff, focused unittest, compileall and repository-root diff-check must be rerun; no post-fix PASS is claimed. VG-02.C remains pending local validation.
+The developer's focused validation reported Ruff TRY004 for a non-string metric name and a test failure caused by assuming the first comparison delta must be `frame_count`. The metric constructor now raises TypeError for an invalid name type. The test asserts membership of the shared `frame_count` metric instead of relying on an undocumented tuple order, and a dedicated invalid-type regression was added. Changes are committed on `main`: `617207da953711dc96a07aef8e82c50fc50ee860` and `7e6da370ed8c81442c551be5b4076094e9f5b399`. Developer-local Ruff, focused unittest, compileall and repository-root diff-check must be rerun; no post-fix PASS is claimed. VG-02.C remains pending local validation.
 
 ## 2026-12-10 — CU-J.2 follow-up test repair (LOCAL RERUN PENDING)
 
