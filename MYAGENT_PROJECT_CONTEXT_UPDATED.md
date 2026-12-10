@@ -1,3 +1,9 @@
+## 2026-12-10 — Desktop inline video preflight analyzer correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Developer-reported results: Backend focused suite 118 passed + 25 subtests, Ruff/compileall/diff-check clean; focused native inference Flutter suite 139 passed. flutter analyze reported 202 issues, including compile-time errors from video preflight state being referenced inside StatelessWidget AgentHome and an incorrect async return type in its widget-test helper. Corrected on main: stateful panel creation now belongs to the parent State and is passed into AgentHome as a widget; test helper signature now reflects its returned closure. Commits: 39dd778c22a2c6c15c028d0762f945fe7a209caa, e40faf7e5ac3a2c856f2b07253f74aab43752f7f. Focused preflight widget test and analyzer rerun are pending; Desktop analyzer is not yet accepted. See docs/history/VALIDATION_LOG.md.
+
+
+
 ## 2026-12-10 — VG-02.7 video generation progress and Chat animation (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 Video generation now has a request/conversation-bound progress endpoint fed by explicit step counters from the managed Wan CLI. Chat shows the image-inspired dot matrix with a dedicated palette transitioning every three seconds and the same in-frame percentage pill. Backend/Flutter focused validation and macOS visual QA remain pending; see `docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md`, `docs/desktop/UNIFIED_CHAT_MODEL_SELECTION.md` and `docs/history/VALIDATION_LOG.md`.
