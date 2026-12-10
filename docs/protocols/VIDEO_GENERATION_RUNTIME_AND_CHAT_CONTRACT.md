@@ -1,10 +1,10 @@
-## 2026-12-10 — VG-02.8 requested video output format (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-10 — VG-02.8 requested video output format (FOCUSED BACKEND VALIDATION PASS; DESKTOP/RELEASE GATES OPEN)
 
 The versioned generation request now carries output_container and output_codec. Defaults: MP4/H.264. Supported pairs: MP4/H.264 8-bit (libx264, limited-range yuv420p), MP4/H.265 Main10 10-bit (libx265, yuv420p10le, hvc1), and AVI/MJPEG 8-bit (mjpeg, yuvj420p). Invalid container/codec pairs return VIDEO_OUTPUT_FORMAT_CODEC_MISMATCH.
 
 The Chat preflight panel offers Container and Codec dropdowns. Selecting AVI forces MJPEG and disables the Codec control; switching back to MP4 resets the codec to H.264. The same values are sent through NativeInferenceService. The common Backend transcoder runs after the adapter completes and before ChatVideoAssetManager.create_transient. H.264 conversion normalizes the input color range to limited-range TV and explicitly selects yuv420p so full-range MJPEG sources cannot leak yuvj420p into the MP4 output. Conversion progress is exposed as output_transcoding. A failed conversion never creates a Chat asset. The API capabilities response also publishes the supported container/codec pairs. Diagnostics retain the adapter-native source inspection separately from the final converted output inspection. Cancellation kills/reaps the conversion process group; the private temporary directory is cleaned after process exit.
 
-The Desktop asset byte reader accepts both MP4 and AVI signatures, and the generated-video card saves/opens using the asset metadata extension. Local tests, analyzer, real encoder smoke tests and packaged app verification remain pending. FFmpeg upstream binary provenance and license/source obligations are a separate release gate.
+The Desktop asset byte reader accepts both MP4 and AVI signatures, and the generated-video card saves/opens using the asset metadata extension. Focused Backend tests and real managed FFmpeg encoder smoke passed on developer-reported tested HEAD 0259b2332; targeted Ruff, compileall and repository diff-check also completed cleanly. Flutter analyzer/widget tests, packaged-app verification and release/legal review remain pending. FFmpeg upstream binary provenance and license/source obligations are a separate release gate.
 
 ---
 
