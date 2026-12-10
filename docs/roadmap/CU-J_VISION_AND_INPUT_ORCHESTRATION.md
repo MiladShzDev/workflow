@@ -2,7 +2,7 @@
 
 # CU-J — Computer Use Visual Grounding and Input Orchestration
 
-**Status:** CU-J.0 complete; CU-J.1 focused local validation PASS (developer-reported); CU-J.2 bounded local OCR source slice committed, consent/route integration and local validation pending; CU-J.3–CU-J.8 planned. \
+**Status:** CU-J.0 complete; CU-J.1 focused local validation PASS (developer-reported); CU-J.2 local OCR, separate consent, per-Operation route and Desktop same-local-Ollama projection implemented on main; focused local validation of the latest one-shot OCR attempt hardening and macOS OCR runtime acceptance pending; CU-J.3–CU-J.8 planned. \
 **Architecture authority:** ADR-139 in `docs/03_ARCHITECTURE_DECISIONS.md`. \
 **Normative contract:** The CU-J amendment in `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`. This roadmap is a task plan, not a competing protocol. \
 **Parent architecture:** ADR-080 — Task-Level Computer Use Session and Unified Provider Tool Contract. \
@@ -255,3 +255,10 @@ Added the fixed Apple Vision helper and typed `LocalOCRService`, then connected 
 
 Integration source commits are on `main`, latest focused source/test commit: `074df5aac671bd577da82bfd212406179cf8250b`. Local Backend pytest/Ruff/compileall, Desktop format/test/analyze, Swift type-check and a non-sensitive macOS OCR smoke test are still pending. No PASS is claimed.
 
+
+
+## 2026-12-10 — CU-J.2 one-shot OCR attempt hardening (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The local OCR route now atomically consumes a single attempt on the exact VisualEvidenceStore evidence entry before starting the Apple Vision helper. The claim is bound to Operation, approval, Request, Conversation, digest, application and evidence reference; it is consumed even when the helper fails, and it inherits evidence expiry and existing Request/Operation cleanup. Duplicate route calls return `local_ocr_attempt_already_consumed` without starting another process. This reuses the canonical evidence entry and introduces no second registry.
+
+Source commits: `85369420674502744972c3856ec87fb8093a4ce6`, `9f101af7a73e09cb100f667b7d6f2b56b9dd011d`, `a233fbf5cc3e400fbd9b6317d9398b2510d22dbe`; regression commits: `76ca2c4f15786b80671cf501495b9c08bab209b6`, `dc40c2ae492487d0841acfe3fe3c606946c93ab1`. Normative lifecycle: `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md` §7.5. Local Backend pytest/Ruff/compileall and macOS OCR smoke acceptance are pending; no PASS is claimed.
