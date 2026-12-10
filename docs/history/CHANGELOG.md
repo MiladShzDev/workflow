@@ -6519,3 +6519,6 @@ Developer-local macOS validation is now complete for the focused CU-J.0 Python s
 
 
 - Hardened visual observation consent validation: exact authenticated Desktop source, Operation/Request/Conversation, approved proposal digest, application, one-shot/one-frame mode and strict retention bounds are required before claim consumption. Added a cross-Operation consent rejection regression. Source commits: c4967494be02cd77591e96aa4d0ed006fc50250b, 8bf330fa59b87e4ae63f4a4f2b3199ce93f13cdc; tests: 0912eda5eecb56f472ef565e8a8d6b7b145ed942, 92027e0190f8eb2e2ebdbbd6b22c5b13c23caf17, 424da28573de9c3af6dbb766b7065a1e13501b99. Local validation pending.
+
+
+- CU-J.1 local validation follow-up (2026-12-10): developer-reported focused pytest 46 passed / 15 subtests passed and targeted compileall without diagnostics; Ruff found one I001 import-spacing issue, fixed in `backend/api/computer_use_approvals.py` (commit `577a1b10d46f2f49613b6b051609c4a8a5cfc491`). The reported validation-log trailing-whitespace line is clean in current main. Post-correction local rerun remains pending; no post-fix PASS is claimed.
