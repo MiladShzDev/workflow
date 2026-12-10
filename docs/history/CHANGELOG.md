@@ -1,6 +1,6 @@
 ## 2026-12-10 — VG-02.6 AVI frame inspection and observability source slice
 
-- Added sequential MJPEG frame decoding and validation for stream format, dimensions, frame count and rational timing; report luma/variance and blank/near-uniform visual signals without treating heuristics as perceptual-quality acceptance.
+- Added sequential MJPEG frame decoding and validation for stream format, dimensions, frame count and rational timing; report luma and per-channel RGB statistics plus blank/near-uniform visual signals without treating heuristics as perceptual-quality acceptance.
 - Added typed generation diagnostics to the Backend response and transient asset metadata, including effective settings, CPU plan, unverified actual-device status, elapsed CLI time and output inspection.
 - Explicitly report per-stage timings and peak memory as unavailable on the current monolithic CLI; avoid fabricated values. Stop logging raw CLI output and retain only bounded diagnostic categories.
 - Added focused inspector, adapter, API and asset-manager regression coverage plus a fixed M-series benchmark protocol.
