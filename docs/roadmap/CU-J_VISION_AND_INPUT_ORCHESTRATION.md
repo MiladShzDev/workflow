@@ -242,16 +242,16 @@ Source commits: `a488aeeb420c80daf7fb9dd6fefef64e7671cb44`, `48e80bf0297d50ce44a
 **Consent binding hardening:** the observation API now validates the complete persisted Desktop consent record before consuming an attempt: schema version, authenticated Desktop source, exact Operation/Request/Conversation, approved proposal digest, exact application, one-shot mode, one frame and strict 1–30 second retention. Schema/frame-count/retention fields are type-fenced. Regression coverage rejects a consent record copied from another Operation and proves the rejected request does not consume the valid Operation's attempt. Source commit: `c4967494be02cd77591e96aa4d0ed006fc50250b`, strict type follow-up `8bf330fa59b87e4ae63f4a4f2b3199ce93f13cdc`; regression commits `0912eda5eecb56f472ef565e8a8d6b7b145ed942`, `92027e0190f8eb2e2ebdbbd6b22c5b13c23caf17`, `424da28573de9c3af6dbb766b7065a1e13501b99`. Local validation remains pending.
 
 
-## CU-J.2 implementation record — BOUNDED LOCAL OCR SOURCE SLICE (INTEGRATION / LOCAL VALIDATION PENDING)
+## CU-J.2 implementation record — LOCAL OCR CONSENT AND OPERATION ROUTE INTEGRATED (LOCAL VALIDATION PENDING)
 
-Added `LocalOCRService` and a fixed Apple Vision `VNRecognizeTextRequest` helper. The adapter reuses VisualEvidenceStore's PNG/pixel limits and ProcessManager, requires a distinct authenticated consent bound to the exact Operation, Request, Conversation, proposal digest, Provider, Model and `local_ocr` destination, and emits bounded normalized text/geometry marked `untrusted_observation`. Sensitive labels/adjacent values and common credential-shaped strings are redacted. The helper is read-only; OCR output is not an Action target or authorization.
+Added the fixed Apple Vision helper and typed `LocalOCRService`, then connected it to the existing per-Operation consent and visual-evidence lifecycle.
 
-Source commits:
-- Python adapter: `c2ba4a0028635f7f25b35b6e43fe6b60f487b78c` (hardening `0ef3bf83d4c2e462d6ac65ac20b0ec3334d8eeb1`, bounded startup timeout `503f7f7b2a4f711dadeec199d5ab5d2bf5b2b14d`)
-- Apple Vision helper: `59a6aef6499c01c644470783cfa3b1d0556f3427`
-- Regression tests: `63cfb7cee728dcea2213707acf6885906776bac8` (follow-ups `1cd388c3e220cd441e19d36f210013489156eb4a`, `34476d0098feac90b0b2fb67fe19a9d91789a98e`, `d33ed2df18f5c8fdcb688376ffa77aff1083b3b1`, `c3c92e6c56aedb2d98b8aa44b68ddb2c1c38c113`, `78fa88a4e50b4bbee83df135ffa78702cf4bfa21`, `6edfcc23bd8a380ae497b198f35cedcba5f28ab1`)
-- Design record: `docs/computer-use/CU-J2_LOCAL_OCR_IMPLEMENTATION.md`.
+- Backend decision schema and ApprovalStore now persist a separate `local_ocr_consent` bound to exact Operation/Request/Conversation/proposal digest/Provider/Model and destination.
+- The authenticated `POST /operations/{operation_id}/local-ocr` route checks active Operation/Request identity, capture consent, local OCR consent, enabled local Provider, one-application VisualEvidenceStore ownership, TTL and Operation deadline. It reads only the existing opaque evidence reference.
+- ProcessManager enforces Request cancellation and the Operation deadline while running the fixed Swift helper. Output remains bounded, redacted, typed and marked `untrusted_observation`.
+- Desktop adds an explicit default-off local OCR consent control for the original local Ollama Provider. It supplies OCR text only to that same local Ollama model for target-resolution reasoning. The screenshot is not sent under OCR consent; local image inference remains separately consented.
+- OCR text is cached only in memory for the active Desktop Operation run. It is not persisted, returned as Action authority, or sent to remote/API Providers. OCR failure leaves the existing AX path available.
+- Added Backend store/API regressions and Desktop decision/transport/widget regressions. No Provider Tool, Action catalogue, target resolver authority or general Vision route was added.
 
-The existing typed API Vision adapter and local Ollama vision adapter remain the only Provider image paths; this batch does not duplicate or widen them. The local OCR adapter is deliberately not exposed through an API route because the Desktop decision schema does not yet issue the distinct `local_ocr` consent. Capture consent and local-model consent are not silently reused as OCR consent. No Provider Tool, Action catalogue, target resolver or execution authority is expanded.
+Integration source commits are on `main`, latest focused source/test commit: `db9afb2650630853d5e6e97b91d419869d929821`. Local Backend pytest/Ruff/compileall, Desktop format/test/analyze, Swift type-check and a non-sensitive macOS OCR smoke test are still pending. No PASS is claimed.
 
-**Status:** partial source implementation committed; Desktop consent/route integration, local pytest/Ruff/compileall, Swift/macOS SDK validation and non-sensitive OCR smoke test are pending. No local validation PASS is claimed.
