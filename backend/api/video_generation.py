@@ -279,6 +279,7 @@ class VideoGenerationDiagnosticsResponse(BaseModel):
     device_selection_status: Literal["unverified"]
     selected_device: StrictStr | None
     generation_elapsed_seconds: float
+    output_inspection_elapsed_seconds: float
     stage_timing_status: Literal["unavailable_monolithic_cli"]
     stage_timings_seconds: dict[StrictStr, float | None]
     peak_memory_bytes: StrictInt | None
