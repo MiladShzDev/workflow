@@ -10,7 +10,7 @@ The previous no-external-FFmpeg inspection decision remains valid for inspect_vi
 
 # VG-02.D — Multi-Format Output Inspection
 
-**Status:** Source implementation committed directly to `main`; focused developer-local validation ACCEPTED (62 tests, Ruff, compileall and repository-root diff-check). Real model/visual/hardware acceptance remains separate.
+**Status:** Original inspector baseline is committed and previously focused-validated. VG-02.8 transcoding extension is source committed; local validation, macOS encoder smoke, packaged-app and legal/supply-chain gates remain pending.
 
 ## Objective
 
