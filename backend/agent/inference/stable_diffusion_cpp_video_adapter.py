@@ -209,7 +209,7 @@ class StableDiffusionCppVideoAdapter:
                     await asyncio.shield(inspection_task)
                 except asyncio.CancelledError:
                     continue
-                except Exception:
+                except StableDiffusionCppVideoError:
                     break
             if inspection_task.done() and not inspection_task.cancelled():
                 inspection_task.exception()
