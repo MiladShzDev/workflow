@@ -8,7 +8,7 @@ Define a Runtime- and model-agnostic benchmark execution/evidence layer. The fra
 
 ## Scenario identity
 
-A scenario has a stable caller-defined ID, an immutable `VideoExecutionRequest` template and 1–100 sequential repetitions. Its fingerprint binds the execution mode, SHA-256 of the prompt (never the prompt text), and canonical scalar request parameters. Artifact/model identity is tracked separately as the benchmark subject.
+A scenario has a stable caller-defined ID, an immutable `VideoExecutionRequest` template and 1–100 sequential repetitions. Its fingerprint binds the execution mode, SHA-256 of the prompt (never the prompt text), canonical scalar request parameters and timeout policy. Artifact/model identity is tracked separately as the benchmark subject.
 
 ## Environment and subject identity
 
@@ -32,7 +32,7 @@ The runner does not infer peak process memory from host-wide free RAM, device ex
 
 ## Aggregation
 
-Summaries are scoped to one scenario fingerprint, host fingerprint, app commit and exact benchmark subject. Per-metric summaries expose measured/unavailable counts and min/median/max. Comparisons use median deltas only for metrics measured on both subjects; relative percentage is null when the baseline median is zero.
+Summaries are scoped to one scenario fingerprint, host fingerprint, app commit and exact benchmark subject; callers can filter a shared ledger by host and app commit. Per-metric summaries expose measured/unavailable counts and min/median/max. Comparisons use median deltas only for metrics measured on both subjects; relative percentage is null when the baseline median is zero.
 
 ## Privacy and non-goals
 
