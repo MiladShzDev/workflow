@@ -317,7 +317,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         }
         generation = AsyncMock(return_value=generated)
         converted = {
-            "bytes": b"\\x00\\x00\\x00\\x18ftypisom" + b"\\x00" * 16,
+            "bytes": b"\x00\x00\x00\x18ftypisom" + b"\x00" * 16,
             "media_type": "video/mp4",
             "extension": ".mp4",
             "inspection": {
