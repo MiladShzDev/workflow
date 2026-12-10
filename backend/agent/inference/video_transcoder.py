@@ -17,7 +17,9 @@ from importlib.resources import as_file, files
 from pathlib import Path
 from typing import Any, Literal
 
-from imageio_ffmpeg._definitions import FNAME_PER_PLATFORM, __version__ as PACKAGE_VERSION
+from imageio_ffmpeg._definitions import FNAME_PER_PLATFORM
+from imageio_ffmpeg._definitions import __version__ as PACKAGE_VERSION
+
 from agent.inference.video_output_inspector import (
     MAX_VIDEO_OUTPUT_BYTES,
     VideoOutputInspectionError,
@@ -61,8 +63,9 @@ def _target_args(container: str, codec: str) -> tuple[str, ...]:
 def _verify_probe_line(line: str, codec: str) -> tuple[str, int, str]:
     if codec == "h264":
         valid = (
-            re.search(r"Video:\s*h264\s*\(High\)", line)
-            and "yuv420p" in line
+            re.search(r"Video:\s*h264\b", line)
+            and re.search(r"\(\s*High(?:\s|,|\))", line, re.IGNORECASE)
+            and re.search(r",\s*yuv420p(?:\s|\()", line)
             and "yuv420p10le" not in line
         )
         if not valid:
@@ -218,10 +221,10 @@ async def transcode_video_output(
         ):
             raise VideoTranscodeError("VIDEO_FFMPEG_BINARY_INVALID")
         digest = hashlib.sha256()
-        with executable.open("rb") as stream:
-            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
-                digest.update(chunk)
-        if digest.hexdigest() != FFMPEG_MACOS_ARM64_SHA256:
+        digest_value = await asyncio.to_thread(
+            lambda: hashlib.sha256(executable.read_bytes()).hexdigest()
+        )
+        if digest_value != FFMPEG_MACOS_ARM64_SHA256:
             raise VideoTranscodeError("VIDEO_FFMPEG_BINARY_DIGEST_MISMATCH")
 
         version_code, version_out, version_err = await _run(
