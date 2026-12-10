@@ -1,3 +1,11 @@
+## 2026-12-10 — CU-J.2 UTF-8 byte-budget enforcement (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The Desktop prompt adapter measures the 32 KiB OCR text budget using UTF-8 encoded bytes, not Dart UTF-16 code units. The aggregate 100 KiB prompt budget is also checked in UTF-8 bytes. This aligns Desktop accounting with the Backend byte-oriented output limit for multibyte text. A regression verifies 8,193 four-byte Unicode scalars are rejected and exactly 8,192 are accepted.
+
+This correction does not alter the local-OCR consent binding, one-shot VisualEvidenceStore claim, helper lifecycle, redaction, untrusted-observation designation or AX-only locator authority.
+
+Commits: `557dc9de8fa61e352293808960283990dfb6edc2` (implementation), `76ca5b392ff09cdd45259b05b672e7b6dec58fbf` (regression). Local Flutter validation is pending. Dart formatting is not an acceptance gate. macOS SDK/runtime type-check, non-sensitive OCR smoke and end-to-end Desktop/Backend integration remain required.
+
 # CU-J.2 — Local OCR and Hybrid Perception Source Slice
 
 ## Scope
