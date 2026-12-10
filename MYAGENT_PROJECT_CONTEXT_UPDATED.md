@@ -1,3 +1,7 @@
+## 2026-12-09 — VG-02.5 resource-monitor race correction
+
+The video scheduler now awaits completed in-flight memory/thermal monitor tasks before returning a simultaneously completed operation result. This prevents resource-pressure exceptions from being masked by near-simultaneous operation success; unexpected normal monitor exit is treated as a lifecycle failure. Added a focused scheduler regression. Source commit 86525f08706fe5173a6426f399f0dbe783d67251; test commit a0ce859b7c2a5ccfe4b69eb959c94b19cb7e6125. Local Ruff, scheduler unittest, compileall and root diff-check are pending. Execution remains single-process serial CLI; independent stages and accelerator routes remain unqualified.
+
 ## 2026-12-09 — VG-02.5 cancellation regression validation complete
 
 Developer-reported local macOS validation now includes Ruff PASS, 12 focused adapter unittests PASS, targeted compileall PASS and root `git diff --check 9a127fb60f16e0c8d114c7f351d3589a26e69603..HEAD` PASS (no diagnostics). Exact local HEAD was not supplied. This closes the focused adapter cancellation/process-cleanup validation only; independent stages, durable artifacts, real inference and accelerator/hardware qualification remain open. See the VG-02.5 roadmap and Validation Log.
