@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import os
+import time
 from pathlib import Path
 from typing import Literal
 
@@ -812,6 +813,40 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
         scheduler = VideoGenerationScheduler()
         request.app.state.video_generation_scheduler = scheduler
 
+    progress_records = getattr(request.app.state, "video_generation_progress", None)
+    if not isinstance(progress_records, dict):
+        progress_records = {}
+        request.app.state.video_generation_progress = progress_records
+    now = time.monotonic()
+    for old_id, record in list(progress_records.items()):
+        if now - record.get("updated_at", now) > 6 * 60 * 60:
+            progress_records.pop(old_id, None)
+    while len(progress_records) >= 64:
+        oldest_id = min(
+            progress_records,
+            key=lambda item: progress_records[item].get("updated_at", 0),
+        )
+        progress_records.pop(oldest_id, None)
+    progress_records[payload.request_id] = {
+        "request_id": payload.request_id,
+        "conversation_id": payload.conversation_id,
+        "progress_percent": 0,
+        "stage": "queued",
+        "status": "running",
+        "updated_at": now,
+    }
+
+    def report_progress(progress_percent: int, stage: str) -> None:
+        record = progress_records.get(payload.request_id)
+        if record is None or record.get("conversation_id") != payload.conversation_id:
+            return
+        previous = record["progress_percent"]
+        record.update({
+            "progress_percent": max(previous, min(95, progress_percent)),
+            "stage": stage,
+            "updated_at": time.monotonic(),
+        })
+
     async def run_generation(
         deadline_seconds: int,
         process_priority: str,
@@ -830,6 +865,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             cpu_threads=cpu_threads,
             resource_profile=payload.resource_profile,
             stage_plan=stage_plan,
+            progress_callback=report_progress,
         )
 
     task = asyncio.create_task(scheduler.execute(
@@ -845,7 +881,9 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
                 raise _error(499, "VIDEO_GENERATION_CANCELLED", "Video generation was cancelled.")
             await asyncio.sleep(0.5)
         result = await task
+        report_progress(98, "registering_asset")
     except VideoGenerationAdmissionError as exc:
+        progress_records[payload.request_id].update({"status": "failed", "stage": exc.code, "updated_at": time.monotonic()})
         code = exc.code
         status = 409 if code == "DUPLICATE_VIDEO_REQUEST" else (
             429 if code in {"VIDEO_QUEUE_FULL", "VIDEO_QUEUE_TIMEOUT"} else 503
@@ -856,8 +894,10 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             "Local video generation is temporarily unavailable under the selected resource policy.",
         ) from exc
     except StableDiffusionCppVideoError as exc:
+        progress_records[payload.request_id].update({"status": "failed", "stage": getattr(exc, "code", "VIDEO_GENERATION_FAILED"), "updated_at": time.monotonic()})
         raise _error(500, getattr(exc, "code", "VIDEO_GENERATION_FAILED"), "Local video generation failed.") from exc
     except asyncio.CancelledError:
+        progress_records[payload.request_id].update({"status": "cancelled", "stage": "cancelled", "updated_at": time.monotonic()})
         await _cancel_video_task(task)
         raise
     try:
@@ -872,12 +912,34 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
         )
     except ChatVideoAssetError as exc:
         raise _error(413, str(exc).upper(), "The generated video could not be retained in Chat.") from exc
+    progress_records[payload.request_id].update({"progress_percent": 100, "stage": "completed", "status": "completed", "updated_at": time.monotonic()})
     return {
         "status": "completed", "asset": asset, "saved": False,
         "provider_id": payload.provider_id, "model_id": payload.model_id,
         "generation_profile": profile,
         "diagnostics": result["diagnostics"],
         "generation_enabled": True, "model_loaded": False,
+    }
+
+
+@router.get("/progress/{request_id}")
+def get_video_generation_progress(
+    request_id: str,
+    request: Request,
+    conversation_id: str = Query(..., min_length=1, max_length=128),
+):
+    records = getattr(request.app.state, "video_generation_progress", {})
+    record = records.get(request_id) if isinstance(records, dict) else None
+    if (
+        not isinstance(record, dict)
+        or record.get("conversation_id") != conversation_id
+    ):
+        raise _error(404, "VIDEO_PROGRESS_NOT_FOUND", "The video progress record was not found.")
+    return {
+        "request_id": request_id,
+        "progress_percent": record["progress_percent"],
+        "stage": record["stage"],
+        "status": record["status"],
     }
 
 
