@@ -1,3 +1,7 @@
+## 2026-12-10 — Desktop video progress semantics source correction (LOCAL RERUN PENDING)
+
+The developer-reported rerun after `839d3c89d56eb5043a33db7d3d5a394f5848b94d` still failed the conversation timeline video progress semantics assertion; enabling the semantics owner in the test was not sufficient. The production frame now exposes a dedicated semantics container and excludes decorative descendants. Source commit: `86da189bd55db4d7c1be025cf0b83064dd2b5cf2`. Focused local rerun remains pending; no PASS is claimed. Evidence and next command: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-10 — VG-02.8 focused Backend validation accepted
 
 - Developer-reported local macOS validation: 66 focused Backend tests passed, including all three managed FFmpeg output profiles.
