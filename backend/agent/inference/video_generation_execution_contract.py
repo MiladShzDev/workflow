@@ -6,13 +6,16 @@ import hashlib
 import json
 import math
 import re
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
-from typing import Any, Mapping, Protocol
+from typing import Any, Protocol
 
 from agent.inference.runtime_inference_adapters import (
-    RuntimeInferenceError, RuntimeInferenceFailureCode, RuntimeInferenceHostTarget,
+    RuntimeInferenceError,
+    RuntimeInferenceFailureCode,
+    RuntimeInferenceHostTarget,
 )
 
 _TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/+-]{0,255}")
@@ -81,9 +84,9 @@ class VideoExecutionRequest:
         _token(self.runtime_id, "runtime_id")
         _token(self.mode, "mode")
         if not isinstance(self.host_target, RuntimeInferenceHostTarget):
-            raise ValueError("video_execution_host_target_invalid")
+            raise TypeError("video_execution_host_target_invalid")
         if not isinstance(self.model, VideoModelIdentity):
-            raise ValueError("video_execution_model_invalid")
+            raise TypeError("video_execution_model_invalid")
         if self.model.task != "video_generation":
             raise ValueError("video_execution_task_unsupported")
         if (
@@ -131,7 +134,7 @@ class VideoExecutionResult:
     def __post_init__(self) -> None:
         _token(self.runtime_id, "result_runtime_id")
         if not isinstance(self.model, VideoModelIdentity):
-            raise ValueError("video_execution_result_model_invalid")
+            raise TypeError("video_execution_result_model_invalid")
         if (
             not isinstance(self.media_type, str) or not _MEDIA_TYPE.fullmatch(self.media_type)
             or not isinstance(self.data, bytes)

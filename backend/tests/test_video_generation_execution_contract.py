@@ -6,11 +6,16 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from agent.inference.runtime_inference_adapters import (
-    RuntimeInferenceError, RuntimeInferenceFailureCode, RuntimeInferenceHostTarget,
+    RuntimeInferenceError,
+    RuntimeInferenceFailureCode,
+    RuntimeInferenceHostTarget,
 )
 from agent.inference.video_generation_execution_contract import (
-    VideoExecutionRequest, VideoExecutionResult, VideoGenerationExecutionRegistry,
-    VideoModelArtifact, VideoModelIdentity,
+    VideoExecutionRequest,
+    VideoExecutionResult,
+    VideoGenerationExecutionRegistry,
+    VideoModelArtifact,
+    VideoModelIdentity,
 )
 
 
