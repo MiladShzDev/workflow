@@ -2,7 +2,7 @@
 
 Backend OCR normalization now enforces the shared 32 KiB text budget using UTF-8 encoded bytes, including newline separators, rather than Python character count. Added multibyte regressions for over-budget rejection and exact 32 KiB acceptance. This closes a Desktop/Backend accounting mismatch while preserving redaction, consent, one-shot evidence ownership, untrusted OCR classification and AX-only locator authority.
 
-Source commits: `72b66847842133a27fd26ce2b301b56cf44e98e7`, `45beb49d01963cde6585b1f457fa1f6aec8e1b7a`; regression commit: `4efe0834f8f328c115e9462478783384da103c76`. Local Backend pytest/Ruff/compileall/diff-check are pending. CU-J.2 remains partial pending these checks plus non-sensitive macOS Apple Vision runtime smoke and Desktop/Backend end-to-end acceptance.
+Source commits: `72b66847842133a27fd26ce2b301b56cf44e98e7`, `45beb49d01963cde6585b1f457fa1f6aec8e1b7a`; regression commit: `c0ad15ed7ddc9f79acebd1b8ae21eb14d30f153c`. Local Backend pytest/Ruff/compileall/diff-check are pending. CU-J.2 remains partial pending these checks plus non-sensitive macOS Apple Vision runtime smoke and Desktop/Backend end-to-end acceptance.
 
 ## 2026-12-10 — CU-J.2 latest Desktop local validation
 
