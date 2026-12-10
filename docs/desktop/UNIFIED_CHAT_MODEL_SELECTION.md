@@ -1,3 +1,11 @@
+## 2026-12-10 — Inline video preflight state ownership correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The inline preflight panel's stateful lifecycle now remains in the owning Chat State rather than the StatelessWidget AgentHome. The parent builds the optional configuration panel and supplies it to AgentHome through a widget property; AgentHome only places that widget in the welcome/active conversation layouts. This preserves the existing cancel/confirm callbacks and request flow while respecting Flutter state ownership. The widget-test helper's async return type now accurately represents the result closure returned after mounting.
+
+Source commit: 39dd778c22a2c6c15c028d0762f945fe7a209caa; widget-test correction: e40faf7e5ac3a2c856f2b07253f74aab43752f7f. Developer-local focused widget test and analyzer rerun are pending. No validation PASS is claimed for this correction.
+
+
+
 ## 2026-12-10 — Video generation wave animation and live progress (SOURCE IMPLEMENTED; LOCAL VALIDATION PENDING)
 
 Chat reuses the image-generation dot-matrix composition for video generation with a separate four-color palette (teal, indigo, amber, magenta). Video wave colors transition smoothly on a three-second cycle without restarting the animation. The same in-frame progress pill displays the request-owned Backend percentage. Desktop polls the exact request/conversation pair every 350 ms with non-overlapping requests; it cancels the timer when the request ends or the widget is disposed.
