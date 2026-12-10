@@ -196,6 +196,7 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(diagnostics["stage_timing_status"], "unavailable_monolithic_cli")
         self.assertEqual(diagnostics["peak_memory_bytes"], None)
         self.assertEqual(diagnostics["output_inspection"]["decoded_frame_count"], 33)
+        self.assertAlmostEqual(diagnostics["output_inspection"]["mean_red"], 128.0, delta=2.0)
         self.assertEqual(
             diagnostics["output_inspection"]["visual_content_signal"], "gray_near_uniform",
         )
