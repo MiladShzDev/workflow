@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
 import unittest
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -33,19 +34,26 @@ class _ModelFamilyDriver:
         artifact_format: str,
         host_target: RuntimeInferenceHostTarget,
         media_type: str,
+        model: VideoModelIdentity,
+        artifact_manifest: tuple[tuple[str, str], ...],
     ) -> None:
         self.runtime_id = runtime_id
         self.architecture = architecture
         self.artifact_format = artifact_format
         self.host_target = host_target
         self.media_type = media_type
+        self.model = model
+        self.artifact_manifest = artifact_manifest
         self.calls = 0
 
     def supports(self, request: VideoExecutionRequest) -> bool:
         return (
             request.runtime_id == self.runtime_id
+            and request.model == self.model
             and request.model.architecture == self.architecture
             and request.model.artifact_format == self.artifact_format
+            and tuple(sorted((item.role, item.sha256) for item in request.artifacts))
+            == self.artifact_manifest
             and request.host_target == self.host_target
         )
 
@@ -68,14 +76,14 @@ class VideoCrossModelAcceptanceTests(unittest.TestCase):
 
     def setUp(self) -> None:
         self.temp = TemporaryDirectory()
-        self.artifact_path = Path(self.temp.name) / "model.fixture"
-        self.artifact_path.write_bytes(b"fixture-model-artifact")
-        self.artifact = VideoModelArtifact(
-            role="primary_model",
-            path=self.artifact_path,
-            size_bytes=self.artifact_path.stat().st_size,
-            sha256="c" * 64,
-        )
+        self.wan_artifacts = self._artifacts("wan", (
+            ("primary_model", b"wan-model-fixture"),
+            ("vae", b"wan-vae-fixture"),
+            ("text_encoder", b"wan-umt5-fixture"),
+        ))
+        self.cogvideo_artifacts = self._artifacts("cogvideo", (
+            ("primary_model", b"cogvideox-model-fixture"),
+        ))
         self.wan_host = RuntimeInferenceHostTarget(
             "darwin", "arm64", "macos-arm64", "cpu",
         )
@@ -104,6 +112,19 @@ class VideoCrossModelAcceptanceTests(unittest.TestCase):
     def tearDown(self) -> None:
         self.temp.cleanup()
 
+    def _artifacts(self, prefix: str, entries: tuple[tuple[str, bytes], ...]):
+        artifacts = []
+        for role, payload in entries:
+            path = Path(self.temp.name) / f"{prefix}-{role}.fixture"
+            path.write_bytes(payload)
+            artifacts.append(VideoModelArtifact(
+                role=role,
+                path=path,
+                size_bytes=len(payload),
+                sha256=hashlib.sha256(payload).hexdigest(),
+            ))
+        return tuple(artifacts)
+
     def _request(
         self,
         *,
@@ -111,7 +132,10 @@ class VideoCrossModelAcceptanceTests(unittest.TestCase):
         runtime_id: str,
         host_target: RuntimeInferenceHostTarget,
         model: VideoModelIdentity,
+        artifacts: tuple[VideoModelArtifact, ...] | None = None,
     ) -> VideoExecutionRequest:
+        if artifacts is None:
+            artifacts = self.wan_artifacts if model == self.wan_model else self.cogvideo_artifacts
         return VideoExecutionRequest(
             request_id=request_id,
             runtime_id=runtime_id,
@@ -120,7 +144,7 @@ class VideoCrossModelAcceptanceTests(unittest.TestCase):
             mode="text_to_video",
             prompt=self.prompt,
             parameters=self.parameters,
-            artifacts=(self.artifact,),
+            artifacts=artifacts,
             timeout_seconds=30,
         )
 
@@ -148,6 +172,8 @@ class VideoCrossModelAcceptanceTests(unittest.TestCase):
             artifact_format="gguf",
             host_target=self.wan_host,
             media_type="video/x-msvideo",
+            model=self.wan_model,
+            artifact_manifest=tuple(sorted((item.role, item.sha256) for item in self.wan_artifacts)),
         )
         cogvideo_driver = _ModelFamilyDriver(
             runtime_id="diffusers",
@@ -155,6 +181,8 @@ class VideoCrossModelAcceptanceTests(unittest.TestCase):
             artifact_format="safetensors",
             host_target=self.cogvideo_host,
             media_type="video/mp4",
+            model=self.cogvideo_model,
+            artifact_manifest=tuple(sorted((item.role, item.sha256) for item in self.cogvideo_artifacts)),
         )
         registry.register(wan_driver)
         registry.register(cogvideo_driver)
@@ -198,6 +226,8 @@ class VideoCrossModelAcceptanceTests(unittest.TestCase):
             artifact_format="gguf",
             host_target=self.wan_host,
             media_type="video/x-msvideo",
+            model=self.wan_model,
+            artifact_manifest=tuple(sorted((item.role, item.sha256) for item in self.wan_artifacts)),
         ))
         registry.register(_ModelFamilyDriver(
             runtime_id="diffusers",
@@ -205,6 +235,8 @@ class VideoCrossModelAcceptanceTests(unittest.TestCase):
             artifact_format="safetensors",
             host_target=self.cogvideo_host,
             media_type="video/mp4",
+            model=self.cogvideo_model,
+            artifact_manifest=tuple(sorted((item.role, item.sha256) for item in self.cogvideo_artifacts)),
         ))
         framework = VideoBenchmarkFramework()
         scenario_id = "coastal-lighthouse"
@@ -267,6 +299,68 @@ class VideoCrossModelAcceptanceTests(unittest.TestCase):
             runtime_build="fixture-diffusers-runtime",
         )
         return wan_runs, cogvideo_runs
+
+    def test_model_revision_fingerprint_and_artifact_manifest_are_exact(self) -> None:
+        registry = VideoGenerationExecutionRegistry()
+        wan_driver = _ModelFamilyDriver(
+            runtime_id="stable-diffusion-cpp",
+            architecture="wan22_ti2v",
+            artifact_format="gguf",
+            host_target=self.wan_host,
+            media_type="video/x-msvideo",
+            model=self.wan_model,
+            artifact_manifest=tuple(sorted((item.role, item.sha256) for item in self.wan_artifacts)),
+        )
+        registry.register(wan_driver)
+
+        wrong_revision = VideoModelIdentity(
+            model_id=self.wan_model.model_id,
+            revision="unexpected-revision",
+            architecture=self.wan_model.architecture,
+            task=self.wan_model.task,
+            artifact_format=self.wan_model.artifact_format,
+            fingerprint=self.wan_model.fingerprint,
+        )
+        wrong_fingerprint = VideoModelIdentity(
+            model_id=self.wan_model.model_id,
+            revision=self.wan_model.revision,
+            architecture=self.wan_model.architecture,
+            task=self.wan_model.task,
+            artifact_format=self.wan_model.artifact_format,
+            fingerprint="e" * 64,
+        )
+        requests = (
+            self._request(
+                request_id="wan-wrong-revision",
+                runtime_id="stable-diffusion-cpp",
+                host_target=self.wan_host,
+                model=wrong_revision,
+                artifacts=self.wan_artifacts,
+            ),
+            self._request(
+                request_id="wan-wrong-fingerprint",
+                runtime_id="stable-diffusion-cpp",
+                host_target=self.wan_host,
+                model=wrong_fingerprint,
+                artifacts=self.wan_artifacts,
+            ),
+            self._request(
+                request_id="wan-missing-sidecar",
+                runtime_id="stable-diffusion-cpp",
+                host_target=self.wan_host,
+                model=self.wan_model,
+                artifacts=self.wan_artifacts[:-1],
+            ),
+        )
+        for request in requests:
+            with self.subTest(request_id=request.request_id):
+                with self.assertRaises(RuntimeInferenceError) as error:
+                    asyncio.run(registry.execute(request))
+                self.assertEqual(
+                    error.exception.code,
+                    RuntimeInferenceFailureCode.TASK_UNSUPPORTED.value,
+                )
+        self.assertEqual(wan_driver.calls, 0)
 
     def test_wrong_host_or_model_architecture_fails_before_driver_execution(self) -> None:
         registry = VideoGenerationExecutionRegistry()
