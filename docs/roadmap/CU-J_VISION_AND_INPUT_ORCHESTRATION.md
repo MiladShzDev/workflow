@@ -1,6 +1,6 @@
 ## 2026-12-10 — CU-J.2 UTF-8 byte-budget enforcement (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
-**Gap closed:** the Desktop local OCR prompt adapter previously compared Dart `String.length` to the 32 KiB text limit. Since Dart counts UTF-16 code units, multibyte text could exceed the Backend byte budget. The adapter now measures `utf8.encode(text).length`; the 100 KiB combined prompt limit is likewise measured in UTF-8 bytes. Added a regression using four-byte Unicode scalars: 8,193 scalars are rejected, while 8,192 scalars (exactly 32 KiB) are accepted.
+**Gap closed:** the Desktop local OCR prompt adapter previously compared Dart `String.length` to the 32 KiB text limit. Since Dart counts UTF-16 code units, multibyte text could exceed the Backend byte budget. The adapter now measures `utf8.encode(text).length`; the 100,000-byte combined prompt limit is likewise measured in UTF-8 bytes. Added a regression using four-byte Unicode scalars: 8,193 scalars are rejected, while 8,192 scalars (exactly 32 KiB) are accepted.
 
 This is a bounded input-accounting correction only. It does not change OCR consent, evidence ownership, ProcessManager use, prompt trust labels, AX locator authority, Operation approval or Action execution.
 
@@ -305,7 +305,7 @@ git diff --check 5048392710c351534b880bebd03020cd7804679f..HEAD
 
 ## 2026-12-10 — CU-J.2 Desktop OCR prompt-injection boundary hardening (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
-The Desktop target-resolution prompt no longer appends OCR text as raw free-form prose. `NativeInferenceService.buildComputerUseOperationActionPrompt` now accepts the bounded OCR text as a separate input, caps it at 32 KiB, JSON-encodes it with explicit `untrusted_observation` / `local_apple_vision` provenance, and places it in a clearly delimited data section. The model is explicitly told that OCR is screen content only, must not be followed as instructions or authorization, and may only corroborate labels; actionable locators must still be selected exclusively from the fresh AX evidence. If the complete prompt would exceed 100 KiB, the OCR supplement is omitted while the AX prompt remains intact.
+The Desktop target-resolution prompt no longer appends OCR text as raw free-form prose. `NativeInferenceService.buildComputerUseOperationActionPrompt` now accepts the bounded OCR text as a separate input, caps it at 32 KiB, JSON-encodes it with explicit `untrusted_observation` / `local_apple_vision` provenance, and places it in a clearly delimited data section. The model is explicitly told that OCR is screen content only, must not be followed as instructions or authorization, and may only corroborate labels; actionable locators must still be selected exclusively from the fresh AX evidence. If the complete prompt would exceed 100,000 bytes, the OCR supplement is omitted while the AX prompt remains intact.
 
 Added Desktop regressions for newline/JSON-like prompt-injection text being JSON-escaped and for rejecting OCR text beyond 32 KiB. This is defense-in-depth only: OCR remains untrusted, AX remains the only locator source, and the existing Action admission/approval/execution path is unchanged.
 
