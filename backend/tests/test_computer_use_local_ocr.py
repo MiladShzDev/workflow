@@ -111,6 +111,15 @@ class LocalOCRContractTests(unittest.TestCase):
         self.assertNotIn("image", result)
         self.assertNotIn("base64", json.dumps(result).lower())
 
+    def test_text_budget_includes_joined_line_separators(self):
+        line = {
+            "text": "x" * 128,
+            "confidence": 0.9,
+            "bounding_box": {"x": 0.1, "y": 0.1, "width": 0.2, "height": 0.1},
+        }
+        with self.assertRaisesRegex(LocalOCRError, "text_budget_exceeded"):
+            _normalize_result(_raw([line] * 256))
+
     def test_rejects_more_than_bounded_line_count(self):
         with self.assertRaisesRegex(LocalOCRError, "result_shape_invalid"):
             _normalize_result(_raw([_raw()["lines"][0]] * 257))
