@@ -1,3 +1,9 @@
+## 2026-12-10 — Desktop video preflight analyzer correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Developer-local flutter test test/native_inference_service_test.dart passed 139 tests, but flutter analyze reported 202 issues, including compile-time errors caused by stateful video preflight logic being referenced from StatelessWidget AgentHome and a malformed async return type in the preflight widget test. Both source causes are corrected on main: stateful panel construction is owned by the parent State and passed to AgentHome as an optional Widget; the test helper's Future/function return type is corrected. Commits: 39dd778c22a2c6c15c028d0762f945fe7a209caa, e40faf7e5ac3a2c856f2b07253f74aab43752f7f. Focused widget test and analyzer rerun are required before accepting the Desktop slice. Existing info-level lint findings and unrelated full-suite coverage remain separate.
+
+
+
 ## 2026-12-10 — CU-J.2 Backend source validation accepted; runtime gates open
 
 The private OCR helper working-directory isolation batch has passed developer-local focused validation: **118 pytest tests + 25 subtests** in 3.72s; Ruff passed; targeted compileall and root diff-check completed without diagnostics. One non-failing AnyIO/pytest `CallSpec2` deprecation warning was emitted. Local checkout was fast-forwarded to abbreviated revision `e0d65cacb`; full tested HEAD SHA was not supplied. The focused Backend source/regression slice is accepted. macOS Apple Vision SDK/runtime smoke and Desktop/Backend end-to-end acceptance remain open; CU-J.2 remains **PARTIAL**. Full commands/evidence: `docs/history/VALIDATION_LOG.md`.
