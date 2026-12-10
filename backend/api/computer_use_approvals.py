@@ -840,6 +840,7 @@ async def decide_operation(operation_id: str, payload: OperationDecisionRequest)
         if (
             definition is None
             or definition.provider_type is not ProviderType.LOCAL
+            or definition.configuration.get("model_kind") != "ollama"
             or not definition.enabled
             or request_state.get("provider") != existing.get("provider_id")
             or request_state.get("computer_use_model_id") != existing.get("model_id")
@@ -1140,6 +1141,7 @@ async def infer_with_local_ocr(operation_id: str, payload: OperationLocalOCRRequ
     if (
         provider is None
         or provider.provider_type is not ProviderType.LOCAL
+        or provider.configuration.get("model_kind") != "ollama"
         or not provider.enabled
     ):
         return {"success": False, "status": "local_ocr_provider_unavailable"}
