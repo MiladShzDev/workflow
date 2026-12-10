@@ -38,9 +38,6 @@ void main() {
   });
 
   testWidgets('shows the video wave and live percentage in the conversation', (tester) async {
-    final semantics = tester.ensureSemantics();
-    addTearDown(semantics.dispose);
-
     await tester.pumpWidget(
       const MaterialApp(
         home: Scaffold(
@@ -57,12 +54,22 @@ void main() {
         ),
       ),
     );
-    expect(find.byKey(const ValueKey<String>('video-generation-loading-frame')), findsOneWidget);
+    final frame = find.byKey(
+      const ValueKey<String>('video-generation-loading-frame'),
+    );
+    expect(frame, findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-wave-matrix')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-progress-pill')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-progress-value')), findsOneWidget);
     expect(find.text('48%'), findsOneWidget);
-    expect(find.bySemanticsLabel('Video generation progress 48 percent.'), findsOneWidget);
+
+    final semantics = tester.widget<Semantics>(
+      find.ancestor(of: frame, matching: find.byType(Semantics)).first,
+    );
+    expect(semantics.properties.label, 'Video generation progress 48 percent.');
+    expect(semantics.properties.container, isTrue);
+    expect(semantics.properties.excludeSemantics, isTrue);
+
     await tester.pump(const Duration(seconds: 3));
     expect(tester.takeException(), isNull);
   });
