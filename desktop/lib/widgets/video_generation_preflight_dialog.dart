@@ -143,7 +143,7 @@ class _VideoGenerationPreflightPanelState
             ),
             const SizedBox(height: 12),
               ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 520, maxHeight: 500),
+        constraints: const BoxConstraints(maxWidth: 760, maxHeight: 460),
         child: SingleChildScrollView(
           child: Column(
             mainAxisSize: MainAxisSize.min,
