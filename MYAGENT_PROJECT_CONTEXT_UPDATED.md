@@ -6277,3 +6277,8 @@ A typed Backend execution-contract foundation has been added for model-neutral v
 ## 2026-12-10 — CU-J.2 Desktop validation follow-up (POST-FORMAT RERUN PENDING)
 
 Developer-local full Flutter suite passed **865 tests**. `flutter analyze` reported **179 info-level findings and no warnings/errors**; the two prior production annotation warnings have cleared. Pub resolved dependencies; 24 newer package versions remain outside current constraints and were not upgraded. The developer supplied the formatter's exact two formatting diffs for `test/computer_use_operation_service_test.dart`; both were applied on `main` in commit `51d6c233530949b47d1817d9738724b7080ae7cb`. Since the reported test/analyzer results predate that formatting-only commit, rerun format check, focused/full tests and analyzer after pulling. CU-J.2 remains partial pending post-commit Desktop validation and macOS OCR runtime/integration acceptance. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-10 — CU-J.2 Desktop validation confirmed
+
+After pulling the formatting and analyzer-warning fixes, the developer reported: formatter check clean (0 changed files), focused Operation Service tests **20/20**, full Flutter suite **865/865**, and `flutter analyze` with **179 info-level findings, zero warnings and zero errors**. Pub resolved successfully; 24 newer package versions remain incompatible with current constraints and were not upgraded. Desktop test/analyzer validation is accepted for the reported checkout. CU-J.2 remains **partial** until macOS local OCR runtime smoke testing and end-to-end integration acceptance are completed. See `docs/history/VALIDATION_LOG.md`.
