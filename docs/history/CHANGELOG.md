@@ -6,6 +6,22 @@
 - Added focused regression source for adapter step parsing, progress ownership and Chat video loading/percentage.
 - Local Backend/Flutter tests, Ruff, compileall, analyzer and macOS visual QA have not been run; no validation PASS is claimed.
 - Branch: `feat/video-generation-live-progress-animation`.
+## 2026-12-10 — CU-J.2 private helper source validation accepted
+
+- Developer-local focused Backend pytest: **118 passed, 25 subtests passed** in 3.72s.
+- Ruff passed; targeted compileall and repository-root diff-check completed without diagnostics.
+- One non-failing AnyIO `CallSpec2` deprecation warning was emitted.
+- The checkout was fast-forwarded to abbreviated revision `e0d65cacb`; no full local HEAD SHA was included.
+- This accepts the focused Backend source/regression slice, including private OCR helper cwd isolation. macOS Apple Vision runtime smoke and Desktop/Backend end-to-end acceptance remain open; CU-J.2 remains partial.
+- Full evidence and commands: `docs/history/VALIDATION_LOG.md`.
+
+## 2026-12-10 — CU-J.2 Swift helper working-directory isolation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The fixed Apple Vision helper now runs with the private per-invocation temporary directory as its working directory instead of inheriting the Backend process's current working directory. The helper script path is converted to an absolute path at service construction so the invocation remains valid after changing cwd. The evidence image remains inside the same private directory with mode 0600 and is removed when the invocation exits.
+
+Added a regression assertion that the managed process receives an absolute helper path and uses the evidence file's private temporary directory as cwd. This narrows ambient working-directory coupling without changing the ProcessManager API, OCR consent, evidence ownership, timeout/cancellation, output limits, untrusted-observation semantics or AX-only locator authority.
+
+Source commit: `f026f8d6de2f10a619e7d2d0013f5079c998e625`; regression commit: `9fe40da8c1a3f97098a389166cec8a1d84b63636`. Local validation is pending. macOS Apple Vision SDK/runtime smoke and end-to-end Desktop/Backend acceptance remain open; CU-J.2 remains **PARTIAL**.
 
 ## 2026-12-10 — CU-J.2 ProcessManager output-truncation contract (LOCAL SOURCE VALIDATION PASS; RUNTIME ACCEPTANCE OPEN)
 

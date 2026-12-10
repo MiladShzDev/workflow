@@ -1,3 +1,53 @@
+## 2026-12-10 — CU-J.2 private OCR helper working-directory isolation: LOCAL SOURCE VALIDATION PASS (RUNTIME ACCEPTANCE OPEN)
+
+Developer-reported local validation after `git pull --ff-only origin main` fast-forwarded the checkout from `5710d427e` to `e0d65cacb`:
+- Focused pytest command covering ProcessManager, LocalOCR, Operation API/store and VisualEvidenceStore: **118 passed, 25 subtests passed** in **3.72s**.
+- Ruff command covering the corresponding implementation and regression files: **PASS** — `All checks passed!`.
+- Targeted `python -m compileall -q` for ProcessManager, LocalOCR, VisualEvidenceStore and approvals API: completed without diagnostics.
+- Repository-root `git diff --check e36f4c5d9853086e0e761cec3e023ba01c61b7c5..HEAD`: completed without diagnostics.
+- One non-failing AnyIO `PytestRemovedIn10Warning` concerning the `CallSpec2` alias was emitted.
+- The supplied output identifies the pulled revision by abbreviated SHA `e0d65cacb`; it does not include the complete local HEAD SHA. No exact full tested SHA is asserted.
+
+This accepts the focused Backend source/regression slice, including the absolute helper path and private temporary working-directory regression. It does not establish Apple Vision SDK/runtime behavior or Desktop/Backend end-to-end acceptance. Both remain open; CU-J.2 remains **PARTIAL**.
+
+Exact commands (run from `backend/`):
+```bash
+python -m pytest -q \
+  tests/test_process_manager.py \
+  tests/test_computer_use_local_ocr.py \
+  tests/test_computer_use_operation_api.py \
+  tests/test_computer_use_operation_store.py \
+  tests/test_computer_use_visual_evidence_store.py
+
+ruff check \
+  agent/process_manager.py \
+  agent/computer_use/local_ocr.py \
+  agent/computer_use/visual_evidence_store.py \
+  api/computer_use_approvals.py \
+  tests/test_process_manager.py \
+  tests/test_computer_use_local_ocr.py \
+  tests/test_computer_use_operation_api.py \
+  tests/test_computer_use_visual_evidence_store.py
+
+python -m compileall -q \
+  agent/process_manager.py \
+  agent/computer_use/local_ocr.py \
+  agent/computer_use/visual_evidence_store.py \
+  api/computer_use_approvals.py
+```
+Repository-root command:
+```bash
+git diff --check e36f4c5d9853086e0e761cec3e023ba01c61b7c5..HEAD
+```
+
+## 2026-12-10 — CU-J.2 Swift helper working-directory isolation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The fixed Apple Vision helper now runs with the private per-invocation temporary directory as its working directory instead of inheriting the Backend process's current working directory. The helper script path is converted to an absolute path at service construction so the invocation remains valid after changing cwd. The evidence image remains inside the same private directory with mode 0600 and is removed when the invocation exits.
+
+Added a regression assertion that the managed process receives an absolute helper path and uses the evidence file's private temporary directory as cwd. This narrows ambient working-directory coupling without changing the ProcessManager API, OCR consent, evidence ownership, timeout/cancellation, output limits, untrusted-observation semantics or AX-only locator authority.
+
+Source commit: `f026f8d6de2f10a619e7d2d0013f5079c998e625`; regression commit: `9fe40da8c1a3f97098a389166cec8a1d84b63636`. Local validation is pending. macOS Apple Vision SDK/runtime smoke and end-to-end Desktop/Backend acceptance remain open; CU-J.2 remains **PARTIAL**.
+
 ## 2026-12-10 — CU-J.2 ProcessManager output-truncation contract (LOCAL SOURCE VALIDATION PASS; RUNTIME ACCEPTANCE OPEN)
 
 The ProcessResult output-truncation contract and LocalOCR fail-closed integration regression have passed developer-local source validation: **118 pytest tests + 25 subtests**, Ruff passed, targeted compileall and repository-root diff-check completed without diagnostics. One non-failing AnyIO/pytest `CallSpec2` deprecation warning was emitted. This accepts the focused Backend source/regression slice only. The tested local HEAD SHA was not included in the supplied output. Non-sensitive macOS Apple Vision SDK/runtime smoke and end-to-end Desktop/Backend acceptance remain open; CU-J.2 remains **PARTIAL**.

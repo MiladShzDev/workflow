@@ -242,7 +242,14 @@ class LocalOCRServiceTests(unittest.TestCase):
                 conversation_id="c" * 32, approved_proposal_digest="a" * 64,
                 provider_id="provider-1", model_id="model-1",
             )
-            image_path = Path(manager.run.call_args.args[1][1])
+            helper_path, image_path = (
+                Path(manager.run.call_args.args[1][0]),
+                Path(manager.run.call_args.args[1][1]),
+            )
+            helper_cwd = Path(manager.run.call_args.args[2])
+            self.assertTrue(helper_path.is_absolute())
+            self.assertEqual(helper_cwd, image_path.parent)
+            self.assertNotEqual(helper_cwd, Path.cwd())
             self.assertEqual(result.lines[0].text, "Settings")
             self.assertEqual(result.content_trust, "untrusted_observation")
             self.assertFalse(result.to_dict()["media_bytes_included"])

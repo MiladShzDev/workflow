@@ -21,6 +21,68 @@ flutter analyze
 Also perform macOS visual QA for both welcome and active-conversation Chat layouts and confirm that the packaged managed CLI emits parseable step counters. If it does not, progress must remain at the last confirmed lifecycle phase; no synthetic percentage may be substituted.
 
 ---
+## 2026-12-10 — CU-J.2 private OCR helper working-directory isolation: LOCAL SOURCE VALIDATION PASS (RUNTIME ACCEPTANCE OPEN)
+
+Developer-reported local validation after `git pull --ff-only origin main` fast-forwarded the checkout from `5710d427e` to `e0d65cacb`:
+- Focused pytest command covering ProcessManager, LocalOCR, Operation API/store and VisualEvidenceStore: **118 passed, 25 subtests passed** in **3.72s**.
+- Ruff command covering the corresponding implementation and regression files: **PASS** — `All checks passed!`.
+- Targeted `python -m compileall -q` for ProcessManager, LocalOCR, VisualEvidenceStore and approvals API: completed without diagnostics.
+- Repository-root `git diff --check e36f4c5d9853086e0e761cec3e023ba01c61b7c5..HEAD`: completed without diagnostics.
+- One non-failing AnyIO `PytestRemovedIn10Warning` concerning the `CallSpec2` alias was emitted.
+- The supplied output identifies the pulled revision by abbreviated SHA `e0d65cacb`; it does not include the complete local HEAD SHA. No exact full tested SHA is asserted.
+
+This accepts the focused Backend source/regression slice, including the absolute helper path and private temporary working-directory regression. It does not establish Apple Vision SDK/runtime behavior or Desktop/Backend end-to-end acceptance. Both remain open; CU-J.2 remains **PARTIAL**.
+
+Exact commands (run from `backend/`):
+```bash
+python -m pytest -q \
+  tests/test_process_manager.py \
+  tests/test_computer_use_local_ocr.py \
+  tests/test_computer_use_operation_api.py \
+  tests/test_computer_use_operation_store.py \
+  tests/test_computer_use_visual_evidence_store.py
+
+ruff check \
+  agent/process_manager.py \
+  agent/computer_use/local_ocr.py \
+  agent/computer_use/visual_evidence_store.py \
+  api/computer_use_approvals.py \
+  tests/test_process_manager.py \
+  tests/test_computer_use_local_ocr.py \
+  tests/test_computer_use_operation_api.py \
+  tests/test_computer_use_visual_evidence_store.py
+
+python -m compileall -q \
+  agent/process_manager.py \
+  agent/computer_use/local_ocr.py \
+  agent/computer_use/visual_evidence_store.py \
+  api/computer_use_approvals.py
+```
+Repository-root command:
+```bash
+git diff --check e36f4c5d9853086e0e761cec3e023ba01c61b7c5..HEAD
+```
+
+## 2026-12-10 — CU-J.2 Swift helper working-directory isolation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Scope: `backend/agent/computer_use/local_ocr.py` and `backend/tests/test_computer_use_local_ocr.py`.
+
+The Swift helper invocation now uses its private per-call temporary directory as cwd and passes an absolute helper source path. The existing image remains mode 0600 in that directory and TemporaryDirectory cleanup remains the lifecycle owner. A regression checks the absolute helper path and private cwd relationship.
+
+Commits: implementation `f026f8d6de2f10a619e7d2d0013f5079c998e625`; regression `9fe40da8c1a3f97098a389166cec8a1d84b63636`.
+
+No local validation has been run for this batch. After pulling `main`, run from `backend/`:
+```bash
+python -m pytest -q tests/test_process_manager.py tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_operation_store.py tests/test_computer_use_visual_evidence_store.py
+ruff check agent/process_manager.py agent/computer_use/local_ocr.py agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py tests/test_process_manager.py tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_visual_evidence_store.py
+python -m compileall -q agent/process_manager.py agent/computer_use/local_ocr.py agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py
+```
+Then from repository root:
+```bash
+git diff --check e36f4c5d9853086e0e761cec3e023ba01c61b7c5..HEAD
+```
+
+This source/test batch does not validate Apple Vision runtime behavior. Non-sensitive macOS SDK/runtime smoke and end-to-end Desktop/Backend acceptance remain open; CU-J.2 remains **PARTIAL**.
 
 ## 2026-12-10 — CU-J.2 ProcessManager output-truncation contract (LOCAL SOURCE VALIDATION PASS; RUNTIME ACCEPTANCE OPEN)
 
