@@ -13,9 +13,13 @@ CU-J.2 adds a bounded, read-only local OCR adapter over the existing Operation-o
 - OCR output is bounded to 256 lines, 256 characters per line and 32 KiB total text. Geometry and confidence are finite and range-checked. Sensitive labels and their following value line, plus common credential-shaped values, are redacted.
 - Output is typed as `untrusted_observation`; it is descriptive evidence only and cannot authorize or create an Action target.
 
-## Explicit integration boundary
+## End-to-end source integration
 
-This source slice does not yet expose a route or Desktop consent control for `destination=local_ocr`. Existing capture consent is not treated as OCR consent. The new adapter therefore remains unconnected until the Desktop decision contract and per-Operation API can carry and verify this distinct consent end-to-end. API Vision continues to require the existing exact API destination consent and local Ollama continues to require its live capability probe. No provider fallback or fan-out is introduced.
+- Desktop presents a distinct default-off local OCR consent in the per-Operation decision. The Backend persists it against the exact Operation, Request, Conversation, approved proposal digest, Provider and Model; it is not inferred from capture, local image-processing or API Vision consent.
+- The authenticated per-Operation `POST /local-ocr` route verifies the active Request/Operation, exact capture and OCR consent, enabled original local Ollama Provider, Operation deadline and exact VisualEvidenceStore reference/application ownership. The route accepts an opaque evidence reference only; it does not accept image bytes or arbitrary paths.
+- The existing `VisualEvidenceStore` atomically consumes one local OCR attempt on the exact evidence entry before starting the helper. The attempt is consumed even if OCR fails and is released only with the evidence lifecycle. This prevents repeated helper launches without creating a second registry.
+- The fixed Swift helper is invoked through the existing ProcessManager with Request cancellation and Operation deadline. Its bounded, redacted result is marked `untrusted_observation`; Desktop caches the text only for the current Operation run and supplies it only to the same local Ollama model as descriptive context. It cannot authorize or create an Action target.
+- API Vision and local Ollama image inference remain independent adapters with their own exact destination/capability consent. Local OCR consent does not authorize image submission, remote disclosure, provider fallback or fan-out.
 
 ## Local validation
 
