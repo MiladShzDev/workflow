@@ -1,3 +1,7 @@
+## 2026-12-10 — VG-02.8 H.264 range-normalization follow-up (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The latest developer-local diagnostic showed H.264 High output but yuvj420p(pc, ...), caused by full-range MJPEG source propagation. The H.264 target now normalizes to limited-range TV and explicitly selects yuv420p; a focused argument-contract regression was added. The strict High / yuv420p / 8-bit output gate remains unchanged. Local focused tests, Ruff, compileall and diff-check are pending; no PASS is claimed.
+
 ## 2026-12-10 — VG-02.8 H.264 runtime probe follow-up (DIAGNOSTIC SOURCE COMMITTED; LOCAL RERUN PENDING)
 
 Developer-reported rerun after the H.264 delimiter and Ruff corrections: **65 tests passed, 1 error** across 66 tests. The pure H.264 contract fixtures now pass; only the real managed FFmpeg H.264 runtime smoke subtest still fails at profile/pixel-format verification. The other two output profiles and remaining focused tests did not report failures. The Wan one-second deadline message remained non-failing.
