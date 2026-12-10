@@ -7,7 +7,7 @@ Developer-reported macOS run from `backend/`:
   - Result: **PASS** — 22 tests, `Ran 22 tests in 1.028s`, `OK`.
 - Command: `python -m compileall -q tests/test_video_cross_model_acceptance.py agent/inference/video_generation_execution_contract.py agent/inference/video_benchmark_framework.py`
   - Result: **PASS** — completed without diagnostics; shell returned normally.
-- Repository-root `git diff --check <BASE_SHA>..HEAD`: **PENDING` — no execution evidence supplied.
+- Repository-root `git diff --check <BASE_SHA>..HEAD`: **PENDING** — no execution evidence supplied.
 
 **Status:** focused Ruff, unittest and compile checks PASS. The complete local source-validation gate remains PARTIAL until the repository-root diff-check is run. The local HEAD/base SHA were not included in the supplied terminal output. These checks validate fixture/contract code only; real Wan/CogVideoX inference, visual review and hardware/resource qualification remain OPEN.
 
