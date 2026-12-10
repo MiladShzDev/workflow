@@ -89,6 +89,31 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.client = TestClient(app)
         self.url = "/api/v1/video-generation/providers"
 
+    def test_video_progress_is_bound_to_exact_conversation(self):
+        app = FastAPI()
+        app.include_router(video_generation.router)
+        app.dependency_overrides[require_local_desktop_client] = lambda: None
+        app.state.video_generation_progress = {
+            "request-1": {
+                "conversation_id": "conversation-1",
+                "progress_percent": 48,
+                "stage": "denoising",
+                "status": "running",
+            }
+        }
+        client = TestClient(app)
+        response = client.get(
+            "/api/v1/video-generation/progress/request-1",
+            params={"conversation_id": "conversation-1"},
+        )
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()["progress_percent"], 48)
+        denied = client.get(
+            "/api/v1/video-generation/progress/request-1",
+            params={"conversation_id": "another-conversation"},
+        )
+        self.assertEqual(denied.status_code, 404)
+
     def test_missing_components_are_downloaded_after_consent(self):
         sources = [{
             "name": "vae", "repo_id": "owner/repo", "revision": "a" * 40,
