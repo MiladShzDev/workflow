@@ -1,6 +1,6 @@
 # VG-02.E — Cross-Model Acceptance Contract
 
-**Status:** Contract-level cross-model matrix and regression source committed on `main`; developer-local validation pending. Real model-backed acceptance is not claimed.
+**Status:** Exact model/Runtime/host/artifact-manifest fixture matrix committed on `main`; local validation of the latest regression expansion is pending. Real model-backed acceptance is not claimed.
 
 ## Purpose
 
@@ -35,9 +35,9 @@ The matrix is a record of current implementation boundaries, not a declaration t
 
 ## Regression matrix
 
-`backend/tests/test_video_cross_model_acceptance.py` uses deterministic fixture drivers for the currently documented Wan and CogVideoX identity/Runtime/host tuples. It verifies exact allowlist selection, one execution per request, exact result provenance, separate benchmark subject/host identities, and rejection of cross-host benchmark comparison.
+`backend/tests/test_video_cross_model_acceptance.py` uses deterministic fixture drivers for the currently documented Wan and CogVideoX identity/Runtime/host tuples. It verifies exact allowlist selection against the complete model identity (model ID, revision, architecture, task, artifact format and fingerprint), exact sorted `(artifact role, SHA-256)` manifest, host tuple, one execution per request, exact result provenance, separate benchmark subject/host identities, and rejection of cross-host benchmark comparison. Wan fixtures include distinct primary-model, VAE and UMT5 text-encoder artifacts; CogVideoX uses its own primary-model fixture.
 
-These fixtures do **not** load model weights, invoke stable-diffusion.cpp or Diffusers, decode generated media, or prove that either host has a usable Runtime. They are contract regression only.
+These fixtures do **not** load model weights, invoke stable-diffusion.cpp or Diffusers, decode generated media, or prove that either host has a usable Runtime. Fixture artifact bytes and hashes are synthetic test inputs, not real model package digests. They are contract regression only.
 
 ## Explicit non-goals
 
