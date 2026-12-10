@@ -10,6 +10,7 @@ from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceFailureCode,
     RuntimeInferenceHostTarget,
 )
+from agent.inference.video_runtime_observability import BoundedVideoRuntimeEventRecorder
 from agent.inference.video_generation_execution_contract import (
     VideoExecutionRequest,
     VideoExecutionResult,
@@ -81,11 +82,16 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         self.assertEqual(error.exception.code, RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED.value)
 
     def test_registry_executes_exactly_one_compatible_driver(self):
-        registry = VideoGenerationExecutionRegistry()
+        recorder = BoundedVideoRuntimeEventRecorder()
+        registry = VideoGenerationExecutionRegistry(observer=recorder)
         driver = Driver(self.result)
         registry.register(driver)
         self.assertEqual(asyncio.run(registry.execute(self.request)), self.result)
         self.assertEqual(driver.calls, 1)
+        self.assertEqual(
+            [event.event_name for event in recorder.snapshot(self.request.request_id)],
+            ["driver_dispatched", "driver_completed"],
+        )
 
     def test_unsupported_request_fails_before_driver_execution(self):
         registry = VideoGenerationExecutionRegistry()
