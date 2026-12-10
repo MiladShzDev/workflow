@@ -1,3 +1,7 @@
+## 2026-12-10 — CU-J.2 Backend validation follow-up (RERUN PENDING)
+
+The latest developer-local Backend run reported 89 passed / 1 failed / 25 subtests passed; the failure was traced to a duplicate OCR request outside its test mock context. The test scope and Ruff import ordering are corrected on main, as are two roadmap trailing-whitespace findings. Compileall completed without diagnostics. Post-correction pytest/Ruff/compileall/diff-check are pending; CU-J.2 remains partial.
+
 ## 2026-12-10 — VG-02.E Cross-Model Acceptance (CONTRACT MATRIX COMMITTED; LOCAL VALIDATION PENDING)
 
 Added `backend/tests/test_video_cross_model_acceptance.py` and the VG-02.E acceptance contract/roadmap. Fixture drivers exercise distinct Wan 2.2 TI2V and CogVideoX T2V model identities, artifact formats, Runtime IDs and host tuples through the VG-02.A execution registry and VG-02.C benchmark ledger. The matrix checks exact allowlist/host matching, one-shot execution, result provenance and rejects cross-host metric comparison. Fixtures do not run real model weights or prove Runtime/device readiness.
