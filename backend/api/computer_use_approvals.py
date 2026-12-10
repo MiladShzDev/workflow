@@ -1209,6 +1209,17 @@ async def infer_with_local_ocr(operation_id: str, payload: OperationLocalOCRRequ
     if deadline_status is not None:
         return {"success": False, "status": deadline_status}
 
+    if not visual_evidence_store.claim_local_ocr_attempt(
+        payload.evidence_ref,
+        operation_id=operation_id,
+        approval_id=payload.approval_id,
+        request_id=payload.request_id,
+        conversation_id=payload.conversation_id,
+        operation_digest=payload.digest,
+        application_id=targets[0],
+    ):
+        return {"success": False, "status": "local_ocr_attempt_already_consumed"}
+
     consent = {
         "granted": True,
         "source": "authenticated_desktop_decision",
