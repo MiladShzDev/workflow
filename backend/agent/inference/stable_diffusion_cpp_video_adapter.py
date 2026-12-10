@@ -426,7 +426,9 @@ class StableDiffusionCppVideoAdapter:
                 )
                 if process.returncode != 0:
                     raise _fail(RuntimeInferenceFailureCode.EXECUTION_FAILED)
+                inspection_started = time.monotonic()
                 video, actual = await self._read_video(output, request)
+                inspection_elapsed = time.monotonic() - inspection_started
                 stage_timings = {
                     stage.value: None for stage in (
                         VideoPipelineStage.MODEL_LOAD,
@@ -469,6 +471,7 @@ class StableDiffusionCppVideoAdapter:
                     "device_selection_status": "unverified",
                     "selected_device": None,
                     "generation_elapsed_seconds": round(elapsed, 6),
+                    "output_inspection_elapsed_seconds": round(inspection_elapsed, 6),
                     "stage_timing_status": "unavailable_monolithic_cli",
                     "stage_timings_seconds": stage_timings,
                     "peak_memory_bytes": None,
