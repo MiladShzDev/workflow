@@ -5314,5 +5314,36 @@ Return only the text actually captured by the trusted local observation mechanis
         );
       },
     );
+    test('sends the selected output container and codec with video generation', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/video-generation/generate');
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['output_container'], 'mp4');
+        expect(body['output_codec'], 'h265_main10');
+        return http.Response(
+          jsonEncode({
+            'status': 'completed',
+            'asset': {'asset_id': 'vid_0123456789abcdef0123456789abcdef'},
+            'saved': false,
+            'generation_enabled': true,
+            'generation_profile': <String, dynamic>{},
+          }),
+          200,
+        );
+      });
+      await NativeInferenceService.generateVideo(
+        providerId: 'provider',
+        modelId: 'model',
+        prompt: 'A scene',
+        requestId: 'request',
+        conversationId: 'conversation',
+        outputContainer: 'mp4',
+        outputCodec: 'h265_main10',
+        client: client,
+      );
+    });
+
   });
 }
