@@ -3188,3 +3188,8 @@ Regression tests cover failed-attempt consumption, duplicate rejection, cleanup 
 ## 2026-12-10 — VG-02.A Model-Agnostic Execution Contract
 
 **Status:** Source and focused regression tests added; local validation pending. The new Backend contract introduces immutable model/artifact/request/result values and an explicit application-owned video driver allowlist. It pins exact model and Runtime provenance, host target, bounded parameters/output, one-shot dispatch, deadline and cancellation behavior. Existing Wan/stable-diffusion.cpp dispatch remains unchanged; no additional model family, Runtime, accelerator or Chat route is enabled. See docs/protocols/VIDEO_GENERATION_EXECUTION_CONTRACT.md and docs/roadmap/VG-02A_MODEL_AGNOSTIC_EXECUTION.md.
+
+
+## 2026-12-10 — CU-J.2 one-shot OCR attempt hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The local OCR consent, per-Operation API route and Desktop projection into the same local Ollama model are implemented. The latest hardening consumes exactly one OCR attempt on the canonical VisualEvidenceStore entry before invoking Apple Vision; the claim is owner-bound, atomic, remains consumed on failure and inherits evidence expiry/cleanup. Duplicate calls fail closed without launching another helper. Source and regression commits are recorded in `docs/history/VALIDATION_LOG.md`; the normative lifecycle is in `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md` §7.5. Developer-local Backend pytest/Ruff/compileall must be rerun after these changes. Desktop validation remains PASS as previously reported (865 tests; analyzer has 179 info findings, zero warnings/errors; format check clean). macOS OCR runtime smoke and end-to-end integration acceptance remain pending, so CU-J.2 is still partial.
