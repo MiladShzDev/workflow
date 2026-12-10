@@ -1,3 +1,9 @@
+## 2026-12-10 — CU-J.2 ProcessManager output-truncation contract (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Fixed a runtime contract mismatch: LocalOCRService consumed `ProcessResult.output_truncated`, but ProcessResult lacked that field. ProcessResult now exposes backward-compatible `output_truncated=False`; ProcessManager marks it when original stdout or stderr exceeds its per-stream byte cap. Added ProcessManager stream-boundary tests and a LocalOCR regression using the actual ProcessResult type to prove truncated helper output fails closed.
+
+Commits: implementation `fd24f1ab4c61556a6788e94fe3e163df5427bbbd`; ProcessManager tests `c6d556554dcc293df4b9c8b15aec3b9523f38899`; LocalOCR test `d2c1e8a5143c644c23f050398b53364a40e19beb`. Local validation pending. macOS runtime smoke and end-to-end acceptance remain open; CU-J.2 remains partial.
+
 ## 2026-12-10 — CU-J.2 Backend UTF-8 byte-budget validation accepted
 
 - Developer-local focused Backend pytest: **92 passed, 25 subtests passed**.
