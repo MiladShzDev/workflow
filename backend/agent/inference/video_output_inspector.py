@@ -73,11 +73,11 @@ def _fullbox(data: bytes, box: tuple[bytes, int, int]) -> tuple[int, int, int]:
     return version, flags, start + 4
 
 
-def _time_header(data: bytes, box: tuple[bytes, int, int], *, media: bool) -> tuple[int, int]:
+def _time_header(data: bytes, box: tuple[bytes, int, int]) -> tuple[int, int]:
     version, _, offset = _fullbox(data, box)
     _, _, end = box
     if version == 0:
-        timescale_offset = offset + (8 if media else 8)
+        timescale_offset = offset + 8
         duration_offset = timescale_offset + 4
         duration_size = 4
     elif version == 1:
@@ -100,14 +100,19 @@ def _inspect_mp4(data: bytes) -> dict[str, Any]:
     top = list(_boxes(data, 0, len(data), budget))
     ftyp = _one(top, b"ftyp")
     moov = _one(top, b"moov")
-    _one(top, b"mdat")
-    if ftyp is None or ftyp[2] - ftyp[1] < 8:
+    mdat = _one(top, b"mdat")
+    if (
+        ftyp is None
+        or ftyp[2] - ftyp[1] < 8
+        or (ftyp[2] - ftyp[1] - 8) % 4 != 0
+        or mdat[2] <= mdat[1]
+    ):
         raise VideoOutputInspectionError("mp4_file_type_invalid")
     major_brand = data[ftyp[1]:ftyp[1] + 4].decode("ascii", errors="strict")
     if not major_brand.isalnum():
         raise VideoOutputInspectionError("mp4_brand_invalid")
     movie_children = _children(data, moov, budget)
-    movie_timescale, movie_duration = _time_header(data, _one(movie_children, b"mvhd"), media=False)
+    movie_timescale, movie_duration = _time_header(data, _one(movie_children, b"mvhd"))
     tracks = [item for item in movie_children if item[0] == b"trak"]
     video_tracks: list[dict[str, Any]] = []
     for track in tracks:
@@ -122,7 +127,7 @@ def _inspect_mp4(data: bytes) -> dict[str, Any]:
         if handler_type != b"vide":
             continue
         media_timescale, media_duration = _time_header(
-            data, _one(media_children, b"mdhd"), media=True
+            data, _one(media_children, b"mdhd")
         )
         minf = _one(media_children, b"minf")
         minf_children = _children(data, minf, budget)
