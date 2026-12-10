@@ -301,6 +301,7 @@ class VideoGenerationDiagnosticsResponse(BaseModel):
     fallback_reason: StrictStr | None
     post_processing: Literal["none", "transcoded"]
     output_inspection: VideoOutputInspectionResponse
+    source_output_inspection: VideoOutputInspectionResponse | None = None
     warnings: list[StrictStr]
 
 
@@ -918,6 +919,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             await asyncio.sleep(0.25)
         converted = await transcoding_task
         diagnostics = dict(result["diagnostics"])
+        diagnostics["source_output_inspection"] = diagnostics.get("output_inspection")
         diagnostics["post_processing"] = converted["post_processing"]
         diagnostics["output_inspection"] = converted["inspection"]
         effective_settings = dict(diagnostics["effective_settings"])
