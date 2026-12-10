@@ -6860,3 +6860,10 @@ Added the Backend's typed, engine-neutral video execution contract and focused r
 Developer-local macOS run after pulling `b45cb0806` reported `conversation_timeline_test.dart` failure in `shows the video wave and live percentage in the conversation`: `find.bySemanticsLabel('Video generation progress 48 percent.')` found no node. The production `_ImageGenerationPlaceholder` already wraps the frame in `Semantics(label: ...)`. The test now enables semantics with `tester.ensureSemantics()` before pumping and disposes the handle at teardown. Test correction committed as `e9bce27eeda97ef07cbd8c2a9f41cc8c97764b48`; focused rerun remains pending. The same command's `dart format --output=none --set-exit-if-changed` reported six files as changed; because output mode is `none`, this indicates formatting differences were detected, not that the files were rewritten. The check therefore failed its clean-format gate.
 
 The pull also revealed an accidental truncation of `docs/history/CHANGELOG.md` from its prior 713,100-character content to 1,125 characters. The complete parent version is being restored before further project work. This is a documentation integrity correction, not a product-code change.
+
+## 2026-12-10 — Video progress accessibility semantics correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- The first test-only correction that enabled the semantics owner did not resolve the macOS widget failure.
+- The video/image generation frame now creates an explicit semantics container and excludes decorative child semantics, exposing the progress description as a single stable accessibility node.
+- Source commit: `86da189bd55db4d7c1be025cf0b83064dd2b5cf2`.
+- Focused conversation timeline widget test rerun is pending; no validation PASS is claimed.
