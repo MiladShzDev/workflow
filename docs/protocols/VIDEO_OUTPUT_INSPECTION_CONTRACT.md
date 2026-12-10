@@ -14,7 +14,7 @@ The existing AVI/MP4 asset manager already enforces container signatures and req
 
 # VG-02.D — Video Output Inspection Contract
 
-**Status:** Implemented and focused developer-local source/regression validation ACCEPTED for AVI/MJPEG and MP4 container/timing inspection (62 focused tests, Ruff, targeted compileall and repository-root diff-check). Real model-backed generation, MP4 frame decoding, visual quality and hardware qualification remain separate gates.
+**Status:** Original AVI/MJPEG and MP4 container/timing inspector baseline was accepted. The VG-02.8 managed transcoding extension is source committed; local validation, macOS encoder smoke, packaged-app and legal/supply-chain gates remain pending.
 
 ## Public boundary
 
