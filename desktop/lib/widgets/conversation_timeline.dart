@@ -845,7 +845,10 @@ class _ImageGenerationPlaceholderState extends State<_ImageGenerationPlaceholder
         final width = math.min(380.0, constraints.maxWidth).toDouble();
         final progress = widget.progressPercent.clamp(0, 100);
         return Semantics(
-          label: '${widget.isVideoGeneration ? 'Video' : 'Image'} generation progress $progress percent.',
+          container: true,
+          excludeSemantics: true,
+          label:
+              '${widget.isVideoGeneration ? 'Video' : 'Image'} generation progress $progress percent.',
           child: SizedBox(
             key: ValueKey<String>(widget.isVideoGeneration ? 'video-generation-loading-frame' : 'image-generation-loading-frame'),
             width: width,
