@@ -103,6 +103,27 @@ class ChatVideoAssetManagerTests(unittest.TestCase):
                 width=480, height=832, fps=16, frame_count=33,
             )
 
+    def test_create_and_read_transient_mp4_with_exact_owner(self):
+        mp4 = b"\\x00\\x00\\x00\\x10ftypisom\\x00\\x00\\x00\\x00"
+        asset = self.manager.create_transient(
+            mp4, "video/mp4", **self.owner,
+            model_id="cogvideox", duration_seconds=33 / 16,
+            width=480, height=832, fps=16, frame_count=33,
+        )
+        self.assertEqual(asset["extension"], ".mp4")
+        data, media_type = self.manager.get_bytes(asset["asset_id"], **self.owner)
+        self.assertEqual(data, mp4)
+        self.assertEqual(media_type, "video/mp4")
+
+    def test_rejects_video_container_media_type_mismatch(self):
+        with self.assertRaises(ChatVideoAssetError):
+            self.manager.create_transient(
+                b"\\x00\\x00\\x00\\x10ftypisom\\x00\\x00\\x00\\x00",
+                "video/x-msvideo", **self.owner,
+                model_id="cogvideox", duration_seconds=33 / 16,
+                width=480, height=832, fps=16, frame_count=33,
+            )
+
     def test_release_request_clears_only_matching_owner(self):
         first = self.manager.create_transient(
             _avi(), "video/x-msvideo", **self.owner,
