@@ -312,9 +312,9 @@ async def transcode_video_output(
             )
             log = (probe_stdout + probe_stderr).decode("utf-8", errors="replace")
             expected_probe_codec = {
-                "h264": r"Video:\\s*h264\\b",
-                "h265_main10": r"Video:\\s*hevc\\b",
-                "mjpeg": r"Video:\\s*mjpeg\\b",
+                "h264": r"Video:\s*h264\b",
+                "h265_main10": r"Video:\s*hevc\b",
+                "mjpeg": r"Video:\s*mjpeg\b",
             }[output_codec]
             video_lines = [
                 line for line in log.splitlines()
