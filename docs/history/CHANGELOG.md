@@ -2,7 +2,7 @@
 
 - Backend OCR normalization now enforces the 32 KiB joined-text budget in UTF-8 bytes, including newline separators, matching Desktop behavior.
 - Added multibyte over-budget and exact 32 KiB acceptance regression cases.
-- Source commits: `72b66847842133a27fd26ce2b301b56cf44e98e7`, `45beb49d01963cde6585b1f457fa1f6aec8e1b7a`; test commit: `4efe0834f8f328c115e9462478783384da103c76`.
+- Source commits: `72b66847842133a27fd26ce2b301b56cf44e98e7`, `45beb49d01963cde6585b1f457fa1f6aec8e1b7a`; test commit: `c0ad15ed7ddc9f79acebd1b8ae21eb14d30f153c`.
 - Developer-reported Desktop validation after pull to `2cf615c22eaf4fd1e2073552fc5f9cfd2b9d12b8`: focused native inference **138 passed**, full Flutter suite **870 passed**, analyzer **176 info-level findings** with no warning/error reported.
 - Backend validation for the new byte-budget slice is pending. macOS Apple Vision runtime smoke and Desktop/Backend end-to-end acceptance remain open; CU-J.2 remains partial.
 
