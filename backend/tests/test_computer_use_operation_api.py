@@ -996,17 +996,6 @@ class ComputerUseOperationApiTests(unittest.TestCase):
                 },
             )
             self.assertTrue(response.json()["success"])
-            self.assertEqual(response.json()["result"]["content_trust"], "untrusted_observation")
-        self.assertFalse(response.json()["result"]["media_bytes_included"])
-        get_image.assert_called_once()
-        recognize.assert_called_once()
-        self.assertEqual(recognize.call_args.args[0], b"png-bytes")
-        self.assertEqual(recognize.call_args.kwargs["approved_proposal_digest"], self.digest)
-        self.assertEqual(recognize.call_args.kwargs["provider_id"], "provider-local")
-        self.assertEqual(recognize.call_args.kwargs["model_id"], "model-local")
-        self.assertGreater(recognize.call_args.kwargs["deadline_epoch"], 0)
-        self.assertIsNone(approval_api.ProcessManager.current_request_id())
-
             repeated = self.client.post(
                 f"/api/v1/computer-use/operations/{self.operation_id}/local-ocr",
                 json={
@@ -1017,13 +1006,24 @@ class ComputerUseOperationApiTests(unittest.TestCase):
                     "evidence_ref": "evidence-1",
                 },
             )
-            self.assertEqual(
-                repeated.json()["status"],
-                "local_ocr_attempt_already_consumed",
-            )
-            self.assertEqual(claim_ocr_attempt.call_count, 2)
-            self.assertEqual(get_image.call_count, 1)
-            self.assertEqual(recognize.call_count, 1)
+        self.assertEqual(response.json()["result"]["content_trust"], "untrusted_observation")
+        self.assertEqual(
+            repeated.json()["status"],
+            "local_ocr_attempt_already_consumed",
+        )
+        self.assertEqual(claim_ocr_attempt.call_count, 2)
+        self.assertEqual(get_image.call_count, 1)
+        self.assertEqual(recognize.call_count, 1)
+
+        self.assertFalse(response.json()["result"]["media_bytes_included"])
+        get_image.assert_called_once()
+        recognize.assert_called_once()
+        self.assertEqual(recognize.call_args.args[0], b"png-bytes")
+        self.assertEqual(recognize.call_args.kwargs["approved_proposal_digest"], self.digest)
+        self.assertEqual(recognize.call_args.kwargs["provider_id"], "provider-local")
+        self.assertEqual(recognize.call_args.kwargs["model_id"], "model-local")
+        self.assertGreater(recognize.call_args.kwargs["deadline_epoch"], 0)
+        self.assertIsNone(approval_api.ProcessManager.current_request_id())
 
     def test_api_image_inference_rejects_changed_endpoint_before_reading_evidence(self):
         original_digest = approval_api._api_destination_digest(
