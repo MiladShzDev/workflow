@@ -2,7 +2,7 @@
 
 # CU-J — Computer Use Visual Grounding and Input Orchestration
 
-**Status:** CU-J.0 complete; CU-J.1 focused local validation PASS (developer-reported); CU-J.2 local OCR, separate consent, per-Operation route and Desktop same-local-Ollama projection implemented on main; focused local validation of the latest one-shot OCR attempt hardening and macOS OCR runtime acceptance pending; CU-J.3–CU-J.8 planned. \
+**Status:** CU-J.0 complete; CU-J.1 focused local validation PASS (developer-reported); CU-J.2 local OCR, separate consent, per-Operation route and Desktop same-local-Ollama projection implemented on main; focused Backend validation PASS (90 tests, 25 subtests, Ruff, compileall and root diff-check) on `b23608f1e6d26adb9ebedf3380be9f7703a12c90`; non-sensitive macOS OCR runtime smoke and end-to-end Desktop/Backend integration acceptance remain pending; CU-J.3–CU-J.8 planned. \
 **Architecture authority:** ADR-139 in `docs/03_ARCHITECTURE_DECISIONS.md`. \
 **Normative contract:** The CU-J amendment in `docs/protocols/COMPUTER_USE_SESSION_CONTRACT.md`. This roadmap is a task plan, not a competing protocol. \
 **Parent architecture:** ADR-080 — Task-Level Computer Use Session and Unified Provider Tool Contract. \
@@ -270,3 +270,26 @@ The Desktop Operation API client now validates the complete local OCR response p
 
 
 **CU-J.2 joined-text budget correction:** Backend now counts newline separators in the 32 KiB projected OCR text budget, matching the Desktop response validator and preventing a near-limit multi-line result from being rejected only after transport. Regression covers 256 lines whose raw line characters fit but joined projection exceeds the cap. Source commit: `29cd292ef1bd1eb1c2c445174be5b996d2398e00`; test commit: `f03d6b54b49c2bd0731c22f3d9cad31dd0b4ff78`. Local Backend validation remains pending.
+
+
+## 2026-12-10 — CU-J.2 focused Backend validation PASS (LOCAL; macOS runtime acceptance OPEN)
+
+Developer-local validation after fast-forward pull to `b23608f1e6d26adb9ebedf3380be9f7703a12c90`:
+- Focused pytest selection: **90 passed, 25 subtests passed** in 1.88s.
+- Ruff: **PASS** — `All checks passed!`.
+- Targeted `python -m compileall -q agent/computer_use/local_ocr.py agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py`: completed without diagnostics.
+- Repository-root `git diff --check 5048392710c351534b880bebd03020cd7804679f..HEAD`: completed without diagnostics.
+- Pytest emitted one non-failing AnyIO `PytestRemovedIn10Warning` concerning the `CallSpec2` alias.
+
+Exact local commands (pytest/Ruff/compileall from `backend/`):
+```bash
+python -m pytest -q tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_operation_store.py tests/test_computer_use_visual_evidence_store.py
+ruff check agent/computer_use/local_ocr.py agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py tests/test_computer_use_local_ocr.py tests/test_computer_use_operation_api.py tests/test_computer_use_visual_evidence_store.py
+python -m compileall -q agent/computer_use/local_ocr.py agent/computer_use/visual_evidence_store.py api/computer_use_approvals.py
+```
+Then from repository root:
+```bash
+git diff --check 5048392710c351534b880bebd03020cd7804679f..HEAD
+```
+
+**Disposition:** the focused CU-J.2 Backend source/regression validation slice is PASS on the pulled revision. CU-J.2 remains **partial** pending non-sensitive macOS Apple Vision runtime smoke and end-to-end Desktop/Backend integration acceptance. This evidence does not claim those runtime gates.
