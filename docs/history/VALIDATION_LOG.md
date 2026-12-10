@@ -9,6 +9,9 @@
 
 Additional Diffusers adapter integration test commit: `4ecf6d8e8202a56b217037a15a5ae554271e3f96`; test import cleanup: `4cba232d429fda562c0d9f701700c045df3ade5f`; MP4 box/timebase hardening: `5d39bb4a2bbe44b44cced1c52f69bc8bd5f07c23`.
 
+
+MP4 validation hardening and regression: implementation commit `001cd4976302d5fd09c3f6f7191cafcba1902311` enforces aggregate sample bytes against the bounded `mdat` payload and tighter movie/media duration agreement; regression commit `1493501864722d4545adf387470b4fcb5c82b4e2` covers sample payload overflow.
+
 **Required developer-local validation from `backend/`:**
 ```bash
 ruff check agent/inference/video_output_inspector.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/diffusers_video_runtime_adapter.py agent/inference/chat_video_asset_manager.py api/video_generation.py tests/test_video_output_inspector.py tests/test_diffusers_video_runtime_adapter.py tests/test_avi_video_inspector.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_chat_video_asset_manager.py
