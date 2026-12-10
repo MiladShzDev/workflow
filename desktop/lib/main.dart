@@ -2570,6 +2570,8 @@ class _AgentShellState extends State<AgentShell> {
         seed: configuration['seed'] as int,
         negativePrompt: configuration['negative_prompt'] as String,
         resourceProfile: configuration['resource_profile'] as String,
+        outputContainer: configuration['output_container'] as String,
+        outputCodec: configuration['output_codec'] as String,
         client: videoClient,
       );
       if (!mounted || activeRequestId != requestId) return;
