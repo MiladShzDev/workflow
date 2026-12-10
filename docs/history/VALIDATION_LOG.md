@@ -1,5 +1,29 @@
 ## 2026-12-10 — VG-02.C Universal Benchmark Framework (LOCAL VALIDATION PENDING)
 
+**Source commit:** `68e46d9b001c3a3203ddc5e1cfed3491eb9b3950`.
+**Regression tests:** `96a58dd3125abb8eda21ab8d5c6e179df7ec6daf`.
+**Protocol:** `a87b8004548bebf6407431ab32b1f7b9f9a19c43`.
+**Roadmap:** `bbe240490868d4068e45f74d9f8f0c274be13338`.
+**Parent revision for diff-check:** `3527c67361770d863605f06722f84f4212f4b284`.
+
+**Required developer-local validation from `backend/`:**
+```bash
+ruff check agent/inference/video_benchmark_framework.py tests/test_video_benchmark_framework.py
+python -m unittest tests.test_video_benchmark_framework
+python -m compileall -q agent/inference/video_benchmark_framework.py tests/test_video_benchmark_framework.py
+```
+
+**Required repository-root check:**
+```bash
+git diff --check 3527c67361770d863605f06722f84f4212f4b284..HEAD
+```
+
+**Evidence:** not executed in the assistant editing environment. No Ruff, unittest, compileall or diff-check PASS is claimed. Developer-local execution is the acceptance gate.
+
+**Status:** SOURCE COMMITTED; LOCAL VALIDATION PENDING. Real model-backed runs, visual review, trustworthy per-process memory/thermal instrumentation, actual backend/device proof and hardware acceptance remain separate gates.
+
+## 2026-12-10 — VG-02.C Universal Benchmark Framework (LOCAL VALIDATION PENDING)
+
 **Source revision:** pending final documentation commit; implementation commits are recorded in the Git history after parent `3527c67361770d863605f06722f84f4212f4b284`.
 
 **Implemented source:** `backend/agent/inference/video_benchmark_framework.py` and `backend/tests/test_video_benchmark_framework.py`.
