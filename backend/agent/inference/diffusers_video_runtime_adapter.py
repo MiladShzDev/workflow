@@ -265,7 +265,7 @@ export_to_video(frames, str(output_path), fps=request["fps"])
                         or abs(inspection["fps"] - request["fps"]) > 0.01
                     ):
                         raise ValueError
-                except (OSError, ValueError, VideoOutputInspectionError) as exc:
+                except (OSError, ValueError) as exc:
                     raise DiffusersVideoRuntimeError(
                         RuntimeInferenceFailureCode.RESPONSE_INVALID
                     ) from exc
