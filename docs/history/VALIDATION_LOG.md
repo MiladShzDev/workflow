@@ -22,28 +22,6 @@ git diff --check 3527c67361770d863605f06722f84f4212f4b284..HEAD
 
 **Status:** SOURCE COMMITTED; LOCAL VALIDATION PENDING. Real model-backed runs, visual review, trustworthy per-process memory/thermal instrumentation, actual backend/device proof and hardware acceptance remain separate gates.
 
-## 2026-12-10 — VG-02.C Universal Benchmark Framework (LOCAL VALIDATION PENDING)
-
-**Source revision:** pending final documentation commit; implementation commits are recorded in the Git history after parent `3527c67361770d863605f06722f84f4212f4b284`.
-
-**Implemented source:** `backend/agent/inference/video_benchmark_framework.py` and `backend/tests/test_video_benchmark_framework.py`.
-
-**Required developer-local validation from `backend/`:**
-```bash
-ruff check agent/inference/video_benchmark_framework.py tests/test_video_benchmark_framework.py
-python -m unittest tests.test_video_benchmark_framework
-python -m compileall -q agent/inference/video_benchmark_framework.py tests/test_video_benchmark_framework.py
-```
-
-**Required repository-root check:**
-```bash
-git diff --check 3527c67361770d863605f06722f84f4212f4b284..HEAD
-```
-
-**Evidence:** not executed in the assistant editing environment. No Ruff, unittest, compileall or diff-check PASS is claimed. Developer-local execution is the acceptance gate.
-
-**Status:** SOURCE COMMITTED; LOCAL VALIDATION PENDING. Real model-backed runs, visual review, trustworthy per-process memory/thermal instrumentation, actual backend/device proof and hardware acceptance are not part of this source validation.
-
 ## 2026-12-10 — VG-02.B Ruff correction (POST-FIX VALIDATION PENDING)
 
 **Developer-reported findings:** Ruff UP017 for `timezone.utc` and BLE001 for catching an arbitrary observer exception. The 13 focused unittests had passed; compileall and repository-root `git diff --check` had completed without diagnostics. Ruff had two findings, so the VG-02.B local validation gate was not accepted.
