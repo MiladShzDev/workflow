@@ -1207,6 +1207,10 @@ async def infer_with_local_ocr(operation_id: str, payload: OperationLocalOCRRequ
             approved_proposal_digest=operation.get("decision_request_digest"),
             provider_id=operation.get("provider_id"),
             model_id=operation.get("model_id"),
+            deadline_epoch=(
+                datetime.fromisoformat(latest_operation["created_at"]).astimezone(UTC).timestamp()
+                + latest_operation["envelope"]["scope"]["deadline_seconds"]
+            ),
         )
     except LocalOCRError as exc:
         return {"success": False, "status": str(exc)}
