@@ -24,7 +24,7 @@ from agent.process_manager import ProcessManager
 _MAX_OUTPUT_BYTES = 256 * 1024
 _MAX_LINES = 256
 _MAX_LINE_CHARS = 256
-_MAX_TEXT_CHARS = 32_768
+_MAX_TEXT_BYTES = 32_768
 _SENSITIVE_LABEL = re.compile(
     r"(?:password|passcode|one[- ]?time|otp|verification(?:\s+code)?|"
     r"recovery|security|secret|token|api[ _-]?key|access[ _-]?key|"
@@ -134,7 +134,7 @@ def _normalize_result(raw: Any) -> LocalOCRResult:
 
     normalized: list[OCRTextLine] = []
     redact_next = False
-    total_chars = 0
+    total_bytes = 0
     for item in raw["lines"]:
         if (
             not isinstance(item, dict)
@@ -177,8 +177,8 @@ def _normalize_result(raw: Any) -> LocalOCRResult:
         redact_next = sensitive_label
         if not text:
             continue
-        total_chars += len(text) + (1 if normalized else 0)
-        if total_chars > _MAX_TEXT_CHARS:
+        total_bytes += len(text.encode('utf-8')) + (1 if normalized else 0)
+        if total_bytes > _MAX_TEXT_BYTES:
             raise LocalOCRError("local_ocr_text_budget_exceeded")
         normalized.append(OCRTextLine(text, float(confidence), normalized_box))
 
