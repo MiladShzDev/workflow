@@ -1,3 +1,7 @@
+## 2026-12-10 — VG-02.E fixture constructor correction (LOCAL RE-RUN PENDING)
+
+The first developer-local run of the 23-test focused suite exposed one stale _ModelFamilyDriver construction in test_wrong_host_or_model_architecture_fails_before_driver_execution: the fixture did not pass the newly required canonical model identity and artifact manifest. Corrected in commit 6f8408420f92cf1435390535f57a3e19db31a8e2. Ruff and compileall passed in the reported run, but unittest failed with one error; therefore the suite is NOT PASS yet. Re-run Ruff, all 23 focused unittests, compileall and repository-root diff-check against the corrected revision. Existing unrelated local data/artifact files must remain untouched.
+
 ## 2026-12-10 — VG-02.E exact model/artifact manifest regression (LOCAL VALIDATION PENDING)
 
 Added regression coverage in commits `1894ab2ffa07764155a8561ab747f50c584c51c1` and `523176324e57fec8b8957c9a000fd8b583ca6e97` to require exact model ID, revision, architecture, task, artifact format and fingerprint, plus the sorted artifact-role/SHA-256 manifest before fixture dispatch. Wan fixtures contain separate primary-model, VAE and UMT5 text-encoder artifacts; negative cases reject revision drift, model-fingerprint drift, a missing sidecar and an incorrect sidecar digest. CogVideoX has an independent primary-model fixture.
