@@ -1196,24 +1196,28 @@ async def infer_with_local_ocr(operation_id: str, payload: OperationLocalOCRRequ
         "model_id": operation.get("model_id"),
         "destination": "local_ocr",
     }
+    request_context_token = ProcessManager.set_request_id(payload.request_id)
     try:
-        result = await run_in_threadpool(
-            LocalOCRService(container.process_manager).recognize,
-            image,
-            consent=consent,
-            operation_id=operation_id,
-            request_id=payload.request_id,
-            conversation_id=payload.conversation_id,
-            approved_proposal_digest=operation.get("decision_request_digest"),
-            provider_id=operation.get("provider_id"),
-            model_id=operation.get("model_id"),
-            deadline_epoch=(
-                datetime.fromisoformat(latest_operation["created_at"]).astimezone(UTC).timestamp()
-                + latest_operation["envelope"]["scope"]["deadline_seconds"]
-            ),
-        )
-    except LocalOCRError as exc:
-        return {"success": False, "status": str(exc)}
+        try:
+            result = await run_in_threadpool(
+                LocalOCRService(container.process_manager).recognize,
+                image,
+                consent=consent,
+                operation_id=operation_id,
+                request_id=payload.request_id,
+                conversation_id=payload.conversation_id,
+                approved_proposal_digest=operation.get("decision_request_digest"),
+                provider_id=operation.get("provider_id"),
+                model_id=operation.get("model_id"),
+                deadline_epoch=(
+                    datetime.fromisoformat(latest_operation["created_at"]).astimezone(UTC).timestamp()
+                    + latest_operation["envelope"]["scope"]["deadline_seconds"]
+                ),
+            )
+        except LocalOCRError as exc:
+            return {"success": False, "status": str(exc)}
+    finally:
+        ProcessManager.reset_request_id(request_context_token)
 
     latest_operation = await run_in_threadpool(approval_store.get_operation, operation_id)
     latest_request = container.request_manager.get(payload.request_id)
