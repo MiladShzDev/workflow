@@ -486,5 +486,37 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         )
 
 
+    def test_inspection_response_accepts_metadata_only_mp4_measurements(self):
+        inspection = video_generation.VideoOutputInspectionResponse.model_validate({
+            "container": "mp4",
+            "inspection_level": "container_and_timing",
+            "frame_decode_status": "unavailable_no_approved_video_decoder",
+            "major_brand": "isom",
+            "codec": "avc1",
+            "decoded_frame_count": None,
+            "timestamp_start_seconds": 0.0,
+            "timestamp_end_seconds": 1.0,
+            "timestamp_interval_seconds": 0.125,
+            "timestamp_monotonic": True,
+            "fps": 8.0,
+            "duration_seconds": 1.125,
+            "mean_luma": None,
+            "mean_luma_variance": None,
+            "mean_red": None,
+            "mean_green": None,
+            "mean_blue": None,
+            "mean_red_variance": None,
+            "mean_green_variance": None,
+            "mean_blue_variance": None,
+            "near_uniform_frame_count": None,
+            "near_uniform_ratio": None,
+            "blank_frame_count": None,
+            "visual_content_signal": "unavailable",
+        })
+        self.assertEqual(inspection.container, "mp4")
+        self.assertIsNone(inspection.decoded_frame_count)
+        self.assertEqual(inspection.visual_content_signal, "unavailable")
+
+
 if __name__ == "__main__":
     unittest.main()
