@@ -1,3 +1,12 @@
+## 2026-12-10 — CU-J.2 local OCR consent and Operation route integration
+
+- Added a distinct `visual_local_ocr_consent` decision field and persisted exact `local_ocr_consent` binding; it requires separately approved one-shot Visual Capture consent.
+- Added authenticated `POST /api/v1/computer-use/operations/{operation_id}/local-ocr`, with active Request/Operation, exact consent, local Provider, one-application evidence, TTL and Operation-deadline checks.
+- Bound the fixed Apple Vision helper to ProcessManager Request cancellation and the Operation deadline.
+- Desktop now offers a default-off local OCR consent for the original local Ollama Provider, invokes the exact evidence route, and supplies only bounded untrusted OCR text to that same local model. The image is not sent under OCR consent; local image inference remains separately consented. OCR text is ephemeral and not persisted.
+- Added Backend store/API/deadline regressions and Desktop decision, transport and widget regressions.
+- Latest focused source/test commit: `db9afb2650630853d5e6e97b91d419869d929821`. Developer-local Backend/Desktop validation, Swift type-check and macOS OCR smoke test are pending; no PASS is claimed.
+
 ## 2026-12-10 — CU-J.2 local OCR validation-driven fixes
 
 - Narrowed sensitive-label matching to require end-of-line or a label colon. This prevents values such as `secret-value` from being mistaken for a second label and accidentally redacting subsequent unrelated text.
