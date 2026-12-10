@@ -1,3 +1,19 @@
+## 2026-12-10 — VG-02.8 second local validation findings (CORRECTIONS COMMITTED; RERUN PENDING)
+
+Developer-reported macOS arm64 validation after pulling the preceding correction set:
+- Focused unittest selection: **64 passed, 2 errors** across 66 tests. Both errors were H.264 probe validation: the contract fixture reports `yuv420p,` (comma delimiter), while the validator accepted only whitespace or `(` after `yuv420p`; the managed FFmpeg H.264 smoke case failed at the same validator boundary. The separate `High 4:2:0` fixture now passes; the failure is specifically the pixel-format token delimiter.
+- Ruff: **2 findings**, both in `backend/agent/inference/stable_diffusion_cpp_video_adapter.py`: import ordering (`I001`) and importing `Callable` from `typing` instead of `collections.abc` (`UP035`).
+- Targeted `compileall -q` completed without diagnostics; this is recorded as no reported syntax diagnostics, not as behavioral validation.
+- `Wan video generation exceeded its 1s deadline` was printed by the intentional deadline regression and was not a reported test failure.
+
+Corrections committed directly to `main`:
+- H.264 probe parsing now accepts a comma after the exact `yuv420p` token, in addition to whitespace or the FFmpeg parenthesized color-range annotation. Ten-bit `yuv420p10le` remains explicitly rejected.
+- Sorted adapter imports and moved `Callable` to `collections.abc`.
+
+The corrected HEAD still requires developer-local rerun of the same focused unittest selection, Ruff, targeted compileall and repository-root diff-check. No post-correction PASS is claimed.
+
+---
+
 ## 2026-12-10 — Inline video preflight bounded-layout correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The inline Flutter video preflight panel now derives its form scroll height from available vertical constraints, preserving the fixed header and Cancel/Confirm action area. Added bounded 760 × 560 viewport widget regressions for both actions, including a no-layout-exception assertion. Source commit: `50f37637558bc86b225f4beff8c22f3af895fc25`; test commit: `d1605d533086e7bacaf87849cdad103bba1bcae2`. Local Flutter widget tests and analyzer remain pending; no validation PASS is claimed. See `docs/desktop/UNIFIED_CHAT_MODEL_SELECTION.md` and `docs/history/VALIDATION_LOG.md`.
