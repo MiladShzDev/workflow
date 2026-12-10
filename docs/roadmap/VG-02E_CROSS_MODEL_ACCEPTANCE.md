@@ -2,8 +2,8 @@
 
 **Status:** Contract-level acceptance matrix and regression source committed on `main`; developer-local validation pending. Real model-backed acceptance remains OPEN.
 
-**Parent:** VG-02 — Model-Agnostic Video Generation Runtime and Chat Integration.  
-**Architecture:** ADR-124.  
+**Parent:** VG-02 — Model-Agnostic Video Generation Runtime and Chat Integration.
+**Architecture:** ADR-124.
 **Contracts:** `docs/protocols/VIDEO_GENERATION_EXECUTION_CONTRACT.md`, `docs/protocols/VIDEO_BENCHMARK_FRAMEWORK_CONTRACT.md`, `docs/protocols/VIDEO_OUTPUT_INSPECTION_CONTRACT.md`, `docs/protocols/VIDEO_CROSS_MODEL_ACCEPTANCE_CONTRACT.md`.
 
 ## Objective
