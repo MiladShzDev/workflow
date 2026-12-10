@@ -14,6 +14,49 @@ from api.local_client_auth import require_local_desktop_client
 
 MODEL_ID = "off-grid-ai/Wan2.2-TI2V-5B-GGUF:Wan2.2-TI2V-5B-Q4_K_S.gguf"
 
+def _generation_diagnostics():
+    return {
+        "schema_version": 1,
+        "effective_settings": {
+            "width": 480, "height": 864, "frame_count": 33, "fps": 16,
+            "steps": 20, "cfg_scale": 6.0, "seed": 42,
+            "resource_profile": "quiet", "process_priority": "low",
+            "cpu_threads": 1, "negative_prompt_source": "adapter_default",
+        },
+        "selected_backend": "cpu",
+        "device_selection_status": "unverified",
+        "selected_device": None,
+        "generation_elapsed_seconds": 1.25,
+        "stage_timing_status": "unavailable_monolithic_cli",
+        "stage_timings_seconds": {
+            "model_load": None, "text_encoding": None,
+            "latent_initialization": None, "denoising": None,
+            "frame_decode": None, "video_encoding": None,
+        },
+        "peak_memory_bytes": None,
+        "peak_memory_status": "unavailable",
+        "fallback_reason": None,
+        "post_processing": "none",
+        "output_inspection": {
+            "codec": "MJPG", "decoded_frame_count": 33,
+            "timestamp_start_seconds": 0.0,
+            "timestamp_end_seconds": 2.0,
+            "timestamp_interval_seconds": 1 / 16,
+            "timestamp_monotonic": True,
+            "mean_luma": 128.0, "mean_luma_variance": 0.0,
+            "near_uniform_frame_count": 33, "near_uniform_ratio": 1.0,
+            "blank_frame_count": 0,
+            "visual_content_signal": "gray_near_uniform",
+        },
+        "warnings": [
+            "DEVICE_SELECTION_UNVERIFIED",
+            "STAGE_TIMINGS_UNAVAILABLE_MONOLITHIC_CLI",
+            "PEAK_MEMORY_UNAVAILABLE",
+            "OUTPUT_NEAR_UNIFORM_VISUAL_SIGNAL",
+        ],
+    }
+
+
 
 class VideoGenerationProviderApiTests(unittest.TestCase):
     def setUp(self):
@@ -238,6 +281,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             "bytes": b"RIFF" + (20).to_bytes(4, "little") + b"AVI " + b"\x00" * 16,
             "media_type": "video/x-msvideo", "duration_seconds": 33 / 16,
             "width": 480, "height": 864, "fps": 16, "frame_count": 33,
+            "diagnostics": _generation_diagnostics(),
         }
         generation = AsyncMock(return_value=generated)
         with patch.dict("os.environ", {"MYAGENT_VIDEO_RESERVED_CPU_CORES": "1"}), patch.object(
@@ -271,6 +315,13 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(body["asset"]["duration_seconds"], 33 / 16)
         self.assertFalse(body["asset"]["saved"])
         self.assertEqual(body["generation_profile"]["resource_profile"], "quiet")
+        self.assertEqual(body["diagnostics"]["selected_backend"], "cpu")
+        self.assertEqual(body["diagnostics"]["device_selection_status"], "unverified")
+        self.assertEqual(body["diagnostics"]["output_inspection"]["decoded_frame_count"], 33)
+        self.assertEqual(
+            body["asset"]["generation_diagnostics"]["output_inspection"]["visual_content_signal"],
+            "gray_near_uniform",
+        )
         self.assertEqual(generation.await_args.kwargs["process_priority"], "low")
         self.assertEqual(generation.await_args.kwargs["cpu_threads"], 1)
         stage_plan = generation.await_args.kwargs["stage_plan"]
