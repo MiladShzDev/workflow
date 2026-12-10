@@ -8,14 +8,15 @@ from __future__ import annotations
 
 import asyncio
 import logging
-import re
 import os
+import re
 import signal
 import stat
 import tempfile
 import time
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceError,
