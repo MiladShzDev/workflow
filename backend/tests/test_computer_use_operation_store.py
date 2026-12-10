@@ -108,9 +108,9 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
             self.assertRaises(ApprovalConflict),
         ):
             self.store.decide_operation(
-                    self.operation.operation_id, approval_id=record["approval_id"], decision="approved",
-                    expected_digest=record["operation_digest"], request_id="request-1", conversation_id="conversation-1",
-                )
+                self.operation.operation_id, approval_id=record["approval_id"], decision="approved",
+                expected_digest=record["operation_digest"], request_id="request-1", conversation_id="conversation-1",
+            )
         self.assertEqual(self.store.get_operation(self.operation.operation_id)["status"], "expired")
 
     def test_terminal_request_cancels_pending_and_approved_operations_only(self):
