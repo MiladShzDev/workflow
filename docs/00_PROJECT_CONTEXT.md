@@ -4,7 +4,7 @@ The Desktop target-resolution prompt no longer appends OCR text as raw free-form
 
 Added Desktop regressions for newline/JSON-like prompt-injection text being JSON-escaped and for rejecting OCR text beyond 32 KiB. This is defense-in-depth only: OCR remains untrusted, AX remains the only locator source, and the existing Action admission/approval/execution path is unchanged.
 
-Source commits: `f85f525bc61728ba0ef810d30e0be19efc914f17`, `c9d4ae1e3d498403e20fc7f7e2f98a45dbb0ec6a`, `6fea7b459b53e113ef753e1c3cee278b81bdb6ad`. Regression/style commits: `07848d70c6b7eef54453401f63f0863e34e322fe`, `9b9297ee76ffb4ab05b9dea6c56ae5d35aac28eb`.
+Source commits: `f85f525bc61728ba0ef810d30e0be19efc914f17`, `c9d4ae1e3d498403e20fc7f7e2f98a45dbb0ec6a`, `6fea7b459b53e113ef753e1c3cee278b81bdb6ad`, `b13104c76cd950a731c48d41766f11bfeda42202`. Regression/style commits: `07848d70c6b7eef54453401f63f0863e34e322fe`, `9b9297ee76ffb4ab05b9dea6c56ae5d35aac28eb`.
 
 **Validation:** pending developer-local Dart format, focused Flutter tests, full Flutter tests and analyzer. No PASS is claimed for this batch. macOS Apple Vision runtime smoke and end-to-end Desktop/Backend integration acceptance also remain open; CU-J.2 remains partial.
 
