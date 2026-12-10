@@ -6,7 +6,10 @@ from pathlib import Path
 from unittest.mock import patch
 
 from agent.computer_use.approval_store import ApprovalConflict, ComputerUseApprovalStore
-from agent.computer_use.operation_models import ComputerUseOperation, OperationValidationError
+from agent.computer_use.operation_models import (
+    ComputerUseOperation,
+    OperationValidationError,
+)
 
 
 def make_operation(policy_version="policy-v1"):
@@ -187,7 +190,7 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
 
     def test_action_admission_is_durable_and_idempotent(self):
         self.approve()
-        self.admit()
+        first = self.admit()
         self.assertEqual(first["sequence"], 1)
         self.assertEqual(self.admit()["action_id"], first["action_id"])
         reopened = ComputerUseApprovalStore(self.temp.name).get_operation(self.operation.operation_id)
@@ -311,7 +314,7 @@ class ComputerUseOperationStoreTests(unittest.TestCase):
         self.approve()
         with self.assertRaises(ApprovalConflict):
             self.admit(self.action(effect="delete_file"))
-        first = self.admit()
+        self.admit()
         with self.assertRaises(ApprovalConflict):
             self.admit(self.action(parameters={"path": "outside.txt"}))
 
