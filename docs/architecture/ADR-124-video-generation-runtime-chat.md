@@ -196,3 +196,14 @@ No signed release, trust configuration, replay checkpoint, actual offline instal
 **Rationale:** Sustained thermal constraints may emerge after a long CPU-bound generation starts. Cancellation preserves the single-process resource boundary and delegates termination/reaping/temp-directory cleanup to the already-owned adapter task. The monitor does not claim direct thermal control.
 
 **Status:** Source and focused regression tests committed on main; local validation pending.
+
+ 
+## 2026-12-10 — VG-02.A Model-Agnostic Execution Contract amendment
+
+**Decision:** Define a shared typed Backend execution boundary for video-generation drivers. Trusted application composition explicitly registers drivers; requests bind exact model identity/revision/architecture/task/format/fingerprint, Runtime ID and host target; results must preserve exact model/Runtime provenance. Dispatch is one-shot, bounded by a request deadline, cancellation-aware and has no implicit retry or fallback.
+
+**Rationale:** The parent ADR already requires model-agnostic video generation and independent model/task/Runtime/host resolution. The existing Wan 2.2/stable-diffusion.cpp path and Diffusers/CogVideoX adapter remain engine-specific. A neutral contract makes the future adapter migration explicit without falsely promoting currently unqualified models or hosts.
+
+**Consequences:** The contract is additive and not yet wired into the production Chat API. Existing Runtime installation/activation/readiness, model-component readiness, resource admission, asset inspection/storage and Chat selection gates remain unchanged. No new model family, Runtime, accelerator or remote execution route is enabled.
+
+**Status:** Contract source committed; focused local validation and production adapter migration pending. See docs/protocols/VIDEO_GENERATION_EXECUTION_CONTRACT.md.

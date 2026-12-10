@@ -3128,3 +3128,7 @@ Regression tests cover failed-attempt consumption, duplicate rejection, cleanup 
 
 
 **CU-J.1 local validation update (2026-12-10):** developer-local focused pytest reported 46 passed and 15 subtests passed (one non-blocking AnyIO deprecation warning); targeted compileall produced no diagnostics. Ruff found one remaining I001 import-spacing issue in `backend/api/computer_use_approvals.py`, corrected on main in `577a1b10d46f2f49613b6b051609c4a8a5cfc491`. The developer also reported a diff-check trailing-whitespace finding in the validation log; the affected metadata line is clean in the current main file. Post-correction local rerun is pending; the earlier test result is not attributed to the corrected HEAD.
+ 
+## 2026-12-10 — VG-02.A Model-Agnostic Execution Contract
+
+**Status:** Source and focused regression tests added; local validation pending. The new Backend contract introduces immutable model/artifact/request/result values and an explicit application-owned video driver allowlist. It pins exact model and Runtime provenance, host target, bounded parameters/output, one-shot dispatch, deadline and cancellation behavior. Existing Wan/stable-diffusion.cpp dispatch remains unchanged; no additional model family, Runtime, accelerator or Chat route is enabled. See docs/protocols/VIDEO_GENERATION_EXECUTION_CONTRACT.md and docs/roadmap/VG-02A_MODEL_AGNOSTIC_EXECUTION.md.

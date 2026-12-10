@@ -6565,3 +6565,7 @@ Developer-local macOS validation is now complete for the focused CU-J.0 Python s
 
 
 - CU-J.1 local validation follow-up (2026-12-10): developer-reported focused pytest 46 passed / 15 subtests passed and targeted compileall without diagnostics; Ruff found one I001 import-spacing issue, fixed in `backend/api/computer_use_approvals.py` (commit `577a1b10d46f2f49613b6b051609c4a8a5cfc491`). The reported validation-log trailing-whitespace line is clean in current main. Post-correction local rerun remains pending; no post-fix PASS is claimed.
+ 
+## 2026-12-10 — VG-02.A Model-Agnostic Execution Contract
+
+Added the Backend's typed, engine-neutral video execution contract and focused regression suite. The contract binds canonical model identity and exact Runtime/host selection, constrains local artifact references and scalar parameters, requires bounded media results with exact provenance, and dispatches once through an application-owned driver allowlist with deadline/cancellation semantics. Existing production adapter dispatch is unchanged. Local validation is pending; no acceptance PASS is claimed.

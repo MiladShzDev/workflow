@@ -1,0 +1,125 @@
+from __future__ import annotations
+
+import asyncio
+import unittest
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from agent.inference.runtime_inference_adapters import (
+    RuntimeInferenceError, RuntimeInferenceFailureCode, RuntimeInferenceHostTarget,
+)
+from agent.inference.video_generation_execution_contract import (
+    VideoExecutionRequest, VideoExecutionResult, VideoGenerationExecutionRegistry,
+    VideoModelArtifact, VideoModelIdentity,
+)
+
+
+class Driver:
+    runtime_id = "engine-a"
+
+    def __init__(self, result, supported=True):
+        self.result = result
+        self.supported = supported
+        self.calls = 0
+
+    def supports(self, request):
+        return self.supported
+
+    async def execute(self, request):
+        self.calls += 1
+        return self.result
+
+
+class VideoGenerationExecutionContractTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = TemporaryDirectory()
+        path = Path(self.temp.name) / "model.bin"
+        path.write_bytes(b"model artifact payload")
+        self.model = VideoModelIdentity(
+            "publisher/model", "revision-1", "architecture-a", "video_generation",
+            "format-a", "a" * 64,
+        )
+        self.artifact = VideoModelArtifact(
+            "primary_model", path, path.stat().st_size, "b" * 64,
+        )
+        self.request = VideoExecutionRequest(
+            "request-1", "engine-a",
+            RuntimeInferenceHostTarget("linux", "x86_64", "generic", "cpu"),
+            self.model, "text_to_video", "A moving landscape",
+            {"frames": 12, "seed": 7}, (self.artifact,), 30,
+        )
+        self.result = VideoExecutionResult(
+            "engine-a", self.model, "video/mp4", b"0" * 16, 640, 360, 12, 24.0,
+        )
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_request_parameters_are_immutable(self):
+        with self.assertRaises(TypeError):
+            self.request.parameters["frames"] = 20
+
+    def test_request_rejects_non_video_task(self):
+        model = VideoModelIdentity(
+            "publisher/model", "revision-1", "architecture-a", "text_generation",
+            "format-a", "a" * 64,
+        )
+        with self.assertRaisesRegex(ValueError, "task_unsupported"):
+            VideoExecutionRequest(
+                "request-1", "engine-a", self.request.host_target, model,
+                "text_to_video", "scene", {}, (self.artifact,), 30,
+            )
+
+    def test_registry_requires_explicit_driver_registration(self):
+        with self.assertRaises(RuntimeInferenceError) as error:
+            VideoGenerationExecutionRegistry().resolve(self.request)
+        self.assertEqual(error.exception.code, RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED.value)
+
+    def test_registry_executes_exactly_one_compatible_driver(self):
+        registry = VideoGenerationExecutionRegistry()
+        driver = Driver(self.result)
+        registry.register(driver)
+        self.assertEqual(asyncio.run(registry.execute(self.request)), self.result)
+        self.assertEqual(driver.calls, 1)
+
+    def test_unsupported_request_fails_before_driver_execution(self):
+        registry = VideoGenerationExecutionRegistry()
+        driver = Driver(self.result, supported=False)
+        registry.register(driver)
+        with self.assertRaises(RuntimeInferenceError) as error:
+            asyncio.run(registry.execute(self.request))
+        self.assertEqual(error.exception.code, RuntimeInferenceFailureCode.TASK_UNSUPPORTED.value)
+        self.assertEqual(driver.calls, 0)
+
+    def test_result_must_match_exact_runtime_and_model(self):
+        registry = VideoGenerationExecutionRegistry()
+        mismatch = VideoExecutionResult(
+            "engine-b", self.model, "video/mp4", b"0" * 16, 640, 360, 12, 24.0,
+        )
+        registry.register(Driver(mismatch))
+        with self.assertRaises(RuntimeInferenceError) as error:
+            asyncio.run(registry.execute(self.request))
+        self.assertEqual(error.exception.code, RuntimeInferenceFailureCode.RESPONSE_INVALID.value)
+
+    def test_timeout_dispatches_once_without_retry(self):
+        class SlowDriver(Driver):
+            async def execute(self, request):
+                self.calls += 1
+                await asyncio.sleep(1.1)
+                return self.result
+
+        registry = VideoGenerationExecutionRegistry()
+        driver = SlowDriver(self.result)
+        registry.register(driver)
+        short = VideoExecutionRequest(
+            "request-2", "engine-a", self.request.host_target, self.model,
+            "text_to_video", "scene", {}, (self.artifact,), 1,
+        )
+        with self.assertRaises(RuntimeInferenceError) as error:
+            asyncio.run(registry.execute(short))
+        self.assertEqual(error.exception.code, RuntimeInferenceFailureCode.DEADLINE_EXCEEDED.value)
+        self.assertEqual(driver.calls, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

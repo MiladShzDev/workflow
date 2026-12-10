@@ -5622,3 +5622,16 @@ Correction committed on `main`:
 - Added the required blank line between the final import and module logger in `backend/api/computer_use_approvals.py`; source commit: `577a1b10d46f2f49613b6b051609c4a8a5cfc491`.
 
 **Post-correction local validation is PENDING.** The 46-test PASS and compileall result predate the import correction and are not attributed to the resulting HEAD. Rerun targeted Ruff, the same focused pytest command, targeted compileall and repository-root `git diff --check` after pulling latest `main`. No post-correction PASS is claimed.
+
+ 
+## 2026-12-10 — VG-02.A Model-Agnostic Execution Contract (VALIDATION PENDING)
+
+**Source:** Backend contract foundation and focused regression tests on main.  
+**Commands required from backend/:**
+- ruff check agent/inference/video_generation_execution_contract.py tests/test_video_generation_execution_contract.py
+- python -m unittest tests.test_video_generation_execution_contract
+- python -m compileall agent/inference/video_generation_execution_contract.py
+- repository-root git diff --check
+
+**Result:** NOT RUN in the developer-local environment available to the project owner.  
+**Status:** PENDING — no PASS is claimed. Existing video API, scheduler and stable-diffusion.cpp adapter regression suites must also be run locally before this batch is accepted. GitHub Actions is not a substitute for these local checks.
