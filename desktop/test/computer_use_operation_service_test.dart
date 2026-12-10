@@ -314,8 +314,12 @@ void main() {
         jsonEncode({
           'success': true,
           'result': {
+            'schema_version': 1,
+            'status': 'complete',
+            'source': 'local_apple_vision',
             'content_trust': 'untrusted_observation',
             'text': 'Visible label',
+            'truncated': false,
             'media_bytes_included': false,
           },
         }),
