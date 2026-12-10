@@ -31,4 +31,4 @@ ruff check agent/computer_use/local_ocr.py tests/test_computer_use_local_ocr.py
 python -m compileall -q agent/computer_use/local_ocr.py tests/test_computer_use_local_ocr.py
 ```
 
-On macOS, also validate the helper against the deployment SDK/runtime and perform an OCR smoke test using a non-sensitive fixture. Repository-side source commits are not local validation evidence. CU-J.2 remains partial until the consent/route integration and local macOS validation are complete.
+On macOS, also validate the helper against the deployment SDK/runtime and perform an OCR smoke test using a non-sensitive fixture. Repository-side source commits are not local validation evidence. Consent/route integration is now implemented; CU-J.2 remains partial until the focused Backend regressions for the one-shot claim are rerun locally, followed by the macOS SDK/runtime type-check and a non-sensitive OCR smoke test.
