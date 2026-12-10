@@ -7,7 +7,7 @@
 **Documentation commits:** roadmap `ddaba7719c8e5782b44106994f0eb606d6c69481`; contract `fd52865b85ea5bd216ee4afc0ef0b9cafbe4dcde`.
 
 
-Additional Diffusers adapter integration test commit: `4ecf6d8e8202a56b217037a15a5ae554271e3f96`; test import cleanup: `4cba232d429fda562c0d9f701700c045df3ade5f`; MP4 box/timebase hardening: `5d39bb4a2bbe44b44cced1c52f69bc8bd5f07c23`.
+Additional API schema update commit: `ea972bea25aaaeb1b19fcae25a36585fd902f6c2`; metadata-only API regression: `c5bdba656d0f4de382c337690b0898c689d8d9de`.\n\nAdditional Diffusers adapter integration test commit: `4ecf6d8e8202a56b217037a15a5ae554271e3f96`; test import cleanup: `4cba232d429fda562c0d9f701700c045df3ade5f`; MP4 box/timebase hardening: `5d39bb4a2bbe44b44cced1c52f69bc8bd5f07c23`.
 
 
 MP4 validation hardening and regression: implementation commit `001cd4976302d5fd09c3f6f7191cafcba1902311` enforces aggregate sample bytes against the bounded `mdat` payload and tighter movie/media duration agreement; regression commit `1493501864722d4545adf387470b4fcb5c82b4e2` covers sample payload overflow.
