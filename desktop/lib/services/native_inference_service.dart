@@ -2147,6 +2147,39 @@ $ocrEvidence''';
     }
   }
 
+  static Future<Map<String, dynamic>> getVideoGenerationProgress({
+    required String requestId,
+    required String conversationId,
+    http.Client? client,
+  }) async {
+    if (requestId.trim().isEmpty || requestId.length > 128 ||
+        conversationId.trim().isEmpty || conversationId.length > 128) {
+      throw ArgumentError('Video progress requires exact request and conversation IDs.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse(
+        'http://127.0.0.1:8765/api/v1/video-generation/progress/${Uri.encodeComponent(requestId)}',
+      ).replace(queryParameters: {'conversation_id': conversationId});
+      final response = await requestClient.get(
+        uri, headers: LocalBackendAuth.headers(),
+      ).timeout(const Duration(seconds: 10));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
+          decoded['request_id'] != requestId ||
+          decoded['progress_percent'] is! int ||
+          (decoded['progress_percent'] as int) < 0 ||
+          (decoded['progress_percent'] as int) > 100 ||
+          decoded['stage'] is! String || decoded['status'] is! String) {
+        throw StateError('Could not read local video progress.');
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> generateVideo({
     required String providerId, required String modelId, required String prompt,
     required String requestId, required String conversationId,
