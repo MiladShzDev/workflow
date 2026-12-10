@@ -186,19 +186,19 @@ class LocalOCRServiceTests(unittest.TestCase):
             patch.object(Path, "is_symlink", return_value=False),
             TemporaryDirectory() as directory,
         ):
-                service._helper_path = Path(directory) / "helper.swift"
-                service._helper_path.write_text("// test helper", encoding="utf-8")
-                result = service.recognize(
-                    b"x" * 45, consent=_consent(),
-                    operation_id="operation-1", request_id="request-1",
-                    conversation_id="c" * 32, approved_proposal_digest="a" * 64,
-                    provider_id="provider-1", model_id="model-1",
-                )
-                image_path = Path(manager.run.call_args.args[1][1])
-                self.assertEqual(result.lines[0].text, "Settings")
-                self.assertEqual(result.content_trust, "untrusted_observation")
-                self.assertFalse(result.to_dict()["media_bytes_included"])
-                self.assertFalse(image_path.exists())
+            service._helper_path = Path(directory) / "helper.swift"
+            service._helper_path.write_text("// test helper", encoding="utf-8")
+            result = service.recognize(
+                b"x" * 45, consent=_consent(),
+                operation_id="operation-1", request_id="request-1",
+                conversation_id="c" * 32, approved_proposal_digest="a" * 64,
+                provider_id="provider-1", model_id="model-1",
+            )
+            image_path = Path(manager.run.call_args.args[1][1])
+            self.assertEqual(result.lines[0].text, "Settings")
+            self.assertEqual(result.content_trust, "untrusted_observation")
+            self.assertFalse(result.to_dict()["media_bytes_included"])
+            self.assertFalse(image_path.exists())
 
     def test_rejects_helper_timeout_and_cancellation(self):
         for field, code in (("timed_out", "timed_out"), ("cancelled", "cancelled")):
