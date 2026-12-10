@@ -125,11 +125,11 @@ class LocalOCRServiceTests(unittest.TestCase):
             self.assertRaisesRegex(LocalOCRError, "requires_macos"),
         ):
             service.recognize(
-                    b"invalid", consent=_consent(),
-                    operation_id="operation-1", request_id="request-1",
-                    conversation_id="c" * 32, approved_proposal_digest="a" * 64,
-                    provider_id="provider-1", model_id="model-1",
-                )
+                b"invalid", consent=_consent(),
+                operation_id="operation-1", request_id="request-1",
+                conversation_id="c" * 32, approved_proposal_digest="a" * 64,
+                provider_id="provider-1", model_id="model-1",
+            )
         manager.run.assert_not_called()
 
     def test_rejects_unconsented_request_before_helper_launch(self):
@@ -157,15 +157,15 @@ class LocalOCRServiceTests(unittest.TestCase):
             patch.object(Path, "is_symlink", return_value=False),
             TemporaryDirectory() as directory,
         ):
-                service._helper_path = Path(directory) / "helper.swift"
-                service._helper_path.write_text("// test helper", encoding="utf-8")
-                with self.assertRaisesRegex(LocalOCRError, "runtime_failed"):
-                    service.recognize(
-                        b"x" * 45, consent=_consent(),
-                        operation_id="operation-1", request_id="request-1",
-                        conversation_id="c" * 32, approved_proposal_digest="a" * 64,
-                        provider_id="provider-1", model_id="model-1",
-                    )
+            service._helper_path = Path(directory) / "helper.swift"
+            service._helper_path.write_text("// test helper", encoding="utf-8")
+            with self.assertRaisesRegex(LocalOCRError, "runtime_failed"):
+                service.recognize(
+                    b"x" * 45, consent=_consent(),
+                    operation_id="operation-1", request_id="request-1",
+                    conversation_id="c" * 32, approved_proposal_digest="a" * 64,
+                    provider_id="provider-1", model_id="model-1",
+                )
         manager.run.assert_called_once()
 
     def test_success_returns_typed_untrusted_text_and_cleans_temp_image(self):
@@ -184,8 +184,8 @@ class LocalOCRServiceTests(unittest.TestCase):
             patch("agent.computer_use.local_ocr.VisualEvidenceStore._validate_png",
                   return_value=(10, 10)),
             patch.object(Path, "is_symlink", return_value=False),
+            TemporaryDirectory() as directory,
         ):
-            with TemporaryDirectory() as directory:
                 service._helper_path = Path(directory) / "helper.swift"
                 service._helper_path.write_text("// test helper", encoding="utf-8")
                 result = service.recognize(
