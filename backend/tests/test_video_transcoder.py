@@ -57,6 +57,9 @@ class VideoTranscoderContractTests(unittest.TestCase):
         args = _target_args("mp4", "h264")
         self.assertIn("libx264", args)
         self.assertIn("yuv420p", args)
+        self.assertIn("scale=out_range=tv,format=yuv420p", args)
+        self.assertIn("-color_range", args)
+        self.assertEqual(args[args.index("-color_range") + 1], "tv")
         self.assertIn("avc1", args)
 
     def test_h265_main10_mp4_uses_ten_bit_hevc(self):
