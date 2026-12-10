@@ -3,9 +3,12 @@ import os
 import struct
 import sys
 import tempfile
+import threading
+import time
 import unittest
 from io import BytesIO
 from pathlib import Path
+from unittest.mock import patch
 
 from PIL import Image
 
@@ -165,6 +168,36 @@ class StableDiffusionCppVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
                     cli,
                     stage_plan=stage_plan,
                 )
+
+    async def test_frame_inspection_runs_off_loop_and_is_reaped_on_cancellation(self):
+        output = self.root / "inspection.avi"
+        output.write_bytes(_avi())
+        request = {
+            "width": 480, "height": 832, "num_frames": 33, "fps": 16,
+        }
+        finished = threading.Event()
+        metadata = {
+            "width": 480, "height": 832, "frame_count": 33,
+            "fps_numerator": 16, "fps_denominator": 1,
+        }
+
+        def slow_inspector(_data):
+            time.sleep(0.05)
+            finished.set()
+            return metadata
+
+        with patch(
+            "agent.inference.stable_diffusion_cpp_video_adapter.inspect_avi_video",
+            side_effect=slow_inspector,
+        ):
+            task = asyncio.create_task(self.adapter._read_video(output, request))
+            await asyncio.sleep(0)
+            self.assertFalse(task.done(), "frame inspection blocked the event loop")
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await task
+
+        self.assertTrue(finished.is_set(), "inspection worker was not reaped on cancellation")
 
     async def test_returns_generated_avi_with_measured_stream_metadata(self):
         cli = self._cli(
