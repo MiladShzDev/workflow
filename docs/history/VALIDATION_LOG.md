@@ -1,3 +1,22 @@
+## 2026-12-10 — VG-02.D Multi-Format Output Inspection (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Implementation scope:** common AVI/MJPEG + MP4/ISO-BMFF inspector; Wan AVI adapter integration; Diffusers/CogVideoX MP4 metadata validation; bounded AVI/MP4 transient-asset signatures; nullable format-aware API inspection schema; MP4 parser and asset regressions.
+
+**Implementation commits:** `cc0108ab0bb2fcb3bc1f72b1b0d0b9b6b42e4c60`, `13c4de75c35d5121ad10b5e124600e9b389b4f24`, `96ab50021c39d4a4ddc5be657d95863fe0453c7a`, `cf6e9641e25e0d1c4508c3dbbbd3b179c4d093b8`, `ff565ea68cfc6af08c632a0c8e4ae0ffa8edeba1`, `6d1706bdfd94a725391baee903d120f5489817cd`, `d201dd1f741a211eaf89db32e0db72bca3441159`, `661f0684f7e7d36380a8d058dd9e36441bc1a367`, `bdd4a222844efce3cada7ad8b19343ea76178715`, `cbc2062d946ca279f9c58e95ebb3800a736dc161`, `f55e5e6cd76c340a09b0400b1a419fedab0d3ca4`, `8e4af3a1096bbf4fde3b978aa5652cafe27cd48d`, `a717e520b3a749a0ef27d42c340df6380fb58b51`.
+
+**Documentation commits:** roadmap `ddaba7719c8e5782b44106994f0eb606d6c69481`; contract `fd52865b85ea5bd216ee4afc0ef0b9cafbe4dcde`.
+
+**Required developer-local validation from `backend/`:**
+```bash
+ruff check agent/inference/video_output_inspector.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/diffusers_video_runtime_adapter.py agent/inference/chat_video_asset_manager.py api/video_generation.py tests/test_video_output_inspector.py tests/test_avi_video_inspector.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_chat_video_asset_manager.py
+python -m unittest tests.test_video_output_inspector tests.test_avi_video_inspector tests.test_stable_diffusion_cpp_video_adapter tests.test_chat_video_asset_manager
+python -m compileall -q agent/inference/video_output_inspector.py agent/inference/avi_video_inspector.py agent/inference/stable_diffusion_cpp_video_adapter.py agent/inference/diffusers_video_runtime_adapter.py agent/inference/chat_video_asset_manager.py api/video_generation.py tests/test_video_output_inspector.py tests/test_avi_video_inspector.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_chat_video_asset_manager.py
+```
+
+**Required repository-root check:** `git diff --check <BASE_SHA>..HEAD`.
+
+**Evidence/status:** No local command has been executed in the developer environment for this batch. Ruff, unittest, compileall and diff-check are **PENDING**. MP4 is container/timing inspected only; frame decode and pixel-quality metrics remain explicitly unavailable. WebM, fragmented MP4, MOV-only brands, audio inspection and human/model-backed quality acceptance are out of scope.
+
 ## 2026-12-10 — CU-J.2 Desktop validation first run (FAIL; CORRECTION COMMITTED, RERUN PENDING)
 
 Developer-provided local output from `desktop/`:
