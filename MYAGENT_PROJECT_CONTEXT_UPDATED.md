@@ -1,3 +1,7 @@
+## 2026-12-10 — VG-02.E artifact digest mismatch regression (LOCAL VALIDATION PENDING)
+
+Added a negative fixture case proving that a Wan sidecar with the correct role but incorrect SHA-256 is rejected before driver execution. This complements revision/fingerprint drift and missing-sidecar cases. Test commit: `523176324e57fec8b8957c9a000fd8b583ca6e97`. The updated focused suite is expected to contain 23 tests; local Ruff, unittest, compileall and root diff-check remain pending.
+
 ## 2026-12-10 — CU-J.2 focused Backend validation PASS (LOCAL; macOS runtime acceptance OPEN)
 
 Developer-local validation after fast-forward pull to `b23608f1e6d26adb9ebedf3380be9f7703a12c90`:
