@@ -15,7 +15,7 @@ Provide one application-owned inspection boundary for video outputs produced by 
 - [x] Integrate MP4 inspection into the existing Diffusers/CogVideoX adapter; returned dimensions, frame count, FPS and duration now come from parsed output metadata rather than request echo.
 - [x] Extend transient video asset validation to recognize AVI and MP4 media signatures while retaining exact Request/Conversation ownership, byte limits, TTL and quotas.
 - [x] Make the API inspection response schema capable of representing decoded-frame and metadata-only inspection results.
-- [x] Add MP4 parser and MP4 transient-asset regression tests.
+- [x] Add MP4 parser, Diffusers adapter, API schema and transient-asset regression tests.
 
 ## Inspection semantics
 
