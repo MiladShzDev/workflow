@@ -134,9 +134,9 @@ class LocalOCRContractTests(unittest.TestCase):
             "text": "😀" * 256,
             "confidence": 0.9,
             "bounding_box": {"x": 0.1, "y": 0.1, "width": 0.2, "height": 0.1},
-        } for _ in range(127)]
+        } for _ in range(31)]
         lines.append({
-            "text": ("😀" * 32) + "aa",
+            "text": ("😀" * 248) + "a",
             "confidence": 0.9,
             "bounding_box": {"x": 0.1, "y": 0.1, "width": 0.2, "height": 0.1},
         })
