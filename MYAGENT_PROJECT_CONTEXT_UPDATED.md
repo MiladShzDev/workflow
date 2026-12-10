@@ -1,3 +1,9 @@
+## 2026-12-10 — VG-02.D Multi-Format Output Inspection (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `backend/agent/inference/video_output_inspector.py` as the shared format-dispatch boundary for AVI/MJPEG and MP4/ISO-BMFF. The existing Wan AVI adapter now uses the common inspector while retaining decoded-frame diagnostics. The Diffusers/CogVideoX adapter inspects actual MP4 container/sample timing metadata and validates output dimensions, frame count and FPS against the request instead of echoing request metadata. The transient asset manager accepts only explicit AVI/MP4 media types and signatures while preserving ownership and quotas. API inspection types can represent metadata-only decode status and unavailable pixel metrics. MP4 is not frame-decoded: decoded-frame and visual statistics remain explicitly unavailable. WebM, fragmented MP4, MOV-only brands and audio inspection are not supported.
+
+Roadmap: `docs/roadmap/VG-02D_MULTI_FORMAT_OUTPUT_INSPECTION.md`. Contract: `docs/protocols/VIDEO_OUTPUT_INSPECTION_CONTRACT.md`. Validation Log: `docs/history/VALIDATION_LOG.md`. Developer-local Ruff, focused unittests, compileall and root diff-check are pending; no PASS is claimed.
+
 ## 2026-12-10 — CU-J.2 Desktop macOS signing correction (LOCAL RERUN PENDING)
 
 The developer's first Desktop validation run reported 2 Flutter test failures; the supplied output identifies a missing `MYAGENT_MACOS_SIGNING_IDENTITY = -` default in Runner's AppInfo config. Restored the default ad-hoc identity and empty Team setting, and included the optional ignored `LocalSigning.xcconfig` at target-config scope so local signing overrides can be applied to the target. Source commit: `4dbd65124430f823bdc207e444cc380cf710c9ae`. The run also reported 182 analyzer issues; the second test failure's stack trace and a conclusive format result were not present in the submitted output. Desktop format/test/analyze rerun and macOS OCR runtime smoke acceptance remain pending; CU-J.2 remains partial. See `docs/history/VALIDATION_LOG.md`.
@@ -16,13 +22,13 @@ Developer-local validation exposed one stale regression expectation and eight Ru
 
 The developer must rerun the focused pytest, Ruff and compileall commands below. The previous run had 1 failure, 73 passed and 21 subtests passed; Ruff reported 8 errors. Compileall produced no diagnostics. No post-fix PASS is claimed. CU-J.2 remains partial pending Backend/Desktop local validation, Swift type-check and macOS OCR smoke acceptance.
 
-## VG-02.C — Universal Benchmark Framework (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## VG-02.C — Universal Benchmark Framework (ACCEPTED — FOCUSED LOCAL VALIDATION COMPLETE)
 
 Implementation: `backend/agent/inference/video_benchmark_framework.py` (source commit `67170ac440f1daeb013fd715a3fcaa2ac1e7b38b`); focused regression suite `backend/tests/test_video_benchmark_framework.py` (latest test commit `0768a81c3b763924ea5eda24cc81fadb28cc43bc`). Contract: `docs/protocols/VIDEO_BENCHMARK_FRAMEWORK_CONTRACT.md`; roadmap: `docs/roadmap/VG-02C_UNIVERSAL_BENCHMARK_FRAMEWORK.md`.
 
 The framework runs fixed repetitions sequentially through a caller-supplied trusted executor, records immutable prompt-hash/scenario/host/subject identity, validates exact Runtime/model result provenance, stores stable failure/cancellation codes, and keeps a bounded in-memory ledger. Typed metrics distinguish unavailable from zero; summaries expose min/median/max; comparisons require identical host, app commit and scenario. It does not persist data, choose models, enable accelerators, migrate Wan Chat or claim real model/hardware quality.
 
-**Validation:** developer-local Ruff, focused unittest, compileall and root diff-check are pending. No PASS is claimed.
+**Validation:** developer-local Ruff, 12 focused unittests, compileall and root diff-check passed. Focused source/regression validation is accepted; real model/hardware evidence remains separate.
 
 ### VG-02.B Ruff correction (POST-FIX VALIDATION PENDING)
 
