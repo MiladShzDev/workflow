@@ -1,3 +1,7 @@
+## 2026-12-10 — CU-J.2 Backend validation correction (LOCAL RERUN PENDING)
+
+Developer-local focused validation reported 1 failing regression, 73 passed and 21 subtests passed; Ruff reported 8 findings. The failure was a stale test expectation conflicting with the canonical exactly-one-application Operation invariant. The test and approval-store lint findings are corrected on main. Correction commits: `62d7d270f10638332d6d458c8f71ca0c1a128bad`, `da9efe2713b106c45f3b2c54f32bc74c61cd11b1`, `f0951697093b4872580853a0bb925a097db46d01`. Developer-local post-fix pytest/Ruff/compileall are pending; no PASS is claimed. Desktop and macOS OCR runtime gates also remain open. See `docs/history/VALIDATION_LOG.md`.
+
 ## VG-02.C — Universal Benchmark Framework (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Implementation: `backend/agent/inference/video_benchmark_framework.py` (source commit `67170ac440f1daeb013fd715a3fcaa2ac1e7b38b`); focused regression suite `backend/tests/test_video_benchmark_framework.py` (latest test commit `0768a81c3b763924ea5eda24cc81fadb28cc43bc`). Contract: `docs/protocols/VIDEO_BENCHMARK_FRAMEWORK_CONTRACT.md`; roadmap: `docs/roadmap/VG-02C_UNIVERSAL_BENCHMARK_FRAMEWORK.md`.
