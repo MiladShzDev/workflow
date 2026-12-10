@@ -15,11 +15,11 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from agent.process_manager import ProcessManager
 from agent.computer_use.visual_evidence_store import (
     VisualEvidenceStore,
     VisualEvidenceValidationError,
 )
-from agent.process_manager import ProcessManager
 
 
 _MAX_OUTPUT_BYTES = 256 * 1024
