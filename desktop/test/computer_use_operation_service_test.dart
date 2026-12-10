@@ -356,83 +356,83 @@ void main() {
   test(
     'rejects local OCR text beyond the 32 KiB contract budget',
     () async {
-    final client = MockClient(
-      (_) async => http.Response(
-        jsonEncode({
-          'success': true,
-          'result': {
-            'schema_version': 1,
-            'status': 'complete',
-            'source': 'local_apple_vision',
-            'content_trust': 'untrusted_observation',
-            'text': 'x' * 32769,
-            'lines': [],
-            'truncated': false,
-            'media_bytes_included': false,
-          },
-        }),
-        200,
-      ),
-    );
-    await expectLater(
-      ComputerUseOperationService.recognizeLocalOCR(
-        operationId: operationId,
-        requestId: requestId,
-        conversationId: conversationId,
-        approvalId: approvalId,
-        digest: digest,
-        evidenceRef: 'evidence-reference',
-        client: client,
-      ),
-      throwsA(isA<FormatException>()),
-    );
+      final client = MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'success': true,
+            'result': {
+              'schema_version': 1,
+              'status': 'complete',
+              'source': 'local_apple_vision',
+              'content_trust': 'untrusted_observation',
+              'text': 'x' * 32769,
+              'lines': [],
+              'truncated': false,
+              'media_bytes_included': false,
+            },
+          }),
+          200,
+        ),
+      );
+      await expectLater(
+        ComputerUseOperationService.recognizeLocalOCR(
+          operationId: operationId,
+          requestId: requestId,
+          conversationId: conversationId,
+          approvalId: approvalId,
+          digest: digest,
+          evidenceRef: 'evidence-reference',
+          client: client,
+        ),
+        throwsA(isA<FormatException>()),
+      );
     },
   );
 
   test(
     'rejects local OCR geometry outside normalized image bounds',
     () async {
-    final client = MockClient(
-      (_) async => http.Response(
-        jsonEncode({
-          'success': true,
-          'result': {
-            'schema_version': 1,
-            'status': 'complete',
-            'source': 'local_apple_vision',
-            'content_trust': 'untrusted_observation',
-            'text': 'Visible label',
-            'lines': [
-              {
-                'text': 'Visible label',
-                'confidence': 0.98,
-                'bounding_box': {
-                  'x': 0.9,
-                  'y': 0.2,
-                  'width': 0.3,
-                  'height': 0.1,
+      final client = MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'success': true,
+            'result': {
+              'schema_version': 1,
+              'status': 'complete',
+              'source': 'local_apple_vision',
+              'content_trust': 'untrusted_observation',
+              'text': 'Visible label',
+              'lines': [
+                {
+                  'text': 'Visible label',
+                  'confidence': 0.98,
+                  'bounding_box': {
+                    'x': 0.9,
+                    'y': 0.2,
+                    'width': 0.3,
+                    'height': 0.1,
+                  },
                 },
-              },
-            ],
-            'truncated': false,
-            'media_bytes_included': false,
-          },
-        }),
-        200,
-      ),
-    );
-    await expectLater(
-      ComputerUseOperationService.recognizeLocalOCR(
-        operationId: operationId,
-        requestId: requestId,
-        conversationId: conversationId,
-        approvalId: approvalId,
-        digest: digest,
-        evidenceRef: 'evidence-reference',
-        client: client,
-      ),
-      throwsA(isA<FormatException>()),
-    );
+              ],
+              'truncated': false,
+              'media_bytes_included': false,
+            },
+          }),
+          200,
+        ),
+      );
+      await expectLater(
+        ComputerUseOperationService.recognizeLocalOCR(
+          operationId: operationId,
+          requestId: requestId,
+          conversationId: conversationId,
+          approvalId: approvalId,
+          digest: digest,
+          evidenceRef: 'evidence-reference',
+          client: client,
+        ),
+        throwsA(isA<FormatException>()),
+      );
     },
   );
 
