@@ -224,6 +224,7 @@ class LocalOCRService:
         approved_proposal_digest: str,
         provider_id: str,
         model_id: str,
+        deadline_epoch: float | None = None,
     ) -> LocalOCRResult:
         validate_local_ocr_consent(
             consent,
@@ -236,6 +237,13 @@ class LocalOCRService:
         )
         if platform.system() != "Darwin":
             raise LocalOCRError("local_ocr_requires_macos")
+        if deadline_epoch is not None and (
+            isinstance(deadline_epoch, bool)
+            or not isinstance(deadline_epoch, (int, float))
+            or not math.isfinite(float(deadline_epoch))
+            or deadline_epoch <= 0
+        ):
+            raise LocalOCRError("local_ocr_deadline_invalid")
         if not isinstance(image, bytes) or not 33 <= len(image) <= VisualEvidenceStore.MAX_IMAGE_BYTES:
             raise LocalOCRError("local_ocr_image_size_invalid")
         try:
@@ -258,6 +266,7 @@ class LocalOCRService:
                     [str(helper), str(image_path)],
                     Path.cwd(),
                     self._timeout_seconds,
+                    deadline_epoch=deadline_epoch,
                 )
                 if managed.cancelled:
                     raise LocalOCRError("local_ocr_cancelled")
