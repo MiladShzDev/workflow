@@ -1,3 +1,10 @@
+## 2026-12-10 — CU-J.2 Backend/Desktop UTF-8 budget parity
+
+Backend and Desktop now both enforce the 32 KiB joined OCR text budget in UTF-8 bytes, including newline separators. Backend regression cases cover multibyte over-budget rejection and exact-boundary acceptance. This is a contract-parity correction only; OCR remains untrusted descriptive evidence and AX remains the exclusive source of actionable locators. Backend source/test commits: `72b66847842133a27fd26ce2b301b56cf44e98e7`, `45beb49d01963cde6585b1f457fa1f6aec8e1b7a`, `4efe0834f8f328c115e9462478783384da103c76`. Local Backend validation is pending.
+
+Developer-reported Desktop validation after pull to `2cf615c22eaf4fd1e2073552fc5f9cfd2b9d12b8`: focused native inference **138 passed**, full Flutter suite **870 passed**, analyzer **176 info-only findings** with no warning/error reported. macOS helper SDK/runtime smoke and Desktop/Backend end-to-end acceptance remain open; CU-J.2 remains partial.
+
+
 ## 2026-12-10 — CU-J.2 UTF-8 byte-budget enforcement (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 **Gap closed:** the Desktop local OCR prompt adapter previously compared Dart `String.length` to the 32 KiB text limit. Since Dart counts UTF-16 code units, multibyte text could exceed the Backend byte budget. The adapter now measures `utf8.encode(text).length`; the 100,000-byte combined prompt limit is likewise measured in UTF-8 bytes. Added a regression using four-byte Unicode scalars: 8,193 scalars are rejected, while 8,192 scalars (exactly 32 KiB) are accepted.
