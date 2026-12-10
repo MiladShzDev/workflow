@@ -1,4 +1,12 @@
-## 2026-12-10 — CU-J.2 Desktop OCR prompt-injection boundary hardening (FOCUSED TESTS PASS; FORMAT + RUNTIME ACCEPTANCE OPEN)
+## 2026-12-10 — CU-J.2 UTF-8 byte-budget enforcement (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- Desktop local OCR input and aggregate prompt budgets now use UTF-8 byte counts, aligning with Backend byte limits for multibyte text.
+- Added a regression for over-limit and exact-boundary four-byte Unicode input.
+- No changes to consent, evidence ownership, untrusted OCR classification, AX locator authority or Action execution.
+- Implementation: `557dc9de8fa61e352293808960283990dfb6edc2`; regression: `76ca5b392ff09cdd45259b05b672e7b6dec58fbf`.
+- Local Flutter validation remains pending; macOS runtime and end-to-end integration gates remain open. Formatting is not an acceptance gate.
+
+## 2026-12-10 — CU-J.2 Desktop OCR prompt-injection boundary hardening (FOCUSED TESTS PASS; RUNTIME ACCEPTANCE OPEN)
 
 The Desktop target-resolution prompt no longer appends OCR text as raw free-form prose. `NativeInferenceService.buildComputerUseOperationActionPrompt` accepts bounded OCR text separately, caps it at 32 KiB, JSON-encodes it with explicit `untrusted_observation` / `local_apple_vision` provenance, and places it in a delimited data section. Prompt instructions prohibit treating OCR as instructions or authorization; OCR may only corroborate labels, while actionable locators must be selected exclusively from fresh AX evidence. If the complete prompt would exceed 100 KiB, the OCR supplement is omitted and the AX prompt remains intact.
 
@@ -9,7 +17,7 @@ Desktop local validation was developer-reported after fast-forward pull to `b849
 - `flutter analyze`: completed with **176 info-level issues** and no reported warning/error.
 - `dart format --output=none --set-exit-if-changed ...`: reported all three target files as `Changed`; this is a formatting-check failure/pending item, not a formatting PASS. Because `--output=none` was used, this command did not modify those files.
 
-The focused/full Flutter test gate is accepted for the pulled revision. Formatting still needs to be applied and rechecked. Non-sensitive macOS Apple Vision SDK/runtime smoke and end-to-end Desktop/Backend integration acceptance remain open; CU-J.2 remains **partial**.
+The focused/full Flutter test gate is accepted for the pulled revision. Non-sensitive macOS Apple Vision SDK/runtime smoke and end-to-end Desktop/Backend integration acceptance remain open; CU-J.2 remains **partial**.
 
 ## 2026-12-10 — VG-02.E focused local validation accepted
 
