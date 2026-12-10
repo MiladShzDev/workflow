@@ -620,6 +620,16 @@ Source commits: API 7d597723b8ff132214e4b1f0edd267a04c782fea (follow-ups 0a6d74a
 - Benchmark a fixed prompt/model/seed/profile matrix on supported M-series hardware and compare latency, quality, memory and thermal behavior.
 - Add regression coverage for gray/near-uniform output detection as a diagnostic signal, not as a substitute for human/model-quality evaluation.
 
+ 
+**2026-12-10 implementation checkpoint — SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION AND HARDWARE ACCEPTANCE PENDING**
+
+- Added bounded AVI MJPEG frame decoding and inspection: all frames are decoded sequentially; stream dimensions, frame count and rational timing are checked; luma/variance, blank-frame and near-uniform signals are reported as diagnostics.
+- Added typed, request-owned generation diagnostics to the adapter/API and transient asset metadata. Diagnostics include effective non-prompt settings, planned CPU backend, actual-device status, total CLI elapsed time, output inspection and explicit unavailable states for per-stage timings and peak memory.
+- Raw CLI output is no longer written to logs; only bounded diagnostic categories and aggregate output signals are logged. Prompt and negative-prompt text are not copied into diagnostics.
+- The current monolithic CLI cannot provide trustworthy per-stage timings or per-process peak memory; those fields remain null/unavailable. Actual device selection remains unverified. No Metal/ANE execution or hardware result is claimed.
+- Fixed benchmark matrix and evidence requirements: `docs/video-generation/VG-02.6_OUTPUT_QUALITY_AND_BENCHMARK.md`.
+- Developer-local Ruff, focused unittests, compileall and repository-root diff-check are pending. Real Wan generation, human output review and M-series benchmark evidence remain open; VG-02.6 is not accepted.
+
 ### VG-02.7 — Documentation and release acceptance
 - Update Chat/Desktop, Backend, Runtime and video protocol documentation plus ADRs where execution placement or Runtime compatibility changes.
 - Record local developer validation and real hardware/model acceptance separately; GitHub Actions alone is not acceptance evidence.
