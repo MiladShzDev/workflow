@@ -21,7 +21,6 @@ from agent.computer_use.visual_evidence_store import (
 )
 from agent.process_manager import ProcessManager
 
-
 _MAX_OUTPUT_BYTES = 256 * 1024
 _MAX_LINES = 256
 _MAX_LINE_CHARS = 256
