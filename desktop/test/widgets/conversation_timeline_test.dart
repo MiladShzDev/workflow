@@ -67,8 +67,8 @@ void main() {
       find.ancestor(of: frame, matching: find.byType(Semantics)).first,
     );
     expect(semantics.properties.label, 'Video generation progress 48 percent.');
-    expect(semantics.properties.container, isTrue);
-    expect(semantics.properties.excludeSemantics, isTrue);
+    expect(semantics.container, isTrue);
+    expect(semantics.excludeSemantics, isTrue);
 
     await tester.pump(const Duration(seconds: 3));
     expect(tester.takeException(), isNull);
