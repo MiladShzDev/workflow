@@ -5,14 +5,14 @@ it never creates Action targets or authorizes input.
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
+from dataclasses import dataclass
 import json
 import math
+from pathlib import Path
 import platform
 import re
 import tempfile
-from collections.abc import Mapping
-from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
 from agent.computer_use.visual_evidence_store import (
