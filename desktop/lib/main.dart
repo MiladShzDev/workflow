@@ -3726,6 +3726,44 @@ class _AgentShellState extends State<AgentShell> {
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(message)));
   }
 
+  Widget _buildPendingVideoConfiguration() {
+    final prompt = _pendingVideoPrompt;
+    final modelLabel = _pendingVideoModelLabel;
+    final capabilities = _pendingVideoCapabilities;
+    final provider = _pendingVideoProvider;
+    if (prompt == null ||
+        modelLabel == null ||
+        capabilities == null ||
+        provider == null) {
+      return const SizedBox.shrink();
+    }
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 14),
+      child: VideoGenerationPreflightPanel(
+        modelLabel: modelLabel,
+        prompt: prompt,
+        capabilities: capabilities,
+        onCancel: () {
+          setState(() {
+            _pendingVideoPrompt = null;
+            _pendingVideoModelLabel = null;
+            _pendingVideoCapabilities = null;
+            _pendingVideoProvider = null;
+          });
+        },
+        onConfirm: (configuration) {
+          unawaited(
+            _sendVideoGenerationPrompt(
+              promptOverride: prompt,
+              configurationOverride: configuration,
+              providerOverride: provider,
+            ),
+          );
+        },
+      ),
+    );
+  }
+
   Future<void> openProjects() async {
     await Navigator.of(context).push<void>(
       MaterialPageRoute(builder: (_) => const ProjectOverviewScreen()),
@@ -3858,6 +3896,9 @@ class _AgentShellState extends State<AgentShell> {
                       imageProgressLabel: _imageProgressLabel,
                       imageProgressPercent: _imageProgressPercent,
                       activeImageGenerationRequestId: activeRequestId,
+                       pendingVideoConfiguration: _pendingVideoPrompt == null
+                           ? null
+                           : _buildPendingVideoConfiguration(),
                     ),
                   ),
                 ],
@@ -3929,6 +3970,7 @@ class AgentHome extends StatelessWidget {
   final String? imageProgressLabel;
   final int? imageProgressPercent;
   final String? activeImageGenerationRequestId;
+  final Widget? pendingVideoConfiguration;
   final Future<bool> Function(Map<String, dynamic>, String)? onEditUserMessage;
 
   const AgentHome({
@@ -3987,6 +4029,7 @@ class AgentHome extends StatelessWidget {
     this.imageProgressLabel,
     this.imageProgressPercent,
     this.activeImageGenerationRequestId,
+    this.pendingVideoConfiguration,
     this.onEditUserMessage,
     this.conversationStarted = false,
   });
@@ -4534,44 +4577,6 @@ class AgentHome extends StatelessWidget {
     );
   }
 
-  Widget _buildPendingVideoConfiguration() {
-    final prompt = _pendingVideoPrompt;
-    final modelLabel = _pendingVideoModelLabel;
-    final capabilities = _pendingVideoCapabilities;
-    final provider = _pendingVideoProvider;
-    if (prompt == null ||
-        modelLabel == null ||
-        capabilities == null ||
-        provider == null) {
-      return const SizedBox.shrink();
-    }
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 14),
-      child: VideoGenerationPreflightPanel(
-        modelLabel: modelLabel,
-        prompt: prompt,
-        capabilities: capabilities,
-        onCancel: () {
-          setState(() {
-            _pendingVideoPrompt = null;
-            _pendingVideoModelLabel = null;
-            _pendingVideoCapabilities = null;
-            _pendingVideoProvider = null;
-          });
-        },
-        onConfirm: (configuration) {
-          unawaited(
-            _sendVideoGenerationPrompt(
-              promptOverride: prompt,
-              configurationOverride: configuration,
-              providerOverride: provider,
-            ),
-          );
-        },
-      ),
-    );
-  }
-
   Widget _buildWelcome(BuildContext context, Widget composer) {
     return LayoutBuilder(
       builder: (context, paneConstraints) => SingleChildScrollView(
@@ -4625,7 +4630,7 @@ class AgentHome extends StatelessWidget {
                         ? null
                         : onEditUserMessage,
                   ),
-                  _buildPendingVideoConfiguration(),
+                  pendingVideoConfiguration ?? const SizedBox.shrink(),
                   const SizedBox(height: 28),
                   composer,
                   const SizedBox(height: 18),
@@ -4694,7 +4699,7 @@ class AgentHome extends StatelessWidget {
                         : onEditUserMessage,
                   ),
                 ),
-                if (_pendingVideoPrompt != null) _buildPendingVideoConfiguration(),
+                if (pendingVideoConfiguration != null) pendingVideoConfiguration!,
               ],
             ),
           ),
