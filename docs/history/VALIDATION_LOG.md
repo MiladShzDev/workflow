@@ -2,7 +2,7 @@
 
 **Source commits:** AVI inspector `5bca87d76bab0c822de3358fc7bdd5a74b0074d4`; adapter `83d8930e6e2d243b4fbbfe8aedf2b404650c2922`; API `e99f9e703a95ff6447104701617c2c03b0cba47b`; transient asset manager `b6c4981fced532bad3ea292287c27f02dd364e17`.
 
-**Follow-up evidence correction:** distinguish planned CPU backend from unverified actual backend/device; flag all-black and all-white frames. Commits: adapter `5aed28bdf4c93d38644d486962de95cceb83abe1`; API schema `d50b9840c4e768316a5c9c9e16ef190914f29671`; inspector `e8194cf38d955de0b76578961c813ff785acb4fc`; adapter regression `d15b6eb67b39088807ed221680c459c1a26abe8a`; API regression `d338dc4d66f6633a3c68a17b9a76cba834a1bc56`.
+**Follow-up evidence corrections:** distinguish planned CPU backend from unverified actual backend/device; flag all-black and all-white frames; expose per-channel RGB means and variances alongside luma metrics. RGB implementation/schema/test commits: inspector `70ed6085aea4c933b5d5178307a4611991cad30c`; API `8172b8006bb23be2fa529e02d70f633dcf1a4a63`; adapter `dc178489a9dc0589729708a544e38bcfb1bb586d`; API test `4110895e83dec0367cd5de22d2ba18a5f33f9e28`; inspector test `3e54c0651611af08c1c792950cb536e79460570b`. Commits: adapter `5aed28bdf4c93d38644d486962de95cceb83abe1`; API schema `d50b9840c4e768316a5c9c9e16ef190914f29671`; inspector `e8194cf38d955de0b76578961c813ff785acb4fc`; adapter regression `d15b6eb67b39088807ed221680c459c1a26abe8a`; API regression `d338dc4d66f6633a3c68a17b9a76cba834a1bc56`.
 
 **Regression commits:** AVI inspector `e9c9e96b03c2dd462149cf2476c8c9287fc015aa`; adapter `6232d7c7a78ce4def15af1db62111a7a9efb7ffd`; API `36ef6f90f2e0b68854d64177c28f68f19ad9320c`; transient asset manager `bd55e9f02554162f0da1bad95936a977cc40fdae`.
 
