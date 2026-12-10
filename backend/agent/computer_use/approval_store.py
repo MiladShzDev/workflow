@@ -1059,6 +1059,7 @@ class ComputerUseApprovalStore:
         visual_capture_consent: bool = False,
         visual_model_processing_consent: bool = False,
         visual_api_processing_consent: bool = False,
+        visual_local_ocr_consent: bool = False,
         visual_api_destination_sha256: str | None = None,
     ) -> dict[str, Any]:
         if decision not in {"approved", "rejected"}:
@@ -1069,6 +1070,8 @@ class ComputerUseApprovalStore:
             raise ValueError("visual_model_processing_consent must be a boolean")
         if type(visual_api_processing_consent) is not bool:
             raise ValueError("visual_api_processing_consent must be a boolean")
+        if type(visual_local_ocr_consent) is not bool:
+            raise ValueError("visual_local_ocr_consent must be a boolean")
         if visual_api_processing_consent:
             if (
                 not isinstance(visual_api_destination_sha256, str)
@@ -1091,6 +1094,12 @@ class ComputerUseApprovalStore:
         ):
             raise ApprovalConflict(
                 "API image processing requires approved Visual Capture consent"
+            )
+        if visual_local_ocr_consent and (
+            decision != "approved" or not visual_capture_consent
+        ):
+            raise ApprovalConflict(
+                "Local OCR requires approved Visual Capture consent"
             )
         for value in (approval_id, request_id, conversation_id):
             if not isinstance(value, str) or not value.strip() or len(value) > 256:
@@ -1135,6 +1144,10 @@ class ComputerUseApprovalStore:
                         visual_record.get("api_model_consent")
                         if isinstance(visual_record, dict) else None
                     )
+                    local_ocr_consent = (
+                        visual_record.get("local_ocr_consent")
+                        if isinstance(visual_record, dict) else None
+                    )
                     model_granted = (
                         isinstance(model_consent, dict)
                         and model_consent.get("granted") is True
@@ -1143,10 +1156,15 @@ class ComputerUseApprovalStore:
                         isinstance(api_consent, dict)
                         and api_consent.get("granted") is True
                     )
+                    local_ocr_granted = (
+                        isinstance(local_ocr_consent, dict)
+                        and local_ocr_consent.get("granted") is True
+                    )
                     if (
                         granted != visual_capture_consent
                         or model_granted != visual_model_processing_consent
                         or api_granted != visual_api_processing_consent
+                        or local_ocr_granted != visual_local_ocr_consent
                         or (
                             visual_api_processing_consent
                             and api_consent.get("destination_sha256")
@@ -1206,6 +1224,21 @@ class ComputerUseApprovalStore:
                         "model_id": record["model_id"],
                         "purpose": envelope["intent"]["goal"],
                         "destination": "original_local_model",
+                        "granted_at": _stamp(_now()),
+                    }
+                if visual_local_ocr_consent:
+                    visual["local_ocr_consent"] = {
+                        "schema_version": 1,
+                        "granted": True,
+                        "source": "authenticated_desktop_decision",
+                        "operation_id": operation_id,
+                        "request_id": request_id,
+                        "conversation_id": conversation_id,
+                        "approved_proposal_digest": expected_digest,
+                        "provider_id": record["provider_id"],
+                        "model_id": record["model_id"],
+                        "purpose": envelope["intent"]["goal"],
+                        "destination": "local_ocr",
                         "granted_at": _stamp(_now()),
                     }
                 if visual_api_processing_consent:
