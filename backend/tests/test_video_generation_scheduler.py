@@ -544,14 +544,14 @@ class VideoGenerationSchedulerTests(unittest.IsolatedAsyncioTestCase):
         with (
             patch.object(self.scheduler, "_monitor_memory", side_effect=memory_monitor),
             patch.object(self.scheduler, "_monitor_thermal", side_effect=thermal_monitor),
+            self.assertRaises(VideoGenerationAdmissionError) as raised,
         ):
-            with self.assertRaises(VideoGenerationAdmissionError) as raised:
-                await self.scheduler._run_with_memory_guard(
-                    operation=operation,
-                    policy=POLICIES[VideoResourceProfile.BALANCED],
-                    profile=VideoResourceProfile.BALANCED,
-                    cpu_threads=1,
-                )
+            await self.scheduler._run_with_memory_guard(
+                operation=operation,
+                policy=POLICIES[VideoResourceProfile.BALANCED],
+                profile=VideoResourceProfile.BALANCED,
+                cpu_threads=1,
+            )
 
         self.assertEqual(raised.exception.code, "VIDEO_MEMORY_PRESSURE")
 
