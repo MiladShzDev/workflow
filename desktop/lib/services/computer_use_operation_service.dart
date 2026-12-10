@@ -133,6 +133,7 @@ class ComputerUseOperationService {
     bool visualCaptureConsent = false,
     bool visualModelProcessingConsent = false,
     bool visualApiProcessingConsent = false,
+    bool visualLocalOcrConsent = false,
     http.Client? client,
   }) {
     _validateOperationId(operationId);
@@ -154,6 +155,12 @@ class ComputerUseOperationService {
         'API image processing requires explicit Visual Capture consent.',
       );
     }
+    if (visualLocalOcrConsent &&
+        (!visualCaptureConsent || decision != 'approved')) {
+      throw ArgumentError(
+        'Local OCR requires explicit Visual Capture consent.',
+      );
+    }
     return _request(
       client: client,
       method: 'POST',
@@ -166,9 +173,49 @@ class ComputerUseOperationService {
         'visual_capture_consent': visualCaptureConsent,
         'visual_model_processing_consent': visualModelProcessingConsent,
         'visual_api_processing_consent': visualApiProcessingConsent,
+        'visual_local_ocr_consent': visualLocalOcrConsent,
       },
       resultKey: 'operation',
     );
+  }
+
+  static Future<Map<String, dynamic>> recognizeLocalOCR({
+    required String operationId,
+    required String requestId,
+    required String conversationId,
+    required String approvalId,
+    required String digest,
+    required String evidenceRef,
+    http.Client? client,
+  }) async {
+    _validateOperationId(operationId);
+    _validateRequestIdentity(requestId, conversationId);
+    _validateApprovalId(approvalId);
+    _validateDigest(digest);
+    if (evidenceRef.trim().isEmpty || evidenceRef.length > 128) {
+      throw ArgumentError('Invalid local OCR evidence reference.');
+    }
+    final response = await _request(
+      client: client,
+      method: 'POST',
+      uri: Uri.parse('$_base/${Uri.encodeComponent(operationId)}/local-ocr'),
+      body: {
+        'request_id': requestId,
+        'conversation_id': conversationId,
+        'approval_id': approvalId,
+        'digest': digest,
+        'evidence_ref': evidenceRef,
+      },
+      timeout: const Duration(seconds: 45),
+    );
+    final result = response['result'];
+    if (result is! Map<String, dynamic> ||
+        result['content_trust'] != 'untrusted_observation' ||
+        result['media_bytes_included'] != false ||
+        result['text'] is! String) {
+      throw const FormatException('Invalid local OCR result.');
+    }
+    return Map<String, dynamic>.from(result);
   }
 
   static Future<Map<String, dynamic>> inferWithApiVision({
