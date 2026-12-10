@@ -1,3 +1,7 @@
+## 2026-12-10 — VG-02.5 scheduler lint and diff-check correction
+
+The scheduler regression now uses one parenthesized `with` statement for both monitor patches and the expected admission exception, resolving the developer-reported Ruff SIM117 finding without changing test intent. The reported trailing whitespace in the VG-02.5 Validation Log source-commit line was removed. Test correction: `841ca41a3f1c8cf29eacb9cead87fa9d7517fec3`; Validation Log correction: `dda59acf5355fe5cd1497abdbf15a2b765900d97`; Changelog update: `86b61cef4a7e8d1e515cfaa06e5cc1e4ef4687fd`. Developer-local post-correction Ruff, scheduler unittest, compileall and root diff-check are pending; no post-fix PASS is claimed.
+
 ## 2026-12-09 — VG-02.5 resource-monitor race correction
 
 The video scheduler now awaits completed in-flight memory/thermal monitor tasks before returning a simultaneously completed operation result. This prevents resource-pressure exceptions from being masked by near-simultaneous operation success; unexpected normal monitor exit is treated as a lifecycle failure. Added a focused scheduler regression. Source commit 86525f08706fe5173a6426f399f0dbe783d67251; test commit a0ce859b7c2a5ccfe4b69eb959c94b19cb7e6125. Local Ruff, scheduler unittest, compileall and root diff-check are pending. Execution remains single-process serial CLI; independent stages and accelerator routes remain unqualified.
