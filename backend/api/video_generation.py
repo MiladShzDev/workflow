@@ -248,12 +248,15 @@ class VideoOutputInspectionResponse(BaseModel):
     container: StrictStr | None = None
     inspection_level: Literal["decoded_frames", "container_and_timing"] | None = None
     frame_decode_status: StrictStr | None = None
+    major_brand: StrictStr | None = None
     codec: StrictStr
     decoded_frame_count: StrictInt | None = None
     timestamp_start_seconds: float
     timestamp_end_seconds: float
     timestamp_interval_seconds: float
     timestamp_monotonic: StrictBool
+    fps: float | None = None
+    duration_seconds: float | None = None
     mean_luma: float | None = None
     mean_luma_variance: float | None = None
     mean_red: float | None = None
