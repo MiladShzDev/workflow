@@ -5955,7 +5955,7 @@ The Desktop 865-test/analyzer/format PASS and prior Swift type-check are recorde
 
 **Implementation:** Desktop now validates schema version, fixed source, untrusted trust label, complete/truncated consistency, media-byte exclusion, maximum 32 KiB joined text, at most 256 lines, 256 characters per line, finite confidence in [0,1], exact normalized bounding-box keys/ranges, and equality between joined line text and the projected text. Malformed results fail with `FormatException` and are not passed to the model.
 
-**Commits:** source `e251fcd629c83acb9c96227458315a0c316d2ac6`; regressions `df29401ac4b955ccf41faff65c5112cb40fc3d36`, `8d63e72cfb2e521d011707991c0154544f08774a`, `2654bda888cb8b8ab8a477f86fab683938a26c1f`.
+**Commits:** source `e251fcd629c83acb9c96227458315a0c316d2ac6`, `691aee0fbe3a571670de8552787ea73ea7b8b32e`; regressions `df29401ac4b955ccf41faff65c5112cb40fc3d36`, `8d63e72cfb2e521d011707991c0154544f08774a`, `2654bda888cb8b8ab8a477f86fab683938a26c1f`.
 
 **Local validation:** NOT RUN in this environment. Previous 865-test Desktop PASS predates this change. Run from `desktop/`:
 
