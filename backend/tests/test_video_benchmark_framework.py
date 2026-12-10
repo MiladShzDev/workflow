@@ -140,7 +140,7 @@ class VideoBenchmarkFrameworkTests(unittest.TestCase):
         baseline_runs = asyncio.run(framework.run_scenario(
             baseline_scenario, self.environment, execute_baseline, runtime_build="runtime-1",
         ))
-        baseline_subject = self._subject_fingerprint(baseline_runs[0])
+        baseline_subject = baseline_runs[0].subject_fingerprint
         baseline = framework.summarize("same-scene", baseline_subject)
 
         model_b = VideoModelIdentity(
@@ -159,7 +159,7 @@ class VideoBenchmarkFrameworkTests(unittest.TestCase):
             VideoBenchmarkScenario("same-scene", request_b, repetitions=2),
             self.environment, execute_candidate, runtime_build="runtime-2",
         ))
-        candidate = framework.summarize("same-scene", self._subject_fingerprint(candidate_runs[0]))
+        candidate = framework.summarize("same-scene", candidate_runs[0].subject_fingerprint)
         comparison = framework.compare(baseline, candidate)
         self.assertEqual(comparison.scenario_id, "same-scene")
         self.assertEqual(comparison.metrics[0].name, "frame_count")
@@ -168,32 +168,41 @@ class VideoBenchmarkFrameworkTests(unittest.TestCase):
         other_environment = VideoBenchmarkEnvironment(
             self.host, "27.1", "Apple M-series", 16 * 1024**3, "c" * 40,
         )
-        other_runs = asyncio.run(framework.run_scenario(
+        other_framework = VideoBenchmarkFramework()
+        other_runs = asyncio.run(other_framework.run_scenario(
             VideoBenchmarkScenario("same-scene", self.request, repetitions=1),
             other_environment, execute_baseline, runtime_build="runtime-1",
         ))
-        other_summary = framework.summarize(
-            "same-scene", self._subject_fingerprint(other_runs[0]),
+        other_summary = other_framework.summarize(
+            "same-scene", other_runs[0].subject_fingerprint,
         )
         with self.assertRaisesRegex(ValueError, "comparison_scope_mismatch"):
             framework.compare(baseline, other_summary)
         _ = baseline_runs
 
-    @staticmethod
-    def _subject_fingerprint(run):
-        import hashlib
-        import json
+    def test_external_measurements_can_be_added_as_typed_run_evidence(self):
+        framework = VideoBenchmarkFramework()
 
-        payload = {
-            "runtime_id": run.runtime_id,
-            "runtime_build": run.runtime_build,
-            "model_id": run.model_id,
-            "model_fingerprint": run.model_fingerprint,
-            "artifact_fingerprints": list(run.artifact_fingerprints),
-        }
-        return hashlib.sha256(json.dumps(
-            payload, ensure_ascii=False, allow_nan=False, sort_keys=True, separators=(",", ":"),
-        ).encode("utf-8")).hexdigest()
+        async def execute(_request):
+            return self.result
+
+        runs = asyncio.run(framework.run_scenario(
+            VideoBenchmarkScenario("measured-scene", self.request, repetitions=1),
+            self.environment, execute, runtime_build="runtime-1",
+        ))
+        from dataclasses import replace
+
+        measured = replace(
+            runs[0],
+            run_id="external-measurement-1",
+            repetition=2,
+            metrics=runs[0].metrics + (
+                VideoBenchmarkMetric("peak_memory_bytes", 1024, "bytes", "process_monitor"),
+            ),
+        )
+        framework.record(measured)
+        summary = framework.summarize("measured-scene", measured.subject_fingerprint)
+        self.assertEqual(summary.metrics["peak_memory_bytes"].median, 1024.0)
 
     def test_metric_rejects_non_finite_or_wrong_source(self):
         with self.assertRaisesRegex(ValueError, "metric_value_invalid"):
