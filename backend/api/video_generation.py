@@ -36,6 +36,7 @@ from agent.inference.video_component_sources import (
     VideoComponentSourceError,
     resolve_component_sources,
 )
+from agent.inference.video_transcoder import VideoTranscodeError, transcode_video_output
 from agent.inference.video_generation_profile import (
     PROFILE_SCHEMA_VERSION,
     VideoGenerationProfileError,
@@ -147,6 +148,8 @@ class GenerateVideoPayload(BaseModel):
     seed: StrictInt = Field(default=42, ge=0, le=2**31 - 1)
     negative_prompt: StrictStr = Field(default="", max_length=1000)
     resource_profile: Literal["balanced", "performance", "quiet"] = "balanced"
+    output_container: Literal["mp4", "avi"] = "mp4"
+    output_codec: Literal["h264", "h265_main10", "mjpeg"] = "h264"
 
 
 class VideoResolutionCapability(BaseModel):
@@ -251,6 +254,9 @@ class VideoOutputInspectionResponse(BaseModel):
     frame_decode_status: StrictStr | None = None
     major_brand: StrictStr | None = None
     codec: StrictStr
+    pixel_format: StrictStr | None = None
+    bit_depth: StrictInt | None = None
+    codec_profile: StrictStr | None = None
     decoded_frame_count: StrictInt | None = None
     timestamp_start_seconds: float
     timestamp_end_seconds: float
@@ -293,7 +299,7 @@ class VideoGenerationDiagnosticsResponse(BaseModel):
     peak_memory_bytes: StrictInt | None
     peak_memory_status: Literal["unavailable"]
     fallback_reason: StrictStr | None
-    post_processing: Literal["none"]
+    post_processing: Literal["none", "transcoded"]
     output_inspection: VideoOutputInspectionResponse
     warnings: list[StrictStr]
 
@@ -746,6 +752,14 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
         raise _error(422, "INVALID_VIDEO_GENERATION_REQUEST", "The video generation request is invalid.")
     if not payload.prompt.strip() or len(payload.prompt) > StableDiffusionCppVideoAdapter.MAX_PROMPT_CHARS:
         raise _error(422, "INVALID_VIDEO_GENERATION_PROMPT", "The prompt is empty or too long.")
+    if (
+        (payload.output_container == "avi" and payload.output_codec != "mjpeg")
+        or (payload.output_container == "mp4" and payload.output_codec == "mjpeg")
+    ):
+        raise _error(
+            422, "VIDEO_OUTPUT_FORMAT_CODEC_MISMATCH",
+            "AVI supports MJPEG only; MP4 supports H.264 or H.265 Main10.",
+        )
     try:
         profile = resolve_video_generation_profile(
             profile_version=payload.profile_version,
@@ -884,6 +898,30 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
                 raise _error(499, "VIDEO_GENERATION_CANCELLED", "Video generation was cancelled.")
             await asyncio.sleep(0.5)
         result = await task
+        report_progress(96, "output_transcoding")
+        converted = await transcode_video_output(
+            result["bytes"],
+            source_media_type=result["media_type"],
+            output_container=payload.output_container,
+            output_codec=payload.output_codec,
+            expected_width=profile["native_width"],
+            expected_height=profile["native_height"],
+            expected_frame_count=profile["frame_count"],
+            expected_fps=profile["fps"],
+        )
+        diagnostics = dict(result["diagnostics"])
+        diagnostics["post_processing"] = converted["post_processing"]
+        diagnostics["output_inspection"] = converted["inspection"]
+        effective_settings = dict(diagnostics["effective_settings"])
+        effective_settings["output_container"] = payload.output_container
+        effective_settings["output_codec"] = payload.output_codec
+        diagnostics["effective_settings"] = effective_settings
+        result.update({
+            "bytes": converted["bytes"],
+            "media_type": converted["media_type"],
+            "extension": converted["extension"],
+            "diagnostics": diagnostics,
+        })
         report_progress(98, "registering_asset")
     except VideoGenerationAdmissionError as exc:
         progress_records[payload.request_id].update({"status": "failed", "stage": exc.code, "updated_at": time.monotonic()})
@@ -899,6 +937,9 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
     except StableDiffusionCppVideoError as exc:
         progress_records[payload.request_id].update({"status": "failed", "stage": getattr(exc, "code", "VIDEO_GENERATION_FAILED"), "updated_at": time.monotonic()})
         raise _error(500, getattr(exc, "code", "VIDEO_GENERATION_FAILED"), "Local video generation failed.") from exc
+    except VideoTranscodeError as exc:
+        progress_records[payload.request_id].update({"status": "failed", "stage": exc.code, "updated_at": time.monotonic()})
+        raise _error(500, exc.code, "The requested video format could not be produced and verified.") from exc
     except asyncio.CancelledError:
         progress_records[payload.request_id].update({"status": "cancelled", "stage": "cancelled", "updated_at": time.monotonic()})
         await _cancel_video_task(task)
