@@ -6521,3 +6521,14 @@ Additional fail-closed regression: 7dd679b4460efee13bf3700693177f5ea3468ce9 prev
 - Desktop: Dart tests added (canResolveOnline, resolveWithOnlineResult); flutter/dart unavailable here, not run. Required locally: cd desktop && dart format --output=none --set-exit-if-changed lib/services/runtime_engine_catalog.dart lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/services/runtime_engine_catalog_test.dart; flutter test test/services/runtime_engine_catalog_test.dart; flutter analyze.
 - Not exercised: real network calls to huggingface.co (tests use mocked transport).
 - Desktop status: PENDING. No PASS claimed. Commit: f260a081a9525d324871f42333d9f94fcacc0533.
+
+
+## 2026-12-11 — UVG Batch A developer-local focused validation (TESTS/RUFF/COMPILE/SCHEMA PASS; FINAL DIFF-CHECK RERUN PENDING)
+
+Developer-reported macOS validation against Batch A source:
+- From `backend/`, `python -m unittest tests.test_video_model_package tests.test_video_generation_execution_contract tests.test_video_cross_model_acceptance`: **30 tests passed** (`Ran 30 tests ... OK`).
+- `ruff check agent/inference/video_model_package.py tests/test_video_model_package.py`: **PASS** (`All checks passed!`).
+- `python -m compileall -q agent/inference/video_model_package.py tests/test_video_model_package.py`: completed without diagnostics.
+- From repository root, `python -m json.tool docs/protocols/schemas/video-model-package-manifest.v1.schema.json > /dev/null`: completed without diagnostics.
+- Initial `git diff --check 52c60f00d5c4cc45961756474c0b9a3730687f7a..HEAD` reported trailing whitespace in five Batch A documentation files (ADR-145, universal runtime contract, roadmap, source reconciliation and UVG-01 plan). These whitespace-only defects are corrected in the follow-up commit. The diff-check must be rerun after pulling that commit; no clean diff-check PASS is claimed yet.
+- Scope: focused source-contract tests only. No real model inference, production route migration or new model-family support is validated by this evidence.

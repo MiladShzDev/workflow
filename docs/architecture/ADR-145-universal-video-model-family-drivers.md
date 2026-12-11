@@ -1,10 +1,10 @@
 # ADR-145 — Universal Video Model-Family Driver Architecture
 
-**Date:** 2026-12-11  
-**Status:** Accepted target architecture; Batch A source committed, developer-local validation pending  
-**Parent:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration  
-**Related:** ADR-144 — Video Generation Resource-Aware Scheduling  
-**Normative contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`  
+**Date:** 2026-12-11
+**Status:** Accepted target architecture; Batch A source committed, developer-local validation pending
+**Parent:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
+**Related:** ADR-144 — Video Generation Resource-Aware Scheduling
+**Normative contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`
 **Implementation plan:** `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`
 
 ## Decision

@@ -1,9 +1,9 @@
 # UVG-01 — Universal Video Model-Family and Driver Support
 
-**Parent contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`  
-**Architecture decision:** ADR-145 — Universal Video Model-Family Driver Architecture  
-**Parent architecture:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration  
-**Status:** Batch A source implementation committed on main; developer-local validation pending. No task is accepted until local evidence is supplied.  
+**Parent contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`
+**Architecture decision:** ADR-145 — Universal Video Model-Family Driver Architecture
+**Parent architecture:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
+**Status:** Batch A source implementation committed on main; developer-local validation pending. No task is accepted until local evidence is supplied.
 **Execution strategy:** bounded architectural batches; preserve existing video generation behavior until each replacement passes local validation.
 
 ## Batch A delivery status

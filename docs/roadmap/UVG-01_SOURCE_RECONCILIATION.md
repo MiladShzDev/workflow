@@ -1,8 +1,8 @@
 # UVG-01 — Repository Source Reconciliation
 
-**Review date:** 2026-12-11  
-**Reviewed branch/base:** `main` / `52c60f00d5c4cc45961756474c0b9a3730687f7a`  
-**Status:** Source inventory recorded; Batch A developer-local validation pending.  
+**Review date:** 2026-12-11
+**Reviewed branch/base:** `main` / `52c60f00d5c4cc45961756474c0b9a3730687f7a`
+**Status:** Source inventory recorded; Batch A developer-local validation pending.
 **Scope:** UVG-01 repository inventory and UVG-02 canonical model-package/capability contract.
 
 ## 1. Current source inventory
