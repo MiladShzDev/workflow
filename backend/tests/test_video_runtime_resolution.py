@@ -207,7 +207,9 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
 
     def test_installed_but_inactive_runtime_is_blocked(self):
         inactive = self._record(active=False)
-        registry = ManagedRuntimeRegistry(self.app_state / "inactive")
+        inactive_state = self.app_state / "inactive"
+        inactive_state.mkdir()
+        registry = ManagedRuntimeRegistry(inactive_state)
         result = VideoRuntimeCompatibilityResolver(
             registry=registry,
             runtime_root=self.runtime_root,
@@ -259,7 +261,9 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
     def test_missing_accelerator_build_capability_is_not_qualified(self):
         metal = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
         metal_record = self._record(active=True, target=metal)
-        metal_registry = ManagedRuntimeRegistry(self.app_state / "metal-state")
+        metal_state = self.app_state / "metal-state"
+        metal_state.mkdir()
+        metal_registry = ManagedRuntimeRegistry(metal_state)
         metal_registry.register(metal_record)
         metal_root = self.runtime_root / metal_record.package_directory
         metal_entrypoint = metal_root / metal_record.entrypoint
