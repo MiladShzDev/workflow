@@ -1,7 +1,7 @@
 ## 2026-12-11 — Runtime resolver compile correction
 
 - Replaced an invalid `const RegExp` local with `final` so the Dart library can compile.
-- Removed an unused downloaded-model import filtering local.
+- Removed unused downloaded-model ID snapshot and filtering locals.
 - Developer-reported focused test failed before test execution; analyzer reported compile errors and 183 total issues. Local rerun remains pending; no PASS is claimed.
 
 ## 2026-12-10 — macOS PyInstaller FFmpeg Mach-O preservation (SOURCE COMMITTED; LOCAL BUILD VALIDATION PENDING)
