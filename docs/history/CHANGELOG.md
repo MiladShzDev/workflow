@@ -1,3 +1,10 @@
+## 2026-12-11 — ADR-144 Batch E CogVideoX artifact-format guard local validation PASS
+
+- Developer-local focused suite passed **43/43 tests** (1.089s), including the non-Safetensors primary-artifact rejection regression.
+- Scoped Ruff reported **All checks passed!** for the CogVideoX Driver, its tests and `backend/main.py`.
+- Targeted compileall and root `git diff --check` completed without diagnostics.
+- This accepts the focused Driver/composition source-validation gate for the follow-up guard; API/Chat integration, full package/Runtime qualification and real CUDA inference remain open.
+
 ## 2026-12-11 — ADR-144 Batch E CogVideoX Driver focused local validation PASS
 
 - Developer-local focused Backend suite passed **42/42 tests** at source HEAD `9f16bf3837c9a0a5f2dfb191705da776bf5db262` (1.059s).
