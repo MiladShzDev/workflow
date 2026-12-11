@@ -1,7 +1,7 @@
-"""Registry and component discovery for local video-generation Providers.
+"""Family-neutral registry for local video-generation Providers.
 
-Records hold opaque model identities only. Model files are never moved,
-modified or deleted by Provider operations.
+Records hold opaque model identities only. Registered Drivers own family
+identification and capability checks; Provider operations never mutate models.
 """
 from __future__ import annotations
 
@@ -15,52 +15,15 @@ from threading import RLock
 from typing import Any
 
 COMPONENT_DIRECTORY = "video-components"
-RUNTIME_ID = "stable-diffusion.cpp"
-
-_SUPPORTED_MODEL = re.compile(r"wan[-_ ]?2[._]2.*ti2v", re.IGNORECASE)
-_COMPONENTS = {
-    "vae": re.compile(r"wan[-_ ]?2[._]2.*vae.*\.(safetensors|gguf)$", re.IGNORECASE),
-    "text_encoder": re.compile(r"umt5.*\.(safetensors|gguf)$", re.IGNORECASE),
-}
-_PROVIDER_ID = re.compile(r"sdcpp-video-[0-9a-f]{24}")
+_PROVIDER_ID = re.compile(r"(?:video-provider|sdcpp-video)-[0-9a-f]{24}")
 
 
 class VideoGenerationProviderError(RuntimeError):
     """The video Provider registry is invalid or unsafe."""
 
 
-def is_supported_video_model(model_id: str) -> bool:
-    """Only the family the stable-diffusion.cpp driver was written for."""
-    return _SUPPORTED_MODEL.search(model_id) is not None
-
-
 def provider_id_for(model_id: str) -> str:
-    return "sdcpp-video-" + hashlib.sha256(model_id.encode("utf-8")).hexdigest()[:24]
-
-
-def find_components(model_root: Path) -> dict[str, Path | None]:
-    """Locate the VAE and text encoder among downloaded files.
-
-    Looks in the component folder and in completed model packages, where a VAE
-    shipped with the model repository is stored.
-    """
-    found: dict[str, Path | None] = dict.fromkeys(_COMPONENTS)
-    if not model_root.is_dir():
-        return found
-    folders = [model_root / COMPONENT_DIRECTORY, *sorted(
-        item for item in model_root.iterdir()
-        if (item / ".myagent-package-complete.json").is_file()
-    )]
-    for folder in folders:
-        if folder.is_symlink() or not folder.is_dir():
-            continue
-        for item in sorted(folder.rglob("*"), key=lambda path: path.name.casefold()):
-            if item.is_symlink() or not item.is_file():
-                continue
-            for name, pattern in _COMPONENTS.items():
-                if found[name] is None and pattern.search(item.name):
-                    found[name] = item
-    return found
+    return "video-provider-" + hashlib.sha256(model_id.encode("utf-8")).hexdigest()[:24]
 
 
 class VideoGenerationProviderStore:

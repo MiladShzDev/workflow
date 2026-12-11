@@ -48,10 +48,8 @@ from agent.inference.video_generation_profile import (
 )
 from agent.inference.video_generation_providers import (
     COMPONENT_DIRECTORY,
-    RUNTIME_ID,
     VideoGenerationProviderError,
     VideoGenerationProviderStore,
-    is_supported_video_model,
 )
 from agent.inference.video_generation_scheduler import VideoGenerationScheduler
 from agent.inference.video_transcoder import VideoTranscodeError, transcode_video_output
@@ -60,9 +58,11 @@ from agent.inference.wan_video_driver import (
     WAN_HOST_TARGET,
     WAN_MODE,
     WAN_PLATFORM_TARGET,
+    WAN_RUNTIME_ID,
     WanStableDiffusionCppVideoDriver,
     find_verified_wan_component,
     has_exact_wan_component_source,
+    is_supported_wan_model_id,
     record_wan_component_provenance,
     resolve_wan_video_model,
 )
@@ -323,7 +323,7 @@ def _engine_status(storage: ManagedInferenceStorage) -> str:
         return "unavailable"
     target = PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
     return "active" if any(
-        record.runtime_id == RUNTIME_ID and record.active and record.target == target
+        record.runtime_id == WAN_RUNTIME_ID and record.active and record.target == target
         for record in records
     ) else "inactive"
 
@@ -390,7 +390,7 @@ def _engine_installed(storage: ManagedInferenceStorage) -> bool:
         records = ManagedRuntimeRegistry(storage.app_state_root).list()
     except ManagedRuntimeRegistryError:
         return False
-    return any(record.runtime_id == RUNTIME_ID for record in records)
+    return any(record.runtime_id == WAN_RUNTIME_ID for record in records)
 
 
 async def _inventory_models() -> list[dict]:
@@ -636,7 +636,7 @@ def _safe_runtime_executable(
     target = WAN_PLATFORM_TARGET
     record = next((
         item for item in records
-        if item.runtime_id == RUNTIME_ID and item.active and item.target == target
+        if item.runtime_id == WAN_RUNTIME_ID and item.active and item.target == target
     ), None)
     if record is None:
         raise RuntimeInferenceError(
@@ -846,7 +846,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             "The exact Wan model, Driver, Runtime, host and CPU capability set is not qualified.",
         )
     runtime_identity = getattr(runtime_resolution, "runtime", None)
-    if runtime_identity is None or runtime_identity.runtime_id != RUNTIME_ID:
+    if runtime_identity is None or runtime_identity.runtime_id != WAN_RUNTIME_ID:
         raise _error(
             409, "VIDEO_RUNTIME_IDENTITY_UNAVAILABLE",
             "The qualified Wan Runtime identity is unavailable.",
@@ -890,7 +890,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
 
     execution_request = VideoExecutionRequest(
         request_id=payload.request_id,
-        runtime_id=RUNTIME_ID,
+        runtime_id=WAN_RUNTIME_ID,
         host_target=WAN_HOST_TARGET,
         model=model_resolution.model,
         mode=WAN_MODE,
@@ -1093,7 +1093,7 @@ async def add_video_provider(payload: AddVideoProviderPayload):
     )
     if model is None:
         raise _error(404, "VIDEO_MODEL_NOT_FOUND", "This video model is not in the local inventory.")
-    if not is_supported_video_model(payload.model_id):
+    if not is_supported_wan_model_id(payload.model_id):
         raise _error(409, "VIDEO_MODEL_UNSUPPORTED", "Only Wan 2.2 TI2V GGUF models are supported.")
     if not _engine_installed(storage):
         raise _error(

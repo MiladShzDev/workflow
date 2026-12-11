@@ -17,6 +17,7 @@ from agent.inference.video_generation_execution_contract import (
     VideoGenerationExecutionRegistry,
     VideoRuntimeIdentity,
 )
+from agent.inference.video_generation_providers import VideoGenerationProviderStore
 from agent.inference.video_resource_planner import (
     VideoComputeBackend,
     VideoStagePlan,
@@ -164,6 +165,13 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 409)
         self.assertEqual(response.json()["detail"]["code"], "VIDEO_COMPONENTS_MISSING")
         self.assertEqual(self.client.get(self.url).json(), {"providers": []})
+
+    def test_provider_store_persists_opaque_model_identity_without_family_gate(self):
+        store = VideoGenerationProviderStore(self.storage.app_state_root)
+        model_id = "example/another-video-family:immutable-revision"
+        provider = store.add(model_id, "Generic video model")
+        self.assertEqual(provider["model_id"], model_id)
+        self.assertTrue(provider["provider_id"].startswith("video-provider-"))
 
     def test_add_disable_and_remove(self):
         folder = self.models / "video-components"
