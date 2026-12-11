@@ -1,3 +1,10 @@
+## 2026-12-11 — ADR-144 Batch E CogVideoX diagnostics normalization validated
+
+- Developer-local focused Backend unittest selection passed **74/74 tests** (2.673s; `OK`) on `8d15c00bd86de46279577b06e0cd7b934e4468b7`.
+- Scoped Ruff passed; targeted compileall and root diff-check completed without diagnostics.
+- The accepted scope includes CogVideoX Driver diagnostics normalization and the existing API/Chat asset response compatibility tests. API CogVideoX dispatch, exact package/Runtime qualification, real CUDA inference and visual acceptance remain open.
+- Evidence: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-11 — ADR-144 Batch E CogVideoX diagnostics interoperability
 
 - Normalized CogVideoX Driver diagnostics to expose the shared `output_inspection`, `duration_seconds` and `effective_settings` fields while retaining exact Driver/model/Runtime/artifact provenance.
