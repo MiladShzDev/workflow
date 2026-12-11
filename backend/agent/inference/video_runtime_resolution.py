@@ -50,7 +50,7 @@ class VideoRuntimeClosureResolver(Protocol):
 
 @dataclass(frozen=True, slots=True)
 class VideoRuntimeIdentity:
-    """Immutable installed Runtime identity, including its signed build fingerprint."""
+    """Immutable installed Runtime identity, including its signed package-closure fingerprint."""
 
     runtime_id: str
     version: str
