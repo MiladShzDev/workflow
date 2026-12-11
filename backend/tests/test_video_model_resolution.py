@@ -137,7 +137,7 @@ class VideoModelPackageResolutionTests(unittest.TestCase):
             package_root=self.root,
         )
         self.assertFalse(result.ready)
-        self.assertEqual(result.reason_code, "VIDEO_MODEL_IDENTITY_MISMATCH")
+        self.assertEqual(result.reason_code, "MODEL_REVISION_UNVERIFIED")
         self.assertEqual(result.artifacts, ())
 
     def test_unknown_capabilities_block_readiness(self) -> None:
@@ -171,7 +171,7 @@ class VideoModelPackageResolutionTests(unittest.TestCase):
             mode="image_to_video",
         )
         self.assertFalse(result.ready)
-        self.assertEqual(result.reason_code, "VIDEO_MODEL_MODE_UNSUPPORTED")
+        self.assertEqual(result.reason_code, "VIDEO_MODE_UNSUPPORTED")
 
     def test_mode_required_role_missing_from_manifest_blocks(self) -> None:
         result = self.resolver.resolve(
@@ -181,7 +181,7 @@ class VideoModelPackageResolutionTests(unittest.TestCase):
             required_artifact_roles=("vae",),
         )
         self.assertFalse(result.ready)
-        self.assertEqual(result.reason_code, "VIDEO_MODEL_COMPONENT_MISSING")
+        self.assertEqual(result.reason_code, "MODEL_COMPONENT_MISSING")
         self.assertTrue(any(
             component.role == "vae" and component.state == "missing"
             for component in result.components
@@ -196,7 +196,7 @@ class VideoModelPackageResolutionTests(unittest.TestCase):
             package_root=self.root,
         )
         self.assertFalse(result.ready)
-        self.assertEqual(result.reason_code, "VIDEO_MODEL_COMPONENT_MISSING")
+        self.assertEqual(result.reason_code, "MODEL_COMPONENT_MISSING")
         self.assertEqual(result.components[0].state, "missing")
 
     def test_missing_optional_artifact_does_not_block_readiness(self) -> None:
@@ -227,7 +227,7 @@ class VideoModelPackageResolutionTests(unittest.TestCase):
         )
         self.assertFalse(result.ready)
         self.assertEqual(
-            result.reason_code, "VIDEO_MODEL_ARTIFACT_DIGEST_MISMATCH"
+            result.reason_code, "MODEL_COMPONENT_DIGEST_MISMATCH"
         )
 
     def test_optional_component_required_by_selected_mode_blocks_when_missing(self) -> None:
@@ -246,7 +246,7 @@ class VideoModelPackageResolutionTests(unittest.TestCase):
             required_artifact_roles=("vae",),
         )
         self.assertFalse(result.ready)
-        self.assertEqual(result.reason_code, "VIDEO_MODEL_COMPONENT_MISSING")
+        self.assertEqual(result.reason_code, "MODEL_COMPONENT_MISSING")
         component = next(item for item in result.components if item.role == "vae")
         self.assertTrue(component.required)
         self.assertEqual(component.state, "missing")
@@ -269,7 +269,7 @@ class VideoModelPackageResolutionTests(unittest.TestCase):
         )
         self.assertFalse(result.ready)
         self.assertEqual(
-            result.reason_code, "VIDEO_MODEL_ARTIFACT_SYMLINK_REJECTED"
+            result.reason_code, "MODEL_ARTIFACT_MANIFEST_INVALID"
         )
         outside.unlink(missing_ok=True)
 
@@ -281,7 +281,7 @@ class VideoModelPackageResolutionTests(unittest.TestCase):
         )
         self.assertFalse(result.ready)
         self.assertEqual(
-            result.reason_code, "VIDEO_MODEL_MANIFEST_DUPLICATE_KEY"
+            result.reason_code, "MODEL_ARTIFACT_MANIFEST_INVALID"
         )
 
     def test_artifact_drift_after_resolution_blocks_before_driver_dispatch(self) -> None:
