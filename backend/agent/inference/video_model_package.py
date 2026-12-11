@@ -129,7 +129,9 @@ class VideoArtifactManifestEntry:
             raise VideoModelPackageError("VIDEO_MODEL_ARTIFACT_UNREADABLE") from exc
         if digest.hexdigest() != self.sha256:
             raise VideoModelPackageError("VIDEO_MODEL_ARTIFACT_DIGEST_MISMATCH")
-        return VideoModelArtifact(self.role, resolved, self.size_bytes, self.sha256)
+        return VideoModelArtifact(
+            self.role, resolved, self.size_bytes, self.sha256, resolved_root
+        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -537,3 +539,37 @@ def parse_video_model_package_manifest(
     if not isinstance(payload, Mapping):
         raise VideoModelPackageError("VIDEO_MODEL_PACKAGE_MANIFEST_INVALID")
     return VideoModelPackageManifest.from_mapping(payload)
+
+def revalidate_video_model_artifacts(
+    artifacts: tuple[VideoModelArtifact, ...],
+) -> None:
+    """Re-hash package-bound artifacts immediately before Driver dispatch.
+
+    Artifacts created by the canonical resolver retain their approved package
+    root. Reconstructing the manifest entry ensures the exact relative path,
+    regular-file, symlink, size and digest checks are repeated at dispatch.
+    Legacy absolute-path artifacts without a package root are intentionally
+    left to their existing caller contract until their route is migrated.
+    """
+    if not isinstance(artifacts, tuple) or not artifacts:
+        raise VideoModelPackageError("VIDEO_MODEL_ARTIFACT_MANIFEST_INVALID")
+    for artifact in artifacts:
+        if not isinstance(artifact, VideoModelArtifact):
+            raise VideoModelPackageError("VIDEO_MODEL_ARTIFACT_METADATA_INVALID")
+        if artifact.package_root is None:
+            continue
+        try:
+            relative = artifact.path.relative_to(artifact.package_root)
+        except ValueError as exc:
+            raise VideoModelPackageError("VIDEO_MODEL_ARTIFACT_PATH_INVALID") from exc
+        entry = VideoArtifactManifestEntry(
+            role=artifact.role,
+            relative_path=relative.as_posix(),
+            size_bytes=artifact.size_bytes,
+            sha256=artifact.sha256,
+            required=True,
+        )
+        verified = entry.resolve(artifact.package_root)
+        if verified.path != artifact.path:
+            raise VideoModelPackageError("VIDEO_MODEL_ARTIFACT_PATH_INVALID")
+\n
