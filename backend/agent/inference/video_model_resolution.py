@@ -42,6 +42,19 @@ class VideoModelComponentReadiness:
             or self.state not in {"verified", "missing_optional", "missing", "invalid"}
             or (self.reason_code is not None and not isinstance(self.reason_code, str))
             or (self.path is not None and not isinstance(self.path, Path))
+            or (self.state == "verified" and (
+                self.path is None or not self.path.is_absolute()
+                or type(self.size_bytes) is not int or self.size_bytes <= 0
+                or not isinstance(self.sha256, str) or len(self.sha256) != 64
+                or any(ch not in "0123456789abcdef" for ch in self.sha256)
+                or self.reason_code is not None
+            ))
+            or (self.state != "verified" and (
+                self.path is not None or self.size_bytes is not None
+                or self.sha256 is not None or self.reason_code is None
+            ))
+            or (self.state == "missing_optional" and self.required)
+            or (self.state == "missing" and not self.required)
         ):
             raise ValueError("video_model_component_readiness_invalid")
 
@@ -72,8 +85,18 @@ class VideoModelResolution:
             or not isinstance(self.artifacts, tuple)
             or any(not isinstance(item, VideoModelArtifact) for item in self.artifacts)
             or (self.reason_code is not None and not isinstance(self.reason_code, str))
-            or (self.state == "ready" and self.reason_code is not None)
-            or (self.state == "ready" and self.manifest_fingerprint is None)
+            or (self.state == "ready" and (
+                self.reason_code is not None
+                or self.manifest_fingerprint is None
+                or self.capabilities is None
+                or self.capabilities.state != "known"
+                or not self.artifacts
+                or any(item.state not in {"verified", "missing_optional"}
+                       for item in self.components)
+                or any(item.required and item.state != "verified"
+                       for item in self.components)
+            ))
+            or (self.state == "blocked" and not self.reason_code)
         ):
             raise ValueError("video_model_resolution_invalid")
 
