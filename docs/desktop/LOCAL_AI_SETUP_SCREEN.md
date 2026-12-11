@@ -1,6 +1,6 @@
 ## 2026-12-11 — Runtime resolver Dart compile correction (SOURCE COMMITTED; LOCAL RERUN PENDING)
 
-Developer-reported `flutter test test/bundled_inference_engines_section_test.dart` could not load because `runtime_engine_catalog.dart` declared a non-const `RegExp` factory invocation as `const`. The resolver now initializes that expression with `final`. The same report identified an unused `importedModels` local in the downloaded-model import flow; the dead computation was removed.
+Developer-reported `flutter test test/bundled_inference_engines_section_test.dart` could not load because `runtime_engine_catalog.dart` declared a non-const `RegExp` factory invocation as `const`. The resolver now initializes that expression with `final`. The same report identified the unused `existingModelIds` snapshot and `importedModels` filtering computation in the downloaded-model import flow; both dead computations were removed.
 
 No runtime behavior or model-routing policy was changed. The developer-reported `flutter analyze` output also contained two compile errors at the RegExp declaration, one unused-local warning, and numerous existing style infos/warnings. The focused test did not execute. Rerun focused tests, formatter and analyzer locally; no PASS is claimed.
 
