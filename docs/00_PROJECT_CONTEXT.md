@@ -3361,3 +3361,8 @@ Developer-reported macOS validation on pulled revision `29c85d3e079ee961693044de
 ## 2026-12-11 — Desktop Local AI Setup compatibility handoff removal
 
 The Desktop System & Inference Engines page no longer includes Managed Runtime compatibility/model inference panels. Downloaded Models Install engine uses exact model-to-engine metadata resolution and the existing focus/scroll/orange-highlight path. Model download/import navigation no longer automatically invokes model-scoped compatibility. Unknown engine mappings fail closed without guessing. Standalone Bundled engine installation remains intact. Source changes are committed on `main`; developer-local Flutter validation remains pending. Details: `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-11 — Downloaded-model engine resolution fallback
+
+Desktop now resolves downloaded model engine requirements through the shared RuntimeEngineCatalog helper. Backend required_engine_id: null no longer suppresses usable nested inspection/source metadata; ambiguous GGUF entries remain fail-closed unless explicit task or recognized family evidence exists. Regression tests were added. Local Flutter formatting, focused tests and analyzer remain pending. See docs/desktop/LOCAL_AI_SETUP_SCREEN.md and docs/history/VALIDATION_LOG.md.
