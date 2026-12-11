@@ -1,3 +1,32 @@
+## 2026-12-11 — CU-C trusted observation authorization error-code alignment (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The local Computer Use Session event supplied during diagnosis showed an unverifiable TaskPostconditionManifest with no postconditions. The Request-bound resolver correctly rejects that state before calling the macOS AX observer. It emits the stable code `task_target_manifest_not_authorizing`; however, that code and six other stable resolver outcomes were missing from `TRUSTED_TOOL_HANDLER_ERROR_CODES`. Constructing the typed `ObservationToolHandlerError` therefore raised a generic `ValueError`, and the trusted consumer collapsed the safe authorization reason into `tool_call_rejected`.
+
+Correction committed directly to `main`:
+- Source/test commit: `022cbdcf340ab39ec5b227c7bcb318b632762f9f`.
+- Added the seven missing Request/Task manifest authorization codes to the existing bounded allowlist.
+- Added a consumer allowlist regression for all resolver authorization codes.
+- Added an observation-handler regression proving an unverifiable/empty manifest retains `task_target_manifest_not_authorizing` and is rejected before AX observation.
+- No authorization rule was weakened; no OCR or Action execution is enabled by this change.
+
+The GitHub repository editing environment cannot run the developer's local macOS Backend environment. The correction is **source-committed; local validation pending**, not accepted. Pull the updated `main`, then run from `backend/`:
+
+```bash
+python -m unittest tests.test_computer_use_trusted_tool_consumer tests.test_computer_use_observation_target_authorization
+ruff check agent/computer_use/trusted_tool_consumer.py tests/test_computer_use_trusted_tool_consumer.py tests/test_computer_use_observation_target_authorization.py
+python -m compileall -q agent/computer_use/trusted_tool_consumer.py tests/test_computer_use_trusted_tool_consumer.py tests/test_computer_use_observation_target_authorization.py
+```
+
+Run from the repository root:
+
+```bash
+git diff --check 022cbdcf340ab39ec5b227c7bcb318b632762f9f^..022cbdcf340ab39ec5b227c7bcb318b632762f9f
+```
+
+Return the exact local HEAD SHA, complete command output and exit codes. No local test result is assumed.
+
+---
+
 ## 2026-12-11 — UVG Batch B Driver observability failure and source correction (LOCAL RERUN PENDING)
 
 Developer-reported macOS Backend validation at pre-fix HEAD `43956e4888e8cc1ac91fc9e28033635933755d43`:

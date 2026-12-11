@@ -1,3 +1,9 @@
+## 2026-12-11 — Computer Use observation authorization diagnostics (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The trusted observation consumer now preserves the bounded authorization error codes emitted by the TaskPostconditionManifest resolver instead of collapsing them into `tool_call_rejected`. Added regressions for the resolver-code allowlist and for an unverifiable/empty task manifest. This is diagnostic-only: the manifest remains authoritative, AX observation remains blocked when no application target is authorized, and no OCR, Action, or execution permission is added. Source commit: `022cbdcf340ab39ec5b227c7bcb318b632762f9f`. Developer-local Backend validation remains pending; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-11 — UVG Batch B Driver observability correction (LOCAL VALIDATION PENDING)
 
 Corrected the Driver lifecycle telemetry contract: `VideoRuntimeEvent` and its emitter now accept a dedicated validated optional `driver_id`, and registry dispatch/completion telemetry preserves the selected Driver identity. Added focused observability and registry assertions; removed the execution-contract trailing whitespace. Commits: `074a1be6ea3f5c1652dad9c5f7fe8e3aac27ae7b`, `450af2b0b3bc81f51cd1e5bfd0294c10b8a61a35`, `27f0f3c9f532c2414c38f1355bf3ceef3996ab5b`, `7c6cc913762a9cd6881b27d4b721fd91a7214da4`, `88c7610d2056afc513ad197962800b4bad3a570a`. Developer-local unittest/Ruff/compileall/diff-check rerun is pending; Batch B is not accepted. See `docs/history/VALIDATION_LOG.md`.

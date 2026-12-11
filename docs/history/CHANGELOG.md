@@ -1,3 +1,11 @@
+## 2026-12-11 — Computer Use bounded observation authorization diagnostics (LOCAL VALIDATION PENDING)
+
+- Added the missing stable TaskPostconditionManifest authorization codes to the trusted Tool handler error allowlist, preserving safe reasons such as `task_target_manifest_not_authorizing` rather than returning the generic `tool_call_rejected`.
+- Added a handler regression proving that an unverifiable/empty manifest is rejected before AX observation and retains its bounded error code, plus allowlist coverage for every resolver authorization code.
+- Security behavior is unchanged: no target is authorized, no AX observation occurs for an unverifiable task, and no OCR/Action/execution permission is introduced.
+- Source/test commit: `022cbdcf340ab39ec5b227c7bcb318b632762f9f`.
+- Developer-local pytest, Ruff, compileall and root diff-check are pending; no validation PASS is claimed.
+
 ## 2026-12-11 — UVG Batch B Driver identity observability correction (LOCAL VALIDATION PENDING)
 
 - Added `driver_id` as a dedicated optional, validated field on `VideoRuntimeEvent` and `emit_video_runtime_event`, preserving the selected Driver identity without widening the bounded attribute allowlist.
