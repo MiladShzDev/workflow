@@ -1,3 +1,13 @@
+## 2026-12-11 — UVG Batch C / ADR-144 exact video model resolution (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Batch C implements the UVG-04 exact artifact and model-component resolution boundary. Added `VideoModelPackageResolver` and immutable typed component/readiness results. Resolution binds a trusted Backend `VideoModelIdentity` to the exact package manifest identity, requires known capabilities and the selected mode, applies caller-declared mode-required artifact roles, verifies package-relative regular files under the trusted package root, and checks size/SHA-256. Missing optional components remain non-blocking unless the selected mode requires them; missing required components, unknown/unsupported capabilities, identity drift, path/symlink violations and digest/size mismatches block readiness with stable reason codes.
+
+Canonical resolution returns package-root-bound `VideoModelArtifact` references. The existing execution registry revalidates those references immediately before Driver resolution/dispatch, rejecting package artifact drift before any Driver call. Legacy absolute-path artifacts without a package-root binding retain their existing contract until their production route is migrated. No Provider/API/Chat route, production Driver, Runtime lifecycle or model-family support is enabled by this batch.
+
+Source commits: `2d1a42bf7ce329b1f52d3d796900c85fb2d310ee`, `1e4fdaccfef28a9c0f6d3f4cf879e8a159ee5a8d`, `a49e3cdf323f0433ba945337b81b1798ed138146`, `f4acfbd91403621e821f06708b9ae7157ca39f12`, `4faf654eef44eae5bb8c9e8fd46896e20efd09a8`, `3ca74a5f72423e4bf03f7949a12fd69adaff9c95`, `3b08b4d7c7f1aa0c1daa58263373b7e72913be57`, `6aabca39693da2f506cf0808967bfc3da2820a8f`, `5e78d474319f2513d8ddb838601bab0ee732cdef`. Developer-local unit tests, Ruff, compileall and Git checks are pending; no PASS is claimed. Exact commands are recorded in `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-11 — UVG Batch B Backend composition focused local validation PASS
 
 Developer-reported macOS validation on exact source HEAD `a9e41e3c1f094dc77df9419ddc54a504631a59c0`:
