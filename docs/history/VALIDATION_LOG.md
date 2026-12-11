@@ -7,7 +7,7 @@ Developer-reported macOS validation from `desktop/`:
 
 Corrections committed:
 - Changed the local RegExp binding from `const` to `final`.
-- Removed the unused `importedModels` filtering computation.
+- Removed the unused model-ID snapshot and `importedModels` filtering computation.
 
 The reported focused test did not execute, and the analyzer did not pass. Required developer-local rerun from `desktop/`:
 ```bash
