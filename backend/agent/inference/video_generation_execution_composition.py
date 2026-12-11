@@ -1,0 +1,41 @@
+"""Trusted Backend composition for the sole universal video execution registry."""
+from __future__ import annotations
+
+from threading import Lock
+
+from agent.inference.video_generation_execution_contract import (
+    VideoGenerationDriver,
+    VideoGenerationExecutionRegistry,
+)
+from agent.inference.video_runtime_observability import VideoRuntimeEventObserver
+
+
+class VideoGenerationExecutionComposition:
+    """Own one registry and close registration before request serving begins."""
+
+    def __init__(self, *, observer: VideoRuntimeEventObserver | None = None) -> None:
+        self._registry = VideoGenerationExecutionRegistry(observer=observer)
+        self._registration_lock = Lock()
+        self._sealed = False
+
+    @property
+    def registry(self) -> VideoGenerationExecutionRegistry:
+        """Return the one application-scoped dispatch registry."""
+        return self._registry
+
+    @property
+    def sealed(self) -> bool:
+        with self._registration_lock:
+            return self._sealed
+
+    def register_driver(self, driver: VideoGenerationDriver) -> None:
+        """Register trusted, code-owned Driver implementations before startup."""
+        with self._registration_lock:
+            if self._sealed:
+                raise RuntimeError("video_generation_driver_registration_after_startup_forbidden")
+            self._registry.register(driver)
+
+    def seal(self) -> None:
+        """Make the Driver allowlist immutable for the running application lifetime."""
+        with self._registration_lock:
+            self._sealed = True
