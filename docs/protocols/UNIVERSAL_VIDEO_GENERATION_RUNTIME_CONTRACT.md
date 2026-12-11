@@ -1,7 +1,7 @@
 # Universal Video Generation Runtime Contract
 
 **Contract ID:** UVG-01
-**Status:** Proposed; Batch A source-contract validation accepted; UVG-03 Driver declaration/registry/observability source slice locally validated; explicit Backend composition wiring and full Batch B acceptance remain open; later UVG tasks remain unimplemented
+**Status:** Proposed; Batch A source-contract validation and Batch B / UVG-03 Backend composition source validation accepted locally at `a9e41e3c1f094dc77df9419ddc54a504631a59c0`; later UVG tasks remain unimplemented
 **Architecture decision:** ADR-144 — Universal Video Model-Family Driver Architecture
 **Parent capability:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
 **Normative implementation foundation:** `docs/protocols/VIDEO_GENERATION_EXECUTION_CONTRACT.md`
