@@ -1,4 +1,5 @@
 """In-process lifecycle manager for explicit, cancellable Hugging Face model downloads."""
+
 from __future__ import annotations
 
 import asyncio
