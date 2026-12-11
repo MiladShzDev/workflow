@@ -1,3 +1,11 @@
+## 2026-12-11 — ADR-144 Batch E CogVideoX Driver focused local validation PASS
+
+- Developer-local focused Backend suite passed **42/42 tests** at source HEAD `9f16bf3837c9a0a5f2dfb191705da776bf5db262` (1.059s).
+- Scoped Ruff reported **All checks passed!** for the CogVideoX Driver, its tests and `backend/main.py`.
+- Targeted compileall completed without diagnostics.
+- This accepts the baseline Driver/composition source-validation gate only. API/Chat integration, complete model package evidence, signed CUDA Runtime qualification and real inference remain open.
+- A later primary-artifact `.safetensors` extension guard has its own pending local validation entry.
+
 ## 2026-12-11 — ADR-144 Batch E CogVideoX artifact-format guard (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - CogVideoX Driver rejects a primary artifact whose path does not end in `.safetensors`, before support matching/adapter invocation.
