@@ -54,11 +54,12 @@ class VideoModelIdentity:
 
 @dataclass(frozen=True, slots=True)
 class VideoModelArtifact:
-    """Already-resolved local artifact reference, never a download instruction."""
+    """Verified local artifact reference, optionally bound to its approved package root."""
     role: str
     path: Path
     size_bytes: int
     sha256: str
+    package_root: Path | None = None
 
     def __post_init__(self) -> None:
         _token(self.role, "artifact_role")
@@ -69,6 +70,28 @@ class VideoModelArtifact:
             or not _SHA256.fullmatch(self.sha256)
         ):
             raise ValueError("video_execution_artifact_invalid")
+        if self.package_root is not None:
+            if (
+                not isinstance(self.package_root, Path)
+                or not self.package_root.is_absolute()
+                or self.package_root.is_symlink()
+                or not self.package_root.is_dir()
+            ):
+                raise ValueError("video_execution_artifact_root_invalid")
+            try:
+                root = self.package_root.resolve(strict=True)
+                artifact = self.path.resolve(strict=True)
+            except (OSError, RuntimeError) as exc:
+                raise ValueError("video_execution_artifact_invalid") from exc
+            if (
+                not artifact.is_relative_to(root)
+                or artifact == root
+                or not artifact.is_file()
+                or self.path.is_symlink()
+            ):
+                raise ValueError("video_execution_artifact_invalid")
+            object.__setattr__(self, "package_root", root)
+            object.__setattr__(self, "path", artifact)
 
 
 @dataclass(frozen=True, slots=True)
@@ -305,6 +328,15 @@ class VideoGenerationExecutionRegistry:
             "model_id": request.model.model_id,
         }
         try:
+            # Package-resolved artifacts carry their approved root. Re-hash those
+            # exact files immediately before Driver selection/dispatch to detect
+            # readiness-to-dispatch drift. Legacy callers without a package root
+            # retain their existing contract until migrated to UVG resolution.
+            from agent.inference.video_model_package import (
+                revalidate_video_model_artifacts,
+            )
+
+            revalidate_video_model_artifacts(request.artifacts)
             descriptor, driver = self._resolve_binding(request)
         except RuntimeInferenceError as exc:
             emit_video_runtime_event(
