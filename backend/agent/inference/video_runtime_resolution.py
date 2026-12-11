@@ -164,6 +164,7 @@ class VideoRuntimeResolution:
             "driver_required_runtime_capabilities": list(self.required_runtime_capabilities),
             "missing_runtime_capabilities": list(self.missing_runtime_capabilities),
             "required_compute_capabilities": list(self.required_compute_capabilities),
+            "driver_required_compute_capabilities": list(self.required_compute_capabilities),
             "missing_compute_capabilities": list(self.missing_compute_capabilities),
             "compute_backend": self.host_target.backend,
             "host_compute_backend": self.host_target.backend,
