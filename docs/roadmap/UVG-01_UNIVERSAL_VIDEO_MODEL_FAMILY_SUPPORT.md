@@ -119,7 +119,7 @@ UVG-06 and UVG-07 may proceed as separate family Driver batches after UVG-05, bu
 
 **Work:**
 - Reuse existing ManagedRuntimeRegistry, signed catalog, compatibility resolver, consent, install, activation, probe and rollback flows.
-- Resolve exact Runtime ID/version/build fingerprint and host target (OS, CPU architecture, ABI, backend/accelerator).
+- Resolve exact Runtime ID/version and exact `candidate_fingerprint` (signed package-closure fingerprint) and host target (OS, CPU architecture, ABI, backend/accelerator).
 - Add Driver-specific source health/capability probes where existing probes do not cover required video features.
 - Separate host capability, Runtime build capability, Driver capability and observed actual device execution.
 - Define actionable blocked states for absent, inactive, incompatible, unprobed or unqualified Runtime.
@@ -132,7 +132,7 @@ UVG-06 and UVG-07 may proceed as separate family Driver batches after UVG-05, bu
 - Exact target mismatch and missing probe evidence block execution.
 - Existing Runtime activation/rollback behavior remains unchanged.
 
-**Implementation status (Batch C / UVG-05):** Source committed on `main`; developer-local validation pending. Added `backend/agent/inference/video_runtime_resolution.py` with `VideoRuntimeCompatibilityResolver`. It reuses the existing Managed Runtime registry, exact trusted installed-closure resolver and release-owned RuntimeProbeCallbacks; checks exact Runtime ID/version/build fingerprint, signed package/manifest identity, active closure, exact OS/CPU/backend/ABI target, package-required probe capabilities and Driver-declared Runtime capabilities. `VideoGenerationDriverDescriptor` now carries explicit `required_runtime_capabilities`. The readiness projection keeps actual device selection `unverified`. The existing runtime activation composition exposes this resolver using the same registry, closure resolver and probe instance. No installer, trust store, consent flow or registry was added. The current UMRMP inventory still contains no accepted video Runtime identity, so no production Runtime/Driver or accelerator is qualified. This resolver is a readiness snapshot, not an execution lease; dispatch-time revalidation remains mandatory in the family migration gate.
+**Implementation status (Batch C / UVG-05):** Source committed on `main`; developer-local validation pending. Added `backend/agent/inference/video_runtime_resolution.py` with `VideoRuntimeCompatibilityResolver`. It reuses the existing Managed Runtime registry, exact trusted installed-closure resolver and release-owned RuntimeProbeCallbacks; checks exact Runtime ID/version and exact `candidate_fingerprint` (signed package-closure fingerprint), signed package/manifest identity, active closure, exact OS/CPU/backend/ABI target, package-required probe capabilities and Driver-declared Runtime capabilities. `VideoGenerationDriverDescriptor` now carries explicit `required_runtime_capabilities`. The readiness projection keeps actual device selection `unverified`. The existing runtime activation composition exposes this resolver using the same registry, closure resolver and probe instance. No installer, trust store, consent flow or registry was added. The current UMRMP inventory still contains no accepted video Runtime identity, so no production Runtime/Driver or accelerator is qualified. This resolver is a readiness snapshot, not an execution lease; dispatch-time revalidation remains mandatory in the family migration gate.
 
 ### UVG-06 — Wan / stable-diffusion.cpp Driver migration
 
