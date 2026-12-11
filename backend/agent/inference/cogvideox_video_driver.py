@@ -180,6 +180,7 @@ class CogVideoXDiffusersVideoDriver:
             or self._runtime_executable_resolver is None
             or len(request.artifacts) != 1
             or request.artifacts[0].role != "primary_model"
+            or request.artifacts[0].path.suffix != ".safetensors"
             or request.artifacts[0].package_root is None
             or not request.artifacts[0].package_root.is_dir()
             or set(request.parameters) - set(self.descriptor.parameter_names)
