@@ -315,6 +315,11 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
         payload = result.to_dict()
         self.assertEqual(payload["runtime"]["build_fingerprint"], "d" * 64)
         self.assertEqual(payload["compute_backend"], "cpu")
+        self.assertEqual(payload["host_compute_backend"], "cpu")
+        self.assertEqual(
+            payload["runtime_build_capabilities"],
+            ["runtime.video", "video.backend.cpu"],
+        )
         self.assertEqual(payload["actual_device_selection"], "unverified")
 
 
