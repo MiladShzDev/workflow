@@ -1,3 +1,14 @@
+## 2026-12-11 — ADR-144 Batch E CogVideoX artifact-format guard local validation PASS
+
+Developer-reported local validation on `main` after pulling the artifact-format guard commit `c06cc86395470553d494d634cda31ca0b7fd05df`:
+
+- Focused unittest selection (`test_cogvideox_video_driver`, `test_diffusers_video_runtime_adapter`, `test_video_generation_execution_composition`, `test_video_generation_execution_contract`, `test_video_runtime_resolution`): **43/43 passed** (`Ran 43 tests in 1.089s; OK`). This includes the regression that rejects a correctly hashed non-Safetensors primary artifact before adapter dispatch.
+- Scoped Ruff for the CogVideoX Driver, its tests and `backend/main.py`: **All checks passed!**
+- Targeted `python -m compileall -q` for those three files completed without diagnostics.
+- `git diff --check 9f16bf3837c9a0a5f2dfb191705da776bf5db262..HEAD` completed without diagnostics.
+
+The follow-up artifact-format guard and focused CogVideoX Driver/composition source-validation gate are accepted at the tested `main` revision. This does not qualify full package dependency completeness, an active signed CUDA Runtime closure/probe, actual CUDA inference, decoded-frame/visual acceptance or API/Chat integration. No CogVideoX production support is advertised.
+
 ## 2026-12-11 — ADR-144 Batch E CogVideoX Driver source validation PASS (baseline source revision)
 
 Developer-reported local validation on source HEAD `9f16bf3837c9a0a5f2dfb191705da776bf5db262`:
