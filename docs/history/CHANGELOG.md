@@ -1,3 +1,11 @@
+## 2026-12-11 — ADR-144 Batch D local regression corrections (RERUN PENDING)
+
+- Fixed the undefined UMT5 GGUF filename matcher used by Wan component provenance, discovery and exact dependency resolution.
+- Imported VideoRuntimeIdentity in the Runtime compatibility resolver, matching its typed readiness projection and exact signed Runtime identity construction.
+- Restored strict request payload schemas for Provider creation, component-download consent and Provider enablement, plus the legacy RUNTIME_ID compatibility alias used by the existing focused API tests.
+- Corrections committed directly to main: aa96cf355aac4baa1ef38c901f949e4417cfd092, cf0faf1d47fd0673519633a3c109389cf130006e, ec3e9269633486a0a379fb93e5a2f6bee4256929.
+- Initial developer-local regression run: 115 tests, 4 failures, 19 errors. The corrections have not yet been locally rerun; Batch D remains OPEN / VALIDATION PENDING.
+
 ## 2026-12-11 — ADR-144 Batch D / UVG-06 Wan Driver migration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added `WanStableDiffusionCppVideoDriver` and registered it in the existing application-owned `VideoGenerationExecutionComposition`; the generation API now dispatches through the sole execution registry rather than invoking the adapter directly.
