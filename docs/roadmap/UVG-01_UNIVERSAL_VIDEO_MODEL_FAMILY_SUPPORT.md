@@ -3,12 +3,12 @@
 **Parent contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`
 **Architecture decision:** ADR-145 — Universal Video Model-Family Driver Architecture
 **Parent architecture:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
-**Status:** Batch A source implementation committed on main; developer-local validation pending. No task is accepted until local evidence is supplied.
+**Status:** Batch A focused source-contract validation accepted; Batch B source implementation committed on `main`, developer-local validation pending. Later UVG tasks remain open.
 **Execution strategy:** bounded architectural batches; preserve existing video generation behavior until each replacement passes local validation.
 
 ## Batch A delivery status
 
-**Batch A delivery status (2026-12-11):** source inventory, v1 package/capability models, parser, JSON Schema and focused tests are committed on `main`. Developer-local validation is pending. UVG-01/02 are **not accepted** until the exact commands in `docs/history/VALIDATION_LOG.md` pass locally. No production Provider/API/Chat route or additional model family is enabled by Batch A.
+**Batch A delivery status (2026-12-11):** source inventory, v1 package/capability models, parser, JSON Schema and focused tests are committed on `main`. Developer-reported local validation passed 30 focused tests, Ruff, targeted compileall and repository-root diff-check at `996db5976dea1b5a9b241fd9a7b4a20d67d836ae`; UVG-01/02 source-contract validation is accepted. This does not validate real model inference or production route migration. No production Provider/API/Chat route or additional model family is enabled by Batch A.
 
 ## Objective
 

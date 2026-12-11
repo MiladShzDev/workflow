@@ -1,3 +1,9 @@
+## 2026-12-11 — UVG Batch B Driver architecture (LOCAL VALIDATION PENDING)
+
+UVG-03 now has an immutable application-owned Driver descriptor and deterministic resolution in the existing `VideoGenerationExecutionRegistry`. The registry supports multiple distinct Drivers per exact Runtime ID, rejects duplicate Driver IDs and ambiguous matches, and validates exact Driver/model/Runtime/host/artifact provenance on results. Focused regression fixtures cover descriptor matching, duplicate/ambiguous registration and provenance drift. No production Driver is composed, no Wan/CogVideoX/API/Provider/Chat route is migrated, and no additional model family is enabled. Developer-local Backend validation is pending; exact commands are in `docs/history/VALIDATION_LOG.md`. The Driver architecture is ADR-145; ADR-144 remains the existing resource-aware video scheduler decision.
+
+---
+
 ## 2026-12-11 — UVG Batch A source implementation (LOCAL VALIDATION PENDING)
 
 The repository inventory and canonical video package/capability foundation are now present on `main`. Added `backend/agent/inference/video_model_package.py`, its focused unittest module, and the v1 JSON Schema. The source reconciliation matrix is `docs/roadmap/UVG-01_SOURCE_RECONCILIATION.md`. This batch does not change the Wan-specific Provider/API route or enable CogVideoX/ComfyUI video in production. Developer-local Backend validation is pending; no PASS is claimed. The universal model-family Driver decision is ADR-145; ADR-144 remains the existing video resource-aware scheduling decision. Exact commands: `docs/history/VALIDATION_LOG.md`.

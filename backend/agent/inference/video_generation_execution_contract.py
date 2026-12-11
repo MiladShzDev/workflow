@@ -123,6 +123,15 @@ class VideoExecutionRequest:
             raise ValueError("video_execution_parameters_too_large")
         object.__setattr__(self, "parameters", MappingProxyType(parameters))
 
+    @property
+    def artifact_fingerprint(self) -> str:
+        canonical = [
+            {"role": item.role, "size_bytes": item.size_bytes, "sha256": item.sha256}
+            for item in sorted(self.artifacts, key=lambda artifact: artifact.role)
+        ]
+        encoded = json.dumps(canonical, separators=(",", ":"), sort_keys=True).encode("utf-8")
+        return hashlib.sha256(encoded).hexdigest()
+
 
 @dataclass(frozen=True, slots=True)
 class VideoExecutionResult:
@@ -135,9 +144,23 @@ class VideoExecutionResult:
     height: int
     frame_count: int
     fps: float
+    driver_id: str | None = None
+    host_target: RuntimeInferenceHostTarget | None = None
+    artifact_fingerprint: str | None = None
 
     def __post_init__(self) -> None:
         _token(self.runtime_id, "result_runtime_id")
+        if self.driver_id is not None:
+            _token(self.driver_id, "result_driver_id")
+        if self.host_target is not None and not isinstance(
+            self.host_target, RuntimeInferenceHostTarget
+        ):
+            raise ValueError("video_execution_result_host_target_invalid")
+        if self.artifact_fingerprint is not None and (
+            not isinstance(self.artifact_fingerprint, str)
+            or not _SHA256.fullmatch(self.artifact_fingerprint)
+        ):
+            raise ValueError("video_execution_result_artifact_fingerprint_invalid")
         if not isinstance(self.model, VideoModelIdentity):
             raise TypeError("video_execution_result_model_invalid")
         if (
@@ -157,36 +180,104 @@ class VideoExecutionResult:
         return hashlib.sha256(self.data).hexdigest()
 
 
+@dataclass(frozen=True, slots=True)
+class VideoGenerationDriverDescriptor:
+    """Immutable application-owned declaration used for deterministic pre-dispatch matching."""
+
+    driver_id: str
+    runtime_id: str
+    architectures: tuple[str, ...]
+    tasks: tuple[str, ...]
+    modes: tuple[str, ...]
+    artifact_formats: tuple[str, ...]
+    artifact_roles: tuple[str, ...]
+    host_targets: tuple[RuntimeInferenceHostTarget, ...]
+    parameter_names: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        _token(self.driver_id, "driver_id")
+        _token(self.runtime_id, "driver_runtime_id")
+        for field_name in (
+            "architectures", "tasks", "modes", "artifact_formats",
+            "artifact_roles", "parameter_names",
+        ):
+            values = getattr(self, field_name)
+            if (
+                not isinstance(values, tuple)
+                or (field_name != "parameter_names" and not values)
+                or any(not isinstance(item, str) or not _TOKEN.fullmatch(item) for item in values)
+                or len(set(values)) != len(values)
+            ):
+                raise ValueError(f"video_execution_driver_{field_name}_invalid")
+        if (
+            not isinstance(self.host_targets, tuple) or not self.host_targets
+            or any(not isinstance(item, RuntimeInferenceHostTarget) for item in self.host_targets)
+            or len(set(self.host_targets)) != len(self.host_targets)
+        ):
+            raise ValueError("video_execution_driver_host_targets_invalid")
+
+    def matches(self, request: VideoExecutionRequest) -> bool:
+        return (
+            request.runtime_id == self.runtime_id
+            and request.model.architecture in self.architectures
+            and request.model.task in self.tasks
+            and request.mode in self.modes
+            and request.model.artifact_format in self.artifact_formats
+            and tuple(sorted(item.role for item in request.artifacts))
+            == tuple(sorted(self.artifact_roles))
+            and request.host_target in self.host_targets
+            and set(request.parameters).issubset(self.parameter_names)
+        )
+
+
 class VideoGenerationDriver(Protocol):
-    """Trusted, application-registered engine adapter."""
+    """Trusted, application-registered engine adapter with a declarative descriptor."""
+    descriptor: VideoGenerationDriverDescriptor
     runtime_id: str
     def supports(self, request: VideoExecutionRequest) -> bool: ...
     async def execute(self, request: VideoExecutionRequest) -> VideoExecutionResult: ...
 
 
 class VideoGenerationExecutionRegistry:
-    """Explicit allowlist; model metadata cannot register or select a driver."""
+    """Single explicit allowlist; descriptors are code-owned, never model supplied."""
+
     def __init__(self, *, observer: VideoRuntimeEventObserver | None = None) -> None:
         self._drivers: dict[str, VideoGenerationDriver] = {}
         self._observer = observer
 
     def register(self, driver: VideoGenerationDriver) -> None:
+        descriptor = getattr(driver, "descriptor", None)
         runtime_id = getattr(driver, "runtime_id", None)
         if (
-            not isinstance(runtime_id, str) or not _TOKEN.fullmatch(runtime_id)
+            not isinstance(descriptor, VideoGenerationDriverDescriptor)
+            or runtime_id != descriptor.runtime_id
             or not callable(getattr(driver, "supports", None))
             or not callable(getattr(driver, "execute", None))
-            or runtime_id in self._drivers
+            or descriptor.driver_id in self._drivers
         ):
             raise ValueError("video_execution_driver_registration_invalid")
-        self._drivers[runtime_id] = driver
+        self._drivers[descriptor.driver_id] = driver
 
     def resolve(self, request: VideoExecutionRequest) -> VideoGenerationDriver:
         if not isinstance(request, VideoExecutionRequest):
             raise RuntimeInferenceError(RuntimeInferenceFailureCode.RESPONSE_INVALID)
-        driver = self._drivers.get(request.runtime_id)
-        if driver is None:
-            raise RuntimeInferenceError(RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED)
+        runtime_drivers = [
+            driver for driver in self._drivers.values()
+            if driver.descriptor.runtime_id == request.runtime_id
+        ]
+        candidates = [
+            driver for driver in runtime_drivers
+            if driver.descriptor.matches(request)
+        ]
+        if not candidates:
+            code = (
+                RuntimeInferenceFailureCode.TASK_UNSUPPORTED
+                if runtime_drivers else RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED
+            )
+            raise RuntimeInferenceError(code)
+        if len(candidates) != 1:
+            raise RuntimeInferenceError(RuntimeInferenceFailureCode.DRIVER_AMBIGUOUS)
+        driver = candidates[0]
         try:
             supported = driver.supports(request)
         except Exception as exc:
@@ -214,6 +305,7 @@ class VideoGenerationExecutionRegistry:
                 duration_ms=(time.monotonic() - started) * 1000,
             )
             raise
+        context["driver_id"] = driver.descriptor.driver_id
         emit_video_runtime_event(
             self._observer, **context, event_name="driver_dispatched",
             outcome="started",
@@ -260,7 +352,11 @@ class VideoGenerationExecutionRegistry:
             raise RuntimeInferenceError(RuntimeInferenceFailureCode.EXECUTION_FAILED) from exc
         if (
             not isinstance(result, VideoExecutionResult)
-            or result.runtime_id != request.runtime_id or result.model != request.model
+            or result.runtime_id != request.runtime_id
+            or result.model != request.model
+            or result.driver_id != driver.descriptor.driver_id
+            or result.host_target != request.host_target
+            or result.artifact_fingerprint != request.artifact_fingerprint
         ):
             emit_video_runtime_event(
                 self._observer, **context, event_name="driver_failed",

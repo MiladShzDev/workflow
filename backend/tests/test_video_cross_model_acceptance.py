@@ -19,6 +19,7 @@ from agent.inference.video_benchmark_framework import (
 from agent.inference.video_generation_execution_contract import (
     VideoExecutionRequest,
     VideoExecutionResult,
+    VideoGenerationDriverDescriptor,
     VideoGenerationExecutionRegistry,
     VideoModelArtifact,
     VideoModelIdentity,
@@ -38,6 +39,12 @@ class _ModelFamilyDriver:
         artifact_manifest: tuple[tuple[str, str], ...],
     ) -> None:
         self.runtime_id = runtime_id
+        self.descriptor = VideoGenerationDriverDescriptor(
+            f"{runtime_id}-driver", runtime_id, (architecture,), ("video_generation",),
+            ("text_to_video",), (artifact_format,),
+            tuple(role for role, _ in artifact_manifest), (host_target,),
+            ("frames", "fps", "seed"),
+        )
         self.architecture = architecture
         self.artifact_format = artifact_format
         self.host_target = host_target
@@ -68,6 +75,9 @@ class _ModelFamilyDriver:
             height=864,
             frame_count=33,
             fps=16.0,
+            driver_id=self.descriptor.driver_id,
+            host_target=request.host_target,
+            artifact_fingerprint=request.artifact_fingerprint,
         )
 
 

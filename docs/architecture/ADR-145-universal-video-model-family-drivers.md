@@ -1,7 +1,7 @@
 # ADR-145 — Universal Video Model-Family Driver Architecture
 
 **Date:** 2026-12-11
-**Status:** Accepted target architecture; Batch A source committed, developer-local validation pending
+**Status:** Accepted target architecture; Batch A and Batch B source committed, developer-local validation pending
 **Parent:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
 **Related:** ADR-144 — Video Generation Resource-Aware Scheduling
 **Normative contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`
@@ -30,7 +30,7 @@ Separating model download, package verification, capability resolution, Driver a
 ## Consequences
 
 - Wan, CogVideoX, ComfyUI video and future families require separate Drivers and independent qualification; listing a family is not a support claim.
-- The existing typed execution contract remains the single dispatch primitive and is extended/wired rather than duplicated.
+- The existing typed execution contract remains the single dispatch primitive and is extended/wired rather than duplicated. Its registry is keyed by unique application-owned Driver ID, supports multiple Drivers per Runtime, resolves against immutable declarations, rejects ambiguous matches, and validates Driver/host/artifact provenance on results.
 - Model component discovery moves from common family-specific filename patterns to exact manifest/role-based resolution.
 - Provider registration becomes Backend-authoritative and records canonical identity/readiness rather than deciding support from a model-name regex.
 - API and Chat become capability-driven and family-neutral.
@@ -46,4 +46,4 @@ Downloaded model metadata and workflow files remain untrusted. Only application-
 
 Implementation is tracked in UVG-01 through UVG-13. Existing production routes remain active until their individual migrations pass local direct/regression/API/Desktop validation and exact model-backed acceptance. Contract fixtures do not count as real inference evidence. The final supported matrix is published per model revision × mode × Driver/Runtime build × host target.
 
-Batch A adds the canonical package/capability schema and source inventory only. It does not enable a new family or migrate a production route. Overall architecture acceptance remains open until all required batches and exact model-backed gates pass.
+Batch A adds the canonical package/capability schema and source inventory. Batch B adds the family-neutral Driver descriptor, deterministic single-registry resolution, duplicate/ambiguity rejection and exact result provenance. Neither batch enables a new family or migrates a production route. Overall architecture acceptance remains open until all required batches and exact model-backed gates pass.

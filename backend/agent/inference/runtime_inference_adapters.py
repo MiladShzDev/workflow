@@ -51,6 +51,7 @@ class RuntimeInferenceFailureCode(str, Enum):
     """Stable transport-independent failure categories for native inference."""
 
     ADAPTER_NOT_REGISTERED = "ADAPTER_NOT_REGISTERED"
+    DRIVER_AMBIGUOUS = "DRIVER_AMBIGUOUS"
     ADAPTER_NOT_EXECUTABLE = "ADAPTER_NOT_EXECUTABLE"
     ADAPTER_NOT_IMPLEMENTED = "ADAPTER_NOT_IMPLEMENTED"
     MODEL_FORMAT_UNSUPPORTED = "MODEL_FORMAT_UNSUPPORTED"

@@ -1,6 +1,6 @@
 # VG-02.A — Model-Agnostic Execution Contract
 
-**Status:** Contract foundation added to source; adapter migration and local validation pending.  
+**Status:** Batch B Driver declaration/registry source implemented; developer-local validation pending. Production Driver composition and route migration remain later UVG tasks.  
 **Scope:** Backend execution boundary only. This contract does not enable a new model family, Runtime, host target, or Chat route.
 
 ## Purpose
@@ -11,16 +11,16 @@ Define one typed execution boundary shared by video-generation engines without m
 
 1. **Identity before dispatch:** trusted inventory supplies canonical model ID, immutable revision, architecture, exact task, artifact format and SHA-256 model fingerprint. Display names, filenames and catalog declarations are not compatibility evidence.
 2. **Explicit Runtime selection:** each request pins one Runtime ID and exact RuntimeInferenceHostTarget. Only drivers registered by trusted application composition enter the registry; model metadata cannot register or instantiate a driver.
-3. **Request-specific capability:** a driver explicitly accepts the complete typed request. Missing drivers and unsupported model/task/mode/host combinations fail closed. No implicit fallback, fan-out, model substitution or retry.
+3. **Declarative Driver qualification:** every application-owned Driver MUST expose an immutable `VideoGenerationDriverDescriptor` with a unique `driver_id`, exact Runtime ID, architecture, task, mode, artifact format/roles, host targets and accepted parameter names. Registry matching is deterministic and occurs before the Driver's side-effect-free `supports` check. Missing or ambiguous matches fail closed; no implicit fallback, fan-out, model substitution or retry.
 4. **Artifacts are inputs:** references identify already-resolved absolute local paths, roles, sizes and SHA-256 values. The contract does not download, install, move or mutate model files. Drivers retain responsibility for path containment and byte verification.
 5. **Engine-neutral parameters:** bounded JSON-compatible scalar values only. Native flags, shell fragments, executable paths, remote URLs and driver-specific command strings are excluded.
 6. **Single dispatch:** one request reaches one selected driver once. The request deadline bounds execution. Cancellation propagates; timeout is a stable failure. No retry or reroute is allowed for uncertain outcomes.
-7. **Response provenance:** result must identify the exact requested Runtime and model identity, return bounded video bytes, and include bounded dimensions, frame count and finite frame rate. Mismatched or malformed results are rejected.
+7. **Response provenance:** result MUST identify the exact Runtime, model, selected Driver, host target and canonical artifact-manifest fingerprint, return bounded video bytes, and include bounded dimensions, frame count and finite frame rate. Any provenance mismatch is rejected.
 8. **Existing trust boundaries:** Runtime installation/activation/readiness, model-component readiness, resource admission, request ownership, asset inspection/storage and Chat selection remain separate gates. Drivers gain no Workspace or filesystem mutation authority.
 
 ## Source contract
 
-backend/agent/inference/video_generation_execution_contract.py defines VideoModelIdentity, VideoModelArtifact, VideoExecutionRequest, VideoExecutionResult, VideoGenerationDriver and VideoGenerationExecutionRegistry.
+`backend/agent/inference/video_generation_execution_contract.py` defines `VideoModelIdentity`, `VideoModelArtifact`, `VideoExecutionRequest`, `VideoExecutionResult`, `VideoGenerationDriverDescriptor`, `VideoGenerationDriver` and the sole `VideoGenerationExecutionRegistry`. The registry is keyed by application-owned Driver ID (not Runtime ID), so multiple Drivers may target one Runtime when their declarations are disjoint. Duplicate Driver IDs and multiple matching Drivers are rejected. Declarative matching checks exact Runtime, architecture, task, mode, artifact format and role set, host target and parameter-name allowlist. The selected Driver's `supports` method remains an additional side-effect-free qualification check. Result provenance is bound to the selected Driver, request host and deterministic role/size/digest artifact fingerprint.
 
 
 ### Canonical package/capability manifest
@@ -31,7 +31,7 @@ The package-level schema is defined by `docs/protocols/schemas/video-model-packa
 
 The production path remains the current Wan 2.2 TI2V + stable-diffusion.cpp route. It is not silently routed through this registry in this batch: its API profile, component discovery, scheduler contract, output inspector and Chat asset lifecycle remain engine/model-specific. Diffusers/CogVideoX remains separately constrained and is not promoted to a supported route.
 
-A subsequent bounded migration must adapt one existing driver, add a second model-family fixture, then move API dispatch only after exact model/task/runtime/host and component manifests are resolved by trusted inventory. Existing capability and readiness gates remain binding.
+Batch B implements UVG-03's family-neutral declaration and registry composition primitive only. No production Wan/CogVideoX Driver is registered and no API/Provider/Chat dispatch is migrated. Later UVG-04/05 gates remain responsible for package readiness and exact Runtime/host qualification; UVG-06/07 own family Driver adapters and production migration. Existing capability and readiness gates remain binding.
 
 ## Failure semantics
 
