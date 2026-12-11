@@ -5,7 +5,10 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent.inference.hugging_face_download_tasks import _DownloadTask, HuggingFaceDownloadTaskManager
+from agent.inference.hugging_face_download_tasks import (
+    HuggingFaceDownloadTaskManager,
+    _DownloadTask,
+)
 
 
 class _ControlledDownloader:
