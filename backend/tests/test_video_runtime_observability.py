@@ -41,6 +41,17 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             event().attributes["frame_count"] = 33
 
+    def test_driver_identity_is_preserved_as_a_bounded_event_field(self):
+        recorder = BoundedVideoRuntimeEventRecorder()
+        self.assertTrue(emit_video_runtime_event(
+            recorder, request_id="request-1", runtime_id="engine-a",
+            model_id="publisher/model", event_name="driver_dispatched",
+            outcome="started", driver_id="wan-family-driver",
+        ))
+        self.assertEqual(recorder.snapshot()[0].driver_id, "wan-family-driver")
+        with self.assertRaisesRegex(ValueError, "driver_id_invalid"):
+            replace(event(), driver_id="invalid driver id")
+
     def test_event_delivery_is_best_effort(self):
         class BrokenSink:
             def record(self, item):
