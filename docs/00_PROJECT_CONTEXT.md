@@ -1,6 +1,6 @@
 ## 2026-12-11 — Runtime resolver compile correction (LOCAL RERUN PENDING)
 
-Developer-reported Flutter validation exposed an invalid `const RegExp` declaration in the downloaded-model runtime resolver. The declaration is now `final`, and an unused local in the model import flow was removed. The focused widget test had failed before execution; analyzer reported two compile errors plus repository-wide infos/warnings. Local rerun is pending; no PASS is claimed. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
+Developer-reported Flutter validation exposed an invalid `const RegExp` declaration in the downloaded-model runtime resolver. The declaration is now `final`, and unused locals in the model import flow were removed. The focused widget test had failed before execution; analyzer reported two compile errors plus repository-wide infos/warnings. Local rerun is pending; no PASS is claimed. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
 
 ---
 
