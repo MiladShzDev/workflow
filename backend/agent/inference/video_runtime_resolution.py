@@ -180,7 +180,13 @@ class VideoRuntimeCompatibilityResolver:
         if not isinstance(registry, ManagedRuntimeRegistry):
             raise TypeError("managed_runtime_registry_required")
         root = Path(runtime_root)
-        if not root.is_absolute() or root.is_symlink() or not root.is_dir():
+        if (
+            not root.is_absolute()
+            or root.is_symlink()
+            or not root.parent.is_dir()
+            or root.parent.is_symlink()
+            or (root.exists() and not root.is_dir())
+        ):
             raise ValueError("video_runtime_root_invalid")
         if getattr(closure_resolver, "registry", None) is not registry:
             raise ValueError("video_runtime_closure_registry_mismatch")
@@ -191,7 +197,7 @@ class VideoRuntimeCompatibilityResolver:
         ):
             raise TypeError("release_owned_video_runtime_probes_required")
         self._registry = registry
-        self._runtime_root = root.resolve(strict=True)
+        self._runtime_root = root.parent.resolve(strict=True) / root.name
         self._closure_resolver = closure_resolver
         self._probes = probes
 
@@ -272,6 +278,11 @@ class VideoRuntimeCompatibilityResolver:
             )
 
         active = active_records[0]
+        if not self._runtime_root.is_dir() or self._runtime_root.is_symlink():
+            return self._blocked(
+                driver, host_target, required, "VIDEO_RUNTIME_UNAVAILABLE",
+                runtime=self._identity(active),
+            )
         if (
             active.source_kind != "signed_manifest_v2"
             or active.package_sha256 is None
@@ -401,6 +412,8 @@ class VideoRuntimeCompatibilityResolver:
         )
 
     def _entrypoint(self, record: RuntimeRecord) -> Path:
+        if not self._runtime_root.is_dir() or self._runtime_root.is_symlink():
+            raise ValueError("video_runtime_root_unavailable")
         relative_parts = (
             *PurePosixPath(record.package_directory).parts,
             *PurePosixPath(record.entrypoint).parts,
