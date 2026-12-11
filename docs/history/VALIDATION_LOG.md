@@ -1,3 +1,23 @@
+## 2026-12-11 — Runtime resolver compile failure and correction (SOURCE COMMITTED; LOCAL RERUN PENDING)
+
+Developer-reported macOS validation from `desktop/`:
+- `flutter test test/bundled_inference_engines_section_test.dart` failed during compilation before any test ran. Dart rejected `const unsupportedDiffusionName = RegExp(...)` because `RegExp` is not a const factory.
+- `flutter analyze` reported the same two compile errors at `runtime_engine_catalog.dart:96`, an unused `importedModels` local at `native_inference_screen.dart:1310`, and 183 total analyzer issues (mostly infos/style findings across the repository).
+- Package resolution completed; the reported newer package versions were informational and were not the cause.
+
+Corrections committed:
+- Changed the local RegExp binding from `const` to `final`.
+- Removed the unused `importedModels` filtering computation.
+
+The reported focused test did not execute, and the analyzer did not pass. Required developer-local rerun from `desktop/`:
+```bash
+dart format --output=none --set-exit-if-changed lib/services/runtime_engine_catalog.dart lib/screens/native_inference_screen.dart test/services/runtime_engine_catalog_test.dart
+flutter test test/bundled_inference_engines_section_test.dart
+flutter test test/services/runtime_engine_catalog_test.dart
+flutter analyze
+```
+Also run `git diff --check` from the repository root. No PASS is claimed until these commands complete successfully. The remaining analyzer infos/warnings should be triaged separately after the compile errors are confirmed fixed.
+
 ## 2026-12-10 — macOS PyInstaller FFmpeg Mach-O preservation (SOURCE COMMITTED; LOCAL BUILD VALIDATION PENDING)
 
 Developer-provided macOS arm64 evidence isolated the packaged FFmpeg digest mismatch to PyInstaller's Mach-O processing: the source wheel executable was 52,070,376 bytes with SHA-256 `591260c945d0eef150e3bf82b0ef988bd36a9cecc18ff05d6679617159f0a95e`; the collected output was 51,767,824 bytes with SHA-256 `680401726d18226a9ec60fb4a664968b8659945903fc96f6d933a7a101d1b324`. The output also had a rewritten Mach-O identifier and CodeDirectory. The packaging script now validates the wheel-provided source executable before PyInstaller, restores that exact executable after collection, and requires byte-for-byte equality plus the existing pinned SHA-256 check. Runtime integrity enforcement is unchanged.
