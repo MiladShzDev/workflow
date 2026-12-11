@@ -1,3 +1,10 @@
+## 2026-12-11 — ADR-144 Batch E CogVideoX diagnostics interoperability
+
+- Normalized CogVideoX Driver diagnostics to expose the shared `output_inspection`, `duration_seconds` and `effective_settings` fields while retaining exact Driver/model/Runtime/artifact provenance.
+- Added a focused regression for the diagnostics projection.
+- Source commits: `87c98cf1a9cb0c7e177f256500dc4996f986b86e`, `f7e328bd942017499aa88ce7befc0f8e268d9c97`.
+- Local validation pending. This does not activate CogVideoX API dispatch or qualify a production model/Runtime.
+
 ## 2026-12-11 — ADR-144 Batch E API/Chat asset response validation PASS
 
 - Corrected `GET /api/v1/video-generation/assets/{asset_id}` to return a filename extension consistent with the retained container: MP4 uses `.mp4`, AVI uses `.avi`; unsupported media types fail closed.
