@@ -3366,3 +3366,6 @@ The Desktop System & Inference Engines page no longer includes Managed Runtime c
 ## 2026-12-11 — Downloaded-model engine resolution fallback
 
 Desktop now resolves downloaded model engine requirements through the shared RuntimeEngineCatalog helper. Backend required_engine_id: null no longer suppresses usable nested inspection/source metadata; ambiguous GGUF entries remain fail-closed unless explicit task or recognized family evidence exists. Regression tests were added. Local Flutter formatting, focused tests and analyzer remain pending. See docs/desktop/LOCAL_AI_SETUP_SCREEN.md and docs/history/VALIDATION_LOG.md.
+
+
+Additional regression commit: cb371b5fca846f404ead0f0d5df294d9a28fcb71 adds a positive GGUF family-name resolution case for a Llama repository identity.
