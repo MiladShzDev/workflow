@@ -27,8 +27,8 @@ from agent.inference.runtime_registry import (
 )
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationDriverDescriptor,
-    VideoRuntimeIdentity,
     VideoGenerationExecutionRegistry,
+    VideoRuntimeIdentity,
 )
 from agent.inference.video_model_resolution import VideoModelResolution
 
