@@ -9,7 +9,6 @@ from unittest.mock import AsyncMock
 from agent.inference.cogvideox_video_driver import (
     COGVIDEOX_DRIVER_ID,
     COGVIDEOX_HOST_TARGET,
-    COGVIDEOX_PLATFORM_TARGET,
     CogVideoXDiffusersVideoDriver,
 )
 from agent.inference.runtime_inference_adapters import RuntimeInferenceError
