@@ -26,7 +26,7 @@ The current managed Runtime target qualifies CPU only. Unknown per-stage memory 
 
 The local Wan video-generation route has a dedicated lifecycle alongside (not inside) the generic Agent RequestWorker lifecycle. FastAPI application state owns one VideoGenerationScheduler. Requests pass through strict profile validation, bounded queue admission, active/queued request-ID de-duplication, memory-headroom admission, a bounded thermal-throttle recheck and one fixed stable-diffusion.cpp adapter invocation. The selected effective resource profile is persisted with the request-owned transient video asset. Client disconnect/cancellation propagates through the scheduler to the adapter's process-group termination and temporary-directory cleanup.
 
-The current adapter remains CPU-only and serial, so scheduler concurrency is exactly one. This boundary does not create an alternate Agent/Action execution path, allow Provider access to Workspace, or imply Metal/ANE execution. Detailed request/error semantics and profile values are in docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md and ADR-124/ADR-144.
+The current adapter remains CPU-only and serial, so scheduler concurrency is exactly one. This boundary does not create an alternate Agent/Action execution path, allow Provider access to Workspace, or imply Metal/ANE execution. Detailed request/error semantics and profile values are in docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md and ADR-124/ADR-145.
 
 ---
 
