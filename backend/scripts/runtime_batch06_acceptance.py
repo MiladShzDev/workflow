@@ -23,10 +23,10 @@ from agent.inference.runtime_activation_composition import (
     build_runtime_activation_controller,
 )
 from agent.inference.runtime_consent_provider import RuntimeConsentCandidateProvider
+from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwner
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationExecutionRegistry,
 )
-from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwner
 from scripts.runtime_batch06_preflight import (
     _read_bundled_config,
     _verify_app_bundle_code_signature,

@@ -14,9 +14,12 @@ from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
 from typing import Protocol
 
+from agent.inference.runtime_activation import RuntimeActivationError
 from agent.inference.runtime_activation_controller import ResolvedRuntimeActivation
 from agent.inference.runtime_inference_adapters import RuntimeInferenceHostTarget
 from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.runtime_probe_callbacks import RuntimeProbePolicyError
+from agent.inference.runtime_probe_runner import RuntimeProbeExecutionError
 from agent.inference.runtime_registry import (
     ManagedRuntimeRegistry,
     ManagedRuntimeRegistryError,
@@ -333,7 +336,7 @@ class VideoRuntimeCompatibilityResolver:
 
         try:
             closure = self._closure_resolver.resolve(active.runtime_id, active.version)
-        except Exception:
+        except RuntimeActivationError:
             return self._blocked(
                 driver, host_target, required, "VIDEO_RUNTIME_CATALOG_UNAVAILABLE",
                 runtime=self._identity(active),
@@ -403,7 +406,13 @@ class VideoRuntimeCompatibilityResolver:
                     )
                 if record.identity == active.identity:
                     root_capabilities = probed
-        except Exception:
+        except (
+            ManagedRuntimeRegistryError,
+            OSError,
+            RuntimeProbeExecutionError,
+            RuntimeProbePolicyError,
+            ValueError,
+        ):
             return self._blocked(
                 driver, host_target, required, "VIDEO_RUNTIME_PROBE_FAILED",
                 runtime=self._identity(active),
@@ -497,7 +506,10 @@ class VideoRuntimeCompatibilityResolver:
             cursor = cursor / part
             if cursor.is_symlink():
                 raise ValueError("video_runtime_entrypoint_unsafe")
-        resolved = cursor.resolve(strict=True)
+        try:
+            resolved = cursor.resolve(strict=True)
+        except (OSError, RuntimeError, ValueError) as exc:
+            raise ValueError("video_runtime_entrypoint_unavailable") from exc
         if (
             not resolved.is_relative_to(self._runtime_root)
             or not resolved.is_file()

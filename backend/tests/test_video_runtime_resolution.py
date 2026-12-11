@@ -58,15 +58,21 @@ class _Probes:
         self.registry = registry
         self.capabilities = capabilities
         self.healthy = True
+        self.health_error = None
+        self.capability_error = None
         self.health_calls = []
         self.capability_calls = []
 
     def health_check(self, executable):
         self.health_calls.append(executable)
+        if self.health_error is not None:
+            raise self.health_error
         return self.healthy
 
     def capability_probe(self, executable):
         self.capability_calls.append(executable)
+        if self.capability_error is not None:
+            raise self.capability_error
         return self.capabilities
 
 
@@ -339,11 +345,23 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
         self.assertFalse(self.probes.health_calls)
 
     def test_runtime_catalog_closure_must_resolve_exact_identity(self):
-        self.closure.error = RuntimeError("catalog unavailable")
+        from agent.inference.runtime_activation import RuntimeActivationError
+
+        self.closure.error = RuntimeActivationError("catalog unavailable")
         result = self._resolve()
         self.assertEqual(result.reason_code, "VIDEO_RUNTIME_CATALOG_UNAVAILABLE")
         self.assertEqual(result.runtime.candidate_fingerprint, "d" * 64)
         self.assertFalse(self.probes.health_calls)
+
+    def test_unexpected_closure_errors_propagate(self):
+        self.closure.error = TypeError("programming defect")
+        with self.assertRaisesRegex(TypeError, "programming defect"):
+            self._resolve()
+
+    def test_unexpected_probe_errors_propagate(self):
+        self.probes.health_error = TypeError("programming defect")
+        with self.assertRaisesRegex(TypeError, "programming defect"):
+            self._resolve()
 
     def test_installed_closure_must_match_exact_active_registry_record(self):
         drifted = replace(self.record, candidate_fingerprint="e" * 64)
@@ -366,7 +384,10 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
 
     def test_missing_accelerator_build_capability_is_not_qualified(self):
         metal = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
-        metal_record = self._record(active=True, target=metal)
+        metal_record = replace(
+            self._record(active=True, target=metal),
+            package_directory="video-engine-2.4.1-metal",
+        )
         metal_state = self.app_state / "metal-state"
         metal_state.mkdir()
         metal_registry = ManagedRuntimeRegistry(metal_state)
