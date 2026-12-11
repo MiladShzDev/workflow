@@ -22,8 +22,8 @@ from agent.inference.video_model_resolution import (
     VideoModelResolution,
 )
 
-_REVISION = re.compile(r"[0-9a-f]{40}\\Z")
-_SHA256 = re.compile(r"[0-9a-f]{64}\\Z")
+_REVISION = re.compile(r"[0-9a-f]{40}\Z")
+_SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 _MAX_FILES = 20_000
 _MAX_PACKAGE_BYTES = 80 * 1024 * 1024 * 1024
 _MARKERS = frozenset({
@@ -57,7 +57,7 @@ def _read_marker(path: Path) -> dict[str, Any]:
 def _safe_relative(value: object) -> PurePosixPath:
     if (
         not isinstance(value, str) or not value or value != value.strip()
-        or "\\\\" in value or "\\x00" in value
+        or "\\" in value or "\x00" in value
     ):
         raise CogVideoXModelPackageError("COGVIDEOX_MODEL_PACKAGE_PATH_INVALID")
     relative = PurePosixPath(value)
