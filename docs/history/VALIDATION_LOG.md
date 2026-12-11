@@ -6451,3 +6451,6 @@ Developer-reported macOS rerun after pulling `839d3c89d56eb5043a33db7d3d5a394f58
 - Source commits: aac63fb0877753345c3e2808458ddd568d4ac7bd, 24d055b5ac440bcc2197ab9f104064555223e251, 1055ba43f3fb5e4b638c0ba19509ce18e6117071, 599fd4bf2fc519d1e717f8c12d64c9ecd2660717, f3513ef33851de6b29036b5bef63ef056f44d145.
 - Local validation: not run. flutter and dart executables and a local repository checkout are unavailable in this session. Required developer-local commands: cd desktop && dart format --output=none --set-exit-if-changed lib/services/runtime_engine_catalog.dart lib/screens/native_inference_screen.dart test/services/runtime_engine_catalog_test.dart; flutter test test/services/runtime_engine_catalog_test.dart; flutter test test/bundled_inference_engines_section_test.dart; flutter analyze; repository-root git diff --check.
 - Result: source and regression tests committed; validation pending. No PASS claimed.
+
+
+Additional regression commit: cb371b5fca846f404ead0f0d5df294d9a28fcb71 adds a positive GGUF family-name resolution case for a Llama repository identity.
