@@ -145,14 +145,17 @@ class VideoModelPackageResolver:
                 else parse_video_model_package_manifest(manifest)
             )
         except VideoModelPackageError as exc:
-            return self._blocked(expected_model, exc.code)
+            return self._blocked(expected_model, "MODEL_ARTIFACT_MANIFEST_INVALID")
 
         if parsed.model != expected_model:
-            return self._blocked(
-                expected_model,
-                "VIDEO_MODEL_IDENTITY_MISMATCH",
-                manifest=parsed,
+            reason = (
+                "MODEL_IDENTITY_UNRESOLVED"
+                if parsed.model.model_id != expected_model.model_id
+                else "MODEL_REVISION_UNVERIFIED"
+                if parsed.model.revision != expected_model.revision
+                else "MODEL_ARTIFACT_MANIFEST_INVALID"
             )
+            return self._blocked(expected_model, reason, manifest=parsed)
 
         if parsed.capabilities.state != "known":
             reason = (
@@ -163,7 +166,7 @@ class VideoModelPackageResolver:
             return self._blocked(expected_model, reason, manifest=parsed)
         if mode is not None and mode not in parsed.capabilities.modes:
             return self._blocked(
-                expected_model, "VIDEO_MODEL_MODE_UNSUPPORTED", manifest=parsed
+                expected_model, "VIDEO_MODE_UNSUPPORTED", manifest=parsed
             )
 
         declared = {entry.role: entry for entry in parsed.artifacts}
@@ -179,7 +182,7 @@ class VideoModelPackageResolver:
                 state="missing",
                 reason_code="VIDEO_MODEL_COMPONENT_MISSING",
             ))
-            first_failure = first_failure or "VIDEO_MODEL_COMPONENT_MISSING"
+            first_failure = first_failure or "MODEL_COMPONENT_MISSING"
 
         for entry in parsed.artifacts:
             required = entry.required or entry.role in required_roles
@@ -207,9 +210,14 @@ class VideoModelPackageResolver:
                         if state == "missing" else exc.code
                     ),
                 ))
-                first_failure = first_failure or (
-                    "VIDEO_MODEL_COMPONENT_MISSING" if state == "missing" else exc.code
+                mapped_reason = (
+                    "MODEL_COMPONENT_MISSING"
+                    if state == "missing"
+                    else "MODEL_COMPONENT_DIGEST_MISMATCH"
+                    if exc.code == "VIDEO_MODEL_ARTIFACT_DIGEST_MISMATCH"
+                    else "MODEL_ARTIFACT_MANIFEST_INVALID"
                 )
+                first_failure = first_failure or mapped_reason
                 continue
 
             artifacts.append(artifact)
