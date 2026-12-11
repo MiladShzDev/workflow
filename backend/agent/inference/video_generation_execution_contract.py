@@ -24,6 +24,7 @@ from agent.inference.video_runtime_observability import (
 )
 
 _TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/+-]{0,255}")
+_CAPABILITY = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
 _SHA256 = re.compile(r"[0-9a-f]{64}")
 _MEDIA_TYPE = re.compile(r"video/[a-z0-9.+-]{1,64}")
 _MAX_PARAMETERS_BYTES = 64 * 1024
@@ -250,7 +251,7 @@ class VideoGenerationDriverDescriptor:
         if (
             not isinstance(self.required_runtime_capabilities, tuple)
             or any(
-                not isinstance(item, str) or not _TOKEN.fullmatch(item)
+                not isinstance(item, str) or not _CAPABILITY.fullmatch(item)
                 for item in self.required_runtime_capabilities
             )
             or len(set(self.required_runtime_capabilities))
