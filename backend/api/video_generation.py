@@ -70,11 +70,32 @@ from api.local_client_auth import require_local_desktop_client
 
 logger = logging.getLogger(__name__)
 
+# Compatibility alias for callers using the pre-migration Runtime constant.
+RUNTIME_ID = WAN_RUNTIME_ID
+
 router = APIRouter(
     prefix="/api/v1/video-generation",
     tags=["video-generation"],
     dependencies=[Depends(require_local_desktop_client)],
 )
+
+
+class AddVideoProviderPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    model_id: StrictStr = Field(min_length=1, max_length=512)
+
+
+class DownloadComponentsPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    consent: StrictBool
+
+
+class EnableVideoProviderPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    enabled: StrictBool
 
 
 class GenerateVideoPayload(BaseModel):
