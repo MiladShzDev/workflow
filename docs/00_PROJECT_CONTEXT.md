@@ -1,3 +1,11 @@
+## 2026-12-11 — ADR-144 Batch E API/Chat asset delivery (FOCUSED SOURCE VALIDATION PASS; COGVIDEOX ROUTE PARTIAL)
+
+Developer-reported local validation on tested source HEAD `95b392c6303f93d1298df6ac5f56c9197044d65e`: the focused Backend selection passed **74/74 tests** (2.627s; `OK`); scoped Ruff reported `All checks passed!`; targeted compileall and repository-root `git diff --check` completed without diagnostics.
+
+The API's transient Chat asset retrieval now preserves the actual container extension in Content-Disposition (MP4 `.mp4`, AVI `.avi`) and fails closed for unsupported retained media types. This validates asset-delivery compatibility, not a CogVideoX generation route. CogVideoX request mapping, complete Chat response/progress integration, exact trusted model/package evidence, active signed Diffusers CUDA Runtime qualification and real CUDA/decoded-frame acceptance remain open. No CogVideoX production support is advertised. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-11 — ADR-144 Batch E / UVG-07 CogVideoX Driver source slice (PARTIAL; FOCUSED SOURCE VALIDATION PASS)
 
 The application-owned CogVideoX Diffusers Driver is registered in the sole Backend video execution composition and is limited to CogVideoX T2V, prompt-only `text_to_video`, Safetensors and Linux x86_64 generic CUDA. The baseline Driver/composition slice and follow-up non-Safetensors primary-artifact rejection guard have passed **43 focused unittests**, scoped Ruff, targeted compileall and root `git diff --check` on the tested `main` revision (`c06cc86395470553d494d634cda31ca0b7fd05df`).
