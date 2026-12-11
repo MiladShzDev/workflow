@@ -30,7 +30,7 @@ Separating model download, package verification, capability resolution, Driver a
 ## Consequences
 
 - Wan, CogVideoX, ComfyUI video and future families require separate Drivers and independent qualification; listing a family is not a support claim.
-- The existing typed execution contract remains the single dispatch primitive and is extended/wired rather than duplicated. Its registry is keyed by unique application-owned Driver ID, supports multiple Drivers per Runtime, resolves against immutable declarations, rejects ambiguous matches, and validates Driver/host/artifact provenance on results.
+- The existing typed execution contract remains the single dispatch primitive and is extended/wired rather than duplicated. Its registry is keyed by unique application-owned Driver ID, supports multiple Drivers per Runtime, snapshots descriptors at registration, resolves against immutable declarations, rejects ambiguous matches, and validates Driver/host/artifact provenance on results.
 - Model component discovery moves from common family-specific filename patterns to exact manifest/role-based resolution.
 - Provider registration becomes Backend-authoritative and records canonical identity/readiness rather than deciding support from a model-name regex.
 - API and Chat become capability-driven and family-neutral.

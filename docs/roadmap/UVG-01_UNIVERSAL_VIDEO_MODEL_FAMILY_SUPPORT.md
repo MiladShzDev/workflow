@@ -30,7 +30,7 @@ UVG-06 and UVG-07 may proceed as separate family Driver batches after UVG-05, bu
 
 ### UVG-01 — Repository inventory and legacy-boundary reconciliation
 
-**Implementation status:** Source reconciliation recorded in `docs/roadmap/UVG-01_SOURCE_RECONCILIATION.md`; local validation pending.
+**Implementation status:** Source reconciliation recorded in `docs/roadmap/UVG-01_SOURCE_RECONCILIATION.md`; developer-local source-contract validation accepted.
 
 **Goal:** establish the exact current source and test map before changing behavior.
 
@@ -51,7 +51,7 @@ UVG-06 and UVG-07 may proceed as separate family Driver batches after UVG-05, bu
 
 ### UVG-02 — Canonical model package and capability schema
 
-**Implementation status:** v1 Backend types/parser, JSON Schema and focused regression tests committed; local validation pending.
+**Implementation status:** v1 Backend types/parser, JSON Schema and focused regression tests committed; developer-local source-contract validation accepted.
 
 **Goal:** define a family-neutral, typed identity and capability representation.
 
@@ -72,20 +72,24 @@ UVG-06 and UVG-07 may proceed as separate family Driver batches after UVG-05, bu
 
 ### UVG-03 — Family-neutral Driver contract and registry composition
 
+**Implementation status:** Batch B source implementation committed on `main`; developer-local validation pending. No production Driver is registered and no production route is migrated.
+
 **Goal:** make the existing execution primitive the single trusted dispatch boundary.
 
 **Work:**
-- Extend `VideoGenerationDriver` declarations with explicit supported architecture/task/mode/artifact/parameter/host/Runtime constraints.
+- Extend `VideoGenerationDriver` declarations with an immutable, application-owned descriptor containing unique Driver ID and explicit supported architecture/task/mode/artifact roles and formats/parameter names/host targets/exact Runtime ID constraints.
 - Keep `VideoGenerationExecutionRegistry` as the sole execution registry; prohibit a second provider or runtime driver registry.
-- Add deterministic Driver resolution against the complete canonical request and exact Runtime binding.
+- Add deterministic Driver resolution against the complete canonical request and exact Runtime ID binding; reject zero or multiple matches and allow multiple distinct Drivers to share a Runtime.
 - Wire application-owned Driver registration through explicit Backend composition; never load Driver code from model packages or downloaded descriptors.
-- Ensure a Driver's support check is side-effect-free and execution is one-shot with exact result provenance.
+- Ensure a Driver's support check is side-effect-free and execution is one-shot with exact Driver/model/Runtime/host/artifact provenance.
 
 **Deliverables:** revised execution contract, composition wiring, registry tests and ADR-145 implementation notes.
 
 **Acceptance:**
-- Unknown or duplicate Driver registration fails closed.
+- Unknown or duplicate Driver registration fails closed; Driver IDs are unique independently of Runtime IDs.
 - A Driver cannot claim support based only on model display name or filename.
+- Zero or ambiguous descriptor matches fail closed; no registration-order selection is allowed.
+- Zero or ambiguous descriptor matches fail closed; no registration-order selection is allowed.
 - Ambiguous multiple matches are rejected unless an explicit deterministic policy is defined and reviewed.
 - Dispatch happens once; no retry, silent fallback or cross-Driver reroute.
 - Runtime/model/artifact/host provenance mismatch rejects the result.

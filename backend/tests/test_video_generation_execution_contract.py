@@ -24,9 +24,12 @@ from agent.inference.video_runtime_observability import BoundedVideoRuntimeEvent
 class Driver:
     runtime_id = "engine-a"
 
-    def __init__(self, result, supported=True, driver_id="engine-a-driver"):
+    def __init__(
+        self, result, supported=True, driver_id="engine-a-driver",
+        architecture="architecture-a",
+    ):
         self.descriptor = VideoGenerationDriverDescriptor(
-            driver_id, "engine-a", ("architecture-a",), ("video_generation",),
+            driver_id, "engine-a", (architecture,), ("video_generation",),
             ("text_to_video",), ("format-a",), ("primary_model",),
             (RuntimeInferenceHostTarget("linux", "x86_64", "generic", "cpu"),),
             ("frames", "seed"),
@@ -41,7 +44,7 @@ class Driver:
     async def execute(self, request):
         self.calls += 1
         return VideoExecutionResult(
-            self.runtime_id, request.model, self.result.media_type, self.result.data,
+            self.result.runtime_id, request.model, self.result.media_type, self.result.data,
             self.result.width, self.result.height, self.result.frame_count, self.result.fps,
             self.descriptor.driver_id, request.host_target, request.artifact_fingerprint,
         )
@@ -130,6 +133,28 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         registry.register(Driver(self.result))
         with self.assertRaisesRegex(ValueError, "registration_invalid"):
             registry.register(Driver(self.result))
+
+    def test_multiple_disjoint_drivers_can_share_one_runtime(self):
+        registry = VideoGenerationExecutionRegistry()
+        selected = Driver(self.result)
+        registry.register(selected)
+        registry.register(Driver(
+            self.result, driver_id="engine-a-arch-b", architecture="architecture-b",
+        ))
+        self.assertIs(registry.resolve(self.request), selected)
+
+    def test_registry_uses_registration_time_descriptor_snapshot(self):
+        registry = VideoGenerationExecutionRegistry()
+        driver = Driver(self.result)
+        registry.register(driver)
+        driver.descriptor = VideoGenerationDriverDescriptor(
+            "swapped-driver", "engine-a", ("architecture-b",), ("video_generation",),
+            ("text_to_video",), ("format-a",), ("primary_model",),
+            (self.request.host_target,), ("frames", "seed"),
+        )
+        with self.assertRaises(RuntimeInferenceError) as error:
+            asyncio.run(registry.execute(self.request))
+        self.assertEqual(error.exception.code, RuntimeInferenceFailureCode.RESPONSE_INVALID.value)
 
     def test_ambiguous_matching_drivers_fail_closed(self):
         registry = VideoGenerationExecutionRegistry()

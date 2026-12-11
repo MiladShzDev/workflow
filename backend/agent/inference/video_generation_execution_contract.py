@@ -242,7 +242,9 @@ class VideoGenerationExecutionRegistry:
     """Single explicit allowlist; descriptors are code-owned, never model supplied."""
 
     def __init__(self, *, observer: VideoRuntimeEventObserver | None = None) -> None:
-        self._drivers: dict[str, VideoGenerationDriver] = {}
+        self._drivers: dict[
+            str, tuple[VideoGenerationDriverDescriptor, VideoGenerationDriver]
+        ] = {}
         self._observer = observer
 
     def register(self, driver: VideoGenerationDriver) -> None:
@@ -256,18 +258,20 @@ class VideoGenerationExecutionRegistry:
             or descriptor.driver_id in self._drivers
         ):
             raise ValueError("video_execution_driver_registration_invalid")
-        self._drivers[descriptor.driver_id] = driver
+        self._drivers[descriptor.driver_id] = (descriptor, driver)
 
-    def resolve(self, request: VideoExecutionRequest) -> VideoGenerationDriver:
+    def _resolve_binding(
+        self, request: VideoExecutionRequest,
+    ) -> tuple[VideoGenerationDriverDescriptor, VideoGenerationDriver]:
         if not isinstance(request, VideoExecutionRequest):
             raise RuntimeInferenceError(RuntimeInferenceFailureCode.RESPONSE_INVALID)
         runtime_drivers = [
-            driver for driver in self._drivers.values()
-            if driver.descriptor.runtime_id == request.runtime_id
+            binding for binding in self._drivers.values()
+            if binding[0].runtime_id == request.runtime_id
         ]
         candidates = [
-            driver for driver in runtime_drivers
-            if driver.descriptor.matches(request)
+            binding for binding in runtime_drivers
+            if binding[0].matches(request)
         ]
         if not candidates:
             code = (
@@ -277,14 +281,18 @@ class VideoGenerationExecutionRegistry:
             raise RuntimeInferenceError(code)
         if len(candidates) != 1:
             raise RuntimeInferenceError(RuntimeInferenceFailureCode.DRIVER_AMBIGUOUS)
-        driver = candidates[0]
+        descriptor, driver = candidates[0]
         try:
             supported = driver.supports(request)
         except Exception as exc:
             raise RuntimeInferenceError(RuntimeInferenceFailureCode.EXECUTION_FAILED) from exc
         if supported is not True:
             raise RuntimeInferenceError(RuntimeInferenceFailureCode.TASK_UNSUPPORTED)
-        return driver
+        return descriptor, driver
+
+    def resolve(self, request: VideoExecutionRequest) -> VideoGenerationDriver:
+        """Return the selected Driver while retaining the registration-time descriptor."""
+        return self._resolve_binding(request)[1]
 
     async def execute(self, request: VideoExecutionRequest) -> VideoExecutionResult:
         """Dispatch once; timeout/cancellation never retries or silently reroutes."""
@@ -297,7 +305,7 @@ class VideoGenerationExecutionRegistry:
             "model_id": request.model.model_id,
         }
         try:
-            driver = self.resolve(request)
+            descriptor, driver = self._resolve_binding(request)
         except RuntimeInferenceError as exc:
             emit_video_runtime_event(
                 self._observer, **context, event_name="driver_failed",
@@ -305,7 +313,7 @@ class VideoGenerationExecutionRegistry:
                 duration_ms=(time.monotonic() - started) * 1000,
             )
             raise
-        context["driver_id"] = driver.descriptor.driver_id
+        context["driver_id"] = descriptor.driver_id
         emit_video_runtime_event(
             self._observer, **context, event_name="driver_dispatched",
             outcome="started",
@@ -354,7 +362,7 @@ class VideoGenerationExecutionRegistry:
             not isinstance(result, VideoExecutionResult)
             or result.runtime_id != request.runtime_id
             or result.model != request.model
-            or result.driver_id != driver.descriptor.driver_id
+            or result.driver_id != descriptor.driver_id
             or result.host_target != request.host_target
             or result.artifact_fingerprint != request.artifact_fingerprint
         ):

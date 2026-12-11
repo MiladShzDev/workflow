@@ -5,7 +5,7 @@
 - Changed registry identity from Runtime ID to Driver ID, allowing disjoint Drivers to share a Runtime; duplicate IDs and ambiguous request matches fail closed.
 - Added deterministic descriptor matching before the Driver's side-effect-free `supports` check; dispatch remains one-shot with no retry or fallback.
 - Bound result acceptance to exact Driver ID, Runtime/model identity, host target and deterministic artifact role/size/digest fingerprint.
-- Added regressions for duplicate registration, ambiguous matches, host/parameter mismatch and result-provenance drift; updated cross-model fixture Drivers to declare descriptors.
+- Added regressions for duplicate registration, multiple disjoint Drivers sharing one Runtime, ambiguous matches, registration-time descriptor snapshots, host/parameter mismatch and result-provenance drift; updated cross-model fixture Drivers to declare descriptors.
 - No production Driver composition, Wan/CogVideoX route migration, Provider/API/Chat behavior or new family support is enabled. Developer-local validation is pending; no PASS is claimed.
 
 ## 2026-12-11 — UVG Batch A: canonical video package/capability foundation (LOCAL VALIDATION PENDING)
