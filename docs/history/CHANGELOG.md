@@ -1,3 +1,12 @@
+## 2026-12-11 — UVG Batch B Backend composition local validation accepted
+
+- Developer-local macOS focused Backend suite passed **28/28** on `a9e41e3c1f094dc77df9419ddc54a504631a59c0`.
+- Targeted Ruff reported **All checks passed!**; targeted compileall, `git diff --check` and `git show --check` completed without diagnostics.
+- This accepts the focused Backend composition/Driver contract source-validation gate only. No production Driver is registered, no family route is migrated and no real model inference or Runtime/host qualification is claimed.
+- Exact commands and evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-11 — UVG Batch B explicit Backend Driver composition
 
 - Added `VideoGenerationExecutionComposition` as the application-owned lifecycle wrapper around the sole `VideoGenerationExecutionRegistry`.
