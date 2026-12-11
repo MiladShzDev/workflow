@@ -107,6 +107,10 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             [event.event_name for event in recorder.snapshot(self.request.request_id)],
             ["driver_dispatched", "driver_completed"],
         )
+        self.assertEqual(
+            [event.driver_id for event in recorder.snapshot(self.request.request_id)],
+            ["engine-a-driver", "engine-a-driver"],
+        )
 
     def test_unsupported_request_fails_before_driver_execution(self):
         registry = VideoGenerationExecutionRegistry()
