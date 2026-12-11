@@ -1390,3 +1390,7 @@ When no name- or suffix-based marker matches, `engine_requirement._sniff_files` 
 ### 2026-12-11 — Task detection from weights and config (no UI change)
 
 When no task label exists, `engine_requirement` now infers the task from `config.json` `model_type` (language-model families) and from tensor names in the safetensors header (bounded 8 MB read-only: language model, diffusion, speech, embeddings). Explicit labels still win. Backend tests pass; Flutter validation pending.
+
+### 2026-12-11 — Specialty detection for undetected local models (no UI change)
+
+`local_model_provider_sync.annotate_managed_models` previously classified a model only from a whitelist of `config.json` architectures, so models without that file (single safetensors, renamed weights, video/diffusion families such as LTX) appeared as "unclassified". It now falls back to the engine resolver's content- and name-based task detection and maps the task to Provider specialties (text, vision, image, video, speech). Config-based results keep precedence. Backend tests pass; Flutter validation pending.

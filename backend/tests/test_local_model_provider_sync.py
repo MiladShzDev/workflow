@@ -59,5 +59,31 @@ class LocalModelInventoryAnnotationTests(unittest.TestCase):
             self.assertNotIn("detected_capabilities", artifact)
 
 
+class TaskBasedSpecialtyTests(unittest.TestCase):
+    def _folder(self, root, name, tensors, filename="weights.safetensors"):
+        import json as _json
+        import struct
+        folder = Path(root) / name
+        folder.mkdir()
+        header = _json.dumps({
+            key: {"dtype": "F16", "shape": [1], "data_offsets": [0, 2]} for key in tensors
+        }).encode()
+        (folder / filename).write_bytes(struct.pack("<Q", len(header)) + header + b"xx")
+        return folder
+
+    def test_models_without_config_are_classified_from_their_weights(self):
+        import tempfile
+        with tempfile.TemporaryDirectory() as root:
+            video = self._folder(root, "LTX-2.5-22b", ["transformer_blocks.0.w"])
+            text = self._folder(root, "my-llm", ["lm_head.weight"], filename="blob")
+            rows = [
+                {"folder_id": video.name, "display_name": video.name, "path": str(video)},
+                {"folder_id": text.name, "display_name": text.name, "path": str(text)},
+            ]
+            annotate_managed_models(rows)
+        self.assertEqual(rows[0]["detected_capabilities"], ["video-generation"])
+        self.assertEqual(rows[1]["detected_capabilities"], ["chat", "text-generation"])
+
+
 if __name__ == "__main__":
     unittest.main()

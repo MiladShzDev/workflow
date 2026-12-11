@@ -76,6 +76,34 @@ def _capability_metadata(path: Path) -> tuple[str, ...]:
     return tuple(sorted(capabilities))
 
 
+_TASK_CAPABILITIES = {
+    "text_generation": ("chat", "text-generation"),
+    "vision": ("chat", "text-generation", "image-input", "vision"),
+    "image_generation": ("image-generation",),
+    "video_generation": ("video-generation",),
+    "automatic_speech_recognition": ("voice-input",),
+    "text_to_speech": ("voice-output",),
+    "audio_generation": ("voice-output",),
+    "audio_classification": ("audio-analysis",),
+}
+
+
+def _task_capabilities(artifact: dict[str, Any], resolved: Path) -> tuple[str, ...]:
+    """Derive specialties from the same content-based detection the engine uses.
+
+    Covers models without a recognizable config.json (single safetensors files,
+    video/diffusion families, renamed weights). Read-only and bounded.
+    """
+    from agent.inference.engine_requirement import resolve_required_engine
+
+    try:
+        resolution = resolve_required_engine(artifact, files_root=resolved)
+    except (OSError, RuntimeError, ValueError, TypeError):
+        return ()
+    task = resolution.evidence.get("task")
+    return _TASK_CAPABILITIES.get(task, ()) if isinstance(task, str) else ()
+
+
 def annotate_managed_models(artifacts: list[dict[str, Any]]) -> int:
     """Attach detected specialty metadata to inventory rows without registering Providers."""
     annotated = 0
@@ -97,6 +125,12 @@ def annotate_managed_models(artifacts: list[dict[str, Any]]) -> int:
         except (OSError, RuntimeError, ValueError):
             continue
         capabilities = _capability_metadata(resolved) if resolved.is_dir() else ()
+        # Config-based detection is a whitelist; fall back to content/task detection
+        # when it found nothing or only a partial answer (no generation specialty).
+        if not capabilities or not any(
+            item in capabilities for item in ("chat", "image-generation", "video-generation")
+        ):
+            capabilities = tuple(sorted({*capabilities, *_task_capabilities(artifact, resolved)}))
         artifact["detected_capabilities"] = list(capabilities)
         artifact["capability_state"] = "architecture_declared" if capabilities else "unknown"
         artifact["runtime_state"] = "unverified"
