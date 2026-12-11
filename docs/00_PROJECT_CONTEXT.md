@@ -3405,3 +3405,8 @@ If local evidence cannot select an engine for a Hugging Face-sourced model, the 
 ### 2026-12-11 — Universal video model-family Driver architecture registered
 
 ADR-145 and the normative contract `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md` define family-neutral video model resolution and separately qualified application-owned Drivers. Implementation is planned as UVG-01 through UVG-13 in `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`. Batch A now includes the canonical package/capability source contract and focused tests; no production route or model-family support is enabled, and developer-local validation remains pending. The current Wan-specific Provider gate and the partial production integration of other candidates remain implementation gaps.
+
+## 2026-12-11 — VG-02.A / UVG Batch B focused Backend validation PASS
+
+Developer-local macOS evidence on `2cf1121af137112ac90bffe63bab61897b9a936d`: 24/24 focused unittests passed; targeted Ruff passed; targeted compileall and repository-root diff-check completed without diagnostics. Batch B focused contract/registry/observability validation is closed. Production Driver composition, route migration and real model-backed acceptance remain later UVG work. See `docs/history/VALIDATION_LOG.md`.
+
