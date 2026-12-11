@@ -1,6 +1,6 @@
 # VG-02.A — Model-Agnostic Execution Contract
 
-**Status:** Batch B / UVG-03 focused Backend source validation passed locally at `a9e41e3c1f094dc77df9419ddc54a504631a59c0` (28 focused unittests, targeted Ruff, compileall and diff checks). No production Driver is registered and route migration remains out of scope.
+**Status:** Batch B / UVG-03 focused Backend source validation passed locally (28 focused unittests, targeted Ruff, compileall and diff checks). Batch C / UVG-04 package-resolution source is committed; developer-local validation is pending. No production Driver is registered and route migration remains out of scope.
 **Scope:** Backend execution boundary only. This contract does not enable a new model family, Runtime, host target, or Chat route.
 
 ## Purpose
@@ -29,7 +29,7 @@ Define one typed execution boundary shared by video-generation engines without m
 
 ### Canonical package/capability manifest
 
-The package-level schema is defined by `docs/protocols/schemas/video-model-package-manifest.v1.schema.json` and implemented by `agent/inference/video_model_package.py`. It extends, rather than replaces, the execution request's resolved absolute-path `VideoModelArtifact` inputs. The package manifest binds the existing `VideoModelIdentity` to package-relative role/digest declarations and a versioned capability descriptor. The parser rejects unknown/duplicate fields and unsupported versions; artifact resolution verifies approved-root containment, non-symlink regular files, size and SHA-256. Application readiness integration and dispatch-time artifact-drift revalidation remain later UVG tasks.
+The package-level schema is defined by `docs/protocols/schemas/video-model-package-manifest.v1.schema.json` and implemented by `agent/inference/video_model_package.py`. It extends, rather than replaces, the execution request's resolved absolute-path `VideoModelArtifact` inputs. The package manifest binds the existing `VideoModelIdentity` to package-relative role/digest declarations and a versioned capability descriptor. The parser rejects unknown/duplicate fields and unsupported versions; artifact resolution verifies approved-root containment, non-symlink regular files, size and SHA-256. Batch C / UVG-04 adds application package readiness through `VideoModelPackageResolver`; resolved artifacts retain the approved package root and the execution registry revalidates path, symlink status, size and SHA-256 immediately before Driver selection. Legacy unbound absolute-path inputs retain the prior contract until their production route is migrated.
 
 ## Compatibility and migration
 
@@ -49,4 +49,4 @@ Required local Backend checks:
 - python -m compileall agent/inference/video_generation_execution_contract.py
 - repository-root git diff --check
 
-The focused Batch B local validation evidence and exact commands are recorded in `docs/history/VALIDATION_LOG.md`. This evidence does not establish production Driver qualification or route migration.
+Batch B local validation evidence and Batch C pending-validation commands are recorded in `docs/history/VALIDATION_LOG.md`. Batch C has not yet been locally accepted and does not establish production Driver qualification or route migration.
