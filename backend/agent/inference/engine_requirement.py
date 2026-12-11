@@ -342,6 +342,49 @@ def _fallback_format(files: list[Path], library: str, tags: set[str]) -> str | N
     return _LIBRARY_FORMATS.get(library)
 
 
+_MAX_SAFETENSORS_HEADER = 8 * 1024 * 1024
+# Tensor-name markers read from a safetensors header, most specific first.
+_TENSOR_TASK_MARKERS = (
+    (("model.encoder.conv1", "encoder.conv1.weight"), "automatic_speech_recognition"),
+    (("down_blocks.", "double_blocks.", "single_blocks.", "conv_in.", "time_embed",
+      "diffusion_model.", "transformer_blocks."), "image_generation"),
+    (("lm_head", "embed_tokens", "tok_embeddings", "wte.", "word_embeddings.weight",
+      ".self_attn.q_proj", ".attention.wq", "attn.c_attn"), "text_generation"),
+    (("encoder.layer.", "pooler.dense"), "embeddings"),
+)
+
+
+def _safetensors_tensor_names(files: list[Path]) -> list[str]:
+    """Read tensor names from the first safetensors header (bounded, read-only)."""
+    for item in files:
+        if not item.is_absolute():
+            continue
+        if item.suffix.lower() != ".safetensors" and _sniff_format(item) != "safetensors":
+            continue
+        try:
+            with item.open("rb") as handle:
+                size = int.from_bytes(handle.read(8), "little")
+                if not 2 <= size <= _MAX_SAFETENSORS_HEADER:
+                    continue
+                header = json.loads(handle.read(size).decode("utf-8"))
+        except (OSError, ValueError):
+            continue
+        if isinstance(header, dict):
+            return [name for name in list(header)[:4000] if isinstance(name, str)]
+    return []
+
+
+def _task_from_tensors(files: list[Path]) -> str | None:
+    names = _safetensors_tensor_names(files)
+    if not names:
+        return None
+    joined = "\n".join(names).lower()
+    for markers, task in _TENSOR_TASK_MARKERS:
+        if any(marker in joined for marker in markers):
+            return task
+    return None
+
+
 def _detect_task(
     entry: Mapping[str, Any],
     metadata: Mapping[str, Any],
@@ -382,10 +425,17 @@ def _detect_task(
     for marker, task in _ARCHITECTURE_TASK_MARKERS:
         if marker in joined:
             return task
+    model_type = str(metadata.get("model_type") or config.get("model_type") or "").lower()
+    if model_type.startswith(_GGUF_LANGUAGE_ARCHITECTURES):
+        return "text_generation"
     # Sentence-Transformers packages ship these files instead of a task label.
     if {item.name for item in files} & {"modules.json", "sentence_bert_config.json"}:
         return "embeddings"
 
+    if model_format in {"safetensors", "pytorch"}:
+        from_tensors = _task_from_tensors(files)
+        if from_tensors:
+            return from_tensors
     return {
         "ctranslate2": "automatic_speech_recognition",
         "whisper": "automatic_speech_recognition",

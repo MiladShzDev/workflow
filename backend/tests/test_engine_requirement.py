@@ -44,6 +44,24 @@ class RequiredEngineTests(unittest.TestCase):
     def _resolve(self, path: Path, **metadata):
         return required_engine_id({"path": str(path), "model_metadata": metadata})
 
+    def test_task_is_read_from_safetensors_tensor_names(self):
+        import struct
+        for tensors, expected in (
+            (["model.embed_tokens.weight", "lm_head.weight"], "text_generation"),
+            (["down_blocks.0.conv.weight", "conv_in.weight"], "image_generation"),
+        ):
+            with self.subTest(expected=expected):
+                header = json.dumps({name: {"dtype": "F16", "shape": [1], "data_offsets": [0, 2]}
+                                     for name in tensors}).encode()
+                root = self._package("weights.safetensors")
+                (root / "weights.safetensors").write_bytes(
+                    struct.pack("<Q", len(header)) + header + b"xx")
+                resolution = resolve_required_engine({}, files_root=root)
+                self.assertEqual(resolution.evidence["task"], expected)
+        root = self._package("w.safetensors", config={"model_type": "qwen2"})
+        self.assertEqual(
+            resolve_required_engine({}, files_root=root).evidence["task"], "text_generation")
+
     def test_weights_are_identified_by_content_not_by_name(self):
         import struct
         for payload, expected in (

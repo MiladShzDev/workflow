@@ -1386,3 +1386,7 @@ The silent lookup no longer requires a pinned Hugging Face source. Backend (`onl
 ### 2026-12-11 — Content-based format detection (no UI change)
 
 When no name- or suffix-based marker matches, `engine_requirement._sniff_files` reads the first bytes of unrecognized local files (GGUF, safetensors header, TFLite, HDF5, zip/pickle PyTorch) so a model is identified by its content, not its file name. No model-specific data is hardcoded. Backend tests pass; Flutter validation pending.
+
+### 2026-12-11 — Task detection from weights and config (no UI change)
+
+When no task label exists, `engine_requirement` now infers the task from `config.json` `model_type` (language-model families) and from tensor names in the safetensors header (bounded 8 MB read-only: language model, diffusion, speech, embeddings). Explicit labels still win. Backend tests pass; Flutter validation pending.
