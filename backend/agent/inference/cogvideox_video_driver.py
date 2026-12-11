@@ -1,0 +1,250 @@
+"""CogVideoX / Diffusers Driver for the universal video execution contract.
+
+Only local, manifest-resolved CogVideoX T2V packages on Linux x86_64 CUDA
+are declared. Runtime installation and activation remain UMRMP-owned.
+"""
+from __future__ import annotations
+
+import os
+import re
+from collections.abc import Callable
+from pathlib import Path
+
+from agent.inference.diffusers_video_runtime_adapter import (
+    DiffusersVideoGenerationAdapter,
+    DiffusersVideoRuntimeError,
+)
+from agent.inference.managed_storage import ManagedInferenceStorage
+from agent.inference.runtime_inference_adapters import (
+    RuntimeInferenceError,
+    RuntimeInferenceFailureCode,
+    RuntimeInferenceHostTarget,
+)
+from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.runtime_registry import (
+    ManagedRuntimeRegistry,
+    ManagedRuntimeRegistryError,
+)
+from agent.inference.video_generation_execution_contract import (
+    VideoExecutionRequest,
+    VideoExecutionResult,
+    VideoGenerationDriverDescriptor,
+    VideoRuntimeIdentity,
+)
+
+COGVIDEOX_DRIVER_ID = "cogvideox-diffusers"
+COGVIDEOX_RUNTIME_ID = "diffusers"
+COGVIDEOX_ARCHITECTURE = "cogvideox_t2v"
+COGVIDEOX_MODE = "text_to_video"
+COGVIDEOX_HOST_TARGET = RuntimeInferenceHostTarget(
+    "linux", "x86_64", "generic", "cuda"
+)
+COGVIDEOX_PLATFORM_TARGET = PlatformTarget(
+    "linux", "x86_64", "cuda", "generic"
+)
+_REVISION = re.compile(r"[0-9a-f]{40}\\Z")
+
+
+def resolve_cogvideox_runtime_executable(
+    storage: ManagedInferenceStorage,
+    expected_runtime: VideoRuntimeIdentity,
+) -> Path:
+    """Resolve the exact active Diffusers Python entrypoint from managed state."""
+    if (
+        not isinstance(storage, ManagedInferenceStorage)
+        or not isinstance(expected_runtime, VideoRuntimeIdentity)
+        or expected_runtime.runtime_id != COGVIDEOX_RUNTIME_ID
+        or expected_runtime.target != COGVIDEOX_PLATFORM_TARGET
+    ):
+        raise RuntimeInferenceError(
+            RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE,
+            reason_code="COGVIDEOX_RUNTIME_IDENTITY_INVALID",
+        )
+    try:
+        records = ManagedRuntimeRegistry(storage.app_state_root).list()
+    except (ManagedRuntimeRegistryError, OSError, ValueError) as exc:
+        raise RuntimeInferenceError(
+            RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE,
+            reason_code="RUNTIME_REGISTRY_UNAVAILABLE",
+        ) from exc
+    record = next((
+        item for item in records
+        if item.runtime_id == COGVIDEOX_RUNTIME_ID
+        and item.active
+        and item.target == COGVIDEOX_PLATFORM_TARGET
+    ), None)
+    if record is None:
+        raise RuntimeInferenceError(
+            RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE,
+            reason_code="COGVIDEOX_RUNTIME_NOT_ACTIVE",
+        )
+    if (
+        record.version != expected_runtime.version
+        or record.target != expected_runtime.target
+        or record.candidate_fingerprint != expected_runtime.candidate_fingerprint
+        or record.package_sha256 != expected_runtime.package_sha256
+        or record.manifest_sequence != expected_runtime.manifest_sequence
+        or record.manifest_sha256 != expected_runtime.manifest_sha256
+    ):
+        raise RuntimeInferenceError(
+            RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE,
+            reason_code="COGVIDEOX_RUNTIME_IDENTITY_CHANGED",
+        )
+    relative = f"{record.package_directory}/{record.entrypoint}"
+    parts = relative.split("/")
+    if (
+        not relative
+        or relative.startswith("/")
+        or "\\\\" in relative
+        or any(part in {"", ".", ".."} for part in parts)
+    ):
+        raise RuntimeInferenceError(
+            RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE,
+            reason_code="COGVIDEOX_RUNTIME_PATH_INVALID",
+        )
+    candidate = storage.runtime_root.joinpath(*parts)
+    cursor = storage.runtime_root
+    for part in parts:
+        cursor = cursor / part
+        if cursor.is_symlink():
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE,
+                reason_code="COGVIDEOX_RUNTIME_PATH_INVALID",
+            )
+    try:
+        resolved = candidate.resolve(strict=True)
+        root = storage.runtime_root.resolve(strict=True)
+        if (
+            not resolved.is_relative_to(root)
+            or not resolved.is_file()
+            or not os.access(resolved, os.X_OK)
+        ):
+            raise OSError("runtime_entrypoint_invalid")
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise RuntimeInferenceError(
+            RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE,
+            reason_code="COGVIDEOX_RUNTIME_UNAVAILABLE",
+        ) from exc
+    return resolved
+
+
+class CogVideoXDiffusersVideoDriver:
+    """Application-owned, offline-only CogVideoX T2V Driver."""
+
+    runtime_id = COGVIDEOX_RUNTIME_ID
+    MAX_PROMPT_CHARS = DiffusersVideoGenerationAdapter.MAX_PROMPT_CHARS
+    MAX_TIMEOUT_SECONDS = DiffusersVideoGenerationAdapter.MAX_TIMEOUT_SECONDS
+
+    def __init__(
+        self,
+        *,
+        adapter: DiffusersVideoGenerationAdapter | None = None,
+        runtime_executable_resolver: Callable[[VideoRuntimeIdentity], Path] | None = None,
+    ) -> None:
+        self.descriptor = VideoGenerationDriverDescriptor(
+            driver_id=COGVIDEOX_DRIVER_ID,
+            runtime_id=COGVIDEOX_RUNTIME_ID,
+            architectures=(COGVIDEOX_ARCHITECTURE,),
+            tasks=("video_generation",),
+            modes=(COGVIDEOX_MODE,),
+            artifact_formats=("safetensors",),
+            artifact_roles=("primary_model",),
+            host_targets=(COGVIDEOX_HOST_TARGET,),
+            parameter_names=(
+                "num_frames", "num_inference_steps", "guidance_scale", "fps", "seed",
+            ),
+            required_runtime_capabilities=("video_generation",),
+            required_compute_capabilities=("video.backend.cuda",),
+        )
+        if runtime_executable_resolver is not None and not callable(
+            runtime_executable_resolver
+        ):
+            raise TypeError("cogvideox_runtime_executable_resolver_invalid")
+        self._adapter = adapter or DiffusersVideoGenerationAdapter()
+        self._runtime_executable_resolver = runtime_executable_resolver
+
+    def supports(self, request: VideoExecutionRequest) -> bool:
+        if not isinstance(request, VideoExecutionRequest):
+            return False
+        if (
+            request.runtime_id != COGVIDEOX_RUNTIME_ID
+            or request.model.architecture != COGVIDEOX_ARCHITECTURE
+            or request.model.task != "video_generation"
+            or request.model.artifact_format != "safetensors"
+            or not _REVISION.fullmatch(request.model.revision)
+            or request.mode != COGVIDEOX_MODE
+            or request.host_target != COGVIDEOX_HOST_TARGET
+            or request.runtime_identity is None
+            or request.runtime_identity.runtime_id != COGVIDEOX_RUNTIME_ID
+            or request.runtime_identity.target != COGVIDEOX_PLATFORM_TARGET
+            or self._runtime_executable_resolver is None
+            or len(request.artifacts) != 1
+            or request.artifacts[0].role != "primary_model"
+            or request.artifacts[0].package_root is None
+            or not request.artifacts[0].package_root.is_dir()
+            or set(request.parameters) - set(self.descriptor.parameter_names)
+        ):
+            return False
+        try:
+            DiffusersVideoGenerationAdapter._validate_options(
+                request.prompt, dict(request.parameters)
+            )
+        except (DiffusersVideoRuntimeError, TypeError, ValueError):
+            return False
+        return True
+
+    async def execute(self, request: VideoExecutionRequest) -> VideoExecutionResult:
+        if not self.supports(request):
+            raise RuntimeInferenceError(RuntimeInferenceFailureCode.TASK_UNSUPPORTED)
+        runtime_identity = request.runtime_identity
+        if runtime_identity is None or self._runtime_executable_resolver is None:
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE,
+                reason_code="COGVIDEOX_RUNTIME_IDENTITY_UNAVAILABLE",
+            )
+        executable = self._runtime_executable_resolver(runtime_identity)
+        if (
+            not isinstance(executable, Path)
+            or not executable.is_absolute()
+            or executable.is_symlink()
+            or not executable.is_file()
+            or not os.access(executable, os.X_OK)
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE,
+                reason_code="COGVIDEOX_RUNTIME_EXECUTABLE_UNAVAILABLE",
+            )
+        artifact = request.artifacts[0]
+        if artifact.package_root is None:
+            raise RuntimeInferenceError(RuntimeInferenceFailureCode.MODEL_UNAVAILABLE)
+        try:
+            generated = await self._adapter.generate_video(
+                executable=executable,
+                model_path=artifact.package_root,
+                prompt=request.prompt,
+                options=dict(request.parameters),
+                timeout_seconds=min(request.timeout_seconds, self.MAX_TIMEOUT_SECONDS),
+            )
+        except DiffusersVideoRuntimeError as exc:
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.EXECUTION_FAILED,
+                reason_code=exc.code,
+            ) from exc
+        return VideoExecutionResult(
+            runtime_id=request.runtime_id,
+            model=request.model,
+            media_type=generated["media_type"],
+            data=generated["bytes"],
+            width=generated["width"],
+            height=generated["height"],
+            frame_count=generated["frame_count"],
+            fps=generated["fps"],
+            driver_id=self.descriptor.driver_id,
+            host_target=request.host_target,
+            artifact_fingerprint=request.artifact_fingerprint,
+            diagnostics={
+                "inspection": generated["inspection"],
+                "duration_seconds": generated["duration_seconds"],
+            },
+            runtime_identity=runtime_identity,
+        )
