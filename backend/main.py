@@ -41,8 +41,10 @@ from api.answer_images import router as answer_images_router
 from api.chat_assets import router as chat_assets_router
 from api.computer_use_approvals import (
     approval_store,
-    router as computer_use_approvals_router,
     workspace_operation_store,
+)
+from api.computer_use_approvals import (
+    router as computer_use_approvals_router,
 )
 from api.computer_use_diagnostics import router as computer_use_diagnostics_router
 from api.computer_use_disclosures import router as computer_use_disclosures_router
@@ -72,7 +74,11 @@ from api.task import (
 )
 from api.video_generation import (
     _safe_runtime_executable,
+)
+from api.video_generation import (
     _storage as video_generation_storage,
+)
+from api.video_generation import (
     router as video_generation_router,
 )
 from api.workspace import router as workspace_router
