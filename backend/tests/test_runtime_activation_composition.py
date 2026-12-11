@@ -171,6 +171,7 @@ class RuntimeActivationCompositionTests(unittest.TestCase):
             controller = build_runtime_activation_controller(
                 candidate_provider=self.provider,
                 target=self.target,
+                video_driver_registry=self.video_driver_registry,
             )
         lookup.assert_not_called()
         self.assertIsInstance(controller._health_check.__self__, RuntimeProbeCallbacks)
