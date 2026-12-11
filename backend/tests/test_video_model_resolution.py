@@ -16,6 +16,7 @@ from agent.inference.video_generation_execution_contract import (
     VideoExecutionResult,
     VideoGenerationDriverDescriptor,
     VideoGenerationExecutionRegistry,
+    VideoModelArtifact,
     VideoModelIdentity,
 )
 from agent.inference.video_model_resolution import VideoModelPackageResolver
@@ -300,6 +301,32 @@ class VideoModelPackageResolutionTests(unittest.TestCase):
         self.assertEqual(
             result.reason_code, "MODEL_ARTIFACT_MANIFEST_INVALID"
         )
+
+    def test_execution_request_rejects_mixed_bound_and_unbound_artifacts(self) -> None:
+        resolved = self.resolver.resolve(
+            expected_model=self.model,
+            manifest=self._mapping(),
+            package_root=self.root,
+        )
+        artifact = resolved.execution_artifacts()[0]
+        unbound = VideoModelArtifact(
+            "secondary_model",
+            artifact.path,
+            artifact.size_bytes,
+            artifact.sha256,
+        )
+        with self.assertRaisesRegex(ValueError, "request_invalid"):
+            VideoExecutionRequest(
+                "mixed-roots",
+                "engine-a",
+                RuntimeInferenceHostTarget("linux", "x86_64", "generic", "cpu"),
+                self.model,
+                "text_to_video",
+                "A moving landscape",
+                {},
+                (artifact, unbound),
+                30,
+            )
 
     def test_artifact_drift_after_resolution_blocks_before_driver_dispatch(self) -> None:
         resolved = self.resolver.resolve(
