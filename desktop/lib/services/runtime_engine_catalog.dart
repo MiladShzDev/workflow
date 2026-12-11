@@ -209,11 +209,29 @@ class RuntimeEngineCatalog {
     // engine. Never turn a bare GGUF extension into an assumed LLM engine.
     if (model.containsKey('required_engine_id') &&
         required == null &&
-        rawFormat.trim().toLowerCase() == 'gguf' &&
-        (rawTask is! String || rawTask.trim().isEmpty) &&
-        (rawArchitecture == null || rawArchitecture.toString().trim().isEmpty) &&
-        modelNames.every((name) => name.trim().isEmpty)) {
-      return null;
+        rawFormat.trim().toLowerCase() == 'gguf') {
+      final architectureValues = rawArchitecture is List
+          ? rawArchitecture.whereType<String>()
+          : rawArchitecture is String
+              ? <String>[rawArchitecture]
+              : const <String>[];
+      const knownGgufFamilies = <String>[
+        'llama', 'mistral', 'mixtral', 'qwen', 'gemma', 'phi', 'falcon',
+        'gpt', 'mamba', 'deepseek', 'command', 'starcoder', 'bert',
+        'nomic', 'glm', 'granite', 'olmo', 'wan', 'flux', 'sdxl',
+        'stable diffusion', 'ltx',
+      ];
+      final hasKnownArchitecture = architectureValues.any((value) =>
+          knownGgufFamilies.any(value.toLowerCase().contains));
+      final hasKnownModelName = modelNames.any((name) =>
+          knownGgufFamilies.any(name.toLowerCase().contains));
+      final hasExplicitTask =
+          rawTask is String && rawTask.trim().isNotEmpty;
+      if (!hasExplicitTask &&
+          !hasKnownArchitecture &&
+          !hasKnownModelName) {
+        return null;
+      }
     }
 
     return runtimeIdForModel(
