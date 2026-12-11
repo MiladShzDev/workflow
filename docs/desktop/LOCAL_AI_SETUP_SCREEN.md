@@ -1382,3 +1382,7 @@ The silent lookup no longer requires a pinned Hugging Face source. Backend (`onl
 ### 2026-12-11 — Last-resort format detection (no UI change)
 
 `engine_requirement._fallback_format` runs only when no primary marker matched: unusual weight suffixes (`.ckpt`, `.bin` beside `config.json`, `.h5`, `.keras`, `.task`, `.litertlm`), then Hub tags, then `library_name`. Local evidence and declared formats keep precedence. Backend tests pass; Flutter validation pending.
+
+### 2026-12-11 — Content-based format detection (no UI change)
+
+When no name- or suffix-based marker matches, `engine_requirement._sniff_files` reads the first bytes of unrecognized local files (GGUF, safetensors header, TFLite, HDF5, zip/pickle PyTorch) so a model is identified by its content, not its file name. No model-specific data is hardcoded. Backend tests pass; Flutter validation pending.

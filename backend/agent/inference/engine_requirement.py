@@ -275,6 +275,51 @@ _EXTRA_SUFFIX_FORMATS = {
 }
 
 
+_SNIFF_MAX_FILES = 64
+
+
+def _sniff_format(path: Path) -> str | None:
+    """Identify a weight file by its first bytes, whatever its name or suffix."""
+    try:
+        with path.open("rb") as handle:
+            head = handle.read(16)
+    except OSError:
+        return None
+    if head[:4] == b"GGUF":
+        return "gguf"
+    if head[4:8] == b"TFL3":
+        return "tflite"
+    if head[:4] == b"\x89HDF":
+        return "saved_model"
+    if head[:4] == b"PK\x03\x04" or head[:1] == b"\x80":
+        return "pytorch"
+    if len(head) >= 9 and head[8:9] == b"{":
+        header_size = int.from_bytes(head[:8], "little")
+        if 2 <= header_size <= 100 * 1024 * 1024:
+            return "safetensors"
+    return None
+
+
+def _sniff_files(files: list[Path]) -> str | None:
+    known = {".json", ".txt", ".md", ".py", ".yaml", ".yml", ".model", ".jinja", ".lock"}
+    checked = 0
+    for item in files:
+        if item.suffix.lower() in known or not item.is_absolute():
+            continue
+        try:
+            if not item.is_file() or item.stat().st_size < 64:
+                continue
+        except OSError:
+            continue
+        found = _sniff_format(item)
+        if found:
+            return found
+        checked += 1
+        if checked >= _SNIFF_MAX_FILES:
+            break
+    return None
+
+
 def _fallback_format(files: list[Path], library: str, tags: set[str]) -> str | None:
     """Last-resort format guess, used only when no primary marker was found.
 
@@ -282,6 +327,9 @@ def _fallback_format(files: list[Path], library: str, tags: set[str]) -> str | N
     unrecognized weights, then Hub tags and library name.
     """
     names = {item.name.lower() for item in files}
+    sniffed = _sniff_files(files)
+    if sniffed:
+        return sniffed
     for item in files:
         found = _EXTRA_SUFFIX_FORMATS.get(item.suffix.lower())
         if found == "pytorch" and item.suffix.lower() == ".bin" and "config.json" not in names:

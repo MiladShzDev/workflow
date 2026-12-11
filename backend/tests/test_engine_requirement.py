@@ -44,6 +44,19 @@ class RequiredEngineTests(unittest.TestCase):
     def _resolve(self, path: Path, **metadata):
         return required_engine_id({"path": str(path), "model_metadata": metadata})
 
+    def test_weights_are_identified_by_content_not_by_name(self):
+        import struct
+        for payload, expected in (
+            (b"GGUF" + b"\x03\x00\x00\x00" + b"x" * 80, "gguf"),
+            (struct.pack("<Q", 20) + b"{" + b" " * 19 + b"}" + b"x" * 64, "safetensors"),
+            (b"PK\x03\x04" + b"x" * 80, "pytorch"),
+        ):
+            with self.subTest(expected=expected):
+                root = self._package("blob-without-extension")
+                (root / "blob-without-extension").write_bytes(payload)
+                resolution = resolve_required_engine({}, files_root=root)
+                self.assertEqual(resolution.evidence["format"], expected)
+
     def test_unusual_weight_suffix_or_hub_tags_still_select_a_format(self):
         for files, library, tags, expected in (
             (["model.ckpt"], "", [], "pytorch"),
