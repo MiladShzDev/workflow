@@ -1,3 +1,9 @@
+## 2026-12-11 — UVG Batch B Backend composition source implementation (LOCAL VALIDATION PENDING)
+
+UVG-03 now has an explicit Backend composition owner: `backend/main.py` creates one `VideoGenerationExecutionComposition`, exposes its sole `VideoGenerationExecutionRegistry` on application state, and provides a trusted pre-startup `register_video_generation_driver()` hook. FastAPI lifespan seals the registration boundary; late registration is rejected. Added composition unit tests for stable registry ownership, registration/duplicate rejection and sealing. No production Driver is registered because UVG-04/05 qualification is not complete; Wan/CogVideoX/ComfyUI routes remain unchanged. Source commits: `66e3addc0855a363bb3dcf80bc019fb77498f369`, `239fe32ab1d03acc7e16b8074513abfb00f93998`, `9b901a56b3aacb0720951a34c1c4c6bd425f1311`. Focused local Backend validation and root diff-check are pending; Batch B remains PARTIAL.
+
+---
+
 ## 2026-12-11 — UVG Batch B Driver architecture (CORE REGISTRY VALIDATED; COMPOSITION OPEN)
 
 UVG-03 now has an immutable application-owned Driver descriptor and deterministic resolution in the existing `VideoGenerationExecutionRegistry`. The registry supports multiple distinct Drivers per exact Runtime ID, rejects duplicate Driver IDs and ambiguous matches, and validates exact Driver/model/Runtime/host/artifact provenance on results. Focused regression fixtures cover descriptor matching, duplicate/ambiguous registration and provenance drift. No production Driver is composed, no Wan/CogVideoX/API/Provider/Chat route is migrated, and no additional model family is enabled. Core registry validation passed at local HEAD 2cf1121af137112ac90bffe63bab61897b9a936d; explicit application-composition hookup remains missing. Exact evidence is in `docs/history/VALIDATION_LOG.md`. The Driver architecture is ADR-144; ADR-145 remains the existing resource-aware video scheduler decision.
