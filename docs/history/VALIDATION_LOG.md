@@ -6563,3 +6563,17 @@ Developer-reported macOS validation against Batch A source:
 - From repository root, `python -m json.tool docs/protocols/schemas/video-model-package-manifest.v1.schema.json > /dev/null`: completed without diagnostics.
 - Initial `git diff --check 52c60f00d5c4cc45961756474c0b9a3730687f7a..HEAD` reported trailing whitespace in five Batch A documentation files (ADR-145, universal runtime contract, roadmap, source reconciliation and UVG-01 plan). These whitespace-only defects are corrected in the follow-up commit. The diff-check must be rerun after pulling that commit; no clean diff-check PASS is claimed yet.
 - Scope: focused source-contract tests only. No real model inference, production route migration or new model-family support is validated by this evidence.
+
+## 2026-12-11 — VG-02.A / UVG Batch B Driver Architecture focused local validation PASS
+
+- Validated developer-local macOS checkout at exact source HEAD: `2cf1121af137112ac90bffe63bab61897b9a936d` (the developer reported `git pull --ff-only origin main` as “Already up to date”).
+- From `backend/`, command:
+  `python -m unittest tests.test_video_generation_execution_contract tests.test_video_cross_model_acceptance tests.test_video_runtime_observability`
+  Result: **Ran 24 tests, OK**.
+- From `backend/`, targeted Ruff over `video_generation_execution_contract.py`, `runtime_inference_adapters.py`, `video_runtime_observability.py` and the three corresponding test modules: **All checks passed!**
+- Targeted `python -m compileall -q` over the same six source/test files completed without diagnostics.
+- From the repository checkout, `git diff --check 43956e4888e8cc1ac91fc9e28033635933755d43..HEAD` completed without diagnostics.
+- The previous `emit_video_runtime_event(..., driver_id=...)` TypeError is covered by the focused observability and registry lifecycle suite and did not recur.
+- Result: **PASS for the focused Batch B Backend contract/registry/observability validation gate**.
+- Boundary: this evidence does not validate production Driver composition, production route migration, real model inference, new model-family support, or full UVG/ADR-145 architecture acceptance. Those remain later UVG gates.
+
