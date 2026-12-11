@@ -3,7 +3,7 @@
 **Parent contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`
 **Architecture decision:** ADR-144 — Universal Video Model-Family Driver Architecture
 **Parent architecture:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
-**Status:** Batch A source-contract, Batch B / UVG-03 focused Backend composition validation, and Batch C / UVG-04 + UVG-05 focused Backend validation are accepted locally. Production Runtime/Driver qualification and route migration remain open.
+**Status:** Batch A source-contract, Batch B / UVG-03 focused Backend composition validation, and Batch C / UVG-04 + UVG-05 focused Backend validation are accepted locally. Batch D / UVG-06 Wan Driver/API migration source is committed on `main` (`b671df8`, hardened by `7668146` and `9b44814`); developer-local validation is pending and Batch D remains OPEN. Production Runtime/Driver qualification, real inference and full Provider/API/Chat migration remain open.
 **Execution strategy:** bounded architectural batches; preserve existing video generation behavior until each replacement passes local validation.
 
 ## Batch A delivery status
@@ -136,6 +136,8 @@ UVG-06 and UVG-07 may proceed as separate family Driver batches after UVG-05, bu
 
 ### UVG-06 — Wan / stable-diffusion.cpp Driver migration
 
+**Implementation status (Batch D / UVG-06):** Source implementation committed on `main` at `b671df81326c05bd780e3245d22e4c9a3fb814b5`; exact Runtime-identity dispatch hardening and generic Provider-store cleanup committed at `9b448145d72d5425e2257632274cae95da8cf3b3`. Developer-local validation is **PENDING**; Batch D remains OPEN. Added `backend/agent/inference/wan_video_driver.py` with an application-owned `WanStableDiffusionCppVideoDriver`, exact Wan GGUF package identity, required primary/VAE/UMT5 roles, package/source revision and digest checks, model capability bounds, and a macOS arm64 CPU-only descriptor. UMT5/VAE component provenance is written only after the existing downloader reports digest verification; provenance updates are atomic and serialized. The exact dependency planner distinguishes installed source revisions and digests. The driver uses the existing stable-diffusion.cpp adapter and resource scheduler, and returns typed result provenance including the exact Runtime identity. The generic `VideoExecutionRequest` carries a typed Runtime identity rather than an executable path; immediately before dispatch the application-owned resolver rechecks the exact active signed Runtime record and resolves its entrypoint. `backend/main.py` registers this Driver in the sole execution composition; the generation API now resolves the exact package and Runtime and dispatches once through the same registry. The Provider store no longer owns a Wan regex or family-specific component discovery; the legacy Wan registration endpoint delegates model-ID validation to the Wan Driver pending UVG-09's full Provider/API/Chat generalization. The generic capabilities endpoint does not claim the CPU route is qualified. This source migration supports only the prompt-only `text_to_video` mode; image-to-video is not enabled. The current UMRMP inventory still contains no accepted video Runtime identity, so the route remains fail-closed, `actual_device_selection` remains `unverified`, and no production Driver, accelerator or real model inference is qualified.
+
 **Goal:** migrate the existing Wan route behind the universal contract without regression.
 
 **Work:**
@@ -148,8 +150,8 @@ UVG-06 and UVG-07 may proceed as separate family Driver batches after UVG-05, bu
 **Deliverables:** Wan Driver, production composition/API migration and Wan regression suite.
 
 **Acceptance:**
-- Existing Wan T2V/TI2V modes are advertised only where exact evidence supports them.
-- Existing successful Wan route remains behaviorally compatible.
+- The migrated API declares only prompt-only `text_to_video`; image-to-video remains blocked until its source-frame artifact contract and regression evidence exist.
+- The existing Wan T2V route remains behaviorally compatible only after exact package/sidecar and Runtime readiness; local regression validation is still pending.
 - Wrong sidecar, model revision, Runtime or host is rejected before process launch.
 - Cancellation and cleanup tests pass; real Wan model-backed output acceptance remains a separate mandatory gate.
 
@@ -323,7 +325,7 @@ GitHub Actions is informational only; local developer-machine evidence is the ac
 - The repository already has ADR-124 and a typed model-agnostic one-shot execution primitive in `backend/agent/inference/video_generation_execution_contract.py`.
 - VG-02.A defines that primitive but explicitly did not migrate the production Wan API path.
 - VG-02.E fixture acceptance covers distinct Wan and CogVideoX identities; it is not real model inference.
-- The current Provider module still contains a Wan 2.2 TI2V regex gate and Wan-specific VAE/UMT5 component patterns.
+- The Provider store now persists opaque model identities without family regexes. The legacy Wan registration endpoint delegates the current Wan model-ID check to the Wan Driver; UVG-09 still owns full family-neutral Provider/API/Chat selection.
 - The documented Wan path and CogVideoX path have different host/runtime and Chat integration status.
 - The documented ComfyUI adapter is T2I-only; no ComfyUI video support is claimed.
 - Therefore this work package extends/migrates existing architecture and must not be described as a greenfield universal runtime or as already implemented.

@@ -1,3 +1,13 @@
+## 2026-12-11 — ADR-144 Batch D / UVG-06 Wan Driver migration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `WanStableDiffusionCppVideoDriver` and registered it in the existing application-owned `VideoGenerationExecutionComposition`; the generation API now dispatches through the sole execution registry rather than invoking the adapter directly.
+- Bound Wan primary GGUF, exact-revision VAE and pinned UMT5 sidecars to package/source manifests and downloader-written component provenance. Dependency planning checks exact repository, revision, source path, filename, size and SHA-256.
+- Preserved the existing stable-diffusion.cpp adapter, serial resource/thermal scheduler, progress/cancellation path, FFmpeg conversion, output inspection and transient asset lifecycle.
+- Moved model-family validation into the Wan Driver; Provider persistence now stores opaque model identities and uses generic Provider IDs. The legacy Wan registration endpoint delegates its validation to the Wan Driver pending UVG-09 generalization.
+- Added typed Runtime identity to the execution contract and result. The request contains no native executable path; the application-owned Driver revalidates the exact active signed Runtime record and resolves the executable immediately before dispatch.
+- The generic capabilities response does not claim CPU route qualification. Only prompt-only `text_to_video` is declared; image-to-video and accelerator backends remain unsupported.
+- Source commits: `b671df81326c05bd780e3245d22e4c9a3fb814b5`, `76681461217bf220dc0707c67167bcc5013e1e91` and `9b448145d72d5425e2257632274cae95da8cf3b3`. Developer-local validation is pending. The current UMRMP inventory has no accepted video Runtime identity; no production Driver/Runtime, accelerator or real model inference is qualified.
+
 ## 2026-12-11 — UVG Batch C / ADR-144 Runtime, host and compute resolution (FOCUSED BACKEND VALIDATION PASS; PRODUCTION QUALIFICATION OPEN)
 
 - Developer-reported macOS validation passed on exact source HEAD `2965b8e903ebe1063150cc4f74b31d6ae1ebb8e0`.

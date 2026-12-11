@@ -1,7 +1,7 @@
 # ADR-144 — Universal Video Model-Family Driver Architecture
 
 **Date:** 2026-12-11
-**Status:** Accepted target architecture. Batch A, Batch B / UVG-03 and Batch C / UVG-04 + UVG-05 focused Backend source validation are accepted locally. Production video Runtime/Driver qualification, route migration and full architecture acceptance remain open.
+**Status:** Accepted target architecture. Batch A, Batch B / UVG-03 and Batch C / UVG-04 + UVG-05 focused Backend source validation are accepted locally. Batch D / UVG-06 Wan Driver/API migration source is committed on `main` (`b671df8` implementation; `7668146` exact Runtime identity hardening; `9b44814` family-neutral Provider persistence); developer-local validation is pending. Production video Runtime/Driver qualification, real inference, route acceptance and full architecture acceptance remain open.
 **Parent:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
 **Related:** ADR-145 — Video Generation Resource-Aware Scheduling
 **Normative contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`
@@ -19,7 +19,7 @@ Runtime discovery, trust, consent, provisioning, installation, activation, rollb
 
 ADR-124 establishes model-agnostic local video generation and exact model/revision/artifact/mode/Runtime/host resolution. The existing VG-02.A implementation added a typed one-shot execution primitive, and VG-02.E added a cross-model fixture matrix. Neither migrates the production Wan route or completes real CogVideoX/ComfyUI video integration.
 
-The current Provider source still uses a Wan 2.2 TI2V model-name regex and Wan-specific VAE/UMT5 filename patterns. The documented Wan path is the existing stable-diffusion.cpp route; CogVideoX is a separate Diffusers path with distinct host/package constraints and incomplete production Chat asset integration; the ComfyUI adapter is T2I-only.
+The Provider store now persists opaque model identities without a family regex; Wan identification and artifact/source constraints live in the Wan Driver. The legacy Wan registration endpoint delegates to that Driver validator until UVG-09 generalizes Provider/API/Chat selection. The documented Wan path is the existing stable-diffusion.cpp route; CogVideoX is a separate Diffusers path with distinct host/package constraints and incomplete production Chat asset integration; the ComfyUI adapter is T2I-only.
 
 ## Rationale
 
@@ -40,7 +40,7 @@ Separating model download, package verification, capability resolution, Driver a
 
 ## Backend composition
 
-`backend/main.py` owns one `VideoGenerationExecutionComposition` and exposes its single `VideoGenerationExecutionRegistry` through application state. Trusted Backend startup code may call `register_video_generation_driver()` before lifespan startup. Lifespan seals registration before serving requests; late registration fails closed. The composition layer never imports code or descriptors from model packages. No production Driver is registered yet because no family Driver has passed the later UVG-04/05 qualification gates; an empty registry therefore correctly fails closed. This completes the previously missing application-composition source hookup, but does not itself qualify or enable Wan, CogVideoX or ComfyUI video.
+`backend/main.py` owns one `VideoGenerationExecutionComposition` and exposes its single `VideoGenerationExecutionRegistry` through application state. Trusted Backend startup code may call `register_video_generation_driver()` before lifespan startup. Lifespan seals registration before serving requests; late registration fails closed. The composition layer never imports code or descriptors from model packages. `main.py` now registers the application-owned Wan Driver in the sole registry before lifespan sealing. Registration is not qualification: each request still requires exact package/sidecar readiness, an exact active signed Runtime identity and the Driver's macOS arm64 CPU declaration. The current UMRMP inventory has no accepted video Runtime identity, so the migrated route remains fail-closed and no production Wan execution is qualified. CogVideoX and ComfyUI video remain unregistered.
 
 ## Security and reliability constraints
 
@@ -50,4 +50,4 @@ Downloaded model metadata and workflow files remain untrusted. Only application-
 
 Implementation is tracked in UVG-01 through UVG-13. Existing production routes remain active until their individual migrations pass local direct/regression/API/Desktop validation and exact model-backed acceptance. Contract fixtures do not count as real inference evidence. The final supported matrix is published per model revision × mode × Driver/Runtime build × host target.
 
-Batch A adds the canonical package/capability schema and source inventory. Batch B adds the family-neutral Driver descriptor, deterministic single-registry resolution, duplicate/ambiguity rejection and exact result provenance. Batch C adds exact manifest-to-inventory identity binding, typed required/optional component readiness, package-root artifact verification and dispatch-time drift revalidation for canonical package-bound requests. These batches do not enable a new family or migrate a production route. Batch C local validation is pending; overall architecture acceptance remains open until all required batches and exact model-backed gates pass.
+Batch A adds the canonical package/capability schema and source inventory. Batch B adds the family-neutral Driver descriptor, deterministic single-registry resolution, duplicate/ambiguity rejection and exact result provenance. Batch C adds exact manifest-to-inventory identity binding, typed required/optional component readiness, package-root artifact verification and dispatch-time drift revalidation; its focused Backend validation is accepted. Batch D adds the Wan Driver, exact sidecar provenance, Runtime-identity-bound executable resolution and API dispatch through the same registry. Batch D source is committed but developer-local validation is pending; no production Runtime or model-backed inference is qualified. Overall architecture acceptance remains open until all required batches and exact model-backed gates pass.

@@ -1,7 +1,7 @@
 # Universal Video Generation Runtime Contract
 
 **Contract ID:** UVG-01
-**Status:** Proposed; Batch A source-contract, Batch B / UVG-03 Backend composition, and Batch C / UVG-04 + UVG-05 focused Backend validation are accepted locally. Production Runtime/Driver qualification and route migration remain open.
+**Status:** Proposed; Batch A source-contract, Batch B / UVG-03 Backend composition, and Batch C / UVG-04 + UVG-05 focused Backend validation are accepted locally. Batch D / UVG-06 Wan Driver/API source migration is committed (`b671df8`, hardened by `7668146` and `9b44814`) and awaits developer-local validation. No production Runtime/Driver or real inference is qualified; UVG-09 Provider/API/Chat generalization remains open.
 **Architecture decision:** ADR-144 — Universal Video Model-Family Driver Architecture
 **Parent capability:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
 **Normative implementation foundation:** `docs/protocols/VIDEO_GENERATION_EXECUTION_CONTRACT.md`
@@ -81,13 +81,25 @@ The Driver descriptor declares its Runtime capability requirements; its architec
 
 This resolver is composed only when the existing release-owned UMRMP activation composition is configured; it does not fetch manifests, provision replay state, install or activate a Runtime. It does not create a second registry, installer, trust root or consent flow. Readiness is a snapshot, not an execution lease; a production dispatch path must re-resolve under its lifecycle ownership before execution. The current UMRMP audit has no accepted video Runtime identity, so this source implementation does not qualify or enable a production video Runtime.
 
+#### 3.4.2 Wan / stable-diffusion.cpp Driver migration (Batch D / UVG-06)
+
+`backend/agent/inference/wan_video_driver.py` implements the application-owned `WanStableDiffusionCppVideoDriver`. Its descriptor is restricted to the exact Wan 2.2 TI2V GGUF model identity, the existing stable-diffusion.cpp Runtime ID, the macOS arm64 CPU host target and prompt-only `text_to_video` mode. It does not declare Metal, ANE, CUDA or image-to-video support. Family identification, model revision checks and the exact GGUF artifact constraints live in the Wan Driver validator, not the generic Provider store.
+
+The resolver binds the primary GGUF artifact to the trusted inventory entry and the exact `.myagent-package.json` / `.myagent-package-complete.json` repository, revision, file size and digest records. The VAE must be either in that exact model package or have an independently verified component-provenance record from the same Wan repository revision. The UMT5 text encoder must have one exact source-provenance record from the pinned UMT5 repository revision. The existing downloader's digest-verified completion callback writes the provenance index atomically under a serialized update; dependency planning checks the exact repository/revision/source path/filename/size/SHA-256 rather than filename presence. The canonical `VideoModelPackageResolver` then emits package-root-bound artifacts, and the execution registry revalidates their paths and digests immediately before Driver selection.
+
+The generic `VideoExecutionRequest` carries a typed immutable `VideoRuntimeIdentity` (Runtime ID/version, target, signed candidate/package/manifest fingerprints and sequence), not an executable path. The registered Driver receives an application-owned resolver callback; immediately before launch it re-reads the Managed Runtime registry, compares every identity field to the readiness result, validates the entrypoint containment/symlink/executable state, and resolves the exact executable. The `VideoExecutionResult` must return the same Runtime identity, and the registry rejects result-identity drift. The existing stable-diffusion.cpp adapter, serial resource/thermal scheduler, progress callback, cancellation cleanup, FFmpeg conversion, output inspection and transient asset lifecycle remain the execution implementation.
+
+`backend/main.py` registers the Wan Driver in the existing single `VideoGenerationExecutionComposition` before lifecycle sealing. The generation API resolves package and Runtime readiness and dispatches through that registry; it does not call the Wan adapter directly. The Provider store is family-neutral; the legacy Wan registration endpoint delegates its model-ID check to the Wan Driver validator while UVG-09 completes general Provider/API/Chat selection.
+
+**Current qualification boundary:** source implementation is committed, but developer-local validation is pending. The UMRMP inventory still contains no accepted video Runtime identity, so the route remains fail-closed. The generic capability response does not claim CPU route qualification; actual device selection remains `unverified`. This is not evidence of production Driver qualification, accelerator support, or real model inference.
+
 ### 3.5 Component/Dependency Readiness
 
 Verifies all required artifacts by role, canonical path boundary, size and digest, plus required Runtime and package dependencies. Optional components are represented explicitly. A model is not ready until every required dependency is present and verified.
 
 ### 3.6 Unified API, Provider and Chat
 
-The API exposes the same typed model selection, capability, readiness, request, progress, cancellation and result semantics regardless of family. Provider records reference canonical model identity rather than a family regex. Chat renders only capability-supported controls and submits the exact selected model/runtime binding. Existing conversation ownership and transient asset lifecycle remain authoritative.
+The API exposes the same typed model selection, capability, readiness, request, progress, cancellation and result semantics regardless of family. Provider records store opaque model identities without family regexes; any legacy family-specific registration surface must delegate to the corresponding application-owned Driver validator, never a common Provider allowlist. Chat renders only capability-supported controls and submits the exact selected model/runtime binding. Existing conversation ownership and transient asset lifecycle remain authoritative.
 
 ## 4. Required state model
 
