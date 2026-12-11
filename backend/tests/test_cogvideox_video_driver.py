@@ -138,6 +138,22 @@ class CogVideoXDriverTests(unittest.IsolatedAsyncioTestCase):
             timeout_seconds=120,
         )
 
+    async def test_rejects_non_safetensors_primary_artifact(self):
+        unsupported_weight = self.root / "diffusion_pytorch_model.bin"
+        unsupported_weight.write_bytes(b"not-safetensors")
+        artifact = VideoModelArtifact(
+            role="primary_model",
+            path=unsupported_weight,
+            size_bytes=unsupported_weight.stat().st_size,
+            sha256=hashlib.sha256(unsupported_weight.read_bytes()).hexdigest(),
+            package_root=self.root,
+        )
+        request = self.request(artifacts=(artifact,))
+        self.assertFalse(self.driver.supports(request))
+        with self.assertRaises(RuntimeInferenceError):
+            await self.driver.execute(request)
+        self.adapter.generate_video.assert_not_awaited()
+
     async def test_missing_package_root_fails_before_adapter(self):
         artifact = VideoModelArtifact(
             role="primary_model",
