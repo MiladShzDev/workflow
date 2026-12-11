@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import re
 from collections.abc import Mapping
 from pathlib import Path, PurePosixPath
@@ -192,7 +193,11 @@ def resolve_cogvideox_video_model(
 
     source_files = _file_records(source_manifest.get("files"), completed=False)
     completed_files = _file_records(completion.get("files"), completed=True)
-    if set(source_files) != set(completed_files) or primary_relative.as_posix() not in completed_files:
+    if (
+        set(source_files) != set(completed_files)
+        or primary_relative.as_posix() not in completed_files
+        or "model_index.json" not in completed_files
+    ):
         raise CogVideoXModelPackageError("COGVIDEOX_MODEL_PACKAGE_FILE_LIST_MISMATCH")
     safetensors = [
         name for name in completed_files
@@ -200,6 +205,31 @@ def resolve_cogvideox_video_model(
     ]
     if safetensors != [primary_relative.as_posix()]:
         raise CogVideoXModelPackageError("COGVIDEOX_PRIMARY_ARTIFACT_AMBIGUOUS")
+
+    # Reject unlisted files and symlinked directories; every byte visible to
+    # Diffusers must belong to the completed, digest-verified download set.
+    discovered: set[str] = set()
+    for current, directories, filenames in os.walk(package, topdown=True, followlinks=False):
+        current_path = Path(current)
+        for directory in tuple(directories):
+            child = current_path / directory
+            if child.is_symlink():
+                raise CogVideoXModelPackageError(
+                    "COGVIDEOX_MODEL_PACKAGE_SYMLINK_REJECTED"
+                )
+        for filename in filenames:
+            candidate = current_path / filename
+            if candidate.is_symlink():
+                raise CogVideoXModelPackageError(
+                    "COGVIDEOX_MODEL_PACKAGE_SYMLINK_REJECTED"
+                )
+            relative = candidate.relative_to(package).as_posix()
+            if relative not in _MARKERS:
+                discovered.add(relative)
+    if discovered != set(completed_files):
+        raise CogVideoXModelPackageError(
+            "COGVIDEOX_MODEL_PACKAGE_FILE_SET_MISMATCH"
+        )
 
     canonical_files = []
     total_bytes = 0
