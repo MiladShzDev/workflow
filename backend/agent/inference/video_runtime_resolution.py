@@ -12,7 +12,6 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path, PurePosixPath
-from types import MappingProxyType
 from typing import Protocol
 
 from agent.inference.runtime_activation_controller import ResolvedRuntimeActivation
@@ -292,6 +291,7 @@ class VideoRuntimeCompatibilityResolver:
             )
         if (
             not isinstance(closure, ResolvedRuntimeActivation)
+            or not isinstance(closure.records, tuple)
             or not closure.records
             or closure.records[-1].identity != active.identity
             or closure.records[-1] != active
@@ -327,11 +327,15 @@ class VideoRuntimeCompatibilityResolver:
                         driver, host_target, required, "VIDEO_RUNTIME_PROBE_FAILED",
                         runtime=self._identity(active),
                     )
-                package_required = tuple(
-                    closure.required_capabilities.get(record.runtime_id, ())
-                )
-                if any(not isinstance(item, str) or not _CAPABILITY.fullmatch(item)
-                       for item in package_required):
+                package_required = closure.required_capabilities.get(record.runtime_id, ())
+                if (
+                    not isinstance(package_required, tuple)
+                    or any(
+                        not isinstance(item, str) or not _CAPABILITY.fullmatch(item)
+                        for item in package_required
+                    )
+                    or len(set(package_required)) != len(package_required)
+                ):
                     return self._blocked(
                         driver, host_target, required, "VIDEO_RUNTIME_CATALOG_UNAVAILABLE",
                         runtime=self._identity(active),
