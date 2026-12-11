@@ -327,15 +327,16 @@ class VideoGenerationExecutionRegistry:
             "runtime_id": request.runtime_id,
             "model_id": request.model.model_id,
         }
+        from agent.inference.video_model_package import (
+            VideoModelPackageError,
+            revalidate_video_model_artifacts,
+        )
+
         try:
             # Package-resolved artifacts carry their approved root. Re-hash those
             # exact files immediately before Driver selection/dispatch to detect
             # readiness-to-dispatch drift. Legacy callers without a package root
             # retain their existing contract until migrated to UVG resolution.
-            from agent.inference.video_model_package import (
-                revalidate_video_model_artifacts,
-            )
-
             revalidate_video_model_artifacts(request.artifacts)
             descriptor, driver = self._resolve_binding(request)
         except RuntimeInferenceError as exc:
@@ -345,11 +346,7 @@ class VideoGenerationExecutionRegistry:
                 duration_ms=(time.monotonic() - started) * 1000,
             )
             raise
-        except Exception as exc:
-            from agent.inference.video_model_package import VideoModelPackageError
-
-            if not isinstance(exc, VideoModelPackageError):
-                raise
+        except VideoModelPackageError as exc:
             emit_video_runtime_event(
                 self._observer, **context, event_name="driver_failed",
                 outcome="failed",
