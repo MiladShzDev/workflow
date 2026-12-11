@@ -190,7 +190,7 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
         self.assertTrue(result.ready)
         self.assertEqual(result.runtime.runtime_id, "video-engine")
         self.assertEqual(result.runtime.version, "2.4.1")
-        self.assertEqual(result.runtime.build_fingerprint, "d" * 64)
+        self.assertEqual(result.runtime.candidate_fingerprint, "d" * 64)
         self.assertEqual(result.runtime_capabilities, ("runtime.video", "video.backend.cpu"))
         self.assertEqual(result.actual_device_selection, "unverified")
         self.assertEqual(self.closure.calls, [("video-engine", "2.4.1")])
@@ -313,7 +313,7 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
     def test_readiness_projection_keeps_device_selection_unverified(self):
         result = self._resolve()
         payload = result.to_dict()
-        self.assertEqual(payload["runtime"]["build_fingerprint"], "d" * 64)
+        self.assertEqual(payload["runtime"]["candidate_fingerprint"], "d" * 64)
         self.assertEqual(payload["compute_backend"], "cpu")
         self.assertEqual(payload["host_compute_backend"], "cpu")
         self.assertEqual(
