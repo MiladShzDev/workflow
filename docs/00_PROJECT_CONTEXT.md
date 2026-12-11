@@ -1,3 +1,9 @@
+## 2026-12-11 — ADR-144 Batch D / UVG-06 focused Backend validation PASS
+
+Developer-local validation accepted the focused Wan Driver/API migration source slice on source revision `be6bffea8352a93cf55c7de9b16ccd47875a2bf3`: **115/115 focused unittests passed** (2.618s), scoped Ruff is clean after the final exact Ruff import-spacing correction, `python -m compileall -q .`, `git diff --check` and `git show --check` completed without diagnostics. The final Ruff-only commit is `66ddf0521f36e99121b8e9cc8ff1f986546c4ce0`. Batch D / UVG-06 focused Backend source validation is closed. This does not qualify a production Runtime/Driver, actual device/accelerator, real inference or UVG-09 full Provider/API/Chat generalization. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-11 — ADR-144 Batch D / UVG-06 validation correction checkpoint (RERUN PENDING)
 
 The first developer-local focused regression run for the Wan Driver/API migration reported **115 tests, 4 failures and 19 errors**. The failures exposed an undefined UMT5 filename matcher, a missing typed Runtime identity import, absent strict API request payload models and a missing Runtime constant compatibility alias. Source corrections were committed directly to main as aa96cf355aac4baa1ef38c901f949e4417cfd092, cf0faf1d47fd0673519633a3c109389cf130006e and ec3e9269633486a0a379fb93e5a2f6bee4256929. The same local suite must be rerun before Batch D validation can be accepted. No production Runtime/Driver or real inference is qualified. Evidence and commands: docs/history/VALIDATION_LOG.md.
