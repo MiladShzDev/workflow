@@ -1,3 +1,10 @@
+## 2026-12-11 — ADR-144 Batch E CogVideoX artifact-format guard (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- CogVideoX Driver rejects a primary artifact whose path does not end in `.safetensors`, before support matching/adapter invocation.
+- Added a regression for a correctly hashed non-Safetensors primary artifact; it must fail closed without calling Diffusers.
+- This validates only the extension-to-declared-format guard, not full package dependency completeness or production qualification.
+- CogVideoX API/Chat integration, exact trusted model/package evidence, signed CUDA Runtime closure/probe and real inference remain open.
+
 ## 2026-12-11 — ADR-144 Batch E / UVG-07 CogVideoX Driver source slice (PARTIAL)
 
 - Added `backend/agent/inference/cogvideox_video_driver.py`: application-owned CogVideoX Diffusers Driver with a narrow T2V/Linux x86_64 CUDA descriptor, exact Runtime identity revalidation and typed result provenance.
