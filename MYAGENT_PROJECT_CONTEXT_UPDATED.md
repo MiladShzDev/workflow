@@ -6574,3 +6574,8 @@ ADR-144 and the normative contract `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RU
 
 Developer-local macOS validation on source HEAD `2cf1121af137112ac90bffe63bab61897b9a936d` passed: 24 focused Backend unittests, targeted Ruff, targeted compileall and repository diff-check. The Driver declaration/registry/observability source slice is validated. UVG-03/Batch B is not complete because explicit Backend composition registration is absent. This does not accept production Driver composition or route migration, enable new model families, or close ADR-144/UVG overall acceptance. Evidence is recorded in `docs/history/VALIDATION_LOG.md`; implementation contract: `docs/protocols/VIDEO_GENERATION_EXECUTION_CONTRACT.md`.
 
+
+
+## 2026-12-11 — CU-J trusted observation authorization regression local validation checkpoint
+
+The developer pulled `origin/main` to `b5150fa93dcaf25d8d8d4ab303130296419fb389` and reported: 12/12 focused Backend unittests passing; targeted Ruff passing; targeted compileall and repository diff-check completing without diagnostics. This closes the focused trusted-tool authorization regression validation gate. It does not close the end-to-end Desktop Computer Use/OCR/provider-inference gate. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
