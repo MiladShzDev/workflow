@@ -10,6 +10,10 @@ from pydantic import BaseModel
 from agent.inference.bundled_runtime_inference_adapters import (
     build_bundled_runtime_inference_adapters,
 )
+from agent.inference.cogvideox_video_driver import (
+    CogVideoXDiffusersVideoDriver,
+    resolve_cogvideox_runtime_executable,
+)
 from agent.inference.model_format_inspectors import SafeTensorsModelFormatInspector
 from agent.inference.runtime_activation_composition import (
     configure_runtime_activation_controller,
@@ -30,10 +34,6 @@ from agent.inference.runtime_extension_resolution import RuntimeSourceConnectorR
 from agent.inference.runtime_inference_adapters import (
     GGUFManagedRuntimeInferenceAdapter,
     ManagedRuntimeInferenceAdapterRegistry,
-)
-from agent.inference.cogvideox_video_driver import (
-    CogVideoXDiffusersVideoDriver,
-    resolve_cogvideox_runtime_executable,
 )
 from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.video_generation_execution_composition import (
