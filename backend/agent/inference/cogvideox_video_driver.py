@@ -42,7 +42,7 @@ COGVIDEOX_HOST_TARGET = RuntimeInferenceHostTarget(
 COGVIDEOX_PLATFORM_TARGET = PlatformTarget(
     "linux", "x86_64", "cuda", "generic"
 )
-_REVISION = re.compile(r"[0-9a-f]{40}\\Z")
+_REVISION = re.compile(r"[0-9a-f]{40}\Z")
 
 
 def resolve_cogvideox_runtime_executable(
