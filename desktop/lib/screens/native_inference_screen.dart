@@ -41,6 +41,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Map<String, dynamic>? _runtimeInstallOperation;
   bool _runtimeInstallCancelling = false;
   List<Map<String, dynamic>> _runtimeEngineCatalog = const [];
+  final Set<String> _engineOnlineLookups = <String>{};
   String? _focusedRuntimeId;
   String? _runtimeConsentReviewModelId;
   String? _runtimeConsentReviewTask;
@@ -2906,11 +2907,33 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                         await _loadRuntimeEngineCatalog();
                       }
                       if (!mounted) return;
-                      final resolution =
+                      var resolution =
                           RuntimeEngineCatalog.resolveDownloadedModel(
                             _runtimeEngineCatalog,
                             model,
                           );
+                      // Local metadata was not enough: let the Backend retry
+                      // with the model's own online metadata, without any UI.
+                      if (!resolution.resolved &&
+                          resolution.reasonCode != 'ENGINE_CATALOG_UNAVAILABLE' &&
+                          RuntimeEngineCatalog.canResolveOnline(model) &&
+                          _engineOnlineLookups.add(modelId)) {
+                        try {
+                          final online =
+                              await NativeInferenceService.resolveModelEngineOnline(
+                                modelId: modelId,
+                              );
+                          if (!mounted) return;
+                          resolution =
+                              RuntimeEngineCatalog.resolveWithOnlineResult(
+                                _runtimeEngineCatalog,
+                                model,
+                                online,
+                              );
+                        } finally {
+                          _engineOnlineLookups.remove(modelId);
+                        }
+                      }
                       final runtimeId = resolution.runtimeId;
                       if (runtimeId == null) {
                         ScaffoldMessenger.of(context).showSnackBar(

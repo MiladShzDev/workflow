@@ -42,28 +42,22 @@ class HuggingFaceMetadataReviewService:
         # bounded metadata response for this service instance to avoid fetching
         # the same full Hub listing once per file.
 
-    async def review(
-        self, repo_id: str, revision: str, filename: str, *, hf_token: str | None = None,
-    ) -> dict[str, object]:
-        try:
-            repo_id = validate_hugging_face_repo_id(repo_id)
-            revision = validate_hugging_face_revision(revision)
-            if not isinstance(filename, str) or not filename.strip() or len(filename) > 512:
-                raise ModelSourceValidationError("invalid package filename")
-            filename = filename.strip()
-            if (
-                filename.startswith(("/", ".")) or "\\" in filename
-                or any(part in {"", ".", ".."} for part in filename.split("/"))
-                or any(ord(ch) < 32 for ch in filename)
-            ):
-                raise ModelSourceValidationError("invalid package filename")
-        except ModelSourceValidationError as exc:
-            raise HuggingFaceReviewError("Invalid Hugging Face review request") from exc
+    async def _load_payload(
+        self, repo_id: str, revision: str | None, hf_token: str | None,
+    ) -> dict:
+        """Fetch (or reuse) the bounded Hub metadata response for one repository.
 
-        cache_key = (repo_id, revision)
+        ``revision=None`` reads the repository's current head and is used only
+        for advisory, unpinned evidence such as a base model.
+        """
+        cache_key = (repo_id, revision or "")
         payload = self._payload_cache.get(cache_key)
         if payload is None:
-            url = f"{_HF_API_ROOT}/{repo_id}/revision/{revision}?blobs=true"
+            url = (
+                f"{_HF_API_ROOT}/{repo_id}/revision/{revision}?blobs=true"
+                if revision is not None
+                else f"{_HF_API_ROOT}/{repo_id}"
+            )
             headers = {"Accept": "application/json"}
             if hf_token is not None:
                 if not isinstance(hf_token, str) or not re.fullmatch(r"hf_[A-Za-z0-9._~+/-]{10,4096}={0,2}", hf_token):
@@ -105,6 +99,27 @@ class HuggingFaceMetadataReviewService:
             if not isinstance(payload, dict):
                 raise HuggingFaceReviewError("Hugging Face metadata shape is invalid")
             self._payload_cache[cache_key] = payload
+        return payload
+
+    async def review(
+        self, repo_id: str, revision: str, filename: str, *, hf_token: str | None = None,
+    ) -> dict[str, object]:
+        try:
+            repo_id = validate_hugging_face_repo_id(repo_id)
+            revision = validate_hugging_face_revision(revision)
+            if not isinstance(filename, str) or not filename.strip() or len(filename) > 512:
+                raise ModelSourceValidationError("invalid package filename")
+            filename = filename.strip()
+            if (
+                filename.startswith(("/", ".")) or "\\" in filename
+                or any(part in {"", ".", ".."} for part in filename.split("/"))
+                or any(ord(ch) < 32 for ch in filename)
+            ):
+                raise ModelSourceValidationError("invalid package filename")
+        except ModelSourceValidationError as exc:
+            raise HuggingFaceReviewError("Invalid Hugging Face review request") from exc
+
+        payload = await self._load_payload(repo_id, revision, hf_token)
         if not isinstance(payload, dict) or payload.get("sha") != revision:
             raise HuggingFaceReviewError("Hugging Face response did not confirm the pinned revision")
         siblings = payload.get("siblings")
@@ -221,4 +236,71 @@ class HuggingFaceMetadataReviewService:
             "review_metadata_complete": reference.review_metadata_complete,
             "download_started": False,
             "generation_enabled": False,
+        }
+
+    async def fetch_engine_evidence(
+        self, repo_id: str, revision: str | None, *, hf_token: str | None = None,
+    ) -> dict[str, object]:
+        """Return bounded, sanitized metadata used only to select an engine card.
+
+        With a ``revision`` the response is confirmed against that immutable
+        revision. Without one (a base model) it is advisory head metadata. The
+        result is untrusted evidence: it never authorizes a download, install or
+        activation.
+        """
+        try:
+            repo_id = validate_hugging_face_repo_id(repo_id)
+            if revision is not None:
+                revision = validate_hugging_face_revision(revision)
+        except ModelSourceValidationError as exc:
+            raise HuggingFaceReviewError("Invalid Hugging Face evidence request") from exc
+        payload = await self._load_payload(repo_id, revision, hf_token)
+        if revision is not None and payload.get("sha") != revision:
+            raise HuggingFaceReviewError("Hugging Face response did not confirm the pinned revision")
+
+        config = payload.get("config") if isinstance(payload.get("config"), dict) else {}
+        card = payload.get("cardData") if isinstance(payload.get("cardData"), dict) else {}
+
+        def token(value: object, pattern: str = r"[A-Za-z0-9][A-Za-z0-9._+-]{0,127}") -> str | None:
+            return value.strip() if isinstance(value, str) and re.fullmatch(pattern, value.strip()) else None
+
+        architectures = [
+            item.strip() for item in (config.get("architectures") or [])[:16]
+            if isinstance(item, str) and token(item)
+        ] if isinstance(config.get("architectures"), list) else []
+        tags = [
+            item[:100] for item in payload.get("tags")[:64]
+            if isinstance(item, str) and item.strip() and all(ord(ch) >= 32 for ch in item)
+        ] if isinstance(payload.get("tags"), list) else []
+        raw_bases = card.get("base_model")
+        raw_bases = [raw_bases] if isinstance(raw_bases, str) else raw_bases
+        base_models: list[str] = []
+        for item in raw_bases[:3] if isinstance(raw_bases, list) else []:
+            try:
+                base_models.append(validate_hugging_face_repo_id(item))
+            except (ModelSourceValidationError, TypeError, AttributeError):
+                continue
+        file_names: list[str] = []
+        siblings = payload.get("siblings")
+        for item in siblings[:2000] if isinstance(siblings, list) else []:
+            name = item.get("rfilename") if isinstance(item, dict) else None
+            if (
+                isinstance(name, str) and 0 < len(name) <= 512
+                and not name.startswith(("/", ".")) and "\\" not in name
+                and not any(part in {"", ".", ".."} for part in name.split("/"))
+                and all(ord(ch) >= 32 for ch in name)
+            ):
+                file_names.append(name)
+        pipeline = payload.get("pipeline_tag")
+        return {
+            "repo_id": repo_id,
+            "revision": revision,
+            "pipeline_tag": pipeline.strip().lower().replace("-", "_")
+            if isinstance(pipeline, str) and token(pipeline, r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}") else None,
+            "library_name": (token(payload.get("library_name")) or "").lower() or None,
+            "model_type": token(config.get("model_type")),
+            "architectures": architectures,
+            "tags": tags,
+            "base_models": base_models,
+            "file_names": file_names,
         }

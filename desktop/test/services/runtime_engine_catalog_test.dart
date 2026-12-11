@@ -328,6 +328,55 @@ void main() {
     expect(legacyResolved.runtimeId, 'whisper.cpp');
   });
 
+  test('retries unresolved Hugging Face models with the online result', () async {
+    final engines = await RuntimeEngineCatalog.load();
+    final model = <String, dynamic>{
+      'model_id': 'org/model@${'a' * 40}',
+      'format': 'gguf',
+      'source': {'kind': 'hugging_face', 'model_id': 'org/model'},
+      'required_engine_id': null,
+      'engine_resolution': {
+        'status': 'unresolved',
+        'engine_id': null,
+        'reason_code': 'GGUF_ARCHITECTURE_UNRECOGNIZED',
+        'message': "The GGUF declares architecture 'zimage'.",
+      },
+    };
+
+    expect(RuntimeEngineCatalog.canResolveOnline(model), isTrue);
+    expect(
+      RuntimeEngineCatalog.canResolveOnline({
+        ...model,
+        'source': {'kind': 'local_file'},
+      }),
+      isFalse,
+    );
+    expect(RuntimeEngineCatalog.canResolveOnline({'format': 'gguf'}), isFalse);
+
+    final resolved = RuntimeEngineCatalog.resolveWithOnlineResult(engines, model, {
+      'required_engine_id': 'llama.cpp-cli',
+      'engine_resolution': {
+        'status': 'resolved',
+        'engine_id': 'llama.cpp-cli',
+        'reason_code': 'ENGINE_RESOLVED',
+      },
+    });
+    expect(resolved.runtimeId, 'llama.cpp-cli');
+
+    for (final online in <Map<String, dynamic>?>[
+      null,
+      {'engine_resolution': 'malformed'},
+    ]) {
+      final unchanged = RuntimeEngineCatalog.resolveWithOnlineResult(
+        engines,
+        model,
+        online,
+      );
+      expect(unchanged.runtimeId, isNull);
+      expect(unchanged.reasonCode, 'GGUF_ARCHITECTURE_UNRECOGNIZED');
+    }
+  });
+
   test('rejects malformed catalog documents', () {
     expect(
       () => RuntimeEngineCatalog.parse('{"schema_version": 1}'),

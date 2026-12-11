@@ -334,8 +334,13 @@ def _gguf_engine(
     header = None
     if weights:
         first = min(weights)
-        info = first.stat()
-        header = _gguf_header(first, info.st_size, info.st_mtime_ns)
+        try:
+            info = first.stat()
+        except OSError:
+            # A listed-but-absent file (remote listing) carries no header.
+            header = None
+        else:
+            header = _gguf_header(first, info.st_size, info.st_mtime_ns)
     architecture, has_tokenizer = header or (declared_architecture, False)
     resolved = "ENGINE_RESOLVED"
 
@@ -417,12 +422,43 @@ def _match_engine(model_format: str, task: str | None, library: str) -> str | No
     return None
 
 
+def _with_remote_metadata(
+    metadata: Mapping[str, Any], remote: Mapping[str, Any]
+) -> dict[str, Any]:
+    """Fill gaps in local metadata from online evidence; local values always win."""
+    merged = dict(metadata)
+    for key in ("pipeline_tag", "library_name", "model_type"):
+        if not merged.get(key) and isinstance(remote.get(key), str):
+            merged[key] = remote[key]
+    if not merged.get("architectures") and isinstance(remote.get("architectures"), list):
+        merged["architectures"] = list(remote["architectures"])
+    local_tags = merged.get("tags")
+    remote_tags = remote.get("tags")
+    if isinstance(remote_tags, list):
+        merged["tags"] = [
+            *(local_tags if isinstance(local_tags, list) else []),
+            *(tag for tag in remote_tags if isinstance(tag, str)),
+        ]
+    return merged
+
+
 def resolve_required_engine(
-    entry: Mapping[str, Any], *, files_root: Path | None = None
+    entry: Mapping[str, Any],
+    *,
+    files_root: Path | None = None,
+    remote: Mapping[str, Any] | None = None,
 ) -> EngineResolution:
-    """Decide the managed engine one inventory entry needs, with its evidence."""
+    """Decide the managed engine one inventory entry needs, with its evidence.
+
+    ``remote`` is optional, untrusted online evidence (pinned-repository or base
+    model metadata). It only fills gaps in local evidence and is recorded in the
+    result so the decision stays explainable.
+    """
     metadata = entry.get("model_metadata")
     metadata = metadata if isinstance(metadata, Mapping) else {}
+    remote = remote if isinstance(remote, Mapping) else {}
+    if remote:
+        metadata = _with_remote_metadata(metadata, remote)
     inspection = entry.get("inspection")
     inspection = inspection if isinstance(inspection, Mapping) else {}
     raw_tags = metadata.get("tags")
@@ -432,6 +468,10 @@ def resolve_required_engine(
     path = entry.get("path")
     root = files_root or (Path(path) if isinstance(path, str) and path else None)
     files = _list_files(root) if root is not None and root.is_absolute() else []
+    remote_names = remote.get("file_names")
+    if not files and isinstance(remote_names, list):
+        # Names from the repository listing: usable for format/task markers only.
+        files = [Path(name) for name in remote_names[:_MAX_FILES] if isinstance(name, str)]
 
     # Inventory format first, then the inspection envelope's own format.
     declared = _normalize(entry.get("format"))
@@ -444,6 +484,8 @@ def resolve_required_engine(
         "library": library or None,
         "file_count": len(files),
     }
+    if remote:
+        evidence["online_source"] = remote.get("source") or "online"
     if model_format is None:
         reason = "MODEL_FORMAT_UNDETECTED" if files or declared else "MODEL_PATH_UNAVAILABLE"
         return EngineResolution(None, reason, evidence)
@@ -505,20 +547,36 @@ def _generation_capability(
     return "video-generation" if _VIDEO_NAME.search(names) else "image-generation"
 
 
+def _package_files_root(entry: Mapping[str, Any], model_root: Path) -> Path | None:
+    package_id = entry.get("package_id")
+    # A downloaded package keeps its config files beside the primary weight.
+    if (
+        entry.get("source_kind") == "managed_model_package"
+        and isinstance(package_id, str)
+        and Path(package_id).name == package_id
+    ):
+        return model_root / package_id
+    return None
+
+
+def resolve_entry_engine(
+    entry: Mapping[str, Any],
+    *,
+    model_root: Path,
+    remote: Mapping[str, Any] | None = None,
+) -> EngineResolution:
+    """Resolve one inventory entry exactly as the inventory annotation does."""
+    return resolve_required_engine(
+        entry, files_root=_package_files_root(entry, model_root), remote=remote
+    )
+
+
 def annotate_required_engines(
     entries: list[dict[str, Any]], *, model_root: Path
 ) -> None:
     """Set ``required_engine_id`` on every model inventory entry."""
     for entry in entries:
-        files_root = None
-        package_id = entry.get("package_id")
-        # A downloaded package keeps its config files beside the primary weight.
-        if (
-            entry.get("source_kind") == "managed_model_package"
-            and isinstance(package_id, str)
-            and Path(package_id).name == package_id
-        ):
-            files_root = model_root / package_id
+        files_root = _package_files_root(entry, model_root)
         try:
             resolution = resolve_required_engine(entry, files_root=files_root)
             engine = resolution.engine_id

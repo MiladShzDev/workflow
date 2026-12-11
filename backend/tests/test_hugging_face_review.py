@@ -57,6 +57,54 @@ class HuggingFaceMetadataReviewTests(unittest.IsolatedAsyncioTestCase):
             headers={"Accept": "application/json"},
         )
 
+    async def test_engine_evidence_is_bounded_sanitized_and_pinned(self):
+        client, manager = self._manager({
+            "sha": REVISION,
+            "pipeline_tag": "Text-Generation",
+            "library_name": "transformers",
+            "config": {"architectures": ["NewForCausalLM", "bad name!"], "model_type": "new"},
+            "tags": ["gguf", "bad\x00tag"],
+            "cardData": {"base_model": ["meta-llama/Llama-3.1-8B", "not a repo", 7]},
+            "siblings": [
+                {"rfilename": "model.gguf"},
+                {"rfilename": "../escape.bin"},
+                {"rfilename": "config.json"},
+            ],
+        })
+        with patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager):
+            evidence = await HuggingFaceMetadataReviewService().fetch_engine_evidence(
+                "org/model", REVISION
+            )
+        self.assertEqual(evidence["pipeline_tag"], "text_generation")
+        self.assertEqual(evidence["architectures"], ["NewForCausalLM"])
+        self.assertEqual(evidence["tags"], ["gguf"])
+        self.assertEqual(evidence["base_models"], ["meta-llama/Llama-3.1-8B"])
+        self.assertEqual(evidence["file_names"], ["model.gguf", "config.json"])
+        client.stream.assert_called_once_with(
+            "GET",
+            f"https://huggingface.co/api/models/org/model/revision/{REVISION}?blobs=true",
+            headers={"Accept": "application/json"},
+        )
+
+    async def test_engine_evidence_rejects_an_unconfirmed_revision_and_reads_base_head(self):
+        _, manager = self._manager({"sha": "c" * 40})
+        with patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager):
+            with self.assertRaises(HuggingFaceReviewError):
+                await HuggingFaceMetadataReviewService().fetch_engine_evidence(
+                    "org/model", REVISION
+                )
+        client, manager = self._manager({"pipeline_tag": "text-generation"})
+        with patch("agent.inference.hugging_face_review.httpx.AsyncClient", return_value=manager):
+            evidence = await HuggingFaceMetadataReviewService().fetch_engine_evidence(
+                "base/model", None
+            )
+        self.assertEqual(evidence["pipeline_tag"], "text_generation")
+        client.stream.assert_called_once_with(
+            "GET",
+            "https://huggingface.co/api/models/base/model",
+            headers={"Accept": "application/json"},
+        )
+
     async def test_returns_dynamic_task_and_architecture_from_pinned_hub_metadata(self):
         _, manager = self._manager({
             "sha": REVISION,

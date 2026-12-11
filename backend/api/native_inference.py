@@ -712,6 +712,60 @@ async def list_managed_gguf_models():
         raise HTTPException(status_code=503, detail={"code": str(exc).upper()}) from exc
 
 
+class ModelEngineOnlineResolutionPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    model_id: StrictStr
+
+
+@router.post(
+    "/models/engine-resolution/online",
+    dependencies=[Depends(require_local_desktop_client)],
+)
+async def resolve_managed_model_engine_online(payload: ModelEngineOnlineResolutionPayload):
+    """Re-run engine selection with the model's own pinned Hugging Face metadata.
+
+    The repository and revision are read from the Backend's own inventory, never
+    from the caller. Only fixed Hub metadata is fetched: nothing is downloaded,
+    installed or activated, and a lookup failure leaves the local result intact.
+    """
+    from agent.inference.hugging_face_review import HuggingFaceMetadataReviewService
+    from agent.inference.managed_storage import (
+        ManagedInferenceStorage,
+        ManagedInferenceStorageError,
+    )
+    from agent.inference.online_engine_resolution import resolve_engine_online
+
+    model_id = payload.model_id
+    if not model_id.strip() or len(model_id) > 512:
+        raise HTTPException(status_code=422, detail={"code": "MODEL_ID_INVALID"})
+    inventory = await list_managed_gguf_models()
+    models = inventory.get("models") if isinstance(inventory, dict) else None
+    matches = [
+        item for item in (models if isinstance(models, list) else [])
+        if isinstance(item, dict) and item.get("model_id") == model_id
+    ]
+    if not matches:
+        raise HTTPException(status_code=404, detail={"code": "MODEL_NOT_FOUND"})
+    if len(matches) != 1:
+        raise HTTPException(status_code=409, detail={"code": "MODEL_REFERENCE_AMBIGUOUS"})
+    try:
+        model_root = ManagedInferenceStorage.from_environment().model_root
+        resolution = await resolve_engine_online(
+            matches[0],
+            model_root=model_root,
+            source=HuggingFaceMetadataReviewService(),
+            hf_token=_get_hugging_face_download_token(required=False),
+        )
+    except (OSError, RuntimeError, ValueError, ManagedInferenceStorageError) as exc:
+        raise HTTPException(status_code=503, detail={"code": "ENGINE_RESOLUTION_UNAVAILABLE"}) from exc
+    return {
+        "model_id": model_id,
+        "required_engine_id": resolution.get("engine_id"),
+        "engine_resolution": resolution,
+    }
+
+
 class ModelRuntimeCompatibilityPayload(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 

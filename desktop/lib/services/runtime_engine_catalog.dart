@@ -235,6 +235,32 @@ class RuntimeEngineCatalog {
     );
   }
 
+  /// Whether the Backend can retry engine selection with online metadata: only
+  /// models that came from a pinned Hugging Face source have one to read.
+  static bool canResolveOnline(Map<String, dynamic> model) {
+    final source = model['source'];
+    return source is Map &&
+        source['kind'] == 'hugging_face' &&
+        model['model_id'] is String &&
+        (model['model_id'] as String).trim().isNotEmpty;
+  }
+
+  /// Resolves a model using the Backend's online retry result, if it produced
+  /// one. A missing or malformed result leaves the local resolution unchanged.
+  static EngineResolutionResult resolveWithOnlineResult(
+    List<Map<String, dynamic>> sources,
+    Map<String, dynamic> model,
+    Map<String, dynamic>? online,
+  ) {
+    final resolution = online?['engine_resolution'];
+    if (resolution is! Map) return resolveDownloadedModel(sources, model);
+    return resolveDownloadedModel(sources, {
+      ...model,
+      'required_engine_id': online!['required_engine_id'],
+      'engine_resolution': Map<String, dynamic>.from(resolution),
+    });
+  }
+
   static EngineResolutionResult? _backendResolution(Map<String, dynamic> model) {
     final raw = model['engine_resolution'];
     if (raw is! Map) return null;

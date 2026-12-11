@@ -3787,6 +3787,44 @@ $ocrEvidence''';
     }
   }
 
+  /// Silently asks the Backend to re-run engine selection with the model's own
+  /// pinned Hugging Face metadata. The Backend reads the repository identity
+  /// from its inventory; only the model id is sent. Returns null on any failure
+  /// so the caller keeps its local, already-explained result.
+  static Future<Map<String, dynamic>?> resolveModelEngineOnline({
+    required String modelId,
+    http.Client? client,
+  }) async {
+    if (modelId.trim().isEmpty || modelId.length > 512) return null;
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            Uri.parse(
+              'http://127.0.0.1:8765/api/v1/native-inference/models/engine-resolution/online',
+            ),
+            headers: LocalBackendAuth.headers({
+              'content-type': 'application/json',
+            }),
+            body: jsonEncode({'model_id': modelId}),
+          )
+          .timeout(const Duration(seconds: 20));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['model_id'] != modelId ||
+          decoded['engine_resolution'] is! Map) {
+        return null;
+      }
+      return Map<String, dynamic>.from(decoded);
+    } catch (_) {
+      return null;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> inspectModelRuntimeCompatibility({
     required String modelId,
     String? task,
