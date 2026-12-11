@@ -1,3 +1,14 @@
+## 2026-12-11 — CU-J.2 local OCR integration status reconciliation
+
+- Reconciled the CU-J.2 roadmap with the current implementation: distinct local OCR consent, Operation-bound authenticated route, one-shot evidence claim, bounded/redacted OCR projection, same-local-Ollama Desktop use and prompt-injection isolation are implemented.
+- Recorded existing developer-reported Backend evidence (118 tests + 25 subtests, Ruff, targeted compileall and root diff-check) and Desktop evidence (138 focused native-inference tests / 870 full Flutter tests on the reported revision; separate prompt-hardening run: 50 focused and 869 full-suite tests).
+- These results are tied to their reported revisions and are not represented as a validation run against current main HEAD.
+- Still open: macOS Apple Vision SDK/runtime type-check, non-sensitive OCR smoke and end-to-end Desktop/Backend acceptance. CU-J.2 remains PARTIAL; no runtime PASS is claimed.
+
+See docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md, docs/computer-use/CU-J2_LOCAL_OCR_IMPLEMENTATION.md and docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-11 — Runtime resolver compile correction
 
 - Replaced an invalid `const RegExp` local with `final` so the Dart library can compile.

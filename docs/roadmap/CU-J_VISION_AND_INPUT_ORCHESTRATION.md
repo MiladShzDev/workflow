@@ -1,3 +1,9 @@
+## 2026-12-11 — CU-J.2 source slice consolidated (BACKEND + DESKTOP SOURCE VALIDATION RECORDED; macOS RUNTIME / E2E OPEN)
+
+The local OCR consent and authenticated per-Operation route, same-local-Ollama Desktop projection, OCR prompt-injection boundary, UTF-8 byte budgets, one-shot evidence claim, ProcessManager output-truncation handling and private helper working-directory isolation are implemented on main. Developer-reported local source validation includes the focused Backend suite (118 passed, 25 subtests passed), Ruff, targeted compileall and repository-root diff-check; Desktop evidence includes 138 focused native-inference tests and 870 full Flutter tests on the reported pulled revision, with a separate prompt-hardening regression run of 50 tests and 869 full-suite tests on its recorded revision. These are revision-scoped reports, not a claim that validation ran against the current GitHub-connected HEAD. Apple Vision SDK/runtime type-check, non-sensitive macOS OCR smoke and Desktop/Backend end-to-end acceptance remain open. CU-J.2 remains PARTIAL.
+
+---
+
 ## 2026-12-10 — CU-J.2 ProcessManager output-truncation contract (LOCAL SOURCE VALIDATION PASS; RUNTIME ACCEPTANCE OPEN)
 
 The ProcessResult output-truncation contract and LocalOCR fail-closed integration regression passed developer-reported local validation: **118 pytest tests + 25 subtests**; Ruff passed; targeted compileall and repository-root diff-check completed without diagnostics. One non-failing AnyIO/pytest `CallSpec2` deprecation warning was emitted. The supplied output did not include the tested local HEAD SHA. This accepts the focused Backend source/regression slice only; non-sensitive macOS Apple Vision runtime smoke and Desktop/Backend end-to-end acceptance remain open. CU-J.2 remains **PARTIAL**.
@@ -145,7 +151,7 @@ A Task spanning multiple applications uses separate sequential Operations. Each 
 
 ## 4. CU-J task breakdown
 
-CU-J.0 source reconciliation, contract freeze and focused local validation are complete. CU-J.1 focused local validation is developer-reported PASS (46 tests and 15 subtests; one non-blocking AnyIO warning). CU-J.2 has a bounded Apple Vision OCR source slice committed; its Desktop consent/route integration and developer-local validation remain pending. CU-J.3–CU-J.8 remain **PLANNED**.
+CU-J.0 source reconciliation, contract freeze and focused local validation are complete. CU-J.1 focused local validation is developer-reported PASS (46 tests and 15 subtests; one non-blocking AnyIO warning). CU-J.2 source integration is implemented: distinct local OCR consent, authenticated per-Operation route, same-local-Ollama Desktop projection and OCR prompt-injection hardening are present. Focused Backend and Desktop source-test evidence is recorded above and in docs/history/VALIDATION_LOG.md; Apple Vision SDK/runtime smoke and Desktop/Backend end-to-end acceptance remain pending. CU-J.3–CU-J.8 remain **PLANNED**.
 
 | Task | Name | Scope / deliverable | Depends on |
 |---|---|---|---|
