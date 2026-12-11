@@ -1,3 +1,12 @@
+## 2026-12-11 — UVG Batch C / ADR-144 Runtime, host and compute resolution (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `VideoRuntimeCompatibilityResolver` and immutable `VideoRuntimeIdentity` / `VideoRuntimeResolution` projections for UVG-05.
+- Reuses the existing `ManagedRuntimeRegistry`, trusted `InstalledRuntimeClosureResolver`, signed-catalog candidate lookup and exact-record-bound `RuntimeProbeCallbacks`; no parallel Runtime lifecycle or trust authority is introduced.
+- Resolves exact active Runtime ID/version/build fingerprint, package digest, manifest sequence/digest and OS/CPU/backend/ABI target. Re-probes every installed dependency-closure entry and checks signed package requirements plus application-owned Driver `required_runtime_capabilities`.
+- Extended `VideoGenerationDriverDescriptor` with explicit Runtime capability requirements. Readiness separates host target, Driver declaration and probed Runtime build capabilities; actual device selection remains `unverified`.
+- Composed the resolver into the existing release-owned activation composition using the same registry, closure resolver and probe instance. Added focused resolution and composition regressions.
+- No video Runtime exists in the current accepted UMRMP inventory. No production Driver, accelerator, model family or inference route is enabled. Local tests, Ruff, compileall and Git integrity validation remain pending; see `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-11 — UVG Batch C / ADR-144 exact video model resolution (FOCUSED BACKEND VALIDATION PASS; PRODUCTION INTEGRATION OPEN)
 
 - Added the exact, family-neutral `VideoModelPackageResolver` and immutable component/readiness results for UVG-04.
