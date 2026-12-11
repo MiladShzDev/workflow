@@ -1,3 +1,26 @@
+## 2026-12-11 — ADR-144 Batch E / UVG-07 CogVideoX Driver source slice (LOCAL VALIDATION PENDING)
+
+**Source commits on `main`:**
+- Driver: `e92bcf0392646c1e27fb57a53b19655f71d8d70d`
+- Initial focused tests: `87644d3f8ccff2329b60eb46ba265fbc1c8e0c05`
+- Application composition registration: `36c80fc9351389afe9b331b36e81e6bb243740c2`
+- Revision-validation correction: `0c2b8d8c54a7c5f8f8082718fbdd853496d62801`
+
+**Source scope:** added `CogVideoXDiffusersVideoDriver`, a narrow immutable descriptor (CogVideoX T2V / prompt-only T2V / Safetensors / Linux x86_64 generic CUDA), exact active signed Diffusers Runtime entrypoint resolution, typed result provenance, focused Driver tests, and registration in the existing single application-owned video execution composition. Existing offline `DiffusersVideoGenerationAdapter` is reused.
+
+**Validation status:** no developer-local test, Ruff, compileall or repository diff-check output has been supplied for these commits. Therefore all local validation is **PENDING**; no PASS is claimed. Suggested focused commands from `backend/` after pulling the latest `main`:
+
+```bash
+python -m unittest tests.test_cogvideox_video_driver tests.test_diffusers_video_runtime_adapter tests.test_video_generation_execution_composition tests.test_video_generation_execution_contract tests.test_video_runtime_resolution
+ruff check agent/inference/cogvideox_video_driver.py tests/test_cogvideox_video_driver.py main.py
+python -m compileall -q agent/inference/cogvideox_video_driver.py tests/test_cogvideox_video_driver.py main.py
+git diff --check
+```
+
+**Explicitly incomplete:** current generation API is still Wan-profile-specific; CogVideoX request-owned Chat video asset creation, progress and Chat response integration are not wired. Exact CogVideoX model revision/package-role evidence, active signed Diffusers Runtime closure/probe, real CUDA inference and decoded-frame visual acceptance remain open. Driver registration is not qualification; no CogVideoX production support is advertised.
+
+---
+
 ## 2026-12-11 — ADR-144 Batch D / UVG-06 Wan Driver/API migration focused local validation PASS
 
 **Scope:** Nine focused Backend unittest modules covering the Wan Driver, video-generation API, Hugging Face download task manager/API, execution contract/composition, model package, model resolution and Runtime resolution. Validation was reported by the developer from `backend/` on source revision `be6bffea8352a93cf55c7de9b16ccd47875a2bf3`; the final follow-up commit `66ddf0521f36e99121b8e9cc8ff1f986546c4ce0` changes only one Ruff-required blank line in `agent/inference/hugging_face_download_tasks.py`.
