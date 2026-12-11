@@ -6888,3 +6888,12 @@ The pull also revealed an accidental truncation of `docs/history/CHANGELOG.md` f
 - The video/image generation frame now creates an explicit semantics container and excludes decorative child semantics, exposing the progress description as a single stable accessibility node.
 - Source commit: `86da189bd55db4d7c1be025cf0b83064dd2b5cf2`.
 - Focused conversation timeline widget test rerun is pending; no validation PASS is claimed.
+
+## 2026-12-11 — Remove Managed Runtime compatibility screen
+
+- Removed the Managed Runtime compatibility and managed-runtime inference panels from System & Inference Engines.
+- Removed the obsolete managed-runtime inference section widget and its widget test.
+- Stopped model download/import flows from automatically invoking model-scoped runtime compatibility.
+- Restored the Downloaded Models Install engine action to exact Bundled engine focus, targeted scroll and orange neon card highlight. Unknown mappings fail without guessing.
+- Standalone Bundled engine review/install flows are preserved.
+- Source commits: `96ec68f4a1e46725952f7af2dc5b440eb349e090`, `cf9683bd83f4724d980731826ba19e1b586281a5`, `ecd8a120d4d6ed6f84e733073a69d462c951cba1`, `0996b20b14b42e226da941dc22ab0a82f565ef79`, `57edc211fcdedda3ae23fad4effc9aa3ea03e4a5`.
