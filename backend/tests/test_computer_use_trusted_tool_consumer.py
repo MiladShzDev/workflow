@@ -58,6 +58,21 @@ class TrustedProviderToolConsumerTests(unittest.TestCase):
         self.assertEqual(error.error_code, "observation_target_not_authorized")
         self.assertEqual(str(error), "observation_target_not_authorized")
 
+        authorization_codes = (
+            "request_identity_invalid",
+            "request_authorization_state_unavailable",
+            "request_not_active_for_observation",
+            "task_target_manifest_unavailable",
+            "task_target_manifest_invalid",
+            "task_target_manifest_not_authorizing",
+            "task_target_manifest_empty",
+        )
+        for code in authorization_codes:
+            with self.subTest(error_code=code):
+                preserved = TrustedToolHandlerError(code)
+                self.assertEqual(preserved.error_code, code)
+                self.assertEqual(str(preserved), code)
+
         with self.assertRaises(ValueError):
             TrustedToolHandlerError("sensitive runtime detail")
 

@@ -138,6 +138,37 @@ class ObservationTargetAuthorizationTests(unittest.TestCase):
                 handler(call, {"request_id": self.request_id})
         observe.assert_not_called()
 
+    def test_handler_preserves_non_authorizing_task_manifest_error_code(self):
+        self.manager.requests[self.request_id][
+            "computer_use_task_postcondition_manifest"
+        ] = build_task_postcondition_manifest(self.task, [])
+        observer = MacOSAccessibilityObserver()
+        handler = ObservationToolHandler(
+            request_state_manager=self.manager,
+            observer=observer,
+            observation_registry=ObservationSnapshotRegistry(),
+            target_authorization=self.resolver,
+            result_assembler=_UnusedObservationAssembler(),
+        )
+        call = ProviderToolCall.from_untrusted({
+            "schema_version": "1.0",
+            "session_id": "a" * 32,
+            "iteration_id": "b" * 32,
+            "provider_interaction_id": "c" * 32,
+            "tool_call_id": "d" * 32,
+            "tool_name": "observe_application",
+            "arguments": {"application_id": "com.apple.TextEdit"},
+            "idempotency_key": "tc:unverifiable-task-manifest",
+        })
+        with patch.object(observer, "observe") as observe:
+            with self.assertRaises(ObservationToolHandlerError) as raised:
+                handler(call, {"request_id": self.request_id})
+        self.assertEqual(
+            raised.exception.error_code,
+            "task_target_manifest_not_authorizing",
+        )
+        observe.assert_not_called()
+
     def test_rejects_request_without_computer_use_admission(self):
         self.manager.requests[self.request_id]["computer_use_enabled"] = False
         with self.assertRaisesRegex(
