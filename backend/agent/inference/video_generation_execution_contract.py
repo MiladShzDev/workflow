@@ -338,6 +338,20 @@ class VideoGenerationExecutionRegistry:
 
             revalidate_video_model_artifacts(request.artifacts)
             descriptor, driver = self._resolve_binding(request)
+        except Exception as exc:
+            from agent.inference.video_model_package import VideoModelPackageError
+
+            if not isinstance(exc, VideoModelPackageError):
+                raise
+            emit_video_runtime_event(
+                self._observer, **context, event_name="driver_failed",
+                outcome="failed",
+                reason_code=RuntimeInferenceFailureCode.RESPONSE_INVALID.value,
+                duration_ms=(time.monotonic() - started) * 1000,
+            )
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID
+            ) from exc
         except RuntimeInferenceError as exc:
             emit_video_runtime_event(
                 self._observer, **context, event_name="driver_failed",
