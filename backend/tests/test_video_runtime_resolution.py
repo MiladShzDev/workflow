@@ -246,7 +246,7 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
         )
         registry.register(inactive)
         resolution = result.resolve(
-            model=self.model_resolution, driver=self.driver,
+            model=self.model_resolution, driver_id=self.driver.driver_id,
             mode="text_to_video", host_target=self.target,
         )
         self.assertEqual(resolution.reason_code, "VIDEO_RUNTIME_INACTIVE")
