@@ -1,7 +1,7 @@
 # Universal Video Generation Runtime Contract
 
 **Contract ID:** UVG-01
-**Status:** Batch A source-contract, Batch B / UVG-03 focused Backend composition validation, Batch C / UVG-04 + UVG-05 focused Backend validation, and Batch D / UVG-06 Wan Driver/API migration focused Backend validation are accepted locally. Batch D passed 115 focused unittests, the scoped Ruff selection, compileall and Git integrity checks; exact evidence is in `docs/history/VALIDATION_LOG.md`. Production Runtime/Driver qualification, actual device/accelerator qualification, real inference and full Provider/API/Chat migration (UVG-09) remain open.
+**Status:** Batch A source-contract, Batch B / UVG-03 focused Backend composition validation, Batch C / UVG-04 + UVG-05 focused Backend validation, and Batch D / UVG-06 Wan Driver/API migration focused Backend validation are accepted locally. Batch D passed 115 focused unittests, the scoped Ruff selection, compileall and Git integrity checks; exact evidence is in `docs/history/VALIDATION_LOG.md`. Batch E / UVG-07 has a partial registered CogVideoX Driver source slice; local validation, API/Chat asset/progress integration, exact model/Runtime qualification and real inference remain pending. Production Runtime/Driver qualification, actual device/accelerator qualification and full Provider/API/Chat migration (UVG-09/10) remain open.
 **Architecture decision:** ADR-144 — Universal Video Model-Family Driver Architecture
 **Parent capability:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
 **Normative implementation foundation:** `docs/protocols/VIDEO_GENERATION_EXECUTION_CONTRACT.md`
@@ -92,6 +92,14 @@ The generic `VideoExecutionRequest` carries a typed immutable `VideoRuntimeIdent
 `backend/main.py` registers the Wan Driver in the existing single `VideoGenerationExecutionComposition` before lifecycle sealing. The generation API resolves package and Runtime readiness and dispatches through that registry; it does not call the Wan adapter directly. The Provider store is family-neutral; the legacy Wan registration endpoint delegates its model-ID check to the Wan Driver validator while UVG-09 completes general Provider/API/Chat selection.
 
 **Current qualification boundary:** source implementation is committed, but developer-local validation is pending. The UMRMP inventory still contains no accepted video Runtime identity, so the route remains fail-closed. The generic capability response does not claim CPU route qualification; actual device selection remains `unverified`. This is not evidence of production Driver qualification, accelerator support, or real model inference.
+
+#### 3.4.3 CogVideoX / Diffusers Driver (Batch E / UVG-07 — PARTIAL)
+
+`backend/agent/inference/cogvideox_video_driver.py` defines the application-owned `CogVideoXDiffusersVideoDriver` and registers through the existing `VideoGenerationExecutionComposition`. Its immutable declaration is limited to the `cogvideox_t2v` architecture, `video_generation` task, prompt-only `text_to_video` mode, Safetensors package format, one manifest-bound `primary_model` artifact, and Linux x86_64 / generic ABI / CUDA host. It requires the exact `diffusers` Runtime identity, the `video_generation` Runtime capability and explicit CUDA compute qualification. The Runtime entrypoint resolver re-reads the existing Managed Runtime registry and compares version, target, signed candidate/package fingerprints and manifest identity before returning an executable.
+
+The Driver delegates only to the existing offline `DiffusersVideoGenerationAdapter`, which uses the fixed `CogVideoXPipeline`, local-only Safetensors loading and common MP4 inspection. The registry continues to own one-shot dispatch, request deadline, cancellation propagation and result provenance. No CPU/MPS fallback, I2V/V2V, arbitrary pipeline class, remote Hub resolution or runtime provisioning is enabled.
+
+**Acceptance boundary:** this source registration is partial, not production support. The current API generation endpoint remains Wan-profile-specific; CogVideoX request-owned Chat asset persistence, progress/response integration, exact model revision and complete package-role audit, active signed Diffusers Runtime closure/probe, local validation and real CUDA/decoded-frame acceptance are still open. Until those gates pass, no CogVideoX model is advertised as generation-ready.
 
 ### 3.5 Component/Dependency Readiness
 
