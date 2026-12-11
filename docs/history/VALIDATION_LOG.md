@@ -6477,3 +6477,16 @@ Additional regression commit: cb371b5fca846f404ead0f0d5df294d9a28fcb71 adds a po
 
 
 Additional fail-closed regression: 7dd679b4460efee13bf3700693177f5ea3468ce9 prevents unsupported diffusion GGUF families (including Flux/SDXL/Qwen-Image) from falling through to llama.cpp; f55f4fe517ad017c75d045e0826b66755a9174a9 covers that behavior in the catalog tests.
+
+
+## 2026-12-11 — Evidence-based engine resolution with reason codes (BACKEND PASS; DESKTOP LOCAL VALIDATION PENDING)
+
+- Scope: backend/agent/inference/engine_requirement.py, backend/tests/test_engine_requirement.py, desktop/lib/services/runtime_engine_catalog.dart, desktop/lib/screens/native_inference_screen.dart, desktop/test/services/runtime_engine_catalog_test.dart.
+- Command: cd backend && python3 -m unittest tests.test_engine_requirement tests.test_model_runtime_compatibility tests.test_bundled_engine_manifest_contract
+- Result: Ran 41 tests, OK. Also: python3 -m py_compile agent/inference/engine_requirement.py; git diff --check.
+- Tests: new backend cases cover every reason code, inspection-envelope evidence, config.json architecture markers, Sentence-Transformers evidence and the engine_resolution payload for every annotated entry.
+- Backend status: PASS (local).
+- Desktop: new Dart tests were added but flutter and dart are unavailable here (network blocked), so they were not run. Required developer-local commands: cd desktop && dart format --output=none --set-exit-if-changed lib/services/runtime_engine_catalog.dart lib/screens/native_inference_screen.dart test/services/runtime_engine_catalog_test.dart; flutter test test/services/runtime_engine_catalog_test.dart; flutter analyze.
+- Not run: backend tests that import FastAPI (api/native_inference.py inventory endpoints) because fastapi is not installed here.
+- Desktop status: PENDING. No PASS claimed.
+- Commit: 35d127abef786f958f4e5a54f29517a36180fed0.

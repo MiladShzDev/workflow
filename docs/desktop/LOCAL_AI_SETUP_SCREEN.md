@@ -1358,3 +1358,14 @@ Additional regression commit: cb371b5fca846f404ead0f0d5df294d9a28fcb71 adds a po
 
 
 Additional fail-closed regression: 7dd679b4460efee13bf3700693177f5ea3468ce9 prevents unsupported diffusion GGUF families (including Flux/SDXL/Qwen-Image) from falling through to llama.cpp; f55f4fe517ad017c75d045e0826b66755a9174a9 covers that behavior in the catalog tests.
+
+
+## 2026-12-11 — Backend-authoritative engine resolution with explicit reasons
+
+Downloaded Models → **Install engine** no longer re-derives the engine from Desktop-only tables. The Backend inventory (`/models` and `/models/packages`) now publishes `engine_resolution` on every entry: `status` (`resolved`/`unresolved`), `engine_id`, a stable `reason_code`, a human-readable `message` and the `evidence` used (format, task, architecture, library, file count). `required_engine_id` is unchanged and still equals `engine_resolution.engine_id`.
+
+`RuntimeEngineCatalog.resolveDownloadedModel` treats `engine_resolution` as authoritative and additionally verifies that the engine has a card in the bundled catalog. The earlier Desktop heuristics remain only for inventories from an older Backend that does not report `engine_resolution`. When nothing can be selected, the snackbar now shows the exact reason and code instead of the generic "No exact bundled inference engine…" text. Engine-card focus, scroll and the orange neon highlight are unchanged.
+
+Reason codes: `ENGINE_RESOLVED`, `MODEL_PATH_UNAVAILABLE`, `MODEL_FORMAT_UNDETECTED`, `MODEL_TASK_UNDETERMINED`, `GGUF_METADATA_INSUFFICIENT`, `GGUF_ARCHITECTURE_NOT_SERVED`, `GGUF_ARCHITECTURE_UNRECOGNIZED`, `GGUF_TASK_NOT_SERVED`, `NO_BUNDLED_ENGINE_FOR_FORMAT_TASK`, `ENGINE_RESOLUTION_FAILED` (Backend) and `ENGINE_NOT_IN_BUNDLED_CATALOG`, `ENGINE_CATALOG_UNAVAILABLE`, `ENGINE_RESOLUTION_NOT_REPORTED` (Desktop).
+
+Backend evidence now also includes the inspection envelope (format/architecture/task) when model files cannot be listed, and extra `config.json` architecture markers plus Sentence-Transformers files for the task. Source commit: `35d127abef786f958f4e5a54f29517a36180fed0`. Flutter was not available in this environment; see `docs/history/VALIDATION_LOG.md`.

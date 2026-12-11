@@ -3378,3 +3378,8 @@ Additional regression commit: cb371b5fca846f404ead0f0d5df294d9a28fcb71 adds a po
 
 
 Additional fail-closed regression: 7dd679b4460efee13bf3700693177f5ea3468ce9 prevents unsupported diffusion GGUF families (including Flux/SDXL/Qwen-Image) from falling through to llama.cpp; f55f4fe517ad017c75d045e0826b66755a9174a9 covers that behavior in the catalog tests.
+
+
+### 2026-12-11 — Engine resolution is Backend-authoritative
+
+Backend engine_requirement is the single decision point for a downloaded model's bundled engine and now reports engine_resolution (reason_code + evidence) per inventory entry. Desktop only displays it and checks the catalog card; it falls back to its own heuristics only for an older Backend. Backend validation passed locally; Desktop Flutter validation is pending (see docs/history/VALIDATION_LOG.md). Commit: 35d127abef786f958f4e5a54f29517a36180fed0.
