@@ -31,10 +31,10 @@ from agent.inference.runtime_inference_adapters import (
     GGUFManagedRuntimeInferenceAdapter,
     ManagedRuntimeInferenceAdapterRegistry,
 )
+from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.video_generation_execution_composition import (
     VideoGenerationExecutionComposition,
 )
-from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.video_generation_execution_contract import VideoGenerationDriver
 from api.answer_images import router as answer_images_router
 from api.chat_assets import router as chat_assets_router
