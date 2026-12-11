@@ -6997,3 +6997,8 @@ Additional fail-closed regression: 7dd679b4460efee13bf3700693177f5ea3468ce9 prev
 - Repository-root diff-check from baseline `43956e4888e8cc1ac91fc9e28033635933755d43` to HEAD: completed without diagnostics.
 - This closes the focused Batch B Backend validation gate only. Production Driver composition, route migration, real inference and new family qualification remain outside this batch.
 
+
+
+## 2026-12-11 — CU-J trusted observation authorization regression validated locally
+
+Developer-reported macOS validation on pulled HEAD `b5150fa93dcaf25d8d8d4ab303130296419fb389`: all 12 focused Backend unittests passed; targeted Ruff passed; targeted compileall and repository diff-check completed without diagnostics. This validates the focused authorization regression only, not end-to-end Desktop Computer Use, OCR, or provider/model inference.
