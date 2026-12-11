@@ -2,7 +2,7 @@
 
 Developer-reported macOS validation from `desktop/`:
 - `flutter test test/bundled_inference_engines_section_test.dart` failed during compilation before any test ran. Dart rejected `const unsupportedDiffusionName = RegExp(...)` because `RegExp` is not a const factory.
-- `flutter analyze` reported the same two compile errors at `runtime_engine_catalog.dart:96`, an unused `importedModels` local at `native_inference_screen.dart:1310`, and 183 total analyzer issues (mostly infos/style findings across the repository).
+- `flutter analyze` reported the same two compile errors at `runtime_engine_catalog.dart:96`, unused `existingModelIds` and `importedModels` locals in `native_inference_screen.dart`, and 183 total analyzer issues (mostly infos/style findings across the repository).
 - Package resolution completed; the reported newer package versions were informational and were not the cause.
 
 Corrections committed:
