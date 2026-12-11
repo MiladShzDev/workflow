@@ -5,7 +5,7 @@
 **Implementation:**
 - `backend/agent/inference/video_runtime_resolution.py`: immutable exact Runtime identity/readiness projection and `VideoRuntimeCompatibilityResolver`.
 - `backend/agent/inference/video_generation_execution_contract.py`: the sole application-owned `VideoGenerationExecutionRegistry` exposes its immutable registration-time descriptor; the descriptor declares `required_runtime_capabilities`. Readiness accepts only a registered Driver ID, never a caller-supplied descriptor.
-- `backend/agent/inference/runtime_activation_composition.py`: composes video readiness with the existing registry, signed-catalog closure resolver and exact-record probe callbacks; exposes it on app state only after successful release composition.
+- `backend/agent/inference/runtime_activation_composition.py`: composes video readiness with the existing managed registry, signed-catalog closure resolver, exact-record probe callbacks and the app's sole Driver registry; exposes it on app state only after successful release composition.
 - Tests: `backend/tests/test_video_runtime_resolution.py` and `backend/tests/test_runtime_activation_composition.py`.
 
 **Developer-local validation — pending, run from `backend/`:**
