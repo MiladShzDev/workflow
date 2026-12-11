@@ -6618,3 +6618,13 @@ Developer-reported macOS validation against Batch A source:
 - Result: **PASS for the focused Batch B Backend contract/registry/observability validation gate**.
 - Boundary: this evidence does not validate production Driver composition, production route migration, real model inference, new model-family support, or full UVG/ADR-145 architecture acceptance. Those remain later UVG gates.
 
+
+
+## 2026-12-11 — CU-J trusted observation authorization regression: developer-local macOS validation PASS
+
+- Developer-reported checkout pulled from `origin/main` to exact HEAD `b5150fa93dcaf25d8d8d4ab303130296419fb389` (the pull also included unrelated concurrent documentation updates).
+- From `backend/`, focused unittest command `python -m unittest tests.test_computer_use_trusted_tool_consumer tests.test_computer_use_observation_target_authorization`: **Ran 12 tests, OK**.
+- Targeted Ruff over `trusted_tool_consumer.py` and both regression test modules: **All checks passed!**
+- Targeted `python -m compileall -q` over the same three files completed without diagnostics.
+- Repository-root `git diff --check 9c18e581720fc8c403d756d46b88756bac1881be..HEAD` completed without diagnostics.
+- Result: **PASS for the focused trusted-tool authorization regression and its local static checks**. This does not establish successful end-to-end Desktop Computer Use, OCR, or provider/model inference; those remain separate validation gates.
