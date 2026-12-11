@@ -2,7 +2,7 @@
 
 **Review date:** 2026-12-11
 **Reviewed branch/base:** `main` / `52c60f00d5c4cc45961756474c0b9a3730687f7a`
-**Status:** UVG-01/02 source inventory and canonical package contract accepted; UVG-03 Backend composition and Batch C / UVG-04/05 focused Backend validation accepted locally; Batch D / UVG-06 Wan Driver/API source committed, initial developer-local regression validation failed (115 tests: 4 failures, 19 errors); source corrections aa96cf3, cf0faf1 and ec3e926 are committed and rerun is pending.
+**Status:** UVG-01/02 source inventory and canonical package contract accepted; UVG-03 Backend composition and Batch C / UVG-04/05 focused Backend validation accepted locally; Batch D / UVG-06 Wan Driver/API focused Backend validation accepted locally (115/115 tests, scoped Ruff clean, compileall and Git integrity checks passed). Production Runtime/Driver qualification, actual device/accelerator qualification, real inference and UVG-09 Provider/API/Chat generalization remain open.
 **Scope:** UVG-01 repository inventory and UVG-02 canonical model-package/capability contract.
 
 ## 1. Current source inventory
