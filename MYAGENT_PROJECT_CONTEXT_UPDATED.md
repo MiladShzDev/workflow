@@ -6518,3 +6518,6 @@ Removed the Managed Runtime compatibility and managed-runtime inference UI from 
 ## 2026-12-11 — Downloaded-model engine resolution fallback
 
 Desktop's Downloaded Models engine resolver now consumes nested inspection and source metadata even when the backend reports required_engine_id: null. It prioritizes explicit runtime IDs, supports unique format mappings, and keeps ambiguous GGUF fail-closed without guessing. Regression tests cover nested task/architecture, Wan GGUF, bare GGUF and Whisper. Source commits: aac63fb0877753345c3e2808458ddd568d4ac7bd, 24d055b5ac440bcc2197ab9f104064555223e251, 1055ba43f3fb5e4b638c0ba19509ce18e6117071, 599fd4bf2fc519d1e717f8c12d64c9ecd2660717, f3513ef33851de6b29036b5bef63ef056f44d145. Local validation is pending; no PASS claimed. Details: docs/desktop/LOCAL_AI_SETUP_SCREEN.md and docs/history/VALIDATION_LOG.md.
+
+
+Additional regression commit: cb371b5fca846f404ead0f0d5df294d9a28fcb71 adds a positive GGUF family-name resolution case for a Llama repository identity.
