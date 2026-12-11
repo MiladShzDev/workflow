@@ -1,3 +1,9 @@
+## 2026-12-11 — Runtime resolver Dart compile correction (SOURCE COMMITTED; LOCAL RERUN PENDING)
+
+Developer-reported `flutter test test/bundled_inference_engines_section_test.dart` could not load because `runtime_engine_catalog.dart` declared a non-const `RegExp` factory invocation as `const`. The resolver now initializes that expression with `final`. The same report identified an unused `importedModels` local in the downloaded-model import flow; the dead computation was removed.
+
+No runtime behavior or model-routing policy was changed. The developer-reported `flutter analyze` output also contained two compile errors at the RegExp declaration, one unused-local warning, and numerous existing style infos/warnings. The focused test did not execute. Rerun focused tests, formatter and analyzer locally; no PASS is claimed.
+
 ## 2026-12-08 — stable-diffusion.cpp automatic activation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The stable-diffusion.cpp engine-card install workflow now proceeds from explicit candidate consent to download, provenance/digest checks, safe extraction, bounded `sd-cli --help` health/capability probe, and atomic Registry activation of the exact release. The Desktop no longer presents a separate Managed Runtime Activation panel or manual Activate/Roll back controls. Engine-card status reads the exact installed Runtime record's `active` field. A failed CLI probe prevents the install from being published as active.
