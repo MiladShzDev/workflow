@@ -174,7 +174,13 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
         path.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
         path.chmod(0o755)
 
-    def _driver(self, *, host=None, required=("video.backend.cpu",)):
+    def _driver(
+        self,
+        *,
+        host=None,
+        required=("video.backend.cpu",),
+        compute=(),
+    ):
         return VideoGenerationDriverDescriptor(
             driver_id="video-engine-driver",
             runtime_id="video-engine",
@@ -188,6 +194,7 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
             ),),
             parameter_names=(),
             required_runtime_capabilities=required,
+            required_compute_capabilities=compute,
         )
 
     def _resolve(self, **overrides):
@@ -215,6 +222,13 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
                 probes=_Probes(other_registry),
                 driver_registry=self.driver_registry,
             )
+
+    def test_driver_rejects_malformed_compute_capability_requirements(self):
+        with self.assertRaisesRegex(
+            ValueError,
+            "video_execution_driver_compute_capabilities_invalid",
+        ):
+            self._driver(compute=("video/compute/metal",))
 
     def test_driver_rejects_malformed_runtime_capability_requirements(self):
         with self.assertRaisesRegex(
@@ -368,7 +382,8 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
         metal_probes = _Probes(metal_registry)
         driver = self._driver(
             host=RuntimeInferenceHostTarget("darwin", "arm64", "macos-arm64", "metal"),
-            required=("video.backend.metal",),
+            required=("runtime.video",),
+            compute=("video.compute.metal",),
         )
         metal_driver_registry = VideoGenerationExecutionRegistry()
         metal_driver_registry.register(_RegisteredDriver(driver))
@@ -386,7 +401,34 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
             host_target=metal,
         )
         self.assertEqual(result.reason_code, "VIDEO_COMPUTE_BACKEND_UNQUALIFIED")
+        self.assertEqual(
+            result.missing_compute_capabilities,
+            ("video.compute.metal",),
+        )
         self.assertEqual(result.actual_device_selection, "unverified")
+
+    def test_accelerator_requires_explicit_driver_compute_capabilities(self):
+        metal = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+        driver = self._driver(
+            host=RuntimeInferenceHostTarget("darwin", "arm64", "macos-arm64", "metal"),
+        )
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(_RegisteredDriver(driver))
+        resolver = VideoRuntimeCompatibilityResolver(
+            registry=self.registry,
+            runtime_root=self.runtime_root,
+            closure_resolver=self.closure,
+            probes=self.probes,
+            driver_registry=registry,
+        )
+        result = resolver.resolve(
+            model=self.model_resolution,
+            driver_id=driver.driver_id,
+            mode="text_to_video",
+            host_target=metal,
+        )
+        self.assertEqual(result.reason_code, "VIDEO_COMPUTE_BACKEND_UNQUALIFIED")
+        self.assertFalse(self.probes.health_calls)
 
     def test_package_bound_model_must_be_ready_before_runtime_probe(self):
         blocked_model = VideoModelPackageResolver().resolve(
