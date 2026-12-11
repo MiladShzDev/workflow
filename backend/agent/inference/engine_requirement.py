@@ -2,8 +2,10 @@
 
 The decision is read-only and advisory: it selects the engine card the Desktop
 shows and never claims compatibility, installation or readiness. Evidence is
-taken from the files themselves first, then from pinned source metadata. When the
-evidence is insufficient the result is ``None``; no engine is guessed.
+taken from the files themselves first, then from the inventory's inspection
+envelope and pinned source metadata. When the evidence is insufficient no engine
+is guessed; instead the result carries a stable ``reason_code`` and the evidence
+that was found, so the Desktop can explain exactly why nothing matched.
 
 To support a new model family, extend the tables in this module.
 """
@@ -13,6 +15,7 @@ import json
 import os
 import re
 from collections.abc import Mapping
+from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -58,6 +61,33 @@ _TASK_ALIASES = {
     "pose_estimation": "pose_estimation",
     "speaker_recognition": "speaker_recognition",
 }
+# Formats an inventory may declare when the files themselves are not listable.
+_DECLARED_FORMATS = {
+    "gguf": "gguf", "safetensors": "safetensors", "onnx": "onnx", "mlx": "mlx",
+    "ollama": "ollama", "pytorch": "pytorch", "diffusers": "diffusers",
+    "tflite": "tflite", "openvino": "openvino", "ctranslate2": "ctranslate2",
+    "whisper": "whisper", "nemo": "nemo", "executorch": "executorch",
+    "paddle": "paddle", "tensorrt": "tensorrt", "saved_model": "saved_model",
+    "mlc": "mlc", "onnx_genai": "onnx-genai",
+}
+# Hugging Face ``architectures`` markers, most specific first.
+_ARCHITECTURE_TASK_MARKERS = (
+    ("whisper", "automatic_speech_recognition"),
+    ("forspeechseq2seq", "automatic_speech_recognition"),
+    ("forctc", "automatic_speech_recognition"),
+    ("forimagetexttotext", "vision"),
+    ("forvision2seq", "vision"),
+    ("forcausallm", "text_generation"),
+    ("lmheadmodel", "text_generation"),
+    ("forconditionalgeneration", "text_generation"),
+    ("forsequenceclassification", "text_classification"),
+    ("fortokenclassification", "text_classification"),
+    ("formaskedlm", "text_classification"),
+    ("forquestionanswering", "text_classification"),
+    ("forimageclassification", "image_classification"),
+    ("forobjectdetection", "object_detection"),
+    ("foraudioclassification", "audio_classification"),
+)
 _DIFFUSION_TASKS = {"image_generation", "video_generation"}
 _LANGUAGE_TASKS = {"text_generation", "vision", "embeddings"}
 
@@ -86,6 +116,67 @@ def _normalize(value: object) -> str:
     if not isinstance(value, str):
         return ""
     return re.sub(r"[\s-]+", "_", value.strip().lower())
+
+
+_MESSAGES = {
+    "ENGINE_RESOLVED": "Bundled inference engine resolved from model metadata.",
+    "MODEL_PATH_UNAVAILABLE": (
+        "The model files could not be listed and the inventory declares no usable format."
+    ),
+    "MODEL_FORMAT_UNDETECTED": (
+        "No known model file format (GGUF, safetensors, ONNX, ...) was found in the "
+        "model files or its inventory metadata."
+    ),
+    "MODEL_TASK_UNDETERMINED": (
+        "The {format} format is known, but the task (text generation, image generation, "
+        "speech, ...) could not be determined from pipeline_tag, tags, config.json or "
+        "model_index.json."
+    ),
+    "GGUF_METADATA_INSUFFICIENT": (
+        "The GGUF header could not be read or declares no architecture, and no task "
+        "metadata or recognizable model name was provided."
+    ),
+    "GGUF_ARCHITECTURE_NOT_SERVED": (
+        "The GGUF header declares architecture '{architecture}', which no bundled engine serves."
+    ),
+    "GGUF_ARCHITECTURE_UNRECOGNIZED": (
+        "The GGUF declares architecture '{architecture}' with no tokenizer and no task "
+        "metadata, so it cannot be assigned to a GGUF engine safely."
+    ),
+    "GGUF_TASK_NOT_SERVED": "The GGUF task '{task}' is not served by a bundled GGUF engine.",
+    "NO_BUNDLED_ENGINE_FOR_FORMAT_TASK": (
+        "No bundled engine serves format '{format}' with task '{task}'."
+    ),
+    "ENGINE_RESOLUTION_FAILED": "The model metadata could not be inspected.",
+}
+
+
+@dataclass(frozen=True, slots=True)
+class EngineResolution:
+    """Outcome of one engine decision, with the evidence it was based on."""
+
+    engine_id: str | None
+    reason_code: str
+    evidence: dict[str, Any] = field(default_factory=dict)
+
+    @property
+    def resolved(self) -> bool:
+        return self.engine_id is not None
+
+    def to_payload(self) -> dict[str, Any]:
+        values = {
+            "format": self.evidence.get("format") or "unknown",
+            "task": self.evidence.get("task") or "unknown",
+            "architecture": self.evidence.get("architecture") or "unknown",
+        }
+        template = _MESSAGES.get(self.reason_code, self.reason_code)
+        return {
+            "status": "resolved" if self.resolved else "unresolved",
+            "engine_id": self.engine_id,
+            "reason_code": self.reason_code,
+            "message": template.format(**values),
+            "evidence": dict(self.evidence),
+        }
 
 
 def _list_files(root: Path) -> list[Path]:
@@ -165,7 +256,7 @@ def _detect_format(
         return "saved_model"
     if any(name.startswith("pytorch_model") and name.endswith(".bin") for name in names):
         return "pytorch"
-    return declared if declared in {"gguf", "safetensors", "onnx", "mlx"} else None
+    return _DECLARED_FORMATS.get(declared)
 
 
 def _detect_task(
@@ -175,7 +266,16 @@ def _detect_task(
     files: list[Path],
     model_format: str | None,
 ) -> str | None:
-    for value in (entry.get("task"), entry.get("pipeline_tag"), metadata.get("pipeline_tag")):
+    inspection = entry.get("inspection")
+    inspection = inspection if isinstance(inspection, Mapping) else {}
+    for value in (
+        entry.get("task"),
+        entry.get("pipeline_tag"),
+        entry.get("task_label"),
+        metadata.get("pipeline_tag"),
+        metadata.get("task"),
+        inspection.get("task"),
+    ):
         task = _TASK_ALIASES.get(_normalize(value))
         if task:
             return task
@@ -196,14 +296,12 @@ def _detect_task(
     joined = " ".join(
         str(item) for item in architectures if isinstance(item, str)
     ).lower() if isinstance(architectures, list) else ""
-    for marker, task in (
-        ("whisper", "automatic_speech_recognition"),
-        ("forcausallm", "text_generation"),
-        ("forsequenceclassification", "text_classification"),
-        ("forimageclassification", "image_classification"),
-    ):
+    for marker, task in _ARCHITECTURE_TASK_MARKERS:
         if marker in joined:
             return task
+    # Sentence-Transformers packages ship these files instead of a task label.
+    if {item.name for item in files} & {"modules.json", "sentence_bert_config.json"}:
+        return "embeddings"
 
     return {
         "ctranslate2": "automatic_speech_recognition",
@@ -225,7 +323,10 @@ def _gguf_header(path: Path, size: int, modified_ns: int) -> tuple[str, bool] | 
     return (header.architecture or "").lower(), bool(header.tokenizer_model)
 
 
-def _gguf_engine(files: list[Path], task: str | None, names: str) -> str | None:
+def _gguf_engine(
+    files: list[Path], task: str | None, names: str, declared_architecture: str = ""
+) -> tuple[str | None, str, str]:
+    """Return ``(engine, reason_code, architecture)`` for a GGUF model."""
     weights = [
         item for item in files
         if item.suffix.lower() == ".gguf" and "mmproj" not in item.name.lower()
@@ -235,29 +336,42 @@ def _gguf_engine(files: list[Path], task: str | None, names: str) -> str | None:
         first = min(weights)
         info = first.stat()
         header = _gguf_header(first, info.st_size, info.st_mtime_ns)
-    architecture, has_tokenizer = header or ("", False)
+    architecture, has_tokenizer = header or (declared_architecture, False)
+    resolved = "ENGINE_RESOLVED"
 
     # The file's own header outranks repository labels.
     if architecture in _GGUF_UNSERVED_ARCHITECTURES:
-        return None
+        return None, "GGUF_ARCHITECTURE_NOT_SERVED", architecture
     if architecture in _GGUF_DIFFUSION_ARCHITECTURES:
-        return "stable-diffusion.cpp"
+        return "stable-diffusion.cpp", resolved, architecture
     if has_tokenizer:
-        return "llama.cpp-cli"
+        return "llama.cpp-cli", resolved, architecture
     if task in _DIFFUSION_TASKS:
-        return "stable-diffusion.cpp"
+        return "stable-diffusion.cpp", resolved, architecture
     if task in _LANGUAGE_TASKS:
-        return "llama.cpp-cli"
+        return "llama.cpp-cli", resolved, architecture
     if task is not None:
-        return None
+        return None, "GGUF_TASK_NOT_SERVED", architecture
     if _DIFFUSION_NAME.search(names):
-        return "stable-diffusion.cpp"
+        return "stable-diffusion.cpp", resolved, architecture
     if architecture.startswith(_GGUF_LANGUAGE_ARCHITECTURES):
-        return "llama.cpp-cli"
-    return None
+        return "llama.cpp-cli", resolved, architecture
+    if architecture:
+        return None, "GGUF_ARCHITECTURE_UNRECOGNIZED", architecture
+    return None, "GGUF_METADATA_INSUFFICIENT", architecture
 
 
-def _engine_for(model_format: str, task: str | None, library: str) -> str | None:
+def _engine_for(
+    model_format: str, task: str | None, library: str
+) -> tuple[str | None, str]:
+    """Return ``(engine, reason_code)``; the reason explains a ``None`` engine."""
+    engine = _match_engine(model_format, task, library)
+    if engine is not None:
+        return engine, "ENGINE_RESOLVED"
+    return None, "MODEL_TASK_UNDETERMINED" if task is None else "NO_BUNDLED_ENGINE_FOR_FORMAT_TASK"
+
+
+def _match_engine(model_format: str, task: str | None, library: str) -> str | None:
     # Formats and libraries that belong to exactly one engine.
     if library in {"speechbrain", "espnet", "paddlenlp"}:
         return library
@@ -303,12 +417,14 @@ def _engine_for(model_format: str, task: str | None, library: str) -> str | None
     return None
 
 
-def required_engine_id(
+def resolve_required_engine(
     entry: Mapping[str, Any], *, files_root: Path | None = None
-) -> str | None:
-    """Return the managed engine id one inventory entry needs, or ``None``."""
+) -> EngineResolution:
+    """Decide the managed engine one inventory entry needs, with its evidence."""
     metadata = entry.get("model_metadata")
     metadata = metadata if isinstance(metadata, Mapping) else {}
+    inspection = entry.get("inspection")
+    inspection = inspection if isinstance(inspection, Mapping) else {}
     raw_tags = metadata.get("tags")
     tags = {_normalize(tag) for tag in raw_tags} if isinstance(raw_tags, list) else set()
     library = _normalize(metadata.get("library_name"))
@@ -317,10 +433,23 @@ def required_engine_id(
     root = files_root or (Path(path) if isinstance(path, str) and path else None)
     files = _list_files(root) if root is not None and root.is_absolute() else []
 
-    model_format = _detect_format(files, _normalize(entry.get("format")), library, tags)
+    # Inventory format first, then the inspection envelope's own format.
+    declared = _normalize(entry.get("format"))
+    if declared not in _DECLARED_FORMATS:
+        declared = _normalize(inspection.get("format"))
+    model_format = _detect_format(files, declared, library, tags)
+    evidence: dict[str, Any] = {
+        "format": model_format,
+        "declared_format": declared or None,
+        "library": library or None,
+        "file_count": len(files),
+    }
     if model_format is None:
-        return None
+        reason = "MODEL_FORMAT_UNDETECTED" if files or declared else "MODEL_PATH_UNAVAILABLE"
+        return EngineResolution(None, reason, evidence)
+
     task = _detect_task(entry, metadata, tags, files, model_format)
+    evidence["task"] = task
     if model_format == "gguf":
         source = entry.get("source")
         names = " ".join(
@@ -331,8 +460,23 @@ def required_engine_id(
                 *(item.name for item in files[:32]),
             ) if value
         ).lower()
-        return _gguf_engine(files, task, names)
-    return _engine_for(model_format, task, library)
+        declared_architecture = inspection.get("architecture")
+        engine, reason, architecture = _gguf_engine(
+            files, task, names,
+            declared_architecture.strip().lower()
+            if isinstance(declared_architecture, str) else "",
+        )
+        evidence["architecture"] = architecture or None
+        return EngineResolution(engine, reason, evidence)
+    engine, reason = _engine_for(model_format, task, library)
+    return EngineResolution(engine, reason, evidence)
+
+
+def required_engine_id(
+    entry: Mapping[str, Any], *, files_root: Path | None = None
+) -> str | None:
+    """Return the managed engine id one inventory entry needs, or ``None``."""
+    return resolve_required_engine(entry, files_root=files_root).engine_id
 
 
 def _generation_capability(
@@ -376,11 +520,16 @@ def annotate_required_engines(
         ):
             files_root = model_root / package_id
         try:
-            engine = required_engine_id(entry, files_root=files_root)
+            resolution = resolve_required_engine(entry, files_root=files_root)
+            engine = resolution.engine_id
             entry["required_engine_id"] = engine
+            entry["engine_resolution"] = resolution.to_payload()
             capability = _generation_capability(entry, engine, files_root)
             if capability is not None:
                 entry["detected_capabilities"] = [capability]
                 entry["capability_state"] = "architecture_declared"
         except (OSError, RuntimeError, ValueError, TypeError):
             entry["required_engine_id"] = None
+            entry["engine_resolution"] = EngineResolution(
+                None, "ENGINE_RESOLUTION_FAILED"
+            ).to_payload()

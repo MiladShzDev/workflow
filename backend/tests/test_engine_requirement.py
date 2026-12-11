@@ -7,6 +7,7 @@ from pathlib import Path
 from agent.inference.engine_requirement import (
     annotate_required_engines,
     required_engine_id,
+    resolve_required_engine,
 )
 
 
@@ -120,6 +121,76 @@ class RequiredEngineTests(unittest.TestCase):
         }]
         annotate_required_engines(entries, model_root=self.root)
         self.assertEqual(entries[0]["required_engine_id"], "onnxruntime")
+
+    def test_unresolved_models_report_the_exact_reason(self):
+        unknown = self.root / "unknown-arch.gguf"
+        _gguf(unknown, general__architecture="zimage")
+        unserved = self.root / "cog.gguf"
+        _gguf(unserved, general__architecture="cogvideo")
+        cases = (
+            ({"path": str(unknown)}, "GGUF_ARCHITECTURE_UNRECOGNIZED", "zimage"),
+            ({"path": str(unserved)}, "GGUF_ARCHITECTURE_NOT_SERVED", "cogvideo"),
+            ({"path": str(unknown), "task": "text_to_speech"}, "GGUF_TASK_NOT_SERVED", "zimage"),
+            ({"path": str(self._package("model.safetensors"))}, "MODEL_TASK_UNDETERMINED", None),
+            ({"path": str(self._package("readme.txt"))}, "MODEL_FORMAT_UNDETECTED", None),
+            ({"model_id": "no-path"}, "MODEL_PATH_UNAVAILABLE", None),
+        )
+        for entry, reason, architecture in cases:
+            with self.subTest(reason=reason):
+                resolution = resolve_required_engine(entry)
+                self.assertIsNone(resolution.engine_id)
+                self.assertEqual(resolution.reason_code, reason)
+                payload = resolution.to_payload()
+                self.assertEqual(payload["status"], "unresolved")
+                self.assertNotEqual(payload["message"], reason)
+                if architecture:
+                    self.assertEqual(payload["evidence"]["architecture"], architecture)
+                    if reason != "GGUF_TASK_NOT_SERVED":
+                        self.assertIn(architecture, payload["message"])
+                else:
+                    self.assertIsNone(payload["evidence"].get("architecture"))
+                if reason == "GGUF_TASK_NOT_SERVED":
+                    self.assertIn("text_to_speech", payload["message"])
+
+    def test_inspection_envelope_is_used_when_files_are_not_listable(self):
+        entry = {"inspection": {"format": "gguf", "architecture": "llama", "task": None}}
+        resolution = resolve_required_engine(entry)
+        self.assertEqual(resolution.engine_id, "llama.cpp-cli")
+        self.assertEqual(resolution.reason_code, "ENGINE_RESOLVED")
+        onnx = {"format": "onnx", "inspection": {"task": "feature-extraction"}}
+        self.assertEqual(resolve_required_engine(onnx).engine_id, "onnxruntime")
+        # Unknown architecture evidence from the envelope is still not guessed.
+        self.assertIsNone(
+            resolve_required_engine({"inspection": {"format": "gguf", "architecture": "zimage"}}).engine_id
+        )
+
+    def test_config_architectures_and_sentence_transformers_files_declare_the_task(self):
+        for architecture in ("GPT2LMHeadModel", "T5ForConditionalGeneration", "BertForMaskedLM"):
+            with self.subTest(architecture=architecture):
+                folder = self._package("model.safetensors", config={"architectures": [architecture]})
+                self.assertEqual(self._resolve(folder), "transformers")
+        embedding = self._package(
+            "model.safetensors", "modules.json", config={"architectures": ["BertModel"]}
+        )
+        self.assertEqual(self._resolve(embedding), "pytorch")
+
+    def test_annotation_publishes_the_resolution_for_every_entry(self):
+        chat = self.root / "chat.gguf"
+        _gguf(chat, general__architecture="llama", tokenizer__ggml__model="gpt2")
+        mystery = self.root / "mystery.gguf"
+        _gguf(mystery, general__architecture="zimage")
+        entries = [
+            {"path": str(chat), "format": "gguf"},
+            {"path": str(mystery), "format": "gguf"},
+            {"model_id": "no-path"},
+        ]
+        annotate_required_engines(entries, model_root=self.root)
+        self.assertEqual(entries[0]["required_engine_id"], "llama.cpp-cli")
+        self.assertEqual(entries[0]["engine_resolution"]["status"], "resolved")
+        self.assertEqual(entries[0]["engine_resolution"]["engine_id"], "llama.cpp-cli")
+        self.assertIsNone(entries[1]["required_engine_id"])
+        self.assertEqual(entries[1]["engine_resolution"]["reason_code"], "GGUF_ARCHITECTURE_UNRECOGNIZED")
+        self.assertEqual(entries[2]["engine_resolution"]["reason_code"], "MODEL_PATH_UNAVAILABLE")
 
     def test_every_returned_engine_has_a_bundled_engine_card(self):
         source = (Path(__file__).resolve().parents[1] / "agent/inference/engine_requirement.py").read_text("utf-8")

@@ -2,6 +2,24 @@ import 'dart:convert';
 
 import 'package:flutter/services.dart';
 
+/// Outcome of resolving the bundled inference engine for a downloaded model.
+///
+/// [reasonCode] is stable and machine-readable; [message] is the explanation
+/// shown to the person when no engine could be selected.
+class EngineResolutionResult {
+  const EngineResolutionResult({
+    required this.runtimeId,
+    required this.reasonCode,
+    required this.message,
+  });
+
+  final String? runtimeId;
+  final String reasonCode;
+  final String message;
+
+  bool get resolved => runtimeId != null;
+}
+
 class RuntimeEngineCatalog {
   static const assetPath =
       'assets/inference_engines/runtime_engine_catalog.json';
@@ -154,6 +172,101 @@ class RuntimeEngineCatalog {
     );
   }
 
+  /// Resolves the engine for a downloaded model and always explains the result.
+  ///
+  /// The Backend's `engine_resolution` is authoritative: it is computed from the
+  /// model files and inspection metadata, which Desktop does not have. The
+  /// Desktop heuristics below are used only for inventories from an older
+  /// Backend that does not report `engine_resolution`.
+  static EngineResolutionResult resolveDownloadedModel(
+    List<Map<String, dynamic>> sources,
+    Map<String, dynamic> model,
+  ) {
+    if (sources.isEmpty) {
+      return const EngineResolutionResult(
+        runtimeId: null,
+        reasonCode: 'ENGINE_CATALOG_UNAVAILABLE',
+        message: 'The bundled inference engine catalog could not be loaded.',
+      );
+    }
+    final declared = model['runtime_id'];
+    final backend = declared is String && declared.trim().isNotEmpty
+        ? EngineResolutionResult(
+            runtimeId: declared.trim(),
+            reasonCode: 'ENGINE_RESOLVED',
+            message: 'Engine declared by the model record.',
+          )
+        : _backendResolution(model);
+
+    if (backend != null) {
+      final id = backend.runtimeId;
+      if (id == null) return backend;
+      final known = sources
+          .expand((source) => (source['managed_runtime_ids'] as List)
+              .whereType<String>())
+          .contains(id);
+      if (known) return backend;
+      return EngineResolutionResult(
+        runtimeId: null,
+        reasonCode: 'ENGINE_NOT_IN_BUNDLED_CATALOG',
+        message:
+            "The model needs engine '$id', which has no card in the bundled engine catalog.",
+      );
+    }
+
+    final legacy = runtimeIdForDownloadedModel(sources, model);
+    if (legacy != null) {
+      return EngineResolutionResult(
+        runtimeId: legacy,
+        reasonCode: 'ENGINE_RESOLVED',
+        message: 'Engine resolved from model metadata.',
+      );
+    }
+    final inspection = model['inspection'] is Map
+        ? Map<String, dynamic>.from(model['inspection'] as Map)
+        : const <String, dynamic>{};
+    final format = model['format'] ?? inspection['format'] ?? 'unknown';
+    final task = model['task'] ?? inspection['task'] ?? 'unknown';
+    return EngineResolutionResult(
+      runtimeId: null,
+      reasonCode: 'ENGINE_RESOLUTION_NOT_REPORTED',
+      message:
+          "The Backend did not report an engine for this model (format: $format, task: $task) and the model metadata is not enough to choose one safely. Restart or update the Backend so it can inspect the model.",
+    );
+  }
+
+  static EngineResolutionResult? _backendResolution(Map<String, dynamic> model) {
+    final raw = model['engine_resolution'];
+    if (raw is! Map) return null;
+    final status = raw['status'];
+    final engineId = raw['engine_id'];
+    final reason = raw['reason_code'];
+    final message = raw['message'];
+    if (status == 'resolved' &&
+        engineId is String &&
+        engineId.trim().isNotEmpty) {
+      return EngineResolutionResult(
+        runtimeId: engineId.trim(),
+        reasonCode: 'ENGINE_RESOLVED',
+        message: message is String && message.trim().isNotEmpty
+            ? message.trim()
+            : 'Engine resolved from model metadata.',
+      );
+    }
+    if (status == 'unresolved') {
+      return EngineResolutionResult(
+        runtimeId: null,
+        reasonCode: reason is String && reason.trim().isNotEmpty
+            ? reason.trim()
+            : 'ENGINE_UNRESOLVED',
+        message: message is String && message.trim().isNotEmpty
+            ? message.trim()
+            : 'The Backend could not resolve an engine for this model.',
+      );
+    }
+    return null;
+  }
+
   /// Resolve an inventory entry using the backend's inspected requirement
   /// first, then the inspection/source metadata that explains that entry.
   ///
@@ -170,6 +283,8 @@ class RuntimeEngineCatalog {
     if (declared is String && declared.trim().isNotEmpty) {
       return declared.trim();
     }
+    final backend = _backendResolution(model);
+    if (backend != null) return backend.runtimeId;
     final required = model['required_engine_id'];
     if (required is String && required.trim().isNotEmpty) {
       return required.trim();

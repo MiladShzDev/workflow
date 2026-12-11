@@ -253,6 +253,81 @@ void main() {
     );
   });
 
+  test('treats the Backend engine_resolution as authoritative', () async {
+    final engines = await RuntimeEngineCatalog.load();
+
+    final resolved = RuntimeEngineCatalog.resolveDownloadedModel(engines, {
+      'format': 'gguf',
+      'required_engine_id': 'stable-diffusion.cpp',
+      'engine_resolution': {
+        'status': 'resolved',
+        'engine_id': 'stable-diffusion.cpp',
+        'reason_code': 'ENGINE_RESOLVED',
+      },
+    });
+    expect(resolved.runtimeId, 'stable-diffusion.cpp');
+    expect(resolved.resolved, isTrue);
+
+    // A Backend-unresolved model keeps the Backend's reason; Desktop must not
+    // override it with its own table-based heuristics.
+    final unresolved = RuntimeEngineCatalog.resolveDownloadedModel(engines, {
+      'format': 'gguf',
+      'task': 'text_generation',
+      'required_engine_id': null,
+      'engine_resolution': {
+        'status': 'unresolved',
+        'engine_id': null,
+        'reason_code': 'GGUF_ARCHITECTURE_UNRECOGNIZED',
+        'message': "The GGUF declares architecture 'zimage'.",
+      },
+    });
+    expect(unresolved.runtimeId, isNull);
+    expect(unresolved.reasonCode, 'GGUF_ARCHITECTURE_UNRECOGNIZED');
+    expect(unresolved.message, contains('zimage'));
+    expect(
+      RuntimeEngineCatalog.runtimeIdForDownloadedModel(engines, {
+        'format': 'gguf',
+        'task': 'text_generation',
+        'engine_resolution': {
+          'status': 'unresolved',
+          'reason_code': 'GGUF_ARCHITECTURE_UNRECOGNIZED',
+        },
+      }),
+      isNull,
+    );
+  });
+
+  test('explains every unresolved Desktop outcome', () async {
+    final engines = await RuntimeEngineCatalog.load();
+
+    final unknownEngine = RuntimeEngineCatalog.resolveDownloadedModel(engines, {
+      'engine_resolution': {'status': 'resolved', 'engine_id': 'no-such-engine'},
+    });
+    expect(unknownEngine.runtimeId, isNull);
+    expect(unknownEngine.reasonCode, 'ENGINE_NOT_IN_BUNDLED_CATALOG');
+    expect(unknownEngine.message, contains('no-such-engine'));
+
+    final noCatalog = RuntimeEngineCatalog.resolveDownloadedModel(const [], {
+      'format': 'gguf',
+    });
+    expect(noCatalog.reasonCode, 'ENGINE_CATALOG_UNAVAILABLE');
+
+    final olderBackend = RuntimeEngineCatalog.resolveDownloadedModel(engines, {
+      'format': 'gguf',
+      'required_engine_id': null,
+      'inspection': {'format': 'gguf'},
+    });
+    expect(olderBackend.runtimeId, isNull);
+    expect(olderBackend.reasonCode, 'ENGINE_RESOLUTION_NOT_REPORTED');
+    expect(olderBackend.message, contains('gguf'));
+
+    final legacyResolved = RuntimeEngineCatalog.resolveDownloadedModel(engines, {
+      'format': 'whisper',
+      'required_engine_id': null,
+    });
+    expect(legacyResolved.runtimeId, 'whisper.cpp');
+  });
+
   test('rejects malformed catalog documents', () {
     expect(
       () => RuntimeEngineCatalog.parse('{"schema_version": 1}'),

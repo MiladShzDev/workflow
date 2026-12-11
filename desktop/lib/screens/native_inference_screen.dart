@@ -2902,14 +2902,28 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               onPressed: modelId.isEmpty
                   ? null
                   : () async {
-                      var runtimeId = _runtimeIdForDownloadedModel(model);
-                      if (runtimeId == null && _runtimeEngineCatalog.isEmpty) {
+                      if (_runtimeEngineCatalog.isEmpty) {
                         await _loadRuntimeEngineCatalog();
-                        runtimeId = _runtimeIdForDownloadedModel(model);
                       }
                       if (!mounted) return;
+                      final resolution =
+                          RuntimeEngineCatalog.resolveDownloadedModel(
+                            _runtimeEngineCatalog,
+                            model,
+                          );
+                      final runtimeId = resolution.runtimeId;
                       if (runtimeId == null) {
-                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No exact bundled inference engine could be resolved from this model metadata.')));
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            key: const ValueKey<String>(
+                              'inference-engine-unresolved',
+                            ),
+                            duration: const Duration(seconds: 10),
+                            content: Text(
+                              'No bundled inference engine was selected. ${resolution.message} (${resolution.reasonCode})',
+                            ),
+                          ),
+                        );
                       } else {
                         _focusRuntimeEngine(runtimeId);
                       }
