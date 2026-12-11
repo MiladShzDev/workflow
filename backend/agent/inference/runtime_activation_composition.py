@@ -20,6 +20,9 @@ from agent.inference.runtime_probe_callbacks import (
     RuntimeProbeCallbacks,
     TrustedRuntimeProbePolicyResolver,
 )
+from agent.inference.video_runtime_resolution import (
+    VideoRuntimeCompatibilityResolver,
+)
 
 
 def build_runtime_activation_controller(
@@ -73,7 +76,7 @@ def build_runtime_activation_controller(
         runtime_root=runtime_root,
         policy_lookup=policy_resolver,
     )
-    return RuntimeActivationController(
+    controller = RuntimeActivationController(
         manager=manager,
         target=target,
         primary_runtime_id=primary_runtime_id,
@@ -81,6 +84,16 @@ def build_runtime_activation_controller(
         health_check=probes.health_check,
         capability_probe=probes.capability_probe,
     )
+    # Share the exact registry, trusted catalog closure and signed probe callbacks.
+    # This composes a read-only video readiness resolver; it does not activate or
+    # advertise a video Runtime when no signed candidate and probe policy exist.
+    controller.video_runtime_compatibility_resolver = VideoRuntimeCompatibilityResolver(
+        registry=manager.registry,
+        runtime_root=runtime_root,
+        closure_resolver=resolver,
+        probes=probes,
+    )
+    return controller
 
 
 def configure_runtime_activation_controller(
@@ -102,6 +115,8 @@ def configure_runtime_activation_controller(
         raise RuntimeError("runtime_activation_composition_after_startup_forbidden")
     if getattr(state, "runtime_activation_controller", None) is not None:
         raise RuntimeError("runtime_activation_controller_already_configured")
+    if getattr(state, "video_runtime_compatibility_resolver", None) is not None:
+        raise RuntimeError("video_runtime_compatibility_resolver_already_configured")
     provider = getattr(state, "runtime_consent_candidate_provider", None)
     controller = build_runtime_activation_controller(
         candidate_provider=provider,
@@ -109,5 +124,8 @@ def configure_runtime_activation_controller(
         primary_runtime_id=primary_runtime_id,
     )
     state.runtime_activation_controller = controller
+    state.video_runtime_compatibility_resolver = (
+        controller.video_runtime_compatibility_resolver
+    )
     state.runtime_activation_recovery_error = None
     return controller
