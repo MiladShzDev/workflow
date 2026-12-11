@@ -417,6 +417,22 @@ class VideoRuntimeCompatibilityResolver:
                 driver, host_target, required, "VIDEO_RUNTIME_IDENTITY_MISMATCH",
                 runtime=self._identity(active),
             )
+        try:
+            closure_unchanged = all(
+                self._registry.get(item.runtime_id, item.version, item.target) == item
+                and item.active
+                for item in closure.records
+            )
+        except (ManagedRuntimeRegistryError, OSError, ValueError):
+            return self._blocked(
+                driver, host_target, required, "VIDEO_RUNTIME_REGISTRY_UNAVAILABLE",
+                runtime=self._identity(active),
+            )
+        if not closure_unchanged:
+            return self._blocked(
+                driver, host_target, required, "VIDEO_RUNTIME_IDENTITY_MISMATCH",
+                runtime=self._identity(active),
+            )
         missing = tuple(sorted(set(required) - set(root_capabilities)))
         if missing:
             reason = (
