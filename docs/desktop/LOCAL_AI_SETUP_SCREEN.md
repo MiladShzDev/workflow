@@ -1378,3 +1378,7 @@ When **Install engine** cannot resolve an engine locally and the model has a pin
 ### 2026-12-11 — Online lookup widened (no UI change)
 
 The silent lookup no longer requires a pinned Hugging Face source. Backend (`online_engine_resolution.py`): a pinned source uses its revision; a missing or non-Hugging-Face source falls back to a Hub search that accepts only a repository whose name exactly equals the model name (advisory head metadata, `online_source = online_repository_head`). `engine_requirement.py`: when local files carry no known format marker, the repository file listing supplies the format (local evidence still wins). Desktop `canResolveOnline` now only requires a `model_id`. Backend tests pass; Flutter validation pending.
+
+### 2026-12-11 — Last-resort format detection (no UI change)
+
+`engine_requirement._fallback_format` runs only when no primary marker matched: unusual weight suffixes (`.ckpt`, `.bin` beside `config.json`, `.h5`, `.keras`, `.task`, `.litertlm`), then Hub tags, then `library_name`. Local evidence and declared formats keep precedence. Backend tests pass; Flutter validation pending.

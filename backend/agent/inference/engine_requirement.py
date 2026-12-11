@@ -259,6 +259,41 @@ def _detect_format(
     return _DECLARED_FORMATS.get(declared)
 
 
+_TAG_FORMATS = (
+    ("gguf", "gguf"), ("safetensors", "safetensors"), ("onnx", "onnx"),
+    ("tflite", "tflite"), ("openvino", "openvino"), ("ctranslate2", "ctranslate2"),
+    ("mlx", "mlx"), ("diffusers", "diffusers"), ("pytorch", "pytorch"),
+)
+_LIBRARY_FORMATS = {
+    "transformers": "pytorch", "sentence_transformers": "pytorch", "sentence-transformers": "pytorch",
+    "timm": "pytorch", "peft": "pytorch", "diffusers": "diffusers", "onnx": "onnx",
+    "gguf": "gguf", "tflite": "tflite", "keras": "saved_model", "tf_keras": "saved_model",
+}
+_EXTRA_SUFFIX_FORMATS = {
+    ".ckpt": "pytorch", ".bin": "pytorch", ".h5": "saved_model", ".keras": "saved_model",
+    ".task": "tflite", ".litertlm": "tflite",
+}
+
+
+def _fallback_format(files: list[Path], library: str, tags: set[str]) -> str | None:
+    """Last-resort format guess, used only when no primary marker was found.
+
+    Order: unusual weight suffixes, a Transformers-style ``config.json`` next to
+    unrecognized weights, then Hub tags and library name.
+    """
+    names = {item.name.lower() for item in files}
+    for item in files:
+        found = _EXTRA_SUFFIX_FORMATS.get(item.suffix.lower())
+        if found == "pytorch" and item.suffix.lower() == ".bin" and "config.json" not in names:
+            continue
+        if found:
+            return found
+    for tag, model_format in _TAG_FORMATS:
+        if tag in tags:
+            return model_format
+    return _LIBRARY_FORMATS.get(library)
+
+
 def _detect_task(
     entry: Mapping[str, Any],
     metadata: Mapping[str, Any],
@@ -478,11 +513,14 @@ def resolve_required_engine(
     if declared not in _DECLARED_FORMATS:
         declared = _normalize(inspection.get("format"))
     model_format = _detect_format(files, declared, library, tags)
+    if model_format is None:
+        model_format = _fallback_format(files, library, tags)
     if model_format is None and files and isinstance(remote_names, list):
         # Local files carry no known marker (renamed or partial package): the
         # repository listing may still name the format. Local files stay first.
         listed = [Path(name) for name in remote_names[:_MAX_FILES] if isinstance(name, str)]
         model_format = _detect_format(listed, declared, library, tags)
+        model_format = model_format or _fallback_format(listed, library, tags)
         if model_format is not None:
             files = [*files, *listed]
     evidence: dict[str, Any] = {

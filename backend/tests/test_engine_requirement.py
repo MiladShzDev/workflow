@@ -44,6 +44,20 @@ class RequiredEngineTests(unittest.TestCase):
     def _resolve(self, path: Path, **metadata):
         return required_engine_id({"path": str(path), "model_metadata": metadata})
 
+    def test_unusual_weight_suffix_or_hub_tags_still_select_a_format(self):
+        for files, library, tags, expected in (
+            (["model.ckpt"], "", [], "pytorch"),
+            (["weights.bin", "config.json"], "", [], "pytorch"),
+            (["notes.txt"], "", ["onnx"], "onnx"),
+            (["notes.txt"], "transformers", [], "pytorch"),
+        ):
+            with self.subTest(files=files):
+                entry = {"model_metadata": {"library_name": library, "tags": tags,
+                                            "pipeline_tag": "text_generation"}}
+                root = self._package(*files)
+                resolution = resolve_required_engine(entry, files_root=root)
+                self.assertEqual(resolution.evidence["format"], expected)
+
     def test_gguf_language_model_with_tokenizer_uses_llama_cpp(self):
         path = self.root / "chat.gguf"
         _gguf(path, general__architecture="newarch", tokenizer__ggml__model="gpt2")
