@@ -127,6 +127,8 @@ class VideoModelPackageResolver:
     ) -> VideoModelResolution:
         if not isinstance(expected_model, VideoModelIdentity):
             raise TypeError("video_model_expected_identity_invalid")
+        if expected_model.task != "video_generation":
+            return self._blocked(expected_model, "VIDEO_TASK_UNSUPPORTED")
         if (
             not isinstance(required_artifact_roles, tuple)
             or any(not isinstance(role, str) or not role.strip() for role in required_artifact_roles)
