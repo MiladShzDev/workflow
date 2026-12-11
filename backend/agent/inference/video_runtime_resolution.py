@@ -230,7 +230,7 @@ class VideoRuntimeCompatibilityResolver:
         capabilities = model.capabilities
         if (
             capabilities is None
-            or driver.runtime_id == ""
+            or model.model.task != "video_generation"
             or model.model.architecture not in driver.architectures
             or model.model.task not in driver.tasks
             or mode not in driver.modes
