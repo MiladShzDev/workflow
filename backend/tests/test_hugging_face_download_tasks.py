@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from agent.inference.hugging_face_download_tasks import HuggingFaceDownloadTaskManager, _DownloadTask
+from agent.inference.hugging_face_download_tasks import _DownloadTask, HuggingFaceDownloadTaskManager
 
 
 class _ControlledDownloader:
@@ -80,7 +80,13 @@ class HuggingFaceDownloadTaskManagerTests(unittest.IsolatedAsyncioTestCase):
         downloader = _ControlledDownloader()
         manager = HuggingFaceDownloadTaskManager(downloader=downloader)
         with tempfile.TemporaryDirectory() as root:
-            kwargs = dict(repo_id="org/model", revision="a" * 40, filename="model.gguf", expected_sha256="b" * 64, model_store_root=root)
+            kwargs = {
+                "repo_id": "org/model",
+                "revision": "a" * 40,
+                "filename": "model.gguf",
+                "expected_sha256": "b" * 64,
+                "model_store_root": root,
+            }
             await manager.start(**kwargs)
             await downloader.started.wait()
             with self.assertRaisesRegex(ValueError, "model_download_already_active"):
