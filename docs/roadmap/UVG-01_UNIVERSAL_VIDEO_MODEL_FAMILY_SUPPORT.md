@@ -1,0 +1,319 @@
+# UVG-01 — Universal Video Model-Family and Driver Support
+
+**Parent contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`  
+**Architecture decision:** ADR-144 — Universal Video Model-Family Driver Architecture  
+**Parent architecture:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration  
+**Status:** Planned; no task in this work package is accepted by documentation registration alone.  
+**Execution strategy:** bounded architectural batches; preserve existing video generation behavior until each replacement passes local validation.
+
+## Objective
+
+Remove family-specific assumptions from MYAGENT's common video model registration and routing path. Resolve every downloaded model into an exact readiness state and execute it only through a trusted, explicitly registered, qualified family/engine Driver. Keep Runtime provisioning and trust inside existing UMRMP authorities.
+
+## Scope and non-goals
+
+**In scope:** model identity/artifact resolution, capability schema, Driver registry/composition, per-family adapters, Runtime/host qualification, API/readiness, Provider registration, Chat model selection, progress/cancellation/output integration, cross-family acceptance.
+
+**Out of scope:** arbitrary model execution without a Driver; unrestricted Python/shell/custom nodes; a parallel Runtime installer/registry/consent system; remote/cloud fallback; claiming every mode/platform/accelerator; training or fine-tuning; changes to image/audio/LLM routes except required shared-regression protection.
+
+## Task dependency graph
+
+`UVG-01 → UVG-02 → UVG-03 → UVG-04 → UVG-05 → UVG-06/07 → UVG-08 → UVG-09 → UVG-10 → UVG-11 → UVG-12 → UVG-13`
+
+UVG-06 and UVG-07 may proceed as separate family Driver batches after UVG-05, but both must satisfy UVG-03/04/05. UVG-08 through UVG-10 integrate only Drivers that have passed their own gates.
+
+## Tasks
+
+### UVG-01 — Repository inventory and legacy-boundary reconciliation
+
+**Goal:** establish the exact current source and test map before changing behavior.
+
+**Work:**
+- Inventory all video model registration, family regexes, component discovery, API routes/schemas, runtime registries, adapters, schedulers, progress stores, output inspectors, asset managers and Flutter selection/preflight code.
+- Trace Wan stable-diffusion.cpp and CogVideoX Diffusers paths end-to-end, including exact Runtime IDs/versions, host tuples, package manifests, artifact sidecars and existing failure codes.
+- Confirm ComfyUI adapter scope is T2I-only or identify any later video implementation from source.
+- Map current implementation to ADR-124, ADR-123, VG-02.A through VG-02.E and their validation records.
+- Produce a source-to-contract gap matrix; distinguish implemented, partial, pending-validation and not-implemented.
+
+**Deliverables:** `docs/roadmap/UVG-01_SOURCE_RECONCILIATION.md`, source/test inventory and bounded batch boundaries.
+
+**Acceptance:**
+- Every active video route and family-specific branch has a file/API/test reference.
+- No implementation is inferred from catalog metadata or old conversation.
+- Existing unrelated user changes are preserved.
+- No source behavior is changed in this task.
+
+### UVG-02 — Canonical model package and capability schema
+
+**Goal:** define a family-neutral, typed identity and capability representation.
+
+**Work:**
+- Define immutable canonical identity: model source/repository ID, immutable revision, architecture, task, format and content fingerprint.
+- Define exact artifact manifest entries with role, relative approved-root path, size, SHA-256 and required/optional status.
+- Define capability descriptor for modes, input/conditioning requirements, parameter schema/bounds, dimensions, frame/FPS constraints, output formats and optional features.
+- Define schema versioning, strict unknown-field policy and deterministic canonical fingerprinting.
+- Define explicit unknown/unsupported states; no filename-only inference.
+
+**Deliverables:** typed Backend models, parser/validator, protocol schema and focused unit tests.
+
+**Acceptance:**
+- Invalid, ambiguous, incomplete or mutable identities fail closed.
+- Duplicate roles, path traversal, symlink escape, invalid digest/size and unsupported schema versions are rejected.
+- Capability fingerprints change when any execution-relevant field changes.
+- No family name is used as a substitute for capability evidence.
+
+### UVG-03 — Family-neutral Driver contract and registry composition
+
+**Goal:** make the existing execution primitive the single trusted dispatch boundary.
+
+**Work:**
+- Extend `VideoGenerationDriver` declarations with explicit supported architecture/task/mode/artifact/parameter/host/Runtime constraints.
+- Keep `VideoGenerationExecutionRegistry` as the sole execution registry; prohibit a second provider or runtime driver registry.
+- Add deterministic Driver resolution against the complete canonical request and exact Runtime binding.
+- Wire application-owned Driver registration through explicit Backend composition; never load Driver code from model packages or downloaded descriptors.
+- Ensure a Driver's support check is side-effect-free and execution is one-shot with exact result provenance.
+
+**Deliverables:** revised execution contract, composition wiring, registry tests and ADR-144 implementation notes.
+
+**Acceptance:**
+- Unknown or duplicate Driver registration fails closed.
+- A Driver cannot claim support based only on model display name or filename.
+- Ambiguous multiple matches are rejected unless an explicit deterministic policy is defined and reviewed.
+- Dispatch happens once; no retry, silent fallback or cross-Driver reroute.
+- Runtime/model/artifact/host provenance mismatch rejects the result.
+
+### UVG-04 — Exact artifact and model-component resolver
+
+**Goal:** make model readiness depend on verified package completeness.
+
+**Work:**
+- Reuse the existing completed-download/package manifest and dependency-resolution authority.
+- Resolve required and optional components by exact repository/revision/path/role metadata; support architecture-specific approved rules only where exact source evidence exists.
+- Verify approved-root containment, regular-file status, non-symlink path, size and SHA-256 before readiness and recheck identity at dispatch.
+- Represent missing VAE, text encoder, tokenizer, conditioner, decoder, motion module and other family-specific roles as typed missing dependencies, not generic unsupported model.
+- Remove the Wan-specific VAE/UMT5 discovery assumption from the common registration path.
+
+**Deliverables:** resolver, typed component-readiness result and adversarial filesystem/manifest tests.
+
+**Acceptance:**
+- Missing, duplicate, ambiguous, stale or digest-mismatched required components block readiness.
+- Optional components do not block unless the selected mode requires them.
+- No dependency is guessed or downloaded implicitly.
+- Artifact drift between readiness and dispatch is detected.
+
+### UVG-05 — Runtime, host and compute compatibility resolution
+
+**Goal:** bind the model/Driver to an exact usable Runtime and host.
+
+**Work:**
+- Reuse existing ManagedRuntimeRegistry, signed catalog, compatibility resolver, consent, install, activation, probe and rollback flows.
+- Resolve exact Runtime ID/version/build fingerprint and host target (OS, CPU architecture, ABI, backend/accelerator).
+- Add Driver-specific source health/capability probes where existing probes do not cover required video features.
+- Separate host capability, Runtime build capability, Driver capability and observed actual device execution.
+- Define actionable blocked states for absent, inactive, incompatible, unprobed or unqualified Runtime.
+
+**Deliverables:** compatibility resolver integration, readiness API model and tests.
+
+**Acceptance:**
+- No second installer, consent flow, trust store or Runtime registry is introduced.
+- Device presence alone never qualifies CUDA/Metal/ANE or any accelerator.
+- Exact target mismatch and missing probe evidence block execution.
+- Existing Runtime activation/rollback behavior remains unchanged.
+
+### UVG-06 — Wan / stable-diffusion.cpp Driver migration
+
+**Goal:** migrate the existing Wan route behind the universal contract without regression.
+
+**Work:**
+- Adapt Wan's exact GGUF primary artifact plus VAE/UMT5 sidecars into canonical artifact roles.
+- Move Wan model identification and family-specific constraints into the Wan Driver declaration/validator, not common Provider/core code.
+- Route the current Wan Chat request through canonical resolution and one-shot execution registry.
+- Preserve current profile constraints, serial scheduler, resource/thermal admission, progress semantics, cancellation/process cleanup, FFmpeg conversion, output inspection and transient asset ownership.
+- Keep the currently qualified host/backend limits explicit.
+
+**Deliverables:** Wan Driver, production composition/API migration and Wan regression suite.
+
+**Acceptance:**
+- Existing Wan T2V/TI2V modes are advertised only where exact evidence supports them.
+- Existing successful Wan route remains behaviorally compatible.
+- Wrong sidecar, model revision, Runtime or host is rejected before process launch.
+- Cancellation and cleanup tests pass; real Wan model-backed output acceptance remains a separate mandatory gate.
+
+### UVG-07 — CogVideoX / Diffusers Driver production integration
+
+**Goal:** move the current standalone CogVideoX adapter into the same production contract where its exact package/host is qualified.
+
+**Work:**
+- Audit exact pipeline/model revision, safetensors manifest, tokenizer/text encoder/VAE/scheduler dependencies and Diffusers Runtime closure.
+- Declare only the currently evidenced task/mode and host target; do not infer I2V/V2V or macOS MPS support.
+- Bind the adapter to the shared execution registry, resource/deadline/cancellation lifecycle and common output inspector.
+- Complete request-owned transient asset creation, progress and Chat response integration.
+- Preserve signed wheelhouse/UMRMP provisioning and offline inference constraints.
+
+**Deliverables:** production CogVideoX Driver, exact package/host matrix, API/Chat integration and real-run evidence.
+
+**Acceptance:**
+- No production support is advertised before exact Runtime installation, activation, probe and model readiness.
+- MP4 frame decode/visual review and provenance checks pass for the exact model/host.
+- No implicit CPU/MPS/CUDA fallback or unverified accelerator claim.
+- Existing CogVideoX fixture tests remain and real model acceptance is recorded separately.
+
+### UVG-08 — ComfyUI video Driver (restricted integration)
+
+**Goal:** support ComfyUI video only through a MYAGENT-controlled, security-bounded adapter.
+
+**Work:**
+- Audit exact ComfyUI server/API version, workflow schema, video nodes, model dependencies, output artifacts and local Runtime lifecycle.
+- Define a MYAGENT-owned workflow template/operation allowlist; reject arbitrary custom nodes, scripts, shell commands, URLs, filesystem paths and user-supplied executable workflow logic.
+- Restrict the local API origin, authentication, request size, node types, output paths, timeout and cancellation.
+- Verify model/runtime/host/artifact provenance and normalize output through common inspection.
+- Do not treat the existing T2I adapter as video support.
+
+**Deliverables:** ComfyUI video Driver or a documented blocked decision with exact missing prerequisites.
+
+**Acceptance:**
+- No arbitrary workflow execution or unrestricted node/plugin loading.
+- Exact video workflow and output metadata are validated.
+- A malicious workflow fixture cannot escape the allowlist or approved storage boundary.
+- If safe bounded support is not achievable, capability remains unavailable with a stable reason.
+
+### UVG-09 — Dynamic Provider registration and model inventory integration
+
+**Goal:** remove family-name gating from the user-facing model registration path.
+
+**Work:**
+- Replace common `is_supported_video_model` regex gating with Backend-authoritative model resolution and capability/readiness response.
+- Provider records bind to canonical model identity, package fingerprint and selected Driver/Runtime identity where applicable.
+- Separate add-to-Provider, package-complete, Driver-available, Runtime-ready and generation-verified states.
+- Ensure unsupported downloaded models can be represented as blocked with an actionable explanation rather than rejected by a Wan-only message.
+- Preserve atomic store writes, schema migration and compatibility with existing Provider records.
+
+**Deliverables:** Provider store/API migration, Desktop model-inventory integration and migration tests.
+
+**Acceptance:**
+- No family regex remains in the common Provider registration path.
+- Existing Wan Provider records migrate deterministically.
+- Unknown model families are not falsely marked supported; they receive precise blocked states.
+- Registration never triggers install, activation or inference.
+
+### UVG-10 — Unified video API, Chat selection and preflight
+
+**Goal:** expose a single capability-driven Chat workflow for every qualified Driver.
+
+**Work:**
+- Make capabilities/readiness API return model-specific modes, parameter constraints, output formats, Runtime status and reason codes.
+- Remove family-specific assumptions from common API request validation; delegate model-specific validation to the resolved Driver contract.
+- Render Chat model selection and controls from Backend capability data.
+- Preserve per-conversation selection and bind confirmation to exact model/revision/Driver/Runtime/artifact fingerprint.
+- Keep unsupported modes disabled with precise explanations; do not show generic Wan-only errors.
+- Preserve request ownership, progress polling, cancellation and Chat timeline semantics.
+
+**Deliverables:** typed API schema, Flutter service/state/UI updates and Backend/Desktop tests.
+
+**Acceptance:**
+- Same API and Chat flow serves every qualified Driver.
+- UI cannot submit a mode or parameter rejected by the selected capability descriptor.
+- Capability drift between preflight and dispatch is detected and requires renewed confirmation.
+- No family-specific UI branch is required to add a new Driver.
+
+### UVG-11 — Shared output, asset lifecycle and observability integration
+
+**Goal:** standardize result validation and diagnostics across Drivers.
+
+**Work:**
+- Route all Driver outputs through the shared format-aware inspector and managed FFmpeg conversion only when explicitly required/allowed.
+- Validate container, codec, dimensions, FPS, frame count, duration, size and exact provenance.
+- Register a request/conversation-owned transient asset only after successful inspection.
+- Normalize progress stages while preserving only measured Driver counters as percentages.
+- Emit bounded structured events for resolve, readiness, dispatch, progress, cancellation, output inspection and completion.
+- Keep per-Driver diagnostics bounded and redact prompt/secrets/raw output.
+
+**Deliverables:** common result pipeline, observability schema and asset/API regression tests.
+
+**Acceptance:**
+- Invalid, partial or mismatched output never becomes a Chat asset.
+- Progress never fabricates measured percentage.
+- Cancellation cleans process, temporary files and scheduler ownership before terminal response.
+- Existing image/audio/LLM asset behavior is unchanged.
+
+### UVG-12 — Cross-family contract, adversarial and real-model acceptance
+
+**Goal:** prove both extensibility and honest support claims.
+
+**Work:**
+- Expand fixture matrix across different architectures, artifact formats, Runtime IDs, host targets and task modes.
+- Add negative tests for unknown family, missing Driver, unsupported mode, missing sidecar, digest drift, host mismatch, inactive Runtime, unqualified accelerator, timeout, cancellation and invalid output.
+- Add integration tests for Provider registration → readiness → Chat preflight → dispatch → progress → asset retrieval/save.
+- Run real model-backed acceptance separately for each exact model revision, Driver/Runtime build and advertised host tuple.
+- Record complete-clip human visual review, actual process/device evidence and resource/thermal measurements; prohibit cross-host performance ranking unless the benchmark contract permits it.
+
+**Deliverables:** cross-family acceptance matrix, local test evidence, real model acceptance records and gap list.
+
+**Acceptance:**
+- Contract fixture suite, Backend direct/regression/API suites and Flutter focused/full suites pass locally.
+- Each advertised model/mode/host has a separate real-run evidence record.
+- Synthetic fixtures are never represented as real inference.
+- No family or accelerator is accepted based only on metadata, compile success or CI.
+
+### UVG-13 — Documentation, migration closure and release gate
+
+**Goal:** synchronize architecture and close the universal video work package without overstating coverage.
+
+**Work:**
+- Update ADR-144 and ADR-124 implementation status.
+- Update the universal contract, existing video runtime/Chat contract and execution contract references.
+- Update Backend/Desktop architecture docs, current phase/roadmap, changelog, validation log and root project context.
+- Document supported family × mode × Runtime × host matrix and explicit unsupported candidates.
+- Remove obsolete Wan-only messages only after their replacements and compatibility migrations pass.
+- Record exact commands, local results, base/HEAD SHA and commit SHA for each batch.
+
+**Deliverables:** synchronized documentation, release-readiness matrix and closure record.
+
+**Acceptance:**
+- Documentation matches code and local validation evidence.
+- No PASS is claimed without actual local command output.
+- All blocking real-model, visual, hardware, packaging and licensing gates are either closed with evidence or explicitly remain open.
+- Work package is marked complete only for the exact matrix that passed; universal extensibility does not mean universal model support.
+
+## Batch boundaries
+
+| Batch | Tasks | Architectural slice |
+|---|---|---|
+| A | UVG-01, UVG-02 | Inventory and canonical model/capability contract |
+| B | UVG-03 | Driver protocol and trusted registry |
+| C | UVG-04, UVG-05 | Artifact readiness and Runtime/host resolution |
+| D | UVG-06 | Wan migration |
+| E | UVG-07 | CogVideoX production integration |
+| F | UVG-08 | Restricted ComfyUI video Driver |
+| G | UVG-09, UVG-10 | Provider, API and Chat integration |
+| H | UVG-11 | Shared lifecycle/output/observability |
+| I | UVG-12, UVG-13 | Acceptance and documentation/release closure |
+
+Each batch must inspect its complete dependency slice, add direct and regression tests, run local validation, update evidence and commit only after successful validation. Do not bundle unrelated changes. If a batch crosses the 10–20 related-file guideline, split it at a stable contract boundary.
+
+## Required local validation baseline
+
+Commands must be finalized from the actual changed files and repository test layout during UVG-01; do not assume test names or paths. At minimum:
+- focused Backend unittest/pytest selection for each changed contract, resolver and Driver;
+- targeted Ruff and compileall for changed Backend files;
+- relevant API integration tests;
+- focused Flutter tests and analyzer for Desktop changes;
+- full relevant Backend/Desktop regression suites at integration gates;
+- repository-root `git diff --check <BASE_SHA>..HEAD`;
+- real model-backed inference and output inspection on each claimed target.
+
+GitHub Actions is informational only; local developer-machine evidence is the acceptance authority.
+
+## Current implementation facts at registration
+
+- The repository already has ADR-124 and a typed model-agnostic one-shot execution primitive in `backend/agent/inference/video_generation_execution_contract.py`.
+- VG-02.A defines that primitive but explicitly did not migrate the production Wan API path.
+- VG-02.E fixture acceptance covers distinct Wan and CogVideoX identities; it is not real model inference.
+- The current Provider module still contains a Wan 2.2 TI2V regex gate and Wan-specific VAE/UMT5 component patterns.
+- The documented Wan path and CogVideoX path have different host/runtime and Chat integration status.
+- The documented ComfyUI adapter is T2I-only; no ComfyUI video support is claimed.
+- Therefore this work package extends/migrates existing architecture and must not be described as a greenfield universal runtime or as already implemented.
+
+## Overall exit criteria
+
+UVG-01 is complete only when all UVG-01 through UVG-13 task acceptance criteria are met for the explicitly published model/Driver/Runtime/host matrix. A model without a qualified Driver remains visibly unsupported but receives a precise reason and remediation path; it must never fail with a misleading Wan-only family restriction.
