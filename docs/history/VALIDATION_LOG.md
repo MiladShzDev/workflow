@@ -1,3 +1,9 @@
+## 2026-12-11 — ADR-144 Batch E CogVideoX diagnostics normalization (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The CogVideoX Diffusers Driver now projects its verified output inspection, duration and effective generation parameters into the shared API diagnostics vocabulary: `output_inspection`, `duration_seconds` and `effective_settings`. Added a focused Driver regression asserting the normalized projection and exact parameter values. This is a preparatory Driver/API interoperability slice only: the Wan-specific generation endpoint is not migrated, no CogVideoX request dispatch is enabled, and no progress/Chat integration or production model/Runtime qualification is claimed.
+
+Source commits: `87c98cf1a9cb0c7e177f256500dc4996f986b86e`, `f7e328bd942017499aa88ce7befc0f8e268d9c97`. Developer-local unittest, Ruff, compileall and diff-check are pending; no validation PASS is claimed.
+
 ## 2026-12-11 — ADR-144 Batch E API/Chat asset response source validation PASS
 
 Developer-reported local validation on `main` after pulling the API Asset container-filename correction and regression tests (latest tested source HEAD: `95b392c6303f93d1298df6ac5f56c9197044d65e`):
