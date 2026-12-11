@@ -1,3 +1,16 @@
+## 2026-12-11 — UVG Batch B Backend composition focused local validation PASS
+
+Developer-reported macOS validation on exact source HEAD `a9e41e3c1f094dc77df9419ddc54a504631a59c0`:
+- `python -m unittest tests.test_video_generation_execution_composition tests.test_video_generation_execution_contract tests.test_video_cross_model_acceptance tests.test_video_runtime_observability`: **28 tests passed**.
+- Targeted Ruff across the four implementation/test areas and `backend/main.py`: **All checks passed!**
+- Targeted `python -m compileall -q`: completed without diagnostics.
+- From `backend/`, `git diff --check`: completed without diagnostics.
+- `git show --check --oneline HEAD`: completed without diagnostics; HEAD is `a9e41e3c1f094dc77df9419ddc54a504631a59c0`.
+
+This closes the focused Backend source-validation gate for Batch B / UVG-03, including the application composition hookup. It validates composition ownership, trusted pre-startup registration, startup sealing, Driver contract/registry behavior, cross-model fixtures and runtime observability. It does **not** register a production Driver, qualify a model/Runtime/host tuple, migrate Wan/CogVideoX/ComfyUI routes, or establish real model inference. Those remain later UVG gates.
+
+---
+
 ## 2026-12-11 — UVG-03 Backend composition source implementation (LOCAL VALIDATION PENDING)
 
 Source implementation is committed on `main`:
