@@ -35,6 +35,10 @@ from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.video_generation_execution_composition import (
     VideoGenerationExecutionComposition,
 )
+from agent.inference.cogvideox_video_driver import (
+    CogVideoXDiffusersVideoDriver,
+    resolve_cogvideox_runtime_executable,
+)
 from agent.inference.video_generation_execution_contract import VideoGenerationDriver
 from agent.inference.wan_video_driver import WanStableDiffusionCppVideoDriver
 from api.answer_images import router as answer_images_router
@@ -89,6 +93,11 @@ logger = logging.getLogger(__name__)
 
 def _resolve_wan_runtime_executable(runtime_identity):
     return _safe_runtime_executable(video_generation_storage(), runtime_identity)
+
+def _resolve_cogvideox_runtime_executable(runtime_identity):
+    return resolve_cogvideox_runtime_executable(
+        video_generation_storage(), runtime_identity
+    )
 
 
 @asynccontextmanager
@@ -239,6 +248,11 @@ app.state.video_generation_execution_registry = (
 app.state.video_generation_execution_composition.register_driver(
     WanStableDiffusionCppVideoDriver(
         runtime_executable_resolver=_resolve_wan_runtime_executable
+    )
+)
+app.state.video_generation_execution_composition.register_driver(
+    CogVideoXDiffusersVideoDriver(
+        runtime_executable_resolver=_resolve_cogvideox_runtime_executable
     )
 )
 app.state.video_generation_execution_lifecycle_started = False
