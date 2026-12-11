@@ -3,7 +3,7 @@
 **Parent contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`
 **Architecture decision:** ADR-144 — Universal Video Model-Family Driver Architecture
 **Parent architecture:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
-**Status:** Batch A source-contract, Batch B / UVG-03 focused Backend composition validation, Batch C / UVG-04 + UVG-05 focused Backend validation, and Batch D / UVG-06 Wan Driver/API migration focused Backend validation are accepted locally. Batch D passed 115 focused unittests, the scoped Ruff selection, compileall and Git integrity checks; exact evidence is in `docs/history/VALIDATION_LOG.md`. Production Runtime/Driver qualification, actual device/accelerator qualification, real inference and full Provider/API/Chat migration (UVG-09) remain open.
+**Status:** Batches A–D have accepted focused Backend source-validation evidence. Batch E / UVG-07 is **PARTIAL / LOCAL VALIDATION PENDING**: a narrow CogVideoX Diffusers Driver and exact Linux x86_64 CUDA descriptor are committed and registered in the sole application composition, but the generation API/Chat asset route, progress integration, exact production model manifest/Runtime closure and real inference acceptance are not complete. No CogVideoX production support is advertised. Production Runtime/Driver qualification, actual device/accelerator qualification, real inference and full Provider/API/Chat migration (UVG-09/10) remain open.
 **Execution strategy:** bounded architectural batches; preserve existing video generation behavior until each replacement passes local validation.
 
 ## Batch A delivery status
@@ -173,6 +173,14 @@ UVG-06 and UVG-07 may proceed as separate family Driver batches after UVG-05, bu
 - MP4 frame decode/visual review and provenance checks pass for the exact model/host.
 - No implicit CPU/MPS/CUDA fallback or unverified accelerator claim.
 - Existing CogVideoX fixture tests remain and real model acceptance is recorded separately.
+
+### UVG-07 — CogVideoX / Diffusers Driver production integration
+
+**Implementation status (Batch E / 2026-12-11): PARTIAL; local validation pending.** Added `backend/agent/inference/cogvideox_video_driver.py` with an application-owned `CogVideoXDiffusersVideoDriver`, immutable descriptor restricted to `cogvideox_t2v` / `video_generation` / `text_to_video` / `safetensors` / `diffusers` / Linux x86_64 generic CUDA, and exact signed Runtime-identity-bound entrypoint resolution through the existing Managed Runtime registry. The existing offline `DiffusersVideoGenerationAdapter` remains the only inference implementation; its fixed `CogVideoXPipeline`, local-only Safetensors loading, output inspection and subprocess cancellation are reused. The Driver is registered in the existing application-owned `VideoGenerationExecutionComposition`; no second registry or Runtime lifecycle was introduced.
+
+This is only the trusted Driver/descriptor source slice. The existing `/generate` API is still Wan-profile-specific and does not dispatch CogVideoX; request-owned asset creation, progress projection and Chat response integration are not yet wired for this Driver. The repository has not supplied accepted exact CogVideoX model revision/package-manifest evidence or an active signed Diffusers Runtime closure/probe for the declared host. Therefore the new Driver remains fail-closed unless all exact model, package, Runtime and host evidence is supplied; registration is not qualification and no production CogVideoX support is advertised. Focused local tests, Ruff, compileall and root diff-check are pending. Real CUDA model inference, MP4 decoded-frame review and visual/provenance acceptance remain separate mandatory gates.
+
+**Remaining UVG-07 work:** audit and pin the exact upstream CogVideoX model revision and all pipeline dependencies; map manifest roles and mode-required components; bind generation API to exact package/Runtime resolution; connect the existing request-owned Chat video asset manager and response contract; add truthful progress/cancellation/asset ownership tests; validate signed Diffusers Runtime closure and exact CUDA probe; perform real model-backed CUDA inference and decoded-frame visual review.
 
 ### UVG-08 — ComfyUI video Driver (restricted integration)
 
