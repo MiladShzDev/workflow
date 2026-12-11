@@ -1,7 +1,7 @@
 # ADR-144 — Universal Video Model-Family Driver Architecture
 
 **Date:** 2026-12-11
-**Status:** Accepted target architecture; Batch A and Batch B source committed; Batch B focused Backend validation PASS (2026-12-11); overall architecture acceptance remains open
+**Status:** Accepted target architecture; Batch A source-contract slice accepted; UVG-03 Driver declaration/registry/observability source slice locally validated; explicit Backend composition wiring and full Batch B acceptance remain open
 **Parent:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
 **Related:** ADR-145 — Video Generation Resource-Aware Scheduling
 **Normative contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`
