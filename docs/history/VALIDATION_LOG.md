@@ -5,6 +5,9 @@
 - Initial focused tests: `87644d3f8ccff2329b60eb46ba265fbc1c8e0c05`
 - Application composition registration: `36c80fc9351389afe9b331b36e81e6bb243740c2`
 - Revision-validation correction: `0c2b8d8c54a7c5f8f8082718fbdd853496d62801`
+- Main import-order correction: `3e25baa0b3cdc4341b90fa0ba2e1dbb458ff9f15`
+- Test import cleanup: `75a80d3471a9105ffaf5cb56d5bc068b1114445e`
+- Valid MP4 fixture correction: `c14631d0ccf5d2d9cbc190aa710429570b163f6e`
 
 **Source scope:** added `CogVideoXDiffusersVideoDriver`, a narrow immutable descriptor (CogVideoX T2V / prompt-only T2V / Safetensors / Linux x86_64 generic CUDA), exact active signed Diffusers Runtime entrypoint resolution, typed result provenance, focused Driver tests, and registration in the existing single application-owned video execution composition. Existing offline `DiffusersVideoGenerationAdapter` is reused.
 
@@ -14,7 +17,7 @@
 python -m unittest tests.test_cogvideox_video_driver tests.test_diffusers_video_runtime_adapter tests.test_video_generation_execution_composition tests.test_video_generation_execution_contract tests.test_video_runtime_resolution
 ruff check agent/inference/cogvideox_video_driver.py tests/test_cogvideox_video_driver.py main.py
 python -m compileall -q agent/inference/cogvideox_video_driver.py tests/test_cogvideox_video_driver.py main.py
-git diff --check
+git diff --check 4f80f8bfb9a9b8667268f832df97f6820f7bd286..HEAD
 ```
 
 **Explicitly incomplete:** current generation API is still Wan-profile-specific; CogVideoX request-owned Chat video asset creation, progress and Chat response integration are not wired. Exact CogVideoX model revision/package-role evidence, active signed Diffusers Runtime closure/probe, real CUDA inference and decoded-frame visual acceptance remain open. Driver registration is not qualification; no CogVideoX production support is advertised.
