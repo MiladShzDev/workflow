@@ -1,12 +1,11 @@
-## 2026-12-11 — UVG Batch C / ADR-144 exact video model resolution (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-11 — UVG Batch C / ADR-144 exact video model resolution (FOCUSED BACKEND VALIDATION PASS; PRODUCTION INTEGRATION OPEN)
 
 - Added the exact, family-neutral `VideoModelPackageResolver` and immutable component/readiness results for UVG-04.
 - Binds manifest identity to trusted Backend inventory, gates on known capabilities and selected mode, resolves required/optional component roles and verifies package-root containment, regular-file/symlink status, size and SHA-256.
 - Canonically resolved artifact references retain the package root; the existing execution registry revalidates them before Driver selection and blocks dispatch on artifact drift.
 - Added adversarial resolution and pre-dispatch drift regression tests; stable blocked outcomes reuse ADR-144 model/component/mode reason codes, typed package-integrity failures plus canonical package-root identity drift are rejected before Driver dispatch, and non-video tasks are rejected at the resolution boundary. Requests cannot mix package-root-bound and legacy unbound artifacts.
-- No production Driver, Runtime qualification, Provider/API/Chat route migration or additional model-family support is enabled.
-- Developer-local validation is pending; no PASS is claimed. Commands and evidence requirements: `docs/history/VALIDATION_LOG.md`.
-
+- Developer-reported macOS focused validation at `897c0db4ab8469e2430220d6940b697f7ff6f35c`: **61/61 unittests passed**; targeted Ruff reported `All checks passed!`; targeted compileall, `git diff --check` and `git show --check` completed without diagnostics. Exact commands/results: `docs/history/VALIDATION_LOG.md`.
+- No production Driver, Runtime/host/accelerator qualification, Provider/API/Chat route migration or additional model-family support is enabled. UVG-05 remains open.
 ---
 
 ## 2026-12-11 — UVG Batch B Backend composition local validation accepted
