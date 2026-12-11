@@ -10,7 +10,8 @@ Correction committed directly to `main`:
 - `074a1be6ea3f5c1652dad9c5f7fe8e3aac27ae7b`: dedicated optional and validated `driver_id` field on `VideoRuntimeEvent` and `emit_video_runtime_event`.
 - `450af2b0b3bc81f51cd1e5bfd0294c10b8a61a35`: event identity validation/preservation regression.
 - `27f0f3c9f532c2414c38f1355bf3ceef3996ab5b`: registry dispatch/completion events assert the selected Driver ID.
-- `7c6cc913762a9cd6881b27d4b721fd91a7214da4`: contract documentation and trailing-whitespace correction.
+- `7c6cc913762a9cd6881b27d4b721fd91a7214da4`: contract documentation update.
+- `88c7610d2056afc513ad197962800b4bad3a570a`: removed the remaining status-line trailing whitespace.
 
 The GitHub repository editing environment does not execute the developer's local macOS Backend environment. Therefore the correction is **source-committed; local rerun pending**, not accepted. Rerun the focused unittest selection, Ruff (including the observability module and its tests), targeted compileall, and repository-root diff-check against the corrected HEAD. Record exact local HEAD, tool versions, complete output and exit codes before accepting UVG-03.
 
