@@ -122,6 +122,23 @@ class VideoModelPackageResolutionTests(unittest.TestCase):
         self.assertEqual(result.components[0].state, "verified")
         self.assertEqual(result.execution_artifacts()[0].package_root, self.root.resolve())
 
+    def test_non_video_task_is_rejected(self) -> None:
+        text_model = VideoModelIdentity(
+            self.model.model_id,
+            self.model.revision,
+            self.model.architecture,
+            "text_generation",
+            self.model.artifact_format,
+            self.model.fingerprint,
+        )
+        result = self.resolver.resolve(
+            expected_model=text_model,
+            manifest=self._mapping(),
+            package_root=self.root,
+        )
+        self.assertFalse(result.ready)
+        self.assertEqual(result.reason_code, "VIDEO_TASK_UNSUPPORTED")
+
     def test_model_identity_mismatch_blocks_readiness(self) -> None:
         other = VideoModelIdentity(
             self.model.model_id,
