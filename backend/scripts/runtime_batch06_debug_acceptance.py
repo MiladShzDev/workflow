@@ -26,6 +26,7 @@ from agent.inference.runtime_activation_composition import (
     build_runtime_activation_controller,
 )
 from agent.inference.runtime_consent_provider import RuntimeConsentCandidateProvider
+from agent.inference.video_generation_execution_contract import VideoGenerationExecutionRegistry
 from agent.inference.runtime_manifest_fetcher import RuntimeAcquisitionConfig
 from agent.inference.runtime_manifest_trust import RuntimeManifestReplayStateOwner
 from agent.inference.runtime_registry import RuntimeRecord
@@ -221,6 +222,7 @@ def _build_debug_controller(
         controller = build_runtime_activation_controller(
             candidate_provider=provider,
             target=target,
+            video_driver_registry=VideoGenerationExecutionRegistry(),
             primary_runtime_id=runtime_id,
         )
     except Exception as exc:
