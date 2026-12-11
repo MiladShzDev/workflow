@@ -1,7 +1,7 @@
 # Universal Video Generation Runtime Contract
 
 **Contract ID:** UVG-01
-**Status:** Proposed; Batch A source-contract, Batch B / UVG-03 Backend composition, and Batch C / UVG-04 exact model-resolution focused Backend source validation accepted locally; UVG-05 onward remain open
+**Status:** Proposed; Batch A source-contract and Batch B / UVG-03 Backend composition focused validation accepted locally. Batch C comprises UVG-04 and UVG-05: UVG-04 is accepted; UVG-05 Runtime/host/compute resolver source is committed and awaits developer-local validation. Batch C remains open.
 **Architecture decision:** ADR-144 — Universal Video Model-Family Driver Architecture
 **Parent capability:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
 **Normative implementation foundation:** `docs/protocols/VIDEO_GENERATION_EXECUTION_CONTRACT.md`
@@ -72,6 +72,14 @@ The existing `VideoGenerationDriver` and `VideoGenerationExecutionRegistry` in `
 ### 3.4 Runtime and Host Resolver
 
 Uses the existing Runtime Registry, signed catalog, compatibility resolver, host inventory and activation/readiness probes. It resolves an exact active Runtime and host target. It MUST NOT infer GPU/Metal/CUDA/ANE execution from device presence, model labels or a planned stage assignment.
+
+#### 3.4.1 Exact Runtime/host/compute readiness (Batch C / UVG-05)
+
+`backend/agent/inference/video_runtime_resolution.py` implements `VideoRuntimeCompatibilityResolver`. Application composition supplies the same `ManagedRuntimeRegistry`, `InstalledRuntimeClosureResolver` backed by the fresh signed-catalog provider, and `RuntimeProbeCallbacks` whose policies are signed and bound to the exact installed record. The resolver accepts only an exact active signed-manifest Runtime closure and checks Runtime ID, version, candidate/build fingerprint, package digest, manifest sequence/digest, and the complete OS/CPU/backend/ABI target. It probes every closure entry through the existing bounded non-shell probe boundary and checks both signed package-required capabilities and application-owned Driver `required_runtime_capabilities`.
+
+The Driver descriptor declares its Runtime capability requirements; its architecture/task/mode/artifact/host declarations remain a separate compatibility dimension. The readiness projection reports the measured host target, exact Runtime build identity, probed Runtime capabilities and Driver requirements independently. `actual_device_selection` is always `unverified` at this stage: a host target or Runtime capability probe does not prove which device executed a model. Missing, inactive, wrong-target, untrusted, catalog-unavailable, unprobed or capability-incomplete Runtimes return blocked states with stable reason codes. Accelerator backends remain blocked unless the exact active build probe reports every Driver-required capability.
+
+This resolver is composed only when the existing release-owned UMRMP activation composition is configured; it does not fetch manifests, provision replay state, install or activate a Runtime. It does not create a second registry, installer, trust root or consent flow. Readiness is a snapshot, not an execution lease; a production dispatch path must re-resolve under its lifecycle ownership before execution. The current UMRMP audit has no accepted video Runtime identity, so this source implementation does not qualify or enable a production video Runtime.
 
 ### 3.5 Component/Dependency Readiness
 
