@@ -11,7 +11,7 @@ import json
 import os
 import re
 import tempfile
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path, PurePosixPath
 from threading import Lock
 from typing import Any
@@ -30,6 +30,7 @@ from agent.inference.video_generation_execution_contract import (
     VideoExecutionRequest,
     VideoExecutionResult,
     VideoGenerationDriverDescriptor,
+    VideoRuntimeIdentity,
 )
 from agent.inference.video_generation_scheduler import (
     VideoGenerationAdmissionError,
@@ -195,7 +196,7 @@ def _provenance_artifact(
         or not isinstance(relative, str) or not relative or "\\" in relative
         or PurePosixPath(relative).is_absolute()
         or any(part in {"", ".", ".."} for part in PurePosixPath(relative).parts)
-        or source_relative is None or source_relative.is_absolute()
+        or source_relative is None or source_relative.is_absolute() or "\\\\" in source_path
         or any(part in {"", ".", ".."} for part in source_relative.parts)
         or source_relative.name != filename
         or not isinstance(digest, str) or not _SHA256.fullmatch(digest)
@@ -359,7 +360,7 @@ def has_verified_wan_component(model_root: Path, role: str, candidate: Path) -> 
             if item.get("size_bytes") == resolved.stat().st_size:
                 return True
         return False
-    except (OSError, RuntimeError, TypeError, ValueError, WanVideoPackageError):
+    except (OSError, RuntimeError, TypeError, ValueError):
         return False
 
 
@@ -426,6 +427,7 @@ def has_exact_wan_component_source(
             not allowed
             or not isinstance(revision, str) or not _REVISION.fullmatch(revision)
             or source_relative is None or source_relative.is_absolute()
+            or "\\\\" in source_path
             or any(part in {"", ".", ".."} for part in source_relative.parts)
             or source_relative.name != filename
             or not isinstance(digest, str) or not _SHA256.fullmatch(digest)
@@ -505,7 +507,7 @@ def has_exact_wan_component_source(
                         and candidate.stat().st_size == size
                     ):
                         return True
-    except (OSError, RuntimeError, TypeError, ValueError, WanVideoPackageError):
+    except (OSError, RuntimeError, TypeError, ValueError):
         return False
     return False
 
@@ -767,6 +769,7 @@ class WanStableDiffusionCppVideoDriver:
         *,
         adapter: StableDiffusionCppVideoAdapter | None = None,
         scheduler: VideoGenerationScheduler | None = None,
+        runtime_executable_resolver: Callable[[VideoRuntimeIdentity], Path] | None = None,
     ) -> None:
         self.descriptor = VideoGenerationDriverDescriptor(
             driver_id=WAN_DRIVER_ID,
@@ -784,8 +787,14 @@ class WanStableDiffusionCppVideoDriver:
             required_runtime_capabilities=("runtime.video",),
             required_compute_capabilities=("video.backend.cpu",),
         )
+        if (
+            runtime_executable_resolver is not None
+            and not callable(runtime_executable_resolver)
+        ):
+            raise TypeError("wan_runtime_executable_resolver_invalid")
         self._adapter = adapter or StableDiffusionCppVideoAdapter()
         self._scheduler = scheduler
+        self._runtime_executable_resolver = runtime_executable_resolver
 
     def supports(self, request: VideoExecutionRequest) -> bool:
         if not (
@@ -798,7 +807,9 @@ class WanStableDiffusionCppVideoDriver:
             and _REVISION.fullmatch(request.model.revision) is not None
             and request.mode == WAN_MODE
             and request.host_target == WAN_HOST_TARGET
-            and request.runtime_executable is not None
+            and request.runtime_identity is not None
+            and request.runtime_identity.target == WAN_PLATFORM_TARGET
+            and callable(self._runtime_executable_resolver)
             and set(request.parameters).issubset(self.descriptor.parameter_names)
             and {
                 "width", "height", "num_frames", "steps", "cfg_scale",
@@ -827,6 +838,23 @@ class WanStableDiffusionCppVideoDriver:
     async def execute(self, request: VideoExecutionRequest) -> VideoExecutionResult:
         if not self.supports(request):
             raise RuntimeInferenceError(RuntimeInferenceFailureCode.TASK_UNSUPPORTED)
+        if request.runtime_identity is None or self._runtime_executable_resolver is None:
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE,
+                reason_code="VIDEO_RUNTIME_IDENTITY_UNAVAILABLE",
+            )
+        executable = self._runtime_executable_resolver(request.runtime_identity)
+        if (
+            not isinstance(executable, Path)
+            or not executable.is_absolute()
+            or executable.is_symlink()
+            or not executable.is_file()
+            or not os.access(executable, os.X_OK)
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE,
+                reason_code="VIDEO_RUNTIME_EXECUTABLE_UNAVAILABLE",
+            )
         artifacts = {item.role: item.path for item in request.artifacts}
         parameters = dict(request.parameters)
         resource_profile = parameters.pop("resource_profile", "balanced")
@@ -846,7 +874,7 @@ class WanStableDiffusionCppVideoDriver:
             stage_plan,
         ):
             return await self._adapter.generate_video(
-                executable=request.runtime_executable,
+                executable=executable,
                 diffusion_model=artifacts["primary_model"],
                 vae=artifacts["vae"],
                 text_encoder=artifacts["text_encoder"],
@@ -893,4 +921,5 @@ class WanStableDiffusionCppVideoDriver:
             host_target=request.host_target,
             artifact_fingerprint=request.artifact_fingerprint,
             diagnostics=generated["diagnostics"],
+            runtime_identity=request.runtime_identity,
         )

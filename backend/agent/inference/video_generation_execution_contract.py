@@ -5,7 +5,6 @@ import asyncio
 import hashlib
 import json
 import math
-import os
 import re
 import time
 from collections.abc import Callable, Mapping
@@ -19,6 +18,7 @@ from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceFailureCode,
     RuntimeInferenceHostTarget,
 )
+from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.video_runtime_observability import (
     VideoRuntimeEventObserver,
     emit_video_runtime_event,
@@ -52,6 +52,38 @@ class VideoModelIdentity:
             _token(getattr(self, name), name)
         if not isinstance(self.fingerprint, str) or not _SHA256.fullmatch(self.fingerprint):
             raise ValueError("video_execution_model_fingerprint_invalid")
+
+
+@dataclass(frozen=True, slots=True)
+class VideoRuntimeIdentity:
+    """Immutable installed Runtime identity bound to its signed package closure."""
+
+    runtime_id: str
+    version: str
+    target: PlatformTarget
+    candidate_fingerprint: str
+    package_sha256: str
+    manifest_sequence: int
+    manifest_sha256: str
+
+    def __post_init__(self) -> None:
+        _token(self.runtime_id, "runtime_id")
+        if (
+            not isinstance(self.version, str)
+            or not self.version
+            or self.version != self.version.strip()
+            or len(self.version) > 128
+            or not isinstance(self.target, PlatformTarget)
+            or not isinstance(self.candidate_fingerprint, str)
+            or not _SHA256.fullmatch(self.candidate_fingerprint)
+            or not isinstance(self.package_sha256, str)
+            or not _SHA256.fullmatch(self.package_sha256)
+            or type(self.manifest_sequence) is not int
+            or self.manifest_sequence < 1
+            or not isinstance(self.manifest_sha256, str)
+            or not _SHA256.fullmatch(self.manifest_sha256)
+        ):
+            raise ValueError("video_runtime_identity_invalid")
 
 
 @dataclass(frozen=True, slots=True)
@@ -108,7 +140,7 @@ class VideoExecutionRequest:
     parameters: Mapping[str, Any]
     artifacts: tuple[VideoModelArtifact, ...]
     timeout_seconds: int
-    runtime_executable: Path | None = None
+    runtime_identity: VideoRuntimeIdentity | None = None
     progress_callback: Callable[[int, str], None] | None = None
 
     def __post_init__(self) -> None:
@@ -139,13 +171,14 @@ class VideoExecutionRequest:
             )
             or not isinstance(self.parameters, Mapping)
             or (
-                self.runtime_executable is not None
+                self.runtime_identity is not None
                 and (
-                    not isinstance(self.runtime_executable, Path)
-                    or not self.runtime_executable.is_absolute()
-                    or self.runtime_executable.is_symlink()
-                    or not self.runtime_executable.is_file()
-                    or not os.access(self.runtime_executable, os.X_OK)
+                    not isinstance(self.runtime_identity, VideoRuntimeIdentity)
+                    or self.runtime_identity.runtime_id != self.runtime_id
+                    or self.runtime_identity.target.os_name != self.host_target.os_name
+                    or self.runtime_identity.target.architecture != self.host_target.architecture
+                    or self.runtime_identity.target.abi != self.host_target.abi
+                    or self.runtime_identity.target.backend != self.host_target.backend
                 )
             )
             or (
@@ -166,7 +199,7 @@ class VideoExecutionRequest:
                 parameters, ensure_ascii=False, allow_nan=False,
                 separators=(",", ":"), sort_keys=True,
             ).encode("utf-8")
-        except (TypeError, ValueError, UnicodeError) as exc:
+        except (TypeError, ValueError) as exc:
             raise ValueError("video_execution_parameters_invalid") from exc
         if len(encoded) > _MAX_PARAMETERS_BYTES:
             raise ValueError("video_execution_parameters_too_large")
@@ -197,6 +230,7 @@ class VideoExecutionResult:
     host_target: RuntimeInferenceHostTarget | None = None
     artifact_fingerprint: str | None = None
     diagnostics: Mapping[str, Any] | None = None
+    runtime_identity: VideoRuntimeIdentity | None = None
 
     def __post_init__(self) -> None:
         _token(self.runtime_id, "result_runtime_id")
@@ -206,6 +240,16 @@ class VideoExecutionResult:
             self.host_target, RuntimeInferenceHostTarget
         ):
             raise ValueError("video_execution_result_host_target_invalid")
+        if self.runtime_identity is not None and (
+            not isinstance(self.runtime_identity, VideoRuntimeIdentity)
+            or self.runtime_identity.runtime_id != self.runtime_id
+            or self.host_target is None
+            or self.runtime_identity.target.os_name != self.host_target.os_name
+            or self.runtime_identity.target.architecture != self.host_target.architecture
+            or self.runtime_identity.target.abi != self.host_target.abi
+            or self.runtime_identity.target.backend != self.host_target.backend
+        ):
+            raise ValueError("video_execution_result_runtime_identity_invalid")
         if self.artifact_fingerprint is not None and (
             not isinstance(self.artifact_fingerprint, str)
             or not _SHA256.fullmatch(self.artifact_fingerprint)
@@ -237,7 +281,7 @@ class VideoExecutionResult:
                     separators=(",", ":"),
                     sort_keys=True,
                 ).encode("utf-8")
-            except (TypeError, ValueError, UnicodeError) as exc:
+            except (TypeError, ValueError) as exc:
                 raise ValueError("video_execution_result_diagnostics_invalid") from exc
             if len(encoded_diagnostics) > 64 * 1024:
                 raise ValueError("video_execution_result_diagnostics_too_large")
@@ -484,6 +528,7 @@ class VideoGenerationExecutionRegistry:
             or result.driver_id != descriptor.driver_id
             or result.host_target != request.host_target
             or result.artifact_fingerprint != request.artifact_fingerprint
+            or result.runtime_identity != request.runtime_identity
         ):
             emit_video_runtime_event(
                 self._observer, **context, event_name="driver_failed",

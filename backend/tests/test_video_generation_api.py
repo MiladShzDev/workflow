@@ -12,8 +12,10 @@ from fastapi.testclient import TestClient
 
 from agent.inference.managed_storage import ManagedInferenceStorage
 from agent.inference.model_dependency_resolver import ModelDependencyResolutionError
+from agent.inference.runtime_inference_adapters import RuntimeInferenceError
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationExecutionRegistry,
+    VideoRuntimeIdentity,
 )
 from agent.inference.video_resource_planner import (
     VideoComputeBackend,
@@ -307,7 +309,12 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         backends = response.json()["compute_backends"]
         self.assertEqual(backends["registered_runtime_target"], "darwin/arm64/cpu/macos-arm64")
-        self.assertTrue(backends["cpu_route_enabled"])
+        self.assertFalse(backends["cpu_route_enabled"])
+        self.assertFalse(backends["cpu_qualified"])
+        self.assertEqual(
+            backends["cpu_reason_code"],
+            "VIDEO_RUNTIME_MODEL_DRIVER_QUALIFICATION_REQUIRED",
+        )
         self.assertEqual(backends["metal_host_support"], "supported")
         self.assertEqual(backends["metal_runtime_status"], "cpu_only")
         self.assertFalse(backends["metal_route_enabled"])
@@ -420,6 +427,61 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             },
         }
 
+    def test_runtime_executable_revalidation_binds_exact_signed_identity(self):
+        package = self.storage.runtime_root / "stable-diffusion.cpp" / "2.4.1"
+        executable = package / "bin" / "sd-cli"
+        executable.parent.mkdir(parents=True)
+        executable.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+        executable.chmod(0o755)
+        record = SimpleNamespace(
+            runtime_id=video_generation.RUNTIME_ID,
+            version="2.4.1",
+            target=video_generation.WAN_PLATFORM_TARGET,
+            active=True,
+            candidate_fingerprint="d" * 64,
+            package_sha256="b" * 64,
+            manifest_sequence=17,
+            manifest_sha256="c" * 64,
+            package_directory="stable-diffusion.cpp/2.4.1",
+            entrypoint="bin/sd-cli",
+        )
+
+        class _Registry:
+            def __init__(self, root):
+                self.root = root
+
+            def list(self):
+                return [record]
+
+        identity = VideoRuntimeIdentity(
+            runtime_id=video_generation.RUNTIME_ID,
+            version="2.4.1",
+            target=video_generation.WAN_PLATFORM_TARGET,
+            candidate_fingerprint="d" * 64,
+            package_sha256="b" * 64,
+            manifest_sequence=17,
+            manifest_sha256="c" * 64,
+        )
+        with patch.object(video_generation, "ManagedRuntimeRegistry", _Registry):
+            self.assertEqual(
+                video_generation._safe_runtime_executable(self.storage, identity),
+                executable.resolve(),
+            )
+            changed_identity = VideoRuntimeIdentity(
+                runtime_id=video_generation.RUNTIME_ID,
+                version="2.4.1",
+                target=video_generation.WAN_PLATFORM_TARGET,
+                candidate_fingerprint="e" * 64,
+                package_sha256="b" * 64,
+                manifest_sequence=17,
+                manifest_sha256="c" * 64,
+            )
+            with self.assertRaises(RuntimeInferenceError) as raised:
+                video_generation._safe_runtime_executable(
+                    self.storage, changed_identity
+                )
+        self.assertEqual(raised.exception.reason_code, "VIDEO_RUNTIME_IDENTITY_CHANGED")
+
     def test_generation_fails_closed_without_runtime_qualification_resolver(self):
         model = self._install_wan_package()
         provider = video_generation._store(self.storage).add(MODEL_ID, "Wan 2.2 TI2V")
@@ -470,9 +532,10 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         registry.register(WanStableDiffusionCppVideoDriver(
             adapter=SimpleNamespace(generate_video=generation),
             scheduler=_Scheduler(),
+            runtime_executable_resolver=lambda _identity: executable,
         ))
         self.app.state.video_generation_execution_registry = registry
-        runtime_identity = SimpleNamespace(
+        runtime_identity = VideoRuntimeIdentity(
             runtime_id=video_generation.RUNTIME_ID,
             version="2.4.1",
             target=video_generation.WAN_PLATFORM_TARGET,
@@ -516,8 +579,6 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         with patch.dict("os.environ", {"MYAGENT_VIDEO_RESERVED_CPU_CORES": "1"}), patch.object(
             video_generation, "_inventory_models",
             AsyncMock(return_value=[model]),
-        ), patch.object(
-            video_generation, "_safe_runtime_executable", return_value=executable,
         ), patch.object(
             video_generation, "transcode_video_output", new=transcoding,
         ), patch.object(

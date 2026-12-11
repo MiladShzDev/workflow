@@ -22,7 +22,10 @@ from agent.inference.managed_storage import (
     ManagedInferenceStorage,
     ManagedInferenceStorageError,
 )
-from agent.inference.runtime_inference_adapters import RuntimeInferenceError
+from agent.inference.runtime_inference_adapters import (
+    RuntimeInferenceError,
+    RuntimeInferenceFailureCode,
+)
 from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_registry import (
     ManagedRuntimeRegistry,
@@ -36,6 +39,7 @@ from agent.inference.video_component_sources import (
 from agent.inference.video_generation_execution_contract import (
     VideoExecutionRequest,
     VideoGenerationExecutionRegistry,
+    VideoRuntimeIdentity,
 )
 from agent.inference.video_generation_profile import (
     PROFILE_SCHEMA_VERSION,
@@ -47,7 +51,6 @@ from agent.inference.video_generation_providers import (
     RUNTIME_ID,
     VideoGenerationProviderError,
     VideoGenerationProviderStore,
-    find_components,
     is_supported_video_model,
 )
 from agent.inference.video_generation_scheduler import VideoGenerationScheduler
@@ -58,7 +61,6 @@ from agent.inference.wan_video_driver import (
     WAN_MODE,
     WAN_PLATFORM_TARGET,
     WanStableDiffusionCppVideoDriver,
-    WanVideoPackageError,
     find_verified_wan_component,
     has_exact_wan_component_source,
     record_wan_component_provenance,
@@ -149,6 +151,8 @@ class VideoComputeBackendsResponse(BaseModel):
     runtime_status: Literal["active", "inactive", "unavailable"]
     actual_device_selection: Literal["unverified"]
     cpu_route_enabled: StrictBool
+    cpu_qualified: StrictBool
+    cpu_reason_code: StrictStr
     metal_host_support: Literal["supported", "unsupported", "unknown"]
     metal_runtime_status: Literal["cpu_only", "not_active", "unavailable"]
     metal_route_enabled: StrictBool
@@ -329,12 +333,12 @@ def _engine_active(storage: ManagedInferenceStorage) -> bool:
 
 
 def _video_compute_backend_capabilities(runtime_status: str) -> dict[str, str | bool]:
-    """Fail closed unless an exact accelerator-enabled video Runtime is admitted.
+    """Report host/runtime facts separately from model-specific Driver qualification.
 
-    The currently managed stable-diffusion.cpp package is registered for the
-    macOS arm64 CPU target. A host Metal capability probe cannot promote that
-    CPU package to a Metal Runtime, and the Wan GGUF path has no Core ML/ANE
-    adapter or converted model artifact.
+    An active CPU Runtime is not, by itself, a qualified Wan execution route.
+    The exact signed Runtime, model package, sidecars and Driver capabilities are
+    resolved for each generation request. Host Metal support cannot promote this
+    CPU package to Metal, and the Wan path has no Core ML/ANE adapter.
     """
     metal_support = SystemProfiler._metal_support()
     metal_host_status = (
@@ -362,7 +366,13 @@ def _video_compute_backend_capabilities(runtime_status: str) -> dict[str, str | 
         "runtime_active": runtime_status == "active",
         "runtime_status": runtime_status,
         "actual_device_selection": "unverified",
-        "cpu_route_enabled": runtime_status == "active",
+        "cpu_route_enabled": False,
+        "cpu_qualified": False,
+        "cpu_reason_code": {
+            "active": "VIDEO_RUNTIME_MODEL_DRIVER_QUALIFICATION_REQUIRED",
+            "inactive": "RUNTIME_NOT_ACTIVE",
+            "unavailable": "RUNTIME_REGISTRY_UNAVAILABLE",
+        }.get(runtime_status, "RUNTIME_REGISTRY_UNAVAILABLE"),
         "metal_host_support": metal_host_status,
         "metal_runtime_status": metal_runtime_status,
         "metal_route_enabled": False,
@@ -614,20 +624,26 @@ def _video_assets(request: Request) -> ChatVideoAssetManager:
 
 def _safe_runtime_executable(
     storage: ManagedInferenceStorage,
-    expected_runtime=None,
+    expected_runtime: VideoRuntimeIdentity,
 ) -> Path:
     try:
         records = ManagedRuntimeRegistry(storage.app_state_root).list()
     except ManagedRuntimeRegistryError as exc:
-        raise _error(503, "RUNTIME_REGISTRY_UNAVAILABLE", "The managed Runtime registry is unavailable.") from exc
+        raise RuntimeInferenceError(
+            RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE,
+            reason_code="RUNTIME_REGISTRY_UNAVAILABLE",
+        ) from exc
     target = WAN_PLATFORM_TARGET
     record = next((
         item for item in records
         if item.runtime_id == RUNTIME_ID and item.active and item.target == target
     ), None)
     if record is None:
-        raise _error(409, "VIDEO_RUNTIME_NOT_ACTIVE", "The compatible stable-diffusion.cpp Runtime is not active.")
-    if expected_runtime is not None and (
+        raise RuntimeInferenceError(
+            RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE,
+            reason_code="VIDEO_RUNTIME_NOT_ACTIVE",
+        )
+    if (
         record.runtime_id != expected_runtime.runtime_id
         or record.version != expected_runtime.version
         or record.target != expected_runtime.target
@@ -636,29 +652,38 @@ def _safe_runtime_executable(
         or record.manifest_sequence != expected_runtime.manifest_sequence
         or record.manifest_sha256 != expected_runtime.manifest_sha256
     ):
-        raise _error(
-            409, "VIDEO_RUNTIME_IDENTITY_CHANGED",
-            "The managed video Runtime changed after readiness resolution.",
+        raise RuntimeInferenceError(
+            RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE,
+            reason_code="VIDEO_RUNTIME_IDENTITY_CHANGED",
         )
     relative = f"{record.package_directory}/{record.entrypoint}"
     if (
         not relative or relative.startswith("/") or "\\" in relative
         or any(part in {"", ".", ".."} for part in relative.split("/"))
     ):
-        raise _error(409, "VIDEO_RUNTIME_PATH_INVALID", "The managed video Runtime entrypoint is invalid.")
+        raise RuntimeInferenceError(
+            RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE,
+            reason_code="VIDEO_RUNTIME_PATH_INVALID",
+        )
     candidate = storage.runtime_root.joinpath(*relative.split("/"))
     cursor = storage.runtime_root
     for part in relative.split("/"):
         cursor = cursor / part
         if cursor.is_symlink():
-            raise _error(409, "VIDEO_RUNTIME_PATH_INVALID", "The managed video Runtime entrypoint is unsafe.")
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE,
+                reason_code="VIDEO_RUNTIME_PATH_INVALID",
+            )
     try:
         resolved = candidate.resolve(strict=True)
         root = storage.runtime_root.resolve(strict=True)
         if not resolved.is_relative_to(root) or not resolved.is_file() or not os.access(resolved, os.X_OK):
             raise OSError("runtime_entrypoint_invalid")
     except (OSError, RuntimeError, ValueError) as exc:
-        raise _error(409, "VIDEO_RUNTIME_UNAVAILABLE", "The managed video Runtime executable is unavailable.") from exc
+        raise RuntimeInferenceError(
+            RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE,
+            reason_code="VIDEO_RUNTIME_UNAVAILABLE",
+        ) from exc
     return resolved
 
 
@@ -773,7 +798,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
         model_resolution = await asyncio.to_thread(
             resolve_wan_video_model, model, storage.model_root
         )
-    except (WanVideoPackageError, OSError, RuntimeError, ValueError) as exc:
+    except (OSError, RuntimeError, ValueError) as exc:
         code = getattr(exc, "code", "WAN_MODEL_PACKAGE_UNAVAILABLE")
         raise _error(
             409, code,
@@ -826,8 +851,6 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             409, "VIDEO_RUNTIME_IDENTITY_UNAVAILABLE",
             "The qualified Wan Runtime identity is unavailable.",
         )
-    executable = _safe_runtime_executable(storage, runtime_identity)
-
     progress_records = getattr(request.app.state, "video_generation_progress", None)
     if not isinstance(progress_records, dict):
         progress_records = {}
@@ -885,7 +908,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
         },
         artifacts=model_resolution.execution_artifacts(),
         timeout_seconds=6 * 60 * 60,
-        runtime_executable=executable,
+        runtime_identity=runtime_identity,
         progress_callback=report_progress,
     )
     task = asyncio.create_task(driver_registry.execute(execution_request))
@@ -947,11 +970,18 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
         })
         status = (
             429 if code in {"VIDEO_QUEUE_FULL", "VIDEO_QUEUE_TIMEOUT"}
-            else 503 if exc.code == "RESOURCE_EXHAUSTED"
-            else 409 if code in {
-                "DUPLICATE_VIDEO_REQUEST", "VIDEO_THERMAL_PRESSURE",
-                "VIDEO_STAGE_PLAN_UNAVAILABLE", "VIDEO_RUNTIME_UNAVAILABLE",
-            }
+            else 503 if (
+                exc.code == "RESOURCE_EXHAUSTED"
+                or code in {"RUNTIME_REGISTRY_UNAVAILABLE", "VIDEO_RUNTIME_UNAVAILABLE"}
+            )
+            else 409 if (
+                code.startswith("VIDEO_RUNTIME_")
+                or code in {
+                    "DUPLICATE_VIDEO_REQUEST", "VIDEO_THERMAL_PRESSURE",
+                    "VIDEO_STAGE_PLAN_UNAVAILABLE", "VIDEO_RUNTIME_NOT_ACTIVE",
+                    "VIDEO_RUNTIME_IDENTITY_CHANGED", "VIDEO_RUNTIME_PATH_INVALID",
+                }
+            )
             else 500
         )
         raise _error(

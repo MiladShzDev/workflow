@@ -55,39 +55,6 @@ class VideoRuntimeClosureResolver(Protocol):
 
 
 @dataclass(frozen=True, slots=True)
-class VideoRuntimeIdentity:
-    """Immutable installed Runtime identity, including its signed package-closure fingerprint."""
-
-    runtime_id: str
-    version: str
-    target: PlatformTarget
-    candidate_fingerprint: str
-    package_sha256: str
-    manifest_sequence: int
-    manifest_sha256: str
-
-    def __post_init__(self) -> None:
-        if (
-            not isinstance(self.runtime_id, str)
-            or not _TOKEN.fullmatch(self.runtime_id)
-            or not isinstance(self.version, str)
-            or not self.version
-            or self.version != self.version.strip()
-            or len(self.version) > 128
-            or not isinstance(self.target, PlatformTarget)
-            or not isinstance(self.candidate_fingerprint, str)
-            or not _SHA256.fullmatch(self.candidate_fingerprint)
-            or not isinstance(self.package_sha256, str)
-            or not _SHA256.fullmatch(self.package_sha256)
-            or type(self.manifest_sequence) is not int
-            or self.manifest_sequence < 1
-            or not isinstance(self.manifest_sha256, str)
-            or not _SHA256.fullmatch(self.manifest_sha256)
-        ):
-            raise ValueError("video_runtime_identity_invalid")
-
-
-@dataclass(frozen=True, slots=True)
 class VideoRuntimeResolution:
     """Readiness projection separating host, Runtime build and Driver evidence."""
 

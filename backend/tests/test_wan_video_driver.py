@@ -9,7 +9,11 @@ from dataclasses import replace
 from pathlib import Path
 
 from agent.inference.runtime_inference_adapters import RuntimeInferenceHostTarget
-from agent.inference.video_generation_execution_contract import VideoExecutionRequest
+from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.video_generation_execution_contract import (
+    VideoExecutionRequest,
+    VideoRuntimeIdentity,
+)
 from agent.inference.wan_video_driver import (
     UMT5_FILENAME,
     UMT5_REPOSITORY,
@@ -17,6 +21,7 @@ from agent.inference.wan_video_driver import (
     WAN_DRIVER_ID,
     WAN_HOST_TARGET,
     WAN_MODE,
+    WAN_PLATFORM_TARGET,
     WAN_REPOSITORY,
     WAN_RUNTIME_ID,
     WAN_VAE_FILENAME,
@@ -183,7 +188,15 @@ class WanVideoDriverTests(unittest.TestCase):
             },
             artifacts=self.resolution.execution_artifacts(),
             timeout_seconds=6 * 60 * 60,
-            runtime_executable=self.executable,
+            runtime_identity=VideoRuntimeIdentity(
+                runtime_id=WAN_RUNTIME_ID,
+                version="2.4.1",
+                target=WAN_PLATFORM_TARGET,
+                candidate_fingerprint="d" * 64,
+                package_sha256="b" * 64,
+                manifest_sequence=17,
+                manifest_sha256="c" * 64,
+            ),
         )
 
     def test_exact_completed_model_and_sidecars_resolve(self) -> None:
@@ -271,15 +284,22 @@ class WanVideoDriverTests(unittest.TestCase):
 
     def test_driver_rejects_other_host_or_mode(self) -> None:
         driver = WanStableDiffusionCppVideoDriver(
-            adapter=_FakeAdapter(), scheduler=_FakeScheduler()
+            adapter=_FakeAdapter(),
+            scheduler=_FakeScheduler(),
+            runtime_executable_resolver=lambda _identity: self.executable,
         )
         request = self._request()
         self.assertTrue(driver.descriptor.matches(request))
         self.assertTrue(driver.supports(request))
+        other_host_target = RuntimeInferenceHostTarget(
+            "linux", "x86_64", "generic", "cpu"
+        )
         other_host = replace(
             request,
-            host_target=RuntimeInferenceHostTarget(
-                "linux", "x86_64", "generic", "cpu"
+            host_target=other_host_target,
+            runtime_identity=replace(
+                request.runtime_identity,
+                target=PlatformTarget("linux", "x86_64", "cpu", "generic"),
             ),
         )
         self.assertFalse(driver.supports(other_host))
@@ -296,7 +316,9 @@ class WanVideoDriverTests(unittest.TestCase):
         adapter = _FakeAdapter()
         scheduler = _FakeScheduler()
         driver = WanStableDiffusionCppVideoDriver(
-            adapter=adapter, scheduler=scheduler
+            adapter=adapter,
+            scheduler=scheduler,
+            runtime_executable_resolver=lambda _identity: self.executable,
         )
         request = self._request()
         result = asyncio.run(driver.execute(request))
@@ -304,6 +326,7 @@ class WanVideoDriverTests(unittest.TestCase):
         self.assertEqual(len(scheduler.calls), 1)
         self.assertEqual(result.driver_id, WAN_DRIVER_ID)
         self.assertEqual(result.runtime_id, WAN_RUNTIME_ID)
+        self.assertEqual(result.runtime_identity, request.runtime_identity)
         self.assertEqual(result.model, request.model)
         self.assertEqual(result.artifact_fingerprint, request.artifact_fingerprint)
         self.assertEqual(result.data, b"V" * 32)

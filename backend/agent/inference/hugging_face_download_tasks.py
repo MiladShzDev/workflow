@@ -136,7 +136,7 @@ class HuggingFaceDownloadTaskManager:
                             "result": record.result,
                         },
                     )
-                except Exception:
+                except (OSError, TypeError, ValueError, RuntimeError):
                     record.status = "failed"
                     record.error_code = "MODEL_COMPONENT_PROVENANCE_WRITE_FAILED"
                     record.result = None
@@ -148,7 +148,7 @@ class HuggingFaceDownloadTaskManager:
         except ModelArtifactDownloadError as exc:
             record.status = "failed"
             record.error_code = str(exc).upper()
-        except Exception:
+        except (OSError, RuntimeError, TypeError, ValueError):
             record.status = "failed"
             record.error_code = "MODEL_DOWNLOAD_FAILED"
         finally:

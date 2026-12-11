@@ -67,11 +67,19 @@ from api.task import (
 from api.task import (
     runner as task_runner,
 )
-from api.video_generation import router as video_generation_router
+from api.video_generation import (
+    _safe_runtime_executable,
+    _storage as video_generation_storage,
+    router as video_generation_router,
+)
 from api.workspace import router as workspace_router
 from core.agent_container import container
 
 logger = logging.getLogger(__name__)
+
+
+def _resolve_wan_runtime_executable(runtime_identity):
+    return _safe_runtime_executable(video_generation_storage(), runtime_identity)
 
 
 @asynccontextmanager
@@ -220,7 +228,9 @@ app.state.video_generation_execution_registry = (
     app.state.video_generation_execution_composition.registry
 )
 app.state.video_generation_execution_composition.register_driver(
-    WanStableDiffusionCppVideoDriver()
+    WanStableDiffusionCppVideoDriver(
+        runtime_executable_resolver=_resolve_wan_runtime_executable
+    )
 )
 app.state.video_generation_execution_lifecycle_started = False
 
