@@ -108,7 +108,7 @@ _DIFFUSION_NAME = re.compile(
     r"stable[-_ ]?diffusion|qwen[-_ ]?image|ltx[-_ ]?video)"
 )
 _VIDEO_NAME = re.compile(
-    r"(?<![a-z0-9])(?:wan[-_ ]?2[._p]\d|ltx[-_ ]?video|t2v|i2v|ti2v)(?![a-z0-9])"
+    r"(?<![a-z0-9])(?:wan[-_ ]?2[._p]\d|ltx[-_ ]?video|ltx[-_ ]?\d|t2v|i2v|ti2v)(?![a-z0-9])"
 )
 
 
@@ -634,6 +634,14 @@ def resolve_required_engine(
         return EngineResolution(None, reason, evidence)
 
     task = _detect_task(entry, metadata, tags, files, model_format)
+    if task == "image_generation" and model_format != "gguf":
+        # Tensor names cannot tell image from video; the model's own name can.
+        label = " ".join(str(v) for v in (
+            entry.get("model_id"), entry.get("display_name"),
+            (entry.get("source") or {}).get("model_id") if isinstance(entry.get("source"), Mapping) else None,
+        ) if v).lower()
+        if _VIDEO_NAME.search(label):
+            task = "video_generation"
     evidence["task"] = task
     if model_format == "gguf":
         source = entry.get("source")
