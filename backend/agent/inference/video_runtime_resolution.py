@@ -36,6 +36,8 @@ _TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/+-]{0,255}\Z")
 class VideoRuntimeProbe(Protocol):
     """Release-composed exact-record probe callbacks."""
 
+    registry: ManagedRuntimeRegistry
+
     def health_check(self, executable: Path) -> bool: ...
 
     def capability_probe(self, executable: Path) -> frozenset[str]: ...
@@ -201,6 +203,8 @@ class VideoRuntimeCompatibilityResolver:
             getattr(probes, "capability_probe", None)
         ):
             raise TypeError("release_owned_video_runtime_probes_required")
+        if getattr(probes, "registry", None) is not registry:
+            raise ValueError("video_runtime_probe_registry_mismatch")
         if not isinstance(driver_registry, VideoGenerationExecutionRegistry):
             raise TypeError("trusted_video_generation_driver_registry_required")
         self._registry = registry
