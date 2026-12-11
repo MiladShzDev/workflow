@@ -93,7 +93,7 @@ class RuntimeEngineCatalog {
       'qwen_image',
       'chroma',
     ];
-    const unsupportedDiffusionName = RegExp(
+    final unsupportedDiffusionName = RegExp(
       r'(^|[^a-z0-9])(?:flux|sdxl|sd3|stable[-_ ]?diffusion|qwen[-_ ]?image|chroma)([^a-z0-9]|$)',
     );
     if (normalizedFormat == 'gguf' &&
