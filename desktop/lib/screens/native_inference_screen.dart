@@ -1307,13 +1307,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       });
       await _refreshManagedModels();
       await _refreshManagedLocalPackages();
-      final importedModels = _managedModels
-          .where(
-            (model) =>
-                model['model_id'] is String &&
-                !existingModelIds.contains(model['model_id']),
-          )
-          .toList(growable: false);
     } catch (exception) {
       if (mounted)
         setState(() => _localModelImportError = exception.toString());
