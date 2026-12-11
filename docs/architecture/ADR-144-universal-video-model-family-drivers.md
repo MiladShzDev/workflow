@@ -1,7 +1,7 @@
 # ADR-144 — Universal Video Model-Family Driver Architecture
 
 **Date:** 2026-12-11
-**Status:** Accepted target architecture; Batch A source-contract slice accepted; UVG-03 Driver declaration/registry/observability source slice locally validated; explicit Backend composition wiring and full Batch B acceptance remain open
+**Status:** Accepted target architecture; Batch A source-contract slice accepted; UVG-03 Driver declaration/registry/observability source slice locally validated; Backend composition wiring is now source-committed; Batch B local validation and full acceptance remain open
 **Parent:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
 **Related:** ADR-145 — Video Generation Resource-Aware Scheduling
 **Normative contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`
@@ -37,6 +37,10 @@ Separating model download, package verification, capability resolution, Driver a
 - Existing Wan scheduler, progress, cancellation, output conversion/inspection and Chat asset ownership remain mandatory compatibility constraints.
 - Unsupported models receive precise readiness states and remediation guidance.
 - No arbitrary model execution, user-supplied code/workflow execution, unrestricted ComfyUI workflow, implicit fallback or unqualified accelerator is enabled.
+
+## Backend composition
+
+`backend/main.py` owns one `VideoGenerationExecutionComposition` and exposes its single `VideoGenerationExecutionRegistry` through application state. Trusted Backend startup code may call `register_video_generation_driver()` before lifespan startup. Lifespan seals registration before serving requests; late registration fails closed. The composition layer never imports code or descriptors from model packages. No production Driver is registered yet because no family Driver has passed the later UVG-04/05 qualification gates; an empty registry therefore correctly fails closed. This completes the previously missing application-composition source hookup, but does not itself qualify or enable Wan, CogVideoX or ComfyUI video.
 
 ## Security and reliability constraints
 
