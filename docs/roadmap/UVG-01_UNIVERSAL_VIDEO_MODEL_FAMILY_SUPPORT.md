@@ -89,8 +89,6 @@ UVG-06 and UVG-07 may proceed as separate family Driver batches after UVG-05, bu
 - Unknown or duplicate Driver registration fails closed; Driver IDs are unique independently of Runtime IDs.
 - A Driver cannot claim support based only on model display name or filename.
 - Zero or ambiguous descriptor matches fail closed; no registration-order selection is allowed.
-- Zero or ambiguous descriptor matches fail closed; no registration-order selection is allowed.
-- Ambiguous multiple matches are rejected unless an explicit deterministic policy is defined and reviewed.
 - Dispatch happens once; no retry, silent fallback or cross-Driver reroute.
 - Runtime/model/artifact/host provenance mismatch rejects the result.
 
