@@ -1,3 +1,11 @@
+## 2026-12-11 — UVG Batch A: canonical video package/capability foundation (LOCAL VALIDATION PENDING)
+
+- Reconciled the active video registration, API, execution contract, Wan adapter, CogVideoX adapter, ComfyUI adapter, cross-family fixtures and Desktop selection/preflight sources in `docs/roadmap/UVG-01_SOURCE_RECONCILIATION.md`.
+- Added the immutable v1 video model-package manifest, strict parser, exact package-relative artifact verification, explicit capability states, bounded parameter/range descriptors and deterministic manifest fingerprint.
+- Added the v1 JSON Schema and focused Backend unittest coverage for schema/version rejection, unknown/duplicate fields, artifact-role/path/symlink/digest/size checks, optional artifacts and fingerprint determinism.
+- Renumbered the universal video model-family Driver architecture decision to ADR-145 because ADR-144 is already used by the resource-aware scheduling decision. Existing ADR-144 scheduling references are preserved.
+- No Provider/API/Chat production route, Runtime lifecycle or model-family support claim changed. Local validation remains pending; no PASS is claimed.
+
 ## 2026-12-11 — CU-J.2 local OCR integration status reconciliation
 
 - Reconciled the CU-J.2 roadmap with the current implementation: distinct local OCR consent, Operation-bound authenticated route, one-shot evidence claim, bounded/redacted OCR projection, same-local-Ollama Desktop use and prompt-injection isolation are implemented.

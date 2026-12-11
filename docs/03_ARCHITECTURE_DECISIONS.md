@@ -7226,14 +7226,14 @@ Detailed component/test inventory and compatibility rules: `docs/computer-use/CU
 
 ---
 
-## ADR-144 — Universal Video Model-Family Driver Architecture (2026-12-11)
+## ADR-145 — Universal Video Model-Family Driver Architecture (2026-12-11)
 
-**Decision:** MYAGENT video registration, capability resolution, API and Chat routing MUST be family-neutral. Each supported family/engine uses a separately qualified application-owned Driver registered through the existing `VideoGenerationExecutionRegistry`. Core routing MUST NOT gate downloaded models with family-name regexes. Exact model revision, artifact/component manifest, task/mode, Driver, Runtime version/fingerprint and host target are resolved before one-shot dispatch. Missing support is represented as a stable actionable blocked state, never as a misleading Wan-only error.
+**Decision:** MYAGENT video registration, capability resolution, API and Chat routing MUST be family-neutral. Each supported family/engine uses a separately qualified application-owned Driver registered through the existing `VideoGenerationExecutionRegistry`. Core routing MUST NOT gate downloaded models with family-name regexes. Exact model revision, package/artifact manifest, task/mode, Driver, Runtime version/fingerprint and host target are resolved before one-shot dispatch. Missing support is represented as a stable actionable blocked state, never as a misleading Wan-only error.
 
 **Lifecycle boundary:** Reuse existing UMRMP/Runtime trust, consent, installation, activation, rollback and recovery. No parallel Runtime registry, installer, trust root, consent flow or remote fallback.
 
-**Context:** ADR-124 and VG-02.A establish the model-agnostic target and typed dispatch primitive, but the production Provider path still contains Wan-specific model/component detection. Wan, CogVideoX and ComfyUI have different current implementation and host boundaries; ComfyUI video is not established by its T2I adapter.
+**Context:** ADR-124 and VG-02.A establish the model-agnostic target and typed dispatch primitive, but the production Provider path still contains Wan-specific model/component detection. Wan, CogVideoX and ComfyUI have different current implementation and host boundaries; ComfyUI video is not established by its T2I adapter. ADR-144 remains the separate resource-aware scheduling decision.
 
 **Consequences:** Wan and CogVideoX production paths must migrate to the shared dispatch contract; ComfyUI video requires a restricted, separately qualified Driver; additional families are admitted only after exact artifact, dependency, Runtime, host and real-model evidence. Existing scheduler, cancellation, progress, output inspection and Chat asset ownership remain mandatory.
 
-**Status:** Accepted target architecture; implementation pending. No runtime capability is enabled by this ADR. Contract: `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`. Tasks: `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`. Full decision: `docs/architecture/ADR-144-universal-video-model-family-drivers.md`.
+**Status:** Accepted target architecture; Batch A source implementation committed and developer-local validation pending. No runtime capability is enabled by this ADR. Contract: `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`. Tasks: `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`. Full decision: `docs/architecture/ADR-145-universal-video-model-family-drivers.md`.

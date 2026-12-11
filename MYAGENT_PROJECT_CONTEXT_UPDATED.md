@@ -1,3 +1,9 @@
+## 2026-12-11 — UVG Batch A source implementation (LOCAL VALIDATION PENDING)
+
+The repository inventory and canonical video package/capability foundation are now present on `main`. Added `backend/agent/inference/video_model_package.py`, its focused unittest module, and the v1 JSON Schema. The source reconciliation matrix is `docs/roadmap/UVG-01_SOURCE_RECONCILIATION.md`. This batch does not change the Wan-specific Provider/API route or enable CogVideoX/ComfyUI video in production. Developer-local Backend validation is pending; no PASS is claimed. The universal model-family Driver decision is ADR-145; ADR-144 remains the existing video resource-aware scheduling decision. Exact commands: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-11 — Runtime resolver compile correction (LOCAL RERUN PENDING)
 
 Developer-reported macOS Flutter output found a Dart compile error: a local `RegExp` factory invocation was incorrectly declared `const`. The resolver now uses `final`; the unused model-ID snapshot and `importedModels` locals were also removed. The focused widget test did not reach test execution, and analyzer reported 183 total issues including the two compile errors. Local focused rerun and analyzer confirmation remain pending; no PASS is claimed. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
@@ -6544,4 +6550,4 @@ Install engine retries unresolved Hugging Face-sourced models via POST /models/e
 
 ### 2026-12-11 — Universal video model-family Driver architecture registered
 
-ADR-144 and the normative contract `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md` define family-neutral video model resolution and separately qualified application-owned Drivers. The complete implementation plan is UVG-01 through UVG-13: `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`. Architecture decision: `docs/architecture/ADR-144-universal-video-model-family-drivers.md`. This is documentation/architecture registration only; no production route or new family support is enabled. Existing Wan-specific Provider gating and incomplete production integration remain open implementation gaps.
+ADR-145 and the normative contract `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md` define family-neutral video model resolution and separately qualified application-owned Drivers. The complete implementation plan is UVG-01 through UVG-13: `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`. Architecture decision: `docs/architecture/ADR-145-universal-video-model-family-drivers.md`. This is documentation/architecture registration only; no production route or new family support is enabled. Existing Wan-specific Provider gating and incomplete production integration remain open implementation gaps.

@@ -1,10 +1,14 @@
 # UVG-01 — Universal Video Model-Family and Driver Support
 
 **Parent contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`  
-**Architecture decision:** ADR-144 — Universal Video Model-Family Driver Architecture  
+**Architecture decision:** ADR-145 — Universal Video Model-Family Driver Architecture  
 **Parent architecture:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration  
-**Status:** Planned; no task in this work package is accepted by documentation registration alone.  
+**Status:** Batch A source implementation committed on main; developer-local validation pending. No task is accepted until local evidence is supplied.  
 **Execution strategy:** bounded architectural batches; preserve existing video generation behavior until each replacement passes local validation.
+
+## Batch A delivery status
+
+**Batch A delivery status (2026-12-11):** source inventory, v1 package/capability models, parser, JSON Schema and focused tests are committed on `main`. Developer-local validation is pending. UVG-01/02 are **not accepted** until the exact commands in `docs/history/VALIDATION_LOG.md` pass locally. No production Provider/API/Chat route or additional model family is enabled by Batch A.
 
 ## Objective
 
@@ -26,6 +30,8 @@ UVG-06 and UVG-07 may proceed as separate family Driver batches after UVG-05, bu
 
 ### UVG-01 — Repository inventory and legacy-boundary reconciliation
 
+**Implementation status:** Source reconciliation recorded in `docs/roadmap/UVG-01_SOURCE_RECONCILIATION.md`; local validation pending.
+
 **Goal:** establish the exact current source and test map before changing behavior.
 
 **Work:**
@@ -44,6 +50,8 @@ UVG-06 and UVG-07 may proceed as separate family Driver batches after UVG-05, bu
 - No source behavior is changed in this task.
 
 ### UVG-02 — Canonical model package and capability schema
+
+**Implementation status:** v1 Backend types/parser, JSON Schema and focused regression tests committed; local validation pending.
 
 **Goal:** define a family-neutral, typed identity and capability representation.
 
@@ -73,7 +81,7 @@ UVG-06 and UVG-07 may proceed as separate family Driver batches after UVG-05, bu
 - Wire application-owned Driver registration through explicit Backend composition; never load Driver code from model packages or downloaded descriptors.
 - Ensure a Driver's support check is side-effect-free and execution is one-shot with exact result provenance.
 
-**Deliverables:** revised execution contract, composition wiring, registry tests and ADR-144 implementation notes.
+**Deliverables:** revised execution contract, composition wiring, registry tests and ADR-145 implementation notes.
 
 **Acceptance:**
 - Unknown or duplicate Driver registration fails closed.
@@ -260,7 +268,7 @@ UVG-06 and UVG-07 may proceed as separate family Driver batches after UVG-05, bu
 **Goal:** synchronize architecture and close the universal video work package without overstating coverage.
 
 **Work:**
-- Update ADR-144 and ADR-124 implementation status.
+- Update ADR-145 and ADR-124 implementation status.
 - Update the universal contract, existing video runtime/Chat contract and execution contract references.
 - Update Backend/Desktop architecture docs, current phase/roadmap, changelog, validation log and root project context.
 - Document supported family × mode × Runtime × host matrix and explicit unsupported candidates.

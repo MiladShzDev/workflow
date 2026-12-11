@@ -22,6 +22,11 @@ Define one typed execution boundary shared by video-generation engines without m
 
 backend/agent/inference/video_generation_execution_contract.py defines VideoModelIdentity, VideoModelArtifact, VideoExecutionRequest, VideoExecutionResult, VideoGenerationDriver and VideoGenerationExecutionRegistry.
 
+
+### Canonical package/capability manifest
+
+The package-level schema is defined by `docs/protocols/schemas/video-model-package-manifest.v1.schema.json` and implemented by `agent/inference/video_model_package.py`. It extends, rather than replaces, the execution request's resolved absolute-path `VideoModelArtifact` inputs. The package manifest binds the existing `VideoModelIdentity` to package-relative role/digest declarations and a versioned capability descriptor. The parser rejects unknown/duplicate fields and unsupported versions; artifact resolution verifies approved-root containment, non-symlink regular files, size and SHA-256. Application readiness integration and dispatch-time artifact-drift revalidation remain later UVG tasks.
+
 ## Compatibility and migration
 
 The production path remains the current Wan 2.2 TI2V + stable-diffusion.cpp route. It is not silently routed through this registry in this batch: its API profile, component discovery, scheduler contract, output inspector and Chat asset lifecycle remain engine/model-specific. Diffusers/CogVideoX remains separately constrained and is not promoted to a supported route.

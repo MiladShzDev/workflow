@@ -795,9 +795,9 @@ docs/history/PHASE22_CLOSURE_2026-09-24.md
 
 ## UVG-01 — Universal Video Model-Family and Driver Support
 
-**Status: PLANNED — implementation not started under UVG-01.**  
+**Status: Batch A source committed on main; developer-local validation pending. UVG-01/02 are not accepted yet.**  
 Normative contract: `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`  
-Architecture: ADR-144 — `docs/architecture/ADR-144-universal-video-model-family-drivers.md`  
+Architecture: ADR-145 — `docs/architecture/ADR-145-universal-video-model-family-drivers.md`  
 Implementation tasks and acceptance criteria: `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`
 
 The work package removes family-name gating from common video model registration/routing and introduces exact model/artifact/capability resolution with application-owned, separately qualified Drivers. It reuses existing Runtime/UMRMP lifecycle authorities. No claim of universal model support is made; each model/mode/Runtime/host tuple requires its own evidence.

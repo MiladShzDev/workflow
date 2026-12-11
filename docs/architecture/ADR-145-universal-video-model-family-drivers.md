@@ -1,14 +1,15 @@
-# ADR-144 — Universal Video Model-Family Driver Architecture
+# ADR-145 — Universal Video Model-Family Driver Architecture
 
 **Date:** 2026-12-11  
-**Status:** Accepted as the target architecture; implementation pending  
+**Status:** Accepted target architecture; Batch A source committed, developer-local validation pending  
 **Parent:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration  
+**Related:** ADR-144 — Video Generation Resource-Aware Scheduling  
 **Normative contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`  
 **Implementation plan:** `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`
 
 ## Decision
 
-MYAGENT video generation MUST be model-family- and engine-neutral in its core registration, capability resolution, API and Chat routing. Each supported family/engine MUST be implemented as a separately qualified, application-owned Driver/Adapter registered through the existing `VideoGenerationExecutionRegistry`. The common path resolves exact model identity, artifact/component manifest, task/mode capabilities, Runtime identity/version, host target and readiness before one-shot dispatch.
+MYAGENT video generation MUST be model-family- and engine-neutral in its common registration, capability resolution, API and Chat routing. Each supported family/engine MUST be implemented as a separately qualified, application-owned Driver/Adapter registered through the existing `VideoGenerationExecutionRegistry`. The common path resolves exact model identity, package/artifact manifest, task/mode capabilities, Runtime identity/version, host target and readiness before one-shot dispatch.
 
 The common path MUST NOT gate models using family-name regexes or a compiled list of model families. A model without a qualified Driver, complete package, compatible Runtime or supported host remains blocked with a stable, actionable reason; it is not marked ready and is not rejected with a misleading Wan-only message.
 
@@ -16,13 +17,13 @@ Runtime discovery, trust, consent, provisioning, installation, activation, rollb
 
 ## Context
 
-ADR-124 already establishes model-agnostic local video generation, exact model/revision/artifact/mode/Runtime/host resolution and a typed dispatch direction. VG-02.A added a typed one-shot execution primitive and VG-02.E added a cross-model fixture matrix, but those do not by themselves migrate the production Wan route or complete real CogVideoX/ComfyUI video integration.
+ADR-124 establishes model-agnostic local video generation and exact model/revision/artifact/mode/Runtime/host resolution. The existing VG-02.A implementation added a typed one-shot execution primitive, and VG-02.E added a cross-model fixture matrix. Neither migrates the production Wan route or completes real CogVideoX/ComfyUI video integration.
 
-The current Provider source still uses a Wan 2.2 TI2V model-name regex and Wan-specific VAE/UMT5 filename patterns. The documented Wan path is the existing stable-diffusion.cpp route; CogVideoX is a separate Diffusers path with distinct host/package constraints and incomplete production Chat asset integration; the documented ComfyUI adapter is T2I-only. Thus the user-facing registration path can still reject a downloaded model before the model-neutral execution boundary is used.
+The current Provider source still uses a Wan 2.2 TI2V model-name regex and Wan-specific VAE/UMT5 filename patterns. The documented Wan path is the existing stable-diffusion.cpp route; CogVideoX is a separate Diffusers path with distinct host/package constraints and incomplete production Chat asset integration; the ComfyUI adapter is T2I-only.
 
 ## Rationale
 
-A family name is not a reliable compatibility contract. Model packages differ in exact artifacts, sidecars, task modes, parameter constraints, dependency closure, runtime interface, host requirements and output behavior. Explicit Driver declarations plus exact package/runtime/host evidence provide extensibility without trusting model metadata as executable authority.
+A family name is not a reliable compatibility contract. Model packages differ in exact artifacts, sidecars, task modes, parameter constraints, dependency closure, runtime interface, host requirements and output behavior. Explicit Driver declarations plus exact package/Runtime/host evidence provide extensibility without trusting model metadata as executable authority.
 
 Separating model download, package verification, capability resolution, Driver availability, Runtime lifecycle, readiness and generation prevents a downloaded model from being represented as executable before all requirements are satisfied.
 
@@ -35,7 +36,7 @@ Separating model download, package verification, capability resolution, Driver a
 - API and Chat become capability-driven and family-neutral.
 - Existing Wan scheduler, progress, cancellation, output conversion/inspection and Chat asset ownership remain mandatory compatibility constraints.
 - Unsupported models receive precise readiness states and remediation guidance.
-- No arbitrary model execution, user-supplied code, unrestricted ComfyUI workflow, implicit fallback or unqualified accelerator is enabled.
+- No arbitrary model execution, user-supplied code/workflow execution, unrestricted ComfyUI workflow, implicit fallback or unqualified accelerator is enabled.
 
 ## Security and reliability constraints
 
@@ -45,4 +46,4 @@ Downloaded model metadata and workflow files remain untrusted. Only application-
 
 Implementation is tracked in UVG-01 through UVG-13. Existing production routes remain active until their individual migrations pass local direct/regression/API/Desktop validation and exact model-backed acceptance. Contract fixtures do not count as real inference evidence. The final supported matrix is published per model revision × mode × Driver/Runtime build × host target.
 
-No implementation or runtime capability is enabled by recording this ADR.
+Batch A adds the canonical package/capability schema and source inventory only. It does not enable a new family or migrate a production route. Overall architecture acceptance remains open until all required batches and exact model-backed gates pass.

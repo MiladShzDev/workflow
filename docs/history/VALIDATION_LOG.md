@@ -1,3 +1,23 @@
+## 2026-12-11 — UVG Batch A source implementation (DEVELOPER-LOCAL VALIDATION PENDING)
+
+Source is committed to `main`; this environment did not execute the project's local Backend test suite. Do not mark Batch A accepted until the developer runs the commands below from the specified working directories and returns the complete output.
+
+Backend (run from `backend/`):
+```bash
+python -m unittest tests.test_video_model_package tests.test_video_generation_execution_contract tests.test_video_cross_model_acceptance
+ruff check agent/inference/video_model_package.py tests/test_video_model_package.py
+python -m compileall -q agent/inference/video_model_package.py tests/test_video_model_package.py
+```
+
+Repository root:
+```bash
+git diff --check 52c60f00d5c4cc45961756474c0b9a3730687f7a..HEAD
+```
+
+Expected evidence to return: exact local HEAD SHA, Python/Ruff versions, full command output and exit codes. No test result is assumed. If any command fails, preserve the complete traceback/diagnostics and report them before making follow-up changes.
+
+---
+
 ## 2026-12-11 — Runtime resolver compile failure and correction (SOURCE COMMITTED; LOCAL RERUN PENDING)
 
 Developer-reported macOS validation from `desktop/`:

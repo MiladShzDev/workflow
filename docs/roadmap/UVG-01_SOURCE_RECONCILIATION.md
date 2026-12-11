@@ -1,0 +1,54 @@
+# UVG-01 — Repository Source Reconciliation
+
+**Review date:** 2026-12-11  
+**Reviewed branch/base:** `main` / `52c60f00d5c4cc45961756474c0b9a3730687f7a`  
+**Status:** Source inventory recorded; Batch A developer-local validation pending.  
+**Scope:** UVG-01 repository inventory and UVG-02 canonical model-package/capability contract.
+
+## 1. Current source inventory
+
+| Boundary | Repository source | Verified current behavior | Status / implication |
+|---|---|---|---|
+| Provider registration | `backend/agent/inference/video_generation_providers.py` | `is_supported_video_model` uses a Wan 2.2 TI2V model-ID regex. Component discovery searches Wan VAE and UMT5 filename patterns. Provider records store model ID/display name/enabled only. | Legacy Wan-specific common-path gate; migration belongs to UVG-09, not Batch A. |
+| Video API | `backend/api/video_generation.py` | Provider creation and generation preflight call the Wan predicate; missing-component response names Wan VAE/UMT5. | API remains Wan-bound; do not remove the gate before replacement readiness/dispatch is integrated. |
+| Typed execution | `backend/agent/inference/video_generation_execution_contract.py` | Immutable model identity, resolved absolute artifact references, typed request/result, explicit application-owned Driver protocol/registry, one-shot dispatch, timeout/cancellation and exact Runtime/model result provenance already exist. | Reuse and extend this primitive; do not add a second execution registry. |
+| Wan adapter | `backend/agent/inference/stable_diffusion_cpp_video_adapter.py` | Fixed offline stable-diffusion.cpp CLI adapter; accepts exact local model files and bounded options; existing API/Chat path remains separate from the generic registry. | Existing route must be preserved until UVG-06 migration passes. |
+| CogVideoX adapter | `backend/agent/inference/diffusers_video_runtime_adapter.py` | Narrow offline CogVideoX T2V adapter; local model directory and pre-provisioned Linux x86_64 CUDA Runtime constraints; separate from production Chat asset integration. | Candidate integration is partial; no broader host/mode claim. |
+| ComfyUI adapter | `backend/agent/inference/comfyui_runtime_adapter.py` | Fixed core-node text-to-image path; `supported_tasks` contains only `text_to_image`, even though declarations include a broader task inventory. No ComfyUI video Driver is established. | T2I is not video support; video remains unavailable pending UVG-08. |
+| Cross-family fixtures | `backend/tests/test_video_cross_model_acceptance.py` | Synthetic Wan and CogVideoX fixtures exercise identity, artifact-role/digest, Runtime and host separation through the typed registry. | Contract fixture evidence only; not real model inference or visual acceptance. |
+| Existing contract tests | `backend/tests/test_video_generation_execution_contract.py` | Covers explicit registration, parameter immutability, unsupported task, one-shot dispatch, timeout and result provenance. | Regression suite for additive package-contract work. |
+| API tests | `backend/tests/test_video_generation_api.py` | Current fixtures and provider/component behavior are Wan-specific. | Keep unchanged in Batch A; API migration is later work. |
+| Desktop model/provider UI | `desktop/lib/screens/native_inference_screen.dart`, `desktop/lib/widgets/chat_model_selection.dart`, `desktop/lib/widgets/video_generation_preflight_dialog.dart` | Local provider discovery and current video preflight are integrated with the existing local model and video profile flows. | No family-neutral capability/readiness integration is claimed. |
+| Runtime lifecycle | `backend/agent/inference/runtime_registry.py` and existing UMRMP contracts | Existing managed Runtime lifecycle and trust authorities are present. | Reuse them; Batch A introduces no installer, registry or trust root. |
+
+## 2. Contract gap matrix
+
+| Requirement | Current evidence | Batch A disposition |
+|---|---|---|
+| Exact model identity | `VideoModelIdentity` already includes model ID, revision, architecture, task, format and SHA-256 fingerprint. | Reused without a duplicate identity type. |
+| Exact package artifact manifest | Execution request has absolute-path artifact references, but no versioned package-relative manifest with required/optional role metadata. | Added `VideoArtifactManifestEntry` and `VideoModelPackageManifest`. |
+| Capability descriptor | No canonical family-neutral typed descriptor for modes, input requirements, parameter bounds, dimensions, frame/FPS limits, output formats and optional features. | Added strict versioned `VideoCapabilityDescriptor`. |
+| Unknown versus unsupported | Existing execution failures are fail-closed, but package capability state is not represented by a shared schema. | Added explicit `known`, `unknown` and `unsupported` descriptor states. |
+| Strict schema parsing | No canonical manifest parser with duplicate-key and unknown-field rejection. | Added v1 parser and JSON Schema. |
+| Artifact integrity | Existing request artifacts carry size/digest; no common package-manifest resolver verifies relative path, symlink status, file size and SHA-256. | Added bounded per-entry verification; dispatch-time drift recheck and readiness integration remain UVG-04. |
+| Driver qualification and composition | Typed protocol/registry exists; production composition and family migration are incomplete. | Explicitly deferred to UVG-03 and later batches. |
+| API/Chat readiness | Current API still rejects non-Wan IDs and names Wan sidecars. | Unchanged by design; UVG-09/10. |
+
+## 3. Batch A implementation boundary
+
+Added:
+
+- `backend/agent/inference/video_model_package.py`: immutable package/artifact/capability types, strict v1 parser, canonical manifest fingerprint and artifact verification.
+- `backend/tests/test_video_model_package.py`: schema, parser, fingerprint, bounds, path traversal, symlink, missing/optional artifact and digest/size regression coverage.
+- `docs/protocols/schemas/video-model-package-manifest.v1.schema.json`: machine-readable JSON Schema.
+- Protocol and roadmap references to the canonical package/capability contract.
+
+No production Provider, API, Chat, Wan, CogVideoX, ComfyUI or Runtime dispatch behavior was changed. No additional family or host is enabled. The artifact verifier is a contract foundation; UVG-04 must still integrate readiness ownership and recheck artifact identity at dispatch to close TOCTOU drift.
+
+## 4. Validation boundary
+
+Developer-local validation is pending. The source additions and test definitions are not evidence of a passing test run. Exact commands and required output are recorded in `docs/history/VALIDATION_LOG.md`.
+
+## 5. Architecture decision numbering correction
+
+The repository already uses ADR-144 for Video Generation Resource-Aware Scheduling in `docs/03_ARCHITECTURE_DECISIONS.md`. The universal model-family Driver decision is therefore numbered ADR-145. Existing ADR-144 scheduling decisions and their references remain unchanged.
