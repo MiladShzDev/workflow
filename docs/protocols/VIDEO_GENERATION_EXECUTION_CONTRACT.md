@@ -1,6 +1,6 @@
 # VG-02.A — Model-Agnostic Execution Contract
 
-**Status:** Driver declaration/registry/observability source slice has prior developer-local validation (24 tests, Ruff, compileall and diff-check). Explicit Backend composition is now source-committed; validation of the composition change is pending, so Batch B/UVG-03 remains PARTIAL. No production Driver is registered and route migration remains out of scope.
+**Status:** Batch B / UVG-03 focused Backend source validation passed locally at `a9e41e3c1f094dc77df9419ddc54a504631a59c0` (28 focused unittests, targeted Ruff, compileall and diff checks). No production Driver is registered and route migration remains out of scope.
 **Scope:** Backend execution boundary only. This contract does not enable a new model family, Runtime, host target, or Chat route.
 
 ## Purpose
@@ -35,7 +35,7 @@ The package-level schema is defined by `docs/protocols/schemas/video-model-packa
 
 The production path remains the current Wan 2.2 TI2V + stable-diffusion.cpp route. It is not silently routed through this registry in this batch: its API profile, component discovery, scheduler contract, output inspector and Chat asset lifecycle remain engine/model-specific. Diffusers/CogVideoX remains separately constrained and is not promoted to a supported route.
 
-Batch B's current source implements UVG-03's family-neutral declaration and registry primitive, but does not wire registry construction/registration into explicit Backend application composition. No production Wan/CogVideoX Driver is registered and no API/Provider/Chat dispatch is migrated. Later UVG-04/05 gates remain responsible for package readiness and exact Runtime/host qualification; UVG-06/07 own family Driver adapters and production migration. Existing capability and readiness gates remain binding.
+Batch B wires the sole family-neutral registry into explicit Backend application composition. The composition is locally validated, but no production Wan/CogVideoX Driver is registered and no API/Provider/Chat dispatch is migrated. Later UVG-04/05 gates remain responsible for package readiness and exact Runtime/host qualification; UVG-06/07 own family Driver adapters and production migration. Existing capability and readiness gates remain binding.
 
 ## Failure semantics
 
@@ -49,4 +49,4 @@ Required local Backend checks:
 - python -m compileall agent/inference/video_generation_execution_contract.py
 - repository-root git diff --check
 
-No local validation is claimed by this contract registration.
+The focused Batch B local validation evidence and exact commands are recorded in `docs/history/VALIDATION_LOG.md`. This evidence does not establish production Driver qualification or route migration.
