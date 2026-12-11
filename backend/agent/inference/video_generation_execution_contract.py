@@ -226,6 +226,7 @@ class VideoGenerationDriverDescriptor:
     host_targets: tuple[RuntimeInferenceHostTarget, ...]
     parameter_names: tuple[str, ...]
     required_runtime_capabilities: tuple[str, ...] = ()
+    required_compute_capabilities: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         _token(self.driver_id, "driver_id")
@@ -258,6 +259,16 @@ class VideoGenerationDriverDescriptor:
             != len(self.required_runtime_capabilities)
         ):
             raise ValueError("video_execution_driver_runtime_capabilities_invalid")
+        if (
+            not isinstance(self.required_compute_capabilities, tuple)
+            or any(
+                not isinstance(item, str) or not _CAPABILITY.fullmatch(item)
+                for item in self.required_compute_capabilities
+            )
+            or len(set(self.required_compute_capabilities))
+            != len(self.required_compute_capabilities)
+        ):
+            raise ValueError("video_execution_driver_compute_capabilities_invalid")
 
     def matches(self, request: VideoExecutionRequest) -> bool:
         return (
