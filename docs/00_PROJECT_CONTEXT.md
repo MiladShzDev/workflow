@@ -3388,3 +3388,8 @@ Backend engine_requirement is the single decision point for a downloaded model's
 ### 2026-12-11 — Silent online engine fallback
 
 If local evidence cannot select an engine for a Hugging Face-sourced model, the Backend retries with that model's pinned Hub metadata (and base model) through a Backend-owned endpoint; Desktop only triggers it silently. Details: docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md. Backend validated locally; Desktop Flutter validation pending. Commit: f260a081a9525d324871f42333d9f94fcacc0533.
+
+
+### 2026-12-11 — Universal video model-family Driver architecture registered
+
+ADR-144 and the normative contract `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md` define family-neutral video model resolution and separately qualified application-owned Drivers. Implementation is planned as UVG-01 through UVG-13 in `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`. This is a documentation/architecture registration only: no production route or model-family support is enabled by this entry. The current Wan-specific Provider gate and the partial production integration of other candidates remain implementation gaps.
