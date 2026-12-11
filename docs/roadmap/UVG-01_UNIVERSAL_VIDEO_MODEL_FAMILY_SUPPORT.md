@@ -3,7 +3,7 @@
 **Parent contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`
 **Architecture decision:** ADR-144 — Universal Video Model-Family Driver Architecture
 **Parent architecture:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
-**Status:** Batch A source-contract validation and Batch B / UVG-03 focused Backend composition source validation accepted locally at `a9e41e3c1f094dc77df9419ddc54a504631a59c0`. UVG-04 onward remain open.
+**Status:** Batch A source-contract and Batch B / UVG-03 focused Backend composition validation accepted locally. Batch C / UVG-04 exact model-resolution source is committed; developer-local validation is pending. UVG-05 onward remain open.
 **Execution strategy:** bounded architectural batches; preserve existing video generation behavior until each replacement passes local validation.
 
 ## Batch A delivery status
@@ -110,6 +110,8 @@ UVG-06 and UVG-07 may proceed as separate family Driver batches after UVG-05, bu
 - Optional components do not block unless the selected mode requires them.
 - No dependency is guessed or downloaded implicitly.
 - Artifact drift between readiness and dispatch is detected.
+
+**Implementation status (Batch C / 2026-12-11):** Source committed on `main`; developer-local validation pending. Added `backend/agent/inference/video_model_resolution.py` with exact trusted-inventory identity binding, known-capability/mode gating, typed required/optional component readiness and manifest-driven artifact verification. Canonically resolved artifacts retain their package root; the execution registry rechecks their path, symlink/regular-file status, size and SHA-256 before Driver selection. Added adversarial resolution and dispatch-drift regressions in `backend/tests/test_video_model_resolution.py`. No production route or Driver is enabled.
 
 ### UVG-05 — Runtime, host and compute compatibility resolution
 
