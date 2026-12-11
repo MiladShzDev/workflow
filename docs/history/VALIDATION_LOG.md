@@ -1,3 +1,38 @@
+## 2026-12-11 — ADR-144 Batch D / UVG-06 initial developer-local regression validation FAIL
+
+**Scope:** Wan Driver/API migration and its focused Backend regression suite. Developer-provided macOS output reports the suite run from backend/ against the previously documented Batch D source revision.
+
+**Command:**
+```bash
+python -m unittest \
+tests.test_wan_video_driver \
+tests.test_video_generation_api \
+tests.test_hugging_face_download_tasks \
+tests.test_hugging_face_download_tasks_api \
+tests.test_video_generation_execution_contract \
+tests.test_video_generation_execution_composition \
+tests.test_video_model_package \
+tests.test_video_model_resolution \
+tests.test_video_runtime_resolution
+```
+
+**Result:** **FAIL** — 115 tests ran; 4 failures and 19 errors.
+
+**Observed defects:**
+- wan_video_driver.py referenced undefined _UMT5_FILE during sidecar resolution and component discovery.
+- video_runtime_resolution.py used VideoRuntimeIdentity without importing it.
+- api/video_generation.py omitted the strict request models used by provider creation, component download and provider enablement; the corresponding endpoints returned HTTP 422 instead of the expected domain responses.
+- The API module no longer exposed the compatibility constant RUNTIME_ID referenced by existing Runtime-identity tests.
+
+**Corrective source commits on main:**
+- aa96cf355aac4baa1ef38c901f949e4417cfd092 — define the bounded UMT5 GGUF filename matcher.
+- cf0faf1d47fd0673519633a3c109389cf130006e — import the typed Runtime identity.
+- ec3e9269633486a0a379fb93e5a2f6bee4256929 — restore strict API payload models and the Runtime constant compatibility alias.
+
+**Status:** Corrective source changes are committed. Developer-local rerun is **PENDING**. This failure is not accepted validation and does not qualify a production Runtime/Driver or real inference.
+
+---
+
 ## 2026-12-11 — UVG Batch C / ADR-144 Runtime, host and compute resolution (FOCUSED BACKEND VALIDATION PASS; PRODUCTION QUALIFICATION OPEN)
 
 **Scope:** UVG-05 exact managed Runtime/host/compute readiness resolver and release composition hookup. Developer-reported local macOS validation was completed against exact source HEAD `2965b8e903ebe1063150cc4f74b31d6ae1ebb8e0` (`main`, `origin/main`, and `origin/HEAD` aligned).
