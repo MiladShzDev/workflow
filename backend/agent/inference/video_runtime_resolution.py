@@ -95,6 +95,8 @@ class VideoRuntimeResolution:
     runtime_capabilities: tuple[str, ...]
     required_runtime_capabilities: tuple[str, ...]
     missing_runtime_capabilities: tuple[str, ...]
+    required_compute_capabilities: tuple[str, ...]
+    missing_compute_capabilities: tuple[str, ...]
     actual_device_selection: str = "unverified"
     reason_code: str | None = None
 
@@ -113,11 +115,13 @@ class VideoRuntimeResolution:
                     self.runtime_capabilities,
                     self.required_runtime_capabilities,
                     self.missing_runtime_capabilities,
+                    self.required_compute_capabilities,
+                    self.missing_compute_capabilities,
                 )
             )
             or self.actual_device_selection != "unverified"
             or (self.state == "ready" and (self.runtime is None or self.reason_code is not None
-                or self.missing_runtime_capabilities))
+                or self.missing_runtime_capabilities or self.missing_compute_capabilities))
             or (self.state == "blocked" and (
                 not isinstance(self.reason_code, str) or not self.reason_code
             ))
@@ -159,6 +163,8 @@ class VideoRuntimeResolution:
             "required_runtime_capabilities": list(self.required_runtime_capabilities),
             "driver_required_runtime_capabilities": list(self.required_runtime_capabilities),
             "missing_runtime_capabilities": list(self.missing_runtime_capabilities),
+            "required_compute_capabilities": list(self.required_compute_capabilities),
+            "missing_compute_capabilities": list(self.missing_compute_capabilities),
             "compute_backend": self.host_target.backend,
             "host_compute_backend": self.host_target.backend,
             "actual_device_selection": self.actual_device_selection,
@@ -240,9 +246,12 @@ class VideoRuntimeCompatibilityResolver:
                 runtime_capabilities=(),
                 required_runtime_capabilities=(),
                 missing_runtime_capabilities=(),
+                required_compute_capabilities=(),
+                missing_compute_capabilities=(),
                 reason_code="VIDEO_DRIVER_NOT_REGISTERED",
             )
         required = tuple(driver.required_runtime_capabilities)
+        required_compute = tuple(driver.required_compute_capabilities)
         if not model.ready:
             return self._blocked(
                 driver, host_target, required,
@@ -273,6 +282,10 @@ class VideoRuntimeCompatibilityResolver:
         if expected_host not in driver.host_targets:
             return self._blocked(
                 driver, host_target, required, "VIDEO_HOST_INCOMPATIBLE"
+            )
+        if host_target.backend != "cpu" and not required_compute:
+            return self._blocked(
+                driver, host_target, required, "VIDEO_COMPUTE_BACKEND_UNQUALIFIED"
             )
 
         try:
@@ -435,16 +448,21 @@ class VideoRuntimeCompatibilityResolver:
             )
         missing = tuple(sorted(set(required) - set(root_capabilities)))
         if missing:
-            reason = (
-                "VIDEO_COMPUTE_BACKEND_UNQUALIFIED"
-                if host_target.backend != "cpu"
-                else "VIDEO_RUNTIME_CAPABILITY_MISSING"
-            )
             return self._blocked(
-                driver, host_target, required, reason,
+                driver, host_target, required, "VIDEO_RUNTIME_CAPABILITY_MISSING",
                 runtime=self._identity(active),
                 capabilities=tuple(sorted(root_capabilities)),
                 missing=missing,
+            )
+        missing_compute = tuple(
+            sorted(set(required_compute) - set(root_capabilities))
+        )
+        if missing_compute:
+            return self._blocked(
+                driver, host_target, required, "VIDEO_COMPUTE_BACKEND_UNQUALIFIED",
+                runtime=self._identity(active),
+                capabilities=tuple(sorted(root_capabilities)),
+                missing_compute=missing_compute,
             )
 
         return VideoRuntimeResolution(
@@ -455,6 +473,8 @@ class VideoRuntimeCompatibilityResolver:
             runtime_capabilities=tuple(sorted(root_capabilities)),
             required_runtime_capabilities=required,
             missing_runtime_capabilities=(),
+            required_compute_capabilities=required_compute,
+            missing_compute_capabilities=(),
         )
 
     def _entrypoint(self, record: RuntimeRecord) -> Path:
@@ -515,6 +535,7 @@ class VideoRuntimeCompatibilityResolver:
         runtime: VideoRuntimeIdentity | None = None,
         capabilities: tuple[str, ...] = (),
         missing: tuple[str, ...] = (),
+        missing_compute: tuple[str, ...] = (),
     ) -> VideoRuntimeResolution:
         return VideoRuntimeResolution(
             state="blocked",
@@ -524,5 +545,7 @@ class VideoRuntimeCompatibilityResolver:
             runtime_capabilities=capabilities,
             required_runtime_capabilities=required,
             missing_runtime_capabilities=missing,
+            required_compute_capabilities=tuple(driver.required_compute_capabilities),
+            missing_compute_capabilities=missing_compute,
             reason_code=reason_code,
         )
