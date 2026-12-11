@@ -244,8 +244,19 @@ class CogVideoXDiffusersVideoDriver:
             host_target=request.host_target,
             artifact_fingerprint=request.artifact_fingerprint,
             diagnostics={
-                "inspection": generated["inspection"],
+                "output_inspection": generated["inspection"],
                 "duration_seconds": generated["duration_seconds"],
+                "effective_settings": {
+                    "num_frames": generated["frame_count"],
+                    "num_inference_steps": request.parameters.get(
+                        "num_inference_steps", 25
+                    ),
+                    "guidance_scale": request.parameters.get(
+                        "guidance_scale", 6.0
+                    ),
+                    "fps": generated["fps"],
+                    "seed": request.parameters.get("seed", 0),
+                },
             },
             runtime_identity=runtime_identity,
         )
