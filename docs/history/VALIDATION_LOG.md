@@ -1,3 +1,13 @@
+## 2026-12-11 — ADR-144 Batch E CogVideoX Driver source validation PASS (baseline source revision)
+
+Developer-reported local validation on source HEAD `9f16bf3837c9a0a5f2dfb191705da776bf5db262`:
+
+- Focused unittest selection covering CogVideoX Driver, Diffusers adapter, execution composition/contract and Runtime resolution: **42 tests passed** (`Ran 42 tests in 1.059s; OK`).
+- Scoped Ruff for `agent/inference/cogvideox_video_driver.py`, `tests/test_cogvideox_video_driver.py` and `main.py`: **All checks passed!**
+- Targeted `python -m compileall -q` for the same three files completed without diagnostics.
+
+This accepts the focused Driver/composition source-validation gate at that exact revision. It does not accept API/Chat integration, full package dependency completeness, signed CUDA Runtime qualification, actual device selection or real model inference. A subsequent source update adds a non-Safetensors primary-artifact rejection regression; its local rerun is recorded separately as pending below. No production CogVideoX support is advertised.
+
 ## 2026-12-11 — ADR-144 Batch E CogVideoX artifact-format guard (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The CogVideoX Driver now checks that its sole manifest-bound `primary_model` artifact has the `.safetensors` extension before it advertises support or invokes the offline Diffusers adapter. Added a regression proving a correctly hashed but non-Safetensors primary artifact is rejected before adapter dispatch. This tightens the existing declared artifact-format boundary; it does not establish that the package's complete pipeline dependency tree is manifest-complete.
