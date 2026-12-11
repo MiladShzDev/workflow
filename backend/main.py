@@ -31,6 +31,10 @@ from agent.inference.runtime_inference_adapters import (
     GGUFManagedRuntimeInferenceAdapter,
     ManagedRuntimeInferenceAdapterRegistry,
 )
+from agent.inference.video_generation_execution_composition import (
+    VideoGenerationExecutionComposition,
+)
+from agent.inference.video_generation_execution_contract import VideoGenerationDriver
 from agent.inference.runtime_packages import PlatformTarget
 from api.answer_images import router as answer_images_router
 from api.chat_assets import router as chat_assets_router
@@ -72,6 +76,8 @@ logger = logging.getLogger(__name__)
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     """Compose release-owned Runtime activation, recover durable state and own resources."""
+    _app.state.video_generation_execution_composition.seal()
+    _app.state.video_generation_execution_lifecycle_started = True
     extension_composition_error = None
     if getattr(_app.state, "runtime_extension_state_store", None) is None:
         try:
@@ -207,6 +213,13 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+# The sole video Driver registry is composed from trusted Backend code before startup.
+app.state.video_generation_execution_composition = VideoGenerationExecutionComposition()
+app.state.video_generation_execution_registry = (
+    app.state.video_generation_execution_composition.registry
+)
+app.state.video_generation_execution_lifecycle_started = False
+
 # Resolve only already-present executables for diagnostics. Startup never downloads
 # or installs engines; bundled-engine readiness remains fail-closed until verified.
 app.state.native_runtime_registry = build_runtime_registry()
@@ -252,6 +265,13 @@ for _runtime_adapter in build_bundled_runtime_inference_adapters():
 app.state.runtime_consent_candidate_provider.register_runtime_capabilities(
     app.state.managed_runtime_inference_adapters.runtime_capabilities
 )
+
+
+def register_video_generation_driver(driver: VideoGenerationDriver) -> None:
+    """Register one trusted application-owned video Driver before Backend startup."""
+    if app.state.video_generation_execution_lifecycle_started:
+        raise RuntimeError("video_generation_driver_registration_after_startup_forbidden")
+    app.state.video_generation_execution_composition.register_driver(driver)
 
 
 def register_runtime_extension_source_connector(connector):
