@@ -125,6 +125,14 @@ class VideoExecutionRequest:
             or not isinstance(self.artifacts, tuple) or not self.artifacts
             or any(not isinstance(item, VideoModelArtifact) for item in self.artifacts)
             or len({item.role for item in self.artifacts}) != len(self.artifacts)
+            or len({
+                item.package_root for item in self.artifacts
+                if item.package_root is not None
+            }) > 1
+            or (
+                any(item.package_root is not None for item in self.artifacts)
+                and any(item.package_root is None for item in self.artifacts)
+            )
             or not isinstance(self.parameters, Mapping)
         ):
             raise ValueError("video_execution_request_invalid")
