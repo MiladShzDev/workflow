@@ -1,3 +1,7 @@
+## 2026-12-11 — Batch E package resolution source slice (VALIDATION PENDING)
+
+Added `cogvideox_video_model.py` to resolve completed pinned generic model packages into the canonical video package contract. It validates source/completion marker agreement, exact model revision and CogVideoX/Diffusers T2V metadata, a single Safetensors primary artifact, complete file-set membership, symlink/path boundaries and SHA-256 integrity before returning a `VideoModelResolution`. Focused resolver regressions are committed; developer-local validation is pending. This resolver is not yet called by the generation API, and it does not qualify the signed CUDA Runtime or enable production dispatch.
+
 ## 2026-12-11 — Batch E diagnostics normalization validation update
 
 Developer-local validation on `main` HEAD `8d15c00bd86de46279577b06e0cd7b934e4468b7`: focused Backend unittest selection passed **74/74**, scoped Ruff passed, targeted compileall and root `git diff --check` completed without diagnostics. This accepts the diagnostics-normalization source slice only. The API route remains Wan-specific; CogVideoX request payload mapping/dispatch, package manifest resolution, progress/Chat response integration and real model/Runtime qualification remain open. See `docs/history/VALIDATION_LOG.md`.
