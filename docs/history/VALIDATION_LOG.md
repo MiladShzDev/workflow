@@ -29,8 +29,12 @@ ruff check \
 agent/inference/video_runtime_resolution.py \
 agent/inference/video_generation_execution_contract.py \
 agent/inference/runtime_activation_composition.py \
+agent/inference/runtime_probe_callbacks.py \
+scripts/runtime_batch06_acceptance.py \
+scripts/runtime_batch06_debug_acceptance.py \
 tests/test_video_runtime_resolution.py \
-tests/test_runtime_activation_composition.py
+tests/test_runtime_activation_composition.py \
+tests/test_runtime_probe_callbacks.py
 ```
 
 ```bash
@@ -38,6 +42,9 @@ python -m compileall -q \
 agent/inference/video_runtime_resolution.py \
 agent/inference/video_generation_execution_contract.py \
 agent/inference/runtime_activation_composition.py \
+agent/inference/runtime_probe_callbacks.py \
+scripts/runtime_batch06_acceptance.py \
+scripts/runtime_batch06_debug_acceptance.py \
 tests/test_video_runtime_resolution.py \
 tests/test_runtime_activation_composition.py
 ```
