@@ -565,7 +565,6 @@ async def plan_model_dependencies(
             "message": "Could not resolve verified model dependencies.",
         }) from exc
     storage = _storage()
-    folder = storage.model_root / COMPONENT_DIRECTORY
     missing = []
     for source in sources:
         if not has_exact_wan_component_source(storage.model_root, source):
