@@ -1,3 +1,9 @@
+## 2026-12-11 — Runtime resolver compile correction (LOCAL RERUN PENDING)
+
+Developer-reported Flutter validation exposed an invalid `const RegExp` declaration in the downloaded-model runtime resolver. The declaration is now `final`, and an unused local in the model import flow was removed. The focused widget test had failed before execution; analyzer reported two compile errors plus repository-wide infos/warnings. Local rerun is pending; no PASS is claimed. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-10 — Desktop video progress semantics source correction (LOCAL RERUN PENDING)
 
 The developer-local rerun after commit `839d3c89d56eb5043a33db7d3d5a394f5848b94d` still failed the conversation timeline video progress semantics-label assertion. The earlier test-only semantics-owner correction was insufficient. The production generation frame now exposes a dedicated semantics container and excludes decorative descendant semantics; source commit: `86da189bd55db4d7c1be025cf0b83064dd2b5cf2`. Focused local Flutter rerun is pending; no PASS is claimed. See `docs/desktop/UNIFIED_CHAT_MODEL_SELECTION.md` and `docs/history/VALIDATION_LOG.md`.
