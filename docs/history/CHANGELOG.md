@@ -1,3 +1,11 @@
+## 2026-12-11 — ADR-144 Batch E / UVG-07 CogVideoX Driver source slice (PARTIAL)
+
+- Added `backend/agent/inference/cogvideox_video_driver.py`: application-owned CogVideoX Diffusers Driver with a narrow T2V/Linux x86_64 CUDA descriptor, exact Runtime identity revalidation and typed result provenance.
+- Added focused Driver contract tests in `backend/tests/test_cogvideox_video_driver.py`.
+- Registered the Driver in the existing single `VideoGenerationExecutionComposition`; no parallel registry or Runtime lifecycle was introduced.
+- Existing offline Diffusers adapter remains the only model invocation boundary.
+- Local tests, Ruff, compileall and diff-check are pending. API/Chat asset/progress integration, exact model/package and signed Runtime qualification, and real CUDA inference/decoded-frame acceptance remain open. No production support claim.
+
 ## 2026-12-11 — ADR-144 Batch D / UVG-06 focused local validation accepted
 
 - Developer-local focused Backend unittest selection passed **115/115 tests** (2.618s; `OK`) across the Wan Driver, video-generation API, Hugging Face download task manager/API, execution contract/composition, model package, model resolution and Runtime resolution suites.
