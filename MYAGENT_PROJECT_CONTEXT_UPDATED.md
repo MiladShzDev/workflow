@@ -1,3 +1,11 @@
+## 2026-12-11 — ADR-144 Batch E CogVideoX package resolver source slice (VALIDATION PENDING)
+
+Added a strict package resolver and focused regressions for pinned CogVideoX T2V Diffusers packages, exact package identity, complete file-set and digest verification, and single Safetensors primary-artifact enforcement. The resolver is not yet wired into API dispatch; local validation is pending. Runtime qualification and real CUDA/visual acceptance remain open. See `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
+
+
 ## 2026-12-11 — ADR-144 Batch E CogVideoX diagnostics validation PASS
 
 Developer-reported local validation on `main` HEAD `8d15c00bd86de46279577b06e0cd7b934e4468b7`: focused Backend suite **74/74 passed**, scoped Ruff passed, targeted compileall and root diff-check completed without diagnostics. This accepts the focused Driver diagnostics and API/asset compatibility source slice only. CogVideoX API dispatch, package manifest resolution, progress/Chat integration, signed CUDA Runtime qualification, real inference and visual acceptance remain open. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`.
