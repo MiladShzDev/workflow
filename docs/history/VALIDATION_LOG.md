@@ -1,3 +1,51 @@
+## 2026-12-11 — UVG Batch C / ADR-144 exact video model resolution (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** UVG-04 package readiness/resolution only. This entry records source and the required developer-local commands; it is not a PASS record.
+
+**Source:** `backend/agent/inference/video_model_resolution.py`, `backend/agent/inference/video_model_package.py`, `backend/agent/inference/video_generation_execution_contract.py`, and `backend/tests/test_video_model_resolution.py`. Related source commits: `2d1a42bf7ce329b1f52d3d796900c85fb2d310ee`, `1e4fdaccfef28a9c0f6d3f4cf879e8a159ee5a8d`, `a49e3cdf323f0433ba945337b81b1798ed138146`, `f4acfbd91403621e821f06708b9ae7157ca39f12`, `4faf654eef44eae5bb8c9e8fd46896e20efd09a8`, `3ca74a5f72423e4bf03f7949a12fd69adaff9c95`, `3b08b4d7c7f1aa0c1daa58263373b7e72913be57`, `6aabca39693da2f506cf0808967bfc3da2820a8f`, `5e78d474319f2513d8ddb838601bab0ee732cdef`.
+
+**Implementation:** exact trusted-inventory identity binding; typed required/optional component readiness; known-capability and mode gating; approved package-root path, regular-file, symlink, size and SHA-256 checks; root-bound artifact references; dispatch-time revalidation before Driver selection; adversarial tests for identity mismatch, unknown capabilities, unsupported mode, missing required/mode-required components, missing optional components, symlink, digest mismatch, malformed duplicate-key manifest and post-resolution drift. No production Driver, Runtime/host qualification or Provider/API/Chat migration is enabled.
+
+**Local validation — pending developer execution from `backend/`:**
+
+```bash
+python -m unittest \
+tests.test_video_model_package \
+tests.test_video_model_resolution \
+tests.test_video_generation_execution_contract \
+tests.test_video_generation_execution_composition \
+tests.test_video_cross_model_acceptance \
+tests.test_video_runtime_observability
+```
+
+```bash
+ruff check \
+agent/inference/video_model_package.py \
+agent/inference/video_model_resolution.py \
+agent/inference/video_generation_execution_contract.py \
+tests/test_video_model_package.py \
+tests/test_video_model_resolution.py \
+tests/test_video_generation_execution_contract.py
+```
+
+```bash
+python -m compileall -q \
+agent/inference/video_model_package.py \
+agent/inference/video_model_resolution.py \
+agent/inference/video_generation_execution_contract.py \
+tests/test_video_model_package.py \
+tests/test_video_model_resolution.py
+```
+
+```bash
+git diff --check
+git show --check --oneline HEAD
+```
+
+**Result:** Not run in the developer's local environment. No test, Ruff, compileall or Git-integrity PASS is claimed for Batch C. After pull, record the exact HEAD and command output; fix any failures on `main` before acceptance.
+
+---
+
 ## 2026-12-11 — UVG Batch B Backend composition focused local validation PASS
 
 Developer-reported macOS validation on exact source HEAD `a9e41e3c1f094dc77df9419ddc54a504631a59c0`:
