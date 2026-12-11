@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+from dataclasses import replace
 import tempfile
 import unittest
 from pathlib import Path
@@ -253,6 +254,13 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
         result = self._resolve()
         self.assertEqual(result.reason_code, "VIDEO_RUNTIME_CATALOG_UNAVAILABLE")
         self.assertEqual(result.runtime.build_fingerprint, "d" * 64)
+        self.assertFalse(self.probes.health_calls)
+
+    def test_installed_closure_must_match_exact_active_registry_record(self):
+        drifted = replace(self.record, candidate_fingerprint="e" * 64)
+        self.closure.records = (drifted,)
+        result = self._resolve()
+        self.assertEqual(result.reason_code, "VIDEO_RUNTIME_IDENTITY_MISMATCH")
         self.assertFalse(self.probes.health_calls)
 
     def test_unhealthy_runtime_is_not_ready(self):
