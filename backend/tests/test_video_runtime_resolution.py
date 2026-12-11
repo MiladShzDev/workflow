@@ -451,6 +451,7 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
             payload["runtime_build_capabilities"],
             ["runtime.video", "video.backend.cpu"],
         )
+        self.assertEqual(payload["driver_required_compute_capabilities"], [])
         self.assertEqual(payload["actual_device_selection"], "unverified")
 
 
