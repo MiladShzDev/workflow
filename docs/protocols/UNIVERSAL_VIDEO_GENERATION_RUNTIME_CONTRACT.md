@@ -2,7 +2,7 @@
 
 **Contract ID:** UVG-01
 **Status:** Proposed; Batch A source-contract validation accepted from developer-local evidence; Batch B Driver architecture source committed, developer-local validation pending; later UVG tasks remain unimplemented
-**Architecture decision:** ADR-145 — Universal Video Model-Family Driver Architecture
+**Architecture decision:** ADR-144 — Universal Video Model-Family Driver Architecture
 **Parent capability:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
 **Normative implementation foundation:** `docs/protocols/VIDEO_GENERATION_EXECUTION_CONTRACT.md`
 **Related contracts:** `docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md`, `docs/protocols/VIDEO_OUTPUT_INSPECTION_CONTRACT.md`, `docs/protocols/VIDEO_CROSS_MODEL_ACCEPTANCE_CONTRACT.md`, `docs/protocols/RUNTIME_REGISTRY_CONTRACT.md`, `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`
