@@ -6490,3 +6490,14 @@ Additional fail-closed regression: 7dd679b4460efee13bf3700693177f5ea3468ce9 prev
 - Not run: backend tests that import FastAPI (api/native_inference.py inventory endpoints) because fastapi is not installed here.
 - Desktop status: PENDING. No PASS claimed.
 - Commit: 35d127abef786f958f4e5a54f29517a36180fed0.
+
+
+## 2026-12-11 — Silent online engine-resolution fallback (BACKEND PASS; DESKTOP LOCAL VALIDATION PENDING)
+
+- Command: cd backend && python3 -m pytest tests/test_native_inference_engine_online_api.py tests/test_online_engine_resolution.py tests/test_engine_requirement.py tests/test_hugging_face_review.py tests/test_model_runtime_compatibility.py tests/test_bundled_engine_manifest_contract.py tests/test_native_inference_api.py -q
+- Result: 144 passed, 45 subtests passed, 1 failed. The failure (test_status_reports_runtime_unavailable_without_enabling_acquisition, UNSUPPORTED_PLATFORM vs RUNTIME_NOT_INSTALLED) fails identically on the unmodified tree on this Linux host and is unrelated.
+- Tests added: online resolution (repository evidence, base model, local-wins, failure/no-cache, no network when unnecessary, caching), HF evidence sanitization/pinning, endpoint (server-owned inventory entry, 404/409/422, extra fields rejected).
+- Backend status: PASS (local, with the one pre-existing unrelated failure noted). git diff --check: clean.
+- Desktop: Dart tests added (canResolveOnline, resolveWithOnlineResult); flutter/dart unavailable here, not run. Required locally: cd desktop && dart format --output=none --set-exit-if-changed lib/services/runtime_engine_catalog.dart lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart test/services/runtime_engine_catalog_test.dart; flutter test test/services/runtime_engine_catalog_test.dart; flutter analyze.
+- Not exercised: real network calls to huggingface.co (tests use mocked transport).
+- Desktop status: PENDING. No PASS claimed. Commit: f260a081a9525d324871f42333d9f94fcacc0533.

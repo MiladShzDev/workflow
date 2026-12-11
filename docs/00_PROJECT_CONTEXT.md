@@ -3383,3 +3383,8 @@ Additional fail-closed regression: 7dd679b4460efee13bf3700693177f5ea3468ce9 prev
 ### 2026-12-11 — Engine resolution is Backend-authoritative
 
 Backend engine_requirement is the single decision point for a downloaded model's bundled engine and now reports engine_resolution (reason_code + evidence) per inventory entry. Desktop only displays it and checks the catalog card; it falls back to its own heuristics only for an older Backend. Backend validation passed locally; Desktop Flutter validation is pending (see docs/history/VALIDATION_LOG.md). Commit: 35d127abef786f958f4e5a54f29517a36180fed0.
+
+
+### 2026-12-11 — Silent online engine fallback
+
+If local evidence cannot select an engine for a Hugging Face-sourced model, the Backend retries with that model's pinned Hub metadata (and base model) through a Backend-owned endpoint; Desktop only triggers it silently. Details: docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md. Backend validated locally; Desktop Flutter validation pending. Commit: f260a081a9525d324871f42333d9f94fcacc0533.

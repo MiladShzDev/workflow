@@ -6535,3 +6535,8 @@ Additional fail-closed regression: 7dd679b4460efee13bf3700693177f5ea3468ce9 prev
 ### 2026-12-11 — Engine resolution is Backend-authoritative
 
 Downloaded Models engine selection now comes from the Backend's engine_resolution (stable reason_code, message, evidence), with Desktop heuristics kept only for older Backends. Details: docs/desktop/LOCAL_AI_SETUP_SCREEN.md and docs/history/VALIDATION_LOG.md. Commit: 35d127abef786f958f4e5a54f29517a36180fed0.
+
+
+### 2026-12-11 — Silent online engine fallback
+
+Install engine retries unresolved Hugging Face-sourced models via POST /models/engine-resolution/online (Backend-owned identity, pinned metadata, base-model fallback, advisory only, no UI change). See docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md. Commit: f260a081a9525d324871f42333d9f94fcacc0533.

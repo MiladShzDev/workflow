@@ -1369,3 +1369,8 @@ Downloaded Models → **Install engine** no longer re-derives the engine from De
 Reason codes: `ENGINE_RESOLVED`, `MODEL_PATH_UNAVAILABLE`, `MODEL_FORMAT_UNDETECTED`, `MODEL_TASK_UNDETERMINED`, `GGUF_METADATA_INSUFFICIENT`, `GGUF_ARCHITECTURE_NOT_SERVED`, `GGUF_ARCHITECTURE_UNRECOGNIZED`, `GGUF_TASK_NOT_SERVED`, `NO_BUNDLED_ENGINE_FOR_FORMAT_TASK`, `ENGINE_RESOLUTION_FAILED` (Backend) and `ENGINE_NOT_IN_BUNDLED_CATALOG`, `ENGINE_CATALOG_UNAVAILABLE`, `ENGINE_RESOLUTION_NOT_REPORTED` (Desktop).
 
 Backend evidence now also includes the inspection envelope (format/architecture/task) when model files cannot be listed, and extra `config.json` architecture markers plus Sentence-Transformers files for the task. Source commit: `35d127abef786f958f4e5a54f29517a36180fed0`. Flutter was not available in this environment; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-11 — Silent online engine lookup (no UI change)
+
+When **Install engine** cannot resolve an engine locally and the model has a pinned Hugging Face source, Desktop makes one silent call to `/models/engine-resolution/online` (20 s timeout, de-duplicated per model) and re-resolves with its result via `RuntimeEngineCatalog.resolveWithOnlineResult`. No widget, label, spinner or flow was added or changed; a failed or empty lookup leaves the existing explanatory message. See docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md. Commit: `f260a081a9525d324871f42333d9f94fcacc0533`. Flutter validation pending.

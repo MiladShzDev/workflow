@@ -6927,3 +6927,11 @@ Additional fail-closed regression: 7dd679b4460efee13bf3700693177f5ea3468ce9 prev
 - engine_requirement uses the inspection envelope when files are not listable and recognizes more config.json architectures and Sentence-Transformers packages.
 - Desktop Install engine trusts the Backend resolution, verifies the engine exists in the bundled catalog and shows the exact reason instead of the generic message. Legacy heuristics remain only for older Backends.
 - Source commit: 35d127abef786f958f4e5a54f29517a36180fed0.
+
+
+## 2026-12-11 — Silent online fallback for engine selection
+
+- New POST /models/engine-resolution/online: re-runs the deterministic resolver with the model's pinned Hugging Face metadata and declared base model; repository identity comes from the Backend inventory only.
+- HuggingFaceMetadataReviewService gained fetch_engine_evidence (shared bounded fetch, sanitized output); review behavior unchanged.
+- Desktop Install engine calls it silently only when local resolution fails. No UI/UX change.
+- Source commit: f260a081a9525d324871f42333d9f94fcacc0533.

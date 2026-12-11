@@ -152,3 +152,12 @@ Ollama models remain owned by the external daemon and are returned as `unknown` 
 Desktop sends the exact source identity, renders the four explicit outcomes, and permits candidate review only when a matching installable signed candidate is returned. Missing task metadata can be checked and returns `requirements_incomplete`; it is never guessed.
 
 **T3 source implementation:** `backend/api/native_inference.py`, `desktop/lib/services/native_inference_service.dart`, `desktop/lib/screens/native_inference_screen.dart`, `desktop/lib/screens/discovery_runtime_section.dart`. Regression tests: `backend/tests/test_native_inference_api.py`, `desktop/test/native_inference_service_test.dart`, `desktop/test/discovery_runtime_section_test.dart`. Developer-local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-11 — Online engine-resolution fallback (advisory)
+
+`POST /api/v1/native-inference/models/engine-resolution/online` accepts only `{"model_id": str}` (extra fields rejected). The Backend finds the entry in its own managed inventory (404 `MODEL_NOT_FOUND`, 409 `MODEL_REFERENCE_AMBIGUOUS`, 422 `MODEL_ID_INVALID`) and never accepts a repository or revision from the caller.
+
+Behavior: the local decision runs first. Only if it is unresolved and the entry has a pinned `hugging_face` source, the Backend reads the fixed Hub metadata API at that immutable revision (and, if still unresolved, the head metadata of up to two declared `base_model` repositories, borrowing only `pipeline_tag`/`architectures`). Online data is sanitized, size-bounded and untrusted: it fills gaps in local evidence, never overrides it, and is passed through the same deterministic resolver. Nothing is downloaded, installed or activated.
+
+Response: `{model_id, required_engine_id, engine_resolution}` where `engine_resolution.online_lookup` is `not_needed`, `skipped` (`NO_ONLINE_SOURCE`), `ok`, `partial` or `failed` (`HUGGING_FACE_ACCESS_DENIED`, `HUGGING_FACE_AUTHENTICATION_REQUIRED`, `HUGGING_FACE_METADATA_UNAVAILABLE`). A failure keeps the local, explained result. Successful lookups are cached for 10 minutes; failures and partial lookups are not. Evidence records `online_source` (`online_pinned_revision` or `online_base_model:<repo>`). Commit: `f260a081a9525d324871f42333d9f94fcacc0533`.
