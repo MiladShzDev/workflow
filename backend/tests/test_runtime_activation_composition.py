@@ -16,7 +16,9 @@ from agent.inference.runtime_consent_provider import (
 )
 from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_probe_callbacks import RuntimeProbeCallbacks
-from agent.inference.video_generation_execution_contract import VideoGenerationExecutionRegistry
+from agent.inference.video_generation_execution_contract import (
+    VideoGenerationExecutionRegistry,
+)
 
 
 class RuntimeActivationCompositionTests(unittest.TestCase):
