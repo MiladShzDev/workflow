@@ -226,7 +226,7 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
             driver_registry=self.driver_registry,
         )
         result = resolver.resolve(
-            model=self.model_resolution, driver=self.driver,
+            model=self.model_resolution, driver_id=self.driver.driver_id,
             mode="text_to_video", host_target=self.target,
         )
         self.assertFalse(result.ready)
@@ -242,6 +242,7 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
             runtime_root=self.runtime_root,
             closure_resolver=_ClosureResolver(registry, (inactive,), {}),
             probes=self.probes,
+            driver_registry=self.driver_registry,
         )
         registry.register(inactive)
         resolution = result.resolve(
@@ -256,6 +257,26 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
         result = self._resolve(host_target=wrong_target)
         self.assertFalse(result.ready)
         self.assertEqual(result.reason_code, "VIDEO_HOST_INCOMPATIBLE")
+        self.assertFalse(self.probes.health_calls)
+
+    def test_unregistered_driver_cannot_be_reported_ready(self):
+        empty_drivers = VideoGenerationExecutionRegistry()
+        resolver = VideoRuntimeCompatibilityResolver(
+            registry=self.registry,
+            runtime_root=self.runtime_root,
+            closure_resolver=self.closure,
+            probes=self.probes,
+            driver_registry=empty_drivers,
+        )
+        result = resolver.resolve(
+            model=self.model_resolution,
+            driver_id="video-engine-driver",
+            mode="text_to_video",
+            host_target=self.target,
+        )
+        self.assertFalse(result.ready)
+        self.assertEqual(result.reason_code, "VIDEO_DRIVER_NOT_REGISTERED")
+        self.assertFalse(self.closure.calls)
         self.assertFalse(self.probes.health_calls)
 
     def test_driver_host_declaration_must_match_measured_host(self):
@@ -284,7 +305,7 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
         self.closure.error = RuntimeError("catalog unavailable")
         result = self._resolve()
         self.assertEqual(result.reason_code, "VIDEO_RUNTIME_CATALOG_UNAVAILABLE")
-        self.assertEqual(result.runtime.build_fingerprint, "d" * 64)
+        self.assertEqual(result.runtime.candidate_fingerprint, "d" * 64)
         self.assertFalse(self.probes.health_calls)
 
     def test_installed_closure_must_match_exact_active_registry_record(self):
@@ -320,13 +341,6 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
         metal_entrypoint.chmod(0o755)
         metal_closure = _ClosureResolver(
             metal_registry, (metal_record,), {"video-engine": ("runtime.video",)}
-        )
-        metal_resolver = VideoRuntimeCompatibilityResolver(
-            registry=metal_registry,
-            runtime_root=self.runtime_root,
-            closure_resolver=metal_closure,
-            probes=self.probes,
-            driver_registry=VideoGenerationExecutionRegistry(),
         )
         driver = self._driver(
             host=RuntimeInferenceHostTarget("darwin", "arm64", "macos-arm64", "metal"),
