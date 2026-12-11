@@ -1,0 +1,193 @@
+# Universal Video Generation Runtime Contract
+
+**Contract ID:** UVG-01  
+**Status:** Proposed; implementation not started under this contract  
+**Architecture decision:** ADR-144 — Universal Video Model-Family Driver Architecture  
+**Parent capability:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration  
+**Normative implementation foundation:** `docs/protocols/VIDEO_GENERATION_EXECUTION_CONTRACT.md`  
+**Related contracts:** `docs/protocols/VIDEO_GENERATION_RUNTIME_AND_CHAT_CONTRACT.md`, `docs/protocols/VIDEO_OUTPUT_INSPECTION_CONTRACT.md`, `docs/protocols/VIDEO_CROSS_MODEL_ACCEPTANCE_CONTRACT.md`, `docs/protocols/RUNTIME_REGISTRY_CONTRACT.md`, `docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md`
+
+## 1. Purpose
+
+MYAGENT video generation MUST be independent of any single model family, model identifier, weight format, inference engine or host accelerator. A downloaded model MUST NOT be rejected merely because its family name is absent from a core allowlist. Instead, MYAGENT resolves the exact model package and task requirements, then selects an explicitly registered, trusted, source-specific Driver/Adapter whose declared capabilities match the model, artifacts, Runtime and host.
+
+The platform is extensible: a new model family or inference engine is added by implementing and qualifying a Driver/Adapter against this contract, not by adding family-specific branches to the common API, Provider store, Chat UI or core dispatcher.
+
+This contract does not claim that every arbitrary model can execute without a compatible Driver, Runtime, dependencies and host. When one is missing, MYAGENT MUST report the precise blocked stage and stable reason code; it MUST NOT report the model as ready or fail with a misleading family-specific allowlist message.
+
+## 2. Normative principles
+
+1. **No family allowlist in the core path.** Core routing MUST NOT use model-name regexes or a compiled list of supported families as the support decision.
+2. **Explicit trusted registration.** Only application-owned Drivers registered by trusted composition may execute. Model metadata, downloaded files and third-party descriptors MUST NOT register executable code or Drivers.
+3. **Exact identity.** Dispatch MUST bind to the exact model ID, immutable revision, architecture, task, format, model fingerprint, artifact-role/digest manifest, Runtime ID/version/fingerprint and host target.
+4. **Capabilities, not names.** Support is determined by typed task/mode/parameter/artifact/runtime/host capabilities and Driver qualification, not display names or repository naming conventions.
+5. **Reuse lifecycle authorities.** Runtime discovery, trust, consent, installation, activation, rollback and recovery MUST reuse existing UMRMP/Runtime lifecycle services. This contract MUST NOT create a parallel installer, Runtime registry, trust root or consent flow.
+6. **No inferred readiness.** Downloaded, discovered, structurally valid, compatible, installable, installed, active, probed, model-ready and generation-verified are distinct states.
+7. **Fail closed and explain.** Missing metadata, unknown dependencies, unsupported modes, host mismatch, absent Driver, failed probes or artifact drift MUST block dispatch with a stable reason and actionable evidence. No silent fallback, retry to another Driver, cloud routing or implicit conversion is allowed.
+8. **No privileged side effects.** Drivers receive only resolved, bounded artifact references and request data. They do not gain Workspace mutation authority, unrestricted filesystem access, arbitrary shell execution, network access or permission to install/activate Runtimes.
+9. **One dispatch, owned lifecycle.** A request is dispatched once to the exact resolved Driver. Deadline, cancellation, process cleanup, resource admission and result provenance remain enforced by the owning scheduler/registry.
+10. **Model-specific truth.** T2V, I2V, V2V and other modes, audio, conditioning, resolutions, frame counts, codecs and post-processing are independent capabilities. Support for one does not imply support for another.
+
+## 3. Component boundaries
+
+### 3.1 Model Package Resolver
+
+Consumes trusted inventory identity and the completed local package manifest. Produces immutable canonical model identity and a complete artifact manifest. It resolves primary weights and required sidecars (for example VAE, text encoder, tokenizer, conditioner, decoder or motion modules) using package manifests, exact repository/revision metadata and approved deterministic rules. It MUST NOT guess missing files from filename similarity.
+
+### 3.2 Video Capability Resolver
+
+Resolves a typed capability record for the exact model package:
+- architecture and task;
+- supported generation modes;
+- input requirements and conditioning types;
+- accepted artifact roles and formats;
+- parameter schema and bounds;
+- native dimensions, aspect ratios, frame-count and FPS constraints;
+- output media/container/codec capabilities;
+- optional audio, upscale, interpolation and post-processing features;
+- required Runtime capabilities and host target constraints.
+
+Unknown or incomplete mandatory capability data results in a blocked state.
+
+### 3.3 Driver Registry and Driver
+
+A Driver is application-owned and registered under a stable Runtime/Driver identity. It declares supported Runtime identity/version, host targets, model architectures, tasks/modes, artifact roles/formats and parameter schema. Its `supports` check MUST be deterministic, side-effect-free and fail closed. Its execution method consumes only a validated canonical request and returns a typed result with exact provenance.
+
+The existing `VideoGenerationDriver` and `VideoGenerationExecutionRegistry` in `backend/agent/inference/video_generation_execution_contract.py` are the initial execution boundary. This contract extends and wires that boundary; it does not create a competing registry.
+
+### 3.4 Runtime and Host Resolver
+
+Uses the existing Runtime Registry, signed catalog, compatibility resolver, host inventory and activation/readiness probes. It resolves an exact active Runtime and host target. It MUST NOT infer GPU/Metal/CUDA/ANE execution from device presence, model labels or a planned stage assignment.
+
+### 3.5 Component/Dependency Readiness
+
+Verifies all required artifacts by role, canonical path boundary, size and digest, plus required Runtime and package dependencies. Optional components are represented explicitly. A model is not ready until every required dependency is present and verified.
+
+### 3.6 Unified API, Provider and Chat
+
+The API exposes the same typed model selection, capability, readiness, request, progress, cancellation and result semantics regardless of family. Provider records reference canonical model identity rather than a family regex. Chat renders only capability-supported controls and submits the exact selected model/runtime binding. Existing conversation ownership and transient asset lifecycle remain authoritative.
+
+## 4. Required state model
+
+The following states MUST remain distinct and machine-readable:
+
+`DISCOVERED → DOWNLOADED → PACKAGE_VERIFIED → MODEL_RESOLVED → DRIVER_AVAILABLE → RUNTIME_COMPATIBLE → RUNTIME_INSTALLED → RUNTIME_ACTIVE → RUNTIME_PROBED → MODEL_READY → GENERATION_VERIFIED`
+
+Not every transition is linear or applicable to every installation strategy. A state may be reported only when its owner has supplied evidence. In particular, downloading a model MUST NOT auto-mark it ready, and registering a Provider MUST NOT imply execution support.
+
+The readiness response MUST include:
+- canonical model identity and revision;
+- exact package/artifact manifest fingerprint;
+- required and missing component roles;
+- Driver identity and qualification status;
+- Runtime identity/version/fingerprint and lifecycle state;
+- host target and required capability comparison;
+- supported and rejected modes with reason codes;
+- next actionable remediation step.
+
+## 5. Canonical dispatch contract
+
+Before dispatch, the Backend MUST resolve and validate, in order:
+
+1. authenticated request and conversation ownership;
+2. canonical model identity and immutable revision;
+3. exact artifact manifest and all required component digests;
+4. requested task/mode and strict parameter schema;
+5. one explicitly registered Driver whose declared capabilities match;
+6. exact Runtime record, version/fingerprint, active state and successful source-specific probe;
+7. host target and qualified compute capabilities;
+8. resource admission and request deadline;
+9. output limits and request-owned temporary workspace.
+
+The dispatcher MUST call exactly one Driver. It MUST NOT retry another Driver, silently change model, change task/mode, download dependencies, install a Runtime or use a remote service. Cancellation MUST reach the owned process/task and cleanup MUST finish before resources or request workspace are released.
+
+The result MUST prove exact request, model, artifact-manifest and Runtime provenance and MUST pass the common output inspector before a Chat asset is registered. Failed, partial, malformed or mismatched output MUST NOT create a successful Chat asset.
+
+## 6. Driver implementation requirements
+
+Every family/engine Driver MUST provide:
+- stable Driver ID and Runtime identity;
+- supported architecture/task/mode matrix;
+- exact accepted model/artifact formats and required component roles;
+- strict parameter validation and model-specific constraints;
+- exact Runtime version/build/dependency requirements;
+- supported host targets and qualified compute backends;
+- source-specific install/startup health and capability probes, where the Driver depends on a managed Runtime;
+- bounded process invocation (fixed executable, argument vector, no shell), environment, stdout/stderr, time, memory/output and temporary storage;
+- cancellation and process-group/task cleanup;
+- typed progress only from trustworthy runtime counters/events; no fabricated percentages;
+- output container/codec and metadata validation;
+- stable failure mapping and structured diagnostics;
+- focused unit tests, contract fixture tests and real model-backed acceptance evidence.
+
+Drivers MUST NOT claim a mode, accelerator, output format or platform merely because the upstream library generally supports it. Claims are tied to the exact admitted build and tested model/host tuple.
+
+## 7. Initial migration and candidate families
+
+The first implementation wave MUST reconcile the currently documented paths rather than assume they are production-ready:
+
+- **Wan / stable-diffusion.cpp:** preserve the existing supported Wan path while migrating its model-specific provider detection, component resolution and dispatch behind the common contract.
+- **CogVideoX / Diffusers:** retain its exact currently documented host and package constraints; complete production dispatch, output inspection and Chat asset integration before advertising it as ready.
+- **ComfyUI video:** the existing ComfyUI T2I adapter is not video support. Add a restricted MYAGENT-owned video Driver only after exact video workflow, API, security, Runtime, artifact and output contracts are implemented and qualified.
+- **Additional families/engines:** add as separate Driver qualification tasks (for example LTX-Video, HunyuanVideo, Mochi or future families) only after exact upstream interfaces, artifacts, dependency closure, host targets and licensing/provenance are audited. The names are candidate examples, not current support claims.
+
+No candidate becomes supported solely by being listed here.
+
+## 8. Stable failure semantics
+
+The public API MUST expose stable machine-readable reason codes, including at minimum:
+- `MODEL_IDENTITY_UNRESOLVED`
+- `MODEL_REVISION_UNVERIFIED`
+- `MODEL_ARTIFACT_MANIFEST_INVALID`
+- `MODEL_COMPONENT_MISSING`
+- `MODEL_COMPONENT_DIGEST_MISMATCH`
+- `VIDEO_DRIVER_NOT_REGISTERED`
+- `VIDEO_TASK_UNSUPPORTED`
+- `VIDEO_MODE_UNSUPPORTED`
+- `VIDEO_PARAMETER_UNSUPPORTED`
+- `VIDEO_RUNTIME_NOT_FOUND`
+- `VIDEO_RUNTIME_INACTIVE`
+- `VIDEO_RUNTIME_PROBE_FAILED`
+- `VIDEO_HOST_INCOMPATIBLE`
+- `VIDEO_COMPUTE_BACKEND_UNQUALIFIED`
+- `VIDEO_RESOURCE_ADMISSION_FAILED`
+- `VIDEO_OUTPUT_INVALID`
+- `VIDEO_RESULT_PROVENANCE_MISMATCH`
+- `VIDEO_GENERATION_DEADLINE_EXCEEDED`
+- `VIDEO_GENERATION_CANCELLED`
+
+Existing stable codes MUST be reused where semantically equivalent; this list does not authorize breaking existing API error contracts. Mapping and deprecation policy must be documented before changing a public code.
+
+## 9. Security and reliability
+
+- Treat downloaded model metadata, workflow files, config files and Driver inputs as untrusted.
+- Reject symlink escapes, path traversal, absolute paths outside approved model/runtime roots and artifact TOCTOU drift.
+- Never execute model-provided scripts, arbitrary ComfyUI nodes, custom Python, shell snippets or workflow-defined commands.
+- ComfyUI workflows, if admitted, MUST use a MYAGENT-owned node/operation allowlist and a restricted local API boundary.
+- Enforce bounded request/response sizes, parameter serialization, process output, temporary disk, concurrency and queue length.
+- Consider race conditions, duplicate request IDs, timeout/cancellation races, orphan tasks/processes and cleanup failures.
+- Do not log prompts, credentials, model contents or unbounded raw process output. Diagnostics are bounded and redact secrets.
+- No network access during inference unless a separately reviewed capability explicitly requires it; default is local/offline execution.
+
+## 10. Compatibility and migration
+
+The existing Wan API, scheduler, progress endpoint, output conversion/inspection and Chat asset lifecycle remain in place during migration. Migrations are incremental and must preserve existing request ownership, cancellation, resource and output guarantees. No legacy route is removed until its replacement passes direct, regression, API, Desktop and real model-backed acceptance.
+
+The current `VIDEO_GENERATION_EXECUTION_CONTRACT.md` remains the normative typed one-shot dispatch primitive. This document defines the system-level family-neutral resolution, readiness, Driver qualification and integration requirements around it. Where lower-level contracts are more restrictive, the stricter requirement applies until an explicit reviewed amendment is accepted.
+
+## 11. Definition of Done
+
+The universal capability is accepted only when:
+- no family-specific regex/allowlist remains in the common model registration, provider selection, API or Chat routing path;
+- a downloaded model is resolved through exact metadata/artifact manifests and receives a precise readiness state;
+- every advertised family/mode maps to an explicitly registered and qualified Driver;
+- Wan and CogVideoX production paths use the common dispatch contract without losing existing safety/lifecycle guarantees;
+- ComfyUI video is either implemented under its restricted Driver contract or explicitly remains unavailable with an accurate reason;
+- unsupported families/models return actionable structured readiness errors rather than a generic Wan-only message;
+- each supported family has real model-backed inference and output/visual acceptance on each advertised host target;
+- local Backend and Desktop validation, API integration, cancellation/resource tests and documentation synchronization are complete;
+- no unsupported family, mode, platform, codec or accelerator is advertised as ready.
+
+## 12. Implementation task plan
+
+The exact ordered task breakdown and acceptance criteria are maintained in `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`. That roadmap is part of this contract's implementation authority.
