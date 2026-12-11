@@ -2,7 +2,7 @@
 
 **Review date:** 2026-12-11
 **Reviewed branch/base:** `main` / `52c60f00d5c4cc45961756474c0b9a3730687f7a`
-**Status:** Source inventory recorded; Batch A developer-local validation pending.
+**Status:** UVG-01/02 source inventory and canonical package contract accepted; UVG-03 core registry source validated; explicit Backend composition remains open.
 **Scope:** UVG-01 repository inventory and UVG-02 canonical model-package/capability contract.
 
 ## 1. Current source inventory
@@ -31,7 +31,7 @@
 | Unknown versus unsupported | Existing execution failures are fail-closed, but package capability state is not represented by a shared schema. | Added explicit `known`, `unknown` and `unsupported` descriptor states. |
 | Strict schema parsing | No canonical manifest parser with duplicate-key and unknown-field rejection. | Added v1 parser and JSON Schema. |
 | Artifact integrity | Existing request artifacts carry size/digest; no common package-manifest resolver verifies relative path, symlink status, file size and SHA-256. | Added bounded per-entry verification; dispatch-time drift recheck and readiness integration remain UVG-04. |
-| Driver qualification and composition | Typed protocol/registry exists; production composition and family migration are incomplete. | Explicitly deferred to UVG-03 and later batches. |
+| Driver qualification and composition | Typed protocol/registry and focused tests exist; code search finds construction only in tests, with no production composition entrypoint. | UVG-03 core registry slice is validated; explicit application composition remains an open Batch B deliverable. |
 | API/Chat readiness | Current API still rejects non-Wan IDs and names Wan sidecars. | Unchanged by design; UVG-09/10. |
 
 ## 3. Batch A implementation boundary
@@ -47,7 +47,7 @@ No production Provider, API, Chat, Wan, CogVideoX, ComfyUI or Runtime dispatch b
 
 ## 4. Validation boundary
 
-Developer-local validation is pending. The source additions and test definitions are not evidence of a passing test run. Exact commands and required output are recorded in `docs/history/VALIDATION_LOG.md`.
+UVG-01/02 focused source-contract validation passed on the recorded developer-local HEAD. UVG-03 focused Driver registry/observability validation passed on HEAD `2cf1121af137112ac90bffe63bab61897b9a936d`; this does not accept application composition. Exact evidence and scope are recorded in `docs/history/VALIDATION_LOG.md`.
 
 ## 5. Architecture decision numbering
 
