@@ -1,3 +1,58 @@
+## 2026-12-11 — UVG Batch C / ADR-144 Runtime, host and compute resolution (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** UVG-05 exact managed Runtime/host readiness resolver and release composition hookup. Source is committed on `main`; developer-local validation has not yet been run. No PASS is claimed.
+
+**Implementation:**
+- `backend/agent/inference/video_runtime_resolution.py`: immutable exact Runtime identity/readiness projection and `VideoRuntimeCompatibilityResolver`.
+- `backend/agent/inference/video_generation_execution_contract.py`: application-owned Driver descriptor declares `required_runtime_capabilities`.
+- `backend/agent/inference/runtime_activation_composition.py`: composes video readiness with the existing registry, signed-catalog closure resolver and exact-record probe callbacks; exposes it on app state only after successful release composition.
+- Tests: `backend/tests/test_video_runtime_resolution.py` and `backend/tests/test_runtime_activation_composition.py`.
+
+**Developer-local validation — pending, run from `backend/`:**
+
+```bash
+python -m unittest \
+tests.test_video_runtime_resolution \
+tests.test_video_model_resolution \
+tests.test_video_model_package \
+tests.test_video_generation_execution_contract \
+tests.test_video_generation_execution_composition \
+tests.test_video_cross_model_acceptance \
+tests.test_video_runtime_observability \
+tests.test_runtime_activation_composition \
+tests.test_runtime_activation_controller \
+tests.test_runtime_probe_callbacks
+```
+
+```bash
+ruff check \
+agent/inference/video_runtime_resolution.py \
+agent/inference/video_generation_execution_contract.py \
+agent/inference/runtime_activation_composition.py \
+tests/test_video_runtime_resolution.py \
+tests/test_runtime_activation_composition.py
+```
+
+```bash
+python -m compileall -q \
+agent/inference/video_runtime_resolution.py \
+agent/inference/video_generation_execution_contract.py \
+agent/inference/runtime_activation_composition.py \
+tests/test_video_runtime_resolution.py \
+tests/test_runtime_activation_composition.py
+```
+
+From repository root:
+
+```bash
+git diff --check
+git show --check --oneline HEAD
+```
+
+**Acceptance boundary:** these checks validate the resolver and composition source only. The current UMRMP inventory contains no accepted video Runtime identity, so no production Runtime, Driver, CUDA/Metal/ANE backend or actual device execution is qualified. Actual device selection remains `unverified`. Batch C remains OPEN until developer-local validation passes for both UVG-04 and UVG-05 and the evidence is recorded. Do not mark the Batch C gate accepted from source commits alone.
+
+---
+
 ## 2026-12-11 — UVG Batch C / ADR-144 exact video model resolution (FOCUSED BACKEND VALIDATION PASS; PRODUCTION INTEGRATION OPEN)
 
 **Scope:** UVG-04 package readiness/resolution only. This is developer-reported local macOS validation, not a test execution performed by this GitHub editing session.
