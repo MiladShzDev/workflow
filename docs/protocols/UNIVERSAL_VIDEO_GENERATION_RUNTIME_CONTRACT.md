@@ -1,7 +1,7 @@
 # Universal Video Generation Runtime Contract
 
 **Contract ID:** UVG-01
-**Status:** Proposed; Batch A source-contract, Batch B / UVG-03 Backend composition, and Batch C / UVG-04 + UVG-05 focused Backend validation are accepted locally. Batch D / UVG-06 Wan Driver/API source migration is committed (`b671df8`, hardened by `7668146` and `9b44814`) and awaits developer-local validation. No production Runtime/Driver or real inference is qualified; UVG-09 Provider/API/Chat generalization remains open.
+**Status:** Proposed; Batch A source-contract, Batch B / UVG-03 Backend composition, and Batch C / UVG-04 + UVG-05 focused Backend validation are accepted locally. Batch D / UVG-06 Wan Driver/API source migration is committed (`b671df8`, hardened by `7668146` and `9b44814`) and its initial developer-local regression run failed (115 tests: 4 failures, 19 errors); corrective commits aa96cf3, cf0faf1 and ec3e926 are on main, with rerun pending. No production Runtime/Driver or real inference is qualified; UVG-09 Provider/API/Chat generalization remains open.
 **Architecture decision:** ADR-144 — Universal Video Model-Family Driver Architecture
 **Parent capability:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
 **Normative implementation foundation:** `docs/protocols/VIDEO_GENERATION_EXECUTION_CONTRACT.md`
