@@ -78,6 +78,12 @@ def _file_records(value: object, *, completed: bool) -> dict[str, dict[str, Any]
     for item in value:
         if not isinstance(item, dict):
             raise CogVideoXModelPackageError("COGVIDEOX_MODEL_PACKAGE_FILE_LIST_INVALID")
+        expected_keys = (
+            {"filename", "path", "size_bytes", "sha256", "git_sha1"}
+            if completed else {"filename", "size_bytes", "sha256", "git_sha1"}
+        )
+        if set(item) != expected_keys:
+            raise CogVideoXModelPackageError("COGVIDEOX_MODEL_PACKAGE_FILE_LIST_INVALID")
         name = _safe_relative(item.get("filename")).as_posix()
         size = item.get("size_bytes")
         digest = item.get("sha256")
@@ -132,6 +138,7 @@ def resolve_cogvideox_video_model(
         or model_id != f"{source['model_id']}@{source['revision']}"
         or not isinstance(package_id, str) or not package_id
         or not isinstance(primary_name, str)
+        or source.get("artifact_id") != primary_name
         or not isinstance(model_path, str)
         or model_entry.get("format") != "safetensors"
     ):
@@ -259,6 +266,7 @@ def resolve_cogvideox_video_model(
             info = resolved.stat()
             if (
                 info.st_size != expected["size_bytes"]
+                or expected.get("path") != str(resolved)
                 or _sha256(resolved) != expected["sha256"]
             ):
                 raise CogVideoXModelPackageError("COGVIDEOX_MODEL_PACKAGE_DIGEST_MISMATCH")
@@ -278,7 +286,10 @@ def resolve_cogvideox_video_model(
     # The Diffusers pipeline metadata is required to remain inside the exact
     # package root; the adapter performs its own bounded model_index validation.
     model_index = package / "model_index.json"
-    if model_index.is_symlink() or not model_index.is_file():
+    if (
+        model_index.is_symlink() or not model_index.is_file()
+        or model_index.stat().st_size > 1024 * 1024
+    ):
         raise CogVideoXModelPackageError("COGVIDEOX_DIFFUSERS_PIPELINE_INDEX_MISSING")
     try:
         index = json.loads(model_index.read_text("utf-8"))
