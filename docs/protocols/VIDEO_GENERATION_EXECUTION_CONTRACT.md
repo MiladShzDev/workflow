@@ -1,6 +1,6 @@
 # VG-02.A — Model-Agnostic Execution Contract
 
-**Status:** Batch B Driver declaration/registry source implemented; focused developer-local Backend validation PASS (24 tests, Ruff, compileall and diff-check). Production Driver composition and route migration remain later UVG tasks.
+**Status:** Driver declaration/registry/observability source slice validated locally (24 tests, Ruff, compileall and diff-check); explicit Backend composition wiring is absent, so Batch B/UVG-03 remains PARTIAL. Production Driver registration and route migration remain open.
 **Scope:** Backend execution boundary only. This contract does not enable a new model family, Runtime, host target, or Chat route.
 
 ## Purpose
@@ -31,7 +31,7 @@ The package-level schema is defined by `docs/protocols/schemas/video-model-packa
 
 The production path remains the current Wan 2.2 TI2V + stable-diffusion.cpp route. It is not silently routed through this registry in this batch: its API profile, component discovery, scheduler contract, output inspector and Chat asset lifecycle remain engine/model-specific. Diffusers/CogVideoX remains separately constrained and is not promoted to a supported route.
 
-Batch B implements UVG-03's family-neutral declaration and registry composition primitive only. No production Wan/CogVideoX Driver is registered and no API/Provider/Chat dispatch is migrated. Later UVG-04/05 gates remain responsible for package readiness and exact Runtime/host qualification; UVG-06/07 own family Driver adapters and production migration. Existing capability and readiness gates remain binding.
+Batch B's current source implements UVG-03's family-neutral declaration and registry primitive, but does not wire registry construction/registration into explicit Backend application composition. No production Wan/CogVideoX Driver is registered and no API/Provider/Chat dispatch is migrated. Later UVG-04/05 gates remain responsible for package readiness and exact Runtime/host qualification; UVG-06/07 own family Driver adapters and production migration. Existing capability and readiness gates remain binding.
 
 ## Failure semantics
 
