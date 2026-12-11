@@ -50,7 +50,12 @@ class _RegisteredDriver:
 
 
 class _Probes:
-    def __init__(self, capabilities=frozenset({"runtime.video", "video.backend.cpu"})):
+    def __init__(
+        self,
+        registry,
+        capabilities=frozenset({"runtime.video", "video.backend.cpu"}),
+    ):
+        self.registry = registry
         self.capabilities = capabilities
         self.healthy = True
         self.health_calls = []
@@ -95,7 +100,7 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
         self.driver = self._driver()
         self.driver_registry = VideoGenerationExecutionRegistry()
         self.driver_registry.register(_RegisteredDriver(self.driver))
-        self.probes = _Probes()
+        self.probes = _Probes(self.registry)
         self.record = self._record(active=True)
         self._write_entrypoint(self.record)
         self.registry.register(self.record)
@@ -195,6 +200,22 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
         values.update(overrides)
         return self.resolver.resolve(**values)
 
+    def test_probe_callbacks_must_share_the_managed_runtime_registry(self):
+        other_state = self.app_state / "other"
+        other_state.mkdir()
+        other_registry = ManagedRuntimeRegistry(other_state)
+        with self.assertRaisesRegex(
+            ValueError,
+            "video_runtime_probe_registry_mismatch",
+        ):
+            VideoRuntimeCompatibilityResolver(
+                registry=self.registry,
+                runtime_root=self.runtime_root,
+                closure_resolver=self.closure,
+                probes=_Probes(other_registry),
+                driver_registry=self.driver_registry,
+            )
+
     def test_driver_rejects_malformed_runtime_capability_requirements(self):
         with self.assertRaisesRegex(
             ValueError,
@@ -218,11 +239,12 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
         empty_state = self.app_state / "empty"
         empty_state.mkdir()
         empty = ManagedRuntimeRegistry(empty_state)
+        empty_probes = _Probes(empty)
         resolver = VideoRuntimeCompatibilityResolver(
             registry=empty,
             runtime_root=self.runtime_root,
             closure_resolver=_ClosureResolver(empty, (), {}),
-            probes=self.probes,
+            probes=empty_probes,
             driver_registry=self.driver_registry,
         )
         result = resolver.resolve(
@@ -237,11 +259,12 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
         inactive_state = self.app_state / "inactive"
         inactive_state.mkdir()
         registry = ManagedRuntimeRegistry(inactive_state)
+        inactive_probes = _Probes(registry)
         result = VideoRuntimeCompatibilityResolver(
             registry=registry,
             runtime_root=self.runtime_root,
             closure_resolver=_ClosureResolver(registry, (inactive,), {}),
-            probes=self.probes,
+            probes=inactive_probes,
             driver_registry=self.driver_registry,
         )
         registry.register(inactive)
@@ -250,7 +273,7 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
             mode="text_to_video", host_target=self.target,
         )
         self.assertEqual(resolution.reason_code, "VIDEO_RUNTIME_INACTIVE")
-        self.assertFalse(self.probes.health_calls)
+        self.assertFalse(inactive_probes.health_calls)
 
     def test_exact_host_target_mismatch_is_blocked(self):
         wrong_target = PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
@@ -342,6 +365,7 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
         metal_closure = _ClosureResolver(
             metal_registry, (metal_record,), {"video-engine": ("runtime.video",)}
         )
+        metal_probes = _Probes(metal_registry)
         driver = self._driver(
             host=RuntimeInferenceHostTarget("darwin", "arm64", "macos-arm64", "metal"),
             required=("video.backend.metal",),
@@ -352,7 +376,7 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
             registry=metal_registry,
             runtime_root=self.runtime_root,
             closure_resolver=metal_closure,
-            probes=self.probes,
+            probes=metal_probes,
             driver_registry=metal_driver_registry,
         )
         result = metal_resolver.resolve(
