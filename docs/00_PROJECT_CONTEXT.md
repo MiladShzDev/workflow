@@ -1,3 +1,9 @@
+## 2026-12-11 — ADR-144 Batch E CogVideoX package resolver source slice (LOCAL VALIDATION PENDING)
+
+Added a strict resolver for pinned CogVideoX T2V Diffusers model packages and focused regression tests. It requires exact repository/revision agreement between package markers and trusted inventory, source-pinned CogVideoX/Diffusers metadata, a CogVideoXPipeline index, one Safetensors primary artifact, a complete package file set and matching SHA-256 digests. The resolver is not yet connected to the generation API. Its local validation is pending; no CUDA Runtime or production inference qualification is claimed. See the UVG-01 roadmap and validation log.
+
+---
+
 ## 2026-12-11 — ADR-144 Batch E API/Chat asset delivery (FOCUSED SOURCE VALIDATION PASS; COGVIDEOX ROUTE PARTIAL)
 
 Developer-reported local validation on tested source HEAD `95b392c6303f93d1298df6ac5f56c9197044d65e`: the focused Backend selection passed **74/74 tests** (2.627s; `OK`); scoped Ruff reported `All checks passed!`; targeted compileall and repository-root `git diff --check` completed without diagnostics.
