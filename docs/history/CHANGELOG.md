@@ -3,7 +3,7 @@
 - Added the exact, family-neutral `VideoModelPackageResolver` and immutable component/readiness results for UVG-04.
 - Binds manifest identity to trusted Backend inventory, gates on known capabilities and selected mode, resolves required/optional component roles and verifies package-root containment, regular-file/symlink status, size and SHA-256.
 - Canonically resolved artifact references retain the package root; the existing execution registry revalidates them before Driver selection and blocks dispatch on artifact drift.
-- Added adversarial resolution and pre-dispatch drift regression tests; stable blocked outcomes reuse ADR-144 model/component/mode reason codes, and typed package-integrity failures plus canonical package-root identity drift are rejected before Driver dispatch.
+- Added adversarial resolution and pre-dispatch drift regression tests; stable blocked outcomes reuse ADR-144 model/component/mode reason codes, typed package-integrity failures plus canonical package-root identity drift are rejected before Driver dispatch, and non-video tasks are rejected at the resolution boundary.
 - No production Driver, Runtime qualification, Provider/API/Chat route migration or additional model-family support is enabled.
 - Developer-local validation is pending; no PASS is claimed. Commands and evidence requirements: `docs/history/VALIDATION_LOG.md`.
 
