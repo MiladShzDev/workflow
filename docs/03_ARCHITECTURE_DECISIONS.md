@@ -6,7 +6,7 @@ The macOS arm64 FFmpeg binary is pinned to imageio-ffmpeg 0.8.1 / FFmpeg 9.0 and
 
 ---
 
-## ADR-144 amendment — Scheduler-integrated stage planning (2026-12-09)
+## ADR-145 amendment — Scheduler-integrated stage planning (2026-12-09)
 
 **Decision:** After queue admission and a second fresh host-memory sample immediately before planning, VideoGenerationScheduler MUST create the canonical stage plan for the selected video request and pass it to the adapter-owned operation. The current stable-diffusion.cpp CPU Runtime is explicitly assigned by module: text encoder `te`, diffusion model `diffusion`, VAE `vae`; model parameters use an explicit CPU `--params-backend` assignment. Host video encoding remains CPU-only. The install/startup probe MUST verify `--backend` and `--params-backend` on the exact managed CLI before activation.
 
@@ -16,7 +16,7 @@ The macOS arm64 FFmpeg binary is pinned to imageio-ffmpeg 0.8.1 / FFmpeg 9.0 and
 
 ---
 
-## ADR-144 — Video Generation Resource-Aware Scheduling (2026-12-09)
+## ADR-145 — Video Generation Resource-Aware Scheduling (2026-12-09)
 
 **Decision:** The local video-generation API MUST use the application-scoped, bounded VideoGenerationScheduler described in ADR-124. It admits one active stable-diffusion.cpp process, limits queued requests, rejects duplicate active/queued request IDs, checks physical-memory headroom before launch, applies profile-specific queue/generation deadlines, and defers new work when an explicit macOS CPU/Scheduler thermal throttle persists across two bounded samples. Balanced, Performance and Quiet are strict request profiles. Quiet lowers the fixed CLI process priority; Performance does not activate GPU/Metal.
 
@@ -24,7 +24,7 @@ The macOS arm64 FFmpeg binary is pinned to imageio-ffmpeg 0.8.1 / FFmpeg 9.0 and
 
 **Rationale:** An app-scoped scheduler gives every video API request one admission boundary and one cancellation/cleanup owner. Absolute-plus-relative memory reserves, bounded waiters and thermal deferral prevent avoidable resource oversubscription without inventing a GPU execution route.
 
-**Consequences:** Maximum concurrency remains one. Memory thresholds are generic headroom heuristics; memory is checked before launch and monitored during an active CLI run every five seconds; two consecutive valid samples below the profile reserve cancel the request, while a recovered, malformed or unavailable sample resets the pressure counter. The managed CLI is now required to expose `--threads`; the scheduler computes a soft thread limit from physical cores minus the configured reserve. This is not OS affinity or a hard core reservation. CPU module-level placement is now integrated through the typed stage plan and the exact managed CLI's `--backend`/`--params-backend` surface. Independent stage execution and accelerated placement remain unqualified because a trusted Metal Runtime and measured per-stage working-set estimates are not admitted. Thermal telemetry may remain unknown on unsupported macOS versions. See the ADR-144 stage-planning amendment and the normative Video Generation Runtime and Chat Contract.
+**Consequences:** Maximum concurrency remains one. Memory thresholds are generic headroom heuristics; memory is checked before launch and monitored during an active CLI run every five seconds; two consecutive valid samples below the profile reserve cancel the request, while a recovered, malformed or unavailable sample resets the pressure counter. The managed CLI is now required to expose `--threads`; the scheduler computes a soft thread limit from physical cores minus the configured reserve. This is not OS affinity or a hard core reservation. CPU module-level placement is now integrated through the typed stage plan and the exact managed CLI's `--backend`/`--params-backend` surface. Independent stage execution and accelerated placement remain unqualified because a trusted Metal Runtime and measured per-stage working-set estimates are not admitted. Thermal telemetry may remain unknown on unsupported macOS versions. See the ADR-145 stage-planning amendment and the normative Video Generation Runtime and Chat Contract.
 
 **Status:** Partial source implementation committed on main; local Backend/Flutter validation and hardware benchmarks pending. CPU module-level placement is implemented in source; independent stage scheduling, Metal/ANE execution and hardware qualification remain open.
 
@@ -7226,14 +7226,14 @@ Detailed component/test inventory and compatibility rules: `docs/computer-use/CU
 
 ---
 
-## ADR-145 — Universal Video Model-Family Driver Architecture (2026-12-11)
+## ADR-144 — Universal Video Model-Family Driver Architecture (2026-12-11)
 
 **Decision:** MYAGENT video registration, capability resolution, API and Chat routing MUST be family-neutral. Each supported family/engine uses a separately qualified application-owned Driver registered through the existing `VideoGenerationExecutionRegistry`. Core routing MUST NOT gate downloaded models with family-name regexes. Exact model revision, package/artifact manifest, task/mode, Driver, Runtime version/fingerprint and host target are resolved before one-shot dispatch. Missing support is represented as a stable actionable blocked state, never as a misleading Wan-only error.
 
 **Lifecycle boundary:** Reuse existing UMRMP/Runtime trust, consent, installation, activation, rollback and recovery. No parallel Runtime registry, installer, trust root, consent flow or remote fallback.
 
-**Context:** ADR-124 and VG-02.A establish the model-agnostic target and typed dispatch primitive, but the production Provider path still contains Wan-specific model/component detection. Wan, CogVideoX and ComfyUI have different current implementation and host boundaries; ComfyUI video is not established by its T2I adapter. ADR-144 remains the separate resource-aware scheduling decision.
+**Context:** ADR-124 and VG-02.A establish the model-agnostic target and typed dispatch primitive, but the production Provider path still contains Wan-specific model/component detection. Wan, CogVideoX and ComfyUI have different current implementation and host boundaries; ComfyUI video is not established by its T2I adapter. ADR-145 remains the separate resource-aware scheduling decision.
 
 **Consequences:** Wan and CogVideoX production paths must migrate to the shared dispatch contract; ComfyUI video requires a restricted, separately qualified Driver; additional families are admitted only after exact artifact, dependency, Runtime, host and real-model evidence. Existing scheduler, cancellation, progress, output inspection and Chat asset ownership remain mandatory. The Batch B registry uses immutable application-owned Driver descriptors, unique Driver IDs, deterministic zero/one/multiple-match handling and result provenance bound to Driver, Runtime, model, host and artifact manifest. Exact Runtime version/build qualification remains UVG-05.
 
-**Status:** Accepted target architecture; Batch A focused source-contract validation accepted from developer-local evidence; Batch B Driver architecture source committed and developer-local validation pending. No runtime capability is enabled by this ADR. Contract: `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`. Tasks: `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`. Full decision: `docs/architecture/ADR-145-universal-video-model-family-drivers.md`.
+**Status:** Accepted target architecture; Batch A focused source-contract validation accepted from developer-local evidence; Batch B Driver architecture source committed and developer-local validation pending. No runtime capability is enabled by this ADR. Contract: `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`. Tasks: `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`. Full decision: `docs/architecture/ADR-144-universal-video-model-family-drivers.md`.
