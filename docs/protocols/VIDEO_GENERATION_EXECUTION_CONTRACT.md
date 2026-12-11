@@ -1,6 +1,6 @@
 # VG-02.A — Model-Agnostic Execution Contract
 
-**Status:** Driver declaration/registry/observability source slice validated locally (24 tests, Ruff, compileall and diff-check); explicit Backend composition wiring is absent, so Batch B/UVG-03 remains PARTIAL. Production Driver registration and route migration remain open.
+**Status:** Driver declaration/registry/observability source slice has prior developer-local validation (24 tests, Ruff, compileall and diff-check). Explicit Backend composition is now source-committed; validation of the composition change is pending, so Batch B/UVG-03 remains PARTIAL. No production Driver is registered and route migration remains out of scope.
 **Scope:** Backend execution boundary only. This contract does not enable a new model family, Runtime, host target, or Chat route.
 
 ## Purpose
@@ -22,6 +22,10 @@ Define one typed execution boundary shared by video-generation engines without m
 
 `backend/agent/inference/video_generation_execution_contract.py` defines `VideoModelIdentity`, `VideoModelArtifact`, `VideoExecutionRequest`, `VideoExecutionResult`, `VideoGenerationDriverDescriptor`, `VideoGenerationDriver` and the sole `VideoGenerationExecutionRegistry`. The registry is keyed by application-owned Driver ID (not Runtime ID), so multiple Drivers may target one Runtime when their declarations are disjoint. Duplicate Driver IDs and multiple matching Drivers are rejected. Registration captures the immutable descriptor; later reassignment of a Driver object's descriptor cannot alter the registered match. Declarative matching checks exact Runtime ID, architecture, task, mode, artifact format and role set, host target and parameter-name allowlist. The selected Driver's `supports` method remains an additional side-effect-free qualification check. Result provenance is bound to the registration-time Driver ID, Runtime/model identity, request host and deterministic role/size/digest artifact fingerprint. Registry lifecycle events carry the selected `driver_id` as a dedicated validated `VideoRuntimeEvent` field; pre-resolution failures correctly omit it because no Driver has been selected. Exact Runtime version/build qualification remains UVG-05.
 
+
+### Backend composition lifecycle
+
+`backend/main.py` owns one `VideoGenerationExecutionComposition` and publishes its single `VideoGenerationExecutionRegistry` on `app.state`. Trusted application code registers Drivers through `register_video_generation_driver()` before FastAPI lifespan startup. Startup seals the composition; subsequent registration attempts fail closed. Model packages and downloaded descriptors are never imported or used as registration sources. The registry is intentionally empty until a concrete Driver has independently passed the required artifact and Runtime/host qualification gates. This composition hookup does not enable a production model route.
 
 ### Canonical package/capability manifest
 
