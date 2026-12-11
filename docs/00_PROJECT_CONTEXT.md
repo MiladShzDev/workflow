@@ -4,7 +4,7 @@ UVG-03 now has an immutable application-owned Driver descriptor and deterministi
 
 ---
 
-## 2026-12-11 — UVG Batch A source implementation (LOCAL VALIDATION PENDING)
+## 2026-12-11 — UVG Batch A focused source-contract validation PASS (PRODUCTION INTEGRATION OPEN)
 
 The repository inventory and canonical video package/capability foundation are present on `main`. Developer-reported local validation at `996db5976dea1b5a9b241fd9a7b4a20d67d836ae` passed 30 focused tests, Ruff, targeted compileall and repository-root diff-check. This accepts the Batch A source-contract slice only; production readiness/dispatch integration and real model inference remain open. The Wan-specific Provider/API route remains unchanged; CogVideoX/ComfyUI video are not enabled. The universal model-family Driver decision is ADR-145; ADR-144 remains the existing video resource-aware scheduling decision. Exact evidence: `docs/history/VALIDATION_LOG.md`.
 

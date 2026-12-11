@@ -1,3 +1,23 @@
+## 2026-12-11 — UVG Batch B Driver architecture (DEVELOPER-LOCAL VALIDATION PENDING)
+
+Source is committed to `main`; this environment did not execute the project's local Backend test suite. Do not mark UVG-03 accepted until the developer runs the commands below and returns the complete output.
+
+Backend (run from `backend/`):
+```bash
+python -m unittest tests.test_video_generation_execution_contract tests.test_video_cross_model_acceptance
+ruff check agent/inference/video_generation_execution_contract.py agent/inference/runtime_inference_adapters.py tests/test_video_generation_execution_contract.py tests/test_video_cross_model_acceptance.py
+python -m compileall -q agent/inference/video_generation_execution_contract.py agent/inference/runtime_inference_adapters.py tests/test_video_generation_execution_contract.py tests/test_video_cross_model_acceptance.py
+```
+
+Repository root:
+```bash
+git diff --check 996db5976dea1b5a9b241fd9a7b4a20d67d836ae..HEAD
+```
+
+Expected evidence: exact local HEAD SHA, Python/Ruff versions, complete output and exit codes. No result is assumed. These fixture tests validate only the Driver contract; they do not prove production Driver registration, model inference, Runtime version/build qualification or route migration.
+
+---
+
 ## 2026-12-11 — UVG Batch A focused source-contract validation PASS (PRODUCTION INTEGRATION OPEN)
 
 Developer-reported local validation at exact HEAD `996db5976dea1b5a9b241fd9a7b4a20d67d836ae`:
