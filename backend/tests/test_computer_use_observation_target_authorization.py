@@ -130,18 +130,20 @@ class ObservationTargetAuthorizationTests(unittest.TestCase):
             "arguments": {"application_id": "com.apple.Safari"},
             "idempotency_key": "tc:out-of-scope-observation",
         })
-        with patch.object(observer, "observe") as observe:
-            with self.assertRaisesRegex(
+        with (
+            patch.object(observer, "observe") as observe,
+            self.assertRaisesRegex(
                 ObservationToolHandlerError,
                 "observation_target_not_authorized",
-            ):
-                handler(call, {"request_id": self.request_id})
+            ),
+        ):
+            handler(call, {"request_id": self.request_id})
         observe.assert_not_called()
 
     def test_handler_preserves_non_authorizing_task_manifest_error_code(self):
         self.manager.requests[self.request_id][
             "computer_use_task_postcondition_manifest"
-        ] = build_task_postcondition_manifest(self.task, [])
+        ] = build_task_postcondition_manifest(self.task)
         observer = MacOSAccessibilityObserver()
         handler = ObservationToolHandler(
             request_state_manager=self.manager,
@@ -160,9 +162,11 @@ class ObservationTargetAuthorizationTests(unittest.TestCase):
             "arguments": {"application_id": "com.apple.TextEdit"},
             "idempotency_key": "tc:unverifiable-task-manifest",
         })
-        with patch.object(observer, "observe") as observe:
-            with self.assertRaises(ObservationToolHandlerError) as raised:
-                handler(call, {"request_id": self.request_id})
+        with (
+            patch.object(observer, "observe") as observe,
+            self.assertRaises(ObservationToolHandlerError) as raised,
+        ):
+            handler(call, {"request_id": self.request_id})
         self.assertEqual(
             raised.exception.error_code,
             "task_target_manifest_not_authorizing",
