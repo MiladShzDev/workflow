@@ -1,3 +1,30 @@
+## 2026-12-11 — UVG-03 Backend composition source implementation (LOCAL VALIDATION PENDING)
+
+Source implementation is committed on `main`:
+- `66e3addc0855a363bb3dcf80bc019fb77498f369`: add `VideoGenerationExecutionComposition`, which owns one `VideoGenerationExecutionRegistry`, serializes registration/sealing, and rejects registration after sealing.
+- `239fe32ab1d03acc7e16b8074513abfb00f93998`: compose one instance in `backend/main.py`, expose the same registry on `app.state`, add the trusted pre-startup `register_video_generation_driver()` hook, and seal the composition at FastAPI lifespan entry.
+- `9b901a56b3aacb0720951a34c1c4c6bd425f1311`: add four focused composition tests.
+
+No production Driver is registered: no family Driver has yet passed UVG-04/05 package and Runtime/host qualification. Existing Wan dispatch and API/Provider/Chat routes are unchanged. This source change does not establish a model-family support claim.
+
+**Developer-local validation has not been run in this environment. No PASS is claimed.** Run from `backend/`:
+
+```bash
+python -m unittest tests.test_video_generation_execution_composition tests.test_video_generation_execution_contract tests.test_video_cross_model_acceptance tests.test_video_runtime_observability
+ruff check agent/inference/video_generation_execution_composition.py agent/inference/video_generation_execution_contract.py agent/inference/video_runtime_observability.py tests/test_video_generation_execution_composition.py tests/test_video_generation_execution_contract.py tests/test_video_cross_model_acceptance.py tests/test_video_runtime_observability.py main.py
+python -m compileall -q agent/inference/video_generation_execution_composition.py agent/inference/video_generation_execution_contract.py main.py tests/test_video_generation_execution_composition.py
+```
+
+Run from the repository root:
+
+```bash
+git diff --check
+```
+
+Return the exact local HEAD, tool versions, complete command output and exit codes. Batch B / UVG-03 remains **PARTIAL** until these local checks pass and the result is recorded. GitHub Actions is not a substitute for developer-local validation.
+
+---
+
 ## 2026-12-11 — UVG-03 Driver contract/registry validation PASS (BATCH B PARTIAL)
 
 Developer-reported macOS validation at source HEAD `2cf1121af137112ac90bffe63bab61897b9a936d`:
