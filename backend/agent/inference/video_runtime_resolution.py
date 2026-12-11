@@ -24,6 +24,7 @@ from agent.inference.runtime_registry import (
 )
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationDriverDescriptor,
+    VideoGenerationExecutionRegistry,
 )
 from agent.inference.video_model_resolution import VideoModelResolution
 
@@ -179,6 +180,7 @@ class VideoRuntimeCompatibilityResolver:
         runtime_root: str | Path,
         closure_resolver: VideoRuntimeClosureResolver,
         probes: VideoRuntimeProbe,
+        driver_registry: VideoGenerationExecutionRegistry,
     ) -> None:
         if not isinstance(registry, ManagedRuntimeRegistry):
             raise TypeError("managed_runtime_registry_required")
@@ -199,28 +201,43 @@ class VideoRuntimeCompatibilityResolver:
             getattr(probes, "capability_probe", None)
         ):
             raise TypeError("release_owned_video_runtime_probes_required")
+        if not isinstance(driver_registry, VideoGenerationExecutionRegistry):
+            raise TypeError("trusted_video_generation_driver_registry_required")
         self._registry = registry
         self._runtime_root = root.parent.resolve(strict=True) / root.name
         self._closure_resolver = closure_resolver
         self._probes = probes
+        self._drivers = driver_registry
 
     def resolve(
         self,
         *,
         model: VideoModelResolution,
-        driver: VideoGenerationDriverDescriptor,
+        driver_id: str,
         mode: str,
         host_target: PlatformTarget,
     ) -> VideoRuntimeResolution:
         if not isinstance(model, VideoModelResolution):
             raise TypeError("video_runtime_model_resolution_required")
-        if not isinstance(driver, VideoGenerationDriverDescriptor):
-            raise TypeError("video_runtime_driver_descriptor_required")
+        if not isinstance(driver_id, str) or not _TOKEN.fullmatch(driver_id):
+            raise ValueError("video_runtime_driver_id_invalid")
         if not isinstance(host_target, PlatformTarget):
             raise TypeError("video_runtime_host_target_required")
         if not isinstance(mode, str) or not _TOKEN.fullmatch(mode):
             raise ValueError("video_runtime_mode_invalid")
 
+        driver = self._drivers.descriptor(driver_id)
+        if driver is None:
+            return VideoRuntimeResolution(
+                state="blocked",
+                driver_id=driver_id,
+                host_target=host_target,
+                runtime=None,
+                runtime_capabilities=(),
+                required_runtime_capabilities=(),
+                missing_runtime_capabilities=(),
+                reason_code="VIDEO_DRIVER_NOT_REGISTERED",
+            )
         required = tuple(driver.required_runtime_capabilities)
         if not model.ready:
             return self._blocked(
