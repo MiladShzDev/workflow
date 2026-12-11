@@ -194,6 +194,11 @@ class RuntimeProbeCallbacks:
         self._policy_lookup = policy_lookup
         self._runner = runner or RuntimeProbeRunner()
 
+    @property
+    def registry(self) -> ManagedRuntimeRegistry:
+        """Expose the exact registry whose records authorize these probes."""
+        return self._registry
+
     def health_check(self, executable: Path) -> bool:
         _record, package_root, entrypoint, policy = self._resolve(executable)
         result = self._runner.run(
