@@ -113,6 +113,15 @@ void main() {
     );
     expect(
       RuntimeEngineCatalog.runtimeIdForDownloadedModel(engines, {
+        'format': 'gguf',
+        'required_engine_id': null,
+        'model_id': 'example/FLUX.1-dev-GGUF',
+      }),
+      isNull,
+      reason: 'Unsupported diffusion GGUF must not be misrouted to llama.cpp.',
+    );
+    expect(
+      RuntimeEngineCatalog.runtimeIdForDownloadedModel(engines, {
         'format': 'whisper',
         'required_engine_id': null,
       }),
