@@ -3,7 +3,7 @@
 **Parent contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`
 **Architecture decision:** ADR-144 — Universal Video Model-Family Driver Architecture
 **Parent architecture:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
-**Status:** Batch A source-contract, Batch B / UVG-03 focused Backend composition, and Batch C / UVG-04 exact model-resolution focused Backend validation accepted locally. UVG-05 onward remain open.
+**Status:** Batch A source-contract and Batch B / UVG-03 focused Backend composition validation accepted locally. Batch C includes UVG-04 and UVG-05: UVG-04 focused Backend validation is accepted; UVG-05 Runtime/host/compute resolution is source-committed and awaiting developer-local validation. Batch C remains OPEN.
 **Execution strategy:** bounded architectural batches; preserve existing video generation behavior until each replacement passes local validation.
 
 ## Batch A delivery status
@@ -131,6 +131,8 @@ UVG-06 and UVG-07 may proceed as separate family Driver batches after UVG-05, bu
 - Device presence alone never qualifies CUDA/Metal/ANE or any accelerator.
 - Exact target mismatch and missing probe evidence block execution.
 - Existing Runtime activation/rollback behavior remains unchanged.
+
+**Implementation status (Batch C / UVG-05):** Source committed on `main`; developer-local validation pending. Added `backend/agent/inference/video_runtime_resolution.py` with `VideoRuntimeCompatibilityResolver`. It reuses the existing Managed Runtime registry, exact trusted installed-closure resolver and release-owned RuntimeProbeCallbacks; checks exact Runtime ID/version/build fingerprint, signed package/manifest identity, active closure, exact OS/CPU/backend/ABI target, package-required probe capabilities and Driver-declared Runtime capabilities. `VideoGenerationDriverDescriptor` now carries explicit `required_runtime_capabilities`. The readiness projection keeps actual device selection `unverified`. The existing runtime activation composition exposes this resolver using the same registry, closure resolver and probe instance. No installer, trust store, consent flow or registry was added. The current UMRMP inventory still contains no accepted video Runtime identity, so no production Runtime/Driver or accelerator is qualified. This resolver is a readiness snapshot, not an execution lease; dispatch-time revalidation remains mandatory in the family migration gate.
 
 ### UVG-06 — Wan / stable-diffusion.cpp Driver migration
 
