@@ -191,7 +191,9 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
         self.assertEqual(len(self.probes.capability_calls), 1)
 
     def test_missing_runtime_is_blocked(self):
-        empty = ManagedRuntimeRegistry(self.app_state)
+        empty_state = self.app_state / "empty"
+        empty_state.mkdir()
+        empty = ManagedRuntimeRegistry(empty_state)
         resolver = VideoRuntimeCompatibilityResolver(
             registry=empty,
             runtime_root=self.runtime_root,
