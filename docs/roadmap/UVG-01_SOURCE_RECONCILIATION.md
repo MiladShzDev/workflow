@@ -2,7 +2,7 @@
 
 **Review date:** 2026-12-11
 **Reviewed branch/base:** `main` / `52c60f00d5c4cc45961756474c0b9a3730687f7a`
-**Status:** UVG-01/02 source inventory and canonical package contract accepted; UVG-03 core registry source validated; explicit Backend composition remains open.
+**Status:** UVG-01/02 source inventory and canonical package contract accepted; UVG-03 Backend composition source validated locally; UVG-04 exact model-resolution source committed, developer-local validation pending.
 **Scope:** UVG-01 repository inventory and UVG-02 canonical model-package/capability contract.
 
 ## 1. Current source inventory
@@ -30,8 +30,8 @@
 | Capability descriptor | No canonical family-neutral typed descriptor for modes, input requirements, parameter bounds, dimensions, frame/FPS limits, output formats and optional features. | Added strict versioned `VideoCapabilityDescriptor`. |
 | Unknown versus unsupported | Existing execution failures are fail-closed, but package capability state is not represented by a shared schema. | Added explicit `known`, `unknown` and `unsupported` descriptor states. |
 | Strict schema parsing | No canonical manifest parser with duplicate-key and unknown-field rejection. | Added v1 parser and JSON Schema. |
-| Artifact integrity | Existing request artifacts carry size/digest; no common package-manifest resolver verifies relative path, symlink status, file size and SHA-256. | Added bounded per-entry verification; dispatch-time drift recheck and readiness integration remain UVG-04. |
-| Driver qualification and composition | Typed protocol/registry and focused tests exist; code search finds construction only in tests, with no production composition entrypoint. | UVG-03 core registry slice is validated; explicit application composition remains an open Batch B deliverable. |
+| Artifact integrity | Batch A manifest entries verify package-relative paths, symlink status, file size and SHA-256. | Batch C adds typed readiness integration and dispatch-time revalidation for package-root-bound artifacts; local validation pending. |
+| Driver qualification and composition | Typed protocol/registry and explicit Backend application composition exist. | UVG-03 focused Backend composition source validation accepted locally; no production Driver is registered. |
 | API/Chat readiness | Current API still rejects non-Wan IDs and names Wan sidecars. | Unchanged by design; UVG-09/10. |
 
 ## 3. Batch A implementation boundary
@@ -45,10 +45,16 @@ Added:
 
 No production Provider, API, Chat, Wan, CogVideoX, ComfyUI or Runtime dispatch behavior was changed. No additional family or host is enabled. The artifact verifier is a contract foundation; UVG-04 must still integrate readiness ownership and recheck artifact identity at dispatch to close TOCTOU drift.
 
-## 4. Validation boundary
+## 4. Batch C / UVG-04 implementation boundary
+
+Added `backend/agent/inference/video_model_resolution.py` with an immutable `VideoModelPackageResolver`, `VideoModelResolution` and per-component readiness records. The resolver binds the exact manifest identity to a trusted Backend inventory identity, requires known capabilities and the selected mode, accounts for selected-mode required roles, and verifies all present manifest artifacts under the supplied trusted package root. Required missing components, identity/capability/mode mismatches and path, symlink, size or digest failures block readiness. Missing optional artifacts are reported without blocking unless required by the selected mode.
+
+Package-resolved `VideoModelArtifact` values retain the approved package root. `VideoGenerationExecutionRegistry.execute()` revalidates those bound artifacts immediately before Driver selection and refuses dispatch on drift. Legacy absolute-path artifacts without a package-root binding are intentionally unchanged until production route migration. No Provider/API/Chat route, Runtime lifecycle or production Driver is enabled. Focused adversarial tests are in `backend/tests/test_video_model_resolution.py`.
+
+## 5. Validation boundary
 
 UVG-01/02 focused source-contract validation passed on the recorded developer-local HEAD. UVG-03 focused Driver registry/observability validation passed on HEAD `2cf1121af137112ac90bffe63bab61897b9a936d`; this does not accept application composition. Exact evidence and scope are recorded in `docs/history/VALIDATION_LOG.md`.
 
-## 5. Architecture decision numbering
+## 6. Architecture decision numbering
 
 The project-owner-approved contract is authoritative: ADR-144 is Universal Video Model-Family Driver Architecture (Batch A–I / UVG-01–UVG-13). The existing Video Generation Resource-Aware Scheduling decision and its stage-planning amendment are retained as ADR-145. The corresponding architecture records are docs/architecture/ADR-144-universal-video-model-family-drivers.md and docs/architecture/ADR-145-video-generation-resource-aware-scheduling.md.
