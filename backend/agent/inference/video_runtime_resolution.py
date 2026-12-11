@@ -55,7 +55,7 @@ class VideoRuntimeIdentity:
     runtime_id: str
     version: str
     target: PlatformTarget
-    build_fingerprint: str
+    candidate_fingerprint: str
     package_sha256: str
     manifest_sequence: int
     manifest_sha256: str
@@ -69,8 +69,8 @@ class VideoRuntimeIdentity:
             or self.version != self.version.strip()
             or len(self.version) > 128
             or not isinstance(self.target, PlatformTarget)
-            or not isinstance(self.build_fingerprint, str)
-            or not _SHA256.fullmatch(self.build_fingerprint)
+            or not isinstance(self.candidate_fingerprint, str)
+            or not _SHA256.fullmatch(self.candidate_fingerprint)
             or not isinstance(self.package_sha256, str)
             or not _SHA256.fullmatch(self.package_sha256)
             or type(self.manifest_sequence) is not int
@@ -140,7 +140,7 @@ class VideoRuntimeResolution:
             "runtime": None if runtime is None else {
                 "runtime_id": runtime.runtime_id,
                 "version": runtime.version,
-                "build_fingerprint": runtime.build_fingerprint,
+                "candidate_fingerprint": runtime.candidate_fingerprint,
                 "package_sha256": runtime.package_sha256,
                 "manifest_sequence": runtime.manifest_sequence,
                 "manifest_sha256": runtime.manifest_sha256,
@@ -456,7 +456,7 @@ class VideoRuntimeCompatibilityResolver:
             runtime_id=record.runtime_id,
             version=record.version,
             target=record.target,
-            build_fingerprint=record.candidate_fingerprint,
+            candidate_fingerprint=record.candidate_fingerprint,
             package_sha256=record.package_sha256,
             manifest_sequence=record.manifest_sequence,
             manifest_sha256=record.manifest_sha256,
