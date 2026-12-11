@@ -1,11 +1,12 @@
-## 2026-12-11 — UVG Batch C / ADR-144 Runtime, host and compute resolution (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-11 — UVG Batch C / ADR-144 Runtime, host and compute resolution (FOCUSED BACKEND VALIDATION PASS; PRODUCTION QUALIFICATION OPEN)
 
-- Added `VideoRuntimeCompatibilityResolver` and immutable `VideoRuntimeIdentity` / `VideoRuntimeResolution` projections for UVG-05.
-- Reuses the existing `ManagedRuntimeRegistry`, trusted `InstalledRuntimeClosureResolver`, signed-catalog candidate lookup, exact-record-bound `RuntimeProbeCallbacks` and sole application-owned `VideoGenerationExecutionRegistry`; no parallel Runtime lifecycle or trust authority is introduced.
-- Resolves exact active Runtime ID/version and exact `candidate_fingerprint` (signed package-closure fingerprint), package digest, manifest sequence/digest and OS/CPU/backend/ABI target. Re-probes every installed dependency-closure entry and checks signed package requirements plus application-owned Driver `required_runtime_capabilities` from the exact registration-time descriptor in the sole `VideoGenerationExecutionRegistry`; unregistered Drivers block before Runtime probing.
-- Extended `VideoGenerationDriverDescriptor` with explicit Runtime and compute capability requirements. Non-CPU targets require Driver-declared compute capabilities to be present in exact Runtime probe evidence. Readiness separates host target, Driver declaration and probed Runtime build capabilities; actual device selection remains `unverified`.
-- Composed the resolver into the existing release-owned activation composition using the same registry, closure resolver and probe instance. Added focused resolution and composition regressions.
-- No video Runtime exists in the current accepted UMRMP inventory. No production Driver, accelerator, model family or inference route is enabled. Local tests, Ruff, compileall and Git integrity validation remain pending; see `docs/history/VALIDATION_LOG.md`.
+- Developer-reported macOS validation passed on exact source HEAD `2965b8e903ebe1063150cc4f74b31d6ae1ebb8e0`.
+- The focused Backend unittest selection passed **117/117 tests** (4.059s; `OK`).
+- Targeted Ruff reported **All checks passed!**; targeted compileall completed without diagnostics.
+- Repository-root `git diff --check` and `git show --check --oneline HEAD` completed without diagnostics.
+- Corrected the Metal fixture package-directory collision, narrowed expected exception handling so unexpected programming errors propagate, added regression tests, and fixed Ruff import ordering.
+- The reported working tree contains generated/modified runtime data and artifacts; these were not staged or included.
+- This accepts UVG-05 focused Backend source validation and, together with the prior UVG-04 PASS, the focused Batch C / ADR-144 Backend validation gate. No production Runtime/Driver, accelerator, actual device, model-family route, or real inference is qualified. Actual device selection remains `unverified`; production qualification and route migration remain open. Full evidence: `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-12-11 — UVG Batch C / ADR-144 exact video model resolution (FOCUSED BACKEND VALIDATION PASS; PRODUCTION INTEGRATION OPEN)
 

@@ -1,15 +1,17 @@
-## 2026-12-11 — UVG Batch C / ADR-144 Runtime, host and compute resolution (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-11 — UVG Batch C / ADR-144 Runtime, host and compute resolution (FOCUSED BACKEND VALIDATION PASS; PRODUCTION QUALIFICATION OPEN)
 
-**Scope:** UVG-05 exact managed Runtime/host readiness resolver and release composition hookup. Source is committed on `main`; developer-local validation has not yet been run. No PASS is claimed.
+**Scope:** UVG-05 exact managed Runtime/host/compute readiness resolver and release composition hookup. Developer-reported local macOS validation was completed against exact source HEAD `2965b8e903ebe1063150cc4f74b31d6ae1ebb8e0` (`main`, `origin/main`, and `origin/HEAD` aligned).
 
-**Implementation:**
+**Implementation and correction:**
 - `backend/agent/inference/video_runtime_resolution.py`: immutable exact Runtime identity/readiness projection and `VideoRuntimeCompatibilityResolver`.
-- `backend/agent/inference/video_generation_execution_contract.py`: the sole application-owned `VideoGenerationExecutionRegistry` exposes its immutable registration-time descriptor; the descriptor declares `required_runtime_capabilities` and `required_compute_capabilities`. Non-CPU targets require explicit compute requirements backed by the exact Runtime probe. Readiness accepts only a registered Driver ID, never a caller-supplied descriptor.
-- `backend/agent/inference/runtime_activation_composition.py`: composes video readiness with the existing managed registry, signed-catalog closure resolver, exact-record probe callbacks and the app's sole Driver registry; exposes it on app state only after successful release composition.
-- Tests: `backend/tests/test_video_runtime_resolution.py` and `backend/tests/test_runtime_activation_composition.py`.
+- Reuses the existing Managed Runtime registry, signed-catalog installed-closure resolver, exact-record-bound probe callbacks and sole application-owned `VideoGenerationExecutionRegistry`; no parallel Runtime lifecycle or trust authority is introduced.
+- Driver descriptors declare required Runtime and compute capabilities. Non-CPU targets require explicit compute requirements backed by exact Runtime probe evidence. Readiness accepts only a registered Driver ID.
+- Narrowed expected activation/probe exception handling so unexpected programming errors propagate; added regression coverage.
+- Isolated the Metal fixture package directory to prevent test fixture path collisions; corrected Ruff import ordering.
 
-**Developer-local validation — pending, run from `backend/`:**
+**Developer-local validation — PASS (run from `backend/`):**
 
+Unit tests:
 ```bash
 python -m unittest \
 tests.test_video_runtime_resolution \
@@ -23,7 +25,9 @@ tests.test_runtime_activation_composition \
 tests.test_runtime_activation_controller \
 tests.test_runtime_probe_callbacks
 ```
+Result: **Ran 117 tests in 4.059s; OK.**
 
+Ruff:
 ```bash
 ruff check \
 agent/inference/video_runtime_resolution.py \
@@ -36,7 +40,9 @@ tests/test_video_runtime_resolution.py \
 tests/test_runtime_activation_composition.py \
 tests/test_runtime_probe_callbacks.py
 ```
+Result: **All checks passed!**
 
+Compileall:
 ```bash
 python -m compileall -q \
 agent/inference/video_runtime_resolution.py \
@@ -49,15 +55,15 @@ tests/test_video_runtime_resolution.py \
 tests/test_runtime_activation_composition.py \
 tests/test_runtime_probe_callbacks.py
 ```
+Result: completed without diagnostics.
 
-From repository root:
+Git integrity (reported from the repository checkout):
+- `git diff --check`: completed without diagnostics.
+- `git show --check --oneline HEAD`: completed without diagnostics; HEAD was `2965b8e90`.
 
-```bash
-git diff --check
-git show --check --oneline HEAD
-```
+**Working-tree note:** `git status --short` showed modified project fixture/data JSON files and generated untracked runtime data, request records, session/evidence directories, artifacts and model-inspection outputs. These were not staged, deleted, or included in this documentation commit. The reported output does not establish a clean working tree.
 
-**Acceptance boundary:** these checks validate the resolver and composition source only. The current UMRMP inventory contains no accepted video Runtime identity, so no production Runtime, Driver, CUDA/Metal/ANE backend or actual device execution is qualified. Actual device selection remains `unverified`. Batch C remains OPEN until developer-local validation passes for both UVG-04 and UVG-05 and the evidence is recorded. Do not mark the Batch C gate accepted from source commits alone.
+**Acceptance boundary:** UVG-05 focused Backend source validation is now PASS. Together with the previously accepted UVG-04 evidence, this accepts the focused Batch C / ADR-144 Backend source-validation gate. It does **not** qualify a production video Runtime or Driver, a CUDA/Metal/ANE backend, an actual device, any model family, a production route, or real model inference. The current UMRMP inventory still contains no accepted video Runtime identity; actual device selection remains `unverified`. Production Driver qualification, family route migration and full ADR-144 acceptance remain OPEN. GitHub Actions is not used as a substitute for this developer-local evidence.
 
 ---
 
