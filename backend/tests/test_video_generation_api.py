@@ -10,6 +10,7 @@ from unittest.mock import AsyncMock, patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from agent.inference.chat_video_asset_manager import ChatVideoAssetManager
 from agent.inference.managed_storage import ManagedInferenceStorage
 from agent.inference.model_dependency_resolver import ModelDependencyResolutionError
 from agent.inference.runtime_inference_adapters import RuntimeInferenceError
@@ -109,6 +110,50 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.app = app
         self.client = TestClient(app)
         self.url = "/api/v1/video-generation/providers"
+
+    def test_video_asset_download_uses_actual_container_extension(self):
+        fixtures = (
+            (
+                "video/mp4",
+                b"\\x00\\x00\\x00\\x18ftypisom" + b"\\x00" * 8,
+                ".mp4",
+            ),
+            (
+                "video/x-msvideo",
+                b"RIFF" + (20).to_bytes(4, "little") + b"AVI " + b"\\x00" * 16,
+                ".avi",
+            ),
+        )
+        for media_type, data, extension in fixtures:
+            manager = ChatVideoAssetManager()
+            manager.create_transient(
+                data,
+                media_type,
+                request_id="request-asset",
+                conversation_id="conversation-asset",
+                model_id="trusted-video-model",
+                duration_seconds=9 / 8,
+                width=16,
+                height=16,
+                fps=8,
+                frame_count=9,
+            )
+            self.app.state.chat_video_asset_manager = manager
+            response = self.client.get(
+                "/api/v1/video-generation/assets/"
+                + next(iter(manager._entries)),
+                params={
+                    "request_id": "request-asset",
+                    "conversation_id": "conversation-asset",
+                },
+            )
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(response.headers["content-type"], media_type)
+            self.assertEqual(
+                response.headers["content-disposition"],
+                f'inline; filename="myagent-generated-video{extension}"',
+            )
+            self.assertEqual(response.content, data)
 
     def test_video_progress_is_bound_to_exact_conversation(self):
         app = FastAPI()
