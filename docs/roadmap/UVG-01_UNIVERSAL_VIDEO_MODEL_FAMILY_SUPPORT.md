@@ -3,7 +3,7 @@
 **Parent contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`
 **Architecture decision:** ADR-144 — Universal Video Model-Family Driver Architecture
 **Parent architecture:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
-**Status:** Batch A focused source-contract validation accepted; Batch B source implementation committed on `main`, developer-local validation pending. Later UVG tasks remain open.
+**Status:** Batch A source-contract validation accepted; UVG-03 Driver contract/registry/observability source slice validated locally; Batch B remains PARTIAL because explicit Backend composition wiring is absent. UVG-04 onward remain open.
 **Execution strategy:** bounded architectural batches; preserve existing video generation behavior until each replacement passes local validation.
 
 ## Batch A delivery status
@@ -72,7 +72,7 @@ UVG-06 and UVG-07 may proceed as separate family Driver batches after UVG-05, bu
 
 ### UVG-03 — Family-neutral Driver contract and registry composition
 
-**Implementation status:** Core Driver descriptor and deterministic registry source committed on `main`; explicit application-composition hookup and developer-local validation remain open. No production Driver is registered and no production route is migrated.
+**Implementation status:** Core Driver descriptor, deterministic registry and observability source committed; focused local source validation passed at `2cf1121af137112ac90bffe63bab61897b9a936d`. Explicit application-composition hookup is absent and UVG-03 remains PARTIAL. No production Driver is registered and no production route is migrated.
 
 **Goal:** make the existing execution primitive the single trusted dispatch boundary.
 
@@ -83,7 +83,7 @@ UVG-06 and UVG-07 may proceed as separate family Driver batches after UVG-05, bu
 - Wire application-owned Driver registration through explicit Backend composition; never load Driver code from model packages or downloaded descriptors.
 - Ensure a Driver's support check is side-effect-free and execution is one-shot with exact Driver/model/Runtime/host/artifact provenance.
 
-**Deliverables:** revised execution contract, composition wiring, registry tests and ADR-144 implementation notes.
+**Deliverables:** revised execution contract, explicit Backend composition wiring, registry tests and ADR-144 implementation notes. Composition wiring is not yet present.
 
 **Acceptance:**
 - Unknown or duplicate Driver registration fails closed; Driver IDs are unique independently of Runtime IDs.
