@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 import math
+import re
 import threading
 import uuid
 from collections import deque
@@ -15,6 +16,7 @@ from typing import Protocol
 _EVENT_NAMES = frozenset({"driver_dispatched", "driver_completed", "driver_failed", "driver_cancelled"})
 _OUTCOMES = frozenset({"started", "succeeded", "failed", "cancelled"})
 _COMPONENTS = frozenset({"execution_registry", "scheduler", "driver", "asset_manager"})
+_DRIVER_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/+-]{0,255}")
 _ATTRIBUTE_KEYS = frozenset({
     "duration_ms", "timeout_seconds", "artifact_count", "output_bytes",
     "frame_count", "width", "height", "fps", "resource_profile",
@@ -38,12 +40,17 @@ class VideoRuntimeEvent:
     reason_code: str | None = None
     duration_ms: float | None = None
     attributes: Mapping[str, str | int | float | bool | None] | None = None
+    driver_id: str | None = None
 
     def __post_init__(self) -> None:
         tokens = (self.event_id, self.occurred_at, self.request_id, self.runtime_id,
                   self.model_id, self.component, self.event_name, self.outcome)
         if any(not isinstance(value, str) or not value or len(value) > 256 for value in tokens):
             raise ValueError("video_observability_identity_invalid")
+        if self.driver_id is not None and (
+            not isinstance(self.driver_id, str) or not _DRIVER_ID.fullmatch(self.driver_id)
+        ):
+            raise ValueError("video_observability_driver_id_invalid")
         if self.component not in _COMPONENTS or self.event_name not in _EVENT_NAMES:
             raise ValueError("video_observability_event_invalid")
         if self.outcome not in _OUTCOMES:
@@ -117,6 +124,7 @@ def emit_video_runtime_event(
     model_id: str, event_name: str, outcome: str, reason_code: str | None = None,
     duration_ms: float | None = None,
     attributes: Mapping[str, str | int | float | bool | None] | None = None,
+    driver_id: str | None = None,
 ) -> bool:
     """Best-effort event delivery; telemetry failure never changes inference outcome."""
     if observer is None:
@@ -127,6 +135,7 @@ def emit_video_runtime_event(
         request_id=request_id, runtime_id=runtime_id, model_id=model_id,
         component="execution_registry", event_name=event_name, outcome=outcome,
         reason_code=reason_code, duration_ms=duration_ms, attributes=attributes,
+        driver_id=driver_id,
     )
     try:
         observer.record(event)
