@@ -39,8 +39,11 @@ from agent.inference.video_generation_execution_contract import VideoGenerationD
 from agent.inference.wan_video_driver import WanStableDiffusionCppVideoDriver
 from api.answer_images import router as answer_images_router
 from api.chat_assets import router as chat_assets_router
-from api.computer_use_approvals import approval_store, workspace_operation_store
-from api.computer_use_approvals import router as computer_use_approvals_router
+from api.computer_use_approvals import (
+    approval_store,
+    router as computer_use_approvals_router,
+    workspace_operation_store,
+)
 from api.computer_use_diagnostics import router as computer_use_diagnostics_router
 from api.computer_use_disclosures import router as computer_use_disclosures_router
 from api.conversations import router as conversations_router
