@@ -1,7 +1,7 @@
 # ADR-144 — Universal Video Model-Family Driver Architecture
 
 **Date:** 2026-12-11
-**Status:** Accepted target architecture; Batch A source-contract slice accepted; Batch B / UVG-03 focused Backend source validation accepted locally at `a9e41e3c1f094dc77df9419ddc54a504631a59c0`; production Driver qualification, route migration and full architecture acceptance remain open
+**Status:** Accepted target architecture; Batch A and Batch B / UVG-03 focused Backend source validation accepted locally; Batch C / UVG-04 exact model-resolution source committed on `main`, developer-local validation pending. Production Driver qualification, route migration and full architecture acceptance remain open.
 **Parent:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
 **Related:** ADR-145 — Video Generation Resource-Aware Scheduling
 **Normative contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`
@@ -50,4 +50,4 @@ Downloaded model metadata and workflow files remain untrusted. Only application-
 
 Implementation is tracked in UVG-01 through UVG-13. Existing production routes remain active until their individual migrations pass local direct/regression/API/Desktop validation and exact model-backed acceptance. Contract fixtures do not count as real inference evidence. The final supported matrix is published per model revision × mode × Driver/Runtime build × host target.
 
-Batch A adds the canonical package/capability schema and source inventory. Batch B adds the family-neutral Driver descriptor, deterministic single-registry resolution, duplicate/ambiguity rejection and exact result provenance. Neither batch enables a new family or migrates a production route. Overall architecture acceptance remains open until all required batches and exact model-backed gates pass.
+Batch A adds the canonical package/capability schema and source inventory. Batch B adds the family-neutral Driver descriptor, deterministic single-registry resolution, duplicate/ambiguity rejection and exact result provenance. Batch C adds exact manifest-to-inventory identity binding, typed required/optional component readiness, package-root artifact verification and dispatch-time drift revalidation for canonical package-bound requests. These batches do not enable a new family or migrate a production route. Batch C local validation is pending; overall architecture acceptance remains open until all required batches and exact model-backed gates pass.
