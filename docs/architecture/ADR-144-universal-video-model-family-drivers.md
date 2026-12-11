@@ -1,0 +1,48 @@
+# ADR-144 — Universal Video Model-Family Driver Architecture
+
+**Date:** 2026-12-11  
+**Status:** Accepted as the target architecture; implementation pending  
+**Parent:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration  
+**Normative contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`  
+**Implementation plan:** `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`
+
+## Decision
+
+MYAGENT video generation MUST be model-family- and engine-neutral in its core registration, capability resolution, API and Chat routing. Each supported family/engine MUST be implemented as a separately qualified, application-owned Driver/Adapter registered through the existing `VideoGenerationExecutionRegistry`. The common path resolves exact model identity, artifact/component manifest, task/mode capabilities, Runtime identity/version, host target and readiness before one-shot dispatch.
+
+The common path MUST NOT gate models using family-name regexes or a compiled list of model families. A model without a qualified Driver, complete package, compatible Runtime or supported host remains blocked with a stable, actionable reason; it is not marked ready and is not rejected with a misleading Wan-only message.
+
+Runtime discovery, trust, consent, provisioning, installation, activation, rollback and recovery MUST reuse existing UMRMP and Runtime lifecycle authorities. No parallel Runtime registry, installer, trust root, consent flow or remote fallback is introduced.
+
+## Context
+
+ADR-124 already establishes model-agnostic local video generation, exact model/revision/artifact/mode/Runtime/host resolution and a typed dispatch direction. VG-02.A added a typed one-shot execution primitive and VG-02.E added a cross-model fixture matrix, but those do not by themselves migrate the production Wan route or complete real CogVideoX/ComfyUI video integration.
+
+The current Provider source still uses a Wan 2.2 TI2V model-name regex and Wan-specific VAE/UMT5 filename patterns. The documented Wan path is the existing stable-diffusion.cpp route; CogVideoX is a separate Diffusers path with distinct host/package constraints and incomplete production Chat asset integration; the documented ComfyUI adapter is T2I-only. Thus the user-facing registration path can still reject a downloaded model before the model-neutral execution boundary is used.
+
+## Rationale
+
+A family name is not a reliable compatibility contract. Model packages differ in exact artifacts, sidecars, task modes, parameter constraints, dependency closure, runtime interface, host requirements and output behavior. Explicit Driver declarations plus exact package/runtime/host evidence provide extensibility without trusting model metadata as executable authority.
+
+Separating model download, package verification, capability resolution, Driver availability, Runtime lifecycle, readiness and generation prevents a downloaded model from being represented as executable before all requirements are satisfied.
+
+## Consequences
+
+- Wan, CogVideoX, ComfyUI video and future families require separate Drivers and independent qualification; listing a family is not a support claim.
+- The existing typed execution contract remains the single dispatch primitive and is extended/wired rather than duplicated.
+- Model component discovery moves from common family-specific filename patterns to exact manifest/role-based resolution.
+- Provider registration becomes Backend-authoritative and records canonical identity/readiness rather than deciding support from a model-name regex.
+- API and Chat become capability-driven and family-neutral.
+- Existing Wan scheduler, progress, cancellation, output conversion/inspection and Chat asset ownership remain mandatory compatibility constraints.
+- Unsupported models receive precise readiness states and remediation guidance.
+- No arbitrary model execution, user-supplied code, unrestricted ComfyUI workflow, implicit fallback or unqualified accelerator is enabled.
+
+## Security and reliability constraints
+
+Downloaded model metadata and workflow files remain untrusted. Only application-owned Drivers execute. Artifact paths/digests are verified; Runtime probes are source-specific; accelerator qualification requires exact Runtime/model/host evidence. Driver execution is bounded, cancellable and observable, with no shell-based arbitrary execution, no Workspace mutation authority and no silent retries.
+
+## Migration and acceptance
+
+Implementation is tracked in UVG-01 through UVG-13. Existing production routes remain active until their individual migrations pass local direct/regression/API/Desktop validation and exact model-backed acceptance. Contract fixtures do not count as real inference evidence. The final supported matrix is published per model revision × mode × Driver/Runtime build × host target.
+
+No implementation or runtime capability is enabled by recording this ADR.
