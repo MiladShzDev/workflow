@@ -1,3 +1,15 @@
+## 2026-12-11 — UVG-03 Driver contract/registry validation PASS (BATCH B PARTIAL)
+
+Developer-reported macOS validation at source HEAD `2cf1121af137112ac90bffe63bab61897b9a936d`:
+- `python -m unittest tests.test_video_generation_execution_contract tests.test_video_cross_model_acceptance tests.test_video_runtime_observability`: **24 tests passed**.
+- Targeted Ruff: **PASS** (`All checks passed!`; exact invocation was not retained in the supplied evidence).
+- Targeted `compileall`: completed without diagnostics.
+- Repository-root `git diff --check 43956e4888e8cc1ac91fc9e28033635933755d43..HEAD`: completed without diagnostics.
+
+The six commits between this validated source HEAD and the then-current documentation HEAD `db34b717f5ad7af82b6af9cb50fa69990eca48fb` changed documentation only; the validated Backend source was unchanged. This accepts the Driver declaration, registry resolution, provenance and observability source slice only. Repository search finds registry construction only in tests; no explicit application composition constructs/registers the registry. Because composition wiring is an explicit UVG-03 deliverable, **Batch B / UVG-03 remains PARTIAL and is not accepted as complete**. The ADR renumbering/documentation commits made after that point still require a fresh local root diff-check.
+
+---
+
 ## 2026-12-11 — CU-C trusted observation authorization error-code alignment (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The local Computer Use Session event supplied during diagnosis showed an unverifiable TaskPostconditionManifest with no postconditions. The Request-bound resolver correctly rejects that state before calling the macOS AX observer. It emits the stable code `task_target_manifest_not_authorizing`; however, that code and six other stable resolver outcomes were missing from `TRUSTED_TOOL_HANDLER_ERROR_CODES`. Constructing the typed `ObservationToolHandlerError` therefore raised a generic `ValueError`, and the trusted consumer collapsed the safe authorization reason into `tool_call_rejected`.
