@@ -15,7 +15,6 @@ import '../services/runtime_install_target_policy.dart';
 import '../models/model_catalog_presentation.dart';
 import '../models/model_catalog_grid_layout.dart';
 import 'bundled_inference_engines_section.dart';
-import 'managed_runtime_inference_section.dart';
 import 'managed_whisper_asr_section.dart';
 import '../widgets/video_components_dialog.dart';
 import '../widgets/downloaded_model_dependencies.dart';
@@ -628,8 +627,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       return;
     }
     if (!_hasInstallableRuntimeCandidate(runtimeId: runtimeId)) {
-      await _checkRuntimeCompatibility();
-      if (!mounted ||
+        if (!mounted ||
           _runtimeHandoffModelId != modelId ||
           _runtimeHandoffTask != task ||
           _runtimeHandoffSourceModelId != sourceModelId ||
@@ -1632,7 +1630,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           : const <String, dynamic>{};
       setState(() {
         _localModelImportMessage =
-            'Imported ${package['display_name'] ?? archiveBaseName}. The original source was not moved or deleted. Runtime compatibility will be checked from inspected metadata; missing task metadata remains requirements-incomplete.';
+            'Imported ${package['display_name'] ?? archiveBaseName}. The original source was not moved or deleted. ';
         _selectedNavigationIndex = 0;
       });
       await _refreshManagedModels();
@@ -1644,30 +1642,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 !existingModelIds.contains(model['model_id']),
           )
           .toList(growable: false);
-      if (mounted && importedModels.length == 1) {
-        setState(() {
-          _runtimeHandoffModelId = importedModels.single['model_id'] as String;
-          _runtimeHandoffSourceModelId =
-              importedModels.single['model_id'] as String;
-          _runtimeHandoffSourceKind = 'local_file';
-          _runtimeHandoffRevision = null;
-          _runtimeHandoffArtifactId = null;
-          final modelMetadata = package['model_metadata'];
-          final pipelineTag = modelMetadata is Map
-              ? modelMetadata['pipeline_tag']
-              : null;
-          _runtimeHandoffTask =
-              pipelineTag is String && pipelineTag.trim().isNotEmpty
-              ? pipelineTag.trim().toLowerCase()
-              : null;
-          _runtimeCompatibility = null;
-          _runtimeConsentReviewModelId = null;
-          _runtimeConsentReviewTask = null;
-        });
-      }
-      if (mounted && importedModels.length == 1) {
-        await _checkRuntimeCompatibility();
-      }
     } catch (exception) {
       if (mounted)
         setState(() => _localModelImportError = exception.toString());
@@ -2040,18 +2014,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _artifactMessage =
               'Download completed and SHA-256 verified. Saved '
               '${completed['artifact_filename']} (${_humanBytes(completed['size_bytes'])}). '
-              'The file is available in managed storage; runtime discovery requires a reliable task identifier in the model metadata.';
-          _runtimeHandoffModelId = completed['artifact_filename'] is String
-              ? completed['artifact_filename'] as String
-              : null;
-          _runtimeHandoffSourceModelId = null;
-          _runtimeHandoffSourceKind = null;
-          _runtimeHandoffRevision = null;
-          _runtimeHandoffArtifactId = null;
-          _runtimeHandoffTask = null;
-          _runtimeCompatibility = null;
-          _runtimeConsentReviewModelId = null;
-          _runtimeConsentReviewTask = null;
+              'The file is available in managed storage and appears in Downloaded Models.';
           _runtimeConsentCandidates = const [];
           _selectedNavigationIndex = 0;
           _downloadConsent = false;
@@ -2975,57 +2938,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         .toList(growable: false);
   }
 
-  Future<void> _openModelRuntimeDiscovery(Map<String, dynamic> model) async {
-    final modelId = model['model_id'];
-    final source = model['source'] is Map
-        ? Map<String, dynamic>.from(model['source'] as Map)
-        : <String, dynamic>{};
-    final metadata = model['model_metadata'];
-    final rawTask =
-        model['task'] ?? (metadata is Map ? metadata['pipeline_tag'] : null);
-    final sourceKind = source['kind'] is String
-        ? source['kind'] as String
-        : const {
-            'hugging_face',
-            'ollama',
-            'local_file',
-          }.contains(model['source_kind'])
-        ? model['source_kind'] as String
-        : 'local_file';
-    final sourceModelId = source['model_id'] is String
-        ? source['model_id'] as String
-        : model['source_kind'] == 'ollama'
-        ? modelId
-        : model['model_id'];
-    final rawRevision =
-        source['revision'] ?? (sourceKind == 'ollama' ? model['digest'] : null);
-    final revision = rawRevision is String ? rawRevision.toLowerCase() : null;
-    final artifactId = source['artifact_id'];
-    if (modelId is! String ||
-        modelId.trim().isEmpty ||
-        sourceModelId is! String ||
-        sourceModelId.trim().isEmpty ||
-        !const {'hugging_face', 'ollama', 'local_file'}.contains(sourceKind)) {
-      return;
-    }
-    setState(() {
-      _runtimeHandoffModelId = modelId;
-      _runtimeHandoffSourceModelId = sourceModelId;
-      _runtimeHandoffSourceKind = sourceKind;
-      _runtimeHandoffRevision = revision;
-      _runtimeHandoffArtifactId = artifactId is String ? artifactId : null;
-      _runtimeHandoffTask = rawTask is String && rawTask.trim().isNotEmpty
-          ? rawTask.trim()
-          : null;
-      _runtimeCompatibility = null;
-      _runtimeConsentReviewModelId = null;
-      _runtimeConsentReviewTask = null;
-      _runtimeConsentCandidates = const [];
-      _selectedNavigationIndex = 0;
-    });
-    await _checkRuntimeCompatibility();
-  }
-
   Widget? _downloadedModelDependencyInfo(Map<String, dynamic> model) {
     final source = model['source'];
     if (source is! Map ||
@@ -3336,7 +3248,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                       }
                       if (!mounted) return;
                       if (runtimeId == null) {
-                        await _openModelRuntimeDiscovery(model);
+                        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('No exact bundled inference engine could be resolved from this model metadata.')));
                       } else {
                         _focusRuntimeEngine(runtimeId);
                       }
@@ -4752,80 +4664,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             _localOllamaModels.map((model) => model['model_id']).join(', '),
           ),
       ]),
-      if (_runtimeHandoffModelId != null) ...[
-        const SizedBox(height: 14),
-        Card(
-          key: const ValueKey('managed-runtime-compatibility-review'),
-          color: MyAgentTokens.surface,
-          child: Padding(
-            padding: const EdgeInsets.all(14),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text(
-                  'Managed Runtime compatibility',
-                  style: TextStyle(fontWeight: FontWeight.w700),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  'Model: ${_runtimeHandoffSourceModelId ?? _runtimeHandoffModelId} · Task: ${_runtimeHandoffTask ?? 'not identified'}',
-                  style: const TextStyle(
-                    color: MyAgentTokens.textSecondary,
-                    fontSize: 12,
-                  ),
-                ),
-                if (_checkingRuntimeCompatibility)
-                  const Padding(
-                    padding: EdgeInsets.only(top: 8),
-                    child: LinearProgressIndicator(),
-                  ),
-                if (_runtimeConsentMessage != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(
-                      _runtimeConsentMessage!,
-                      style: const TextStyle(
-                        color: MyAgentTokens.textSecondary,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-                if (_runtimeConsentError != null)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 8),
-                    child: Text(
-                      _runtimeConsentError!,
-                      style: const TextStyle(
-                        color: MyAgentTokens.danger,
-                        fontSize: 12,
-                      ),
-                    ),
-                  ),
-                if (_runtimeCompatibility?['installable'] == true)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: OutlinedButton.icon(
-                      key: const ValueKey('review-managed-runtime-candidates'),
-                      onPressed:
-                          _checkingRuntimeCompatibility ||
-                              _reviewingRuntimeCandidates
-                          ? null
-                          : _reviewRuntimeCandidates,
-                      icon: _reviewingRuntimeCandidates
-                          ? const SizedBox(
-                              width: 16,
-                              height: 16,
-                              child: CircularProgressIndicator(strokeWidth: 2),
-                            )
-                          : const Icon(Icons.verified_user_outlined),
-                      label: const Text('Review signed Runtime candidates'),
-                    ),
-                  ),
-              ],
-            ),
-          ),
-        ),
-      ],
       const SizedBox(height: 14),
       ManagedWhisperAsrSection(
         models: _managedWhisperModels,
@@ -4846,36 +4684,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         onPickAudio: _pickWhisperAudio,
         onTranscribe: _transcribeWhisperAudio,
       ),
-      const SizedBox(height: 14),
-      if (_runtimeCompatibility?['model_ready'] == true &&
-          _runtimeCompatibility?['readiness'] == 'ready' &&
-          _runtimeCompatibility?['inference_adapter_available'] == true &&
-          _runtimeHandoffTask == 'text_generation' &&
-          _runtimeHandoffModelId != null &&
-          _runtimeCompatibility?['model'] is Map &&
-          (_runtimeCompatibility!['model'] as Map)['format'] == 'gguf' &&
-          _runtimeActivationStatus?['active_runtime'] is Map)
-        Padding(
-          padding: const EdgeInsets.only(top: 14),
-          child: ManagedRuntimeInferenceSection(
-            key: ValueKey(
-              'managed-runtime-inference-${_runtimeHandoffSourceModelId ?? _runtimeHandoffModelId}',
-            ),
-            modelId: _runtimeHandoffSourceModelId ?? _runtimeHandoffModelId!,
-            task: _runtimeHandoffTask!,
-            runtimeId:
-                (_runtimeActivationStatus!['active_runtime']
-                        as Map)['runtime_id']
-                    as String,
-            runtimeVersion:
-                (_runtimeActivationStatus!['active_runtime'] as Map)['version']
-                    as String,
-            busy: _managedRuntimeInferenceBusy,
-            error: _managedRuntimeInferenceError,
-            response: _managedRuntimeInferenceResponse,
-            onGenerate: _generateManagedRuntimeModel,
-          ),
-        ),
       const SizedBox(height: 14),
       const Divider(height: 28),
       const SizedBox(height: 14),
@@ -5788,14 +5596,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           _catalogError =
               'Package downloaded and source digests verified. Checking model requirements against the signed Runtime catalog.';
         });
-        if (_runtimeHandoffModelId != null) {
-          await _checkRuntimeCompatibility();
-        } else if (mounted) {
-          setState(
-            () => _runtimeConsentError =
-                'The source did not publish a reliable task identifier. Runtime selection is withheld; compatibility discovery remains unavailable until reliable task metadata is available.',
-          );
-        }
+  
       }
     } else if (task['status'] == 'cancelled') {
       setState(() {
