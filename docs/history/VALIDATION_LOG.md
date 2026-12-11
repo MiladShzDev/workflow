@@ -1,13 +1,10 @@
-## 2026-12-11 — UVG Batch C / ADR-144 exact video model resolution (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-11 — UVG Batch C / ADR-144 exact video model resolution (FOCUSED BACKEND VALIDATION PASS; PRODUCTION INTEGRATION OPEN)
 
-**Scope:** UVG-04 package readiness/resolution only. This entry records source and the required developer-local commands; it is not a PASS record.
+**Scope:** UVG-04 package readiness/resolution only. This is developer-reported local macOS validation, not a test execution performed by this GitHub editing session.
 
-**Source:** `backend/agent/inference/video_model_resolution.py`, `backend/agent/inference/video_model_package.py`, `backend/agent/inference/video_generation_execution_contract.py`, and `backend/tests/test_video_model_resolution.py`. Related source commits: `2d1a42bf7ce329b1f52d3d796900c85fb2d310ee`, `1e4fdaccfef28a9c0f6d3f4cf879e8a159ee5a8d`, `a49e3cdf323f0433ba945337b81b1798ed138146`, `f4acfbd91403621e821f06708b9ae7157ca39f12`, `4faf654eef44eae5bb8c9e8fd46896e20efd09a8`, `3ca74a5f72423e4bf03f7949a12fd69adaff9c95`, `3b08b4d7c7f1aa0c1daa58263373b7e72913be57`, `6aabca39693da2f506cf0808967bfc3da2820a8f`, `5e78d474319f2513d8ddb838601bab0ee732cdef`, `881198c029a168a3beb2ad788aea809e9de3b282`, `6fdda933949ba2fa1de61d3bc20d11ac5c664c70`, `79c7f85621fa9e57b44925b94a045c0f230b11dd`, `b67f24f0c7df0b7e36f58a2234051e109060c518`, `a9771b093843ce183c190be1bf96926013cf0f7d`, `f6f9bc7e32dfeb153f6820679e7313bdfeb64663`, `30a723e8a278df93301872b433402615c3f66729`, `c7a97b03115c49fd3cf5ccb390559fb5be2c423e`, `a68c419ed1dec9f1d10f4343cad585fc139de85b`.
+**Validated source HEAD:** `897c0db4ab8469e2430220d6940b697f7ff6f35c` (the reported checkout had `main`, `origin/main` and `origin/HEAD` aligned at this SHA).
 
-**Implementation:** exact trusted-inventory identity binding; typed required/optional component readiness; known-capability and mode gating; approved package-root path, regular-file, symlink, size and SHA-256 checks; root-bound artifact references; dispatch-time revalidation before Driver selection; adversarial tests for identity mismatch, unknown capabilities, unsupported mode, missing required/mode-required components, missing optional components, symlink, digest mismatch, malformed duplicate-key manifest and post-resolution drift. No production Driver, Runtime/host qualification or Provider/API/Chat migration is enabled.
-
-**Local validation — pending developer execution from `backend/`:**
-
+**Focused unit tests — PASS:**
 ```bash
 python -m unittest \
 tests.test_video_model_package \
@@ -17,7 +14,9 @@ tests.test_video_generation_execution_composition \
 tests.test_video_cross_model_acceptance \
 tests.test_video_runtime_observability
 ```
+Result: `Ran 61 tests in 1.034s`; `OK`.
 
+**Ruff — PASS:**
 ```bash
 ruff check \
 agent/inference/video_model_package.py \
@@ -27,7 +26,9 @@ tests/test_video_model_package.py \
 tests/test_video_model_resolution.py \
 tests/test_video_generation_execution_contract.py
 ```
+Result: `All checks passed!`.
 
+**Compileall — PASS:**
 ```bash
 python -m compileall -q \
 agent/inference/video_model_package.py \
@@ -36,14 +37,13 @@ agent/inference/video_generation_execution_contract.py \
 tests/test_video_model_package.py \
 tests/test_video_model_resolution.py
 ```
+Result: completed without diagnostics.
 
-```bash
-git diff --check
-git show --check --oneline HEAD
-```
+**Git integrity — PASS:**
+- `git diff --check`: completed without diagnostics.
+- `git show --check --oneline HEAD`: completed without diagnostics; reported HEAD was `897c0db4ab8469e2430220d6940b697f7ff6f35c`.
 
-**Result:** Not run in the developer's local environment. No test, Ruff, compileall or Git-integrity PASS is claimed for Batch C. After pull, record the exact HEAD and command output; fix any failures on `main` before acceptance.
-
+This accepts the focused Batch C / UVG-04 Backend source-validation gate: exact trusted-inventory identity binding, known-capability/mode gating, typed required/optional component readiness, package-root path and artifact integrity verification, and dispatch-time drift revalidation before Driver selection. It does **not** qualify a production Driver, Runtime/host/accelerator tuple, enable a model family, migrate Provider/API/Chat routes, or establish real model inference. UVG-05 Runtime/host/compute compatibility resolution remains the next task.
 ---
 
 ## 2026-12-11 — UVG Batch B Backend composition focused local validation PASS
