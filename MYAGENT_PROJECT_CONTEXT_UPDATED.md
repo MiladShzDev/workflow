@@ -6540,3 +6540,8 @@ Downloaded Models engine selection now comes from the Backend's engine_resolutio
 ### 2026-12-11 — Silent online engine fallback
 
 Install engine retries unresolved Hugging Face-sourced models via POST /models/engine-resolution/online (Backend-owned identity, pinned metadata, base-model fallback, advisory only, no UI change). See docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md. Commit: f260a081a9525d324871f42333d9f94fcacc0533.
+
+
+### 2026-12-11 — Universal video model-family Driver architecture registered
+
+ADR-144 and the normative contract `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md` define family-neutral video model resolution and separately qualified application-owned Drivers. The complete implementation plan is UVG-01 through UVG-13: `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`. Architecture decision: `docs/architecture/ADR-144-universal-video-model-family-drivers.md`. This is documentation/architecture registration only; no production route or new family support is enabled. Existing Wan-specific Provider gating and incomplete production integration remain open implementation gaps.
