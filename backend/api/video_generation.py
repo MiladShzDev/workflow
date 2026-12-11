@@ -22,19 +22,20 @@ from agent.inference.managed_storage import (
     ManagedInferenceStorage,
     ManagedInferenceStorageError,
 )
+from agent.inference.runtime_inference_adapters import RuntimeInferenceError
 from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_registry import (
     ManagedRuntimeRegistry,
     ManagedRuntimeRegistryError,
 )
-from agent.inference.stable_diffusion_cpp_video_adapter import (
-    StableDiffusionCppVideoAdapter,
-    StableDiffusionCppVideoError,
-)
 from agent.inference.system_profiler import SystemProfiler
 from agent.inference.video_component_sources import (
     VideoComponentSourceError,
     resolve_component_sources,
+)
+from agent.inference.video_generation_execution_contract import (
+    VideoExecutionRequest,
+    VideoGenerationExecutionRegistry,
 )
 from agent.inference.video_generation_profile import (
     PROFILE_SCHEMA_VERSION,
@@ -49,18 +50,20 @@ from agent.inference.video_generation_providers import (
     find_components,
     is_supported_video_model,
 )
-from agent.inference.video_generation_scheduler import (
-    VideoGenerationAdmissionError,
-    VideoGenerationScheduler,
-    VideoResourceProfile,
-)
-from agent.inference.video_resource_planner import (
-    VideoComputeBackend,
-    VideoPipelineStage,
-    VideoStagePlan,
-    VideoStageRequirement,
-)
+from agent.inference.video_generation_scheduler import VideoGenerationScheduler
 from agent.inference.video_transcoder import VideoTranscodeError, transcode_video_output
+from agent.inference.wan_video_driver import (
+    WAN_DRIVER_ID,
+    WAN_HOST_TARGET,
+    WAN_MODE,
+    WAN_PLATFORM_TARGET,
+    WanStableDiffusionCppVideoDriver,
+    WanVideoPackageError,
+    find_verified_wan_component,
+    has_exact_wan_component_source,
+    record_wan_component_provenance,
+    resolve_wan_video_model,
+)
 from api.local_client_auth import require_local_desktop_client
 
 logger = logging.getLogger(__name__)
@@ -72,70 +75,12 @@ router = APIRouter(
 )
 
 
-_VIDEO_STAGE_REQUIREMENTS = (
-    VideoStageRequirement(
-        VideoPipelineStage.MODEL_LOAD,
-        (VideoComputeBackend.CPU,),
-        None,
-        cpu_thread_demand=512,
-    ),
-    VideoStageRequirement(
-        VideoPipelineStage.TEXT_ENCODING,
-        (VideoComputeBackend.METAL, VideoComputeBackend.CPU),
-        None,
-        cpu_thread_demand=512,
-    ),
-    VideoStageRequirement(
-        VideoPipelineStage.LATENT_INITIALIZATION,
-        (VideoComputeBackend.METAL, VideoComputeBackend.CPU),
-        None,
-        cpu_thread_demand=512,
-    ),
-    VideoStageRequirement(
-        VideoPipelineStage.DENOISING,
-        (VideoComputeBackend.METAL, VideoComputeBackend.CPU),
-        None,
-        cpu_thread_demand=512,
-    ),
-    VideoStageRequirement(
-        VideoPipelineStage.FRAME_DECODE,
-        (VideoComputeBackend.METAL, VideoComputeBackend.CPU),
-        None,
-        cpu_thread_demand=512,
-    ),
-    VideoStageRequirement(
-        VideoPipelineStage.VIDEO_ENCODING,
-        (VideoComputeBackend.CPU,),
-        None,
-        cpu_thread_demand=512,
-    ),
-)
-
-
-class AddVideoProviderPayload(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
-    model_id: StrictStr
-
-
-class DownloadComponentsPayload(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
-    consent: StrictBool
-
-
-class EnableVideoProviderPayload(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
-    enabled: StrictBool
-
-
 class GenerateVideoPayload(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     provider_id: StrictStr = Field(min_length=1, max_length=128)
     model_id: StrictStr = Field(min_length=1, max_length=512)
-    prompt: StrictStr = Field(min_length=1, max_length=StableDiffusionCppVideoAdapter.MAX_PROMPT_CHARS)
+    prompt: StrictStr = Field(min_length=1, max_length=WanStableDiffusionCppVideoDriver.MAX_PROMPT_CHARS)
     request_id: StrictStr = Field(min_length=1, max_length=128)
     conversation_id: StrictStr = Field(min_length=1, max_length=128)
     profile_version: StrictInt = PROFILE_SCHEMA_VERSION
@@ -447,13 +392,21 @@ async def _inventory_models() -> list[dict]:
 def _downloads(request: Request) -> HuggingFaceDownloadTaskManager:
     manager = getattr(request.app.state, "video_component_downloads", None)
     if manager is None:
-        manager = HuggingFaceDownloadTaskManager()
+        storage = _storage()
+        manager = HuggingFaceDownloadTaskManager(
+            completion_callback=lambda record: record_wan_component_provenance(
+                storage.model_root, record
+            )
+        )
         request.app.state.video_component_downloads = manager
     return manager
 
 
 def _missing(storage: ManagedInferenceStorage) -> list[str]:
-    return [name for name, path in find_components(storage.model_root).items() if path is None]
+    return [
+        name for name in ("vae", "text_encoder")
+        if find_verified_wan_component(storage.model_root, name) is None
+    ]
 
 
 def _resolve_managed_video_model(model_path: str, model_root: Path) -> Path:
@@ -509,13 +462,17 @@ async def download_video_components(payload: DownloadComponentsPayload, request:
     manager = _downloads(request)
     for source in await _sources(_missing(storage)):
         try:
+            revision_folder = folder / (
+                source["repo_id"].replace("/", "--") + "--" + source["revision"]
+            )
+            revision_folder.mkdir(parents=True, exist_ok=True)
             await manager.start(
                 repo_id=source["repo_id"],
                 revision=source["revision"],
                 filename=source["filename"],
                 source_path=source["source_path"],
                 expected_sha256=source["sha256"],
-                model_store_root=str(folder),
+                model_store_root=str(revision_folder),
             )
         except ValueError as exc:
             if str(exc) != "model_download_already_active":
@@ -579,22 +536,8 @@ async def plan_model_dependencies(
     storage = _storage()
     folder = storage.model_root / COMPONENT_DIRECTORY
     missing = []
-    discovered_components = find_components(storage.model_root)
     for source in sources:
-        candidate = folder / source["filename"]
-        discovered = discovered_components.get(source.get("role"))
-        present = False
-        if discovered is not None and not discovered.is_symlink() and discovered.is_file():
-            try:
-                present = discovered.name == source["filename"] and discovered.stat().st_size == source["size_bytes"]
-            except OSError:
-                present = False
-        if not present and not candidate.is_symlink() and candidate.is_file():
-            try:
-                present = candidate.resolve(strict=True).parent == folder.resolve(strict=True) and candidate.stat().st_size == source["size_bytes"]
-            except (OSError, RuntimeError, ValueError):
-                present = False
-        if not present:
+        if not has_exact_wan_component_source(storage.model_root, source):
             missing.append({
                 **source,
                 "role": source["role"],
@@ -633,10 +576,14 @@ async def download_model_dependencies(payload: DownloadComponentsPayload, reques
     started = []
     for source in plan["files"]:
         try:
+            revision_folder = folder / (
+                source["repo_id"].replace("/", "--") + "--" + source["revision"]
+            )
+            revision_folder.mkdir(parents=True, exist_ok=True)
             started.append(await manager.start(
                 repo_id=source["repo_id"], revision=source["revision"],
                 filename=source["filename"], source_path=source["source_path"],
-                expected_sha256=source["sha256"], model_store_root=str(folder),
+                expected_sha256=source["sha256"], model_store_root=str(revision_folder),
             ))
         except ValueError as exc:
             if str(exc) != "model_download_already_active":
@@ -665,18 +612,34 @@ def _video_assets(request: Request) -> ChatVideoAssetManager:
     return manager
 
 
-def _safe_runtime_executable(storage: ManagedInferenceStorage) -> Path:
+def _safe_runtime_executable(
+    storage: ManagedInferenceStorage,
+    expected_runtime=None,
+) -> Path:
     try:
         records = ManagedRuntimeRegistry(storage.app_state_root).list()
     except ManagedRuntimeRegistryError as exc:
         raise _error(503, "RUNTIME_REGISTRY_UNAVAILABLE", "The managed Runtime registry is unavailable.") from exc
-    target = PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
+    target = WAN_PLATFORM_TARGET
     record = next((
         item for item in records
         if item.runtime_id == RUNTIME_ID and item.active and item.target == target
     ), None)
     if record is None:
-        raise _error(409, "VIDEO_RUNTIME_NOT_ACTIVE", "Activate the compatible stable-diffusion.cpp Runtime first.")
+        raise _error(409, "VIDEO_RUNTIME_NOT_ACTIVE", "The compatible stable-diffusion.cpp Runtime is not active.")
+    if expected_runtime is not None and (
+        record.runtime_id != expected_runtime.runtime_id
+        or record.version != expected_runtime.version
+        or record.target != expected_runtime.target
+        or record.candidate_fingerprint != expected_runtime.candidate_fingerprint
+        or record.package_sha256 != expected_runtime.package_sha256
+        or record.manifest_sequence != expected_runtime.manifest_sequence
+        or record.manifest_sha256 != expected_runtime.manifest_sha256
+    ):
+        raise _error(
+            409, "VIDEO_RUNTIME_IDENTITY_CHANGED",
+            "The managed video Runtime changed after readiness resolution.",
+        )
     relative = f"{record.package_directory}/{record.entrypoint}"
     if (
         not relative or relative.startswith("/") or "\\" in relative
@@ -756,7 +719,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
         for value in (payload.provider_id, payload.model_id, payload.request_id, payload.conversation_id)
     ):
         raise _error(422, "INVALID_VIDEO_GENERATION_REQUEST", "The video generation request is invalid.")
-    if not payload.prompt.strip() or len(payload.prompt) > StableDiffusionCppVideoAdapter.MAX_PROMPT_CHARS:
+    if not payload.prompt.strip() or len(payload.prompt) > WanStableDiffusionCppVideoDriver.MAX_PROMPT_CHARS:
         raise _error(422, "INVALID_VIDEO_GENERATION_PROMPT", "The prompt is empty or too long.")
     if (
         (payload.output_container == "avi" and payload.output_codec != "mjpeg")
@@ -799,39 +762,71 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
     ), None)
     if provider is None:
         raise _error(409, "VIDEO_PROVIDER_NOT_ENABLED", "Select an enabled exact Video Provider in Chat.")
-    if not is_supported_video_model(payload.model_id):
-        raise _error(409, "VIDEO_MODEL_UNSUPPORTED", "This model is not supported by the local video driver.")
     storage = _storage()
-    model = next((item for item in await _inventory_models() if item.get("model_id") == payload.model_id), None)
-    if not isinstance(model, dict) or not isinstance(model.get("path"), str):
-        raise _error(409, "VIDEO_MODEL_UNAVAILABLE", "The selected local video model is not available.")
+    model = next((
+        item for item in await _inventory_models()
+        if item.get("model_id") == payload.model_id
+    ), None)
+    if not isinstance(model, dict):
+        raise _error(409, "VIDEO_MODEL_UNAVAILABLE", "The selected local video model is not in the managed inventory.")
     try:
-        resolved_model = _resolve_managed_video_model(model["path"], storage.model_root)
-    except (OSError, RuntimeError, ValueError) as exc:
-        raise _error(409, "VIDEO_MODEL_UNAVAILABLE", "The selected local video model is unavailable.") from exc
-    components = find_components(storage.model_root)
-    vae, encoder = components.get("vae"), components.get("text_encoder")
-    if vae is None or encoder is None:
-        raise _error(409, "VIDEO_COMPONENTS_MISSING", "Download the required Wan 2.2 VAE and UMT5 components first.")
-    executable = _safe_runtime_executable(storage)
-    adapter = getattr(request.app.state, "stable_diffusion_cpp_video_adapter", None)
-    if not isinstance(adapter, StableDiffusionCppVideoAdapter):
-        adapter = StableDiffusionCppVideoAdapter()
-        request.app.state.stable_diffusion_cpp_video_adapter = adapter
-    options = {
-        "width": profile["native_width"],
-        "height": profile["native_height"],
-        "num_frames": profile["frame_count"],
-        "steps": profile["steps"],
-        "cfg_scale": profile["cfg_scale"],
-        "fps": profile["fps"],
-        "seed": profile["seed"],
-        "negative_prompt": profile["negative_prompt"],
-    }
-    scheduler = getattr(request.app.state, "video_generation_scheduler", None)
-    if not isinstance(scheduler, VideoGenerationScheduler):
-        scheduler = VideoGenerationScheduler()
-        request.app.state.video_generation_scheduler = scheduler
+        model_resolution = await asyncio.to_thread(
+            resolve_wan_video_model, model, storage.model_root
+        )
+    except (WanVideoPackageError, OSError, RuntimeError, ValueError) as exc:
+        code = getattr(exc, "code", "WAN_MODEL_PACKAGE_UNAVAILABLE")
+        raise _error(
+            409, code,
+            "The selected Wan model package or its exact VAE/UMT5 sidecars are not verified.",
+        ) from exc
+
+    driver_registry = getattr(
+        request.app.state, "video_generation_execution_registry", None
+    )
+    if not isinstance(driver_registry, VideoGenerationExecutionRegistry):
+        raise _error(
+            503, "VIDEO_DRIVER_REGISTRY_UNAVAILABLE",
+            "The application-owned video Driver registry is unavailable.",
+        )
+    driver_descriptor = driver_registry.descriptor(WAN_DRIVER_ID)
+    if driver_descriptor is None:
+        raise _error(
+            409, "VIDEO_DRIVER_NOT_REGISTERED",
+            "The Wan video Driver is not registered in this application build.",
+        )
+    runtime_resolver = getattr(
+        request.app.state, "video_runtime_compatibility_resolver", None
+    )
+    if runtime_resolver is None or not callable(getattr(runtime_resolver, "resolve", None)):
+        raise _error(
+            409, "VIDEO_RUNTIME_QUALIFICATION_UNAVAILABLE",
+            "The exact signed Runtime/host/compute readiness resolver is not configured.",
+        )
+    try:
+        runtime_resolution = runtime_resolver.resolve(
+            model=model_resolution,
+            driver_id=WAN_DRIVER_ID,
+            mode=WAN_MODE,
+            host_target=WAN_PLATFORM_TARGET,
+        )
+    except (TypeError, ValueError) as exc:
+        raise _error(
+            409, "VIDEO_RUNTIME_RESOLUTION_FAILED",
+            "The Wan Runtime readiness contract could not be resolved.",
+        ) from exc
+    if not getattr(runtime_resolution, "ready", False):
+        reason = getattr(runtime_resolution, "reason_code", None) or "VIDEO_RUNTIME_NOT_QUALIFIED"
+        raise _error(
+            409, reason,
+            "The exact Wan model, Driver, Runtime, host and CPU capability set is not qualified.",
+        )
+    runtime_identity = getattr(runtime_resolution, "runtime", None)
+    if runtime_identity is None or runtime_identity.runtime_id != RUNTIME_ID:
+        raise _error(
+            409, "VIDEO_RUNTIME_IDENTITY_UNAVAILABLE",
+            "The qualified Wan Runtime identity is unavailable.",
+        )
+    executable = _safe_runtime_executable(storage, runtime_identity)
 
     progress_records = getattr(request.app.state, "video_generation_progress", None)
     if not isinstance(progress_records, dict):
@@ -870,33 +865,30 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             "updated_at": time.monotonic(),
         })
 
-    async def run_generation(
-        deadline_seconds: int,
-        process_priority: str,
-        cpu_threads: int,
-        stage_plan: tuple[VideoStagePlan, ...],
-    ):
-        return await adapter.generate_video(
-            executable=executable,
-            diffusion_model=resolved_model,
-            vae=vae,
-            text_encoder=encoder,
-            prompt=payload.prompt,
-            options=options,
-            timeout_seconds=deadline_seconds,
-            process_priority=process_priority,
-            cpu_threads=cpu_threads,
-            resource_profile=payload.resource_profile,
-            stage_plan=stage_plan,
-            progress_callback=report_progress,
-        )
-
-    task = asyncio.create_task(scheduler.execute(
+    execution_request = VideoExecutionRequest(
         request_id=payload.request_id,
-        profile=VideoResourceProfile(payload.resource_profile),
-        operation=run_generation,
-        stage_requirements=_VIDEO_STAGE_REQUIREMENTS,
-    ))
+        runtime_id=RUNTIME_ID,
+        host_target=WAN_HOST_TARGET,
+        model=model_resolution.model,
+        mode=WAN_MODE,
+        prompt=payload.prompt,
+        parameters={
+            "width": profile["native_width"],
+            "height": profile["native_height"],
+            "num_frames": profile["frame_count"],
+            "steps": profile["steps"],
+            "cfg_scale": profile["cfg_scale"],
+            "fps": profile["fps"],
+            "seed": profile["seed"],
+            "negative_prompt": profile["negative_prompt"],
+            "resource_profile": payload.resource_profile,
+        },
+        artifacts=model_resolution.execution_artifacts(),
+        timeout_seconds=6 * 60 * 60,
+        runtime_executable=executable,
+        progress_callback=report_progress,
+    )
+    task = asyncio.create_task(driver_registry.execute(execution_request))
     transcoding_task: asyncio.Task | None = None
     try:
         while not task.done():
@@ -904,7 +896,17 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
                 await _cancel_video_task(task)
                 raise _error(499, "VIDEO_GENERATION_CANCELLED", "Video generation was cancelled.")
             await asyncio.sleep(0.5)
-        result = await task
+        execution_result = await task
+        result = {
+            "bytes": execution_result.data,
+            "media_type": execution_result.media_type,
+            "duration_seconds": execution_result.frame_count / execution_result.fps,
+            "width": execution_result.width,
+            "height": execution_result.height,
+            "fps": execution_result.fps,
+            "frame_count": execution_result.frame_count,
+            "diagnostics": dict(execution_result.diagnostics or {}),
+        }
         report_progress(96, "output_transcoding")
         transcoding_task = asyncio.create_task(transcode_video_output(
             result["bytes"],
@@ -938,20 +940,24 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             "diagnostics": diagnostics,
         })
         report_progress(98, "registering_asset")
-    except VideoGenerationAdmissionError as exc:
-        progress_records[payload.request_id].update({"status": "failed", "stage": exc.code, "updated_at": time.monotonic()})
-        code = exc.code
-        status = 409 if code == "DUPLICATE_VIDEO_REQUEST" else (
-            429 if code in {"VIDEO_QUEUE_FULL", "VIDEO_QUEUE_TIMEOUT"} else 503
+    except RuntimeInferenceError as exc:
+        code = exc.reason_code
+        progress_records[payload.request_id].update({
+            "status": "failed", "stage": code, "updated_at": time.monotonic()
+        })
+        status = (
+            429 if code in {"VIDEO_QUEUE_FULL", "VIDEO_QUEUE_TIMEOUT"}
+            else 503 if exc.code == "RESOURCE_EXHAUSTED"
+            else 409 if code in {
+                "DUPLICATE_VIDEO_REQUEST", "VIDEO_THERMAL_PRESSURE",
+                "VIDEO_STAGE_PLAN_UNAVAILABLE", "VIDEO_RUNTIME_UNAVAILABLE",
+            }
+            else 500
         )
         raise _error(
-            status,
-            code,
-            "Local video generation is temporarily unavailable under the selected resource policy.",
+            status, code,
+            "The qualified Wan Driver could not complete this generation request.",
         ) from exc
-    except StableDiffusionCppVideoError as exc:
-        progress_records[payload.request_id].update({"status": "failed", "stage": getattr(exc, "code", "VIDEO_GENERATION_FAILED"), "updated_at": time.monotonic()})
-        raise _error(500, getattr(exc, "code", "VIDEO_GENERATION_FAILED"), "Local video generation failed.") from exc
     except VideoTranscodeError as exc:
         progress_records[payload.request_id].update({"status": "failed", "stage": exc.code, "updated_at": time.monotonic()})
         raise _error(500, exc.code, "The requested video format could not be produced and verified.") from exc
@@ -1039,7 +1045,7 @@ async def list_video_providers():
         providers = _store(storage).list()
     except VideoGenerationProviderError as exc:
         raise _error(503, str(exc).upper(), "Video Provider registry is invalid.") from exc
-    ready = all(find_components(storage.model_root).values())
+    ready = not _missing(storage)
     runtime_active = _engine_active(storage)
     return {"providers": [{**item, "components_ready": ready, "runtime_active": runtime_active} for item in providers]}
 

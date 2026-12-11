@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from typing import Any
 from uuid import uuid4
@@ -56,8 +57,16 @@ class _DownloadTask:
 class HuggingFaceDownloadTaskManager:
     """Bounded process-local task lifecycle; cancellation delegates to the downloader."""
 
-    def __init__(self, downloader: HuggingFaceModelArtifactDownloader | None = None) -> None:
+    def __init__(
+        self,
+        downloader: HuggingFaceModelArtifactDownloader | None = None,
+        *,
+        completion_callback: Callable[[dict[str, Any]], None] | None = None,
+    ) -> None:
+        if completion_callback is not None and not callable(completion_callback):
+            raise TypeError("download_completion_callback_invalid")
         self._downloader = downloader or HuggingFaceModelArtifactDownloader()
+        self._completion_callback = completion_callback
         self._tasks: dict[str, _DownloadTask] = {}
         self._lock = asyncio.Lock()
 
@@ -113,6 +122,25 @@ class HuggingFaceDownloadTaskManager:
                 progress_callback=report_progress,
                 **extra,
             )
+            if self._completion_callback is not None:
+                try:
+                    await asyncio.to_thread(
+                        self._completion_callback,
+                        {
+                            "repo_id": record.repo_id,
+                            "revision": record.revision,
+                            "filename": record.filename,
+                            "expected_sha256": record.expected_sha256,
+                            "model_store_root": record.model_store_root,
+                            "source_path": record.source_path,
+                            "result": record.result,
+                        },
+                    )
+                except Exception:
+                    record.status = "failed"
+                    record.error_code = "MODEL_COMPONENT_PROVENANCE_WRITE_FAILED"
+                    record.result = None
+                    return
             record.status = "completed"
         except asyncio.CancelledError:
             record.status = "cancelled"

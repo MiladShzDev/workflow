@@ -36,6 +36,7 @@ from agent.inference.video_generation_execution_composition import (
     VideoGenerationExecutionComposition,
 )
 from agent.inference.video_generation_execution_contract import VideoGenerationDriver
+from agent.inference.wan_video_driver import WanStableDiffusionCppVideoDriver
 from api.answer_images import router as answer_images_router
 from api.chat_assets import router as chat_assets_router
 from api.computer_use_approvals import approval_store, workspace_operation_store
@@ -217,6 +218,9 @@ app = FastAPI(
 app.state.video_generation_execution_composition = VideoGenerationExecutionComposition()
 app.state.video_generation_execution_registry = (
     app.state.video_generation_execution_composition.registry
+)
+app.state.video_generation_execution_composition.register_driver(
+    WanStableDiffusionCppVideoDriver()
 )
 app.state.video_generation_execution_lifecycle_started = False
 

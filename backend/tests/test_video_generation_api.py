@@ -1,7 +1,10 @@
 import asyncio
+import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
 from fastapi import FastAPI
@@ -9,6 +12,20 @@ from fastapi.testclient import TestClient
 
 from agent.inference.managed_storage import ManagedInferenceStorage
 from agent.inference.model_dependency_resolver import ModelDependencyResolutionError
+from agent.inference.video_generation_execution_contract import (
+    VideoGenerationExecutionRegistry,
+)
+from agent.inference.video_resource_planner import (
+    VideoComputeBackend,
+    VideoStagePlan,
+)
+from agent.inference.wan_video_driver import (
+    UMT5_FILENAME,
+    UMT5_REPOSITORY,
+    WAN_REPOSITORY,
+    WAN_VAE_FILENAME,
+    WanStableDiffusionCppVideoDriver,
+)
 from api import video_generation
 from api.local_client_auth import require_local_desktop_client
 
@@ -86,6 +103,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         app = FastAPI()
         app.include_router(video_generation.router)
         app.dependency_overrides[require_local_desktop_client] = lambda: None
+        self.app = app
         self.client = TestClient(app)
         self.url = "/api/v1/video-generation/providers"
 
@@ -133,7 +151,10 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             accepted = self.client.post(url + "/download", json={"consent": True})
             self.assertEqual(accepted.status_code, 202)
         arguments = start.await_args.kwargs
-        self.assertEqual(arguments["model_store_root"], str(self.models / "video-components"))
+        self.assertTrue(arguments["model_store_root"].startswith(
+            str(self.models / "video-components")
+        ))
+        self.assertTrue(arguments["model_store_root"].endswith("owner--repo--" + "a" * 40))
         self.assertEqual(arguments["expected_sha256"], "b" * 64)
 
     def test_missing_components_block_registration(self):
@@ -145,8 +166,21 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
     def test_add_disable_and_remove(self):
         folder = self.models / "video-components"
         folder.mkdir()
-        (folder / "wan2.2_vae.safetensors").write_bytes(b"x")
-        (folder / "umt5-xxl-encoder-Q8_0.gguf").write_bytes(b"x")
+        vae = folder / "wan2.2_vae.safetensors"
+        encoder = folder / "umt5-xxl-encoder-Q8_0.gguf"
+        vae.write_bytes(b"x")
+        encoder.write_bytes(b"x")
+        provenance = []
+        for role, path in (("vae", vae), ("text_encoder", encoder)):
+            provenance.append({
+                "role": role,
+                "relative_path": path.relative_to(self.models).as_posix(),
+                "size_bytes": path.stat().st_size,
+            })
+        (folder / ".myagent-component-provenance.json").write_text(
+            json.dumps({"schema_version": 1, "artifacts": provenance}),
+            encoding="utf-8",
+        )
 
         created = self.client.post(self.url, json={"model_id": MODEL_ID})
         self.assertEqual(created.status_code, 201)
@@ -165,7 +199,17 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         (package / "wan2.2_vae.safetensors").write_bytes(b"x")
         url = "/api/v1/video-generation/components"
         self.assertEqual(self.client.get(url).json()["missing"], ["vae", "text_encoder"])
-        (package / ".myagent-package-complete.json").write_text("{}", "utf-8")
+        payload = b"x"
+        (package / ".myagent-package-complete.json").write_text(
+            json.dumps({
+                "files": [{
+                    "filename": "wan2.2_vae.safetensors",
+                    "size_bytes": len(payload),
+                    "sha256": hashlib.sha256(payload).hexdigest(),
+                }]
+            }),
+            "utf-8",
+        )
         self.assertEqual(self.client.get(url).json()["missing"], ["text_encoder"])
 
     def test_dependency_plan_exposes_only_safe_resolution_reason_code(self):
@@ -301,23 +345,155 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertFalse(backends["metal_route_enabled"])
         self.assertEqual(backends["metal_reason_code"], "METAL_HOST_UNSUPPORTED")
 
+    def _install_wan_package(self):
+        revision = "a" * 40
+        package = self.models / "off-grid-ai--Wan2.2-TI2V-5B-GGUF"
+        package.mkdir()
+        primary_name = "Wan2.2-TI2V-5B-Q4_K_S.gguf"
+        primary = package / primary_name
+        vae = package / WAN_VAE_FILENAME
+        primary.write_bytes(b"wan primary model fixture")
+        vae.write_bytes(b"wan vae fixture")
+        records = []
+        source_files = []
+        for name, path in ((primary_name, primary), (WAN_VAE_FILENAME, vae)):
+            payload = path.read_bytes()
+            digest = hashlib.sha256(payload).hexdigest()
+            records.append({
+                "filename": name,
+                "path": str(path),
+                "size_bytes": len(payload),
+                "sha256": digest,
+                "git_sha1": None,
+            })
+            source_files.append({
+                "filename": name,
+                "size_bytes": len(payload),
+                "sha256": digest,
+                "git_sha1": None,
+            })
+        (package / ".myagent-package.json").write_text(json.dumps({
+            "repo_id": WAN_REPOSITORY,
+            "revision": revision,
+            "package_type": "gguf",
+            "model_metadata": {"pipeline_tag": "text-to-video"},
+            "files": source_files,
+        }), encoding="utf-8")
+        (package / ".myagent-package-complete.json").write_text(json.dumps({
+            "repo_id": WAN_REPOSITORY,
+            "revision": revision,
+            "package_type": "gguf",
+            "files": records,
+            "status": "downloaded_digest_verified_and_gguf_validated",
+            "package_complete": True,
+        }), encoding="utf-8")
+        component_folder = self.models / "video-components" / "umt5-pinned"
+        component_folder.mkdir(parents=True)
+        encoder = component_folder / UMT5_FILENAME
+        encoder_payload = b"umt5 text encoder fixture"
+        encoder.write_bytes(encoder_payload)
+        (self.models / "video-components" / ".myagent-component-provenance.json").write_text(
+            json.dumps({
+                "schema_version": 1,
+                "artifacts": [{
+                    "role": "text_encoder",
+                    "repo_id": UMT5_REPOSITORY,
+                    "revision": "b" * 40,
+                    "filename": UMT5_FILENAME,
+                    "source_path": UMT5_FILENAME,
+                    "relative_path": encoder.relative_to(self.models).as_posix(),
+                    "size_bytes": len(encoder_payload),
+                    "sha256": hashlib.sha256(encoder_payload).hexdigest(),
+                }],
+            }),
+            encoding="utf-8",
+        )
+        return {
+            "model_id": MODEL_ID,
+            "path": str(primary),
+            "source": {
+                "kind": "hugging_face",
+                "model_id": WAN_REPOSITORY,
+                "revision": revision,
+                "trust_tier": "user_supplied",
+                "artifact_id": primary_name,
+            },
+        }
+
+    def test_generation_fails_closed_without_runtime_qualification_resolver(self):
+        model = self._install_wan_package()
+        provider = video_generation._store(self.storage).add(MODEL_ID, "Wan 2.2 TI2V")
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(WanStableDiffusionCppVideoDriver())
+        self.app.state.video_generation_execution_registry = registry
+        with patch.object(
+            video_generation, "_inventory_models",
+            AsyncMock(return_value=[model]),
+        ):
+            response = self.client.post("/api/v1/video-generation/generate", json={
+                "provider_id": provider["provider_id"], "model_id": MODEL_ID,
+                "prompt": "A quiet mountain lake", "request_id": "request-no-runtime",
+                "conversation_id": "conversation-no-runtime", "resource_profile": "quiet",
+            })
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "VIDEO_RUNTIME_QUALIFICATION_UNAVAILABLE",
+        )
+
     def test_generation_returns_typed_effective_profile_and_asset_metadata(self):
-        model_file = self.models / "wan-model.gguf"
-        model_file.write_bytes(b"model")
-        component_folder = self.models / "video-components"
-        component_folder.mkdir()
-        (component_folder / "wan2.2_vae.safetensors").write_bytes(b"vae")
-        (component_folder / "umt5-xxl-encoder-Q8_0.gguf").write_bytes(b"encoder")
+        model = self._install_wan_package()
         provider = video_generation._store(self.storage).add(MODEL_ID, "Wan 2.2 TI2V")
         generated = {
-            "bytes": b"RIFF" + (20).to_bytes(4, "little") + b"AVI " + b"\x00" * 16,
+            "bytes": b"RIFF" + (20).to_bytes(4, "little") + b"AVI " + b"\\x00" * 16,
             "media_type": "video/x-msvideo", "duration_seconds": 33 / 16,
             "width": 480, "height": 864, "fps": 16, "frame_count": 33,
             "diagnostics": _generation_diagnostics(),
         }
         generation = AsyncMock(return_value=generated)
+
+        class _Scheduler:
+            async def execute(self, *, request_id, profile, operation, stage_requirements):
+                stage_plan = tuple(
+                    VideoStagePlan(
+                        item.stage,
+                        VideoComputeBackend.CPU,
+                        1,
+                        None,
+                        "CPU_SELECTED_WITH_SCHEDULER_MEMORY_GUARD",
+                    )
+                    for item in stage_requirements
+                )
+                return await operation(3 * 60 * 60, "low", 1, stage_plan)
+
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(WanStableDiffusionCppVideoDriver(
+            adapter=SimpleNamespace(generate_video=generation),
+            scheduler=_Scheduler(),
+        ))
+        self.app.state.video_generation_execution_registry = registry
+        runtime_identity = SimpleNamespace(
+            runtime_id=video_generation.RUNTIME_ID,
+            version="2.4.1",
+            target=video_generation.WAN_PLATFORM_TARGET,
+            candidate_fingerprint="d" * 64,
+            package_sha256="b" * 64,
+            manifest_sequence=17,
+            manifest_sha256="c" * 64,
+        )
+
+        class _RuntimeResolver:
+            def resolve(self, **kwargs):
+                return SimpleNamespace(
+                    ready=True, runtime=runtime_identity, reason_code=None
+                )
+
+        self.app.state.video_runtime_compatibility_resolver = _RuntimeResolver()
+        executable = self.state / "sd-cli"
+        executable.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+        executable.chmod(0o755)
         converted = {
-            "bytes": b"\x00\x00\x00\x18ftypisom" + b"\x00" * 16,
+            "bytes": b"\\x00\\x00\\x00\\x18ftypisom" + b"\\x00" * 16,
             "media_type": "video/mp4",
             "extension": ".mp4",
             "inspection": {
@@ -339,12 +515,9 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         transcoding = AsyncMock(return_value=converted)
         with patch.dict("os.environ", {"MYAGENT_VIDEO_RESERVED_CPU_CORES": "1"}), patch.object(
             video_generation, "_inventory_models",
-            AsyncMock(return_value=[{"model_id": MODEL_ID, "path": str(model_file)}]),
+            AsyncMock(return_value=[model]),
         ), patch.object(
-            video_generation, "_safe_runtime_executable", return_value=self.state / "sd-cli",
-        ), patch.object(
-            video_generation.StableDiffusionCppVideoAdapter, "generate_video",
-            new=generation,
+            video_generation, "_safe_runtime_executable", return_value=executable,
         ), patch.object(
             video_generation, "transcode_video_output", new=transcoding,
         ), patch.object(
@@ -402,12 +575,10 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             ],
         )
         self.assertTrue(all(item.backend.value == "cpu" for item in stage_plan))
-        self.assertTrue(
-            all(
-                item.reason_code == "CPU_SELECTED_WITH_SCHEDULER_MEMORY_GUARD"
-                for item in stage_plan
-            )
-        )
+        self.assertTrue(all(
+            item.reason_code == "CPU_SELECTED_WITH_SCHEDULER_MEMORY_GUARD"
+            for item in stage_plan
+        ))
         self.assertEqual(generation.await_args.kwargs["timeout_seconds"], 3 * 60 * 60)
 
     def test_generation_payload_enforces_numeric_schema_bounds(self):

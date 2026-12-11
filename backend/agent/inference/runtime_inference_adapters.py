@@ -72,9 +72,21 @@ class RuntimeInferenceError(RuntimeError):
     """A stable native-inference failure with an optional retry hint."""
 
     def __init__(
-        self, code: RuntimeInferenceFailureCode, *, retryable: bool = False
+        self,
+        code: RuntimeInferenceFailureCode,
+        *,
+        retryable: bool = False,
+        reason_code: str | None = None,
     ) -> None:
+        if reason_code is not None and (
+            not isinstance(reason_code, str)
+            or not reason_code
+            or reason_code != reason_code.strip()
+            or len(reason_code) > 128
+        ):
+            raise ValueError("runtime_inference_reason_code_invalid")
         self.code = code.value
+        self.reason_code = reason_code or self.code
         self.retryable = retryable
         super().__init__(self.code)
 

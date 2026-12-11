@@ -5,9 +5,10 @@ import asyncio
 import hashlib
 import json
 import math
+import os
 import re
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from types import MappingProxyType
@@ -107,6 +108,8 @@ class VideoExecutionRequest:
     parameters: Mapping[str, Any]
     artifacts: tuple[VideoModelArtifact, ...]
     timeout_seconds: int
+    runtime_executable: Path | None = None
+    progress_callback: Callable[[int, str], None] | None = None
 
     def __post_init__(self) -> None:
         _token(self.request_id, "request_id")
@@ -135,6 +138,20 @@ class VideoExecutionRequest:
                 and any(item.package_root is None for item in self.artifacts)
             )
             or not isinstance(self.parameters, Mapping)
+            or (
+                self.runtime_executable is not None
+                and (
+                    not isinstance(self.runtime_executable, Path)
+                    or not self.runtime_executable.is_absolute()
+                    or self.runtime_executable.is_symlink()
+                    or not self.runtime_executable.is_file()
+                    or not os.access(self.runtime_executable, os.X_OK)
+                )
+            )
+            or (
+                self.progress_callback is not None
+                and not callable(self.progress_callback)
+            )
         ):
             raise ValueError("video_execution_request_invalid")
         parameters = dict(self.parameters)
@@ -179,6 +196,7 @@ class VideoExecutionResult:
     driver_id: str | None = None
     host_target: RuntimeInferenceHostTarget | None = None
     artifact_fingerprint: str | None = None
+    diagnostics: Mapping[str, Any] | None = None
 
     def __post_init__(self) -> None:
         _token(self.runtime_id, "result_runtime_id")
@@ -204,8 +222,28 @@ class VideoExecutionResult:
             or type(self.frame_count) is not int or not 1 <= self.frame_count <= 1_000_000
             or type(self.fps) not in (int, float)
             or not math.isfinite(float(self.fps)) or not 0 < self.fps <= 240
+            or (
+                self.diagnostics is not None
+                and not isinstance(self.diagnostics, Mapping)
+            )
         ):
             raise ValueError("video_execution_result_invalid")
+        if self.diagnostics is not None:
+            try:
+                encoded_diagnostics = json.dumps(
+                    dict(self.diagnostics),
+                    ensure_ascii=False,
+                    allow_nan=False,
+                    separators=(",", ":"),
+                    sort_keys=True,
+                ).encode("utf-8")
+            except (TypeError, ValueError, UnicodeError) as exc:
+                raise ValueError("video_execution_result_diagnostics_invalid") from exc
+            if len(encoded_diagnostics) > 64 * 1024:
+                raise ValueError("video_execution_result_diagnostics_too_large")
+            object.__setattr__(
+                self, "diagnostics", MappingProxyType(dict(self.diagnostics))
+            )
 
     @property
     def sha256(self) -> str:
