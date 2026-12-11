@@ -1,7 +1,13 @@
 # VG-02.A — Model-Agnostic Execution Contract
 
-**Status:** Batch B / UVG-03, Batch C / UVG-04 + UVG-05, and Batch D / UVG-06 Wan Driver/API migration focused Backend source validation are accepted locally. Batch D passed 115 focused unittests, scoped Ruff, compileall and Git integrity checks; exact evidence is recorded in `docs/history/VALIDATION_LOG.md`. The Wan Driver is registered in the sole application composition, but no production Runtime/Driver qualification, actual device/accelerator qualification or real model inference is established.
+**Status:** Batch B / UVG-03, Batch C / UVG-04 + UVG-05, and Batch D / UVG-06 Wan Driver/API migration focused Backend source validation are accepted locally. Batch D passed 115 focused unittests, scoped Ruff, compileall and Git integrity checks; exact evidence is recorded in `docs/history/VALIDATION_LOG.md`. The Wan Driver is registered in the sole application composition and its focused source validation is accepted. A partial CogVideoX Diffusers Driver is also registered, but its local validation, API/Chat asset/progress integration, exact model/Runtime qualification and real inference remain pending. No production Runtime/Driver qualification, actual device/accelerator qualification or real model inference is established.
 **Scope:** Backend execution boundary and the current Wan Driver migration. Source registration is not production qualification; no new Runtime, accelerator or Chat family matrix is claimed.
+
+## CogVideoX Driver source boundary (Batch E / UVG-07 — PARTIAL)
+
+`CogVideoXDiffusersVideoDriver` is an application-owned Driver registered in the same execution composition as Wan. Its descriptor is intentionally narrow: CogVideoX T2V architecture, prompt-only `text_to_video`, Safetensors package, one verified `primary_model` package artifact, and Linux x86_64 generic CUDA. It resolves the executable from the exact active signed Diffusers Runtime identity and delegates to the existing offline-only Diffusers adapter. The execution registry retains dispatch deadline, cancellation and result-provenance enforcement.
+
+This does not yet migrate the Wan-specific `/generate` API contract. CogVideoX request payload mapping, request-owned transient Chat asset creation, progress projection and Chat response wiring remain pending. No exact CogVideoX model revision/package closure or active signed Diffusers Runtime has been accepted; the Driver registration alone does not advertise readiness. Focused local validation and real CUDA/decoded-frame acceptance are pending.
 
 ## Purpose
 
