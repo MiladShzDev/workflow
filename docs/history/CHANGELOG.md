@@ -1,3 +1,11 @@
+## 2026-12-11 — ADR-144 Batch D / UVG-06 focused local validation accepted
+
+- Developer-local focused Backend unittest selection passed **115/115 tests** (2.618s; `OK`) across the Wan Driver, video-generation API, Hugging Face download task manager/API, execution contract/composition, model package, model resolution and Runtime resolution suites.
+- The scoped 17-file Ruff run had one remaining `I001` in `agent/inference/hugging_face_download_tasks.py`; Ruff's exact diff identified an extra blank line. After the whitespace-only correction, the developer reran the file check and Ruff reported **All checks passed!** The other 16 scoped files had no findings.
+- Developer-local `python -m compileall -q .`, `git diff --check` and `git show --check --oneline HEAD` completed without diagnostics (the last two checks were reported on the preceding source revision; the final commit is whitespace-only).
+- Validation source revision: `be6bffea8352a93cf55c7de9b16ccd47875a2bf3`; final Ruff-only follow-up: `66ddf0521f36e99121b8e9cc8ff1f986546c4ce0`.
+- Batch D / UVG-06 focused Backend source-validation gate is accepted. Production Runtime/Driver qualification, actual device/accelerator qualification, real model inference and full Provider/API/Chat family generalization (UVG-09) remain open. Full command evidence: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-11 — ADR-144 Batch D local regression corrections (RERUN PENDING)
 
 - Fixed the undefined UMT5 GGUF filename matcher used by Wan component provenance, discovery and exact dependency resolution.
