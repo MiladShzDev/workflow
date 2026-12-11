@@ -1,3 +1,9 @@
+## 2026-12-11 — ADR-144 Batch E CogVideoX artifact-format guard (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The CogVideoX Driver now checks that its sole manifest-bound `primary_model` artifact has the `.safetensors` extension before it advertises support or invokes the offline Diffusers adapter. Added a regression proving a correctly hashed but non-Safetensors primary artifact is rejected before adapter dispatch. This tightens the existing declared artifact-format boundary; it does not establish that the package's complete pipeline dependency tree is manifest-complete.
+
+The existing API remains Wan-profile-specific. No CogVideoX API/Chat route is enabled because the repository still lacks a trusted exact CogVideoX model identity/package manifest and an active signed Diffusers Runtime closure/probe for Linux x86_64 CUDA. Local unittest, Ruff, compileall and diff-check for this source update are pending. No production support claim is made.
+
 ## 2026-12-11 — Batch E first local validation feedback and test corrections
 
 Developer-reported first focused run executed 42 tests: **40 passed, 1 failed, 1 errored**. The two failures were isolated to the newly added CogVideoX tests:
