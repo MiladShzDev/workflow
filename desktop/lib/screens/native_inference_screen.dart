@@ -172,63 +172,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
-  String? _runtimeIdForDownloadedModel(Map<String, dynamic> model) {
-    final declaredRuntimeId = model['runtime_id'];
-    if (declaredRuntimeId is String && declaredRuntimeId.trim().isNotEmpty) {
-      return declaredRuntimeId.trim();
-    }
-    // The Backend inspects the model files; its answer, including "unknown",
-    // wins over the metadata-only fallback below.
-    if (model.containsKey('required_engine_id')) {
-      final required = model['required_engine_id'];
-      return required is String && required.isNotEmpty ? required : null;
-    }
-    final modelMetadata = model['model_metadata'];
-    final artifactMetadata = model['metadata'];
-    final rawFormat =
-        model['format'] ??
-        (modelMetadata is Map ? modelMetadata['format'] : null) ??
-        (artifactMetadata is Map ? artifactMetadata['format'] : null);
-    if (rawFormat is! String || rawFormat.trim().isEmpty) return null;
-    final rawTask =
-        model['task'] ??
-        model['pipeline_tag'] ??
-        model['task_label'] ??
-        (modelMetadata is Map
-            ? modelMetadata['task'] ??
-                  modelMetadata['pipeline_tag'] ??
-                  modelMetadata['task_label']
-            : null) ??
-        (artifactMetadata is Map
-            ? artifactMetadata['task'] ??
-                  artifactMetadata['pipeline_tag'] ??
-                  artifactMetadata['task_label']
-            : null);
-    final rawArchitecture =
-        model['architecture'] ??
-        (artifactMetadata is Map ? artifactMetadata['architecture'] : null) ??
-        (modelMetadata is Map
-            ? modelMetadata['architectures'] ??
-                  modelMetadata['architecture'] ??
-                  modelMetadata['model_type']
-            : null);
-    final source = model['source'];
-    final modelNames = <Object?>[
-      model['model_id'],
-      model['display_name'],
-      model['primary_artifact'],
-      source is Map ? source['model_id'] : null,
-      artifactMetadata is Map ? artifactMetadata['model_name'] : null,
-    ].whereType<String>();
-    return RuntimeEngineCatalog.runtimeIdForModel(
-      _runtimeEngineCatalog,
-      format: rawFormat,
-      task: rawTask is String ? rawTask : null,
-      architecture: rawArchitecture,
-      modelNames: modelNames,
-      tags: modelMetadata is Map ? modelMetadata['tags'] : null,
-    );
-  }
+  String? _runtimeIdForDownloadedModel(Map<String, dynamic> model) =>
+      RuntimeEngineCatalog.runtimeIdForDownloadedModel(
+        _runtimeEngineCatalog,
+        model,
+      );
 
   void _focusRuntimeEngine(String runtimeId) {
     setState(() {
