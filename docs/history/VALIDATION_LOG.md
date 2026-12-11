@@ -6440,3 +6440,14 @@ Developer-reported macOS rerun after pulling `839d3c89d56eb5043a33db7d3d5a394f58
 - Command: not run — this GitHub-connected editing session has no local repository checkout or Flutter toolchain available. Required developer-local validation: `cd desktop && flutter test test/bundled_inference_engines_section_test.dart`; then `flutter analyze` (or focused analyzer on changed Desktop files) and `git diff --check`.
 - Result: source edits committed; runtime/widget validation pending. **No PASS claimed.**
 - Commits: `96ec68f4a1e46725952f7af2dc5b440eb349e090`, `cf9683bd83f4724d980731826ba19e1b586281a5`, `ecd8a120d4d6ed6f84e733073a69d462c951cba1`, `0996b20b14b42e226da941dc22ab0a82f565ef79`, `57edc211fcdedda3ae23fad4effc9aa3ea03e4a5`.
+
+
+## 2026-12-11 — Downloaded-model engine resolution fallback (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Root cause in Desktop: _runtimeIdForDownloadedModel returned immediately when the backend supplied required_engine_id: null, ignoring useful nested inspection and source metadata.
+- Resolution is centralized in RuntimeEngineCatalog.runtimeIdForDownloadedModel; it reads top-level and nested format/task/architecture metadata and honors explicit runtime IDs first.
+- GGUF remains fail-closed when the backend says unresolved and there is no explicit task or recognized family/architecture evidence. Unique format mappings can still resolve deterministically.
+- Added test cases in desktop/test/services/runtime_engine_catalog_test.dart for nested inspection metadata, Wan GGUF, bare unresolved GGUF and Whisper's unique format mapping.
+- Source commits: aac63fb0877753345c3e2808458ddd568d4ac7bd, 24d055b5ac440bcc2197ab9f104064555223e251, 1055ba43f3fb5e4b638c0ba19509ce18e6117071, 599fd4bf2fc519d1e717f8c12d64c9ecd2660717, f3513ef33851de6b29036b5bef63ef056f44d145.
+- Local validation: not run. flutter and dart executables and a local repository checkout are unavailable in this session. Required developer-local commands: cd desktop && dart format --output=none --set-exit-if-changed lib/services/runtime_engine_catalog.dart lib/screens/native_inference_screen.dart test/services/runtime_engine_catalog_test.dart; flutter test test/services/runtime_engine_catalog_test.dart; flutter test test/bundled_inference_engines_section_test.dart; flutter analyze; repository-root git diff --check.
+- Result: source and regression tests committed; validation pending. No PASS claimed.
