@@ -303,6 +303,13 @@ class VideoGenerationExecutionRegistry:
             raise ValueError("video_execution_driver_registration_invalid")
         self._drivers[descriptor.driver_id] = (descriptor, driver)
 
+    def descriptor(self, driver_id: str) -> VideoGenerationDriverDescriptor | None:
+        """Return the immutable registration-time descriptor for one trusted Driver."""
+        if not isinstance(driver_id, str):
+            return None
+        binding = self._drivers.get(driver_id)
+        return binding[0] if binding is not None else None
+
     def _resolve_binding(
         self, request: VideoExecutionRequest,
     ) -> tuple[VideoGenerationDriverDescriptor, VideoGenerationDriver]:
