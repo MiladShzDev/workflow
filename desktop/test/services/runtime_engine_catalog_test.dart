@@ -104,6 +104,15 @@ void main() {
     );
     expect(
       RuntimeEngineCatalog.runtimeIdForDownloadedModel(engines, {
+        'format': 'gguf',
+        'required_engine_id': null,
+        'model_id': 'bartowski/Meta-Llama-3.1-8B-Instruct-GGUF',
+      }),
+      'llama.cpp-cli',
+      reason: 'A recognized model family in the source identity is sufficient evidence.',
+    );
+    expect(
+      RuntimeEngineCatalog.runtimeIdForDownloadedModel(engines, {
         'format': 'whisper',
         'required_engine_id': null,
       }),
