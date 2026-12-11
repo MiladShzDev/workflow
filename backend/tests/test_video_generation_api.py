@@ -115,7 +115,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         fixtures = (
             (
                 "video/mp4",
-                b"\x00\x00\x00\\x18ftypisom" + b"\x00" * 8,
+                b"\x00\x00\x00\x18ftypisom" + b"\x00" * 8,
                 ".mp4",
             ),
             (
