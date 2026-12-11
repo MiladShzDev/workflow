@@ -70,6 +70,9 @@ _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 _WAN_FILE = re.compile(
     r"Wan2\.2-TI2V-5B-[A-Za-z0-9._-]+\.gguf\Z", re.IGNORECASE
 )
+_UMT5_FILE = re.compile(
+    r"umt5-xxl-encoder-[A-Za-z0-9._-]+\.gguf\Z", re.IGNORECASE
+)
 _STAGE_REQUIREMENTS = (
     VideoStageRequirement(VideoPipelineStage.MODEL_LOAD, (VideoComputeBackend.CPU,), None, 512),
     VideoStageRequirement(VideoPipelineStage.TEXT_ENCODING, (VideoComputeBackend.CPU,), None, 512),
