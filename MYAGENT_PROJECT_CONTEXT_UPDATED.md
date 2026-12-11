@@ -6568,7 +6568,7 @@ Install engine retries unresolved Hugging Face-sourced models via POST /models/e
 
 ### 2026-12-11 — Universal video model-family Driver architecture registered
 
-ADR-144 and the normative contract `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md` define family-neutral video model resolution and separately qualified application-owned Drivers. The complete implementation plan is UVG-01 through UVG-13: `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`. Architecture decision: `docs/architecture/ADR-144-universal-video-model-family-drivers.md`. Batch A now includes the canonical package/capability source contract and focused tests; no production route or new family support is enabled, and developer-local validation remains pending. Existing Wan-specific Provider gating and incomplete production integration remain open implementation gaps.
+ADR-144 and the normative contract `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md` define family-neutral video model resolution and separately qualified application-owned Drivers. The complete implementation plan is UVG-01 through UVG-13: `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`. Architecture decision: `docs/architecture/ADR-144-universal-video-model-family-drivers.md`. Batch A includes the canonical package/capability source contract and focused tests; its source-contract validation is accepted. No production route or new family support is enabled. Existing Wan-specific Provider gating and incomplete production integration remain open implementation gaps.
 
 ## 2026-12-11 — UVG-03 focused Driver registry validation PASS (COMPOSITION OPEN)
 
