@@ -6897,3 +6897,13 @@ The pull also revealed an accidental truncation of `docs/history/CHANGELOG.md` f
 - Restored the Downloaded Models Install engine action to exact Bundled engine focus, targeted scroll and orange neon card highlight. Unknown mappings fail without guessing.
 - Standalone Bundled engine review/install flows are preserved.
 - Source commits: `96ec68f4a1e46725952f7af2dc5b440eb349e090`, `cf9683bd83f4724d980731826ba19e1b586281a5`, `ecd8a120d4d6ed6f84e733073a69d462c951cba1`, `0996b20b14b42e226da941dc22ab0a82f565ef79`, `57edc211fcdedda3ae23fad4effc9aa3ea03e4a5`.
+
+
+## 2026-12-11 — Downloaded-model engine resolution correction
+
+- Centralized downloaded model → bundled engine resolution in RuntimeEngineCatalog.runtimeIdForDownloadedModel.
+- A null required_engine_id no longer blocks inspection/source metadata fallback; nested inspection.format/task/architecture is now considered.
+- Unique format mappings remain deterministic; unresolved GGUF only falls back when explicit task or recognized model-family evidence exists. Bare GGUF is not guessed as llama.cpp.
+- Added regression tests for nested GGUF metadata, Wan architecture, bare-GGUF fail-closed behavior and unique Whisper mapping.
+- Existing engine-card focus/scroll/highlight behavior is preserved.
+- Source commits: aac63fb0877753345c3e2808458ddd568d4ac7bd, 24d055b5ac440bcc2197ab9f104064555223e251, 1055ba43f3fb5e4b638c0ba19509ce18e6117071, 599fd4bf2fc519d1e717f8c12d64c9ecd2660717, f3513ef33851de6b29036b5bef63ef056f44d145.
