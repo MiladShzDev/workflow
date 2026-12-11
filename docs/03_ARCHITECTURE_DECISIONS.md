@@ -7222,3 +7222,18 @@ ADR-073 remains the text-only default. ADR-080 Decision 7 is the narrow exceptio
 The review also found that `ComputerUseOperation.from_proposal` accepted multiple application targets when an explicit action plan was supplied, although the action plan bound to the first target and ADR-080 requires one application per Operation. CU-J.0 now enforces exactly one application target and adds a regression test. Source commit: `a5eb5d13e19136d0f246aa59bbda968c2503fbc3`; test commit: `cb26ee1959e55639e8b875708ee4db5e83e949f2`. Local validation remains pending.
 
 Detailed component/test inventory and compatibility rules: `docs/computer-use/CU-J_SOURCE_RECONCILIATION.md`. This amendment does not activate any new Tool or Action.
+
+
+---
+
+## ADR-144 — Universal Video Model-Family Driver Architecture (2026-12-11)
+
+**Decision:** MYAGENT video registration, capability resolution, API and Chat routing MUST be family-neutral. Each supported family/engine uses a separately qualified application-owned Driver registered through the existing `VideoGenerationExecutionRegistry`. Core routing MUST NOT gate downloaded models with family-name regexes. Exact model revision, artifact/component manifest, task/mode, Driver, Runtime version/fingerprint and host target are resolved before one-shot dispatch. Missing support is represented as a stable actionable blocked state, never as a misleading Wan-only error.
+
+**Lifecycle boundary:** Reuse existing UMRMP/Runtime trust, consent, installation, activation, rollback and recovery. No parallel Runtime registry, installer, trust root, consent flow or remote fallback.
+
+**Context:** ADR-124 and VG-02.A establish the model-agnostic target and typed dispatch primitive, but the production Provider path still contains Wan-specific model/component detection. Wan, CogVideoX and ComfyUI have different current implementation and host boundaries; ComfyUI video is not established by its T2I adapter.
+
+**Consequences:** Wan and CogVideoX production paths must migrate to the shared dispatch contract; ComfyUI video requires a restricted, separately qualified Driver; additional families are admitted only after exact artifact, dependency, Runtime, host and real-model evidence. Existing scheduler, cancellation, progress, output inspection and Chat asset ownership remain mandatory.
+
+**Status:** Accepted target architecture; implementation pending. No runtime capability is enabled by this ADR. Contract: `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`. Tasks: `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`. Full decision: `docs/architecture/ADR-144-universal-video-model-family-drivers.md`.
