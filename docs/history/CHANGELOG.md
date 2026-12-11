@@ -1,7 +1,7 @@
 ## 2026-12-11 — UVG Batch C / ADR-144 Runtime, host and compute resolution (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added `VideoRuntimeCompatibilityResolver` and immutable `VideoRuntimeIdentity` / `VideoRuntimeResolution` projections for UVG-05.
-- Reuses the existing `ManagedRuntimeRegistry`, trusted `InstalledRuntimeClosureResolver`, signed-catalog candidate lookup and exact-record-bound `RuntimeProbeCallbacks`; no parallel Runtime lifecycle or trust authority is introduced.
+- Reuses the existing `ManagedRuntimeRegistry`, trusted `InstalledRuntimeClosureResolver`, signed-catalog candidate lookup, exact-record-bound `RuntimeProbeCallbacks` and sole application-owned `VideoGenerationExecutionRegistry`; no parallel Runtime lifecycle or trust authority is introduced.
 - Resolves exact active Runtime ID/version and exact `candidate_fingerprint` (signed package-closure fingerprint), package digest, manifest sequence/digest and OS/CPU/backend/ABI target. Re-probes every installed dependency-closure entry and checks signed package requirements plus application-owned Driver `required_runtime_capabilities` from the exact registration-time descriptor in the sole `VideoGenerationExecutionRegistry`; unregistered Drivers block before Runtime probing.
 - Extended `VideoGenerationDriverDescriptor` with explicit Runtime capability requirements. Readiness separates host target, Driver declaration and probed Runtime build capabilities; actual device selection remains `unverified`.
 - Composed the resolver into the existing release-owned activation composition using the same registry, closure resolver and probe instance. Added focused resolution and composition regressions.
