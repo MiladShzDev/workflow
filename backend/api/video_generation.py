@@ -1082,9 +1082,24 @@ def get_video_asset(
         )
     except ChatVideoAssetError as exc:
         raise _error(404, "VIDEO_ASSET_NOT_FOUND", "The requested Chat video asset was not found.") from exc
+    extension_by_media_type = {
+        "video/x-msvideo": ".avi",
+        "video/mp4": ".mp4",
+    }
+    extension = extension_by_media_type.get(media_type)
+    if extension is None:
+        raise _error(
+            500, "VIDEO_ASSET_MEDIA_TYPE_INVALID",
+            "The retained Chat video asset has an unsupported media type.",
+        )
     return Response(
         content=data, media_type=media_type,
-        headers={"Cache-Control": "no-store", "Content-Disposition": 'inline; filename="myagent-generated-video.avi"'},
+        headers={
+            "Cache-Control": "no-store",
+            "Content-Disposition": (
+                f'inline; filename="myagent-generated-video{extension}"'
+            ),
+        },
     )
 
 
