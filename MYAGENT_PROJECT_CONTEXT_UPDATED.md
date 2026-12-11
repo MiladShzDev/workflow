@@ -1,3 +1,11 @@
+## 2026-12-11 — ADR-144 Batch E / UVG-07 CogVideoX Driver source slice (PARTIAL; LOCAL VALIDATION PENDING)
+
+Added and registered an application-owned `CogVideoXDiffusersVideoDriver` in the sole Backend video execution composition. The descriptor is deliberately limited to CogVideoX T2V, prompt-only `text_to_video`, Safetensors package format and Linux x86_64 generic CUDA. Its executable resolver rechecks the exact active signed Diffusers Runtime identity from the existing Managed Runtime registry, and execution reuses the existing offline-only Diffusers adapter and common typed result provenance.
+
+This is not Batch E acceptance. The Wan-specific generation API is not yet migrated for CogVideoX; request-owned Chat video asset creation, progress and Chat response integration remain open. Exact CogVideoX model revision/package-role evidence, signed Diffusers Runtime closure/probe, focused local tests/Ruff/compileall/diff-check and real CUDA/decoded-frame acceptance are pending. No CogVideoX production support is advertised. Detailed scope and validation commands: `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-11 — ADR-144 Batch D / UVG-06 focused Backend validation PASS
 
 Developer-local validation accepted the focused Wan Driver/API migration source slice on source revision `be6bffea8352a93cf55c7de9b16ccd47875a2bf3`: **115/115 focused unittests passed** (2.618s), scoped Ruff is clean after the final exact Ruff import-spacing correction, `python -m compileall -q .`, `git diff --check` and `git show --check` completed without diagnostics. The final Ruff-only commit is `66ddf0521f36e99121b8e9cc8ff1f986546c4ce0`. Batch D / UVG-06 focused Backend source validation is closed. This does not qualify a production Runtime/Driver, actual device/accelerator, real inference or UVG-09 full Provider/API/Chat generalization. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
