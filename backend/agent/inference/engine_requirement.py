@@ -478,6 +478,13 @@ def resolve_required_engine(
     if declared not in _DECLARED_FORMATS:
         declared = _normalize(inspection.get("format"))
     model_format = _detect_format(files, declared, library, tags)
+    if model_format is None and files and isinstance(remote_names, list):
+        # Local files carry no known marker (renamed or partial package): the
+        # repository listing may still name the format. Local files stay first.
+        listed = [Path(name) for name in remote_names[:_MAX_FILES] if isinstance(name, str)]
+        model_format = _detect_format(listed, declared, library, tags)
+        if model_format is not None:
+            files = [*files, *listed]
     evidence: dict[str, Any] = {
         "format": model_format,
         "declared_format": declared or None,

@@ -235,13 +235,12 @@ class RuntimeEngineCatalog {
     );
   }
 
-  /// Whether the Backend can retry engine selection with online metadata: only
-  /// models that came from a pinned Hugging Face source have one to read.
+  /// Whether the Backend can retry engine selection with online metadata. The
+  /// Backend reads the pinned source itself and, when a model has none, looks
+  /// for a repository with exactly the model's name, so any model with an id
+  /// may be retried.
   static bool canResolveOnline(Map<String, dynamic> model) {
-    final source = model['source'];
-    return source is Map &&
-        source['kind'] == 'hugging_face' &&
-        model['model_id'] is String &&
+    return model['model_id'] is String &&
         (model['model_id'] as String).trim().isNotEmpty;
   }
 

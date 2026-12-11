@@ -238,6 +238,52 @@ class HuggingFaceMetadataReviewService:
             "generation_enabled": False,
         }
 
+    async def find_engine_evidence_repo(
+        self, name: str, *, hf_token: str | None = None,
+    ) -> str | None:
+        """Return the repository whose name exactly matches ``name``, if any.
+
+        Used only when a model has no usable pinned source. Hub search is
+        advisory: a candidate is accepted solely when its repository name equals
+        the model name (case-insensitive), so a fuzzy hit is never trusted.
+        """
+        wanted = re.sub(r"[^a-z0-9]+", "", name.lower())
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._+-]{2,127}", name.strip()) or not wanted:
+            return None
+        headers = {"Accept": "application/json"}
+        if hf_token is not None:
+            if not isinstance(hf_token, str) or not re.fullmatch(r"hf_[A-Za-z0-9._~+/-]{10,4096}={0,2}", hf_token):
+                raise HuggingFaceReviewError("invalid_hugging_face_token")
+            headers["Authorization"] = f"Bearer {hf_token}"
+        try:
+            async with httpx.AsyncClient(
+                timeout=self.timeout_seconds, trust_env=False, follow_redirects=False
+            ) as client:
+                response = await client.get(
+                    _HF_API_ROOT,
+                    params={"search": name.strip(), "limit": "10", "sort": "downloads"},
+                    headers=headers,
+                )
+                response.raise_for_status()
+                if len(response.content) > _MAX_METADATA_BYTES:
+                    raise HuggingFaceReviewError("Hugging Face metadata response exceeded size limit")
+                results = json.loads(response.content.decode("utf-8"))
+        except HuggingFaceReviewError:
+            raise
+        except (httpx.HTTPError, UnicodeDecodeError, ValueError) as exc:
+            raise HuggingFaceReviewError("Hugging Face metadata is unavailable") from exc
+        for item in results[:10] if isinstance(results, list) else []:
+            repo = item.get("id") if isinstance(item, dict) else None
+            if not isinstance(repo, str) or "/" not in repo:
+                continue
+            if re.sub(r"[^a-z0-9]+", "", repo.rsplit("/", 1)[1].lower()) != wanted:
+                continue
+            try:
+                return validate_hugging_face_repo_id(repo)
+            except ModelSourceValidationError:
+                continue
+        return None
+
     async def fetch_engine_evidence(
         self, repo_id: str, revision: str | None, *, hf_token: str | None = None,
     ) -> dict[str, object]:

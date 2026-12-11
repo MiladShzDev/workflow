@@ -349,7 +349,7 @@ void main() {
         ...model,
         'source': {'kind': 'local_file'},
       }),
-      isFalse,
+      isTrue,
     );
     expect(RuntimeEngineCatalog.canResolveOnline({'format': 'gguf'}), isFalse);
 

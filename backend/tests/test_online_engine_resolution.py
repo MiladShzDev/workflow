@@ -110,6 +110,32 @@ class OnlineEngineResolutionTests(unittest.TestCase):
         self.assertEqual(payload["online_lookup"], {"status": "skipped", "code": "NO_ONLINE_SOURCE"})
         self.assertEqual(source.calls, [])
 
+    def test_unmarked_local_files_use_the_repository_listing_for_format(self):
+        (self.root / "readme.txt").write_text("x")
+        entry = {"model_id": "org/m@" + "b" * 40, "path": str(self.root / "pkg"),
+                 "source": {"kind": "hugging_face", "model_id": "org/m", "revision": "b" * 40}}
+        (self.root / "pkg").mkdir()
+        (self.root / "pkg" / "notes.txt").write_text("x")
+        source = FakeSource({"org/m": {
+            "pipeline_tag": "text_generation", "file_names": ["m-Q4.gguf"],
+        }})
+        payload = self._run(source, entry)
+        self.assertEqual(payload["engine_id"], "llama.cpp-cli")
+
+    def test_model_without_hugging_face_source_is_found_by_exact_name(self):
+        class Finder(FakeSource):
+            async def find_engine_evidence_repo(self, name, *, hf_token=None):
+                self.found = name
+                return "org/model" if name == "model" else None
+
+        source = Finder({"org/model": {"pipeline_tag": "text_generation"}})
+        entry = {k: v for k, v in self.entry.items() if k != "source"}
+        entry["display_name"] = "model.gguf"
+        payload = self._run(source, entry)
+        self.assertEqual(payload["engine_id"], "llama.cpp-cli")
+        self.assertEqual(payload["evidence"]["online_source"], "online_repository_head")
+        self.assertEqual(source.calls, [("org/model", None)])
+
     def test_successful_lookups_are_cached(self):
         source = FakeSource({"org/model": {"pipeline_tag": "text_generation"}})
         self._run(source)

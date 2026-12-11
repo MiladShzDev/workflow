@@ -9,6 +9,7 @@ downloads or activates anything, and a failure leaves the local result intact.
 """
 from __future__ import annotations
 
+import re
 import time
 from collections.abc import Mapping
 from pathlib import Path
@@ -30,6 +31,33 @@ class EngineEvidenceSource(Protocol):
     async def fetch_engine_evidence(
         self, repo_id: str, revision: str | None, *, hf_token: str | None = None,
     ) -> dict[str, Any]: ...
+
+
+async def _find_repository(
+    entry: Mapping[str, Any],
+    origin: Mapping[str, Any],
+    source: EngineEvidenceSource,
+    hf_token: str | None,
+) -> str | None:
+    finder = getattr(source, "find_engine_evidence_repo", None)
+    if finder is None:
+        return None
+    candidates: list[str] = []
+    for value in (origin.get("model_id"), entry.get("display_name"), entry.get("model_id")):
+        if not isinstance(value, str):
+            continue
+        name = value.split("@", 1)[0].rsplit("/", 1)[-1].strip()
+        name = re.sub(r"\.(gguf|safetensors|onnx|bin)$", "", name, flags=re.IGNORECASE)
+        if name and name not in candidates:
+            candidates.append(name)
+    for name in candidates[:2]:
+        try:
+            repo = await finder(name, hf_token=hf_token)
+        except HuggingFaceReviewError:
+            continue
+        if repo:
+            return repo
+    return None
 
 
 def clear_online_resolution_cache() -> None:
@@ -65,17 +93,20 @@ async def resolve_engine_online(
         return _payload(local, "not_needed")
 
     origin = entry.get("source")
-    repo_id = origin.get("model_id") if isinstance(origin, Mapping) else None
-    revision = origin.get("revision") if isinstance(origin, Mapping) else None
-    if (
-        not isinstance(origin, Mapping)
-        or origin.get("kind") != "hugging_face"
-        or not isinstance(repo_id, str)
-        or not isinstance(revision, str)
-    ):
-        return _payload(local, "skipped", "NO_ONLINE_SOURCE")
+    origin = origin if isinstance(origin, Mapping) else {}
+    repo_id = origin.get("model_id") if origin.get("kind") == "hugging_face" else None
+    revision = origin.get("revision")
+    revision = revision if isinstance(revision, str) and revision else None
+    if not isinstance(repo_id, str) or not repo_id:
+        # No usable Hugging Face source: look for a repository with exactly the
+        # model's own name. Evidence from it is advisory head metadata.
+        repo_id = await _find_repository(entry, origin, source, hf_token)
+        revision = None
+        if repo_id is None:
+            return _payload(local, "skipped", "NO_ONLINE_SOURCE")
 
-    cache_key = (repo_id, revision, origin.get("artifact_id") if isinstance(origin.get("artifact_id"), str) else None)
+    artifact = origin.get("artifact_id")
+    cache_key = (repo_id, revision or "", artifact if isinstance(artifact, str) else None)
     cached = _cache.get(cache_key)
     if cached is not None and time.monotonic() - cached[0] < _CACHE_TTL_SECONDS:
         return dict(cached[1])
@@ -89,7 +120,7 @@ async def resolve_engine_online(
     remote = {key: evidence.get(key) for key in (
         "pipeline_tag", "library_name", "model_type", "architectures", "tags", "file_names",
     )}
-    remote["source"] = "online_pinned_revision"
+    remote["source"] = "online_pinned_revision" if revision else "online_repository_head"
     result = resolve_entry_engine(entry, model_root=model_root, remote=remote)
     status = "ok"
 

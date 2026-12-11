@@ -1374,3 +1374,7 @@ Backend evidence now also includes the inspection envelope (format/architecture/
 ## 2026-12-11 — Silent online engine lookup (no UI change)
 
 When **Install engine** cannot resolve an engine locally and the model has a pinned Hugging Face source, Desktop makes one silent call to `/models/engine-resolution/online` (20 s timeout, de-duplicated per model) and re-resolves with its result via `RuntimeEngineCatalog.resolveWithOnlineResult`. No widget, label, spinner or flow was added or changed; a failed or empty lookup leaves the existing explanatory message. See docs/protocols/MODEL_RUNTIME_COMPATIBILITY_CONTRACT.md. Commit: `f260a081a9525d324871f42333d9f94fcacc0533`. Flutter validation pending.
+
+### 2026-12-11 — Online lookup widened (no UI change)
+
+The silent lookup no longer requires a pinned Hugging Face source. Backend (`online_engine_resolution.py`): a pinned source uses its revision; a missing or non-Hugging-Face source falls back to a Hub search that accepts only a repository whose name exactly equals the model name (advisory head metadata, `online_source = online_repository_head`). `engine_requirement.py`: when local files carry no known format marker, the repository file listing supplies the format (local evidence still wins). Desktop `canResolveOnline` now only requires a `model_id`. Backend tests pass; Flutter validation pending.
