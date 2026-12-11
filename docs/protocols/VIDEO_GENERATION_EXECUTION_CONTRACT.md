@@ -1,6 +1,6 @@
 # VG-02.A — Model-Agnostic Execution Contract
 
-**Status:** Batch B / UVG-03 and Batch C / UVG-04 + UVG-05 focused Backend source validation are accepted locally. Batch D / UVG-06 Wan Driver/API source migration is committed (`b671df8`, hardened by `7668146` and `9b44814`) and its initial developer-local regression run failed (115 tests: 4 failures, 19 errors); corrective commits aa96cf3, cf0faf1 and ec3e926 are on main, with rerun pending. The Wan Driver is registered in the sole application composition, but no production Runtime/Driver qualification or real model inference is established.
+**Status:** Batch B / UVG-03, Batch C / UVG-04 + UVG-05, and Batch D / UVG-06 Wan Driver/API migration focused Backend source validation are accepted locally. Batch D passed 115 focused unittests, scoped Ruff, compileall and Git integrity checks; exact evidence is recorded in `docs/history/VALIDATION_LOG.md`. The Wan Driver is registered in the sole application composition, but no production Runtime/Driver qualification, actual device/accelerator qualification or real model inference is established.
 **Scope:** Backend execution boundary and the current Wan Driver migration. Source registration is not production qualification; no new Runtime, accelerator or Chat family matrix is claimed.
 
 ## Purpose
