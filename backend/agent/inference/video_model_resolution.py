@@ -146,7 +146,7 @@ class VideoModelPackageResolver:
                 if isinstance(manifest, VideoModelPackageManifest)
                 else parse_video_model_package_manifest(manifest)
             )
-        except VideoModelPackageError as exc:
+        except VideoModelPackageError:
             return self._blocked(expected_model, "MODEL_ARTIFACT_MANIFEST_INVALID")
 
         if parsed.model != expected_model:
