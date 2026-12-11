@@ -126,7 +126,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         )
         for media_type, data, extension in fixtures:
             manager = ChatVideoAssetManager()
-            manager.create_transient(
+            asset = manager.create_transient(
                 data,
                 media_type,
                 request_id="request-asset",
@@ -140,8 +140,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             )
             self.app.state.chat_video_asset_manager = manager
             response = self.client.get(
-                "/api/v1/video-generation/assets/"
-                + next(iter(manager._entries)),
+                "/api/v1/video-generation/assets/" + asset["asset_id"],
                 params={
                     "request_id": "request-asset",
                     "conversation_id": "conversation-asset",
