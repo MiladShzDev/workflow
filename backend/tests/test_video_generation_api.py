@@ -115,12 +115,12 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         fixtures = (
             (
                 "video/mp4",
-                b"\\x00\\x00\\x00\\x18ftypisom" + b"\\x00" * 8,
+                b"\x00\x00\x00\\x18ftypisom" + b"\x00" * 8,
                 ".mp4",
             ),
             (
                 "video/x-msvideo",
-                b"RIFF" + (20).to_bytes(4, "little") + b"AVI " + b"\\x00" * 16,
+                b"RIFF" + (20).to_bytes(4, "little") + b"AVI " + b"\x00" * 16,
                 ".avi",
             ),
         )
@@ -559,7 +559,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         model = self._install_wan_package()
         provider = video_generation._store(self.storage).add(MODEL_ID, "Wan 2.2 TI2V")
         generated = {
-            "bytes": b"RIFF" + (20).to_bytes(4, "little") + b"AVI " + b"\\x00" * 16,
+            "bytes": b"RIFF" + (20).to_bytes(4, "little") + b"AVI " + b"\x00" * 16,
             "media_type": "video/x-msvideo", "duration_seconds": 33 / 16,
             "width": 480, "height": 864, "fps": 16, "frame_count": 33,
             "diagnostics": _generation_diagnostics(),
