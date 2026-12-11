@@ -1,3 +1,10 @@
+## 2026-12-11 — ADR-144 Batch E CogVideoX package resolver source slice
+
+- Added a strict resolver for completed generic model packages that independently verifies pinned source metadata, CogVideoX T2V architecture/pipeline identity, exact package file set, SHA-256 records and a single Safetensors primary artifact.
+- Added regression coverage for exact resolution, revision/architecture mismatch, ambiguous weights, digest drift, unlisted files and wrong Diffusers pipeline class.
+- Local validation pending; API dispatch and Runtime/real-model qualification remain open.
+- Source commits are recorded in `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-11 — ADR-144 Batch E CogVideoX diagnostics normalization validated
 
 - Developer-local focused Backend unittest selection passed **74/74 tests** (2.673s; `OK`) on `8d15c00bd86de46279577b06e0cd7b934e4468b7`.
