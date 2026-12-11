@@ -27,9 +27,9 @@ from agent.inference.video_generation_execution_contract import (
 )
 from agent.inference.video_model_resolution import VideoModelResolution
 
-_SHA256 = re.compile(r"[0-9a-f]{64}\\Z")
-_CAPABILITY = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}\\Z")
-_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/+-]{0,255}\\Z")
+_SHA256 = re.compile(r"[0-9a-f]{64}\Z")
+_CAPABILITY = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}\Z")
+_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/+-]{0,255}\Z")
 
 
 class VideoRuntimeProbe(Protocol):
