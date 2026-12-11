@@ -234,7 +234,7 @@ def record_wan_component_provenance(
 ) -> None:
     """Persist source-pinned evidence only after the downloader confirms its digest."""
     if not isinstance(task_record, Mapping):
-        raise ValueError("video_component_download_record_invalid")
+        raise TypeError("video_component_download_record_invalid")
     repository = task_record.get("repo_id")
     revision = task_record.get("revision")
     filename = task_record.get("filename")
