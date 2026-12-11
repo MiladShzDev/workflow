@@ -72,7 +72,7 @@ UVG-06 and UVG-07 may proceed as separate family Driver batches after UVG-05, bu
 
 ### UVG-03 — Family-neutral Driver contract and registry composition
 
-**Implementation status:** Batch B source implementation committed on `main`; developer-local validation pending. No production Driver is registered and no production route is migrated.
+**Implementation status:** Core Driver descriptor and deterministic registry source committed on `main`; explicit application-composition hookup and developer-local validation remain open. No production Driver is registered and no production route is migrated.
 
 **Goal:** make the existing execution primitive the single trusted dispatch boundary.
 
