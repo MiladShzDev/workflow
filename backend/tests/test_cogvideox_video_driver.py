@@ -103,9 +103,12 @@ class CogVideoXDriverTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(descriptor.required_compute_capabilities, ("video.backend.cuda",))
 
     def test_rejects_unqualified_host_mode_and_mutable_revision(self):
-        self.assertFalse(self.driver.supports(self.request(
-            host_target=type(COGVIDEOX_HOST_TARGET)("darwin", "arm64", "macos-arm64", "mps")
-        )))
+        with self.assertRaisesRegex(ValueError, "video_execution_request_invalid"):
+            self.request(
+                host_target=type(COGVIDEOX_HOST_TARGET)(
+                    "darwin", "arm64", "macos-arm64", "mps"
+                )
+            )
         self.assertFalse(self.driver.supports(self.request(mode="image_to_video")))
         self.assertFalse(self.driver.supports(self.request(
             model=VideoModelIdentity(
@@ -129,7 +132,7 @@ class CogVideoXDriverTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.media_type, "video/mp4")
         self.adapter.generate_video.assert_awaited_once_with(
             executable=self.executable,
-            model_path=self.root,
+            model_path=self.root.resolve(),
             prompt=request.prompt,
             options=dict(request.parameters),
             timeout_seconds=120,
