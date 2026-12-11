@@ -559,9 +559,16 @@ def revalidate_video_model_artifacts(
         if artifact.package_root is None:
             continue
         try:
+            current_root = artifact.package_root.resolve(strict=True)
+            if current_root != artifact.package_root:
+                raise VideoModelPackageError("VIDEO_MODEL_PACKAGE_ROOT_INVALID")
             relative = artifact.path.relative_to(artifact.package_root)
+        except FileNotFoundError as exc:
+            raise VideoModelPackageError("VIDEO_MODEL_PACKAGE_ROOT_INVALID") from exc
         except ValueError as exc:
             raise VideoModelPackageError("VIDEO_MODEL_ARTIFACT_PATH_INVALID") from exc
+        except (OSError, RuntimeError) as exc:
+            raise VideoModelPackageError("VIDEO_MODEL_PACKAGE_ROOT_INVALID") from exc
         entry = VideoArtifactManifestEntry(
             role=artifact.role,
             relative_path=relative.as_posix(),
