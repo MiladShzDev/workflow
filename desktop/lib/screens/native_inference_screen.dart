@@ -1288,10 +1288,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
           '${boundedDiagnostic.isEmpty ? 'No diagnostic output was reported.' : boundedDiagnostic}',
         );
       }
-      final existingModelIds = _managedModels
-          .map((model) => model['model_id'])
-          .whereType<String>()
-          .toSet();
       final result = await NativeInferenceService.importLocalModelPackage(
         archivePath: archivePath,
         archiveName: archiveName,
