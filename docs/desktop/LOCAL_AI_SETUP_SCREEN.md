@@ -1335,3 +1335,14 @@ The Desktop `System & Inference Engines` page no longer renders the **Managed Ru
 Downloaded Models → **Install engine** now resolves the exact engine from the model's declared/inspected metadata and calls `_focusRuntimeEngine`; this selects System & Inference Engines and passes the exact `focusRuntimeId` to `BundledInferenceEnginesSection`, which scrolls to the card and applies the orange border/glow. If no exact engine can be resolved, Desktop stays on the current page and explains that it cannot safely guess an engine. Standalone engine-card review/install flows remain available.
 
 Source commits: `96ec68f4a1e46725952f7af2dc5b440eb349e090`, `cf9683bd83f4724d980731826ba19e1b586281a5`, `ecd8a120d4d6ed6f84e733073a69d462c951cba1`, `0996b20b14b42e226da941dc22ab0a82f565ef79`, `57edc211fcdedda3ae23fad4effc9aa3ea03e4a5`. Local Flutter tests/analyzer have not yet been run; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-11 — Downloaded-model engine resolution fallback
+
+Follow-up to the Managed Runtime compatibility removal: Downloaded Models could still show “No exact bundled inference engine…” when the backend inventory included required_engine_id: null but the same record carried useful fields inside its nested inspection object. The previous Desktop resolver treated a null backend result as an unconditional stop and did not inspect those nested fields.
+
+Engine resolution is now centralized in RuntimeEngineCatalog.runtimeIdForDownloadedModel. It prefers an explicit runtime_id / non-empty required_engine_id, then reads format, task and architecture from the top-level inventory, nested inspection, model/artifact metadata and source metadata. A uniquely mapped format (for example Whisper) can resolve without a task. For unresolved GGUF, the fallback is deliberately fail-closed unless an explicit task or recognized model-family/architecture evidence distinguishes the engine; a bare .gguf is never assumed to be llama.cpp.
+
+Regression coverage was added for nested GGUF task metadata, Wan architecture routing, unresolved bare GGUF and unique Whisper format routing. The existing _focusRuntimeEngine navigation, targeted scroll and orange neon card highlight remain unchanged.
+
+Source commits: aac63fb0877753345c3e2808458ddd568d4ac7bd, 24d055b5ac440bcc2197ab9f104064555223e251, 1055ba43f3fb5e4b638c0ba19509ce18e6117071, 599fd4bf2fc519d1e717f8c12d64c9ecd2660717, f3513ef33851de6b29036b5bef63ef056f44d145. Flutter tests/analyzer/formatter were not run in this GitHub-only environment; see docs/history/VALIDATION_LOG.md.
