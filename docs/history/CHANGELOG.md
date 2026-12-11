@@ -1,3 +1,12 @@
+## 2026-12-11 — UVG Batch B explicit Backend Driver composition
+
+- Added `VideoGenerationExecutionComposition` as the application-owned lifecycle wrapper around the sole `VideoGenerationExecutionRegistry`.
+- `backend/main.py` now creates one shared registry, exposes a trusted pre-lifespan `register_video_generation_driver()` hook, and seals Driver registration when FastAPI lifespan starts.
+- Added focused composition tests for stable registry identity, duplicate registration rejection and post-startup registration rejection.
+- No production Driver was added; no Wan/CogVideoX/ComfyUI route or API/Provider/Chat path was migrated. Local validation remains pending; see `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-11 — Universal video ADR numbering correction and Batch B audit
 
 - Applied the project-owner-approved numbering: ADR-144 is Universal Video Model-Family Driver Architecture; the existing resource-aware scheduling decision and stage-planning amendment are preserved as ADR-145.
