@@ -293,6 +293,7 @@ class VideoRuntimeCompatibilityResolver:
             not isinstance(closure, ResolvedRuntimeActivation)
             or not isinstance(closure.records, tuple)
             or not closure.records
+            or any(not isinstance(item, RuntimeRecord) for item in closure.records)
             or closure.records[-1].identity != active.identity
             or closure.records[-1] != active
             or any(
