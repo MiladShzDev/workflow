@@ -60,7 +60,7 @@ class CogVideoXDriverTests(unittest.IsolatedAsyncioTestCase):
         self.adapter = AsyncMock()
         self.adapter.generate_video.return_value = {
             "media_type": "video/mp4",
-            "bytes": b"\\x00\\x00\\x00\\x10ftypisom",
+            "bytes": bytes.fromhex("000000186674797069736f6d0000000069736f6d"),
             "width": 480,
             "height": 720,
             "frame_count": 9,
