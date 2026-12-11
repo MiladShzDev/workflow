@@ -50,6 +50,7 @@ class CogVideoXVideoModelResolutionTests(unittest.TestCase):
                 "kind": "hugging_face",
                 "model_id": self.repo_id,
                 "revision": self.revision,
+                "artifact_id": "transformer/diffusion_pytorch_model.safetensors",
             },
             "package_id": self.package.name,
             "primary_artifact": "transformer/diffusion_pytorch_model.safetensors",
