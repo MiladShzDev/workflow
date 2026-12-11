@@ -2,7 +2,7 @@
 
 Added `backend/agent/inference/cogvideox_video_model.py` and focused tests. The resolver accepts only a pinned Hugging Face `model_package` with exact source/completion marker identity, source-pinned CogVideoX transformer architecture and Diffusers text-to-video metadata, a CogVideoXPipeline model index, one Safetensors artifact, and a complete package file set whose files are re-hashed against completion records. It rejects ambiguous weight sets, unlisted files, symlinks, path/revision drift, digest drift and non-CogVideoX pipeline metadata. It builds the canonical `VideoModelIdentity` and resolves the single `primary_model` role through `VideoModelPackageResolver`.
 
-Source commits: `13e173d85b8dcd88ce4c24b571a29faf1cea8d74`, `ecdc180f1dddc2941c91a55df5179be4fbf7af1e`, `e5075958e7d01cba0d4ddb6d333a79f4695767ac`, `5c379482333b4422a9437bc5e4d7252dffca3a55`, `755226827426557bdc276520eed05d6337349bfd`, `7b4625309753060652ad3b7ba5f3bb001ce9b835`. Developer-local unittest, Ruff, compileall and diff-check are pending. The resolver is not yet wired to API dispatch and does not qualify/activate a Runtime or advertise production support.
+Source commits: `13e173d85b8dcd88ce4c24b571a29faf1cea8d74`, `ecdc180f1dddc2941c91a55df5179be4fbf7af1e`, `e5075958e7d01cba0d4ddb6d333a79f4695767ac`, `5c379482333b4422a9437bc5e4d7252dffca3a55`, `755226827426557bdc276520eed05d6337349bfd`, `7b4625309753060652ad3b7ba5f3bb001ce9b835`, `8001c7cb13a2dc870f808a8b8e74eb70c22750b8`. Developer-local unittest, Ruff, compileall and diff-check are pending. The resolver is not yet wired to API dispatch and does not qualify/activate a Runtime or advertise production support.
 
 ## 2026-12-11 — ADR-144 Batch E CogVideoX diagnostics normalization local validation PASS
 
