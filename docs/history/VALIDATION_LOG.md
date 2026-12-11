@@ -1,3 +1,21 @@
+## 2026-12-11 — UVG Batch B Driver observability failure and source correction (LOCAL RERUN PENDING)
+
+Developer-reported macOS Backend validation at pre-fix HEAD `43956e4888e8cc1ac91fc9e28033635933755d43`:
+- Focused unittest selection: **10 passed, 6 errors, 1 failure** (17 tests total). Six errors shared `TypeError: emit_video_runtime_event() got an unexpected keyword argument 'driver_id'` at `video_generation_execution_contract.py:317`. The benchmark evidence assertion also failed because the execution path was marked failed after this exception.
+- Ruff: **PASS** (`All checks passed!`).
+- Targeted compileall: completed without diagnostics.
+- Repository-root `git diff --check`: **FAIL**, one trailing-whitespace line in `docs/protocols/VIDEO_GENERATION_EXECUTION_CONTRACT.md`.
+
+Correction committed directly to `main`:
+- `074a1be6ea3f5c1652dad9c5f7fe8e3aac27ae7b`: dedicated optional and validated `driver_id` field on `VideoRuntimeEvent` and `emit_video_runtime_event`.
+- `450af2b0b3bc81f51cd1e5bfd0294c10b8a61a35`: event identity validation/preservation regression.
+- `27f0f3c9f532c2414c38f1355bf3ceef3996ab5b`: registry dispatch/completion events assert the selected Driver ID.
+- `7c6cc913762a9cd6881b27d4b721fd91a7214da4`: contract documentation and trailing-whitespace correction.
+
+The GitHub repository editing environment does not execute the developer's local macOS Backend environment. Therefore the correction is **source-committed; local rerun pending**, not accepted. Rerun the focused unittest selection, Ruff (including the observability module and its tests), targeted compileall, and repository-root diff-check against the corrected HEAD. Record exact local HEAD, tool versions, complete output and exit codes before accepting UVG-03.
+
+---
+
 ## 2026-12-11 — UVG Batch B Driver architecture (DEVELOPER-LOCAL VALIDATION PENDING)
 
 Source is committed to `main`; this environment did not execute the project's local Backend test suite. Do not mark UVG-03 accepted until the developer runs the commands below and returns the complete output.
