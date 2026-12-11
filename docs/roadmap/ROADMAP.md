@@ -795,7 +795,7 @@ docs/history/PHASE22_CLOSURE_2026-09-24.md
 
 ## UVG-01 — Universal Video Model-Family and Driver Support
 
-**Status: Batch A source committed on main; developer-local validation pending. UVG-01/02 are not accepted yet.**
+**Status: Batch A UVG-01/02 source-contract validation accepted; UVG-03 core Driver registry slice locally validated; Batch B remains PARTIAL because Backend composition wiring is absent. UVG-04 onward remain open.**
 Normative contract: `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`
 Architecture: ADR-144 — `docs/architecture/ADR-144-universal-video-model-family-drivers.md`
 Implementation tasks and acceptance criteria: `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`
