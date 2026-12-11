@@ -227,9 +227,9 @@ class WanVideoDriverTests(unittest.TestCase):
 
     def test_sidecar_digest_drift_blocks_model_resolution(self) -> None:
         self.encoder.write_bytes(b"umt5 text encoder fixTure")
-        result = resolve_wan_video_model(self.model_entry, self.root)
-        self.assertFalse(result.ready)
-        self.assertIn("DIGEST", result.reason_code)
+        with self.assertRaises(WanVideoPackageError) as raised:
+            resolve_wan_video_model(self.model_entry, self.root)
+        self.assertEqual(raised.exception.code, "MODEL_COMPONENT_DIGEST_MISMATCH")
 
     def test_dependency_plan_requires_exact_source_revision_and_digest(self) -> None:
         encoder_source = {
