@@ -695,7 +695,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final reviewId = candidate['review_id'];
     if (reviewId is! String || _runtimeConsentPending.contains(reviewId))
       return;
-    final directUpstream =    final directUpstream =
+    final directUpstream =
         candidate['source_kind'] == 'direct_upstream_pypi' ||
         candidate['source_kind'] == 'direct_upstream_release';
     final standaloneLlamaCandidate =
