@@ -1,3 +1,9 @@
+## 2026-12-11 — ADR-144 Batch D / UVG-06 validation correction checkpoint (RERUN PENDING)
+
+The first developer-local focused regression run for the Wan Driver/API migration reported **115 tests, 4 failures and 19 errors**. The failures exposed an undefined UMT5 filename matcher, a missing typed Runtime identity import, absent strict API request payload models and a missing Runtime constant compatibility alias. Source corrections were committed directly to main as aa96cf355aac4baa1ef38c901f949e4417cfd092, cf0faf1d47fd0673519633a3c109389cf130006e and ec3e9269633486a0a379fb93e5a2f6bee4256929. The same local suite must be rerun before Batch D validation can be accepted. No production Runtime/Driver or real inference is qualified. Evidence and commands: docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-11 — UVG Batch C / ADR-144 Runtime, host and compute resolution (FOCUSED BACKEND VALIDATION PASS; PRODUCTION QUALIFICATION OPEN)
 
 Batch C / UVG-05 now has developer-reported local macOS validation accepted at exact source HEAD `2965b8e903ebe1063150cc4f74b31d6ae1ebb8e0`: 117 focused Backend unittests passed; targeted Ruff reported `All checks passed!`; targeted compileall, `git diff --check` and `git show --check` completed without diagnostics. The resolver reuses the existing Managed Runtime registry, signed-catalog installed-closure resolver, exact-record-bound probe callbacks and sole application-owned `VideoGenerationExecutionRegistry`. It validates exact Runtime/manifest/closure/host identity and Driver-declared Runtime/compute requirements; non-CPU backends require exact probe evidence. Regression coverage confirms unexpected programming errors propagate, and the Metal fixture directory is isolated. Together with the accepted UVG-04 evidence, this accepts the focused Batch C Backend source-validation gate.
