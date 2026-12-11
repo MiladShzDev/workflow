@@ -1,3 +1,14 @@
+## 2026-12-11 — ADR-144 Batch E API/Chat asset response source validation PASS
+
+Developer-reported local validation on `main` after pulling the API Asset container-filename correction and regression tests (latest tested source HEAD: `95b392c6303f93d1298df6ac5f56c9197044d65e`):
+
+- Focused Backend unittest selection (`test_video_generation_api`, `test_cogvideox_video_driver`, `test_diffusers_video_runtime_adapter`, `test_video_generation_execution_composition`, `test_video_generation_execution_contract`, `test_video_runtime_resolution`): **74/74 passed** (`Ran 74 tests in 2.627s; OK`).
+- Scoped Ruff for the API, API tests, CogVideoX Driver/tests, Diffusers adapter and `backend/main.py`: **All checks passed!**
+- Targeted `python -m compileall -q` for those files completed without diagnostics.
+- Repository-root `git diff --check 707566ceebdc83fce875bfb90ad270637e568466..HEAD` completed without diagnostics.
+
+The accepted source slice corrects Chat asset download Content-Disposition so MP4 assets receive `.mp4` and AVI assets receive `.avi`, rejects an unsupported retained media type, and adds API regression coverage for both containers. This is a focused API/Chat asset-delivery compatibility fix; it does **not** implement CogVideoX request payload mapping, activate CogVideoX generation, or establish complete API/Chat family integration. Exact trusted CogVideoX model/package evidence, active signed Diffusers CUDA Runtime closure/probe, real CUDA inference and decoded-frame/visual acceptance remain open. No production CogVideoX support is advertised.
+
 ## 2026-12-11 — ADR-144 Batch E CogVideoX artifact-format guard local validation PASS
 
 Developer-reported local validation on `main` after pulling the artifact-format guard commit `c06cc86395470553d494d634cda31ca0b7fd05df`:
