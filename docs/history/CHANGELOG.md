@@ -1,3 +1,10 @@
+## 2026-12-11 — Universal video ADR numbering correction and Batch B audit
+
+- Applied the project-owner-approved numbering: ADR-144 is Universal Video Model-Family Driver Architecture; the existing resource-aware scheduling decision and stage-planning amendment are preserved as ADR-145.
+- Added separate architecture records for ADR-144 and ADR-145 and updated the architecture index, system architecture, Runtime contract, UVG roadmap, project context and source reconciliation references.
+- Audited UVG-03 against its own acceptance criteria. The Driver descriptor/registry/provenance/observability source slice is locally validated, but explicit Backend application-composition registration is absent; Batch B remains PARTIAL.
+- Validation evidence and the exact boundary are recorded in docs/history/VALIDATION_LOG.md. Documentation changes still require local root diff-check.
+
 ## 2026-12-11 — Computer Use bounded observation authorization diagnostics (LOCAL VALIDATION PENDING)
 
 - Added the missing stable TaskPostconditionManifest authorization codes to the trusted Tool handler error allowlist, preserving safe reasons such as `task_target_manifest_not_authorizing` rather than returning the generic `tool_call_rejected`.
