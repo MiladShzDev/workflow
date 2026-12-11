@@ -57,6 +57,13 @@ class RuntimeActivationCompositionTests(unittest.TestCase):
             self.provider,
         )
         self.assertEqual(controller.status()["recovery_status"], "not_run")
+        video_resolver = controller.video_runtime_compatibility_resolver
+        self.assertIs(video_resolver._registry, controller._manager.registry)
+        self.assertIs(video_resolver._closure_resolver, controller._closure_resolver)
+        self.assertIs(
+            video_resolver._probes,
+            controller._health_check.__self__,
+        )
 
     def test_configure_installs_controller_only_after_successful_composition(self):
         app = SimpleNamespace(
@@ -72,6 +79,10 @@ class RuntimeActivationCompositionTests(unittest.TestCase):
         )
 
         self.assertIs(app.state.runtime_activation_controller, controller)
+        self.assertIs(
+            app.state.video_runtime_compatibility_resolver,
+            controller.video_runtime_compatibility_resolver,
+        )
         self.assertIsNone(app.state.runtime_activation_recovery_error)
 
     def test_missing_release_configuration_fails_closed_and_leaves_app_unconfigured(self):
