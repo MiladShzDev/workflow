@@ -84,6 +84,26 @@ class RuntimeEngineCatalog {
           (tag) => _normalizeTask(tag) == 'video_generation',
         );
 
+    const unsupportedDiffusionArchitectureMarkers = <String>[
+      'flux',
+      'sd1',
+      'sd2',
+      'sdxl',
+      'sd3',
+      'qwen_image',
+      'chroma',
+    ];
+    const unsupportedDiffusionName = RegExp(
+      r'(^|[^a-z0-9])(?:flux|sdxl|sd3|stable[-_ ]?diffusion|qwen[-_ ]?image|chroma)([^a-z0-9]|$)',
+    );
+    if (normalizedFormat == 'gguf' &&
+        (unsupportedDiffusionArchitectureMarkers.any(
+              architectureText.contains,
+            ) ||
+            unsupportedDiffusionName.hasMatch(nameText))) {
+      return null;
+    }
+
     // A recognized video architecture is a hard veto against the legacy
     // GGUF text-generation default. Some inventories expose a generic or
     // stale text_generation task alongside the more specific architecture.
@@ -236,9 +256,6 @@ class RuntimeEngineCatalog {
         'granite',
         'olmo',
         'wan',
-        'flux',
-        'sdxl',
-        'stable diffusion',
         'ltx',
       ];
       final hasKnownArchitecture = architectureValues.any(
