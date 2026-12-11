@@ -43,7 +43,7 @@ Added:
 - `docs/protocols/schemas/video-model-package-manifest.v1.schema.json`: machine-readable JSON Schema.
 - Protocol and roadmap references to the canonical package/capability contract.
 
-No production Provider, API, Chat, Wan, CogVideoX, ComfyUI or Runtime dispatch behavior was changed. No additional family or host is enabled. The artifact verifier is a contract foundation; UVG-04 must still integrate readiness ownership and recheck artifact identity at dispatch to close TOCTOU drift.
+No production Provider, API, Chat, Wan, CogVideoX, ComfyUI or Runtime dispatch behavior was changed by Batch A. No additional family or host is enabled. Batch C / UVG-04 now adds the application-owned package-readiness resolver and rechecks package-root-bound artifact identity at dispatch; local validation is pending.
 
 ## 4. Batch C / UVG-04 implementation boundary
 
@@ -53,7 +53,7 @@ Package-resolved `VideoModelArtifact` values retain the approved package root. `
 
 ## 5. Validation boundary
 
-UVG-01/02 focused source-contract validation passed on the recorded developer-local HEAD. UVG-03 focused Driver registry/observability validation passed on HEAD `2cf1121af137112ac90bffe63bab61897b9a936d`; this does not accept application composition. Exact evidence and scope are recorded in `docs/history/VALIDATION_LOG.md`.
+UVG-01/02 source-contract validation and Batch B / UVG-03 focused Backend composition validation are accepted on their recorded developer-local HEADs. Batch C / UVG-04 source is committed but developer-local validation is pending; no PASS is claimed for its new resolver or dispatch-drift checks. Exact evidence and commands are recorded in `docs/history/VALIDATION_LOG.md`.
 
 ## 6. Architecture decision numbering
 
