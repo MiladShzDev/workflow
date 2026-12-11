@@ -1,3 +1,11 @@
+## 2026-12-11 — ADR-144 / UVG Batch C Runtime and host readiness source boundary
+
+UVG-05 adds `VideoRuntimeCompatibilityResolver` as a read-only readiness layer over the existing managed Runtime authorities. Release composition shares the exact `ManagedRuntimeRegistry`, `InstalledRuntimeClosureResolver` (fresh signed-catalog candidate lookup) and `RuntimeProbeCallbacks` used by activation. The resolver binds a Driver declaration to one exact active signed Runtime closure, rechecks installed records, resolves the exact OS/CPU/backend/ABI target, runs bounded health/capability probes for closure members and compares signed package requirements plus Driver-declared Runtime capability requirements.
+
+The evidence layers remain separate: host target is supplied by the platform capability boundary; Runtime build capabilities come from exact-record-bound probes; Driver support comes from application-owned descriptor declarations; actual device selection remains `unverified` until a model-backed execution proves it. Readiness is a snapshot and does not replace lifecycle execution leases or dispatch-time revalidation. The current UMRMP inventory has no accepted video Runtime identity, so this source boundary does not activate or qualify a production video Driver or accelerator. UVG-05 local validation is pending; Batch C remains open until UVG-04 and UVG-05 are both locally accepted.
+
+---
+
 ## 2026-12-09 — VG-02.5 adapter-side CPU-only enforcement
 
 The stable-diffusion.cpp video adapter independently rejects non-CPU stage plans before process launch. This prevents a direct caller or malformed scheduler handoff from converting a typed `metal`/`ane` enum into CLI module placement while the managed Runtime remains CPU-only. Accelerator activation requires trusted Runtime/build/model qualification at the adapter boundary; device enumeration and caller-created plans are not authorization.
