@@ -1,3 +1,11 @@
+## 2026-12-11 — ADR-144 Batch E CogVideoX diagnostics interoperability (SOURCE COMMITTED; VALIDATION PENDING)
+
+The CogVideoX Diffusers Driver now projects inspection, duration and effective generation parameters into the shared API diagnostics vocabulary, with a focused regression. This is preparatory interoperability only: the Wan-specific API route remains unchanged; CogVideoX request dispatch, progress/Chat integration, exact trusted model manifest and signed CUDA Runtime qualification, real inference and visual acceptance remain open. Local validation for this latest source slice is pending. See the ADR-144 roadmap and `docs/history/VALIDATION_LOG.md`.
+
+---
+
+
+
 ## 2026-12-11 — ADR-144 Batch E / UVG-07 CogVideoX Driver source slice (PARTIAL; FOCUSED SOURCE VALIDATION PASS)
 
 The application-owned CogVideoX Diffusers Driver is registered in the sole Backend video execution composition and is limited to CogVideoX T2V, prompt-only `text_to_video`, Safetensors and Linux x86_64 generic CUDA. The baseline Driver/composition slice and follow-up non-Safetensors primary-artifact rejection guard have passed **43 focused unittests**, scoped Ruff, targeted compileall and root `git diff --check` on the tested `main` revision (`c06cc86395470553d494d634cda31ca0b7fd05df`).
