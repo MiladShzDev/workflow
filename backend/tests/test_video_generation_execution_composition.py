@@ -1,0 +1,79 @@
+from __future__ import annotations
+
+import unittest
+
+from agent.inference.runtime_inference_adapters import RuntimeInferenceHostTarget
+from agent.inference.video_generation_execution_composition import (
+    VideoGenerationExecutionComposition,
+)
+from agent.inference.video_generation_execution_contract import (
+    VideoGenerationDriverDescriptor,
+)
+
+
+class _TrustedDriver:
+    runtime_id = "test-runtime"
+    descriptor = VideoGenerationDriverDescriptor(
+        driver_id="test-driver",
+        runtime_id=runtime_id,
+        architectures=("test-architecture",),
+        tasks=("text-to-video",),
+        modes=("t2v",),
+        artifact_formats=("test-format",),
+        artifact_roles=("diffusion",),
+        host_targets=(
+            RuntimeInferenceHostTarget(
+                os_name="macos",
+                architecture="arm64",
+                abi="darwin",
+                backend="cpu",
+            ),
+        ),
+        parameter_names=(),
+    )
+
+    def supports(self, _request):
+        return True
+
+    async def execute(self, _request):
+        raise AssertionError("composition tests must not execute a Driver")
+
+
+class VideoGenerationExecutionCompositionTests(unittest.TestCase):
+    def test_registry_is_application_scoped_and_stable(self):
+        composition = VideoGenerationExecutionComposition()
+
+        self.assertIs(composition.registry, composition.registry)
+
+    def test_trusted_driver_registration_uses_the_single_registry(self):
+        composition = VideoGenerationExecutionComposition()
+        driver = _TrustedDriver()
+
+        composition.register_driver(driver)
+        with self.assertRaisesRegex(
+            ValueError, "video_execution_driver_registration_invalid"
+        ):
+            composition.register_driver(driver)
+
+    def test_registration_is_rejected_after_startup_seals_composition(self):
+        composition = VideoGenerationExecutionComposition()
+        composition.seal()
+
+        self.assertTrue(composition.sealed)
+        with self.assertRaisesRegex(
+            RuntimeError,
+            "video_generation_driver_registration_after_startup_forbidden",
+        ):
+            composition.register_driver(_TrustedDriver())
+
+    def test_sealing_is_idempotent(self):
+        composition = VideoGenerationExecutionComposition()
+
+        composition.seal()
+        composition.seal()
+
+        self.assertTrue(composition.sealed)
+
+
+if __name__ == "__main__":
+    unittest.main()
