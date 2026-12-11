@@ -1,3 +1,11 @@
+## 2026-12-11 — ADR-144 Batch E API/Chat asset response validation PASS
+
+- Corrected `GET /api/v1/video-generation/assets/{asset_id}` to return a filename extension consistent with the retained container: MP4 uses `.mp4`, AVI uses `.avi`; unsupported media types fail closed.
+- Added API regressions covering the MP4 and AVI download response, media type, body and extension.
+- Developer-local focused Backend suite passed **74/74 tests** (2.627s; `OK`); scoped Ruff passed; targeted compileall and root diff-check completed without diagnostics.
+- Tested source HEAD: `95b392c6303f93d1298df6ac5f56c9197044d65e`.
+- This accepts the focused API/Chat asset-delivery source-validation slice only. CogVideoX request mapping/route activation, exact model/package and signed CUDA Runtime qualification, real inference and visual acceptance remain open.
+
 ## 2026-12-11 — ADR-144 Batch E CogVideoX artifact-format guard local validation PASS
 
 - Developer-local focused suite passed **43/43 tests** (1.089s), including the non-Safetensors primary-artifact rejection regression.
