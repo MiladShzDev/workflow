@@ -64,9 +64,17 @@ class HuggingFaceDownloadTaskApiTests(unittest.TestCase):
                 "expected_sha256": "b" * 64,
             }
             manager = _FakeDownloadTaskManager()
-            with patch("api.native_inference._prepare_hugging_face_download", new=AsyncMock(return_value=(root, artifact))):
-                with patch("agent.inference.hugging_face_download_tasks.HuggingFaceDownloadTaskManager", return_value=manager):
-                    with self._client() as client:
+            with (
+                patch(
+                    "api.native_inference._prepare_hugging_face_download",
+                    new=AsyncMock(return_value=(root, artifact)),
+                ),
+                patch(
+                    "agent.inference.hugging_face_download_tasks.HuggingFaceDownloadTaskManager",
+                    return_value=manager,
+                ),
+                self._client() as client,
+            ):
                         response = client.post("/api/v1/native-inference/hugging-face/download-tasks", json={**artifact, "consent_granted": True})
                         self.assertEqual(response.status_code, 202, response.text)
                         self.assertEqual(response.json()["download"]["task_id"], "task-123")
