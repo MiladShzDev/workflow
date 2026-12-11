@@ -40,22 +40,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Map<String, dynamic>? _runtimeActivationStatus;
   Map<String, dynamic>? _runtimeInstallOperation;
   bool _runtimeInstallCancelling = false;
-  String? _runtimeHandoffModelId;
-  String? _runtimeHandoffSourceModelId;
-  String? _runtimeHandoffSourceKind;
-  String? _runtimeHandoffRevision;
-  String? _runtimeHandoffArtifactId;
-  String? _runtimeHandoffTask;
-  Map<String, dynamic>? _runtimeCompatibility;
   List<Map<String, dynamic>> _runtimeEngineCatalog = const [];
   String? _focusedRuntimeId;
-  bool _managedRuntimeInferenceBusy = false;
-  String? _managedRuntimeInferenceError;
-  String? _managedRuntimeInferenceResponse;
   String? _runtimeConsentReviewModelId;
   String? _runtimeConsentReviewTask;
   String? _runtimeConsentRuntimeFilter;
-  bool _checkingRuntimeCompatibility = false;
   final TextEditingController _repoController = TextEditingController();
   final TextEditingController _revisionController = TextEditingController();
   final TextEditingController _filenameController = TextEditingController();
@@ -244,13 +233,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   void _focusRuntimeEngine(String runtimeId) {
     setState(() {
       _focusedRuntimeId = runtimeId;
-      _runtimeHandoffModelId = null;
-      _runtimeHandoffSourceModelId = null;
-      _runtimeHandoffSourceKind = null;
-      _runtimeHandoffRevision = null;
-      _runtimeHandoffArtifactId = null;
-      _runtimeHandoffTask = null;
-      _runtimeCompatibility = null;
       _runtimeConsentReviewModelId = null;
       _runtimeConsentReviewTask = null;
       _runtimeConsentRuntimeFilter = null;
@@ -383,146 +365,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     }
   }
 
-  Future<void> _generateManagedRuntimeModel(String prompt) async {
-    final modelId = _runtimeHandoffSourceModelId ?? _runtimeHandoffModelId;
-    final task = _runtimeHandoffTask;
-    if (_managedRuntimeInferenceBusy ||
-        modelId == null ||
-        modelId.trim().isEmpty ||
-        task != 'text_generation' ||
-        _runtimeCompatibility?['model_ready'] != true ||
-        prompt.trim().isEmpty) {
-      return;
-    }
-    setState(() {
-      _managedRuntimeInferenceBusy = true;
-      _managedRuntimeInferenceError = null;
-      _managedRuntimeInferenceResponse = null;
-    });
-    try {
-      final result = await NativeInferenceService.generateManagedModel(
-        modelId: modelId,
-        task: task,
-        prompt: prompt.trim(),
-        maxTokens: 512,
-        threads: 4,
-        gpuLayers: _gpuLayers,
-        contextSize: _contextSize,
-      );
-      if (!mounted) return;
-      setState(() {
-        _managedRuntimeInferenceResponse = result['response'] as String;
-      });
-    } catch (exception) {
-      if (mounted) {
-        setState(() {
-          _managedRuntimeInferenceError = exception.toString();
-        });
-      }
-    } finally {
-      if (mounted) setState(() => _managedRuntimeInferenceBusy = false);
-    }
-  }
-
-  Future<void> _checkRuntimeCompatibility() async {
-    final modelId = _runtimeHandoffModelId;
-    final task = _runtimeHandoffTask;
-    final sourceModelId = _runtimeHandoffSourceModelId;
-    final sourceKind = _runtimeHandoffSourceKind;
-    final revision = _runtimeHandoffRevision;
-    final artifactId = _runtimeHandoffArtifactId;
-    final compatibilityModelId = sourceKind == null ? modelId : sourceModelId;
-    if (modelId == null ||
-        modelId.trim().isEmpty ||
-        compatibilityModelId == null ||
-        compatibilityModelId.trim().isEmpty ||
-        (sourceKind != null && sourceModelId == null) ||
-        _checkingRuntimeCompatibility) {
-      return;
-    }
-    setState(() {
-      _checkingRuntimeCompatibility = true;
-      _runtimeCompatibility = null;
-      _managedRuntimeInferenceError = null;
-      _managedRuntimeInferenceResponse = null;
-      _runtimeConsentError = null;
-      _runtimeConsentMessage = null;
-      _runtimeConsentReviewModelId = null;
-      _runtimeConsentReviewTask = null;
-      _runtimeConsentRuntimeFilter = null;
-      _runtimeConsentCandidates = const [];
-      _runtimeConsentError = null;
-      _runtimeConsentMessage = null;
-    });
-    try {
-      final result =
-          await NativeInferenceService.inspectModelRuntimeCompatibility(
-            modelId: compatibilityModelId,
-            task: task,
-            sourceKind: sourceKind,
-            revision: _runtimeHandoffRevision,
-            artifactId: _runtimeHandoffArtifactId,
-          );
-      if (!mounted ||
-          _runtimeHandoffModelId != modelId ||
-          _runtimeHandoffTask != task ||
-          _runtimeHandoffSourceModelId != sourceModelId ||
-          _runtimeHandoffSourceKind != sourceKind ||
-          _runtimeHandoffRevision != revision ||
-          _runtimeHandoffArtifactId != artifactId) {
-        return;
-      }
-      setState(() {
-        _runtimeCompatibility = result;
-        _runtimeConsentMessage = result['model_ready'] == true
-            ? 'Model Ready: the active Runtime, signed candidate identity, host target and registered inference adapter match this model.'
-            : result['recommendation_status'] == 'compatible' &&
-                  result['installable'] == true
-            ? 'A signed Runtime candidate and registered inference adapter match this model. Review its exact package, install it and activate it to make the model ready.'
-            : result['recommendation_status'] == 'incompatible'
-            ? 'The inspected model requirements do not match any signed Runtime candidate for this host. Installation is disabled.'
-            : result['recommendation_status'] == 'unknown'
-            ? 'Runtime compatibility is unknown because the trusted catalog or supported source evidence is unavailable. No recommendation is made.'
-            : result['recommendation_status'] == 'requirements_incomplete'
-            ? 'Model requirements are incomplete. MYAGENT will not infer a task, architecture or runtime requirement.'
-            : result['readiness'] == 'runtime_inference_adapter_unavailable'
-            ? 'A signed Runtime may match the model, but this application has no trusted inference adapter registered for it. Installation is withheld.'
-            : 'No compatible installable signed Runtime is verified for this model. Installation is disabled.';
-      });
-    } catch (exception) {
-      if (!mounted) return;
-      setState(() => _runtimeConsentError = exception.toString());
-    } finally {
-      if (mounted) setState(() => _checkingRuntimeCompatibility = false);
-    }
-  }
-
-  bool _hasInstallableRuntimeCandidate({String? runtimeId}) {
-    final rawCandidates = _runtimeCompatibility?['candidates'];
-    if (rawCandidates is! List) return false;
-    return rawCandidates.whereType<Map>().any(
-      (candidate) =>
-          candidate['installable'] == true &&
-          candidate['inference_adapter_available'] == true &&
-          (runtimeId == null || candidate['runtime_id'] == runtimeId),
-    );
-  }
-
-  Set<String> _installableRuntimeIds() {
-    final rawCandidates = _runtimeCompatibility?['candidates'];
-    if (rawCandidates is! List) return const {};
-    return rawCandidates
-        .whereType<Map>()
-        .where(
-          (candidate) =>
-              candidate['installable'] == true &&
-              candidate['inference_adapter_available'] == true &&
-              candidate['runtime_id'] is String,
-        )
-        .map((candidate) => candidate['runtime_id'] as String)
-        .toSet();
-  }
-
   Set<String> _standaloneReviewRuntimeIds() {
     final system = status?['system'];
     if (system is! Map) return const {};
@@ -544,8 +386,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
 
   Future<void> _reviewRuntimeCandidates({String? runtimeId}) async {
     if (_reviewingRuntimeCandidates) return;
-    if ((runtimeId == 'llama.cpp-cli' || runtimeId == 'stable-diffusion.cpp') &&
-        _runtimeHandoffModelId == null) {
+    if (runtimeId == 'llama.cpp-cli' || runtimeId == 'stable-diffusion.cpp') {
       final standaloneReviewScope = jsonEncode(['legacy', '', '', '', '']);
       setState(() {
         _reviewingRuntimeCandidates = true;
@@ -610,106 +451,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       }
       return;
     }
-    final modelId = _runtimeHandoffModelId;
-    final task = _runtimeHandoffTask;
-    final sourceKind = _runtimeHandoffSourceKind;
-    final sourceModelId = _runtimeHandoffSourceModelId;
-    final revision = _runtimeHandoffRevision;
-    final artifactId = _runtimeHandoffArtifactId;
-    final reviewModelId = sourceKind == null ? modelId : sourceModelId;
-    if (reviewModelId == null ||
-        reviewModelId.trim().isEmpty ||
-        (sourceKind == null && task == null)) {
-      setState(
-        () => _runtimeConsentError =
-            'Select a downloaded model with an exact source identity before reviewing installable Runtime candidates.',
-      );
-      return;
-    }
-    if (!_hasInstallableRuntimeCandidate(runtimeId: runtimeId)) {
-        if (!mounted ||
-          _runtimeHandoffModelId != modelId ||
-          _runtimeHandoffTask != task ||
-          _runtimeHandoffSourceModelId != sourceModelId ||
-          _runtimeHandoffSourceKind != sourceKind ||
-          _runtimeHandoffRevision != revision ||
-          _runtimeHandoffArtifactId != artifactId ||
-          !_hasInstallableRuntimeCandidate(runtimeId: runtimeId)) {
-        if (mounted) {
-          setState(
-            () => _runtimeConsentError =
-                'No compatible, installable and adapter-backed signed candidate is available for this engine and model.',
-          );
-        }
-        return;
-      }
-    }
-    final reviewScope = jsonEncode([
-      sourceKind ?? 'legacy',
-      reviewModelId,
-      revision ?? '',
-      artifactId ?? '',
-      task ?? '',
-    ]);
-    setState(() {
-      _reviewingRuntimeCandidates = true;
-      _runtimeConsentError = null;
-      _runtimeConsentMessage = null;
-      _runtimeConsentReviewModelId = null;
-      _runtimeConsentReviewTask = null;
-      _runtimeConsentRuntimeFilter = runtimeId;
-      _runtimeConsentCandidates = const [];
-    });
-    try {
-      final reviewedCandidates =
-          await NativeInferenceService.reviewRuntimeCandidates(
-            modelId: reviewModelId,
-            task: task,
-            sourceKind: sourceKind,
-            revision: revision,
-            artifactId: artifactId,
-          );
-      final candidates = reviewedCandidates
-          .where(
-            (candidate) =>
-                (runtimeId == null || candidate['runtime_id'] == runtimeId) &&
-                candidate['installable'] == true,
-          )
-          .toList(growable: false);
-      if (!mounted ||
-          _runtimeHandoffModelId != modelId ||
-          _runtimeHandoffTask != task ||
-          _runtimeHandoffSourceModelId != sourceModelId ||
-          _runtimeHandoffSourceKind != sourceKind ||
-          _runtimeHandoffRevision != revision ||
-          _runtimeHandoffArtifactId != artifactId ||
-          !_hasInstallableRuntimeCandidate(runtimeId: runtimeId)) {
-        return;
-      }
-      setState(() {
-        _runtimeConsentReviewModelId = reviewScope;
-        _runtimeConsentReviewTask = task;
-        _runtimeConsentCandidates = candidates;
-        _runtimeConsentMessage = candidates.isEmpty
-            ? 'No exact installable Runtime candidate is available for this model source.'
-            : candidates.every(
-                (item) => item['source_kind'] == 'direct_upstream_pypi',
-              )
-            ? 'The exact PyPI wheelhouse and every wheel digest are bound to this review. Selecting Install is the explicit consent to install it offline.'
-            : candidates.every(
-                (item) => item['source_kind'] == 'direct_upstream_release',
-              )
-            ? candidates.first['runtime_id'] == 'stable-diffusion.cpp'
-                ? 'The exact official stable-diffusion.cpp GitHub Release and macOS arm64 CPU-compatible archive is bound to this review. Metal acceleration is not yet verified; publisher authenticity is not claimed unless GitHub supplies a matching SHA-256 digest.'
-                : 'The exact official llama.cpp GitHub Release and macOS arm64 archive are bound to this review. Publisher authenticity is not claimed unless GitHub supplies a matching SHA-256 digest.'
-            : 'The exact signed candidate, immutable artifact and dependency closure are bound. Explicit approval is still required before installation.';
-      });
-    } catch (exception) {
-      if (!mounted) return;
-      setState(() => _runtimeConsentError = exception.toString());
-    } finally {
-      if (mounted) setState(() => _reviewingRuntimeCandidates = false);
-    }
+    setState(() => _runtimeConsentError = 'This engine does not have a standalone installation review.');
   }
 
   /// Standalone Diffusers Install: asks the Backend for the exact official-PyPI
@@ -953,21 +695,10 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     final reviewId = candidate['review_id'];
     if (reviewId is! String || _runtimeConsentPending.contains(reviewId))
       return;
-    final currentReviewScope = jsonEncode([
-      _runtimeHandoffSourceKind ?? 'legacy',
-      (_runtimeHandoffSourceKind == null
-              ? _runtimeHandoffModelId
-              : _runtimeHandoffSourceModelId) ??
-          '',
-      _runtimeHandoffRevision ?? '',
-      _runtimeHandoffArtifactId ?? '',
-      _runtimeHandoffTask ?? '',
-    ]);
-    final directUpstream =
+    final directUpstream =    final directUpstream =
         candidate['source_kind'] == 'direct_upstream_pypi' ||
         candidate['source_kind'] == 'direct_upstream_release';
     final standaloneLlamaCandidate =
-        _runtimeHandoffModelId == null &&
         {'llama.cpp-cli', 'stable-diffusion.cpp'}
             .contains(_runtimeConsentRuntimeFilter) &&
         candidate['runtime_id'] == _runtimeConsentRuntimeFilter &&
@@ -985,14 +716,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     if (action == 'approve' &&
         !directUpstream &&
         !standaloneLlamaCandidate &&
-        !standaloneSignedEngineCandidate &&
-        (_runtimeConsentReviewModelId != currentReviewScope ||
-            _runtimeConsentReviewTask != _runtimeHandoffTask ||
-            !_hasInstallableRuntimeCandidate(
-              runtimeId: _runtimeConsentRuntimeFilter,
-            ) ||
-            (_runtimeConsentRuntimeFilter != null &&
-                candidate['runtime_id'] != _runtimeConsentRuntimeFilter))) {
+        !standaloneSignedEngineCandidate) {
       return;
     }
     final isUpdate = candidate['is_update'] == true;
@@ -4697,7 +4421,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
                 _runtimeActivationStatus!['active_runtime'] as Map,
               )
             : null,
-        installableRuntimeIds: _installableRuntimeIds(),
+        installableRuntimeIds: const <String>{},
         standaloneReviewRuntimeIds: _standaloneReviewRuntimeIds(),
         focusRuntimeId: _focusedRuntimeId,
         onInstallRuntime: (runtimeId) => runtimeId == 'openvino'
@@ -5533,13 +5257,6 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       await _downloadMissingVideoComponents(repo);
       if (mounted) {
         setState(() {
-          _runtimeHandoffModelId = null;
-          _runtimeHandoffSourceModelId = null;
-          _runtimeHandoffSourceKind = null;
-          _runtimeHandoffRevision = null;
-          _runtimeHandoffArtifactId = null;
-          _runtimeHandoffTask = null;
-          _runtimeCompatibility = null;
           _runtimeConsentReviewModelId = null;
           _runtimeConsentReviewTask = null;
           _runtimeConsentCandidates = const [];
