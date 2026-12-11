@@ -11,9 +11,9 @@ This closes the focused Backend source-validation gate for Batch B / UVG-03, inc
 
 ---
 
-## 2026-12-11 — UVG Batch B Driver architecture (CORE REGISTRY VALIDATED; COMPOSITION OPEN)
+## 2026-12-11 — UVG Batch B Driver architecture (FOCUSED BACKEND VALIDATION PASS; PRODUCTION INTEGRATION OPEN)
 
-UVG-03 now has an immutable application-owned Driver descriptor and deterministic resolution in the existing `VideoGenerationExecutionRegistry`. The registry supports multiple distinct Drivers per exact Runtime ID, rejects duplicate Driver IDs and ambiguous matches, and validates exact Driver/model/Runtime/host/artifact provenance on results. Focused regression fixtures cover descriptor matching, duplicate/ambiguous registration and provenance drift. No production Driver is composed, no Wan/CogVideoX/API/Provider/Chat route is migrated, and no additional model family is enabled. Core registry validation passed at local HEAD 2cf1121af137112ac90bffe63bab61897b9a936d; explicit application-composition hookup remains missing. Exact evidence is in `docs/history/VALIDATION_LOG.md`. The Driver architecture is ADR-144; ADR-145 remains the existing resource-aware video scheduler decision.
+UVG-03 now has an immutable application-owned Driver descriptor and deterministic resolution in the existing `VideoGenerationExecutionRegistry`. The registry supports multiple distinct Drivers per exact Runtime ID, rejects duplicate Driver IDs and ambiguous matches, and validates exact Driver/model/Runtime/host/artifact provenance on results. `backend/main.py` owns one `VideoGenerationExecutionComposition`, exposes its sole registry and trusted pre-startup registration hook, and seals registration at FastAPI lifespan startup. Developer-local validation of the complete focused Backend composition/contract/cross-model/observability suite passed 28 tests, targeted Ruff, compileall and diff checks at `a9e41e3c1f094dc77df9419ddc54a504631a59c0`. No production Driver is registered, no Wan/CogVideoX/API/Provider/Chat route is migrated, and no additional model family is enabled. Exact evidence is in `docs/history/VALIDATION_LOG.md`. The Driver architecture is ADR-144; ADR-145 remains the existing resource-aware video scheduler decision.
 
 ---
 
