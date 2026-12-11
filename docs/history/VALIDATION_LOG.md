@@ -1,3 +1,14 @@
+## 2026-12-11 — ADR-144 Batch E CogVideoX diagnostics normalization local validation PASS
+
+Developer-reported local Backend validation after pulling the diagnostics normalization and regression-test commits, on `main` HEAD `8d15c00bd86de46279577b06e0cd7b934e4468b7`:
+
+- Focused unittest selection (`test_video_generation_api`, `test_cogvideox_video_driver`, `test_diffusers_video_runtime_adapter`, `test_video_generation_execution_composition`, `test_video_generation_execution_contract`, `test_video_runtime_resolution`): **74/74 passed** (`Ran 74 tests in 2.673s; OK`).
+- Scoped Ruff for the API, API tests, CogVideoX Driver/tests, Diffusers adapter and `backend/main.py`: **All checks passed!**
+- Targeted `python -m compileall -q` for those files completed without diagnostics.
+- Repository-root `git diff --check 6f8825eda425496b2399018c96b66ef03f060d95..HEAD` completed without diagnostics.
+
+This accepts the CogVideoX Driver diagnostics projection and its focused regression together with the previously tested API/asset compatibility selection. It does not qualify a real CogVideoX package, signed CUDA Runtime, real inference or visual output, and does not yet activate a CogVideoX API request route. Batch E remains PARTIAL.
+
 ## 2026-12-11 — ADR-144 Batch E CogVideoX diagnostics normalization (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The CogVideoX Diffusers Driver now projects its verified output inspection, duration and effective generation parameters into the shared API diagnostics vocabulary: `output_inspection`, `duration_seconds` and `effective_settings`. Added a focused Driver regression asserting the normalized projection and exact parameter values. This is a preparatory Driver/API interoperability slice only: the Wan-specific generation endpoint is not migrated, no CogVideoX request dispatch is enabled, and no progress/Chat integration or production model/Runtime qualification is claimed.
