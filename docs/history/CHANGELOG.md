@@ -3,7 +3,7 @@
 - Added `driver_id` as a dedicated optional, validated field on `VideoRuntimeEvent` and `emit_video_runtime_event`, preserving the selected Driver identity without widening the bounded attribute allowlist.
 - Added observability regression coverage for Driver ID preservation and invalid identifiers; strengthened the registry lifecycle test to assert the same Driver ID on dispatch and completion events.
 - Removed trailing whitespace from the execution contract and documented the event identity field. No production Driver composition or route migration is introduced.
-- Source commits: `074a1be6ea3f5c1652dad9c5f7fe8e3aac27ae7b`, `450af2b0b3bc81f51cd1e5bfd0294c10b8a61a35`, `27f0f3c9f532c2414c38f1355bf3ceef3996ab5b`, `7c6cc913762a9cd6881b27d4b721fd91a7214da4`.
+- Source commits: `074a1be6ea3f5c1652dad9c5f7fe8e3aac27ae7b`, `450af2b0b3bc81f51cd1e5bfd0294c10b8a61a35`, `27f0f3c9f532c2414c38f1355bf3ceef3996ab5b`, `7c6cc913762a9cd6881b27d4b721fd91a7214da4`, `88c7610d2056afc513ad197962800b4bad3a570a`.
 - Developer-local unittest, Ruff, compileall and root diff-check are not executable from this GitHub edit session; rerun remains required. No validation PASS is claimed.
 
 ## 2026-12-11 — UVG Batch B: family-neutral Driver declaration and registry composition (LOCAL VALIDATION PENDING)
