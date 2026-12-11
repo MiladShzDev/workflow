@@ -1,3 +1,9 @@
+## 2026-12-11 — UVG Batch B Driver observability correction (LOCAL VALIDATION PENDING)
+
+Corrected the Driver lifecycle telemetry contract: `VideoRuntimeEvent` and its emitter now accept a dedicated validated optional `driver_id`, and registry dispatch/completion telemetry preserves the selected Driver identity. Added focused observability and registry assertions; removed the execution-contract trailing whitespace. Commits: `074a1be6ea3f5c1652dad9c5f7fe8e3aac27ae7b`, `450af2b0b3bc81f51cd1e5bfd0294c10b8a61a35`, `27f0f3c9f532c2414c38f1355bf3ceef3996ab5b`, `7c6cc913762a9cd6881b27d4b721fd91a7214da4`. Developer-local unittest/Ruff/compileall/diff-check rerun is pending; Batch B is not accepted. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-11 — UVG Batch B Driver architecture (LOCAL VALIDATION PENDING)
 
 UVG-03 now has an immutable application-owned Driver descriptor and deterministic resolution in the existing `VideoGenerationExecutionRegistry`. The registry supports multiple distinct Drivers per exact Runtime ID, rejects duplicate Driver IDs and ambiguous matches, and validates exact Driver/model/Runtime/host/artifact provenance on results. Focused regression fixtures cover descriptor matching, duplicate/ambiguous registration and provenance drift. No production Driver is composed, no Wan/CogVideoX/API/Provider/Chat route is migrated, and no additional model family is enabled. Developer-local Backend validation is pending; exact commands are in `docs/history/VALIDATION_LOG.md`. The Driver architecture is ADR-145; ADR-144 remains the existing resource-aware video scheduler decision.
