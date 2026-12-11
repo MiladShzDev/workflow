@@ -1,7 +1,7 @@
 # UVG-01 — Universal Video Model-Family and Driver Support
 
 **Parent contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`
-**Architecture decision:** ADR-145 — Universal Video Model-Family Driver Architecture
+**Architecture decision:** ADR-144 — Universal Video Model-Family Driver Architecture
 **Parent architecture:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
 **Status:** Batch A focused source-contract validation accepted; Batch B source implementation committed on `main`, developer-local validation pending. Later UVG tasks remain open.
 **Execution strategy:** bounded architectural batches; preserve existing video generation behavior until each replacement passes local validation.
@@ -83,7 +83,7 @@ UVG-06 and UVG-07 may proceed as separate family Driver batches after UVG-05, bu
 - Wire application-owned Driver registration through explicit Backend composition; never load Driver code from model packages or downloaded descriptors.
 - Ensure a Driver's support check is side-effect-free and execution is one-shot with exact Driver/model/Runtime/host/artifact provenance.
 
-**Deliverables:** revised execution contract, composition wiring, registry tests and ADR-145 implementation notes.
+**Deliverables:** revised execution contract, composition wiring, registry tests and ADR-144 implementation notes.
 
 **Acceptance:**
 - Unknown or duplicate Driver registration fails closed; Driver IDs are unique independently of Runtime IDs.
@@ -270,7 +270,7 @@ UVG-06 and UVG-07 may proceed as separate family Driver batches after UVG-05, bu
 **Goal:** synchronize architecture and close the universal video work package without overstating coverage.
 
 **Work:**
-- Update ADR-145 and ADR-124 implementation status.
+- Update ADR-144 and ADR-124 implementation status.
 - Update the universal contract, existing video runtime/Chat contract and execution contract references.
 - Update Backend/Desktop architecture docs, current phase/roadmap, changelog, validation log and root project context.
 - Document supported family × mode × Runtime × host matrix and explicit unsupported candidates.
