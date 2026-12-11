@@ -144,7 +144,7 @@ def resolve_cogvideox_video_model(
     ):
         raise CogVideoXModelPackageError("COGVIDEOX_MODEL_IDENTITY_UNVERIFIED")
 
-    if model_root.is_symlink():
+    if not model_root.is_absolute() or model_root.is_symlink():
         raise CogVideoXModelPackageError("COGVIDEOX_MODEL_ROOT_INVALID")
     try:
         root = model_root.resolve(strict=True)
@@ -157,9 +157,11 @@ def resolve_cogvideox_video_model(
         package = package.resolve(strict=True)
         primary_relative = _safe_relative(primary_name)
         primary = package.joinpath(*primary_relative.parts)
+        inventory_path = Path(model_path)
         if (
-            primary.is_symlink() or not primary.is_file()
-            or primary.resolve(strict=True) != Path(model_path).resolve(strict=True)
+            not inventory_path.is_absolute() or inventory_path.is_symlink()
+            or primary.is_symlink() or not primary.is_file()
+            or primary.resolve(strict=True) != inventory_path.resolve(strict=True)
             or not primary.resolve(strict=True).is_relative_to(package)
             or primary.suffix.lower() != ".safetensors"
         ):
