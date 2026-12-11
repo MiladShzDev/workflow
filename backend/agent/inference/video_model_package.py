@@ -581,4 +581,3 @@ def revalidate_video_model_artifacts(
         verified = entry.resolve(artifact.package_root)
         if verified.path != artifact.path:
             raise VideoModelPackageError("VIDEO_MODEL_ARTIFACT_PATH_INVALID")
-
