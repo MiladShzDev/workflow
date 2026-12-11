@@ -1,3 +1,11 @@
+## 2026-12-11 — Batch E first local validation feedback and test corrections
+
+Developer-reported first focused run executed 42 tests: **40 passed, 1 failed, 1 errored**. The two failures were isolated to the newly added CogVideoX tests:
+- A Darwin/MPS host fixture was rejected by the shared `VideoExecutionRequest` constructor before Driver matching because its Runtime identity still described Linux/CUDA. The test now asserts the contract-level `video_execution_request_invalid` rejection instead of expecting a constructed unsupported request.
+- macOS canonicalizes temporary-directory paths through `/private/var`; the adapter receives the resolved package root. The expected `model_path` now uses `self.root.resolve()`.
+
+The same run reported one Ruff `I001` import-order issue in `backend/main.py`; the CogVideoX import was moved to Ruff's requested alphabetical position. The developer's `compileall` and `git diff --check` emitted no errors/output. The corrected tests and import order have been committed, but **the focused unittest and Ruff commands must be rerun**; no post-fix PASS is claimed.
+
 ## 2026-12-11 — ADR-144 Batch E / UVG-07 CogVideoX Driver source slice (LOCAL VALIDATION PENDING)
 
 **Source commits on `main`:**
