@@ -130,6 +130,20 @@ class CogVideoXDriverTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result.model, self.model)
         self.assertEqual(result.artifact_fingerprint, request.artifact_fingerprint)
         self.assertEqual(result.media_type, "video/mp4")
+        self.assertEqual(
+            result.diagnostics["output_inspection"],
+            {"inspection_level": "container_and_timing"},
+        )
+        self.assertEqual(
+            dict(result.diagnostics["effective_settings"]),
+            {
+                "num_frames": 9,
+                "num_inference_steps": 10,
+                "guidance_scale": 6.0,
+                "fps": 8.0,
+                "seed": 7,
+            },
+        )
         self.adapter.generate_video.assert_awaited_once_with(
             executable=self.executable,
             model_path=self.root.resolve(),
