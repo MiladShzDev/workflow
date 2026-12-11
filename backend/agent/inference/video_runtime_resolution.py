@@ -324,22 +324,28 @@ class VideoRuntimeCompatibilityResolver:
                 driver, host_target, required, "VIDEO_RUNTIME_CATALOG_UNAVAILABLE",
                 runtime=self._identity(active),
             )
-        if (
-            not isinstance(closure, ResolvedRuntimeActivation)
-            or not isinstance(closure.records, tuple)
-            or not closure.records
-            or any(not isinstance(item, RuntimeRecord) for item in closure.records)
-            or closure.records[-1].identity != active.identity
-            or closure.records[-1] != active
-            or any(
-                not isinstance(item, RuntimeRecord)
-                or item.target != host_target
-                or not item.active
-                or self._registry.get(item.runtime_id, item.version, item.target) != item
-                for item in closure.records
+        try:
+            closure_valid = (
+                isinstance(closure, ResolvedRuntimeActivation)
+                and isinstance(closure.records, tuple)
+                and bool(closure.records)
+                and all(isinstance(item, RuntimeRecord) for item in closure.records)
+                and closure.records[-1].identity == active.identity
+                and closure.records[-1] == active
+                and all(
+                    item.target == host_target
+                    and item.active
+                    and self._registry.get(item.runtime_id, item.version, item.target) == item
+                    for item in closure.records
+                )
+                and isinstance(closure.required_capabilities, Mapping)
             )
-            or not isinstance(closure.required_capabilities, Mapping)
-        ):
+        except (ManagedRuntimeRegistryError, OSError, ValueError):
+            return self._blocked(
+                driver, host_target, required, "VIDEO_RUNTIME_REGISTRY_UNAVAILABLE",
+                runtime=self._identity(active),
+            )
+        if not closure_valid:
             return self._blocked(
                 driver, host_target, required, "VIDEO_RUNTIME_IDENTITY_MISMATCH",
                 runtime=self._identity(active),
