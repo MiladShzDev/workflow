@@ -70,6 +70,48 @@ void main() {
     );
   });
 
+  test('resolves downloaded inventory from nested inspection metadata', () async {
+    final engines = await RuntimeEngineCatalog.load();
+
+    expect(
+      RuntimeEngineCatalog.runtimeIdForDownloadedModel(engines, {
+        'format': 'gguf',
+        'required_engine_id': null,
+        'inspection': {'format': 'gguf', 'task': 'text_generation'},
+      }),
+      'llama.cpp-cli',
+    );
+    expect(
+      RuntimeEngineCatalog.runtimeIdForDownloadedModel(engines, {
+        'format': 'gguf',
+        'required_engine_id': null,
+        'inspection': {
+          'format': 'gguf',
+          'architecture': 'WanTransformer3DModel',
+        },
+        'model_id': 'Wan2.2-TI2V-5B-Q4_K_S.gguf',
+      }),
+      'stable-diffusion.cpp',
+    );
+    expect(
+      RuntimeEngineCatalog.runtimeIdForDownloadedModel(engines, {
+        'format': 'gguf',
+        'required_engine_id': null,
+        'inspection': {'format': 'gguf'},
+      }),
+      isNull,
+      reason: 'A bare GGUF format must not be guessed as an LLM engine.',
+    );
+    expect(
+      RuntimeEngineCatalog.runtimeIdForDownloadedModel(engines, {
+        'format': 'whisper',
+        'required_engine_id': null,
+      }),
+      'whisper.cpp',
+      reason: 'A format with one exact catalog engine is deterministic.',
+    );
+  });
+
   test('preserves legacy GGUF recognition without misrouting video models', () async {
     final engines = await RuntimeEngineCatalog.load();
 
