@@ -5532,71 +5532,21 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
       }
       await _downloadMissingVideoComponents(repo);
       if (mounted) {
-        final downloadedModels = detail['package_type'] == 'mlx_image'
-            ? const <Map<String, dynamic>>[]
-            : _managedModels
-                  .where(
-                    (model) =>
-                        model['model_id'] is String &&
-                        !previousModelIds.contains(model['model_id']),
-                  )
-                  .toList(growable: false);
-        final requestedModelId = detail['model_id'];
-        final handoffModelId =
-            requestedModelId is String &&
-                _managedModels.any(
-                  (model) => model['model_id'] == requestedModelId,
-                )
-            ? requestedModelId
-            : downloadedModels.length == 1
-            ? downloadedModels.single['model_id'] as String
-            : null;
-        final handoffModel = handoffModelId == null
-            ? null
-            : _managedModels.cast<Map<String, dynamic>?>().firstWhere(
-                (model) => model?['model_id'] == handoffModelId,
-                orElse: () => null,
-              );
-        final source = handoffModel?['source'] is Map
-            ? Map<String, dynamic>.from(handoffModel!['source'] as Map)
-            : <String, dynamic>{};
-        final sourceKind = source['kind'];
-        final sourceModelId = source['model_id'];
-        final sourceRevision = source['revision'];
-        final sourceArtifactId = source['artifact_id'];
-        final hasCanonicalHuggingFaceIdentity =
-            sourceKind == 'hugging_face' &&
-            sourceModelId is String &&
-            sourceRevision is String;
         setState(() {
-          _runtimeHandoffModelId = handoffModelId;
-          _runtimeHandoffSourceKind = hasCanonicalHuggingFaceIdentity
-              ? 'hugging_face'
-              : null;
-          _runtimeHandoffSourceModelId = hasCanonicalHuggingFaceIdentity
-              ? sourceModelId
-              : null;
-          _runtimeHandoffRevision = hasCanonicalHuggingFaceIdentity
-              ? sourceRevision
-              : null;
-          _runtimeHandoffArtifactId =
-              hasCanonicalHuggingFaceIdentity && sourceArtifactId is String
-              ? sourceArtifactId
-              : null;
-          final pipelineTag = detail['pipeline_tag'];
-          _runtimeHandoffTask =
-              pipelineTag is String && pipelineTag.trim().isNotEmpty
-              ? pipelineTag.trim().toLowerCase()
-              : null;
+          _runtimeHandoffModelId = null;
+          _runtimeHandoffSourceModelId = null;
+          _runtimeHandoffSourceKind = null;
+          _runtimeHandoffRevision = null;
+          _runtimeHandoffArtifactId = null;
+          _runtimeHandoffTask = null;
           _runtimeCompatibility = null;
           _runtimeConsentReviewModelId = null;
           _runtimeConsentReviewTask = null;
           _runtimeConsentCandidates = const [];
           _selectedNavigationIndex = 0;
           _catalogError =
-              'Package downloaded and source digests verified. Checking model requirements against the signed Runtime catalog.';
+              'Package downloaded and source digests verified. The model is available in Downloaded Models.';
         });
-  
       }
     } else if (task['status'] == 'cancelled') {
       setState(() {
