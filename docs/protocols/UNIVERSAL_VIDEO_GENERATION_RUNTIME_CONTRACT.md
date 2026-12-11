@@ -1,7 +1,7 @@
 # Universal Video Generation Runtime Contract
 
 **Contract ID:** UVG-01
-**Status:** Proposed; Batch A source-contract validation and Batch B / UVG-03 Backend composition source validation accepted locally at `a9e41e3c1f094dc77df9419ddc54a504631a59c0`; later UVG tasks remain unimplemented
+**Status:** Proposed; Batch A source-contract and Batch B / UVG-03 Backend composition validation accepted locally; Batch C / UVG-04 exact model-resolution source committed, developer-local validation pending; UVG-05 onward remain open
 **Architecture decision:** ADR-144 — Universal Video Model-Family Driver Architecture
 **Parent capability:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
 **Normative implementation foundation:** `docs/protocols/VIDEO_GENERATION_EXECUTION_CONTRACT.md`
@@ -33,10 +33,20 @@ This contract does not claim that every arbitrary model can execute without a co
 ### 3.1 Model Package Resolver
 ### 3.1.1 Canonical package manifest foundation (Batch A)
 
-The v1 package schema is `docs/protocols/schemas/video-model-package-manifest.v1.schema.json`. Its Backend implementation is `backend/agent/inference/video_model_package.py`, which defines `VideoModelPackageManifest`, `VideoArtifactManifestEntry`, `VideoCapabilityDescriptor`, strict parsing and deterministic manifest fingerprinting. Artifact entries use package-relative paths, explicit required/optional status, byte size and SHA-256. Resolution rejects traversal and symlinks, verifies regular-file containment, size and digest, and omits only missing optional artifacts. This foundation does not yet own application readiness or dispatch-time TOCTOU revalidation; those remain UVG-04 responsibilities.
+The v1 package schema is `docs/protocols/schemas/video-model-package-manifest.v1.schema.json`. Its Backend implementation is `backend/agent/inference/video_model_package.py`, which defines `VideoModelPackageManifest`, `VideoArtifactManifestEntry`, `VideoCapabilityDescriptor`, strict parsing and deterministic manifest fingerprinting. Artifact entries use package-relative paths, explicit required/optional status, byte size and SHA-256. Resolution rejects traversal and symlinks, verifies regular-file containment, size and digest, and omits only missing optional artifacts. Batch C / UVG-04 adds the application-owned readiness resolver and dispatch-time TOCTOU revalidation for package-root-bound artifacts.
 
 
 Consumes trusted inventory identity and the completed local package manifest. Produces immutable canonical model identity and a complete artifact manifest. It resolves primary weights and required sidecars (for example VAE, text encoder, tokenizer, conditioner, decoder or motion modules) using package manifests, exact repository/revision metadata and approved deterministic rules. It MUST NOT guess missing files from filename similarity.
+
+### 3.1.2 Exact package resolution and component readiness (Batch C / UVG-04)
+
+`backend/agent/inference/video_model_resolution.py` implements `VideoModelPackageResolver`. The caller supplies the canonical `VideoModelIdentity` from trusted Backend inventory, the completed v1 manifest and the already-approved local package root. The resolver requires exact equality across model ID, immutable revision, architecture, task, artifact format and model fingerprint; it does not derive identity from display names or filenames.
+
+The resolver returns immutable `VideoModelResolution` and per-role `VideoModelComponentReadiness` records. A ready result requires known capabilities, a supported selected mode, at least one verified artifact, and every manifest-required or mode-required role verified. A missing optional role is reported as `missing_optional` and does not block unless the caller marks that role required for the selected mode. Unknown/unsupported capabilities, identity mismatch, missing components and invalid artifact metadata produce blocked results with stable reason codes. No dependency is downloaded or guessed.
+
+Every resolved `VideoModelArtifact` retains its canonical approved package root. Immediately before Driver resolution/dispatch, the existing execution registry re-resolves and re-hashes package-bound artifacts, rechecking path containment, symlink/regular-file status, size and SHA-256. Drift fails before Driver invocation. Legacy absolute-path artifacts without a package-root binding remain under their existing caller contract until their production route is migrated; they are not represented as Batch C readiness evidence.
+
+This resolver owns package/model readiness only. It does not claim Driver qualification, Runtime compatibility/activation/probing, host or accelerator qualification, Provider/API/Chat integration, or model-backed inference.
 
 ### 3.2 Video Capability Resolver
 
