@@ -12,6 +12,7 @@ from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.runtime_registry import ManagedRuntimeRegistry, RuntimeRecord
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationDriverDescriptor,
+    VideoGenerationExecutionRegistry,
     VideoModelIdentity,
 )
 from agent.inference.video_model_resolution import VideoModelPackageResolver
@@ -34,6 +35,18 @@ class _ClosureResolver:
             records=self.records,
             required_capabilities=self.required_capabilities,
         )
+
+
+class _RegisteredDriver:
+    def __init__(self, descriptor):
+        self.descriptor = descriptor
+        self.runtime_id = descriptor.runtime_id
+
+    def supports(self, request):
+        return True
+
+    async def execute(self, request):
+        raise NotImplementedError
 
 
 class _Probes:
@@ -80,6 +93,8 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
             mode="text_to_video",
         )
         self.driver = self._driver()
+        self.driver_registry = VideoGenerationExecutionRegistry()
+        self.driver_registry.register(_RegisteredDriver(self.driver))
         self.probes = _Probes()
         self.record = self._record(active=True)
         self._write_entrypoint(self.record)
@@ -94,6 +109,7 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
             runtime_root=self.runtime_root,
             closure_resolver=self.closure,
             probes=self.probes,
+            driver_registry=self.driver_registry,
         )
 
     def tearDown(self):
@@ -172,7 +188,7 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
     def _resolve(self, **overrides):
         values = {
             "model": self.model_resolution,
-            "driver": self.driver,
+            "driver_id": self.driver.driver_id,
             "mode": "text_to_video",
             "host_target": self.target,
         }
@@ -207,6 +223,7 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
             runtime_root=self.runtime_root,
             closure_resolver=_ClosureResolver(empty, (), {}),
             probes=self.probes,
+            driver_registry=self.driver_registry,
         )
         result = resolver.resolve(
             model=self.model_resolution, driver=self.driver,
@@ -245,7 +262,21 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
         wrong_driver = self._driver(
             host=RuntimeInferenceHostTarget("linux", "x86_64", "generic", "cuda")
         )
-        result = self._resolve(driver=wrong_driver)
+        wrong_registry = VideoGenerationExecutionRegistry()
+        wrong_registry.register(_RegisteredDriver(wrong_driver))
+        resolver = VideoRuntimeCompatibilityResolver(
+            registry=self.registry,
+            runtime_root=self.runtime_root,
+            closure_resolver=self.closure,
+            probes=self.probes,
+            driver_registry=wrong_registry,
+        )
+        result = resolver.resolve(
+            model=self.model_resolution,
+            driver_id=wrong_driver.driver_id,
+            mode="text_to_video",
+            host_target=self.target,
+        )
         self.assertEqual(result.reason_code, "VIDEO_HOST_INCOMPATIBLE")
         self.assertFalse(self.probes.health_calls)
 
@@ -295,14 +326,26 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
             runtime_root=self.runtime_root,
             closure_resolver=metal_closure,
             probes=self.probes,
+            driver_registry=VideoGenerationExecutionRegistry(),
         )
         driver = self._driver(
             host=RuntimeInferenceHostTarget("darwin", "arm64", "macos-arm64", "metal"),
             required=("video.backend.metal",),
         )
+        metal_driver_registry = VideoGenerationExecutionRegistry()
+        metal_driver_registry.register(_RegisteredDriver(driver))
+        metal_resolver = VideoRuntimeCompatibilityResolver(
+            registry=metal_registry,
+            runtime_root=self.runtime_root,
+            closure_resolver=metal_closure,
+            probes=self.probes,
+            driver_registry=metal_driver_registry,
+        )
         result = metal_resolver.resolve(
-            model=self.model_resolution, driver=driver,
-            mode="text_to_video", host_target=metal,
+            model=self.model_resolution,
+            driver_id=driver.driver_id,
+            mode="text_to_video",
+            host_target=metal,
         )
         self.assertEqual(result.reason_code, "VIDEO_COMPUTE_BACKEND_UNQUALIFIED")
         self.assertEqual(result.actual_device_selection, "unverified")
