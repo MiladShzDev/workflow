@@ -178,6 +178,13 @@ class VideoRuntimeCompatibilityResolutionTests(unittest.TestCase):
         values.update(overrides)
         return self.resolver.resolve(**values)
 
+    def test_driver_rejects_malformed_runtime_capability_requirements(self):
+        with self.assertRaisesRegex(
+            ValueError,
+            "video_execution_driver_runtime_capabilities_invalid",
+        ):
+            self._driver(required=("video/backend/cpu",))
+
     def test_resolves_exact_active_signed_runtime_and_probe_evidence(self):
         result = self._resolve()
         self.assertTrue(result.ready)
