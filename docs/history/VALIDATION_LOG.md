@@ -1,3 +1,39 @@
+## 2026-12-11 — ADR-144 Batch D / UVG-06 Wan Driver/API migration focused local validation PASS
+
+**Scope:** Nine focused Backend unittest modules covering the Wan Driver, video-generation API, Hugging Face download task manager/API, execution contract/composition, model package, model resolution and Runtime resolution. Validation was reported by the developer from `backend/` on source revision `be6bffea8352a93cf55c7de9b16ccd47875a2bf3`; the final follow-up commit `66ddf0521f36e99121b8e9cc8ff1f986546c4ce0` changes only one Ruff-required blank line in `agent/inference/hugging_face_download_tasks.py`.
+
+**Unit tests — PASS:**
+```bash
+python -m unittest \
+tests.test_wan_video_driver \
+tests.test_video_generation_api \
+tests.test_hugging_face_download_tasks \
+tests.test_hugging_face_download_tasks_api \
+tests.test_video_generation_execution_contract \
+tests.test_video_generation_execution_composition \
+tests.test_video_model_package \
+tests.test_video_model_resolution \
+tests.test_video_runtime_resolution
+```
+Result: **Ran 115 tests in 2.618s; OK.**
+
+**Ruff — PASS for the scoped 17-file Batch D selection:** the developer's scoped run found only one remaining `I001` in `agent/inference/hugging_face_download_tasks.py`; the exact Ruff diff removed one extra blank line. After commit `66ddf0521f36e99121b8e9cc8ff1f986546c4ce0`, the developer reran:
+```bash
+ruff check agent/inference/hugging_face_download_tasks.py
+```
+Result: **All checks passed!** The other 16 files had no findings in the preceding scoped run.
+
+**Compile and Git integrity — PASS:**
+- `python -m compileall -q .`: completed without diagnostics.
+- `git diff --check`: completed without diagnostics.
+- `git show --check --oneline HEAD`: completed without diagnostics on the preceding source revision; the final follow-up is whitespace-only.
+
+**Acceptance boundary:** This closes the focused local Backend source/regression validation gate for Batch D / UVG-06. It does not qualify a production video Runtime/Driver, host/accelerator, actual device, model-backed inference, or full Provider/API/Chat family generalization (UVG-09 remains open). Production qualification and real inference remain separate gates.
+
+**Commits:** source corrections `aa96cf355aac4baa1ef38c901f949e4417cfd092`, `cf0faf1d47fd0673519633a3c109389cf130006e`, `ec3e9269633486a0a379fb93e5a2f6bee4256929`; Ruff follow-up `66ddf0521f36e99121b8e9cc8ff1f986546c4ce0`.
+
+---
+
 ## 2026-12-11 — ADR-144 Batch D / UVG-06 initial developer-local regression validation FAIL
 
 **Scope:** Wan Driver/API migration and its focused Backend regression suite. Developer-provided macOS output reports the suite run from backend/ against the previously documented Batch D source revision.
