@@ -134,6 +134,98 @@ class RuntimeEngineCatalog {
     );
   }
 
+  /// Resolve an inventory entry using the backend's inspected requirement
+  /// first, then the inspection/source metadata that explains that entry.
+  ///
+  /// A null backend requirement is not treated as a blanket veto: older or
+  /// incomplete inventories may still carry an explicit task/architecture in
+  /// the inspection envelope. GGUF remains fail-closed when that evidence is
+  /// absent because the file format alone does not distinguish LLM and
+  /// diffusion engines.
+  static String? runtimeIdForDownloadedModel(
+    List<Map<String, dynamic>> sources,
+    Map<String, dynamic> model,
+  ) {
+    final declared = model['runtime_id'];
+    if (declared is String && declared.trim().isNotEmpty) {
+      return declared.trim();
+    }
+    final required = model['required_engine_id'];
+    if (required is String && required.trim().isNotEmpty) {
+      return required.trim();
+    }
+
+    final inspection = model['inspection'] is Map
+        ? Map<String, dynamic>.from(model['inspection'] as Map)
+        : const <String, dynamic>{};
+    final modelMetadata = model['model_metadata'] is Map
+        ? Map<String, dynamic>.from(model['model_metadata'] as Map)
+        : const <String, dynamic>{};
+    final artifactMetadata = model['metadata'] is Map
+        ? Map<String, dynamic>.from(model['metadata'] as Map)
+        : const <String, dynamic>{};
+    final source = model['source'] is Map
+        ? Map<String, dynamic>.from(model['source'] as Map)
+        : const <String, dynamic>{};
+
+    final rawFormat = model['format'] ??
+        inspection['format'] ??
+        modelMetadata['format'] ??
+        artifactMetadata['format'];
+    if (rawFormat is! String || rawFormat.trim().isEmpty) return null;
+
+    final rawTask = model['task'] ??
+        model['pipeline_tag'] ??
+        model['task_label'] ??
+        inspection['task'] ??
+        modelMetadata['task'] ??
+        modelMetadata['pipeline_tag'] ??
+        modelMetadata['task_label'] ??
+        artifactMetadata['task'] ??
+        artifactMetadata['pipeline_tag'] ??
+        source['task'] ??
+        source['pipeline_tag'];
+    final rawArchitecture = model['architecture'] ??
+        inspection['architecture'] ??
+        artifactMetadata['architecture'] ??
+        modelMetadata['architectures'] ??
+        modelMetadata['architecture'] ??
+        modelMetadata['model_type'];
+    final modelNames = <Object?>[
+      model['model_id'],
+      model['display_name'],
+      model['primary_artifact'],
+      model['filename'],
+      source['model_id'],
+      source['repo_id'],
+      artifactMetadata['model_name'],
+    ].whereType<String>();
+    final tags = modelMetadata['tags'] ??
+        artifactMetadata['tags'] ??
+        source['tags'];
+
+    // If the backend explicitly reported an unresolved GGUF, only proceed
+    // when metadata supplies enough evidence to distinguish a supported
+    // engine. Never turn a bare GGUF extension into an assumed LLM engine.
+    if (model.containsKey('required_engine_id') &&
+        required == null &&
+        rawFormat.trim().toLowerCase() == 'gguf' &&
+        (rawTask is! String || rawTask.trim().isEmpty) &&
+        (rawArchitecture == null || rawArchitecture.toString().trim().isEmpty) &&
+        modelNames.every((name) => name.trim().isEmpty)) {
+      return null;
+    }
+
+    return runtimeIdForModel(
+      sources,
+      format: rawFormat,
+      task: rawTask is String ? rawTask : null,
+      architecture: rawArchitecture,
+      modelNames: modelNames,
+      tags: tags,
+    );
+  }
+
   static String? _normalizeTask(String? task) {
     if (task == null || task.trim().isEmpty) return null;
     final normalized = task
