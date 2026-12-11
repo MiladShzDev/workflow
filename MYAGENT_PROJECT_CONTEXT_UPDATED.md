@@ -1,6 +1,6 @@
 ## 2026-12-11 — Runtime resolver compile correction (LOCAL RERUN PENDING)
 
-Developer-reported macOS Flutter output found a Dart compile error: a local `RegExp` factory invocation was incorrectly declared `const`. The resolver now uses `final`; an unused `importedModels` local was also removed. The focused widget test did not reach test execution, and analyzer reported 183 total issues including the two compile errors. Local focused rerun and analyzer confirmation remain pending; no PASS is claimed. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
+Developer-reported macOS Flutter output found a Dart compile error: a local `RegExp` factory invocation was incorrectly declared `const`. The resolver now uses `final`; the unused model-ID snapshot and `importedModels` locals were also removed. The focused widget test did not reach test execution, and analyzer reported 183 total issues including the two compile errors. Local focused rerun and analyzer confirmation remain pending; no PASS is claimed. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md` and `docs/history/VALIDATION_LOG.md`.
 
 ---
 
