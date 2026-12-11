@@ -168,13 +168,15 @@ class RuntimeEngineCatalog {
         ? Map<String, dynamic>.from(model['source'] as Map)
         : const <String, dynamic>{};
 
-    final rawFormat = model['format'] ??
+    final rawFormat =
+        model['format'] ??
         inspection['format'] ??
         modelMetadata['format'] ??
         artifactMetadata['format'];
     if (rawFormat is! String || rawFormat.trim().isEmpty) return null;
 
-    final rawTask = model['task'] ??
+    final rawTask =
+        model['task'] ??
         model['pipeline_tag'] ??
         model['task_label'] ??
         inspection['task'] ??
@@ -185,7 +187,8 @@ class RuntimeEngineCatalog {
         artifactMetadata['pipeline_tag'] ??
         source['task'] ??
         source['pipeline_tag'];
-    final rawArchitecture = model['architecture'] ??
+    final rawArchitecture =
+        model['architecture'] ??
         inspection['architecture'] ??
         artifactMetadata['architecture'] ??
         modelMetadata['architectures'] ??
@@ -200,9 +203,8 @@ class RuntimeEngineCatalog {
       source['repo_id'],
       artifactMetadata['model_name'],
     ].whereType<String>();
-    final tags = modelMetadata['tags'] ??
-        artifactMetadata['tags'] ??
-        source['tags'];
+    final tags =
+        modelMetadata['tags'] ?? artifactMetadata['tags'] ?? source['tags'];
 
     // If the backend explicitly reported an unresolved GGUF, only proceed
     // when metadata supplies enough evidence to distinguish a supported
@@ -213,18 +215,38 @@ class RuntimeEngineCatalog {
       final architectureValues = rawArchitecture is List
           ? rawArchitecture.whereType<String>()
           : rawArchitecture is String
-              ? <String>[rawArchitecture]
-              : const <String>[];
+          ? <String>[rawArchitecture]
+          : const <String>[];
       const knownGgufFamilies = <String>[
-        'llama', 'mistral', 'mixtral', 'qwen', 'gemma', 'phi', 'falcon',
-        'gpt', 'mamba', 'deepseek', 'command', 'starcoder', 'bert',
-        'nomic', 'glm', 'granite', 'olmo', 'wan', 'flux', 'sdxl',
-        'stable diffusion', 'ltx',
+        'llama',
+        'mistral',
+        'mixtral',
+        'qwen',
+        'gemma',
+        'phi',
+        'falcon',
+        'gpt',
+        'mamba',
+        'deepseek',
+        'command',
+        'starcoder',
+        'bert',
+        'nomic',
+        'glm',
+        'granite',
+        'olmo',
+        'wan',
+        'flux',
+        'sdxl',
+        'stable diffusion',
+        'ltx',
       ];
-      final hasKnownArchitecture = architectureValues.any((value) =>
-          knownGgufFamilies.any(value.toLowerCase().contains));
-      final hasKnownModelName = modelNames.any((name) =>
-          knownGgufFamilies.any(name.toLowerCase().contains));
+      final hasKnownArchitecture = architectureValues.any(
+        (value) => knownGgufFamilies.any(value.toLowerCase().contains),
+      );
+      final hasKnownModelName = modelNames.any(
+        (name) => knownGgufFamilies.any(name.toLowerCase().contains),
+      );
       final hasExplicitTask =
           rawTask is String && rawTask.trim().isNotEmpty;
       if (!hasExplicitTask &&
