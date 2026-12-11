@@ -13,7 +13,6 @@ from agent.inference.model_artifact_downloader import (
     ModelArtifactDownloadError,
 )
 
-
 _ACTIVE_STATES = {"queued", "running", "cancelling"}
 _TERMINAL_STATES = {"cancelled", "failed", "completed"}
 _MAX_ACTIVE_DOWNLOADS = 2
