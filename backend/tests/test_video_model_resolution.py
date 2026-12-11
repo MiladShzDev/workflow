@@ -219,7 +219,7 @@ class VideoModelPackageResolutionTests(unittest.TestCase):
         self.assertNotIn("optional_decoder", {item.role for item in result.artifacts})
 
     def test_digest_mismatch_blocks_readiness(self) -> None:
-        (self.root / "model.bin").write_bytes(b"changed model weights")
+        (self.root / "model.bin").write_bytes(b"immutable model weighXs")
         result = self.resolver.resolve(
             expected_model=self.model,
             manifest=self._mapping(),
@@ -227,8 +227,51 @@ class VideoModelPackageResolutionTests(unittest.TestCase):
         )
         self.assertFalse(result.ready)
         self.assertEqual(
-            result.reason_code, "VIDEO_MODEL_ARTIFACT_SIZE_MISMATCH"
+            result.reason_code, "VIDEO_MODEL_ARTIFACT_DIGEST_MISMATCH"
         )
+
+    def test_optional_component_required_by_selected_mode_blocks_when_missing(self) -> None:
+        mapping = self._mapping()
+        mapping["artifacts"].append({
+            "role": "vae",
+            "relative_path": "components/vae.bin",
+            "size_bytes": 4,
+            "sha256": hashlib.sha256(b"data").hexdigest(),
+            "required": False,
+        })
+        result = self.resolver.resolve(
+            expected_model=self.model,
+            manifest=mapping,
+            package_root=self.root,
+            required_artifact_roles=("vae",),
+        )
+        self.assertFalse(result.ready)
+        self.assertEqual(result.reason_code, "VIDEO_MODEL_COMPONENT_MISSING")
+        component = next(item for item in result.components if item.role == "vae")
+        self.assertTrue(component.required)
+        self.assertEqual(component.state, "missing")
+
+    def test_symlink_component_blocks_readiness(self) -> None:
+        outside = self.root.parent / f"{self.root.name}-outside.bin"
+        outside.write_bytes(self.payload)
+        link = self.root / "model-link.bin"
+        try:
+            link.symlink_to(outside)
+        except (OSError, NotImplementedError):
+            outside.unlink(missing_ok=True)
+            self.skipTest("symlink creation is unavailable on this host")
+        mapping = self._mapping()
+        mapping["artifacts"][0]["relative_path"] = "model-link.bin"
+        result = self.resolver.resolve(
+            expected_model=self.model,
+            manifest=mapping,
+            package_root=self.root,
+        )
+        self.assertFalse(result.ready)
+        self.assertEqual(
+            result.reason_code, "VIDEO_MODEL_ARTIFACT_SYMLINK_REJECTED"
+        )
+        outside.unlink(missing_ok=True)
 
     def test_invalid_manifest_is_a_typed_blocked_result(self) -> None:
         result = self.resolver.resolve(
