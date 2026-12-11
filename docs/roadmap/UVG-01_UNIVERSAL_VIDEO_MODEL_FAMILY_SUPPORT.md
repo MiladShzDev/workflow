@@ -3,7 +3,7 @@
 **Parent contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`
 **Architecture decision:** ADR-144 — Universal Video Model-Family Driver Architecture
 **Parent architecture:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
-**Status:** Batch A source-contract, Batch B / UVG-03 focused Backend composition validation, and Batch C / UVG-04 + UVG-05 focused Backend validation are accepted locally. Batch D / UVG-06 Wan Driver/API migration source is committed on `main` (`b671df8`, hardened by `7668146` and `9b44814`); developer-local validation is pending and Batch D remains OPEN. Production Runtime/Driver qualification, real inference and full Provider/API/Chat migration remain open.
+**Status:** Batch A source-contract, Batch B / UVG-03 focused Backend composition validation, and Batch C / UVG-04 + UVG-05 focused Backend validation are accepted locally. Batch D / UVG-06 Wan Driver/API migration source is committed on `main` (`b671df8`, hardened by `7668146` and `9b44814`); the initial developer-local regression run failed (115 tests: 4 failures, 19 errors); corrective source commits aa96cf3, cf0faf1 and ec3e926 are on main, and the rerun is pending. Batch D remains OPEN. Production Runtime/Driver qualification, real inference and full Provider/API/Chat migration remain open.
 **Execution strategy:** bounded architectural batches; preserve existing video generation behavior until each replacement passes local validation.
 
 ## Batch A delivery status
