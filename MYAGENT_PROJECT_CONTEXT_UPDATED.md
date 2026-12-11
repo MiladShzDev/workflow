@@ -6509,3 +6509,7 @@ The first developer-local Backend run installed the pinned imageio-ffmpeg 0.8.1 
 ## 2026-12-10 — VG-02 Desktop video progress semantics test failure
 
 The developer-local conversation timeline widget test failed because its semantics-label finder was run without enabling the semantics owner. The test-only correction now calls `tester.ensureSemantics()` and disposes the handle at teardown; committed as `e9bce27eeda97ef07cbd8c2a9f41cc8c97764b48`. Focused rerun remains pending. The formatter check reported six files needing formatting and is not clean. No PASS is claimed. The full changelog history was restored after an accidental truncation.
+
+## 2026-12-11 — Desktop Local AI Setup compatibility handoff removal
+
+Removed the Managed Runtime compatibility and managed-runtime inference UI from System & Inference Engines, along with automatic model-scoped compatibility calls from Desktop download/import navigation. Downloaded Models Install engine now routes exact resolved engine IDs through the existing focus, targeted-scroll and orange-highlight path. Unresolved mappings fail closed rather than guessing. Standalone Bundled engine install/review workflows are preserved. Source commits: `96ec68f4a1e46725952f7af2dc5b440eb349e090`, `cf9683bd83f4724d980731826ba19e1b586281a5`, `ecd8a120d4d6ed6f84e733073a69d462c951cba1`, `0996b20b14b42e226da941dc22ab0a82f565ef79`, `57edc211fcdedda3ae23fad4effc9aa3ea03e4a5`. Local Flutter validation is pending; no PASS is claimed.
