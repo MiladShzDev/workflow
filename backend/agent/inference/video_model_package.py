@@ -563,6 +563,8 @@ def revalidate_video_model_artifacts(
             if current_root != artifact.package_root:
                 raise VideoModelPackageError("VIDEO_MODEL_PACKAGE_ROOT_INVALID")
             relative = artifact.path.relative_to(artifact.package_root)
+        except VideoModelPackageError:
+            raise
         except FileNotFoundError as exc:
             raise VideoModelPackageError("VIDEO_MODEL_PACKAGE_ROOT_INVALID") from exc
         except ValueError as exc:
