@@ -20,6 +20,9 @@ from agent.inference.runtime_probe_callbacks import (
     RuntimeProbeCallbacks,
     TrustedRuntimeProbePolicyResolver,
 )
+from agent.inference.video_generation_execution_contract import (
+    VideoGenerationExecutionRegistry,
+)
 from agent.inference.video_runtime_resolution import (
     VideoRuntimeCompatibilityResolver,
 )
@@ -29,6 +32,7 @@ def build_runtime_activation_controller(
     *,
     candidate_provider: RuntimeConsentCandidateProvider,
     target: PlatformTarget,
+    video_driver_registry: VideoGenerationExecutionRegistry,
     primary_runtime_id: str = "llama.cpp-cli",
 ) -> RuntimeActivationController:
     """Build a controller when release trust/replay configuration is available.
@@ -44,6 +48,8 @@ def build_runtime_activation_controller(
         raise TypeError("runtime_target_required")
     if not isinstance(primary_runtime_id, str) or not primary_runtime_id.strip():
         raise ValueError("primary_runtime_id_required")
+    if not isinstance(video_driver_registry, VideoGenerationExecutionRegistry):
+        raise TypeError("trusted_video_generation_driver_registry_required")
 
     storage = candidate_provider.activation_storage()
     state_root = Path(storage.app_state_root)
@@ -92,6 +98,7 @@ def build_runtime_activation_controller(
         runtime_root=runtime_root,
         closure_resolver=resolver,
         probes=probes,
+        driver_registry=video_driver_registry,
     )
     return controller
 
@@ -118,9 +125,13 @@ def configure_runtime_activation_controller(
     if getattr(state, "video_runtime_compatibility_resolver", None) is not None:
         raise RuntimeError("video_runtime_compatibility_resolver_already_configured")
     provider = getattr(state, "runtime_consent_candidate_provider", None)
+    video_driver_registry = getattr(state, "video_generation_execution_registry", None)
+    if not isinstance(video_driver_registry, VideoGenerationExecutionRegistry):
+        raise TypeError("trusted_video_generation_driver_registry_required")
     controller = build_runtime_activation_controller(
         candidate_provider=provider,
         target=target,
+        video_driver_registry=video_driver_registry,
         primary_runtime_id=primary_runtime_id,
     )
     state.runtime_activation_controller = controller
