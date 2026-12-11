@@ -49,6 +49,6 @@ No production Provider, API, Chat, Wan, CogVideoX, ComfyUI or Runtime dispatch b
 
 Developer-local validation is pending. The source additions and test definitions are not evidence of a passing test run. Exact commands and required output are recorded in `docs/history/VALIDATION_LOG.md`.
 
-## 5. Architecture decision numbering correction
+## 5. Architecture decision numbering
 
-The repository already uses ADR-144 for Video Generation Resource-Aware Scheduling in `docs/03_ARCHITECTURE_DECISIONS.md`. The universal model-family Driver decision is therefore numbered ADR-145. Existing ADR-144 scheduling decisions and their references remain unchanged.
+The project-owner-approved contract is authoritative: ADR-144 is Universal Video Model-Family Driver Architecture (Batch A–I / UVG-01–UVG-13). The existing Video Generation Resource-Aware Scheduling decision and its stage-planning amendment are retained as ADR-145. The corresponding architecture records are docs/architecture/ADR-144-universal-video-model-family-drivers.md and docs/architecture/ADR-145-video-generation-resource-aware-scheduling.md.
