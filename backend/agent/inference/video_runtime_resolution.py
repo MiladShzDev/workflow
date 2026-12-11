@@ -152,9 +152,12 @@ class VideoRuntimeResolution:
                 },
             },
             "runtime_capabilities": list(self.runtime_capabilities),
+            "runtime_build_capabilities": list(self.runtime_capabilities),
             "required_runtime_capabilities": list(self.required_runtime_capabilities),
+            "driver_required_runtime_capabilities": list(self.required_runtime_capabilities),
             "missing_runtime_capabilities": list(self.missing_runtime_capabilities),
             "compute_backend": self.host_target.backend,
+            "host_compute_backend": self.host_target.backend,
             "actual_device_selection": self.actual_device_selection,
             "reason_code": self.reason_code,
         }
