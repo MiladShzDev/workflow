@@ -6702,3 +6702,8 @@ Developer-local macOS validation on source HEAD `2cf1121af137112ac90bffe63bab618
 ## 2026-12-11 — CU-J trusted observation authorization regression local validation checkpoint
 
 The developer pulled `origin/main` to `b5150fa93dcaf25d8d8d4ab303130296419fb389` and reported: 12/12 focused Backend unittests passing; targeted Ruff passing; targeted compileall and repository diff-check completing without diagnostics. This closes the focused trusted-tool authorization regression validation gate. It does not close the end-to-end Desktop Computer Use/OCR/provider-inference gate. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-12 — ADR-146 ComfyUI ecosystem integration requirement (ARCHITECTURE BASELINE; IMPLEMENTATION PENDING)
+
+The ComfyUI product requirement is a general local workflow integration for compatible image and video models, including workflows requiring admitted Custom Nodes. ADR-146 and `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` define the architecture: exact ComfyUI build/API lifecycle, capability inventory, typed workflow compiler, immutable/reviewed node package provenance, explicit-consent isolated extension installation, image/video dispatch and output provenance. The prior UVG-08 blocked decision remains accurate for the existing code but is superseded as the forward direction. Current ComfyUI execution remains T2I-only; no video Driver or Custom Node installation path has been implemented. Next: source/installability audit and bounded implementation batches. No local validation or model-backed acceptance is claimed by this documentation-only architecture step.
