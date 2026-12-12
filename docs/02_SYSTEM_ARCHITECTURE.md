@@ -939,3 +939,12 @@ Implementation commit: `b6997bfdc0e00d3bcc9c9e7ea81a0d9c588a25a0`.
 CU-J.0's source-level inventory is maintained at `docs/computer-use/CU-J_SOURCE_RECONCILIATION.md`. It distinguishes the ADR-080 Task-level Provider Tool surface from the existing per-Operation Chat/Approval API. The Provider surface remains AX observation plus one-action launch/focus proposal; the per-Operation API already owns one-shot ScreenCaptureKit/TCC capture, VisualEvidenceStore, separate Vision processing consent, target resolution and Action admission/execution. These are existing owners, not services to duplicate.
 
 ADR-073 remains text-only by default; ADR-080 Decision 7 defines a narrowly consented visual exception. AX observer/snapshot registry, capture service/ledger, VisualEvidenceStore, dual observation lifecycle, observation result assembler, OperationTargetResolver, Action execution chain and native input helper remain canonical. CU-J adds missing integration/perception/action coverage and logical pointer scheduling only. The one-application-per-Operation validation mismatch was corrected in CU-J.0; local validation is pending.
+
+
+## 2026-12-12 — ADR-146 ComfyUI managed workflow integration boundary
+
+ComfyUI is treated as a local workflow execution engine, not as a fixed checkpoint adapter. The planned MYAGENT boundary consists of an application-owned local API client/process lifecycle, read-only capability inventory, typed workflow compiler/validator, versioned workflow catalog, provenance-bound Custom Node extension manager, image/video execution Driver and bounded output/provenance pipeline. Custom Nodes are third-party executable code and remain blocked unless their immutable source, package contents, license, dependency closure, node schemas and review status are admitted and the user approves the exact candidate.
+
+Raw workflow JSON is untrusted input and is never forwarded directly to the ComfyUI API. The compiler must reject unknown node classes, schema drift, arbitrary scripts/commands, unapproved paths/URLs and graph/resource-limit violations. ComfyUI must remain loopback-only and isolated from Backend secrets and unrelated workspace files. Runtime/extension acquisition and consent reuse existing UMRMP authorities. See ADR-146 and `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md`.
+
+This is an architecture baseline only. The current ComfyUI adapter remains T2I-only; no new ComfyUI image/video capability is enabled by this documentation change.
