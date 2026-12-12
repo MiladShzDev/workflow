@@ -130,3 +130,23 @@ References:
 - If any required local IPC or egress property cannot be demonstrated on the supported macOS versions and signed distribution build, reject this architecture and keep the host unavailable.
 
 **Status:** CANDIDATE ONLY — no code, entitlement, Xcode target, Runtime startup, TCP/UNIX listener, process launch, Custom Node execution or Driver capability is enabled by this section. The next bounded implementation increment is a dedicated test-only isolation proof harness; it must not expose a production launch method or change the fail-closed capability response.
+
+
+## 2026-12-12 — Test-only ComfyUI host isolation proof harness: implementation boundary
+
+The next source increment is constrained to an isolated proof harness; it is not a production host implementation. The harness must be incapable of launching the ComfyUI Runtime or importing/executing Custom Nodes. It must not add a production XPC method, alter `ComfyUIHostCapabilities.failClosed`, grant network/App Group entitlements, or change `VIDEO_DRIVER_NOT_REGISTERED`.
+
+**Target boundary:** add a dedicated test-only executable/fixture owned by the macOS test configuration and launched only by XCTest through the existing test host. It must run under the exact `ComfyUIHostService.xpc` signed Release sandbox profile (not a copied approximation). If Xcode cannot apply the production helper's effective sandbox profile to a test fixture without changing production entitlements or introducing a second unverified profile, stop and record the blocker rather than creating a misleading harness. The fixture accepts no caller-supplied command, executable path, socket path, hostname or filesystem path; all probe operations and destinations are compiled, fixed, bounded test constants.
+
+**Required evidence, recorded per probe:** (a) exact signed executable identity and Team ID; (b) effective entitlements and sandbox container identity after exec; (c) syscall/API and errno/result; (d) whether the operation reached a remote listener, timed out, was refused, or was denied by sandbox; (e) child/grandchild identity and inherited descriptor inventory; (f) cleanup result. A timeout, connection refusal, missing route, DNS failure at a wrapper layer, or application-level rejection is not evidence of kernel sandbox denial.
+
+**Probe matrix:**
+
+1. Positive control: create a private AF_UNIX listener in the helper container; perform bounded request/response and event-stream traffic from the inherited child; verify peer credentials and reject a replaced socket inode/symlink race. No TCP listener is created.
+2. Negative network controls: from the child, attempt IPv4 and IPv6 TCP to an XCTest-owned active listener; UDP send/receive to an active listener; DNS resolution followed by a network request; raw socket creation where supported; repeat from a fixed grandchild. Every prohibited syscall must return a sandbox-denial result, not an ambiguous network error. Record unsupported probes separately; unsupported is not PASS.
+3. Descriptor controls: enumerate and test inherited descriptors; prove only explicitly required descriptors survive exec; prove the child cannot reuse an inherited Runner network descriptor.
+4. Filesystem controls: verify read/write outcomes for the helper-owned Runtime fixture, immutable package fixture, approved read-only bookmark fixture, request-owned temp/output fixture and unrelated sentinel directories. Include `..`, absolute paths, symlink and hard-link escape, rename races, descriptor inheritance, bookmark stop/restart and child/grandchild access. Fingerprints alone are not enforcement evidence.
+5. Lifecycle controls: bounded startup/deadline, repeated launch/cancel, cancellation during probe, abrupt child exit, stale socket cleanup, PID reuse/process-start incarnation distinction and orphan reaping. The fixture never launches ComfyUI itself.
+6. Regression controls: existing Offline Runtime XPC and Worker behavior remains unchanged; existing ComfyUI XPC capability and launch/cancel/stop responses remain fail-closed.
+
+**Acceptance rule:** all supported probes must produce reproducible signed-Release evidence on every supported macOS baseline. A probe that cannot distinguish sandbox denial from transport failure is inconclusive and blocks acceptance. If AF_UNIX cannot coexist with denial of all required egress paths, reject the candidate architecture. No capability bit may be set from partial evidence. This document defines test scope only; it does not claim that any probe has been implemented or executed.

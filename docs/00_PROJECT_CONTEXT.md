@@ -72,3 +72,8 @@ Backend workflow composition, package admission/acquisition, execution transport
 ## Batch F — Native host isolation architecture spike (2026-12-12)
 
 The Network Extension Content Filter is not selected as the general consumer baseline because product-build content-filter configuration is limited to supervised devices. A candidate for a test-only proof harness is a child inheriting the dedicated ComfyUI XPC service App Sandbox, using no network entitlements, with ComfyUI's HTTP API moved to a private AF_UNIX socket and fixed XPC proxy operations. This is not yet proven: AF_UNIX permission, direct TCP/UDP/DNS denial, subprocess inheritance and exact filesystem/bookmark scope require signed Release adversarial tests. The production host remains fail-closed; Custom Nodes and ComfyUI image/video Drivers remain unavailable. Details: protocol §11.12.
+
+
+## 2026-12-12 — Batch F next implementation boundary
+
+The next source change is limited to a test-only ComfyUI isolation proof fixture executed under the real signed Release XPC sandbox profile. Required positive AF_UNIX and negative network syscall controls, exact filesystem/bookmark scope, descriptor inheritance, child lifecycle and acceptance rules are specified in protocol §11.12. This is not a production launch path; all ComfyUI host capabilities remain false and `VIDEO_DRIVER_NOT_REGISTERED` remains the video state.

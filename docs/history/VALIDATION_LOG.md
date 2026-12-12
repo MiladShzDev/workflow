@@ -103,3 +103,10 @@ No source code, Xcode project, entitlement or test was changed in this decision 
 Reviewed Apple's Network Extension deployment and entitlement documentation, App Sandbox inheritance/helper-tool documentation, NEFilterManager deployment restrictions, flow audit-token APIs, and aiohttp UnixSite support. Findings: macOS content filters require a System Extension and product-build NEFilterManager configurations are restricted to supervised devices; App Sandbox supports child inheritance with a constrained helper entitlement set; aiohttp supports Unix-domain HTTP serving. These references make an inherited-sandbox + private AF_UNIX control path a candidate for a test-only proof harness, not a qualified production architecture.
 
 No source, entitlement, Xcode target or test code changed. No local macOS/Xcode build, signed Release test, sandbox syscall probe or ComfyUI Runtime experiment was run. No AF_UNIX permission or TCP/UDP/DNS denial is claimed. Production host launch remains disabled, Custom Node execution remains unavailable and video readiness remains `VIDEO_DRIVER_NOT_REGISTERED`. Re-entry criteria are recorded in protocol §11.12.
+
+
+## 2026-12-12 — ComfyUI isolation proof harness scope review (documentation-only)
+
+Reviewed the current ComfyUI XPC service, versioned protocol/client, service entitlements, Info.plist, Xcode project target wiring and existing RunnerTests. The service has no network/App Group entitlement and all lifecycle operations remain fail-closed; existing XCTest coverage validates protocol/capability values but does not exercise a spawned child under the signed Release service sandbox. Refined the test-only proof-harness boundary and syscall/filesystem/lifecycle acceptance matrix in protocol §11.12.
+
+No source, entitlement, Xcode target, or test code changed. No macOS/Xcode build, signed Release test, sandbox syscall probe, AF_UNIX experiment, filesystem adversarial test or ComfyUI Runtime experiment was run. No isolation capability is qualified; `VIDEO_DRIVER_NOT_REGISTERED` remains. This entry is a design/inspection record only, not a validation PASS.

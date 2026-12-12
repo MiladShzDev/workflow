@@ -7314,3 +7314,8 @@ The deterministic Runtime-to-approved-node-set identity binding and its focused 
 ### ComfyUI pre-install UMRP node-package plan binding (SOURCE COMMITTED; VALIDATION PENDING)
 
 Added `ComfyUINodePackageSetPlan` to resolve the exact recursively approved node-package closure before package files exist locally. The plan fingerprints catalog identity/revision, requested roots and every package identity; post-install verifier output can be checked against the exact plan. Added `ComfyUIRuntimeNodeSetPlanBinding` to bind the plan to a trust-verified signed ComfyUI Runtime candidate. This closes the distinction between pre-install consent identity and post-install measured inventory identity at the pure-domain level only. The compiler-admission resolver now reuses the same recursive closure plan and requires exact transitive dependency inventory. No acquisition, consent, operation, package publication, activation, process launch or Python execution was added. Focused local validation is pending.
+
+
+## 2026-12-12 — ComfyUI isolation proof harness scope refined
+
+Refined the next Batch F source boundary to a test-only fixture running under the actual signed Release ComfyUI XPC sandbox. The acceptance matrix now explicitly distinguishes kernel sandbox denial from timeout/refusal, covers AF_UNIX positive control, IPv4/IPv6 TCP, UDP/DNS/raw sockets, child/grandchild egress, inherited descriptors, exact filesystem/bookmark scope and lifecycle cleanup. No source or Xcode target changed; production host remains fail-closed and ComfyUI video remains `VIDEO_DRIVER_NOT_REGISTERED`.

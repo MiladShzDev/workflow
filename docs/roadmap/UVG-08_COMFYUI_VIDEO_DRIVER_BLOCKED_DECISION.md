@@ -129,3 +129,8 @@ The Network Extension Content Filter is not a general consumer baseline: Apple's
 A candidate proof direction is a child process inheriting the dedicated XPC service's App Sandbox, with no network client/server entitlement, while ComfyUI's aiohttp control API is moved from TCP to a private AF_UNIX socket. The XPC service would proxy only fixed, bounded operations; no broad App Group or loopback TCP path is proposed. Apple's docs establish the sandbox-inheritance mechanism and aiohttp's UnixSite API, but they do not prove AF_UNIX permission or actual TCP/UDP/DNS denial for this exact host.
 
 Next: implement a test-only signed-Release proof harness. It must prove local AF_UNIX success and direct IPv4/IPv6 TCP, UDP, DNS, subprocess/grandchild egress failure at the syscall, plus exact filesystem scope and bookmark behavior. Do not enable production launch, Custom Nodes, or Driver capability until all gates pass. Existing blocked state remains `VIDEO_DRIVER_NOT_REGISTERED`.
+
+
+## 2026-12-12 — Isolation proof harness scope locked (NO READINESS CHANGE)
+
+The next bounded source slice is a test-only macOS fixture under the actual signed Release ComfyUI XPC sandbox profile. Acceptance requires AF_UNIX positive control, kernel-level IPv4/IPv6 TCP and UDP/DNS/raw-socket egress denial, subprocess/grandchild and inherited-descriptor checks, exact filesystem/bookmark scope, and cancellation/orphan cleanup. Ambiguous transport errors are inconclusive. The fixture must not expose production launch APIs or change capability flags. If exact production-profile testing is not possible without altering the security boundary, stop and preserve `VIDEO_DRIVER_NOT_REGISTERED`. See protocol §11.12.
