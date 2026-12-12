@@ -1,3 +1,11 @@
+## 2026-12-12 — ADR-146 ComfyUI pre-install UMRP node-set plan binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The ComfyUI admission catalog now resolves an immutable recursive `ComfyUINodePackageSetPlan` before package acquisition/installation. A separate `ComfyUIRuntimeNodeSetPlanBinding` binds that exact approved package plan to a trust-verified, version-pinned ComfyUI Runtime candidate; the plan can later verify that measured installed package identities exactly match the reviewed closure. This separates pre-install review identity from the prior post-install measured-inventory binding. Ten focused regression tests were added. Local validation is pending.
+
+No UMRP consent/API or durable operation integration, package acquisition/installation/publication, activation, process launch or Custom Node execution is enabled. The next increment must connect this plan to existing UMRP authorities and define immutable package publication/rollback ownership. The dedicated macOS Helper/XPC isolation gate remains open; ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`. See `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` §11.3 and UVG-01 increment 9.
+
+---
+
 ## 2026-12-12 — ADR-146 ComfyUI Runtime/node-set identity binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The new `ComfyUIRuntimeNodeSetBinding` pure-domain resolver binds one trust-verified signed ComfyUI Runtime candidate to an exact approved node-package dependency closure and verifier-measured installed identities. It pins the Runtime candidate/Manifest fingerprint separately from the node admission catalog and exact package-set fingerprint. It rejects incomplete Runtime review/probe evidence, missing/unapproved node packages, dependency cycles/drift and extra or mismatched measured identities. Eleven focused regressions were added. Local validation is pending.
