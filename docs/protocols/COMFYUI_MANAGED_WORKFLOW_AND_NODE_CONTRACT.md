@@ -162,3 +162,9 @@ Added a test-target-only, pure Swift evidence evaluator and focused XCTest class
 ### Evidence classification hardening (source review)
 
 The test-only evaluator requires a direct syscall failure with Darwin `EPERM`/`EACCES` and an independently recorded sandbox-violation observation. Errno alone is insufficient because ordinary filesystem permissions and unrelated failures can produce the same errno. Service and child network-client/network-server entitlement observations are validated independently. This remains an evidence-shape gate only; it does not collect syscall or sandbox audit evidence.
+
+## 11.12.1 — Evidence evaluator XCTest result (2026-12-12)
+
+Developer-reported local Xcode test run on source HEAD `ee930f4733ec435a57ef491ae7b62d166ae1c230` completed with **TEST SUCCEEDED**. The existing `RunnerTests` suite passed, and all seven `ComfyUIIsolationEvidenceTests` passed. This includes checks for complete probe coverage, direct sandbox-violation attribution in addition to EPERM/EACCES, positive-control and descriptor-audit outcomes, identity/entitlement drift, and ambiguous timeout/refusal/unsupported outcomes.
+
+This result validates the pure evidence-shape evaluator and existing fail-closed XPC contract tests only. It does not execute the probe matrix in §11.12, launch a child under the actual signed Release XPC sandbox, inspect effective child entitlements, collect kernel sandbox-denial evidence, or qualify AF_UNIX/network/filesystem isolation. The XPC service still rejects launch/cancel/stop and all capabilities remain false. The next engineering gate remains the real test-only proof fixture under the production signed Release sandbox profile; if Xcode cannot exercise that exact profile without weakening or duplicating it, preserve the fail-closed boundary.

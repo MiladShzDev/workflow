@@ -122,3 +122,9 @@ No local Xcode build or XCTest command was run in this environment. No signed Re
 ## 2026-12-12 — Isolation evidence classifier hardening (VALIDATION PENDING)
 
 The evaluator now rejects EPERM/EACCES unless the evidence also records an independently observed sandbox violation; service/child network client and server entitlement values are checked independently. This prevents ordinary permission errors from being treated as sandbox proof at the model level. No local XCTest/Xcode validation or OS probe was run.
+
+## 2026-12-12 — ComfyUI isolation evidence evaluator XCTest validation PASS (EVIDENCE MODEL ONLY)
+
+Developer-reported local Xcode test run on source HEAD `ee930f4733ec435a57ef491ae7b62d166ae1c230` completed with **TEST SUCCEEDED**. The `RunnerTests` suite passed, including the fail-closed ComfyUI host protocol/capability regressions, and all seven `ComfyUIIsolationEvidenceTests` passed. The latter cover complete candidate evidence shape, sandbox-violation attribution for EPERM/EACCES, missing/duplicate probes, positive-control and descriptor-audit outcomes, Release/identity/entitlement drift, and inconclusive timeout/refusal/unsupported outcomes.
+
+The Xcode build-phase notes about scripts running on every build are informational configuration notices; they did not prevent the test run from succeeding. This validation accepts only compilation and XCTest behavior of the evidence-shape evaluator and existing fail-closed contracts. It does **not** show a signed Release XPC service launch, a child spawned under the actual production sandbox profile, syscall/audit capture, AF_UNIX success, TCP/UDP/DNS denial, filesystem/bookmark confinement, descriptor policy, cancellation or orphan reaping. No isolation capability is qualified; the ComfyUI host remains fail-closed, Custom Node execution remains disabled, and `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.

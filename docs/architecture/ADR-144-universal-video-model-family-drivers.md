@@ -156,3 +156,7 @@ The next implementation is a test-only executable/fixture, never a production la
 ## 2026-12-12 — Isolation evidence evaluator (TEST-TARGET ONLY)
 
 A pure Swift evidence-shape evaluator and focused XCTest cases now define fail-closed acceptance for future host-isolation observations. It pins the XPC service identity, expected Team ID and child executable identifier; requires Release configuration and the no-network/no-App-Group inherited sandbox posture; and rejects incomplete or ambiguous probe outcomes. This evaluator does not collect or authenticate OS evidence and does not qualify the candidate architecture. A real test-only execution path under the signed Release XPC sandbox is still a prerequisite. Production launch remains disabled; `VIDEO_DRIVER_NOT_REGISTERED` is unchanged.
+
+## 2026-12-12 — Batch F isolation evidence evaluator validation
+
+Developer-reported local Xcode test run on `ee930f4733ec435a57ef491ae7b62d166ae1c230` completed with **TEST SUCCEEDED**. The RunnerTests suite and all seven ComfyUI isolation evidence evaluator tests passed. This accepts the test-only evidence-shape classifier and existing fail-closed XPC protocol tests; it does not qualify a signed Release process host, network-egress denial, AF_UNIX control path, filesystem confinement, Custom Node execution or any ComfyUI Driver. The next gate remains the real test-only proof harness specified in protocol §11.12. `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.

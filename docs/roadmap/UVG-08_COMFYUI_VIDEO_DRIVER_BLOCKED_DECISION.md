@@ -139,3 +139,7 @@ The next bounded source slice is a test-only macOS fixture under the actual sign
 ## 2026-12-12 — Evidence acceptance model added (NO READINESS CHANGE)
 
 Added test-target-only evidence validation for exact service/child signing identity, Release configuration, sandbox entitlements and complete positive/negative probe observations. It rejects timeout/refusal/unsupported outcomes as network-denial proof. The evaluator is not a syscall harness and runs as part of RunnerTests; it does not qualify macOS isolation. A signed-Release test-only execution path under the actual XPC sandbox remains blocked. `VIDEO_DRIVER_NOT_REGISTERED` remains.
+
+## 2026-12-12 — Evidence evaluator local XCTest result (NO READINESS CHANGE)
+
+Developer-reported local Xcode test run on source HEAD `ee930f4733ec435a57ef491ae7b62d166ae1c230` completed with **TEST SUCCEEDED**. The RunnerTests suite and all seven ComfyUI isolation evidence evaluator tests passed. This validates the test-only evidence acceptance model and existing fail-closed host contract regressions only; it is not an OS sandbox probe or signed Release host qualification. No production launch API or capability was enabled. `VIDEO_DRIVER_NOT_REGISTERED` remains the video readiness state.

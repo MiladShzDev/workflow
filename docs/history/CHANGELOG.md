@@ -7329,3 +7329,7 @@ Added a RunnerTests-only pure Swift evidence evaluator and focused tests definin
 ## 2026-12-12 — Harden ComfyUI isolation evidence classification
 
 Require sandbox-violation attribution in addition to syscall EPERM/EACCES and validate network client/server entitlement observations independently. No runtime isolation capability is implied.
+
+## 2026-12-12 — ComfyUI isolation evidence evaluator XCTest validation
+
+Developer-reported local Xcode test run on `ee930f4733ec435a57ef491ae7b62d166ae1c230` completed with **TEST SUCCEEDED**. `RunnerTests` and all seven `ComfyUIIsolationEvidenceTests` passed, including fail-closed identity/entitlement classification and rejection of ambiguous probe outcomes. This validates the evidence-shape evaluator and existing protocol regressions only; it is not a signed-Release sandbox experiment or OS isolation qualification. The ComfyUI XPC service remains fail-closed, Custom Node execution remains disabled, and video remains `VIDEO_DRIVER_NOT_REGISTERED`.

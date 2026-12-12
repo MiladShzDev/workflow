@@ -6939,3 +6939,9 @@ This increment is only an evidence acceptance model. It does not spawn the child
 ## 2026-12-12 — Isolation evidence classifier hardening
 
 Follow-up source review tightened the test-only evidence evaluator: an EPERM/EACCES result is accepted only when the observation separately records a sandbox violation, and network client/server entitlements are independently checked for service and child. This is still only an evidence-shape evaluator; no syscall/audit capture, Xcode test or signed Release sandbox experiment has been run.
+
+### Batch F ComfyUI isolation evidence evaluator — local XCTest validation (2026-12-12)
+
+Developer-reported local Xcode test run on source HEAD `ee930f4733ec435a57ef491ae7b62d166ae1c230` completed with **TEST SUCCEEDED**. The RunnerTests suite passed, including the ComfyUI fail-closed protocol/capability regressions, and all seven ComfyUIIsolationEvidenceTests passed. The tests validate complete evidence shape, explicit sandbox-violation attribution for EPERM/EACCES, positive controls, descriptor-audit policy, identity/entitlement drift and rejection of ambiguous outcomes. Build-phase notes stating that scripts run on every build are informational; the test session still completed successfully.
+
+This evidence accepts only the pure test-target evidence evaluator and existing XPC contract tests. It does not prove a signed Release XPC launch, child-process sandbox inheritance, AF_UNIX communication, direct TCP/UDP/DNS/raw-socket denial, filesystem/bookmark confinement, inherited-descriptor policy or lifecycle cleanup. No production host capability is qualified; XPC launch/cancel/stop remain fail-closed, Custom Node execution remains disabled and ComfyUI video remains `VIDEO_DRIVER_NOT_REGISTERED`. The next gate remains the actual signed-Release test-only proof fixture in protocol §11.12.

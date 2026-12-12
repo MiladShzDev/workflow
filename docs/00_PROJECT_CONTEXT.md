@@ -82,3 +82,7 @@ The next source change is limited to a test-only ComfyUI isolation proof fixture
 ## Batch F — ComfyUI isolation evidence gate (2026-12-12)
 
 Added a pure Swift, RunnerTests-only evidence evaluator and regression tests for the future ComfyUI sandbox proof. It requires pinned service/child signing identities, Release configuration, no network/App Group entitlements, complete probe coverage, successful AF_UNIX/approved filesystem positive controls, and direct EPERM/EACCES denial for prohibited network/filesystem probes. This evaluator does not execute probes or prove sandbox isolation. The real signed-Release XPC sandbox test path remains unimplemented; host capabilities stay fail-closed and video remains `VIDEO_DRIVER_NOT_REGISTERED`.
+
+### Batch F — ComfyUI isolation evidence evaluator local XCTest validation (2026-12-12)
+
+Developer-reported Xcode test run on `ee930f4733ec435a57ef491ae7b62d166ae1c230` completed with **TEST SUCCEEDED**. RunnerTests and all seven ComfyUIIsolationEvidenceTests passed. This accepts the test-only evidence-shape evaluator and existing fail-closed XPC contract tests only; no signed Release child launch, AF_UNIX/network syscall probe, filesystem/bookmark adversarial test or OS isolation qualification is established. The next gate remains a test-only fixture under the actual signed Release XPC sandbox profile, as specified in protocol §11.12. Production host capabilities remain false and `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
