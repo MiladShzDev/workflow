@@ -1,3 +1,10 @@
+## 2026-12-12 — ADR-146 ComfyUI verified node-package inventory focused validation PASS
+
+- Developer-reported macOS focused ComfyUI suite passed **80/80 tests**; scoped Ruff reported **All checks passed!**; targeted compileall and repository-root `git diff --check 9d6c554db8f7527e21ea4991b305fce3e13277cf..HEAD` completed without diagnostics.
+- The package verifier checks exact approved package/dependency closures and measured file inventories/digests beneath the configured MYAGENT-owned store. Regressions cover nested inventory, tampering, missing/extra files, symlinks, hard links, dependency closure and catalog integration.
+- This accepts the focused source-validation gate only. It does not validate package acquisition/installation, Custom Node import/execution, process isolation, ComfyUI process/API execution, Driver registration or model-backed inference. Production package/template records remain empty; ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`.
+- The local command transcript did not include `git rev-parse HEAD`; GitHub `main` at documentation time was `0a862006f0a68f03d477e037b3251d91cd9cfbc2`. Exact local checkout SHA was therefore not independently echoed. Evidence: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-12 — ADR-146 immutable node/workflow catalog foundations (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added `backend/agent/inference/comfyui_catalog.py` with immutable node-package records, exact source revision/license/provenance, file inventory and dependency fingerprints, declared capabilities, reviewed node schemas, revocation state and prestartup-script policy.
