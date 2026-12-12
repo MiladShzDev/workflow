@@ -49,3 +49,10 @@ UVG-08 may be reopened only when prerequisites 1–8 have concrete, reviewable s
 
 This batch is a documentation-only blocked decision based on the current repository source and existing source audit. No production code or test was changed, and no local test, Ruff, compileall, Runtime installation, model inference or visual acceptance is claimed. Existing regression source is `backend/tests/test_comfyui_runtime_adapter.py`; it protects the current T2I-only boundary but does not validate video support.
 
+
+
+## Superseding product requirement — ADR-146 (2026-12-12)
+
+The blocked decision above records the state and evidence at the end of Batch F. It is now superseded as the **forward implementation direction** by ADR-146: MYAGENT must build a general ComfyUI image/video integration that can support compatible models requiring admitted Custom Nodes. See `docs/03_ARCHITECTURE_DECISIONS.md` and `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md`.
+
+This supersession is not an implementation or support claim. The existing ComfyUI path remains T2I-only, and ComfyUI video remains unavailable until the new API, workflow, extension, Runtime, output and acceptance gates pass. The earlier security prerequisites remain valid and are expanded by the new contract.
