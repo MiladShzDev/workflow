@@ -5,12 +5,16 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from agent.inference.comfyui_api_client import ComfyUIReadOnlyApiClient
 from agent.inference.comfyui_catalog import (
     ComfyUINodeAdmissionCatalog,
     ComfyUINodeClassAdmission,
     ComfyUINodePackageAdmission,
     ComfyUINodePackageDependency,
     ComfyUINodePackageFile,
+    ComfyUIWorkflowTemplate,
+    ComfyUIWorkflowTemplateCatalog,
+    ComfyUIWorkflowTemplateNode,
 )
 from agent.inference.comfyui_package_verifier import (
     ComfyUINodePackageVerificationError,
@@ -271,6 +275,54 @@ class ComfyUINodePackageVerifierTests(unittest.TestCase):
 
         self.assertEqual(
             raised.exception.code, "COMFYUI_NODE_PACKAGE_NOT_ADMITTED"
+        )
+
+    def test_verified_inventory_feeds_existing_catalog_resolution(self):
+        files = (("nodes.py", b"reviewed video node"),)
+        package = self._package("example-core", files)
+        self._install(package.package_id, files)
+        installed = self.verifier.verify_closure(
+            self._catalog(package), ("example-core",)
+        )
+        node_class = package.node_classes[0]
+        inventory = ComfyUIReadOnlyApiClient.parse_node_inventory(
+            {
+                node_class.class_type: {
+                    "input": {"required": {}},
+                    "output": ["VIDEO"],
+                    "output_node": True,
+                }
+            }
+        )
+        template = ComfyUIWorkflowTemplate(
+            template_id="verified-video-template",
+            version="1.0.0",
+            task="video",
+            required_node_package_ids=("example-core",),
+            parameters=(),
+            nodes=(
+                ComfyUIWorkflowTemplateNode(
+                    node_id="output",
+                    class_type=node_class.class_type,
+                    inputs={},
+                ),
+            ),
+            output_node_ids=("output",),
+        )
+        catalog = ComfyUINodeAdmissionCatalog(
+            catalog_id="comfyui-node-admissions",
+            version="1.0.0",
+            packages=(package,),
+        )
+
+        admissions = catalog.resolve_for_template(
+            template, inventory=inventory, installed_packages=installed
+        )
+
+        self.assertEqual(tuple(admissions), (node_class.class_type,))
+        self.assertEqual(
+            admissions[node_class.class_type].package_fingerprint,
+            package.fingerprint,
         )
 
     def test_duplicate_requested_package_ids_are_rejected(self):
