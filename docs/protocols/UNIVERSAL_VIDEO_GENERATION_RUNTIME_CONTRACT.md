@@ -172,14 +172,14 @@ The first implementation wave MUST reconcile the currently documented paths rath
 
 - **Wan / stable-diffusion.cpp:** preserve the existing supported Wan path while migrating its model-specific provider detection, component resolution and dispatch behind the common contract.
 - **CogVideoX / Diffusers:** retain its exact currently documented host and package constraints; complete production dispatch, output inspection and Chat asset integration before advertising it as ready.
-- **ComfyUI video:** the existing ComfyUI T2I adapter is not video support. Add a restricted MYAGENT-owned video Driver only after exact video workflow, API, security, Runtime, artifact and output contracts are implemented and qualified.
+- **ComfyUI video:** the existing ComfyUI T2I adapter is not video support. Batch F / UVG-08 has selected the documented blocked-decision alternative: ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`. A restricted MYAGENT-owned video Driver may be added only after exact video workflow, API, node allowlist, security, Runtime, artifact and output contracts are implemented and qualified. See `docs/roadmap/UVG-08_COMFYUI_VIDEO_DRIVER_BLOCKED_DECISION.md`.
 - **Additional families/engines:** add as separate Driver qualification tasks (for example LTX-Video, HunyuanVideo, Mochi or future families) only after exact upstream interfaces, artifacts, dependency closure, host targets and licensing/provenance are audited. The names are candidate examples, not current support claims.
 
 No candidate becomes supported solely by being listed here.
 
 ## 8. Stable failure semantics
 
-The public API MUST expose stable machine-readable reason codes, including at minimum:
+The public API MUST expose stable machine-readable reason codes, including at minimum. For ComfyUI video before a separately qualified Driver is registered, readiness MUST remain unavailable with `VIDEO_DRIVER_NOT_REGISTERED`; catalog declarations or the existing T2I adapter MUST NOT be projected as video readiness:
 - `MODEL_IDENTITY_UNRESOLVED`
 - `MODEL_REVISION_UNVERIFIED`
 - `MODEL_ARTIFACT_MANIFEST_INVALID`
