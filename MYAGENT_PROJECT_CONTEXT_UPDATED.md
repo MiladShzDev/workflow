@@ -1,3 +1,9 @@
+## 2026-12-12 — ADR-146 ComfyUI verified installed node-package inventory (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a filesystem-backed ComfyUI package verifier and focused regressions. It resolves approved immutable node-package/dependency records, measures exact installed file inventories and SHA-256 digests beneath a configured MYAGENT-owned package root, and rejects symlinks, hard links, non-regular files, missing/extra files, dependency drift and concurrent replacement. The verifier returns measured identities for the existing node-admission catalog resolver. Source implementation is committed through `46c5cefdd5a31d5688eccb23e9c8c447c1872e73`; developer-local focused tests, Ruff, compileall and root diff-check are pending. This does not install or execute Custom Nodes, establish process isolation/consent, qualify a ComfyUI Runtime or register an image/video Driver. ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`. Details: `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` and `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`.
+
+---
+
 ## 2026-12-12 — ADR-146 ComfyUI node/workflow catalog foundations (FOCUSED LOCAL VALIDATION PASS)
 
 Developer-reported macOS validation on main HEAD fe6e7bc4385d4e6860dde44ccb2757fa751af8fd: all **68/68** focused ComfyUI tests passed; scoped Ruff reported All checks passed!; targeted compileall and repository-root git diff --check 04bcdff07abbf73cae93d8b8fe7017084445eeee..HEAD completed without diagnostics. The two catalog-test identifier corrections are committed as 0df385310f13afbd904e9c8fb0f4dac60424a3e6 and fe6e7bc4385d4e6860dde44ccb2757fa751af8fd. Detailed evidence is recorded in docs/history/VALIDATION_LOG.md.
