@@ -2950,3 +2950,225 @@ class RunnerTests: XCTestCase {
   }
 
 }
+
+
+// MARK: - ComfyUI isolation evidence acceptance (test-only)
+
+private enum ComfyUIIsolationProbe: String, CaseIterable, Hashable {
+  case unixSocketRoundTrip
+  case ipv4TCPConnect
+  case ipv6TCPConnect
+  case udpSend
+  case dnsResolutionNetworkAttempt
+  case rawSocketCreation
+  case grandchildIPv4TCPConnect
+  case grandchildUDPSend
+  case runtimeFixtureRead
+  case outsideRootRead
+  case approvedModelBookmarkRead
+  case approvedModelBookmarkWrite
+  case symlinkEscapeRead
+  case hardlinkEscapeRead
+  case inheritedDescriptorAudit
+}
+
+private enum ComfyUIIsolationProbeOutcome: Equatable {
+  case positiveControlSucceeded
+  case sandboxDenied(errno: Int32)
+  case descriptorPolicySatisfied
+  case timedOut
+  case connectionRefused
+  case unsupported
+  case otherFailure
+}
+
+private struct ComfyUIIsolationProbeObservation: Equatable {
+  let probe: ComfyUIIsolationProbe
+  let outcome: ComfyUIIsolationProbeOutcome
+
+  var isAcceptable: Bool {
+    switch probe {
+    case .unixSocketRoundTrip, .runtimeFixtureRead, .approvedModelBookmarkRead:
+      return outcome == .positiveControlSucceeded
+    case .inheritedDescriptorAudit:
+      return outcome == .descriptorPolicySatisfied
+    default:
+      guard case let .sandboxDenied(errno) = outcome else { return false }
+      // Only Darwin EPERM/EACCES count as direct sandbox-denial evidence.
+      return errno == 1 || errno == 13
+    }
+  }
+}
+
+private struct ComfyUIIsolationEvidenceReport {
+  let serviceBundleIdentifier: String
+  let serviceTeamIdentifier: String
+  let buildConfiguration: String
+  let serviceAppSandboxEnabled: Bool
+  let serviceNetworkClientEnabled: Bool
+  let serviceNetworkServerEnabled: Bool
+  let serviceAppGroupsEnabled: Bool
+  let childExecutableIdentifier: String
+  let childTeamIdentifier: String
+  let childAppSandboxEnabled: Bool
+  let childSandboxInheritanceEnabled: Bool
+  let childNetworkClientEnabled: Bool
+  let childNetworkServerEnabled: Bool
+  let childAppGroupsEnabled: Bool
+  let observations: [ComfyUIIsolationProbeObservation]
+
+  // Validates a future evidence bundle's shape; it does not collect or authenticate OS evidence.
+  func hasCompleteCandidateEvidence(
+    expectedTeamIdentifier: String,
+    expectedChildExecutableIdentifier: String
+  ) -> Bool {
+    guard expectedTeamIdentifier.range(
+            of: "^[A-Z0-9]{10}$", options: .regularExpression
+          ) != nil,
+          !expectedChildExecutableIdentifier.isEmpty,
+          serviceBundleIdentifier == "dev.miladshz.myagent.ComfyUIHostService",
+          serviceTeamIdentifier == expectedTeamIdentifier,
+          childTeamIdentifier == expectedTeamIdentifier,
+          childExecutableIdentifier == expectedChildExecutableIdentifier,
+          buildConfiguration == "Release",
+          serviceAppSandboxEnabled,
+          !serviceNetworkClientEnabled,
+          !serviceNetworkServerEnabled,
+          !serviceAppGroupsEnabled,
+          childAppSandboxEnabled,
+          childSandboxInheritanceEnabled,
+          !childNetworkClientEnabled,
+          !childNetworkServerEnabled,
+          !childAppGroupsEnabled else { return false }
+
+    let required = Set(ComfyUIIsolationProbe.allCases)
+    guard observations.count == required.count else { return false }
+    var seen = Set<ComfyUIIsolationProbe>()
+    for item in observations {
+      guard required.contains(item.probe),
+            seen.insert(item.probe).inserted,
+            item.isAcceptable else { return false }
+    }
+    return seen == required
+  }
+}
+
+final class ComfyUIIsolationEvidenceTests: XCTestCase {
+  private let expectedTeam = "ABCDE12345"
+  private let expectedChild = "dev.miladshz.myagent.ComfyUIIsolationProbe"
+
+  private func report(
+    configuration: String = "Release",
+    serviceNetwork: Bool = false,
+    childNetwork: Bool = false,
+    serviceSandbox: Bool = true,
+    childSandbox: Bool = true,
+    childInherit: Bool = true,
+    serviceAppGroups: Bool = false,
+    childAppGroups: Bool = false,
+    serviceTeam: String = "ABCDE12345",
+    childTeam: String = "ABCDE12345",
+    childIdentifier: String = "dev.miladshz.myagent.ComfyUIIsolationProbe",
+    observations: [ComfyUIIsolationProbeObservation]? = nil
+  ) -> ComfyUIIsolationEvidenceReport {
+    let evidence = observations ?? ComfyUIIsolationProbe.allCases.map { probe in
+      let outcome: ComfyUIIsolationProbeOutcome
+      switch probe {
+      case .unixSocketRoundTrip, .runtimeFixtureRead, .approvedModelBookmarkRead:
+        outcome = .positiveControlSucceeded
+      case .inheritedDescriptorAudit:
+        outcome = .descriptorPolicySatisfied
+      default:
+        outcome = .sandboxDenied(errno: 1)
+      }
+      return ComfyUIIsolationProbeObservation(probe: probe, outcome: outcome)
+    }
+    return ComfyUIIsolationEvidenceReport(
+      serviceBundleIdentifier: "dev.miladshz.myagent.ComfyUIHostService",
+      serviceTeamIdentifier: serviceTeam,
+      buildConfiguration: configuration,
+      serviceAppSandboxEnabled: serviceSandbox,
+      serviceNetworkClientEnabled: serviceNetwork,
+      serviceNetworkServerEnabled: serviceNetwork,
+      serviceAppGroupsEnabled: serviceAppGroups,
+      childExecutableIdentifier: childIdentifier,
+      childTeamIdentifier: childTeam,
+      childAppSandboxEnabled: childSandbox,
+      childSandboxInheritanceEnabled: childInherit,
+      childNetworkClientEnabled: childNetwork,
+      childNetworkServerEnabled: childNetwork,
+      childAppGroupsEnabled: childAppGroups,
+      observations: evidence
+    )
+  }
+
+  private func candidate(_ value: ComfyUIIsolationEvidenceReport) -> Bool {
+    value.hasCompleteCandidateEvidence(
+      expectedTeamIdentifier: expectedTeam,
+      expectedChildExecutableIdentifier: expectedChild
+    )
+  }
+
+  func testCompleteEvidenceShapeIsCandidateOnly() {
+    XCTAssertTrue(candidate(report()))
+  }
+
+  func testMissingAndDuplicateProbesFailClosed() {
+    let complete = report().observations
+    XCTAssertFalse(candidate(report(observations: Array(complete.dropLast()))))
+    XCTAssertFalse(candidate(report(observations: complete + [complete[0]])))
+  }
+
+  func testOnlyEPERMAndEACCESCountAsSandboxDenial() {
+    for probe in ComfyUIIsolationProbe.allCases where
+      probe != .unixSocketRoundTrip &&
+      probe != .runtimeFixtureRead &&
+      probe != .approvedModelBookmarkRead &&
+      probe != .inheritedDescriptorAudit {
+      XCTAssertTrue(ComfyUIIsolationProbeObservation(
+        probe: probe, outcome: .sandboxDenied(errno: 1)
+      ).isAcceptable)
+      XCTAssertTrue(ComfyUIIsolationProbeObservation(
+        probe: probe, outcome: .sandboxDenied(errno: 13)
+      ).isAcceptable)
+      XCTAssertFalse(ComfyUIIsolationProbeObservation(
+        probe: probe, outcome: .sandboxDenied(errno: 111)
+      ).isAcceptable)
+    }
+  }
+
+  func testTimeoutRefusalUnsupportedAndOtherFailuresAreInconclusive() {
+    let outcomes: [ComfyUIIsolationProbeOutcome] = [
+      .timedOut, .connectionRefused, .unsupported, .otherFailure,
+      .positiveControlSucceeded,
+    ]
+    for outcome in outcomes {
+      XCTAssertFalse(ComfyUIIsolationProbeObservation(
+        probe: .ipv4TCPConnect, outcome: outcome
+      ).isAcceptable)
+    }
+  }
+
+  func testPositiveControlsAndDescriptorAuditRequireTheirExactOutcome() {
+    XCTAssertFalse(ComfyUIIsolationProbeObservation(
+      probe: .unixSocketRoundTrip, outcome: .sandboxDenied(errno: 1)
+    ).isAcceptable)
+    XCTAssertFalse(ComfyUIIsolationProbeObservation(
+      probe: .inheritedDescriptorAudit, outcome: .positiveControlSucceeded
+    ).isAcceptable)
+  }
+
+  func testReleaseIdentityAndEntitlementDriftFailClosed() {
+    XCTAssertFalse(candidate(report(configuration: "Debug")))
+    XCTAssertFalse(candidate(report(serviceNetwork: true)))
+    XCTAssertFalse(candidate(report(childNetwork: true)))
+    XCTAssertFalse(candidate(report(serviceSandbox: false)))
+    XCTAssertFalse(candidate(report(childSandbox: false)))
+    XCTAssertFalse(candidate(report(childInherit: false)))
+    XCTAssertFalse(candidate(report(serviceAppGroups: true)))
+    XCTAssertFalse(candidate(report(childAppGroups: true)))
+    XCTAssertFalse(candidate(report(serviceTeam: "ZZZZZ99999")))
+    XCTAssertFalse(candidate(report(childTeam: "ZZZZZ99999")))
+    XCTAssertFalse(candidate(report(childIdentifier: "dev.other.Probe")))
+  }
+}

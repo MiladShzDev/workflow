@@ -77,3 +77,8 @@ The Network Extension Content Filter is not selected as the general consumer bas
 ## 2026-12-12 — Batch F next implementation boundary
 
 The next source change is limited to a test-only ComfyUI isolation proof fixture executed under the real signed Release XPC sandbox profile. Required positive AF_UNIX and negative network syscall controls, exact filesystem/bookmark scope, descriptor inheritance, child lifecycle and acceptance rules are specified in protocol §11.12. This is not a production launch path; all ComfyUI host capabilities remain false and `VIDEO_DRIVER_NOT_REGISTERED` remains the video state.
+
+
+## Batch F — ComfyUI isolation evidence gate (2026-12-12)
+
+Added a pure Swift, RunnerTests-only evidence evaluator and regression tests for the future ComfyUI sandbox proof. It requires pinned service/child signing identities, Release configuration, no network/App Group entitlements, complete probe coverage, successful AF_UNIX/approved filesystem positive controls, and direct EPERM/EACCES denial for prohibited network/filesystem probes. This evaluator does not execute probes or prove sandbox isolation. The real signed-Release XPC sandbox test path remains unimplemented; host capabilities stay fail-closed and video remains `VIDEO_DRIVER_NOT_REGISTERED`.

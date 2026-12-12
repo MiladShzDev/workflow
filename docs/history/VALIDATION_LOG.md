@@ -110,3 +110,10 @@ No source, entitlement, Xcode target or test code changed. No local macOS/Xcode 
 Reviewed the current ComfyUI XPC service, versioned protocol/client, service entitlements, Info.plist, Xcode project target wiring and existing RunnerTests. The service has no network/App Group entitlement and all lifecycle operations remain fail-closed; existing XCTest coverage validates protocol/capability values but does not exercise a spawned child under the signed Release service sandbox. Refined the test-only proof-harness boundary and syscall/filesystem/lifecycle acceptance matrix in protocol §11.12.
 
 No source, entitlement, Xcode target, or test code changed. No macOS/Xcode build, signed Release test, sandbox syscall probe, AF_UNIX experiment, filesystem adversarial test or ComfyUI Runtime experiment was run. No isolation capability is qualified; `VIDEO_DRIVER_NOT_REGISTERED` remains. This entry is a design/inspection record only, not a validation PASS.
+
+
+## 2026-12-12 — ComfyUI isolation evidence gate source review (VALIDATION PENDING)
+
+Added test-only evidence evaluator and focused XCTest class in `RunnerTests.swift`. It rejects identity/entitlement drift, missing or duplicate observations, ambiguous network failures and non-Darwin-denial errno values. It only validates a future evidence bundle's shape; it does not run syscalls or inspect the actual signed XPC/child entitlements.
+
+No local Xcode build or XCTest command was run in this environment. No signed Release XPC launch, AF_UNIX experiment, network syscall probe, filesystem/bookmark adversarial test or child-process test was run. Source validation is pending developer execution. No host capability is qualified; `VIDEO_DRIVER_NOT_REGISTERED` remains.

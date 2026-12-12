@@ -134,3 +134,8 @@ Next: implement a test-only signed-Release proof harness. It must prove local AF
 ## 2026-12-12 — Isolation proof harness scope locked (NO READINESS CHANGE)
 
 The next bounded source slice is a test-only macOS fixture under the actual signed Release ComfyUI XPC sandbox profile. Acceptance requires AF_UNIX positive control, kernel-level IPv4/IPv6 TCP and UDP/DNS/raw-socket egress denial, subprocess/grandchild and inherited-descriptor checks, exact filesystem/bookmark scope, and cancellation/orphan cleanup. Ambiguous transport errors are inconclusive. The fixture must not expose production launch APIs or change capability flags. If exact production-profile testing is not possible without altering the security boundary, stop and preserve `VIDEO_DRIVER_NOT_REGISTERED`. See protocol §11.12.
+
+
+## 2026-12-12 — Evidence acceptance model added (NO READINESS CHANGE)
+
+Added test-target-only evidence validation for exact service/child signing identity, Release configuration, sandbox entitlements and complete positive/negative probe observations. It rejects timeout/refusal/unsupported outcomes as network-denial proof. The evaluator is not a syscall harness and runs as part of RunnerTests; it does not qualify macOS isolation. A signed-Release test-only execution path under the actual XPC sandbox remains blocked. `VIDEO_DRIVER_NOT_REGISTERED` remains.

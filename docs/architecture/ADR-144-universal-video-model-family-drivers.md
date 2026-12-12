@@ -151,3 +151,8 @@ The next increment is a dedicated test-only proof harness with no production lau
 ## 2026-12-12 — Test-harness boundary refinement
 
 The next implementation is a test-only executable/fixture, never a production launch operation. It must execute with the actual signed Release ComfyUI XPC sandbox profile, prove a private AF_UNIX positive control and kernel-level denial of active IPv4/IPv6 TCP, UDP, DNS/network, raw-socket and grandchild attempts, then verify exact filesystem/bookmark scope, descriptor inheritance and lifecycle cleanup. A timeout/refusal/wrapper rejection is inconclusive, not sandbox-denial evidence. The fixture has fixed compiled probe operations and no arbitrary command/path inputs. If the production sandbox profile cannot be exercised without weakening or duplicating the production boundary, stop; keep the service fail-closed and `VIDEO_DRIVER_NOT_REGISTERED`. Normative matrix: protocol §11.12.
+
+
+## 2026-12-12 — Isolation evidence evaluator (TEST-TARGET ONLY)
+
+A pure Swift evidence-shape evaluator and focused XCTest cases now define fail-closed acceptance for future host-isolation observations. It pins the XPC service identity, expected Team ID and child executable identifier; requires Release configuration and the no-network/no-App-Group inherited sandbox posture; and rejects incomplete or ambiguous probe outcomes. This evaluator does not collect or authenticate OS evidence and does not qualify the candidate architecture. A real test-only execution path under the signed Release XPC sandbox is still a prerequisite. Production launch remains disabled; `VIDEO_DRIVER_NOT_REGISTERED` is unchanged.
