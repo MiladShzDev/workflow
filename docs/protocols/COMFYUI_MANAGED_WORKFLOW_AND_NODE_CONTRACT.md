@@ -159,7 +159,7 @@ Focused source regressions were added in `backend/tests/test_comfyui_api_client.
 
 **Explicitly not implemented in this increment:** ComfyUI process ownership/startup, Runtime provisioning, server-side authentication/isolation, capability-to-model mapping, workflow compiler, prompt submission, WebSocket progress, cancellation/dispatch, output retrieval/inspection, Custom Node installation/admission, image/video Driver registration and Chat/API integration. The legacy ComfyUI T2I adapter is unchanged. The new client must not be used against a user-selected or remote endpoint; its production composition remains pending the app-owned process and local security boundary.
 
-**Validation:** Source and tests are committed; developer-local unittest, Ruff, compileall and diff-check have not been reported. No PASS is claimed.
+**Validation:** Developer-reported local validation on parent HEAD `ca98a79704f3fc46f6535d409bbd10b9514386ea`: 46 focused ComfyUI tests passed; scoped Ruff reported `All checks passed!`; targeted compileall and root `git diff --check` completed without diagnostics. The latest socket-schema increment is not included in that run. No PASS is claimed for the later socket-schema increment.
 
 
 ## 13. Implementation increment 2 — typed workflow compiler (SOURCE COMMITTED; VALIDATION PENDING)
@@ -182,7 +182,7 @@ The compiler never consumes caller-supplied ComfyUI prompt JSON, never treats `/
 
 **Still not implemented:** process lifecycle/authenticated local API boundary, trusted node-admission source and managed-reference inventory authority, versioned workflow catalog, prompt submission/queue lifecycle, WebSocket progress, cancellation, output retrieval/inspection, extension installation/isolation, image/video Driver registration and Chat/API integration. Existing T2I/Wan/CogVideoX paths are unchanged.
 
-**Validation:** source and test files are committed. Developer-local unittest, Ruff, compileall and diff-check evidence is pending; no PASS is claimed.
+**Validation:** Developer-reported local validation on parent HEAD `ca98a79704f3fc46f6535d409bbd10b9514386ea`: 46 focused ComfyUI tests passed; scoped Ruff reported `All checks passed!`; targeted compileall and root `git diff --check` completed without diagnostics. The latest socket-schema increment is not included in that run. No PASS is claimed for the later socket-schema increment.
 
 
 ### Compiler path-boundary clarification
@@ -210,7 +210,7 @@ The compiler now accepts only the immutable typed resolver result rather than an
 
 **Important trust boundary:** record provenance remains the responsibility of a future MYAGENT-owned request/model artifact inventory. This implementation does not make caller-authored records trusted, create directories, copy files, install model weights, start ComfyUI, submit prompts, or register a Driver. The output namespace must be unique and empty for the request before preflight; process isolation and exclusive ownership remain requirements of the future lifecycle.
 
-**Validation:** focused resolver/compiler tests and local Ruff/compileall/diff-check have been added to the required developer-local run. No local execution evidence has been reported; no PASS is claimed. Legacy T2I, Wan and CogVideoX paths remain unchanged.
+**Validation:** Developer-reported local validation on parent HEAD `ca98a79704f3fc46f6535d409bbd10b9514386ea`: 46 focused ComfyUI tests passed; scoped Ruff reported `All checks passed!`; targeted compileall and root `git diff --check` completed without diagnostics. The latest socket-schema increment is not included in that run. This validates the API/compiler/resolver increments present on the parent revision; it does not validate increment 4. Legacy T2I, Wan and CogVideoX paths remain unchanged.
 
 
 ## 15. Implementation increment 4 — complete bounded input socket schema pinning (SOURCE COMMITTED; VALIDATION PENDING)
