@@ -513,7 +513,7 @@ class ComfyUICatalogTests(unittest.TestCase):
             raised.exception.code, "COMFYUI_NODE_PACKAGE_FILE_INVALID"
         )
 
-    def test_node_package_catalog_is_immutable(self):
+    def test_resolved_node_admissions_mapping_is_immutable(self):
         self.assertEqual(
             self.node_catalog.fingerprint,
             self.node_catalog.fingerprint,
