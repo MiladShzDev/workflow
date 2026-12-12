@@ -385,7 +385,7 @@ void main() {
       'display_name': 'CogVideoX T2V',
       'enabled': true,
       'driver_id': 'cogvideox-diffusers',
-      'package_registered': true,
+      'driver_candidate': true,
       'components_ready': false,
       'runtime_active': false,
     };
