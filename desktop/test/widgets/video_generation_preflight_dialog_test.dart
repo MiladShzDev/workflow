@@ -38,6 +38,7 @@ void main() {
     WidgetTester tester, {
     required String modelLabel,
     required String prompt,
+    String driverId = 'wan22-stable-diffusion-cpp',
   }) async {
     Map<String, dynamic>? result;
     await tester.pumpWidget(
@@ -50,6 +51,7 @@ void main() {
                 modelLabel: modelLabel,
                 prompt: prompt,
                 capabilities: testCapabilities(),
+                driverId: driverId,
                 onConfirm: (value) => result = value,
                 onCancel: () => result = null,
               ),
@@ -62,6 +64,28 @@ void main() {
     expect(tester.takeException(), isNull);
     return () => result;
   }
+
+  testWidgets('CogVideoX preflight exposes only the fixed T2V profile', (tester) async {
+    final result = await mountPanel(
+      tester,
+      modelLabel: 'CogVideoX T2V',
+      prompt: 'A cinematic mountain lake',
+      driverId: 'cogvideox-diffusers',
+    );
+    expect(find.text('CogVideoX · Text to Video'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('cogvideox-preflight-profile')), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('video-generation-resolution-preset')), findsNothing);
+    final confirm = find.byKey(const ValueKey<String>('video-generation-preflight-confirm'));
+    await tester.ensureVisible(confirm);
+    await tester.tap(confirm);
+    expect(result(), {
+      'num_frames': 49,
+      'num_inference_steps': 25,
+      'guidance_scale': 6.0,
+      'fps': 8,
+      'seed': 0,
+    });
+  });
 
   testWidgets('inline panel shows model, prompt and profile controls', (tester) async {
     await mountPanel(tester, modelLabel: 'Wan 2.2 TI2V',
