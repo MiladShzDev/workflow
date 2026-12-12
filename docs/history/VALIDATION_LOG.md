@@ -1,3 +1,7 @@
+## 2026-12-12 — Batch F ComfyUI native-host boundary audit (NO EXECUTION ENABLED)
+
+Inspected the existing macOS Offline Runtime XPC Service/Worker and excluded it from reuse as the ComfyUI process host. Its fixed command allowlist is limited to Python environment creation, verified wheel installation and environment validation; Release/Profile disables Worker command execution; and its current entitlements/staging store do not prove a ComfyUI local server channel or exact Runtime/node/model filesystem scope. Decision: build a separate ComfyUI-specific XPC target and require signed Release plus adversarial macOS evidence for helper identity, inherited child sandbox, network-egress denial, exact filesystem scope, process-incarnation attestation, cancellation and orphan reaping. No native host or Driver implementation is claimed by this audit. No tests were run for this documentation-only increment. Details: docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md §11.7.
+
 ## 2026-12-12 — Batch F ComfyUI node package acquisition/publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added UMRP-consented node-package acquisition and immutable publication source. Focused validation commands are pending; no PASS is claimed. The code only publishes inert package files and does not import or execute Custom Nodes.

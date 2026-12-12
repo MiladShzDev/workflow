@@ -1,3 +1,7 @@
+## 2026-12-12 — Batch F ComfyUI native-host boundary audit
+
+Audited the existing macOS Offline Runtime XPC Service/Worker and documented why it cannot be reused as a ComfyUI process host: fixed package-management commands only, production command execution disabled, and no proven ComfyUI local-server/network-egress split or exact filesystem scope. Batch F requires a separate ComfyUI-specific XPC host with signed Release and adversarial macOS qualification. No host, Custom Node execution or image/video Driver is enabled. See the ComfyUI managed workflow contract §11.7.
+
 ## 2026-12-12 — Batch F ComfyUI process-supervisor boundary
 
 Added the Backend process-supervisor state machine with exact Runtime/node-set/filesystem binding, native-host capability gates, process-incarnation attestation and ownership revalidation. No subprocess fallback; native XPC host and local validation remain pending. No Custom Node execution or image/video Driver is enabled.

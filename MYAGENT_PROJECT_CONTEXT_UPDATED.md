@@ -1,3 +1,7 @@
+## 2026-12-12 — Batch F ComfyUI native-host boundary audit
+
+The current Offline Runtime XPC subsystem was inspected and excluded from reuse as a ComfyUI host. Its Worker allowlist is limited to fixed package-environment commands, production command execution is disabled, and its entitlement/storage design does not establish a secure ComfyUI local API channel or exact Runtime/node/model filesystem scope. The next Batch F source step is a separate ComfyUI-specific XPC host with signed Release and adversarial macOS qualification for helper identity, child sandbox inheritance, network-egress denial, exact filesystem scope, process-incarnation attestation, cancellation and orphan reaping. This audit does not enable host readiness, Custom Node execution or image/video Drivers. Normative details: docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md §11.7.
+
 ## 2026-12-12 — Batch F ComfyUI process-supervisor boundary (SOURCE COMMITTED; NATIVE HOST PENDING)
 
 Added `backend/agent/inference/comfyui_process_supervisor.py` as the Backend lifecycle gate for an app-owned ComfyUI process. It accepts only an exact Runtime/package-set/filesystem-scope launch identity, requires a verified native isolation host, requires sandbox + network-egress denial + exact filesystem-scope enforcement, binds the returned process incarnation to a loopback endpoint, and revalidates process ownership synchronously before every execution API call. Custom Node mode additionally requires an explicit host capability. The Backend has no subprocess fallback.
