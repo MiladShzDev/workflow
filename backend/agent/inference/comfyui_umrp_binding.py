@@ -75,7 +75,10 @@ class ComfyUIRuntimeNodeSetPlanBinding:
             or len(self.runtime_version) > 128
             or not isinstance(self.runtime_target, tuple)
             or len(self.runtime_target) != 4
-            or any(not isinstance(item, str) or not item for item in self.runtime_target)
+            or any(
+                not isinstance(item, str) or not item
+                for item in self.runtime_target
+            )
             or not isinstance(self.runtime_candidate_fingerprint, str)
             or _SHA256.fullmatch(self.runtime_candidate_fingerprint) is None
             or type(self.runtime_manifest_sequence) is not int
