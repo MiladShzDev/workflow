@@ -1,3 +1,11 @@
+## 2026-12-12 — ADR-146 ComfyUI Batch F managed artifact resolver correction (SOURCE COMMITTED; DEVELOPER-LOCAL RERUN PENDING)
+
+- Developer-reported local validation on pre-correction `main` HEAD `41932515e7f2f64cec90ce43932c67167be84cae`: focused ComfyUI unittest discovery ran 46 tests and reported 3 failures. The failures were (1) missing inventory record classified as `COMFYUI_MANAGED_REFERENCE_SET_INVALID` instead of `COMFYUI_MANAGED_REFERENCE_UNRESOLVED`, (2) symlinked file/parent classified as `COMFYUI_MANAGED_ARTIFACT_UNREADABLE`, and (3) symlinked namespace classified as `COMFYUI_ARTIFACT_NAMESPACE_INVALID`.
+- The same developer run reported scoped Ruff `All checks passed!` and targeted compileall completed without diagnostics. `git diff --check 18d7f3778723ba8ebf1e66a4824c529509e4bbf3..HEAD` reported trailing whitespace in the Batch F validation record and ComfyUI contract, plus an extra blank line at EOF.
+- Source correction commit: `3100ab878b5fd07bc692b8b8f4183dd76afcbc5a`. Missing references are now distinguished from extraneous inventory entries; symlink classification uses no-follow metadata checks while retaining descriptor-relative `O_NOFOLLOW` opens and the existing descriptor-based verification.
+- Added a regression for unrelated extra inventory records in commit `82e95efc0ecfbeca513e6056ad257164ca3f583f`. Updated the normative contract and removed the reported documentation whitespace in commits `2061454fcf8587e931dfdaa5f692522c7c7b5fb1` and `8c1c4b38cecc14fe8199261e9e3f567101773906`.
+- The correction has not been executed in the developer's local environment. No test, Ruff, compileall or diff-check PASS is claimed for the corrected HEAD. The developer-local rerun is the acceptance gate.
+
 ## 2026-12-12 — ADR-144 Batch F / UVG-08 ComfyUI video blocked decision (DOCUMENTATION-ONLY; NO CODE VALIDATION CLAIM)
 
 - Inspected `main` at pre-batch HEAD `b23c2c65ea80c75cc10cd44f89c97eea4f5ee425`, ADR-144, UVG-01 roadmap, universal video runtime contract, source reconciliation, ComfyUI adapter, its focused tests and Backend video Driver composition.
