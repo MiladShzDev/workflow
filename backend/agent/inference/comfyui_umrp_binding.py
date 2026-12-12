@@ -149,7 +149,7 @@ class ComfyUIRuntimeNodeSetBinding:
         root_package_ids: tuple[str, ...],
         installed_packages: Mapping[str, ComfyUIInstalledNodePackageIdentity],
     ) -> ComfyUIRuntimeNodeSetBinding:
-        """Resolve trusted Runtime and exact approved/measured node dependency identities."""
+        """Resolve trusted Runtime and exact approved/measured node identities."""
         if (
             not isinstance(candidate, RuntimeCatalogCandidate)
             or not isinstance(expected_runtime_id, str)
