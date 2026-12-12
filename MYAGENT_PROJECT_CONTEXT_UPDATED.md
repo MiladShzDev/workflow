@@ -1,3 +1,13 @@
+## 2026-12-12 — ADR-146 UMRP and ComfyUI host-isolation audit (EXECUTION BLOCKED)
+
+The existing UMRP candidate-bound consent, durable install-operation manager, Runtime Manifest v2 installer, Runtime Registry and activation/rollback lifecycle were audited. The generic Runtime installer is not a general arbitrary Python package installer; the ComfyUI node-package verifier remains measurement-only. The existing Runtime Extension Host's Wasmtime sandbox applies to signed WebAssembly modules, not Python Custom Nodes.
+
+Upstream ComfyUI's security policy treats anyone with access to its URL as trusted and Custom Nodes as arbitrary Python. Loopback binding and origin middleware do not provide MYAGENT process authentication; `--offline` is not server-side Python egress isolation; whitelisted packages may run `prestartup_script.py`. On macOS, child processes inherit the parent App Sandbox, and a distinct entitlement boundary requires a helper/XPC design. ADR-104 Darwin hard per-process memory isolation remains open.
+
+No Custom Node acquisition/install/import/execute, process launch or Driver registration is authorized by this audit. Next implementation is blocked until one UMRP-owned review/consent/operation bridge is defined for the exact ComfyUI Runtime + node closure (without fake Runtime records or parallel trust/consent stores) and a dedicated macOS helper/XPC isolation design passes security and adversarial acceptance. ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`. Details: `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` §11.1 and UVG-01 increment 7.
+
+---
+
 ## 2026-12-12 — ADR-146 ComfyUI verified installed node-package inventory (FOCUSED LOCAL VALIDATION PASS)
 
 Developer-reported macOS validation: **80/80** focused ComfyUI tests passed; scoped Ruff reported **All checks passed!**; targeted compileall and repository-root `git diff --check 9d6c554db8f7527e21ea4991b305fce3e13277cf..HEAD` completed without diagnostics. The command transcript did not include local `git rev-parse HEAD`; GitHub `main` at documentation time was `0a862006f0a68f03d477e037b3251d91cd9cfbc2`, so the exact local checkout SHA was not independently echoed.
