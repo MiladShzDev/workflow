@@ -182,3 +182,8 @@ The compiler never consumes caller-supplied ComfyUI prompt JSON, never treats `/
 **Still not implemented:** process lifecycle/authenticated local API boundary, trusted node-admission source and managed-reference resolver, versioned workflow catalog, prompt submission/queue lifecycle, WebSocket progress, cancellation, output retrieval/inspection, extension installation/isolation, image/video Driver registration and Chat/API integration. Existing T2I/Wan/CogVideoX paths are unchanged.
 
 **Validation:** source and test files are committed. Developer-local unittest, Ruff, compileall and diff-check evidence is pending; no PASS is claimed.
+
+
+### Compiler path-boundary clarification
+
+The managed-reference kinds also include application-generated `output_prefix` references so output-node filename prefixes can be bound to a MYAGENT-owned output namespace rather than supplied as arbitrary paths. Literal strings beginning with a URI/path scheme are rejected even when leading whitespace is present. The trusted artifact resolver remains responsible for checking actual filesystem containment and symlink status before producing any managed-reference mapping.
