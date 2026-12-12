@@ -177,7 +177,8 @@ class ComfyUIAdmittedNode:
             or len(set(self.path_input_names)) != len(self.path_input_names)
             or not set(self.path_input_names).issubset(required_names | optional_names)
             or any(
-                dict(self.required_input_types + self.optional_input_types)[name] != "STRING"
+                dict(self.required_input_types + self.optional_input_types)[name]
+                not in {"STRING", "COMBO"}
                 for name in self.path_input_names
             )
         ):
@@ -367,6 +368,14 @@ class ComfyUIWorkflowCompiler:
                     safe_path = self._validate_managed_path(
                         reference_map.get(reference_key)
                     )
+                    input_schema = json.loads(input_schemas[input_name])
+                    if (
+                        input_schema["socket_type"] == "COMBO"
+                        and safe_path not in input_schema["combo_options"]
+                    ):
+                        raise ComfyUIWorkflowError(
+                            "COMFYUI_MANAGED_REFERENCE_UNRESOLVED"
+                        )
                     compiled_inputs[node.node_id][input_name] = safe_path
                     canonical_inputs[node.node_id][input_name] = {
                         "managed_reference": {
