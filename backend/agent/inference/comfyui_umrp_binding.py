@@ -78,7 +78,9 @@ class ComfyUIRuntimeNodeSetBinding:
             or len(self.runtime_version) > 128
             or not isinstance(self.runtime_target, tuple)
             or len(self.runtime_target) != 4
-            or any(not isinstance(item, str) or not item for item in self.runtime_target)
+            or any(
+                not isinstance(item, str) or not item for item in self.runtime_target
+            )
             or not isinstance(self.runtime_candidate_fingerprint, str)
             or _SHA256.fullmatch(self.runtime_candidate_fingerprint) is None
             or type(self.runtime_manifest_sequence) is not int
@@ -147,7 +149,7 @@ class ComfyUIRuntimeNodeSetBinding:
         root_package_ids: tuple[str, ...],
         installed_packages: Mapping[str, ComfyUIInstalledNodePackageIdentity],
     ) -> ComfyUIRuntimeNodeSetBinding:
-        """Resolve exact trusted Runtime and approved/measured node dependency identities."""
+        """Resolve trusted Runtime and exact approved/measured node dependency identities."""
         if (
             not isinstance(candidate, RuntimeCatalogCandidate)
             or not isinstance(expected_runtime_id, str)
@@ -268,7 +270,10 @@ class ComfyUIRuntimeNodeSetBinding:
                 "COMFYUI_UMRP_NODE_PACKAGE_SET_MISMATCH"
             )
         if any(
-            not isinstance(installed_packages.get(package_id), ComfyUIInstalledNodePackageIdentity)
+            not isinstance(
+                installed_packages.get(package_id),
+                ComfyUIInstalledNodePackageIdentity,
+            )
             or installed_packages[package_id] != identity
             for package_id, identity in expected.items()
         ):
