@@ -1,3 +1,13 @@
+## 2026-12-12 — ADR-146 immutable node/workflow catalog foundations (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `backend/agent/inference/comfyui_catalog.py` with immutable node-package records, exact source revision/license/provenance, file inventory and dependency fingerprints, declared capabilities, reviewed node schemas, revocation state and prestartup-script policy.
+- Added exact template-required package/dependency fingerprint resolution and live schema comparison; raw discovery is not authorization.
+- Added versioned application-owned workflow templates with exact parameter binding and deterministic template fingerprints; the compiler includes the template fingerprint in the canonical workflow fingerprint.
+- Added `backend/tests/test_comfyui_catalog.py` for package/schema binding, dependency closure, policy/revocation, prestartup scripts, path traversal, template version/parameter handling and graph fingerprint binding.
+- Source commits include `64d1ab6acd93678830f3e822d874ec34457eab9e`, `55d3f14796bceecb7dc8bfec503f56030fce4cf5`, `0bacabd7a37b60b6d0cfa42cdf9d6cc6614538cd`, `0c3feccc6e7073a607317f6124881a96da3d00a7`, `8c488b656a4e7dcad51cf5ad95e37d629dde154a`, `4f1a6c6a2d5f46dcfd3d0a0321cdb229e2f87342` and `eb6267bca2c5cf1567feb2a300d938b2c976c8b6`.
+- No production node-package/template entries are populated. No package verifier, installer, process sandbox, Custom Node execution or Driver registration is enabled. ComfyUI video remains unavailable.
+- The new source/tests have not been run locally. No PASS is claimed for this increment.
+
 ## 2026-12-12 — ADR-146 managed COMBO model-path support (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Extended explicitly admitted path-bearing sockets to support both STRING and COMBO declarations.
