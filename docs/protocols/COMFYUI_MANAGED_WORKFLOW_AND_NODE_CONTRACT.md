@@ -1,7 +1,7 @@
 # ComfyUI Managed Workflow and Node Extension Contract
 
 **Contract ID:** COMFYUI-01
-**Status:** Architecture baseline approved; bounded API discovery, typed workflow compilation, managed artifact resolution, socket-schema pinning, immutable catalogs and a filesystem-backed installed-package verifier are source-implemented. The catalog foundations passed developer-local focused validation; the verifier is awaiting local validation. Production package installation/isolation and process/API integration remain pending
+**Status:** Architecture baseline approved; bounded API discovery, typed workflow compilation, managed artifact resolution, socket-schema pinning, immutable catalogs and a filesystem-backed installed-package verifier are source-implemented and have passed focused developer-local source validation. Production package acquisition/installation/isolation and process/API integration remain pending
 **Decision:** ADR-146 — General ComfyUI Image/Video and Managed Node Integration
 **Related:** ADR-123, ADR-144, ADR-145, UVG-08, UMRMP Runtime contracts
 
