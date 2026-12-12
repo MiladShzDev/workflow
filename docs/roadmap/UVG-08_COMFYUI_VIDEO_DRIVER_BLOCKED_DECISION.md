@@ -56,3 +56,8 @@ This batch is a documentation-only blocked decision based on the current reposit
 The blocked decision above records the state and evidence at the end of Batch F. It is now superseded as the **forward implementation direction** by ADR-146: MYAGENT must build a general ComfyUI image/video integration that can support compatible models requiring admitted Custom Nodes. See `docs/03_ARCHITECTURE_DECISIONS.md` and `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md`.
 
 This supersession is not an implementation or support claim. The existing ComfyUI path remains T2I-only, and ComfyUI video remains unavailable until the new API, workflow, extension, Runtime, output and acceptance gates pass. The earlier security prerequisites remain valid and are expanded by the new contract.
+
+
+## ADR-146 implementation progress — read-only API discovery (2026-12-12)
+
+A bounded read-only ComfyUI API client source slice now exists at `backend/agent/inference/comfyui_api_client.py`, with focused tests in `backend/tests/test_comfyui_api_client.py`. It reads local `/object_info`, `/system_stats`, `/queue` and validated prompt history only. It does not start ComfyUI, submit workflows, execute nodes, install extensions or register a video Driver. Therefore the blocked decision remains accurate for executable ComfyUI video support. Local validation is pending.
