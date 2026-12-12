@@ -263,6 +263,8 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
                     "prompt": "A quiet mountain lake",
                     "request_id": "cog-request",
                     "conversation_id": "cog-conversation",
+                    "expected_model_fingerprint": "b" * 64,
+                    "expected_runtime_fingerprint": "c" * 64,
                 },
             )
         self.assertEqual(response.status_code, 409)
@@ -278,6 +280,8 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             "prompt": "A quiet mountain lake",
             "request_id": "request",
             "conversation_id": "conversation",
+            "expected_model_fingerprint": "b" * 64,
+            "expected_runtime_fingerprint": "c" * 64,
         })
         self.assertEqual(payload.num_frames, 49)
         self.assertEqual(payload.num_inference_steps, 25)
@@ -306,6 +310,8 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
                     "prompt": "scene",
                     "request_id": "request",
                     "conversation_id": "conversation",
+                    "expected_model_fingerprint": "b" * 64,
+                    "expected_runtime_fingerprint": "c" * 64,
                     **override,
                 })
 
@@ -318,6 +324,8 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
                 "prompt": "scene",
                 "request_id": "request",
                 "conversation_id": "conversation",
+                "expected_model_fingerprint": "b" * 64,
+                "expected_runtime_fingerprint": "c" * 64,
                 "num_frames": 10,
             },
         )
