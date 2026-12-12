@@ -42,6 +42,7 @@ from agent.inference.video_generation_execution_contract import (
     VideoRuntimeIdentity,
 )
 from agent.inference.cogvideox_video_driver import (
+    CogVideoXDiffusersVideoDriver,
     COGVIDEOX_DRIVER_ID,
     COGVIDEOX_HOST_TARGET,
     COGVIDEOX_MODE,
@@ -138,7 +139,7 @@ class GenerateCogVideoXPayload(BaseModel):
 
     provider_id: StrictStr = Field(min_length=1, max_length=128)
     model_id: StrictStr = Field(min_length=1, max_length=512)
-    prompt: StrictStr = Field(min_length=1, max_length=WanStableDiffusionCppVideoDriver.MAX_PROMPT_CHARS)
+    prompt: StrictStr = Field(min_length=1, max_length=CogVideoXDiffusersVideoDriver.MAX_PROMPT_CHARS)
     request_id: StrictStr = Field(min_length=1, max_length=128)
     conversation_id: StrictStr = Field(min_length=1, max_length=128)
     num_frames: StrictInt = Field(default=49, ge=9, le=49)
