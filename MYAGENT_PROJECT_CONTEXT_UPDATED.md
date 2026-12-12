@@ -1,3 +1,12 @@
+## 2026-12-12 — ADR-144 Batch E CogVideoX API integration focused validation PASS
+
+Developer-reported local validation: the focused seven-module Backend selection passed **86/86 tests** (2.606s; `OK`) on API integration revision `c74547b5d345263af34e29c576f25bca64983a33`; targeted compileall and `git diff --check` completed without diagnostics. The scoped Ruff run initially found one import-order issue, fixed in commit `67ece9542098eef5ca0e138dc4bfe0804356646d`; scoped Ruff rerun then reported **All checks passed!** Validation is recorded in `docs/history/VALIDATION_LOG.md`.
+
+Batch E now has a separate CogVideoX Backend generation endpoint and verified Provider package-registration path. Chat frontend/UI invocation remains open. Exact trusted model/package evidence, active signed Diffusers CUDA Runtime closure/probe, real CUDA inference, decoded-frame visual review and provenance acceptance remain open; Batch E remains PARTIAL and no production CogVideoX support is advertised.
+
+---
+
+
 ## 2026-12-12 — ADR-144 Batch E CogVideoX canonical identity correction (SOURCE COMMITTED; LOCAL RERUN PENDING)
 
 The latest developer-local resolver run reported 82 tests with one error at `VideoModelIdentity` construction: the inventory's composite `repo_id@revision` value contains `@`, which is not permitted by the shared model identity token contract. The resolver now uses repository ID for `model_id` and preserves the immutable revision in its separate field; exact composite inventory/source matching remains enforced. The positive resolver test now asserts this canonical identity split. Source commits: `3860df6a72007f07904db423d4e5409f2723fa23`, `8a3cf717419655530cc05f2302a8b51eaf624128`. Local rerun is pending. No digest/revision validation was weakened. API dispatch, signed CUDA Runtime qualification and real inference remain open.
