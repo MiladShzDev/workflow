@@ -400,10 +400,10 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             manifest_sha256="e" * 64,
         )
         executable = self.models / "diffusers-python"
-        executable.write_text("#!/bin/sh\\n", encoding="utf-8")
+        executable.write_text("#!/bin/sh\n", encoding="utf-8")
         executable.chmod(0o755)
         adapter = AsyncMock()
-        video_bytes = b"\\x00\\x00\\x00\\x18ftypisom" + b"\\x00" * 8
+        video_bytes = b"\x00\x00\x00\x18ftypisom" + b"\x00" * 8
         adapter.generate_video.return_value = {
             "media_type": "video/mp4",
             "extension": ".mp4",
@@ -937,7 +937,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         package = self.storage.runtime_root / "stable-diffusion.cpp" / "2.4.1"
         executable = package / "bin" / "sd-cli"
         executable.parent.mkdir(parents=True)
-        executable.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+        executable.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
         executable.chmod(0o755)
         record = SimpleNamespace(
             runtime_id=video_generation.RUNTIME_ID,
@@ -1059,7 +1059,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
 
         self.app.state.video_runtime_compatibility_resolver = _RuntimeResolver()
         executable = self.state / "sd-cli"
-        executable.write_text("#!/bin/sh\\nexit 0\\n", encoding="utf-8")
+        executable.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
         executable.chmod(0o755)
         converted = {
             "bytes": (28).to_bytes(4, "big") + b"ftypisom" + bytes(16),
