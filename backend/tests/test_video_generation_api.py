@@ -111,6 +111,62 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.client = TestClient(app)
         self.url = "/api/v1/video-generation/providers"
 
+    def test_cogvideox_payload_has_strict_driver_owned_defaults_and_bounds(self):
+        payload = video_generation.GenerateCogVideoXPayload.model_validate({
+            "provider_id": "provider",
+            "model_id": "org/model@" + "a" * 40,
+            "prompt": "A quiet mountain lake",
+            "request_id": "request",
+            "conversation_id": "conversation",
+        })
+        self.assertEqual(payload.num_frames, 49)
+        self.assertEqual(payload.num_inference_steps, 25)
+        self.assertEqual(payload.guidance_scale, 6.0)
+        self.assertEqual(payload.fps, 8)
+        self.assertEqual(payload.seed, 0)
+        for override in (
+            {"num_frames": 8},
+            {"num_frames": 50},
+            {"num_inference_steps": 0},
+            {"num_inference_steps": 51},
+            {"guidance_scale": 0.99},
+            {"guidance_scale": 10.01},
+            {"guidance_scale": float("nan")},
+            {"fps": 0},
+            {"fps": 17},
+            {"seed": -1},
+            {"seed": 2**31},
+            {"num_frames": True},
+            {"unexpected": "field"},
+        ):
+            with self.subTest(override=override), self.assertRaises(ValueError):
+                video_generation.GenerateCogVideoXPayload.model_validate({
+                    "provider_id": "provider",
+                    "model_id": "org/model@" + "a" * 40,
+                    "prompt": "scene",
+                    "request_id": "request",
+                    "conversation_id": "conversation",
+                    **override,
+                })
+
+    def test_cogvideox_endpoint_rejects_invalid_frame_sequence_before_provider_lookup(self):
+        response = self.client.post(
+            "/api/v1/video-generation/generate/cogvideox",
+            json={
+                "provider_id": "provider",
+                "model_id": "org/model@" + "a" * 40,
+                "prompt": "scene",
+                "request_id": "request",
+                "conversation_id": "conversation",
+                "num_frames": 10,
+            },
+        )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "INVALID_COGVIDEOX_FRAME_COUNT",
+        )
+
     def test_video_asset_download_uses_actual_container_extension(self):
         fixtures = (
             (
