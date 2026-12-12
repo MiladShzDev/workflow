@@ -1,3 +1,11 @@
+## 2026-12-12 — ADR-146 ComfyUI node/workflow catalog foundations (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Immutable application-owned node-package admission and versioned workflow-template catalog domain models are source-implemented. Package identity binds source revision, license/provenance, file inventory, exact dependency closure, declared capabilities and node schemas. Template instantiation requires the exact named parameter set and binds a deterministic template fingerprint into the canonical compiled graph. Exact package/dependency fingerprints and live node schemas are checked before compiler admissions are projected.
+
+Developer-reported local validation on the preceding HEAD `136f72400cdbdcb9ea038627cb034b10b37e57e4` passed 49/49 focused ComfyUI tests, scoped Ruff, targeted compileall and root diff-check. The catalog source increment is newer and requires its own local rerun. No production package/template entries are populated; no verified package inventory, installer, process isolation, Custom Node execution or Driver registration is enabled. ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`.
+
+---
+
 ## 2026-12-12 — ADR-146 ComfyUI input-schema hardening (SOURCE COMMITTED; DEVELOPER-LOCAL VALIDATION PENDING)
 
 The ComfyUI read-only API inventory now retains bounded canonical required/optional socket schemas, ordered COMBO options and numeric configuration metadata. The compiler requires exact live/admitted schema agreement, enforces numeric min/max/step and COMBO membership, and binds package identity/version, task/path declarations and socket schemas into the canonical workflow fingerprint. Added focused API/compiler regressions.
