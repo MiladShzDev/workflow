@@ -1,8 +1,8 @@
 # ComfyUI Batch F — Local Validation Record
 
-Date: 2026-12-12  
-Validated source HEAD: `18d7f3778723ba8ebf1e66a4824c529509e4bbf3`  
-Branch: `main`  
+Date: 2026-12-12
+Validated source HEAD: `18d7f3778723ba8ebf1e66a4824c529509e4bbf3`
+Branch: `main`
 Evidence source: developer-reported local macOS terminal output.
 
 ## Focused validation
@@ -30,4 +30,3 @@ It does not establish ComfyUI process lifecycle, trusted node admission, managed
 4. Implement bounded queue, progress, cancellation, output inspection and asset/provenance handling.
 5. Integrate separately qualified image and video Drivers, Provider readiness and Chat preflight.
 6. Add adversarial security tests and model-backed image/video visual/provenance acceptance for each exact admitted model/workflow/node/Runtime/host tuple.
-
