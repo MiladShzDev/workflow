@@ -14,9 +14,9 @@ from dataclasses import dataclass
 
 from agent.inference.comfyui_catalog import (
     ComfyUICatalogError,
-    ComfyUINodePackageSetPlan,
     ComfyUIInstalledNodePackageIdentity,
     ComfyUINodeAdmissionCatalog,
+    ComfyUINodePackageSetPlan,
 )
 from agent.inference.runtime_catalog import RuntimeCatalogCandidate
 
