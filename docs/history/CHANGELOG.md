@@ -1,3 +1,11 @@
+## 2026-12-12 — ADR-146 managed COMBO model-path support (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Extended explicitly admitted path-bearing sockets to support both STRING and COMBO declarations.
+- Managed COMBO model-loader inputs still require resolver-issued references; the resolved namespace-relative filename must exactly match the admitted live option list.
+- Added regression coverage for a verified model artifact flowing through a COMBO loader and for rejection when its filename is absent from the admitted options.
+- Source commit: `7bb10d588d6d84758d4b85b02d548eee5dadb385`; regression commit: `159d2c2d4f505d2cec5d1277adad8dad652ecb1f`.
+- Local validation is pending; no ComfyUI image/video Driver or support claim is introduced.
+
 ## 2026-12-12 — ADR-146 ComfyUI socket-schema hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Extended read-only `/object_info` discovery to retain bounded canonical required/optional input schema metadata, ordered COMBO options and numeric defaults/bounds/steps.
