@@ -1,0 +1,123 @@
+# ComfyUI Managed Workflow and Node Extension Contract
+
+**Contract ID:** COMFYUI-01  
+**Status:** Architecture baseline approved; implementation and local validation pending  
+**Decision:** ADR-146 — General ComfyUI Image/Video and Managed Node Integration  
+**Related:** ADR-123, ADR-144, ADR-145, UVG-08, UMRMP Runtime contracts
+
+## 1. Purpose and support definition
+
+MYAGENT integrates with ComfyUI as a general local workflow execution engine for image and video generation. The integration is not tied to a fixed list of model families or a single checkpoint format. Model availability is determined from the exact installed ComfyUI build, installed and admitted node packages, model artifacts, workflow requirements, host/runtime capabilities and output contract.
+
+"ComfyUI ecosystem support" means that MYAGENT can discover and represent compatible models/workflows and execute those whose complete dependency and security requirements have been admitted. It does not mean that every upstream model, arbitrary workflow, custom node, accelerator or operating system is automatically executable.
+
+Image and video tasks are separate capability declarations. A node package or workflow supporting image generation does not imply video support, and support for one video mode (T2V, I2V, V2V) does not imply another.
+
+## 2. Architecture and ownership
+
+1. **ComfyUI Runtime:** one exact managed ComfyUI installation and immutable build identity, using existing UMRMP/Runtime lifecycle authorities. No second Runtime registry, installer, trust root, consent store or active pointer.
+2. **ComfyUI local API client:** communicates only with the exact MYAGENT-owned local ComfyUI process through a loopback-only authenticated boundary. The client owns bounded submission, queue/status/history observation, cancellation and output retrieval.
+3. **Capability inventory:** read-only inventory of the exact ComfyUI build, installed node packages/classes, model artifacts, host target and qualified operations. Inventory is evidence, not executable authority.
+4. **Workflow compiler/validator:** converts a typed MYAGENT workflow specification into ComfyUI API prompt graphs. It validates node class, package provenance, schema, links, input values, graph size, model references and output nodes before submission.
+5. **Workflow catalog:** application-owned, versioned workflow definitions and reviewed templates. Templates may be composed for multiple models; model-specific requirements are represented as typed capabilities and dependency declarations.
+6. **Node extension manager:** resolves, reviews, installs, verifies, inventories, updates and removes exact node-extension packages through a dedicated extension lifecycle integrated with existing managed installation/consent/operation primitives. It must not create a parallel Runtime authority.
+7. **Execution Driver:** one application-owned ComfyUI Driver dispatches validated image and video workflows through the existing inference/Driver composition boundaries. It reports exact workflow, model, node, Runtime, host and output provenance.
+8. **Output pipeline:** retrieves outputs only from the MYAGENT-owned ComfyUI output namespace, validates regular files and bounded media metadata, then reuses existing image/video inspection and Chat asset lifecycle.
+
+The existing fixed ComfyUI T2I adapter remains unchanged until the new path passes its own local regression and migration gates.
+
+## 3. Trust and extension admission
+
+A Custom Node is executable third-party code. A repository URL, README, popularity score, ComfyUI Manager listing, model metadata or successful import is not proof of trust.
+
+Every admitted extension MUST have:
+- canonical source repository and immutable commit/release identity;
+- an application-reviewed package manifest and exact file inventory;
+- license and provenance metadata;
+- a pinned dependency closure with hashes and supported Python/ABI/platform constraints;
+- declared node class names and input/output schemas;
+- declared model/artifact requirements and network/filesystem/process capabilities;
+- explicit policy status (reviewed/approved, blocked, revoked) and review evidence;
+- a deterministic package fingerprint and install record.
+
+Installation MUST:
+- require explicit user approval bound to the exact candidate fingerprint and dependency closure;
+- acquire only exact approved artifacts into private staging with size, digest and path checks;
+- install only prebuilt, hash-verified wheels/packages from the resolved offline closure; source distributions, arbitrary install scripts, shell commands and unbounded dependency resolution are prohibited;
+- use an extension-specific isolated environment/package root, not the application Python environment or system Python;
+- publish atomically only after package, node-schema and Runtime probes succeed;
+- preserve rollback/removal and operation cleanup semantics;
+- never implicitly install model weights when installing the Runtime or node extension.
+
+Unknown, mutable, unreviewed, revoked or incomplete extensions remain unavailable. No automatic execution of arbitrary custom nodes is permitted.
+
+## 4. Workflow trust and validation
+
+- The MYAGENT API accepts a typed workflow specification or a reference to an admitted workflow template, not raw executable ComfyUI prompt JSON.
+- Imported workflow JSON is untrusted data. It may be parsed for display/migration, but cannot be submitted until every node and edge maps to an admitted node schema and passes the compiler.
+- Node class names must resolve to exact admitted package identities and versions. Unknown nodes, dynamic class loading, scripts, command nodes, arbitrary Python, arbitrary URL fetches and unapproved file/path inputs are rejected.
+- Graph validation enforces node/edge count, depth, input/output size, allowed links, type compatibility, cycles where unsupported, model references, output nodes, deadlines and resource limits.
+- The compiler produces a canonical graph and deterministic fingerprint. Dispatch binds user confirmation to the exact graph, model manifest, node package set and Runtime fingerprint; any drift requires renewed preflight.
+- MYAGENT-owned templates are versioned and reviewed. Workflow composition is capability-driven; model family names alone do not authorize a graph.
+
+## 5. Process and API security
+
+- ComfyUI binds to loopback only. The MYAGENT-owned process uses an unguessable per-session credential or equivalent authenticated local channel; no unauthenticated LAN exposure.
+- The client rejects non-loopback destinations, redirects, external URLs, caller-selected endpoints and path-like output references.
+- Inference execution has explicit queue, concurrency, timeout, cancellation, output byte, pixel/frame/duration and resource bounds.
+- Network egress is disabled during workflow execution unless a separately reviewed capability explicitly requires it; default policy is no egress.
+- The ComfyUI worker and custom-node environment are isolated from Backend secrets, application source, user home and unrelated workspace files. They receive only approved model inputs, temporary staging and output directories.
+- OS-level process/resource isolation and cleanup are mandatory. If the declared host cannot enforce the required isolation, execution fails closed rather than treating a Python subprocess as a security sandbox.
+- Logs contain stable reason codes and sanitized diagnostics, never credentials or secret environment values.
+
+## 6. Lifecycle and observability
+
+The lifecycle is: discover candidate → resolve exact source and dependency closure → review → explicit consent → acquire to private staging → verify → install in isolated environment → run bounded probes → publish immutable record → capability inventory → workflow preflight → user confirmation → one-shot dispatch → progress/status → cancellation or completion → output inspection → asset publication → cleanup.
+
+Every stage is observable and idempotent where applicable. Cancellation, timeout, process exit, server restart, duplicate request, partial install and cleanup races have explicit terminal states. No silent retry to another workflow, Driver, model, Runtime or remote service is allowed.
+
+## 7. Capability and readiness model
+
+Readiness is computed from the exact tuple:
+- ComfyUI build/version/source fingerprint;
+- host OS/architecture/Python ABI/compute target;
+- exact model identity, revision, artifact manifest and task;
+- exact node package IDs, versions, fingerprints and declared capabilities;
+- workflow template/compiler version and canonical graph fingerprint;
+- output contract and resource policy.
+
+The inventory distinguishes discovered, dependency-missing, blocked-by-policy, installable, awaiting-consent, installed, probe-failed, workflow-incompatible, ready-for-preflight, confirmed, executing, completed and failed. "Ready" is never inferred from a model filename or a node's presence alone.
+
+## 8. Output and provenance
+
+Image and video outputs are validated independently. Video validation includes container, codec, dimensions, frame count, FPS, duration, stream metadata and bounded decoded-frame inspection where supported. Output files must be regular non-symlink files inside the request-owned staging root and within byte/resource limits.
+
+The result binds exact model/artifact, workflow fingerprint, node package fingerprints, ComfyUI Runtime build, host target, execution ID, output inspection and request/conversation asset ownership. Unverifiable provenance or malformed media blocks publication.
+
+## 9. Required security and regression tests
+
+Tests MUST cover:
+- unknown, revoked, mutable and version-drifted node packages;
+- dependency closure/hash/ABI mismatch and source-distribution rejection;
+- path traversal, symlink escape, archive bombs and duplicate files;
+- unapproved node classes, forged schemas, graph/link/type violations and oversized graphs;
+- external URL, redirect, non-loopback API target and authentication failure;
+- arbitrary scripts, command nodes, Python imports and environment leakage;
+- output path substitution, malformed/oversized image/video and metadata mismatch;
+- concurrency, duplicate submission, cancellation, timeout, server crash and cleanup races;
+- exact fingerprint drift between preflight and dispatch;
+- regression preservation of current T2I, Wan and CogVideoX paths.
+
+## 10. Acceptance gates
+
+1. Contract and architecture review.
+2. Runtime and node-extension source/provenance/installability audit for the first host target.
+3. Isolated extension lifecycle implementation and adversarial tests.
+4. ComfyUI local API client, lifecycle and capability inventory.
+5. Typed workflow compiler/catalog and image Driver.
+6. Video Driver and media inspection integration.
+7. Provider/readiness/preflight/Chat integration.
+8. Developer-local focused Backend/Ruff/compileall/diff validation.
+9. Exact model-backed image and video runs, decoded-frame visual review, resource/process evidence and provenance acceptance.
+
+No stage is accepted from source presence alone. Until the relevant gates pass, ComfyUI image/video capabilities remain explicitly unavailable or partial; the legacy T2I adapter remains the only existing ComfyUI execution path.
