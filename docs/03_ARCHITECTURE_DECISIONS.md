@@ -7310,3 +7310,10 @@ Implementation source commits: `b1feb6462b065416fb38c2e1a138194cea786396` (resol
 ### ADR-146 managed artifact hard-link guard (2026-12-12)
 
 File-backed ComfyUI artifacts with `st_nlink != 1` are now rejected to prevent an artifact inside the managed namespace from retaining a writable alias elsewhere. The link count is rechecked after hashing alongside device/inode/size/mtime. Source commit: `1f201cc29c118b91109a3578c733839e8c9c3215`. Local validation pending.
+
+
+### ADR-146 implementation increment 9 — pre-install node-set plan identity
+
+The existing Runtime/node-set binding consumes verifier-measured installed package identities and therefore is a post-install check, not a sufficient pre-install consent identity. Added an immutable recursive package-set plan derived from the app-owned approved node catalog. The plan fingerprint binds catalog ID/version/fingerprint, canonical requested root package IDs and every package ID/version/fingerprint in the exact dependency closure. A separate Runtime plan binding joins this desired package set to the exact signed Runtime candidate/target/Manifest identity. After a future install, the verifier-measured inventory must match the plan exactly.
+
+This increment adds no acquisition, consent persistence, operation, package publication, activation, process launch or Custom Node execution. The next lifecycle integration must reuse existing UMRP consent and durable operation authorities while explicitly assigning package acquisition/publication/rollback ownership. The dedicated macOS Helper/XPC isolation gate remains open. Developer-local validation is pending.
