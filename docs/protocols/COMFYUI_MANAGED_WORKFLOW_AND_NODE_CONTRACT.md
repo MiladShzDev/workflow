@@ -160,3 +160,25 @@ Focused source regressions were added in `backend/tests/test_comfyui_api_client.
 **Explicitly not implemented in this increment:** ComfyUI process ownership/startup, Runtime provisioning, server-side authentication/isolation, capability-to-model mapping, workflow compiler, prompt submission, WebSocket progress, cancellation/dispatch, output retrieval/inspection, Custom Node installation/admission, image/video Driver registration and Chat/API integration. The legacy ComfyUI T2I adapter is unchanged. The new client must not be used against a user-selected or remote endpoint; its production composition remains pending the app-owned process and local security boundary.
 
 **Validation:** Source and tests are committed; developer-local unittest, Ruff, compileall and diff-check have not been reported. No PASS is claimed.
+
+
+## 13. Implementation increment 2 — typed workflow compiler (SOURCE COMMITTED; VALIDATION PENDING)
+
+Added `backend/agent/inference/comfyui_workflow_compiler.py` and focused regressions in `backend/tests/test_comfyui_workflow_compiler.py`.
+
+The discovery projection now retains each required/optional input socket's declared ComfyUI type as well as output socket types. The compiler accepts an engine-neutral typed specification, the current read-only inventory, and a separate application-owned `ComfyUIAdmittedNode` map. It rejects any node without a matching admission record and requires exact discovered/admitted required-input, optional-input, output-type and output-node schema agreement. Every node must explicitly admit the requested `image` or `video` task.
+
+Graph checks include:
+- required/unknown input rejection; bounded node, input, edge, literal and serialized graph sizes;
+- explicit node-output links with output-index and socket-type compatibility checks;
+- missing node/link, invalid output node and cycle rejection;
+- deterministic canonical graph fingerprint bound to the sorted package fingerprints;
+- fresh API prompt graph materialization so callers cannot mutate the compiled object.
+
+**Path boundary:** admission records explicitly mark path-bearing input socket names. Such inputs accept only an opaque `ComfyUIManagedReference`, resolved through a trusted MYAGENT artifact-reference map to a relative ComfyUI filename. Raw strings, absolute paths, traversal segments, backslashes and URL-like literal values are rejected. The trusted resolver supplying this map must independently prove artifact identity, regular-file status, non-symlink status and containment within the MYAGENT-owned ComfyUI input namespace; this compiler performs lexical relative-path validation, not filesystem authorization.
+
+The compiler never consumes caller-supplied ComfyUI prompt JSON, never treats `/object_info` discovery as node authorization, and never submits or executes the compiled graph. The admission map is an internal trusted input; a production extension admission/catalog service and workflow-template catalog are not implemented yet.
+
+**Still not implemented:** process lifecycle/authenticated local API boundary, trusted node-admission source and managed-reference resolver, versioned workflow catalog, prompt submission/queue lifecycle, WebSocket progress, cancellation, output retrieval/inspection, extension installation/isolation, image/video Driver registration and Chat/API integration. Existing T2I/Wan/CogVideoX paths are unchanged.
+
+**Validation:** source and test files are committed. Developer-local unittest, Ruff, compileall and diff-check evidence is pending; no PASS is claimed.
