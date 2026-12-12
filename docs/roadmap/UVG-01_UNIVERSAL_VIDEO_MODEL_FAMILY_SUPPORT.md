@@ -432,6 +432,7 @@ Hard-link guard follow-up: file-backed managed artifacts require a single link (
 - [x] Reject malformed/non-finite metadata, invalid numeric min/max/step, misaligned numeric defaults and invalid COMBO defaults.
 - [x] Require exact schema JSON agreement between read-only discovery and the application-owned node admission record.
 - [x] Enforce admitted numeric bounds/step and exact COMBO membership during workflow compilation.
+- [x] Support managed STRING/COMBO path sockets; COMBO model filenames must exactly match the admitted option set.
 - [x] Bind per-node schema fingerprints into the canonical workflow fingerprint.
 - [x] Add API/compiler regressions for metadata parsing, malformed definitions, range/step checks, COMBO membership and schema drift.
 - [ ] Run developer-local focused ComfyUI unittests, Ruff, compileall and root diff-check on the new HEAD.
