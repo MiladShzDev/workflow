@@ -80,10 +80,22 @@ class VideoGenerationProviderStore:
                 raise VideoGenerationProviderError("unsafe_video_provider_registry")
             try:
                 payload = json.loads(self._path.read_text(encoding="utf-8"))
+                schema_version = payload["schema_version"]
                 providers = payload["providers"]
             except (OSError, ValueError, KeyError, TypeError) as exc:
                 raise VideoGenerationProviderError("invalid_video_provider_registry") from exc
-            if not isinstance(providers, list):
+            if (
+                type(schema_version) is not int
+                or schema_version not in {1, 2}
+                or not isinstance(providers, list)
+            ):
+                raise VideoGenerationProviderError("invalid_video_provider_registry")
+            expected_keys = (
+                {"provider_id", "model_id", "display_name", "enabled"}
+                if schema_version == 1
+                else {"provider_id", "model_id", "display_name", "enabled", "driver_id"}
+            )
+            if any(not isinstance(item, dict) or set(item) != expected_keys for item in providers):
                 raise VideoGenerationProviderError("invalid_video_provider_registry")
             return [self._validate(item) for item in providers]
 
