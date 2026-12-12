@@ -7268,3 +7268,10 @@ Detailed component/test inventory and compatibility rules: `docs/computer-use/CU
 Source now includes a bounded read-only ComfyUI API client and focused regression tests. The client accepts only explicit numeric loopback HTTP endpoints, disables environment proxy inheritance for its owned transport, rejects redirects, limits response bytes and concurrency, and reads only fixed metadata routes. Its `/object_info` projection is immutable discovery metadata, not an executable node allowlist or proof of model readiness.
 
 This is a preparatory source slice only. It is not wired to an app-owned ComfyUI process and does not submit workflows, start ComfyUI, install Custom Nodes, register image/video Drivers or expose a new Chat capability. The existing fixed T2I path remains unchanged. Developer-local validation is pending; see the Validation Log.
+
+
+### ADR-146 implementation increment 2 — typed workflow compiler (2026-12-12)
+
+Added a typed, fail-closed ComfyUI workflow compiler. It compares live discovered socket schemas against separate application-owned admission records, validates graph links/types/cycles/output nodes and task declarations, bounds graph resources, and creates a deterministic fingerprint bound to admitted package fingerprints. Path-bearing sockets require opaque managed references resolved by the trusted MYAGENT artifact inventory; raw paths and URL-like literals are rejected.
+
+This remains an isolated compiler component. It is not connected to a trusted extension-admission service, workflow catalog, ComfyUI process/API submission lifecycle, Driver registry or Chat. The compiler's admission and reference maps must come from trusted application services before production composition. No new ComfyUI capability is advertised; local validation is pending.
