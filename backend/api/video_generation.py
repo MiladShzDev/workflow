@@ -16,12 +16,12 @@ from agent.inference.chat_video_asset_manager import (
     ChatVideoAssetManager,
 )
 from agent.inference.cogvideox_video_driver import (
-    CogVideoXDiffusersVideoDriver,
     COGVIDEOX_DRIVER_ID,
     COGVIDEOX_HOST_TARGET,
     COGVIDEOX_MODE,
     COGVIDEOX_PLATFORM_TARGET,
     COGVIDEOX_RUNTIME_ID,
+    CogVideoXDiffusersVideoDriver,
 )
 from agent.inference.cogvideox_video_model import (
     CogVideoXModelPackageError,
