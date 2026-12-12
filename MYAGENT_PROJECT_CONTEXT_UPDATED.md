@@ -1,3 +1,9 @@
+## 2026-12-12 — ADR-144 Batch E Provider inventory fallback correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Provider-list Driver projection now falls back only for the model-inventory endpoint's expected HTTP 503 response. Other HTTP statuses and unexpected runtime/programming exceptions propagate. Added API regressions for the expected 503 fallback and both propagation paths. Implementation commit: 403afc531003bfbb1e5a1613c68edb30ceebfe8b; regression-test commit: 2acf680cf19f390eb644223bc0b0edc6b6f4cf78. Developer-local Backend validation is pending. Batch E remains PARTIAL; production model/package, signed CUDA Runtime, real inference, decoded-frame visual and provenance acceptance remain open. Details: docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-12 — ADR-144 Batch E CogVideoX Provider/readiness/Chat bridge (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The restricted CogVideoX Chat bridge is source-implemented: Provider-store v2 persists Driver identity and reads legacy v1 records; Backend readiness re-resolves the exact package and signed Runtime and returns a generic preflight descriptor plus exact model/Runtime fingerprints; Flutter uses the shared descriptor-driven preflight and dispatches to the dedicated CogVideoX endpoint; Backend rejects package/Runtime fingerprint drift with `VIDEO_CAPABILITY_CHANGED`. The Wan route/profile remains unchanged. Source code and focused regressions are committed on `main` through `0615a77fe914db91c35a55df4c820d3d5d5ef533`; local Backend/Flutter validation is pending. Batch E remains PARTIAL, and exact production model/Runtime, real CUDA, decoded-frame visual and provenance acceptance remain open. See `docs/history/VALIDATION_LOG.md`, `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`, ADR-144 and the universal video runtime contract.
