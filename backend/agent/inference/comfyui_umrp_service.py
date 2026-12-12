@@ -38,7 +38,11 @@ class ComfyUIUMRPServiceError(RuntimeError):
 
     def __init__(self, code: str) -> None:
         self.code = code
-        self.operation_error_code = code.upper()
+        self.operation_error_code = (
+            "RUNTIME_INSTALL_CANCELLED"
+            if code == "COMFYUI_NODE_PACKAGE_INSTALL_CANCELLED"
+            else code.upper()
+        )
         super().__init__(code)
 
 
