@@ -230,7 +230,7 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
             "VideoSampler": {
                 "input": {
                     "required": {
-                        "steps": ["INT", {"default": 5, "min": 1, "max": 10, "step": 1}],
+                        "steps": ["INT", {"default": 5, "min": 1, "max": 10, "step": 2}],
                         "sampler": [["euler", "dpmpp"], {"default": "euler"}],
                     }
                 },
@@ -275,7 +275,7 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
             compile_values(5, "euler").to_prompt_graph()["sampler"]["inputs"],
             {"steps": 5, "sampler": "euler"},
         )
-        for steps, sampler in ((11, "euler"), (5, "unknown")):
+        for steps, sampler in ((11, "euler"), (4, "euler"), (5, "unknown")):
             with self.subTest(steps=steps, sampler=sampler), self.assertRaises(
                 ComfyUIWorkflowError
             ) as raised:
