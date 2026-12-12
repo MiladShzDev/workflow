@@ -193,6 +193,44 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 201, response.text)
         self.assertEqual(response.json()["model_id"], model["model_id"])
         self.assertEqual(response.json()["display_name"], "CogVideoX")
+        self.assertEqual(response.json()["driver_id"], "cogvideox-diffusers")
+        listed = self.client.get("/api/v1/video-generation/providers").json()["providers"]
+        self.assertEqual(listed[0]["driver_id"], "cogvideox-diffusers")
+        self.assertTrue(listed[0]["package_registered"])
+        self.assertFalse(listed[0]["runtime_active"])
+
+    def test_cogvideox_readiness_reports_exact_signed_runtime_block_reason(self):
+        from agent.inference.cogvideox_video_driver import (
+            COGVIDEOX_DRIVER_ID,
+            CogVideoXDiffusersVideoDriver,
+        )
+
+        model = self._install_cogvideox_package()
+        provider = video_generation._store(self.storage).add(
+            model["model_id"], "CogVideoX", driver_id=COGVIDEOX_DRIVER_ID
+        )
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(CogVideoXDiffusersVideoDriver(
+            runtime_executable_resolver=lambda _identity: self.models / "unused-python",
+        ))
+        self.app.state.video_generation_execution_registry = registry
+        self.app.state.video_runtime_compatibility_resolver = SimpleNamespace(
+            resolve=lambda **_kwargs: SimpleNamespace(
+                ready=False, reason_code="COGVIDEOX_RUNTIME_NOT_ACTIVE",
+            ),
+        )
+        with patch.object(
+            video_generation, "_inventory_models",
+            AsyncMock(return_value=[model]),
+        ):
+            response = self.client.get(
+                f"/api/v1/video-generation/providers/{provider['provider_id']}/readiness"
+            )
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertFalse(response.json()["ready"])
+        self.assertTrue(response.json()["package_ready"])
+        self.assertFalse(response.json()["runtime_ready"])
+        self.assertEqual(response.json()["reason_code"], "COGVIDEOX_RUNTIME_NOT_ACTIVE")
 
     def test_cogvideox_generation_fails_closed_when_signed_runtime_is_not_ready(self):
         from agent.inference.cogvideox_video_driver import (
