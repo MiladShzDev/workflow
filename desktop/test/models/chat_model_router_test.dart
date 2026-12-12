@@ -375,4 +375,89 @@ void main() {
     },
   );
 
+  testWidgets('lists CogVideoX as a registered candidate without borrowing Wan readiness', (
+    tester,
+  ) async {
+    ChatModelSelectionResult? result;
+    const cogProvider = {
+      'provider_id': 'video-provider-333333333333333333333333',
+      'model_id': 'org/cogvideox@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+      'display_name': 'CogVideoX T2V',
+      'enabled': true,
+      'driver_id': 'cogvideox-diffusers',
+      'package_registered': true,
+      'components_ready': false,
+      'runtime_active': false,
+    };
+    tester.view.physicalSize = const Size(1280, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Builder(
+          builder: (context) => Scaffold(
+            body: Center(
+              child: ElevatedButton(
+                onPressed: () async {
+                  result = await showDialog<ChatModelSelectionResult>(
+                    context: context,
+                    builder: (_) => const ChatModelSelectionDialog(
+                      providers: [],
+                      selectedProviderByTask: {},
+                      videoProviders: [cogProvider],
+                    ),
+                  );
+                },
+                child: const Text('Open Add Model'),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open Add Model'));
+    await tester.pumpAndSettle();
+    final videoSpecialty = find.byKey(
+      const ValueKey<String>('model-specialty-sidebar-video'),
+    );
+    final sidebarScrollable = find.descendant(
+      of: find.byKey(
+        const ValueKey<String>('chat-model-specialty-sidebar'),
+      ),
+      matching: find.byType(Scrollable),
+    ).first;
+    await tester.scrollUntilVisible(
+      videoSpecialty,
+      80,
+      scrollable: sidebarScrollable,
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(videoSpecialty);
+    await tester.pumpAndSettle();
+
+    expect(
+      find.textContaining('exact signed Linux CUDA Runtime checked before generation'),
+      findsOneWidget,
+    );
+    final option = find.byKey(
+      const ValueKey<String>(
+        'chat-video-model-option-video-provider-333333333333333333333333',
+      ),
+    );
+    final tile = tester.widget<CheckboxListTile>(option);
+    expect(tile.onChanged, isNotNull);
+    await tester.tap(option);
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey<String>('chat-model-picker-done')),
+    );
+    await tester.pumpAndSettle();
+    expect(
+      result?.selectedVideoProviderId,
+      'video-provider-333333333333333333333333',
+    );
+  });
+
 }
