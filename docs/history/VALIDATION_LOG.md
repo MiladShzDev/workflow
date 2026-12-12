@@ -1,3 +1,15 @@
+## 2026-12-12 — ADR-146 ComfyUI node/workflow catalog focused local validation PASS
+
+- Developer-reported macOS local validation on main HEAD fe6e7bc4385d4e6860dde44ccb2757fa751af8fd (catalog test identifier correction commits: 0df385310f13afbd904e9c8fb0f4dac60424a3e6, fe6e7bc4385d4e6860dde44ccb2757fa751af8fd).
+- From backend/, python -m unittest discover -s tests -p 'test_comfyui_*.py': **68/68 tests passed** (Ran 68 tests ... OK).
+- Scoped Ruff over the ComfyUI API client, artifact resolver, workflow compiler, catalog and focused tests: **All checks passed!**
+- Targeted python -m compileall -q over the ComfyUI API client, artifact resolver, workflow compiler, catalog and focused tests completed without diagnostics.
+- Repository-root git diff --check 04bcdff07abbf73cae93d8b8fe7017084445eeee..HEAD completed without diagnostics.
+- Result: **PASS for the focused ADR-146 ComfyUI discovery/compiler/artifact/catalog source-validation gate** on the reported revision. This evidence does not establish trusted production node packages or populated workflow templates, package installation/isolation, ComfyUI process/API execution, Custom Node execution, Driver registration, model-backed inference or production video support.
+- No production package/template entries are populated; no verified package inventory, installer, process isolation, Custom Node execution or Driver registration is enabled. ComfyUI video remains unavailable with VIDEO_DRIVER_NOT_REGISTERED.
+
+---
+
 ## 2026-12-12 — ADR-146 ComfyUI socket-schema and managed COMBO path validation PASS
 
 - Developer-reported local run from `backend/` on source HEAD `136f72400cdbdcb9ea038627cb034b10b37e57e4`.
