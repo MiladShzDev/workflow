@@ -1,7 +1,7 @@
 # ComfyUI Managed Workflow and Node Extension Contract
 
 **Contract ID:** COMFYUI-01
-**Status:** Architecture baseline approved; bounded API discovery, typed workflow compilation, managed artifact resolution, socket-schema pinning and catalog domain foundations are source-implemented; catalog validation and production package/process integration remain pending
+**Status:** Architecture baseline approved; bounded API discovery, typed workflow compilation, managed artifact resolution, socket-schema pinning, immutable catalogs and a filesystem-backed installed-package verifier are source-implemented. The catalog foundations passed developer-local focused validation; the verifier is awaiting local validation. Production package installation/isolation and process/API integration remain pending
 **Decision:** ADR-146 — General ComfyUI Image/Video and Managed Node Integration
 **Related:** ADR-123, ADR-144, ADR-145, UVG-08, UMRMP Runtime contracts
 
@@ -253,3 +253,12 @@ The workflow-template catalog is application-owned and versioned. Templates defi
 **Important limits:** no production node-package records or workflow templates are populated by this increment; test records are synthetic fixtures only. No package is installed, no Python Custom Node is imported or executed, no trust root/consent/installer/process owner is added, and no catalog metadata attests a running ComfyUI process. The existing UMRMP Runtime authorities remain the only Runtime trust/install lifecycle. A future MYAGENT-owned package verifier, signed/reviewed source policy, isolated extension lifecycle and process-level sandbox are still required before any Custom Node can execute. No ComfyUI image/video Driver is registered; video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`.
 
 **Validation:** developer-local validation of this increment is pending. The immediately preceding revision `136f72400cdbdcb9ea038627cb034b10b37e57e4` passed 49 focused ComfyUI tests, scoped Ruff, targeted compileall and root diff-check; that evidence does not include increment 5. The new catalog suite adds 19 tests, so the expected focused ComfyUI suite size is 68 tests.
+
+
+## 15. Implementation increment 6 — verified installed node-package inventory (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `backend/agent/inference/comfyui_package_verifier.py` and focused regressions in `backend/tests/test_comfyui_package_verifier.py`. The verifier measures package trees beneath one configured MYAGENT-owned package-store root and returns `ComfyUIInstalledNodePackageIdentity` values compatible with `ComfyUINodeAdmissionCatalog.resolve_for_template()`.
+
+The verifier resolves the exact approved dependency closure from the application-owned admission catalog. Every dependency must have its own approved catalog record whose version and immutable fingerprint exactly match the parent dependency declaration. It rejects missing/unapproved dependencies and cycles. For each package it opens the package directory and every descendant directory/file descriptor-relatively with `O_NOFOLLOW`; it rejects symlinks, non-regular files, hard links, unexpected or missing entries, size drift and SHA-256 mismatch. It rechecks opened object identity and metadata after reads to detect replacement or concurrent mutation. Package IDs are single directory components beneath the configured root; callers cannot supply arbitrary package paths.
+
+This is an inventory measurement boundary only. It does not install, import, execute, activate or sandbox Custom Nodes; it does not attest process isolation, explicit consent, Runtime qualification or a running ComfyUI process. The verifier's output is evidence for catalog resolution, not permission to execute a package. Developer-local tests, Ruff, compileall and root diff-check are pending on the new source HEAD; no PASS is claimed.
