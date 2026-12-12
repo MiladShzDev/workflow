@@ -20,6 +20,7 @@ from agent.inference.comfyui_catalog import (
 
 _CHUNK_BYTES = 1024 * 1024
 _MAX_ENTRIES = 40_000
+_MAX_CLOSURE_BYTES = 8 * 1024**3
 
 
 class ComfyUINodePackageVerificationError(ValueError):
@@ -157,8 +158,13 @@ class ComfyUINodePackageVerifier:
                 raise ComfyUINodePackageVerificationError(
                     "COMFYUI_NODE_PACKAGE_STORE_INVALID"
                 )
+            verified_bytes = 0
             for package_id, package in sorted(closure.items()):
-                self._verify_package(root_fd, package)
+                verified_bytes += self._verify_package(
+                    root_fd,
+                    package,
+                    remaining_bytes=_MAX_CLOSURE_BYTES - verified_bytes,
+                )
                 identities[package_id] = ComfyUIInstalledNodePackageIdentity(
                     package_id, package.version, package.fingerprint
                 )
@@ -170,7 +176,9 @@ class ComfyUINodePackageVerifier:
         self,
         store_fd: int,
         package: ComfyUINodePackageAdmission,
-    ) -> None:
+        *,
+        remaining_bytes: int,
+    ) -> int:
         package_id = package.package_id
         try:
             before = os.stat(package_id, dir_fd=store_fd, follow_symlinks=False)
@@ -196,12 +204,15 @@ class ComfyUINodePackageVerifier:
                 raise ComfyUINodePackageVerificationError(
                     "COMFYUI_NODE_PACKAGE_DIRECTORY_CHANGED"
                 )
-            self._verify_tree(package_fd, package)
+            verified_bytes = self._verify_tree(
+                package_fd, package, remaining_bytes=remaining_bytes
+            )
             after = os.stat(package_id, dir_fd=store_fd, follow_symlinks=False)
             if not _same_object(opened, after):
                 raise ComfyUINodePackageVerificationError(
                     "COMFYUI_NODE_PACKAGE_DIRECTORY_CHANGED"
                 )
+            return verified_bytes
         finally:
             os.close(package_fd)
 
@@ -209,7 +220,9 @@ class ComfyUINodePackageVerifier:
         self,
         package_fd: int,
         package: ComfyUINodePackageAdmission,
-    ) -> None:
+        *,
+        remaining_bytes: int,
+    ) -> int:
         expected = {item.relative_path: item for item in package.files}
         expected_directories: set[str] = set()
         for relative_path in expected:
@@ -346,7 +359,7 @@ class ComfyUINodePackageVerifier:
                         total_bytes += len(chunk)
                         if (
                             read_bytes > record.size_bytes
-                            or total_bytes > 4 * 1024**3
+                            or total_bytes > min(4 * 1024**3, remaining_bytes)
                         ):
                             raise ComfyUINodePackageVerificationError(
                                 "COMFYUI_NODE_PACKAGE_SIZE_LIMIT"
@@ -370,3 +383,4 @@ class ComfyUINodePackageVerifier:
             raise ComfyUINodePackageVerificationError(
                 "COMFYUI_NODE_PACKAGE_FILE_INVENTORY_MISMATCH"
             )
+        return total_bytes
