@@ -285,6 +285,7 @@ app.state.runtime_consent_candidate_provider = RuntimeConsentCandidateProvider(
     app_version=os.environ.get("MYAGENT_APP_VERSION"),
     capabilities=(),
 )
+app.state.comfyui_node_admission_catalog = None
 # Format inspectors are trusted application code and inspect inert metadata only.
 # Runtime support is still decided exclusively by the verified signed catalog.
 app.state.runtime_consent_candidate_provider.register_model_format_inspector(
@@ -302,6 +303,19 @@ for _runtime_adapter in build_bundled_runtime_inference_adapters():
 app.state.runtime_consent_candidate_provider.register_runtime_capabilities(
     app.state.managed_runtime_inference_adapters.runtime_capabilities
 )
+
+
+def register_comfyui_node_admission_catalog(catalog) -> None:
+    """Register the immutable, release-owned ComfyUI node catalog before startup."""
+    from agent.inference.comfyui_catalog import ComfyUINodeAdmissionCatalog
+
+    if app.state.video_generation_execution_lifecycle_started:
+        raise RuntimeError("comfyui_node_catalog_registration_after_startup_forbidden")
+    if not isinstance(catalog, ComfyUINodeAdmissionCatalog):
+        raise TypeError("comfyui_node_admission_catalog_required")
+    if app.state.comfyui_node_admission_catalog is not None:
+        raise RuntimeError("comfyui_node_admission_catalog_already_registered")
+    app.state.comfyui_node_admission_catalog = catalog
 
 
 def register_video_generation_driver(driver: VideoGenerationDriver) -> None:

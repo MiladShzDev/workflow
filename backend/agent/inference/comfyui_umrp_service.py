@@ -38,6 +38,7 @@ class ComfyUIUMRPServiceError(RuntimeError):
 
     def __init__(self, code: str) -> None:
         self.code = code
+        self.operation_error_code = code.upper()
         super().__init__(code)
 
 
