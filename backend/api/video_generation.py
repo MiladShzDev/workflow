@@ -142,6 +142,12 @@ class GenerateCogVideoXPayload(BaseModel):
     prompt: StrictStr = Field(min_length=1, max_length=CogVideoXDiffusersVideoDriver.MAX_PROMPT_CHARS)
     request_id: StrictStr = Field(min_length=1, max_length=128)
     conversation_id: StrictStr = Field(min_length=1, max_length=128)
+    expected_model_fingerprint: StrictStr = Field(
+        min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
+    )
+    expected_runtime_fingerprint: StrictStr = Field(
+        min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
+    )
     num_frames: StrictInt = Field(default=49, ge=9, le=49)
     num_inference_steps: StrictInt = Field(default=25, ge=1, le=50)
     guidance_scale: float = Field(default=6.0, ge=1.0, le=10.0, allow_inf_nan=False)
@@ -891,6 +897,14 @@ async def generate_cogvideox_video(
             409, "VIDEO_RUNTIME_IDENTITY_UNAVAILABLE",
             "The qualified Diffusers Runtime identity is unavailable.",
         )
+    if (
+        model_resolution.manifest_fingerprint != payload.expected_model_fingerprint
+        or runtime_identity.candidate_fingerprint != payload.expected_runtime_fingerprint
+    ):
+        raise _error(
+            409, "VIDEO_CAPABILITY_CHANGED",
+            "The exact CogVideoX package or signed Runtime changed after Chat preflight. Review readiness again.",
+        )
 
     progress_records = getattr(request.app.state, "video_generation_progress", None)
     if not isinstance(progress_records, dict):
@@ -1551,6 +1565,8 @@ async def get_video_provider_readiness(provider_id: str, request: Request):
         "package_ready": True, "runtime_ready": True,
         "runtime_id": runtime_identity.runtime_id,
         "runtime_version": runtime_identity.version,
+        "model_fingerprint": model_resolution.manifest_fingerprint,
+        "runtime_fingerprint": runtime_identity.candidate_fingerprint,
         "reason_code": None,
     }
 
