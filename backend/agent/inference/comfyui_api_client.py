@@ -33,6 +33,8 @@ class ComfyUINodeDescriptor:
     category: str | None
     required_inputs: tuple[str, ...]
     optional_inputs: tuple[str, ...]
+    required_input_types: tuple[tuple[str, str], ...]
+    optional_input_types: tuple[tuple[str, str], ...]
     output_types: tuple[str, ...]
     output_node: bool
 
@@ -177,12 +179,21 @@ class ComfyUIReadOnlyApiClient:
                 or len(optional) > cls.MAX_INPUTS_PER_NODE
             ):
                 raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
+            input_types: list[tuple[tuple[str, str], ...]] = []
             for group in (required, optional):
-                if any(
-                    not isinstance(name, str) or not cls._TOKEN.fullmatch(name)
-                    for name in group
-                ):
-                    raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
+                parsed_group: list[tuple[str, str]] = []
+                for name, definition in group.items():
+                    if not isinstance(name, str) or not cls._TOKEN.fullmatch(name):
+                        raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
+                    if (
+                        not isinstance(definition, (list, tuple))
+                        or not definition
+                        or not isinstance(definition[0], str)
+                        or not cls._TOKEN.fullmatch(definition[0])
+                    ):
+                        raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
+                    parsed_group.append((name, definition[0]))
+                input_types.append(tuple(sorted(parsed_group)))
             outputs = spec.get("output", [])
             if (
                 not isinstance(outputs, list)
@@ -214,6 +225,8 @@ class ComfyUIReadOnlyApiClient:
                 category=category,
                 required_inputs=tuple(sorted(required)),
                 optional_inputs=tuple(sorted(optional)),
+                required_input_types=input_types[0],
+                optional_input_types=input_types[1],
                 output_types=tuple(outputs),
                 output_node=output_node,
             ))
