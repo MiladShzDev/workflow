@@ -11,8 +11,8 @@ from agent.inference.comfyui_catalog import (
     ComfyUINodeClassAdmission,
     ComfyUINodePackageAdmission,
     ComfyUINodePackageDependency,
-    ComfyUINodePackageFile,
     ComfyUIInstalledNodePackageIdentity,
+    ComfyUINodePackageFile,
     ComfyUITemplateParameterRef,
     ComfyUIWorkflowTemplate,
     ComfyUIWorkflowTemplateCatalog,
@@ -153,7 +153,7 @@ class ComfyUICatalogTests(unittest.TestCase):
             self.node_catalog.resolve_for_template(
                 self.template,
                 inventory=self.inventory,
-                installed_package_fingerprints={"example-core": ComfyUIInstalledNodePackageIdentity(
+                installed_packages={"example-core": ComfyUIInstalledNodePackageIdentity(
                         "example-core", "1.0.0", "b" * 64
                     )},
             )
@@ -167,8 +167,10 @@ class ComfyUICatalogTests(unittest.TestCase):
             self.node_catalog.resolve_for_template(
                 self.template,
                 inventory=self.inventory,
-                installed_package_fingerprints={
-                    "example-core": self.package.fingerprint,
+                installed_packages={
+                    "example-core": ComfyUIInstalledNodePackageIdentity(
+                        "example-core", "1.0.0", self.package.fingerprint
+                    ),
                     "unrelated": "c" * 64,
                 },
             )
@@ -205,7 +207,7 @@ class ComfyUICatalogTests(unittest.TestCase):
             catalog.resolve_for_template(
                 self.template,
                 inventory=self.inventory,
-                installed_package_fingerprints={
+                installed_packages={
                     "example-core": ComfyUIInstalledNodePackageIdentity(
                         "example-core", "1.0.0", package.fingerprint
                     ),
@@ -217,8 +219,10 @@ class ComfyUICatalogTests(unittest.TestCase):
         admissions = catalog.resolve_for_template(
             self.template,
             inventory=self.inventory,
-            installed_package_fingerprints={
-                "example-core": package.fingerprint,
+            installed_packages={
+                "example-core": ComfyUIInstalledNodePackageIdentity(
+                        "example-core", "1.0.0", package.fingerprint
+                    ),
                 "example-wheel": ComfyUIInstalledNodePackageIdentity(
                         "example-wheel", "2.1.0", "e" * 64
                     ),
@@ -237,8 +241,10 @@ class ComfyUICatalogTests(unittest.TestCase):
             catalog.resolve_for_template(
                 self.template,
                 inventory=self.inventory,
-                installed_package_fingerprints={
-                    "example-core": blocked.fingerprint
+                installed_packages={
+                    "example-core": ComfyUIInstalledNodePackageIdentity(
+                        "example-core", "1.0.0", blocked.fingerprint
+                    )
                 },
             )
         self.assertEqual(
@@ -261,8 +267,10 @@ class ComfyUICatalogTests(unittest.TestCase):
             self.node_catalog.resolve_for_template(
                 self.template,
                 inventory=altered,
-                installed_package_fingerprints={
-                    "example-core": self.package.fingerprint
+                installed_packages={
+                    "example-core": ComfyUIInstalledNodePackageIdentity(
+                        "example-core", "1.0.0", self.package.fingerprint
+                    )
                 },
             )
         self.assertEqual(raised.exception.code, "COMFYUI_NODE_SCHEMA_DRIFT")
@@ -293,8 +301,10 @@ class ComfyUICatalogTests(unittest.TestCase):
         admissions = self.node_catalog.resolve_for_template(
             self.template,
             inventory=self.inventory,
-            installed_package_fingerprints={
-                "example-core": self.package.fingerprint
+            installed_packages={
+                "example-core": ComfyUIInstalledNodePackageIdentity(
+                        "example-core", "1.0.0", self.package.fingerprint
+                    )
             },
         )
         compiler = ComfyUIWorkflowCompiler()
@@ -388,8 +398,10 @@ class ComfyUICatalogTests(unittest.TestCase):
             self.node_catalog.resolve_for_template(
                 self.template,
                 inventory=self.inventory,
-                installed_package_fingerprints={
-                    "example-core": self.package.fingerprint
+                installed_packages={
+                    "example-core": ComfyUIInstalledNodePackageIdentity(
+                        "example-core", "1.0.0", self.package.fingerprint
+                    )
                 },
             )["PromptNode"] = None
 
