@@ -6,7 +6,7 @@
 - Targeted `python -m compileall -q` for the API client, artifact resolver, compiler and focused tests completed without diagnostics.
 - Repository-root `git diff --check 18d7f3778723ba8ebf1e66a4824c529509e4bbf3..HEAD` completed without diagnostics; `git rev-parse HEAD` returned exactly `136f72400cdbdcb9ea038627cb034b10b37e57e4`.
 - This accepts the bounded API discovery, typed compiler, managed artifact resolver and full socket-schema/COMBO path source increments on that exact revision. It does not establish trusted production node packages, workflow templates, package installation/isolation, ComfyUI process/API execution, Driver registration, model-backed inference or production video support.
-- A subsequent node-admission/workflow-template catalog source increment begins after this validated revision. Its source and regressions are not covered by this run; local validation on the new HEAD remains pending.
+- A subsequent node-admission/workflow-template catalog source increment begins after this validated revision. It now contains 19 focused catalog regressions (expected total ComfyUI discovery suite: 68 tests), including exact installed package version/fingerprint closure, template/catalog fingerprint binding, review-policy drift, prestartup-script/capability policy and compiler-compatible node IDs. Its source and regressions are not covered by this run; local validation on the new HEAD remains pending.
 
 ---
 
