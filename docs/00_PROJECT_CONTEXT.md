@@ -1,3 +1,10 @@
+## 2026-12-12 — ADR-144 Batch E CogVideoX API integration focused validation PASS
+
+Developer-reported validation on API integration revision `c74547b5d345263af34e29c576f25bca64983a33`: the focused seven-module Backend unittest selection passed **86/86 tests** (2.606s; `OK`). Targeted compileall and `git diff --check` completed without diagnostics. A single scoped Ruff import-order finding was fixed in `67ece9542098eef5ca0e138dc4bfe0804356646d`; the developer reran scoped Ruff on that commit and reported **All checks passed!**
+
+Batch E now includes a distinct CogVideoX Backend generation endpoint and Provider package-validation path. The Chat frontend/UI is not yet wired to invoke the endpoint. This is focused source validation, not production qualification: exact trusted model/package evidence, active signed Diffusers CUDA Runtime closure/probe, real CUDA inference, decoded-frame visual review and provenance acceptance remain open. Batch E remains PARTIAL and no CogVideoX production support is advertised. See `docs/history/VALIDATION_LOG.md` and the UVG-01 roadmap.
+
+---
 ## 2026-12-11 — ADR-144 Batch E CogVideoX package resolver source slice (LOCAL VALIDATION PENDING)
 
 Added a strict resolver for pinned CogVideoX T2V Diffusers model packages and focused regression tests. It requires exact repository/revision agreement between package markers and trusted inventory, source-pinned CogVideoX/Diffusers metadata, a CogVideoXPipeline index, one Safetensors primary artifact, a complete package file set and matching SHA-256 digests. The resolver is not yet connected to the generation API. Its local validation is pending; no CUDA Runtime or production inference qualification is claimed. See the UVG-01 roadmap and validation log.
