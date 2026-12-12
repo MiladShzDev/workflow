@@ -463,7 +463,8 @@ This increment adds catalog domain foundations only. Synthetic tests do not repr
 - [x] Resolve and verify the complete dependency closure against immutable approved catalog records and exact dependency fingerprints.
 - [x] Open package directories/files descriptor-relatively with no-follow semantics; reject symlinks, non-regular files, hard links, missing/extra files, size/digest drift and concurrent replacement.
 - [x] Return measured `ComfyUIInstalledNodePackageIdentity` values for the existing node-admission catalog resolver; no caller-supplied arbitrary package paths are accepted.
-- [x] Add focused regression source for exact inventory, nested files, tampering, extra/missing files, symlinks, hard links, dependency closure and blocked review status.
+- [x] Add 12 focused regressions for exact/nested inventory, tampering, extra/missing files, symlinks, hard links, dependency closure, blocked review status and feeding measured identities into catalog admission.
+- [ ] Developer-local focused ComfyUI discovery suite: expected 80 tests (the previous 68 plus 12 verifier tests).
 - [ ] Developer-local focused ComfyUI tests, scoped Ruff, targeted compileall and root diff-check on the new HEAD.
 - [ ] Integrate package acquisition, explicit consent, isolated install/activation and process-level sandbox only through existing UMRMP lifecycle authorities.
 - [ ] Keep production package/template records empty until immutable upstream source/license/dependency review and exact installation evidence exist.
