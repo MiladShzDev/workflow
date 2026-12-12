@@ -471,3 +471,17 @@ This increment adds catalog domain foundations only. Synthetic tests do not repr
 - [ ] Keep production package/template records empty until immutable upstream source/license/dependency review and exact installation evidence exist.
 
 This increment measures installed package contents only. It does not install, import, execute or sandbox Custom Nodes, establish a trust/consent authority, attest the running ComfyUI process, or register an image/video Driver. ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`.
+
+
+### ADR-146 implementation increment 7 — UMRP and host-isolation integration audit (AUDIT COMPLETE; EXECUTION BLOCKED)
+
+- [x] Audit the existing Runtime candidate-bound consent, durable install-operation manager, Runtime Manifest v2 installer, Runtime Registry and activation/rollback ownership.
+- [x] Confirm that the installed-node-package verifier is measurement-only and that the Runtime Manifest v2 installer is not a generic arbitrary Python package installer.
+- [x] Confirm that the existing Runtime Extension Host sandbox applies to signed WebAssembly modules, not Python Custom Nodes.
+- [x] Audit current upstream ComfyUI loopback defaults, origin middleware, offline flag, Custom Node whitelist and prestartup-script execution.
+- [x] Audit macOS App Sandbox child-process inheritance and record the unresolved Darwin hard per-process memory-isolation gate (ADR-104).
+- [ ] Define and review one UMRP-owned candidate/consent/operation bridge for the exact ComfyUI Runtime plus node dependency closure, without conflating node-package identity with Runtime Registry identity.
+- [ ] Establish a dedicated macOS helper/XPC execution boundary with authenticated IPC, minimal file/network entitlements, enforceable resource limits, process-tree cleanup and adversarial acceptance before any Python Custom Node can execute.
+- [ ] Only after the above gates, implement package acquisition, isolated publication/rollback and exact activation binding through the approved lifecycle authorities.
+
+**Decision:** no Custom Node installation, import, execution, process launch, ComfyUI Driver registration or video capability is enabled by this audit. A loopback URL, Origin check, `--offline`, Custom Node whitelist, Python subprocess or Wasmtime sandbox is not sufficient evidence of the required Python execution boundary. Detailed findings and upstream references are in `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` §11.1. ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`.
