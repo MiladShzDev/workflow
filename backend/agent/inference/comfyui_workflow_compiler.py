@@ -26,6 +26,7 @@ _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 _TASKS = frozenset({"image", "video"})
 _MAX_NODES = 256
 _MAX_EDGES = 1024
+_MAX_INPUTS = 4096
 _MAX_GRAPH_BYTES = 1024 * 1024
 _MAX_LITERAL_STRING = 16 * 1024
 
@@ -62,15 +63,15 @@ class ComfyUIAdmittedNode:
             or not _SHA256.fullmatch(self.package_fingerprint)
             or not isinstance(self.tasks, tuple)
             or not self.tasks
+            or any(not isinstance(task, str) or task not in _TASKS for task in self.tasks)
             or len(set(self.tasks)) != len(self.tasks)
-            or any(task not in _TASKS for task in self.tasks)
             or type(self.output_node) is not bool
         ):
             raise ComfyUIWorkflowError("COMFYUI_NODE_ADMISSION_INVALID")
         for entries in (self.required_input_types, self.optional_input_types):
             if (
                 not isinstance(entries, tuple)
-                or len({name for name, _ in entries}) != len(entries)
+                or any(not isinstance(item, tuple) or len(item) != 2 for item in entries)
                 or any(
                     not isinstance(name, str)
                     or not _TOKEN.fullmatch(name)
@@ -78,6 +79,7 @@ class ComfyUIAdmittedNode:
                     or not _TOKEN.fullmatch(value_type)
                     for name, value_type in entries
                 )
+                or len({item[0] for item in entries}) != len(entries)
             ):
                 raise ComfyUIWorkflowError("COMFYUI_NODE_ADMISSION_INVALID")
         required_names = {name for name, _ in self.required_input_types}
@@ -147,6 +149,7 @@ class ComfyUIWorkflowSpec:
         if (
             not isinstance(self.workflow_id, str)
             or not _TOKEN.fullmatch(self.workflow_id)
+            or not isinstance(self.task, str)
             or self.task not in _TASKS
             or not isinstance(self.nodes, tuple)
             or not 1 <= len(self.nodes) <= _MAX_NODES
@@ -211,6 +214,8 @@ class ComfyUIWorkflowCompiler:
         graph_nodes = {node.node_id: node for node in spec.nodes}
         resolved: dict[str, ComfyUIAdmittedNode] = {}
         edge_count = 0
+        input_count = 0
+        literal_bytes = 0
 
         for node in spec.nodes:
             admission = admissions.get(node.class_type)
@@ -229,6 +234,9 @@ class ComfyUIWorkflowCompiler:
             required = dict(admission.required_input_types)
             optional = dict(admission.optional_input_types)
             supplied = set(node.inputs)
+            input_count += len(supplied)
+            if input_count > _MAX_INPUTS:
+                raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_INPUT_LIMIT_EXCEEDED")
             if not set(required).issubset(supplied) or supplied - (set(required) | set(optional)):
                 raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_INPUT_SCHEMA_MISMATCH")
             for input_name, value in node.inputs.items():
@@ -253,6 +261,19 @@ class ComfyUIWorkflowCompiler:
                         raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_LINK_TYPE_MISMATCH")
                 else:
                     self._validate_literal(value)
+                    try:
+                        literal_bytes += len(json.dumps(
+                            value, ensure_ascii=False, allow_nan=False,
+                            separators=(",", ":"),
+                        ).encode("utf-8"))
+                    except (TypeError, ValueError) as exc:
+                        raise ComfyUIWorkflowError(
+                            "COMFYUI_WORKFLOW_LITERAL_INVALID"
+                        ) from exc
+                    if literal_bytes > _MAX_GRAPH_BYTES:
+                        raise ComfyUIWorkflowError(
+                            "COMFYUI_WORKFLOW_SIZE_LIMIT_EXCEEDED"
+                        )
 
         if edge_count > _MAX_EDGES:
             raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_EDGE_LIMIT_EXCEEDED")
