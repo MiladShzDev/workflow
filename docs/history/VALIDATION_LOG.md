@@ -1,3 +1,15 @@
+## 2026-12-12 — ADR-146 ComfyUI verified node-package inventory focused local validation PASS
+
+- Developer-reported macOS validation after syncing the package-verifier increment to `main`. GitHub `main` at documentation time is `0a862006f0a68f03d477e037b3251d91cd9cfbc2`; the submitted command transcript did not include the local `git rev-parse HEAD` output, so the exact local checkout SHA was not independently echoed.
+- From `backend/`, `python -m unittest discover -s tests -p 'test_comfyui_*.py'`: **80/80 tests passed** (`Ran 80 tests in 0.060s; OK`).
+- Scoped Ruff over the ComfyUI API client, artifact resolver, workflow compiler, catalog, package verifier and focused tests: **All checks passed!**
+- Targeted `python -m compileall -q` over the same ComfyUI source/test selection completed without diagnostics.
+- Repository-root `git diff --check 9d6c554db8f7527e21ea4991b305fce3e13277cf..HEAD` completed without diagnostics.
+- Result: **PASS for the focused ADR-146 ComfyUI discovery/compiler/artifact/catalog/package-inventory source-validation gate**, subject to the developer checkout being the synchronized `main` revision above. The evidence validates inventory measurement and catalog integration only; it does not establish package acquisition/installation, Custom Node import or execution, process isolation/sandboxing, ComfyUI process/API execution, Driver registration, model-backed inference or production image/video support.
+- No production package/template entries are populated. Explicit-consent acquisition, isolated installation/activation and process-level sandboxing remain pending through existing UMRMP lifecycle authorities. ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`.
+
+---
+
 ## 2026-12-12 — ADR-146 ComfyUI node/workflow catalog focused local validation PASS
 
 - Developer-reported macOS local validation on main HEAD fe6e7bc4385d4e6860dde44ccb2757fa751af8fd (catalog test identifier correction commits: 0df385310f13afbd904e9c8fb0f4dac60424a3e6, fe6e7bc4385d4e6860dde44ccb2757fa751af8fd).
