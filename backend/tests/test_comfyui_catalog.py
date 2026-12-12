@@ -127,6 +127,24 @@ class ComfyUICatalogTests(unittest.TestCase):
             self.package.fingerprint,
         )
 
+    def test_noncanonical_or_duplicate_socket_schema_is_rejected(self):
+        duplicate_key_schema = (
+            '{"socket_type":"STRING","combo_options":[],'
+            '"config":{},"config":{}}'
+        )
+        with self.assertRaises(ComfyUICatalogError) as raised:
+            ComfyUINodeClassAdmission(
+                class_type="PromptNode",
+                tasks=("image",),
+                required_input_schema_json=(("text", duplicate_key_schema),),
+                optional_input_schema_json=(),
+                output_types=("STRING",),
+                output_node=True,
+            )
+        self.assertEqual(
+            raised.exception.code, "COMFYUI_NODE_CLASS_ADMISSION_INVALID"
+        )
+
     def test_package_fingerprint_mismatch_is_rejected(self):
         with self.assertRaises(ComfyUICatalogError) as raised:
             self.node_catalog.resolve_for_template(
