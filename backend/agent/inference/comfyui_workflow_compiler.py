@@ -91,6 +91,10 @@ class ComfyUIAdmittedNode:
             required_names & optional_names
             or not isinstance(self.output_types, tuple)
             or not isinstance(self.path_input_names, tuple)
+            or any(
+                not isinstance(name, str) or not _TOKEN.fullmatch(name)
+                for name in self.path_input_names
+            )
             or len(set(self.path_input_names)) != len(self.path_input_names)
             or not set(self.path_input_names).issubset(required_names | optional_names)
         ):
@@ -183,11 +187,11 @@ class ComfyUIWorkflowSpec:
             or len({node.node_id for node in self.nodes}) != len(self.nodes)
             or not isinstance(self.output_node_ids, tuple)
             or not self.output_node_ids
-            or len(set(self.output_node_ids)) != len(self.output_node_ids)
             or any(
                 not isinstance(node_id, str) or not _NODE_ID.fullmatch(node_id)
                 for node_id in self.output_node_ids
             )
+            or len(set(self.output_node_ids)) != len(self.output_node_ids)
         ):
             raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_SPEC_INVALID")
 
