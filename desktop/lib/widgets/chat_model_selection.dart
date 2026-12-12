@@ -476,8 +476,7 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
       (provider) =>
           provider['provider_id'] == widget.selectedVideoProviderId &&
           provider['enabled'] == true &&
-          provider['components_ready'] == true &&
-          provider['runtime_active'] == true,
+          _isVideoProviderSelectable(provider),
     )
         ? widget.selectedVideoProviderId
         : null;
@@ -534,6 +533,16 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
       ].join(' ').toLowerCase();
       return query.isEmpty || haystack.contains(query);
     }).toList(growable: false);
+  }
+
+  bool _isVideoProviderSelectable(Map<String, dynamic> provider) {
+    if (provider['driver_id'] == 'cogvideox-diffusers') {
+      // Registration was package-verified. Exact package and signed Runtime
+      // readiness are re-resolved by Backend before Chat preflight.
+      return provider['package_registered'] == true;
+    }
+    return provider['components_ready'] == true &&
+        provider['runtime_active'] == true;
   }
 
   List<Map<String, dynamic>> _matchingVideoProviders(String query) {
@@ -884,14 +893,19 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
   ) {
     final id = model['provider_id']?.toString() ?? '';
     final selected = _selectedVideoProviderId == id;
+    final isCogVideoX = model['driver_id'] == 'cogvideox-diffusers';
     final componentsReady = model['components_ready'] == true;
     final runtimeActive = model['runtime_active'] == true;
-    final selectable = id.isNotEmpty && componentsReady && runtimeActive;
-    final status = !componentsReady
-        ? 'Required Wan 2.2 VAE/UMT5 components are missing.'
-        : !runtimeActive
-            ? 'Activate the compatible stable-diffusion.cpp Runtime first.'
-            : 'Local Video Provider · Ready for Chat selection';
+    final selectable = id.isNotEmpty && _isVideoProviderSelectable(model);
+    final status = isCogVideoX
+        ? model['package_registered'] == true
+            ? 'CogVideoX T2V · exact signed Linux CUDA Runtime checked before generation.'
+            : 'CogVideoX package registration is unavailable.'
+        : !componentsReady
+            ? 'Required Wan 2.2 VAE/UMT5 components are missing.'
+            : !runtimeActive
+                ? 'Activate the compatible stable-diffusion.cpp Runtime first.'
+                : 'Local Video Provider · Ready for Chat selection';
 
     return Opacity(
       opacity: selectable ? 1 : 0.55,
