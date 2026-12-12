@@ -222,8 +222,6 @@ class ComfyUIReadOnlyApiClient:
 
         if socket_type == "COMBO" and not combo_options:
             raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
-        if socket_type == "COMBO" and not combo_options:
-            raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
         config = definition[1] if len(definition) == 2 else {}
         if not isinstance(config, dict) or len(config) > 32:
             raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
