@@ -15,6 +15,14 @@ from agent.inference.chat_video_asset_manager import (
     ChatVideoAssetError,
     ChatVideoAssetManager,
 )
+from agent.inference.cogvideox_video_driver import (
+    CogVideoXDiffusersVideoDriver,
+    COGVIDEOX_DRIVER_ID,
+    COGVIDEOX_HOST_TARGET,
+    COGVIDEOX_MODE,
+    COGVIDEOX_PLATFORM_TARGET,
+    COGVIDEOX_RUNTIME_ID,
+)
 from agent.inference.hugging_face_download_tasks import (
     HuggingFaceDownloadTaskManager,
 )
@@ -35,14 +43,6 @@ from agent.inference.system_profiler import SystemProfiler
 from agent.inference.video_component_sources import (
     VideoComponentSourceError,
     resolve_component_sources,
-)
-from agent.inference.cogvideox_video_driver import (
-    CogVideoXDiffusersVideoDriver,
-    COGVIDEOX_DRIVER_ID,
-    COGVIDEOX_HOST_TARGET,
-    COGVIDEOX_MODE,
-    COGVIDEOX_PLATFORM_TARGET,
-    COGVIDEOX_RUNTIME_ID,
 )
 from agent.inference.video_generation_execution_contract import (
     VideoExecutionRequest,
