@@ -101,7 +101,7 @@ class CogVideoXVideoModelResolutionTests(unittest.TestCase):
     def test_resolves_exact_pinned_cogvideox_t2v_package(self) -> None:
         result = resolve_cogvideox_video_model(self.entry, self.root)
         self.assertTrue(result.ready)
-        self.assertEqual(result.model.model_id, self.model_id)
+        self.assertEqual(result.model.model_id, self.repo_id)
         self.assertEqual(result.model.revision, self.revision)
         self.assertEqual(result.model.architecture, "cogvideox_t2v")
         self.assertEqual(result.model.task, "video_generation")
