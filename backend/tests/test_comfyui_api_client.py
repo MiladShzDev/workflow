@@ -80,7 +80,12 @@ class ComfyUIReadOnlyApiClientTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(inventory.class_types, ("ANode", "ZNode"))
         node = inventory.nodes[1]
         self.assertEqual(node.required_inputs, ("image", "prompt"))
+        self.assertEqual(
+            node.required_input_types,
+            (("image", "IMAGE"), ("prompt", "STRING")),
+        )
         self.assertEqual(node.optional_inputs, ("mask",))
+        self.assertEqual(node.optional_input_types, (("mask", "MASK"),))
         self.assertEqual(node.output_types, ("IMAGE",))
         self.assertTrue(node.output_node)
         self.assertNotIn("authorized", repr(inventory).lower())
@@ -93,6 +98,8 @@ class ComfyUIReadOnlyApiClientTests(unittest.IsolatedAsyncioTestCase):
             {"Node": {"input": []}},
             {"Node": {"input": {"required": [], "optional": {}}}},
             {"Node": {"input": {"required": {"bad/name": ["STRING"]}}}},
+            {"Node": {"input": {"required": {"prompt": []}}}},
+            {"Node": {"input": {"required": {"prompt": [1]}}}},
             {"Node": {"output": "IMAGE"}},
             {"Node": {"output": [1]}},
             {"Node": {"output_node": 1}},
