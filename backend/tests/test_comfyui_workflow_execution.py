@@ -20,6 +20,41 @@ from agent.inference.comfyui_workflow_execution import (
 )
 
 
+
+def _mp4_video() -> bytes:
+    import struct
+
+    def box(kind: bytes, payload: bytes) -> bytes:
+        return struct.pack(">I4s", 8 + len(payload), kind) + payload
+
+    def fullbox(kind: bytes, payload: bytes) -> bytes:
+        return box(kind, b"\\x00\\x00\\x00\\x00" + payload)
+
+    ftyp = box(b"ftyp", b"isom" + struct.pack(">I", 0) + b"isom")
+    mdat = box(b"mdat", b"x" * 30)
+    mvhd = fullbox(
+        b"mvhd",
+        struct.pack(">IIII", 0, 0, 1000, 375) + b"\\x00" * 80,
+    )
+    mdhd = fullbox(
+        b"mdhd",
+        struct.pack(">IIII", 0, 0, 1000, 375) + b"\\x00" * 4,
+    )
+    hdlr = fullbox(b"hdlr", struct.pack(">I4s", 0, b"vide") + b"\\x00" * 12)
+    sample_entry = box(
+        b"avc1", b"\\x00" * 24 + struct.pack(">HH", 64, 48) + b"\\x00" * 8
+    )
+    stsd = fullbox(b"stsd", struct.pack(">I", 1) + sample_entry)
+    stts = fullbox(b"stts", struct.pack(">III", 1, 3, 125))
+    stsz = fullbox(b"stsz", struct.pack(">II", 10, 3))
+    stbl = box(b"stbl", stsd + stts + stsz)
+    minf = box(b"minf", stbl)
+    mdia = box(b"mdia", mdhd + hdlr + minf)
+    trak = box(b"trak", mdia)
+    moov = box(b"moov", mvhd + trak)
+    return ftyp + mdat + moov
+
+
 class ComfyUIWorkflowExecutionServiceTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.reference = ComfyUIManagedReference("model", "model-main")
@@ -101,6 +136,85 @@ class ComfyUIWorkflowExecutionServiceTests(unittest.IsolatedAsyncioTestCase):
         self.execution.execute.assert_awaited_once_with(
             self.compiled, timeout_seconds=30
         )
+
+    async def test_video_outputs_are_inspected_by_common_video_contract(self):
+        video_data = _mp4_video()
+        self.template.task = "video"
+        self.template.workflow_id = "video.v1"
+        self.compiled = CompiledComfyUIWorkflow(
+            workflow_id="video.v1",
+            task="video",
+            fingerprint="a" * 64,
+            package_fingerprints=("b" * 64,),
+            output_node_ids=("9",),
+            managed_reference_fingerprint="c" * 64,
+            _nodes=(("9", "SaveVideo", ()),),
+        )
+        self.compiler.compile.return_value = self.compiled
+        self.artifact = ComfyUIExecutionArtifact(
+            node_id="9",
+            kind="video",
+            filename="result.mp4",
+            media_type="video/mp4",
+            data=video_data,
+            sha256=hashlib.sha256(video_data).hexdigest(),
+        )
+        self.execution.execute.return_value = (self.artifact,)
+
+        result = await self.service.execute(
+            template_id="video",
+            template_version="1.0.0",
+            parameters={"prompt": "a moving landscape"},
+            artifact_records={"model:model-main": object()},
+            timeout_seconds=30,
+            expected_task="video",
+        )
+
+        self.assertEqual(len(result.video_output_inspections), 1)
+        inspection = result.video_output_inspections[0]
+        self.assertEqual(inspection.container, "mp4")
+        self.assertEqual(inspection.codec, "avc1")
+        self.assertEqual((inspection.width, inspection.height), (64, 48))
+        self.assertEqual(inspection.frame_count, 3)
+        self.assertAlmostEqual(inspection.fps, 8.0)
+        self.assertAlmostEqual(inspection.duration_seconds, 0.375)
+
+    async def test_rejects_video_formats_without_common_inspector_support(self):
+        self.template.task = "video"
+        self.template.workflow_id = "video.v1"
+        self.compiled = CompiledComfyUIWorkflow(
+            workflow_id="video.v1",
+            task="video",
+            fingerprint="a" * 64,
+            package_fingerprints=("b" * 64,),
+            output_node_ids=("9",),
+            managed_reference_fingerprint="c" * 64,
+            _nodes=(("9", "SaveVideo", ()),),
+        )
+        self.compiler.compile.return_value = self.compiled
+        data = b"\\x1a\\x45\\xdf\\xa3" + b"x" * 32
+        self.artifact = ComfyUIExecutionArtifact(
+            node_id="9",
+            kind="video",
+            filename="result.webm",
+            media_type="video/webm",
+            data=data,
+            sha256=hashlib.sha256(data).hexdigest(),
+        )
+        self.execution.execute.return_value = (self.artifact,)
+
+        with self.assertRaisesRegex(
+            ComfyUIWorkflowExecutionError,
+            "COMFYUI_WORKFLOW_VIDEO_OUTPUT_INVALID",
+        ):
+            await self.service.execute(
+                template_id="video",
+                template_version="1.0.0",
+                parameters={"prompt": "a moving landscape"},
+                artifact_records={"model:model-main": object()},
+                timeout_seconds=30,
+                expected_task="video",
+            )
 
     async def test_rejects_task_mismatch_before_package_verification(self):
         with self.assertRaisesRegex(

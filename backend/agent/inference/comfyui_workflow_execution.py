@@ -6,6 +6,7 @@ versioned application-owned templates and admitted node-package closures.
 from __future__ import annotations
 
 import asyncio
+import math
 import re
 from collections.abc import Mapping
 from dataclasses import dataclass
@@ -22,6 +23,10 @@ from agent.inference.comfyui_execution_api import (
     ComfyUIExecutionArtifact,
 )
 from agent.inference.comfyui_package_verifier import ComfyUINodePackageVerifier
+from agent.inference.video_output_inspector import (
+    VideoOutputInspectionError,
+    inspect_video_output,
+)
 from agent.inference.comfyui_workflow_compiler import (
     ComfyUIWorkflowCompiler,
     CompiledComfyUIWorkflow,
@@ -39,6 +44,74 @@ class ComfyUIWorkflowExecutionError(RuntimeError):
         super().__init__(code)
 
 
+
+@dataclass(frozen=True, slots=True)
+class ComfyUIVideoOutputInspection:
+    """Immutable common-inspector evidence for one ComfyUI video artifact."""
+
+    container: str
+    media_type: str
+    extension: str
+    codec: str
+    width: int
+    height: int
+    frame_count: int
+    fps: float
+    duration_seconds: float
+    inspection_level: str
+    frame_decode_status: str
+
+    def __post_init__(self) -> None:
+        if (
+            self.container not in {"mp4", "avi"}
+            or self.media_type not in {"video/mp4", "video/x-msvideo"}
+            or self.extension not in {".mp4", ".avi"}
+            or not isinstance(self.codec, str)
+            or not self.codec
+            or type(self.width) is not int
+            or not 1 <= self.width <= 16_384
+            or type(self.height) is not int
+            or not 1 <= self.height <= 16_384
+            or type(self.frame_count) is not int
+            or not 1 <= self.frame_count <= 1_000_000
+            or isinstance(self.fps, bool)
+            or not isinstance(self.fps, (int, float))
+            or not math.isfinite(float(self.fps))
+            or not 0 < self.fps <= 240
+            or isinstance(self.duration_seconds, bool)
+            or not isinstance(self.duration_seconds, (int, float))
+            or not math.isfinite(float(self.duration_seconds))
+            or not 0 < self.duration_seconds <= 6 * 60 * 60
+            or self.inspection_level not in {"container_and_timing", "decoded_frames"}
+            or not isinstance(self.frame_decode_status, str)
+            or not self.frame_decode_status
+        ):
+            raise ComfyUIWorkflowExecutionError(
+                "COMFYUI_WORKFLOW_VIDEO_INSPECTION_INVALID"
+            )
+
+    @classmethod
+    def from_metadata(cls, metadata: Mapping[str, object]):
+        try:
+            return cls(
+                container=metadata["container"],
+                media_type=metadata["media_type"],
+                extension=metadata["extension"],
+                codec=metadata["codec"],
+                width=metadata["width"],
+                height=metadata["height"],
+                frame_count=metadata["frame_count"],
+                fps=metadata["fps"],
+                duration_seconds=metadata["duration_seconds"],
+                inspection_level=metadata["inspection_level"],
+                frame_decode_status=metadata["frame_decode_status"],
+            )
+        except (KeyError, TypeError, ValueError) as exc:
+            raise ComfyUIWorkflowExecutionError(
+                "COMFYUI_WORKFLOW_VIDEO_INSPECTION_INVALID"
+            ) from exc
+
+
 @dataclass(frozen=True, slots=True)
 class ComfyUIWorkflowExecutionResult:
     """Execution outputs bound to the exact template, catalog and compiled graph."""
@@ -49,6 +122,7 @@ class ComfyUIWorkflowExecutionResult:
     catalog_fingerprint: str
     package_fingerprints: tuple[str, ...]
     artifacts: tuple[ComfyUIExecutionArtifact, ...]
+    video_output_inspections: tuple[ComfyUIVideoOutputInspection, ...]
 
     def __post_init__(self) -> None:
         if (
@@ -71,6 +145,18 @@ class ComfyUIWorkflowExecutionResult:
                 or item.kind != self.task
                 for item in self.artifacts
             )
+            or not isinstance(self.video_output_inspections, tuple)
+            or (
+                self.task == "video"
+                and (
+                    len(self.video_output_inspections) != len(self.artifacts)
+                    or any(
+                        not isinstance(item, ComfyUIVideoOutputInspection)
+                        for item in self.video_output_inspections
+                    )
+                )
+            )
+            or (self.task == "image" and self.video_output_inspections)
         ):
             raise ComfyUIWorkflowExecutionError(
                 "COMFYUI_WORKFLOW_EXECUTION_RESULT_INVALID"
@@ -215,6 +301,28 @@ class ComfyUIWorkflowExecutionService:
                 raise ComfyUIWorkflowExecutionError(
                     "COMFYUI_WORKFLOW_OUTPUT_CONTRACT_INVALID"
                 )
+            video_inspections: tuple[ComfyUIVideoOutputInspection, ...] = ()
+            if template.task == "video":
+                if sum(len(item.data) for item in artifacts) > 512 * 1024 * 1024:
+                    raise ComfyUIWorkflowExecutionError(
+                        "COMFYUI_WORKFLOW_VIDEO_OUTPUT_BATCH_TOO_LARGE"
+                    )
+                inspected: list[ComfyUIVideoOutputInspection] = []
+                for artifact in artifacts:
+                    try:
+                        metadata = await asyncio.to_thread(
+                            inspect_video_output,
+                            artifact.data,
+                            media_type=artifact.media_type,
+                        )
+                    except VideoOutputInspectionError as exc:
+                        raise ComfyUIWorkflowExecutionError(
+                            "COMFYUI_WORKFLOW_VIDEO_OUTPUT_INVALID"
+                        ) from exc
+                    inspected.append(
+                        ComfyUIVideoOutputInspection.from_metadata(metadata)
+                    )
+                video_inspections = tuple(inspected)
             return ComfyUIWorkflowExecutionResult(
                 task=template.task,
                 workflow_id=compiled.workflow_id,
@@ -222,6 +330,7 @@ class ComfyUIWorkflowExecutionService:
                 catalog_fingerprint=resolution.catalog_fingerprint,
                 package_fingerprints=compiled.package_fingerprints,
                 artifacts=artifacts,
+                video_output_inspections=video_inspections,
             )
         except ComfyUIWorkflowExecutionError:
             raise
