@@ -23,8 +23,8 @@ from agent.inference.comfyui_execution_api import (
 )
 from agent.inference.comfyui_package_verifier import ComfyUINodePackageVerifier
 from agent.inference.comfyui_workflow_compiler import (
-    CompiledComfyUIWorkflow,
     ComfyUIWorkflowCompiler,
+    CompiledComfyUIWorkflow,
 )
 
 _SHA256 = re.compile(r"[0-9a-f]{64}\Z")

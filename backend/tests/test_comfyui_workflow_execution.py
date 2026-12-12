@@ -11,8 +11,8 @@ from agent.inference.comfyui_artifact_resolver import (
 )
 from agent.inference.comfyui_execution_api import ComfyUIExecutionArtifact
 from agent.inference.comfyui_workflow_compiler import (
-    CompiledComfyUIWorkflow,
     ComfyUIWorkflowNode,
+    CompiledComfyUIWorkflow,
 )
 from agent.inference.comfyui_workflow_execution import (
     ComfyUIWorkflowExecutionError,
