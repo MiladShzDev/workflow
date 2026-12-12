@@ -978,3 +978,8 @@ ComfyUI managed artifact verification also rejects hard-linked files (`st_nlink 
 The ComfyUI read-only `/object_info` projection now retains a bounded canonical schema for every required and optional input socket, including declared socket type, full ordered COMBO choices and configuration metadata. Numeric metadata is validated for finite values, valid min/max/step relationships and a valid default. The typed workflow compiler requires exact equality between the discovered schema and the application-owned admission record, enforces numeric bounds/step alignment and COMBO membership, and binds per-node schema fingerprints into the canonical workflow fingerprint.
 
 This closes the previously documented gap where only socket names/types were pinned. It remains a discovery/compiler source increment: no trusted production admission catalog, process-owned authenticated submission lifecycle, extension isolation, output pipeline or ComfyUI image/video Driver is enabled. ComfyUI video remains unavailable. Developer-local validation of this increment is pending; the parent source revision was locally validated with 46 focused tests, Ruff, compileall and diff-check. See ADR-146, COMFYUI-01 and UVG-01.
+
+
+### Managed COMBO model-path handling
+
+ComfyUI model-loader sockets may be list-valued COMBO inputs rather than STRING inputs. The compiler permits an explicitly admitted STRING/COMBO socket to be path-bearing, but still requires an opaque managed artifact reference and a resolver-issued namespace-relative filename. For COMBO sockets, the filename must be an exact member of the admitted live option set; an installed file not visible in the exact node schema remains unavailable. This does not relax node admission or permit caller-supplied paths.
