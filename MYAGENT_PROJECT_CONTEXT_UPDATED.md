@@ -1,3 +1,15 @@
+## 2026-12-12 — ADR-146 ComfyUI input-schema hardening (SOURCE COMMITTED; DEVELOPER-LOCAL VALIDATION PENDING)
+
+The ComfyUI read-only API inventory now retains bounded canonical required/optional socket schemas, ordered COMBO options and numeric configuration metadata. The compiler requires exact live/admitted schema agreement, enforces numeric min/max/step and COMBO membership, and binds package identity/version, task/path declarations and socket schemas into the canonical workflow fingerprint. Added focused API/compiler regressions.
+
+Implementation code/test commits: `a89a0a2143aea519f34ec98cd8fd1f9b492af421`, `13cc2f052f2e2ab79a7b6acc26034be0192a018f`, `1865eeded446adb1f815bebf3078ab08852399c7`, `8e331a287613823f476230820fd0e0f84b85baac`, `5cbcf06c9e489c04fc702b46165b063a4d3b8b60`, `ec0c1ea46708322ce2704c8add6bb6207bb7cb68`, `fc84f170b40691a426fdcc54b7f5a66b4988c85e`, `cb96200c9103e29d9f1bcba16dee941c81404629`, `224316f4a8d766ec37b3bd2477d02241e593d171`.
+
+The preceding API/compiler/artifact-resolver revision `ca98a79704f3fc46f6535d409bbd10b9514386ea` was developer-locally validated: 46/46 focused ComfyUI tests passed, Ruff passed, targeted compileall and root diff-check completed without diagnostics. The new schema hardening and its added regressions are not covered by that run; local rerun is required.
+
+This is still a compiler/discovery source increment only. No ComfyUI image/video Driver is registered; ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`. Trusted node admission, workflow catalog, authenticated MYAGENT-owned process/API lifecycle, extension isolation, output inspection and exact model/Runtime acceptance remain open.
+
+---
+
 ## 2026-12-12 — ADR-146 ComfyUI socket-schema hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The subsequent ADR-146 socket-schema hardening source increment is committed but not yet locally validated. It preserves bounded per-socket configuration/COMBO metadata, enforces numeric min/max/step and exact COMBO values, compares full admitted schemas and binds node-schema fingerprints into the canonical workflow fingerprint. No ComfyUI image/video Driver is registered; video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`. The preceding API/compiler/artifact-resolver source was developer-locally validated on `ca98a79704f3fc46f6535d409bbd10b9514386ea`: 46/46 focused tests, Ruff, compileall and root diff-check passed. The latest socket-schema increment is not included in that run.
