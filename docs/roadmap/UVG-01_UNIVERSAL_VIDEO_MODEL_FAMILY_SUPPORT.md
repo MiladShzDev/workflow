@@ -457,9 +457,9 @@ No image/video execution capability is enabled by this increment. The T2I adapte
 This increment adds catalog domain foundations only. Synthetic tests do not represent admitted upstream packages or usable templates. No Custom Node execution, ComfyUI image/video Driver registration or production video capability is enabled.
 
 
-### ADR-146 implementation increment 6 — verified installed node-package inventory (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+### ADR-146 implementation increment 6 — verified installed node-package inventory (SOURCE COMMITTED; LOCAL VALIDATION PENDING; latest source 8bef20abf794d4792c0aaf8f422ae968c73d3f1f)
 
-- [x] Add a filesystem-backed verifier for exact reviewed node-package file inventories beneath one configured MYAGENT-owned package-store root.
+- [x] Add a filesystem-backed verifier for exact reviewed node-package file inventories beneath one configured MYAGENT-owned package-store root, with an aggregate 8 GiB dependency-closure byte ceiling.
 - [x] Resolve and verify the complete dependency closure against immutable approved catalog records and exact dependency fingerprints.
 - [x] Open package directories/files descriptor-relatively with no-follow semantics; reject symlinks, non-regular files, hard links, missing/extra files, size/digest drift and concurrent replacement.
 - [x] Return measured `ComfyUIInstalledNodePackageIdentity` values for the existing node-admission catalog resolver; no caller-supplied arbitrary package paths are accepted.
