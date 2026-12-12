@@ -6850,3 +6850,7 @@ Developer-reported focused ComfyUI unittest suite: 122 passed; targeted compilea
 ### Batch F ComfyUI package acquisition local validation accepted (2026-12-12)
 
 Developer-local macOS evidence on `56b83a6fe60d67bf57373846543ab105108912b5`: 122 focused ComfyUI unittests passed; targeted Ruff passed; targeted compileall and root diff-check completed without diagnostics. This is focused validation only. Next implementation remains within Batch F / ADR-144 and must integrate the package lifecycle with existing Runtime consent/operation authorities before any Custom Node execution. Production image/video model-family support remains unclaimed.
+
+### Batch F ComfyUI UMRP API/operation integration (2026-12-12)
+
+Backend now exposes a strict node-package review API that accepts only a Runtime version and root IDs from a release-owned ComfyUI node catalog. The exact signed Runtime candidate and recursive node closure are joined into the existing UMRP consent identity; typed context remains server-side and is re-resolved before approval. Approved acquisition is dispatched through the existing durable Runtime operation manager and existing one-use decision store. The app has a pre-startup catalog registration hook but intentionally registers no production node records by default, so the route is unavailable/fail-closed until a trusted catalog is supplied. No Custom Node code is executed; Helper/XPC isolation and production image/video Drivers remain incomplete. Local validation of this increment is pending.

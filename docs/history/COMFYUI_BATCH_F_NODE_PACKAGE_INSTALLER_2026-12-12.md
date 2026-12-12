@@ -2,7 +2,7 @@
 
 **Architecture:** ADR-144 — Universal Video Model-Family Driver Architecture
 **Branch:** `main`
-**Status:** SOURCE COMMITTED; FOCUSED DEVELOPER-LOCAL VALIDATION PASS (2026-12-12)
+**Status:** PACKAGE INSTALLER FOCUSED VALIDATION PASS; UMRP API INTEGRATION VALIDATION PENDING (2026-12-12)
 
 ## Delivered
 
@@ -19,4 +19,8 @@ This increment only acquires and publishes inert files. It does not import Pytho
 
 ## Validation
 
-Developer-local focused tests, Ruff, compileall and root diff-check are pending. No PASS is claimed.
+The package installer/UMRP binding source slice passed developer-local validation on `56b83a6fe60d67bf57373846543ab105108912b5` (122 tests, Ruff clean, compileall and diff-check clean). The subsequent UMRP API/service integration and its new regression tests are committed separately; validation of that newer source is pending. No Custom Node execution or production image/video Driver support is claimed.
+
+## UMRP API/operation integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Backend now exposes the ComfyUI node-package review API and dispatches approved inert package publication through the existing Runtime consent and durable operation authorities. The review endpoint accepts only a Runtime version and root package IDs; all candidate/catalog metadata is server-owned. A pre-startup registration hook is available, but no production node catalog records are registered by default, so the route remains fail-closed. API/service regression tests are committed; focused local validation is pending. No Custom Node execution, Helper/XPC isolation or production image/video Driver support is claimed.

@@ -12,3 +12,7 @@ Recorded developer-reported 122/122 focused ComfyUI unittest pass and compileall
 ## 2026-12-12 — Batch F ComfyUI package acquisition local validation PASS
 
 Developer reported 122/122 focused ComfyUI unittests, clean targeted Ruff, compileall and root diff-check on `56b83a6fe60d67bf57373846543ab105108912b5`. Scope is limited to the inert package acquisition/UMRP binding source slice; process isolation, API operation integration and production image/video Drivers remain open.
+
+## 2026-12-12 — Batch F ComfyUI UMRP API/operation integration
+
+Added the ComfyUI node-package review endpoint, server-held typed review context, decision-time revalidation, and durable operation dispatch through the existing Runtime consent and operation authorities. Catalog registration is application-owned and absent by default; API remains fail-closed until trusted catalog records are supplied. Service/API regression source added; local validation pending. Custom Node execution, Helper/XPC isolation and production image/video Drivers remain open.
