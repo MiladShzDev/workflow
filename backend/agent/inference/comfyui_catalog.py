@@ -741,7 +741,7 @@ class ComfyUINodeAdmissionCatalog:
         self,
         root_package_ids: Iterable[str],
     ) -> ComfyUINodePackageSetPlan:
-        """Resolve an exact approved recursive package closure for pre-install review."""
+        """Resolve an approved recursive package closure for pre-install review."""
         if isinstance(root_package_ids, (str, bytes)) or not isinstance(
             root_package_ids, Iterable
         ):
@@ -768,7 +768,9 @@ class ComfyUINodeAdmissionCatalog:
             existing = resolved.get(package_id)
             if existing is not None:
                 if existing.fingerprint != package.fingerprint:
-                    raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_DEPENDENCY_CONFLICT")
+                    raise ComfyUICatalogError(
+                        "COMFYUI_NODE_PACKAGE_DEPENDENCY_CONFLICT"
+                    )
                 return
             visiting.add(package_id)
             for dependency in package.dependencies:
@@ -788,7 +790,9 @@ class ComfyUINodeAdmissionCatalog:
             visiting.remove(package_id)
             resolved[package_id] = package
             if len(resolved) > 256:
-                raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_SET_PLAN_LIMIT_EXCEEDED")
+                raise ComfyUICatalogError(
+                    "COMFYUI_NODE_PACKAGE_SET_PLAN_LIMIT_EXCEEDED"
+                )
 
         for package_id in sorted(roots):
             visit(package_id)
