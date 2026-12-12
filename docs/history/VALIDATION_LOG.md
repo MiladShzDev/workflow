@@ -1,3 +1,15 @@
+## 2026-12-12 — ADR-146 ComfyUI socket-schema and managed COMBO path validation PASS
+
+- Developer-reported local run from `backend/` on source HEAD `136f72400cdbdcb9ea038627cb034b10b37e57e4`.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'`: **49/49 tests passed** (`OK`).
+- Scoped Ruff over the ComfyUI API client, artifact resolver, workflow compiler and focused tests: **All checks passed!**
+- Targeted `python -m compileall -q` for the API client, artifact resolver, compiler and focused tests completed without diagnostics.
+- Repository-root `git diff --check 18d7f3778723ba8ebf1e66a4824c529509e4bbf3..HEAD` completed without diagnostics; `git rev-parse HEAD` returned exactly `136f72400cdbdcb9ea038627cb034b10b37e57e4`.
+- This accepts the bounded API discovery, typed compiler, managed artifact resolver and full socket-schema/COMBO path source increments on that exact revision. It does not establish trusted production node packages, workflow templates, package installation/isolation, ComfyUI process/API execution, Driver registration, model-backed inference or production video support.
+- A subsequent node-admission/workflow-template catalog source increment begins after this validated revision. Its source and regressions are not covered by this run; local validation on the new HEAD remains pending.
+
+---
+
 ## 2026-12-12 — ADR-146 ComfyUI API/compiler/artifact resolver focused validation PASS (PARENT REVISION)
 
 - Developer-reported local validation on `ca98a79704f3fc46f6535d409bbd10b9514386ea`: `python -m unittest discover -s tests -p 'test_comfyui_*.py'` passed **46/46 tests** (`OK`).
