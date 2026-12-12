@@ -150,7 +150,6 @@ class ComfyUIWorkflowSpec:
             not isinstance(self.workflow_id, str)
             or not _TOKEN.fullmatch(self.workflow_id)
             or not isinstance(self.task, str)
-            or not isinstance(self.task, str)
             or self.task not in _TASKS
             or not isinstance(self.nodes, tuple)
             or not 1 <= len(self.nodes) <= _MAX_NODES
@@ -215,8 +214,6 @@ class ComfyUIWorkflowCompiler:
         graph_nodes = {node.node_id: node for node in spec.nodes}
         resolved: dict[str, ComfyUIAdmittedNode] = {}
         edge_count = 0
-        input_count = 0
-        literal_bytes = 0
         input_count = 0
         literal_bytes = 0
 
