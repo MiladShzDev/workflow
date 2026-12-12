@@ -379,3 +379,20 @@ The existing ComfyUI T2I adapter, Wan and CogVideoX paths remain compatibility b
 - [ ] Complete image/video API, Chat, asset, cancellation, output-inspection and model-backed acceptance.
 
 This increment does not change the current ComfyUI capability declaration: the legacy adapter remains fixed T2I only and ComfyUI video remains unavailable.
+
+
+### ADR-146 implementation increment 2 — typed workflow compiler (SOURCE COMMITTED; VALIDATION PENDING)
+
+- [x] Preserve required/optional input socket types in ComfyUI `/object_info` discovery.
+- [x] Add typed MYAGENT workflow node/spec/link records.
+- [x] Require separate application-owned node admission records and exact live schema match.
+- [x] Validate task declarations, required/unknown inputs, output links/socket types, cycles and output nodes.
+- [x] Bound nodes, inputs, edges, literals and canonical graph size; create deterministic package-bound graph fingerprints.
+- [x] Require opaque managed artifact references for admitted path-bearing inputs; reject raw paths and URL-like literals.
+- [x] Add focused regression source for successful compilation and fail-closed schema/graph/path cases.
+- [ ] Run developer-local focused API/compiler unittests, scoped Ruff, targeted compileall and root diff-check; record actual output.
+- [ ] Implement trusted extension admission records/catalog and filesystem-backed managed artifact resolver.
+- [ ] Implement versioned workflow template catalog and process-owned API submission/queue/progress/cancellation/output lifecycle.
+- [ ] Register image/video Driver and integrate Provider/readiness/preflight/Chat.
+
+This is compiler source only; no ComfyUI image/video execution capability is enabled.
