@@ -87,3 +87,10 @@ The typed workflow compiler now consumes the immutable managed-artifact resolver
 Developer-reported validation on parent HEAD `ca98a79704f3fc46f6535d409bbd10b9514386ea` passed 46 focused ComfyUI tests, scoped Ruff, targeted compileall and root diff-check. The socket-schema increment and its new tests are source-committed after that HEAD and require a new local run.
 
 This remains forward ADR-146 integration work only. It does not satisfy the exact workflow/model/Runtime/process/output prerequisites or register a ComfyUI video Driver. The executable video capability remains blocked with `VIDEO_DRIVER_NOT_REGISTERED`.
+
+
+## Backend supervisor increment — source committed; native host still blocked
+
+The Backend process lifecycle state machine is now implemented in `backend/agent/inference/comfyui_process_supervisor.py`. It refuses startup unless an injected native host reports signature-verified helper identity, process sandboxing, denied network egress and enforced filesystem scope. It binds the exact Runtime/package-set/filesystem identity and process incarnation, and exposes a synchronous ownership predicate for the execution API. No direct Python subprocess fallback exists.
+
+This does not change the blocked capability decision: there is no production macOS ComfyUI XPC host, no admitted signed ComfyUI Runtime candidate/catalog, no production node/workflow records and no ComfyUI video Driver. Video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`. Local validation of the new Backend supervisor tests is pending.

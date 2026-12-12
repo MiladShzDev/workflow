@@ -1,9 +1,13 @@
+## 2026-12-12 — Batch F ComfyUI process-supervisor boundary (SOURCE COMMITTED; NATIVE HOST PENDING)
+
+Added `backend/agent/inference/comfyui_process_supervisor.py` as the Backend lifecycle gate for an app-owned ComfyUI process. It accepts only an exact Runtime/package-set/filesystem-scope launch identity, requires a verified native isolation host, requires sandbox + network-egress denial + exact filesystem-scope enforcement, binds the returned process incarnation to a loopback endpoint, and revalidates process ownership synchronously before every execution API call. Custom Node mode additionally requires an explicit host capability. The Backend has no subprocess fallback.
+
+This is the Backend supervisor/orchestration contract only. The production macOS XPC host, signed helper capability implementation, Runtime source/manifest qualification, production node/template catalogs and image/video Driver registration remain unimplemented. Therefore no ComfyUI execution capability is enabled by this increment. Developer-local tests/Ruff/compileall/diff-check are pending.
+
 ## 2026-12-12 — Batch F ComfyUI node package acquisition/publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added the existing UMRP one-use consent binding for an exact ComfyUI Runtime plus node-package closure and a package installer that acquires immutable GitHub source files by pinned revision, checks each declared size/SHA-256, atomically publishes inert package directories under a cross-process lock, and re-verifies the complete closure. No Custom Node Python is imported or executed; process isolation and Driver/API integration remain pending. Local validation is pending.
 
-
-undefined
 
 ## 2026-12-12 — Batch F ComfyUI UMRP API/operation integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 

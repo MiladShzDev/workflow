@@ -16,3 +16,8 @@ Developer-local macOS validation on source HEAD `56b83a6fe60d67bf57373846543ab10
 ## 2026-12-12 — Batch F ComfyUI UMRP API/operation integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added a strict ComfyUI node-package review route using only Runtime version and app-owned package root IDs. Backend resolves the signed Runtime candidate and recursive node package plan, retains review context server-side, revalidates at decision time, and routes approved publication through the existing one-use Runtime consent store and durable Runtime install operation manager. A trusted catalog registration hook is exposed; no production catalog is populated, so the route fails closed by default. Added service and API regression tests. Run focused ComfyUI tests plus `test_runtime_consent_api.py`, targeted Ruff/compileall and root diff-check on the current HEAD before accepting this increment. No Custom Node execution or production image/video Driver support is enabled.
+
+
+## 2026-12-12 — Batch F ComfyUI process-supervisor boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added the Backend supervisor state machine and fake-host regressions. It requires a verified native host with process sandboxing, denied network egress and exact filesystem-scope enforcement; it binds process incarnation, loopback endpoint and exact Runtime/node-set identities. There is no Backend subprocess fallback. The fake-host tests validate Backend orchestration only, not OS isolation. Native macOS XPC implementation and local validation remain pending.

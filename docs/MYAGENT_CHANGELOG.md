@@ -1,9 +1,11 @@
+## 2026-12-12 — Batch F ComfyUI process-supervisor boundary
+
+Added the Backend process-supervisor state machine with exact Runtime/node-set/filesystem binding, native-host capability gates, process-incarnation attestation and ownership revalidation. No subprocess fallback; native XPC host and local validation remain pending. No Custom Node execution or image/video Driver is enabled.
+
 ## 2026-12-12 — Batch F ComfyUI node package acquisition/publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added UMRP-consented node-package acquisition and immutable publication source. Focused validation is pending. No Custom Node execution or production Driver support is enabled.
 
-
-undefined
 
 ## 2026-12-12 — Batch F ComfyUI local validation/style correction
 

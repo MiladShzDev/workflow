@@ -85,3 +85,10 @@ No production package or template entries are populated. This does not verify in
 
 
 The two catalog foundations are now composed by one immutable `ComfyUIWorkflowCatalog`. Resolution binds exact installed package IDs, versions and fingerprints for the complete declared dependency closure, validates the selected live node schemas, and carries the combined node-admission/workflow-template catalog fingerprint plus the exact template fingerprint into `ComfyUIWorkflowSpec`. The compiler includes both values in the canonical graph fingerprint, so a change to reviewed/revoked policy evidence or catalog revision invalidates the previous graph identity. This remains source-only and requires local validation; no production catalog records or execution path are enabled.
+
+
+## Batch F implementation increment — ComfyUI process-supervisor boundary
+
+The Backend now has a typed supervisor boundary in `backend/agent/inference/comfyui_process_supervisor.py`. Process launch is delegated exclusively to an injected native host; Backend subprocess fallback is prohibited. The launch and attestation bind exact Runtime, node-set and filesystem scope, and every ComfyUI execution API ownership check can call the supervisor's synchronous `is_owned_process()` predicate. Required native capabilities include verified helper identity, sandboxing, network-egress denial and filesystem-scope enforcement; Custom Node mode additionally requires an explicit host capability.
+
+This is not the native Helper/XPC implementation and does not qualify an executable Runtime, package catalog, workflow template or model family. The production ComfyUI host and Driver registration remain unavailable. Batch F remains in progress under ADR-144; the prior `VIDEO_DRIVER_NOT_REGISTERED` blocked state remains accurate until the full gates pass.
