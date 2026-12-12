@@ -2461,7 +2461,8 @@ class _AgentShellState extends State<AgentShell> {
     }
     final driverId = selected['driver_id']?.toString() ?? 'wan22-stable-diffusion-cpp';
     final isCogVideoX = driverId == 'cogvideox-diffusers';
-    if (isCogVideoX) {
+    final configuration = configurationOverride;
+    if (isCogVideoX && configuration == null) {
       Map<String, dynamic> readiness;
       try {
         readiness = await NativeInferenceService.getCogVideoXProviderReadiness(
@@ -2482,8 +2483,8 @@ class _AgentShellState extends State<AgentShell> {
         );
         return;
       }
-    } else if (selected['components_ready'] != true ||
-        selected['runtime_active'] != true) {
+    } else if (!isCogVideoX && (selected['components_ready'] != true ||
+        selected['runtime_active'] != true)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
@@ -2496,7 +2497,6 @@ class _AgentShellState extends State<AgentShell> {
     final modelLabel = (selected['display_name']?.toString().trim().isNotEmpty ?? false)
         ? selected['display_name'].toString().trim()
         : selected['model_id']?.toString() ?? 'Local video model';
-    final configuration = configurationOverride;
     if (configuration == null) {
       Map<String, dynamic> capabilities;
       if (isCogVideoX) {
