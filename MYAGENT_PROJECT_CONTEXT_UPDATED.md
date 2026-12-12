@@ -6887,3 +6887,8 @@ The first developer-local validation exposed a fake-host regression: the fixture
 Developer-reported macOS validation on source HEAD `2d44c56279bb3eb05c58671dd3c9f235bc207f58`: `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **139 tests passed**; targeted Ruff for the supervisor and its tests — **All checks passed**; targeted compileall — no diagnostics. This accepts only the Backend supervisor/fake-host orchestration slice. The latest report did not include root diff-check. Native macOS Helper/XPC and OS isolation, real process attestation, trusted production catalogs, and image/video Drivers remain unimplemented; no Custom Node execution or production image/video support is enabled.
 
 Source commit: `560fddf3c048cf139f3cf15f78ddd91c8b747e48`. Local macOS validation remains pending.
+
+
+### Follow-up test-fixture correction — ComfyUI video inspection
+
+Corrected the MP4/WebM test fixture byte escapes in `backend/tests/test_comfyui_workflow_execution.py` so the synthetic media contains actual binary signatures and box payload bytes rather than literal backslash sequences. Test source correction commit: `6886f9c7917cb958e8bc8c701418f5caa54098a4`. This is a fixture-only correction; local test execution remains pending and no validation PASS is claimed.
