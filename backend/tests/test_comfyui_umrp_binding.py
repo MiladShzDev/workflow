@@ -575,6 +575,11 @@ class ComfyUIUMRPServiceTests(unittest.TestCase):
         self.assertTrue(info.st_mode & 0o170000 == 0o040000)
         self.assertEqual(info.st_mode & 0o777, 0o700)
 
+    def test_package_cancellation_maps_to_durable_operation_cancelled_code(self):
+        error = ComfyUIUMRPServiceError("COMFYUI_NODE_PACKAGE_INSTALL_CANCELLED")
+        self.assertEqual(error.operation_error_code, "RUNTIME_INSTALL_CANCELLED")
+
+
     def test_package_store_rejects_symlink(self):
         root = Path(self.temp.name) / "comfyui-node-packages"
         target = Path(self.temp.name) / "target"
