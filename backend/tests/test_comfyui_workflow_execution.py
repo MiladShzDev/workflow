@@ -28,21 +28,21 @@ def _mp4_video() -> bytes:
         return struct.pack(">I4s", 8 + len(payload), kind) + payload
 
     def fullbox(kind: bytes, payload: bytes) -> bytes:
-        return box(kind, b"\\x00\\x00\\x00\\x00" + payload)
+        return box(kind, b"\x00\x00\x00\x00" + payload)
 
     ftyp = box(b"ftyp", b"isom" + struct.pack(">I", 0) + b"isom")
     mdat = box(b"mdat", b"x" * 30)
     mvhd = fullbox(
         b"mvhd",
-        struct.pack(">IIII", 0, 0, 1000, 375) + b"\\x00" * 80,
+        struct.pack(">IIII", 0, 0, 1000, 375) + b"\x00" * 80,
     )
     mdhd = fullbox(
         b"mdhd",
-        struct.pack(">IIII", 0, 0, 1000, 375) + b"\\x00" * 4,
+        struct.pack(">IIII", 0, 0, 1000, 375) + b"\x00" * 4,
     )
-    hdlr = fullbox(b"hdlr", struct.pack(">I4s", 0, b"vide") + b"\\x00" * 12)
+    hdlr = fullbox(b"hdlr", struct.pack(">I4s", 0, b"vide") + b"\x00" * 12)
     sample_entry = box(
-        b"avc1", b"\\x00" * 24 + struct.pack(">HH", 64, 48) + b"\\x00" * 8
+        b"avc1", b"\x00" * 24 + struct.pack(">HH", 64, 48) + b"\x00" * 8
     )
     stsd = fullbox(b"stsd", struct.pack(">I", 1) + sample_entry)
     stts = fullbox(b"stts", struct.pack(">III", 1, 3, 125))
@@ -192,7 +192,7 @@ class ComfyUIWorkflowExecutionServiceTests(unittest.IsolatedAsyncioTestCase):
             _nodes=(("9", "SaveVideo", ()),),
         )
         self.compiler.compile.return_value = self.compiled
-        data = b"\\x1a\\x45\\xdf\\xa3" + b"x" * 32
+        data = b"\x1a\x45\xdf\xa3" + b"x" * 32
         self.artifact = ComfyUIExecutionArtifact(
             node_id="9",
             kind="video",
