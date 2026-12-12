@@ -50,8 +50,13 @@ private final class ComfyUIHostService: NSObject, ComfyUIHostXPCProtocol {
         write(descriptors[0], $0, MemoryLayout<UInt8>.size)
       }
       var received: UInt8 = 0
-      let readCount = withUnsafeMutablePointer(to: &received) {
-        read(descriptors[1], $0, MemoryLayout<UInt8>.size)
+      let readCount: Int
+      if writeCount == 1 {
+        readCount = withUnsafeMutablePointer(to: &received) {
+          read(descriptors[1], $0, MemoryLayout<UInt8>.size)
+        }
+      } else {
+        readCount = -1
       }
       roundTripSucceeded = writeCount == 1 && readCount == 1 && received == sent
     }

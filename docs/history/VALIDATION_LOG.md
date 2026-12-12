@@ -153,3 +153,8 @@ Validation status: **PENDING**. No local Xcode build, XPC service launch, XCTest
 ## 2026-12-12 — Release XPC comparison script hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Hardened the isolation-test orchestration script to compare the resolved Release service build settings that govern signing, entitlement path/injection, Team, Info.plist, bundle identity, deployment target and Swift version. Designated-requirement comparison now extracts only the requirement expression rather than path-bearing codesign display output. This is a source-only correction; the script has not been run on macOS and no Xcode/codesign validation is claimed.
+
+
+## 2026-12-12 — AF_UNIX positive-control failure-path hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The test-only socketpair probe now skips the blocking read unless the one-byte write completed successfully, preventing a failed write from turning the smoke probe into an unbounded blocking read. This is source-level failure-path hardening only; no macOS test or syscall execution is claimed.

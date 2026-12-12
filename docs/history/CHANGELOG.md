@@ -7364,3 +7364,9 @@ Developer-reported local Xcode test run on `ee930f4733ec435a57ef491ae7b62d166ae1
 - The macOS isolation script now compares resolved Release service signing/entitlement/Team/Info.plist/bundle/deployment/Swift build settings between test and production invocations.
 - Designated-requirement comparison filters the requirement expression, avoiding false differences from executable path metadata.
 - Local macOS execution remains pending.
+
+
+## 2026-12-12 — AF_UNIX positive-control failure-path hardening
+
+- The test-only socketpair probe now attempts its blocking read only after the one-byte write succeeds, preventing an unexpected write failure from hanging the XPC smoke test.
+- Source-only correction; local macOS validation remains pending.
