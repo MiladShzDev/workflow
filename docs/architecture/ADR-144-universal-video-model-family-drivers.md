@@ -65,3 +65,10 @@ Batch F therefore selects the UVG-08 permitted **documented blocked decision** r
 The product requirement is broader than the UVG-08 blocked-video slice: MYAGENT must provide a general ComfyUI integration for compatible image and video models, including workflows that require Custom Nodes. ADR-146 and the normative `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` define the new architecture: exact local ComfyUI API lifecycle, capability inventory, typed workflow compilation, admitted node-package provenance, explicit-consent isolated extension installation, image/video dispatch and output provenance.
 
 This decision supersedes the earlier Batch F blocked-decision as the forward implementation direction; it does **not** retroactively make ComfyUI video available. The current fixed ComfyUI T2I adapter remains the only existing ComfyUI execution path until the new integration passes its independent security, local validation and model-backed acceptance gates. No ComfyUI video Driver is registered by this architecture-recording step.
+
+
+## 2026-12-12 — ADR-146 ComfyUI compiler hardening progress
+
+The forward ComfyUI integration now has source increments for bounded loopback read-only API discovery, typed workflow compilation, descriptor-relative managed artifact verification and complete bounded input-socket schema pinning. The latest compiler increment preserves full required/optional socket configuration and COMBO options, validates numeric bounds/step and combo membership, and binds node-schema fingerprints into the canonical graph fingerprint.
+
+These are not a ComfyUI video Driver or production support claim. The UVG-08 blocked state remains the correct executable capability state: `VIDEO_DRIVER_NOT_REGISTERED`. Trusted extension admission, workflow catalog, authenticated MYAGENT-owned process/API lifecycle, exact model and signed Runtime qualification, output/provenance inspection, Driver/Provider/Chat integration and adversarial/model-backed acceptance remain open. The legacy T2I adapter and Wan/CogVideoX paths remain unchanged.
