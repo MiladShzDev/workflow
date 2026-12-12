@@ -196,7 +196,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(response.json()["driver_id"], "cogvideox-diffusers")
         listed = self.client.get("/api/v1/video-generation/providers").json()["providers"]
         self.assertEqual(listed[0]["driver_id"], "cogvideox-diffusers")
-        self.assertTrue(listed[0]["package_registered"])
+        self.assertTrue(listed[0]["driver_candidate"])
         self.assertFalse(listed[0]["runtime_active"])
 
     def test_cogvideox_readiness_reports_exact_signed_runtime_block_reason(self):
