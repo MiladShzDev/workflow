@@ -55,3 +55,8 @@ Source commit: `0a90cedf4df8c9cb7b4fd1613fbaddefb4219d1c`. Added focused regress
 ### Follow-up test-fixture correction — ComfyUI video inspection
 
 Corrected the MP4/WebM test fixture byte escapes in `backend/tests/test_comfyui_workflow_execution.py` so the synthetic media contains actual binary signatures and box payload bytes rather than literal backslash sequences. Test source correction commit: `6886f9c7917cb958e8bc8c701418f5caa54098a4`. This is a fixture-only correction; local test execution remains pending and no validation PASS is claimed.
+
+
+## 2026-12-12 — Batch F ComfyUI video inspection local validation report (PARTIAL; Ruff correction committed)
+
+Developer-reported local validation after updating to source HEAD `3372d122d4f329cb4bdc785632b53e59c6c7fb41`: `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **141 tests passed**; targeted `python -m compileall -q agent/inference/comfyui_workflow_execution.py tests/test_comfyui_workflow_execution.py` — no diagnostics; repository-root `git diff --check bd6999a505437e44beff5b8f5d64d063b5530710..HEAD` — no diagnostics. Targeted Ruff found two `I001` import-formatting findings in the workflow execution module and its test module. Both are corrected in the follow-up source commit. Post-correction Ruff and focused regression rerun remain pending; this is not a full validation PASS. The developer working tree also contains unrelated runtime data/artifacts under `backend/data/`, `backend/artifacts/` and `data/`; these were not modified or included.

@@ -20,7 +20,6 @@ from agent.inference.comfyui_workflow_execution import (
 )
 
 
-
 def _mp4_video() -> bytes:
     import struct
 

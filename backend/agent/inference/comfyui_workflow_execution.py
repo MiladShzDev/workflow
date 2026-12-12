@@ -23,13 +23,13 @@ from agent.inference.comfyui_execution_api import (
     ComfyUIExecutionArtifact,
 )
 from agent.inference.comfyui_package_verifier import ComfyUINodePackageVerifier
-from agent.inference.video_output_inspector import (
-    VideoOutputInspectionError,
-    inspect_video_output,
-)
 from agent.inference.comfyui_workflow_compiler import (
     ComfyUIWorkflowCompiler,
     CompiledComfyUIWorkflow,
+)
+from agent.inference.video_output_inspector import (
+    VideoOutputInspectionError,
+    inspect_video_output,
 )
 
 _SHA256 = re.compile(r"[0-9a-f]{64}\Z")

@@ -50,3 +50,8 @@ Source commit: `0a90cedf4df8c9cb7b4fd1613fbaddefb4219d1c`. Added focused regress
 ### Follow-up test-fixture correction — ComfyUI video inspection
 
 Corrected the MP4/WebM test fixture byte escapes in `backend/tests/test_comfyui_workflow_execution.py` so the synthetic media contains actual binary signatures and box payload bytes rather than literal backslash sequences. Test source correction commit: `6886f9c7917cb958e8bc8c701418f5caa54098a4`. This is a fixture-only correction; local test execution remains pending and no validation PASS is claimed.
+
+
+## 2026-12-12 — Batch F ComfyUI video-inspection import-order correction
+
+Applied the two developer-reported Ruff `I001` corrections: sorted the workflow-execution module imports and normalized the test module's top-level spacing. The preceding local run reported 141/141 focused ComfyUI tests passing, compileall clean and root diff-check clean; Ruff initially failed on these two formatting findings. Post-correction Ruff and focused regression rerun are pending. No production Runtime/host/Driver capability is enabled.

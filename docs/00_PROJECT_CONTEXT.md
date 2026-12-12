@@ -44,3 +44,8 @@ Source commit: `0a90cedf4df8c9cb7b4fd1613fbaddefb4219d1c`. Added focused regress
 ### Follow-up test-fixture correction — ComfyUI video inspection
 
 Corrected the MP4/WebM test fixture byte escapes in `backend/tests/test_comfyui_workflow_execution.py` so the synthetic media contains actual binary signatures and box payload bytes rather than literal backslash sequences. Test source correction commit: `6886f9c7917cb958e8bc8c701418f5caa54098a4`. This is a fixture-only correction; local test execution remains pending and no validation PASS is claimed.
+
+
+### Batch F ComfyUI video-inspection validation and lint correction (2026-12-12)
+
+Developer-reported validation on source HEAD `3372d122d4f329cb4bdc785632b53e59c6c7fb41`: 141 focused ComfyUI tests passed; targeted compileall and repository-root diff-check completed without diagnostics. Ruff identified two import-formatting findings, now corrected in a follow-up source commit; post-correction lint and regression rerun remain pending. The working-tree runtime data/artifacts were preserved and excluded. Video output inspection remains an output-contract increment only; `VIDEO_DRIVER_NOT_REGISTERED` remains the blocked readiness state and no production Driver or Custom Node execution is enabled.
