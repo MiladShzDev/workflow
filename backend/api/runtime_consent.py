@@ -72,6 +72,13 @@ class RuntimeOfflineDiffusersBundleReviewPayload(BaseModel):
     archive_sha256: StrictStr = Field(pattern=r"^[0-9a-f]{64}$")
 
 
+class ComfyUINodePackageReviewPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    runtime_version: StrictStr = Field(min_length=1, max_length=128)
+    root_package_ids: list[StrictStr] = Field(min_length=1, max_length=256)
+
+
 class _ReviewSession:
     def __init__(
         self,
@@ -80,11 +87,13 @@ class _ReviewSession:
         *,
         source_identity: dict[str, str | None] | None = None,
         task: str | None = None,
+        comfyui_context: object | None = None,
     ) -> None:
         self.review = review
         self.expires_at = expires_at
         self.source_identity = dict(source_identity) if source_identity is not None else None
         self.task = task
+        self.comfyui_context = comfyui_context
 
 
 class RuntimeConsentSessionManager:
@@ -103,7 +112,12 @@ class RuntimeConsentSessionManager:
         *,
         source_identity: dict[str, str | None] | None = None,
         task: str | None = None,
+        contexts: tuple[object | None, ...] | None = None,
     ) -> list[dict]:
+        if contexts is not None and (
+            not isinstance(contexts, tuple) or len(contexts) != len(reviews)
+        ):
+            raise RuntimeConsentWorkflowError("runtime_consent_session_context_invalid")
         now = datetime.now(UTC)
         results = []
         with self._lock:
@@ -112,7 +126,7 @@ class RuntimeConsentSessionManager:
                 raise RuntimeConsentWorkflowError("runtime_consent_session_capacity_exceeded")
             if any(not isinstance(review, RuntimeConsentReview) for review in reviews):
                 raise RuntimeConsentWorkflowError("trusted_runtime_review_required")
-            for review in reviews:
+            for index, review in enumerate(reviews):
                 review_id = uuid.uuid4().hex
                 expires = now + self._ttl
                 self._sessions[review_id] = _ReviewSession(
@@ -120,6 +134,7 @@ class RuntimeConsentSessionManager:
                     expires,
                     source_identity=source_identity,
                     task=task,
+                    comfyui_context=contexts[index] if contexts is not None else None,
                 )
                 identity = review.identity
                 trust_metadata = {}
@@ -214,6 +229,35 @@ def _session_manager(request: Request) -> RuntimeConsentSessionManager:
         manager = RuntimeConsentSessionManager()
         request.app.state.runtime_consent_sessions = manager
     return manager
+
+
+def _comfyui_umrp_service(request: Request):
+    """Resolve the app-owned ComfyUI catalog and existing Runtime trust authority."""
+    from agent.inference.comfyui_catalog import ComfyUINodeAdmissionCatalog
+    from agent.inference.comfyui_umrp_service import ComfyUIUMRPService
+    from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+
+    catalog = getattr(request.app.state, "comfyui_node_admission_catalog", None)
+    if not isinstance(catalog, ComfyUINodeAdmissionCatalog):
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "COMFYUI_NODE_ADMISSION_CATALOG_UNAVAILABLE"},
+        )
+    provider = _candidate_provider(request)
+    try:
+        storage = ManagedInferenceStorage.from_environment()
+        if storage.app_state_root.is_symlink() or not storage.app_state_root.is_dir():
+            raise ManagedInferenceStorageError("application_state_root_unavailable")
+        return ComfyUIUMRPService(
+            candidate_provider=provider,
+            node_catalog=catalog,
+            package_store_root=storage.app_state_root / "comfyui-node-packages",
+        )
+    except (ManagedInferenceStorageError, OSError, RuntimeError, ValueError) as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "COMFYUI_UMRP_STORAGE_UNAVAILABLE"},
+        ) from exc
 
 
 def _decision_store() -> RuntimeConsentDecisionStore:
@@ -640,6 +684,45 @@ async def review_signed_runtime_extension_candidate(
     }
 
 
+@router.post("/comfyui/node-package-review")
+async def review_comfyui_node_package_set(
+    payload: ComfyUINodePackageReviewPayload,
+    request: Request,
+):
+    """Create a short-lived UMRP review for an exact admitted ComfyUI node closure."""
+    from agent.inference.comfyui_umrp_service import ComfyUIUMRPServiceError
+
+    service = _comfyui_umrp_service(request)
+    try:
+        root_ids = tuple(payload.root_package_ids)
+        review, context = await asyncio.to_thread(
+            service.create_review,
+            runtime_version=payload.runtime_version,
+            root_package_ids=root_ids,
+        )
+        candidates = _session_manager(request).create(
+            (review,),
+            contexts=(context,),
+        )
+    except ComfyUIUMRPServiceError as exc:
+        code = str(exc).upper()
+        status = 409 if "STALE" in code or "DRIFT" in code else 422
+        raise HTTPException(status_code=status, detail={"code": code}) from exc
+    except RuntimeConsentWorkflowError as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": str(exc).upper()},
+        ) from exc
+    return {
+        "candidates": candidates,
+        "consent_required": True,
+        "download_started": False,
+        "install_started": False,
+        "activation_started": False,
+        "generation_enabled": False,
+    }
+
+
 @router.post("/decisions")
 async def decide_runtime_candidate(
     payload: RuntimeConsentDecisionPayload,
@@ -652,7 +735,19 @@ async def decide_runtime_candidate(
     if session is None:
         raise HTTPException(status_code=409, detail={"code": "RUNTIME_CONSENT_REVIEW_EXPIRED"})
     try:
-        current = await provider.resolve_current(session.review.identity)
+        if session.comfyui_context is not None:
+            from agent.inference.comfyui_umrp_service import ComfyUIUMRPServiceError
+
+            service = _comfyui_umrp_service(request)
+            try:
+                current = await asyncio.to_thread(
+                    service.resolve_current,
+                    session.comfyui_context,
+                )
+            except ComfyUIUMRPServiceError:
+                current = None
+        else:
+            current = await provider.resolve_current(session.review.identity)
         if current is not None and not isinstance(current, RuntimeConsentReview):
             raise RuntimeConsentWorkflowError("trusted_runtime_review_required")
         if payload.action == "approve" and current is not None and session.source_identity is not None:
@@ -765,6 +860,58 @@ async def decide_runtime_candidate(
     manager = getattr(request.app.state, "runtime_install_operations", None)
     if manager is None:
         manager = runtime_install_operations
+    if session.comfyui_context is not None:
+        from agent.inference.comfyui_umrp_service import ComfyUIUMRPServiceError
+
+        service = _comfyui_umrp_service(request)
+
+        async def comfyui_runner(_operation_id, cancel_event, report_progress):
+            try:
+                return await service.install_approved(
+                    context=session.comfyui_context,
+                    decision_id=decision.decision_id,
+                    decision_store=store,
+                    cancel_event=cancel_event,
+                    progress=report_progress,
+                )
+            except ComfyUIUMRPServiceError as exc:
+                raise RuntimeError(str(exc)) from exc
+
+        try:
+            operation = manager.start(
+                runtime_id=decision.identity.runtime_id,
+                version=decision.identity.version,
+                candidate_fingerprint=decision.identity.candidate_fingerprint,
+                runner=comfyui_runner,
+            )
+        except RuntimeError as exc:
+            code = str(exc)
+            status = 409 if code == "runtime_install_already_in_progress" else 503
+            raise HTTPException(
+                status_code=status,
+                detail={"code": code.upper()},
+            ) from exc
+        response.status_code = 202
+        return {
+            "decision_id": decision.decision_id,
+            "status": "installing",
+            "operation_id": operation["operation_id"],
+            "operation": operation,
+            "manifest_sequence": decision.identity.manifest_sequence,
+            "manifest_sha256": decision.identity.manifest_sha256,
+            "candidate_fingerprint": decision.identity.candidate_fingerprint,
+            "runtime_id": decision.identity.runtime_id,
+            "version": decision.identity.version,
+            "expires_at": decision.expires_at.isoformat(),
+            "explicit_update_approval": decision.explicit_update_approval,
+            "installed_version": decision.installed_version,
+            "operation_started": True,
+            "download_started": False,
+            "install_started": False,
+            "activation_started": False,
+            "generation_enabled": False,
+        }
+
     async def runner(_operation_id, cancel_event, report_progress):
         if cancel_event.is_set():
             raise RuntimeError("runtime_install_cancelled")
