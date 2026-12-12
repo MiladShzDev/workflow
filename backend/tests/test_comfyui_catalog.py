@@ -14,6 +14,7 @@ from agent.inference.comfyui_catalog import (
     ComfyUINodePackageDependency,
     ComfyUINodePackageFile,
     ComfyUITemplateParameterRef,
+    ComfyUIWorkflowCatalog,
     ComfyUIWorkflowTemplate,
     ComfyUIWorkflowTemplateCatalog,
     ComfyUIWorkflowTemplateNode,
@@ -88,6 +89,7 @@ class ComfyUICatalogTests(unittest.TestCase):
         files: tuple[ComfyUINodePackageFile, ...] | None = None,
         review_status: str = "approved",
         prestartup_script_paths: tuple[str, ...] = (),
+        review_evidence_id: str = "security-review-001",
     ) -> ComfyUINodePackageAdmission:
         return ComfyUINodePackageAdmission(
             package_id="example-core",
@@ -110,7 +112,7 @@ class ComfyUICatalogTests(unittest.TestCase):
                 ComfyUINodeClassAdmission(**self.node_class),
             ),
             review_status=review_status,
-            review_evidence_id="security-review-001",
+            review_evidence_id=review_evidence_id,
             prestartup_script_paths=prestartup_script_paths,
         )
 
@@ -355,6 +357,64 @@ class ComfyUICatalogTests(unittest.TestCase):
             admissions=admissions,
         )
         self.assertNotEqual(first.fingerprint, second.fingerprint)
+
+    def test_composed_catalog_revision_is_bound_into_compiled_graph(self):
+        original_catalog = ComfyUIWorkflowCatalog(
+            node_admission_catalog=self.node_catalog,
+            template_catalog=self.template_catalog,
+        )
+        original = original_catalog.resolve(
+            "simple-prompt",
+            "1.0.0",
+            {"prompt": "hello"},
+            inventory=self.inventory,
+            installed_packages={
+                "example-core": ComfyUIInstalledNodePackageIdentity(
+                    "example-core", "1.0.0", self.package.fingerprint
+                )
+            },
+        )
+        compiler = ComfyUIWorkflowCompiler()
+        original_compiled = compiler.compile(
+            original.spec,
+            inventory=self.inventory,
+            admissions=original.admissions,
+        )
+
+        re-reviewed_package = self._package(
+            review_evidence_id="security-review-002"
+        )
+        re_reviewed_node_catalog = ComfyUINodeAdmissionCatalog(
+            catalog_id="comfyui-nodes",
+            version="1.0.1",
+            packages=(re-reviewed_package,),
+        )
+        revised_catalog = ComfyUIWorkflowCatalog(
+            node_admission_catalog=re_reviewed_node_catalog,
+            template_catalog=self.template_catalog,
+        )
+        revised = revised_catalog.resolve(
+            "simple-prompt",
+            "1.0.0",
+            {"prompt": "hello"},
+            inventory=self.inventory,
+            installed_packages={
+                "example-core": ComfyUIInstalledNodePackageIdentity(
+                    "example-core", "1.0.0", re_reviewed_package.fingerprint
+                )
+            },
+        )
+        revised_compiled = compiler.compile(
+            revised.spec,
+            inventory=self.inventory,
+            admissions=revised.admissions,
+        )
+        self.assertNotEqual(
+            original_catalog.fingerprint, revised_catalog.fingerprint
+        )
+        self.assertNotEqual(
+            original_compiled.fingerprint, revised_compiled.fingerprint
+        )
 
     def test_review_policy_changes_catalog_but_not_package_identity(self):
         revoked = self._package(review_status="revoked")
