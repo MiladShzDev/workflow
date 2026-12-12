@@ -866,16 +866,13 @@ async def decide_runtime_candidate(
         service = _comfyui_umrp_service(request)
 
         async def comfyui_runner(_operation_id, cancel_event, report_progress):
-            try:
-                return await service.install_approved(
-                    context=session.comfyui_context,
-                    decision_id=decision.decision_id,
-                    decision_store=store,
-                    cancel_event=cancel_event,
-                    progress=report_progress,
-                )
-            except ComfyUIUMRPServiceError as exc:
-                raise RuntimeError(str(exc)) from exc
+            return await service.install_approved(
+                context=session.comfyui_context,
+                decision_id=decision.decision_id,
+                decision_store=store,
+                cancel_event=cancel_event,
+                progress=report_progress,
+            )
 
         try:
             operation = manager.start(
