@@ -2453,13 +2453,41 @@ class _AgentShellState extends State<AgentShell> {
       (provider) => provider['provider_id'] == _selectedVideoProviderId,
     );
     final selected = providerOverride ?? (matching.isEmpty ? null : matching.first);
-    if (selected == null ||
-        selected['components_ready'] != true ||
+    if (selected == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Select an enabled local Video Provider first.')),
+      );
+      return;
+    }
+    final driverId = selected['driver_id']?.toString() ?? 'wan22-stable-diffusion-cpp';
+    final isCogVideoX = driverId == 'cogvideox-diffusers';
+    if (isCogVideoX) {
+      Map<String, dynamic> readiness;
+      try {
+        readiness = await NativeInferenceService.getCogVideoXProviderReadiness(
+          providerId: selected['provider_id'] as String,
+        );
+      } catch (error) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not verify CogVideoX readiness: $error')),
+        );
+        return;
+      }
+      if (!mounted) return;
+      if (readiness['ready'] != true) {
+        final reason = readiness['reason_code']?.toString() ?? 'VIDEO_RUNTIME_NOT_QUALIFIED';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('CogVideoX is blocked: $reason. Requires a verified package and signed Linux x86_64 CUDA Runtime.')),
+        );
+        return;
+      }
+    } else if (selected['components_ready'] != true ||
         selected['runtime_active'] != true) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
           content: Text(
-            'The selected Video Provider is not ready. Check Wan 2.2 components and activate stable-diffusion.cpp in Providers.',
+            'The selected Wan Provider is not ready. Check Wan 2.2 components and activate stable-diffusion.cpp in Providers.',
           ),
         ),
       );
@@ -2467,20 +2495,24 @@ class _AgentShellState extends State<AgentShell> {
     }
     final modelLabel = (selected['display_name']?.toString().trim().isNotEmpty ?? false)
         ? selected['display_name'].toString().trim()
-        : selected['model_id']?.toString() ?? 'Wan video model';
+        : selected['model_id']?.toString() ?? 'Local video model';
     final configuration = configurationOverride;
     if (configuration == null) {
       Map<String, dynamic> capabilities;
-      try {
-        capabilities = await NativeInferenceService.getVideoGenerationCapabilities();
-      } catch (_) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not load local video-generation capabilities. Check the Backend.'),
-          ),
-        );
-        return;
+      if (isCogVideoX) {
+        capabilities = const <String, dynamic>{};
+      } else {
+        try {
+          capabilities = await NativeInferenceService.getVideoGenerationCapabilities();
+        } catch (_) {
+          if (!mounted) return;
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(
+              content: Text('Could not load local video-generation capabilities. Check the Backend.'),
+            ),
+          );
+          return;
+        }
       }
       if (!mounted) return;
       setState(() {
@@ -2549,32 +2581,48 @@ class _AgentShellState extends State<AgentShell> {
         unawaited(loadConversations());
       }
       if (!mounted || activeRequestId != requestId) return;
-      setState(() => _imageProgressLabel = 'Generating Wan 2.2 video locally…');
+      setState(() => _imageProgressLabel = isCogVideoX
+          ? 'Generating CogVideoX video locally…'
+          : 'Generating Wan 2.2 video locally…');
       _startVideoProgressPolling(
         requestId: requestId,
         conversationId: conversationId,
         client: videoClient,
       );
-      final result = await NativeInferenceService.generateVideo(
-        providerId: selected['provider_id'] as String,
-        modelId: selected['model_id'] as String,
-        prompt: prompt,
-        requestId: requestId,
-        conversationId: conversationId,
-        profileVersion: configuration['profile_version'] as int,
-        resolutionPreset: configuration['resolution_preset'] as String,
-        aspectRatio: configuration['aspect_ratio'] as String,
-        durationFrames: configuration['duration_frames'] as int,
-        fps: configuration['fps'] as int,
-        detailPreset: configuration['detail_preset'] as String,
-        cfgScale: configuration['cfg_scale'] as double,
-        seed: configuration['seed'] as int,
-        negativePrompt: configuration['negative_prompt'] as String,
-        resourceProfile: configuration['resource_profile'] as String,
-        outputContainer: configuration['output_container'] as String,
-        outputCodec: configuration['output_codec'] as String,
-        client: videoClient,
-      );
+      final result = isCogVideoX
+          ? await NativeInferenceService.generateCogVideoX(
+              providerId: selected['provider_id'] as String,
+              modelId: selected['model_id'] as String,
+              prompt: prompt,
+              requestId: requestId,
+              conversationId: conversationId,
+              numFrames: configuration['num_frames'] as int,
+              numInferenceSteps: configuration['num_inference_steps'] as int,
+              guidanceScale: configuration['guidance_scale'] as double,
+              fps: configuration['fps'] as int,
+              seed: configuration['seed'] as int,
+              client: videoClient,
+            )
+          : await NativeInferenceService.generateVideo(
+              providerId: selected['provider_id'] as String,
+              modelId: selected['model_id'] as String,
+              prompt: prompt,
+              requestId: requestId,
+              conversationId: conversationId,
+              profileVersion: configuration['profile_version'] as int,
+              resolutionPreset: configuration['resolution_preset'] as String,
+              aspectRatio: configuration['aspect_ratio'] as String,
+              durationFrames: configuration['duration_frames'] as int,
+              fps: configuration['fps'] as int,
+              detailPreset: configuration['detail_preset'] as String,
+              cfgScale: configuration['cfg_scale'] as double,
+              seed: configuration['seed'] as int,
+              negativePrompt: configuration['negative_prompt'] as String,
+              resourceProfile: configuration['resource_profile'] as String,
+              outputContainer: configuration['output_container'] as String,
+              outputCodec: configuration['output_codec'] as String,
+              client: videoClient,
+            );
       if (!mounted || activeRequestId != requestId) return;
       final asset = result['asset'];
       if (asset is! Map || asset['asset_id'] is! String) {
@@ -3746,6 +3794,7 @@ class _AgentShellState extends State<AgentShell> {
         modelLabel: modelLabel,
         prompt: prompt,
         capabilities: capabilities,
+        driverId: provider['driver_id']?.toString() ?? 'wan22-stable-diffusion-cpp',
         onCancel: () {
           setState(() {
             _pendingVideoPrompt = null;
