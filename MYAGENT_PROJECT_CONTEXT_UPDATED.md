@@ -6717,3 +6717,8 @@ The COMFYUI-01 contract now records the upstream prompt/queue/history/object-inf
 ### ADR-146 implementation increment 1 — read-only ComfyUI API discovery (2026-12-12)
 
 Source now contains `backend/agent/inference/comfyui_api_client.py` and focused regression tests. The client is read-only, numeric-loopback-only, fixed-route, redirect-disabled and response/concurrency-bounded; it projects `/object_info` into immutable node metadata that is not execution authorization. No process lifecycle, workflow compiler/submission, Custom Node installation, Driver registration or Chat integration is implemented. Existing ComfyUI remains T2I-only and video remains unavailable. Developer-local validation has not been reported; see the Validation Log and UVG-01 roadmap.
+
+
+### ADR-146 implementation increment 2 — typed ComfyUI workflow compiler (2026-12-12)
+
+The source now includes a typed workflow compiler and focused regression tests. It compares live node socket schemas against separate application-owned admission records, validates image/video task declarations, graph links/types/cycles/outputs/resource bounds, and fingerprints canonical graphs with exact package fingerprints. Path-bearing inputs require opaque managed references resolved by a trusted MYAGENT artifact inventory; raw paths and URL-like literals are rejected. This component does not submit workflows or execute models and is not yet wired to trusted extension admission, artifact resolution, workflow catalog, ComfyUI process lifecycle, Driver registration or Chat. Existing ComfyUI remains T2I-only and video remains unavailable. Developer-local validation is pending; see COMFYUI-01, UVG-01 and Validation Log.
