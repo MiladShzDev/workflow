@@ -894,7 +894,10 @@ async def generate_cogvideox_video(
             "and probe evidence are not qualified.",
         )
     runtime_identity = getattr(runtime_resolution, "runtime", None)
-    if runtime_identity is None or runtime_identity.runtime_id != COGVIDEOX_RUNTIME_ID:
+    if (
+        not isinstance(runtime_identity, VideoRuntimeIdentity)
+        or runtime_identity.runtime_id != COGVIDEOX_RUNTIME_ID
+    ):
         raise _error(
             409, "VIDEO_RUNTIME_IDENTITY_UNAVAILABLE",
             "The qualified Diffusers Runtime identity is unavailable.",
@@ -1554,7 +1557,10 @@ async def get_video_provider_readiness(provider_id: str, request: Request):
             or "VIDEO_RUNTIME_NOT_QUALIFIED",
         }
     runtime_identity = getattr(runtime_resolution, "runtime", None)
-    if runtime_identity is None or runtime_identity.runtime_id != COGVIDEOX_RUNTIME_ID:
+    if (
+        not isinstance(runtime_identity, VideoRuntimeIdentity)
+        or runtime_identity.runtime_id != COGVIDEOX_RUNTIME_ID
+    ):
         return {
             "ready": False, "driver_id": COGVIDEOX_DRIVER_ID,
             "architecture": "cogvideox_t2v", "mode": COGVIDEOX_MODE,
