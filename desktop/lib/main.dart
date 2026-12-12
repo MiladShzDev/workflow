@@ -2463,6 +2463,7 @@ class _AgentShellState extends State<AgentShell> {
     final driverId = selected['driver_id']?.toString() ?? 'wan22-stable-diffusion-cpp';
     final isCogVideoX = driverId == 'cogvideox-diffusers';
     final configuration = configurationOverride;
+    Map<String, dynamic>? cogVideoXReadiness;
     if (isCogVideoX && configuration == null) {
       Map<String, dynamic> readiness;
       try {
@@ -2484,6 +2485,7 @@ class _AgentShellState extends State<AgentShell> {
         );
         return;
       }
+      cogVideoXReadiness = readiness;
       selected['expected_model_fingerprint'] = readiness['model_fingerprint'];
       selected['expected_runtime_fingerprint'] = readiness['runtime_fingerprint'];
     } else if (!isCogVideoX && (selected['components_ready'] != true ||
@@ -2503,11 +2505,7 @@ class _AgentShellState extends State<AgentShell> {
     if (configuration == null) {
       Map<String, dynamic> capabilities;
       if (isCogVideoX) {
-        capabilities = Map<String, dynamic>.from(
-          await NativeInferenceService.getCogVideoXProviderReadiness(
-            providerId: selected['provider_id'] as String,
-          ),
-        );
+        capabilities = cogVideoXReadiness ?? const <String, dynamic>{};
       } else {
         try {
           capabilities = await NativeInferenceService.getVideoGenerationCapabilities();
