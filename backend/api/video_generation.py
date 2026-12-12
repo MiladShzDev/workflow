@@ -1436,8 +1436,13 @@ async def list_video_providers():
             for item in await _inventory_models()
             if isinstance(item, dict) and isinstance(item.get("model_id"), str)
         }
-    except Exception:
-        logger.warning("Video Provider model inventory unavailable during driver projection")
+    except HTTPException as exc:
+        if exc.status_code != 503:
+            raise
+        logger.warning(
+            "Video Provider model inventory unavailable during driver projection",
+            extra={"status_code": exc.status_code},
+        )
         inventory_by_id = {}
     enriched = []
     for item in providers:
