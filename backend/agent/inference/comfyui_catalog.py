@@ -199,6 +199,40 @@ class ComfyUINodeClassAdmission:
                     or not isinstance(schema["config"], dict)
                 ):
                     raise ComfyUICatalogError("COMFYUI_NODE_CLASS_ADMISSION_INVALID")
+                try:
+                    canonical_schema = json.dumps(
+                        schema,
+                        ensure_ascii=False,
+                        allow_nan=False,
+                        separators=(",", ":"),
+                        sort_keys=True,
+                    )
+                except (TypeError, ValueError):
+                    raise ComfyUICatalogError(
+                        "COMFYUI_NODE_CLASS_ADMISSION_INVALID"
+                    ) from None
+                if (
+                    canonical_schema != item[1]
+                    or (
+                        schema["socket_type"] == "COMBO"
+                        and (
+                            not schema["combo_options"]
+                            or any(
+                                not isinstance(option, str) or not option
+                                for option in schema["combo_options"]
+                            )
+                            or len(set(schema["combo_options"]))
+                            != len(schema["combo_options"])
+                        )
+                    )
+                    or (
+                        schema["socket_type"] != "COMBO"
+                        and schema["combo_options"]
+                    )
+                ):
+                    raise ComfyUICatalogError(
+                        "COMFYUI_NODE_CLASS_ADMISSION_INVALID"
+                    )
                 names.append(item[0])
             if names != sorted(names) or len(set(names)) != len(names):
                 raise ComfyUICatalogError("COMFYUI_NODE_CLASS_ADMISSION_INVALID")
