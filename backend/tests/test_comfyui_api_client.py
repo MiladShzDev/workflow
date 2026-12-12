@@ -130,6 +130,7 @@ class ComfyUIReadOnlyApiClientTests(unittest.IsolatedAsyncioTestCase):
             {"Node": {"input": {"required": {"prompt": [1]}}}},
             {"Node": {"input": {"required": {"steps": ["INT", {"min": 5, "max": 1}]}}}},
             {"Node": {"input": {"required": {"steps": ["INT", {"step": 0}]}}}},
+            {"Node": {"input": {"required": {"steps": ["INT", {"default": 4, "min": 1, "max": 10, "step": 2}]}}}},
             {"Node": {"input": {"required": {"steps": ["INT", {"default": 1.5}]}}}},
             {"Node": {"input": {"required": {"sampler": [["euler", "euler"]]}}}},
             {"Node": {"input": {"required": {"sampler": ["COMBO"]}}}},
