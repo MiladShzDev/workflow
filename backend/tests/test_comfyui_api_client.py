@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import json
 import unittest
 
 import httpx
@@ -164,6 +163,25 @@ class ComfyUIReadOnlyApiClientTests(unittest.IsolatedAsyncioTestCase):
         client = self._client(lambda _request: httpx.Response(200, json={"queue_running": []}))
         with self.assertRaises(ComfyUIApiError):
             await client.get_queue()
+
+    async def test_streaming_response_limit_applies_without_content_length(self):
+        class ChunkStream(httpx.AsyncByteStream):
+            async def __aiter__(self):
+                yield b"123"
+                yield b"45"
+
+            async def aclose(self):
+                return None
+
+        client = self._client(
+            lambda _request: httpx.Response(200, stream=ChunkStream())
+        )
+        client.MAX_RESPONSE_BYTES = 4
+        with self.assertRaises(ComfyUIApiError) as raised:
+            await client.get_node_inventory()
+        self.assertEqual(
+            raised.exception.code, "COMFYUI_API_RESPONSE_TOO_LARGE"
+        )
 
     async def test_closed_client_rejects_further_requests(self):
         client = self._client(lambda _request: httpx.Response(200, json={"Node": {"input": {}, "output": []}}))
