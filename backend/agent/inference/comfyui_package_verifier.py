@@ -69,7 +69,9 @@ class ComfyUINodePackageVerifier:
             ) from exc
         if not all(
             hasattr(os, flag)
-            for flag in ("O_NOFOLLOW", "O_DIRECTORY", "O_CLOEXEC")
+            for flag in (
+                "O_NOFOLLOW", "O_DIRECTORY", "O_CLOEXEC", "O_NONBLOCK"
+            )
         ):
             raise ComfyUINodePackageVerificationError(
                 "COMFYUI_NODE_PACKAGE_NOFOLLOW_UNAVAILABLE"
@@ -222,16 +224,22 @@ class ComfyUINodePackageVerifier:
         def visit(directory_fd: int, prefix: str) -> None:
             nonlocal entry_count, total_bytes
             try:
-                names = sorted(os.listdir(directory_fd))
+                names = []
+                with os.scandir(directory_fd) as entries:
+                    for entry in entries:
+                        names.append(entry.name)
+                        entry_count += 1
+                        if entry_count > _MAX_ENTRIES:
+                            raise ComfyUINodePackageVerificationError(
+                                "COMFYUI_NODE_PACKAGE_TREE_TOO_LARGE"
+                            )
+                names.sort()
+            except ComfyUINodePackageVerificationError:
+                raise
             except OSError as exc:
                 raise ComfyUINodePackageVerificationError(
                     "COMFYUI_NODE_PACKAGE_TREE_UNREADABLE"
                 ) from exc
-            entry_count += len(names)
-            if entry_count > _MAX_ENTRIES:
-                raise ComfyUINodePackageVerificationError(
-                    "COMFYUI_NODE_PACKAGE_TREE_TOO_LARGE"
-                )
             for name in names:
                 if (
                     not name
@@ -308,7 +316,10 @@ class ComfyUINodePackageVerifier:
                 try:
                     file_fd = os.open(
                         name,
-                        os.O_RDONLY | os.O_NOFOLLOW | os.O_CLOEXEC,
+                        os.O_RDONLY
+                        | os.O_NOFOLLOW
+                        | os.O_CLOEXEC
+                        | os.O_NONBLOCK,
                         dir_fd=directory_fd,
                     )
                 except OSError as exc:
