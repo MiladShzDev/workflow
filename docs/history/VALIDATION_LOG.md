@@ -1,3 +1,15 @@
+## 2026-12-12 — ADR-146 ComfyUI API/compiler/artifact resolver focused validation PASS (PARENT REVISION)
+
+- Developer-reported local validation on `ca98a79704f3fc46f6535d409bbd10b9514386ea`: `python -m unittest discover -s tests -p 'test_comfyui_*.py'` passed **46/46 tests** (`OK`).
+- Scoped Ruff over the ComfyUI resolver, workflow compiler, API client and focused tests reported **All checks passed!**.
+- Targeted `python -m compileall -q` completed without diagnostics.
+- Repository-root `git diff --check 18d7f3778723ba8ebf1e66a4824c529509e4bbf3..HEAD` completed without diagnostics; developer reported HEAD `ca98a79704f3fc46f6535d409bbd10b9514386ea`.
+- This validates the API discovery, typed workflow compiler and managed artifact resolver source present on that parent revision. It does not establish ComfyUI process/API execution, extension admission, Driver registration, model-backed inference or production video support.
+- A subsequent socket-schema hardening increment adds bounded configuration metadata/COMBO discovery, numeric bounds and step enforcement, schema-drift checks and schema-bound fingerprints. Its source commits are `a89a0a2143aea519f34ec98cd8fd1f9b492af421`, `13cc2f052f2e2ab79a7b6acc26034be0192a018f`, `1865eeded446adb1f815bebf3078ab08852399c7`, `8e331a287613823f476230820fd0e0f84b85baac`, `5cbcf06c9e489c04fc702b46165b063a4d3b8b60`, `ec0c1ea46708322ce2704c8add6bb6207bb7cb68`, `fc84f170b40691a426fdcc54b7f5a66b4988c85e`; regression commits include `c1329930610de298a3bbf6c0d6957071a7804650`, `06adf91ba4d41e3b8979304fa834da3cece36e29`, `b0404ff98ac2a7c5f61314db595080139cbcd5fd`, `c3157b483111c87017e0d7cab77674c4c86d0821`, `f964ee70bdff6298e66345054b5b5dfebd8dbe8b`, `57875854c68084b849fc934b0341f40e68f91c82`.
+- The latest socket-schema source and regressions have **not** been run locally. Focused ComfyUI tests, Ruff, compileall and diff-check remain pending on the new HEAD. No PASS is claimed for that increment.
+
+---
+
 ## 2026-12-12 — ADR-146 ComfyUI resolver correction developer rerun (PARTIAL PASS; Ruff correction committed; rerun pending)
 
 - Developer-reported focused ComfyUI unittest discovery on source HEAD `5ea7b9d04ffcc52a8f30491e95faceb4844058d8`: **46 tests passed** (`OK`).
