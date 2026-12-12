@@ -1,8 +1,12 @@
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import tempfile
 import unittest
+from pathlib import Path
+from threading import Event
+from unittest.mock import AsyncMock, Mock, patch
 
 from agent.inference.comfyui_catalog import (
     ComfyUICatalogError,
@@ -27,6 +31,10 @@ from agent.inference.runtime_manifest_contract import (
     RuntimeEntrypoint,
     RuntimeProbePolicyContract,
     RuntimeResourceRequirements,
+)
+from agent.inference.comfyui_umrp_service import (
+    ComfyUIUMRPService,
+    ComfyUIUMRPServiceError,
 )
 
 
@@ -514,6 +522,94 @@ class ComfyUIRuntimeNodeSetBindingTests(unittest.TestCase):
         )
         second = self._resolve(node_catalog=revised)
         self.assertNotEqual(first.binding_fingerprint, second.binding_fingerprint)
+
+
+class ComfyUIUMRPServiceTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.fixture = ComfyUIRuntimeNodeSetBindingTests()
+        self.fixture.setUp()
+        self.plan = self.fixture.catalog.resolve_package_set(("node-root",))
+        self.binding = ComfyUIRuntimeNodeSetPlanBinding.resolve(
+            candidate=self.fixture.candidate,
+            expected_runtime_id="comfyui",
+            node_package_set_plan=self.plan,
+        )
+        self.provider = Mock()
+        self.provider.resolve_trusted_candidate.return_value = self.fixture.candidate
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.service = ComfyUIUMRPService(
+            candidate_provider=self.provider,
+            node_catalog=self.fixture.catalog,
+            package_store_root=Path(self.temp.name) / "comfyui-node-packages",
+        )
+
+    def test_create_review_binds_exact_catalog_and_runtime_candidate(self):
+        review, context = self.service.create_review(
+            runtime_version="1.2.3",
+            root_package_ids=("node-root",),
+        )
+
+        self.assertEqual(review.identity.candidate_fingerprint, self.binding.binding_fingerprint)
+        self.assertEqual(context.binding, self.binding)
+        self.assertEqual(context.root_package_ids, ("node-root",))
+        self.provider.resolve_trusted_candidate.assert_called_once_with("comfyui", "1.2.3")
+
+    def test_resolve_current_rejects_runtime_candidate_drift(self):
+        review, context = self.service.create_review(
+            runtime_version="1.2.3",
+            root_package_ids=("node-root",),
+        )
+        self.assertEqual(self.service.resolve_current(context), review)
+
+        self.provider.resolve_trusted_candidate.return_value = (
+            ComfyUIRuntimeNodeSetBindingTests._runtime_candidate(
+                candidate_fingerprint="9" * 64
+            )
+        )
+        self.assertIsNone(self.service.resolve_current(context))
+
+    def test_package_store_is_created_private_under_private_app_state(self):
+        self.service._ensure_package_store()
+        info = self.service._package_store_root.lstat()
+        self.assertTrue(info.st_mode & 0o170000 == 0o040000)
+        self.assertEqual(info.st_mode & 0o777, 0o700)
+
+    def test_package_store_rejects_symlink(self):
+        root = Path(self.temp.name) / "comfyui-node-packages"
+        target = Path(self.temp.name) / "target"
+        target.mkdir(mode=0o700)
+        root.symlink_to(target, target_is_directory=True)
+        with self.assertRaises(ComfyUIUMRPServiceError) as raised:
+            self.service._ensure_package_store()
+        self.assertEqual(raised.exception.code, "COMFYUI_NODE_PACKAGE_STORE_INVALID")
+
+    def test_approved_install_uses_existing_installer_and_closes_transport(self):
+        review, context = self.service.create_review(
+            runtime_version="1.2.3",
+            root_package_ids=("node-root",),
+        )
+        decision_store = RuntimeConsentDecisionStore(self.temp.name)
+        fake_installer = Mock()
+        fake_installer.install_approved = AsyncMock(return_value={"status": "installed"})
+        fake_installer.close = AsyncMock()
+        with patch(
+            "agent.inference.comfyui_umrp_service.ComfyUINodePackageSetInstaller",
+            return_value=fake_installer,
+        ):
+            result = asyncio.run(
+                self.service.install_approved(
+                    context=context,
+                    decision_id="a" * 32,
+                    decision_store=decision_store,
+                    cancel_event=Event(),
+                    progress=lambda _event: None,
+                )
+            )
+        self.assertEqual(result, {"status": "installed"})
+        fake_installer.install_approved.assert_awaited_once()
+        fake_installer.close.assert_awaited_once()
+        self.assertEqual(context.review, review)
 
 
 if __name__ == "__main__":
