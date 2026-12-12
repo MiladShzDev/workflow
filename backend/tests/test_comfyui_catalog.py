@@ -1,0 +1,314 @@
+from __future__ import annotations
+
+import hashlib
+import json
+import unittest
+
+from agent.inference.comfyui_api_client import ComfyUIReadOnlyApiClient
+from agent.inference.comfyui_catalog import (
+    ComfyUICatalogError,
+    ComfyUINodeAdmissionCatalog,
+    ComfyUINodePackageAdmission,
+    ComfyUINodePackageFile,
+    ComfyUIWorkflowTemplate,
+    ComfyUIWorkflowTemplateCatalog,
+    ComfyUIWorkflowTemplateNode,
+    ComfyUITemplateParameterRef,
+)
+from agent.inference.comfyui_workflow_compiler import ComfyUIWorkflowCompiler
+
+
+def _schema(socket_type: str) -> str:
+    return json.dumps(
+        {
+            "socket_type": socket_type,
+            "combo_options": [],
+            "config": {},
+        },
+        ensure_ascii=False,
+        allow_nan=False,
+        separators=(",", ":"),
+        sort_keys=True,
+    )
+
+
+class ComfyUICatalogTests(unittest.TestCase):
+    def setUp(self) -> None:
+        self.payload = {
+            "PromptNode": {
+                "input": {"required": {"text": ["STRING"]}},
+                "output": ["STRING"],
+                "output_node": True,
+            }
+        }
+        self.inventory = ComfyUIReadOnlyApiClient.parse_node_inventory(
+            self.payload
+        )
+        self.node_class = {
+            "class_type": "PromptNode",
+            "tasks": ("image",),
+            "required_input_schema_json": (("text", _schema("STRING")),),
+            "optional_input_schema_json": (),
+            "output_types": ("STRING",),
+            "output_node": True,
+        }
+        self.package = self._package()
+        self.node_catalog = ComfyUINodeAdmissionCatalog(
+            catalog_id="comfyui-nodes",
+            version="1.0.0",
+            packages=(self.package,),
+        )
+        self.template = ComfyUIWorkflowTemplate(
+            template_id="simple-prompt",
+            version="1.0.0",
+            task="image",
+            required_node_package_ids=("example-core",),
+            parameters=("prompt",),
+            nodes=(
+                ComfyUIWorkflowTemplateNode(
+                    node_id="prompt",
+                    class_type="PromptNode",
+                    inputs={"text": ComfyUITemplateParameterRef("prompt")},
+                ),
+            ),
+            output_node_ids=("prompt",),
+        )
+        self.template_catalog = ComfyUIWorkflowTemplateCatalog(
+            catalog_id="comfyui-workflows",
+            version="1.0.0",
+            templates=(self.template,),
+        )
+
+    def _package(
+        self,
+        *,
+        files: tuple[ComfyUINodePackageFile, ...] | None = None,
+        review_status: str = "approved",
+        prestartup_script_paths: tuple[str, ...] = (),
+    ) -> ComfyUINodePackageAdmission:
+        return ComfyUINodePackageAdmission(
+            package_id="example-core",
+            version="1.0.0",
+            source_repository="https://github.com/example/comfy-node",
+            source_revision="a" * 40,
+            license_id="MIT",
+            provenance_url="https://github.com/example/comfy-node/commit/" + "a" * 40,
+            files=files or (
+                ComfyUINodePackageFile(
+                    relative_path="nodes.py",
+                    size_bytes=32,
+                    sha256=hashlib.sha256(b"reviewed node source").hexdigest(),
+                ),
+            ),
+            dependencies=(),
+            declared_capabilities=("models.read",),
+            node_classes=(
+                # The record is a reviewed schema declaration, not a live discovery.
+                __import__(
+                    "agent.inference.comfyui_catalog",
+                    fromlist=["ComfyUINodeClassAdmission"],
+                ).ComfyUINodeClassAdmission(**self.node_class),
+            ),
+            review_status=review_status,
+            review_evidence_id="security-review-001",
+            prestartup_script_paths=prestartup_script_paths,
+        )
+
+    def test_exact_package_and_node_schema_resolve_to_compiler_admission(self):
+        admissions = self.node_catalog.resolve_for_template(
+            self.template,
+            inventory=self.inventory,
+            installed_package_fingerprints={
+                "example-core": self.package.fingerprint
+            },
+        )
+        self.assertEqual(tuple(admissions), ("PromptNode",))
+        self.assertEqual(
+            admissions["PromptNode"].package_fingerprint,
+            self.package.fingerprint,
+        )
+
+    def test_package_fingerprint_mismatch_is_rejected(self):
+        with self.assertRaises(ComfyUICatalogError) as raised:
+            self.node_catalog.resolve_for_template(
+                self.template,
+                inventory=self.inventory,
+                installed_package_fingerprints={"example-core": "b" * 64},
+            )
+        self.assertEqual(
+            raised.exception.code,
+            "COMFYUI_NODE_PACKAGE_FINGERPRINT_MISMATCH",
+        )
+
+    def test_package_set_must_match_template_exactly(self):
+        with self.assertRaises(ComfyUICatalogError) as raised:
+            self.node_catalog.resolve_for_template(
+                self.template,
+                inventory=self.inventory,
+                installed_package_fingerprints={
+                    "example-core": self.package.fingerprint,
+                    "unrelated": "c" * 64,
+                },
+            )
+        self.assertEqual(
+            raised.exception.code, "COMFYUI_NODE_PACKAGE_SET_MISMATCH"
+        )
+
+    def test_unapproved_or_revoked_package_is_not_resolved(self):
+        blocked = self._package(review_status="revoked")
+        catalog = ComfyUINodeAdmissionCatalog(
+            catalog_id="comfyui-nodes",
+            version="1.0.1",
+            packages=(blocked,),
+        )
+        with self.assertRaises(ComfyUICatalogError) as raised:
+            catalog.resolve_for_template(
+                self.template,
+                inventory=self.inventory,
+                installed_package_fingerprints={
+                    "example-core": blocked.fingerprint
+                },
+            )
+        self.assertEqual(
+            raised.exception.code, "COMFYUI_NODE_PACKAGE_NOT_ADMITTED"
+        )
+
+    def test_live_schema_drift_is_rejected_by_catalog(self):
+        altered = ComfyUIReadOnlyApiClient.parse_node_inventory({
+            "PromptNode": {
+                "input": {
+                    "required": {
+                        "text": ["STRING", {"default": "changed"}]
+                    }
+                },
+                "output": ["STRING"],
+                "output_node": True,
+            }
+        })
+        with self.assertRaises(ComfyUICatalogError) as raised:
+            self.node_catalog.resolve_for_template(
+                self.template,
+                inventory=altered,
+                installed_package_fingerprints={
+                    "example-core": self.package.fingerprint
+                },
+            )
+        self.assertEqual(raised.exception.code, "COMFYUI_NODE_SCHEMA_DRIFT")
+
+    def test_template_instantiation_binds_exact_version_and_fingerprint(self):
+        spec = self.template_catalog.instantiate(
+            "simple-prompt", "1.0.0", {"prompt": "hello"}
+        )
+        self.assertEqual(spec.workflow_id, "simple-prompt.v1_0_0")
+        self.assertEqual(spec.template_fingerprint, self.template.fingerprint)
+        self.assertEqual(spec.nodes[0].inputs["text"], "hello")
+
+    def test_template_requires_exact_parameter_set(self):
+        for parameters in ({}, {"prompt": "hello", "extra": "value"}):
+            with self.subTest(parameters=parameters), self.assertRaises(
+                ComfyUICatalogError
+            ):
+                self.template.instantiate(parameters)
+
+    def test_unknown_template_version_fails_closed(self):
+        with self.assertRaises(ComfyUICatalogError) as raised:
+            self.template_catalog.get("simple-prompt", "2.0.0")
+        self.assertEqual(
+            raised.exception.code, "COMFYUI_WORKFLOW_TEMPLATE_NOT_FOUND"
+        )
+
+    def test_compiler_fingerprint_binds_template_fingerprint(self):
+        admissions = self.node_catalog.resolve_for_template(
+            self.template,
+            inventory=self.inventory,
+            installed_package_fingerprints={
+                "example-core": self.package.fingerprint
+            },
+        )
+        compiler = ComfyUIWorkflowCompiler()
+        first = compiler.compile(
+            self.template.instantiate({"prompt": "hello"}),
+            inventory=self.inventory,
+            admissions=admissions,
+        )
+        changed_template = ComfyUIWorkflowTemplate(
+            template_id="simple-prompt",
+            version="1.0.1",
+            task="image",
+            required_node_package_ids=("example-core",),
+            parameters=("prompt",),
+            nodes=(
+                ComfyUIWorkflowTemplateNode(
+                    node_id="prompt",
+                    class_type="PromptNode",
+                    inputs={"text": ComfyUITemplateParameterRef("prompt")},
+                ),
+            ),
+            output_node_ids=("prompt",),
+        )
+        second = compiler.compile(
+            changed_template.instantiate({"prompt": "hello"}),
+            inventory=self.inventory,
+            admissions=admissions,
+        )
+        self.assertNotEqual(first.fingerprint, second.fingerprint)
+
+    def test_package_file_inventory_changes_package_fingerprint(self):
+        changed = self._package(files=(
+            ComfyUINodePackageFile(
+                relative_path="nodes.py",
+                size_bytes=33,
+                sha256=hashlib.sha256(b"changed node source").hexdigest(),
+            ),
+        ))
+        self.assertNotEqual(self.package.fingerprint, changed.fingerprint)
+
+    def test_approved_package_with_prestartup_script_is_rejected(self):
+        with self.assertRaises(ComfyUICatalogError) as raised:
+            self._package(
+                files=(
+                    ComfyUINodePackageFile(
+                        relative_path="nodes.py",
+                        size_bytes=32,
+                        sha256=hashlib.sha256(b"reviewed node source").hexdigest(),
+                    ),
+                    ComfyUINodePackageFile(
+                        relative_path="prestartup_script.py",
+                        size_bytes=16,
+                        sha256=hashlib.sha256(b"startup script").hexdigest(),
+                    ),
+                ),
+                prestartup_script_paths=("prestartup_script.py",),
+            )
+        self.assertEqual(
+            raised.exception.code, "COMFYUI_NODE_PACKAGE_POLICY_BLOCKED"
+        )
+
+    def test_path_traversal_in_package_file_inventory_is_rejected(self):
+        with self.assertRaises(ComfyUICatalogError) as raised:
+            ComfyUINodePackageFile(
+                relative_path="../escape.py",
+                size_bytes=10,
+                sha256="d" * 64,
+            )
+        self.assertEqual(
+            raised.exception.code, "COMFYUI_NODE_PACKAGE_FILE_INVALID"
+        )
+
+    def test_node_package_catalog_is_immutable(self):
+        self.assertEqual(
+            self.node_catalog.fingerprint,
+            self.node_catalog.fingerprint,
+        )
+        with self.assertRaises(TypeError):
+            self.node_catalog.resolve_for_template(
+                self.template,
+                inventory=self.inventory,
+                installed_package_fingerprints={
+                    "example-core": self.package.fingerprint
+                },
+            )["PromptNode"] = None
+
+
+if __name__ == "__main__":
+    unittest.main()
