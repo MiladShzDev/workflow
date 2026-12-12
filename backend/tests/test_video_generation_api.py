@@ -429,9 +429,27 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
     def test_provider_store_persists_opaque_model_identity_without_family_gate(self):
         store = VideoGenerationProviderStore(self.storage.app_state_root)
         model_id = "example/another-video-family:immutable-revision"
-        provider = store.add(model_id, "Generic video model")
+        provider = store.add(
+            model_id, "Generic video model", driver_id="cogvideox-diffusers"
+        )
         self.assertEqual(provider["model_id"], model_id)
+        self.assertEqual(provider["driver_id"], "cogvideox-diffusers")
         self.assertTrue(provider["provider_id"].startswith("video-provider-"))
+        self.assertEqual(store.list()[0]["driver_id"], "cogvideox-diffusers")
+
+    def test_provider_store_reads_legacy_records_without_driver_identity(self):
+        registry = self.state / VideoGenerationProviderStore.FILE_NAME
+        registry.write_text(json.dumps({
+            "schema_version": 1,
+            "providers": [{
+                "provider_id": "video-provider-" + "a" * 24,
+                "model_id": "legacy/wan-model",
+                "display_name": "Legacy Wan",
+                "enabled": True,
+            }],
+        }), encoding="utf-8")
+        provider = VideoGenerationProviderStore(self.state).list()[0]
+        self.assertIsNone(provider["driver_id"])
 
     def test_add_disable_and_remove(self):
         folder = self.models / "video-components"
