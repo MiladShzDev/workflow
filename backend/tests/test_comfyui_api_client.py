@@ -96,7 +96,7 @@ class ComfyUIReadOnlyApiClientTests(unittest.IsolatedAsyncioTestCase):
             "VideoSampler": {
                 "input": {
                     "required": {
-                        "steps": ["INT", {"default": 5, "min": 1, "max": 10, "step": 1}],
+                        "steps": ["INT", {"default": 5, "min": 1, "max": 10, "step": 2}],
                         "sampler": [["euler", "dpmpp"], {"default": "euler"}],
                     }
                 },
@@ -115,7 +115,7 @@ class ComfyUIReadOnlyApiClientTests(unittest.IsolatedAsyncioTestCase):
         steps_schema = json.loads(schemas["steps"])
         self.assertEqual(
             {key: steps_schema["config"][key] for key in ("min", "max", "step")},
-            {"min": 1, "max": 10, "step": 1},
+            {"min": 1, "max": 10, "step": 2},
         )
 
     def test_rejects_invalid_node_schema_shapes_and_limits(self):
