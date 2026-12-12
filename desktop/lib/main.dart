@@ -2452,13 +2452,14 @@ class _AgentShellState extends State<AgentShell> {
     final matching = _videoProviders.where(
       (provider) => provider['provider_id'] == _selectedVideoProviderId,
     );
-    final selected = providerOverride ?? (matching.isEmpty ? null : matching.first);
-    if (selected == null) {
+    final selectedCandidate = providerOverride ?? (matching.isEmpty ? null : matching.first);
+    if (selectedCandidate == null) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('Select an enabled local Video Provider first.')),
       );
       return;
     }
+    final selected = Map<String, dynamic>.from(selectedCandidate);
     final driverId = selected['driver_id']?.toString() ?? 'wan22-stable-diffusion-cpp';
     final isCogVideoX = driverId == 'cogvideox-diffusers';
     final configuration = configurationOverride;
@@ -2483,6 +2484,8 @@ class _AgentShellState extends State<AgentShell> {
         );
         return;
       }
+      selected['expected_model_fingerprint'] = readiness['model_fingerprint'];
+      selected['expected_runtime_fingerprint'] = readiness['runtime_fingerprint'];
     } else if (!isCogVideoX && (selected['components_ready'] != true ||
         selected['runtime_active'] != true)) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -2596,6 +2599,8 @@ class _AgentShellState extends State<AgentShell> {
               prompt: prompt,
               requestId: requestId,
               conversationId: conversationId,
+              expectedModelFingerprint: selected['expected_model_fingerprint'] as String,
+              expectedRuntimeFingerprint: selected['expected_runtime_fingerprint'] as String,
               numFrames: configuration['num_frames'] as int,
               numInferenceSteps: configuration['num_inference_steps'] as int,
               guidanceScale: configuration['guidance_scale'] as double,
