@@ -785,7 +785,6 @@ class ComfyUIWorkflowTemplateCatalog:
         )
 
 
-
 @dataclass(frozen=True, slots=True)
 class ComfyUIWorkflowCatalogResolution:
     """One exact template, node-admission set and compiler-ready specification."""
