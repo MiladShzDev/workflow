@@ -232,6 +232,104 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertFalse(response.json()["runtime_ready"])
         self.assertEqual(response.json()["reason_code"], "COGVIDEOX_RUNTIME_NOT_ACTIVE")
 
+    def test_cogvideox_readiness_returns_exact_model_and_runtime_fingerprints(self):
+        from agent.inference.cogvideox_video_driver import (
+            COGVIDEOX_DRIVER_ID,
+            COGVIDEOX_PLATFORM_TARGET,
+            COGVIDEOX_RUNTIME_ID,
+            CogVideoXDiffusersVideoDriver,
+        )
+        from agent.inference.cogvideox_video_model import resolve_cogvideox_video_model
+
+        model = self._install_cogvideox_package()
+        provider = video_generation._store(self.storage).add(
+            model["model_id"], "CogVideoX", driver_id=COGVIDEOX_DRIVER_ID
+        )
+        resolved_model = resolve_cogvideox_video_model(model, self.storage.model_root)
+        runtime_identity = VideoRuntimeIdentity(
+            runtime_id=COGVIDEOX_RUNTIME_ID,
+            version="1.0.0",
+            target=COGVIDEOX_PLATFORM_TARGET,
+            candidate_fingerprint="c" * 64,
+            package_sha256="d" * 64,
+            manifest_sequence=1,
+            manifest_sha256="e" * 64,
+        )
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(CogVideoXDiffusersVideoDriver(
+            runtime_executable_resolver=lambda _identity: self.models / "unused-python",
+        ))
+        self.app.state.video_generation_execution_registry = registry
+        self.app.state.video_runtime_compatibility_resolver = SimpleNamespace(
+            resolve=lambda **_kwargs: SimpleNamespace(
+                ready=True, runtime=runtime_identity,
+            ),
+        )
+        with patch.object(
+            video_generation, "_inventory_models",
+            AsyncMock(return_value=[model]),
+        ):
+            response = self.client.get(
+                f"/api/v1/video-generation/providers/{provider['provider_id']}/readiness"
+            )
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertTrue(response.json()["ready"])
+        self.assertEqual(
+            response.json()["model_fingerprint"],
+            resolved_model.manifest_fingerprint,
+        )
+        self.assertEqual(response.json()["runtime_fingerprint"], "c" * 64)
+
+    def test_cogvideox_generation_rejects_changed_preflight_fingerprints(self):
+        from agent.inference.cogvideox_video_driver import (
+            COGVIDEOX_DRIVER_ID,
+            COGVIDEOX_PLATFORM_TARGET,
+            COGVIDEOX_RUNTIME_ID,
+            CogVideoXDiffusersVideoDriver,
+        )
+
+        model = self._install_cogvideox_package()
+        provider = video_generation._store(self.storage).add(
+            model["model_id"], "CogVideoX", driver_id=COGVIDEOX_DRIVER_ID
+        )
+        runtime_identity = VideoRuntimeIdentity(
+            runtime_id=COGVIDEOX_RUNTIME_ID,
+            version="1.0.0",
+            target=COGVIDEOX_PLATFORM_TARGET,
+            candidate_fingerprint="c" * 64,
+            package_sha256="d" * 64,
+            manifest_sequence=1,
+            manifest_sha256="e" * 64,
+        )
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(CogVideoXDiffusersVideoDriver(
+            runtime_executable_resolver=lambda _identity: self.models / "unused-python",
+        ))
+        self.app.state.video_generation_execution_registry = registry
+        self.app.state.video_runtime_compatibility_resolver = SimpleNamespace(
+            resolve=lambda **_kwargs: SimpleNamespace(
+                ready=True, runtime=runtime_identity,
+            ),
+        )
+        with patch.object(
+            video_generation, "_inventory_models",
+            AsyncMock(return_value=[model]),
+        ):
+            response = self.client.post(
+                "/api/v1/video-generation/generate/cogvideox",
+                json={
+                    "provider_id": provider["provider_id"],
+                    "model_id": model["model_id"],
+                    "prompt": "A quiet mountain lake",
+                    "request_id": "cog-stale-request",
+                    "conversation_id": "cog-stale-conversation",
+                    "expected_model_fingerprint": "b" * 64,
+                    "expected_runtime_fingerprint": "a" * 64,
+                },
+            )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(response.json()["detail"]["code"], "VIDEO_CAPABILITY_CHANGED")
+
     def test_cogvideox_generation_fails_closed_when_signed_runtime_is_not_ready(self):
         from agent.inference.cogvideox_video_driver import (
             CogVideoXDiffusersVideoDriver,
