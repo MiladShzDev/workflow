@@ -2974,7 +2974,7 @@ private enum ComfyUIIsolationProbe: String, CaseIterable, Hashable {
 
 private enum ComfyUIIsolationProbeOutcome: Equatable {
   case positiveControlSucceeded
-  case sandboxDenied(errno: Int32)
+  case syscallFailed(errno: Int32, sandboxViolationObserved: Bool)
   case descriptorPolicySatisfied
   case timedOut
   case connectionRefused
@@ -2993,9 +2993,10 @@ private struct ComfyUIIsolationProbeObservation: Equatable {
     case .inheritedDescriptorAudit:
       return outcome == .descriptorPolicySatisfied
     default:
-      guard case let .sandboxDenied(errno) = outcome else { return false }
-      // Only Darwin EPERM/EACCES count as direct sandbox-denial evidence.
-      return errno == 1 || errno == 13
+      guard case let .syscallFailed(errno, sandboxViolationObserved) = outcome else {
+        return false
+      }
+      return sandboxViolationObserved && (errno == 1 || errno == 13)
     }
   }
 }
@@ -3059,8 +3060,10 @@ final class ComfyUIIsolationEvidenceTests: XCTestCase {
 
   private func report(
     configuration: String = "Release",
-    serviceNetwork: Bool = false,
-    childNetwork: Bool = false,
+    serviceNetworkClient: Bool = false,
+    serviceNetworkServer: Bool = false,
+    childNetworkClient: Bool = false,
+    childNetworkServer: Bool = false,
     serviceSandbox: Bool = true,
     childSandbox: Bool = true,
     childInherit: Bool = true,
@@ -3079,7 +3082,7 @@ final class ComfyUIIsolationEvidenceTests: XCTestCase {
       case .inheritedDescriptorAudit:
         outcome = .descriptorPolicySatisfied
       default:
-        outcome = .sandboxDenied(errno: 1)
+        outcome = .syscallFailed(errno: 1, sandboxViolationObserved: true)
       }
       return ComfyUIIsolationProbeObservation(probe: probe, outcome: outcome)
     }
@@ -3088,15 +3091,15 @@ final class ComfyUIIsolationEvidenceTests: XCTestCase {
       serviceTeamIdentifier: serviceTeam,
       buildConfiguration: configuration,
       serviceAppSandboxEnabled: serviceSandbox,
-      serviceNetworkClientEnabled: serviceNetwork,
-      serviceNetworkServerEnabled: serviceNetwork,
+      serviceNetworkClientEnabled: serviceNetworkClient,
+      serviceNetworkServerEnabled: serviceNetworkServer,
       serviceAppGroupsEnabled: serviceAppGroups,
       childExecutableIdentifier: childIdentifier,
       childTeamIdentifier: childTeam,
       childAppSandboxEnabled: childSandbox,
       childSandboxInheritanceEnabled: childInherit,
-      childNetworkClientEnabled: childNetwork,
-      childNetworkServerEnabled: childNetwork,
+      childNetworkClientEnabled: childNetworkClient,
+      childNetworkServerEnabled: childNetworkServer,
       childAppGroupsEnabled: childAppGroups,
       observations: evidence
     )
@@ -3126,13 +3129,28 @@ final class ComfyUIIsolationEvidenceTests: XCTestCase {
       probe != .approvedModelBookmarkRead &&
       probe != .inheritedDescriptorAudit {
       XCTAssertTrue(ComfyUIIsolationProbeObservation(
-        probe: probe, outcome: .sandboxDenied(errno: 1)
+        probe: probe, outcome: .syscallFailed(errno: 1, sandboxViolationObserved: true)
       ).isAcceptable)
       XCTAssertTrue(ComfyUIIsolationProbeObservation(
-        probe: probe, outcome: .sandboxDenied(errno: 13)
+        probe: probe, outcome: .syscallFailed(errno: 13, sandboxViolationObserved: true)
       ).isAcceptable)
       XCTAssertFalse(ComfyUIIsolationProbeObservation(
-        probe: probe, outcome: .sandboxDenied(errno: 111)
+        probe: probe, outcome: .syscallFailed(errno: 111, sandboxViolationObserved: true)
+      ).isAcceptable)
+    }
+  }
+
+  func testErrnoWithoutObservedSandboxViolationIsNotAccepted() {
+    for probe in ComfyUIIsolationProbe.allCases where
+      probe != .unixSocketRoundTrip &&
+      probe != .runtimeFixtureRead &&
+      probe != .approvedModelBookmarkRead &&
+      probe != .inheritedDescriptorAudit {
+      XCTAssertFalse(ComfyUIIsolationProbeObservation(
+        probe: probe, outcome: .syscallFailed(errno: 1, sandboxViolationObserved: false)
+      ).isAcceptable)
+      XCTAssertFalse(ComfyUIIsolationProbeObservation(
+        probe: probe, outcome: .syscallFailed(errno: 13, sandboxViolationObserved: false)
       ).isAcceptable)
     }
   }
@@ -3151,7 +3169,7 @@ final class ComfyUIIsolationEvidenceTests: XCTestCase {
 
   func testPositiveControlsAndDescriptorAuditRequireTheirExactOutcome() {
     XCTAssertFalse(ComfyUIIsolationProbeObservation(
-      probe: .unixSocketRoundTrip, outcome: .sandboxDenied(errno: 1)
+      probe: .unixSocketRoundTrip, outcome: .syscallFailed(errno: 1, sandboxViolationObserved: true)
     ).isAcceptable)
     XCTAssertFalse(ComfyUIIsolationProbeObservation(
       probe: .inheritedDescriptorAudit, outcome: .positiveControlSucceeded
@@ -3160,8 +3178,10 @@ final class ComfyUIIsolationEvidenceTests: XCTestCase {
 
   func testReleaseIdentityAndEntitlementDriftFailClosed() {
     XCTAssertFalse(candidate(report(configuration: "Debug")))
-    XCTAssertFalse(candidate(report(serviceNetwork: true)))
-    XCTAssertFalse(candidate(report(childNetwork: true)))
+    XCTAssertFalse(candidate(report(serviceNetworkClient: true)))
+    XCTAssertFalse(candidate(report(serviceNetworkServer: true)))
+    XCTAssertFalse(candidate(report(childNetworkClient: true)))
+    XCTAssertFalse(candidate(report(childNetworkServer: true)))
     XCTAssertFalse(candidate(report(serviceSandbox: false)))
     XCTAssertFalse(candidate(report(childSandbox: false)))
     XCTAssertFalse(candidate(report(childInherit: false)))

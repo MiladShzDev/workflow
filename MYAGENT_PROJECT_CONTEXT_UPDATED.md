@@ -6934,3 +6934,8 @@ This is a documentation/inspection increment only. No source, entitlement, Xcode
 At `main` `206b10bcb36f44bbd1b505355a2a85ec74b62bdd`, added a test-target-only pure Swift evidence evaluator and focused XCTest class to `desktop/macos/RunnerTests/RunnerTests.swift`. It pins service/child signing identities, requires Release/no-network/no-App-Group sandbox metadata, complete unique probe coverage, AF_UNIX and approved filesystem positive controls, direct EPERM/EACCES denials for prohibited network/filesystem operations, and an explicit inherited-descriptor policy result. Tests cover ambiguous timeouts/refusals/unsupported outcomes, wrong errno, missing/duplicate probes, identity drift and entitlement drift.
 
 This increment is only an evidence acceptance model. It does not spawn the child, perform any syscall, inspect the actual signed entitlements, or qualify AF_UNIX/network/filesystem isolation. No local Xcode build or XCTest was run. A test-only path executing inside the actual signed Release XPC service sandbox remains unimplemented. Production XPC capabilities remain fail-closed, Custom Nodes remain disabled, and video remains `VIDEO_DRIVER_NOT_REGISTERED`.
+
+
+## 2026-12-12 — Isolation evidence classifier hardening
+
+Follow-up source review tightened the test-only evidence evaluator: an EPERM/EACCES result is accepted only when the observation separately records a sandbox violation, and network client/server entitlements are independently checked for service and child. This is still only an evidence-shape evaluator; no syscall/audit capture, Xcode test or signed Release sandbox experiment has been run.

@@ -117,3 +117,8 @@ No source, entitlement, Xcode target, or test code changed. No macOS/Xcode build
 Added test-only evidence evaluator and focused XCTest class in `RunnerTests.swift`. It rejects identity/entitlement drift, missing or duplicate observations, ambiguous network failures and non-Darwin-denial errno values. It only validates a future evidence bundle's shape; it does not run syscalls or inspect the actual signed XPC/child entitlements.
 
 No local Xcode build or XCTest command was run in this environment. No signed Release XPC launch, AF_UNIX experiment, network syscall probe, filesystem/bookmark adversarial test or child-process test was run. Source validation is pending developer execution. No host capability is qualified; `VIDEO_DRIVER_NOT_REGISTERED` remains.
+
+
+## 2026-12-12 — Isolation evidence classifier hardening (VALIDATION PENDING)
+
+The evaluator now rejects EPERM/EACCES unless the evidence also records an independently observed sandbox violation; service/child network client and server entitlement values are checked independently. This prevents ordinary permission errors from being treated as sandbox proof at the model level. No local XCTest/Xcode validation or OS probe was run.

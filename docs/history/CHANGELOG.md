@@ -7324,3 +7324,8 @@ Refined the next Batch F source boundary to a test-only fixture running under th
 ## 2026-12-12 — ComfyUI isolation evidence gate source added
 
 Added a RunnerTests-only pure Swift evidence evaluator and focused tests defining fail-closed acceptance for the future signed-Release sandbox proof. This is not a process-launch or syscall harness and provides no macOS isolation evidence. Actual signed XPC sandbox execution remains the next blocker; production host stays disabled and video remains `VIDEO_DRIVER_NOT_REGISTERED`.
+
+
+## 2026-12-12 — Harden ComfyUI isolation evidence classification
+
+Require sandbox-violation attribution in addition to syscall EPERM/EACCES and validate network client/server entitlement observations independently. No runtime isolation capability is implied.
