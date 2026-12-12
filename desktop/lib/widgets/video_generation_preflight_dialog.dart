@@ -7,6 +7,7 @@ class VideoGenerationPreflightPanel extends StatefulWidget {
     required this.modelLabel,
     required this.prompt,
     required this.capabilities,
+    this.driverId = 'wan22-stable-diffusion-cpp',
     required this.onConfirm,
     required this.onCancel,
   });
@@ -14,6 +15,7 @@ class VideoGenerationPreflightPanel extends StatefulWidget {
   final String modelLabel;
   final String prompt;
   final Map<String, dynamic> capabilities;
+  final String driverId;
   final ValueChanged<Map<String, dynamic>> onConfirm;
   final VoidCallback onCancel;
 
@@ -112,8 +114,100 @@ class _VideoGenerationPreflightPanelState
     });
   }
 
+  Widget _buildCogVideoXPanel(BuildContext context) {
+    return Card(
+      key: const ValueKey<String>('video-generation-preflight-panel'),
+      margin: EdgeInsets.zero,
+      color: Theme.of(context).colorScheme.surfaceContainerLow,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(20),
+        side: BorderSide(color: Theme.of(context).colorScheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Row(
+              children: [
+                Icon(Icons.movie_creation_outlined,
+                    size: 22, color: Theme.of(context).colorScheme.primary),
+                const SizedBox(width: 10),
+                const Expanded(
+                  child: Text('CogVideoX · Text to Video'),
+                ),
+                IconButton(
+                  key: const ValueKey<String>('video-generation-preflight-close'),
+                  tooltip: 'لغو تنظیمات',
+                  onPressed: widget.onCancel,
+                  icon: const Icon(Icons.close_rounded),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text('مدل انتخاب‌شده', style: Theme.of(context).textTheme.labelMedium),
+            const SizedBox(height: 5),
+            Text(
+              widget.modelLabel,
+              key: const ValueKey<String>('video-generation-preflight-model'),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+            ),
+            const SizedBox(height: 12),
+            Text('متن درخواست', style: Theme.of(context).textTheme.labelMedium),
+            const SizedBox(height: 5),
+            Container(
+              key: const ValueKey<String>('video-generation-preflight-prompt'),
+              padding: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: SelectableText(widget.prompt),
+            ),
+            const SizedBox(height: 14),
+            const Text(
+              'پروفایل محدود T2V: 49 فریم، 25 گام، Guidance 6.0، نرخ 8 FPS و خروجی MP4. '
+              'فقط Linux x86_64 با CUDA و Runtime امضاشده و آماده پشتیبانی می‌شود. '
+              'تصویر ورودی، I2V و V2V در این مسیر پشتیبانی نمی‌شوند.',
+              key: ValueKey<String>('cogvideox-preflight-profile'),
+            ),
+            const SizedBox(height: 16),
+            Row(
+              mainAxisAlignment: MainAxisAlignment.end,
+              children: [
+                TextButton(
+                  key: const ValueKey<String>('video-generation-preflight-cancel'),
+                  onPressed: widget.onCancel,
+                  child: const Text('بازگشت به چت'),
+                ),
+                const SizedBox(width: 10),
+                FilledButton.icon(
+                  key: const ValueKey<String>('video-generation-preflight-confirm'),
+                  onPressed: () => widget.onConfirm({
+                    'num_frames': 49,
+                    'num_inference_steps': 25,
+                    'guidance_scale': 6.0,
+                    'fps': 8,
+                    'seed': 0,
+                  }),
+                  icon: const Icon(Icons.play_arrow_rounded),
+                  label: const Text('تأیید و تولید ویدیو'),
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (widget.driverId == 'cogvideox-diffusers') {
+      return _buildCogVideoXPanel(context);
+    }
     return Card(
       key: const ValueKey<String>('video-generation-preflight-panel'),
       margin: EdgeInsets.zero,
