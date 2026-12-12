@@ -132,11 +132,17 @@ class ComfyUINodePackageSetInstaller:
             if (
                 not stat.S_ISDIR(root_stat.st_mode)
                 or stat.S_IMODE(root_stat.st_mode) & 0o022
+                or (
+                    hasattr(os, "getuid")
+                    and root_stat.st_uid != os.getuid()
+                )
             ):
                 raise ComfyUINodePackageInstallError(
                     "COMFYUI_NODE_PACKAGE_STORE_INVALID"
                 )
             self._root = package_store_root.resolve(strict=True)
+            resolved_stat = self._root.stat()
+            self._root_identity = (resolved_stat.st_dev, resolved_stat.st_ino)
             if not self._root.is_dir():
                 raise ComfyUINodePackageInstallError(
                     "COMFYUI_NODE_PACKAGE_STORE_INVALID"
@@ -282,7 +288,7 @@ class ComfyUINodePackageSetInstaller:
                 os.close(fd)
 
     @staticmethod
-    def _acquire_store_lock(root: Path) -> int:
+    def _try_acquire_store_lock(root: Path) -> int | None:
         try:
             import fcntl
             flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
@@ -292,12 +298,20 @@ class ComfyUINodePackageSetInstaller:
                 not stat.S_ISREG(info.st_mode)
                 or info.st_nlink != 1
                 or stat.S_IMODE(info.st_mode) & 0o077
+                or (
+                    hasattr(os, "getuid")
+                    and info.st_uid != os.getuid()
+                )
             ):
                 os.close(fd)
                 raise ComfyUINodePackageInstallError(
                     "COMFYUI_NODE_PACKAGE_STORE_LOCK_INVALID"
                 )
-            fcntl.flock(fd, fcntl.LOCK_EX)
+            try:
+                fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            except BlockingIOError:
+                os.close(fd)
+                return None
             return fd
         except ComfyUINodePackageInstallError:
             raise
@@ -306,6 +320,23 @@ class ComfyUINodePackageSetInstaller:
                 "COMFYUI_NODE_PACKAGE_STORE_LOCK_UNAVAILABLE"
             ) from exc
 
+    async def _acquire_store_lock(self, cancel_event: Event | None) -> int:
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + 300
+        while True:
+            if _cancelled(cancel_event):
+                raise ComfyUINodePackageInstallError(
+                    "COMFYUI_NODE_PACKAGE_INSTALL_CANCELLED"
+                )
+            fd = await asyncio.to_thread(self._try_acquire_store_lock, self._root)
+            if fd is not None:
+                return fd
+            if loop.time() >= deadline:
+                raise ComfyUINodePackageInstallError(
+                    "COMFYUI_NODE_PACKAGE_STORE_BUSY"
+                )
+            await asyncio.sleep(0.1)
+
     @staticmethod
     def _release_store_lock(fd: int) -> None:
         import fcntl
@@ -313,6 +344,34 @@ class ComfyUINodePackageSetInstaller:
             fcntl.flock(fd, fcntl.LOCK_UN)
         finally:
             os.close(fd)
+
+    @staticmethod
+    def _cleanup_stale_stages(root: Path) -> None:
+        owner = os.getuid() if hasattr(os, "getuid") else None
+        try:
+            entries = tuple(os.scandir(root))
+        except OSError as exc:
+            raise ComfyUINodePackageInstallError(
+                "COMFYUI_NODE_PACKAGE_STORE_UNAVAILABLE"
+            ) from exc
+        for entry in entries:
+            if not entry.name.startswith(".comfyui-stage-"):
+                continue
+            try:
+                info = entry.stat(follow_symlinks=False)
+                if (
+                    stat.S_ISDIR(info.st_mode)
+                    and not stat.S_ISLNK(info.st_mode)
+                    and stat.S_IMODE(info.st_mode) & 0o077 == 0
+                    and (owner is None or info.st_uid == owner)
+                ):
+                    shutil.rmtree(entry.path)
+            except FileNotFoundError:
+                continue
+            except OSError as exc:
+                raise ComfyUINodePackageInstallError(
+                    "COMFYUI_NODE_PACKAGE_STAGE_RECOVERY_FAILED"
+                ) from exc
 
     @staticmethod
     def _cleanup_stage(stage: Path) -> None:
@@ -388,11 +447,17 @@ class ComfyUINodePackageSetInstaller:
                 "COMFYUI_NODE_PACKAGE_SET_SIZE_LIMIT"
             )
 
-        lock_fd = await asyncio.to_thread(self._acquire_store_lock, self._root)
+        lock_fd = await self._acquire_store_lock(cancel_event)
         stage: Path | None = None
         completed_files = 0
         completed_bytes = 0
         try:
+            root_info = self._root.stat()
+            if (root_info.st_dev, root_info.st_ino) != self._root_identity:
+                raise ComfyUINodePackageInstallError(
+                    "COMFYUI_NODE_PACKAGE_STORE_CHANGED"
+                )
+            self._cleanup_stale_stages(self._root)
             stage = Path(tempfile.mkdtemp(prefix=".comfyui-stage-", dir=self._root))
             if _cancelled(cancel_event):
                 raise ComfyUINodePackageInstallError(
@@ -459,6 +524,14 @@ class ComfyUINodePackageSetInstaller:
                 os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
             )
             try:
+                root_opened = os.fstat(root_fd)
+                if (
+                    root_opened.st_dev,
+                    root_opened.st_ino,
+                ) != self._root_identity:
+                    raise ComfyUINodePackageInstallError(
+                        "COMFYUI_NODE_PACKAGE_STORE_CHANGED"
+                    )
                 for package in packages:
                     if package.package_id in reusable:
                         continue
