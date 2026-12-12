@@ -2881,4 +2881,72 @@ class RunnerTests: XCTestCase {
       "offline_runtime_runner_helper_stream_invalid"
     )
   }
+  func testComfyUIHostCapabilitiesRemainFailClosedUntilIsolationQualification() {
+    let capabilities = ComfyUIHostCapabilities.failClosed
+    XCTAssertTrue(capabilities.isValid)
+    XCTAssertFalse(capabilities.helperIdentityVerified)
+    XCTAssertFalse(capabilities.processSandboxed)
+    XCTAssertFalse(capabilities.networkEgressDenied)
+    XCTAssertFalse(capabilities.filesystemScopeEnforced)
+    XCTAssertFalse(capabilities.customNodeExecutionSupported)
+    XCTAssertFalse(capabilities.processLaunchEnabled)
+
+    let unsafeLaunch = ComfyUIHostCapabilities(
+      schemaVersion: 1,
+      service: "managed-comfyui-host",
+      helperIdentityVerified: true,
+      processSandboxed: true,
+      networkEgressDenied: false,
+      filesystemScopeEnforced: true,
+      customNodeExecutionSupported: false,
+      processLaunchEnabled: true,
+      status: "ready"
+    )
+    XCTAssertFalse(unsafeLaunch.isValid)
+  }
+
+  func testComfyUIHostLaunchRequestBindsExactFingerprints() throws {
+    let valid = ComfyUIHostLaunchRequest(
+      schemaVersion: 1,
+      requestID: "comfyui-request-001",
+      runtimeFingerprint: String(repeating: "a", count: 64),
+      nodeSetFingerprint: String(repeating: "b", count: 64),
+      filesystemScopeFingerprint: String(repeating: "c", count: 64)
+    )
+    XCTAssertTrue(valid.isValid)
+    let encoded = try JSONEncoder().encode(valid)
+    XCTAssertEqual(ComfyUIHostProtocolCodec.decodeLaunchRequest(encoded), valid)
+
+    let invalid = ComfyUIHostLaunchRequest(
+      schemaVersion: 1,
+      requestID: "../escape",
+      runtimeFingerprint: String(repeating: "a", count: 64),
+      nodeSetFingerprint: String(repeating: "b", count: 64),
+      filesystemScopeFingerprint: String(repeating: "c", count: 64)
+    )
+    XCTAssertFalse(invalid.isValid)
+    XCTAssertNil(ComfyUIHostProtocolCodec.decodeLaunchRequest(Data("{}".utf8)))
+  }
+
+  func testComfyUIHostLaunchRequestDecoderRejectsOversizedPayload() {
+    let oversized = Data(
+      repeating: 0x20,
+      count: ComfyUIHostProtocolCodec.maximumRequestBytes + 1
+    )
+    XCTAssertNil(ComfyUIHostProtocolCodec.decodeLaunchRequest(oversized))
+  }
+
+  func testComfyUIHostOperationResponseIsExplicitlyUnavailable() throws {
+    let requestID = "comfyui-request-002"
+    let data = try XCTUnwrap(
+      ComfyUIHostProtocolCodec.unavailableResponse(requestID: requestID)
+    )
+    let response = try JSONDecoder().decode(ComfyUIHostOperationResponse.self, from: data)
+    XCTAssertEqual(response.schemaVersion, 1)
+    XCTAssertEqual(response.requestID, requestID)
+    XCTAssertFalse(response.accepted)
+    XCTAssertEqual(response.errorCode, "COMFYUI_HOST_ISOLATION_NOT_QUALIFIED")
+    XCTAssertEqual(response.status, "isolation_unqualified")
+  }
+
 }

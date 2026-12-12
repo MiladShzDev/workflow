@@ -21,6 +21,11 @@
 /* End PBXAggregateTarget section */
 
 /* Begin PBXBuildFile section */
+		A09800000000000000000010 /* ComfyUIHostService.swift in Sources */ = {isa = PBXBuildFile; fileRef = A09800000000000000000004; };
+		A09800000000000000000011 /* ComfyUIHostProtocol.swift in Service Sources */ = {isa = PBXBuildFile; fileRef = A09800000000000000000005; };
+		A09800000000000000000012 /* ComfyUIHostProtocol.swift in Runner Sources */ = {isa = PBXBuildFile; fileRef = A09800000000000000000008; };
+		A09800000000000000000013 /* ComfyUIHostXPCClient.swift in Runner Sources */ = {isa = PBXBuildFile; fileRef = A09800000000000000000009; };
+		A09800000000000000000014 /* ComfyUIHostService.xpc in Embed XPC Services */ = {isa = PBXBuildFile; fileRef = A09800000000000000000002; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
 		A09200000000000000000001 /* OfflineRuntimeWorkerProtocol.swift in Worker Sources */ = {isa = PBXBuildFile; fileRef = A09200000000000000000003 /* OfflineRuntimeWorkerProtocol.swift */; };
 		A09200000000000000000002 /* OfflineRuntimeWorkerProtocol.swift in RunnerTests Sources */ = {isa = PBXBuildFile; fileRef = A09200000000000000000003 /* OfflineRuntimeWorkerProtocol.swift */; };
 		A09100000000000000000003 /* OfflineRuntimeWorker in Embed Worker */ = {isa = PBXBuildFile; fileRef = A09100000000000000000002 /* OfflineRuntimeWorker */; settings = {ATTRIBUTES = (CodeSignOnCopy, ); }; };
@@ -53,6 +58,7 @@
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
+		A09800000000000000000016 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = 33CC10E52044A3C60003C045; proxyType = 1; remoteGlobalIDString = A09800000000000000000001; remoteInfo = ComfyUIHostService; };
 		331C80D9294CF71000263BE5 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
 			containerPortal = 33CC10E52044A3C60003C045 /* Project object */;
@@ -95,6 +101,7 @@
 			dstSubfolderSpec = 16;
 			files = (
 				A09000000000000000000003 /* OfflineRuntimeService.xpc in Embed XPC Services */,
+				A09800000000000000000014 /* ComfyUIHostService.xpc in Embed XPC Services */,
 			);
 			name = "Embed XPC Services";
 			runOnlyForDeploymentPostprocessing = 0;
@@ -111,6 +118,13 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		A09800000000000000000002 /* ComfyUIHostService.xpc */ = {isa = PBXFileReference; explicitFileType = wrapper.xpc-service; includeInIndex = 0; path = ComfyUIHostService.xpc; sourceTree = BUILT_PRODUCTS_DIR; };
+		A09800000000000000000004 /* ComfyUIHostService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyUIHostService.swift; sourceTree = "<group>"; };
+		A09800000000000000000005 /* ComfyUIHostProtocol.swift for Service */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyUIHostProtocol.swift; sourceTree = "<group>"; };
+		A09800000000000000000006 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+		A09800000000000000000007 /* ComfyUIHostService.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = ComfyUIHostService.entitlements; sourceTree = "<group>"; };
+		A09800000000000000000008 /* ComfyUIHostProtocol.swift for Runner */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; name = ComfyUIHostProtocol.swift; path = ../ComfyUIHostService/ComfyUIHostProtocol.swift; sourceTree = "<group>"; };
+		A09800000000000000000009 /* ComfyUIHostXPCClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComfyUIHostXPCClient.swift; sourceTree = "<group>"; };
 		A09200000000000000000003 /* OfflineRuntimeWorkerProtocol.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineRuntimeWorkerProtocol.swift; sourceTree = "<group>"; };
 		A09100000000000000000002 /* OfflineRuntimeWorker */ = {isa = PBXFileReference; explicitFileType = "compiled.mach-o.executable"; includeInIndex = 0; path = OfflineRuntimeWorker; sourceTree = BUILT_PRODUCTS_DIR; };
 		A09100000000000000000005 /* OfflineRuntimeWorker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OfflineRuntimeWorker.swift; sourceTree = "<group>"; };
@@ -175,6 +189,7 @@
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
+		A09800000000000000000003 /* ComfyUIHostService */ = {isa = PBXGroup; children = (A09800000000000000000004, A09800000000000000000005, A09800000000000000000006, A09800000000000000000007, ); path = ComfyUIHostService; sourceTree = "<group>"; };
 		A09100000000000000000007 /* OfflineRuntimeWorker */ = {isa = PBXGroup; children = (A09100000000000000000005 /* OfflineRuntimeWorker.swift */,
 				A09200000000000000000003 /* OfflineRuntimeWorkerProtocol.swift */, A09100000000000000000006 /* OfflineRuntimeWorker.entitlements */, ); path = OfflineRuntimeWorker; sourceTree = "<group>"; };
 		331C80D6294CF71000263BE5 /* RunnerTests */ = {
@@ -203,6 +218,7 @@
 			children = (
 				33FAB671232836740065AC1E /* Runner */,
 				A09000000000000000000011 /* OfflineRuntimeService */,
+				A09800000000000000000003 /* ComfyUIHostService */,
 				A09100000000000000000007 /* OfflineRuntimeWorker */,
 				A09700000000000000000001 /* OfflineRuntimeClient */,
 				33CEB47122A05771004F2AC0 /* Flutter */,
@@ -217,6 +233,7 @@
 			children = (
 				33CC10ED2044A3C60003C045 /* desktop.app */,
 				A09000000000000000000002 /* OfflineRuntimeService.xpc */,
+				A09800000000000000000002 /* ComfyUIHostService.xpc */,
 				A09100000000000000000002 /* OfflineRuntimeWorker */,
 				A09700000000000000000004 /* OfflineRuntimeClient */,
 				331C80D5294CF71000263BE5 /* RunnerTests.xctest */,
@@ -254,6 +271,8 @@
 			children = (
 				33CC10F02044A3C60003C045 /* AppDelegate.swift */,
 				A09000000000000000000010 /* OfflineRuntimeXPCClient.swift */,
+				A09800000000000000000008 /* ComfyUIHostProtocol.swift for Runner */,
+				A09800000000000000000009 /* ComfyUIHostXPCClient.swift */,
 				A09500000000000000000001 /* OfflineRuntimeWorkerProtocol.swift for Runner */,
 				A06000000000000000000004 /* RuntimeAcquisitionConfigResource.swift */,
 				A06100000000000000000003 /* RuntimeExtensionTrustConfigResource.swift */,
@@ -298,6 +317,7 @@
 /* End PBXGroup section */
 
 /* Begin PBXNativeTarget section */
+		A09800000000000000000001 /* ComfyUIHostService */ = {isa = PBXNativeTarget; buildConfigurationList = A09800000000000000000019; buildPhases = (A09800000000000000000018, ); buildRules = (); dependencies = (); name = ComfyUIHostService; productName = ComfyUIHostService; productReference = A09800000000000000000002; productType = "com.apple.product-type.xpc-service"; };
 		A09100000000000000000001 /* OfflineRuntimeWorker */ = {isa = PBXNativeTarget; buildConfigurationList = A0910000000000000000000C /* Build configuration list for PBXNativeTarget "OfflineRuntimeWorker" */; buildPhases = (A0910000000000000000000A /* OfflineRuntimeWorker Sources */, ); buildRules = (); dependencies = (); name = OfflineRuntimeWorker; productName = OfflineRuntimeWorker; productReference = A09100000000000000000002 /* OfflineRuntimeWorker */; productType = "com.apple.product-type.tool"; };
 		A0970000000000000000000C /* OfflineRuntimeClient */ = {
 			isa = PBXNativeTarget;
@@ -351,6 +371,7 @@
 				33CC11202044C79F0003C045 /* PBXTargetDependency */,
 				A0900000000000000000000D /* PBXTargetDependency */,
 				A09700000000000000000011 /* PBXTargetDependency */,
+				A09800000000000000000017 /* PBXTargetDependency */,
 			);
 			name = Runner;
 			packageProductDependencies = (
@@ -430,6 +451,7 @@
 				A09000000000000000000001 /* OfflineRuntimeService */,
 				A09100000000000000000001 /* OfflineRuntimeWorker */,
 				A0970000000000000000000C /* OfflineRuntimeClient */,
+				A09800000000000000000001 /* ComfyUIHostService */,
 			);
 		};
 /* End PBXProject section */
@@ -538,6 +560,7 @@
 /* End PBXShellScriptBuildPhase section */
 
 /* Begin PBXSourcesBuildPhase section */
+		A09800000000000000000018 /* ComfyUIHostService Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A09800000000000000000010, A09800000000000000000011, ); runOnlyForDeploymentPostprocessing = 0; };
 		A0910000000000000000000A /* OfflineRuntimeWorker Sources */ = {isa = PBXSourcesBuildPhase; buildActionMask = 2147483647; files = (A09100000000000000000004 /* OfflineRuntimeWorker.swift in Sources */,
 				A09200000000000000000001 /* OfflineRuntimeWorkerProtocol.swift in Worker Sources */, ); runOnlyForDeploymentPostprocessing = 0; };
 		331C80D1294CF70F00263BE5 /* Sources */ = {
@@ -558,6 +581,8 @@
 				33CC11132044BFA00003C045 /* MainFlutterWindow.swift in Sources */,
 				A0900000000000000000000F /* OfflineRuntimeXPCClient.swift in Sources */,
 				A09500000000000000000002 /* OfflineRuntimeWorkerProtocol.swift in Runner Sources */,
+				A09800000000000000000012 /* ComfyUIHostProtocol.swift in Runner Sources */,
+				A09800000000000000000013 /* ComfyUIHostXPCClient.swift in Runner Sources */,
 				33CC10F12044A3C60003C045 /* AppDelegate.swift in Sources */,
 				A06100000000000000000001 /* RuntimeExtensionTrustConfigResource.swift in Sources */,
 				A06000000000000000000003 /* RuntimeAcquisitionConfigResource.swift in Sources */,
@@ -570,6 +595,7 @@
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
+		A09800000000000000000017 /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = A09800000000000000000001; targetProxy = A09800000000000000000016; };
 		A09100000000000000000008 /* PBXContainerItemProxy */ = {isa = PBXContainerItemProxy; containerPortal = 33CC10E52044A3C60003C045; proxyType = 1; remoteGlobalIDString = A09100000000000000000001; remoteInfo = OfflineRuntimeWorker; };
 		A0910000000000000000000B /* PBXTargetDependency */ = {isa = PBXTargetDependency; target = A09100000000000000000001 /* OfflineRuntimeWorker */; targetProxy = A09100000000000000000008 /* PBXContainerItemProxy */; };
 		331C80DA294CF71000263BE5 /* PBXTargetDependency */ = {
@@ -600,6 +626,8 @@
 /* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
+		A09800000000000000000020 /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_ENTITLEMENTS = ComfyUIHostService/ComfyUIHostService.entitlements; CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = ComfyUIHostService/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = dev.miladshz.myagent.ComfyUIHostService; PRODUCT_NAME = ComfyUIHostService; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; MACOSX_DEPLOYMENT_TARGET = 15.0; }; name = Debug; };
+		A09800000000000000000021 /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_ENTITLEMENTS = ComfyUIHostService/ComfyUIHostService.entitlements; CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = NO; INFOPLIST_FILE = ComfyUIHostService/Info.plist; PRODUCT_BUNDLE_IDENTIFIER = dev.miladshz.myagent.ComfyUIHostService; PRODUCT_NAME = ComfyUIHostService; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; MACOSX_DEPLOYMENT_TARGET = 15.0; }; name = Release; };
 		A0910000000000000000000D /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_ENTITLEMENTS = OfflineRuntimeWorker/OfflineRuntimeWorker.entitlements; CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO; CODE_SIGNING_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER)"; OTHER_CODE_SIGN_FLAGS = "--identifier $(PRODUCT_BUNDLE_IDENTIFIER)"; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = dev.miladshz.myagent.OfflineRuntimeWorker; PRODUCT_NAME = OfflineRuntimeWorker; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; MACOSX_DEPLOYMENT_TARGET = 15.0; }; name = Debug; };
 		A0910000000000000000000E /* Release */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_ENTITLEMENTS = OfflineRuntimeWorker/OfflineRuntimeWorker.entitlements; CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO; CODE_SIGNING_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER)"; OTHER_CODE_SIGN_FLAGS = "--identifier $(PRODUCT_BUNDLE_IDENTIFIER)"; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = dev.miladshz.myagent.OfflineRuntimeWorker; PRODUCT_NAME = OfflineRuntimeWorker; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; MACOSX_DEPLOYMENT_TARGET = 15.0; }; name = Release; };
 		A0970000000000000000000E /* Debug */ = {isa = XCBuildConfiguration; buildSettings = {CODE_SIGN_ENTITLEMENTS = OfflineRuntimeClient/OfflineRuntimeClient.entitlements; CODE_SIGNING_IDENTIFIER = "$(PRODUCT_BUNDLE_IDENTIFIER)"; OTHER_CODE_SIGN_FLAGS = "--identifier $(PRODUCT_BUNDLE_IDENTIFIER)"; CODE_SIGN_STYLE = Automatic; GENERATE_INFOPLIST_FILE = YES; PRODUCT_BUNDLE_IDENTIFIER = dev.miladshz.myagent.OfflineRuntimeClient; PRODUCT_NAME = OfflineRuntimeClient; SKIP_INSTALL = YES; SWIFT_VERSION = 5.0; MACOSX_DEPLOYMENT_TARGET = 15.0; }; name = Debug; };
@@ -902,6 +930,7 @@
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
+		A09800000000000000000019 /* ComfyUIHost config list */ = {isa = XCConfigurationList; buildConfigurations = (A09800000000000000000020, A09800000000000000000021, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		A0910000000000000000000C /* Build configuration list for PBXNativeTarget "OfflineRuntimeWorker" */ = {isa = XCConfigurationList; buildConfigurations = (A0910000000000000000000D /* Debug */, A0910000000000000000000E /* Release */, ); defaultConfigurationIsVisible = 0; defaultConfigurationName = Release; };
 		331C80DE294CF71000263BE5 /* Build configuration list for PBXNativeTarget "RunnerTests" */ = {
 			isa = XCConfigurationList;

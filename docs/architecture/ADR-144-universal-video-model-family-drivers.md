@@ -60,12 +60,11 @@ The repository's `ComfyUIManagedInferenceAdapter` remains a fixed core-node T2I 
 Batch F therefore selects the UVG-08 permitted **documented blocked decision** rather than widening T2I behavior or registering an unqualified video Driver. ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`. The exact missing prerequisites and re-entry criteria are recorded in `docs/roadmap/UVG-08_COMFYUI_VIDEO_DRIVER_BLOCKED_DECISION.md`. No Provider/API/Chat route, Runtime lifecycle, Wan path or CogVideoX path is changed. This does not close overall ADR-144 acceptance.
 
 
-## 2026-12-12 — ComfyUI ecosystem integration requirement (ADR-146)
+## 2026-12-12 — Batch F ComfyUI ecosystem integration requirement (ADR-144)
 
-The product requirement is broader than the UVG-08 blocked-video slice: MYAGENT must provide a general ComfyUI integration for compatible image and video models, including workflows that require Custom Nodes. ADR-146 and the normative `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` define the new architecture: exact local ComfyUI API lifecycle, capability inventory, typed workflow compilation, admitted node-package provenance, explicit-consent isolated extension installation, image/video dispatch and output provenance.
+The product requirement is broader than the initial UVG-08 blocked-video slice: MYAGENT must provide a managed ComfyUI integration for compatible image and video model families, including workflows that require reviewed Custom Nodes. This work remains **Batch F under ADR-144**. Existing ComfyUI compiler, catalog, package and UMRP foundations are dependencies within this batch; their historical association with other documentation does not move the implementation to another ADR or batch.
 
-This decision supersedes the earlier Batch F blocked-decision as the forward implementation direction; it does **not** retroactively make ComfyUI video available. The current fixed ComfyUI T2I adapter remains the only existing ComfyUI execution path until the new integration passes its independent security, local validation and model-backed acceptance gates. No ComfyUI video Driver is registered by this architecture-recording step.
-
+The UVG-08 blocked decision remains the accurate capability state until the managed ComfyUI lifecycle, native host isolation, exact Runtime/package/model evidence, output/provenance checks and model-family Driver registration pass their acceptance gates. The dedicated XPC scaffold described below does not enable process launch, Custom Node execution or any ComfyUI image/video Driver.
 
 ## 2026-12-12 — ADR-146 ComfyUI compiler hardening progress
 
@@ -99,3 +98,10 @@ This is not the native Helper/XPC implementation and does not qualify an executa
 The existing Offline Runtime XPC Service/Worker is not reusable as the ComfyUI process host: its fixed Worker allowlist covers only Python environment creation, verified wheel installation and environment validation; its production Release/Profile command execution is disabled; and its entitlements do not establish a ComfyUI local server channel or exact Runtime/node/model filesystem scope. Batch F therefore keeps that XPC subsystem unchanged and requires a separate ComfyUI-specific XPC host/protocol.
 
 The new host must pass signed Release-build and adversarial macOS tests for exact helper identity, inherited child sandbox, network-egress denial with a narrowly designed local control channel, exact filesystem scope, process-incarnation attestation, cancellation, termination and orphan reaping. A broad App Group, loopback-only endpoint, or ComfyUI offline flag is not accepted as proof of these controls. No host capability, Custom Node execution, or ComfyUI image/video Driver is enabled by this audit. See docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md §11.7.
+
+
+## 2026-12-12 — Batch F dedicated ComfyUI XPC service scaffold
+
+A dedicated `ComfyUIHostService.xpc` target, Runner client and bounded versioned request/capability protocol are source-implemented under Batch F / ADR-144. The XPC peer identities are pinned to the service bundle ID and expected Team ID in opposite directions. The helper has App Sandbox only, with no network entitlements or App Group. Launch identity binds Runtime, node-set and filesystem-scope fingerprints.
+
+The service intentionally returns all isolation capabilities as false and rejects launch/cancel/stop operations with `COMFYUI_HOST_ISOLATION_NOT_QUALIFIED`. It starts no ComfyUI process and enables no Custom Nodes or Drivers. This is a fail-closed IPC scaffold, not the native process host. Signed Release and adversarial isolation acceptance remain mandatory.

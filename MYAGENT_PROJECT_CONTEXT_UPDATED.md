@@ -1,3 +1,7 @@
+## 2026-12-12 — Batch F ComfyUI dedicated XPC service scaffold (ADR-144)
+
+Added a separate `ComfyUIHostService.xpc` target, Runner client and bounded fail-closed protocol. Both XPC peer directions pin bundle identity and expected Team ID. The service has App Sandbox only, grants no network or shared-container entitlement, reports every isolation capability false and refuses launch/cancel/stop. This does not launch ComfyUI, execute Custom Nodes or register image/video Drivers. macOS build/XCTest, signed Release and adversarial isolation validation are pending. Normative contract: `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` §11.8.
+
 ## 2026-12-12 — Batch F ComfyUI native-host boundary audit
 
 The current Offline Runtime XPC subsystem was inspected and excluded from reuse as a ComfyUI host. Its Worker allowlist is limited to fixed package-environment commands, production command execution is disabled, and its entitlement/storage design does not establish a secure ComfyUI local API channel or exact Runtime/node/model filesystem scope. The next Batch F source step is a separate ComfyUI-specific XPC host with signed Release and adversarial macOS qualification for helper identity, child sandbox inheritance, network-egress denial, exact filesystem scope, process-incarnation attestation, cancellation and orphan reaping. This audit does not enable host readiness, Custom Node execution or image/video Drivers. Normative details: docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md §11.7.
