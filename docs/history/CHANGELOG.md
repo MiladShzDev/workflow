@@ -7357,3 +7357,10 @@ Developer-reported local Xcode test run on `ee930f4733ec435a57ef491ae7b62d166ae1
 - Added a dedicated shared Release test scheme and `desktop/macos/scripts/run_comfyui_isolation_tests.sh` to run the XPC smoke test, build an ordinary production Release archive without the compile condition, compare signed entitlements/designated requirement/Team+Bundle identity/XPC Info.plist fields, and assert the production service executable omits the test-only selector.
 - No separate service target, copied entitlement, App Group, network entitlement or production XPC API was added. Existing launch/cancel/stop and capability fields remain fail-closed.
 - Local macOS Xcode, XPC launch, XCTest and codesign/archive comparison are pending. This is not proof of network egress denial, filesystem/bookmark scope, sandbox violation attribution, child inheritance or cleanup. ComfyUI video remains `VIDEO_DRIVER_NOT_REGISTERED`.
+
+
+## 2026-12-12 — Release XPC comparison script hardening
+
+- The macOS isolation script now compares resolved Release service signing/entitlement/Team/Info.plist/bundle/deployment/Swift build settings between test and production invocations.
+- Designated-requirement comparison filters the requirement expression, avoiding false differences from executable path metadata.
+- Local macOS execution remains pending.

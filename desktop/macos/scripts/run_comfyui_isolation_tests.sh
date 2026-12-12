@@ -28,6 +28,24 @@ test -d "$TEST_SERVICE"
 
 xcodebuild \
   -project "$PROJECT" \
+  -target ComfyUIHostService \
+  -configuration Release \
+  -showBuildSettings \
+  SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) COMFYUI_ISOLATION_PROBE' > "$TMP/test-build-settings.txt"
+xcodebuild \
+  -project "$PROJECT" \
+  -target ComfyUIHostService \
+  -configuration Release \
+  -showBuildSettings > "$TMP/production-build-settings.txt"
+
+for setting in CODE_SIGN_ENTITLEMENTS CODE_SIGN_INJECT_BASE_ENTITLEMENTS CODE_SIGN_STYLE CODE_SIGN_IDENTITY CODE_SIGNING_REQUIRED CODE_SIGNING_ALLOWED DEVELOPMENT_TEAM INFOPLIST_FILE PRODUCT_BUNDLE_IDENTIFIER PRODUCT_NAME MACOSX_DEPLOYMENT_TARGET SWIFT_VERSION SKIP_INSTALL; do
+  grep -E "^[[:space:]]*$setting = " "$TMP/test-build-settings.txt" | sed 's/^[[:space:]]*//' | sort -u > "$TMP/test-$setting.txt"
+  grep -E "^[[:space:]]*$setting = " "$TMP/production-build-settings.txt" | sed 's/^[[:space:]]*//' | sort -u > "$TMP/production-$setting.txt"
+  diff -u "$TMP/production-$setting.txt" "$TMP/test-$setting.txt"
+done
+
+xcodebuild \
+  -project "$PROJECT" \
   -scheme Runner \
   -configuration Release \
   -destination 'generic/platform=macOS' \
@@ -50,8 +68,10 @@ plutil -convert xml1 -o "$TMP/test-entitlements.xml" "$TMP/test-entitlements.pli
 plutil -convert xml1 -o "$TMP/production-entitlements.xml" "$TMP/production-entitlements.plist"
 diff -u "$TMP/production-entitlements.xml" "$TMP/test-entitlements.xml"
 
-codesign -dr - "$TEST_SERVICE" 2>&1 | sed 's/^designated => //' > "$TMP/test-requirement.txt"
-codesign -dr - "$PRODUCTION_SERVICE" 2>&1 | sed 's/^designated => //' > "$TMP/production-requirement.txt"
+codesign -dr - "$TEST_SERVICE" 2>&1 | sed -n 's/^designated => //p' > "$TMP/test-requirement.txt"
+codesign -dr - "$PRODUCTION_SERVICE" 2>&1 | sed -n 's/^designated => //p' > "$TMP/production-requirement.txt"
+test -s "$TMP/test-requirement.txt"
+test -s "$TMP/production-requirement.txt"
 diff -u "$TMP/production-requirement.txt" "$TMP/test-requirement.txt"
 
 codesign -dv --verbose=4 "$TEST_SERVICE" 2>&1 | awk -F= '/^Identifier=/{print $2}' > "$TMP/test-identifier.txt"
