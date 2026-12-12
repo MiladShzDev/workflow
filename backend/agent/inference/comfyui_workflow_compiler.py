@@ -457,9 +457,11 @@ class ComfyUIWorkflowCompiler:
                 or re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", value.lstrip())
             ):
                 raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_LITERAL_INVALID")
-        elif value is None or type(value) in (bool, int):
-            pass
-        elif type(value) is float and math.isfinite(value):
+        elif (
+            value is None
+            or type(value) in (bool, int)
+            or (type(value) is float and math.isfinite(value))
+        ):
             pass
         else:
             raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_LITERAL_INVALID")
