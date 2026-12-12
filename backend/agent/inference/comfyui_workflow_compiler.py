@@ -420,12 +420,38 @@ class ComfyUIWorkflowCompiler:
         return source_type == target_type or source_type == "*" or target_type == "*"
 
     @staticmethod
+    def _validate_managed_path(value: Any) -> str:
+        if (
+            not isinstance(value, str)
+            or not value
+            or len(value) > _MAX_MANAGED_PATH
+            or "\\" in value
+            or "\x00" in value
+            or ":" in value
+            or value.startswith("/")
+        ):
+            raise ComfyUIWorkflowError("COMFYUI_MANAGED_REFERENCE_UNRESOLVED")
+        path = PurePosixPath(value)
+        if (
+            path.is_absolute()
+            or not path.parts
+            or any(part in {"", ".", ".."} for part in path.parts)
+        ):
+            raise ComfyUIWorkflowError("COMFYUI_MANAGED_REFERENCE_UNRESOLVED")
+        return path.as_posix()
+
+    @staticmethod
     def _validate_literal(value: Any) -> None:
         if value is None or type(value) in (bool, int):
             return
         if type(value) is float and math.isfinite(value):
             return
-        if isinstance(value, str) and len(value) <= _MAX_LITERAL_STRING and "\x00" not in value:
+        if (
+            isinstance(value, str)
+            and len(value) <= _MAX_LITERAL_STRING
+            and "\x00" not in value
+            and not re.match(r"^[A-Za-z][A-Za-z0-9+.-]*://", value)
+        ):
             return
         raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_LITERAL_INVALID")
 
