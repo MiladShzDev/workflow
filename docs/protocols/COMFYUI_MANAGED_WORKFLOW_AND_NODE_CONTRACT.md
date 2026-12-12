@@ -145,6 +145,43 @@ ComfyUI's startup path may execute a Custom Node's `prestartup_script.py` before
 - https://github.com/Comfy-Org/ComfyUI/blob/master/nodes.py
 
 
+
+## 11.1 Upstream authentication and host-isolation audit (2026-12-12)
+
+The current upstream security and implementation sources add constraints that are stronger than a loopback-only URL check:
+
+- ComfyUI's published security policy states that anyone who can reach the ComfyUI URL is trusted under its local-server threat model, and explicitly treats Custom Nodes as arbitrary Python code. Loopback binding is a network-exposure default, not MYAGENT caller authentication.
+- In the audited `server.py`, the default origin middleware checks cross-site request metadata and Host/Origin consistency to mitigate browser-originated local requests. This is an origin/CSRF defense, not a per-client authenticated API credential. CORS response headers are likewise not authentication. MYAGENT MUST add and verify its own unguessable process/session credential or an equivalent authenticated IPC boundary for HTTP and WebSocket traffic.
+- `comfy/cli_args.py` defaults `--listen` to `127.0.0.1`; supplying `--listen` without an address changes the bind to `0.0.0.0,::`. MYAGENT MUST pass an explicit numeric loopback bind and verify the actual listening socket after startup.
+- The upstream `--offline` option applies browser Content-Security-Policy restrictions and disables Partner Nodes; it is not an OS network-egress sandbox for Python code running inside the ComfyUI process. It MUST NOT be accepted as proof of server-side network denial.
+- `--disable-all-custom-nodes` with no whitelist skips external Custom Nodes. When a package is whitelisted, upstream `main.py` may execute its `prestartup_script.py` before normal node registration. A whitelist is therefore an admission selector, not a sandbox. Packages containing prestartup scripts remain blocked unless their exact script inventory and risk policy are separately reviewed.
+- Apple documents that an `NSTask`/subprocess launched by a sandboxed app inherits the parent's App Sandbox; a helper requiring different entitlements should be an XPC service or helper app. App Sandbox can constrain filesystem/network capabilities, but the repository still records Darwin hard per-process memory isolation as OPEN under ADR-104. Apple's `os_proc_available_memory()` reports advisory remaining memory, not an enforceable limit.
+- The existing MYAGENT Wasmtime sandbox is specifically for signed WebAssembly modules: it rejects host imports and enforces Wasmtime memory/fuel/epoch limits. It does not sandbox Python Custom Nodes and cannot be reused as evidence of Python process isolation.
+
+**Implementation consequence:** do not launch or import Custom Nodes, even from a whitelisted package, on macOS until a dedicated helper/XPC process boundary has an independently reviewed entitlement profile, file/IPC allowlist, network-denial proof, enforceable resource limits, process-tree cleanup and adversarial acceptance. A plain Python subprocess, ComfyUI whitelist, `--offline`, loopback binding or the existing Wasmtime host does not satisfy this gate. Keep all Custom Node execution and ComfyUI Driver registration fail-closed.
+
+### UMRP lifecycle mapping audit
+
+- Existing candidate review/consent is server-owned and one-use: approval is bound to the exact candidate identity, has a short TTL, is revalidated before consumption, and is not blanket/startup authorization. The current signed acquisition configuration/release trust/replay inputs remain fail-closed where not provisioned.
+- `RuntimeInstallOperationManager` provides the durable operation/progress/cancellation primitive and prevents overlapping active installs; after Backend restart it marks non-terminal operations interrupted rather than replaying installer side effects.
+- `RuntimeManifestV2Installer` installs only supported, trusted Runtime candidate strategies and publishes the verified Runtime dependency closure through the existing atomic Runtime Registry. The normal result is installed-but-inactive; activation/rollback is owned by `RuntimeActivationController` and the existing activation contracts. It is not a generic arbitrary Python package installer.
+- The ComfyUI package verifier measures exact files against approved node-package catalog records, but it does not acquire, install, import or execute them. The current node-package store and package identities are not Runtime Registry records.
+- The existing Runtime Extension Host's concrete sandbox is Wasmtime/WebAssembly-only. Its durable Extension consent/revocation state and signed WASM package contract do not automatically authorize Python Custom Nodes.
+
+**Unresolved integration design before installer code:** define one UMRP-owned review/consent/operation bridge for an exact ComfyUI Runtime + node dependency closure, while keeping node-package identity/inventory distinct from Runtime Registry identity. Do not encode each Python node package as a fake Runtime record, introduce another trust root/consent journal, or route arbitrary wheel/source installation through the generic Runtime installer. The bridge must state which existing store owns immutable package publication, rollback/removal, operation recovery and exact Runtime-to-node-set binding.
+
+**Upstream sources consulted (2026-12-12):**
+- https://github.com/Comfy-Org/ComfyUI/security
+- https://github.com/Comfy-Org/ComfyUI/blob/master/server.py
+- https://github.com/Comfy-Org/ComfyUI/blob/master/comfy/cli_args.py
+- https://github.com/Comfy-Org/docs/blob/main/development/comfyui-server/startup-flags.mdx
+- https://github.com/Comfy-Org/ComfyUI/blob/master/main.py
+- https://developer.apple.com/documentation/xcode/configuring-the-macos-app-sandbox
+- https://developer.apple.com/documentation/foundation/process
+- https://developer.apple.com/documentation/os/os_proc_available_memory
+- https://developer.apple.com/documentation/security/discovering-and-diagnosing-app-sandbox-violations
+
+
 ## 12. Implementation increment 1 — read-only API discovery (SOURCE COMMITTED; VALIDATION PENDING)
 
 Added `backend/agent/inference/comfyui_api_client.py` with `ComfyUIReadOnlyApiClient`. This is deliberately a read-only foundation, not the ComfyUI execution Driver:
