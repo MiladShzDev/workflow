@@ -455,3 +455,17 @@ No image/video execution capability is enabled by this increment. The T2I adapte
 - [ ] Implement the verified package inventory, isolated installation/activation and process-level sandbox through existing UMRMP authorities.
 
 This increment adds catalog domain foundations only. Synthetic tests do not represent admitted upstream packages or usable templates. No Custom Node execution, ComfyUI image/video Driver registration or production video capability is enabled.
+
+
+### ADR-146 implementation increment 6 — verified installed node-package inventory (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Add a filesystem-backed verifier for exact reviewed node-package file inventories beneath one configured MYAGENT-owned package-store root.
+- [x] Resolve and verify the complete dependency closure against immutable approved catalog records and exact dependency fingerprints.
+- [x] Open package directories/files descriptor-relatively with no-follow semantics; reject symlinks, non-regular files, hard links, missing/extra files, size/digest drift and concurrent replacement.
+- [x] Return measured `ComfyUIInstalledNodePackageIdentity` values for the existing node-admission catalog resolver; no caller-supplied arbitrary package paths are accepted.
+- [x] Add focused regression source for exact inventory, nested files, tampering, extra/missing files, symlinks, hard links, dependency closure and blocked review status.
+- [ ] Developer-local focused ComfyUI tests, scoped Ruff, targeted compileall and root diff-check on the new HEAD.
+- [ ] Integrate package acquisition, explicit consent, isolated install/activation and process-level sandbox only through existing UMRMP lifecycle authorities.
+- [ ] Keep production package/template records empty until immutable upstream source/license/dependency review and exact installation evidence exist.
+
+This increment measures installed package contents only. It does not install, import, execute or sandbox Custom Nodes, establish a trust/consent authority, attest the running ComfyUI process, or register an image/video Driver. ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`.
