@@ -498,3 +498,19 @@ This increment measures installed package contents only. It does not install, im
 - [ ] Define and accept the dedicated macOS helper/XPC isolation boundary before acquisition, install, process launch or Custom Node import/execution.
 
 **Boundary:** this is a deterministic identity primitive only. It does not create consent, HTTP APIs, package acquisition/installation/publication, activation, process isolation or execution. No Custom Node execution or Driver registration is enabled; `VIDEO_DRIVER_NOT_REGISTERED` remains.
+
+
+### ADR-146 implementation increment 9 — pre-install exact node-package plan binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Add an immutable `ComfyUINodePackageSetPlan` derived only from the application-owned approved node-admission catalog.
+- [x] Resolve and fingerprint the complete recursive dependency closure, including catalog identity/revision, canonical root package IDs and exact package IDs/versions/fingerprints.
+- [x] Reject missing/unapproved dependencies, dependency cycles, version/fingerprint drift, duplicate roots and closure overflow.
+- [x] Add `ComfyUIRuntimeNodeSetPlanBinding` to bind the pre-install package plan to the exact signed Runtime candidate identity, target, Manifest sequence/digest and candidate fingerprint.
+- [x] Add a post-install exact-inventory check that compares verifier-measured package identities against the reviewed pre-install plan.
+- [x] Add 10 focused regression tests for recursive closure, approval/missing/cycle/drift cases, plan revision binding, measured inventory equality and Runtime-to-plan binding.
+- [ ] Developer-local ComfyUI focused tests, Ruff, compileall and root diff-check.
+- [ ] Connect this pre-install plan to the existing server-owned one-time UMRP review/decision and durable operation manager; no parallel consent or Runtime Registry.
+- [ ] Define the package acquisition, immutable publication, rollback/removal and crash-recovery owner before implementing package installation.
+- [ ] Define and accept the dedicated macOS helper/XPC isolation boundary before process launch or Custom Node import/execution.
+
+**Boundary:** the plan is review identity only. It does not acquire or install package bytes, create/persist consent, start an operation, publish package roots, activate a Runtime or execute Custom Nodes. The prior measured binding remains the post-install inventory check. `VIDEO_DRIVER_NOT_REGISTERED` remains.
