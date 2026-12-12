@@ -670,7 +670,10 @@ class ComfyUINodeAdmissionCatalog:
         if set(installed_packages) != set(expected_installed):
             raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_SET_MISMATCH")
         if any(
-            not isinstance(installed_packages.get(package_id), ComfyUIInstalledNodePackageIdentity)
+            not isinstance(
+                installed_packages.get(package_id),
+                ComfyUIInstalledNodePackageIdentity,
+            )
             or installed_packages[package_id].package_id != package_id
             or installed_packages[package_id] != expected_identity
             for package_id, expected_identity in expected_installed.items()
