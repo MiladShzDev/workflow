@@ -11,6 +11,7 @@ import math
 import re
 from collections import deque
 from collections.abc import Mapping
+from pathlib import PurePosixPath
 from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any
@@ -29,6 +30,7 @@ _MAX_EDGES = 1024
 _MAX_INPUTS = 4096
 _MAX_GRAPH_BYTES = 1024 * 1024
 _MAX_LITERAL_STRING = 16 * 1024
+_MAX_MANAGED_PATH = 512
 
 
 class ComfyUIWorkflowError(ValueError):
@@ -52,6 +54,7 @@ class ComfyUIAdmittedNode:
     optional_input_types: tuple[tuple[str, str], ...]
     output_types: tuple[str, ...]
     output_node: bool
+    path_input_names: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         for field_name in ("class_type", "package_id", "package_version"):
@@ -84,7 +87,13 @@ class ComfyUIAdmittedNode:
                 raise ComfyUIWorkflowError("COMFYUI_NODE_ADMISSION_INVALID")
         required_names = {name for name, _ in self.required_input_types}
         optional_names = {name for name, _ in self.optional_input_types}
-        if required_names & optional_names or not isinstance(self.output_types, tuple):
+        if (
+            required_names & optional_names
+            or not isinstance(self.output_types, tuple)
+            or not isinstance(self.path_input_names, tuple)
+            or len(set(self.path_input_names)) != len(self.path_input_names)
+            or not set(self.path_input_names).issubset(required_names | optional_names)
+        ):
             raise ComfyUIWorkflowError("COMFYUI_NODE_ADMISSION_INVALID")
         if any(
             not isinstance(value_type, str)
@@ -109,6 +118,23 @@ class ComfyUIOutputLink:
             or self.output_index < 0
         ):
             raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_LINK_INVALID")
+
+
+@dataclass(frozen=True, slots=True)
+class ComfyUIManagedReference:
+    """Opaque reference resolved by MYAGENT's trusted artifact inventory."""
+
+    kind: str
+    reference_id: str
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.kind, str)
+            or self.kind not in {"model", "input_asset", "mask_asset", "video_asset"}
+            or not isinstance(self.reference_id, str)
+            or not _TOKEN.fullmatch(self.reference_id)
+        ):
+            raise ComfyUIWorkflowError("COMFYUI_MANAGED_REFERENCE_INVALID")
 
 
 @dataclass(frozen=True, slots=True)
@@ -204,10 +230,17 @@ class ComfyUIWorkflowCompiler:
         *,
         inventory: ComfyUINodeInventory,
         admissions: Mapping[str, ComfyUIAdmittedNode],
+        managed_references: Mapping[str, str] | None = None,
     ) -> CompiledComfyUIWorkflow:
-        if not isinstance(spec, ComfyUIWorkflowSpec) or not isinstance(
-            inventory, ComfyUINodeInventory
-        ) or not isinstance(admissions, Mapping):
+        if (
+            not isinstance(spec, ComfyUIWorkflowSpec)
+            or not isinstance(inventory, ComfyUINodeInventory)
+            or not isinstance(admissions, Mapping)
+            or (
+                managed_references is not None
+                and not isinstance(managed_references, Mapping)
+            )
+        ):
             raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_INPUT_INVALID")
 
         discovered = {node.class_type: node for node in inventory.nodes}
