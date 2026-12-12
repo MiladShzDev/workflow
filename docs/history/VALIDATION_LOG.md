@@ -1,3 +1,20 @@
+## 2026-12-12 — ADR-144 Batch E Provider inventory fallback exception-boundary correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Provider-list Driver projection no longer catches arbitrary exceptions from model inventory discovery. It now preserves the existing degraded-list fallback only for the inventory endpoint's expected HTTP 503 response; other HTTP statuses are re-raised, and unexpected programming/runtime exceptions propagate. The warning includes the HTTP status without logging response details.
+
+Added focused API regressions for:
+- HTTP 503: Provider listing remains available through the documented fallback and retains persisted CogVideoX Driver identity.
+- Non-503 HTTP failure: the error remains visible to the caller.
+- Unexpected RuntimeError: the exception is not swallowed.
+
+Source commits:
+- Implementation: 403afc531003bfbb1e5a1613c68edb30ceebfe8b
+- Regression tests: 2acf680cf19f390eb644223bc0b0edc6b6f4cf78
+
+Developer-local validation has not yet been run on these commits. Do not treat this entry as a validation PASS. Run the focused seven-module Backend unittest selection, scoped Ruff, targeted compileall and root git diff --check; record the actual output and final tested HEAD after the developer reports results. Batch E remains PARTIAL. Exact production model/package evidence, active signed Diffusers CUDA Runtime closure/probe, real CUDA inference, decoded-frame visual review and provenance acceptance remain open.
+
+---
+
 ## 2026-12-12 — ADR-144 Batch E CogVideoX Provider/readiness/Chat bridge (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Source implementation is committed directly on `main`. Base revision: `b2045c67e16fa581ed271a0e8ab1498d648968bd`; source revision: `0615a77fe914db91c35a55df4c820d3d5d5ef533`. The related change set covers:
