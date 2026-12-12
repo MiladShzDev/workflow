@@ -81,7 +81,11 @@ class ComfyUIProcessLaunchSpec:
         """Bind the helper request to the exact approved path set."""
         value = "\n".join(
             sorted(
-                [str(self.runtime_root), str(self.package_store_root)]
+                [
+                    str(self.executable),
+                    str(self.runtime_root),
+                    str(self.package_store_root),
+                ]
                 + [str(item) for item in self.model_roots]
             )
         )
@@ -255,7 +259,7 @@ class ComfyUIProcessSupervisor:
                 return False
             try:
                 return self._host.verify_ownership(owned.attestation) is True
-            except Exception:
+            except (OSError, RuntimeError, TimeoutError):
                 return False
 
     @staticmethod
@@ -325,7 +329,7 @@ class ComfyUIProcessSupervisor:
                 raise ComfyUIProcessError("COMFYUI_PROCESS_ATTESTATION_MISMATCH")
             try:
                 owned = self._host.verify_ownership(attestation) is True
-            except Exception:
+            except (OSError, RuntimeError, TimeoutError):
                 owned = False
             if not owned:
                 await self._terminate_locked(attestation)

@@ -33,6 +33,7 @@ class _FakeHost:
 
     async def launch(self, spec):
         self.launch_count += 1
+        self.owned = True
         self.attestation = ComfyUIProcessAttestation(
             process_id=410,
             process_start_identity="proc-start-410",
@@ -211,7 +212,6 @@ class ComfyUIProcessSupervisorTests(unittest.IsolatedAsyncioTestCase):
             ComfyUIProcessError, "COMFYUI_PROCESS_SUPERVISOR_CLOSED"
         ):
             await supervisor.ensure_started(self.spec)
-
 
     async def test_close_remains_closed_if_termination_fails(self):
         host = _FakeHost()
