@@ -1,6 +1,6 @@
 ## 2026-12-12 — ADR-144 Batch E CogVideoX Provider/readiness/Chat bridge (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-Source implementation is committed directly on `main`. Base revision: `b2045c67e16fa581ed271a0e8ab1498d648968bd`; source revision: `04b6d5d695a4ce80175d519ba18ea18b75f4537c`. The related change set covers:
+Source implementation is committed directly on `main`. Base revision: `b2045c67e16fa581ed271a0e8ab1498d648968bd`; source revision: `0615a77fe914db91c35a55df4c820d3d5d5ef533`. The related change set covers:
 
 - Backend Provider-store schema v2 with persisted `driver_id` and strict v1 legacy-record compatibility.
 - Provider list Driver projection and a read-only CogVideoX readiness endpoint that re-resolves the exact package and signed Runtime.
