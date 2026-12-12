@@ -164,8 +164,15 @@ class ComfyUIManagedArtifactResolver:
             not isinstance(references, tuple) or len(references) > _MAX_REFERENCES
             or any(not isinstance(item, ComfyUIManagedReference) for item in references)
             or len({_reference_key(item) for item in references}) != len(references)
-            or not isinstance(records, Mapping) or len(records) != len(references)
+            or not isinstance(records, Mapping)
         ):
+            raise ComfyUIArtifactError("COMFYUI_MANAGED_REFERENCE_SET_INVALID")
+
+        expected_keys = {_reference_key(item) for item in references}
+        inventory_keys = set(records)
+        if not expected_keys.issubset(inventory_keys):
+            raise ComfyUIArtifactError("COMFYUI_MANAGED_REFERENCE_UNRESOLVED")
+        if inventory_keys != expected_keys:
             raise ComfyUIArtifactError("COMFYUI_MANAGED_REFERENCE_SET_INVALID")
 
         resolved: dict[str, str] = {}
@@ -248,6 +255,7 @@ class ComfyUIManagedArtifactResolver:
                 next_fd = self._open_directory_at(directory_fd, part)
                 os.close(directory_fd)
                 directory_fd = next_fd
+            self._raise_if_symlink(directory_fd, parts[-1])
             try:
                 file_fd = os.open(
                     parts[-1],
@@ -256,6 +264,7 @@ class ComfyUIManagedArtifactResolver:
                     dir_fd=directory_fd,
                 )
             except OSError as exc:
+                self._raise_if_symlink(directory_fd, parts[-1])
                 self._raise_file_error(exc)
             before = os.fstat(file_fd)
             if not stat.S_ISREG(before.st_mode):
@@ -315,7 +324,22 @@ class ComfyUIManagedArtifactResolver:
             raise ComfyUIArtifactError("COMFYUI_ARTIFACT_NAMESPACE_INVALID") from exc
 
     @staticmethod
+    def _raise_if_symlink(parent_fd: int, name: str) -> None:
+        """Classify symlinks portably before no-follow opens.
+
+        Some platforms report ENOTDIR rather than ELOOP for O_NOFOLLOW combined
+        with O_DIRECTORY. The descriptor-based open remains authoritative; this
+        no-follow metadata check preserves the stable public error classification.
+        """
+        metadata = os.stat(name, dir_fd=parent_fd, follow_symlinks=False)
+        if stat.S_ISLNK(metadata.st_mode):
+            raise ComfyUIArtifactError(
+                "COMFYUI_MANAGED_ARTIFACT_SYMLINK_REJECTED"
+            )
+
+    @staticmethod
     def _open_directory_at(parent_fd: int, name: str) -> int:
+        ComfyUIManagedArtifactResolver._raise_if_symlink(parent_fd, name)
         try:
             descriptor = os.open(
                 name,
@@ -324,6 +348,10 @@ class ComfyUIManagedArtifactResolver:
                 dir_fd=parent_fd,
             )
         except OSError as exc:
+            try:
+                ComfyUIManagedArtifactResolver._raise_if_symlink(parent_fd, name)
+            except ComfyUIArtifactError:
+                raise
             if exc.errno == errno.ELOOP:
                 raise ComfyUIArtifactError(
                     "COMFYUI_MANAGED_ARTIFACT_SYMLINK_REJECTED"
