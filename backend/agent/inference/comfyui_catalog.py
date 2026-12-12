@@ -9,7 +9,7 @@ import hashlib
 import json
 import math
 import re
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from types import MappingProxyType
 from typing import Any
@@ -766,15 +766,18 @@ class ComfyUINodeAdmissionCatalog:
             visiting.add(package_id)
             for dependency in package.dependencies:
                 child = package_map.get(dependency.package_id)
+                if child is None:
+                    raise ComfyUICatalogError(
+                        "COMFYUI_NODE_PACKAGE_DEPENDENCY_CLOSURE_INVALID"
+                    )
+                visit(dependency.package_id)
                 if (
-                    child is None
-                    or child.version != dependency.version
+                    child.version != dependency.version
                     or child.fingerprint != dependency.package_fingerprint
                 ):
                     raise ComfyUICatalogError(
                         "COMFYUI_NODE_PACKAGE_DEPENDENCY_CLOSURE_INVALID"
                     )
-                visit(dependency.package_id)
             visiting.remove(package_id)
             resolved[package_id] = package
             if len(resolved) > 256:
