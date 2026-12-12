@@ -539,7 +539,7 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
     if (provider['driver_id'] == 'cogvideox-diffusers') {
       // Registration was package-verified. Exact package and signed Runtime
       // readiness are re-resolved by Backend before Chat preflight.
-      return provider['package_registered'] == true;
+      return provider['driver_candidate'] == true;
     }
     return provider['components_ready'] == true &&
         provider['runtime_active'] == true;
