@@ -60,3 +60,8 @@ Applied the two developer-reported Ruff `I001` corrections: sorted the workflow-
 ## 2026-12-12 — Batch F ComfyUI video-inspection validation accepted
 
 Recorded developer-reported local validation on e7cfad9fbca423271efc5a7e07a710f21f137fdd: 141/141 focused ComfyUI tests passed; targeted Ruff reported All checks passed; targeted compileall and root diff-check completed without diagnostics. This accepts the workflow-boundary common video-inspection source slice only. Runtime/host isolation, production catalog/model qualification and Driver registration remain open.
+
+
+## 2026-12-12 — Batch F ComfyUI video-inspection evidence consistency hardening
+
+Committed c4731c80aff6f86e9de9246a29f60f1217df9bf7. The workflow result now enforces cross-field consistency for MP4/AVI inspection evidence, including exact media/container/extension/codec profiles, truthful decode-depth/status, bounded AVI decode limits and frame-count/timing consistency. Added regression tests for invalid profile combinations, invalid timing/codec metadata and the accepted decoded-AVI shape. Local validation is pending; no Driver or Custom Node execution is enabled.

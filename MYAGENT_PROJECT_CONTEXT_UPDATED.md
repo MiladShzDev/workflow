@@ -6902,3 +6902,8 @@ Developer-reported validation on source HEAD `3372d122d4f329cb4bdc785632b53e59c6
 ### Batch F ComfyUI video-inspection validation accepted (2026-12-12)
 
 Developer-reported local validation on e7cfad9fbca423271efc5a7e07a710f21f137fdd: 141 focused ComfyUI tests passed; targeted Ruff reported All checks passed; targeted compileall and repository-root diff-check completed without diagnostics. This evidence accepts the workflow-boundary common video inspection integration only. The next output-evidence consistency hardening increment is source committed separately and remains pending local validation; no ComfyUI production Driver or Custom Node execution is enabled.
+
+
+### Batch F ComfyUI video-inspection evidence consistency (2026-12-12)
+
+Source commit c4731c80aff6f86e9de9246a29f60f1217df9bf7 tightens the output evidence boundary: MP4 metadata-only and AVI decoded-frame claims must match their exact supported profiles; container/media/extension/codec combinations and frame-count/timing values are checked. Focused regressions are committed. Developer-local validation is pending; UVG-08 remains blocked with VIDEO_DRIVER_NOT_REGISTERED.

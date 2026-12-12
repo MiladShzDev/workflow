@@ -71,3 +71,10 @@ Developer-reported local validation after updating to commit e7cfad9fbca423271ef
 - git diff --check bd6999a505437e44beff5b8f5d64d063b5530710..HEAD — no diagnostics.
 
 This accepts the workflow-boundary common video inspection integration and its lint correction only. It does not qualify a ComfyUI Runtime/process host, production package/template/model catalog, MP4 decoded-frame inspection, model-backed generation, visual quality or image/video Driver registration. VIDEO_DRIVER_NOT_REGISTERED remains unchanged.
+
+
+## 2026-12-12 — Batch F ComfyUI video-inspection evidence consistency (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source commit: c4731c80aff6f86e9de9246a29f60f1217df9bf7.
+
+Hardened ComfyUIVideoOutputInspection so metadata cannot combine incompatible container/media/extension/codec values or claim decoded frames when the selected parser did not decode them. MP4 is explicitly metadata/timing-only; AVI decoded evidence is restricted to the existing bounded MJPEG/JPEG path. FPS, duration and frame count must be consistent; malformed mappings and invalid codec/numeric values fail closed. Added three focused regression tests. Developer-local focused tests, Ruff, compileall and root diff-check are pending. This does not register a ComfyUI image/video Driver or enable Custom Node execution.
