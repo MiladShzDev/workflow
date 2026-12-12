@@ -1,10 +1,10 @@
 from __future__ import annotations
 
+import hashlib
 import tempfile
 import unittest
 from pathlib import Path
 from types import SimpleNamespace
-from unittest.mock import AsyncMock
 
 import httpx
 
@@ -67,6 +67,61 @@ class ComfyUINodePackageInstallerTests(unittest.IsolatedAsyncioTestCase):
             link.symlink_to(target, target_is_directory=True)
             with self.assertRaises(ComfyUINodePackageInstallError):
                 ComfyUINodePackageSetInstaller(link)
+
+    async def test_acquires_exact_pinned_file_and_checks_digest(self):
+        data = b"trusted package source"
+        transport = httpx.MockTransport(
+            lambda request: httpx.Response(
+                200,
+                content=data,
+                headers={"content-length": str(len(data))},
+            )
+        )
+        async with httpx.AsyncClient(transport=transport) as client:
+            with tempfile.TemporaryDirectory() as temporary:
+                installer = ComfyUINodePackageSetInstaller(
+                    Path(temporary), client=client
+                )
+                destination = Path(temporary) / "stage" / "sample-node" / "node.py"
+                package = self.package()
+                await installer._acquire_file(
+                    package,
+                    "node.py",
+                    destination,
+                    expected_size=len(data),
+                    expected_sha256=hashlib.sha256(data).hexdigest(),
+                    cancel_event=None,
+                )
+                self.assertEqual(destination.read_bytes(), data)
+                await installer.close()
+
+    async def test_rejects_source_digest_mismatch(self):
+        data = b"tampered"
+        transport = httpx.MockTransport(
+            lambda request: httpx.Response(
+                200,
+                content=data,
+                headers={"content-length": str(len(data))},
+            )
+        )
+        async with httpx.AsyncClient(transport=transport) as client:
+            with tempfile.TemporaryDirectory() as temporary:
+                installer = ComfyUINodePackageSetInstaller(
+                    Path(temporary), client=client
+                )
+                with self.assertRaisesRegex(
+                    ComfyUINodePackageInstallError,
+                    "COMFYUI_NODE_PACKAGE_SOURCE_DIGEST_MISMATCH",
+                ):
+                    await installer._acquire_file(
+                        self.package(),
+                        "node.py",
+                        Path(temporary) / "stage" / "node.py",
+                        expected_size=len(data),
+                        expected_sha256="a" * 64,
+                        cancel_event=None,
+                    )
+                await installer.close()
 
     async def test_close_only_closes_owned_http_client(self):
         with tempfile.TemporaryDirectory() as temporary:

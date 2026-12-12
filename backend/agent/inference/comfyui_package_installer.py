@@ -45,7 +45,6 @@ _MAX_TOTAL_BYTES = 4 * 1024**3
 _MAX_FILE_BYTES = 512 * 1024**2
 _MAX_FILES = 20_000
 _CHUNK_BYTES = 1024 * 1024
-_MAX_TIMEOUT_SECONDS = 6 * 60 * 60
 
 
 class ComfyUINodePackageInstallError(RuntimeError):
@@ -197,8 +196,10 @@ class ComfyUINodePackageSetInstaller:
 
         for identity in plan.packages:
             visit(identity.package_id)
-        if tuple(item.package_id for item in ordered) != tuple(
-            item.package_id for item in ordered
+        if (
+            {item.package_id for item in ordered}
+            != {item.package_id for item in plan.packages}
+            or len(ordered) != len(plan.packages)
         ):
             raise ComfyUINodePackageInstallError(
                 "COMFYUI_NODE_PACKAGE_DEPENDENCY_CLOSURE_INVALID"
@@ -287,7 +288,11 @@ class ComfyUINodePackageSetInstaller:
             flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
             fd = os.open(root / ".comfyui-package-install.lock", flags, 0o600)
             info = os.fstat(fd)
-            if not stat.S_ISREG(info.st_mode) or info.st_nlink != 1:
+            if (
+                not stat.S_ISREG(info.st_mode)
+                or info.st_nlink != 1
+                or stat.S_IMODE(info.st_mode) & 0o077
+            ):
                 os.close(fd)
                 raise ComfyUINodePackageInstallError(
                     "COMFYUI_NODE_PACKAGE_STORE_LOCK_INVALID"
@@ -384,10 +389,11 @@ class ComfyUINodePackageSetInstaller:
             )
 
         lock_fd = await asyncio.to_thread(self._acquire_store_lock, self._root)
-        stage = Path(tempfile.mkdtemp(prefix=".comfyui-stage-", dir=self._root))
+        stage: Path | None = None
         completed_files = 0
         completed_bytes = 0
         try:
+            stage = Path(tempfile.mkdtemp(prefix=".comfyui-stage-", dir=self._root))
             if _cancelled(cancel_event):
                 raise ComfyUINodePackageInstallError(
                     "COMFYUI_NODE_PACKAGE_INSTALL_CANCELLED"
@@ -522,7 +528,8 @@ class ComfyUINodePackageSetInstaller:
         except ComfyUIUMRPBindingError as exc:
             raise ComfyUINodePackageInstallError(exc.code) from exc
         finally:
-            self._cleanup_stage(stage)
+            if stage is not None:
+                self._cleanup_stage(stage)
             await asyncio.to_thread(self._release_store_lock, lock_fd)
 
     async def close(self) -> None:
