@@ -7026,3 +7026,13 @@ Developer-reported macOS validation against Batch A source:
 - Targeted `python -m compileall -q` over the same three files completed without diagnostics.
 - Repository-root `git diff --check 9c18e581720fc8c403d756d46b88756bac1881be..HEAD` completed without diagnostics.
 - Result: **PASS for the focused trusted-tool authorization regression and its local static checks**. This does not establish successful end-to-end Desktop Computer Use, OCR, or provider/model inference; those remain separate validation gates.
+
+
+## 2026-12-12 — ADR-146 ComfyUI integration architecture baseline (DOCUMENTATION-ONLY)
+
+- Re-inspected current `main` at `ed3024b6dab0a5139a2ffe7e470aafb3d10b3257`, the ComfyUI T2I adapter and focused tests, bundled adapter catalog, Runtime registry/probe runner, Runtime package installation contract, UMRMP/ADR-123 boundaries, ADR-144, UVG-01 and UVG-08.
+- Confirmed the existing ComfyUI adapter is a fixed core-node T2I implementation; it does not call the ComfyUI server/API or execute workflows/Custom Nodes.
+- Recorded ADR-146 and normative contract `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` for general image/video workflow integration and provenance-bound managed Custom Node packages.
+- Updated architecture/context/roadmap references. This is an architecture/documentation checkpoint only: no production code, tests or Runtime installation were changed.
+- No unittest, Ruff, compileall, diff-check, ComfyUI process, model inference, visual review or provenance acceptance was run. No PASS is claimed.
+- Existing T2I, Wan and CogVideoX execution paths are unchanged. Implementation and developer-local validation remain pending.
