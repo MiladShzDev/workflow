@@ -70,3 +70,7 @@ Committed c4731c80aff6f86e9de9246a29f60f1217df9bf7. The workflow result now enfo
 ## 2026-12-12 — Batch F ComfyUI video-inspection evidence validation accepted
 
 Developer-reported local validation on main commit 7d7bc2b5b5bd8797010919814c563ef8e398c181: 144 focused ComfyUI tests passed; targeted Ruff reported All checks passed; targeted compileall and root diff-check completed without diagnostics. This validates the evidence-consistency hardening commit c4731c80aff6f86e9de9246a29f60f1217df9bf7. Production Runtime/host qualification, model catalog/templates, decoder/visual-quality acceptance and Driver registration remain open.
+
+## 2026-12-12 — Batch F ComfyUI native-host network-isolation blocker
+
+Recorded the security boundary discovered during review of the dedicated XPC scaffold: App Sandbox network client/server entitlements do not establish loopback-only TCP access or hostile-node egress denial. The ComfyUI XPC service remains fail-closed; no launch, Custom Node execution or Driver capability is enabled. The next task is a supported macOS network-isolation architecture proof, with signed Release and adversarial validation. See protocol §11.11 and UVG-08 blocked decision.

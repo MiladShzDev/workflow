@@ -64,3 +64,7 @@ Commit c4731c80aff6f86e9de9246a29f60f1217df9bf7 hardens the typed workflow resul
 ### Batch F ComfyUI video-inspection evidence consistency — validation accepted (2026-12-12)
 
 Developer-reported local run on main 7d7bc2b5b5bd8797010919814c563ef8e398c181: 144 focused ComfyUI tests passed; Ruff passed; compileall and root diff-check completed without diagnostics. The strict MP4/AVI inspection evidence contract and three added regression tests are accepted. This does not enable video generation or Driver registration; UVG-08 remains blocked.
+
+## Batch F — ComfyUI native host status (2026-12-12)
+
+Backend workflow composition, package admission/acquisition, execution transport, process-supervisor boundary and common video-output inspection are source-implemented in increments. The native `ComfyUIHostService.xpc` remains a fail-closed IPC scaffold: it grants App Sandbox only, reports isolation capabilities false and rejects lifecycle requests. App Sandbox network client/server entitlements do not prove loopback-only TCP control or hostile Custom Node egress denial. The next gate is a supported macOS network-isolation architecture proof plus signed Release/adversarial tests. No ComfyUI process, Custom Node execution, or image/video Driver is enabled; video remains `VIDEO_DRIVER_NOT_REGISTERED`. Normative requirements: `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` §11.11.
