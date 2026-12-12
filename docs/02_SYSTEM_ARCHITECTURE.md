@@ -1,4 +1,8 @@
-## 2026-12-12 — ADR-144 Batch E CogVideoX API lifecycle regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)\n\nAdded a positive Backend API regression for the restricted CogVideoX Chat path. It verifies exact preflight fingerprint binding, dispatch through the application-owned Driver registry, request/conversation-owned transient MP4 asset creation, completed progress state, and bounded adapter invocation. The test uses a deterministic adapter fixture; it is not real model inference or CUDA evidence. Source test commit: `8986d1253a86b02e5aa7d9382be46367f805d009`. Developer-local Backend/Ruff/compileall validation is pending.\n\n## 2026-12-12 — ADR-144 Batch E CogVideoX Chat dispatch boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-12 — ADR-144 Batch E CogVideoX API lifecycle regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a positive Backend API regression for the restricted CogVideoX Chat path. It verifies exact preflight fingerprint binding, dispatch through the application-owned Driver registry, request/conversation-owned transient MP4 asset creation, completed progress state, and bounded adapter invocation. The test uses a deterministic adapter fixture; it is not real model inference or CUDA evidence. Source test commit: `8986d1253a86b02e5aa7d9382be46367f805d009`. Developer-local Backend/Ruff/compileall validation is pending.
+
+## 2026-12-12 — ADR-144 Batch E CogVideoX Chat dispatch boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The restricted CogVideoX Chat path now follows an explicit readiness/confirmation/dispatch sequence without changing Wan routing:
 
