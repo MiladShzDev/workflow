@@ -10,7 +10,7 @@ import ipaddress
 import json
 import re
 from dataclasses import dataclass
-from typing import Any
+from typing import Any, Self
 from urllib.parse import urlsplit
 
 import httpx
@@ -274,7 +274,7 @@ class ComfyUIReadOnlyApiClient:
         if self._owns_client:
             await self._client.aclose()
 
-    async def __aenter__(self) -> ComfyUIReadOnlyApiClient:
+    async def __aenter__(self) -> Self:
         if self._closed:
             raise ComfyUIApiError("COMFYUI_API_CLIENT_CLOSED")
         return self
