@@ -12,6 +12,7 @@ from agent.inference.comfyui_catalog import (
     ComfyUINodePackageAdmission,
     ComfyUINodePackageDependency,
     ComfyUINodePackageFile,
+    ComfyUIInstalledNodePackageIdentity,
     ComfyUITemplateParameterRef,
     ComfyUIWorkflowTemplate,
     ComfyUIWorkflowTemplateCatalog,
@@ -117,8 +118,10 @@ class ComfyUICatalogTests(unittest.TestCase):
         admissions = self.node_catalog.resolve_for_template(
             self.template,
             inventory=self.inventory,
-            installed_package_fingerprints={
-                "example-core": self.package.fingerprint
+            installed_packages={
+                "example-core": ComfyUIInstalledNodePackageIdentity(
+                    "example-core", "1.0.0", self.package.fingerprint
+                )
             },
         )
         self.assertEqual(tuple(admissions), ("PromptNode",))
@@ -150,7 +153,9 @@ class ComfyUICatalogTests(unittest.TestCase):
             self.node_catalog.resolve_for_template(
                 self.template,
                 inventory=self.inventory,
-                installed_package_fingerprints={"example-core": "b" * 64},
+                installed_package_fingerprints={"example-core": ComfyUIInstalledNodePackageIdentity(
+                        "example-core", "1.0.0", "b" * 64
+                    )},
             )
         self.assertEqual(
             raised.exception.code,
@@ -201,7 +206,9 @@ class ComfyUICatalogTests(unittest.TestCase):
                 self.template,
                 inventory=self.inventory,
                 installed_package_fingerprints={
-                    "example-core": package.fingerprint,
+                    "example-core": ComfyUIInstalledNodePackageIdentity(
+                        "example-core", "1.0.0", package.fingerprint
+                    ),
                 },
             )
         self.assertEqual(
@@ -212,7 +219,9 @@ class ComfyUICatalogTests(unittest.TestCase):
             inventory=self.inventory,
             installed_package_fingerprints={
                 "example-core": package.fingerprint,
-                "example-wheel": "e" * 64,
+                "example-wheel": ComfyUIInstalledNodePackageIdentity(
+                        "example-wheel", "2.1.0", "e" * 64
+                    ),
             },
         )
         self.assertIn("PromptNode", admissions)
