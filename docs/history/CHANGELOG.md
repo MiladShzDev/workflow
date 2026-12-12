@@ -5,7 +5,7 @@
 - Flutter Chat can select the CogVideoX Driver candidate, render the shared descriptor-driven preflight and dispatch through the dedicated CogVideoX endpoint.
 - Dispatch revalidates the exact model and signed Runtime fingerprints; drift blocks execution and requires renewed user confirmation.
 - Wan routing and its existing profile remain unchanged. No Runtime provisioning/activation or production CogVideoX qualification is introduced.
-- Source commit: `04fea89fb75a46a7edf106fe0fc81b2ed34ff08c`. Local Backend/Flutter validation is pending; see `docs/history/VALIDATION_LOG.md`.
+- Source commit: `04b6d5d695a4ce80175d519ba18ea18b75f4537c`. Local Backend/Flutter validation is pending; see `docs/history/VALIDATION_LOG.md`.
 
 
 ## 2026-12-12 — ADR-144 Batch E CogVideoX API integration validated
