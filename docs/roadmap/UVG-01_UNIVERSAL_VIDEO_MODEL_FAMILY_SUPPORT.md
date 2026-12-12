@@ -364,3 +364,18 @@ Implementation is split into independently reviewable gates:
 8. Complete developer-local focused validation, adversarial security tests and exact model-backed image/video visual/provenance acceptance.
 
 The existing ComfyUI T2I adapter, Wan and CogVideoX paths remain compatibility baselines until each migration gate is accepted. The integration supports every model whose exact workflow, node packages, model artifacts, Runtime and host capabilities are admitted; it does not execute arbitrary unreviewed nodes or promise every upstream model/host combination.
+
+
+### ADR-146 implementation increment 1 — local API discovery (SOURCE COMMITTED; VALIDATION PENDING)
+
+- [x] Add bounded read-only ComfyUI API client source for numeric loopback endpoints.
+- [x] Restrict reads to fixed metadata routes and enforce redirect, response-size, timeout and concurrency bounds.
+- [x] Parse a bounded immutable `/object_info` node inventory without treating discovery as execution authorization.
+- [x] Add focused regression source for endpoint, schema, path, response and lifecycle rejection cases.
+- [ ] Run developer-local focused unittest, Ruff, compileall and diff-check; record actual output.
+- [ ] Compose the client only with a MYAGENT-owned ComfyUI process and a separately enforced local security boundary.
+- [ ] Implement the typed workflow compiler and exact admitted-node mapping.
+- [ ] Implement managed extension provenance/consent/isolation and image/video workflow dispatch.
+- [ ] Complete image/video API, Chat, asset, cancellation, output-inspection and model-backed acceptance.
+
+This increment does not change the current ComfyUI capability declaration: the legacy adapter remains fixed T2I only and ComfyUI video remains unavailable.
