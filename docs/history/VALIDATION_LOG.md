@@ -7058,3 +7058,17 @@ Developer-reported macOS validation against Batch A source:
 - No developer-local unittest, Ruff, compileall or diff-check evidence has been provided. No PASS is claimed.
 - No ComfyUI process was started; no Runtime, model or Custom Node was installed; no prompt/workflow was submitted; no image/video inference or visual/provenance acceptance occurred.
 - Existing ComfyUI T2I, Wan and CogVideoX execution paths are unchanged. ComfyUI image/video general workflow support remains unavailable pending process ownership, security boundary, workflow compiler, extension admission and Driver/API integration.
+
+
+## 2026-12-12 — ADR-146 typed workflow compiler source increment (VALIDATION PENDING)
+
+- Extended the read-only `/object_info` projection to retain required/optional input socket types in addition to input names and output types.
+- Added `backend/agent/inference/comfyui_workflow_compiler.py`: typed workflow spec/node/output-link records; separate immutable node admission records; exact live/admitted schema comparison; explicit image/video task admission; required/unknown input checks; socket-type-compatible links; output-node checks; DAG cycle rejection; bounded node/input/edge/literal/graph size; deterministic canonical fingerprint bound to admitted package fingerprints.
+- Added opaque managed references for path-bearing inputs. The compiler resolves only references present in a trusted MYAGENT mapping and accepts only safe relative ComfyUI filenames. The artifact resolver supplying this mapping must still verify actual file identity, regular-file/non-symlink status and namespace containment.
+- Raw ComfyUI workflow JSON is not accepted. Discovery does not authorize execution. No prompt submission or model execution is implemented.
+- Added `backend/tests/test_comfyui_workflow_compiler.py` for admitted compilation, stable fingerprints, unknown node rejection, schema mismatch, input validation, link type/index rejection, cycles, output nodes, task admission, literal/path/URL rejection and managed-reference resolution.
+- Updated `backend/tests/test_comfyui_api_client.py` for input socket type projection and malformed socket schema rejection.
+- Source commits for this increment: `860a821f44aa350ab04b9d13789065e739b9536d`, `d816de9bbb90364a21de764cc809b6f33d8bb560`, `d0d788c9d872c589262ecc31648d5603547fcca8`, `bf540cdbe75ca411ecaea25448672df326bda553`, `99af2ca00e8fc3052bbb6b44ee0767ff04599a8a`, `dcabb42634e796c1221655c15ba72217ef338861`, `f5f7a6c229a79d5e6ac223f2af97dd80bb545548`, `c693dfebd39b64912be9c7e4c7507f428232e4ea`, `b0dfe25d445aeaf063ab6531f9d069e2f1203f27`, `77855e80aa52c4d0743b5ad94ae718d05ae27962`, `9c4c6c3de9534240b05ea2c8e8d8fc0e3ab8f3f1`, `0cf2d09274fd0438bf40de5959bb220147b80c60`, `7b7f3e92536cb24e83a3b6fc5965d66240d018d8`, `61bbdafe7c3cecb952e6495a61781e9bec6112de`.
+- No developer-local unittest, Ruff, compileall or diff-check evidence has been provided. No PASS is claimed.
+- No ComfyUI process, Runtime, Custom Node or model was installed or started; no workflow was submitted; no image/video inference, visual review or provenance acceptance occurred.
+- Existing ComfyUI T2I, Wan and CogVideoX execution paths are unchanged. ComfyUI general image/video execution remains unavailable pending trusted admission/reference services, workflow catalog, process/API lifecycle, output pipeline and Driver integration.
