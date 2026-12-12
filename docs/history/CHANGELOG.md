@@ -7180,3 +7180,11 @@ Additional fail-closed regression: 7dd679b4460efee13bf3700693177f5ea3468ce9 prev
 ## 2026-12-11 — CU-J trusted observation authorization regression validated locally
 
 Developer-reported macOS validation on pulled HEAD `b5150fa93dcaf25d8d8d4ab303130296419fb389`: all 12 focused Backend unittests passed; targeted Ruff passed; targeted compileall and repository diff-check completed without diagnostics. This validates the focused authorization regression only, not end-to-end Desktop Computer Use, OCR, or provider/model inference.
+
+
+## 2026-12-12 — ComfyUI ecosystem integration architecture (ADR-146)
+
+- Defined a general ComfyUI workflow integration target for compatible image and video models, including workflows requiring admitted Custom Nodes.
+- Added a normative contract for local API lifecycle, capability discovery, typed workflow compilation, immutable extension provenance, explicit-consent isolated installation, execution bounds and output provenance.
+- Superseded the UVG-08 blocked decision as the forward product direction without claiming new ComfyUI execution support.
+- No production code or tests changed; implementation and developer-local validation remain pending.
