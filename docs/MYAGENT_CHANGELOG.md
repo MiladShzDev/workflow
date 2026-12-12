@@ -23,3 +23,8 @@ Added the ComfyUI node-package review endpoint, server-held typed review context
 ### Follow-up correction — supervisor ownership recovery and lint
 
 The first developer-local validation exposed a fake-host regression: the fixture kept its ownership flag false after a replacement launch, causing the supervisor to correctly fail closed on the new process. The fixture now models a successful new launch by restoring ownership. The supervisor now treats expected native-host transport/runtime errors during ownership checks as loss of ownership, without broad bare exception catches. The filesystem-scope fingerprint also includes the exact executable path. Re-run of the focused tests/Ruff/compileall/diff-check is pending; no PASS is claimed.
+
+
+## 2026-12-12 — Batch F ComfyUI process-supervisor focused validation PASS
+
+Developer-reported macOS validation: 139/139 focused ComfyUI unittests passed; targeted Ruff passed; targeted compileall completed without diagnostics. This validates Backend supervisor orchestration with fake-host tests only. Native macOS Helper/XPC, real isolation, production catalogs and image/video Drivers remain open; no Custom Node execution is enabled.

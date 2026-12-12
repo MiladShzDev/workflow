@@ -26,3 +26,8 @@ Added the Backend supervisor state machine and fake-host regressions. It require
 ### Follow-up correction — supervisor ownership recovery and lint
 
 The first developer-local validation exposed a fake-host regression: the fixture kept its ownership flag false after a replacement launch, causing the supervisor to correctly fail closed on the new process. The fixture now models a successful new launch by restoring ownership. The supervisor now treats expected native-host transport/runtime errors during ownership checks as loss of ownership, without broad bare exception catches. The filesystem-scope fingerprint also includes the exact executable path. Re-run of the focused tests/Ruff/compileall/diff-check is pending; no PASS is claimed.
+
+
+## 2026-12-12 — Batch F ComfyUI process-supervisor focused validation PASS
+
+Developer-reported macOS validation on source HEAD `2d44c56279bb3eb05c58671dd3c9f235bc207f58`: `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **139 tests passed**; targeted Ruff for `agent/inference/comfyui_process_supervisor.py` and `tests/test_comfyui_process_supervisor.py` — **All checks passed**; targeted compileall — no diagnostics. This accepts the Backend supervisor and its fake-host orchestration regression slice only. The repository-root diff-check was not included in this latest report. Native macOS Helper/XPC isolation, real process ownership attestation, production Runtime qualification, trusted node/template catalogs and production image/video Drivers remain unimplemented; no Custom Node execution or production ComfyUI image/video capability is enabled.
