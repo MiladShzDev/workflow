@@ -3507,3 +3507,8 @@ The product requirement is a general ComfyUI workflow integration for compatible
 ## 2026-12-12 — ADR-146 implementation increment 1 (SOURCE COMMITTED; VALIDATION PENDING)
 
 Added a bounded read-only ComfyUI API client and focused test source. It is restricted to explicit numeric loopback HTTP endpoints, fixed metadata GET routes, bounded responses/concurrency and immutable node-inventory projection. Discovery does not authorize node execution. No app-owned ComfyUI process, workflow submission/compiler, Custom Node installation or image/video Driver registration is implemented yet. Existing ComfyUI execution remains fixed T2I only; ComfyUI video remains unavailable. Developer-local validation is pending.
+
+
+## 2026-12-12 — ADR-146 implementation increment 2 (SOURCE COMMITTED; VALIDATION PENDING)
+
+Added a typed ComfyUI workflow compiler and focused test source. It compares live discovered socket types with separate trusted node-admission records; validates task/input/link/output/cycle/resource constraints; fingerprints canonical graphs with package fingerprints; and requires opaque managed references for path-bearing inputs. It does not submit workflows or execute models and is not yet connected to trusted extension admission, artifact resolution, workflow catalog, ComfyUI process lifecycle or Driver/API/Chat. Existing ComfyUI remains T2I-only; ComfyUI video remains unavailable. Developer-local validation is pending.
