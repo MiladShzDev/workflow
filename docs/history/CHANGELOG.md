@@ -7309,3 +7309,8 @@ ComfyUI hard-link regression fixture follow-up: added the required `os` import f
 ### ComfyUI UMRP Runtime/node-set identity binding — local validation passed
 
 The deterministic Runtime-to-approved-node-set identity binding and its focused tests are locally validated on `e561e6ead7c8399bfa78b86da35a98c293edc857`: 92 ComfyUI tests pass, Ruff passes, compileall and repository-root diff-check complete without diagnostics. This does not enable consent/API integration, package acquisition or installation, Runtime activation, process isolation, Custom Node execution, ComfyUI video workflows or Driver registration; `VIDEO_DRIVER_NOT_REGISTERED` remains.
+
+
+### ComfyUI pre-install UMRP node-package plan binding (SOURCE COMMITTED; VALIDATION PENDING)
+
+Added `ComfyUINodePackageSetPlan` to resolve the exact recursively approved node-package closure before package files exist locally. The plan fingerprints catalog identity/revision, requested roots and every package identity; post-install verifier output can be checked against the exact plan. Added `ComfyUIRuntimeNodeSetPlanBinding` to bind the plan to a trust-verified signed ComfyUI Runtime candidate. This closes the distinction between pre-install consent identity and post-install measured inventory identity at the pure-domain level only. No acquisition, consent, operation, package publication, activation, process launch or Python execution was added. Focused local validation is pending.
