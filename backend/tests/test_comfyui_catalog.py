@@ -153,9 +153,11 @@ class ComfyUICatalogTests(unittest.TestCase):
             self.node_catalog.resolve_for_template(
                 self.template,
                 inventory=self.inventory,
-                installed_packages={"example-core": ComfyUIInstalledNodePackageIdentity(
+                installed_packages={
+                    "example-core": ComfyUIInstalledNodePackageIdentity(
                         "example-core", "1.0.0", "b" * 64
-                    )},
+                    )
+                },
             )
         self.assertEqual(
             raised.exception.code,
@@ -171,7 +173,9 @@ class ComfyUICatalogTests(unittest.TestCase):
                     "example-core": ComfyUIInstalledNodePackageIdentity(
                         "example-core", "1.0.0", self.package.fingerprint
                     ),
-                    "unrelated": "c" * 64,
+                    "unrelated": ComfyUIInstalledNodePackageIdentity(
+                        "unrelated", "1.0.0", "c" * 64
+                    ),
                 },
             )
         self.assertEqual(
@@ -209,8 +213,8 @@ class ComfyUICatalogTests(unittest.TestCase):
                 inventory=self.inventory,
                 installed_packages={
                     "example-core": ComfyUIInstalledNodePackageIdentity(
-                        "example-core", "1.0.0", package.fingerprint
-                    ),
+                    "example-core", "1.0.0", package.fingerprint
+                ),
                 },
             )
         self.assertEqual(
@@ -224,8 +228,8 @@ class ComfyUICatalogTests(unittest.TestCase):
                         "example-core", "1.0.0", package.fingerprint
                     ),
                 "example-wheel": ComfyUIInstalledNodePackageIdentity(
-                        "example-wheel", "2.1.0", "e" * 64
-                    ),
+                    "example-wheel", "2.1.0", "e" * 64
+                ),
             },
         )
         self.assertIn("PromptNode", admissions)
@@ -269,8 +273,8 @@ class ComfyUICatalogTests(unittest.TestCase):
                 inventory=altered,
                 installed_packages={
                     "example-core": ComfyUIInstalledNodePackageIdentity(
-                        "example-core", "1.0.0", self.package.fingerprint
-                    )
+                    "example-core", "1.0.0", self.package.fingerprint
+                )
                 },
             )
         self.assertEqual(raised.exception.code, "COMFYUI_NODE_SCHEMA_DRIFT")
