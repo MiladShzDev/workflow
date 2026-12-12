@@ -1,3 +1,9 @@
+## 2026-12-12 — ADR-146 ComfyUI resolver Ruff correction (LOCAL RERUN PENDING)
+
+Developer rerun on `5ea7b9d04ffcc52a8f30491e95faceb4844058d8` reported 46/46 focused ComfyUI tests passing, targeted compileall clean and repository-root diff-check clean. Ruff identified TRY203 in the resolver's redundant catch-and-reraise block; removed it in `10dbb67039a2e51fd005042efd9e75f718fd53b0`. Corrected-HEAD local validation remains pending; no PASS is claimed.
+
+---
+
 ## 2026-12-12 — ADR-146 ComfyUI Batch F resolver correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The managed artifact resolver now distinguishes a missing/mismatched requested inventory record (`COMFYUI_MANAGED_REFERENCE_UNRESOLVED`) from an invalid reference set containing unrelated extra records (`COMFYUI_MANAGED_REFERENCE_SET_INVALID`). Symlink classification now performs no-follow metadata checks before descriptor-relative `O_NOFOLLOW` opens, preserving the stable symlink error code across platform errno differences without weakening descriptor-based file verification. Added a regression for extra inventory records and synchronized the ComfyUI contract. Source commits: `3100ab878b5fd07bc692b8b8f4183dd76afcbc5a`, `82e95efc0ecfbeca513e6056ad257164ca3f583f`, `2061454fcf8587e931dfdaa5f692522c7c7b5fb1`, `8c1c4b38cecc14fe8199261e9e3f567101773906`. The reported 46-test local run on the prior HEAD had three resolver failures; corrected-source local validation remains pending. No PASS is claimed.
