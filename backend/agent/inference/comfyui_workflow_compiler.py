@@ -11,8 +11,8 @@ import math
 import re
 from collections import deque
 from collections.abc import Mapping
-from pathlib import PurePosixPath
 from dataclasses import dataclass
+from pathlib import PurePosixPath
 from types import MappingProxyType
 from typing import Any
 
