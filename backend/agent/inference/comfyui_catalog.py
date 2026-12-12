@@ -561,7 +561,12 @@ class ComfyUIWorkflowTemplate:
             "output_node_ids": sorted(self.output_node_ids),
         })
 
-    def instantiate(self, parameters: Mapping[str, Any]) -> ComfyUIWorkflowSpec:
+    def instantiate(
+        self,
+        parameters: Mapping[str, Any],
+        *,
+        catalog_fingerprint: str | None = None,
+    ) -> ComfyUIWorkflowSpec:
         if not isinstance(parameters, Mapping):
             raise ComfyUICatalogError("COMFYUI_WORKFLOW_TEMPLATE_PARAMETERS_INVALID")
         if set(parameters) != set(self.parameters):
@@ -588,6 +593,7 @@ class ComfyUIWorkflowTemplate:
             nodes=tuple(nodes),
             output_node_ids=self.output_node_ids,
             template_fingerprint=self.fingerprint,
+            catalog_fingerprint=catalog_fingerprint,
         )
 
 
@@ -771,5 +777,83 @@ class ComfyUIWorkflowTemplateCatalog:
         template_id: str,
         version: str,
         parameters: Mapping[str, Any],
+        *,
+        catalog_fingerprint: str | None = None,
     ) -> ComfyUIWorkflowSpec:
-        return self.get(template_id, version).instantiate(parameters)
+        return self.get(template_id, version).instantiate(
+            parameters, catalog_fingerprint=catalog_fingerprint
+        )
+
+
+
+@dataclass(frozen=True, slots=True)
+class ComfyUIWorkflowCatalogResolution:
+    """One exact template, node-admission set and compiler-ready specification."""
+
+    spec: ComfyUIWorkflowSpec
+    admissions: Mapping[str, ComfyUIAdmittedNode]
+    catalog_fingerprint: str
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.spec, ComfyUIWorkflowSpec)
+            or not isinstance(self.admissions, Mapping)
+            or not _digest(self.catalog_fingerprint)
+            or self.spec.catalog_fingerprint != self.catalog_fingerprint
+            or any(
+                not _token(class_type)
+                or not isinstance(admission, ComfyUIAdmittedNode)
+                or admission.class_type != class_type
+                for class_type, admission in self.admissions.items()
+            )
+        ):
+            raise ComfyUICatalogError("COMFYUI_WORKFLOW_CATALOG_RESOLUTION_INVALID")
+        object.__setattr__(
+            self, "admissions", MappingProxyType(dict(self.admissions))
+        )
+
+
+@dataclass(frozen=True, slots=True)
+class ComfyUIWorkflowCatalog:
+    """Application-owned composition of exact node admissions and templates."""
+
+    node_admission_catalog: ComfyUINodeAdmissionCatalog
+    template_catalog: ComfyUIWorkflowTemplateCatalog
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.node_admission_catalog, ComfyUINodeAdmissionCatalog)
+            or not isinstance(self.template_catalog, ComfyUIWorkflowTemplateCatalog)
+        ):
+            raise ComfyUICatalogError("COMFYUI_WORKFLOW_CATALOG_INVALID")
+
+    @property
+    def fingerprint(self) -> str:
+        return _canonical_sha256({
+            "node_admission_catalog": self.node_admission_catalog.fingerprint,
+            "workflow_template_catalog": self.template_catalog.fingerprint,
+        })
+
+    def resolve(
+        self,
+        template_id: str,
+        version: str,
+        parameters: Mapping[str, Any],
+        *,
+        inventory: ComfyUINodeInventory,
+        installed_packages: Mapping[str, ComfyUIInstalledNodePackageIdentity],
+    ) -> ComfyUIWorkflowCatalogResolution:
+        template = self.template_catalog.get(template_id, version)
+        admissions = self.node_admission_catalog.resolve_for_template(
+            template,
+            inventory=inventory,
+            installed_packages=installed_packages,
+        )
+        spec = template.instantiate(
+            parameters, catalog_fingerprint=self.fingerprint
+        )
+        return ComfyUIWorkflowCatalogResolution(
+            spec=spec,
+            admissions=admissions,
+            catalog_fingerprint=self.fingerprint,
+        )
