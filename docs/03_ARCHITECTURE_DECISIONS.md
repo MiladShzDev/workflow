@@ -30,6 +30,28 @@ The macOS arm64 FFmpeg binary is pinned to imageio-ffmpeg 0.8.1 / FFmpeg 9.0 and
 
 ---
 
+## ADR-146 — General ComfyUI Image/Video and Managed Node Integration (2026-12-12)
+
+**Decision:** MYAGENT MUST integrate ComfyUI as an application-owned local workflow execution engine for compatible image and video models. The integration MUST use one exact managed ComfyUI Runtime and existing UMRMP lifecycle authorities; a bounded loopback-only API boundary; read-only capability inventory; typed MYAGENT workflow specifications and canonical compilation; a reviewed versioned workflow catalog; exact node-package admission; and the existing inference/Driver composition and image/video output pipelines. Raw ComfyUI prompt JSON MUST NOT be accepted as executable input.
+
+Custom Nodes are third-party executable code. Admission MUST bind immutable source identity, package file inventory, license/provenance, pinned offline dependency closure, node schemas, declared capabilities and review status. Installation requires explicit consent for the exact candidate fingerprint, isolated package execution and bounded probes. Unknown, mutable, incomplete, revoked or unreviewed packages remain unavailable. No parallel Runtime registry, installer, trust root or consent store is introduced.
+
+**Context:** The existing `ComfyUIManagedInferenceAdapter` is a fixed core-node T2I path and does not provide a local server/API workflow lifecycle. ADR-144 Batch F / UVG-08 correctly left ComfyUI video unavailable with `VIDEO_DRIVER_NOT_REGISTERED` because the exact workflow, node allowlist, model manifest, signed Runtime, execution boundary, output contract and adversarial evidence were absent. The broader product requirement is to support compatible ComfyUI workflows without weakening that fail-closed boundary.
+
+**Rationale:** ComfyUI workflows and Custom Nodes can execute arbitrary third-party code and access model files, network and host resources. A typed compiler, exact package admission, explicit consent, process isolation and immutable provenance provide a controlled path while preserving model-family neutrality and the existing Driver architecture.
+
+**Consequences:**
+- ComfyUI image and video tasks are separately qualified; T2V does not imply I2V/V2V or image support.
+- Discovery metadata is evidence only and never authorizes execution.
+- MYAGENT accepts typed workflow specs or admitted template references, not arbitrary prompt graphs, paths, URLs, scripts or shell commands.
+- Node schema, package, model/artifact, Runtime, host, workflow and output fingerprints are bound at preflight and revalidated at dispatch.
+- The existing fixed T2I adapter, Wan route and CogVideoX route remain compatibility baselines until their migration gates pass.
+- ComfyUI video remains unavailable and no ComfyUI Driver may be registered until exact descriptor, Runtime, host, artifact, workflow and output contracts plus adversarial tests pass.
+
+**Status:** Architecture baseline approved; bounded read-only API discovery, typed compiler, managed artifact resolver and socket-schema pinning are source-implemented. Developer-local validation of the latest socket-schema increment, trusted extension admission, process/API lifecycle, workflow catalog, Driver integration and model-backed acceptance remain open. Normative contract: `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md`.
+
+---
+
 ## ADR-143 — Wan TI2V module placement and diagnostic evidence (2026-12-08; VG-02.5 AMENDED)
 
 **Decision:** The adapter MUST use the scheduler's qualified stage plan to assign the stable-diffusion.cpp `te`, `diffusion` and `vae` modules through `--backend`, and MUST express model-parameter residency separately through `--params-backend`. The currently admitted Runtime is CPU-targeted, so every module is explicitly assigned to CPU. The adapter MUST NOT infer an accelerated route from `--list-devices` or host capability alone. It continues bounded device enumeration and verbose runtime diagnostics, drains both output streams, records elapsed time and relevant backend/device/VAE/diffusion/memory diagnostics, and supplies the task-appropriate negative prompt.
