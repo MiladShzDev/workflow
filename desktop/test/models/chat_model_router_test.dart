@@ -438,7 +438,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(
-      find.textContaining('exact signed Linux CUDA Runtime checked before generation'),
+      find.textContaining('Registered Driver candidate · exact package and signed Runtime are checked before generation.'),
       findsOneWidget,
     );
     final option = find.byKey(
