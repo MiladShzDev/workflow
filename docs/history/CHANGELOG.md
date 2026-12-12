@@ -1,3 +1,10 @@
+## 2026-12-12 — ADR-144 Batch E CogVideoX canonical identity correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Corrected the CogVideoX resolver to use the repository ID as canonical `VideoModelIdentity.model_id`; the immutable revision remains independently bound in `VideoModelIdentity.revision`.
+- Retained strict inventory equality against the composite `repo_id@revision` string, so source pinning is unchanged.
+- Updated the positive resolution regression to assert the canonical repository ID.
+- Local rerun pending; no validation PASS claimed. API dispatch and production Runtime/model qualification remain open.
+
 ## 2026-12-11 — ADR-144 Batch E CogVideoX package resolver source slice
 
 - Added a strict resolver for completed generic model packages that independently verifies pinned source metadata, CogVideoX T2V architecture/pipeline identity, exact package file set, SHA-256 records and a single Safetensors primary artifact.
