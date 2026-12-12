@@ -565,8 +565,10 @@ class ComfyUIWorkflowTemplate:
         self,
         parameters: Mapping[str, Any],
         *,
-        catalog_fingerprint: str | None = None,
+        catalog_fingerprint: str,
     ) -> ComfyUIWorkflowSpec:
+        if not _digest(catalog_fingerprint):
+            raise ComfyUICatalogError("COMFYUI_WORKFLOW_CATALOG_FINGERPRINT_INVALID")
         if not isinstance(parameters, Mapping):
             raise ComfyUICatalogError("COMFYUI_WORKFLOW_TEMPLATE_PARAMETERS_INVALID")
         if set(parameters) != set(self.parameters):
@@ -778,7 +780,7 @@ class ComfyUIWorkflowTemplateCatalog:
         version: str,
         parameters: Mapping[str, Any],
         *,
-        catalog_fingerprint: str | None = None,
+        catalog_fingerprint: str,
     ) -> ComfyUIWorkflowSpec:
         return self.get(template_id, version).instantiate(
             parameters, catalog_fingerprint=catalog_fingerprint
@@ -799,6 +801,10 @@ class ComfyUIWorkflowCatalogResolution:
             or not isinstance(self.admissions, Mapping)
             or not _digest(self.catalog_fingerprint)
             or self.spec.catalog_fingerprint != self.catalog_fingerprint
+            or self.spec.template_fingerprint is None
+            or {
+                node.class_type for node in self.spec.nodes
+            } != set(self.admissions)
             or any(
                 not _token(class_type)
                 or not isinstance(admission, ComfyUIAdmittedNode)
