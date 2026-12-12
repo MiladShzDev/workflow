@@ -1,3 +1,9 @@
+## 2026-12-12 — ADR-144 Batch F / UVG-08 ComfyUI video blocked decision
+
+Batch F delivered the explicit UVG-08 blocked-decision artifact: ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`. The existing ComfyUI adapter is strictly T2I: only `safetensors + text_to_image` is executable, generic `generate()` fails closed, and it neither calls the ComfyUI server/API nor accepts workflow JSON/custom nodes. No video Driver was registered and no production code was changed. The existing ComfyUI upstream source pin `v0.46.4` / `4fcb66254e833ef1f22a81f8bcdd033b57579618` is not a video API/workflow qualification or an admitted Runtime. Exact video workflow/node allowlist, model manifest, signed Runtime closure/probes, local API boundary, output/provenance contract and adversarial acceptance are documented as re-entry prerequisites in `docs/roadmap/UVG-08_COMFYUI_VIDEO_DRIVER_BLOCKED_DECISION.md`. This is a deliberate fail-closed outcome, not ComfyUI video support. No local tests or Runtime/model-backed validation were run for this documentation-only batch.
+
+---
+
 ## 2026-12-12 — ADR-144 Batch E CogVideoX API lifecycle regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added a positive Backend API regression for the restricted CogVideoX Chat route: exact model/Runtime preflight fingerprint binding, application-owned Driver registry dispatch, transient MP4 asset ownership/retrieval, completed progress and bounded adapter invocation. The deterministic fixture does not constitute real inference or CUDA qualification. Local Backend/Ruff/compileall/diff validation is pending. Source test commit: `8986d1253a86b02e5aa7d9382be46367f805d009`. See `docs/history/VALIDATION_LOG.md`.
