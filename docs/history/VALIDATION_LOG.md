@@ -1,3 +1,13 @@
+## 2026-12-12 — ADR-144 Batch E CogVideoX API integration focused validation PASS
+
+Developer-reported local validation after pulling API integration commit `c74547b5d345263af34e29c576f25bca64983a33`:
+
+- Focused seven-module Backend unittest selection (API, CogVideoX model resolver/Driver, Diffusers adapter, execution composition/contract and runtime resolution): **86/86 passed** (`Ran 86 tests in 2.606s; OK`).
+- Scoped Ruff initially identified one import-order issue in `backend/api/video_generation.py`; it was corrected in commit `67ece9542098eef5ca0e138dc4bfe0804356646d`. Developer reran the same scoped Ruff selection on that commit: **All checks passed!**
+- Targeted `python -m compileall -q` completed without diagnostics on the API integration source revision.
+- `git diff --check 29cd99615dd1958ebca52c7a0dfc7a2365244829..HEAD` completed without diagnostics for the API integration revision.
+
+This accepts the focused API/Provider CogVideoX source integration and its regression selection, together with the import-order correction. The new `POST /api/v1/video-generation/generate/cogvideox` route is a distinct Backend API path; the Chat frontend/UI is not yet wired to invoke it. Registration and endpoint preflight do not qualify a production model or Runtime. Exact trusted production model/package evidence, active signed Diffusers CUDA Runtime closure/probe, real CUDA inference, decoded-frame visual review and provenance acceptance remain open. Batch E remains PARTIAL; no production CogVideoX support is advertised.
 ## 2026-12-12 — ADR-144 Batch E CogVideoX canonical model identity correction local validation PASS
 
 Developer-reported local Backend validation after pulling the identity correction, on the updated `main` revision `29cd99615dd1958ebca52c7a0dfc7a2365244829`:
