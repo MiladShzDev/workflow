@@ -241,6 +241,7 @@ class ComfyUIWorkflowSpec:
     task: str
     nodes: tuple[ComfyUIWorkflowNode, ...]
     output_node_ids: tuple[str, ...]
+    template_fingerprint: str | None = None
 
     def __post_init__(self) -> None:
         if (
@@ -259,6 +260,13 @@ class ComfyUIWorkflowSpec:
                 for node_id in self.output_node_ids
             )
             or len(set(self.output_node_ids)) != len(self.output_node_ids)
+            or (
+                self.template_fingerprint is not None
+                and (
+                    not isinstance(self.template_fingerprint, str)
+                    or not _SHA256.fullmatch(self.template_fingerprint)
+                )
+            )
         ):
             raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_SPEC_INVALID")
 
@@ -482,6 +490,7 @@ class ComfyUIWorkflowCompiler:
         }))
         canonical = {
             "workflow_id": spec.workflow_id,
+            "template_fingerprint": spec.template_fingerprint,
             "task": spec.task,
             "nodes": canonical_nodes,
             "output_node_ids": sorted(declared_outputs),
