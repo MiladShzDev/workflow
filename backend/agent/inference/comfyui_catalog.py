@@ -189,6 +189,15 @@ class ComfyUINodePackageSetPlan:
     plan_fingerprint: str
 
     def __post_init__(self) -> None:
+        if (
+            not isinstance(self.packages, tuple)
+            or not 1 <= len(self.packages) <= 256
+            or any(
+                not isinstance(item, ComfyUINodePackagePlanIdentity)
+                for item in self.packages
+            )
+        ):
+            raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_SET_PLAN_INVALID")
         package_ids = tuple(item.package_id for item in self.packages)
         if (
             not _token(self.catalog_id)
@@ -199,12 +208,6 @@ class ComfyUINodePackageSetPlan:
             or not 1 <= len(self.root_package_ids) <= 256
             or any(not _token(item) for item in self.root_package_ids)
             or tuple(sorted(set(self.root_package_ids))) != self.root_package_ids
-            or not isinstance(self.packages, tuple)
-            or not 1 <= len(self.packages) <= 256
-            or any(
-                not isinstance(item, ComfyUINodePackagePlanIdentity)
-                for item in self.packages
-            )
             or tuple(sorted(package_ids)) != package_ids
             or len(set(package_ids)) != len(package_ids)
             or not set(self.root_package_ids).issubset(package_ids)
@@ -223,7 +226,9 @@ class ComfyUINodePackageSetPlan:
             ],
         })
         if expected != self.plan_fingerprint:
-            raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_SET_PLAN_FINGERPRINT_MISMATCH")
+            raise ComfyUICatalogError(
+                "COMFYUI_NODE_PACKAGE_SET_PLAN_FINGERPRINT_MISMATCH"
+            )
 
     def verify_installed(
         self,
@@ -241,7 +246,9 @@ class ComfyUINodePackageSetPlan:
         if set(installed_packages) != set(expected):
             raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_SET_MISMATCH")
         if any(
-            not isinstance(installed_packages.get(package_id), ComfyUIInstalledNodePackageIdentity)
+            not isinstance(
+                installed_packages.get(package_id), ComfyUIInstalledNodePackageIdentity
+            )
             or installed_packages[package_id] != identity
             for package_id, identity in expected.items()
         ):
