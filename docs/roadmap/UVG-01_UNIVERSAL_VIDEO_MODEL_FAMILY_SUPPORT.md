@@ -411,7 +411,7 @@ The current compiler pins required/optional socket names and types, output types
 - [x] Verify path components with no-follow directory/file descriptors; reject symlink, traversal, special-file, missing-file, size and SHA-256 failures.
 - [x] Restrict output prefixes to one safe component and require an empty request-owned output namespace.
 - [x] Replace the compiler's arbitrary managed-path mapping with the typed resolver result.
-- [x] Bind the exact managed-artifact fingerprint into the compiled workflow fingerprint.
+- [x] Bind the exact managed-artifact fingerprint into the compiled workflow fingerprint and reject unused/missing resolved references.
 - [x] Add focused resolver and compiler regression source.
 - [ ] Run developer-local focused ComfyUI unittests, Ruff, compileall and root diff-check; record exact HEAD and outputs.
 - [ ] Connect records to the canonical MYAGENT model/input asset inventory and durable request/operation ownership.
@@ -419,3 +419,5 @@ The current compiler pins required/optional socket names and types, output types
 
 This is a filesystem boundary source increment only. The resolver does not authenticate inventory provenance, create/copy artifacts, install models, start ComfyUI or enable image/video execution.
 
+
+Source commits: `b1feb6462b065416fb38c2e1a138194cea786396`, `01f617e0d689697452f93fcd121b76818a063a29`.

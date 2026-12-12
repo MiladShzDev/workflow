@@ -7230,3 +7230,5 @@ Developer-reported macOS validation on pulled HEAD `b5150fa93dcaf25d8d8d4ab30313
 ## 2026-12-12 — ADR-146 ComfyUI managed artifact resolver source increment
 
 Added the filesystem-backed ComfyUI managed artifact resolver, fixed model/input/output namespace checks, no-follow descriptor traversal, regular-file/size/SHA-256 verification, bounded typed reference maps and artifact fingerprint binding in the workflow compiler. Added focused adversarial filesystem tests and updated compiler tests to require the typed resolver result. The trusted artifact inventory source and production process/Driver composition remain future work; no new ComfyUI execution capability is enabled. Developer-local validation is pending.
+
+Compiler follow-up: exact workflow-used and resolver-supplied reference-key sets must match; unused and unresolved references fail closed. Commits: `b1feb6462b065416fb38c2e1a138194cea786396`, `01f617e0d689697452f93fcd121b76818a063a29`.

@@ -196,16 +196,16 @@ The current discovery/compiler increment pins the socket signature (required/opt
 
 ## 14. Implementation increment 3 — managed artifact filesystem boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-Added \`backend/agent/inference/comfyui_artifact_resolver.py\` and focused security regressions in \`backend/tests/test_comfyui_artifact_resolver.py\`. The resolver consumes an exact reference tuple plus matching trusted inventory records; it is not an inventory, provenance authority, installer or filesystem mutation service.
+Added `backend/agent/inference/comfyui_artifact_resolver.py` and focused security regressions in `backend/tests/test_comfyui_artifact_resolver.py`. The resolver consumes an exact reference tuple plus matching trusted inventory records; it is not an inventory, provenance authority, installer or filesystem mutation service.
 
 The initial managed namespaces are deliberately bounded:
-- \`model\`: regular files below \`models/<allowlisted-category>/\`; initial categories are checkpoints, diffusion_models, unet, text_encoders, clip, vae, loras, controlnet, upscale_models and embeddings.
-- \`input_asset\`, \`mask_asset\`, \`video_asset\`: regular files below the MYAGENT-owned \`input/\` namespace.
-- \`output_prefix\`: one safe filename component in an existing empty request-owned \`output/\` namespace. Nested prefixes and pre-populated output directories are rejected to avoid path substitution and stale-output ambiguity.
+- `model`: regular files below `models/<allowlisted-category>/`; initial categories are checkpoints, diffusion_models, unet, text_encoders, clip, vae, loras, controlnet, upscale_models and embeddings.
+- `input_asset`, `mask_asset`, `video_asset`: regular files below the MYAGENT-owned `input/` namespace.
+- `output_prefix`: one safe filename component in an existing empty request-owned `output/` namespace. Nested prefixes and pre-populated output directories are rejected to avoid path substitution and stale-output ambiguity.
 
-All file-backed records require exact positive size and SHA-256 metadata. The resolver opens the base/namespace/relative directory chain with \`O_NOFOLLOW\` and directory file descriptors, opens the final file with \`O_NOFOLLOW | O_NONBLOCK\`, rejects non-regular files, checks size before hashing, hashes through the opened descriptor, and compares device/inode/size/mtime before and after reading. Reference count, per-file bytes and aggregate bytes are bounded. Missing/mismatched references, traversal, symlinks, special files, digest/size drift and output namespace contamination fail closed.
+All file-backed records require exact positive size and SHA-256 metadata. The resolver opens the base/namespace/relative directory chain with `O_NOFOLLOW` and directory file descriptors, opens the final file with `O_NOFOLLOW | O_NONBLOCK`, rejects non-regular files, checks size before hashing, hashes through the opened descriptor, and compares device/inode/size/mtime before and after reading. Reference count, per-file bytes and aggregate bytes are bounded. Missing/mismatched references, traversal, symlinks, special files, digest/size drift and output namespace contamination fail closed.
 
-The compiler now accepts only the immutable typed resolver result rather than an arbitrary mapping. Its canonical fingerprint includes the resolver's artifact fingerprint, which binds the namespace root, reference identity, category, relative path, size and digest. The graph materializer still emits only relative ComfyUI names.
+The compiler now accepts only the immutable typed resolver result rather than an arbitrary mapping, and requires the resolved reference-key set to match the exact references used by the workflow (unused or missing references are rejected). Its canonical fingerprint includes the resolver's artifact fingerprint, which binds the namespace root, reference identity, category, relative path, size and digest. The graph materializer still emits only relative ComfyUI names.
 
 **Important trust boundary:** record provenance remains the responsibility of a future MYAGENT-owned request/model artifact inventory. This implementation does not make caller-authored records trusted, create directories, copy files, install model weights, start ComfyUI, submit prompts, or register a Driver. The output namespace must be unique and empty for the request before preflight; process isolation and exclusive ownership remain requirements of the future lifecycle.
 

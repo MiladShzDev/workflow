@@ -967,3 +967,5 @@ The compiler is not yet composed with a trusted extension admission catalog, art
 Added a filesystem-backed resolver between opaque workflow references and ComfyUI's fixed model/input/output namespaces. It consumes exact trusted records, rejects untrusted path maps, uses no-follow directory/file-descriptor traversal, checks regular-file status, size and SHA-256, and emits an immutable path map plus artifact fingerprint. The workflow compiler now requires that typed result and binds its fingerprint into the canonical workflow fingerprint. Model categories are initially allowlisted; input/mask/video assets share the managed input namespace; output prefixes require a safe single component and an empty request-owned output directory.
 
 The resolver does not establish inventory provenance, create/copy artifacts, own the ComfyUI process, or execute workflows. Trusted inventory composition, process isolation and exclusive output ownership remain open. No new image/video capability is enabled; local validation is pending. See ADR-146 and COMFYUI-01.
+
+Source commits: `b1feb6462b065416fb38c2e1a138194cea786396`, `01f617e0d689697452f93fcd121b76818a063a29`.
