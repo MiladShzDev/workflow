@@ -168,3 +168,19 @@ The test-only evaluator requires a direct syscall failure with Darwin `EPERM`/`E
 Developer-reported local Xcode test run on source HEAD `ee930f4733ec435a57ef491ae7b62d166ae1c230` completed with **TEST SUCCEEDED**. The existing `RunnerTests` suite passed, and all seven `ComfyUIIsolationEvidenceTests` passed. This includes checks for complete probe coverage, direct sandbox-violation attribution in addition to EPERM/EACCES, positive-control and descriptor-audit outcomes, identity/entitlement drift, and ambiguous timeout/refusal/unsupported outcomes.
 
 This result validates the pure evidence-shape evaluator and existing fail-closed XPC contract tests only. It does not execute the probe matrix in §11.12, launch a child under the actual signed Release XPC sandbox, inspect effective child entitlements, collect kernel sandbox-denial evidence, or qualify AF_UNIX/network/filesystem isolation. The XPC service still rejects launch/cancel/stop and all capabilities remain false. The next engineering gate remains the real test-only proof fixture under the production signed Release sandbox profile; if Xcode cannot exercise that exact profile without weakening or duplicating it, preserve the fail-closed boundary.
+
+## 11.12.2 — Xcode execution-path blocker (2026-12-12; NO PROBE IMPLEMENTED)
+
+A source inspection of the current Xcode project establishes that the specified proof harness cannot be honestly implemented by adding more assertions to the existing `RunnerTests` target:
+
+- The shared `Runner` scheme's `TestAction` selects `Debug`.
+- `RunnerTests` is a hosted unit-test bundle whose `TEST_HOST` is the Runner application. Its XCTest process is therefore not the ComfyUI XPC service process.
+- `ComfyUIHostService` has only Debug and Release target configurations, uses the single production `ComfyUIHostService.entitlements` file, and has no test-only probe executable or test-specific XPC entry point.
+- The service exports only capability inspection and the production launch/cancel/stop operations; launch/cancel/stop deliberately return `COMFYUI_HOST_ISOLATION_NOT_QUALIFIED`.
+- The existing evidence evaluator is compiled into `RunnerTests`; its synthetic report fixture does not spawn a child, inspect the signed service/child entitlements, or collect kernel sandbox-denial evidence.
+
+Consequently, changing the RunnerTests assertions, setting an XCTest environment variable, or running the current test suite in Release would not by itself cause a syscall to execute inside the actual ComfyUI XPC service sandbox. Adding a generally callable diagnostic XPC method to the production service would enlarge its shipped interface and is not accepted as a test-only boundary. Creating a second helper/service with copied entitlements would also fail the current requirement unless exact effective entitlement and signing-profile equivalence to the production service were independently demonstrated.
+
+**Decision:** do not add a synthetic probe, test-only production API, duplicate sandbox profile, or capability flag. Keep the service's launch/cancel/stop responses and all capability fields fail-closed. Before writing the syscall harness, resolve and record an auditable mechanism that executes fixed, bounded probes under the exact production signed Release service sandbox without adding a generally callable production diagnostic surface. If that cannot be done, retain the blocker rather than treating a Runner-hosted test as isolation evidence.
+
+This is a source/Xcode-project review only. No Xcode build, signed Release service launch, sandbox syscall, network listener, filesystem/bookmark attack, child-process test, or cleanup test was run in this increment. `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.

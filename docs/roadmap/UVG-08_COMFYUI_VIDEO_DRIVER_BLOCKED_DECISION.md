@@ -143,3 +143,9 @@ Added test-target-only evidence validation for exact service/child signing ident
 ## 2026-12-12 — Evidence evaluator local XCTest result (NO READINESS CHANGE)
 
 Developer-reported local Xcode test run on source HEAD `ee930f4733ec435a57ef491ae7b62d166ae1c230` completed with **TEST SUCCEEDED**. The RunnerTests suite and all seven ComfyUI isolation evidence evaluator tests passed. This validates the test-only evidence acceptance model and existing fail-closed host contract regressions only; it is not an OS sandbox probe or signed Release host qualification. No production launch API or capability was enabled. `VIDEO_DRIVER_NOT_REGISTERED` remains the video readiness state.
+
+## 2026-12-12 — Isolation proof harness execution-path blocker (NO READINESS CHANGE)
+
+Inspection of `Runner.xcscheme` and `Runner.xcodeproj/project.pbxproj` shows the shared test action uses Debug and hosts `RunnerTests` inside the Runner app. The ComfyUI XPC target has no test-only probe entry point; its current service interface still rejects all lifecycle operations. Thus existing RunnerTests cannot execute network/filesystem probes inside the actual signed Release ComfyUI XPC sandbox.
+
+Do not mistake Release compilation of a hosted Runner test for XPC sandbox execution. Do not add a generally callable production diagnostic XPC API or create a copied, unverified entitlement profile. First establish an auditable mechanism for fixed probes to run under the exact production signed Release service sandbox. No probe harness or isolation capability is claimed by this review. `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged. Normative detail: protocol §11.12.2.

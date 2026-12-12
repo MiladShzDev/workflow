@@ -160,3 +160,9 @@ A pure Swift evidence-shape evaluator and focused XCTest cases now define fail-c
 ## 2026-12-12 — Batch F isolation evidence evaluator validation
 
 Developer-reported local Xcode test run on `ee930f4733ec435a57ef491ae7b62d166ae1c230` completed with **TEST SUCCEEDED**. The RunnerTests suite and all seven ComfyUI isolation evidence evaluator tests passed. This accepts the test-only evidence-shape classifier and existing fail-closed XPC protocol tests; it does not qualify a signed Release process host, network-egress denial, AF_UNIX control path, filesystem confinement, Custom Node execution or any ComfyUI Driver. The next gate remains the real test-only proof harness specified in protocol §11.12. `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
+
+## 2026-12-12 — Batch F isolation harness execution-path blocker
+
+Source inspection found that the current shared Runner scheme runs hosted RunnerTests in Debug, with the Runner application as TEST_HOST. The ComfyUI XPC service target has only Debug/Release configurations, a single production entitlement file and no test-only probe entry point. Its exported XPC methods remain limited to capabilities and fail-closed launch/cancel/stop. The existing isolation evaluator is a synthetic evidence-shape model inside RunnerTests, not a process or syscall harness.
+
+A Runner-hosted test cannot establish behavior inside the XPC service sandbox. Do not add a generally callable production diagnostic method or a copied helper entitlement profile to make the tests appear to pass. The next step is an auditable test-execution design that can run fixed probes under the exact signed Release service sandbox without expanding the production API or weakening/duplicating its security boundary. Until then, host capabilities remain false, Custom Node execution remains disabled, and `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged. See protocol §11.12.2.
