@@ -20,7 +20,7 @@ from agent.inference.comfyui_catalog import (
 from agent.inference.runtime_catalog import RuntimeCatalogCandidate
 
 _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
-_RUNTIME_ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,127}\\Z")
+_RUNTIME_ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,127}\Z")
 _MAX_NODE_PACKAGES = 256
 
 
