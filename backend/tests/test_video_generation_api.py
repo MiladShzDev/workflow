@@ -111,6 +111,128 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.client = TestClient(app)
         self.url = "/api/v1/video-generation/providers"
 
+    def _install_cogvideox_package(self):
+        package = self.models / "org--cogvideox"
+        package.mkdir()
+        revision = "a" * 40
+        repo_id = "org/cogvideox"
+        metadata = {
+            "pipeline_tag": "text-to-video",
+            "architectures": ["CogVideoXTransformer3DModel"],
+            "model_type": "cogvideox",
+            "library_name": "diffusers",
+            "tags": [],
+            "metadata_source": "hugging_face_pinned_revision",
+        }
+        files = {
+            "model_index.json": json.dumps({
+                "_class_name": "CogVideoXPipeline",
+                "_diffusers_version": "0.0.0",
+            }).encode(),
+            "transformer/diffusion_pytorch_model.safetensors": b"verified-cogvideox-weights",
+        }
+        for name, data in files.items():
+            path = package / name
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        source_files = []
+        completed_files = []
+        for name, data in files.items():
+            digest = hashlib.sha256(data).hexdigest()
+            source_files.append({
+                "filename": name, "sha256": digest,
+                "git_sha1": None, "size_bytes": len(data),
+            })
+            completed_files.append({
+                "filename": name, "path": str(package / name),
+                "sha256": digest, "git_sha1": None,
+                "size_bytes": len(data),
+            })
+        marker = {
+            "repo_id": repo_id,
+            "revision": revision,
+            "package_type": "model_package",
+            "model_metadata": metadata,
+        }
+        (package / ".myagent-package.json").write_text(json.dumps({
+            **marker, "files": source_files,
+        }), encoding="utf-8")
+        (package / ".myagent-package-complete.json").write_text(json.dumps({
+            **marker,
+            "files": completed_files,
+            "status": "downloaded_and_digest_verified",
+            "package_complete": True,
+        }), encoding="utf-8")
+        model_id = f"{repo_id}@{revision}"
+        return {
+            "model_id": model_id,
+            "source": {
+                "kind": "hugging_face",
+                "model_id": repo_id,
+                "revision": revision,
+                "trust_tier": "user_supplied",
+                "artifact_id": "transformer/diffusion_pytorch_model.safetensors",
+            },
+            "package_id": package.name,
+            "primary_artifact": "transformer/diffusion_pytorch_model.safetensors",
+            "path": str(package / "transformer/diffusion_pytorch_model.safetensors"),
+            "format": "safetensors",
+            "display_name": "CogVideoX",
+        }
+
+    def test_cogvideox_provider_registration_requires_verified_package(self):
+        model = self._install_cogvideox_package()
+        with patch.object(
+            video_generation, "_inventory_models",
+            AsyncMock(return_value=[model]),
+        ):
+            response = self.client.post(
+                "/api/v1/video-generation/providers",
+                json={"model_id": model["model_id"]},
+            )
+        self.assertEqual(response.status_code, 201, response.text)
+        self.assertEqual(response.json()["model_id"], model["model_id"])
+        self.assertEqual(response.json()["display_name"], "CogVideoX")
+
+    def test_cogvideox_generation_fails_closed_when_signed_runtime_is_not_ready(self):
+        from agent.inference.cogvideox_video_driver import (
+            CogVideoXDiffusersVideoDriver,
+        )
+
+        model = self._install_cogvideox_package()
+        provider = video_generation._store(self.storage).add(
+            model["model_id"], "CogVideoX"
+        )
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(CogVideoXDiffusersVideoDriver(
+            runtime_executable_resolver=lambda _identity: self.models / "unused-python",
+        ))
+        self.app.state.video_generation_execution_registry = registry
+        self.app.state.video_runtime_compatibility_resolver = SimpleNamespace(
+            resolve=lambda **_kwargs: SimpleNamespace(
+                ready=False, reason_code="COGVIDEOX_RUNTIME_NOT_ACTIVE",
+            ),
+        )
+        with patch.object(
+            video_generation, "_inventory_models",
+            AsyncMock(return_value=[model]),
+        ):
+            response = self.client.post(
+                "/api/v1/video-generation/generate/cogvideox",
+                json={
+                    "provider_id": provider["provider_id"],
+                    "model_id": model["model_id"],
+                    "prompt": "A quiet mountain lake",
+                    "request_id": "cog-request",
+                    "conversation_id": "cog-conversation",
+                },
+            )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "COGVIDEOX_RUNTIME_NOT_ACTIVE",
+        )
+
     def test_cogvideox_payload_has_strict_driver_owned_defaults_and_bounds(self):
         payload = video_generation.GenerateCogVideoXPayload.model_validate({
             "provider_id": "provider",
