@@ -140,6 +140,13 @@ class ComfyUINodePackageSetInstaller:
                 raise ComfyUINodePackageInstallError(
                     "COMFYUI_NODE_PACKAGE_STORE_INVALID"
                 )
+            if not all(
+                hasattr(os, flag)
+                for flag in ("O_NOFOLLOW", "O_DIRECTORY", "O_CLOEXEC")
+            ):
+                raise ComfyUINodePackageInstallError(
+                    "COMFYUI_NODE_PACKAGE_NOFOLLOW_UNAVAILABLE"
+                )
             self._root = package_store_root.resolve(strict=True)
             resolved_stat = self._root.stat()
             self._root_identity = (resolved_stat.st_dev, resolved_stat.st_ino)
@@ -186,8 +193,13 @@ class ComfyUINodePackageSetInstaller:
         records = {item.package_id: item for item in catalog.packages}
         ordered: list[ComfyUINodePackageAdmission] = []
         visited: set[str] = set()
+        visiting: set[str] = set()
 
         def visit(package_id: str) -> None:
+            if package_id in visiting:
+                raise ComfyUINodePackageInstallError(
+                    "COMFYUI_NODE_PACKAGE_DEPENDENCY_CYCLE"
+                )
             if package_id in visited:
                 return
             package = records.get(package_id)
@@ -195,8 +207,10 @@ class ComfyUINodePackageSetInstaller:
                 raise ComfyUINodePackageInstallError(
                     "COMFYUI_NODE_PACKAGE_NOT_ADMITTED"
                 )
+            visiting.add(package_id)
             for dependency in package.dependencies:
                 visit(dependency.package_id)
+            visiting.remove(package_id)
             visited.add(package_id)
             ordered.append(package)
 
@@ -328,7 +342,7 @@ class ComfyUINodePackageSetInstaller:
                 raise ComfyUINodePackageInstallError(
                     "COMFYUI_NODE_PACKAGE_INSTALL_CANCELLED"
                 )
-            fd = await asyncio.to_thread(self._try_acquire_store_lock, self._root)
+            fd = self._try_acquire_store_lock(self._root)
             if fd is not None:
                 return fd
             if loop.time() >= deadline:
@@ -372,6 +386,22 @@ class ComfyUINodePackageSetInstaller:
                 raise ComfyUINodePackageInstallError(
                     "COMFYUI_NODE_PACKAGE_STAGE_RECOVERY_FAILED"
                 ) from exc
+
+    @staticmethod
+    def _fsync_directory_tree(root: Path) -> None:
+        directories = [root]
+        for current, child_dirs, _files in os.walk(root, topdown=True):
+            for name in child_dirs:
+                directories.append(Path(current) / name)
+        for directory in reversed(directories):
+            fd = os.open(
+                directory,
+                os.O_RDONLY | os.O_DIRECTORY | os.O_NOFOLLOW | os.O_CLOEXEC,
+            )
+            try:
+                os.fsync(fd)
+            finally:
+                os.close(fd)
 
     @staticmethod
     def _cleanup_stage(stage: Path) -> None:
@@ -551,6 +581,9 @@ class ComfyUINodePackageSetInstaller:
                         raise ComfyUINodePackageInstallError(
                             "COMFYUI_NODE_PACKAGE_PUBLICATION_CONFLICT"
                         )
+                    self._fsync_directory_tree(
+                        stage / package.package_id
+                    )
                     os.rename(
                         package.package_id,
                         package.package_id,
@@ -601,9 +634,11 @@ class ComfyUINodePackageSetInstaller:
         except ComfyUIUMRPBindingError as exc:
             raise ComfyUINodePackageInstallError(exc.code) from exc
         finally:
-            if stage is not None:
-                self._cleanup_stage(stage)
-            await asyncio.to_thread(self._release_store_lock, lock_fd)
+            try:
+                if stage is not None:
+                    self._cleanup_stage(stage)
+            finally:
+                self._release_store_lock(lock_fd)
 
     async def close(self) -> None:
         if self._closed:
