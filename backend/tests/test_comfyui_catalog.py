@@ -410,7 +410,7 @@ class ComfyUICatalogTests(unittest.TestCase):
         re_reviewed_node_catalog = ComfyUINodeAdmissionCatalog(
             catalog_id="comfyui-nodes",
             version="1.0.1",
-            packages=(re-reviewed_package,),
+            packages=(re_reviewed_package,),
         )
         revised_catalog = ComfyUIWorkflowCatalog(
             node_admission_catalog=re_reviewed_node_catalog,
