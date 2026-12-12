@@ -1,0 +1,366 @@
+"""Typed, fail-closed compiler for admitted ComfyUI workflow graphs.
+
+Discovered ComfyUI schemas are compared with separately admitted immutable node
+records. Discovery alone never authorizes a node or workflow.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import re
+from collections import deque
+from collections.abc import Mapping
+from dataclasses import dataclass
+from types import MappingProxyType
+from typing import Any
+
+from agent.inference.comfyui_api_client import (
+    ComfyUINodeDescriptor,
+    ComfyUINodeInventory,
+)
+
+_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}\Z")
+_NODE_ID = re.compile(r"[A-Za-z0-9_-]{1,64}\Z")
+_SHA256 = re.compile(r"[0-9a-f]{64}\Z")
+_TASKS = frozenset({"image", "video"})
+_MAX_NODES = 256
+_MAX_EDGES = 1024
+_MAX_GRAPH_BYTES = 1024 * 1024
+_MAX_LITERAL_STRING = 16 * 1024
+
+
+class ComfyUIWorkflowError(ValueError):
+    """Stable fail-closed error for invalid or unadmitted workflow graphs."""
+
+    def __init__(self, code: str) -> None:
+        self.code = code
+        super().__init__(code)
+
+
+@dataclass(frozen=True, slots=True)
+class ComfyUIAdmittedNode:
+    """Trusted application-owned admission record for one exact node class."""
+
+    class_type: str
+    package_id: str
+    package_version: str
+    package_fingerprint: str
+    tasks: tuple[str, ...]
+    required_input_types: tuple[tuple[str, str], ...]
+    optional_input_types: tuple[tuple[str, str], ...]
+    output_types: tuple[str, ...]
+    output_node: bool
+
+    def __post_init__(self) -> None:
+        for field_name in ("class_type", "package_id", "package_version"):
+            value = getattr(self, field_name)
+            if not isinstance(value, str) or not _TOKEN.fullmatch(value):
+                raise ComfyUIWorkflowError("COMFYUI_NODE_ADMISSION_INVALID")
+        if (
+            not isinstance(self.package_fingerprint, str)
+            or not _SHA256.fullmatch(self.package_fingerprint)
+            or not isinstance(self.tasks, tuple)
+            or not self.tasks
+            or len(set(self.tasks)) != len(self.tasks)
+            or any(task not in _TASKS for task in self.tasks)
+            or type(self.output_node) is not bool
+        ):
+            raise ComfyUIWorkflowError("COMFYUI_NODE_ADMISSION_INVALID")
+        for entries in (self.required_input_types, self.optional_input_types):
+            if (
+                not isinstance(entries, tuple)
+                or len({name for name, _ in entries}) != len(entries)
+                or any(
+                    not isinstance(name, str)
+                    or not _TOKEN.fullmatch(name)
+                    or not isinstance(value_type, str)
+                    or not _TOKEN.fullmatch(value_type)
+                    for name, value_type in entries
+                )
+            ):
+                raise ComfyUIWorkflowError("COMFYUI_NODE_ADMISSION_INVALID")
+        required_names = {name for name, _ in self.required_input_types}
+        optional_names = {name for name, _ in self.optional_input_types}
+        if required_names & optional_names or not isinstance(self.output_types, tuple):
+            raise ComfyUIWorkflowError("COMFYUI_NODE_ADMISSION_INVALID")
+        if any(
+            not isinstance(value_type, str)
+            or not _TOKEN.fullmatch(value_type)
+            for value_type in self.output_types
+        ):
+            raise ComfyUIWorkflowError("COMFYUI_NODE_ADMISSION_INVALID")
+
+
+@dataclass(frozen=True, slots=True)
+class ComfyUIOutputLink:
+    """Reference to one output socket of another node in the same graph."""
+
+    node_id: str
+    output_index: int
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.node_id, str)
+            or not _NODE_ID.fullmatch(self.node_id)
+            or type(self.output_index) is not int
+            or self.output_index < 0
+        ):
+            raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_LINK_INVALID")
+
+
+@dataclass(frozen=True, slots=True)
+class ComfyUIWorkflowNode:
+    """One typed node instance; inputs contain literals or explicit output links."""
+
+    node_id: str
+    class_type: str
+    inputs: Mapping[str, Any]
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.node_id, str)
+            or not _NODE_ID.fullmatch(self.node_id)
+            or not isinstance(self.class_type, str)
+            or not _TOKEN.fullmatch(self.class_type)
+            or not isinstance(self.inputs, Mapping)
+            or len(self.inputs) > 256
+            or any(
+                not isinstance(name, str) or not _TOKEN.fullmatch(name)
+                for name in self.inputs
+            )
+        ):
+            raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_NODE_INVALID")
+        object.__setattr__(self, "inputs", MappingProxyType(dict(self.inputs)))
+
+
+@dataclass(frozen=True, slots=True)
+class ComfyUIWorkflowSpec:
+    """Engine-neutral workflow graph after application-owned template selection."""
+
+    workflow_id: str
+    task: str
+    nodes: tuple[ComfyUIWorkflowNode, ...]
+    output_node_ids: tuple[str, ...]
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.workflow_id, str)
+            or not _TOKEN.fullmatch(self.workflow_id)
+            or self.task not in _TASKS
+            or not isinstance(self.nodes, tuple)
+            or not 1 <= len(self.nodes) <= _MAX_NODES
+            or any(not isinstance(node, ComfyUIWorkflowNode) for node in self.nodes)
+            or len({node.node_id for node in self.nodes}) != len(self.nodes)
+            or not isinstance(self.output_node_ids, tuple)
+            or not self.output_node_ids
+            or len(set(self.output_node_ids)) != len(self.output_node_ids)
+            or any(
+                not isinstance(node_id, str) or not _NODE_ID.fullmatch(node_id)
+                for node_id in self.output_node_ids
+            )
+        ):
+            raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_SPEC_INVALID")
+
+
+@dataclass(frozen=True, slots=True)
+class CompiledComfyUIWorkflow:
+    """Canonical prompt graph plus the exact admission-bound fingerprint."""
+
+    workflow_id: str
+    task: str
+    fingerprint: str
+    package_fingerprints: tuple[str, ...]
+    output_node_ids: tuple[str, ...]
+    _nodes: tuple[tuple[str, str, tuple[tuple[str, Any], ...]], ...]
+
+    def to_prompt_graph(self) -> dict[str, dict[str, Any]]:
+        """Return a fresh ComfyUI API graph; callers cannot mutate compiler state."""
+        graph: dict[str, dict[str, Any]] = {}
+        for node_id, class_type, inputs in self._nodes:
+            graph[node_id] = {
+                "class_type": class_type,
+                "inputs": {
+                    name: (
+                        [value.node_id, value.output_index]
+                        if isinstance(value, ComfyUIOutputLink)
+                        else value
+                    )
+                    for name, value in inputs
+                },
+            }
+        return graph
+
+
+class ComfyUIWorkflowCompiler:
+    """Compile only graphs whose exact node schemas have trusted admission records."""
+
+    def compile(
+        self,
+        spec: ComfyUIWorkflowSpec,
+        *,
+        inventory: ComfyUINodeInventory,
+        admissions: Mapping[str, ComfyUIAdmittedNode],
+    ) -> CompiledComfyUIWorkflow:
+        if not isinstance(spec, ComfyUIWorkflowSpec) or not isinstance(
+            inventory, ComfyUINodeInventory
+        ) or not isinstance(admissions, Mapping):
+            raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_INPUT_INVALID")
+
+        discovered = {node.class_type: node for node in inventory.nodes}
+        graph_nodes = {node.node_id: node for node in spec.nodes}
+        resolved: dict[str, ComfyUIAdmittedNode] = {}
+        edge_count = 0
+
+        for node in spec.nodes:
+            admission = admissions.get(node.class_type)
+            descriptor = discovered.get(node.class_type)
+            if (
+                not isinstance(admission, ComfyUIAdmittedNode)
+                or descriptor is None
+                or admission.class_type != node.class_type
+            ):
+                raise ComfyUIWorkflowError("COMFYUI_NODE_NOT_ADMITTED")
+            self._verify_schema(descriptor, admission)
+            if spec.task not in admission.tasks:
+                raise ComfyUIWorkflowError("COMFYUI_NODE_TASK_UNSUPPORTED")
+            resolved[node.node_id] = admission
+
+            required = dict(admission.required_input_types)
+            optional = dict(admission.optional_input_types)
+            supplied = set(node.inputs)
+            if not set(required).issubset(supplied) or supplied - (set(required) | set(optional)):
+                raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_INPUT_SCHEMA_MISMATCH")
+            for input_name, value in node.inputs.items():
+                expected_type = required.get(input_name, optional.get(input_name))
+                if isinstance(value, ComfyUIOutputLink):
+                    edge_count += 1
+                    source = graph_nodes.get(value.node_id)
+                    source_admission = resolved.get(value.node_id)
+                    if source is None:
+                        source_admission = None
+                    if source_admission is None:
+                        source_admission = admissions.get(source.class_type) if source else None
+                    if not isinstance(source_admission, ComfyUIAdmittedNode):
+                        raise ComfyUIWorkflowError("COMFYUI_NODE_NOT_ADMITTED")
+                    if (
+                        value.output_index >= len(source_admission.output_types)
+                        or not self._types_compatible(
+                            source_admission.output_types[value.output_index],
+                            expected_type,
+                        )
+                    ):
+                        raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_LINK_TYPE_MISMATCH")
+                else:
+                    self._validate_literal(value)
+
+        if edge_count > _MAX_EDGES:
+            raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_EDGE_LIMIT_EXCEEDED")
+        self._validate_acyclic(spec.nodes)
+        declared_outputs = set(spec.output_node_ids)
+        if (
+            declared_outputs - set(graph_nodes)
+            or any(not resolved[node_id].output_node for node_id in declared_outputs)
+        ):
+            raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_OUTPUT_INVALID")
+
+        canonical_nodes = []
+        for node in sorted(spec.nodes, key=lambda item: item.node_id):
+            inputs = []
+            for name, value in sorted(node.inputs.items()):
+                if isinstance(value, ComfyUIOutputLink):
+                    normalized: Any = {"link": [value.node_id, value.output_index]}
+                else:
+                    normalized = value
+                inputs.append((name, normalized))
+            canonical_nodes.append({
+                "id": node.node_id,
+                "class_type": node.class_type,
+                "inputs": inputs,
+            })
+        package_fingerprints = tuple(sorted({
+            admission.package_fingerprint for admission in resolved.values()
+        }))
+        canonical = {
+            "workflow_id": spec.workflow_id,
+            "task": spec.task,
+            "nodes": canonical_nodes,
+            "output_node_ids": sorted(declared_outputs),
+            "package_fingerprints": package_fingerprints,
+        }
+        try:
+            encoded = json.dumps(
+                canonical, ensure_ascii=False, allow_nan=False,
+                separators=(",", ":"), sort_keys=True,
+            ).encode("utf-8")
+        except (TypeError, ValueError) as exc:
+            raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_VALUE_INVALID") from exc
+        if len(encoded) > _MAX_GRAPH_BYTES:
+            raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_SIZE_LIMIT_EXCEEDED")
+        fingerprint = hashlib.sha256(encoded).hexdigest()
+        compiled_nodes = tuple(
+            (
+                node.node_id,
+                node.class_type,
+                tuple(sorted(node.inputs.items())),
+            )
+            for node in sorted(spec.nodes, key=lambda item: item.node_id)
+        )
+        return CompiledComfyUIWorkflow(
+            workflow_id=spec.workflow_id,
+            task=spec.task,
+            fingerprint=fingerprint,
+            package_fingerprints=package_fingerprints,
+            output_node_ids=tuple(sorted(declared_outputs)),
+            _nodes=compiled_nodes,
+        )
+
+    @staticmethod
+    def _verify_schema(
+        descriptor: ComfyUINodeDescriptor,
+        admission: ComfyUIAdmittedNode,
+    ) -> None:
+        if (
+            descriptor.required_input_types != admission.required_input_types
+            or descriptor.optional_input_types != admission.optional_input_types
+            or descriptor.output_types != admission.output_types
+            or descriptor.output_node is not admission.output_node
+        ):
+            raise ComfyUIWorkflowError("COMFYUI_NODE_SCHEMA_DRIFT")
+
+    @staticmethod
+    def _types_compatible(source_type: str, target_type: str) -> bool:
+        return source_type == target_type or source_type == "*" or target_type == "*"
+
+    @staticmethod
+    def _validate_literal(value: Any) -> None:
+        if value is None or type(value) in (bool, int):
+            return
+        if type(value) is float and math.isfinite(value):
+            return
+        if isinstance(value, str) and len(value) <= _MAX_LITERAL_STRING and "\x00" not in value:
+            return
+        raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_LITERAL_INVALID")
+
+    @staticmethod
+    def _validate_acyclic(nodes: tuple[ComfyUIWorkflowNode, ...]) -> None:
+        indegree = {node.node_id: 0 for node in nodes}
+        outgoing = {node.node_id: [] for node in nodes}
+        for node in nodes:
+            for value in node.inputs.values():
+                if isinstance(value, ComfyUIOutputLink):
+                    if value.node_id not in indegree:
+                        raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_LINK_INVALID")
+                    outgoing[value.node_id].append(node.node_id)
+                    indegree[node.node_id] += 1
+        ready = deque(node_id for node_id, degree in indegree.items() if degree == 0)
+        visited = 0
+        while ready:
+            node_id = ready.popleft()
+            visited += 1
+            for target in outgoing[node_id]:
+                indegree[target] -= 1
+                if indegree[target] == 0:
+                    ready.append(target)
+        if visited != len(nodes):
+            raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_CYCLE_REJECTED")
