@@ -35,6 +35,8 @@ class ComfyUINodeDescriptor:
     optional_inputs: tuple[str, ...]
     required_input_types: tuple[tuple[str, str], ...]
     optional_input_types: tuple[tuple[str, str], ...]
+    required_input_schema_json: tuple[tuple[str, str], ...]
+    optional_input_schema_json: tuple[tuple[str, str], ...]
     output_types: tuple[str, ...]
     output_node: bool
 
@@ -156,6 +158,131 @@ class ComfyUIReadOnlyApiClient:
         return value
 
     @classmethod
+    def _validate_metadata_value(cls, value: Any, *, depth: int = 0) -> None:
+        if depth > 4:
+            raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
+        if value is None or type(value) is bool:
+            return
+        if type(value) is int:
+            if abs(value) > 2**53:
+                raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
+            return
+        if type(value) is float:
+            import math
+            if not math.isfinite(value):
+                raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
+            return
+        if isinstance(value, str):
+            if len(value) > 1024 or "\\x00" in value:
+                raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
+            return
+        if isinstance(value, list):
+            if len(value) > 256:
+                raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
+            for item in value:
+                cls._validate_metadata_value(item, depth=depth + 1)
+            return
+        if isinstance(value, dict):
+            if len(value) > 64 or any(
+                not isinstance(key, str) or not cls._TOKEN.fullmatch(key)
+                for key in value
+            ):
+                raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
+            for item in value.values():
+                cls._validate_metadata_value(item, depth=depth + 1)
+            return
+        raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
+
+    @classmethod
+    def _parse_input_definition(cls, definition: Any) -> tuple[str, str]:
+        if (
+            not isinstance(definition, (list, tuple))
+            or not 1 <= len(definition) <= 2
+        ):
+            raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
+        declared_type = definition[0]
+        if isinstance(declared_type, str) and cls._TOKEN.fullmatch(declared_type):
+            socket_type = declared_type
+            combo_options: tuple[str, ...] = ()
+        elif (
+            isinstance(declared_type, list)
+            and 1 <= len(declared_type) <= 512
+            and all(
+                isinstance(option, str)
+                and 1 <= len(option) <= 256
+                and "\\x00" not in option
+                for option in declared_type
+            )
+            and len(set(declared_type)) == len(declared_type)
+        ):
+            socket_type = "COMBO"
+            combo_options = tuple(declared_type)
+        else:
+            raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
+
+        config = definition[1] if len(definition) == 2 else {}
+        if not isinstance(config, dict) or len(config) > 32:
+            raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
+        cls._validate_metadata_value(config)
+
+        numeric_fields = ("min", "max", "step")
+        for field in numeric_fields:
+            if field not in config:
+                continue
+            value = config[field]
+            if (
+                socket_type not in {"INT", "FLOAT"}
+                or isinstance(value, bool)
+                or not isinstance(value, (int, float))
+                or (isinstance(value, float) and not __import__("math").isfinite(value))
+                or (socket_type == "INT" and type(value) is not int)
+            ):
+                raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
+        if (
+            "min" in config and "max" in config
+            and config["min"] > config["max"]
+        ) or ("step" in config and config["step"] <= 0):
+            raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
+
+        default = config.get("default")
+        if default is not None:
+            valid_default = (
+                (socket_type == "COMBO" and default in combo_options)
+                or (socket_type == "STRING" and isinstance(default, str))
+                or (socket_type == "INT" and type(default) is int)
+                or (
+                    socket_type == "FLOAT"
+                    and type(default) in (int, float)
+                    and __import__("math").isfinite(float(default))
+                )
+                or (socket_type == "BOOLEAN" and type(default) is bool)
+                or socket_type not in {"COMBO", "STRING", "INT", "FLOAT", "BOOLEAN"}
+            )
+            if not valid_default:
+                raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
+            if socket_type in {"INT", "FLOAT"} and (
+                ("min" in config and default < config["min"])
+                or ("max" in config and default > config["max"])
+            ):
+                raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
+
+        schema = {
+            "socket_type": socket_type,
+            "combo_options": list(combo_options),
+            "config": config,
+        }
+        try:
+            encoded = json.dumps(
+                schema, ensure_ascii=False, allow_nan=False,
+                separators=(",", ":"), sort_keys=True,
+            )
+        except (TypeError, ValueError):
+            raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID") from None
+        if len(encoded.encode("utf-8")) > 8192:
+            raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
+        return socket_type, encoded
+
+    @classmethod
     def parse_node_inventory(cls, payload: Any) -> ComfyUINodeInventory:
         if not isinstance(payload, dict) or not 1 <= len(payload) <= cls.MAX_NODE_CLASSES:
             raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
@@ -180,20 +307,18 @@ class ComfyUIReadOnlyApiClient:
             ):
                 raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
             input_types: list[tuple[tuple[str, str], ...]] = []
+            input_schemas: list[tuple[tuple[str, str], ...]] = []
             for group in (required, optional):
                 parsed_group: list[tuple[str, str]] = []
+                parsed_schemas: list[tuple[str, str]] = []
                 for name, definition in group.items():
                     if not isinstance(name, str) or not cls._TOKEN.fullmatch(name):
                         raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
-                    if (
-                        not isinstance(definition, (list, tuple))
-                        or not definition
-                        or not isinstance(definition[0], str)
-                        or not cls._TOKEN.fullmatch(definition[0])
-                    ):
-                        raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
-                    parsed_group.append((name, definition[0]))
+                    socket_type, schema_json = cls._parse_input_definition(definition)
+                    parsed_group.append((name, socket_type))
+                    parsed_schemas.append((name, schema_json))
                 input_types.append(tuple(sorted(parsed_group)))
+                input_schemas.append(tuple(sorted(parsed_schemas)))
             outputs = spec.get("output", [])
             if (
                 not isinstance(outputs, list)
@@ -227,6 +352,8 @@ class ComfyUIReadOnlyApiClient:
                 optional_inputs=tuple(sorted(optional)),
                 required_input_types=input_types[0],
                 optional_input_types=input_types[1],
+                required_input_schema_json=input_schemas[0],
+                optional_input_schema_json=input_schemas[1],
                 output_types=tuple(outputs),
                 output_node=output_node,
             ))
