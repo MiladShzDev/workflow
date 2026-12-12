@@ -1,3 +1,11 @@
+## 2026-12-12 — ADR-146 ComfyUI Batch F managed artifact resolver correction
+
+- Corrected missing-reference classification and rejected unrelated extra inventory records separately from malformed/duplicate reference sets.
+- Added portable symlink classification before descriptor-relative no-follow opens; retained `O_NOFOLLOW`, file-descriptor hashing and identity checks.
+- Added regression coverage for extraneous inventory records.
+- Corrected the ComfyUI contract wording and removed reported trailing whitespace from the Batch F validation record.
+- Developer-local rerun is pending; no corrected-source validation PASS is claimed.
+
 ## 2026-12-12 — ADR-144 Batch F / UVG-08 ComfyUI video blocked decision
 
 - Added `docs/roadmap/UVG-08_COMFYUI_VIDEO_DRIVER_BLOCKED_DECISION.md` as the explicit UVG-08 alternative deliverable.
