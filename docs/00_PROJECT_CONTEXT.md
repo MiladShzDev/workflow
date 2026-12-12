@@ -3512,3 +3512,6 @@ Added a bounded read-only ComfyUI API client and focused test source. It is rest
 ## 2026-12-12 — ADR-146 implementation increment 2 (SOURCE COMMITTED; VALIDATION PENDING)
 
 Added a typed ComfyUI workflow compiler and focused test source. It compares live discovered socket types with separate trusted node-admission records; validates task/input/link/output/cycle/resource constraints; fingerprints canonical graphs with package fingerprints; and requires opaque managed references for path-bearing inputs. It does not submit workflows or execute models and is not yet connected to trusted extension admission, artifact resolution, workflow catalog, ComfyUI process lifecycle or Driver/API/Chat. Existing ComfyUI remains T2I-only; ComfyUI video remains unavailable. Developer-local validation is pending.
+
+
+Compiler scope: current admission pins required/optional socket names/types, outputs and output-node status, with scalar type checks and managed path references. Full per-socket constraints (numeric ranges/defaults/COMBO options) are not yet pinned; future dispatch must require final ComfyUI prompt validation and block nodes whose configuration constraints are not admitted. No ComfyUI execution path is enabled.
