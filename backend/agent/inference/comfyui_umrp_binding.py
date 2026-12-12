@@ -14,6 +14,7 @@ from dataclasses import dataclass
 
 from agent.inference.comfyui_catalog import (
     ComfyUICatalogError,
+    ComfyUINodePackageSetPlan,
     ComfyUIInstalledNodePackageIdentity,
     ComfyUINodeAdmissionCatalog,
 )
@@ -46,6 +47,154 @@ def _fingerprint(value: object) -> str:
             "COMFYUI_UMRP_BINDING_VALUE_INVALID"
         ) from exc
     return hashlib.sha256(payload).hexdigest()
+
+
+@dataclass(frozen=True, slots=True)
+class ComfyUIRuntimeNodeSetPlanBinding:
+    """Pre-install binding of a trusted Runtime candidate to an approved node-set plan.
+
+    Unlike ComfyUIRuntimeNodeSetBinding, this identity is suitable for consent review:
+    it binds reviewed package source manifests before package files exist locally.
+    """
+
+    runtime_id: str
+    runtime_version: str
+    runtime_target: tuple[str, str, str, str]
+    runtime_candidate_fingerprint: str
+    runtime_manifest_sequence: int
+    runtime_manifest_sha256: str
+    node_package_set_plan: ComfyUINodePackageSetPlan
+    binding_fingerprint: str
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.runtime_id, str)
+            or _RUNTIME_ID.fullmatch(self.runtime_id) is None
+            or not isinstance(self.runtime_version, str)
+            or not self.runtime_version
+            or len(self.runtime_version) > 128
+            or not isinstance(self.runtime_target, tuple)
+            or len(self.runtime_target) != 4
+            or any(not isinstance(item, str) or not item for item in self.runtime_target)
+            or not isinstance(self.runtime_candidate_fingerprint, str)
+            or _SHA256.fullmatch(self.runtime_candidate_fingerprint) is None
+            or type(self.runtime_manifest_sequence) is not int
+            or self.runtime_manifest_sequence < 1
+            or not isinstance(self.runtime_manifest_sha256, str)
+            or _SHA256.fullmatch(self.runtime_manifest_sha256) is None
+            or not isinstance(self.node_package_set_plan, ComfyUINodePackageSetPlan)
+            or not isinstance(self.binding_fingerprint, str)
+            or _SHA256.fullmatch(self.binding_fingerprint) is None
+        ):
+            raise ComfyUIUMRPBindingError(
+                "COMFYUI_UMRP_PLAN_BINDING_IDENTITY_INVALID"
+            )
+        if self._expected_fingerprint() != self.binding_fingerprint:
+            raise ComfyUIUMRPBindingError(
+                "COMFYUI_UMRP_PLAN_BINDING_FINGERPRINT_MISMATCH"
+            )
+
+    def _expected_fingerprint(self) -> str:
+        return _fingerprint({
+            "schema": 1,
+            "runtime": {
+                "runtime_id": self.runtime_id,
+                "version": self.runtime_version,
+                "target": list(self.runtime_target),
+                "candidate_fingerprint": self.runtime_candidate_fingerprint,
+                "manifest_sequence": self.runtime_manifest_sequence,
+                "manifest_sha256": self.runtime_manifest_sha256,
+            },
+            "node_package_set_plan_fingerprint": (
+                self.node_package_set_plan.plan_fingerprint
+            ),
+        })
+
+    @classmethod
+    def resolve(
+        cls,
+        *,
+        candidate: RuntimeCatalogCandidate,
+        expected_runtime_id: str,
+        node_package_set_plan: ComfyUINodePackageSetPlan,
+    ) -> ComfyUIRuntimeNodeSetPlanBinding:
+        """Bind the signed Runtime identity to the exact approved pre-install plan."""
+        if (
+            not isinstance(candidate, RuntimeCatalogCandidate)
+            or not isinstance(expected_runtime_id, str)
+            or _RUNTIME_ID.fullmatch(expected_runtime_id) is None
+            or candidate.runtime_id != expected_runtime_id
+            or not isinstance(node_package_set_plan, ComfyUINodePackageSetPlan)
+        ):
+            raise ComfyUIUMRPBindingError("COMFYUI_UMRP_PLAN_BINDING_INPUT_INVALID")
+        package = candidate.package
+        runtime_closure = {
+            (item.runtime_id, item.version): item
+            for item in candidate.dependency_closure
+        }
+        if (
+            len(runtime_closure) != len(candidate.dependency_closure)
+            or runtime_closure.get((candidate.runtime_id, candidate.version)) != package
+            or any(
+                (item.os_name, item.architecture, item.backend, item.abi)
+                != candidate.target
+                for item in candidate.dependency_closure
+            )
+            or not candidate.version_pinned
+            or not candidate.review_metadata_complete
+            or isinstance(candidate.manifest_sequence, bool)
+            or not isinstance(candidate.manifest_sequence, int)
+            or candidate.manifest_sequence < 1
+            or not isinstance(candidate.manifest_sha256, str)
+            or _SHA256.fullmatch(candidate.manifest_sha256) is None
+            or not isinstance(candidate.candidate_fingerprint, str)
+            or _SHA256.fullmatch(candidate.candidate_fingerprint) is None
+            or package.runtime_id != candidate.runtime_id
+            or package.version != candidate.version
+            or (
+                package.os_name, package.architecture, package.backend, package.abi
+            ) != candidate.target
+            or package.probe_policy is None
+            or not candidate.dependency_closure
+            or any(item.probe_policy is None for item in candidate.dependency_closure)
+        ):
+            raise ComfyUIUMRPBindingError(
+                "COMFYUI_UMRP_RUNTIME_CANDIDATE_NOT_INSTALLABLE"
+            )
+        values = {
+            "schema": 1,
+            "runtime": {
+                "runtime_id": candidate.runtime_id,
+                "version": candidate.version,
+                "target": list(candidate.target),
+                "candidate_fingerprint": candidate.candidate_fingerprint,
+                "manifest_sequence": candidate.manifest_sequence,
+                "manifest_sha256": candidate.manifest_sha256,
+            },
+            "node_package_set_plan_fingerprint": (
+                node_package_set_plan.plan_fingerprint
+            ),
+        }
+        return cls(
+            runtime_id=candidate.runtime_id,
+            runtime_version=candidate.version,
+            runtime_target=candidate.target,
+            runtime_candidate_fingerprint=candidate.candidate_fingerprint,
+            runtime_manifest_sequence=candidate.manifest_sequence,
+            runtime_manifest_sha256=candidate.manifest_sha256,
+            node_package_set_plan=node_package_set_plan,
+            binding_fingerprint=_fingerprint(values),
+        )
+
+    def verify_installed_packages(
+        self,
+        installed_packages: Mapping[str, ComfyUIInstalledNodePackageIdentity],
+    ) -> None:
+        """Verify the eventual measured closure against this pre-consented plan."""
+        try:
+            self.node_package_set_plan.verify_installed(installed_packages)
+        except ComfyUICatalogError as exc:
+            raise ComfyUIUMRPBindingError(exc.code) from exc
 
 
 @dataclass(frozen=True, slots=True)
