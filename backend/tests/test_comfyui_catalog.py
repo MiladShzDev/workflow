@@ -292,18 +292,32 @@ class ComfyUICatalogTests(unittest.TestCase):
                 inventory=altered,
                 installed_packages={
                     "example-core": ComfyUIInstalledNodePackageIdentity(
-                    "example-core", "1.0.0", self.package.fingerprint
-                )
+                        "example-core", "1.0.0", self.package.fingerprint
+                    )
                 },
             )
         self.assertEqual(raised.exception.code, "COMFYUI_NODE_SCHEMA_DRIFT")
 
     def test_template_instantiation_binds_exact_version_and_fingerprint(self):
-        spec = self.template_catalog.instantiate(
-            "simple-prompt", "1.0.0", {"prompt": "hello"}
+        catalog = ComfyUIWorkflowCatalog(
+            node_admission_catalog=self.node_catalog,
+            template_catalog=self.template_catalog,
         )
+        resolution = catalog.resolve(
+            "simple-prompt",
+            "1.0.0",
+            {"prompt": "hello"},
+            inventory=self.inventory,
+            installed_packages={
+                "example-core": ComfyUIInstalledNodePackageIdentity(
+                    "example-core", "1.0.0", self.package.fingerprint
+                )
+            },
+        )
+        spec = resolution.spec
         self.assertEqual(spec.workflow_id, "simple-prompt.v1_0_0")
         self.assertEqual(spec.template_fingerprint, self.template.fingerprint)
+        self.assertEqual(spec.catalog_fingerprint, catalog.fingerprint)
         self.assertEqual(spec.nodes[0].inputs["text"], "hello")
 
     def test_template_requires_exact_parameter_set(self):
@@ -311,7 +325,9 @@ class ComfyUICatalogTests(unittest.TestCase):
             with self.subTest(parameters=parameters), self.assertRaises(
                 ComfyUICatalogError
             ):
-                self.template.instantiate(parameters)
+                self.template.instantiate(
+                    parameters, catalog_fingerprint=self.node_catalog.fingerprint
+                )
 
     def test_unknown_template_version_fails_closed(self):
         with self.assertRaises(ComfyUICatalogError) as raised:
@@ -332,7 +348,10 @@ class ComfyUICatalogTests(unittest.TestCase):
         )
         compiler = ComfyUIWorkflowCompiler()
         first = compiler.compile(
-            self.template.instantiate({"prompt": "hello"}),
+            self.template.instantiate(
+                {"prompt": "hello"},
+                catalog_fingerprint=self.node_catalog.fingerprint,
+            ),
             inventory=self.inventory,
             admissions=admissions,
         )
@@ -352,7 +371,10 @@ class ComfyUICatalogTests(unittest.TestCase):
             output_node_ids=("prompt",),
         )
         second = compiler.compile(
-            changed_template.instantiate({"prompt": "hello"}),
+            changed_template.instantiate(
+                {"prompt": "hello"},
+                catalog_fingerprint=self.node_catalog.fingerprint,
+            ),
             inventory=self.inventory,
             admissions=admissions,
         )
