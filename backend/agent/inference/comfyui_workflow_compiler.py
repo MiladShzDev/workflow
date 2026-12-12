@@ -249,6 +249,9 @@ class ComfyUIWorkflowCompiler:
         edge_count = 0
         input_count = 0
         literal_bytes = 0
+        compiled_inputs: dict[str, dict[str, Any]] = {}
+        canonical_inputs: dict[str, dict[str, Any]] = {}
+        reference_map = managed_references or {}
 
         for node in spec.nodes:
             admission = admissions.get(node.class_type)
@@ -272,9 +275,37 @@ class ComfyUIWorkflowCompiler:
                 raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_INPUT_LIMIT_EXCEEDED")
             if not set(required).issubset(supplied) or supplied - (set(required) | set(optional)):
                 raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_INPUT_SCHEMA_MISMATCH")
+            compiled_inputs[node.node_id] = {}
+            canonical_inputs[node.node_id] = {}
             for input_name, value in node.inputs.items():
                 expected_type = required.get(input_name, optional.get(input_name))
-                if isinstance(value, ComfyUIOutputLink):
+                if input_name in admission.path_input_names:
+                    if not isinstance(value, ComfyUIManagedReference):
+                        raise ComfyUIWorkflowError(
+                            "COMFYUI_MANAGED_REFERENCE_REQUIRED"
+                        )
+                    reference_key = f"{value.kind}:{value.reference_id}"
+                    safe_path = self._validate_managed_path(
+                        reference_map.get(reference_key)
+                    )
+                    compiled_inputs[node.node_id][input_name] = safe_path
+                    canonical_inputs[node.node_id][input_name] = {
+                        "managed_reference": {
+                            "kind": value.kind,
+                            "reference_id": value.reference_id,
+                            "relative_path": safe_path,
+                        }
+                    }
+                    literal_bytes += len(safe_path.encode("utf-8"))
+                    if literal_bytes > _MAX_GRAPH_BYTES:
+                        raise ComfyUIWorkflowError(
+                            "COMFYUI_WORKFLOW_SIZE_LIMIT_EXCEEDED"
+                        )
+                elif isinstance(value, ComfyUIManagedReference):
+                    raise ComfyUIWorkflowError(
+                        "COMFYUI_MANAGED_REFERENCE_NOT_ALLOWED"
+                    )
+                elif isinstance(value, ComfyUIOutputLink):
                     edge_count += 1
                     source = graph_nodes.get(value.node_id)
                     source_admission = resolved.get(value.node_id)
@@ -292,8 +323,14 @@ class ComfyUIWorkflowCompiler:
                         )
                     ):
                         raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_LINK_TYPE_MISMATCH")
+                    compiled_inputs[node.node_id][input_name] = value
+                    canonical_inputs[node.node_id][input_name] = {
+                        "link": [value.node_id, value.output_index]
+                    }
                 else:
                     self._validate_literal(value)
+                    compiled_inputs[node.node_id][input_name] = value
+                    canonical_inputs[node.node_id][input_name] = value
                     try:
                         literal_bytes += len(json.dumps(
                             value, ensure_ascii=False, allow_nan=False,
@@ -322,11 +359,7 @@ class ComfyUIWorkflowCompiler:
         for node in sorted(spec.nodes, key=lambda item: item.node_id):
             inputs = []
             for name, value in sorted(node.inputs.items()):
-                if isinstance(value, ComfyUIOutputLink):
-                    normalized: Any = {"link": [value.node_id, value.output_index]}
-                else:
-                    normalized = value
-                inputs.append((name, normalized))
+                inputs.append((name, canonical_inputs[node.node_id][name]))
             canonical_nodes.append({
                 "id": node.node_id,
                 "class_type": node.class_type,
@@ -356,7 +389,7 @@ class ComfyUIWorkflowCompiler:
             (
                 node.node_id,
                 node.class_type,
-                tuple(sorted(node.inputs.items())),
+                tuple(sorted(compiled_inputs[node.node_id].items())),
             )
             for node in sorted(spec.nodes, key=lambda item: item.node_id)
         )
