@@ -1,3 +1,15 @@
+## 2026-12-12 — ADR-144 Batch E CogVideoX Provider/readiness/Chat bridge (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source implementation is committed on `main` through `1bd1cc6fb35a68adec3d4c57b25f4733245973dd`. The related change set covers:
+
+- Backend Provider-store schema v2 with persisted `driver_id` and strict v1 legacy-record compatibility.
+- Provider list Driver projection and a read-only CogVideoX readiness endpoint that re-resolves the exact package and signed Runtime.
+- Generic Driver preflight descriptor with typed parameter defaults.
+- Preflight binding to the exact model-manifest and Runtime-candidate fingerprints; generation rejects drift with `VIDEO_CAPABILITY_CHANGED`.
+- Flutter Provider selection, shared capability-schema-driven preflight, dedicated CogVideoX service dispatch, and reuse of existing progress/asset/Chat lifecycle.
+- Backend and Flutter regression tests for store migration, readiness, fingerprint drift, service payload, preflight rendering and Provider selection.
+
+**No local validation has been reported for this source slice.** The earlier 86/86 Backend result and Ruff/compileall evidence apply only to the preceding API integration revision and do not validate these new changes. Required local commands are listed in the current task handoff; record their actual output here after the developer run. Batch E remains PARTIAL; no production CogVideoX support is claimed.
 ## 2026-12-12 — ADR-144 Batch E CogVideoX API integration focused validation PASS
 
 Developer-reported local validation after pulling API integration commit `c74547b5d345263af34e29c576f25bca64983a33`:
