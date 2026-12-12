@@ -1592,6 +1592,12 @@ async def add_video_provider(payload: AddVideoProviderPayload):
                 409, code,
                 "The selected Safetensors package is not a verified CogVideoX T2V model.",
             ) from exc
+        if not resolved.ready:
+            raise _error(
+                409,
+                resolved.reason_code or "COGVIDEOX_MODEL_PACKAGE_UNAVAILABLE",
+                "The selected CogVideoX package is not complete and ready for its declared Driver.",
+            )
         if resolved.model.architecture != "cogvideox_t2v":
             raise _error(409, "VIDEO_MODEL_UNSUPPORTED", "The selected model is not CogVideoX T2V.")
         display_name = str(model.get("display_name") or resolved.model.model_id)
