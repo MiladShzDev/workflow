@@ -7218,3 +7218,10 @@ Developer-reported macOS validation on pulled HEAD `b5150fa93dcaf25d8d8d4ab30313
 
 - Added an application-issued `output_prefix` reference kind and rejected URI/path-scheme literals after whitespace normalization.
 - Added focused source regression. Local validation remains pending.
+
+
+### ComfyUI workflow scalar socket validation
+
+- Enforced scalar value types against admitted ComfyUI socket types and required managed references for path-bearing STRING inputs.
+- Documented that min/max/step/default/COMBO option metadata is not yet pinned and server-side prompt validation remains mandatory.
+- Focused test source added; local validation pending.
