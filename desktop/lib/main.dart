@@ -2679,11 +2679,14 @@ class _AgentShellState extends State<AgentShell> {
           : diagnostic;
       debugPrint('CHAT VIDEO FAILURE request_id=$requestId cancelled=$cancelled detail=$safeDiagnostic');
       if (mounted && activeRequestId == requestId && activeConversationId == conversationId) {
+        final capabilityChanged = diagnostic.contains('VIDEO_CAPABILITY_CHANGED');
         final message = completedAssetId != null
             ? 'Video generation completed, but its preview could not be loaded. Save/retrieve the temporary result before it expires. Diagnostic: $safeDiagnostic'
             : cancelled
                 ? 'Video generation request cancelled.'
-                : 'Video generation failed: $safeDiagnostic';
+                : capabilityChanged
+                    ? 'CogVideoX model or signed Runtime changed after preflight. Send the prompt again to review readiness and confirm the updated profile.'
+                    : 'Video generation failed: $safeDiagnostic';
         setState(() {
           conversationMessages = [
             ...conversationMessages,
