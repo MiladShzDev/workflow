@@ -186,10 +186,40 @@ class ComfyUICatalogTests(unittest.TestCase):
         )
 
     def test_exact_offline_dependency_closure_is_required(self):
-        dependency = ComfyUINodePackageDependency(
+        dependency_class = ComfyUINodeClassAdmission(
+            class_type="DependencyNode",
+            tasks=("image",),
+            required_input_schema_json=(),
+            optional_input_schema_json=(),
+            output_types=("STRING",),
+            output_node=False,
+        )
+        dependency_package = ComfyUINodePackageAdmission(
             package_id="example-wheel",
             version="2.1.0",
-            package_fingerprint="e" * 64,
+            source_repository="https://github.com/example/example-wheel",
+            source_revision="b" * 40,
+            license_id="MIT",
+            provenance_url=(
+                "https://github.com/example/example-wheel/commit/" + "b" * 40
+            ),
+            files=(
+                ComfyUINodePackageFile(
+                    relative_path="wheel.whl",
+                    size_bytes=4,
+                    sha256=hashlib.sha256(b"wheel").hexdigest(),
+                ),
+            ),
+            dependencies=(),
+            declared_capabilities=(),
+            node_classes=(dependency_class,),
+            review_status="approved",
+            review_evidence_id="security-review-wheel",
+        )
+        dependency = ComfyUINodePackageDependency(
+            package_id=dependency_package.package_id,
+            version=dependency_package.version,
+            package_fingerprint=dependency_package.fingerprint,
         )
         package = ComfyUINodePackageAdmission(
             package_id=self.package.package_id,
@@ -205,10 +235,29 @@ class ComfyUICatalogTests(unittest.TestCase):
             review_status="approved",
             review_evidence_id=self.package.review_evidence_id,
         )
-        catalog = ComfyUINodeAdmissionCatalog(
+        missing_dependency_catalog = ComfyUINodeAdmissionCatalog(
             catalog_id="comfyui-nodes",
             version="1.0.1",
             packages=(package,),
+        )
+        with self.assertRaises(ComfyUICatalogError) as raised:
+            missing_dependency_catalog.resolve_for_template(
+                self.template,
+                inventory=self.inventory,
+                installed_packages={
+                    "example-core": ComfyUIInstalledNodePackageIdentity(
+                        "example-core", "1.0.0", package.fingerprint
+                    ),
+                },
+            )
+        self.assertEqual(
+            raised.exception.code,
+            "COMFYUI_NODE_PACKAGE_DEPENDENCY_CLOSURE_INVALID",
+        )
+        catalog = ComfyUINodeAdmissionCatalog(
+            catalog_id="comfyui-nodes",
+            version="1.0.2",
+            packages=(package, dependency_package),
         )
         with self.assertRaises(ComfyUICatalogError) as raised:
             catalog.resolve_for_template(
@@ -231,7 +280,7 @@ class ComfyUICatalogTests(unittest.TestCase):
                     "example-core", "1.0.0", package.fingerprint
                 ),
                 "example-wheel": ComfyUIInstalledNodePackageIdentity(
-                    "example-wheel", "2.1.0", "e" * 64
+                    "example-wheel", "2.1.0", dependency_package.fingerprint
                 ),
             },
         )
@@ -245,7 +294,7 @@ class ComfyUICatalogTests(unittest.TestCase):
                         "example-core", "1.0.0", package.fingerprint
                     ),
                     "example-wheel": ComfyUIInstalledNodePackageIdentity(
-                        "example-wheel", "2.2.0", "e" * 64
+                        "example-wheel", "2.2.0", dependency_package.fingerprint
                     ),
                 },
             )
