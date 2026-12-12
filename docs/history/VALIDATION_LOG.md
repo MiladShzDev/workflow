@@ -7180,3 +7180,14 @@ Developer-reported macOS validation against Batch A source:
 
 
 ComfyUI hard-link regression fixture follow-up: added the required `os` import for the `os.link` test setup. Source/test commit: `5be32a9849d2ea3222d4202c2d97bdf8eaec70f1`. Local validation remains pending.
+
+
+### 2026-12-12 — ComfyUI ADR-146 increment 8 UMRP Runtime/node-set identity binding (LOCAL VALIDATION PASS)
+
+- Validated revision: `e561e6ead7c8399bfa78b86da35a98c293edc857` (includes implementation and focused tests from the preceding source commits).
+- Developer-local command from `backend/`: `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **92 tests passed** (`OK`).
+- Developer-local Ruff: `ruff check agent/inference/comfyui_umrp_binding.py tests/test_comfyui_umrp_binding.py` — **All checks passed**.
+- Developer-local compileall: `python -m compileall -q agent/inference/comfyui_umrp_binding.py tests/test_comfyui_umrp_binding.py` — completed with no diagnostics.
+- Developer-local repository-root diff check: `git diff --check 339a36654eb9ab7c7d88b80a6ba3ec014aff1149..HEAD` — completed with no diagnostics.
+- The developer confirmed `git pull --ff-only origin main` and HEAD `e561e6ead7c8399bfa78b86da35a98c293edc857` before the final validation run.
+- Validation covers the current focused ComfyUI test suite; it does not qualify package acquisition/installation, consent lifecycle integration, macOS process isolation, Custom Node execution, ComfyUI video workflow execution or Driver registration. `VIDEO_DRIVER_NOT_REGISTERED` remains in force.
