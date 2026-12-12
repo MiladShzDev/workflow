@@ -162,8 +162,23 @@ class ComfyUIRuntimeNodeSetBinding:
         ):
             raise ComfyUIUMRPBindingError("COMFYUI_UMRP_BINDING_INPUT_INVALID")
         package = candidate.package
+        runtime_closure = {
+            (item.runtime_id, item.version): item
+            for item in candidate.dependency_closure
+        }
         if (
-            not candidate.version_pinned
+            len(runtime_closure) != len(candidate.dependency_closure)
+            or runtime_closure.get((candidate.runtime_id, candidate.version)) != package
+            or any(
+                (
+                    item.os_name,
+                    item.architecture,
+                    item.backend,
+                    item.abi,
+                ) != candidate.target
+                for item in candidate.dependency_closure
+            )
+            or not candidate.version_pinned
             or not candidate.review_metadata_complete
             or not isinstance(candidate.manifest_sequence, int)
             or isinstance(candidate.manifest_sequence, bool)
@@ -208,12 +223,7 @@ class ComfyUIRuntimeNodeSetBinding:
                 )
             visiting.add(package_id)
             for dependency in record.dependencies:
-                child = package_records.get(dependency.package_id)
-                if (
-                    child is None
-                    or child.version != dependency.version
-                    or child.fingerprint != dependency.package_fingerprint
-                ):
+                if dependency.package_id not in package_records:
                     raise ComfyUIUMRPBindingError(
                         "COMFYUI_UMRP_NODE_DEPENDENCY_DRIFT"
                     )
@@ -232,6 +242,18 @@ class ComfyUIRuntimeNodeSetBinding:
             raise ComfyUIUMRPBindingError(
                 "COMFYUI_UMRP_NODE_CATALOG_INVALID"
             ) from exc
+
+        for record in required.values():
+            for dependency in record.dependencies:
+                child = required.get(dependency.package_id)
+                if (
+                    child is None
+                    or child.version != dependency.version
+                    or child.fingerprint != dependency.package_fingerprint
+                ):
+                    raise ComfyUIUMRPBindingError(
+                        "COMFYUI_UMRP_NODE_DEPENDENCY_DRIFT"
+                    )
 
         expected = {
             package_id: ComfyUIInstalledNodePackageIdentity(
