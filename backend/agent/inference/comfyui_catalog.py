@@ -115,7 +115,7 @@ class ComfyUINodePackageFile:
         if (
             not _safe_relative_path(self.relative_path)
             or type(self.size_bytes) is not int
-            or not 1 <= self.size_bytes <= _MAX_PACKAGE_FILE_BYTES
+            or not 0 <= self.size_bytes <= _MAX_PACKAGE_FILE_BYTES
             or not _digest(self.sha256)
         ):
             raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_FILE_INVALID")
