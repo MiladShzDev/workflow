@@ -5338,6 +5338,95 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(bytes[7], 0x70);
     });
 
+    test('reads exact CogVideoX Provider readiness without treating blocked as an HTTP failure', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(
+          request.url.path,
+          '/api/v1/video-generation/providers/provider/readiness',
+        );
+        return http.Response(
+          jsonEncode({
+            'ready': false,
+            'driver_id': 'cogvideox-diffusers',
+            'package_ready': true,
+            'runtime_ready': false,
+            'reason_code': 'COGVIDEOX_RUNTIME_NOT_ACTIVE',
+          }),
+          200,
+        );
+      });
+      final readiness = await NativeInferenceService.getCogVideoXProviderReadiness(
+        providerId: 'provider',
+        client: client,
+      );
+      expect(readiness['ready'], isFalse);
+      expect(readiness['package_ready'], isTrue);
+      expect(readiness['runtime_ready'], isFalse);
+      expect(readiness['reason_code'], 'COGVIDEOX_RUNTIME_NOT_ACTIVE');
+    });
+
+    test('sends the strict CogVideoX T2V profile to its dedicated endpoint', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(
+          request.url.path,
+          '/api/v1/video-generation/generate/cogvideox',
+        );
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['provider_id'], 'provider');
+        expect(body['model_id'], 'org/model@revision');
+        expect(body['num_frames'], 49);
+        expect(body['num_inference_steps'], 25);
+        expect(body['guidance_scale'], 6.0);
+        expect(body['fps'], 8);
+        expect(body['seed'], 0);
+        return http.Response(
+          jsonEncode({
+            'status': 'completed',
+            'asset': {'asset_id': 'vid_0123456789abcdef0123456789abcdef'},
+            'saved': false,
+            'provider_id': 'provider',
+            'model_id': 'org/model@revision',
+            'generation_enabled': true,
+            'generation_profile': {'architecture': 'cogvideox_t2v'},
+          }),
+          200,
+        );
+      });
+      final result = await NativeInferenceService.generateCogVideoX(
+        providerId: 'provider',
+        modelId: 'org/model@revision',
+        prompt: 'A cinematic mountain lake',
+        requestId: 'request',
+        conversationId: 'conversation',
+        client: client,
+      );
+      expect(result['generation_profile']['architecture'], 'cogvideox_t2v');
+    });
+
+    test('rejects invalid CogVideoX frame sequence before HTTP dispatch', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        fail('Invalid CogVideoX request must not reach HTTP.');
+        return http.Response('', 500);
+      });
+      await expectLater(
+        NativeInferenceService.generateCogVideoX(
+          providerId: 'provider',
+          modelId: 'org/model@revision',
+          prompt: 'scene',
+          requestId: 'request',
+          conversationId: 'conversation',
+          numFrames: 10,
+          client: client,
+        ),
+        throwsArgumentError,
+      );
+    });
+
     test('sends the selected output container and codec with video generation', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
