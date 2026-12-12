@@ -5379,6 +5379,7 @@ Return only the text actually captured by the trusted local observation mechanis
           'runtime_fingerprint': 'c' * 64,
           'driver_preflight': {
             'title': 'CogVideoX T2V',
+            'mode': 'text_to_video',
             'summary': 'Prompt-only T2V.',
             'parameters': [
               {'name': 'num_frames', 'label': 'Frames', 'type': 'integer', 'default': 49, 'minimum': 9, 'maximum': 49, 'step': 4},
