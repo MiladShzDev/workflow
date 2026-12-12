@@ -290,11 +290,32 @@ class RuntimeConsentApiTests(unittest.TestCase):
             paths,
         )
         self.assertIn("/api/v1/native-inference/runtime-consent/decisions", paths)
+        self.assertIn(
+            "/api/v1/native-inference/runtime-consent/comfyui/node-package-review",
+            paths,
+        )
         self.assertNotIn("/api/v1/native-inference/runtime-catalog/check", paths)
         self.assertNotIn("/api/v1/native-inference/runtime/install", paths)
         self.assertIn("/api/v1/native-inference/runtime-consent/operations", paths)
         self.assertIn("/api/v1/native-inference/runtime-consent/operations/{operation_id}", paths)
         self.assertIn("/api/v1/native-inference/runtime-consent/operations/{operation_id}/cancel", paths)
+
+    def test_comfyui_node_package_review_fails_closed_without_release_catalog(self):
+        response = self.client.post(
+            "/api/v1/native-inference/runtime-consent/comfyui/node-package-review",
+            json={
+                "runtime_version": "1.2.3",
+                "root_package_ids": ["approved-image-nodes"],
+            },
+        )
+
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "COMFYUI_NODE_ADMISSION_CATALOG_UNAVAILABLE",
+        )
+        self.assertEqual(self.provider.install_calls, [])
+
 
     def test_diffusers_runtime_review_uses_signed_runtime_scoped_provider_path(self):
         self.provider.current = make_review(runtime_id="diffusers")
