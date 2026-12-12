@@ -7261,3 +7261,10 @@ Detailed component/test inventory and compatibility rules: `docs/computer-use/CU
 - “All ComfyUI models” means all models compatible with the installed/admitted node and Runtime capabilities, not an unconditional guarantee for arbitrary upstream code, host targets or model modes.
 
 **Status:** Architecture baseline approved by product requirement; contract and decision are source-committed. Implementation, security review, local validation, exact model-backed image/video execution and visual/provenance acceptance remain pending.
+
+
+### ADR-146 implementation increment 1 — read-only discovery client (2026-12-12)
+
+Source now includes a bounded read-only ComfyUI API client and focused regression tests. The client accepts only explicit numeric loopback HTTP endpoints, disables environment proxy inheritance for its owned transport, rejects redirects, limits response bytes and concurrency, and reads only fixed metadata routes. Its `/object_info` projection is immutable discovery metadata, not an executable node allowlist or proof of model readiness.
+
+This is a preparatory source slice only. It is not wired to an app-owned ComfyUI process and does not submit workflows, start ComfyUI, install Custom Nodes, register image/video Drivers or expose a new Chat capability. The existing fixed T2I path remains unchanged. Developer-local validation is pending; see the Validation Log.
