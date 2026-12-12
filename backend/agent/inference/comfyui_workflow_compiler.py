@@ -97,6 +97,10 @@ class ComfyUIAdmittedNode:
             )
             or len(set(self.path_input_names)) != len(self.path_input_names)
             or not set(self.path_input_names).issubset(required_names | optional_names)
+            or any(
+                dict(self.required_input_types + self.optional_input_types)[name] != "STRING"
+                for name in self.path_input_names
+            )
         ):
             raise ComfyUIWorkflowError("COMFYUI_NODE_ADMISSION_INVALID")
         if any(
@@ -332,7 +336,7 @@ class ComfyUIWorkflowCompiler:
                         "link": [value.node_id, value.output_index]
                     }
                 else:
-                    self._validate_literal(value)
+                    self._validate_literal(value, expected_type)
                     compiled_inputs[node.node_id][input_name] = value
                     canonical_inputs[node.node_id][input_name] = value
                     try:
@@ -445,19 +449,38 @@ class ComfyUIWorkflowCompiler:
         return path.as_posix()
 
     @staticmethod
-    def _validate_literal(value: Any) -> None:
-        if value is None or type(value) in (bool, int):
-            return
-        if type(value) is float and math.isfinite(value):
-            return
-        if (
-            isinstance(value, str)
-            and len(value) <= _MAX_LITERAL_STRING
-            and "\x00" not in value
-            and not re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", value.lstrip())
-        ):
-            return
-        raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_LITERAL_INVALID")
+    def _validate_literal(value: Any, expected_type: str) -> None:
+        if isinstance(value, str):
+            if (
+                len(value) > _MAX_LITERAL_STRING
+                or "\x00" in value
+                or re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", value.lstrip())
+            ):
+                raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_LITERAL_INVALID")
+        elif value is None or type(value) in (bool, int):
+            pass
+        elif type(value) is float and math.isfinite(value):
+            pass
+        else:
+            raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_LITERAL_INVALID")
+
+        valid_type = (
+            (expected_type == "STRING" and isinstance(value, str))
+            or (expected_type == "INT" and type(value) is int)
+            or (
+                expected_type == "FLOAT"
+                and type(value) in (int, float)
+                and math.isfinite(float(value))
+            )
+            or (expected_type == "BOOLEAN" and type(value) is bool)
+            or (
+                expected_type == "COMBO"
+                and type(value) in (str, int)
+            )
+            or expected_type == "*"
+        )
+        if not valid_type:
+            raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_LITERAL_TYPE_MISMATCH")
 
     @staticmethod
     def _validate_acyclic(nodes: tuple[ComfyUIWorkflowNode, ...]) -> None:
