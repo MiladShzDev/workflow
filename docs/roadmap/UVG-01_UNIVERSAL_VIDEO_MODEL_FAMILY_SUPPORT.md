@@ -4,6 +4,7 @@
 **Architecture decision:** ADR-144 — Universal Video Model-Family Driver Architecture
 **Parent architecture:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
 **Status:** Batches A–D have accepted focused Backend source-validation evidence. Batch F / UVG-08 delivered its permitted documented blocked decision: ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`; no video Driver or production code is added. Exact re-entry prerequisites are recorded in `docs/roadmap/UVG-08_COMFYUI_VIDEO_DRIVER_BLOCKED_DECISION.md`. Batch E / UVG-07 remains PARTIAL. Batch E / UVG-07 remains **PARTIAL**. The CogVideoX package resolver and distinct Backend generation endpoint have focused Backend validation evidence (86/86 tests, scoped Ruff, targeted compileall and diff-check on the earlier API integration revision). A further restricted Chat bridge source slice is now committed: Provider-store v2 persists Driver identity and reads legacy v1 records; Provider listing projects Driver candidates; the readiness endpoint re-resolves the exact package and signed Runtime and returns a generic preflight descriptor plus model/Runtime fingerprints; Flutter uses the descriptor in its shared preflight panel, submits to the dedicated CogVideoX endpoint and binds confirmation to both fingerprints; the Backend rejects drift with `VIDEO_CAPABILITY_CHANGED`. This latest Provider/readiness/Flutter bridge source slice is **LOCAL VALIDATION PENDING**; no PASS is claimed for it. A positive API integration regression now exercises exact fingerprint confirmation, registry dispatch, transient MP4 asset ownership, terminal progress and bounded adapter invocation; its local rerun is pending. The resolver retains exact composite `repo_id@revision` inventory pinning while exposing repository ID and revision in separate identity fields. The Driver and endpoint remain restricted to CogVideoX T2V, `video_generation`, `text_to_video`, Safetensors, Diffusers and Linux x86_64 generic CUDA; no CPU/MPS/I2V/V2V/remote fallback or Runtime provisioning is enabled. The Wan request/profile path remains unchanged. Exact trusted production model/package evidence, active signed Diffusers CUDA Runtime closure/probe, real CUDA inference and decoded-frame visual/provenance acceptance remain open. No CogVideoX production support is advertised; UVG-09/10 are only partially implemented and remain open.
+**ComfyUI / ADR-146 status:** bounded local API discovery, typed workflow compiler, managed artifact resolver and complete input-socket schema pinning are source-implemented. The first three increments were developer-locally validated on `ca98a79704f3fc46f6535d409bbd10b9514386ea` (46 focused tests, Ruff, compileall and diff-check); the latest socket-schema increment is pending local rerun. ComfyUI video remains unavailable and no ComfyUI Driver is registered.
 **Execution strategy:** bounded architectural batches; preserve existing video generation behavior until each replacement passes local validation.
 
 ## Batch A delivery status
@@ -372,7 +373,7 @@ The existing ComfyUI T2I adapter, Wan and CogVideoX paths remain compatibility b
 - [x] Restrict reads to fixed metadata routes and enforce redirect, response-size, timeout and concurrency bounds.
 - [x] Parse a bounded immutable `/object_info` node inventory without treating discovery as execution authorization.
 - [x] Add focused regression source for endpoint, schema, path, response and lifecycle rejection cases.
-- [ ] Run developer-local focused unittest, Ruff, compileall and diff-check; record actual output.
+- [x] Developer-local focused ComfyUI validation on parent HEAD `ca98a79704f3fc46f6535d409bbd10b9514386ea`: 46 tests passed; Ruff reported `All checks passed!`; targeted compileall and root `git diff --check` completed without diagnostics. Latest increment 4 remains outside this run.
 - [ ] Compose the client only with a MYAGENT-owned ComfyUI process and a separately enforced local security boundary.
 - [ ] Implement the typed workflow compiler and exact admitted-node mapping.
 - [ ] Implement managed extension provenance/consent/isolation and image/video workflow dispatch.
@@ -390,7 +391,7 @@ This increment does not change the current ComfyUI capability declaration: the l
 - [x] Bound nodes, inputs, edges, literals and canonical graph size; create deterministic package-bound graph fingerprints.
 - [x] Require opaque managed artifact references for admitted path-bearing inputs; reject raw paths and URL-like literals.
 - [x] Add focused regression source for successful compilation and fail-closed schema/graph/path cases.
-- [ ] Run developer-local focused API/compiler unittests, scoped Ruff, targeted compileall and root diff-check; record actual output.
+- [x] Developer-local focused ComfyUI validation on parent HEAD `ca98a79704f3fc46f6535d409bbd10b9514386ea`: 46 tests passed; Ruff reported `All checks passed!`; targeted compileall and root `git diff --check` completed without diagnostics. Latest increment 4 remains outside this run.
 - [x] Add filesystem-backed managed artifact resolver source and typed compiler boundary; developer-local validation pending.
 - [ ] Implement trusted extension admission records/catalog and connect it to the resolver without a parallel inventory/trust root.
 - [ ] Implement versioned workflow template catalog and process-owned API submission/queue/progress/cancellation/output lifecycle.
@@ -401,7 +402,7 @@ This is compiler source only; no ComfyUI image/video execution capability is ena
 
 #### Compiler scope clarification
 
-The current compiler pins required/optional socket names and types, output types and output-node flag; it type-checks STRING/INT/FLOAT/BOOLEAN/COMBO literals and validates typed links. It does not yet pin all upstream per-socket config metadata (numeric bounds, defaults, full COMBO options). Such constraints must be included in the admission fingerprint before the corresponding nodes are enabled for production workflows; ComfyUI server-side prompt validation remains a mandatory final gate.
+The current compiler pins required/optional socket names, types and canonical per-socket configuration metadata, output types and output-node flag. It preserves bounded numeric min/max/step/default fields and complete ordered COMBO choices, enforces numeric bounds/step alignment and exact COMBO membership, and includes per-node schema fingerprints in the canonical workflow fingerprint. ComfyUI server-side prompt validation remains a mandatory final gate; this source does not submit graphs.
 
 
 ### ADR-146 implementation increment 3 — managed artifact resolver (SOURCE COMMITTED; VALIDATION PENDING)
@@ -413,7 +414,7 @@ The current compiler pins required/optional socket names and types, output types
 - [x] Replace the compiler's arbitrary managed-path mapping with the typed resolver result.
 - [x] Bind the exact managed-artifact fingerprint into the compiled workflow fingerprint and reject unused/missing resolved references.
 - [x] Add focused resolver and compiler regression source.
-- [ ] Run developer-local focused ComfyUI unittests, Ruff, compileall and root diff-check; record exact HEAD and outputs.
+- [x] Developer-local focused ComfyUI validation on parent HEAD `ca98a79704f3fc46f6535d409bbd10b9514386ea`: 46 tests passed; Ruff reported `All checks passed!`; targeted compileall and root `git diff --check` completed without diagnostics. Latest increment 4 remains outside this run.
 - [ ] Connect records to the canonical MYAGENT model/input asset inventory and durable request/operation ownership.
 - [ ] Implement node admission, workflow catalog and app-owned ComfyUI process/API lifecycle.
 
@@ -423,3 +424,18 @@ This is a filesystem boundary source increment only. The resolver does not authe
 Source commits: `b1feb6462b065416fb38c2e1a138194cea786396`, `01f617e0d689697452f93fcd121b76818a063a29`.
 
 Hard-link guard follow-up: file-backed managed artifacts require a single link (`st_nlink == 1`) before and after hashing. Source commit: `1f201cc29c118b91109a3578c733839e8c9c3215`; local validation pending.
+
+
+### ADR-146 implementation increment 4 — full bounded input-socket schema pinning (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Preserve canonical required/optional input schema JSON, including socket type, ordered COMBO choices and bounded configuration metadata.
+- [x] Reject malformed/non-finite metadata, invalid numeric min/max/step, misaligned numeric defaults and invalid COMBO defaults.
+- [x] Require exact schema JSON agreement between read-only discovery and the application-owned node admission record.
+- [x] Enforce admitted numeric bounds/step and exact COMBO membership during workflow compilation.
+- [x] Bind per-node schema fingerprints into the canonical workflow fingerprint.
+- [x] Add API/compiler regressions for metadata parsing, malformed definitions, range/step checks, COMBO membership and schema drift.
+- [ ] Run developer-local focused ComfyUI unittests, Ruff, compileall and root diff-check on the new HEAD.
+- [ ] Connect admission records to the reviewed immutable extension/package catalog and exact Runtime build.
+- [ ] Implement workflow catalog and MYAGENT-owned process/API submission, progress, cancellation and output lifecycle.
+
+No image/video execution capability is enabled by this increment. The T2I adapter, Wan and CogVideoX routes remain unchanged; ComfyUI video remains unavailable.
