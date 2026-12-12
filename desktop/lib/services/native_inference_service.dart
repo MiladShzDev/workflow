@@ -2197,7 +2197,7 @@ $ocrEvidence''';
       final response = await requestClient.get(
         uri,
         headers: LocalBackendAuth.headers(),
-      ).timeout(const Duration(seconds: 30));
+      ).timeout(const Duration(minutes: 5));
       final decoded = jsonDecode(response.body);
       if (response.statusCode != 200 ||
           decoded is! Map<String, dynamic> ||
