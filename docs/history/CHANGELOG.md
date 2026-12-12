@@ -7212,3 +7212,9 @@ Developer-reported macOS validation on pulled HEAD `b5150fa93dcaf25d8d8d4ab30313
 - Added managed artifact references for path-bearing inputs; raw caller paths and URL-like literal inputs are rejected.
 - Added focused compiler and API schema regression source.
 - Compiler is not wired to node admission/install, process lifecycle, workflow submission, output inspection or image/video Driver. Local validation pending; no PASS claimed.
+
+
+### ComfyUI compiler managed-path boundary hardening
+
+- Added an application-issued `output_prefix` reference kind and rejected URI/path-scheme literals after whitespace normalization.
+- Added focused source regression. Local validation remains pending.
