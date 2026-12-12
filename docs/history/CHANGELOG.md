@@ -1,3 +1,13 @@
+## 2026-12-12 — ADR-144 Batch E CogVideoX API integration validated
+
+- Developer-reported focused Backend selection passed **86/86 tests** (2.606s; `OK`) on API integration revision `c74547b5d345263af34e29c576f25bca64983a33`.
+- Targeted compileall and `git diff --check` completed without diagnostics.
+- Scoped Ruff initially caught one import-order issue; commit `67ece9542098eef5ca0e138dc4bfe0804356646d` fixes it, and the rerun reported **All checks passed!**
+- The separate CogVideoX Backend generation endpoint and Provider package-validation path are now focused-source validated. Chat frontend/UI invocation remains unimplemented.
+- Batch E remains PARTIAL: signed CUDA Runtime/model qualification, real inference, decoded-frame visual review and provenance acceptance remain open.
+- Evidence: `docs/history/VALIDATION_LOG.md`.
+
+
 ## 2026-12-12 — ADR-144 Batch E CogVideoX canonical identity correction validated
 
 - Developer-reported focused resolver suite passed **8/8** and the seven-module Backend selection passed **82/82** (2.570s; `OK`) on updated `main` HEAD `29cd99615dd1958ebca52c7a0dfc7a2365244829`.
