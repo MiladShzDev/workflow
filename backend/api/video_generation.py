@@ -1452,7 +1452,7 @@ async def list_video_providers():
         enriched.append({
             **item,
             "driver_id": driver_id,
-            "package_registered": is_cogvideox,
+            "driver_candidate": is_cogvideox,
             # These legacy flags describe only the Wan Runtime. CogVideoX readiness
             # is resolved separately against its exact signed Runtime closure.
             "components_ready": wan_components_ready if driver_id == WAN_DRIVER_ID else False,
