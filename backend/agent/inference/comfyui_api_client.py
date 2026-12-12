@@ -11,6 +11,7 @@ import json
 import math
 import re
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 from typing import Any, Self
 from urllib.parse import urlsplit
 
@@ -267,6 +268,14 @@ class ComfyUIReadOnlyApiClient:
                 or ("max" in config and default > config["max"])
             ):
                 raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
+            if socket_type in {"INT", "FLOAT"} and "step" in config:
+                try:
+                    base = Decimal(str(config.get("min", 0)))
+                    offset = Decimal(str(default)) - base
+                    if offset % Decimal(str(config["step"])) != 0:
+                        raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
+                except (InvalidOperation, ArithmeticError):
+                    raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID") from None
 
         schema = {
             "socket_type": socket_type,
