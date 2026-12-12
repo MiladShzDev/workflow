@@ -1,3 +1,9 @@
+## 2026-12-12 — ADR-144 Batch E CogVideoX canonical identity correction (SOURCE COMMITTED; LOCAL RERUN PENDING)
+
+The latest developer-local resolver run reported 82 tests with one error at `VideoModelIdentity` construction: the inventory's composite `repo_id@revision` value contains `@`, which is not permitted by the shared model identity token contract. The resolver now uses repository ID for `model_id` and preserves the immutable revision in its separate field; exact composite inventory/source matching remains enforced. The positive resolver test now asserts this canonical identity split. Source commits: `3860df6a72007f07904db423d4e5409f2723fa23`, `8a3cf717419655530cc05f2302a8b51eaf624128`. Local rerun is pending. No digest/revision validation was weakened. API dispatch, signed CUDA Runtime qualification and real inference remain open.
+
+---
+
 ## 2026-12-12 — ADR-144 Batch E CogVideoX resolver path-canonicalization correction (SOURCE COMMITTED; LOCAL RERUN PENDING)
 
 Developer-local validation of the initial package-resolver slice reported 81 tests with 2 failures/errors: both were raised as `COGVIDEOX_MODEL_PACKAGE_DIGEST_MISMATCH`; the positive package fixture and wrong-pipeline-class fixture were blocked by a completion-record absolute-path comparison. The completion marker records the downloader's original path spelling, while the resolver canonicalizes the package/file path (macOS temporary directories may expose a `/var` versus `/private/var` alias). The resolver now validates that the recorded path is absolute, non-symlinked, exists and resolves to the exact verified package file before separately checking size and SHA-256. Added a regression rejecting completion-record path drift. The prior run's Ruff, compileall and diff-check passed, but this correction is not yet locally validated. No digest check was relaxed. API dispatch, signed CUDA Runtime qualification and real inference remain open.
