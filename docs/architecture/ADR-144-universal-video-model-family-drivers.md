@@ -121,3 +121,8 @@ The shared ComfyUI workflow execution composition now invokes the repository's c
 ## 2026-12-12 — Batch F ComfyUI video-inspection evidence hardening
 
 The typed ComfyUI video inspection result now enforces cross-field consistency instead of validating each metadata field independently. Container, media type, extension and codec must match the common inspector's supported MP4 or AVI profile; inspection depth and decode status must match the actual parser path; AVI retains its stricter decoded-frame bounds; and FPS × duration must agree with frame count within a narrow numeric tolerance. Invalid mappings, booleans masquerading as numbers, non-finite/overflowing values and unsupported claims fail closed. This strengthens the output contract only and does not qualify a model, Runtime, host or Driver. Local validation is pending.
+
+
+## 2026-12-12 — ADR-144 Batch F video-inspection evidence validation
+
+The strict ComfyUI video-inspection evidence implementation (source commit c4731c80aff6f86e9de9246a29f60f1217df9bf7) has developer-reported local validation on main 7d7bc2b5b5bd8797010919814c563ef8e398c181: 144 focused ComfyUI tests passed, targeted Ruff passed, compileall completed without diagnostics, and root diff-check completed without diagnostics. This accepts the output evidence contract increment only; it does not qualify a production video model-family Driver or runtime.

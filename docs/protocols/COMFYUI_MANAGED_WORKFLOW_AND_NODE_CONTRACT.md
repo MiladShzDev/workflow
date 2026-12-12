@@ -67,3 +67,8 @@ The immutable ComfyUI video inspection value is an acceptance boundary, not a ba
 - Both profiles require finite positive FPS/duration within the workflow limits and a frame-count/time relationship consistent within a bounded floating-point tolerance. Booleans, non-finite values, unbounded codec strings, mismatched container/media/extension tuples and unsupported decode claims are rejected with COMFYUI_WORKFLOW_VIDEO_INSPECTION_INVALID.
 
 This check does not claim perceptual quality. MP4 remains metadata/timing-only because no approved MP4 decoder is available in this contract; AVI's decoded-frame status is accepted only for the existing bounded MJPEG decoder path. No ComfyUI Driver is registered by this contract hardening.
+
+
+## 11.10.1 — Validation result
+
+Developer-reported local validation after updating to main commit 7d7bc2b5b5bd8797010919814c563ef8e398c181: 144 focused ComfyUI tests passed; targeted Ruff passed; targeted compileall and root diff-check completed without diagnostics. The strict typed inspection evidence contract in §11.10 is accepted. This does not alter the capability boundary: no approved MP4 decoder, production ComfyUI host/Runtime, model-specific production template/catalog, or registered image/video Driver is implied.

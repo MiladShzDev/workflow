@@ -108,3 +108,8 @@ Source commit: `0a90cedf4df8c9cb7b4fd1613fbaddefb4219d1c`. Added focused regress
 ComfyUIVideoOutputInspection now enforces coherent container/media/extension/codec combinations and ties inspection depth to the real parser capability: MP4 is metadata/timing-only with no decoder claim; AVI is decoded-frame evidence only for the bounded MJPEG/JPEG inspector. FPS, duration and frame count must be numerically consistent; malformed mappings and invalid numeric/codec metadata fail closed. Added regressions for mismatched profiles, false decode claims, invalid timing and the valid AVI evidence shape.
 
 This does not add a video decoder, accept WebM, establish visual quality, register a ComfyUI Driver or change the blocked readiness state VIDEO_DRIVER_NOT_REGISTERED. Developer-local validation is pending.
+
+
+## 2026-12-12 — Video inspection evidence consistency validated
+
+The strict typed ComfyUI video inspection evidence increment has developer-reported local validation on main 7d7bc2b5b5bd8797010919814c563ef8e398c181: 144 focused tests passed, Ruff passed, compileall and repository-root diff-check completed without diagnostics. The blocked decision remains in force: `VIDEO_DRIVER_NOT_REGISTERED`. This validation is not evidence of production video generation capability.

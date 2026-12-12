@@ -59,3 +59,8 @@ Developer-reported local evidence on e7cfad9fbca423271efc5a7e07a710f21f137fdd: 1
 ### Batch F ComfyUI video-inspection evidence consistency (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Commit c4731c80aff6f86e9de9246a29f60f1217df9bf7 hardens the typed workflow result so MP4/AVI container, media type, extension, codec, inspection depth and decode status must agree with the common inspector's actual capabilities. It also enforces finite bounded timing metadata and frame-count consistency. Three focused regressions cover mismatched evidence profiles, the decoded AVI profile and malformed metadata shapes. Developer-local validation of this increment is pending. No ComfyUI Driver or Custom Node execution is enabled; VIDEO_DRIVER_NOT_REGISTERED remains unchanged.
+
+
+### Batch F ComfyUI video-inspection evidence consistency — validation accepted (2026-12-12)
+
+Developer-reported local run on main 7d7bc2b5b5bd8797010919814c563ef8e398c181: 144 focused ComfyUI tests passed; Ruff passed; compileall and root diff-check completed without diagnostics. The strict MP4/AVI inspection evidence contract and three added regression tests are accepted. This does not enable video generation or Driver registration; UVG-08 remains blocked.

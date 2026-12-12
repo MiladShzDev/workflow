@@ -78,3 +78,14 @@ This accepts the workflow-boundary common video inspection integration and its l
 Source commit: c4731c80aff6f86e9de9246a29f60f1217df9bf7.
 
 Hardened ComfyUIVideoOutputInspection so metadata cannot combine incompatible container/media/extension/codec values or claim decoded frames when the selected parser did not decode them. MP4 is explicitly metadata/timing-only; AVI decoded evidence is restricted to the existing bounded MJPEG/JPEG path. FPS, duration and frame count must be consistent; malformed mappings and invalid codec/numeric values fail closed. Added three focused regression tests. Developer-local focused tests, Ruff, compileall and root diff-check are pending. This does not register a ComfyUI image/video Driver or enable Custom Node execution.
+
+
+## 2026-12-12 — Batch F video-inspection evidence consistency validation PASS
+
+Developer-reported macOS local validation after fast-forward to main commit 7d7bc2b5b5bd8797010919814c563ef8e398c181:
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **144 tests passed**.
+- `ruff check agent/inference/comfyui_workflow_execution.py tests/test_comfyui_workflow_execution.py` — **All checks passed**.
+- `python -m compileall -q agent/inference/comfyui_workflow_execution.py tests/test_comfyui_workflow_execution.py` — no diagnostics.
+- `git diff --check e7cfad9fbca423271efc5a7e07a710f21f137fdd..HEAD` — no diagnostics.
+
+This supersedes the pending-validation note for source commit c4731c80aff6f86e9de9246a29f60f1217df9bf7. The typed MP4/AVI evidence consistency increment and its three regression tests are accepted on the reported focused suite and quality checks. This is not a full production video capability qualification: no MP4 frame decoder, visual-quality gate, production ComfyUI Runtime/host, production catalog/templates or image/video Driver registration is established. UVG-08 remains blocked with `VIDEO_DRIVER_NOT_REGISTERED`.
