@@ -7376,3 +7376,9 @@ Developer-reported local Xcode test run on `ee930f4733ec435a57ef491ae7b62d166ae1
 
 - The isolation script explicitly clears `SWIFT_ACTIVE_COMPILATION_CONDITIONS` for production Release build-setting inspection and Archive, preventing inherited compile flags from leaking the test-only XPC selector into the production artifact.
 - The production executable selector scan remains an independent fail-closed check. Local macOS execution remains pending.
+
+
+## 2026-12-12 — XPC comparison script shell continuation correction
+
+- Corrected shell line continuations in the production build-settings and Archive commands.
+- The production Archive invocation explicitly clears `SWIFT_ACTIVE_COMPILATION_CONDITIONS`; local execution remains pending.

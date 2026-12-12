@@ -36,7 +36,7 @@ xcodebuild \
   -project "$PROJECT" \
   -target ComfyUIHostService \
   -configuration Release \
-  -showBuildSettings \\
+  -showBuildSettings \
   SWIFT_ACTIVE_COMPILATION_CONDITIONS= > "$TMP/production-build-settings.txt"
 
 for setting in CODE_SIGN_ENTITLEMENTS CODE_SIGN_INJECT_BASE_ENTITLEMENTS CODE_SIGN_STYLE CODE_SIGN_IDENTITY CODE_SIGNING_REQUIRED CODE_SIGNING_ALLOWED DEVELOPMENT_TEAM INFOPLIST_FILE PRODUCT_BUNDLE_IDENTIFIER PRODUCT_NAME MACOSX_DEPLOYMENT_TARGET SWIFT_VERSION SKIP_INSTALL; do
@@ -52,7 +52,8 @@ xcodebuild \
   -destination 'generic/platform=macOS' \
   -derivedDataPath "$DERIVED_DATA" \
   -archivePath "$ARCHIVE" \
-  archive
+  archive \
+  SWIFT_ACTIVE_COMPILATION_CONDITIONS=
 
 test -d "$PRODUCTION_SERVICE"
 TEST_EXECUTABLE="$TEST_SERVICE/Contents/MacOS/ComfyUIHostService"

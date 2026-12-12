@@ -163,3 +163,8 @@ The test-only socketpair probe now skips the blocking read unless the one-byte w
 ## 2026-12-12 — Production Archive probe-flag exclusion hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The orchestration script now explicitly clears `SWIFT_ACTIVE_COMPILATION_CONDITIONS` for the production Release build-settings snapshot and Archive invocation. This prevents an inherited shell/build setting from accidentally carrying `COMFYUI_ISOLATION_PROBE` into the production archive. The production executable selector check remains a second fail-closed guard. No local Xcode/archive run is claimed.
+
+
+## 2026-12-12 — Shell continuation correction in XPC comparison script (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Corrected shell line continuations for the production build-settings and Archive invocations while preserving explicit clearing of the test compile condition. This correction was identified by source inspection; the script has not yet been executed locally.
