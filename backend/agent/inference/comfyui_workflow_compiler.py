@@ -609,6 +609,8 @@ class ComfyUIWorkflowCompiler:
                         raise ComfyUIWorkflowError(
                             "COMFYUI_WORKFLOW_LITERAL_VALUE_OUT_OF_RANGE"
                         )
+        except ComfyUIWorkflowError:
+            raise
         except (InvalidOperation, ArithmeticError, TypeError, ValueError, KeyError):
             raise ComfyUIWorkflowError(
                 "COMFYUI_WORKFLOW_LITERAL_SCHEMA_INVALID"
