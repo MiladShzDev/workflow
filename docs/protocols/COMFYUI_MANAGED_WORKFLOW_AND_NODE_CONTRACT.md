@@ -182,6 +182,24 @@ The current upstream security and implementation sources add constraints that ar
 - https://developer.apple.com/documentation/security/discovering-and-diagnosing-app-sandbox-violations
 
 
+## 11.2 UMRP Runtime-to-node-set identity binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The new pure-domain module `backend/agent/inference/comfyui_umrp_binding.py` introduces `ComfyUIRuntimeNodeSetBinding.resolve()`. It joins one exact trust-verified `RuntimeCatalogCandidate` to an application-reviewed `ComfyUINodeAdmissionCatalog` and the verifier-measured installed package identities.
+
+The binding requires the caller to supply the application-composed expected ComfyUI Runtime ID. It verifies the Runtime candidate's signed Manifest identity, candidate fingerprint, pinned version, complete review metadata, exact target, root package and required probe policies. It independently walks the requested node-package roots through the complete declared dependency graph, rejects missing/unapproved packages, version/fingerprint drift and cycles, and requires the measured installed identity map to equal that exact closure with no extras.
+
+The deterministic binding fingerprint includes:
+- exact Runtime ID/version/target, candidate fingerprint, Manifest sequence and digest;
+- exact node admission catalog ID/version/fingerprint (including review/revocation evidence);
+- exact sorted node-package IDs, versions and package fingerprints.
+
+The binding keeps Runtime identity and node-package identity in separate typed fields. It does not create Runtime Registry records for node packages. A caller must freshly resolve this binding at review and again immediately before consuming any consent; any difference changes the binding fingerprint and requires renewed review.
+
+**Explicit non-goals:** this source increment does not create or persist consent, add an HTTP endpoint, acquire or install archives/wheels, publish package directories, start a process, activate a Runtime, or import/execute Custom Nodes. It is an identity-binding primitive for the future UMRP-owned review/operation bridge, not that complete bridge. The macOS helper/XPC isolation gate remains open, and ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`.
+
+Focused tests: `backend/tests/test_comfyui_umrp_binding.py`. Developer-local validation is pending; no PASS is claimed.
+
+
 ## 12. Implementation increment 1 — read-only API discovery (SOURCE COMMITTED; VALIDATION PENDING)
 
 Added `backend/agent/inference/comfyui_api_client.py` with `ComfyUIReadOnlyApiClient`. This is deliberately a read-only foundation, not the ComfyUI execution Driver:
