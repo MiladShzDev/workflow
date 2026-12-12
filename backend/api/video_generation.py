@@ -23,6 +23,10 @@ from agent.inference.cogvideox_video_driver import (
     COGVIDEOX_PLATFORM_TARGET,
     COGVIDEOX_RUNTIME_ID,
 )
+from agent.inference.cogvideox_video_model import (
+    CogVideoXModelPackageError,
+    resolve_cogvideox_video_model,
+)
 from agent.inference.hugging_face_download_tasks import (
     HuggingFaceDownloadTaskManager,
 )
@@ -48,10 +52,6 @@ from agent.inference.video_generation_execution_contract import (
     VideoExecutionRequest,
     VideoGenerationExecutionRegistry,
     VideoRuntimeIdentity,
-)
-from agent.inference.cogvideox_video_model import (
-    CogVideoXModelPackageError,
-    resolve_cogvideox_video_model,
 )
 from agent.inference.video_generation_profile import (
     PROFILE_SCHEMA_VERSION,
