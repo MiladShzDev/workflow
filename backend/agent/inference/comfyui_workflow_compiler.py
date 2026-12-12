@@ -230,7 +230,7 @@ class CompiledComfyUIWorkflow:
 
 
 class ComfyUIWorkflowCompiler:
-    """Compile only graphs whose exact node schemas have trusted admission records."""
+    """Compile only graphs whose discovered socket signatures match trusted admission records."""
 
     def compile(
         self,
