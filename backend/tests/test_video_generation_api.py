@@ -383,7 +383,6 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             CogVideoXDiffusersVideoDriver,
         )
         from agent.inference.cogvideox_video_model import resolve_cogvideox_video_model
-        from agent.inference.video_generation_execution_contract import VideoExecutionResult
 
         model = self._install_cogvideox_package()
         provider = video_generation._store(self.storage).add(
