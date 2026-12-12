@@ -379,6 +379,31 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
                 )
             self.assertEqual(raised.exception.code, expected)
 
+    def test_scalar_literals_match_comfy_socket_types(self):
+        valid_values = (
+            (12, "INT"),
+            (1.25, "FLOAT"),
+            ("a prompt", "STRING"),
+            (True, "BOOLEAN"),
+            ("euler", "COMBO"),
+        )
+        for value, socket_type in valid_values:
+            with self.subTest(value=value, socket_type=socket_type):
+                ComfyUIWorkflowCompiler._validate_literal(value, socket_type)
+
+        invalid_values = (
+            (True, "INT"),
+            ("12", "INT"),
+            (1.5, "BOOLEAN"),
+            ({"value": 1}, "STRING"),
+            ("value", "IMAGE"),
+        )
+        for value, socket_type in invalid_values:
+            with self.subTest(value=value, socket_type=socket_type), self.assertRaises(
+                ComfyUIWorkflowError
+            ):
+                ComfyUIWorkflowCompiler._validate_literal(value, socket_type)
+
     def test_external_url_and_path_scheme_literals_are_rejected(self):
         for value in ("https://example.invalid", "  https://example.invalid", "file:///etc/passwd"):
             spec = ComfyUIWorkflowSpec(
