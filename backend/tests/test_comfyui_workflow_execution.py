@@ -15,9 +15,11 @@ from agent.inference.comfyui_workflow_compiler import (
     CompiledComfyUIWorkflow,
 )
 from agent.inference.comfyui_workflow_execution import (
+    ComfyUIVideoOutputInspection,
     ComfyUIWorkflowExecutionError,
     ComfyUIWorkflowExecutionService,
 )
+from agent.inference.video_output_inspector import inspect_video_output
 
 
 def _mp4_video() -> bytes:
@@ -214,6 +216,60 @@ class ComfyUIWorkflowExecutionServiceTests(unittest.IsolatedAsyncioTestCase):
                 timeout_seconds=30,
                 expected_task="video",
             )
+
+    def test_video_inspection_evidence_enforces_container_codec_and_decode_contract(self):
+        metadata = inspect_video_output(_mp4_video(), media_type="video/mp4")
+        valid = ComfyUIVideoOutputInspection.from_metadata(metadata)
+        self.assertEqual(valid.container, "mp4")
+        self.assertEqual(valid.inspection_level, "container_and_timing")
+
+        invalid_overrides = (
+            {"media_type": "video/x-msvideo"},
+            {"extension": ".avi"},
+            {"codec": "MJPG"},
+            {"inspection_level": "decoded_frames"},
+            {"frame_decode_status": "complete"},
+            {"fps": 24.0},
+            {"codec": "unknown"},
+            {"frame_count": 1_000_001},
+        )
+        for override in invalid_overrides:
+            with self.subTest(override=override), self.assertRaisesRegex(
+                ComfyUIWorkflowExecutionError,
+                "COMFYUI_WORKFLOW_VIDEO_INSPECTION_INVALID",
+            ):
+                ComfyUIVideoOutputInspection.from_metadata(
+                    {**metadata, **override}
+                )
+
+    def test_video_inspection_evidence_accepts_decoded_avi_contract(self):
+        inspection = ComfyUIVideoOutputInspection(
+            container="avi",
+            media_type="video/x-msvideo",
+            extension=".avi",
+            codec="MJPG",
+            width=640,
+            height=480,
+            frame_count=3,
+            fps=8.0,
+            duration_seconds=0.375,
+            inspection_level="decoded_frames",
+            frame_decode_status="complete",
+        )
+        self.assertEqual(inspection.frame_decode_status, "complete")
+
+    def test_video_inspection_evidence_rejects_untrusted_metadata_shape(self):
+        with self.assertRaisesRegex(
+            ComfyUIWorkflowExecutionError,
+            "COMFYUI_WORKFLOW_VIDEO_INSPECTION_INVALID",
+        ):
+            ComfyUIVideoOutputInspection.from_metadata(None)
+
+        with self.assertRaisesRegex(
+            ComfyUIWorkflowExecutionError,
+            "COMFYUI_WORKFLOW_VIDEO_INSPECTION_INVALID",
+        ):
+            ComfyUIVideoOutputInspection.from_metadata({"container": "mp4"})
 
     async def test_rejects_task_mismatch_before_package_verification(self):
         with self.assertRaisesRegex(

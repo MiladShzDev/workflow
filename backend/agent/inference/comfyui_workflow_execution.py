@@ -34,6 +34,17 @@ from agent.inference.video_output_inspector import (
 
 _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 _MAX_TIMEOUT_SECONDS = 6 * 60 * 60
+_MP4_VIDEO_CODECS = frozenset({"avc1", "avc3", "hvc1", "hev1", "vp09", "av01"})
+_AVI_VIDEO_CODECS = frozenset({"MJPG", "JPEG"})
+
+
+def _is_finite_number(value: object) -> bool:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        return False
+    try:
+        return math.isfinite(float(value))
+    except (OverflowError, ValueError):
+        return False
 
 
 class ComfyUIWorkflowExecutionError(RuntimeError):
@@ -47,7 +58,7 @@ class ComfyUIWorkflowExecutionError(RuntimeError):
 
 @dataclass(frozen=True, slots=True)
 class ComfyUIVideoOutputInspection:
-    """Immutable common-inspector evidence for one ComfyUI video artifact."""
+    """Immutable, internally consistent evidence for one inspected video artifact."""
 
     container: str
     media_type: str
@@ -62,36 +73,70 @@ class ComfyUIVideoOutputInspection:
     frame_decode_status: str
 
     def __post_init__(self) -> None:
-        if (
-            self.container not in {"mp4", "avi"}
-            or self.media_type not in {"video/mp4", "video/x-msvideo"}
-            or self.extension not in {".mp4", ".avi"}
-            or not isinstance(self.codec, str)
-            or not self.codec
-            or type(self.width) is not int
-            or not 1 <= self.width <= 16_384
-            or type(self.height) is not int
-            or not 1 <= self.height <= 16_384
-            or type(self.frame_count) is not int
-            or not 1 <= self.frame_count <= 1_000_000
-            or isinstance(self.fps, bool)
-            or not isinstance(self.fps, (int, float))
-            or not math.isfinite(float(self.fps))
-            or not 0 < self.fps <= 240
-            or isinstance(self.duration_seconds, bool)
-            or not isinstance(self.duration_seconds, (int, float))
-            or not math.isfinite(float(self.duration_seconds))
-            or not 0 < self.duration_seconds <= 6 * 60 * 60
-            or self.inspection_level not in {"container_and_timing", "decoded_frames"}
-            or not isinstance(self.frame_decode_status, str)
-            or not self.frame_decode_status
-        ):
+        valid = (
+            isinstance(self.container, str)
+            and self.container in {"mp4", "avi"}
+            and isinstance(self.media_type, str)
+            and self.media_type in {"video/mp4", "video/x-msvideo"}
+            and isinstance(self.extension, str)
+            and self.extension in {".mp4", ".avi"}
+            and isinstance(self.codec, str)
+            and 1 <= len(self.codec) <= 8
+            and self.codec.isascii()
+            and self.codec.isalnum()
+            and type(self.width) is int
+            and 1 <= self.width <= 16_384
+            and type(self.height) is int
+            and 1 <= self.height <= 16_384
+            and type(self.frame_count) is int
+            and 1 <= self.frame_count <= 1_000_000
+            and _is_finite_number(self.fps)
+            and 0 < self.fps <= 240
+            and _is_finite_number(self.duration_seconds)
+            and 0 < self.duration_seconds <= 6 * 60 * 60
+            and isinstance(self.inspection_level, str)
+            and self.inspection_level in {"container_and_timing", "decoded_frames"}
+            and isinstance(self.frame_decode_status, str)
+        )
+        if valid:
+            valid = math.isclose(
+                float(self.fps) * float(self.duration_seconds),
+                float(self.frame_count),
+                rel_tol=1e-6,
+                abs_tol=1e-6,
+            )
+        if valid and self.container == "mp4":
+            valid = (
+                self.media_type == "video/mp4"
+                and self.extension == ".mp4"
+                and self.codec in _MP4_VIDEO_CODECS
+                and self.inspection_level == "container_and_timing"
+                and self.frame_decode_status == "unavailable_no_approved_video_decoder"
+            )
+        elif valid and self.container == "avi":
+            valid = (
+                self.media_type == "video/x-msvideo"
+                and self.extension == ".avi"
+                and self.codec in _AVI_VIDEO_CODECS
+                and self.width <= 1280
+                and self.height <= 1280
+                and self.frame_count <= 121
+                and self.inspection_level == "decoded_frames"
+                and self.frame_decode_status == "complete"
+            )
+        if not valid:
             raise ComfyUIWorkflowExecutionError(
                 "COMFYUI_WORKFLOW_VIDEO_INSPECTION_INVALID"
             )
 
     @classmethod
-    def from_metadata(cls, metadata: Mapping[str, object]):
+    def from_metadata(
+        cls, metadata: Mapping[str, object]
+    ) -> ComfyUIVideoOutputInspection:
+        if not isinstance(metadata, Mapping):
+            raise ComfyUIWorkflowExecutionError(
+                "COMFYUI_WORKFLOW_VIDEO_INSPECTION_INVALID"
+            )
         try:
             return cls(
                 container=metadata["container"],
@@ -106,7 +151,7 @@ class ComfyUIVideoOutputInspection:
                 inspection_level=metadata["inspection_level"],
                 frame_decode_status=metadata["frame_decode_status"],
             )
-        except (KeyError, TypeError, ValueError) as exc:
+        except (KeyError, TypeError, ValueError, OverflowError) as exc:
             raise ComfyUIWorkflowExecutionError(
                 "COMFYUI_WORKFLOW_VIDEO_INSPECTION_INVALID"
             ) from exc

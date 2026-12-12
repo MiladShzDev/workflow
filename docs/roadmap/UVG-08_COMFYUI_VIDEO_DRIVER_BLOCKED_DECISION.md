@@ -101,3 +101,10 @@ This does not change the blocked capability decision: there is no production mac
 The model-family-neutral `ComfyUIWorkflowExecutionService` now runs every returned video artifact through the existing `inspect_video_output()` contract before returning a successful workflow result. Inspection runs off the asyncio event loop, sequentially to bound CPU/memory pressure, and the total video-artifact batch is capped at 512 MiB. The immutable result carries typed container, codec, dimensions, frame count, FPS, duration and inspection-depth evidence. Unsupported/malformed formats (including WebM, which the common inspector does not support) fail closed; this does not register a Driver or change `VIDEO_DRIVER_NOT_REGISTERED`.
 
 Source commit: `0a90cedf4df8c9cb7b4fd1613fbaddefb4219d1c`. Added focused regressions for valid MP4 inspection and rejection of unsupported WebM. Developer-local ComfyUI tests, Ruff, compileall and root diff-check are pending; no PASS is claimed. This increment does not establish a ComfyUI Runtime, process host, production workflow/template catalog, model-backed video generation or visual-quality acceptance.
+
+
+## Batch F — video inspection evidence consistency increment (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+ComfyUIVideoOutputInspection now enforces coherent container/media/extension/codec combinations and ties inspection depth to the real parser capability: MP4 is metadata/timing-only with no decoder claim; AVI is decoded-frame evidence only for the bounded MJPEG/JPEG inspector. FPS, duration and frame count must be numerically consistent; malformed mappings and invalid numeric/codec metadata fail closed. Added regressions for mismatched profiles, false decode claims, invalid timing and the valid AVI evidence shape.
+
+This does not add a video decoder, accept WebM, establish visual quality, register a ComfyUI Driver or change the blocked readiness state VIDEO_DRIVER_NOT_REGISTERED. Developer-local validation is pending.

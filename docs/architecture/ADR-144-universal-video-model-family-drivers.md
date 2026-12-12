@@ -116,3 +116,8 @@ Source commit: `0a90cedf4df8c9cb7b4fd1613fbaddefb4219d1c`. Added focused regress
 ## Batch F — ComfyUI common video-output inspection integration
 
 The shared ComfyUI workflow execution composition now invokes the repository's common bounded video output inspector for every video artifact before returning a successful result. It rejects malformed or unsupported video formats, records typed metadata evidence, moves parsing off the event loop and bounds aggregate artifact bytes. Focused source regressions are committed at `0a90cedf4df8c9cb7b4fd1613fbaddefb4219d1c`; developer-local validation is pending. This does not register a ComfyUI video Driver or satisfy Runtime/host/model/workflow qualification. UVG-08 remains blocked with `VIDEO_DRIVER_NOT_REGISTERED`.
+
+
+## 2026-12-12 — Batch F ComfyUI video-inspection evidence hardening
+
+The typed ComfyUI video inspection result now enforces cross-field consistency instead of validating each metadata field independently. Container, media type, extension and codec must match the common inspector's supported MP4 or AVI profile; inspection depth and decode status must match the actual parser path; AVI retains its stricter decoded-frame bounds; and FPS × duration must agree with frame count within a narrow numeric tolerance. Invalid mappings, booleans masquerading as numbers, non-finite/overflowing values and unsupported claims fail closed. This strengthens the output contract only and does not qualify a model, Runtime, host or Driver. Local validation is pending.

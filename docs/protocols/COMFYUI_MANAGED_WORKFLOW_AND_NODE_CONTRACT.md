@@ -56,3 +56,14 @@ The composed `ComfyUIWorkflowExecutionService` must not treat a successful Comfy
 Inspection is offloaded from the asyncio event loop and performed sequentially to avoid spawning unbounded concurrent parser work. The aggregate bytes across one returned video artifact set are capped at 512 MiB; the common inspector independently enforces its per-artifact 256 MiB ceiling and supported-container metadata checks. The immutable workflow result carries typed inspection evidence (container, codec, dimensions, frame count, FPS, duration and inspection depth). Malformed, mismatched or unsupported video formats fail closed with `COMFYUI_WORKFLOW_VIDEO_OUTPUT_INVALID`; WebM remains unsupported because the shared inspector does not accept it. Image outputs retain their existing behavior.
 
 This is output-contract integration only. It does not create a production ComfyUI workflow template, qualify a Runtime/process host, register a ComfyUI image/video Driver, or change the blocked video readiness reason `VIDEO_DRIVER_NOT_REGISTERED`. Local focused validation is pending.
+
+
+## 11.10 — Strict ComfyUI video-inspection evidence consistency (ADR-144 Batch F)
+
+The immutable ComfyUI video inspection value is an acceptance boundary, not a bag of loosely typed metadata. It must enforce the common inspector's exact supported profile:
+
+- MP4: video/mp4, .mp4, one of the common inspector's admitted MP4 video sample-entry codecs, container_and_timing, and unavailable_no_approved_video_decoder.
+- AVI: video/x-msvideo, .avi, MJPEG/JPEG, decoded_frames, and complete; the AVI inspector's tighter frame-count and dimension limits remain in force.
+- Both profiles require finite positive FPS/duration within the workflow limits and a frame-count/time relationship consistent within a bounded floating-point tolerance. Booleans, non-finite values, unbounded codec strings, mismatched container/media/extension tuples and unsupported decode claims are rejected with COMFYUI_WORKFLOW_VIDEO_INSPECTION_INVALID.
+
+This check does not claim perceptual quality. MP4 remains metadata/timing-only because no approved MP4 decoder is available in this contract; AVI's decoded-frame status is accepted only for the existing bounded MJPEG decoder path. No ComfyUI Driver is registered by this contract hardening.

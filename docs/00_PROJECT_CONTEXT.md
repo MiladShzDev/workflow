@@ -49,3 +49,8 @@ Corrected the MP4/WebM test fixture byte escapes in `backend/tests/test_comfyui_
 ### Batch F ComfyUI video-inspection validation and lint correction (2026-12-12)
 
 Developer-reported validation on source HEAD `3372d122d4f329cb4bdc785632b53e59c6c7fb41`: 141 focused ComfyUI tests passed; targeted compileall and repository-root diff-check completed without diagnostics. Ruff identified two import-formatting findings, now corrected in a follow-up source commit; post-correction lint and regression rerun remain pending. The working-tree runtime data/artifacts were preserved and excluded. Video output inspection remains an output-contract increment only; `VIDEO_DRIVER_NOT_REGISTERED` remains the blocked readiness state and no production Driver or Custom Node execution is enabled.
+
+
+### Batch F ComfyUI video-inspection validation accepted (2026-12-12)
+
+Developer-reported local evidence on e7cfad9fbca423271efc5a7e07a710f21f137fdd: 141 focused ComfyUI tests passed; targeted Ruff passed; targeted compileall and repository-root diff-check completed without diagnostics. This accepts only the common video-output inspection integration at the composed workflow boundary. The following evidence-hardening increment is source committed separately and requires its own local validation. VIDEO_DRIVER_NOT_REGISTERED remains the capability state.

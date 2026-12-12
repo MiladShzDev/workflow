@@ -55,3 +55,8 @@ Corrected the MP4/WebM test fixture byte escapes in `backend/tests/test_comfyui_
 ## 2026-12-12 — Batch F ComfyUI video-inspection import-order correction
 
 Applied the two developer-reported Ruff `I001` corrections: sorted the workflow-execution module imports and normalized the test module's top-level spacing. The preceding local run reported 141/141 focused ComfyUI tests passing, compileall clean and root diff-check clean; Ruff initially failed on these two formatting findings. Post-correction Ruff and focused regression rerun are pending. No production Runtime/host/Driver capability is enabled.
+
+
+## 2026-12-12 — Batch F ComfyUI video-inspection validation accepted
+
+Recorded developer-reported local validation on e7cfad9fbca423271efc5a7e07a710f21f137fdd: 141/141 focused ComfyUI tests passed; targeted Ruff reported All checks passed; targeted compileall and root diff-check completed without diagnostics. This accepts the workflow-boundary common video-inspection source slice only. Runtime/host isolation, production catalog/model qualification and Driver registration remain open.
