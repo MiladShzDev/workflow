@@ -1,3 +1,11 @@
+## 2026-12-12 — ADR-144 Batch E CogVideoX resolver path-canonicalization correction (SOURCE COMMITTED; LOCAL RERUN PENDING)
+
+Developer-local validation of the initial package-resolver slice reported 81 tests with 2 failures/errors: both were raised as `COGVIDEOX_MODEL_PACKAGE_DIGEST_MISMATCH`; the positive package fixture and wrong-pipeline-class fixture were blocked by a completion-record absolute-path comparison. The completion marker records the downloader's original path spelling, while the resolver canonicalizes the package/file path (macOS temporary directories may expose a `/var` versus `/private/var` alias). The resolver now validates that the recorded path is absolute, non-symlinked, exists and resolves to the exact verified package file before separately checking size and SHA-256. Added a regression rejecting completion-record path drift. The prior run's Ruff, compileall and diff-check passed, but this correction is not yet locally validated. No digest check was relaxed. API dispatch, signed CUDA Runtime qualification and real inference remain open.
+
+Source commits: `410e0610efb21e34a70dbd6e0440d8f797cb26b2`, `9cbe448ee1fc6694ca85b88b89a30dec6f9b94bd`. See `docs/history/VALIDATION_LOG.md` and `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`.
+
+---
+
 ## 2026-12-11 — ADR-144 Batch E CogVideoX package resolver source slice (VALIDATION PENDING)
 
 Added a strict package resolver and focused regressions for pinned CogVideoX T2V Diffusers packages, exact package identity, complete file-set and digest verification, and single Safetensors primary-artifact enforcement. The resolver is not yet wired into API dispatch; local validation is pending. Runtime qualification and real CUDA/visual acceptance remain open. See `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md` and `docs/history/VALIDATION_LOG.md`.
