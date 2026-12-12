@@ -1,4 +1,4 @@
-## 2026-12-12 — ADR-144 Batch E Provider inventory fallback exception-boundary correction
+## 2026-12-12 — ADR-144 Batch E CogVideoX API lifecycle regression\n\nAdded a positive API regression covering exact preflight fingerprints, application-owned Driver dispatch, request/conversation-owned transient MP4 asset creation and retrieval, terminal progress completion, and bounded adapter arguments. Uses a deterministic adapter fixture only; real Diffusers/CUDA inference remains unvalidated. Local validation pending. Source commit: `8986d1253a86b02e5aa7d9382be46367f805d009`.\n\n## 2026-12-12 — ADR-144 Batch E Provider inventory fallback exception-boundary correction
 
 - Replaced the broad Provider-list inventory except Exception with a narrow HTTP 503 fallback.
 - Non-503 HTTP failures and unexpected runtime/programming exceptions now propagate rather than being hidden by a successful degraded Provider-list response.
