@@ -121,9 +121,20 @@ class _VideoGenerationPreflightPanelState
     for (final raw in rawParameters) {
       if (raw is! Map) continue;
       final name = raw['name'];
+      final type = raw['type'];
       final value = raw['default'];
+      final minimum = raw['minimum'];
+      final maximum = raw['maximum'];
+      final step = raw['step'];
+      final validInteger = type == 'integer' &&
+          value is int && minimum is int && maximum is int &&
+          step is int && step > 0 && value >= minimum && value <= maximum;
+      final validNumber = type == 'number' &&
+          value is num && value.isFinite &&
+          minimum is num && maximum is num && step is num &&
+          step > 0 && value >= minimum && value <= maximum;
       if (name is String && name.trim().isNotEmpty &&
-          (value is num || value is String || value is bool)) {
+          !defaults.containsKey(name) && (validInteger || validNumber)) {
         defaults[name] = value;
       }
     }
