@@ -1,3 +1,14 @@
+## 2026-12-12 — ADR-144 Batch E CogVideoX canonical model identity correction local validation PASS
+
+Developer-reported local Backend validation after pulling the identity correction, on the updated `main` revision `29cd99615dd1958ebca52c7a0dfc7a2365244829`:
+
+- Focused CogVideoX package resolver suite: **8/8 passed** (`Ran 8 tests in 0.011s; OK`).
+- Focused seven-module Backend selection (`test_cogvideox_video_model`, `test_cogvideox_video_driver`, `test_diffusers_video_runtime_adapter`, `test_video_generation_execution_composition`, `test_video_generation_execution_contract`, `test_video_runtime_resolution`, `test_video_generation_api`): **82/82 passed** (`Ran 82 tests in 2.570s; OK`).
+- Scoped Ruff over the CogVideoX resolver/Driver, Diffusers adapter, API, tests and `backend/main.py`: **All checks passed!**
+- Targeted `python -m compileall -q` over the same source/test selection completed without diagnostics.
+
+This accepts the canonical model-identity correction and the focused Batch E source/regression selection. The composite `repo_id@revision` inventory pin remains exact; `VideoModelIdentity.model_id` uses the repository ID and revision remains separately bound. This is source validation only: CogVideoX API payload dispatch and Chat asset/progress integration, exact trusted production model/package evidence, active signed Diffusers CUDA Runtime closure/probe, real CUDA inference, decoded-frame visual review and provenance acceptance remain open. Batch E remains PARTIAL; no production CogVideoX support is advertised.
+
 ## 2026-12-12 — ADR-144 Batch E CogVideoX canonical model identity correction (SOURCE COMMITTED; LOCAL RERUN PENDING)
 
 Developer-local validation after the path-canonicalization correction reported **82 tests with one error**: the positive CogVideoX package-resolution fixture reached `VideoModelIdentity` construction but failed because the resolver supplied the inventory's composite `repo_id@revision` string as `model_id`. The shared execution identity token contract intentionally excludes `@`; revision is already represented by the separate `revision` field. The resolver now supplies the canonical repository ID as `VideoModelIdentity.model_id` while retaining the exact composite inventory identity check (`repo_id@revision`) and separate immutable revision binding. The positive fixture now asserts repository ID plus the distinct revision. This does not relax package/source/revision/digest verification. Source commits: `3860df6a72007f07904db423d4e5409f2723fa23`, `8a3cf717419655530cc05f2302a8b51eaf624128`. Local rerun is pending; no PASS is claimed.
