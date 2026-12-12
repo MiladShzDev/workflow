@@ -1,3 +1,11 @@
+## 2026-12-12 — ADR-144 Batch E CogVideoX canonical identity correction validated
+
+- Developer-reported focused resolver suite passed **8/8** and the seven-module Backend selection passed **82/82** (2.570s; `OK`) on updated `main` HEAD `29cd99615dd1958ebca52c7a0dfc7a2365244829`.
+- Scoped Ruff passed; targeted compileall completed without diagnostics.
+- Accepted the canonical identity correction without relaxing the exact composite source/revision inventory pin.
+- Batch E remains PARTIAL: API/Chat dispatch integration, signed CUDA Runtime/model qualification, real inference and decoded-frame visual acceptance remain open.
+- Evidence: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-12 — ADR-144 Batch E CogVideoX canonical identity correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Corrected the CogVideoX resolver to use the repository ID as canonical `VideoModelIdentity.model_id`; the immutable revision remains independently bound in `VideoModelIdentity.revision`.
