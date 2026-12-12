@@ -9,9 +9,9 @@ from __future__ import annotations
 import asyncio
 import os
 import stat
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from collections.abc import Callable
 from threading import Event
 
 from agent.inference.comfyui_catalog import (
