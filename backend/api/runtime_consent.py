@@ -167,6 +167,7 @@ class RuntimeConsentSessionManager:
                     "is_prerelease": review.is_prerelease,
                     "provenance_url": review.provenance_url,
                     "dependency_ids": list(review.dependency_ids),
+                    "review_details": list(review.review_details),
                     "review_metadata_complete": review.review_metadata_complete,
                     **(
                         {"backend_readiness_code": review.backend_readiness_code}

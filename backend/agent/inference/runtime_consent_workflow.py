@@ -597,6 +597,7 @@ class RuntimeConsentReview:
     is_prerelease: bool = False
     backend_execution_available: bool = False
     backend_readiness_code: str = "not_checked"
+    review_details: tuple[str, ...] = ()
 
     @property
     def approval_ready(self) -> bool:

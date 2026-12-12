@@ -469,3 +469,85 @@ class ComfyUIRuntimeNodeSetBinding:
             node_package_set_fingerprint=set_fingerprint,
             binding_fingerprint=_fingerprint(binding_values),
         )
+
+
+def build_comfyui_node_set_consent_review(
+    binding: ComfyUIRuntimeNodeSetPlanBinding,
+    catalog: ComfyUINodeAdmissionCatalog,
+):
+    """Create the existing UMRP review shape for one exact Runtime/node-set binding.
+
+    The consent identity's candidate_fingerprint is the composite binding
+    fingerprint, not the Runtime candidate fingerprint alone. This makes the
+    one-use decision cover both the signed Runtime and the complete node package
+    closure without creating a second consent authority.
+    """
+    from agent.inference.runtime_consent_workflow import (
+        RuntimeConsentIdentity,
+        RuntimeConsentReview,
+        RuntimeConsentWorkflowError,
+    )
+
+    if (
+        not isinstance(binding, ComfyUIRuntimeNodeSetPlanBinding)
+        or not isinstance(catalog, ComfyUINodeAdmissionCatalog)
+    ):
+        raise ComfyUIUMRPBindingError("COMFYUI_UMRP_CONSENT_REVIEW_INPUT_INVALID")
+    try:
+        current_plan = catalog.resolve_package_set(
+            binding.node_package_set_plan.root_package_ids
+        )
+    except ComfyUICatalogError as exc:
+        raise ComfyUIUMRPBindingError(exc.code) from exc
+    if current_plan != binding.node_package_set_plan:
+        raise ComfyUIUMRPBindingError("COMFYUI_UMRP_PACKAGE_PLAN_DRIFT")
+
+    records = {item.package_id: item for item in catalog.packages}
+    selected = tuple(records[item.package_id] for item in current_plan.packages)
+    total_bytes = sum(file.size_bytes for package in selected for file in package.files)
+    licenses = sorted({package.license_id for package in selected})
+    sources = sorted({package.source_repository for package in selected})
+    provenance = sorted({package.provenance_url for package in selected})
+    identity = RuntimeConsentIdentity(
+        manifest_sequence=binding.runtime_manifest_sequence,
+        manifest_sha256=binding.runtime_manifest_sha256,
+        candidate_fingerprint=binding.binding_fingerprint,
+        runtime_id=binding.runtime_id,
+        version=binding.runtime_version,
+        target=binding.runtime_target,
+    )
+    details = tuple(
+        (
+            f"{package.package_id}@{package.version};"
+            f"fingerprint={package.fingerprint};"
+            f"source={package.source_repository}@{package.source_revision};"
+            f"license={package.license_id};"
+            f"provenance={package.provenance_url};"
+            f"files={len(package.files)};bytes="
+            f"{sum(item.size_bytes for item in package.files)}"
+        )
+        for package in selected
+    )
+    try:
+        return RuntimeConsentReview(
+            identity=identity,
+            package_size_bytes=total_bytes,
+            package_sha256=None,
+            artifact_url=None,
+            license_id=",".join(licenses),
+            source_url=sources[0] if len(sources) == 1 else "",
+            source_revision=binding.binding_fingerprint,
+            provenance_url=provenance[0] if len(provenance) == 1 else "",
+            dependency_ids=tuple(
+                f"{item.package_id}@{item.version}#{item.package_fingerprint}"
+                for item in current_plan.packages
+            ),
+            review_metadata_complete=True,
+            is_update=False,
+            installed_version=None,
+            review_details=details,
+        )
+    except RuntimeConsentWorkflowError as exc:
+        raise ComfyUIUMRPBindingError(
+            "COMFYUI_UMRP_CONSENT_REVIEW_INVALID"
+        ) from exc
