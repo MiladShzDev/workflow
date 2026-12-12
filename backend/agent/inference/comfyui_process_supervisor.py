@@ -8,7 +8,6 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import re
-from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from pathlib import Path
 from threading import RLock
@@ -156,6 +155,8 @@ class ComfyUIProcessAttestation:
             or parsed.hostname not in {"127.0.0.1", "::1"}
             or port is None
             or not 1 <= port <= 65535
+            or parsed.username is not None
+            or parsed.password is not None
             or parsed.path not in {"", "/"}
             or parsed.query
             or parsed.fragment
@@ -186,7 +187,9 @@ class ComfyUIProcessHost(Protocol):
 
     async def launch(
         self, spec: ComfyUIProcessLaunchSpec
-    ) -> ComfyUIProcessAttestation: ...
+    ) -> ComfyUIProcessAttestation:
+        """Launch only the fixed entrypoint; cancellation must reap partial starts."""
+        ...
 
     def verify_ownership(self, attestation: ComfyUIProcessAttestation) -> bool: ...
 

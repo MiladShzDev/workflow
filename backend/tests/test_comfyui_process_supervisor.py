@@ -55,7 +55,12 @@ class _FakeHost:
 
     async def terminate(self, attestation, *, timeout_seconds):
         self.terminate_count += 1
-        if attestation == self.attestation:
+        if (
+            self.attestation is not None
+            and attestation.process_id == self.attestation.process_id
+            and attestation.process_start_identity
+            == self.attestation.process_start_identity
+        ):
             self.attestation = None
 
 
