@@ -14,8 +14,8 @@ from threading import RLock
 from typing import Protocol
 from urllib.parse import urlsplit
 
-_SHA256 = re.compile(r"[0-9a-f]{64}\\Z")
-_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}\\Z")
+_SHA256 = re.compile(r"[0-9a-f]{64}\Z")
+_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}\Z")
 
 
 class ComfyUIProcessError(RuntimeError):
@@ -79,7 +79,7 @@ class ComfyUIProcessLaunchSpec:
     @property
     def filesystem_scope_fingerprint(self) -> str:
         """Bind the helper request to the exact approved path set."""
-        value = "\\n".join(
+        value = "\n".join(
             sorted(
                 [str(self.runtime_root), str(self.package_store_root)]
                 + [str(item) for item in self.model_roots]
