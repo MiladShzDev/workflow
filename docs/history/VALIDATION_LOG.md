@@ -1,4 +1,13 @@
-## 2026-12-12 — ADR-144 Batch E CogVideoX API lifecycle regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)\n\n- Added `test_cogvideox_generation_dispatches_and_creates_request_owned_chat_asset` in `backend/tests/test_video_generation_api.py`.\n- The regression uses a deterministic adapter fixture and exercises exact model/Runtime preflight fingerprints, the registered CogVideoX Driver dispatch, bounded adapter arguments, request/conversation-owned transient MP4 asset creation/retrieval, and terminal progress completion.\n- It does not execute Diffusers, CUDA, or a real model and is not production acceptance evidence.\n- Source commits: `7087273ed91e664ad95d21c4962b5f5ddf876915`, `5884c7fc9a5d9661a735715bacfadf4bbe5c3b94`, `8986d1253a86b02e5aa7d9382be46367f805d009`.\n- Base revision: `fbd9be78ba72a4b43d8a5ed011c9e2293b5930ee`.\n- Local Backend unittest, Ruff, compileall and repository-root diff-check: **PENDING**. No PASS is claimed.\n\n## 2026-12-12 — ADR-144 Batch E Provider inventory fallback exception-boundary correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-12 — ADR-144 Batch E CogVideoX API lifecycle regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `test_cogvideox_generation_dispatches_and_creates_request_owned_chat_asset` in `backend/tests/test_video_generation_api.py`.
+- The regression uses a deterministic adapter fixture and exercises exact model/Runtime preflight fingerprints, the registered CogVideoX Driver dispatch, bounded adapter arguments, request/conversation-owned transient MP4 asset creation/retrieval, and terminal progress completion.
+- It does not execute Diffusers, CUDA, or a real model and is not production acceptance evidence.
+- Source commits: `7087273ed91e664ad95d21c4962b5f5ddf876915`, `5884c7fc9a5d9661a735715bacfadf4bbe5c3b94`, `8986d1253a86b02e5aa7d9382be46367f805d009`.
+- Base revision: `fbd9be78ba72a4b43d8a5ed011c9e2293b5930ee`.
+- Local Backend unittest, Ruff, compileall and repository-root diff-check: **PENDING**. No PASS is claimed.
+
+## 2026-12-12 — ADR-144 Batch E Provider inventory fallback exception-boundary correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Provider-list Driver projection no longer catches arbitrary exceptions from model inventory discovery. It now preserves the existing degraded-list fallback only for the inventory endpoint's expected HTTP 503 response; other HTTP statuses are re-raised, and unexpected programming/runtime exceptions propagate. The warning includes the HTTP status without logging response details.
 
