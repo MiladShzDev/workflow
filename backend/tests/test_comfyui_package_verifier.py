@@ -116,7 +116,7 @@ class ComfyUINodePackageVerifierTests(unittest.TestCase):
             )
 
         self.assertEqual(
-            raised.exception.code, "COMFYUI_NODE_PACKAGE_FILE_INVALID"
+            raised.exception.code, "COMFYUI_NODE_PACKAGE_DIGEST_MISMATCH"
         )
 
     def test_unlisted_file_is_rejected(self):
