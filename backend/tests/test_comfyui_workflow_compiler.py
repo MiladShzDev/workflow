@@ -275,7 +275,7 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
             compile_values(5, "euler").to_prompt_graph()["sampler"]["inputs"],
             {"steps": 5, "sampler": "euler"},
         )
-        for steps, sampler in ((11, "euler"), (5, "unknown"), (5, "euler")):
+        for steps, sampler in ((11, "euler"), (5, "unknown")):
             with self.subTest(steps=steps, sampler=sampler), self.assertRaises(
                 ComfyUIWorkflowError
             ) as raised:
