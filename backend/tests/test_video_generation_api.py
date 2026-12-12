@@ -1245,9 +1245,8 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             video_generation,
             "_inventory_models",
             AsyncMock(side_effect=RuntimeError("unexpected inventory failure")),
-        ):
-            with self.assertRaisesRegex(RuntimeError, "unexpected inventory failure"):
-                self.client.get(self.url)
+        ), self.assertRaisesRegex(RuntimeError, "unexpected inventory failure"):
+            self.client.get(self.url)
 
 
 if __name__ == "__main__":
