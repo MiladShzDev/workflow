@@ -295,8 +295,8 @@ class ComfyUINodePackageAdmission:
             )
             or len({item.package_id for item in self.dependencies}) != len(self.dependencies)
             or not isinstance(self.declared_capabilities, tuple)
-            or len(set(self.declared_capabilities)) != len(self.declared_capabilities)
             or any(not _token(item) for item in self.declared_capabilities)
+            or len(set(self.declared_capabilities)) != len(self.declared_capabilities)
             or not isinstance(self.node_classes, tuple)
             or not self.node_classes
             or any(not isinstance(item, ComfyUINodeClassAdmission) for item in self.node_classes)
@@ -472,7 +472,7 @@ class ComfyUIWorkflowTemplate:
             for value in node.inputs.values()
             if isinstance(value, ComfyUITemplateParameterRef)
         }
-        if not used_parameters.issubset(set(self.parameters)):
+        if used_parameters != set(self.parameters):
             raise ComfyUICatalogError("COMFYUI_WORKFLOW_TEMPLATE_PARAMETER_INVALID")
         used_classes = {item.class_type for item in self.nodes}
         if len(used_classes) < len(self.required_node_package_ids):
