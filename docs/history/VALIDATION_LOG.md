@@ -41,3 +41,5 @@ The first developer-local validation exposed a fake-host regression: the fixture
 ## 2026-12-12 — Batch F ComfyUI process-supervisor focused validation PASS
 
 Developer-reported macOS validation on source HEAD `2d44c56279bb3eb05c58671dd3c9f235bc207f58`: `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **139 tests passed**; targeted Ruff for `agent/inference/comfyui_process_supervisor.py` and `tests/test_comfyui_process_supervisor.py` — **All checks passed**; targeted compileall — no diagnostics. This accepts the Backend supervisor and its fake-host orchestration regression slice only. The repository-root diff-check was not included in this latest report. Native macOS Helper/XPC isolation, real process ownership attestation, production Runtime qualification, trusted node/template catalogs and production image/video Drivers remain unimplemented; no Custom Node execution or production ComfyUI image/video capability is enabled.
+
+Source commit: `560fddf3c048cf139f3cf15f78ddd91c8b747e48`.

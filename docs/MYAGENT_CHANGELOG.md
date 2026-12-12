@@ -36,3 +36,5 @@ The first developer-local validation exposed a fake-host regression: the fixture
 ## 2026-12-12 — Batch F ComfyUI process-supervisor focused validation PASS
 
 Developer-reported macOS validation: 139/139 focused ComfyUI unittests passed; targeted Ruff passed; targeted compileall completed without diagnostics. This validates Backend supervisor orchestration with fake-host tests only. Native macOS Helper/XPC, real isolation, production catalogs and image/video Drivers remain open; no Custom Node execution is enabled.
+
+Source commit: `560fddf3c048cf139f3cf15f78ddd91c8b747e48`.
