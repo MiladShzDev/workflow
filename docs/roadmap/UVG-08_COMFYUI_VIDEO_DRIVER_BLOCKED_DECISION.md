@@ -60,7 +60,7 @@ This supersession is not an implementation or support claim. The existing ComfyU
 
 ## ADR-146 implementation progress — read-only API discovery (2026-12-12)
 
-A bounded read-only ComfyUI API client source slice now exists at `backend/agent/inference/comfyui_api_client.py`, with focused tests in `backend/tests/test_comfyui_api_client.py`. It reads local `/object_info`, `/system_stats`, `/queue` and validated prompt history only. It does not start ComfyUI, submit workflows, execute nodes, install extensions or register a video Driver. Therefore the blocked decision remains accurate for executable ComfyUI video support. Local validation is pending.
+A bounded read-only ComfyUI API client source slice now exists at `backend/agent/inference/comfyui_api_client.py`, with focused tests in `backend/tests/test_comfyui_api_client.py`. It reads local `/object_info`, `/system_stats`, `/queue` and validated prompt history only. It does not start ComfyUI, submit workflows, execute nodes, install extensions or register a video Driver. Therefore the blocked decision remains accurate for executable ComfyUI video support. Developer-reported local validation on parent HEAD `ca98a79704f3fc46f6535d409bbd10b9514386ea`: 46 focused ComfyUI tests passed; scoped Ruff reported `All checks passed!`; targeted compileall and root `git diff --check` completed without diagnostics. The latest socket-schema increment is not included in that run.
 
 
 ## ADR-146 implementation progress — typed workflow compiler (2026-12-12)
@@ -68,3 +68,12 @@ A bounded read-only ComfyUI API client source slice now exists at `backend/agent
 A typed workflow compiler source slice now exists at `backend/agent/inference/comfyui_workflow_compiler.py`, with focused tests in `backend/tests/test_comfyui_workflow_compiler.py`. It validates live node socket schemas against separate application-owned admission records, task compatibility, graph links/types/cycles/output nodes, resource bounds and deterministic package-bound fingerprints. Path-bearing inputs require trusted managed artifact references and lexical safe-relative-path validation.
 
 This compiler is not wired to a trusted node-admission service, artifact resolver, workflow catalog, process/API submission or video Driver. The UVG-08 executable-video blocked status remains accurate. Local validation is pending.
+
+
+## ADR-146 implementation progress — managed artifact and socket-schema hardening
+
+The typed workflow compiler now consumes the immutable managed-artifact resolver result; the resolver verifies exact trusted records under fixed ComfyUI model/input/output namespaces with descriptor-relative no-follow opens, regular-file checks, size and SHA-256 verification, hard-link rejection and a canonical artifact fingerprint. The latest source increment additionally pins complete bounded required/optional input socket configuration, ordered COMBO options, numeric bounds and step alignment into the admitted schema and workflow fingerprint.
+
+Developer-reported validation on parent HEAD `ca98a79704f3fc46f6535d409bbd10b9514386ea` passed 46 focused ComfyUI tests, scoped Ruff, targeted compileall and root diff-check. The socket-schema increment and its new tests are source-committed after that HEAD and require a new local run.
+
+This remains forward ADR-146 integration work only. It does not satisfy the exact workflow/model/Runtime/process/output prerequisites or register a ComfyUI video Driver. The executable video capability remains blocked with `VIDEO_DRIVER_NOT_REGISTERED`.
