@@ -3567,3 +3567,6 @@ Hard-link guard follow-up: file-backed ComfyUI managed artifacts with link count
 
 
 ComfyUI hard-link regression fixture follow-up: added the required `os` import for the `os.link` test setup. Source/test commit: `5be32a9849d2ea3222d4202c2d97bdf8eaec70f1`. Local validation remains pending.
+
+
+ComfyUI ADR-146 increment 8 validation update (2026-12-12): developer-local validation is confirmed on revision `e561e6ead7c8399bfa78b86da35a98c293edc857`. The focused ComfyUI unittest discovery reports 92 tests passing; Ruff reports all checks passed; compileall and repository-root `git diff --check` complete without diagnostics. The Runtime/node-set binding remains a pure identity primitive. Existing UMRP consent/operation authorities, package acquisition/install lifecycle, accepted macOS helper/XPC isolation boundary, and any Custom Node execution remain prerequisites; ComfyUI video remains unavailable and `VIDEO_DRIVER_NOT_REGISTERED` is unchanged.
