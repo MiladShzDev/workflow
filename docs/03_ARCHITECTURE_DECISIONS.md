@@ -7284,3 +7284,7 @@ Added a bounded filesystem verification component for ComfyUI managed references
 **Decision status remains unchanged:** this is a preparatory filesystem boundary, not a production ComfyUI process, node admission, workflow submission or image/video Driver. Trusted inventory provenance, exclusive request output ownership and OS-level process isolation must be established by the later lifecycle composition. Developer-local validation is pending; no new ComfyUI capability is enabled.
 
 Implementation source commits: `b1feb6462b065416fb38c2e1a138194cea786396` (resolver/compiler/docs/tests) and `01f617e0d689697452f93fcd121b76818a063a29` (exact workflow-reference set binding).
+
+### ADR-146 managed artifact hard-link guard (2026-12-12)
+
+File-backed ComfyUI artifacts with `st_nlink != 1` are now rejected to prevent an artifact inside the managed namespace from retaining a writable alias elsewhere. The link count is rechecked after hashing alongside device/inode/size/mtime. Source commit: `1f201cc29c118b91109a3578c733839e8c9c3215`. Local validation pending.

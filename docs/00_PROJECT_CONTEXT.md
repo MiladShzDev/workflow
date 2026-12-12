@@ -3524,3 +3524,5 @@ Added the ComfyUI managed artifact filesystem resolver and typed compiler integr
 Focused resolver/compiler regressions are committed, but developer-local unittest, Ruff, compileall and diff-check have not yet been reported. Trusted inventory provenance, process lifecycle/isolation, node admission/install, workflow catalog, prompt submission, output retrieval and image/video Driver integration remain open. Current ComfyUI execution remains the legacy T2I-only path; no general ComfyUI image/video workflow capability is enabled.
 
 Implementation commits: `b1feb6462b065416fb38c2e1a138194cea786396`, `01f617e0d689697452f93fcd121b76818a063a29`. The compiler enforces exact equality between workflow-used and resolver-supplied reference keys.
+
+Hard-link guard follow-up: file-backed ComfyUI managed artifacts with link count other than one are rejected and link count is rechecked after hashing. Source commit: `1f201cc29c118b91109a3578c733839e8c9c3215`; developer-local validation pending.

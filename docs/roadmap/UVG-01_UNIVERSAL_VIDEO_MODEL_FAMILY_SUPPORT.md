@@ -421,3 +421,5 @@ This is a filesystem boundary source increment only. The resolver does not authe
 
 
 Source commits: `b1feb6462b065416fb38c2e1a138194cea786396`, `01f617e0d689697452f93fcd121b76818a063a29`.
+
+Hard-link guard follow-up: file-backed managed artifacts require a single link (`st_nlink == 1`) before and after hashing. Source commit: `1f201cc29c118b91109a3578c733839e8c9c3215`; local validation pending.

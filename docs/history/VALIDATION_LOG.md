@@ -7102,3 +7102,11 @@ Developer-reported macOS validation against Batch A source:
 - Implementation commits on `main`: `b1feb6462b065416fb38c2e1a138194cea786396` and `01f617e0d689697452f93fcd121b76818a063a29` (exact workflow-used/resolved reference-set binding).
 - Developer-local focused unittests, Ruff, compileall and root diff-check are pending. No PASS is claimed.
 - No trusted inventory source, ComfyUI process, Custom Node, Runtime, model, prompt submission or image/video inference was installed or started. Existing T2I, Wan and CogVideoX paths are unchanged.
+
+
+### ADR-146 managed artifact hard-link guard (SOURCE COMMITTED; VALIDATION PENDING)
+
+- File-backed ComfyUI managed artifacts now require `st_nlink == 1` and link count is rechecked after hashing.
+- Added a hard-link regression to `backend/tests/test_comfyui_artifact_resolver.py`.
+- Source commit: `1f201cc29c118b91109a3578c733839e8c9c3215`.
+- Developer-local focused unittest, Ruff, compileall and root diff-check remain pending; no PASS is claimed.

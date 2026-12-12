@@ -969,3 +969,5 @@ Added a filesystem-backed resolver between opaque workflow references and ComfyU
 The resolver does not establish inventory provenance, create/copy artifacts, own the ComfyUI process, or execute workflows. Trusted inventory composition, process isolation and exclusive output ownership remain open. No new image/video capability is enabled; local validation is pending. See ADR-146 and COMFYUI-01.
 
 Source commits: `b1feb6462b065416fb38c2e1a138194cea786396`, `01f617e0d689697452f93fcd121b76818a063a29`.
+
+ComfyUI managed artifact verification also rejects hard-linked files (`st_nlink != 1`) and rechecks link count after hashing, so managed namespace entries cannot silently alias another writable path. Source commit: `1f201cc29c118b91109a3578c733839e8c9c3215`; local validation pending.
