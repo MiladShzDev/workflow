@@ -417,6 +417,43 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
             raised.exception.code, "COMFYUI_MANAGED_REFERENCE_UNRESOLVED"
         )
 
+    def test_unused_resolved_reference_is_rejected(self):
+        unused = ComfyUIManagedReference("input_asset", "unused-asset")
+        payload = b"managed image bytes"
+        unused_record = ComfyUIManagedArtifactRecord(
+            reference=unused,
+            relative_path="image-asset-1.png",
+            size_bytes=len(payload),
+            sha256=hashlib.sha256(payload).hexdigest(),
+        )
+        resolved_with_extra = ComfyUIManagedArtifactResolver(
+            self.comfy_root
+        ).resolve(
+            references=(
+                ComfyUIManagedReference("input_asset", "image-asset-1"),
+                unused,
+            ),
+            records={
+                "input_asset:image-asset-1": ComfyUIManagedArtifactRecord(
+                    reference=ComfyUIManagedReference("input_asset", "image-asset-1"),
+                    relative_path="image-asset-1.png",
+                    size_bytes=len(payload),
+                    sha256=hashlib.sha256(payload).hexdigest(),
+                ),
+                "input_asset:unused-asset": unused_record,
+            },
+        )
+        with self.assertRaises(ComfyUIWorkflowError) as raised:
+            self.compiler.compile(
+                self._valid_spec(),
+                inventory=self.inventory,
+                admissions=self.admissions,
+                managed_references=resolved_with_extra,
+            )
+        self.assertEqual(
+            raised.exception.code, "COMFYUI_MANAGED_REFERENCE_SET_MISMATCH"
+        )
+
     def test_untyped_managed_path_mapping_is_rejected(self):
         with self.assertRaises(ComfyUIWorkflowError) as raised:
             self.compiler.compile(

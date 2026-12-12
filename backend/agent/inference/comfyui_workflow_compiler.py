@@ -247,6 +247,7 @@ class ComfyUIWorkflowCompiler:
         literal_bytes = 0
         compiled_inputs: dict[str, dict[str, Any]] = {}
         canonical_inputs: dict[str, dict[str, Any]] = {}
+        used_reference_keys: set[str] = set()
         reference_map = (
             managed_references.paths if managed_references is not None else {}
         )
@@ -283,6 +284,7 @@ class ComfyUIWorkflowCompiler:
                             "COMFYUI_MANAGED_REFERENCE_REQUIRED"
                         )
                     reference_key = f"{value.kind}:{value.reference_id}"
+                    used_reference_keys.add(reference_key)
                     safe_path = self._validate_managed_path(
                         reference_map.get(reference_key)
                     )
@@ -343,6 +345,8 @@ class ComfyUIWorkflowCompiler:
                             "COMFYUI_WORKFLOW_SIZE_LIMIT_EXCEEDED"
                         )
 
+        if set(reference_map) != used_reference_keys:
+            raise ComfyUIWorkflowError("COMFYUI_MANAGED_REFERENCE_SET_MISMATCH")
         if edge_count > _MAX_EDGES:
             raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_EDGE_LIMIT_EXCEEDED")
         self._validate_acyclic(spec.nodes)
