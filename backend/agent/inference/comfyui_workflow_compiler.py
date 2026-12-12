@@ -12,6 +12,7 @@ import re
 from collections import deque
 from collections.abc import Mapping
 from dataclasses import dataclass
+from decimal import Decimal, InvalidOperation
 from pathlib import PurePosixPath
 from types import MappingProxyType
 from typing import Any
@@ -19,6 +20,8 @@ from typing import Any
 from agent.inference.comfyui_api_client import (
     ComfyUINodeDescriptor,
     ComfyUINodeInventory,
+    ComfyUIReadOnlyApiClient,
+    ComfyUIApiError,
 )
 from agent.inference.comfyui_artifact_resolver import (
     ComfyUIManagedReference,
@@ -59,6 +62,8 @@ class ComfyUIAdmittedNode:
     output_types: tuple[str, ...]
     output_node: bool
     path_input_names: tuple[str, ...] = ()
+    required_input_schema_json: tuple[tuple[str, str], ...] = ()
+    optional_input_schema_json: tuple[tuple[str, str], ...] = ()
 
     def __post_init__(self) -> None:
         for field_name in ("class_type", "package_id", "package_version"):
@@ -91,6 +96,72 @@ class ComfyUIAdmittedNode:
                 raise ComfyUIWorkflowError("COMFYUI_NODE_ADMISSION_INVALID")
         required_names = {name for name, _ in self.required_input_types}
         optional_names = {name for name, _ in self.optional_input_types}
+        for field_name, type_entries in (
+            ("required_input_schema_json", self.required_input_types),
+            ("optional_input_schema_json", self.optional_input_types),
+        ):
+            schemas = getattr(self, field_name)
+            if not schemas:
+                if any(value_type == "COMBO" for _, value_type in type_entries):
+                    raise ComfyUIWorkflowError("COMFYUI_NODE_ADMISSION_INVALID")
+                schemas = tuple(
+                    (
+                        name,
+                        json.dumps(
+                            {
+                                "socket_type": value_type,
+                                "combo_options": [],
+                                "config": {},
+                            },
+                            separators=(",", ":"),
+                            sort_keys=True,
+                        ),
+                    )
+                    for name, value_type in type_entries
+                )
+                object.__setattr__(self, field_name, schemas)
+            if (
+                not isinstance(schemas, tuple)
+                or tuple(sorted(schemas)) != schemas
+                or len(schemas) != len(type_entries)
+                or any(
+                    not isinstance(item, tuple)
+                    or len(item) != 2
+                    or not isinstance(item[0], str)
+                    or not isinstance(item[1], str)
+                    or len(item[1]) > 8192
+                    for item in schemas
+                )
+            ):
+                raise ComfyUIWorkflowError("COMFYUI_NODE_ADMISSION_INVALID")
+            expected_types = dict(type_entries)
+            for name, schema_json in schemas:
+                try:
+                    schema = json.loads(schema_json)
+                    if (
+                        not isinstance(schema, dict)
+                        or set(schema) != {"socket_type", "combo_options", "config"}
+                    ):
+                        raise ValueError
+                    definition = [
+                        schema["combo_options"]
+                        if schema["socket_type"] == "COMBO"
+                        else schema["socket_type"],
+                        schema["config"],
+                    ]
+                    parsed_type, parsed_json = (
+                        ComfyUIReadOnlyApiClient._parse_input_definition(definition)
+                    )
+                except (TypeError, ValueError, KeyError, ComfyUIApiError):
+                    raise ComfyUIWorkflowError(
+                        "COMFYUI_NODE_ADMISSION_INVALID"
+                    ) from None
+                if (
+                    name not in expected_types
+                    or parsed_type != expected_types[name]
+                    or parsed_json != schema_json
+                ):
+                    raise ComfyUIWorkflowError("COMFYUI_NODE_ADMISSION_INVALID")
         if (
             required_names & optional_names
             or not isinstance(self.output_types, tuple)
@@ -268,6 +339,10 @@ class ComfyUIWorkflowCompiler:
 
             required = dict(admission.required_input_types)
             optional = dict(admission.optional_input_types)
+            input_schemas = dict(
+                admission.required_input_schema_json
+                + admission.optional_input_schema_json
+            )
             supplied = set(node.inputs)
             input_count += len(supplied)
             if input_count > _MAX_INPUTS:
@@ -328,7 +403,9 @@ class ComfyUIWorkflowCompiler:
                         "link": [value.node_id, value.output_index]
                     }
                 else:
-                    self._validate_literal(value, expected_type)
+                    self._validate_literal(
+                        value, expected_type, schema_json=input_schemas[input_name]
+                    )
                     compiled_inputs[node.node_id][input_name] = value
                     canonical_inputs[node.node_id][input_name] = value
                     try:
@@ -370,12 +447,29 @@ class ComfyUIWorkflowCompiler:
         package_fingerprints = tuple(sorted({
             admission.package_fingerprint for admission in resolved.values()
         }))
+        node_schema_fingerprints = tuple(sorted({
+            hashlib.sha256(json.dumps(
+                {
+                    "class_type": admission.class_type,
+                    "required": admission.required_input_schema_json,
+                    "optional": admission.optional_input_schema_json,
+                    "output_types": admission.output_types,
+                    "output_node": admission.output_node,
+                },
+                ensure_ascii=False,
+                allow_nan=False,
+                separators=(",", ":"),
+                sort_keys=True,
+            ).encode("utf-8")).hexdigest()
+            for admission in resolved.values()
+        }))
         canonical = {
             "workflow_id": spec.workflow_id,
             "task": spec.task,
             "nodes": canonical_nodes,
             "output_node_ids": sorted(declared_outputs),
             "package_fingerprints": package_fingerprints,
+            "node_schema_fingerprints": node_schema_fingerprints,
             "managed_reference_fingerprint": (
                 managed_references.fingerprint
                 if managed_references is not None else None
@@ -420,6 +514,8 @@ class ComfyUIWorkflowCompiler:
         if (
             descriptor.required_input_types != admission.required_input_types
             or descriptor.optional_input_types != admission.optional_input_types
+            or descriptor.required_input_schema_json != admission.required_input_schema_json
+            or descriptor.optional_input_schema_json != admission.optional_input_schema_json
             or descriptor.output_types != admission.output_types
             or descriptor.output_node is not admission.output_node
         ):
@@ -451,7 +547,9 @@ class ComfyUIWorkflowCompiler:
         return path.as_posix()
 
     @staticmethod
-    def _validate_literal(value: Any, expected_type: str) -> None:
+    def _validate_literal(
+        value: Any, expected_type: str, *, schema_json: str
+    ) -> None:
         if isinstance(value, str):
             if (
                 len(value) > _MAX_LITERAL_STRING
@@ -485,6 +583,36 @@ class ComfyUIWorkflowCompiler:
         )
         if not valid_type:
             raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_LITERAL_TYPE_MISMATCH")
+        try:
+            schema = json.loads(schema_json)
+            config = schema["config"]
+            combo_options = schema["combo_options"]
+            if expected_type == "COMBO":
+                if value not in combo_options:
+                    raise ComfyUIWorkflowError(
+                        "COMFYUI_WORKFLOW_LITERAL_VALUE_OUT_OF_RANGE"
+                    )
+            elif expected_type in {"INT", "FLOAT"}:
+                if (
+                    "min" in config and value < config["min"]
+                ) or (
+                    "max" in config and value > config["max"]
+                ):
+                    raise ComfyUIWorkflowError(
+                        "COMFYUI_WORKFLOW_LITERAL_VALUE_OUT_OF_RANGE"
+                    )
+                if "step" in config:
+                    step = Decimal(str(config["step"]))
+                    base = Decimal(str(config.get("min", 0)))
+                    offset = Decimal(str(value)) - base
+                    if step <= 0 or offset % step != 0:
+                        raise ComfyUIWorkflowError(
+                            "COMFYUI_WORKFLOW_LITERAL_VALUE_OUT_OF_RANGE"
+                        )
+        except (InvalidOperation, ArithmeticError, TypeError, ValueError, KeyError):
+            raise ComfyUIWorkflowError(
+                "COMFYUI_WORKFLOW_LITERAL_SCHEMA_INVALID"
+            ) from None
 
     @staticmethod
     def _validate_acyclic(nodes: tuple[ComfyUIWorkflowNode, ...]) -> None:
