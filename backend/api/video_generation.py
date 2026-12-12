@@ -21,6 +21,8 @@ from agent.inference.cogvideox_video_driver import (
     COGVIDEOX_MODE,
     COGVIDEOX_PLATFORM_TARGET,
     COGVIDEOX_RUNTIME_ID,
+    COGVIDEOX_PARAMETER_DEFAULTS,
+    COGVIDEOX_PARAMETER_SCHEMA,
     CogVideoXDiffusersVideoDriver,
 )
 from agent.inference.cogvideox_video_model import (
@@ -148,11 +150,11 @@ class GenerateCogVideoXPayload(BaseModel):
     expected_runtime_fingerprint: StrictStr = Field(
         min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
     )
-    num_frames: StrictInt = Field(default=49, ge=9, le=49)
-    num_inference_steps: StrictInt = Field(default=25, ge=1, le=50)
-    guidance_scale: float = Field(default=6.0, ge=1.0, le=10.0, allow_inf_nan=False)
-    fps: StrictInt = Field(default=8, ge=1, le=16)
-    seed: StrictInt = Field(default=0, ge=0, le=2**31 - 1)
+    num_frames: StrictInt = Field(default=COGVIDEOX_PARAMETER_DEFAULTS["num_frames"], ge=9, le=49)
+    num_inference_steps: StrictInt = Field(default=COGVIDEOX_PARAMETER_DEFAULTS["num_inference_steps"], ge=1, le=50)
+    guidance_scale: float = Field(default=COGVIDEOX_PARAMETER_DEFAULTS["guidance_scale"], ge=1.0, le=10.0, allow_inf_nan=False)
+    fps: StrictInt = Field(default=COGVIDEOX_PARAMETER_DEFAULTS["fps"], ge=1, le=16)
+    seed: StrictInt = Field(default=COGVIDEOX_PARAMETER_DEFAULTS["seed"], ge=0, le=2**31 - 1)
 
 
 class VideoResolutionCapability(BaseModel):
@@ -1567,6 +1569,15 @@ async def get_video_provider_readiness(provider_id: str, request: Request):
         "runtime_version": runtime_identity.version,
         "model_fingerprint": model_resolution.manifest_fingerprint,
         "runtime_fingerprint": runtime_identity.candidate_fingerprint,
+        "driver_preflight": {
+            "title": "CogVideoX T2V",
+            "mode": COGVIDEOX_MODE,
+            "summary": (
+                "Prompt-only text-to-video. Linux x86_64 generic CUDA and the exact "
+                "active signed Diffusers Runtime are required. Output is MP4."
+            ),
+            "parameters": list(COGVIDEOX_PARAMETER_SCHEMA),
+        },
         "reason_code": None,
     }
 
