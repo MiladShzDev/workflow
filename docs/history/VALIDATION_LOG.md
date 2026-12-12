@@ -7072,3 +7072,12 @@ Developer-reported macOS validation against Batch A source:
 - No developer-local unittest, Ruff, compileall or diff-check evidence has been provided. No PASS is claimed.
 - No ComfyUI process, Runtime, Custom Node or model was installed or started; no workflow was submitted; no image/video inference, visual review or provenance acceptance occurred.
 - Existing ComfyUI T2I, Wan and CogVideoX execution paths are unchanged. ComfyUI general image/video execution remains unavailable pending trusted admission/reference services, workflow catalog, process/API lifecycle, output pipeline and Driver integration.
+
+
+### Compiler path-boundary hardening follow-up (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Added the managed `output_prefix` reference kind so application-owned output nodes can receive only a resolver-issued output namespace prefix.
+- Literal URI/path schemes are rejected after leading-whitespace normalization, including URL and file schemes.
+- Added a regression for whitespace-prefixed URL and file URI literals.
+- Source commits: `83ffb50bd6c4134d4f7bd588fb7fb952916b8d59`, `178cf8076cb5b909b1d36938e268fb029e3b7025`.
+- This remains source-only. Local unittest/Ruff/compileall/diff-check evidence is pending; no PASS is claimed.
