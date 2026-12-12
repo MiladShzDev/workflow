@@ -282,7 +282,12 @@ class ComfyUIProcessSupervisor:
         async with self._lock:
             if self._closed:
                 raise ComfyUIProcessError("COMFYUI_PROCESS_SUPERVISOR_CLOSED")
-            capabilities = self._host.capabilities()
+            try:
+                capabilities = self._host.capabilities()
+            except Exception as exc:
+                raise ComfyUIProcessError(
+                    "COMFYUI_PROCESS_HOST_UNAVAILABLE"
+                ) from exc
             if (
                 not isinstance(capabilities, ComfyUIProcessHostCapabilities)
                 or not capabilities.supports(custom_nodes=spec.enable_custom_nodes)
@@ -361,6 +366,8 @@ class ComfyUIProcessSupervisor:
                 await self._terminate_locked(current.attestation)
 
     async def close(self) -> None:
-        await self.stop()
-        with self._state_lock:
-            self._closed = True
+        try:
+            await self.stop()
+        finally:
+            with self._state_lock:
+                self._closed = True

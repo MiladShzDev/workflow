@@ -212,6 +212,44 @@ class ComfyUIProcessSupervisorTests(unittest.IsolatedAsyncioTestCase):
         ):
             await supervisor.ensure_started(self.spec)
 
+
+    async def test_close_remains_closed_if_termination_fails(self):
+        host = _FakeHost()
+        supervisor = ComfyUIProcessSupervisor(host)
+        await supervisor.ensure_started(self.spec)
+
+        async def fail_terminate(attestation, *, timeout_seconds):
+            raise OSError("helper unavailable")
+
+        host.terminate = fail_terminate
+        with self.assertRaisesRegex(
+            ComfyUIProcessError, "COMFYUI_PROCESS_TERMINATION_FAILED"
+        ):
+            await supervisor.close()
+        with self.assertRaisesRegex(
+            ComfyUIProcessError, "COMFYUI_PROCESS_SUPERVISOR_CLOSED"
+        ):
+            await supervisor.ensure_started(self.spec)
+
+    async def test_rejects_endpoint_with_embedded_credentials(self):
+        with self.assertRaisesRegex(
+            ComfyUIProcessError, "COMFYUI_PROCESS_ATTESTATION_INVALID"
+        ):
+            ComfyUIProcessAttestation(
+                process_id=410,
+                process_start_identity="proc-start-410",
+                endpoint="http://user:pass@127.0.0.1:8188",
+                runtime_version="0.46.4",
+                runtime_fingerprint=hashlib.sha256(b"runtime").hexdigest(),
+                package_set_fingerprint=hashlib.sha256(b"packages").hexdigest(),
+                filesystem_scope_fingerprint=hashlib.sha256(b"paths").hexdigest(),
+                helper_identity="dev.example.comfyui.helper",
+                sandbox_profile_id="comfyui-node-sandbox-v1",
+                network_egress_denied=True,
+                filesystem_scope_enforced=True,
+                custom_nodes_enabled=True,
+            )
+
     async def test_process_start_identity_is_required(self):
         with self.assertRaisesRegex(
             ComfyUIProcessError, "COMFYUI_PROCESS_ATTESTATION_INVALID"
