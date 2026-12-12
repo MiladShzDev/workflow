@@ -134,7 +134,7 @@ class ComfyUIManagedReference:
     def __post_init__(self) -> None:
         if (
             not isinstance(self.kind, str)
-            or self.kind not in {"model", "input_asset", "mask_asset", "video_asset"}
+            or self.kind not in {"model", "input_asset", "mask_asset", "video_asset", "output_prefix"}
             or not isinstance(self.reference_id, str)
             or not _TOKEN.fullmatch(self.reference_id)
         ):
@@ -454,7 +454,7 @@ class ComfyUIWorkflowCompiler:
             isinstance(value, str)
             and len(value) <= _MAX_LITERAL_STRING
             and "\x00" not in value
-            and not re.match(r"^[A-Za-z][A-Za-z0-9+.-]*://", value)
+            and not re.match(r"^[A-Za-z][A-Za-z0-9+.-]*:", value.lstrip())
         ):
             return
         raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_LITERAL_INVALID")
