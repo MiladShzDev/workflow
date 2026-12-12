@@ -182,7 +182,7 @@ The current upstream security and implementation sources add constraints that ar
 - https://developer.apple.com/documentation/security/discovering-and-diagnosing-app-sandbox-violations
 
 
-## 11.2 UMRP Runtime-to-node-set identity binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 11.2 UMRP Runtime-to-node-set measured identity binding (SOURCE COMMITTED; LOCAL VALIDATION PASS)
 
 The new pure-domain module `backend/agent/inference/comfyui_umrp_binding.py` introduces `ComfyUIRuntimeNodeSetBinding.resolve()`. It joins one exact trust-verified `RuntimeCatalogCandidate` to an application-reviewed `ComfyUINodeAdmissionCatalog` and the verifier-measured installed package identities.
 
@@ -193,11 +193,24 @@ The deterministic binding fingerprint includes:
 - exact node admission catalog ID/version/fingerprint (including review/revocation evidence);
 - exact sorted node-package IDs, versions and package fingerprints.
 
-The binding keeps Runtime identity and node-package identity in separate typed fields. It does not create Runtime Registry records for node packages. A caller must freshly resolve this binding at review and again immediately before consuming any consent; any difference changes the binding fingerprint and requires renewed review.
+The binding keeps Runtime identity and node-package identity in separate typed fields. It does not create Runtime Registry records for node packages. This increment is a post-install measured-inventory identity check; it cannot by itself form a pre-install consent review because the exact package files do not exist locally until after acquisition and installation. Its local validation passed on revision `e561e6ead7c8399bfa78b86da35a98c293edc857` (92 focused ComfyUI tests, Ruff, compileall and root diff-check).
 
 **Explicit non-goals:** this source increment does not create or persist consent, add an HTTP endpoint, acquire or install archives/wheels, publish package directories, start a process, activate a Runtime, or import/execute Custom Nodes. It is an identity-binding primitive for the future UMRP-owned review/operation bridge, not that complete bridge. The macOS helper/XPC isolation gate remains open, and ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`.
 
-Focused tests: `backend/tests/test_comfyui_umrp_binding.py`. Developer-local validation is pending; no PASS is claimed.
+Focused tests: `backend/tests/test_comfyui_umrp_binding.py`. Developer-local validation passed on revision `e561e6ead7c8399bfa78b86da35a98c293edc857`; evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+
+
+
+## 11.3 Pre-install package-set plan binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The post-install measured binding above cannot be used to review consent for packages that have not yet been acquired. The new `ComfyUINodeAdmissionCatalog.resolve_package_set()` creates a separate immutable `ComfyUINodePackageSetPlan` before local package files exist. The plan resolves the complete recursive dependency closure from application-owned approved records, rejects missing/unapproved dependencies, fingerprint/version drift, cycles, duplicate roots and closure overflow, and fingerprints the catalog identity/revision, canonical root IDs and exact package IDs/versions/fingerprints.
+
+`ComfyUIRuntimeNodeSetPlanBinding.resolve()` binds that pre-install plan to one exact trust-verified, version-pinned ComfyUI `RuntimeCatalogCandidate`, including target, candidate fingerprint and signed Manifest sequence/digest. Its `verify_installed_packages()` method later requires the verifier-measured installed inventory to equal the reviewed plan exactly. This separates the pre-consent desired package closure from post-install filesystem evidence without weakening either identity.
+
+**Boundary:** this is still a deterministic identity primitive. It does not acquire package bytes, create a consent session, persist approval, start a durable operation, install or publish package directories, activate a Runtime, start ComfyUI, or import/execute Python. The existing generic Runtime installer remains limited to its supported signed Runtime strategies. The next integration must bind this plan to the existing one-time UMRP review/decision and durable operation authorities, and separately define package acquisition/publication/rollback ownership. No parallel consent journal or Runtime Registry is allowed. The macOS Helper/XPC isolation gate remains mandatory before Python execution; `VIDEO_DRIVER_NOT_REGISTERED` remains.
+
+Focused regressions were added to `backend/tests/test_comfyui_umrp_binding.py`. Developer-local validation is pending; no PASS is claimed.
+
 
 
 ## 12. Implementation increment 1 — read-only API discovery (SOURCE COMMITTED; VALIDATION PENDING)
