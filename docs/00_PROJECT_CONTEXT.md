@@ -1,3 +1,9 @@
+## 2026-12-12 — ADR-144 Batch F / UVG-08 ComfyUI video blocked decision
+
+Batch F delivered the explicit UVG-08 blocked-decision artifact: ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`. The existing ComfyUI adapter is strictly T2I: only `safetensors + text_to_image` is executable, generic `generate()` fails closed, and it neither calls the ComfyUI server/API nor accepts workflow JSON/custom nodes. No video Driver was registered and no production code was changed. The existing ComfyUI upstream source pin `v0.46.4` / `4fcb66254e833ef1f22a81f8bcdd033b57579618` is not a video API/workflow qualification or an admitted Runtime. Exact video workflow/node allowlist, model manifest, signed Runtime closure/probes, local API boundary, output/provenance contract and adversarial acceptance are documented as re-entry prerequisites in `docs/roadmap/UVG-08_COMFYUI_VIDEO_DRIVER_BLOCKED_DECISION.md`. This is a deliberate fail-closed outcome, not ComfyUI video support. No local tests or Runtime/model-backed validation were run for this documentation-only batch.
+
+---
+
 ## 2026-12-12 — ADR-144 Batch E Provider inventory fallback correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Provider-list projection now degrades only for the model-inventory endpoint's expected HTTP 503 response. Non-503 HTTP failures and unexpected runtime/programming exceptions propagate. Three API regressions cover the 503 fallback and both propagation paths. Implementation and tests are committed on main as 403afc531003bfbb1e5a1613c68edb30ceebfe8b and 2acf680cf19f390eb644223bc0b0edc6b6f4cf78. Developer-local validation is pending; Batch E remains PARTIAL and production model/Runtime/CUDA/visual/provenance qualification remains open. See docs/history/VALIDATION_LOG.md.
