@@ -12,10 +12,10 @@ from agent.inference.comfyui_catalog import (
     ComfyUINodePackageAdmission,
     ComfyUINodePackageDependency,
     ComfyUINodePackageFile,
+    ComfyUITemplateParameterRef,
     ComfyUIWorkflowTemplate,
     ComfyUIWorkflowTemplateCatalog,
     ComfyUIWorkflowTemplateNode,
-    ComfyUITemplateParameterRef,
 )
 from agent.inference.comfyui_workflow_compiler import ComfyUIWorkflowCompiler
 
