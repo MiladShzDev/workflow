@@ -1,3 +1,11 @@
+## 2026-12-12 — ADR-144 Batch F / UVG-08 ComfyUI video blocked decision
+
+- Added `docs/roadmap/UVG-08_COMFYUI_VIDEO_DRIVER_BLOCKED_DECISION.md` as the explicit UVG-08 alternative deliverable.
+- ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`; no ComfyUI video Driver or production code was added.
+- Recorded exact missing prerequisites: pinned video API/workflow, MYAGENT-owned node allowlist, model artifact manifest, signed Runtime closure/probes, restricted local execution boundary, video output/provenance contract and adversarial acceptance.
+- Preserved the existing Linux x86_64 CUDA Safetensors T2I adapter and Wan/CogVideoX paths unchanged.
+- Documentation-only batch; no local test PASS or production video qualification is claimed.
+
 ## 2026-12-12 — ADR-144 Batch E CogVideoX API lifecycle regression
 
 Added a positive API regression covering exact preflight fingerprints, application-owned Driver dispatch, request/conversation-owned transient MP4 asset creation and retrieval, terminal progress completion, and bounded adapter arguments. Uses a deterministic adapter fixture only; real Diffusers/CUDA inference remains unvalidated. Local validation pending. Source commit: `8986d1253a86b02e5aa7d9382be46367f805d009`.
