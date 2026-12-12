@@ -12,8 +12,9 @@ import ipaddress
 import json
 import re
 import uuid
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any, Self
 from urllib.parse import urlsplit
 
 import httpx
@@ -81,9 +82,9 @@ class ComfyUIExecutionApiClient:
         request_timeout_seconds: float = 15.0,
     ) -> None:
         if not callable(owned_process_check):
-            raise ValueError("comfyui_owned_process_check_required")
+            raise TypeError("comfyui_owned_process_check_required")
         if not isinstance(execution_lease, asyncio.Lock):
-            raise ValueError("comfyui_execution_lease_required")
+            raise TypeError("comfyui_execution_lease_required")
         self.base_url = self._validate_base_url(base_url)
         if (
             isinstance(request_timeout_seconds, bool)
@@ -441,7 +442,7 @@ class ComfyUIExecutionApiClient:
         if self._owns_client:
             await self._client.aclose()
 
-    async def __aenter__(self) -> ComfyUIExecutionApiClient:
+    async def __aenter__(self) -> Self:
         if self._closed:
             raise ComfyUIExecutionError("COMFYUI_EXECUTION_CLIENT_CLOSED")
         self._assert_owned_process()

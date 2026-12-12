@@ -10,6 +10,7 @@ import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from agent.inference.comfyui_api_client import ComfyUIReadOnlyApiClient
 from agent.inference.comfyui_artifact_resolver import (
     ComfyUIManagedArtifactRecord,
     ComfyUIManagedArtifactResolver,
@@ -25,7 +26,6 @@ from agent.inference.comfyui_workflow_compiler import (
     CompiledComfyUIWorkflow,
     ComfyUIWorkflowCompiler,
 )
-from agent.inference.comfyui_api_client import ComfyUIReadOnlyApiClient
 
 _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 _MAX_TIMEOUT_SECONDS = 6 * 60 * 60
@@ -101,7 +101,7 @@ class ComfyUIWorkflowExecutionService:
         if any(not callable(getattr(owner, method, None)) for owner, method in required):
             raise ValueError("comfyui_workflow_execution_composition_invalid")
         if not callable(getattr(getattr(catalog, "template_catalog", None), "get", None)):
-            raise ValueError("comfyui_workflow_template_catalog_required")
+            raise TypeError("comfyui_workflow_template_catalog_required")
         if getattr(catalog, "node_admission_catalog", None) is None:
             raise ValueError("comfyui_node_admission_catalog_required")
         self._catalog = catalog

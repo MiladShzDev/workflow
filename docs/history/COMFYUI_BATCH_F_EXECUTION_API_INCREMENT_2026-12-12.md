@@ -1,7 +1,7 @@
 # Batch F — ComfyUI execution API transport increment
 
-**Architecture:** ADR-144 — Universal Video Model-Family Driver Architecture  
-**Branch:** `main`  
+**Architecture:** ADR-144 — Universal Video Model-Family Driver Architecture
+**Branch:** `main`
 **Status:** SOURCE COMMITTED; DEVELOPER-LOCAL VALIDATION PENDING
 
 ## Delivered source

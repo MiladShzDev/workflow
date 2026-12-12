@@ -10,13 +10,13 @@ from agent.inference.comfyui_artifact_resolver import (
     ComfyUIManagedReference,
 )
 from agent.inference.comfyui_execution_api import ComfyUIExecutionArtifact
-from agent.inference.comfyui_workflow_execution import (
-    ComfyUIWorkflowExecutionError,
-    ComfyUIWorkflowExecutionService,
-)
 from agent.inference.comfyui_workflow_compiler import (
     CompiledComfyUIWorkflow,
     ComfyUIWorkflowNode,
+)
+from agent.inference.comfyui_workflow_execution import (
+    ComfyUIWorkflowExecutionError,
+    ComfyUIWorkflowExecutionService,
 )
 
 
@@ -25,6 +25,7 @@ class ComfyUIWorkflowExecutionServiceTests(unittest.IsolatedAsyncioTestCase):
         self.reference = ComfyUIManagedReference("model", "model-main")
         self.template = SimpleNamespace(
             task="image",
+            workflow_id="image.v1",
             required_node_package_ids=("core-image",),
         )
         self.spec = SimpleNamespace(nodes=(

@@ -1,7 +1,7 @@
 # Batch F — ComfyUI model-family-neutral workflow execution composition
 
-**Architecture:** ADR-144 — Universal Video Model-Family Driver Architecture  
-**Branch:** `main`  
+**Architecture:** ADR-144 — Universal Video Model-Family Driver Architecture
+**Branch:** `main`
 **Status:** SOURCE COMMITTED; DEVELOPER-LOCAL VALIDATION PENDING
 
 ## Delivered source
@@ -20,3 +20,8 @@ No production family templates or package records are populated by this incremen
 ## Validation
 
 Developer-local validation is pending. No unittest, Ruff, compileall, ComfyUI process smoke test, model inference or visual acceptance is claimed.
+
+
+### Local validation feedback correction
+
+The first developer-local run exposed stale test fixture metadata: the workflow template fixture omitted its required immutable `workflow_id`. The fixture now carries the exact workflow ID and import/style findings from the same run are corrected. Re-run the focused ComfyUI unittest, Ruff, compileall and diff checks before treating this correction as validated.

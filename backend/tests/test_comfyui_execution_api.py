@@ -8,8 +8,8 @@ from agent.inference.comfyui_execution_api import (
     ComfyUIExecutionError,
 )
 from agent.inference.comfyui_workflow_compiler import (
-    CompiledComfyUIWorkflow,
     ComfyUIOutputLink,
+    CompiledComfyUIWorkflow,
 )
 
 
@@ -61,8 +61,10 @@ class ComfyUIExecutionApiTests(unittest.IsolatedAsyncioTestCase):
             ("safe.png", "a\\b", "image"),
         )
         for filename, subfolder, kind in invalid:
-            with self.subTest(filename=filename, subfolder=subfolder):
-                with self.assertRaises(ComfyUIExecutionError):
+            with (
+                self.subTest(filename=filename, subfolder=subfolder),
+                self.assertRaises(ComfyUIExecutionError),
+            ):
                     ComfyUIExecutionApiClient._collect_output_references(
                         {
                             "status": {"completed": True, "status_str": "success"},
