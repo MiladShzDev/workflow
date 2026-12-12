@@ -6725,3 +6725,10 @@ The source now includes a typed workflow compiler and focused regression tests. 
 
 
 Compiler scope clarification: current node admission binds socket names/types, output types and output-node status and type-checks scalar inputs. It does not yet bind all per-socket configuration metadata such as numeric bounds/defaults/full COMBO options. Any future prompt submission must retain ComfyUI server validation as a mandatory gate and keep nodes with unpinned constraints unavailable. The compiler remains source-only and does not execute workflows.
+
+
+### ADR-146 implementation increment 3 — managed artifact resolver (SOURCE COMMITTED; VALIDATION PENDING)
+
+The ComfyUI compiler no longer accepts arbitrary managed-reference dictionaries. New \`comfyui_artifact_resolver.py\` consumes exact records from a future trusted MYAGENT inventory and verifies file-backed model/input/mask/video references beneath fixed ComfyUI namespaces using no-follow directory/file-descriptor traversal, regular-file checks, exact size and SHA-256. Model categories are initially allowlisted. Output prefixes are restricted to a safe single filename component and an empty request-owned output directory. The immutable typed result carries an artifact fingerprint now included in the canonical workflow fingerprint.
+
+Focused filesystem/compiler regressions are committed; developer-local ComfyUI unittest/Ruff/compileall/diff-check evidence is pending. This does not implement the trusted inventory authority, ComfyUI process lifecycle/isolation, Custom Node admission/installation, workflow catalog/submission, output retrieval or image/video Driver. Legacy ComfyUI T2I remains the only existing ComfyUI execution path; no general image/video support is claimed.

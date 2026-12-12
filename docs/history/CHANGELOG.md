@@ -7225,3 +7225,8 @@ Developer-reported macOS validation on pulled HEAD `b5150fa93dcaf25d8d8d4ab30313
 - Enforced scalar value types against admitted ComfyUI socket types and required managed references for path-bearing STRING inputs.
 - Documented that min/max/step/default/COMBO option metadata is not yet pinned and server-side prompt validation remains mandatory.
 - Focused test source added; local validation pending.
+
+
+## 2026-12-12 — ADR-146 ComfyUI managed artifact resolver source increment
+
+Added the filesystem-backed ComfyUI managed artifact resolver, fixed model/input/output namespace checks, no-follow descriptor traversal, regular-file/size/SHA-256 verification, bounded typed reference maps and artifact fingerprint binding in the workflow compiler. Added focused adversarial filesystem tests and updated compiler tests to require the typed resolver result. The trusted artifact inventory source and production process/Driver composition remain future work; no new ComfyUI execution capability is enabled. Developer-local validation is pending.

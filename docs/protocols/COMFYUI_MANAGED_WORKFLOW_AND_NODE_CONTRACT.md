@@ -1,7 +1,7 @@
 # ComfyUI Managed Workflow and Node Extension Contract
 
 **Contract ID:** COMFYUI-01  
-**Status:** Architecture baseline approved; implementation and local validation pending  
+**Status:** Architecture baseline approved; implementation in progress; developer-local validation pending  
 **Decision:** ADR-146 — General ComfyUI Image/Video and Managed Node Integration  
 **Related:** ADR-123, ADR-144, ADR-145, UVG-08, UMRMP Runtime contracts
 
@@ -172,23 +172,41 @@ Graph checks include:
 - required/unknown input rejection; bounded node, input, edge, literal and serialized graph sizes;
 - explicit node-output links with output-index and socket-type compatibility checks;
 - missing node/link, invalid output node and cycle rejection;
-- deterministic canonical graph fingerprint bound to the sorted package fingerprints;
+- deterministic canonical graph fingerprint bound to the sorted package fingerprints and verified managed-artifact fingerprint;
 - fresh API prompt graph materialization so callers cannot mutate the compiled object.
 
-**Path boundary:** admission records explicitly mark path-bearing input socket names. Such inputs accept only an opaque `ComfyUIManagedReference`, resolved through a trusted MYAGENT artifact-reference map to a relative ComfyUI filename. Raw strings, absolute paths, traversal segments, backslashes and URL-like literal values are rejected. The trusted resolver supplying this map must independently prove artifact identity, regular-file status, non-symlink status and containment within the MYAGENT-owned ComfyUI input namespace; this compiler performs lexical relative-path validation, not filesystem authorization.
+**Path boundary:** admission records explicitly mark path-bearing input socket names. Such inputs accept only an opaque `ComfyUIManagedReference` and a typed `ComfyUIResolvedManagedReferences` value emitted by `ComfyUIManagedArtifactResolver`; caller-provided dictionaries and raw strings are rejected. The resolver consumes exact records from a trusted application inventory (it does not create or authenticate that inventory), opens every path component with no-follow directory/file descriptors, verifies regular-file status, exact size and SHA-256, and returns only namespace-relative ComfyUI filenames. The compiler binds the resolver's canonical artifact fingerprint into the compiled workflow fingerprint. This resolver source increment is not yet wired to a production MYAGENT inventory/operation authority.
 
 The compiler never consumes caller-supplied ComfyUI prompt JSON, never treats `/object_info` discovery as node authorization, and never submits or executes the compiled graph. The admission map is an internal trusted input; a production extension admission/catalog service and workflow-template catalog are not implemented yet.
 
-**Still not implemented:** process lifecycle/authenticated local API boundary, trusted node-admission source and managed-reference resolver, versioned workflow catalog, prompt submission/queue lifecycle, WebSocket progress, cancellation, output retrieval/inspection, extension installation/isolation, image/video Driver registration and Chat/API integration. Existing T2I/Wan/CogVideoX paths are unchanged.
+**Still not implemented:** process lifecycle/authenticated local API boundary, trusted node-admission source and managed-reference inventory authority, versioned workflow catalog, prompt submission/queue lifecycle, WebSocket progress, cancellation, output retrieval/inspection, extension installation/isolation, image/video Driver registration and Chat/API integration. Existing T2I/Wan/CogVideoX paths are unchanged.
 
 **Validation:** source and test files are committed. Developer-local unittest, Ruff, compileall and diff-check evidence is pending; no PASS is claimed.
 
 
 ### Compiler path-boundary clarification
 
-The managed-reference kinds also include application-generated `output_prefix` references so output-node filename prefixes can be bound to a MYAGENT-owned output namespace rather than supplied as arbitrary paths. Literal strings beginning with a URI/path scheme are rejected even when leading whitespace is present. The trusted artifact resolver remains responsible for checking actual filesystem containment and symlink status before producing any managed-reference mapping.
+The managed-reference kinds also include application-generated `output_prefix` references so output-node filename prefixes can be bound to a MYAGENT-owned output namespace rather than supplied as arbitrary paths. Literal strings beginning with a URI/path scheme are rejected even when leading whitespace is present. The filesystem resolver now checks actual containment, no-follow traversal, regular-file identity, size and digest before producing the typed mapping; its trusted inventory source and production composition remain unimplemented.
 
 
 ### Compiler signature and value-validation boundary
 
 The current discovery/compiler increment pins the socket signature (required/optional input names and declared types, output types and output-node flag). It does not yet retain or compare every upstream socket configuration field such as numeric min/max/step, default values, or the full COMBO option set. Scalar literals are type-checked for STRING, INT, FLOAT, BOOLEAN and COMBO; socket types that require a graph link reject scalar literals. Final ComfyUI prompt validation remains mandatory before any future submission, and nodes whose behavior depends on unpinned configuration metadata must remain unavailable until the admission catalog pins that metadata. This source increment does not submit graphs.
+
+
+## 14. Implementation increment 3 — managed artifact filesystem boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added \`backend/agent/inference/comfyui_artifact_resolver.py\` and focused security regressions in \`backend/tests/test_comfyui_artifact_resolver.py\`. The resolver consumes an exact reference tuple plus matching trusted inventory records; it is not an inventory, provenance authority, installer or filesystem mutation service.
+
+The initial managed namespaces are deliberately bounded:
+- \`model\`: regular files below \`models/<allowlisted-category>/\`; initial categories are checkpoints, diffusion_models, unet, text_encoders, clip, vae, loras, controlnet, upscale_models and embeddings.
+- \`input_asset\`, \`mask_asset\`, \`video_asset\`: regular files below the MYAGENT-owned \`input/\` namespace.
+- \`output_prefix\`: one safe filename component in an existing empty request-owned \`output/\` namespace. Nested prefixes and pre-populated output directories are rejected to avoid path substitution and stale-output ambiguity.
+
+All file-backed records require exact positive size and SHA-256 metadata. The resolver opens the base/namespace/relative directory chain with \`O_NOFOLLOW\` and directory file descriptors, opens the final file with \`O_NOFOLLOW | O_NONBLOCK\`, rejects non-regular files, checks size before hashing, hashes through the opened descriptor, and compares device/inode/size/mtime before and after reading. Reference count, per-file bytes and aggregate bytes are bounded. Missing/mismatched references, traversal, symlinks, special files, digest/size drift and output namespace contamination fail closed.
+
+The compiler now accepts only the immutable typed resolver result rather than an arbitrary mapping. Its canonical fingerprint includes the resolver's artifact fingerprint, which binds the namespace root, reference identity, category, relative path, size and digest. The graph materializer still emits only relative ComfyUI names.
+
+**Important trust boundary:** record provenance remains the responsibility of a future MYAGENT-owned request/model artifact inventory. This implementation does not make caller-authored records trusted, create directories, copy files, install model weights, start ComfyUI, submit prompts, or register a Driver. The output namespace must be unique and empty for the request before preflight; process isolation and exclusive ownership remain requirements of the future lifecycle.
+
+**Validation:** focused resolver/compiler tests and local Ruff/compileall/diff-check have been added to the required developer-local run. No local execution evidence has been reported; no PASS is claimed. Legacy T2I, Wan and CogVideoX paths remain unchanged.

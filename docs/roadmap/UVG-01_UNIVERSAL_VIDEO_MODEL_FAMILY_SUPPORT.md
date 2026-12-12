@@ -349,7 +349,7 @@ GitHub Actions is informational only; local developer-machine evidence is the ac
 UVG-01 is complete only when all UVG-01 through UVG-13 task acceptance criteria are met for the explicitly published model/Driver/Runtime/host matrix. A model without a qualified Driver remains visibly unsupported but receives a precise reason and remediation path; it must never fail with a misleading Wan-only family restriction.
 
 
-## ComfyUI ecosystem workstream — ADR-146 (2026-12-12; ARCHITECTURE BASELINE ONLY)
+## ComfyUI ecosystem workstream — ADR-146 (2026-12-12; IMPLEMENTATION IN PROGRESS)
 
 The product requirement is a general ComfyUI integration for compatible image and video workflows, including admitted Custom Nodes. This workstream is tracked by ADR-146 and `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md`; it is not complete by UVG-08's prior blocked-decision artifact.
 
@@ -391,7 +391,8 @@ This increment does not change the current ComfyUI capability declaration: the l
 - [x] Require opaque managed artifact references for admitted path-bearing inputs; reject raw paths and URL-like literals.
 - [x] Add focused regression source for successful compilation and fail-closed schema/graph/path cases.
 - [ ] Run developer-local focused API/compiler unittests, scoped Ruff, targeted compileall and root diff-check; record actual output.
-- [ ] Implement trusted extension admission records/catalog and filesystem-backed managed artifact resolver.
+- [x] Add filesystem-backed managed artifact resolver source and typed compiler boundary; developer-local validation pending.
+- [ ] Implement trusted extension admission records/catalog and connect it to the resolver without a parallel inventory/trust root.
 - [ ] Implement versioned workflow template catalog and process-owned API submission/queue/progress/cancellation/output lifecycle.
 - [ ] Register image/video Driver and integrate Provider/readiness/preflight/Chat.
 
@@ -401,3 +402,20 @@ This is compiler source only; no ComfyUI image/video execution capability is ena
 #### Compiler scope clarification
 
 The current compiler pins required/optional socket names and types, output types and output-node flag; it type-checks STRING/INT/FLOAT/BOOLEAN/COMBO literals and validates typed links. It does not yet pin all upstream per-socket config metadata (numeric bounds, defaults, full COMBO options). Such constraints must be included in the admission fingerprint before the corresponding nodes are enabled for production workflows; ComfyUI server-side prompt validation remains a mandatory final gate.
+
+
+### ADR-146 implementation increment 3 — managed artifact resolver (SOURCE COMMITTED; VALIDATION PENDING)
+
+- [x] Add immutable typed managed references and trusted artifact-record projections.
+- [x] Verify model files beneath a fixed allowlisted ComfyUI model category; verify input/mask/video files beneath the managed input namespace.
+- [x] Verify path components with no-follow directory/file descriptors; reject symlink, traversal, special-file, missing-file, size and SHA-256 failures.
+- [x] Restrict output prefixes to one safe component and require an empty request-owned output namespace.
+- [x] Replace the compiler's arbitrary managed-path mapping with the typed resolver result.
+- [x] Bind the exact managed-artifact fingerprint into the compiled workflow fingerprint.
+- [x] Add focused resolver and compiler regression source.
+- [ ] Run developer-local focused ComfyUI unittests, Ruff, compileall and root diff-check; record exact HEAD and outputs.
+- [ ] Connect records to the canonical MYAGENT model/input asset inventory and durable request/operation ownership.
+- [ ] Implement node admission, workflow catalog and app-owned ComfyUI process/API lifecycle.
+
+This is a filesystem boundary source increment only. The resolver does not authenticate inventory provenance, create/copy artifacts, install models, start ComfyUI or enable image/video execution.
+

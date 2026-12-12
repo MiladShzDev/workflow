@@ -7090,3 +7090,14 @@ Developer-reported macOS validation against Batch A source:
 - Added focused regression source for valid and invalid scalar/socket combinations.
 - Source commits: `f57e8585f5e7cb943df77e57259a12b91bd52998`, `301539417bdee8ff39fa059f0bfd016a3e6af5cd`.
 - This does not yet pin all upstream socket configuration metadata (e.g. min/max/step/default/COMBO options); final ComfyUI prompt validation is mandatory before future dispatch. Local validation remains pending.
+
+
+## 2026-12-12 — ADR-146 ComfyUI managed artifact resolver source increment (VALIDATION PENDING)
+
+- Added \`backend/agent/inference/comfyui_artifact_resolver.py\` with typed managed references/records and immutable resolved-reference output.
+- The resolver uses fixed \`models/<allowlisted-category>\`, \`input\` and request-owned \`output\` namespaces. File-backed references require exact size/SHA-256; directory/file traversal uses no-follow descriptors; non-regular files, symlinks, path traversal, missing/mismatched artifacts and output namespace contamination fail closed.
+- Output prefixes are restricted to a safe single filename component and an empty output directory. This requires a unique request-owned ComfyUI output namespace in the future process lifecycle.
+- Updated \`comfyui_workflow_compiler.py\` to accept only the typed resolver result and bind its artifact fingerprint into the canonical workflow fingerprint.
+- Added \`backend/tests/test_comfyui_artifact_resolver.py\` and updated \`backend/tests/test_comfyui_workflow_compiler.py\` for filesystem and typed-boundary regressions.
+- Source commit is on \`main\`; developer-local focused unittests, Ruff, compileall and root diff-check are pending. No PASS is claimed.
+- No trusted inventory source, ComfyUI process, Custom Node, Runtime, model, prompt submission or image/video inference was installed or started. Existing T2I, Wan and CogVideoX paths are unchanged.

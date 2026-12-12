@@ -1,13 +1,21 @@
 from __future__ import annotations
 
+import hashlib
+import tempfile
 import unittest
+from pathlib import Path
 
 from agent.inference.comfyui_api_client import (
     ComfyUIReadOnlyApiClient,
 )
+from agent.inference.comfyui_artifact_resolver import (
+    ComfyUIManagedArtifactRecord,
+    ComfyUIManagedArtifactResolver,
+    ComfyUIManagedReference,
+    ComfyUIResolvedManagedReferences,
+)
 from agent.inference.comfyui_workflow_compiler import (
     ComfyUIAdmittedNode,
-    ComfyUIManagedReference,
     ComfyUIOutputLink,
     ComfyUIWorkflowCompiler,
     ComfyUIWorkflowError,
@@ -90,6 +98,28 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
             ),
         }
         self.compiler = ComfyUIWorkflowCompiler()
+        self.temp = tempfile.TemporaryDirectory()
+        self.comfy_root = Path(self.temp.name) / "comfyui"
+        for relative in ("models/checkpoints", "input", "output"):
+            (self.comfy_root / relative).mkdir(parents=True, exist_ok=True)
+        image_bytes = b"managed image bytes"
+        (self.comfy_root / "input" / "image-asset-1.png").write_bytes(image_bytes)
+        reference = ComfyUIManagedReference("input_asset", "image-asset-1")
+        record = ComfyUIManagedArtifactRecord(
+            reference=reference,
+            relative_path="image-asset-1.png",
+            size_bytes=len(image_bytes),
+            sha256=hashlib.sha256(image_bytes).hexdigest(),
+        )
+        self.managed_references = ComfyUIManagedArtifactResolver(
+            self.comfy_root
+        ).resolve(
+            references=(reference,),
+            records={"input_asset:image-asset-1": record},
+        )
+
+    def tearDown(self):
+        self.temp.cleanup()
 
     def _valid_spec(self):
         return ComfyUIWorkflowSpec(
@@ -119,13 +149,16 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
             self._valid_spec(),
             inventory=self.inventory,
             admissions=self.admissions,
-            managed_references={"input_asset:image-asset-1": "inputs/image-asset-1.png"},
+            managed_references=self.managed_references,
         )
         self.assertEqual(len(compiled.fingerprint), 64)
         self.assertEqual(compiled.package_fingerprints, (self.PACKAGE_HASH,))
         graph = compiled.to_prompt_graph()
         self.assertEqual(graph["load"]["class_type"], "LoadImage")
-        self.assertEqual(graph["load"]["inputs"]["image"], "inputs/image-asset-1.png")
+        self.assertEqual(graph["load"]["inputs"]["image"], "image-asset-1.png")
+        self.assertEqual(
+            compiled.managed_reference_fingerprint, self.managed_references.fingerprint
+        )
         self.assertEqual(graph["save"]["inputs"]["images"], ["load", 0])
         graph["save"]["inputs"]["images"] = ["forged", 99]
         graph["load"]["inputs"]["image"] = "../../outside.png"
@@ -134,7 +167,7 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
         )
         self.assertEqual(
             compiled.to_prompt_graph()["load"]["inputs"]["image"],
-            "inputs/image-asset-1.png",
+            "image-asset-1.png",
         )
 
     def test_fingerprint_is_independent_of_node_declaration_order(self):
@@ -145,18 +178,17 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
             nodes=tuple(reversed(spec.nodes)),
             output_node_ids=spec.output_node_ids,
         )
-        references = {"input_asset:image-asset-1": "inputs/image-asset-1.png"}
         first = self.compiler.compile(
             spec,
             inventory=self.inventory,
             admissions=self.admissions,
-            managed_references=references,
+            managed_references=self.managed_references,
         )
         second = self.compiler.compile(
             reversed_spec,
             inventory=self.inventory,
             admissions=self.admissions,
-            managed_references=references,
+            managed_references=self.managed_references,
         )
         self.assertEqual(first.fingerprint, second.fingerprint)
 
@@ -229,7 +261,7 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
                     spec,
                     inventory=self.inventory,
                     admissions=self.admissions,
-                    managed_references={"input_asset:image-asset-1": "input.png"},
+                    managed_references=self.managed_references,
                 )
 
     def test_cycle_is_rejected(self):
@@ -302,7 +334,7 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
                 spec,
                 inventory=self.inventory,
                 admissions=self.admissions,
-                managed_references={"input_asset:image-asset-1": "input.png"},
+                managed_references=self.managed_references,
             )
         self.assertEqual(
             raised.exception.code, "COMFYUI_WORKFLOW_OUTPUT_INVALID"
@@ -343,41 +375,57 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
         )
 
     def test_path_inputs_require_resolved_managed_references(self):
-        for value, mapping, expected in (
-            (
-                "input.png",
-                {"input_asset:image-asset-1": "input.png"},
-                "COMFYUI_MANAGED_REFERENCE_REQUIRED",
+        spec = ComfyUIWorkflowSpec(
+            workflow_id="unsafe-path",
+            task="image",
+            nodes=(
+                ComfyUIWorkflowNode("load", "LoadImage", {"image": "input.png"}),
             ),
-            (
-                ComfyUIManagedReference("input_asset", "image-asset-1"),
-                {},
-                "COMFYUI_MANAGED_REFERENCE_UNRESOLVED",
-            ),
-            (
-                ComfyUIManagedReference("input_asset", "image-asset-1"),
-                {"input_asset:image-asset-1": "../outside.png"},
-                "COMFYUI_MANAGED_REFERENCE_UNRESOLVED",
-            ),
-        ):
-            spec = ComfyUIWorkflowSpec(
-                workflow_id="unsafe-path",
-                task="image",
-                nodes=(
-                    ComfyUIWorkflowNode("load", "LoadImage", {"image": value}),
-                ),
-                output_node_ids=("load",),
+            output_node_ids=("load",),
+        )
+        with self.assertRaises(ComfyUIWorkflowError) as raised:
+            self.compiler.compile(
+                spec,
+                inventory=self.inventory,
+                admissions=self.admissions,
+                managed_references=self.managed_references,
             )
-            with self.subTest(expected=expected), self.assertRaises(
-                ComfyUIWorkflowError
-            ) as raised:
-                self.compiler.compile(
-                    spec,
-                    inventory=self.inventory,
-                    admissions=self.admissions,
-                    managed_references=mapping,
-                )
-            self.assertEqual(raised.exception.code, expected)
+        self.assertEqual(
+            raised.exception.code, "COMFYUI_MANAGED_REFERENCE_REQUIRED"
+        )
+
+        unresolved_spec = ComfyUIWorkflowSpec(
+            workflow_id="unresolved-path",
+            task="image",
+            nodes=(
+                ComfyUIWorkflowNode(
+                    "load", "LoadImage",
+                    {"image": ComfyUIManagedReference("input_asset", "unknown-asset")},
+                ),
+            ),
+            output_node_ids=("load",),
+        )
+        empty_resolved = ComfyUIResolvedManagedReferences({}, "b" * 64)
+        with self.assertRaises(ComfyUIWorkflowError) as raised:
+            self.compiler.compile(
+                unresolved_spec,
+                inventory=self.inventory,
+                admissions=self.admissions,
+                managed_references=empty_resolved,
+            )
+        self.assertEqual(
+            raised.exception.code, "COMFYUI_MANAGED_REFERENCE_UNRESOLVED"
+        )
+
+    def test_untyped_managed_path_mapping_is_rejected(self):
+        with self.assertRaises(ComfyUIWorkflowError) as raised:
+            self.compiler.compile(
+                self._valid_spec(),
+                inventory=self.inventory,
+                admissions=self.admissions,
+                managed_references={"input_asset:image-asset-1": "input.png"},
+            )
+        self.assertEqual(raised.exception.code, "COMFYUI_WORKFLOW_INPUT_INVALID")
 
     def test_scalar_literals_match_comfy_socket_types(self):
         valid_values = (

@@ -3515,3 +3515,10 @@ Added a typed ComfyUI workflow compiler and focused test source. It compares liv
 
 
 Compiler scope: current admission pins required/optional socket names/types, outputs and output-node status, with scalar type checks and managed path references. Full per-socket constraints (numeric ranges/defaults/COMBO options) are not yet pinned; future dispatch must require final ComfyUI prompt validation and block nodes whose configuration constraints are not admitted. No ComfyUI execution path is enabled.
+
+
+## 2026-12-12 — ADR-146 implementation increment 3 (SOURCE COMMITTED; VALIDATION PENDING)
+
+Added the ComfyUI managed artifact filesystem resolver and typed compiler integration. The resolver consumes exact records from a future trusted MYAGENT inventory; it is not a parallel inventory/trust root. It verifies files under fixed model-category/input namespaces with no-follow file-descriptor traversal, regular-file checks, exact size and SHA-256, and constrains output prefixes to a safe single component in an empty request-owned output directory. The compiler now requires the typed resolver result and binds its artifact fingerprint into the workflow fingerprint.
+
+Focused resolver/compiler regressions are committed, but developer-local unittest, Ruff, compileall and diff-check have not yet been reported. Trusted inventory provenance, process lifecycle/isolation, node admission/install, workflow catalog, prompt submission, output retrieval and image/video Driver integration remain open. Current ComfyUI execution remains the legacy T2I-only path; no general ComfyUI image/video workflow capability is enabled.

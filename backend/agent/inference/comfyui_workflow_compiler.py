@@ -20,6 +20,10 @@ from agent.inference.comfyui_api_client import (
     ComfyUINodeDescriptor,
     ComfyUINodeInventory,
 )
+from agent.inference.comfyui_artifact_resolver import (
+    ComfyUIManagedReference,
+    ComfyUIResolvedManagedReferences,
+)
 
 _TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}\Z")
 _NODE_ID = re.compile(r"[A-Za-z0-9_-]{1,64}\Z")
@@ -129,23 +133,6 @@ class ComfyUIOutputLink:
 
 
 @dataclass(frozen=True, slots=True)
-class ComfyUIManagedReference:
-    """Opaque reference resolved by MYAGENT's trusted artifact inventory."""
-
-    kind: str
-    reference_id: str
-
-    def __post_init__(self) -> None:
-        if (
-            not isinstance(self.kind, str)
-            or self.kind not in {"model", "input_asset", "mask_asset", "video_asset", "output_prefix"}
-            or not isinstance(self.reference_id, str)
-            or not _TOKEN.fullmatch(self.reference_id)
-        ):
-            raise ComfyUIWorkflowError("COMFYUI_MANAGED_REFERENCE_INVALID")
-
-
-@dataclass(frozen=True, slots=True)
 class ComfyUIWorkflowNode:
     """One typed node instance; inputs contain literals or explicit output links."""
 
@@ -209,6 +196,7 @@ class CompiledComfyUIWorkflow:
     fingerprint: str
     package_fingerprints: tuple[str, ...]
     output_node_ids: tuple[str, ...]
+    managed_reference_fingerprint: str | None
     _nodes: tuple[tuple[str, str, tuple[tuple[str, Any], ...]], ...]
 
     def to_prompt_graph(self) -> dict[str, dict[str, Any]]:
@@ -238,7 +226,7 @@ class ComfyUIWorkflowCompiler:
         *,
         inventory: ComfyUINodeInventory,
         admissions: Mapping[str, ComfyUIAdmittedNode],
-        managed_references: Mapping[str, str] | None = None,
+        managed_references: ComfyUIResolvedManagedReferences | None = None,
     ) -> CompiledComfyUIWorkflow:
         if (
             not isinstance(spec, ComfyUIWorkflowSpec)
@@ -246,7 +234,7 @@ class ComfyUIWorkflowCompiler:
             or not isinstance(admissions, Mapping)
             or (
                 managed_references is not None
-                and not isinstance(managed_references, Mapping)
+                and not isinstance(managed_references, ComfyUIResolvedManagedReferences)
             )
         ):
             raise ComfyUIWorkflowError("COMFYUI_WORKFLOW_INPUT_INVALID")
@@ -259,7 +247,9 @@ class ComfyUIWorkflowCompiler:
         literal_bytes = 0
         compiled_inputs: dict[str, dict[str, Any]] = {}
         canonical_inputs: dict[str, dict[str, Any]] = {}
-        reference_map = managed_references or {}
+        reference_map = (
+            managed_references.paths if managed_references is not None else {}
+        )
 
         for node in spec.nodes:
             admission = admissions.get(node.class_type)
@@ -382,6 +372,10 @@ class ComfyUIWorkflowCompiler:
             "nodes": canonical_nodes,
             "output_node_ids": sorted(declared_outputs),
             "package_fingerprints": package_fingerprints,
+            "managed_reference_fingerprint": (
+                managed_references.fingerprint
+                if managed_references is not None else None
+            ),
         }
         try:
             encoded = json.dumps(
@@ -407,6 +401,10 @@ class ComfyUIWorkflowCompiler:
             fingerprint=fingerprint,
             package_fingerprints=package_fingerprints,
             output_node_ids=tuple(sorted(declared_outputs)),
+            managed_reference_fingerprint=(
+                managed_references.fingerprint
+                if managed_references is not None else None
+            ),
             _nodes=compiled_nodes,
         )
 

@@ -960,3 +960,10 @@ Added `ComfyUIReadOnlyApiClient` as a narrow inference-layer component. It can i
 Added a compiler between typed MYAGENT workflow specifications and ComfyUI prompt-graph materialization. It requires exact node-class admission records and exact socket-schema agreement with the read-only local inventory; validates task declarations, required/optional inputs, typed links, cycles, output nodes and graph bounds; and fingerprints the canonical graph with admitted package fingerprints. File/path sockets require opaque managed references resolved by a trusted MYAGENT artifact inventory, never caller-supplied paths.
 
 The compiler is not yet composed with a trusted extension admission catalog, artifact resolver, ComfyUI process/API lifecycle or image/video Driver. It cannot submit a graph. See COMFYUI-01 and ADR-146. Local validation remains pending.
+
+
+## 2026-12-12 — ComfyUI managed artifact resolver source slice
+
+Added a filesystem-backed resolver between opaque workflow references and ComfyUI's fixed model/input/output namespaces. It consumes exact trusted records, rejects untrusted path maps, uses no-follow directory/file-descriptor traversal, checks regular-file status, size and SHA-256, and emits an immutable path map plus artifact fingerprint. The workflow compiler now requires that typed result and binds its fingerprint into the canonical workflow fingerprint. Model categories are initially allowlisted; input/mask/video assets share the managed input namespace; output prefixes require a safe single component and an empty request-owned output directory.
+
+The resolver does not establish inventory provenance, create/copy artifacts, own the ComfyUI process, or execute workflows. Trusted inventory composition, process isolation and exclusive output ownership remain open. No new image/video capability is enabled; local validation is pending. See ADR-146 and COMFYUI-01.
