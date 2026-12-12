@@ -312,6 +312,30 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
             )
         self.assertEqual(raised.exception.code, "COMFYUI_NODE_SCHEMA_DRIFT")
 
+        changed_descriptor = changed_inventory.nodes[0]
+        changed_admission = ComfyUIAdmittedNode(
+            class_type="VideoSampler",
+            package_id="comfyui-core",
+            package_version="0.46.4",
+            package_fingerprint=self.PACKAGE_HASH,
+            tasks=("video",),
+            required_input_types=changed_descriptor.required_input_types,
+            optional_input_types=changed_descriptor.optional_input_types,
+            output_types=changed_descriptor.output_types,
+            output_node=True,
+            required_input_schema_json=changed_descriptor.required_input_schema_json,
+            optional_input_schema_json=changed_descriptor.optional_input_schema_json,
+        )
+        changed_compiled = self.compiler.compile(
+            valid_spec,
+            inventory=changed_inventory,
+            admissions={"VideoSampler": changed_admission},
+        )
+        self.assertNotEqual(
+            compile_values(5, "euler").fingerprint,
+            changed_compiled.fingerprint,
+        )
+
     def test_schema_drift_fails_closed(self):
         altered = ComfyUIReadOnlyApiClient.parse_node_inventory({
             "LoadImage": {
