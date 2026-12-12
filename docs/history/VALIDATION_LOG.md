@@ -43,3 +43,10 @@ The first developer-local validation exposed a fake-host regression: the fixture
 Developer-reported macOS validation on source HEAD `2d44c56279bb3eb05c58671dd3c9f235bc207f58`: `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **139 tests passed**; targeted Ruff for `agent/inference/comfyui_process_supervisor.py` and `tests/test_comfyui_process_supervisor.py` — **All checks passed**; targeted compileall — no diagnostics. This accepts the Backend supervisor and its fake-host orchestration regression slice only. The repository-root diff-check was not included in this latest report. Native macOS Helper/XPC isolation, real process ownership attestation, production Runtime qualification, trusted node/template catalogs and production image/video Drivers remain unimplemented; no Custom Node execution or production ComfyUI image/video capability is enabled.
 
 Source commit: `560fddf3c048cf139f3cf15f78ddd91c8b747e48`.
+
+
+## 2026-12-12 — Batch F ComfyUI common video-output inspection integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The model-family-neutral `ComfyUIWorkflowExecutionService` now runs every returned video artifact through the existing `inspect_video_output()` contract before returning a successful workflow result. Inspection runs off the asyncio event loop, sequentially to bound CPU/memory pressure, and the total video-artifact batch is capped at 512 MiB. The immutable result carries typed container, codec, dimensions, frame count, FPS, duration and inspection-depth evidence. Unsupported/malformed formats (including WebM, which the common inspector does not support) fail closed; this does not register a Driver or change `VIDEO_DRIVER_NOT_REGISTERED`.
+
+Source commit: `0a90cedf4df8c9cb7b4fd1613fbaddefb4219d1c`. Added focused regressions for valid MP4 inspection and rejection of unsupported WebM. Developer-local ComfyUI tests, Ruff, compileall and root diff-check are pending; no PASS is claimed. This increment does not establish a ComfyUI Runtime, process host, production workflow/template catalog, model-backed video generation or visual-quality acceptance.

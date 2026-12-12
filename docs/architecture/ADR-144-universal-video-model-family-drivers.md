@@ -105,3 +105,14 @@ The new host must pass signed Release-build and adversarial macOS tests for exac
 A dedicated `ComfyUIHostService.xpc` target, Runner client and bounded versioned request/capability protocol are source-implemented under Batch F / ADR-144. The XPC peer identities are pinned to the service bundle ID and expected Team ID in opposite directions. The helper has App Sandbox only, with no network entitlements or App Group. Launch identity binds Runtime, node-set and filesystem-scope fingerprints.
 
 The service intentionally returns all isolation capabilities as false and rejects launch/cancel/stop operations with `COMFYUI_HOST_ISOLATION_NOT_QUALIFIED`. It starts no ComfyUI process and enables no Custom Nodes or Drivers. This is a fail-closed IPC scaffold, not the native process host. Signed Release and adversarial isolation acceptance remain mandatory.
+
+
+## 2026-12-12 — Batch F ComfyUI common video-output inspection integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The model-family-neutral `ComfyUIWorkflowExecutionService` now runs every returned video artifact through the existing `inspect_video_output()` contract before returning a successful workflow result. Inspection runs off the asyncio event loop, sequentially to bound CPU/memory pressure, and the total video-artifact batch is capped at 512 MiB. The immutable result carries typed container, codec, dimensions, frame count, FPS, duration and inspection-depth evidence. Unsupported/malformed formats (including WebM, which the common inspector does not support) fail closed; this does not register a Driver or change `VIDEO_DRIVER_NOT_REGISTERED`.
+
+Source commit: `0a90cedf4df8c9cb7b4fd1613fbaddefb4219d1c`. Added focused regressions for valid MP4 inspection and rejection of unsupported WebM. Developer-local ComfyUI tests, Ruff, compileall and root diff-check are pending; no PASS is claimed. This increment does not establish a ComfyUI Runtime, process host, production workflow/template catalog, model-backed video generation or visual-quality acceptance.
+
+## Batch F — ComfyUI common video-output inspection integration
+
+The shared ComfyUI workflow execution composition now invokes the repository's common bounded video output inspector for every video artifact before returning a successful result. It rejects malformed or unsupported video formats, records typed metadata evidence, moves parsing off the event loop and bounds aggregate artifact bytes. Focused source regressions are committed at `0a90cedf4df8c9cb7b4fd1613fbaddefb4219d1c`; developer-local validation is pending. This does not register a ComfyUI video Driver or satisfy Runtime/host/model/workflow qualification. UVG-08 remains blocked with `VIDEO_DRIVER_NOT_REGISTERED`.
