@@ -11,8 +11,8 @@ import os
 import stat
 from dataclasses import dataclass
 from pathlib import Path
+from collections.abc import Callable
 from threading import Event
-from typing import Callable
 
 from agent.inference.comfyui_catalog import (
     ComfyUICatalogError,

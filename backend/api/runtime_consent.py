@@ -235,7 +235,10 @@ def _comfyui_umrp_service(request: Request):
     """Resolve the app-owned ComfyUI catalog and existing Runtime trust authority."""
     from agent.inference.comfyui_catalog import ComfyUINodeAdmissionCatalog
     from agent.inference.comfyui_umrp_service import ComfyUIUMRPService
-    from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+    from agent.inference.managed_storage import (
+        ManagedInferenceStorage,
+        ManagedInferenceStorageError,
+    )
 
     catalog = getattr(request.app.state, "comfyui_node_admission_catalog", None)
     if not isinstance(catalog, ComfyUINodeAdmissionCatalog):
