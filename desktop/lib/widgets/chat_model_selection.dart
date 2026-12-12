@@ -536,10 +536,10 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
   }
 
   bool _isVideoProviderSelectable(Map<String, dynamic> provider) {
-    if (provider['driver_id'] == 'cogvideox-diffusers') {
-      // Registration was package-verified. Exact package and signed Runtime
-      // readiness are re-resolved by Backend before Chat preflight.
-      return provider['driver_candidate'] == true;
+    if (provider['driver_candidate'] == true) {
+      // Exact package and signed Runtime readiness are re-resolved by Backend
+      // before the shared Chat preflight is shown.
+      return true;
     }
     return provider['components_ready'] == true &&
         provider['runtime_active'] == true;
@@ -893,14 +893,12 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
   ) {
     final id = model['provider_id']?.toString() ?? '';
     final selected = _selectedVideoProviderId == id;
-    final isCogVideoX = model['driver_id'] == 'cogvideox-diffusers';
+    final driverCandidate = model['driver_candidate'] == true;
     final componentsReady = model['components_ready'] == true;
     final runtimeActive = model['runtime_active'] == true;
     final selectable = id.isNotEmpty && _isVideoProviderSelectable(model);
-    final status = isCogVideoX
-        ? model['driver_candidate'] == true
-            ? 'CogVideoX T2V · exact signed Linux CUDA Runtime checked before generation.'
-            : 'CogVideoX package registration is unavailable.'
+    final status = driverCandidate
+        ? 'Registered Driver candidate · exact package and signed Runtime are checked before generation.'
         : !componentsReady
             ? 'Required Wan 2.2 VAE/UMT5 components are missing.'
             : !runtimeActive
