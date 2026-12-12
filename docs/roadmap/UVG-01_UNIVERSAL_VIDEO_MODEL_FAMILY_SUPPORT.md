@@ -498,4 +498,3 @@ This increment measures installed package contents only. It does not install, im
 - [ ] Define and accept the dedicated macOS helper/XPC isolation boundary before acquisition, install, process launch or Custom Node import/execution.
 
 **Boundary:** this is a deterministic identity primitive only. It does not create consent, HTTP APIs, package acquisition/installation/publication, activation, process isolation or execution. No Custom Node execution or Driver registration is enabled; `VIDEO_DRIVER_NOT_REGISTERED` remains.
-
