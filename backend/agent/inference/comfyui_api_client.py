@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import asyncio
 import ipaddress
+import math
 import json
 import re
 from dataclasses import dataclass
@@ -168,12 +169,11 @@ class ComfyUIReadOnlyApiClient:
                 raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
             return
         if type(value) is float:
-            import math
             if not math.isfinite(value):
                 raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
             return
         if isinstance(value, str):
-            if len(value) > 1024 or "\\x00" in value:
+            if len(value) > 1024 or "\x00" in value:
                 raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
             return
         if isinstance(value, list):
@@ -210,7 +210,7 @@ class ComfyUIReadOnlyApiClient:
             and all(
                 isinstance(option, str)
                 and 1 <= len(option) <= 256
-                and "\\x00" not in option
+                and "\x00" not in option
                 for option in declared_type
             )
             and len(set(declared_type)) == len(declared_type)
@@ -234,7 +234,7 @@ class ComfyUIReadOnlyApiClient:
                 socket_type not in {"INT", "FLOAT"}
                 or isinstance(value, bool)
                 or not isinstance(value, (int, float))
-                or (isinstance(value, float) and not __import__("math").isfinite(value))
+                or (isinstance(value, float) and not math.isfinite(value))
                 or (socket_type == "INT" and type(value) is not int)
             ):
                 raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
@@ -253,7 +253,7 @@ class ComfyUIReadOnlyApiClient:
                 or (
                     socket_type == "FLOAT"
                     and type(default) in (int, float)
-                    and __import__("math").isfinite(float(default))
+                    and math.isfinite(float(default))
                 )
                 or (socket_type == "BOOLEAN" and type(default) is bool)
                 or socket_type not in {"COMBO", "STRING", "INT", "FLOAT", "BOOLEAN"}
