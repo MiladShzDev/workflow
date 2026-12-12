@@ -13,6 +13,7 @@ from agent.inference.comfyui_catalog import (
 )
 from agent.inference.comfyui_umrp_binding import (
     ComfyUIRuntimeNodeSetBinding,
+    ComfyUIRuntimeNodeSetPlanBinding,
     ComfyUIUMRPBindingError,
 )
 from agent.inference.runtime_catalog import RuntimeCatalogCandidate
@@ -167,6 +168,158 @@ class ComfyUIRuntimeNodeSetBindingTests(unittest.TestCase):
         }
         values.update(overrides)
         return ComfyUIRuntimeNodeSetBinding.resolve(**values)
+
+    def test_preinstall_package_plan_resolves_exact_recursive_closure(self):
+        plan = self.catalog.resolve_package_set(("node-root",))
+        self.assertEqual(
+            plan.root_package_ids,
+            ("node-root",),
+        )
+        self.assertEqual(
+            tuple(item.package_id for item in plan.packages),
+            ("node-dependency", "node-root"),
+        )
+        plan.verify_installed(self.installed)
+
+    def test_preinstall_plan_rejects_unapproved_package(self):
+        blocked = self._node_package("node-root", b"root", review_status="blocked")
+        catalog = self._catalog(blocked, self.dependency)
+        with self.assertRaises(Exception) as raised:
+            catalog.resolve_package_set(("node-root",))
+        self.assertEqual(
+            getattr(raised.exception, "code", None),
+            "COMFYUI_NODE_PACKAGE_NOT_ADMITTED",
+        )
+
+    def test_preinstall_plan_rejects_missing_dependency(self):
+        catalog = self._catalog(self.root)
+        with self.assertRaises(Exception) as raised:
+            catalog.resolve_package_set(("node-root",))
+        self.assertEqual(
+            getattr(raised.exception, "code", None),
+            "COMFYUI_NODE_PACKAGE_DEPENDENCY_CLOSURE_INVALID",
+        )
+
+    def test_preinstall_plan_detects_dependency_cycle_before_fingerprint_drift(self):
+        first = self._node_package(
+            "node-root",
+            b"root",
+            dependencies=(
+                ComfyUINodePackageDependency(
+                    "node-dependency", "1.0.0", self.dependency.fingerprint
+                ),
+            ),
+        )
+        second = self._node_package(
+            "node-dependency",
+            b"dependency",
+            dependencies=(
+                ComfyUINodePackageDependency(
+                    "node-root", "1.0.0", first.fingerprint
+                ),
+            ),
+        )
+        catalog = self._catalog(first, second)
+        with self.assertRaises(Exception) as raised:
+            catalog.resolve_package_set(("node-root",))
+        self.assertEqual(
+            getattr(raised.exception, "code", None),
+            "COMFYUI_NODE_PACKAGE_DEPENDENCY_CYCLE",
+        )
+
+    def test_preinstall_plan_rejects_duplicate_roots(self):
+        with self.assertRaises(Exception) as raised:
+            self.catalog.resolve_package_set(("node-root", "node-root"))
+        self.assertEqual(
+            getattr(raised.exception, "code", None),
+            "COMFYUI_NODE_PACKAGE_SET_PLAN_INPUT_INVALID",
+        )
+
+    def test_preinstall_plan_fingerprint_changes_with_catalog_revision(self):
+        first = self.catalog.resolve_package_set(("node-root",))
+        revised = ComfyUINodeAdmissionCatalog(
+            catalog_id=self.catalog.catalog_id,
+            version="1.0.1",
+            packages=self.catalog.packages,
+        )
+        second = revised.resolve_package_set(("node-root",))
+        self.assertNotEqual(first.plan_fingerprint, second.plan_fingerprint)
+
+    def test_preinstall_plan_verifies_exact_measured_inventory(self):
+        plan = self.catalog.resolve_package_set(("node-root",))
+        plan.verify_installed(self.installed)
+        with self.assertRaises(Exception) as raised:
+            plan.verify_installed({"node-root": self.installed["node-root"]})
+        self.assertEqual(
+            getattr(raised.exception, "code", None),
+            "COMFYUI_NODE_PACKAGE_SET_MISMATCH",
+        )
+        drifted = dict(self.installed)
+        drifted["node-root"] = ComfyUIInstalledNodePackageIdentity(
+            "node-root", "1.0.0", "f" * 64
+        )
+        with self.assertRaises(Exception) as raised:
+            plan.verify_installed(drifted)
+        self.assertEqual(
+            getattr(raised.exception, "code", None),
+            "COMFYUI_NODE_PACKAGE_FINGERPRINT_MISMATCH",
+        )
+
+    def test_runtime_plan_binding_joins_candidate_to_uninstalled_node_set(self):
+        plan = self.catalog.resolve_package_set(("node-root",))
+        binding = ComfyUIRuntimeNodeSetPlanBinding.resolve(
+            candidate=self.candidate,
+            expected_runtime_id="comfyui",
+            node_package_set_plan=plan,
+        )
+        self.assertEqual(binding.runtime_id, "comfyui")
+        self.assertEqual(
+            binding.node_package_set_plan.plan_fingerprint,
+            plan.plan_fingerprint,
+        )
+        binding.verify_installed_packages(self.installed)
+
+    def test_runtime_plan_binding_rejects_wrong_runtime_id(self):
+        plan = self.catalog.resolve_package_set(("node-root",))
+        with self.assertRaises(ComfyUIUMRPBindingError) as raised:
+            ComfyUIRuntimeNodeSetPlanBinding.resolve(
+                candidate=self.candidate,
+                expected_runtime_id="other-runtime",
+                node_package_set_plan=plan,
+            )
+        self.assertEqual(
+            raised.exception.code,
+            "COMFYUI_UMRP_PLAN_BINDING_INPUT_INVALID",
+        )
+
+    def test_runtime_plan_binding_fingerprint_changes_for_candidate_or_plan(self):
+        plan = self.catalog.resolve_package_set(("node-root",))
+        first = ComfyUIRuntimeNodeSetPlanBinding.resolve(
+            candidate=self.candidate,
+            expected_runtime_id="comfyui",
+            node_package_set_plan=plan,
+        )
+        changed_candidate = self._runtime_candidate(
+            candidate_fingerprint="9" * 64
+        )
+        second = ComfyUIRuntimeNodeSetPlanBinding.resolve(
+            candidate=changed_candidate,
+            expected_runtime_id="comfyui",
+            node_package_set_plan=plan,
+        )
+        revised_catalog = ComfyUINodeAdmissionCatalog(
+            catalog_id=self.catalog.catalog_id,
+            version="1.0.1",
+            packages=self.catalog.packages,
+        )
+        revised_plan = revised_catalog.resolve_package_set(("node-root",))
+        third = ComfyUIRuntimeNodeSetPlanBinding.resolve(
+            candidate=self.candidate,
+            expected_runtime_id="comfyui",
+            node_package_set_plan=revised_plan,
+        )
+        self.assertNotEqual(first.binding_fingerprint, second.binding_fingerprint)
+        self.assertNotEqual(first.binding_fingerprint, third.binding_fingerprint)
 
     def test_binds_runtime_candidate_to_exact_recursive_node_closure(self):
         binding = self._resolve()
