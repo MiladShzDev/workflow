@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import json
 import unittest
 
 import httpx
@@ -90,6 +91,33 @@ class ComfyUIReadOnlyApiClientTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(node.output_node)
         self.assertNotIn("authorized", repr(inventory).lower())
 
+    def test_input_configuration_and_combo_options_are_retained(self):
+        inventory = ComfyUIReadOnlyApiClient.parse_node_inventory({
+            "VideoSampler": {
+                "input": {
+                    "required": {
+                        "steps": ["INT", {"default": 5, "min": 1, "max": 10, "step": 1}],
+                        "sampler": [["euler", "dpmpp"], {"default": "euler"}],
+                    }
+                },
+                "output": ["LATENT"],
+            }
+        })
+        node = inventory.nodes[0]
+        self.assertEqual(
+            node.required_input_types,
+            (("sampler", "COMBO"), ("steps", "INT")),
+        )
+        schemas = dict(node.required_input_schema_json)
+        sampler_schema = json.loads(schemas["sampler"])
+        self.assertEqual(sampler_schema["combo_options"], ["euler", "dpmpp"])
+        self.assertEqual(sampler_schema["config"]["default"], "euler")
+        steps_schema = json.loads(schemas["steps"])
+        self.assertEqual(
+            {key: steps_schema["config"][key] for key in ("min", "max", "step")},
+            {"min": 1, "max": 10, "step": 1},
+        )
+
     def test_rejects_invalid_node_schema_shapes_and_limits(self):
         invalid_payloads = (
             [],
@@ -100,6 +128,11 @@ class ComfyUIReadOnlyApiClientTests(unittest.IsolatedAsyncioTestCase):
             {"Node": {"input": {"required": {"bad/name": ["STRING"]}}}},
             {"Node": {"input": {"required": {"prompt": []}}}},
             {"Node": {"input": {"required": {"prompt": [1]}}}},
+            {"Node": {"input": {"required": {"steps": ["INT", {"min": 5, "max": 1}]}}}},
+            {"Node": {"input": {"required": {"steps": ["INT", {"step": 0}]}}}},
+            {"Node": {"input": {"required": {"steps": ["INT", {"default": 1.5}]}}}},
+            {"Node": {"input": {"required": {"sampler": [["euler", "euler"]]}}}},
+            {"Node": {"input": {"required": {"sampler": ["COMBO"]}}}},
             {"Node": {"output": "IMAGE"}},
             {"Node": {"output": [1]}},
             {"Node": {"output_node": 1}},
