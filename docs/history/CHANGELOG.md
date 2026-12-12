@@ -7382,3 +7382,10 @@ Developer-reported local Xcode test run on `ee930f4733ec435a57ef491ae7b62d166ae1
 
 - Corrected shell line continuations in the production build-settings and Archive commands.
 - The production Archive invocation explicitly clears `SWIFT_ACTIVE_COMPILATION_CONDITIONS`; local execution remains pending.
+
+
+## 2026-12-12 — Release XPC probe Security.framework Swift type correction
+
+- Fixed the developer-reported Release compile error by explicitly converting the `SecCode` from `SecCodeCopySelf` into `SecStaticCode` with `SecCodeCopyStaticCode` before calling `SecCodeCopySigningInformation`.
+- Both conversion and signing-information calls are checked; missing code/signing metadata still returns no probe evidence.
+- The first local run failed before XPC launch/tests/archive comparison. The corrected source requires a fresh local run; no validation PASS or isolation qualification is claimed.

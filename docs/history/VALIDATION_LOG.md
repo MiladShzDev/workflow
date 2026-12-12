@@ -168,3 +168,12 @@ The orchestration script now explicitly clears `SWIFT_ACTIVE_COMPILATION_CONDITI
 ## 2026-12-12 — Shell continuation correction in XPC comparison script (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Corrected shell line continuations for the production build-settings and Archive invocations while preserving explicit clearing of the test compile condition. This correction was identified by source inspection; the script has not yet been executed locally.
+
+
+## 2026-12-12 — First developer-local Release XPC probe run (FAIL; SOURCE CORRECTION COMMITTED)
+
+Developer-provided command: `./desktop/macos/scripts/run_comfyui_isolation_tests.sh`.
+
+Result: **FAIL during Swift compilation** of target `ComfyUIHostService` in Release. The compiler reported `cannot convert value of type 'SecCode' to expected argument type 'SecStaticCode'` at the `SecCodeCopySigningInformation` call. The test session was cancelled because the build failed. The log shows no successful XPC launch, XCTest execution, production Archive comparison or syscall probe; this is a compile failure, not a sandbox-denial result.
+
+Source correction: explicitly convert the `SecCode` returned by `SecCodeCopySelf` to `SecStaticCode` using `SecCodeCopyStaticCode`, check the OSStatus and optional result, then call `SecCodeCopySigningInformation` with that static code. This correction is source-committed but has not yet been rerun locally. Validation status for the Release XPC smoke slice remains **PENDING**; no PASS is claimed.

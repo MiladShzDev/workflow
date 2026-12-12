@@ -23,9 +23,19 @@ private final class ComfyUIHostService: NSObject, ComfyUIHostXPCProtocol {
       return nil
     }
 
+    var staticCode: SecStaticCode?
+    guard SecCodeCopyStaticCode(
+      code,
+      SecCSFlags(),
+      &staticCode
+    ) == errSecSuccess,
+    let staticCode else {
+      return nil
+    }
+
     var signingInformation: CFDictionary?
     guard SecCodeCopySigningInformation(
-      code,
+      staticCode,
       SecCSFlags(rawValue: kSecCSSigningInformation),
       &signingInformation
     ) == errSecSuccess,

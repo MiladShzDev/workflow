@@ -154,3 +154,8 @@ Do not mistake Release compilation of a hosted Runner test for XPC sandbox execu
 ## 2026-12-12 — First same-target Release XPC probe source slice (NO READINESS CHANGE)
 
 Implemented a compile-time-only fixed XPC smoke probe in the existing ComfyUIHostService target. A dedicated Release test scheme invokes it through the launchd-managed XPC service; it returns the service's own PID and signed identity and executes an AF_UNIX socketpair positive control inside that service. Added a script to compare the test service's signed entitlements/identity/Info.plist against a separately built ordinary production Release archive and assert the production binary omits the test selector. This is not a network/filesystem/child-process sandbox test and does not collect sandbox violation attribution. Local Xcode and archive validation remain pending. No production capability or readiness change; `VIDEO_DRIVER_NOT_REGISTERED` remains.
+
+
+## 2026-12-12 — Release XPC smoke-probe compile correction (NO READINESS CHANGE)
+
+The developer-provided run of `./desktop/macos/scripts/run_comfyui_isolation_tests.sh` failed while compiling the Release ComfyUIHostService target: Swift reported that `SecCode` could not be passed to the `SecStaticCode` parameter of `SecCodeCopySigningInformation`. The probe now explicitly converts the running code object with `SecCodeCopyStaticCode` before reading its signing metadata. The failure occurred before XPC launch or test execution; all host capabilities remain false, Custom Node execution remains disabled, and `VIDEO_DRIVER_NOT_REGISTERED` remains the video state. The corrected source still requires a fresh local macOS run.
