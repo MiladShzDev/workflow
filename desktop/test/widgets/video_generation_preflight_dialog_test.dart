@@ -70,7 +70,7 @@ void main() {
       modelLabel: 'CogVideoX model package',
       prompt: 'A cinematic mountain lake',
       capabilities: {
-        'driver_preflight': {
+        'driver_preflight': <String, dynamic>{
           'title': 'CogVideoX T2V',
           'mode': 'text_to_video',
           'summary': 'Prompt-only T2V · Linux x86_64 CUDA · MP4.',
