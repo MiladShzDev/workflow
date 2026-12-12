@@ -7304,3 +7304,8 @@ Reject file-backed managed artifacts with multiple hard links and recheck link c
 
 
 ComfyUI hard-link regression fixture follow-up: added the required `os` import for the `os.link` test setup. Source/test commit: `5be32a9849d2ea3222d4202c2d97bdf8eaec70f1`. Local validation remains pending.
+
+
+### ComfyUI UMRP Runtime/node-set identity binding — local validation passed
+
+The deterministic Runtime-to-approved-node-set identity binding and its focused tests are locally validated on `e561e6ead7c8399bfa78b86da35a98c293edc857`: 92 ComfyUI tests pass, Ruff passes, compileall and repository-root diff-check complete without diagnostics. This does not enable consent/API integration, package acquisition or installation, Runtime activation, process isolation, Custom Node execution, ComfyUI video workflows or Driver registration; `VIDEO_DRIVER_NOT_REGISTERED` remains.
