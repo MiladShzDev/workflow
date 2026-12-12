@@ -1454,8 +1454,6 @@ async def get_video_provider_readiness(provider_id: str, request: Request):
     ), None)
     if provider is None:
         raise _error(404, "VIDEO_PROVIDER_NOT_FOUND", "Enabled Video Provider not found.")
-    if provider.get("driver_id") != COGVIDEOX_DRIVER_ID:
-        raise _error(409, "VIDEO_PROVIDER_DRIVER_UNSUPPORTED", "This readiness endpoint accepts only the CogVideoX Driver.")
 
     model = next((
         item for item in await _inventory_models()
@@ -1467,6 +1465,12 @@ async def get_video_provider_readiness(provider_id: str, request: Request):
             "package_ready": False, "runtime_ready": False,
             "reason_code": "VIDEO_MODEL_UNAVAILABLE",
         }
+    driver_id = provider.get("driver_id")
+    if driver_id is None and model.get("format") == "safetensors":
+        # Legacy CogVideoX Provider records predate persisted Driver identity.
+        driver_id = COGVIDEOX_DRIVER_ID
+    if driver_id != COGVIDEOX_DRIVER_ID:
+        raise _error(409, "VIDEO_PROVIDER_DRIVER_UNSUPPORTED", "This readiness endpoint accepts only the CogVideoX Driver.")
     try:
         model_resolution = await asyncio.to_thread(
             resolve_cogvideox_video_model, model, storage.model_root
