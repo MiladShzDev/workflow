@@ -1409,9 +1409,121 @@ async def list_video_providers():
         providers = _store(storage).list()
     except VideoGenerationProviderError as exc:
         raise _error(503, str(exc).upper(), "Video Provider registry is invalid.") from exc
-    ready = not _missing(storage)
-    runtime_active = _engine_active(storage)
-    return {"providers": [{**item, "components_ready": ready, "runtime_active": runtime_active} for item in providers]}
+    wan_components_ready = not _missing(storage)
+    wan_runtime_active = _engine_active(storage)
+    enriched = []
+    for item in providers:
+        driver_id = item.get("driver_id")
+        if driver_id is None and is_supported_wan_model_id(item["model_id"]):
+            # Deterministic migration for Provider records created before driver binding.
+            driver_id = WAN_DRIVER_ID
+        is_cogvideox = driver_id == COGVIDEOX_DRIVER_ID
+        enriched.append({
+            **item,
+            "driver_id": driver_id,
+            "package_registered": is_cogvideox,
+            # These legacy flags describe only the Wan Runtime. CogVideoX readiness
+            # is resolved separately against its exact signed Runtime closure.
+            "components_ready": wan_components_ready if driver_id == WAN_DRIVER_ID else False,
+            "runtime_active": wan_runtime_active if driver_id == WAN_DRIVER_ID else False,
+        })
+    return {"providers": enriched}
+
+
+@router.get("/providers/{provider_id}/readiness")
+async def get_video_provider_readiness(provider_id: str, request: Request):
+    storage = _storage()
+    provider = next((
+        item for item in _store(storage).list()
+        if item["provider_id"] == provider_id and item["enabled"] is True
+    ), None)
+    if provider is None:
+        raise _error(404, "VIDEO_PROVIDER_NOT_FOUND", "Enabled Video Provider not found.")
+    if provider.get("driver_id") != COGVIDEOX_DRIVER_ID:
+        raise _error(409, "VIDEO_PROVIDER_DRIVER_UNSUPPORTED", "This readiness endpoint accepts only the CogVideoX Driver.")
+
+    model = next((
+        item for item in await _inventory_models()
+        if item.get("model_id") == provider["model_id"]
+    ), None)
+    if not isinstance(model, dict):
+        return {
+            "ready": False, "driver_id": COGVIDEOX_DRIVER_ID,
+            "package_ready": False, "runtime_ready": False,
+            "reason_code": "VIDEO_MODEL_UNAVAILABLE",
+        }
+    try:
+        model_resolution = await asyncio.to_thread(
+            resolve_cogvideox_video_model, model, storage.model_root
+        )
+    except (CogVideoXModelPackageError, OSError, RuntimeError, ValueError) as exc:
+        return {
+            "ready": False, "driver_id": COGVIDEOX_DRIVER_ID,
+            "package_ready": False, "runtime_ready": False,
+            "reason_code": getattr(exc, "code", "COGVIDEOX_MODEL_PACKAGE_UNAVAILABLE"),
+        }
+
+    driver_registry = getattr(
+        request.app.state, "video_generation_execution_registry", None
+    )
+    if not isinstance(driver_registry, VideoGenerationExecutionRegistry):
+        return {
+            "ready": False, "driver_id": COGVIDEOX_DRIVER_ID,
+            "package_ready": True, "runtime_ready": False,
+            "reason_code": "VIDEO_DRIVER_REGISTRY_UNAVAILABLE",
+        }
+    if driver_registry.descriptor(COGVIDEOX_DRIVER_ID) is None:
+        return {
+            "ready": False, "driver_id": COGVIDEOX_DRIVER_ID,
+            "package_ready": True, "runtime_ready": False,
+            "reason_code": "VIDEO_DRIVER_NOT_REGISTERED",
+        }
+    runtime_resolver = getattr(
+        request.app.state, "video_runtime_compatibility_resolver", None
+    )
+    if runtime_resolver is None or not callable(getattr(runtime_resolver, "resolve", None)):
+        return {
+            "ready": False, "driver_id": COGVIDEOX_DRIVER_ID,
+            "package_ready": True, "runtime_ready": False,
+            "reason_code": "VIDEO_RUNTIME_QUALIFICATION_UNAVAILABLE",
+        }
+    try:
+        runtime_resolution = runtime_resolver.resolve(
+            model=model_resolution,
+            driver_id=COGVIDEOX_DRIVER_ID,
+            mode=COGVIDEOX_MODE,
+            host_target=COGVIDEOX_PLATFORM_TARGET,
+        )
+    except (TypeError, ValueError):
+        return {
+            "ready": False, "driver_id": COGVIDEOX_DRIVER_ID,
+            "package_ready": True, "runtime_ready": False,
+            "reason_code": "VIDEO_RUNTIME_RESOLUTION_FAILED",
+        }
+    if not getattr(runtime_resolution, "ready", False):
+        return {
+            "ready": False, "driver_id": COGVIDEOX_DRIVER_ID,
+            "architecture": "cogvideox_t2v", "mode": COGVIDEOX_MODE,
+            "package_ready": True, "runtime_ready": False,
+            "reason_code": getattr(runtime_resolution, "reason_code", None)
+            or "VIDEO_RUNTIME_NOT_QUALIFIED",
+        }
+    runtime_identity = getattr(runtime_resolution, "runtime", None)
+    if runtime_identity is None or runtime_identity.runtime_id != COGVIDEOX_RUNTIME_ID:
+        return {
+            "ready": False, "driver_id": COGVIDEOX_DRIVER_ID,
+            "architecture": "cogvideox_t2v", "mode": COGVIDEOX_MODE,
+            "package_ready": True, "runtime_ready": False,
+            "reason_code": "VIDEO_RUNTIME_IDENTITY_UNAVAILABLE",
+        }
+    return {
+        "ready": True, "driver_id": COGVIDEOX_DRIVER_ID,
+        "architecture": "cogvideox_t2v", "mode": COGVIDEOX_MODE,
+        "package_ready": True, "runtime_ready": True,
+        "runtime_id": runtime_identity.runtime_id,
+        "runtime_version": runtime_identity.version,
+        "reason_code": None,
+    }
 
 
 @router.post("/providers", status_code=201)
@@ -1425,6 +1537,7 @@ async def add_video_provider(payload: AddVideoProviderPayload):
         raise _error(404, "VIDEO_MODEL_NOT_FOUND", "This video model is not in the local inventory.")
 
     if is_supported_wan_model_id(payload.model_id):
+        driver_id = WAN_DRIVER_ID
         if "video-generation" not in model.get("detected_capabilities", []):
             raise _error(409, "VIDEO_MODEL_UNSUPPORTED", "The selected Wan model is not an eligible video model.")
         if not _engine_installed(storage):
@@ -1439,6 +1552,7 @@ async def add_video_provider(payload: AddVideoProviderPayload):
             )
         display_name = payload.model_id.rsplit(":", 1)[-1].removesuffix(".gguf")
     elif model.get("format") == "safetensors":
+        driver_id = COGVIDEOX_DRIVER_ID
         try:
             resolved = await asyncio.to_thread(
                 resolve_cogvideox_video_model, model, storage.model_root
@@ -1456,7 +1570,9 @@ async def add_video_provider(payload: AddVideoProviderPayload):
         raise _error(409, "VIDEO_MODEL_UNSUPPORTED", "No registered video Driver accepts this model package.")
 
     try:
-        return _store(storage).add(payload.model_id, display_name)
+        return _store(storage).add(
+            payload.model_id, display_name, driver_id=driver_id
+        )
     except VideoGenerationProviderError as exc:
         raise _error(503, str(exc).upper(), "Could not save the video Provider.") from exc
 
