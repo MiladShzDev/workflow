@@ -7237,3 +7237,27 @@ Detailed component/test inventory and compatibility rules: `docs/computer-use/CU
 **Consequences:** Wan and CogVideoX production paths must migrate to the shared dispatch contract; ComfyUI video requires a restricted, separately qualified Driver; additional families are admitted only after exact artifact, dependency, Runtime, host and real-model evidence. Existing scheduler, cancellation, progress, output inspection and Chat asset ownership remain mandatory. The Batch B registry uses immutable application-owned Driver descriptors, unique Driver IDs, deterministic zero/one/multiple-match handling and result provenance bound to Driver, Runtime, model, host and artifact manifest. Exact Runtime version/build qualification remains UVG-05.
 
 **Status:** Accepted target architecture; Batch A source-contract and Batch B / UVG-03 Backend composition slices locally validated; Batch C / UVG-04 exact model-resolution source committed with developer-local validation pending. Production Driver qualification, route migration and full architecture acceptance remain open. No runtime capability is enabled by this ADR. Contract: `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`. Tasks: `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`. Full decision: `docs/architecture/ADR-144-universal-video-model-family-drivers.md`.
+
+
+---
+
+## ADR-146 — General ComfyUI image/video and managed node integration (2026-12-12)
+
+**Decision:** MYAGENT will integrate with ComfyUI through one general, local workflow execution Driver for image and video generation. Model support is capability-driven from the exact ComfyUI build, model artifact manifest, installed/admitted node packages, workflow schema, host target and output contract; it is not a hard-coded model-family allowlist. Custom Nodes are executable third-party code and may be installed only through an explicit, provenance-bound, isolated and reviewed extension lifecycle.
+
+**Context:** The existing `ComfyUIManagedInferenceAdapter` is a fixed core-node T2I implementation. It does not use the ComfyUI server/API, accept workflow graphs or load Custom Nodes. UVG-08 correctly left ComfyUI video blocked because the repository had no admitted workflow/API contract, node provenance, model manifest or signed Runtime closure. The product requirement is broader: use the ComfyUI ecosystem for image and video models, including models that require Custom Nodes.
+
+**Rationale:** ComfyUI is a workflow engine whose executable graph is assembled from node classes, schemas, model artifacts and versioned dependencies. A fixed per-model adapter cannot scale to its ecosystem. Conversely, accepting arbitrary workflow JSON or installing arbitrary Custom Nodes would make untrusted workflow data and third-party Python code executable inside the application trust boundary. A typed workflow compiler, exact node/package admission and isolated execution provide a scalable boundary without treating metadata as authority.
+
+**Consequences:**
+- Additive normative contract: `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md`.
+- One application-owned ComfyUI integration owns local API lifecycle, capability inventory, workflow validation/compilation, image/video dispatch, output inspection and provenance.
+- Model/workflow support is determined by exact capabilities, not model-family name lists. Unsupported modes or missing dependencies remain blocked with actionable reasons.
+- Custom Node installation requires exact immutable source identity, reviewed package/file manifest, license/provenance, pinned hash-verified dependency closure, explicit consent, isolated environment, bounded probes and atomic publication.
+- Raw caller workflow JSON is never submitted directly. Imported graphs must be compiled from a typed specification after every node/edge/schema is admitted.
+- Runtime and extension installation must reuse existing UMRMP acquisition, consent, durable operation, staging, recovery and registry authorities; no parallel Runtime registry, installer, trust root or consent store.
+- Arbitrary Python, shell, script/command nodes, mutable/unreviewed extensions, unbounded dependency resolution and default network egress remain prohibited.
+- The legacy ComfyUI T2I adapter, Wan path and CogVideoX path remain unchanged until the replacement passes local regression and migration gates.
+- “All ComfyUI models” means all models compatible with the installed/admitted node and Runtime capabilities, not an unconditional guarantee for arbitrary upstream code, host targets or model modes.
+
+**Status:** Architecture baseline approved by product requirement; contract and decision are source-committed. Implementation, security review, local validation, exact model-backed image/video execution and visual/provenance acceptance remain pending.
