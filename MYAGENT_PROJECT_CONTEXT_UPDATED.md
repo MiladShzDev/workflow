@@ -1,3 +1,11 @@
+## 2026-12-12 — ADR-146 ComfyUI Runtime/node-set identity binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The new `ComfyUIRuntimeNodeSetBinding` pure-domain resolver binds one trust-verified signed ComfyUI Runtime candidate to an exact approved node-package dependency closure and verifier-measured installed identities. It pins the Runtime candidate/Manifest fingerprint separately from the node admission catalog and exact package-set fingerprint. It rejects incomplete Runtime review/probe evidence, missing/unapproved node packages, dependency cycles/drift and extra or mismatched measured identities. Eleven focused regressions were added. Local validation is pending.
+
+This is only the deterministic identity primitive, not the complete UMRP consent/operation bridge. No consent persistence/API, acquisition, installation, package publication, activation, process launch or Custom Node execution was added. The dedicated macOS helper/XPC isolation design remains an execution blocker; ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`. See `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` §11.2 and UVG-01 increment 8.
+
+---
+
 ## 2026-12-12 — ADR-146 UMRP and ComfyUI host-isolation audit (EXECUTION BLOCKED)
 
 The existing UMRP candidate-bound consent, durable install-operation manager, Runtime Manifest v2 installer, Runtime Registry and activation/rollback lifecycle were audited. The generic Runtime installer is not a general arbitrary Python package installer; the ComfyUI node-package verifier remains measurement-only. The existing Runtime Extension Host's Wasmtime sandbox applies to signed WebAssembly modules, not Python Custom Nodes.
