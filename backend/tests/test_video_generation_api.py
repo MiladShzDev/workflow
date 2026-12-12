@@ -279,6 +279,10 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             resolved_model.manifest_fingerprint,
         )
         self.assertEqual(response.json()["runtime_fingerprint"], "c" * 64)
+        self.assertEqual(
+            response.json()["driver_preflight"]["parameters"][0]["name"],
+            "num_frames",
+        )
 
     def test_cogvideox_generation_rejects_changed_preflight_fingerprints(self):
         from agent.inference.cogvideox_video_driver import (
@@ -399,6 +403,8 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             {"seed": -1},
             {"seed": 2**31},
             {"num_frames": True},
+            {"expected_model_fingerprint": "x" * 64},
+            {"expected_runtime_fingerprint": "x" * 64},
             {"unexpected": "field"},
         ):
             with self.subTest(override=override), self.assertRaises(ValueError):
