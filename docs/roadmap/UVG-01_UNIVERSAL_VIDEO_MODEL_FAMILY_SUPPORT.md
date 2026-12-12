@@ -493,7 +493,7 @@ This increment measures installed package contents only. It does not install, im
 - [x] Bind Runtime ID/version/target/candidate fingerprint/Manifest sequence+digest separately from node catalog revision and sorted node package IDs/versions/fingerprints.
 - [x] Require an application-composed expected Runtime ID; reject incomplete Runtime review/probe evidence, unapproved or missing node packages, dependency cycles/drift, and extra/mismatched measured identities.
 - [x] Add 11 focused tests covering exact recursive closure, Runtime identity, approval state, dependency drift/cycles, measured inventory drift, duplicate roots and fingerprint changes.
-- [ ] Developer-local ComfyUI focused tests, Ruff, compileall and root diff-check.
+- [x] Developer-local ComfyUI focused tests, Ruff, compileall and root diff-check (92 tests passed; Ruff clean; compileall and diff-check clean on `e561e6ead7c8399bfa78b86da35a98c293edc857`).
 - [ ] Integrate this binding with the existing server-owned one-time UMRP review/consent session and durable operation manager; no parallel consent or Runtime Registry.
 - [ ] Define and accept the dedicated macOS helper/XPC isolation boundary before acquisition, install, process launch or Custom Node import/execution.
 
