@@ -20,7 +20,6 @@ from agent.inference.comfyui_artifact_resolver import ComfyUIManagedReference
 from agent.inference.comfyui_workflow_compiler import (
     ComfyUIAdmittedNode,
     ComfyUIOutputLink,
-    ComfyUIWorkflowError,
     ComfyUIWorkflowNode,
     ComfyUIWorkflowSpec,
 )
@@ -156,7 +155,10 @@ class ComfyUINodeClassAdmission:
             not _token(self.class_type)
             or not isinstance(self.tasks, tuple)
             or not self.tasks
-            or any(not isinstance(task, str) or task not in {"image", "video"} for task in self.tasks)
+            or any(
+                not isinstance(task, str) or task not in {"image", "video"}
+                for task in self.tasks
+            )
             or len(set(self.tasks)) != len(self.tasks)
             or not isinstance(self.output_node, bool)
             or not isinstance(self.output_types, tuple)
