@@ -235,7 +235,7 @@ Some ComfyUI model loaders expose model filenames as list-valued COMBO sockets r
 
 ## 16. Implementation increment 5 — immutable node-admission and workflow-template catalog foundations (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-Added `backend/agent/inference/comfyui_catalog.py` and focused regressions in `backend/tests/test_comfyui_catalog.py`.
+Added `backend/agent/inference/comfyui_catalog.py` and 16 focused regressions in `backend/tests/test_comfyui_catalog.py`.
 
 The node-package admission model binds:
 - exact package ID/version, HTTPS source repository, immutable 40/64-character source revision, license and provenance URL;
@@ -252,4 +252,4 @@ The workflow-template catalog is application-owned and versioned. Templates defi
 
 **Important limits:** no production node-package records or workflow templates are populated by this increment; test records are synthetic fixtures only. No package is installed, no Python Custom Node is imported or executed, no trust root/consent/installer/process owner is added, and no catalog metadata attests a running ComfyUI process. The existing UMRMP Runtime authorities remain the only Runtime trust/install lifecycle. A future MYAGENT-owned package verifier, signed/reviewed source policy, isolated extension lifecycle and process-level sandbox are still required before any Custom Node can execute. No ComfyUI image/video Driver is registered; video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`.
 
-**Validation:** developer-local validation of this increment is pending. The immediately preceding revision `136f72400cdbdcb9ea038627cb034b10b37e57e4` passed 49 focused ComfyUI tests, scoped Ruff, targeted compileall and root diff-check; that evidence does not include increment 5.
+**Validation:** developer-local validation of this increment is pending. The immediately preceding revision `136f72400cdbdcb9ea038627cb034b10b37e57e4` passed 49 focused ComfyUI tests, scoped Ruff, targeted compileall and root diff-check; that evidence does not include increment 5. The new catalog suite adds 16 tests, so the expected focused ComfyUI suite size is 65 tests.
