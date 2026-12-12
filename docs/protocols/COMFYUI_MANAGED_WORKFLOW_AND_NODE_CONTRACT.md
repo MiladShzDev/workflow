@@ -1,7 +1,7 @@
 # ComfyUI Managed Workflow and Node Extension Contract
 
 **Contract ID:** COMFYUI-01
-**Status:** Architecture baseline approved; bounded API discovery, typed workflow compilation, managed artifact resolution and socket-schema pinning are source-implemented; developer-local validation of the latest increment is pending
+**Status:** Architecture baseline approved; bounded API discovery, typed workflow compilation, managed artifact resolution, socket-schema pinning and catalog domain foundations are source-implemented; catalog validation and production package/process integration remain pending
 **Decision:** ADR-146 — General ComfyUI Image/Video and Managed Node Integration
 **Related:** ADR-123, ADR-144, ADR-145, UVG-08, UMRMP Runtime contracts
 
@@ -231,3 +231,25 @@ This remains a discovery/compiler hardening increment only. It does not establis
 ### Managed COMBO path-input clarification
 
 Some ComfyUI model loaders expose model filenames as list-valued COMBO sockets rather than STRING sockets. The compiler therefore permits an admission record to mark a STRING or COMBO socket as path-bearing. The value still must originate from the managed artifact resolver; for COMBO sockets, the resolved filename must exactly match one of the admitted options. A model file not exposed by the exact live/admitted combo schema remains unresolved and cannot be dispatched.
+
+
+## 16. Implementation increment 5 — immutable node-admission and workflow-template catalog foundations (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `backend/agent/inference/comfyui_catalog.py` and focused regressions in `backend/tests/test_comfyui_catalog.py`.
+
+The node-package admission model binds:
+- exact package ID/version, HTTPS source repository, immutable 40/64-character source revision, license and provenance URL;
+- an exact sorted file inventory with relative paths, sizes and SHA-256 values;
+- exact pinned dependency identities/fingerprints and a canonical dependency-closure fingerprint;
+- declared capabilities, reviewed node-class input/output schemas, task declarations and path-bearing input declarations;
+- review status/evidence and explicit prestartup-script inventory.
+
+Package identity fingerprints bind source, license/provenance, file inventory, dependency closure, capabilities and node schemas. Review/revocation state is kept in the catalog fingerprint rather than changing the installed package identity. An approved record is rejected if it contains a `prestartup_script.py` or declares capabilities outside the initial bounded policy. Path traversal, duplicate file/dependency/class records, malformed identities and incomplete review metadata fail closed.
+
+The node catalog resolves only the exact package set required by a template. The caller must provide an installed-package fingerprint map whose keys and fingerprints exactly match the node packages and their pinned dependency closure. Only approved package records are projected to compiler admissions, and every selected class must match the current live `/object_info` schema exactly. This map is a future verified-inventory input: no production installed-package inventory or file-tree verifier is wired by this increment.
+
+The workflow-template catalog is application-owned and versioned. Templates define typed graph nodes, exact node-package requirements, named required parameters, managed references/typed links and output nodes. Instantiation rejects missing or extra parameters and emits a `ComfyUIWorkflowSpec` carrying the immutable template fingerprint. The compiler now includes that fingerprint in the canonical workflow fingerprint, so template revision/content drift changes the compiled identity.
+
+**Important limits:** no production node-package records or workflow templates are populated by this increment; test records are synthetic fixtures only. No package is installed, no Python Custom Node is imported or executed, no trust root/consent/installer/process owner is added, and no catalog metadata attests a running ComfyUI process. The existing UMRMP Runtime authorities remain the only Runtime trust/install lifecycle. A future MYAGENT-owned package verifier, signed/reviewed source policy, isolated extension lifecycle and process-level sandbox are still required before any Custom Node can execute. No ComfyUI image/video Driver is registered; video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`.
+
+**Validation:** developer-local validation of this increment is pending. The immediately preceding revision `136f72400cdbdcb9ea038627cb034b10b37e57e4` passed 49 focused ComfyUI tests, scoped Ruff, targeted compileall and root diff-check; that evidence does not include increment 5.
