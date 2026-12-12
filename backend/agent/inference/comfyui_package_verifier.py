@@ -80,7 +80,7 @@ class ComfyUINodePackageVerifier:
         catalog: ComfyUINodeAdmissionCatalog,
         package_ids: Iterable[str],
     ) -> Mapping[str, ComfyUIInstalledNodePackageIdentity]:
-        """Verify the exact approved dependency closure and return measured identities."""
+        """Verify the approved dependency closure and return measured identities."""
         if (
             not isinstance(catalog, ComfyUINodeAdmissionCatalog)
             or isinstance(package_ids, (str, bytes))
