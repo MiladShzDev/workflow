@@ -67,7 +67,7 @@ void main() {
   testWidgets('CogVideoX preflight exposes only the fixed T2V profile', (tester) async {
     final result = await mountPanel(
       tester,
-      modelLabel: 'CogVideoX T2V',
+      modelLabel: 'CogVideoX model package',
       prompt: 'A cinematic mountain lake',
       capabilities: {
         'driver_preflight': {
