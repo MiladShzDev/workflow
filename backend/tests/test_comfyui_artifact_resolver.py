@@ -94,6 +94,20 @@ class ComfyUIManagedArtifactResolverTests(unittest.TestCase):
             )
         self.assertEqual(raised.exception.code, "COMFYUI_MANAGED_REFERENCE_UNRESOLVED")
 
+        with self.assertRaises(ComfyUIArtifactError) as raised:
+            self.resolver.resolve(
+                references=(self.reference,),
+                records={
+                    self._key(self.reference): self.record,
+                    self._key(other): self._record(
+                        "image.png", self.payload, reference=other
+                    ),
+                },
+            )
+        self.assertEqual(
+            raised.exception.code, "COMFYUI_MANAGED_REFERENCE_SET_INVALID"
+        )
+
     def test_traversal_and_noncanonical_paths_are_rejected(self) -> None:
         for path in ("../outside.png", "/etc/passwd", "nested/../outside.png",
                      "a//b.png", r"..\outside.png"):
