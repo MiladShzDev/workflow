@@ -1,7 +1,7 @@
 # ComfyUI Managed Workflow and Node Extension Contract
 
 **Contract ID:** COMFYUI-01  
-**Status:** Architecture baseline approved; implementation in progress; developer-local validation pending
+**Status:** Architecture baseline approved; bounded API discovery, typed workflow compilation, managed artifact resolution and socket-schema pinning are source-implemented; developer-local validation of the latest increment is pending
 **Decision:** ADR-146 — General ComfyUI Image/Video and Managed Node Integration  
 **Related:** ADR-123, ADR-144, ADR-145, UVG-08, UMRMP Runtime contracts
 
@@ -166,10 +166,11 @@ Focused source regressions were added in `backend/tests/test_comfyui_api_client.
 
 Added `backend/agent/inference/comfyui_workflow_compiler.py` and focused regressions in `backend/tests/test_comfyui_workflow_compiler.py`.
 
-The discovery projection now retains each required/optional input socket's declared ComfyUI type as well as output socket types. The compiler accepts an engine-neutral typed specification, the current read-only inventory, and a separate application-owned `ComfyUIAdmittedNode` map. It rejects any node without a matching admission record and requires exact discovered/admitted required/optional socket names and types, output types and output-node flag agreement. Every node must explicitly admit the requested `image` or `video` task.
+The discovery projection retains each required/optional input socket's declared ComfyUI type, canonical bounded configuration metadata and complete ordered COMBO option set, as well as output socket types. The compiler accepts an engine-neutral typed specification, the current read-only inventory, and a separate application-owned `ComfyUIAdmittedNode` map. It rejects any node without a matching admission record and requires exact discovered/admitted required/optional socket names, types and canonical schemas, output types and output-node flag agreement. Every node must explicitly admit the requested `image` or `video` task.
 
 Graph checks include:
 - required/unknown input rejection; bounded node, input, edge, literal and serialized graph sizes;
+- scalar type validation plus admitted COMBO membership and numeric min/max/step enforcement;
 - explicit node-output links with output-index and socket-type compatibility checks;
 - missing node/link, invalid output node and cycle rejection;
 - deterministic canonical graph fingerprint bound to the sorted package fingerprints and verified managed-artifact fingerprint;
@@ -191,7 +192,7 @@ The managed-reference kinds also include application-generated `output_prefix` r
 
 ### Compiler signature and value-validation boundary
 
-The current discovery/compiler increment pins the socket signature (required/optional input names and declared types, output types and output-node flag). It does not yet retain or compare every upstream socket configuration field such as numeric min/max/step, default values, or the full COMBO option set. Scalar literals are type-checked for STRING, INT, FLOAT, BOOLEAN and COMBO; socket types that require a graph link reject scalar literals. Final ComfyUI prompt validation remains mandatory before any future submission, and nodes whose behavior depends on unpinned configuration metadata must remain unavailable until the admission catalog pins that metadata. This source increment does not submit graphs.
+The socket-schema hardening increment now retains and compares canonical per-input configuration JSON, including numeric min/max/step/default metadata and the full ordered COMBO option set. The compiler enforces numeric bounds and step alignment and rejects COMBO values outside the admitted options. Schema configuration is included in a node-schema fingerprint bound into the canonical workflow fingerprint. Unknown bounded JSON metadata is preserved rather than silently discarded. Socket types that require graph links still reject scalar literals. Final ComfyUI prompt validation remains mandatory before any future submission; this source increment still does not submit graphs.
 
 
 ## 14. Implementation increment 3 — managed artifact filesystem boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
@@ -210,3 +211,18 @@ The compiler now accepts only the immutable typed resolver result rather than an
 **Important trust boundary:** record provenance remains the responsibility of a future MYAGENT-owned request/model artifact inventory. This implementation does not make caller-authored records trusted, create directories, copy files, install model weights, start ComfyUI, submit prompts, or register a Driver. The output namespace must be unique and empty for the request before preflight; process isolation and exclusive ownership remain requirements of the future lifecycle.
 
 **Validation:** focused resolver/compiler tests and local Ruff/compileall/diff-check have been added to the required developer-local run. No local execution evidence has been reported; no PASS is claimed. Legacy T2I, Wan and CogVideoX paths remain unchanged.
+
+
+## 15. Implementation increment 4 — complete bounded input socket schema pinning (SOURCE COMMITTED; VALIDATION PENDING)
+
+Updated `backend/agent/inference/comfyui_api_client.py` to retain a canonical, bounded JSON schema for every required and optional input socket. The projection supports ComfyUI's string socket declarations and ordered list-valued COMBO declarations, preserves the complete option list and configuration metadata, and rejects malformed, oversized, non-finite or internally inconsistent metadata. Numeric `INT`/`FLOAT` constraints validate min/max/step and defaults; COMBO defaults must belong to the declared option set.
+
+Updated `backend/agent/inference/comfyui_workflow_compiler.py` so application-owned admission records pin the exact canonical input schemas. Live schema drift in defaults, numeric constraints, COMBO choices or other retained configuration now fails with `COMFYUI_NODE_SCHEMA_DRIFT`. Workflow literals are checked against the admitted numeric bounds/step and exact COMBO options. Per-node schema fingerprints are included in the canonical workflow fingerprint, in addition to package and managed-artifact fingerprints.
+
+Focused regressions were added for schema projection, malformed metadata, numeric bounds/step, COMBO membership and configuration drift in:
+- `backend/tests/test_comfyui_api_client.py`
+- `backend/tests/test_comfyui_workflow_compiler.py`
+
+This remains a discovery/compiler hardening increment only. It does not establish a trusted production node-admission catalog, workflow-template catalog, ComfyUI process owner, authenticated submission boundary, extension installer/isolation, output inspection or image/video Driver. The legacy T2I adapter and Wan/CogVideoX paths remain unchanged. ComfyUI video remains unavailable; no Driver is registered.
+
+**Validation:** Developer-reported local validation on parent HEAD `ca98a79704f3fc46f6535d409bbd10b9514386ea` passed the then-current 46 focused ComfyUI tests, Ruff, targeted compileall and root diff-check. The new socket-schema implementation and its added regressions have not yet been run locally. No PASS is claimed for this increment.
