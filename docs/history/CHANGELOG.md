@@ -7349,3 +7349,11 @@ Developer-reported local Xcode test run on `ee930f4733ec435a57ef491ae7b62d166ae1
 - Require signed-entitlement and identity comparison against a separately built production Release archive. The test executable is not byte-identical to production and must never be shipped; only effective sandbox-profile/service-identity equivalence is claimed.
 - Updated protocol §11.12.3 with the implementation boundary and acceptance sequence.
 - Design/documentation only: no source, Xcode scheme, build setting, entitlement or test changed; no local Xcode or OS isolation validation was run. All capabilities remain fail-closed and ComfyUI video remains VIDEO_DRIVER_NOT_REGISTERED.
+
+
+## 2026-12-12 — Batch F first same-target Release XPC probe slice
+
+- Added `COMFYUI_ISOLATION_PROBE`-gated XPC protocol/service/client code in the existing ComfyUIHostService target. The no-argument method returns the service's PID and Security.framework signing identity and performs one fixed AF_UNIX socketpair positive-control round-trip inside the XPC service.
+- Added a dedicated shared Release test scheme and `desktop/macos/scripts/run_comfyui_isolation_tests.sh` to run the XPC smoke test, build an ordinary production Release archive without the compile condition, compare signed entitlements/designated requirement/Team+Bundle identity/XPC Info.plist fields, and assert the production service executable omits the test-only selector.
+- No separate service target, copied entitlement, App Group, network entitlement or production XPC API was added. Existing launch/cancel/stop and capability fields remain fail-closed.
+- Local macOS Xcode, XPC launch, XCTest and codesign/archive comparison are pending. This is not proof of network egress denial, filesystem/bookmark scope, sandbox violation attribution, child inheritance or cleanup. ComfyUI video remains `VIDEO_DRIVER_NOT_REGISTERED`.

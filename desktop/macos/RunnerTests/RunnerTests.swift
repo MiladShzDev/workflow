@@ -2949,6 +2949,26 @@ class RunnerTests: XCTestCase {
     XCTAssertEqual(response.status, "isolation_unqualified")
   }
 
+
+#if COMFYUI_ISOLATION_PROBE
+  func testComfyUIIsolationProbeExecutesInReleaseXPCService() async throws {
+    let teamIdentifier = (
+      Bundle.main.object(forInfoDictionaryKey: "MyAgentExpectedTeamIdentifier") as? String
+    ) ?? ProcessInfo.processInfo.environment["MYAGENT_EXPECTED_TEAM_IDENTIFIER"]
+    let team = try XCTUnwrap(teamIdentifier)
+    XCTAssertTrue(team.range(of: "^[A-Z0-9]{10}$", options: .regularExpression) != nil)
+
+    let evidence = try await ComfyUIHostXPCClient().runIsolationProbeEvidence()
+    XCTAssertGreaterThan(evidence.processIdentifier, 0)
+    XCTAssertEqual(
+      evidence.bundleIdentifier,
+      "dev.miladshz.myagent.ComfyUIHostService"
+    )
+    XCTAssertEqual(evidence.teamIdentifier, team)
+    XCTAssertTrue(evidence.unixSocketRoundTripSucceeded)
+  }
+#endif
+
 }
 
 

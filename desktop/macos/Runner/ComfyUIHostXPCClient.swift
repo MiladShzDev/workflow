@@ -13,6 +13,23 @@ enum ComfyUIHostXPCClientError: Error {
 final class ComfyUIHostXPCClient {
   static let serviceName = "dev.miladshz.myagent.ComfyUIHostService"
 
+#if COMFYUI_ISOLATION_PROBE
+  func runIsolationProbeEvidence() async throws -> ComfyUIIsolationProbeEvidence {
+    let data = try await perform(timeoutSeconds: 5) { proxy, reply in
+      proxy.runIsolationProbeEvidence(reply: reply)
+    }
+    guard data.count <= ComfyUIHostProtocolCodec.maximumIsolationEvidenceBytes,
+          let evidence = try? JSONDecoder().decode(
+            ComfyUIIsolationProbeEvidence.self,
+            from: data
+          ),
+          evidence.schemaVersion == 1 else {
+      throw ComfyUIHostXPCClientError.invalidResponse
+    }
+    return evidence
+  }
+#endif
+
   func getCapabilities() async throws -> ComfyUIHostCapabilities {
     let data = try await perform(timeoutSeconds: 5) { proxy, reply in
       proxy.getCapabilities(reply: reply)

@@ -3,6 +3,9 @@ import Foundation
 @objc(ComfyUIHostXPCProtocol)
 protocol ComfyUIHostXPCProtocol {
   func getCapabilities(reply: @escaping (Data?) -> Void)
+#if COMFYUI_ISOLATION_PROBE
+  func runIsolationProbeEvidence(reply: @escaping (Data?) -> Void)
+#endif
   func requestLaunch(requestData: Data, reply: @escaping (Data?) -> Void)
   func cancelLaunch(requestID: String, reply: @escaping (Data?) -> Void)
   func stopProcess(requestID: String, reply: @escaping (Data?) -> Void)
@@ -118,3 +121,26 @@ enum ComfyUIHostProtocolCodec {
     ))
   }
 }
+
+
+#if COMFYUI_ISOLATION_PROBE
+struct ComfyUIIsolationProbeEvidence: Codable, Equatable {
+  let schemaVersion: Int
+  let processIdentifier: Int32
+  let bundleIdentifier: String
+  let teamIdentifier: String
+  let unixSocketRoundTripSucceeded: Bool
+}
+
+extension ComfyUIHostProtocolCodec {
+  static let maximumIsolationEvidenceBytes = 4 * 1024
+
+  static func encodeIsolationEvidence(_ evidence: ComfyUIIsolationProbeEvidence) -> Data? {
+    guard let data = try? JSONEncoder().encode(evidence),
+          data.count <= maximumIsolationEvidenceBytes else {
+      return nil
+    }
+    return data
+  }
+}
+#endif

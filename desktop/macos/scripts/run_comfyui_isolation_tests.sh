@@ -1,0 +1,80 @@
+#!/bin/bash
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
+PROJECT="$ROOT/desktop/macos/Runner.xcodeproj"
+DERIVED_DATA="${DERIVED_DATA_PATH:-$ROOT/build/comfyui-isolation-derived}"
+ARCHIVE="${PRODUCTION_ARCHIVE_PATH:-$ROOT/build/comfyui-production-release.xcarchive}"
+TEST_SERVICE="$DERIVED_DATA/Build/Products/Release/desktop.app/Contents/XPCServices/ComfyUIHostService.xpc"
+PRODUCTION_SERVICE="$ARCHIVE/Products/Applications/desktop.app/Contents/XPCServices/ComfyUIHostService.xpc"
+TMP="$(mktemp -d)"
+trap 'rm -rf "$TMP"' EXIT
+
+command -v xcodebuild >/dev/null
+command -v codesign >/dev/null
+command -v plutil >/dev/null
+command -v strings >/dev/null
+
+xcodebuild \
+  -project "$PROJECT" \
+  -scheme ComfyUIIsolationTests \
+  -configuration Release \
+  -destination 'platform=macOS' \
+  -derivedDataPath "$DERIVED_DATA" \
+  test \
+  SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) COMFYUI_ISOLATION_PROBE'
+
+test -d "$TEST_SERVICE"
+
+xcodebuild \
+  -project "$PROJECT" \
+  -scheme Runner \
+  -configuration Release \
+  -destination 'generic/platform=macOS' \
+  -derivedDataPath "$DERIVED_DATA" \
+  -archivePath "$ARCHIVE" \
+  archive
+
+test -d "$PRODUCTION_SERVICE"
+TEST_EXECUTABLE="$TEST_SERVICE/Contents/MacOS/ComfyUIHostService"
+PRODUCTION_EXECUTABLE="$PRODUCTION_SERVICE/Contents/MacOS/ComfyUIHostService"
+test -x "$TEST_EXECUTABLE"
+test -x "$PRODUCTION_EXECUTABLE"
+
+codesign --verify --strict --verbose=2 "$TEST_SERVICE"
+codesign --verify --strict --verbose=2 "$PRODUCTION_SERVICE"
+
+codesign -d --entitlements :- "$TEST_SERVICE" > "$TMP/test-entitlements.plist" 2>/dev/null
+codesign -d --entitlements :- "$PRODUCTION_SERVICE" > "$TMP/production-entitlements.plist" 2>/dev/null
+plutil -convert xml1 -o "$TMP/test-entitlements.xml" "$TMP/test-entitlements.plist"
+plutil -convert xml1 -o "$TMP/production-entitlements.xml" "$TMP/production-entitlements.plist"
+diff -u "$TMP/production-entitlements.xml" "$TMP/test-entitlements.xml"
+
+codesign -dr - "$TEST_SERVICE" 2>&1 | sed 's/^designated => //' > "$TMP/test-requirement.txt"
+codesign -dr - "$PRODUCTION_SERVICE" 2>&1 | sed 's/^designated => //' > "$TMP/production-requirement.txt"
+diff -u "$TMP/production-requirement.txt" "$TMP/test-requirement.txt"
+
+codesign -dv --verbose=4 "$TEST_SERVICE" 2>&1 | awk -F= '/^Identifier=/{print $2}' > "$TMP/test-identifier.txt"
+codesign -dv --verbose=4 "$PRODUCTION_SERVICE" 2>&1 | awk -F= '/^Identifier=/{print $2}' > "$TMP/production-identifier.txt"
+codesign -dv --verbose=4 "$TEST_SERVICE" 2>&1 | awk -F= '/^TeamIdentifier=/{print $2}' > "$TMP/test-team.txt"
+codesign -dv --verbose=4 "$PRODUCTION_SERVICE" 2>&1 | awk -F= '/^TeamIdentifier=/{print $2}' > "$TMP/production-team.txt"
+diff -u "$TMP/production-identifier.txt" "$TMP/test-identifier.txt"
+diff -u "$TMP/production-team.txt" "$TMP/test-team.txt"
+grep -Fxq 'dev.miladshz.myagent.ComfyUIHostService' "$TMP/test-identifier.txt"
+test -s "$TMP/test-team.txt"
+
+for key in CFBundleIdentifier CFBundlePackageType XPCService:ServiceType; do
+  plist_key="${key//:/\.}"
+  safe_key="${key//:/-}"
+  /usr/libexec/PlistBuddy -c "Print :$plist_key" "$TEST_SERVICE/Contents/Info.plist" > "$TMP/test-$safe_key.txt"
+  /usr/libexec/PlistBuddy -c "Print :$plist_key" "$PRODUCTION_SERVICE/Contents/Info.plist" > "$TMP/production-$safe_key.txt"
+  diff -u "$TMP/production-$safe_key.txt" "$TMP/test-$safe_key.txt"
+done
+
+if strings "$PRODUCTION_EXECUTABLE" | grep -Fq 'runIsolationProbeEvidence'; then
+  echo "production Release archive unexpectedly contains the test-only XPC selector" >&2
+  exit 1
+fi
+
+echo "PASS: test and production XPC service signed entitlements and identity metadata match."
+echo "LIMIT: this does not prove network denial, filesystem confinement, child inheritance or sandbox-attributed denials."

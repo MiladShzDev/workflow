@@ -1,3 +1,4 @@
+import Darwin
 import Foundation
 import Security
 
@@ -5,6 +6,65 @@ private final class ComfyUIHostService: NSObject, ComfyUIHostXPCProtocol {
   func getCapabilities(reply: @escaping (Data?) -> Void) {
     reply(ComfyUIHostProtocolCodec.encode(ComfyUIHostCapabilities.failClosed))
   }
+
+#if COMFYUI_ISOLATION_PROBE
+  func runIsolationProbeEvidence(reply: @escaping (Data?) -> Void) {
+    guard let evidence = Self.collectIsolationProbeEvidence() else {
+      reply(nil)
+      return
+    }
+    reply(ComfyUIHostProtocolCodec.encodeIsolationEvidence(evidence))
+  }
+
+  private static func collectIsolationProbeEvidence() -> ComfyUIIsolationProbeEvidence? {
+    var code: SecCode?
+    guard SecCodeCopySelf(SecCSFlags(), &code) == errSecSuccess,
+          let code else {
+      return nil
+    }
+
+    var signingInformation: CFDictionary?
+    guard SecCodeCopySigningInformation(
+      code,
+      SecCSFlags(rawValue: kSecCSSigningInformation),
+      &signingInformation
+    ) == errSecSuccess,
+    let signingValues = signingInformation as? [String: Any],
+    let identifier = signingValues["identifier"] as? String,
+    let teamIdentifier = signingValues["teamid"] as? String else {
+      return nil
+    }
+
+    var descriptors: [Int32] = [-1, -1]
+    let socketPairResult = descriptors.withUnsafeMutableBufferPointer { buffer in
+      socketpair(AF_UNIX, SOCK_STREAM, 0, buffer.baseAddress!)
+    }
+    var roundTripSucceeded = false
+    if socketPairResult == 0 {
+      defer {
+        _ = close(descriptors[0])
+        _ = close(descriptors[1])
+      }
+      var sent: UInt8 = 0x5a
+      let writeCount = withUnsafePointer(to: &sent) {
+        write(descriptors[0], $0, MemoryLayout<UInt8>.size)
+      }
+      var received: UInt8 = 0
+      let readCount = withUnsafeMutablePointer(to: &received) {
+        read(descriptors[1], $0, MemoryLayout<UInt8>.size)
+      }
+      roundTripSucceeded = writeCount == 1 && readCount == 1 && received == sent
+    }
+
+    return ComfyUIIsolationProbeEvidence(
+      schemaVersion: 1,
+      processIdentifier: getpid(),
+      bundleIdentifier: identifier,
+      teamIdentifier: teamIdentifier,
+      unixSocketRoundTripSucceeded: roundTripSucceeded
+    )
+  }
+#endif
 
   func requestLaunch(requestData: Data, reply: @escaping (Data?) -> Void) {
     guard let request = ComfyUIHostProtocolCodec.decodeLaunchRequest(requestData) else {
