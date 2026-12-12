@@ -166,7 +166,7 @@ Focused source regressions were added in `backend/tests/test_comfyui_api_client.
 
 Added `backend/agent/inference/comfyui_workflow_compiler.py` and focused regressions in `backend/tests/test_comfyui_workflow_compiler.py`.
 
-The discovery projection now retains each required/optional input socket's declared ComfyUI type as well as output socket types. The compiler accepts an engine-neutral typed specification, the current read-only inventory, and a separate application-owned `ComfyUIAdmittedNode` map. It rejects any node without a matching admission record and requires exact discovered/admitted required-input, optional-input, output-type and output-node schema agreement. Every node must explicitly admit the requested `image` or `video` task.
+The discovery projection now retains each required/optional input socket's declared ComfyUI type as well as output socket types. The compiler accepts an engine-neutral typed specification, the current read-only inventory, and a separate application-owned `ComfyUIAdmittedNode` map. It rejects any node without a matching admission record and requires exact discovered/admitted required/optional socket names and types, output types and output-node flag agreement. Every node must explicitly admit the requested `image` or `video` task.
 
 Graph checks include:
 - required/unknown input rejection; bounded node, input, edge, literal and serialized graph sizes;
@@ -187,3 +187,8 @@ The compiler never consumes caller-supplied ComfyUI prompt JSON, never treats `/
 ### Compiler path-boundary clarification
 
 The managed-reference kinds also include application-generated `output_prefix` references so output-node filename prefixes can be bound to a MYAGENT-owned output namespace rather than supplied as arbitrary paths. Literal strings beginning with a URI/path scheme are rejected even when leading whitespace is present. The trusted artifact resolver remains responsible for checking actual filesystem containment and symlink status before producing any managed-reference mapping.
+
+
+### Compiler signature and value-validation boundary
+
+The current discovery/compiler increment pins the socket signature (required/optional input names and declared types, output types and output-node flag). It does not yet retain or compare every upstream socket configuration field such as numeric min/max/step, default values, or the full COMBO option set. Scalar literals are type-checked for STRING, INT, FLOAT, BOOLEAN and COMBO; socket types that require a graph link reject scalar literals. Final ComfyUI prompt validation remains mandatory before any future submission, and nodes whose behavior depends on unpinned configuration metadata must remain unavailable until the admission catalog pins that metadata. This source increment does not submit graphs.
