@@ -143,3 +143,20 @@ ComfyUI's startup path may execute a Custom Node's `prestartup_script.py` before
 - https://github.com/Comfy-Org/docs/blob/main/development/comfyui-server/startup-flags.mdx
 - https://github.com/Comfy-Org/ComfyUI/blob/master/main.py
 - https://github.com/Comfy-Org/ComfyUI/blob/master/nodes.py
+
+
+## 12. Implementation increment 1 — read-only API discovery (SOURCE COMMITTED; VALIDATION PENDING)
+
+Added `backend/agent/inference/comfyui_api_client.py` with `ComfyUIReadOnlyApiClient`. This is deliberately a read-only foundation, not the ComfyUI execution Driver:
+- Accepts only explicit HTTP URLs with a numeric IPv4/IPv6 loopback address and a valid explicit port. Hostnames, non-loopback addresses, HTTPS, credentials, paths, query strings and fragments are rejected.
+- Uses an owned `httpx.AsyncClient` with `trust_env=False`, redirects disabled, bounded timeout and connection limits unless a trusted test/composition client is injected.
+- Allows only GET requests to fixed metadata routes: `/object_info`, `/system_stats`, `/queue` and one validated `/history/{prompt_id}`.
+- Enforces a 16 MiB response ceiling using both Content-Length preflight and streamed-byte accounting, plus bounded concurrent requests.
+- Parses the advertised node inventory into immutable descriptors with bounded class/input/output counts and strict field validation. The result is discovery metadata only; it is not a node allowlist, workflow authorization or readiness proof.
+- Rejects redirects, non-200 responses, malformed JSON, invalid endpoint envelopes, path injection and use after close.
+
+Focused source regressions were added in `backend/tests/test_comfyui_api_client.py` for endpoint validation, schema parsing, fixed paths, response bounds, redirects, malformed responses and lifecycle behavior.
+
+**Explicitly not implemented in this increment:** ComfyUI process ownership/startup, Runtime provisioning, server-side authentication/isolation, capability-to-model mapping, workflow compiler, prompt submission, WebSocket progress, cancellation/dispatch, output retrieval/inspection, Custom Node installation/admission, image/video Driver registration and Chat/API integration. The legacy ComfyUI T2I adapter is unchanged. The new client must not be used against a user-selected or remote endpoint; its production composition remains pending the app-owned process and local security boundary.
+
+**Validation:** Source and tests are committed; developer-local unittest, Ruff, compileall and diff-check have not been reported. No PASS is claimed.
