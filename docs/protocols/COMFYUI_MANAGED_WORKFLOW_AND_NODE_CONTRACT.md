@@ -340,3 +340,8 @@ The bounded execution transport is implemented in `backend/agent/inference/comfy
 ### Execution transport hardening
 
 The transport requires a shared process-level `asyncio.Lock` supplied by the ComfyUI process owner. Every caller targeting the same process must share this lease; this prevents the process-global interrupt endpoint from racing concurrent MYAGENT jobs. A single end-to-end deadline covers submission, history polling and output retrieval. Cancellation, timeout and post-submission failures attempt bounded process interruption. Completed unsuccessful prompt histories fail immediately rather than being polled until timeout. The transport validates the exact output-node identity set before dispatch. These changes are source-committed; local validation remains pending.
+
+
+## ADR-144 Batch F — model-family-neutral execution composition
+
+`backend/agent/inference/comfyui_workflow_execution.py` composes the existing template/node admission catalog, measured installed-package verifier, live read-only node inventory, managed-artifact resolver, typed compiler and bounded execution API. A caller selects only an exact application-owned template ID/version; the caller cannot submit raw workflow JSON. The service revalidates package closure, live node socket schemas and managed artifact records before compiling, and checks output-node identity plus image/video output kind after execution. This is a shared image/video workflow execution layer, not a production support claim: family templates and package records remain application-reviewed inputs, and process supervision/isolation, UMRP installation, Driver/API/Chat integration and local/model-backed validation remain separate pending work.

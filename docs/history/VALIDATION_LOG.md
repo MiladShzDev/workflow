@@ -1,3 +1,9 @@
+## 2026-12-12 — Batch F ComfyUI model-family-neutral execution composition (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `backend/agent/inference/comfyui_workflow_execution.py` to compose the immutable workflow catalog, measured node-package closure, live node inventory, managed-artifact resolver, typed compiler and bounded execution API. Each invocation selects an exact application-owned template ID/version; caller workflow JSON is not accepted. The service re-verifies package closure, live socket schemas and managed artifact digests before compilation, then checks output node identity and image/video task kind after execution. This is the shared model-family-neutral execution pipeline for image and video templates.
+
+Production family templates/package records, ComfyUI process supervision and OS isolation, UMRP-bound package acquisition/installation, Driver/Provider/API/Chat registration and model-backed qualification remain pending. Developer-local validation is pending; no PASS is claimed.
+
 ## 2026-12-12 — Batch F ComfyUI execution transport hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The compiled-workflow execution transport now requires an injected process-shared execution lease in addition to the process-ownership verifier. The lease serializes all MYAGENT clients that share one ComfyUI process, preventing the global ComfyUI interrupt endpoint from racing another MYAGENT workflow. Execution uses an end-to-end asyncio deadline, interrupts submitted work on cancellation/failure, rejects completed error histories immediately, and validates the exact declared output-node set. Focused regression coverage was updated. This remains a transport component, not a registered image/video Driver; local validation is pending.
