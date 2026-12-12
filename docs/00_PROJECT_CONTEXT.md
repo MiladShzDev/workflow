@@ -3502,3 +3502,8 @@ Developer-local macOS evidence on `2cf1121af137112ac90bffe63bab61897b9a936d`: 24
 ## 2026-12-12 — ComfyUI general image/video integration (ADR-146)
 
 The product requirement is a general ComfyUI workflow integration for compatible image and video models, including workflows requiring admitted Custom Nodes. Architecture baseline: ADR-146; normative contract: `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md`. This is not yet implemented. Existing ComfyUI execution remains fixed core-node T2I only; ComfyUI video is unavailable. Implementation must reuse UMRMP lifecycle authorities, require provenance-bound explicit-consent node installation, compile typed workflows rather than submitting arbitrary workflow JSON, and preserve Wan/CogVideoX behavior until validated migration.
+
+
+## 2026-12-12 — ADR-146 implementation increment 1 (SOURCE COMMITTED; VALIDATION PENDING)
+
+Added a bounded read-only ComfyUI API client and focused test source. It is restricted to explicit numeric loopback HTTP endpoints, fixed metadata GET routes, bounded responses/concurrency and immutable node-inventory projection. Discovery does not authorize node execution. No app-owned ComfyUI process, workflow submission/compiler, Custom Node installation or image/video Driver registration is implemented yet. Existing ComfyUI execution remains fixed T2I only; ComfyUI video remains unavailable. Developer-local validation is pending.
