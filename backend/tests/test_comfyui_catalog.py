@@ -404,7 +404,7 @@ class ComfyUICatalogTests(unittest.TestCase):
             admissions=original.admissions,
         )
 
-        re-reviewed_package = self._package(
+        re_reviewed_package = self._package(
             review_evidence_id="security-review-002"
         )
         re_reviewed_node_catalog = ComfyUINodeAdmissionCatalog(
