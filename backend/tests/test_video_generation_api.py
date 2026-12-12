@@ -375,6 +375,114 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             "COGVIDEOX_RUNTIME_NOT_ACTIVE",
         )
 
+    def test_cogvideox_generation_dispatches_and_creates_request_owned_chat_asset(self):
+        from agent.inference.cogvideox_video_driver import (
+            COGVIDEOX_DRIVER_ID,
+            COGVIDEOX_PLATFORM_TARGET,
+            COGVIDEOX_RUNTIME_ID,
+            CogVideoXDiffusersVideoDriver,
+        )
+        from agent.inference.cogvideox_video_model import resolve_cogvideox_video_model
+        from agent.inference.video_generation_execution_contract import VideoExecutionResult
+
+        model = self._install_cogvideox_package()
+        provider = video_generation._store(self.storage).add(
+            model["model_id"], "CogVideoX", driver_id=COGVIDEOX_DRIVER_ID
+        )
+        resolved_model = resolve_cogvideox_video_model(model, self.storage.model_root)
+        runtime_identity = VideoRuntimeIdentity(
+            runtime_id=COGVIDEOX_RUNTIME_ID,
+            version="1.0.0",
+            target=COGVIDEOX_PLATFORM_TARGET,
+            candidate_fingerprint="c" * 64,
+            package_sha256="d" * 64,
+            manifest_sequence=1,
+            manifest_sha256="e" * 64,
+        )
+        executable = self.models / "diffusers-python"
+        executable.write_text("#!/bin/sh\\n", encoding="utf-8")
+        executable.chmod(0o755)
+        adapter = AsyncMock()
+        video_bytes = b"\\x00\\x00\\x00\\x18ftypisom" + b"\\x00" * 8
+        adapter.generate_video.return_value = {
+            "media_type": "video/mp4",
+            "extension": ".mp4",
+            "bytes": video_bytes,
+            "width": 480,
+            "height": 720,
+            "frame_count": 9,
+            "fps": 8.0,
+            "duration_seconds": 1.125,
+            "inspection": {"inspection_level": "container_and_timing"},
+        }
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(CogVideoXDiffusersVideoDriver(
+            adapter=adapter,
+            runtime_executable_resolver=lambda _identity: executable,
+        ))
+        self.app.state.video_generation_execution_registry = registry
+        self.app.state.video_runtime_compatibility_resolver = SimpleNamespace(
+            resolve=lambda **_kwargs: SimpleNamespace(
+                ready=True, runtime=runtime_identity,
+            ),
+        )
+
+        with patch.object(
+            video_generation, "_inventory_models",
+            AsyncMock(return_value=[model]),
+        ):
+            response = self.client.post(
+                "/api/v1/video-generation/generate/cogvideox",
+                json={
+                    "provider_id": provider["provider_id"],
+                    "model_id": model["model_id"],
+                    "prompt": "A quiet mountain lake at sunrise",
+                    "request_id": "cog-success-request",
+                    "conversation_id": "cog-success-conversation",
+                    "expected_model_fingerprint": resolved_model.manifest_fingerprint,
+                    "expected_runtime_fingerprint": runtime_identity.candidate_fingerprint,
+                    "num_frames": 9,
+                    "num_inference_steps": 10,
+                    "guidance_scale": 6.0,
+                    "fps": 8,
+                    "seed": 7,
+                },
+            )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertEqual(body["status"], "completed")
+        self.assertEqual(body["asset"]["media_type"], "video/mp4")
+        self.assertEqual(body["asset"]["extension"], ".mp4")
+        self.assertFalse(body["saved"])
+        self.assertEqual(body["asset"]["request_id"], "cog-success-request")
+        self.assertEqual(body["asset"]["conversation_id"], "cog-success-conversation")
+        self.assertEqual(body["asset"]["model_id"], model["model_id"])
+        self.assertEqual(
+            self.app.state.video_generation_progress["cog-success-request"]["status"],
+            "completed",
+        )
+        stored_bytes, media_type = self.app.state.chat_video_asset_manager.get_bytes(
+            body["asset"]["asset_id"],
+            request_id="cog-success-request",
+            conversation_id="cog-success-conversation",
+        )
+        self.assertEqual(stored_bytes, video_bytes)
+        self.assertEqual(media_type, "video/mp4")
+        adapter.generate_video.assert_awaited_once_with(
+            executable=executable,
+            model_path=resolved_model.artifacts[0].package_root,
+            prompt="A quiet mountain lake at sunrise",
+            options={
+                "num_frames": 9,
+                "num_inference_steps": 10,
+                "guidance_scale": 6.0,
+                "fps": 8,
+                "seed": 7,
+            },
+            timeout_seconds=1800,
+        )
+
     def test_cogvideox_payload_has_strict_driver_owned_defaults_and_bounds(self):
         payload = video_generation.GenerateCogVideoXPayload.model_validate({
             "provider_id": "provider",
