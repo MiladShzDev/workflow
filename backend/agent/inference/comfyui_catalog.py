@@ -306,6 +306,8 @@ class ComfyUINodePackageAdmission:
             or len(set(self.prestartup_script_paths)) != len(self.prestartup_script_paths)
         ):
             raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_ADMISSION_INVALID")
+        if any(item.package_id == self.package_id for item in self.dependencies):
+            raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_DEPENDENCY_INVALID")
         file_paths = {item.relative_path for item in self.files}
         if (
             not set(self.prestartup_script_paths).issubset(file_paths)
@@ -358,8 +360,6 @@ class ComfyUINodePackageAdmission:
             "dependency_closure_fingerprint": self.dependency_closure_fingerprint,
             "declared_capabilities": self.declared_capabilities,
             "node_classes": [item.canonical_record() for item in self.node_classes],
-            "review_status": self.review_status,
-            "review_evidence_id": self.review_evidence_id,
             "prestartup_script_paths": self.prestartup_script_paths,
         })
 
@@ -561,7 +561,13 @@ class ComfyUINodeAdmissionCatalog:
             "catalog_id": self.catalog_id,
             "version": self.version,
             "packages": [
-                (item.package_id, item.version, item.fingerprint, item.review_status)
+                (
+                    item.package_id,
+                    item.version,
+                    item.fingerprint,
+                    item.review_status,
+                    item.review_evidence_id,
+                )
                 for item in sorted(self.packages, key=lambda item: item.package_id)
             ],
         })
