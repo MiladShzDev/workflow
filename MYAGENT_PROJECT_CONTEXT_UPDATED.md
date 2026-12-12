@@ -9,7 +9,7 @@ The restricted CogVideoX Chat bridge is source-implemented: Provider-store v2 pe
 
 Developer-reported local validation: the focused seven-module Backend selection passed **86/86 tests** (2.606s; `OK`) on API integration revision `c74547b5d345263af34e29c576f25bca64983a33`; targeted compileall and `git diff --check` completed without diagnostics. The scoped Ruff run initially found one import-order issue, fixed in commit `67ece9542098eef5ca0e138dc4bfe0804356646d`; scoped Ruff rerun then reported **All checks passed!** Validation is recorded in `docs/history/VALIDATION_LOG.md`.
 
-Batch E now has a separate CogVideoX Backend generation endpoint and verified Provider package-registration path. Chat frontend/UI invocation remains open. Exact trusted model/package evidence, active signed Diffusers CUDA Runtime closure/probe, real CUDA inference, decoded-frame visual review and provenance acceptance remain open; Batch E remains PARTIAL and no production CogVideoX support is advertised.
+Batch E now has a separate CogVideoX Backend generation endpoint and verified Provider package-registration path. At this earlier API-only revision, Chat frontend/UI invocation remained open; that status is superseded by the newer CogVideoX Chat bridge source entry above. Exact trusted model/package evidence, active signed Diffusers CUDA Runtime closure/probe, real CUDA inference, decoded-frame visual review and provenance acceptance remain open; Batch E remains PARTIAL and no production CogVideoX support is advertised.
 
 ---
 
