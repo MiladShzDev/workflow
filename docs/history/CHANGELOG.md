@@ -7188,3 +7188,10 @@ Developer-reported macOS validation on pulled HEAD `b5150fa93dcaf25d8d8d4ab30313
 - Added a normative contract for local API lifecycle, capability discovery, typed workflow compilation, immutable extension provenance, explicit-consent isolated installation, execution bounds and output provenance.
 - Superseded the UVG-08 blocked decision as the forward product direction without claiming new ComfyUI execution support.
 - No production code or tests changed; implementation and developer-local validation remain pending.
+
+
+## 2026-12-12 — ComfyUI upstream API and node-loading audit
+
+- Recorded the upstream prompt/queue/history/object-info/system-stats/interrupt/WebSocket API surfaces.
+- Documented the Custom Node whitelist startup behavior and the prestartup-script execution risk; node packages with such scripts remain blocked by default pending separate review.
+- No implementation or test changes; local validation remains pending.
