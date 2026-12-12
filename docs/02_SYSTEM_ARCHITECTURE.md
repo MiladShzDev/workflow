@@ -948,3 +948,8 @@ ComfyUI is treated as a local workflow execution engine, not as a fixed checkpoi
 Raw workflow JSON is untrusted input and is never forwarded directly to the ComfyUI API. The compiler must reject unknown node classes, schema drift, arbitrary scripts/commands, unapproved paths/URLs and graph/resource-limit violations. ComfyUI must remain loopback-only and isolated from Backend secrets and unrelated workspace files. Runtime/extension acquisition and consent reuse existing UMRMP authorities. See ADR-146 and `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md`.
 
 This is an architecture baseline only. The current ComfyUI adapter remains T2I-only; no new ComfyUI image/video capability is enabled by this documentation change.
+
+
+## 2026-12-12 — ComfyUI read-only discovery client source slice
+
+Added `ComfyUIReadOnlyApiClient` as a narrow inference-layer component. It can inspect only a numeric loopback ComfyUI endpoint through fixed GET metadata routes, with redirects disabled, no inherited proxy environment on its owned HTTP client, bounded response bytes/concurrency and strict node-inventory projection. The inventory is observational metadata and cannot authorize execution. The component is not yet composed with an app-owned ComfyUI process; no prompt/workflow submission or model execution path is enabled. See COMFYUI-01 and ADR-146. Local validation is pending.
