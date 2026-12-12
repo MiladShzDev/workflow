@@ -43,7 +43,7 @@ Custom Nodes are third-party executable code. Admission MUST bind immutable sour
 **Consequences:**
 - ComfyUI image and video tasks are separately qualified; T2V does not imply I2V/V2V or image support.
 - Discovery metadata is evidence only and never authorizes execution.
-- MYAGENT accepts typed workflow specs or admitted template references, not arbitrary prompt graphs, paths, URLs, scripts or shell commands.
+- MYAGENT accepts typed workflow specs or admitted template references, not arbitrary prompt graphs, paths, URLs, scripts or shell commands. Explicitly admitted path-bearing STRING/COMBO inputs still require resolver-issued references; COMBO filenames must exactly match the admitted option set.
 - Node schema, package, model/artifact, Runtime, host, workflow and output fingerprints are bound at preflight and revalidated at dispatch.
 - The existing fixed T2I adapter, Wan route and CogVideoX route remain compatibility baselines until their migration gates pass.
 - ComfyUI video remains unavailable and no ComfyUI Driver may be registered until exact descriptor, Runtime, host, artifact, workflow and output contracts plus adversarial tests pass.
