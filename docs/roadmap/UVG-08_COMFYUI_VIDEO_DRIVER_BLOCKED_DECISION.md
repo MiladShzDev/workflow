@@ -1,0 +1,51 @@
+# UVG-08 / Batch F — ComfyUI Video Driver: Blocked Decision
+
+**Date:** 2026-12-12  
+**Branch:** `main`  
+**Decision status:** **BLOCKED — video capability remains unavailable**  
+**Architecture:** ADR-144 — Universal Video Model-Family Driver Architecture  
+**Normative contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`
+
+## Decision
+
+Do not register or advertise a ComfyUI video Driver in this batch. Keep ComfyUI video unavailable with the stable readiness reason `VIDEO_DRIVER_NOT_REGISTERED`.
+
+This is the explicit blocked-decision deliverable permitted by UVG-08. It is not a video implementation, Runtime qualification, or production-support claim. The existing ComfyUI image path remains unchanged.
+
+## Repository evidence
+
+- `backend/agent/inference/comfyui_runtime_adapter.py` is a fixed core-node **text-to-image** adapter. Its executable matrix is only `safetensors + text_to_image`; the broader `declared_tasks` tuple is inventory metadata, not executable support.
+- Its `generate()` method deliberately raises `TASK_UNSUPPORTED`; the only executable entrypoint is `generate_image()`.
+- The adapter runs a MYAGENT-authored fixed in-process core-node sequence in an isolated child process. It does not call the ComfyUI server/API, accept workflow JSON, or load external custom nodes. Reusing it as a video Driver would therefore be a false capability claim.
+- `backend/tests/test_comfyui_runtime_adapter.py` already guards the T2I-only support matrix, generic generation fail-closed behavior, and the absence of caller workflow/custom-node loading.
+- The existing immutable source audit selected ComfyUI release `v0.46.4`, upstream commit `4fcb66254e833ef1f22a81f8bcdd033b57579618`. That audit is a source-selection record, not a verified video server/API contract or an admitted Runtime. It also records unresolved dependency pinning, complete wheelhouse/SBOM and operational qualification gaps.
+- The video execution composition registers only the application-owned Wan and CogVideoX Drivers. No ComfyUI video Driver is registered.
+
+## Exact prerequisites not yet established
+
+1. **Pinned video interface:** a source-audited, immutable ComfyUI build with the exact local API/server contract and workflow schema used for video execution. The existing v0.46.4 source pin does not establish this video contract.
+2. **MYAGENT-owned workflow:** one deterministic, versioned video workflow template with a complete node/operation allowlist, exact node classes and version constraints, and explicit input/output schemas. No caller-supplied executable workflow may be accepted.
+3. **Video-node provenance:** evidence that every admitted node is an approved ComfyUI core node or an independently reviewed, pinned and managed dependency. Arbitrary custom nodes, dynamic imports, scripts and workflow commands remain prohibited.
+4. **Model package contract:** exact model repository/revision, architecture/task/mode, required artifact roles, file set, license/provenance and digest manifest for the first admitted ComfyUI video model. No generic checkpoint or filename-based model inference is sufficient.
+5. **Runtime qualification:** a complete immutable dependency closure for the exact host target, signed Runtime manifest/installation record, startup/health/capability probes and exact compute qualification through existing UMRMP authorities. The earlier ComfyUI source audit did not produce an admitted Runtime closure.
+6. **Execution boundary:** a reviewed local-only API boundary with loopback-origin enforcement, authentication, request/response bounds, no arbitrary URLs or filesystem paths, no network egress during inference, bounded concurrency, timeout, cancellation and process/task cleanup. The current fixed child-process T2I adapter is not this server/API boundary.
+7. **Output contract:** exact video container/codec and metadata rules, bounded output staging, regular-file and approved-root checks, frame/duration/FPS/dimension validation, common output inspection and exact request/model/artifact/Runtime/host provenance.
+8. **Adversarial acceptance:** malicious workflow fixtures proving rejection of unapproved nodes, node/version drift, path traversal, symlink escape, external URLs, scripts/custom code, oversized inputs/outputs, malformed media and cancellation/cleanup races.
+9. **Operational evidence:** local focused Backend/Ruff/compile validation, followed by an exact model-backed run on the declared host, decoded-frame/visual review and resource/process evidence. None is inferred from source metadata or synthetic fixtures.
+
+## Security and compatibility constraints
+
+- Do not widen `ComfyUIManagedInferenceAdapter.supported_tasks`, `supports()`, or the generic `generate()` path to claim video.
+- Do not add ComfyUI to `VideoGenerationExecutionComposition`, Provider candidates, readiness as ready, API dispatch or Chat selection.
+- Do not introduce a second Driver registry, Runtime installer, trust root, consent flow, or remote/cloud fallback.
+- Preserve the existing ComfyUI T2I path and all Wan/CogVideoX behavior.
+- Do not accept arbitrary workflow JSON, custom nodes, scripts, shell commands, URLs, or workflow-controlled paths.
+
+## Re-entry criteria
+
+UVG-08 may be reopened only when prerequisites 1–8 have concrete, reviewable source/contract evidence. Implementation must then add a distinct application-owned ComfyUI video Driver to the existing single registry, exact model/runtime resolution, a fixed MYAGENT-owned workflow and adversarial tests. The Driver must remain unregistered until its descriptor, Runtime, host, artifact and output contracts are validated. Production support additionally requires prerequisite 9.
+
+## Validation record
+
+This batch is a documentation-only blocked decision based on the current repository source and existing source audit. No production code or test was changed, and no local test, Ruff, compileall, Runtime installation, model inference or visual acceptance is claimed. Existing regression source is `backend/tests/test_comfyui_runtime_adapter.py`; it protects the current T2I-only boundary but does not validate video support.
+
