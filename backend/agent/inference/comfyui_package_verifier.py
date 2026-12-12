@@ -293,9 +293,12 @@ class ComfyUINodePackageVerifier:
                     continue
 
                 record = expected.get(relative_path)
+                if record is None:
+                    raise ComfyUINodePackageVerificationError(
+                        "COMFYUI_NODE_PACKAGE_FILE_INVENTORY_MISMATCH"
+                    )
                 if (
-                    record is None
-                    or not stat.S_ISREG(entry_stat.st_mode)
+                    not stat.S_ISREG(entry_stat.st_mode)
                     or entry_stat.st_nlink != 1
                     or entry_stat.st_size != record.size_bytes
                 ):
