@@ -347,3 +347,20 @@ GitHub Actions is informational only; local developer-machine evidence is the ac
 ## Overall exit criteria
 
 UVG-01 is complete only when all UVG-01 through UVG-13 task acceptance criteria are met for the explicitly published model/Driver/Runtime/host matrix. A model without a qualified Driver remains visibly unsupported but receives a precise reason and remediation path; it must never fail with a misleading Wan-only family restriction.
+
+
+## ComfyUI ecosystem workstream — ADR-146 (2026-12-12; ARCHITECTURE BASELINE ONLY)
+
+The product requirement is a general ComfyUI integration for compatible image and video workflows, including admitted Custom Nodes. This workstream is tracked by ADR-146 and `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md`; it is not complete by UVG-08's prior blocked-decision artifact.
+
+Implementation is split into independently reviewable gates:
+1. Audit ComfyUI local API, Runtime source/build, host targets and node-extension provenance/installability.
+2. Extend existing UMRMP lifecycle authorities for exact isolated node-extension packages; do not create a second Runtime/consent/installer authority.
+3. Implement local-only authenticated ComfyUI process/API lifecycle and capability inventory.
+4. Implement typed workflow specifications, graph validation/compiler and versioned MYAGENT-owned templates.
+5. Integrate image execution and existing asset lifecycle.
+6. Integrate video execution, output inspection and existing video asset/progress/cancellation lifecycle.
+7. Integrate Provider/readiness/preflight/Chat selection with exact fingerprint confirmation.
+8. Complete developer-local focused validation, adversarial security tests and exact model-backed image/video visual/provenance acceptance.
+
+The existing ComfyUI T2I adapter, Wan and CogVideoX paths remain compatibility baselines until each migration gate is accepted. The integration supports every model whose exact workflow, node packages, model artifacts, Runtime and host capabilities are admitted; it does not execute arbitrary unreviewed nodes or promise every upstream model/host combination.
