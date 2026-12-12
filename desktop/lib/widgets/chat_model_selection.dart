@@ -898,7 +898,7 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
     final runtimeActive = model['runtime_active'] == true;
     final selectable = id.isNotEmpty && _isVideoProviderSelectable(model);
     final status = isCogVideoX
-        ? model['package_registered'] == true
+        ? model['driver_candidate'] == true
             ? 'CogVideoX T2V · exact signed Linux CUDA Runtime checked before generation.'
             : 'CogVideoX package registration is unavailable.'
         : !componentsReady
