@@ -485,3 +485,17 @@ This increment measures installed package contents only. It does not install, im
 - [ ] Only after the above gates, implement package acquisition, isolated publication/rollback and exact activation binding through the approved lifecycle authorities.
 
 **Decision:** no Custom Node installation, import, execution, process launch, ComfyUI Driver registration or video capability is enabled by this audit. A loopback URL, Origin check, `--offline`, Custom Node whitelist, Python subprocess or Wasmtime sandbox is not sufficient evidence of the required Python execution boundary. Detailed findings and upstream references are in `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` §11.1. ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`.
+
+
+### ADR-146 implementation increment 8 — exact UMRP Runtime/node-set identity binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Add a pure-domain binding from one trust-verified, version-pinned ComfyUI Runtime candidate to an exact reviewed node-package dependency closure and measured installed identities.
+- [x] Bind Runtime ID/version/target/candidate fingerprint/Manifest sequence+digest separately from node catalog revision and sorted node package IDs/versions/fingerprints.
+- [x] Require an application-composed expected Runtime ID; reject incomplete Runtime review/probe evidence, unapproved or missing node packages, dependency cycles/drift, and extra/mismatched measured identities.
+- [x] Add 11 focused tests covering exact recursive closure, Runtime identity, approval state, dependency drift/cycles, measured inventory drift, duplicate roots and fingerprint changes.
+- [ ] Developer-local ComfyUI focused tests, Ruff, compileall and root diff-check.
+- [ ] Integrate this binding with the existing server-owned one-time UMRP review/consent session and durable operation manager; no parallel consent or Runtime Registry.
+- [ ] Define and accept the dedicated macOS helper/XPC isolation boundary before acquisition, install, process launch or Custom Node import/execution.
+
+**Boundary:** this is a deterministic identity primitive only. It does not create consent, HTTP APIs, package acquisition/installation/publication, activation, process isolation or execution. No Custom Node execution or Driver registration is enabled; `VIDEO_DRIVER_NOT_REGISTERED` remains.
+
