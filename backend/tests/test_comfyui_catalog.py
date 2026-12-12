@@ -90,6 +90,7 @@ class ComfyUICatalogTests(unittest.TestCase):
         review_status: str = "approved",
         prestartup_script_paths: tuple[str, ...] = (),
         review_evidence_id: str = "security-review-001",
+        declared_capabilities: tuple[str, ...] = ("models.read",),
     ) -> ComfyUINodePackageAdmission:
         return ComfyUINodePackageAdmission(
             package_id="example-core",
@@ -106,7 +107,7 @@ class ComfyUICatalogTests(unittest.TestCase):
                 ),
             ),
             dependencies=(),
-            declared_capabilities=("models.read",),
+            declared_capabilities=declared_capabilities,
             node_classes=(
                 # The record is a reviewed schema declaration, not a live discovery.
                 ComfyUINodeClassAdmission(**self.node_class),
@@ -479,6 +480,26 @@ class ComfyUICatalogTests(unittest.TestCase):
             )
         self.assertEqual(
             raised.exception.code, "COMFYUI_NODE_PACKAGE_POLICY_BLOCKED"
+        )
+
+    def test_approved_package_with_network_capability_is_rejected(self):
+        with self.assertRaises(ComfyUICatalogError) as raised:
+            self._package(
+                declared_capabilities=("models.read", "network.egress")
+            )
+        self.assertEqual(
+            raised.exception.code, "COMFYUI_NODE_PACKAGE_POLICY_BLOCKED"
+        )
+
+    def test_template_node_id_must_match_compiler_contract(self):
+        with self.assertRaises(ComfyUICatalogError) as raised:
+            ComfyUIWorkflowTemplateNode(
+                node_id="invalid.node",
+                class_type="PromptNode",
+                inputs={"text": ComfyUITemplateParameterRef("prompt")},
+            )
+        self.assertEqual(
+            raised.exception.code, "COMFYUI_WORKFLOW_TEMPLATE_NODE_INVALID"
         )
 
     def test_path_traversal_in_package_file_inventory_is_rejected(self):
