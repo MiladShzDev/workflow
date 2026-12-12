@@ -7,7 +7,7 @@ from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 
 from agent.inference.chat_video_asset_manager import ChatVideoAssetManager
@@ -1202,6 +1202,52 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(inspection.container, "mp4")
         self.assertIsNone(inspection.decoded_frame_count)
         self.assertEqual(inspection.visual_content_signal, "unavailable")
+
+
+    def test_provider_listing_uses_fallback_for_inventory_unavailable_503(self):
+        from agent.inference.cogvideox_video_driver import COGVIDEOX_DRIVER_ID
+
+        provider = video_generation._store(self.storage).add(
+            "org/cogvideox@revision", "CogVideoX", driver_id=COGVIDEOX_DRIVER_ID
+        )
+        with patch.object(
+            video_generation,
+            "_inventory_models",
+            AsyncMock(side_effect=HTTPException(status_code=503, detail={"code": "INVENTORY_UNAVAILABLE"})),
+        ):
+            response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 200, response.text)
+        listed = response.json()["providers"]
+        self.assertEqual(len(listed), 1)
+        self.assertEqual(listed[0]["provider_id"], provider["provider_id"])
+        self.assertEqual(listed[0]["driver_id"], COGVIDEOX_DRIVER_ID)
+        self.assertTrue(listed[0]["driver_candidate"])
+
+    def test_provider_listing_propagates_non_service_unavailable_http_errors(self):
+        with patch.object(
+            video_generation,
+            "_inventory_models",
+            AsyncMock(side_effect=HTTPException(
+                status_code=500, detail={"code": "INVENTORY_INTERNAL_ERROR"}
+            )),
+        ):
+            response = self.client.get(self.url)
+
+        self.assertEqual(response.status_code, 500)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "INVENTORY_INTERNAL_ERROR",
+        )
+
+    def test_provider_listing_does_not_swallow_unexpected_inventory_errors(self):
+        with patch.object(
+            video_generation,
+            "_inventory_models",
+            AsyncMock(side_effect=RuntimeError("unexpected inventory failure")),
+        ):
+            with self.assertRaisesRegex(RuntimeError, "unexpected inventory failure"):
+                self.client.get(self.url)
 
 
 if __name__ == "__main__":
