@@ -1,3 +1,13 @@
+## 2026-12-12 — ADR-144 Batch E CogVideoX Provider/readiness/Chat bridge source implementation
+
+- Provider-store schema v2 persists application-owned Driver identity and retains v1 legacy compatibility.
+- Backend Provider projection and read-only readiness expose the CogVideoX package/Runtime state, generic preflight descriptor and exact model/Runtime fingerprints.
+- Flutter Chat can select the CogVideoX Driver candidate, render the shared descriptor-driven preflight and dispatch through the dedicated CogVideoX endpoint.
+- Dispatch revalidates the exact model and signed Runtime fingerprints; drift blocks execution and requires renewed user confirmation.
+- Wan routing and its existing profile remain unchanged. No Runtime provisioning/activation or production CogVideoX qualification is introduced.
+- Source commit: `1bd1cc6fb35a68adec3d4c57b25f4733245973dd`. Local Backend/Flutter validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
+
 ## 2026-12-12 — ADR-144 Batch E CogVideoX API integration validated
 
 - Developer-reported focused Backend selection passed **86/86 tests** (2.606s; `OK`) on API integration revision `c74547b5d345263af34e29c576f25bca64983a33`.
