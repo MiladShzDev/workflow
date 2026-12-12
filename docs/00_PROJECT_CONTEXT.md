@@ -1,3 +1,8 @@
+## 2026-12-12 — ADR-144 Batch E CogVideoX Chat bridge (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The restricted CogVideoX Chat bridge is now source-implemented on `main`: Provider-store v2 persists Driver identity with legacy v1 compatibility; Backend readiness re-resolves the exact package and signed Runtime and returns a generic preflight descriptor plus exact model/Runtime fingerprints; Flutter renders that descriptor in the shared preflight panel and dispatches through the dedicated CogVideoX endpoint; Backend rejects fingerprint drift and requires renewed confirmation. The existing Wan request/profile path remains unchanged. This is not a completed generic cross-Driver API/UI migration. The latest source slice has not yet received developer-local Backend/Flutter validation. Exact production model/package evidence, active signed Diffusers CUDA Runtime closure/probe, real CUDA inference and visual/provenance acceptance remain open. Batch E remains PARTIAL; no CogVideoX production support is advertised. See ADR-144, the universal video contract, UVG-01 roadmap, Desktop Chat selection docs and Validation Log.
+
+---
 ## 2026-12-12 — ADR-144 Batch E CogVideoX API integration focused validation PASS
 
 Developer-reported validation on API integration revision `c74547b5d345263af34e29c576f25bca64983a33`: the focused seven-module Backend unittest selection passed **86/86 tests** (2.606s; `OK`). Targeted compileall and `git diff --check` completed without diagnostics. A single scoped Ruff import-order finding was fixed in `67ece9542098eef5ca0e138dc4bfe0804356646d`; the developer reran scoped Ruff on that commit and reported **All checks passed!**
