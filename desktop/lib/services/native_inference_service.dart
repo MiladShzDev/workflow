@@ -2180,6 +2180,108 @@ $ocrEvidence''';
     }
   }
 
+  static Future<Map<String, dynamic>> getCogVideoXProviderReadiness({
+    required String providerId,
+    http.Client? client,
+  }) async {
+    if (providerId.trim().isEmpty || providerId.length > 128) {
+      throw ArgumentError('An exact CogVideoX Provider ID is required.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse(
+        'http://127.0.0.1:8765/api/v1/video-generation/providers/'
+        '${Uri.encodeComponent(providerId)}/readiness',
+      );
+      final response = await requestClient.get(
+        uri,
+        headers: LocalBackendAuth.headers(),
+      ).timeout(const Duration(seconds: 30));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['driver_id'] != 'cogvideox-diffusers' ||
+          decoded['ready'] is! bool ||
+          decoded['package_ready'] is! bool ||
+          decoded['runtime_ready'] is! bool ||
+          decoded['reason_code'] != null && decoded['reason_code'] is! String) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw StateError('CogVideoX readiness unavailable: ' +
+            (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> generateCogVideoX({
+    required String providerId,
+    required String modelId,
+    required String prompt,
+    required String requestId,
+    required String conversationId,
+    int numFrames = 49,
+    int numInferenceSteps = 25,
+    double guidanceScale = 6.0,
+    int fps = 8,
+    int seed = 0,
+    http.Client? client,
+  }) async {
+    if (providerId.trim().isEmpty || providerId.length > 128 ||
+        modelId.trim().isEmpty || modelId.length > 512 ||
+        prompt.trim().isEmpty || prompt.length > 12000 ||
+        requestId.trim().isEmpty || requestId.length > 128 ||
+        conversationId.trim().isEmpty || conversationId.length > 128 ||
+        numFrames < 9 || numFrames > 49 || (numFrames - 1) % 4 != 0 ||
+        numInferenceSteps < 1 || numInferenceSteps > 50 ||
+        !guidanceScale.isFinite || guidanceScale < 1.0 || guidanceScale > 10.0 ||
+        fps < 1 || fps > 16 || seed < 0 || seed > 2147483647) {
+      throw ArgumentError('The CogVideoX T2V request is outside the Driver contract.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.post(
+        Uri.parse('http://127.0.0.1:8765/api/v1/video-generation/generate/cogvideox'),
+        headers: {...LocalBackendAuth.headers(), 'content-type': 'application/json'},
+        body: jsonEncode({
+          'provider_id': providerId,
+          'model_id': modelId,
+          'prompt': prompt,
+          'request_id': requestId,
+          'conversation_id': conversationId,
+          'num_frames': numFrames,
+          'num_inference_steps': numInferenceSteps,
+          'guidance_scale': guidanceScale,
+          'fps': fps,
+          'seed': seed,
+        }),
+      ).timeout(const Duration(hours: 6, minutes: 5));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['status'] != 'completed' ||
+          decoded['asset'] is! Map ||
+          decoded['asset']['asset_id'] is! String ||
+          decoded['saved'] != false ||
+          decoded['provider_id'] != providerId ||
+          decoded['model_id'] != modelId ||
+          decoded['generation_enabled'] != true ||
+          decoded['generation_profile'] is! Map<String, dynamic>) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw StateError('Local CogVideoX generation failed: ' +
+            (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> generateVideo({
     required String providerId, required String modelId, required String prompt,
     required String requestId, required String conversationId,
