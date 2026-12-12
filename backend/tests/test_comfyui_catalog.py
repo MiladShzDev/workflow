@@ -298,6 +298,18 @@ class ComfyUICatalogTests(unittest.TestCase):
         )
         self.assertNotEqual(first.fingerprint, second.fingerprint)
 
+    def test_review_policy_changes_catalog_but_not_package_identity(self):
+        revoked = self._package(review_status="revoked")
+        self.assertEqual(self.package.fingerprint, revoked.fingerprint)
+        revoked_catalog = ComfyUINodeAdmissionCatalog(
+            catalog_id="comfyui-nodes",
+            version="1.0.0",
+            packages=(revoked,),
+        )
+        self.assertNotEqual(
+            self.node_catalog.fingerprint, revoked_catalog.fingerprint
+        )
+
     def test_package_file_inventory_changes_package_fingerprint(self):
         changed = self._package(files=(
             ComfyUINodePackageFile(
