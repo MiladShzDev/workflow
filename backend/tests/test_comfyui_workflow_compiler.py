@@ -379,22 +379,23 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
                 )
             self.assertEqual(raised.exception.code, expected)
 
-    def test_external_url_literal_is_rejected(self):
-        spec = ComfyUIWorkflowSpec(
-            workflow_id="external-url",
-            task="image",
-            nodes=(
-                ComfyUIWorkflowNode("save", "SaveImage", {"images": "https://example.invalid"}),
-            ),
-            output_node_ids=("save",),
-        )
-        with self.assertRaises(ComfyUIWorkflowError) as raised:
-            self.compiler.compile(
-                spec, inventory=self.inventory, admissions=self.admissions
+    def test_external_url_and_path_scheme_literals_are_rejected(self):
+        for value in ("https://example.invalid", "  https://example.invalid", "file:///etc/passwd"):
+            spec = ComfyUIWorkflowSpec(
+                workflow_id="external-url",
+                task="image",
+                nodes=(ComfyUIWorkflowNode("save", "SaveImage", {"images": value}),),
+                output_node_ids=("save",),
             )
-        self.assertEqual(
-            raised.exception.code, "COMFYUI_WORKFLOW_LITERAL_INVALID"
-        )
+            with self.subTest(value=value), self.assertRaises(
+                ComfyUIWorkflowError
+            ) as raised:
+                self.compiler.compile(
+                    spec, inventory=self.inventory, admissions=self.admissions
+                )
+            self.assertEqual(
+                raised.exception.code, "COMFYUI_WORKFLOW_LITERAL_INVALID"
+            )
 
 
 if __name__ == "__main__":
