@@ -25,6 +25,7 @@ from agent.inference.comfyui_workflow_compiler import (
 )
 
 _TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}\Z")
+_NODE_ID = re.compile(r"[A-Za-z0-9_-]{1,64}\Z")
 _SHA256 = re.compile(r"[0-9a-f]{64}\Z")
 _REVISION = re.compile(r"(?:[0-9a-f]{40}|[0-9a-f]{64})\Z")
 _VERSION = re.compile(r"[0-9]+\.[0-9]+\.[0-9]+\Z")
@@ -470,7 +471,8 @@ class ComfyUIWorkflowTemplateNode:
 
     def __post_init__(self) -> None:
         if (
-            not _token(self.node_id)
+            not isinstance(self.node_id, str)
+            or _NODE_ID.fullmatch(self.node_id) is None
             or not _token(self.class_type)
             or not isinstance(self.inputs, Mapping)
             or len(self.inputs) > 256
@@ -516,7 +518,10 @@ class ComfyUIWorkflowTemplate:
             or len({item.node_id for item in self.nodes}) != len(self.nodes)
             or not isinstance(self.output_node_ids, tuple)
             or not self.output_node_ids
-            or any(not _token(item) for item in self.output_node_ids)
+            or any(
+                not isinstance(item, str) or _NODE_ID.fullmatch(item) is None
+                for item in self.output_node_ids
+            )
             or len(self.output_node_ids) > _MAX_TEMPLATE_NODES
             or len(set(self.output_node_ids)) != len(self.output_node_ids)
             or set(self.output_node_ids) - {item.node_id for item in self.nodes}
