@@ -157,6 +157,18 @@ class CogVideoXVideoModelResolutionTests(unittest.TestCase):
         ):
             resolve_cogvideox_video_model(self.entry, self.root)
 
+    def test_rejects_completion_record_path_drift(self) -> None:
+        completion_path = self.package / ".myagent-package-complete.json"
+        completion = json.loads(completion_path.read_text(encoding="utf-8"))
+        completion["files"][0]["path"] = str(
+            self.package / ".myagent-package.json"
+        )
+        completion_path.write_text(json.dumps(completion), encoding="utf-8")
+        with self.assertRaisesRegex(
+            CogVideoXModelPackageError, "COGVIDEOX_MODEL_PACKAGE_FILE_INVALID"
+        ):
+            resolve_cogvideox_video_model(self.entry, self.root)
+
     def test_rejects_pipeline_index_for_another_diffusers_class(self) -> None:
         index = self.package / "model_index.json"
         index.write_text(json.dumps({"_class_name": "DiffusionPipeline"}), encoding="utf-8")
