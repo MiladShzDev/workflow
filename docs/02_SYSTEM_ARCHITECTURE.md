@@ -1,3 +1,14 @@
+## 2026-12-12 — ADR-144 Batch E CogVideoX Chat dispatch boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The restricted CogVideoX Chat path now follows an explicit readiness/confirmation/dispatch sequence without changing Wan routing:
+
+1. Flutter loads Provider records carrying an application-owned `driver_id`; legacy Provider-store v1 records remain readable and are migrated to schema v2 on write.
+2. For a CogVideoX candidate, Flutter requests Backend readiness. Backend re-resolves and verifies the exact Safetensors package, resolves the registered Driver and evaluates the exact signed Diffusers Runtime/host/compute closure. It returns a generic Driver preflight descriptor plus the model-manifest and Runtime-candidate fingerprints. This is read-only; it never provisions or activates a Runtime.
+3. The shared Chat preflight panel renders the returned parameter descriptor. On confirmation, Flutter sends the exact fingerprints with the request to the distinct CogVideoX endpoint.
+4. Backend re-resolves the package and Runtime immediately before Driver dispatch. Any fingerprint drift returns `VIDEO_CAPABILITY_CHANGED`; Chat requires the user to submit again and review the current preflight.
+5. Successful execution reuses the existing request/conversation progress record, transient Chat video asset ownership, asset retrieval and timeline lifecycle.
+
+This is a source-implemented integration slice only. It is not yet developer-locally validated and does not qualify a real model/Runtime or advertise CogVideoX production support. The accepted target remains Linux x86_64 generic CUDA, CogVideoX T2V, prompt-only `text_to_video`, Safetensors and Diffusers.
 ## 2026-12-11 — ADR-144 / UVG Batch C Runtime and host readiness source boundary
 
 UVG-05 adds `VideoRuntimeCompatibilityResolver` as a read-only readiness layer over the existing managed Runtime authorities. Release composition shares the exact `ManagedRuntimeRegistry`, `InstalledRuntimeClosureResolver` (fresh signed-catalog candidate lookup), `RuntimeProbeCallbacks` used by activation and the sole application-owned `VideoGenerationExecutionRegistry`. The resolver binds a Driver declaration to one exact active signed Runtime closure, rechecks installed records, resolves the exact OS/CPU/backend/ABI target, runs bounded health/capability probes for closure members and compares signed package requirements plus Runtime capability requirements from the exact registration-time descriptor in the sole application-owned `VideoGenerationExecutionRegistry`; an unregistered Driver blocks before Runtime probing.
