@@ -1448,8 +1448,12 @@ async def list_video_providers():
 @router.get("/providers/{provider_id}/readiness")
 async def get_video_provider_readiness(provider_id: str, request: Request):
     storage = _storage()
+    try:
+        providers = _store(storage).list()
+    except VideoGenerationProviderError as exc:
+        raise _error(503, "VIDEO_PROVIDER_REGISTRY_INVALID", "Video Provider registry is invalid.") from exc
     provider = next((
-        item for item in _store(storage).list()
+        item for item in providers
         if item["provider_id"] == provider_id and item["enabled"] is True
     ), None)
     if provider is None:
