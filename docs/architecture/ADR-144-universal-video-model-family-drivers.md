@@ -75,3 +75,10 @@ These are not a ComfyUI video Driver or production support claim. The UVG-08 blo
 
 
 The compiler also supports explicitly admitted path-bearing COMBO model-loader sockets: it accepts only a resolver-issued managed reference and requires the resolved relative filename to exist in the exact admitted option set. This closes the safe model-selector case without accepting arbitrary strings or paths. Focused regression source is committed; local validation remains pending.
+
+
+## 2026-12-12 — ADR-146 node admission and workflow template catalog foundations
+
+Source now includes immutable data models for application-reviewed node-package records and versioned MYAGENT workflow templates. Package identity binds exact source revision, license/provenance, file inventory, dependency closure, declared capabilities and node schemas; the catalog resolves only exact package/dependency fingerprints and verifies selected live schemas. Templates bind exact versioned graph structure and parameter sets, and their fingerprints are included in compiled workflow identity.
+
+No production package or template entries are populated. This does not verify installed files, create package provenance, install or execute Custom Nodes, establish process isolation, or register a ComfyUI Driver. The catalog source increment is pending developer-local validation. The preceding 49-test ComfyUI focused suite passed on `136f72400cdbdcb9ea038627cb034b10b37e57e4`; that evidence predates this increment. ComfyUI video remains blocked with `VIDEO_DRIVER_NOT_REGISTERED`.
