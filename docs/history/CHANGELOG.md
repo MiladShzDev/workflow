@@ -7370,3 +7370,9 @@ Developer-reported local Xcode test run on `ee930f4733ec435a57ef491ae7b62d166ae1
 
 - The test-only socketpair probe now attempts its blocking read only after the one-byte write succeeds, preventing an unexpected write failure from hanging the XPC smoke test.
 - Source-only correction; local macOS validation remains pending.
+
+
+## 2026-12-12 — Production Archive probe-flag exclusion hardening
+
+- The isolation script explicitly clears `SWIFT_ACTIVE_COMPILATION_CONDITIONS` for production Release build-setting inspection and Archive, preventing inherited compile flags from leaking the test-only XPC selector into the production artifact.
+- The production executable selector scan remains an independent fail-closed check. Local macOS execution remains pending.

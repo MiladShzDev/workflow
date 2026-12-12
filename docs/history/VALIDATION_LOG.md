@@ -158,3 +158,8 @@ Hardened the isolation-test orchestration script to compare the resolved Release
 ## 2026-12-12 — AF_UNIX positive-control failure-path hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The test-only socketpair probe now skips the blocking read unless the one-byte write completed successfully, preventing a failed write from turning the smoke probe into an unbounded blocking read. This is source-level failure-path hardening only; no macOS test or syscall execution is claimed.
+
+
+## 2026-12-12 — Production Archive probe-flag exclusion hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The orchestration script now explicitly clears `SWIFT_ACTIVE_COMPILATION_CONDITIONS` for the production Release build-settings snapshot and Archive invocation. This prevents an inherited shell/build setting from accidentally carrying `COMFYUI_ISOLATION_PROBE` into the production archive. The production executable selector check remains a second fail-closed guard. No local Xcode/archive run is claimed.

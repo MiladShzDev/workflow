@@ -36,7 +36,8 @@ xcodebuild \
   -project "$PROJECT" \
   -target ComfyUIHostService \
   -configuration Release \
-  -showBuildSettings > "$TMP/production-build-settings.txt"
+  -showBuildSettings \\
+  SWIFT_ACTIVE_COMPILATION_CONDITIONS= > "$TMP/production-build-settings.txt"
 
 for setting in CODE_SIGN_ENTITLEMENTS CODE_SIGN_INJECT_BASE_ENTITLEMENTS CODE_SIGN_STYLE CODE_SIGN_IDENTITY CODE_SIGNING_REQUIRED CODE_SIGNING_ALLOWED DEVELOPMENT_TEAM INFOPLIST_FILE PRODUCT_BUNDLE_IDENTIFIER PRODUCT_NAME MACOSX_DEPLOYMENT_TARGET SWIFT_VERSION SKIP_INSTALL; do
   grep -E "^[[:space:]]*$setting = " "$TMP/test-build-settings.txt" | sed 's/^[[:space:]]*//' | sort -u > "$TMP/test-$setting.txt"
