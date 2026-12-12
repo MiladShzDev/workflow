@@ -6712,3 +6712,8 @@ The ComfyUI product requirement is a general local workflow integration for comp
 ### ComfyUI upstream interface audit follow-up (2026-12-12)
 
 The COMFYUI-01 contract now records the upstream prompt/queue/history/object-info/system-stats/interrupt/WebSocket API surfaces and the supported custom-node whitelist startup flags. It also records that whitelisted nodes may execute `prestartup_script.py` before normal registration, so such packages are blocked by default pending separate exact-script review. This remains source research and architecture only; no ComfyUI API client, extension installer or image/video Driver has been implemented or locally validated.
+
+
+### ADR-146 implementation increment 1 — read-only ComfyUI API discovery (2026-12-12)
+
+Source now contains `backend/agent/inference/comfyui_api_client.py` and focused regression tests. The client is read-only, numeric-loopback-only, fixed-route, redirect-disabled and response/concurrency-bounded; it projects `/object_info` into immutable node metadata that is not execution authorization. No process lifecycle, workflow compiler/submission, Custom Node installation, Driver registration or Chat integration is implemented. Existing ComfyUI remains T2I-only and video remains unavailable. Developer-local validation has not been reported; see the Validation Log and UVG-01 roadmap.
