@@ -1,8 +1,8 @@
 # Batch F — UMRP-consented ComfyUI node package acquisition and immutable publication
 
-**Architecture:** ADR-144 — Universal Video Model-Family Driver Architecture  
-**Branch:** `main`  
-**Status:** SOURCE COMMITTED; DEVELOPER-LOCAL VALIDATION PENDING
+**Architecture:** ADR-144 — Universal Video Model-Family Driver Architecture
+**Branch:** `main`
+**Status:** SOURCE COMMITTED; FOCUSED DEVELOPER-LOCAL VALIDATION PASS (2026-12-12)
 
 ## Delivered
 

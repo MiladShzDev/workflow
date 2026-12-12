@@ -4,3 +4,7 @@ Added UMRP-consented node-package acquisition and immutable publication source. 
 
 
 undefined
+
+## 2026-12-12 — Batch F ComfyUI package acquisition/UMRP binding local validation checkpoint
+
+Developer-local macOS validation reported for the pre-style-fix source: `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **122 tests passed**; `python -m compileall -q agent/inference/comfyui_package_installer.py agent/inference/comfyui_umrp_binding.py` — no diagnostics. Ruff identified one I001 import-order issue in `tests/test_comfyui_umrp_binding.py`; root `git diff --check` identified two trailing-whitespace lines in the Batch F package-installer history document. Those style-only findings are corrected in the follow-up source commit. The 122-test result predates that formatting-only correction; post-correction Ruff, focused tests and root diff-check are pending developer rerun. Package acquisition remains inert-file-only; no Custom Node execution, Helper/XPC isolation, public API operation integration or production image/video Driver support is claimed.

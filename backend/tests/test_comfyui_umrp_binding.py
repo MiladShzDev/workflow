@@ -19,8 +19,8 @@ from agent.inference.comfyui_umrp_binding import (
     ComfyUIUMRPBindingError,
     build_comfyui_node_set_consent_review,
 )
-from agent.inference.runtime_consent_workflow import RuntimeConsentDecisionStore
 from agent.inference.runtime_catalog import RuntimeCatalogCandidate
+from agent.inference.runtime_consent_workflow import RuntimeConsentDecisionStore
 from agent.inference.runtime_manifest_contract import (
     RuntimeArchiveContract,
     RuntimeContractPackage,

@@ -6842,3 +6842,7 @@ ComfyUI hard-link regression fixture follow-up: added the required `os` import f
 
 
 ComfyUI ADR-146 increment 8 local validation (2026-12-12): revision `e561e6ead7c8399bfa78b86da35a98c293edc857` was pulled fast-forward and validated by the developer. Focused ComfyUI suite: 92 tests passed; Ruff: all checks passed; compileall and repository-root diff-check: no diagnostics. The identity binding is not consent, install, activation, isolation or execution. Existing UMRP lifecycle authorities and a separately accepted macOS helper/XPC boundary remain mandatory before any package installation or Custom Node execution. `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
+
+### Batch F ComfyUI node-package local validation checkpoint (2026-12-12)
+
+Developer-reported focused ComfyUI unittest suite: 122 passed; targeted compileall: no diagnostics. The same run found one Ruff import-order issue and two trailing-whitespace lines; source/documentation corrections are committed separately. Post-correction Ruff, unittest and diff-check rerun is pending. This does not enable Custom Node execution, Helper/XPC isolation, public operation API integration or production image/video model-family Drivers.
