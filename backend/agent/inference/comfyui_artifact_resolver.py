@@ -260,6 +260,8 @@ class ComfyUIManagedArtifactResolver:
             before = os.fstat(file_fd)
             if not stat.S_ISREG(before.st_mode):
                 raise ComfyUIArtifactError("COMFYUI_MANAGED_ARTIFACT_NOT_REGULAR")
+            if before.st_nlink != 1:
+                raise ComfyUIArtifactError("COMFYUI_MANAGED_ARTIFACT_LINK_COUNT_INVALID")
             if before.st_size != record.size_bytes:
                 raise ComfyUIArtifactError("COMFYUI_MANAGED_ARTIFACT_SIZE_MISMATCH")
             if before.st_size > self._max_artifact_bytes:
@@ -272,6 +274,7 @@ class ComfyUIManagedArtifactResolver:
             if (
                 before.st_dev != after.st_dev or before.st_ino != after.st_ino
                 or before.st_size != after.st_size or before.st_mtime_ns != after.st_mtime_ns
+                or before.st_nlink != after.st_nlink
             ):
                 raise ComfyUIArtifactError("COMFYUI_MANAGED_ARTIFACT_CHANGED")
             if digest.hexdigest() != record.sha256:

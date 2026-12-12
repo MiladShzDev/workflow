@@ -181,6 +181,18 @@ class ComfyUIManagedArtifactResolverTests(unittest.TestCase):
             raised.exception.code, "COMFYUI_MANAGED_ARTIFACT_NOT_REGULAR"
         )
 
+    def test_hard_linked_artifact_is_rejected(self) -> None:
+        alias = self.root / "input" / "image-alias.png"
+        os.link(self.root / "input" / "image.png", alias)
+        with self.assertRaises(ComfyUIArtifactError) as raised:
+            self.resolver.resolve(
+                references=(self.reference,),
+                records={self._key(self.reference): self.record},
+            )
+        self.assertEqual(
+            raised.exception.code, "COMFYUI_MANAGED_ARTIFACT_LINK_COUNT_INVALID"
+        )
+
     def test_size_limit_and_duplicate_reference_set_are_enforced(self) -> None:
         resolver = ComfyUIManagedArtifactResolver(self.root, max_artifact_bytes=4)
         with self.assertRaises(ComfyUIArtifactError) as raised:
