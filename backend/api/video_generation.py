@@ -41,6 +41,17 @@ from agent.inference.video_generation_execution_contract import (
     VideoGenerationExecutionRegistry,
     VideoRuntimeIdentity,
 )
+from agent.inference.cogvideox_video_driver import (
+    COGVIDEOX_DRIVER_ID,
+    COGVIDEOX_HOST_TARGET,
+    COGVIDEOX_MODE,
+    COGVIDEOX_PLATFORM_TARGET,
+    COGVIDEOX_RUNTIME_ID,
+)
+from agent.inference.cogvideox_video_model import (
+    CogVideoXModelPackageError,
+    resolve_cogvideox_video_model,
+)
 from agent.inference.video_generation_profile import (
     PROFILE_SCHEMA_VERSION,
     VideoGenerationProfileError,
@@ -118,6 +129,23 @@ class GenerateVideoPayload(BaseModel):
     resource_profile: Literal["balanced", "performance", "quiet"] = "balanced"
     output_container: Literal["mp4", "avi"] = "mp4"
     output_codec: Literal["h264", "h265_main10", "mjpeg"] = "h264"
+
+
+class GenerateCogVideoXPayload(BaseModel):
+    """Strict prompt-only request profile for the CogVideoX T2V Driver."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    provider_id: StrictStr = Field(min_length=1, max_length=128)
+    model_id: StrictStr = Field(min_length=1, max_length=512)
+    prompt: StrictStr = Field(min_length=1, max_length=WanStableDiffusionCppVideoDriver.MAX_PROMPT_CHARS)
+    request_id: StrictStr = Field(min_length=1, max_length=128)
+    conversation_id: StrictStr = Field(min_length=1, max_length=128)
+    num_frames: StrictInt = Field(default=49, ge=9, le=49)
+    num_inference_steps: StrictInt = Field(default=25, ge=1, le=50)
+    guidance_scale: float = Field(default=6.0, ge=1.0, le=10.0, allow_inf_nan=False)
+    fps: StrictInt = Field(default=8, ge=1, le=16)
+    seed: StrictInt = Field(default=0, ge=0, le=2**31 - 1)
 
 
 class VideoResolutionCapability(BaseModel):
@@ -757,6 +785,260 @@ async def get_video_generation_capabilities():
     }
 
 
+@router.post("/generate/cogvideox")
+async def generate_cogvideox_video(
+    payload: GenerateCogVideoXPayload,
+    request: Request,
+):
+    """Execute only the manifest-resolved CogVideoX prompt-to-video contract."""
+    if any(
+        not value.strip() or len(value) > 128
+        for value in (payload.provider_id, payload.model_id, payload.request_id, payload.conversation_id)
+    ):
+        raise _error(422, "INVALID_VIDEO_GENERATION_REQUEST", "The video generation request is invalid.")
+    if not payload.prompt.strip():
+        raise _error(422, "INVALID_VIDEO_GENERATION_PROMPT", "The prompt is empty or invalid.")
+    if (payload.num_frames - 1) % 4:
+        raise _error(
+            422, "INVALID_COGVIDEOX_FRAME_COUNT",
+            "CogVideoX frame count must be 9..49 and satisfy (frames - 1) % 4 == 0.",
+        )
+
+    storage = _storage()
+    provider = next((
+        item for item in _store(storage).list()
+        if item["provider_id"] == payload.provider_id
+        and item["model_id"] == payload.model_id
+        and item["enabled"] is True
+    ), None)
+    if provider is None:
+        raise _error(409, "VIDEO_PROVIDER_NOT_ENABLED", "Select an enabled exact CogVideoX Provider in Chat.")
+
+    model = next((
+        item for item in await _inventory_models()
+        if item.get("model_id") == payload.model_id
+    ), None)
+    if not isinstance(model, dict):
+        raise _error(409, "VIDEO_MODEL_UNAVAILABLE", "The selected local model package is not in the managed inventory.")
+    try:
+        model_resolution = await asyncio.to_thread(
+            resolve_cogvideox_video_model, model, storage.model_root
+        )
+    except (CogVideoXModelPackageError, OSError, RuntimeError, ValueError) as exc:
+        code = getattr(exc, "code", "COGVIDEOX_MODEL_PACKAGE_UNAVAILABLE")
+        raise _error(
+            409, code,
+            "The exact pinned CogVideoX T2V package is not verified.",
+        ) from exc
+
+    driver_registry = getattr(
+        request.app.state, "video_generation_execution_registry", None
+    )
+    if not isinstance(driver_registry, VideoGenerationExecutionRegistry):
+        raise _error(
+            503, "VIDEO_DRIVER_REGISTRY_UNAVAILABLE",
+            "The application-owned video Driver registry is unavailable.",
+        )
+    descriptor = driver_registry.descriptor(COGVIDEOX_DRIVER_ID)
+    if descriptor is None:
+        raise _error(
+            409, "VIDEO_DRIVER_NOT_REGISTERED",
+            "The CogVideoX Driver is not registered in this application build.",
+        )
+    runtime_resolver = getattr(
+        request.app.state, "video_runtime_compatibility_resolver", None
+    )
+    if runtime_resolver is None or not callable(getattr(runtime_resolver, "resolve", None)):
+        raise _error(
+            409, "VIDEO_RUNTIME_QUALIFICATION_UNAVAILABLE",
+            "The exact signed Diffusers Runtime/host/compute readiness resolver is not configured.",
+        )
+    try:
+        runtime_resolution = runtime_resolver.resolve(
+            model=model_resolution,
+            driver_id=COGVIDEOX_DRIVER_ID,
+            mode=COGVIDEOX_MODE,
+            host_target=COGVIDEOX_PLATFORM_TARGET,
+        )
+    except (TypeError, ValueError) as exc:
+        raise _error(
+            409, "VIDEO_RUNTIME_RESOLUTION_FAILED",
+            "The CogVideoX Runtime readiness contract could not be resolved.",
+        ) from exc
+    if not getattr(runtime_resolution, "ready", False):
+        reason = getattr(runtime_resolution, "reason_code", None) or "VIDEO_RUNTIME_NOT_QUALIFIED"
+        raise _error(
+            409, reason,
+            "The exact CogVideoX model, Driver, signed Runtime, Linux CUDA host and probe evidence are not qualified.",
+        )
+    runtime_identity = getattr(runtime_resolution, "runtime", None)
+    if runtime_identity is None or runtime_identity.runtime_id != COGVIDEOX_RUNTIME_ID:
+        raise _error(
+            409, "VIDEO_RUNTIME_IDENTITY_UNAVAILABLE",
+            "The qualified Diffusers Runtime identity is unavailable.",
+        )
+
+    progress_records = getattr(request.app.state, "video_generation_progress", None)
+    if not isinstance(progress_records, dict):
+        progress_records = {}
+        request.app.state.video_generation_progress = progress_records
+    now = time.monotonic()
+    for old_id, record in list(progress_records.items()):
+        if now - record.get("updated_at", now) > 6 * 60 * 60:
+            progress_records.pop(old_id, None)
+    while len(progress_records) >= 64:
+        oldest_id = min(
+            progress_records,
+            key=lambda item: progress_records[item].get("updated_at", 0),
+        )
+        progress_records.pop(oldest_id, None)
+    existing = progress_records.get(payload.request_id)
+    if isinstance(existing, dict) and existing.get("status") == "running":
+        raise _error(409, "DUPLICATE_VIDEO_REQUEST", "This video request is already active.")
+    progress_records[payload.request_id] = {
+        "request_id": payload.request_id,
+        "conversation_id": payload.conversation_id,
+        "progress_percent": 0,
+        "stage": "queued",
+        "status": "running",
+        "updated_at": now,
+    }
+
+    def report_progress(progress_percent: int, stage: str) -> None:
+        record = progress_records.get(payload.request_id)
+        if record is None or record.get("conversation_id") != payload.conversation_id:
+            return
+        record.update({
+            "progress_percent": max(
+                record["progress_percent"], min(98, progress_percent)
+            ),
+            "stage": stage,
+            "updated_at": time.monotonic(),
+        })
+
+    execution_request = VideoExecutionRequest(
+        request_id=payload.request_id,
+        runtime_id=COGVIDEOX_RUNTIME_ID,
+        host_target=COGVIDEOX_HOST_TARGET,
+        model=model_resolution.model,
+        mode=COGVIDEOX_MODE,
+        prompt=payload.prompt,
+        parameters={
+            "num_frames": payload.num_frames,
+            "num_inference_steps": payload.num_inference_steps,
+            "guidance_scale": payload.guidance_scale,
+            "fps": payload.fps,
+            "seed": payload.seed,
+        },
+        artifacts=model_resolution.execution_artifacts(),
+        timeout_seconds=6 * 60 * 60,
+        runtime_identity=runtime_identity,
+        progress_callback=report_progress,
+    )
+    task = asyncio.create_task(driver_registry.execute(execution_request))
+    try:
+        report_progress(5, "execution_started")
+        while not task.done():
+            if await request.is_disconnected():
+                await _cancel_video_task(task)
+                raise _error(499, "VIDEO_GENERATION_CANCELLED", "Video generation was cancelled.")
+            await asyncio.sleep(0.5)
+        execution_result = await task
+        report_progress(96, "registering_asset")
+        diagnostics = dict(execution_result.diagnostics or {})
+        duration_seconds = execution_result.frame_count / execution_result.fps
+        profile = {
+            "schema_version": 1,
+            "architecture": "cogvideox_t2v",
+            "task": "video_generation",
+            "mode": COGVIDEOX_MODE,
+            "native_width": execution_result.width,
+            "native_height": execution_result.height,
+            "fps": int(execution_result.fps),
+            "frame_count": execution_result.frame_count,
+            "duration_seconds": duration_seconds,
+            "num_inference_steps": payload.num_inference_steps,
+            "guidance_scale": payload.guidance_scale,
+            "seed": payload.seed,
+        }
+        asset = _video_assets(request).create_transient(
+            execution_result.data,
+            execution_result.media_type,
+            request_id=payload.request_id,
+            conversation_id=payload.conversation_id,
+            model_id=payload.model_id,
+            duration_seconds=duration_seconds,
+            width=execution_result.width,
+            height=execution_result.height,
+            fps=int(execution_result.fps),
+            frame_count=execution_result.frame_count,
+            generation_profile=profile,
+            generation_diagnostics=diagnostics,
+        )
+    except RuntimeInferenceError as exc:
+        code = exc.reason_code
+        progress_records[payload.request_id].update({
+            "status": "failed", "stage": code, "updated_at": time.monotonic()
+        })
+        status = (
+            429 if code in {"VIDEO_QUEUE_FULL", "VIDEO_QUEUE_TIMEOUT"}
+            else 503 if exc.code == "RESOURCE_EXHAUSTED"
+            else 409 if code.startswith("VIDEO_RUNTIME_") or code in {
+                "VIDEO_RUNTIME_NOT_ACTIVE", "VIDEO_RUNTIME_IDENTITY_CHANGED",
+                "VIDEO_RUNTIME_PATH_INVALID", "COGVIDEOX_RUNTIME_NOT_ACTIVE",
+                "COGVIDEOX_RUNTIME_IDENTITY_CHANGED",
+            }
+            else 500
+        )
+        raise _error(
+            status, code,
+            "The qualified CogVideoX Driver could not complete this generation request.",
+        ) from exc
+    except ChatVideoAssetError as exc:
+        progress_records[payload.request_id].update({
+            "status": "failed", "stage": "asset_registration_failed",
+            "updated_at": time.monotonic(),
+        })
+        raise _error(413, str(exc).upper(), "The generated video could not be retained in Chat.") from exc
+    except asyncio.CancelledError:
+        progress_records[payload.request_id].update({
+            "status": "cancelled", "stage": "cancelled", "updated_at": time.monotonic()
+        })
+        await _cancel_video_task(task)
+        raise
+    except HTTPException as exc:
+        if exc.status_code == 499:
+            progress_records[payload.request_id].update({
+                "status": "cancelled", "stage": "cancelled", "updated_at": time.monotonic()
+            })
+        else:
+            progress_records[payload.request_id].update({
+                "status": "failed", "stage": "request_rejected", "updated_at": time.monotonic()
+            })
+        raise
+    except Exception:
+        progress_records[payload.request_id].update({
+            "status": "failed", "stage": "internal_error", "updated_at": time.monotonic()
+        })
+        raise
+
+    progress_records[payload.request_id].update({
+        "progress_percent": 100, "stage": "completed",
+        "status": "completed", "updated_at": time.monotonic(),
+    })
+    return {
+        "status": "completed",
+        "asset": asset,
+        "saved": False,
+        "provider_id": payload.provider_id,
+        "model_id": payload.model_id,
+        "generation_profile": profile,
+        "diagnostics": diagnostics,
+        "generation_enabled": True,
+        "model_loaded": False,
+    }
+
+
 @router.post("/generate", response_model=GenerateVideoResponse)
 async def generate_video(payload: GenerateVideoPayload, request: Request):
     if any(
@@ -1118,32 +1400,46 @@ async def list_video_providers():
 @router.post("/providers", status_code=201)
 async def add_video_provider(payload: AddVideoProviderPayload):
     storage = _storage()
-    model = next(
-        (
-            item for item in await _inventory_models()
-            if item.get("model_id") == payload.model_id
-            and "video-generation" in item.get("detected_capabilities", [])
-        ),
-        None,
-    )
+    model = next((
+        item for item in await _inventory_models()
+        if item.get("model_id") == payload.model_id
+    ), None)
     if model is None:
         raise _error(404, "VIDEO_MODEL_NOT_FOUND", "This video model is not in the local inventory.")
-    if not is_supported_wan_model_id(payload.model_id):
-        raise _error(409, "VIDEO_MODEL_UNSUPPORTED", "Only Wan 2.2 TI2V GGUF models are supported.")
-    if not _engine_installed(storage):
-        raise _error(
-            409, "VIDEO_ENGINE_NOT_INSTALLED",
-            "Install the stable-diffusion.cpp engine first (Bundled inference engines).",
-        )
-    if _missing(storage):
-        raise _error(
-            409, "VIDEO_COMPONENTS_MISSING",
-            "Required model files are missing. Download them in the app first.",
-        )
+
+    if is_supported_wan_model_id(payload.model_id):
+        if "video-generation" not in model.get("detected_capabilities", []):
+            raise _error(409, "VIDEO_MODEL_UNSUPPORTED", "The selected Wan model is not an eligible video model.")
+        if not _engine_installed(storage):
+            raise _error(
+                409, "VIDEO_ENGINE_NOT_INSTALLED",
+                "Install the stable-diffusion.cpp engine first (Bundled inference engines).",
+            )
+        if _missing(storage):
+            raise _error(
+                409, "VIDEO_COMPONENTS_MISSING",
+                "Required model files are missing. Download them in the app first.",
+            )
+        display_name = payload.model_id.rsplit(":", 1)[-1].removesuffix(".gguf")
+    elif model.get("format") == "safetensors":
+        try:
+            resolved = await asyncio.to_thread(
+                resolve_cogvideox_video_model, model, storage.model_root
+            )
+        except (CogVideoXModelPackageError, OSError, RuntimeError, ValueError) as exc:
+            code = getattr(exc, "code", "COGVIDEOX_MODEL_PACKAGE_UNAVAILABLE")
+            raise _error(
+                409, code,
+                "The selected Safetensors package is not a verified CogVideoX T2V model.",
+            ) from exc
+        if resolved.model.architecture != "cogvideox_t2v":
+            raise _error(409, "VIDEO_MODEL_UNSUPPORTED", "The selected model is not CogVideoX T2V.")
+        display_name = str(model.get("display_name") or resolved.model.model_id)
+    else:
+        raise _error(409, "VIDEO_MODEL_UNSUPPORTED", "No registered video Driver accepts this model package.")
+
     try:
-        return _store(storage).add(
-            payload.model_id, payload.model_id.rsplit(":", 1)[-1].removesuffix(".gguf"),
-        )
+        return _store(storage).add(payload.model_id, display_name)
     except VideoGenerationProviderError as exc:
         raise _error(503, str(exc).upper(), "Could not save the video Provider.") from exc
 
