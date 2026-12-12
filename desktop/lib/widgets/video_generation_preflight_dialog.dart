@@ -7,7 +7,6 @@ class VideoGenerationPreflightPanel extends StatefulWidget {
     required this.modelLabel,
     required this.prompt,
     required this.capabilities,
-    this.driverId = 'wan22-stable-diffusion-cpp',
     required this.onConfirm,
     required this.onCancel,
   });
@@ -15,7 +14,6 @@ class VideoGenerationPreflightPanel extends StatefulWidget {
   final String modelLabel;
   final String prompt;
   final Map<String, dynamic> capabilities;
-  final String driverId;
   final ValueChanged<Map<String, dynamic>> onConfirm;
   final VoidCallback onCancel;
 
@@ -114,7 +112,38 @@ class _VideoGenerationPreflightPanelState
     });
   }
 
-  Widget _buildCogVideoXPanel(BuildContext context) {
+  Map<String, dynamic> _driverParameterDefaults(
+    Map<String, dynamic> profile,
+  ) {
+    final rawParameters = profile['parameters'];
+    if (rawParameters is! List) return <String, dynamic>{};
+    final defaults = <String, dynamic>{};
+    for (final raw in rawParameters) {
+      if (raw is! Map) continue;
+      final name = raw['name'];
+      final value = raw['default'];
+      if (name is String && name.trim().isNotEmpty &&
+          (value is num || value is String || value is bool)) {
+        defaults[name] = value;
+      }
+    }
+    return defaults;
+  }
+
+  Widget _buildDriverPreflightPanel(
+    BuildContext context,
+    Map<String, dynamic> profile,
+  ) {
+    final title = profile['title']?.toString().trim();
+    final summary = profile['summary']?.toString().trim();
+    final rawParameters = profile['parameters'];
+    final parameters = rawParameters is List
+        ? rawParameters.whereType<Map>().toList(growable: false)
+        : const <Map>[];
+    final defaults = _driverParameterDefaults(profile);
+    final valid = title != null && title.isNotEmpty &&
+        summary != null && summary.isNotEmpty &&
+        parameters.isNotEmpty && defaults.length == parameters.length;
     return Card(
       key: const ValueKey<String>('video-generation-preflight-panel'),
       margin: EdgeInsets.zero,
@@ -134,8 +163,11 @@ class _VideoGenerationPreflightPanelState
                 Icon(Icons.movie_creation_outlined,
                     size: 22, color: Theme.of(context).colorScheme.primary),
                 const SizedBox(width: 10),
-                const Expanded(
-                  child: Text('CogVideoX · Text to Video'),
+                Expanded(
+                  child: Text(
+                    title ?? 'Video generation',
+                    key: const ValueKey<String>('video-driver-preflight-title'),
+                  ),
                 ),
                 IconButton(
                   key: const ValueKey<String>('video-generation-preflight-close'),
@@ -167,12 +199,29 @@ class _VideoGenerationPreflightPanelState
               child: SelectableText(widget.prompt),
             ),
             const SizedBox(height: 14),
-            const Text(
-              'پروفایل محدود T2V: 49 فریم، 25 گام، Guidance 6.0، نرخ 8 FPS و خروجی MP4. '
-              'فقط Linux x86_64 با CUDA و Runtime امضاشده و آماده پشتیبانی می‌شود. '
-              'تصویر ورودی، I2V و V2V در این مسیر پشتیبانی نمی‌شوند.',
-              key: ValueKey<String>('cogvideox-preflight-profile'),
+            Text(
+              summary ?? 'Driver preflight descriptor is invalid.',
+              key: const ValueKey<String>('video-driver-preflight-summary'),
             ),
+            const SizedBox(height: 12),
+            for (final parameter in parameters)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 3),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(parameter['label']?.toString() ??
+                          parameter['name']?.toString() ?? 'Parameter'),
+                    ),
+                    Text(
+                      parameter['default']?.toString() ?? '—',
+                      key: ValueKey<String>(
+                        'video-driver-preflight-value-${parameter['name']}',
+                      ),
+                    ),
+                  ],
+                ),
+              ),
             const SizedBox(height: 16),
             Row(
               mainAxisAlignment: MainAxisAlignment.end,
@@ -185,13 +234,9 @@ class _VideoGenerationPreflightPanelState
                 const SizedBox(width: 10),
                 FilledButton.icon(
                   key: const ValueKey<String>('video-generation-preflight-confirm'),
-                  onPressed: () => widget.onConfirm({
-                    'num_frames': 49,
-                    'num_inference_steps': 25,
-                    'guidance_scale': 6.0,
-                    'fps': 8,
-                    'seed': 0,
-                  }),
+                  onPressed: valid
+                      ? () => widget.onConfirm(defaults)
+                      : null,
                   icon: const Icon(Icons.play_arrow_rounded),
                   label: const Text('تأیید و تولید ویدیو'),
                 ),
@@ -205,8 +250,9 @@ class _VideoGenerationPreflightPanelState
 
   @override
   Widget build(BuildContext context) {
-    if (widget.driverId == 'cogvideox-diffusers') {
-      return _buildCogVideoXPanel(context);
+    final driverPreflight = widget.capabilities['driver_preflight'];
+    if (driverPreflight is Map<String, dynamic>) {
+      return _buildDriverPreflightPanel(context, driverPreflight);
     }
     return Card(
       key: const ValueKey<String>('video-generation-preflight-panel'),
