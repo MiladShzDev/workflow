@@ -36,6 +36,7 @@ _SAFE_CAPABILITIES = frozenset({
 _MAX_PACKAGE_FILES = 20_000
 _MAX_PACKAGE_FILE_BYTES = 512 * 1024**2
 _MAX_PACKAGE_TOTAL_BYTES = 4 * 1024**3
+_MAX_CATALOG_RECORD_BYTES = 16 * 1024**2
 _MAX_TEMPLATE_NODES = 256
 _MAX_TEMPLATE_PARAMETERS = 256
 
@@ -100,6 +101,8 @@ def _canonical_sha256(value: object) -> str:
         ).encode("utf-8")
     except (TypeError, ValueError) as exc:
         raise ComfyUICatalogError("COMFYUI_CATALOG_VALUE_INVALID") from exc
+    if len(encoded) > _MAX_CATALOG_RECORD_BYTES:
+        raise ComfyUICatalogError("COMFYUI_CATALOG_SIZE_LIMIT_EXCEEDED")
     return hashlib.sha256(encoded).hexdigest()
 
 
@@ -154,7 +157,7 @@ class ComfyUINodeClassAdmission:
         if (
             not _token(self.class_type)
             or not isinstance(self.tasks, tuple)
-            or not self.tasks
+            or not 1 <= len(self.tasks) <= 2
             or any(
                 not isinstance(task, str) or task not in {"image", "video"}
                 for task in self.tasks
@@ -162,8 +165,10 @@ class ComfyUINodeClassAdmission:
             or len(set(self.tasks)) != len(self.tasks)
             or not isinstance(self.output_node, bool)
             or not isinstance(self.output_types, tuple)
+            or len(self.output_types) > 128
             or any(not _token(item) for item in self.output_types)
             or not isinstance(self.path_input_names, tuple)
+            or len(self.path_input_names) > 512
             or any(not _token(item) for item in self.path_input_names)
             or len(set(self.path_input_names)) != len(self.path_input_names)
         ):
@@ -173,7 +178,7 @@ class ComfyUINodeClassAdmission:
             self.required_input_schema_json,
             self.optional_input_schema_json,
         ):
-            if not isinstance(schemas, tuple):
+            if not isinstance(schemas, tuple) or len(schemas) > 256:
                 raise ComfyUICatalogError("COMFYUI_NODE_CLASS_ADMISSION_INVALID")
             names: list[str] = []
             for item in schemas:
@@ -325,19 +330,23 @@ class ComfyUINodePackageAdmission:
             or len({item.relative_path for item in self.files}) != len(self.files)
             or sum(item.size_bytes for item in self.files) > _MAX_PACKAGE_TOTAL_BYTES
             or not isinstance(self.dependencies, tuple)
+            or len(self.dependencies) > 256
             or any(
                 not isinstance(item, ComfyUINodePackageDependency)
                 for item in self.dependencies
             )
             or len({item.package_id for item in self.dependencies}) != len(self.dependencies)
             or not isinstance(self.declared_capabilities, tuple)
+            or len(self.declared_capabilities) > 64
             or any(not _token(item) for item in self.declared_capabilities)
             or len(set(self.declared_capabilities)) != len(self.declared_capabilities)
             or not isinstance(self.node_classes, tuple)
             or not self.node_classes
+            or len(self.node_classes) > 4096
             or any(not isinstance(item, ComfyUINodeClassAdmission) for item in self.node_classes)
             or len({item.class_type for item in self.node_classes}) != len(self.node_classes)
             or not isinstance(self.prestartup_script_paths, tuple)
+            or len(self.prestartup_script_paths) > 256
             or any(not _safe_relative_path(item) for item in self.prestartup_script_paths)
             or len(set(self.prestartup_script_paths)) != len(self.prestartup_script_paths)
         ):
@@ -423,7 +432,11 @@ def _template_value(value: Any) -> Any:
                 "reference_id": value.reference_id,
             }
         }
-    if type(value) in (str, int, bool):
+    if isinstance(value, str):
+        if len(value) > 16 * 1024 or "\x00" in value:
+            raise ComfyUICatalogError("COMFYUI_WORKFLOW_TEMPLATE_VALUE_INVALID")
+        return value
+    if type(value) in (int, bool):
         return value
     if type(value) is float and math.isfinite(value):
         return value
@@ -473,6 +486,7 @@ class ComfyUIWorkflowTemplate:
             or self.task not in {"image", "video"}
             or not isinstance(self.required_node_package_ids, tuple)
             or not self.required_node_package_ids
+            or len(self.required_node_package_ids) > 256
             or any(not _token(item) for item in self.required_node_package_ids)
             or len(set(self.required_node_package_ids)) != len(self.required_node_package_ids)
             or not isinstance(self.parameters, tuple)
@@ -486,6 +500,7 @@ class ComfyUIWorkflowTemplate:
             or not isinstance(self.output_node_ids, tuple)
             or not self.output_node_ids
             or any(not _token(item) for item in self.output_node_ids)
+            or len(self.output_node_ids) > _MAX_TEMPLATE_NODES
             or len(set(self.output_node_ids)) != len(self.output_node_ids)
             or set(self.output_node_ids) - {item.node_id for item in self.nodes}
         ):
