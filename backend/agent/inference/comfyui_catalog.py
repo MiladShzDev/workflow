@@ -250,12 +250,12 @@ class ComfyUINodeClassAdmission:
     def canonical_record(self) -> dict[str, Any]:
         return {
             "class_type": self.class_type,
-            "tasks": self.tasks,
+            "tasks": sorted(self.tasks),
             "required": self.required_input_schema_json,
             "optional": self.optional_input_schema_json,
             "outputs": self.output_types,
             "output_node": self.output_node,
-            "path_inputs": self.path_input_names,
+            "path_inputs": sorted(self.path_input_names),
         }
 
     def to_compiler_admission(
@@ -403,9 +403,9 @@ class ComfyUINodePackageAdmission:
             "provenance_url": self.provenance_url,
             "file_inventory_fingerprint": self.file_inventory_fingerprint,
             "dependency_closure_fingerprint": self.dependency_closure_fingerprint,
-            "declared_capabilities": self.declared_capabilities,
+            "declared_capabilities": sorted(self.declared_capabilities),
             "node_classes": [item.canonical_record() for item in self.node_classes],
-            "prestartup_script_paths": self.prestartup_script_paths,
+            "prestartup_script_paths": sorted(self.prestartup_script_paths),
         })
 
 
@@ -528,8 +528,8 @@ class ComfyUIWorkflowTemplate:
             "template_id": self.template_id,
             "version": self.version,
             "task": self.task,
-            "required_node_package_ids": self.required_node_package_ids,
-            "parameters": self.parameters,
+            "required_node_package_ids": sorted(self.required_node_package_ids),
+            "parameters": sorted(self.parameters),
             "nodes": [
                 {
                     "node_id": node.node_id,
@@ -539,9 +539,9 @@ class ComfyUIWorkflowTemplate:
                         for name, value in sorted(node.inputs.items())
                     ],
                 }
-                for node in self.nodes
+                for node in sorted(self.nodes, key=lambda item: item.node_id)
             ],
-            "output_node_ids": self.output_node_ids,
+            "output_node_ids": sorted(self.output_node_ids),
         })
 
     def instantiate(self, parameters: Mapping[str, Any]) -> ComfyUIWorkflowSpec:
