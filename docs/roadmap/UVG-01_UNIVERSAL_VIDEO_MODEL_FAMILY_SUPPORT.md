@@ -507,6 +507,7 @@ This increment measures installed package contents only. It does not install, im
 - [x] Reject missing/unapproved dependencies, dependency cycles, version/fingerprint drift, duplicate roots and closure overflow.
 - [x] Add `ComfyUIRuntimeNodeSetPlanBinding` to bind the pre-install package plan to the exact signed Runtime candidate identity, target, Manifest sequence/digest and candidate fingerprint.
 - [x] Add a post-install exact-inventory check that compares verifier-measured package identities against the reviewed pre-install plan.
+- [x] Reuse the recursive package-set plan in `resolve_for_template()` so compiler admission also requires the complete transitive dependency closure.
 - [x] Add 10 focused regression tests for recursive closure, approval/missing/cycle/drift cases, plan revision binding, measured inventory equality and Runtime-to-plan binding.
 - [ ] Developer-local ComfyUI focused tests, Ruff, compileall and root diff-check.
 - [ ] Connect this pre-install plan to the existing server-owned one-time UMRP review/decision and durable operation manager; no parallel consent or Runtime Registry.
