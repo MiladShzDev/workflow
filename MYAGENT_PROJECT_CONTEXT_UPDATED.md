@@ -6735,3 +6735,6 @@ Focused filesystem/compiler regressions are committed; developer-local ComfyUI u
 
 
 Managed artifact hard-link hardening: ComfyUI file-backed references now require `st_nlink == 1` and recheck link count after hashing; focused regression source is committed in `1f201cc29c118b91109a3578c733839e8c9c3215`. Developer-local validation remains pending.
+
+
+ComfyUI hard-link regression fixture follow-up: added the required `os` import for the `os.link` test setup. Source/test commit: `5be32a9849d2ea3222d4202c2d97bdf8eaec70f1`. Local validation remains pending.

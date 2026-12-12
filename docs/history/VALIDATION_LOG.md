@@ -7110,3 +7110,6 @@ Developer-reported macOS validation against Batch A source:
 - Added a hard-link regression to `backend/tests/test_comfyui_artifact_resolver.py`.
 - Source commit: `1f201cc29c118b91109a3578c733839e8c9c3215`.
 - Developer-local focused unittest, Ruff, compileall and root diff-check remain pending; no PASS is claimed.
+
+
+ComfyUI hard-link regression fixture follow-up: added the required `os` import for the `os.link` test setup. Source/test commit: `5be32a9849d2ea3222d4202c2d97bdf8eaec70f1`. Local validation remains pending.

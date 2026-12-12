@@ -7237,3 +7237,6 @@ Compiler follow-up: exact workflow-used and resolver-supplied reference-key sets
 ### ComfyUI managed artifact hard-link rejection
 
 Reject file-backed managed artifacts with multiple hard links and recheck link count after hashing; add a focused regression. Source commit: `1f201cc29c118b91109a3578c733839e8c9c3215`. Local validation pending.
+
+
+ComfyUI hard-link regression fixture follow-up: added the required `os` import for the `os.link` test setup. Source/test commit: `5be32a9849d2ea3222d4202c2d97bdf8eaec70f1`. Local validation remains pending.

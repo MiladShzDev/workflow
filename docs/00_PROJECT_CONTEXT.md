@@ -3526,3 +3526,6 @@ Focused resolver/compiler regressions are committed, but developer-local unittes
 Implementation commits: `b1feb6462b065416fb38c2e1a138194cea786396`, `01f617e0d689697452f93fcd121b76818a063a29`. The compiler enforces exact equality between workflow-used and resolver-supplied reference keys.
 
 Hard-link guard follow-up: file-backed ComfyUI managed artifacts with link count other than one are rejected and link count is rechecked after hashing. Source commit: `1f201cc29c118b91109a3578c733839e8c9c3215`; developer-local validation pending.
+
+
+ComfyUI hard-link regression fixture follow-up: added the required `os` import for the `os.link` test setup. Source/test commit: `5be32a9849d2ea3222d4202c2d97bdf8eaec70f1`. Local validation remains pending.
