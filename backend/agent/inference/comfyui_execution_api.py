@@ -1,0 +1,414 @@
+"""Bounded execution client for compiler-produced ComfyUI workflows.
+
+Only application-compiled graphs can cross this boundary. The client is bound
+to a caller-verified MYAGENT-owned loopback process and never accepts a URL,
+filesystem path, node class allowlist, or raw workflow from an API caller.
+"""
+from __future__ import annotations
+
+import asyncio
+import hashlib
+import ipaddress
+import json
+import re
+import time
+import uuid
+from dataclasses import dataclass
+from typing import Any, Callable
+from urllib.parse import urlsplit
+
+import httpx
+
+from agent.inference.comfyui_workflow_compiler import (
+    CompiledComfyUIWorkflow,
+)
+
+
+class ComfyUIExecutionError(RuntimeError):
+    """Stable failure from bounded local ComfyUI workflow execution."""
+
+    def __init__(self, code: str) -> None:
+        self.code = code
+        super().__init__(code)
+
+
+@dataclass(frozen=True, slots=True)
+class ComfyUIExecutionArtifact:
+    """One bounded output downloaded from an exact compiled output node."""
+
+    node_id: str
+    kind: str
+    filename: str
+    media_type: str
+    data: bytes
+    sha256: str
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.node_id, str)
+            or not re.fullmatch(r"[A-Za-z0-9_-]{1,64}", self.node_id)
+            or self.kind not in {"image", "video"}
+            or not isinstance(self.filename, str)
+            or not re.fullmatch(r"[A-Za-z0-9_.-]{1,255}", self.filename)
+            or self.filename in {".", ".."}
+            or self.media_type not in {
+                "image/png", "image/jpeg", "image/webp", "image/gif",
+                "video/mp4", "video/webm",
+            }
+            or not isinstance(self.data, bytes)
+            or not 16 <= len(self.data) <= 512 * 1024 * 1024
+            or hashlib.sha256(self.data).hexdigest() != self.sha256
+        ):
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_ARTIFACT_INVALID")
+
+
+class ComfyUIExecutionApiClient:
+    """Execute one workflow at a time against a verified MYAGENT-owned process."""
+
+    MAX_PROMPT_BYTES = 16 * 1024 * 1024
+    MAX_RESPONSE_BYTES = 512 * 1024 * 1024
+    MAX_OUTPUTS = 64
+    MAX_TIMEOUT_SECONDS = 6 * 60 * 60
+    _TOKEN = re.compile(r"[A-Za-z0-9_.:-]{1,128}\Z")
+    _FILENAME = re.compile(r"[A-Za-z0-9_.-]{1,255}\Z")
+
+    def __init__(
+        self,
+        base_url: str,
+        *,
+        owned_process_check: Callable[[], bool],
+        client: httpx.AsyncClient | None = None,
+        request_timeout_seconds: float = 15.0,
+    ) -> None:
+        if not callable(owned_process_check):
+            raise ValueError("comfyui_owned_process_check_required")
+        self.base_url = self._validate_base_url(base_url)
+        if (
+            isinstance(request_timeout_seconds, bool)
+            or not isinstance(request_timeout_seconds, (int, float))
+            or not 0.1 <= request_timeout_seconds <= 60
+        ):
+            raise ValueError("comfyui_execution_timeout_invalid")
+        self._owned_process_check = owned_process_check
+        self._owns_client = client is None
+        self._client = client or httpx.AsyncClient(
+            timeout=httpx.Timeout(float(request_timeout_seconds)),
+            trust_env=False,
+            follow_redirects=False,
+            limits=httpx.Limits(max_connections=2, max_keepalive_connections=1),
+        )
+        self._client_id = uuid.uuid4().hex
+        self._execution_lock = asyncio.Lock()
+        self._closed = False
+
+    @staticmethod
+    def _validate_base_url(value: str) -> str:
+        if not isinstance(value, str) or len(value) > 256:
+            raise ValueError("comfyui_execution_endpoint_invalid")
+        try:
+            parsed = urlsplit(value)
+            address = ipaddress.ip_address(parsed.hostname or "")
+            port = parsed.port
+        except (TypeError, ValueError):
+            raise ValueError("comfyui_execution_endpoint_invalid") from None
+        if (
+            not isinstance(value, str)
+            or len(value) > 256
+            or parsed.scheme != "http"
+            or not address.is_loopback
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.path not in {"", "/"}
+            or parsed.query
+            or parsed.fragment
+            or port is None
+            or not 1 <= port <= 65535
+        ):
+            raise ValueError("comfyui_execution_endpoint_invalid")
+        host = address.compressed if address.version == 4 else f"[{address.compressed}]"
+        return f"http://{host}:{port}"
+
+    def _assert_owned_process(self) -> None:
+        if self._closed:
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_CLIENT_CLOSED")
+        try:
+            owned = self._owned_process_check()
+        except Exception as exc:
+            raise ComfyUIExecutionError(
+                "COMFYUI_OWNED_PROCESS_VERIFICATION_FAILED"
+            ) from exc
+        if owned is not True:
+            raise ComfyUIExecutionError("COMFYUI_OWNED_PROCESS_NOT_VERIFIED")
+
+    async def _request_json(
+        self,
+        method: str,
+        path: str,
+        *,
+        payload: dict[str, Any] | None = None,
+    ) -> dict[str, Any]:
+        history_path = (
+            method == "GET"
+            and path.startswith("/history/")
+            and self._TOKEN.fullmatch(path.removeprefix("/history/")) is not None
+        )
+        if not history_path and (method, path) not in {
+            ("POST", "/prompt"), ("POST", "/interrupt"),
+        }:
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_API_PATH_REJECTED")
+        self._assert_owned_process()
+        try:
+            async with self._client.stream(
+                method,
+                self.base_url + path,
+                json=payload,
+                headers={"Accept": "application/json"},
+            ) as response:
+                if response.is_redirect:
+                    raise ComfyUIExecutionError("COMFYUI_EXECUTION_REDIRECT_REJECTED")
+                if response.status_code != 200:
+                    raise ComfyUIExecutionError("COMFYUI_EXECUTION_API_FAILED")
+                chunks: list[bytes] = []
+                total = 0
+                async for chunk in response.aiter_bytes():
+                    total += len(chunk)
+                    if total > 16 * 1024 * 1024:
+                        raise ComfyUIExecutionError(
+                            "COMFYUI_EXECUTION_RESPONSE_TOO_LARGE"
+                        )
+                    chunks.append(chunk)
+        except ComfyUIExecutionError:
+            raise
+        except (httpx.HTTPError, OSError, TimeoutError) as exc:
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_API_UNAVAILABLE") from exc
+        try:
+            result = json.loads(b"".join(chunks))
+        except (UnicodeDecodeError, json.JSONDecodeError):
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_RESPONSE_INVALID") from None
+        if not isinstance(result, dict):
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_RESPONSE_INVALID")
+        return result
+
+    async def _download_output(
+        self, *, filename: str, subfolder: str, expected_kind: str
+    ) -> tuple[str, bytes]:
+        invalid_subfolder = (
+            not isinstance(subfolder, str)
+            or len(subfolder) > 512
+            or subfolder.startswith("/")
+            or "\\" in subfolder
+            or "\x00" in subfolder
+            or (
+                bool(subfolder)
+                and any(part in {"", ".", ".."} for part in subfolder.split("/"))
+            )
+        )
+        if (
+            not isinstance(filename, str)
+            or self._FILENAME.fullmatch(filename) is None
+            or filename in {".", ".."}
+            or invalid_subfolder
+        ):
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_OUTPUT_REFERENCE_INVALID")
+        self._assert_owned_process()
+        try:
+            async with self._client.stream(
+                "GET",
+                self.base_url + "/view",
+                params={"filename": filename, "subfolder": subfolder, "type": "output"},
+                headers={"Accept": "image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"},
+            ) as response:
+                if response.is_redirect:
+                    raise ComfyUIExecutionError("COMFYUI_EXECUTION_REDIRECT_REJECTED")
+                if response.status_code != 200:
+                    raise ComfyUIExecutionError("COMFYUI_EXECUTION_OUTPUT_UNAVAILABLE")
+                chunks: list[bytes] = []
+                total = 0
+                async for chunk in response.aiter_bytes():
+                    total += len(chunk)
+                    if total > self.MAX_RESPONSE_BYTES:
+                        raise ComfyUIExecutionError("COMFYUI_EXECUTION_OUTPUT_TOO_LARGE")
+                    chunks.append(chunk)
+                data = b"".join(chunks)
+                media_type = response.headers.get("content-type", "").split(";", 1)[0].lower()
+        except ComfyUIExecutionError:
+            raise
+        except (httpx.HTTPError, OSError, TimeoutError) as exc:
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_OUTPUT_UNAVAILABLE") from exc
+        self._validate_media(data, media_type, expected_kind)
+        return media_type, data
+
+    @staticmethod
+    def _validate_media(data: bytes, media_type: str, expected_kind: str) -> None:
+        signatures = {
+            "image/png": data.startswith(b"\x89PNG\r\n\x1a\n"),
+            "image/jpeg": data.startswith(b"\xff\xd8\xff"),
+            "image/webp": len(data) >= 12 and data[:4] == b"RIFF" and data[8:12] == b"WEBP",
+            "image/gif": data.startswith((b"GIF87a", b"GIF89a")),
+            "video/mp4": len(data) >= 12 and data[4:8] == b"ftyp",
+            "video/webm": data.startswith(b"\x1aE\xdf\xa3"),
+        }
+        if (
+            media_type not in signatures
+            or not signatures[media_type]
+            or (expected_kind == "image" and not media_type.startswith("image/"))
+            or (expected_kind == "video" and not media_type.startswith("video/"))
+        ):
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_MEDIA_INVALID")
+
+    @classmethod
+    def _collect_output_references(
+        cls, history_record: dict[str, Any], output_node_ids: tuple[str, ...]
+    ) -> tuple[tuple[str, str, str, str], ...]:
+        outputs = history_record.get("outputs")
+        status = history_record.get("status")
+        if (
+            not isinstance(outputs, dict)
+            or not isinstance(status, dict)
+            or status.get("completed") is not True
+            or status.get("status_str") != "success"
+        ):
+            return ()
+        references: list[tuple[str, str, str, str]] = []
+        for node_id in output_node_ids:
+            node_output = outputs.get(node_id)
+            if not isinstance(node_output, dict):
+                raise ComfyUIExecutionError("COMFYUI_EXECUTION_OUTPUT_NODE_MISSING")
+            for field, kind in (("images", "image"), ("videos", "video"), ("gifs", "video")):
+                entries = node_output.get(field, [])
+                if not isinstance(entries, list) or len(entries) > cls.MAX_OUTPUTS:
+                    raise ComfyUIExecutionError("COMFYUI_EXECUTION_OUTPUT_INVALID")
+                for item in entries:
+                    if not isinstance(item, dict) or item.get("type") != "output":
+                        raise ComfyUIExecutionError("COMFYUI_EXECUTION_OUTPUT_INVALID")
+                    filename = item.get("filename")
+                    subfolder = item.get("subfolder", "")
+                    if (
+                        not isinstance(filename, str)
+                        or cls._FILENAME.fullmatch(filename) is None
+                        or filename in {".", ".."}
+                        or not isinstance(subfolder, str)
+                        or len(subfolder) > 512
+                        or subfolder.startswith("/")
+                        or "\\" in subfolder
+                        or "\x00" in subfolder
+                        or (subfolder and any(part in {"", ".", ".."} for part in subfolder.split("/")))
+                    ):
+                        raise ComfyUIExecutionError(
+                            "COMFYUI_EXECUTION_OUTPUT_REFERENCE_INVALID"
+                        )
+                    references.append((node_id, kind, filename, subfolder))
+                    if len(references) > cls.MAX_OUTPUTS:
+                        raise ComfyUIExecutionError("COMFYUI_EXECUTION_OUTPUT_LIMIT_EXCEEDED")
+        if not references:
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_OUTPUT_MISSING")
+        return tuple(references)
+
+    async def _interrupt(self) -> None:
+        try:
+            await self._request_json("POST", "/interrupt", payload={})
+        except ComfyUIExecutionError:
+            # Cancellation/timeout is already the primary outcome.
+            return
+
+    async def execute(
+        self,
+        workflow: CompiledComfyUIWorkflow,
+        *,
+        timeout_seconds: int,
+        poll_interval_seconds: float = 0.5,
+    ) -> tuple[ComfyUIExecutionArtifact, ...]:
+        """Submit one compiled graph, poll its exact history, and fetch its outputs."""
+        if (
+            not isinstance(workflow, CompiledComfyUIWorkflow)
+            or type(timeout_seconds) is not int
+            or not 1 <= timeout_seconds <= self.MAX_TIMEOUT_SECONDS
+            or isinstance(poll_interval_seconds, bool)
+            or not isinstance(poll_interval_seconds, (int, float))
+            or not 0.1 <= poll_interval_seconds <= 5
+        ):
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_INPUT_INVALID")
+        graph = workflow.to_prompt_graph()
+        try:
+            graph_bytes = json.dumps(
+                graph, ensure_ascii=False, allow_nan=False,
+                separators=(",", ":"), sort_keys=True,
+            ).encode("utf-8")
+        except (TypeError, ValueError) as exc:
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_GRAPH_INVALID") from exc
+        if not graph_bytes or len(graph_bytes) > self.MAX_PROMPT_BYTES:
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_GRAPH_TOO_LARGE")
+        try:
+            await asyncio.wait_for(self._execution_lock.acquire(), timeout=1)
+        except TimeoutError as exc:
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_RESOURCE_BUSY") from exc
+        submitted = False
+        try:
+            response = await self._request_json(
+                "POST", "/prompt",
+                payload={"prompt": graph, "client_id": self._client_id},
+            )
+            prompt_id = response.get("prompt_id")
+            node_errors = response.get("node_errors", {})
+            if (
+                not isinstance(prompt_id, str)
+                or self._TOKEN.fullmatch(prompt_id) is None
+                or not isinstance(node_errors, dict)
+                or node_errors
+            ):
+                raise ComfyUIExecutionError("COMFYUI_EXECUTION_SUBMISSION_REJECTED")
+            submitted = True
+            deadline = time.monotonic() + timeout_seconds
+            history_record = None
+            while time.monotonic() < deadline:
+                history = await self._request_json("GET", f"/history/{prompt_id}")
+                candidate = history.get(prompt_id)
+                if candidate is not None:
+                    if not isinstance(candidate, dict):
+                        raise ComfyUIExecutionError("COMFYUI_EXECUTION_HISTORY_INVALID")
+                    refs = self._collect_output_references(
+                        candidate, workflow.output_node_ids
+                    )
+                    if refs:
+                        history_record = refs
+                        break
+                await asyncio.sleep(float(poll_interval_seconds))
+            if history_record is None:
+                await self._interrupt()
+                raise ComfyUIExecutionError("COMFYUI_EXECUTION_DEADLINE_EXCEEDED")
+            artifacts: list[ComfyUIExecutionArtifact] = []
+            for node_id, kind, filename, subfolder in history_record:
+                media_type, data = await self._download_output(
+                    filename=filename, subfolder=subfolder, expected_kind=kind
+                )
+                artifacts.append(ComfyUIExecutionArtifact(
+                    node_id=node_id,
+                    kind=kind,
+                    filename=filename,
+                    media_type=media_type,
+                    data=data,
+                    sha256=hashlib.sha256(data).hexdigest(),
+                ))
+            return tuple(artifacts)
+        except asyncio.CancelledError:
+            if submitted:
+                await asyncio.shield(self._interrupt())
+            raise
+        finally:
+            self._execution_lock.release()
+
+    async def close(self) -> None:
+        if self._closed:
+            return
+        self._closed = True
+        if self._owns_client:
+            await self._client.aclose()
+
+    async def __aenter__(self) -> ComfyUIExecutionApiClient:
+        if self._closed:
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_CLIENT_CLOSED")
+        self._assert_owned_process()
+        return self
+
+    async def __aexit__(self, exc_type, exc, traceback) -> None:
+        await self.close()

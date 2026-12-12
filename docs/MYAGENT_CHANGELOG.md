@@ -1,3 +1,9 @@
+## 2026-12-12 — Batch F ComfyUI bounded execution API transport (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+ADR-144 Batch F now includes a bounded ComfyUI execution transport in `backend/agent/inference/comfyui_execution_api.py`. It accepts only compiler-produced workflow values, checks a caller-supplied MYAGENT process-ownership predicate before every request, restricts transport to numeric loopback, and limits requests to prompt submission, exact prompt history, interruption and output retrieval. It serializes executions per client, bounds graph/response/output sizes, binds retrieved outputs to declared output nodes, rejects path traversal and validates media signatures plus SHA-256. Focused tests are in `backend/tests/test_comfyui_execution_api.py`.
+
+This is a source increment only. Process supervision, isolated Custom Node installation/execution, production workflow/package catalogs, image/video Driver and API/Chat composition, exact model-family/host qualification and model-backed acceptance remain unimplemented. Local validation is pending; no PASS is claimed.
+
 ## 2026-11-21 — Batch 06 signed-manifest runtime probe policy integration (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Added optional signed Runtime Manifest v2 package `probe_policy` metadata with bounded health/capability argv, timeout and environment.

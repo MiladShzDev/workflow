@@ -1,3 +1,9 @@
+## 2026-12-12 — Batch F ComfyUI bounded execution API transport (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+ADR-144 Batch F now includes a bounded ComfyUI execution transport in `backend/agent/inference/comfyui_execution_api.py`. It accepts only compiler-produced workflow values, checks a caller-supplied MYAGENT process-ownership predicate before every request, restricts transport to numeric loopback, and limits requests to prompt submission, exact prompt history, interruption and output retrieval. It serializes executions per client, bounds graph/response/output sizes, binds retrieved outputs to declared output nodes, rejects path traversal and validates media signatures plus SHA-256. Focused tests are in `backend/tests/test_comfyui_execution_api.py`.
+
+This is a source increment only. Process supervision, isolated Custom Node installation/execution, production workflow/package catalogs, image/video Driver and API/Chat composition, exact model-family/host qualification and model-backed acceptance remain unimplemented. Local validation is pending; no PASS is claimed.
+
 ## 2026-12-12 — ADR-146 ComfyUI pre-install UMRP node-set plan binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The ComfyUI admission catalog now resolves an immutable recursive `ComfyUINodePackageSetPlan` before package acquisition/installation. A separate `ComfyUIRuntimeNodeSetPlanBinding` binds that exact approved package plan to a trust-verified, version-pinned ComfyUI Runtime candidate; the plan can later verify that measured installed package identities exactly match the reviewed closure. This separates pre-install review identity from the prior post-install measured-inventory binding. The compiler-admission projection now uses the same recursive closure plan and exact transitive installed-package inventory. Ten focused regression tests were added. Local validation is pending.
