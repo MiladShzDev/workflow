@@ -635,6 +635,7 @@ class ComfyUINodeAdmissionCatalog:
         inventory: ComfyUINodeInventory,
         installed_packages: Mapping[str, ComfyUIInstalledNodePackageIdentity],
     ) -> Mapping[str, ComfyUIAdmittedNode]:
+        """Resolve exact reviewed packages against measured local identities and schemas."""
         if (
             not isinstance(template, ComfyUIWorkflowTemplate)
             or not isinstance(inventory, ComfyUINodeInventory)
