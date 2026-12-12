@@ -1,6 +1,16 @@
-## 2026-12-12 — ComfyUI resolver lint correction
+## 2026-12-12 — ADR-146 ComfyUI socket-schema hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-Removed a redundant catch-and-immediately-reraise block flagged by Ruff TRY203 in the managed artifact resolver. The symlink metadata check still runs after an open failure and its typed rejection continues to propagate. Source commit: `10dbb67039a2e51fd005042efd9e75f718fd53b0`. Developer reported 46 focused ComfyUI tests passing, targeted compileall and repository diff-check clean on the parent revision; corrected-HEAD local Ruff/test rerun is pending.
+- Extended read-only `/object_info` discovery to retain bounded canonical required/optional input schema metadata, ordered COMBO options and numeric defaults/bounds/steps.
+- Rejected malformed/non-finite metadata, invalid numeric ranges/steps, misaligned defaults, duplicate COMBO options and COMBO defaults outside the declared option set.
+- Extended application-owned node admissions and workflow compilation to require exact full-schema equality, enforce numeric min/max/step and COMBO membership, and bind per-node schema fingerprints into the canonical workflow fingerprint.
+- Added API/compiler regressions for metadata parsing, malformed schemas, bounds/step enforcement, COMBO membership and schema drift.
+- Source and regression commits are recorded in `docs/history/VALIDATION_LOG.md`.
+- The subsequent ADR-146 socket-schema hardening source increment is committed but not yet locally validated. It preserves bounded per-socket configuration/COMBO metadata, enforces numeric min/max/step and exact COMBO values, compares full admitted schemas and binds node-schema fingerprints into the canonical workflow fingerprint. No ComfyUI image/video Driver is registered; video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`.
+- No Driver registration or production image/video support is claimed.
+
+## 2026-12-12 — ComfyUI resolver lint correction (FOCUSED VALIDATION PASS)
+
+Removed a redundant catch-and-immediately-reraise block flagged by Ruff TRY203 in the managed artifact resolver. The symlink metadata check still runs after an open failure and its typed rejection continues to propagate. Source commit: `10dbb67039a2e51fd005042efd9e75f718fd53b0`. Developer-reported local validation on `ca98a79704f3fc46f6535d409bbd10b9514386ea`: 46 focused ComfyUI tests passed; scoped Ruff reported `All checks passed!`; targeted compileall and root `git diff --check` completed without diagnostics. The later socket-schema increment remains pending.
 
 ## 2026-12-12 — ADR-146 ComfyUI Batch F managed artifact resolver correction
 
