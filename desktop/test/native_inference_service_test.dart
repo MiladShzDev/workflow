@@ -5367,6 +5367,28 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(readiness['reason_code'], 'COGVIDEOX_RUNTIME_NOT_ACTIVE');
     });
 
+    test('requires both exact fingerprints when readiness reports ready', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async => http.Response(
+        jsonEncode({
+          'ready': true,
+          'driver_id': 'cogvideox-diffusers',
+          'package_ready': true,
+          'runtime_ready': true,
+          'model_fingerprint': 'b' * 64,
+          'runtime_fingerprint': 'c' * 64,
+          'reason_code': null,
+        }),
+        200,
+      ));
+      final readiness = await NativeInferenceService.getCogVideoXProviderReadiness(
+        providerId: 'provider',
+        client: client,
+      );
+      expect(readiness['model_fingerprint'], 'b' * 64);
+      expect(readiness['runtime_fingerprint'], 'c' * 64);
+    });
+
     test('sends the strict CogVideoX T2V profile to its dedicated endpoint', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
@@ -5378,6 +5400,8 @@ Return only the text actually captured by the trusted local observation mechanis
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         expect(body['provider_id'], 'provider');
         expect(body['model_id'], 'org/model@revision');
+        expect(body['expected_model_fingerprint'], 'b' * 64);
+        expect(body['expected_runtime_fingerprint'], 'c' * 64);
         expect(body['num_frames'], 49);
         expect(body['num_inference_steps'], 25);
         expect(body['guidance_scale'], 6.0);
@@ -5402,6 +5426,8 @@ Return only the text actually captured by the trusted local observation mechanis
         prompt: 'A cinematic mountain lake',
         requestId: 'request',
         conversationId: 'conversation',
+        expectedModelFingerprint: 'b' * 64,
+        expectedRuntimeFingerprint: 'c' * 64,
         client: client,
       );
       expect(result['generation_profile']['architecture'], 'cogvideox_t2v');
@@ -5420,6 +5446,8 @@ Return only the text actually captured by the trusted local observation mechanis
           prompt: 'scene',
           requestId: 'request',
           conversationId: 'conversation',
+          expectedModelFingerprint: 'b' * 64,
+          expectedRuntimeFingerprint: 'c' * 64,
           numFrames: 10,
           client: client,
         ),
