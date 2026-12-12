@@ -50,7 +50,7 @@ class VideoGenerationProviderStore:
                 not isinstance(record[key], str)
                 or not record[key].strip()
                 or len(record[key]) > 512
-                or "\\x00" in record[key]
+                or "\x00" in record[key]
                 for key in ("provider_id", "model_id", "display_name")
             )
             or not _PROVIDER_ID.fullmatch(record["provider_id"])
