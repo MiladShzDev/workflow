@@ -233,6 +233,23 @@ class ComfyUICatalogTests(unittest.TestCase):
             },
         )
         self.assertIn("PromptNode", admissions)
+        with self.assertRaises(ComfyUICatalogError) as raised:
+            catalog.resolve_for_template(
+                self.template,
+                inventory=self.inventory,
+                installed_packages={
+                    "example-core": ComfyUIInstalledNodePackageIdentity(
+                        "example-core", "1.0.0", package.fingerprint
+                    ),
+                    "example-wheel": ComfyUIInstalledNodePackageIdentity(
+                        "example-wheel", "2.2.0", "e" * 64
+                    ),
+                },
+            )
+        self.assertEqual(
+            raised.exception.code,
+            "COMFYUI_NODE_PACKAGE_FINGERPRINT_MISMATCH",
+        )
 
     def test_unapproved_or_revoked_package_is_not_resolved(self):
         blocked = self._package(review_status="revoked")
