@@ -6707,3 +6707,8 @@ The developer pulled `origin/main` to `b5150fa93dcaf25d8d8d4ab303130296419fb389`
 ## 2026-12-12 — ADR-146 ComfyUI ecosystem integration requirement (ARCHITECTURE BASELINE; IMPLEMENTATION PENDING)
 
 The ComfyUI product requirement is a general local workflow integration for compatible image and video models, including workflows requiring admitted Custom Nodes. ADR-146 and `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` define the architecture: exact ComfyUI build/API lifecycle, capability inventory, typed workflow compiler, immutable/reviewed node package provenance, explicit-consent isolated extension installation, image/video dispatch and output provenance. The prior UVG-08 blocked decision remains accurate for the existing code but is superseded as the forward direction. Current ComfyUI execution remains T2I-only; no video Driver or Custom Node installation path has been implemented. Next: source/installability audit and bounded implementation batches. No local validation or model-backed acceptance is claimed by this documentation-only architecture step.
+
+
+### ComfyUI upstream interface audit follow-up (2026-12-12)
+
+The COMFYUI-01 contract now records the upstream prompt/queue/history/object-info/system-stats/interrupt/WebSocket API surfaces and the supported custom-node whitelist startup flags. It also records that whitelisted nodes may execute `prestartup_script.py` before normal registration, so such packages are blocked by default pending separate exact-script review. This remains source research and architecture only; no ComfyUI API client, extension installer or image/video Driver has been implemented or locally validated.
