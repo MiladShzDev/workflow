@@ -7195,3 +7195,11 @@ Developer-reported macOS validation on pulled HEAD `b5150fa93dcaf25d8d8d4ab30313
 - Recorded the upstream prompt/queue/history/object-info/system-stats/interrupt/WebSocket API surfaces.
 - Documented the Custom Node whitelist startup behavior and the prestartup-script execution risk; node packages with such scripts remain blocked by default pending separate review.
 - No implementation or test changes; local validation remains pending.
+
+
+## 2026-12-12 — ADR-146 ComfyUI read-only API discovery source increment
+
+- Added a bounded read-only ComfyUI API client for numeric loopback endpoints and fixed metadata GET routes.
+- Added strict node-inventory projection and focused regression source for endpoint, schema, response-size, redirect and lifecycle boundaries.
+- No ComfyUI process lifecycle, workflow execution, Custom Node installation or image/video Driver was enabled. Existing T2I/Wan/CogVideoX paths remain unchanged.
+- Developer-local validation pending; no PASS claimed.
