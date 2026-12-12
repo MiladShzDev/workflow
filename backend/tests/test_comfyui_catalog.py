@@ -8,6 +8,8 @@ from agent.inference.comfyui_api_client import ComfyUIReadOnlyApiClient
 from agent.inference.comfyui_catalog import (
     ComfyUICatalogError,
     ComfyUINodeAdmissionCatalog,
+    ComfyUINodeClassAdmission,
+    ComfyUINodePackageDependency,
     ComfyUINodePackageAdmission,
     ComfyUINodePackageFile,
     ComfyUIWorkflowTemplate,
@@ -104,10 +106,7 @@ class ComfyUICatalogTests(unittest.TestCase):
             declared_capabilities=("models.read",),
             node_classes=(
                 # The record is a reviewed schema declaration, not a live discovery.
-                __import__(
-                    "agent.inference.comfyui_catalog",
-                    fromlist=["ComfyUINodeClassAdmission"],
-                ).ComfyUINodeClassAdmission(**self.node_class),
+                ComfyUINodeClassAdmission(**self.node_class),
             ),
             review_status=review_status,
             review_evidence_id="security-review-001",
@@ -153,6 +152,52 @@ class ComfyUICatalogTests(unittest.TestCase):
         self.assertEqual(
             raised.exception.code, "COMFYUI_NODE_PACKAGE_SET_MISMATCH"
         )
+
+    def test_exact_offline_dependency_closure_is_required(self):
+        dependency = ComfyUINodePackageDependency(
+            package_id="example-wheel",
+            version="2.1.0",
+            package_fingerprint="e" * 64,
+        )
+        package = ComfyUINodePackageAdmission(
+            package_id=self.package.package_id,
+            version=self.package.version,
+            source_repository=self.package.source_repository,
+            source_revision=self.package.source_revision,
+            license_id=self.package.license_id,
+            provenance_url=self.package.provenance_url,
+            files=self.package.files,
+            dependencies=(dependency,),
+            declared_capabilities=self.package.declared_capabilities,
+            node_classes=self.package.node_classes,
+            review_status="approved",
+            review_evidence_id=self.package.review_evidence_id,
+        )
+        catalog = ComfyUINodeAdmissionCatalog(
+            catalog_id="comfyui-nodes",
+            version="1.0.1",
+            packages=(package,),
+        )
+        with self.assertRaises(ComfyUICatalogError) as raised:
+            catalog.resolve_for_template(
+                self.template,
+                inventory=self.inventory,
+                installed_package_fingerprints={
+                    "example-core": package.fingerprint,
+                },
+            )
+        self.assertEqual(
+            raised.exception.code, "COMFYUI_NODE_PACKAGE_SET_MISMATCH"
+        )
+        admissions = catalog.resolve_for_template(
+            self.template,
+            inventory=self.inventory,
+            installed_package_fingerprints={
+                "example-core": package.fingerprint,
+                "example-wheel": "e" * 64,
+            },
+        )
+        self.assertIn("PromptNode", admissions)
 
     def test_unapproved_or_revoked_package_is_not_resolved(self):
         blocked = self._package(review_status="revoked")
