@@ -11,7 +11,6 @@ import hashlib
 import ipaddress
 import json
 import re
-import time
 import uuid
 from dataclasses import dataclass
 from typing import Any, Callable
@@ -77,11 +76,14 @@ class ComfyUIExecutionApiClient:
         base_url: str,
         *,
         owned_process_check: Callable[[], bool],
+        execution_lease: asyncio.Lock,
         client: httpx.AsyncClient | None = None,
         request_timeout_seconds: float = 15.0,
     ) -> None:
         if not callable(owned_process_check):
             raise ValueError("comfyui_owned_process_check_required")
+        if not isinstance(execution_lease, asyncio.Lock):
+            raise ValueError("comfyui_execution_lease_required")
         self.base_url = self._validate_base_url(base_url)
         if (
             isinstance(request_timeout_seconds, bool)
@@ -98,7 +100,7 @@ class ComfyUIExecutionApiClient:
             limits=httpx.Limits(max_connections=2, max_keepalive_connections=1),
         )
         self._client_id = uuid.uuid4().hex
-        self._execution_lock = asyncio.Lock()
+        self._execution_lock = execution_lease
         self._closed = False
 
     @staticmethod
@@ -216,7 +218,12 @@ class ComfyUIExecutionApiClient:
                 "GET",
                 self.base_url + "/view",
                 params={"filename": filename, "subfolder": subfolder, "type": "output"},
-                headers={"Accept": "image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm"},
+                headers={
+                    "Accept": (
+                        "image/png,image/jpeg,image/webp,image/gif,"
+                        "video/mp4,video/webm"
+                    )
+                },
             ) as response:
                 if response.is_redirect:
                     raise ComfyUIExecutionError("COMFYUI_EXECUTION_REDIRECT_REJECTED")
@@ -262,13 +269,12 @@ class ComfyUIExecutionApiClient:
     ) -> tuple[tuple[str, str, str, str], ...]:
         outputs = history_record.get("outputs")
         status = history_record.get("status")
-        if (
-            not isinstance(outputs, dict)
-            or not isinstance(status, dict)
-            or status.get("completed") is not True
-            or status.get("status_str") != "success"
-        ):
+        if not isinstance(outputs, dict) or not isinstance(status, dict):
             return ()
+        if status.get("completed") is not True:
+            return ()
+        if status.get("status_str") != "success":
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_WORKFLOW_FAILED")
         references: list[tuple[str, str, str, str]] = []
         for node_id in output_node_ids:
             node_output = outputs.get(node_id)
@@ -292,7 +298,13 @@ class ComfyUIExecutionApiClient:
                         or subfolder.startswith("/")
                         or "\\" in subfolder
                         or "\x00" in subfolder
-                        or (subfolder and any(part in {"", ".", ".."} for part in subfolder.split("/")))
+                        or (
+                            subfolder
+                            and any(
+                                part in {"", ".", ".."}
+                                for part in subfolder.split("/")
+                            )
+                        )
                     ):
                         raise ComfyUIExecutionError(
                             "COMFYUI_EXECUTION_OUTPUT_REFERENCE_INVALID"
@@ -320,7 +332,16 @@ class ComfyUIExecutionApiClient:
     ) -> tuple[ComfyUIExecutionArtifact, ...]:
         """Submit one compiled graph, poll its exact history, and fetch its outputs."""
         if (
-            not isinstance(workflow, CompiledComfyUIWorkflow)
+            type(workflow) is not CompiledComfyUIWorkflow
+            or workflow.task not in {"image", "video"}
+            or not isinstance(workflow.output_node_ids, tuple)
+            or not workflow.output_node_ids
+            or any(
+                not isinstance(node_id, str)
+                or re.fullmatch(r"[A-Za-z0-9_-]{1,64}", node_id) is None
+                for node_id in workflow.output_node_ids
+            )
+            or len(set(workflow.output_node_ids)) != len(workflow.output_node_ids)
             or type(timeout_seconds) is not int
             or not 1 <= timeout_seconds <= self.MAX_TIMEOUT_SECONDS
             or isinstance(poll_interval_seconds, bool)
@@ -358,41 +379,57 @@ class ComfyUIExecutionApiClient:
             ):
                 raise ComfyUIExecutionError("COMFYUI_EXECUTION_SUBMISSION_REJECTED")
             submitted = True
-            deadline = time.monotonic() + timeout_seconds
-            history_record = None
-            while time.monotonic() < deadline:
-                history = await self._request_json("GET", f"/history/{prompt_id}")
-                candidate = history.get(prompt_id)
-                if candidate is not None:
-                    if not isinstance(candidate, dict):
-                        raise ComfyUIExecutionError("COMFYUI_EXECUTION_HISTORY_INVALID")
-                    refs = self._collect_output_references(
-                        candidate, workflow.output_node_ids
-                    )
-                    if refs:
-                        history_record = refs
-                        break
-                await asyncio.sleep(float(poll_interval_seconds))
-            if history_record is None:
-                await self._interrupt()
-                raise ComfyUIExecutionError("COMFYUI_EXECUTION_DEADLINE_EXCEEDED")
-            artifacts: list[ComfyUIExecutionArtifact] = []
-            for node_id, kind, filename, subfolder in history_record:
-                media_type, data = await self._download_output(
-                    filename=filename, subfolder=subfolder, expected_kind=kind
-                )
-                artifacts.append(ComfyUIExecutionArtifact(
-                    node_id=node_id,
-                    kind=kind,
-                    filename=filename,
-                    media_type=media_type,
-                    data=data,
-                    sha256=hashlib.sha256(data).hexdigest(),
-                ))
-            return tuple(artifacts)
+            try:
+                async with asyncio.timeout(timeout_seconds):
+                    history_record = None
+                    while history_record is None:
+                        history = await self._request_json(
+                            "GET", f"/history/{prompt_id}"
+                        )
+                        candidate = history.get(prompt_id)
+                        if candidate is not None:
+                            if not isinstance(candidate, dict):
+                                raise ComfyUIExecutionError(
+                                    "COMFYUI_EXECUTION_HISTORY_INVALID"
+                                )
+                            refs = self._collect_output_references(
+                                candidate, workflow.output_node_ids
+                            )
+                            if refs:
+                                history_record = refs
+                        if history_record is None:
+                            await asyncio.sleep(float(poll_interval_seconds))
+                    artifacts: list[ComfyUIExecutionArtifact] = []
+                    for node_id, kind, filename, subfolder in history_record:
+                        media_type, data = await self._download_output(
+                            filename=filename,
+                            subfolder=subfolder,
+                            expected_kind=kind,
+                        )
+                        artifacts.append(ComfyUIExecutionArtifact(
+                            node_id=node_id,
+                            kind=kind,
+                            filename=filename,
+                            media_type=media_type,
+                            data=data,
+                            sha256=hashlib.sha256(data).hexdigest(),
+                        ))
+                    return tuple(artifacts)
+            except TimeoutError as exc:
+                raise ComfyUIExecutionError(
+                    "COMFYUI_EXECUTION_DEADLINE_EXCEEDED"
+                ) from exc
         except asyncio.CancelledError:
             if submitted:
                 await asyncio.shield(self._interrupt())
+            raise
+        except ComfyUIExecutionError:
+            if submitted:
+                await self._interrupt()
+            raise
+        except Exception:
+            if submitted:
+                await self._interrupt()
             raise
         finally:
             self._execution_lock.release()

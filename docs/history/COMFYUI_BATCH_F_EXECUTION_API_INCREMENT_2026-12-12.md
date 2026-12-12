@@ -20,3 +20,8 @@ This increment does not start or supervise the ComfyUI process, install or execu
 ## Validation
 
 Developer-local validation is pending. No local unittest, Ruff, compileall, ComfyUI process smoke test, model inference or visual acceptance is claimed.
+
+
+### Execution transport hardening
+
+The transport requires a shared process-level `asyncio.Lock` supplied by the ComfyUI process owner. Every caller targeting the same process must share this lease; this prevents the process-global interrupt endpoint from racing concurrent MYAGENT jobs. A single end-to-end deadline covers submission, history polling and output retrieval. Cancellation, timeout and post-submission failures attempt bounded process interruption. Completed unsuccessful prompt histories fail immediately rather than being polled until timeout. The transport validates the exact output-node identity set before dispatch. These changes are source-committed; local validation remains pending.

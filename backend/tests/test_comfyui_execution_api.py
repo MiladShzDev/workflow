@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import unittest
 
 from agent.inference.comfyui_execution_api import (
@@ -36,13 +37,16 @@ class ComfyUIExecutionApiTests(unittest.IsolatedAsyncioTestCase):
         ):
             with self.subTest(endpoint=endpoint), self.assertRaises(ValueError):
                 ComfyUIExecutionApiClient(
-                    endpoint, owned_process_check=lambda: True
+                    endpoint,
+                    owned_process_check=lambda: True,
+                    execution_lease=asyncio.Lock()
                 )
 
     def test_process_ownership_is_required_before_execution(self):
         client = ComfyUIExecutionApiClient(
             "http://127.0.0.1:8188",
             owned_process_check=lambda: False,
+            execution_lease=asyncio.Lock(),
         )
         with self.assertRaisesRegex(
             ComfyUIExecutionError, "COMFYUI_OWNED_PROCESS_NOT_VERIFIED"
@@ -87,10 +91,10 @@ class ComfyUIExecutionApiTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaises(ComfyUIExecutionError):
             ComfyUIExecutionApiClient._collect_output_references(record, ("9",))
         record["status"]["status_str"] = "error"
-        self.assertEqual(
-            ComfyUIExecutionApiClient._collect_output_references(record, ("9",)),
-            (),
-        )
+        with self.assertRaisesRegex(
+            ComfyUIExecutionError, "COMFYUI_EXECUTION_WORKFLOW_FAILED"
+        ):
+            ComfyUIExecutionApiClient._collect_output_references(record, ("9",))
 
     def test_media_signature_and_task_kind_are_checked(self):
         ComfyUIExecutionApiClient._validate_media(
@@ -115,6 +119,7 @@ class ComfyUIExecutionApiTests(unittest.IsolatedAsyncioTestCase):
                 super().__init__(
                     "http://127.0.0.1:8188",
                     owned_process_check=lambda: True,
+                    execution_lease=asyncio.Lock(),
                 )
                 self.calls = []
 

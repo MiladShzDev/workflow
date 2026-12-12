@@ -335,3 +335,8 @@ This is an inventory measurement boundary only. It does not install, import, exe
 ## ADR-144 Batch F — execution transport increment
 
 The bounded execution transport is implemented in `backend/agent/inference/comfyui_execution_api.py`. It accepts compiler-produced workflow graphs only, requires a MYAGENT process-ownership predicate, restricts API traffic to numeric loopback and a fixed endpoint set, serializes submissions, bounds payloads and outputs, binds results to declared output nodes, and verifies output paths, media signatures and digests. This transport does not itself own the ComfyUI process, install or sandbox Custom Nodes, qualify model families, or register image/video Drivers. Local validation is pending; see `docs/history/COMFYUI_BATCH_F_EXECUTION_API_INCREMENT_2026-12-12.md`.
+
+
+### Execution transport hardening
+
+The transport requires a shared process-level `asyncio.Lock` supplied by the ComfyUI process owner. Every caller targeting the same process must share this lease; this prevents the process-global interrupt endpoint from racing concurrent MYAGENT jobs. A single end-to-end deadline covers submission, history polling and output retrieval. Cancellation, timeout and post-submission failures attempt bounded process interruption. Completed unsuccessful prompt histories fail immediately rather than being polled until timeout. The transport validates the exact output-node identity set before dispatch. These changes are source-committed; local validation remains pending.
