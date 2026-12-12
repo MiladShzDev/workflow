@@ -1,3 +1,7 @@
+## 2026-12-12 — ComfyUI resolver lint correction
+
+Removed a redundant catch-and-immediately-reraise block flagged by Ruff TRY203 in the managed artifact resolver. The symlink metadata check still runs after an open failure and its typed rejection continues to propagate. Source commit: `10dbb67039a2e51fd005042efd9e75f718fd53b0`. Developer reported 46 focused ComfyUI tests passing, targeted compileall and repository diff-check clean on the parent revision; corrected-HEAD local Ruff/test rerun is pending.
+
 ## 2026-12-12 — ADR-146 ComfyUI Batch F managed artifact resolver correction
 
 - Corrected missing-reference classification and rejected unrelated extra inventory records separately from malformed/duplicate reference sets.
