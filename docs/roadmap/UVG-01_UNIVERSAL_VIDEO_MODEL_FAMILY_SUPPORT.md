@@ -396,3 +396,8 @@ This increment does not change the current ComfyUI capability declaration: the l
 - [ ] Register image/video Driver and integrate Provider/readiness/preflight/Chat.
 
 This is compiler source only; no ComfyUI image/video execution capability is enabled.
+
+
+#### Compiler scope clarification
+
+The current compiler pins required/optional socket names and types, output types and output-node flag; it type-checks STRING/INT/FLOAT/BOOLEAN/COMBO literals and validates typed links. It does not yet pin all upstream per-socket config metadata (numeric bounds, defaults, full COMBO options). Such constraints must be included in the admission fingerprint before the corresponding nodes are enabled for production workflows; ComfyUI server-side prompt validation remains a mandatory final gate.
