@@ -7036,3 +7036,12 @@ Developer-reported macOS validation against Batch A source:
 - Updated architecture/context/roadmap references. This is an architecture/documentation checkpoint only: no production code, tests or Runtime installation were changed.
 - No unittest, Ruff, compileall, diff-check, ComfyUI process, model inference, visual review or provenance acceptance was run. No PASS is claimed.
 - Existing T2I, Wan and CogVideoX execution paths are unchanged. Implementation and developer-local validation remain pending.
+
+
+## 2026-12-12 — ComfyUI upstream API and Custom Node startup audit (SOURCE REVIEW ONLY)
+
+- Reviewed the official ComfyUI server routes documentation and current upstream `main.py`, `nodes.py` and startup-flags documentation.
+- Confirmed the documented prompt/queue/history/object-info/system-stats/interrupt/WebSocket integration surfaces and the `--disable-all-custom-nodes` plus `--whitelist-custom-nodes` startup controls.
+- Identified an important execution boundary: whitelisted Custom Nodes may execute `prestartup_script.py` during startup. Such packages are therefore blocked by default unless their exact scripts receive separate review and policy admission.
+- Recorded the audit and upstream source references in `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md`.
+- This is public-source review only. No repository code, tests, ComfyUI process, model inference or local validation was run. No PASS is claimed.
