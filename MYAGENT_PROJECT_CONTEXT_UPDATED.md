@@ -6811,3 +6811,6 @@ Managed artifact hard-link hardening: ComfyUI file-backed references now require
 
 
 ComfyUI hard-link regression fixture follow-up: added the required `os` import for the `os.link` test setup. Source/test commit: `5be32a9849d2ea3222d4202c2d97bdf8eaec70f1`. Local validation remains pending.
+
+
+ComfyUI ADR-146 increment 8 local validation (2026-12-12): revision `e561e6ead7c8399bfa78b86da35a98c293edc857` was pulled fast-forward and validated by the developer. Focused ComfyUI suite: 92 tests passed; Ruff: all checks passed; compileall and repository-root diff-check: no diagnostics. The identity binding is not consent, install, activation, isolation or execution. Existing UMRP lifecycle authorities and a separately accepted macOS helper/XPC boundary remain mandatory before any package installation or Custom Node execution. `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
