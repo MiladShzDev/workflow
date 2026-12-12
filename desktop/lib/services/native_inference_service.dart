@@ -2208,7 +2208,13 @@ $ocrEvidence''';
           decoded['reason_code'] != null && decoded['reason_code'] is! String ||
           decoded['ready'] == true &&
               (decoded['model_fingerprint'] is! String ||
-                  !RegExp(r'^[0-9a-f]{64}
+                  !RegExp(r'^[0-9a-f]{64}$').hasMatch(decoded['model_fingerprint'] as String) ||
+                  decoded['runtime_fingerprint'] is! String ||
+                  !RegExp(r'^[0-9a-f]{64}$').hasMatch(decoded['runtime_fingerprint'] as String) ||
+                  decoded['driver_preflight'] is! Map ||
+                  decoded['driver_preflight']['title'] is! String ||
+                  decoded['driver_preflight']['summary'] is! String ||
+                  decoded['driver_preflight']['parameters'] is! List)) {
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
         throw StateError('CogVideoX readiness unavailable: ' +
