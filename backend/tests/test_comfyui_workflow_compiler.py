@@ -336,6 +336,135 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
             changed_compiled.fingerprint,
         )
 
+    def test_managed_combo_model_inputs_require_an_admitted_filename(self):
+        model_bytes = b"managed model artifact"
+        model_path = self.comfy_root / "models" / "checkpoints" / "video-model.safetensors"
+        model_path.write_bytes(model_bytes)
+        reference = ComfyUIManagedReference("model", "video-model")
+        managed = ComfyUIManagedArtifactResolver(self.comfy_root).resolve(
+            references=(reference,),
+            records={
+                "model:video-model": ComfyUIManagedArtifactRecord(
+                    reference=reference,
+                    relative_path="video-model.safetensors",
+                    size_bytes=len(model_bytes),
+                    sha256=hashlib.sha256(model_bytes).hexdigest(),
+                    model_category="checkpoints",
+                )
+            },
+        )
+        payload = {
+            "CheckpointLoaderSimple": {
+                "input": {
+                    "required": {
+                        "ckpt_name": [["video-model.safetensors", "other-model.safetensors"]]
+                    }
+                },
+                "output": ["MODEL"],
+            },
+            "UseModel": {
+                "input": {"required": {"model": ["MODEL"]}},
+                "output": [],
+                "output_node": True,
+            },
+        }
+        inventory = ComfyUIReadOnlyApiClient.parse_node_inventory(payload)
+        loader_descriptor, sink_descriptor = inventory.nodes
+        admissions = {
+            "CheckpointLoaderSimple": ComfyUIAdmittedNode(
+                class_type="CheckpointLoaderSimple",
+                package_id="comfyui-core",
+                package_version="0.46.4",
+                package_fingerprint=self.PACKAGE_HASH,
+                tasks=("video",),
+                required_input_types=loader_descriptor.required_input_types,
+                optional_input_types=loader_descriptor.optional_input_types,
+                output_types=loader_descriptor.output_types,
+                output_node=False,
+                path_input_names=("ckpt_name",),
+                required_input_schema_json=loader_descriptor.required_input_schema_json,
+                optional_input_schema_json=loader_descriptor.optional_input_schema_json,
+            ),
+            "UseModel": ComfyUIAdmittedNode(
+                class_type="UseModel",
+                package_id="comfyui-core",
+                package_version="0.46.4",
+                package_fingerprint=self.PACKAGE_HASH,
+                tasks=("video",),
+                required_input_types=sink_descriptor.required_input_types,
+                optional_input_types=sink_descriptor.optional_input_types,
+                output_types=sink_descriptor.output_types,
+                output_node=True,
+                required_input_schema_json=sink_descriptor.required_input_schema_json,
+                optional_input_schema_json=sink_descriptor.optional_input_schema_json,
+            ),
+        }
+        spec = ComfyUIWorkflowSpec(
+            workflow_id="managed-combo-model",
+            task="video",
+            nodes=(
+                ComfyUIWorkflowNode(
+                    "loader", "CheckpointLoaderSimple", {"ckpt_name": reference}
+                ),
+                ComfyUIWorkflowNode(
+                    "sink", "UseModel", {"model": ComfyUIOutputLink("loader", 0)}
+                ),
+            ),
+            output_node_ids=("sink",),
+        )
+        compiled = self.compiler.compile(
+            spec,
+            inventory=inventory,
+            admissions=admissions,
+            managed_references=managed,
+        )
+        self.assertEqual(
+            compiled.to_prompt_graph()["loader"]["inputs"]["ckpt_name"],
+            "video-model.safetensors",
+        )
+
+        unavailable_inventory = ComfyUIReadOnlyApiClient.parse_node_inventory({
+            "CheckpointLoaderSimple": {
+                "input": {
+                    "required": {"ckpt_name": [["other-model.safetensors"]]}
+                },
+                "output": ["MODEL"],
+            },
+            "UseModel": {
+                "input": {"required": {"model": ["MODEL"]}},
+                "output": [],
+                "output_node": True,
+            },
+        })
+        unavailable_loader = unavailable_inventory.nodes[0]
+        unavailable_admission = ComfyUIAdmittedNode(
+            class_type="CheckpointLoaderSimple",
+            package_id="comfyui-core",
+            package_version="0.46.4",
+            package_fingerprint=self.PACKAGE_HASH,
+            tasks=("video",),
+            required_input_types=unavailable_loader.required_input_types,
+            optional_input_types=unavailable_loader.optional_input_types,
+            output_types=unavailable_loader.output_types,
+            output_node=False,
+            path_input_names=("ckpt_name",),
+            required_input_schema_json=unavailable_loader.required_input_schema_json,
+            optional_input_schema_json=unavailable_loader.optional_input_schema_json,
+        )
+        with self.assertRaises(ComfyUIWorkflowError) as raised:
+            self.compiler.compile(
+                spec,
+                inventory=unavailable_inventory,
+                admissions={
+                    "CheckpointLoaderSimple": unavailable_admission,
+                    "UseModel": admissions["UseModel"],
+                },
+                managed_references=managed,
+            )
+        self.assertEqual(
+            raised.exception.code, "COMFYUI_MANAGED_REFERENCE_UNRESOLVED"
+        )
+
     def test_schema_drift_fails_closed(self):
         altered = ComfyUIReadOnlyApiClient.parse_node_inventory({
             "LoadImage": {
