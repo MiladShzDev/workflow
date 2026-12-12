@@ -379,7 +379,7 @@ void main() {
     tester,
   ) async {
     ChatModelSelectionResult? result;
-    const cogProvider = {
+    const cogProvider = <String, dynamic>{
       'provider_id': 'video-provider-333333333333333333333333',
       'model_id': 'org/cogvideox@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
       'display_name': 'CogVideoX T2V',
