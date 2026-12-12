@@ -36,11 +36,6 @@ from agent.inference.video_component_sources import (
     VideoComponentSourceError,
     resolve_component_sources,
 )
-from agent.inference.video_generation_execution_contract import (
-    VideoExecutionRequest,
-    VideoGenerationExecutionRegistry,
-    VideoRuntimeIdentity,
-)
 from agent.inference.cogvideox_video_driver import (
     CogVideoXDiffusersVideoDriver,
     COGVIDEOX_DRIVER_ID,
@@ -48,6 +43,11 @@ from agent.inference.cogvideox_video_driver import (
     COGVIDEOX_MODE,
     COGVIDEOX_PLATFORM_TARGET,
     COGVIDEOX_RUNTIME_ID,
+)
+from agent.inference.video_generation_execution_contract import (
+    VideoExecutionRequest,
+    VideoGenerationExecutionRegistry,
+    VideoRuntimeIdentity,
 )
 from agent.inference.cogvideox_video_model import (
     CogVideoXModelPackageError,
@@ -794,9 +794,15 @@ async def generate_cogvideox_video(
     """Execute only the manifest-resolved CogVideoX prompt-to-video contract."""
     if any(
         not value.strip() or len(value) > 128
-        for value in (payload.provider_id, payload.model_id, payload.request_id, payload.conversation_id)
+        for value in (
+            payload.provider_id, payload.model_id,
+            payload.request_id, payload.conversation_id,
+        )
     ):
-        raise _error(422, "INVALID_VIDEO_GENERATION_REQUEST", "The video generation request is invalid.")
+        raise _error(
+            422, "INVALID_VIDEO_GENERATION_REQUEST",
+            "The video generation request is invalid.",
+        )
     if not payload.prompt.strip():
         raise _error(422, "INVALID_VIDEO_GENERATION_PROMPT", "The prompt is empty or invalid.")
     if (payload.num_frames - 1) % 4:
@@ -813,14 +819,20 @@ async def generate_cogvideox_video(
         and item["enabled"] is True
     ), None)
     if provider is None:
-        raise _error(409, "VIDEO_PROVIDER_NOT_ENABLED", "Select an enabled exact CogVideoX Provider in Chat.")
+        raise _error(
+            409, "VIDEO_PROVIDER_NOT_ENABLED",
+            "Select an enabled exact CogVideoX Provider in Chat.",
+        )
 
     model = next((
         item for item in await _inventory_models()
         if item.get("model_id") == payload.model_id
     ), None)
     if not isinstance(model, dict):
-        raise _error(409, "VIDEO_MODEL_UNAVAILABLE", "The selected local model package is not in the managed inventory.")
+        raise _error(
+            409, "VIDEO_MODEL_UNAVAILABLE",
+            "The selected local model package is not in the managed inventory.",
+        )
     try:
         model_resolution = await asyncio.to_thread(
             resolve_cogvideox_video_model, model, storage.model_root
@@ -870,7 +882,8 @@ async def generate_cogvideox_video(
         reason = getattr(runtime_resolution, "reason_code", None) or "VIDEO_RUNTIME_NOT_QUALIFIED"
         raise _error(
             409, reason,
-            "The exact CogVideoX model, Driver, signed Runtime, Linux CUDA host and probe evidence are not qualified.",
+            "The exact CogVideoX model, Driver, signed Runtime, Linux CUDA host "
+            "and probe evidence are not qualified.",
         )
     runtime_identity = getattr(runtime_resolution, "runtime", None)
     if runtime_identity is None or runtime_identity.runtime_id != COGVIDEOX_RUNTIME_ID:
@@ -1000,7 +1013,10 @@ async def generate_cogvideox_video(
             "status": "failed", "stage": "asset_registration_failed",
             "updated_at": time.monotonic(),
         })
-        raise _error(413, str(exc).upper(), "The generated video could not be retained in Chat.") from exc
+        raise _error(
+            413, str(exc).upper(),
+            "The generated video could not be retained in Chat.",
+        ) from exc
     except asyncio.CancelledError:
         progress_records[payload.request_id].update({
             "status": "cancelled", "stage": "cancelled", "updated_at": time.monotonic()
