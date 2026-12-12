@@ -13,7 +13,6 @@ from agent.inference.comfyui_catalog import (
     ComfyUINodePackageDependency,
     ComfyUINodePackageFile,
     ComfyUIWorkflowTemplate,
-    ComfyUIWorkflowTemplateCatalog,
     ComfyUIWorkflowTemplateNode,
 )
 from agent.inference.comfyui_package_verifier import (
