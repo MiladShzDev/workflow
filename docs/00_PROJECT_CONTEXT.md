@@ -3497,3 +3497,8 @@ ADR-144 and the normative contract `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RU
 
 Developer-local macOS evidence on `2cf1121af137112ac90bffe63bab61897b9a936d`: 24/24 focused unittests passed; targeted Ruff passed; targeted compileall and repository-root diff-check completed without diagnostics. The focused Driver declaration/registry/observability source slice is validated. UVG-03/Batch B remains PARTIAL because explicit Backend composition registration is absent. Route migration and real model-backed acceptance remain later UVG work. See `docs/history/VALIDATION_LOG.md`.
 
+
+
+## 2026-12-12 — ComfyUI general image/video integration (ADR-146)
+
+The product requirement is a general ComfyUI workflow integration for compatible image and video models, including workflows requiring admitted Custom Nodes. Architecture baseline: ADR-146; normative contract: `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md`. This is not yet implemented. Existing ComfyUI execution remains fixed core-node T2I only; ComfyUI video is unavailable. Implementation must reuse UMRMP lifecycle authorities, require provenance-bound explicit-consent node installation, compile typed workflows rather than submitting arbitrary workflow JSON, and preserve Wan/CogVideoX behavior until validated migration.
