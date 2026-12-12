@@ -7203,3 +7203,12 @@ Developer-reported macOS validation on pulled HEAD `b5150fa93dcaf25d8d8d4ab30313
 - Added strict node-inventory projection and focused regression source for endpoint, schema, response-size, redirect and lifecycle boundaries.
 - No ComfyUI process lifecycle, workflow execution, Custom Node installation or image/video Driver was enabled. Existing T2I/Wan/CogVideoX paths remain unchanged.
 - Developer-local validation pending; no PASS claimed.
+
+
+## 2026-12-12 — ADR-146 ComfyUI typed workflow compiler source increment
+
+- Extended node discovery with required/optional socket types.
+- Added typed workflow specification, immutable node admission records, socket/link/task/output/cycle validation and deterministic package-bound graph fingerprinting.
+- Added managed artifact references for path-bearing inputs; raw caller paths and URL-like literal inputs are rejected.
+- Added focused compiler and API schema regression source.
+- Compiler is not wired to node admission/install, process lifecycle, workflow submission, output inspection or image/video Driver. Local validation pending; no PASS claimed.
