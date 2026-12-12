@@ -1,3 +1,12 @@
+## 2026-12-12 — ADR-146 ComfyUI UMRP and host-isolation audit
+
+- Audited the existing candidate-bound Runtime consent, durable operation manager, Manifest v2 installer, Registry and activation/rollback ownership; the current installer is not a generic arbitrary Python package installer.
+- Confirmed the Runtime Extension Host's concrete Wasmtime sandbox is WebAssembly-specific and does not isolate Python Custom Nodes.
+- Upstream ComfyUI's local-server threat model trusts anyone with the URL; loopback and origin checks do not provide MYAGENT process authentication. The `--offline` flag is not a server-side Python network sandbox, and whitelisted Custom Nodes may execute `prestartup_script.py`.
+- macOS child processes inherit the parent's App Sandbox; a distinct entitlement boundary requires a helper/XPC design. ADR-104 Darwin hard per-process memory isolation remains open.
+- No package installation, Custom Node execution, process launch or Driver registration was added. The next code batch is gated on an explicit UMRP package-set lifecycle mapping and accepted macOS helper/XPC isolation design.
+- Detailed audit and upstream references: `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` §11.1 and UVG-01 increment 7.
+
 ## 2026-12-12 — ADR-146 ComfyUI verified node-package inventory focused validation PASS
 
 - Developer-reported macOS focused ComfyUI suite passed **80/80 tests**; scoped Ruff reported **All checks passed!**; targeted compileall and repository-root `git diff --check 9d6c554db8f7527e21ea4991b305fce3e13277cf..HEAD` completed without diagnostics.
