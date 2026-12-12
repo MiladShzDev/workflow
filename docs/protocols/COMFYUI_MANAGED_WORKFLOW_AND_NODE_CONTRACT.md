@@ -98,3 +98,35 @@ References: Apple Developer Documentation — [network client entitlement](https
 6. If a supported macOS architecture cannot satisfy both the local control channel and hostile-node egress denial, keep Custom Node execution unavailable and evaluate a stronger isolation substrate as a separate architecture decision. Do not weaken the boundary.
 
 This decision narrows the next engineering task to a network-isolation architecture spike and proof harness. It does not change the existing XPC scaffold's behavior, enable a ComfyUI process, qualify a Runtime, populate production workflow/model catalogs, register an image/video Driver, or change the video readiness reason `VIDEO_DRIVER_NOT_REGISTERED`.
+
+## 11.12 — Candidate local-control architecture: inherited sandbox + private UNIX socket (DESIGN SPIKE; NOT QUALIFIED)
+
+The Network Extension content-filter candidate was evaluated against Apple's current deployment requirements. A macOS content filter is packaged as a System Extension, and Apple's `NEFilterManager` documentation states that product-build content-filter configurations can be created only on supervised devices. That makes this a poor default dependency for MYAGENT's general consumer desktop distribution. It remains a possible separately scoped managed-device option, not the baseline host design.
+
+A more promising candidate for a bounded prototype is:
+
+1. Keep `ComfyUIHostService.xpc` as the sole process-launch and control authority, with App Sandbox enabled and **no** network client/server entitlement.
+2. Launch the ComfyUI runtime as a child of that XPC service using a narrowly controlled `posix_spawn` path. The child executable must use the exact App Sandbox inheritance entitlement set required for the selected distribution channel; for Mac App Store helper tools, Apple's documented set is exactly `com.apple.security.app-sandbox` and `com.apple.security.inherit`. No network entitlement is added.
+3. Patch the pinned ComfyUI runtime's aiohttp server startup to use `aiohttp.web.UnixSite` instead of `web.TCPSite`, with a private socket path inside the XPC service's own container. The host service connects to that socket and exposes only bounded, fixed ComfyUI operations through its authenticated XPC interface. Runner/Backend must not connect to a loopback TCP endpoint or receive the socket path as a general filesystem capability.
+4. Do not use a broad App Group for the socket. The child is intended to share the parent's inherited sandbox/container; the Runner communicates through the XPC host, not by opening the socket directly.
+5. Keep the Runtime and immutable node closure inside the helper's controlled container where practical. For approved external model roots, evaluate explicit read-only security-scoped bookmarks passed to the child. Apple documents that sandbox rights dynamically added after process launch are not inherited by a child; therefore the child must establish any required bookmark scope itself, and the exact scope must be tested. Never treat a path fingerprint as filesystem enforcement.
+
+**Evidence boundary:** Apple documents App Sandbox child-process inheritance and the exact helper entitlement pairing, and aiohttp documents `UnixSite` as a supported HTTP server transport. These facts make the design plausible, but they do **not** prove that the current ComfyUI Runtime can be patched cleanly, that AF_UNIX is permitted in the current XPC sandbox without network entitlements, or that all AF_INET/AF_INET6 TCP/UDP/DNS paths are denied. No positive host capability may be reported from this design note.
+
+References:
+- Apple, [Enabling App Sandbox Inheritance](https://developer.apple.com/library/archive/documentation/Miscellaneous/Reference/EntitlementKeyReference/Chapters/EnablingAppSandbox.html) and [Embedding a helper tool in a sandboxed app](https://developer.apple.com/documentation/xcode/embedding-a-helper-tool-in-a-sandboxed-app).
+- Apple, [Network client entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.network.client) and [Network server entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.network.server).
+- aiohttp, [UnixSite server reference](https://docs.aiohttp.org/en/stable/web_reference.html).
+- Apple, [TN3134: Network Extension provider deployment](https://developer.apple.com/documentation/technotes/tn3134-network-extension-provider-deployment) and [NEFilterManager](https://developer.apple.com/documentation/networkextension/nefiltermanager).
+
+**Mandatory prototype gates before any production host work:**
+
+- In a signed Release XPC service, prove the exact child executable identity and effective inherited sandbox/entitlements after `posix_spawn` and `exec`.
+- Prove a private AF_UNIX HTTP request/response and WebSocket-equivalent event path between the child and XPC parent with no App Group and no TCP listener.
+- Prove direct AF_INET and AF_INET6 TCP connect attempts fail at the syscall with sandbox denial (not timeout, refused connection, missing route or a wrapper-level rejection); repeat for UDP send/receive, DNS resolution/network activity, raw sockets where available, and subprocess/grandchild attempts.
+- Prove the required local UNIX socket still works while every unauthorized network path fails. Test inherited descriptors, socket path replacement, symlink races, stale socket cleanup and peer identity.
+- Prove exact filesystem access for Runtime, node packages, approved model roots and request-owned temp/output roots. Include bookmark lifecycle, read-only enforcement, symlink/hard-link escape, directory traversal, descriptor inheritance and subprocess attempts.
+- Prove that XPC proxy operations are fixed/typed, bounded by request/response byte caps and deadlines, cancellation-aware, and cannot become arbitrary filesystem, command or socket access.
+- If any required local IPC or egress property cannot be demonstrated on the supported macOS versions and signed distribution build, reject this architecture and keep the host unavailable.
+
+**Status:** CANDIDATE ONLY — no code, entitlement, Xcode target, Runtime startup, TCP/UNIX listener, process launch, Custom Node execution or Driver capability is enabled by this section. The next bounded implementation increment is a dedicated test-only isolation proof harness; it must not expose a production launch method or change the fail-closed capability response.

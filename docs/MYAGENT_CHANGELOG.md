@@ -74,3 +74,7 @@ Developer-reported local validation on main commit 7d7bc2b5b5bd8797010919814c563
 ## 2026-12-12 — Batch F ComfyUI native-host network-isolation blocker
 
 Recorded the security boundary discovered during review of the dedicated XPC scaffold: App Sandbox network client/server entitlements do not establish loopback-only TCP access or hostile-node egress denial. The ComfyUI XPC service remains fail-closed; no launch, Custom Node execution or Driver capability is enabled. The next task is a supported macOS network-isolation architecture proof, with signed Release and adversarial validation. See protocol §11.11 and UVG-08 blocked decision.
+
+## 2026-12-12 — Batch F macOS isolation architecture research
+
+Compared the Network Extension Content Filter with an inherited App Sandbox child/private AF_UNIX candidate. Content filters are not a general consumer baseline because product-build NEFilterManager configurations are restricted to supervised devices. The AF_UNIX design remains an unqualified hypothesis; the next increment is a test-only signed-Release proof harness for local IPC, TCP/UDP/DNS egress denial, subprocess inheritance and filesystem scope. No production host capability is enabled. See protocol §11.12.

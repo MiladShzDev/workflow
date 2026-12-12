@@ -7329,3 +7329,15 @@ This increment adds no acquisition, consent persistence, operation, package publ
 **Consequences:** No launch or Custom Node execution is enabled. Loopback binding, origin checks, proxy settings and `--offline` are insufficient qualification evidence. The next increment must prove the network enforcement mechanism in a signed Release build and adversarially test direct TCP/UDP/DNS, IPv4/IPv6 and subprocess egress while preserving the explicit local control path. Exact filesystem scope, process-incarnation attestation, cancellation and orphan reaping remain mandatory independent gates. If the required split cannot be enforced with a supported macOS mechanism, execution remains unavailable or requires a separately approved stronger isolation architecture.
 
 **Status:** BLOCKED — design/proof required. Normative contract: `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` §11.11. The ComfyUI video readiness reason remains `VIDEO_DRIVER_NOT_REGISTERED`.
+
+### ADR-144 Batch F amendment — inherited sandbox / AF_UNIX candidate (2026-12-12)
+
+**Decision:** Do not adopt a Network Extension Content Filter as the default consumer host dependency. Evaluate an inherited App Sandbox child with private AF_UNIX ComfyUI control transport as a test-only candidate; do not enable production launch.
+
+**Context:** Apple's Network Extension deployment note identifies macOS content filters as System Extensions, while NEFilterManager documentation restricts product-build filter configuration to supervised devices. Apple's App Sandbox documentation describes child-process inheritance and a constrained entitlement pair for App Store helper tools. aiohttp provides a UnixSite HTTP server. None of these documents proves the complete MYAGENT isolation property.
+
+**Rationale:** A system-wide content filter introduces a supervised-device deployment constraint that conflicts with the default consumer desktop target. A private AF_UNIX channel may preserve local control without granting the ComfyUI child TCP/UDP network entitlements, while the XPC service remains the only exposed control boundary. The claim is only a hypothesis until the actual signed child is tested.
+
+**Consequences:** The next increment is a test-only proof harness, not a production launcher. It must prove AF_UNIX local HTTP works under the exact XPC sandbox and that direct AF_INET/AF_INET6 TCP, UDP, DNS and subprocess/grandchild egress fail at the syscall. It must also prove exact Runtime/node/model/temp/output filesystem scope, bookmark behavior, process identity, cancellation and orphan cleanup. No broad App Group, loopback TCP, or fake capability flag is accepted. If any gate fails, retain the fail-closed host or pursue a separately approved stronger isolation substrate.
+
+**Status:** CANDIDATE ONLY — no implementation or capability enablement. Normative protocol: §11.12.

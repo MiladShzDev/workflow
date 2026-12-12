@@ -121,3 +121,11 @@ The dedicated ComfyUI XPC service remains a fail-closed IPC scaffold. Source ins
 Do not add network entitlements or enable the process supervisor until a supported signed-Release architecture proves the local control channel and hostile-node egress denial simultaneously. Required proof includes direct TCP/UDP/DNS and subprocess egress attempts, exact filesystem scope, actual child sandbox/entitlement inspection, process-incarnation attestation, cancellation and orphan reaping. Full re-entry criteria are in `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` §11.11.
 
 This is a refinement of the existing blocked decision, not a new implementation or capability. ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`; no ComfyUI image/video Driver or Custom Node execution is enabled.
+
+## 2026-12-12 — Network isolation architecture spike refinement
+
+The Network Extension Content Filter is not a general consumer baseline: Apple's current documentation says macOS content filters are System Extensions and product-build NEFilterManager configurations are limited to supervised devices. Do not add this dependency to the default host architecture without an explicit managed-device product decision.
+
+A candidate proof direction is a child process inheriting the dedicated XPC service's App Sandbox, with no network client/server entitlement, while ComfyUI's aiohttp control API is moved from TCP to a private AF_UNIX socket. The XPC service would proxy only fixed, bounded operations; no broad App Group or loopback TCP path is proposed. Apple's docs establish the sandbox-inheritance mechanism and aiohttp's UnixSite API, but they do not prove AF_UNIX permission or actual TCP/UDP/DNS denial for this exact host.
+
+Next: implement a test-only signed-Release proof harness. It must prove local AF_UNIX success and direct IPv4/IPv6 TCP, UDP, DNS, subprocess/grandchild egress failure at the syscall, plus exact filesystem scope and bookmark behavior. Do not enable production launch, Custom Nodes, or Driver capability until all gates pass. Existing blocked state remains `VIDEO_DRIVER_NOT_REGISTERED`.
