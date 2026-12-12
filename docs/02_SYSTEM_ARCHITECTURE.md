@@ -971,3 +971,10 @@ The resolver does not establish inventory provenance, create/copy artifacts, own
 Source commits: `b1feb6462b065416fb38c2e1a138194cea786396`, `01f617e0d689697452f93fcd121b76818a063a29`.
 
 ComfyUI managed artifact verification also rejects hard-linked files (`st_nlink != 1`) and rechecks link count after hashing, so managed namespace entries cannot silently alias another writable path. Source commit: `1f201cc29c118b91109a3578c733839e8c9c3215`; local validation pending.
+
+
+## 2026-12-12 — ComfyUI admitted input-socket schema hardening (ADR-146)
+
+The ComfyUI read-only `/object_info` projection now retains a bounded canonical schema for every required and optional input socket, including declared socket type, full ordered COMBO choices and configuration metadata. Numeric metadata is validated for finite values, valid min/max/step relationships and a valid default. The typed workflow compiler requires exact equality between the discovered schema and the application-owned admission record, enforces numeric bounds/step alignment and COMBO membership, and binds per-node schema fingerprints into the canonical workflow fingerprint.
+
+This closes the previously documented gap where only socket names/types were pinned. It remains a discovery/compiler source increment: no trusted production admission catalog, process-owned authenticated submission lifecycle, extension isolation, output pipeline or ComfyUI image/video Driver is enabled. ComfyUI video remains unavailable. Developer-local validation of this increment is pending; the parent source revision was locally validated with 46 focused tests, Ruff, compileall and diff-check. See ADR-146, COMFYUI-01 and UVG-01.
