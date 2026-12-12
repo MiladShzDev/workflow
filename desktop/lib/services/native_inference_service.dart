@@ -2213,8 +2213,10 @@ $ocrEvidence''';
                   !RegExp(r'^[0-9a-f]{64}$').hasMatch(decoded['runtime_fingerprint'] as String) ||
                   decoded['driver_preflight'] is! Map ||
                   decoded['driver_preflight']['title'] is! String ||
+                  decoded['driver_preflight']['mode'] != 'text_to_video' ||
                   decoded['driver_preflight']['summary'] is! String ||
-                  decoded['driver_preflight']['parameters'] is! List)) {
+                  decoded['driver_preflight']['parameters'] is! List ||
+                  (decoded['driver_preflight']['parameters'] as List).isEmpty)) {
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
         throw StateError('CogVideoX readiness unavailable: ' +
