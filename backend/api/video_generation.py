@@ -1411,12 +1411,27 @@ async def list_video_providers():
         raise _error(503, str(exc).upper(), "Video Provider registry is invalid.") from exc
     wan_components_ready = not _missing(storage)
     wan_runtime_active = _engine_active(storage)
+    try:
+        inventory_by_id = {
+            item.get("model_id"): item
+            for item in await _inventory_models()
+            if isinstance(item, dict) and isinstance(item.get("model_id"), str)
+        }
+    except Exception:
+        logger.warning("Video Provider model inventory unavailable during driver projection")
+        inventory_by_id = {}
     enriched = []
     for item in providers:
         driver_id = item.get("driver_id")
         if driver_id is None and is_supported_wan_model_id(item["model_id"]):
-            # Deterministic migration for Provider records created before driver binding.
+            # Deterministic migration for legacy Wan Provider records.
             driver_id = WAN_DRIVER_ID
+        elif driver_id is None:
+            legacy_model = inventory_by_id.get(item["model_id"])
+            if isinstance(legacy_model, dict) and legacy_model.get("format") == "safetensors":
+                # Safetensors is only a route candidate here; the dedicated readiness
+                # endpoint re-verifies the exact package before any generation.
+                driver_id = COGVIDEOX_DRIVER_ID
         is_cogvideox = driver_id == COGVIDEOX_DRIVER_ID
         enriched.append({
             **item,
