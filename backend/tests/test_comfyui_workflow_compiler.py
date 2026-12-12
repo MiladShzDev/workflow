@@ -145,11 +145,18 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
             nodes=tuple(reversed(spec.nodes)),
             output_node_ids=spec.output_node_ids,
         )
+        references = {"input_asset:image-asset-1": "inputs/image-asset-1.png"}
         first = self.compiler.compile(
-            spec, inventory=self.inventory, admissions=self.admissions
+            spec,
+            inventory=self.inventory,
+            admissions=self.admissions,
+            managed_references=references,
         )
         second = self.compiler.compile(
-            reversed_spec, inventory=self.inventory, admissions=self.admissions
+            reversed_spec,
+            inventory=self.inventory,
+            admissions=self.admissions,
+            managed_references=references,
         )
         self.assertEqual(first.fingerprint, second.fingerprint)
 
