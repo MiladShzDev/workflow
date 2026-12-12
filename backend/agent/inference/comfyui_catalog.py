@@ -365,18 +365,6 @@ class ComfyUINodePackageAdmission:
             "prestartup_script_paths": self.prestartup_script_paths,
         })
 
-    def compiler_admissions(self) -> tuple[ComfyUIAdmittedNode, ...]:
-        if self.review_status != "approved":
-            raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_NOT_ADMITTED")
-        return tuple(
-            item.to_compiler_admission(
-                package_id=self.package_id,
-                package_version=self.version,
-                package_fingerprint=self.fingerprint,
-            )
-            for item in self.node_classes
-        )
-
 
 @dataclass(frozen=True, slots=True)
 class ComfyUITemplateParameterRef:
