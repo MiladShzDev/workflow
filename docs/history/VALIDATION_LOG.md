@@ -7045,3 +7045,16 @@ Developer-reported macOS validation against Batch A source:
 - Identified an important execution boundary: whitelisted Custom Nodes may execute `prestartup_script.py` during startup. Such packages are therefore blocked by default unless their exact scripts receive separate review and policy admission.
 - Recorded the audit and upstream source references in `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md`.
 - This is public-source review only. No repository code, tests, ComfyUI process, model inference or local validation was run. No PASS is claimed.
+
+
+## 2026-12-12 — ADR-146 ComfyUI read-only API discovery source increment (VALIDATION PENDING)
+
+- Added `backend/agent/inference/comfyui_api_client.py` with a fixed-route, read-only ComfyUI API client.
+- Endpoint validation accepts only explicit numeric IPv4/IPv6 loopback HTTP addresses and explicit ports; rejects hostnames, remote addresses, credentials, URL paths/query/fragment and HTTPS.
+- The owned HTTP transport disables environment proxy inheritance and redirects. Requests are restricted to GET metadata routes, with 16 MiB streamed response bounds, bounded timeout and concurrency.
+- Added immutable node descriptor/inventory parsing from `/object_info`; this is discovery metadata only and does not authorize workflow execution.
+- Added `backend/tests/test_comfyui_api_client.py` covering endpoint rejection, IPv4/IPv6 loopback, timeout bounds, node schema validation, fixed metadata routes, prompt-history path validation, redirects, HTTP failures, malformed JSON, Content-Length and streamed response limits, invalid envelopes and closed-client behavior.
+- Source commits: `7be6ee8ed6fc37b7b954fc4e045567b2c09aeccb`, `8b586ace7adc5ac3ca885aac4a76a7908604f486`, `58eb9086edeef5105edad8b83892048efac4a381`, `e9b747a2aa3673456f84f019b13244754ddefc14`, `52c32af85cea4e4e9da090842849ded594699063`.
+- No developer-local unittest, Ruff, compileall or diff-check evidence has been provided. No PASS is claimed.
+- No ComfyUI process was started; no Runtime, model or Custom Node was installed; no prompt/workflow was submitted; no image/video inference or visual/provenance acceptance occurred.
+- Existing ComfyUI T2I, Wan and CogVideoX execution paths are unchanged. ComfyUI image/video general workflow support remains unavailable pending process ownership, security boundary, workflow compiler, extension admission and Driver/API integration.
