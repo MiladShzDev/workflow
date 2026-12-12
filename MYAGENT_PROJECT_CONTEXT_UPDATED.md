@@ -1,3 +1,11 @@
+## 2026-12-12 — ADR-146 ComfyUI node/workflow catalog foundations (FOCUSED LOCAL VALIDATION PASS)
+
+Developer-reported macOS validation on main HEAD fe6e7bc4385d4e6860dde44ccb2757fa751af8fd: all **68/68** focused ComfyUI tests passed; scoped Ruff reported All checks passed!; targeted compileall and repository-root git diff --check 04bcdff07abbf73cae93d8b8fe7017084445eeee..HEAD completed without diagnostics. The two catalog-test identifier corrections are committed as 0df385310f13afbd904e9c8fb0f4dac60424a3e6 and fe6e7bc4385d4e6860dde44ccb2757fa751af8fd. Detailed evidence is recorded in docs/history/VALIDATION_LOG.md.
+
+This accepts the focused ADR-146 ComfyUI discovery/compiler/artifact/catalog source-validation gate only. No production package/template entries are populated; no verified package inventory, installer, process isolation, Custom Node execution or Driver registration is enabled. ComfyUI video remains unavailable with VIDEO_DRIVER_NOT_REGISTERED.
+
+---
+
 ## 2026-12-12 — ADR-146 ComfyUI node/workflow catalog foundations (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Immutable application-owned node-package admission and versioned workflow-template catalog domain models are source-implemented. Package identity binds source revision, license/provenance, file inventory, exact dependency closure, declared capabilities and node schemas. Template instantiation requires the exact named parameter set and binds a deterministic template fingerprint into the canonical compiled graph. Exact package/dependency fingerprints and live node schemas are checked before compiler admissions are projected.
