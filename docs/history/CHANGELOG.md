@@ -7340,3 +7340,12 @@ Developer-reported local Xcode test run on `ee930f4733ec435a57ef491ae7b62d166ae1
 - Confirmed RunnerTests is hosted by Runner and the shared TestAction selects Debug; the ComfyUI XPC service has no test-only probe entry point.
 - Recorded why the existing evidence evaluator is not an OS isolation harness and why a Runner-hosted test, generally callable production diagnostic API, or copied unverified entitlement profile cannot satisfy the signed Release sandbox gate.
 - No source/Xcode/entitlement changes or sandbox probes were made. Host launch remains fail-closed; `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged. See protocol §11.12.2.
+
+
+## 2026-12-12 — Batch F XPC isolation harness execution-path design review
+
+- Identified a candidate test path using the existing ComfyUIHostService target and actual Release configuration/entitlement file, with a compile-time-only fixed probe method enabled solely for a dedicated test invocation.
+- RunnerTests will orchestrate a launchd-managed XPC connection; the XPC service itself must execute syscall probes.
+- Require signed-entitlement and identity comparison against a separately built production Release archive. The test executable is not byte-identical to production and must never be shipped; only effective sandbox-profile/service-identity equivalence is claimed.
+- Updated protocol §11.12.3 with the implementation boundary and acceptance sequence.
+- Design/documentation only: no source, Xcode scheme, build setting, entitlement or test changed; no local Xcode or OS isolation validation was run. All capabilities remain fail-closed and ComfyUI video remains VIDEO_DRIVER_NOT_REGISTERED.
