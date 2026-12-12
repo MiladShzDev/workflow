@@ -36,6 +36,20 @@ COGVIDEOX_DRIVER_ID = "cogvideox-diffusers"
 COGVIDEOX_RUNTIME_ID = "diffusers"
 COGVIDEOX_ARCHITECTURE = "cogvideox_t2v"
 COGVIDEOX_MODE = "text_to_video"
+COGVIDEOX_PARAMETER_DEFAULTS = {
+    "num_frames": 49,
+    "num_inference_steps": 25,
+    "guidance_scale": 6.0,
+    "fps": 8,
+    "seed": 0,
+}
+COGVIDEOX_PARAMETER_SCHEMA = (
+    {"name": "num_frames", "label": "Frame count", "type": "integer", "default": 49, "minimum": 9, "maximum": 49, "step": 4},
+    {"name": "num_inference_steps", "label": "Inference steps", "type": "integer", "default": 25, "minimum": 1, "maximum": 50, "step": 1},
+    {"name": "guidance_scale", "label": "Guidance scale", "type": "number", "default": 6.0, "minimum": 1.0, "maximum": 10.0, "step": 0.1},
+    {"name": "fps", "label": "Frames per second", "type": "integer", "default": 8, "minimum": 1, "maximum": 16, "step": 1},
+    {"name": "seed", "label": "Seed", "type": "integer", "default": 0, "minimum": 0, "maximum": 2147483647, "step": 1},
+)
 COGVIDEOX_HOST_TARGET = RuntimeInferenceHostTarget(
     "linux", "x86_64", "generic", "cuda"
 )
