@@ -48,7 +48,7 @@ Custom Nodes are third-party executable code. Admission MUST bind immutable sour
 - The existing fixed T2I adapter, Wan route and CogVideoX route remain compatibility baselines until their migration gates pass.
 - ComfyUI video remains unavailable and no ComfyUI Driver may be registered until exact descriptor, Runtime, host, artifact, workflow and output contracts plus adversarial tests pass.
 
-**Status:** Architecture baseline approved; bounded read-only API discovery, typed compiler, managed artifact resolver and socket-schema pinning are source-implemented. Developer-local validation of the latest socket-schema increment, trusted extension admission, process/API lifecycle, workflow catalog, Driver integration and model-backed acceptance remain open. Normative contract: `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md`.
+**Status:** Architecture baseline approved; bounded read-only API discovery, typed compiler, managed artifact resolver, socket-schema pinning and immutable node/workflow catalog foundations are source-implemented. The preceding socket-schema revision passed developer-local focused validation (49 tests, Ruff, compileall and diff-check); the catalog increment is pending local validation. Production node records, verified package inventory, extension isolation, process/API lifecycle, Driver integration and model-backed acceptance remain open. Normative contract: `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md`.
 
 ---
 
