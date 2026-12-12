@@ -18,10 +18,10 @@ from types import MappingProxyType
 from typing import Any
 
 from agent.inference.comfyui_api_client import (
+    ComfyUIApiError,
     ComfyUINodeDescriptor,
     ComfyUINodeInventory,
     ComfyUIReadOnlyApiClient,
-    ComfyUIApiError,
 )
 from agent.inference.comfyui_artifact_resolver import (
     ComfyUIManagedReference,
@@ -101,10 +101,12 @@ class ComfyUIAdmittedNode:
             ("optional_input_schema_json", self.optional_input_types),
         ):
             schemas = getattr(self, field_name)
+            if not isinstance(schemas, tuple):
+                raise ComfyUIWorkflowError("COMFYUI_NODE_ADMISSION_INVALID")
             if not schemas:
                 if any(value_type == "COMBO" for _, value_type in type_entries):
                     raise ComfyUIWorkflowError("COMFYUI_NODE_ADMISSION_INVALID")
-                schemas = tuple(
+                schemas = tuple(sorted(
                     (
                         name,
                         json.dumps(
@@ -118,13 +120,10 @@ class ComfyUIAdmittedNode:
                         ),
                     )
                     for name, value_type in type_entries
-                )
+                ))
                 object.__setattr__(self, field_name, schemas)
             if (
-                not isinstance(schemas, tuple)
-                or tuple(sorted(schemas)) != schemas
-                or len(schemas) != len(type_entries)
-                or any(
+                any(
                     not isinstance(item, tuple)
                     or len(item) != 2
                     or not isinstance(item[0], str)
@@ -132,9 +131,14 @@ class ComfyUIAdmittedNode:
                     or len(item[1]) > 8192
                     for item in schemas
                 )
+                or tuple(sorted(schemas)) != schemas
+                or len(schemas) != len(type_entries)
+                or len({item[0] for item in schemas}) != len(schemas)
             ):
                 raise ComfyUIWorkflowError("COMFYUI_NODE_ADMISSION_INVALID")
             expected_types = dict(type_entries)
+            if {name for name, _ in schemas} != set(expected_types):
+                raise ComfyUIWorkflowError("COMFYUI_NODE_ADMISSION_INVALID")
             for name, schema_json in schemas:
                 try:
                     schema = json.loads(schema_json)
