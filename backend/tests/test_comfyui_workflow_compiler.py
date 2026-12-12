@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -223,6 +224,93 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
                 self.compiler.compile(
                     spec, inventory=self.inventory, admissions=self.admissions
                 )
+
+    def test_input_constraints_are_pinned_and_enforced(self):
+        payload = {
+            "VideoSampler": {
+                "input": {
+                    "required": {
+                        "steps": ["INT", {"default": 5, "min": 1, "max": 10, "step": 1}],
+                        "sampler": [["euler", "dpmpp"], {"default": "euler"}],
+                    }
+                },
+                "output": [],
+                "output_node": True,
+            }
+        }
+        inventory = ComfyUIReadOnlyApiClient.parse_node_inventory(payload)
+        descriptor = inventory.nodes[0]
+        admission = ComfyUIAdmittedNode(
+            class_type="VideoSampler",
+            package_id="comfyui-core",
+            package_version="0.46.4",
+            package_fingerprint=self.PACKAGE_HASH,
+            tasks=("video",),
+            required_input_types=descriptor.required_input_types,
+            optional_input_types=descriptor.optional_input_types,
+            output_types=descriptor.output_types,
+            output_node=True,
+            required_input_schema_json=descriptor.required_input_schema_json,
+            optional_input_schema_json=descriptor.optional_input_schema_json,
+        )
+
+        def compile_values(steps, sampler):
+            spec = ComfyUIWorkflowSpec(
+                workflow_id="bounded-video-sampler",
+                task="video",
+                nodes=(ComfyUIWorkflowNode(
+                    "sampler",
+                    "VideoSampler",
+                    {"steps": steps, "sampler": sampler},
+                ),),
+                output_node_ids=("sampler",),
+            )
+            return self.compiler.compile(
+                spec,
+                inventory=inventory,
+                admissions={"VideoSampler": admission},
+            )
+
+        self.assertEqual(
+            compile_values(5, "euler").to_prompt_graph()["sampler"]["inputs"],
+            {"steps": 5, "sampler": "euler"},
+        )
+        for steps, sampler in ((11, "euler"), (5, "unknown"), (5, "euler")):
+            with self.subTest(steps=steps, sampler=sampler), self.assertRaises(
+                ComfyUIWorkflowError
+            ) as raised:
+                compile_values(steps, sampler)
+            self.assertEqual(
+                raised.exception.code, "COMFYUI_WORKFLOW_LITERAL_VALUE_OUT_OF_RANGE"
+            )
+
+        changed_inventory = ComfyUIReadOnlyApiClient.parse_node_inventory({
+            "VideoSampler": {
+                "input": {
+                    "required": {
+                        "steps": ["INT", {"default": 5, "min": 1, "max": 11, "step": 1}],
+                        "sampler": [["euler", "dpmpp"], {"default": "euler"}],
+                    }
+                },
+                "output": [],
+                "output_node": True,
+            }
+        })
+        valid_spec = ComfyUIWorkflowSpec(
+            workflow_id="bounded-video-sampler",
+            task="video",
+            nodes=(ComfyUIWorkflowNode(
+                "sampler", "VideoSampler", {"steps": 5, "sampler": "euler"}
+            ),),
+            output_node_ids=("sampler",),
+        )
+        with self.assertRaises(ComfyUIWorkflowError) as raised:
+            self.compiler.compile(
+                valid_spec,
+                inventory=changed_inventory,
+                admissions={"VideoSampler": admission},
+            )
+        self.assertEqual(raised.exception.code, "COMFYUI_NODE_SCHEMA_DRIFT")
 
     def test_schema_drift_fails_closed(self):
         altered = ComfyUIReadOnlyApiClient.parse_node_inventory({
@@ -465,16 +553,25 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
         self.assertEqual(raised.exception.code, "COMFYUI_WORKFLOW_INPUT_INVALID")
 
     def test_scalar_literals_match_comfy_socket_types(self):
+        def schema_json(socket_type, options=()):
+            return json.dumps({
+                "socket_type": socket_type,
+                "combo_options": list(options),
+                "config": {},
+            }, separators=(",", ":"), sort_keys=True)
+
         valid_values = (
-            (12, "INT"),
-            (1.25, "FLOAT"),
-            ("a prompt", "STRING"),
-            (True, "BOOLEAN"),
-            ("euler", "COMBO"),
+            (12, "INT", ()),
+            (1.25, "FLOAT", ()),
+            ("a prompt", "STRING", ()),
+            (True, "BOOLEAN", ()),
+            ("euler", "COMBO", ("euler", "dpmpp")),
         )
-        for value, socket_type in valid_values:
+        for value, socket_type, options in valid_values:
             with self.subTest(value=value, socket_type=socket_type):
-                ComfyUIWorkflowCompiler._validate_literal(value, socket_type)
+                ComfyUIWorkflowCompiler._validate_literal(
+                    value, socket_type, schema_json=schema_json(socket_type, options)
+                )
 
         invalid_values = (
             (True, "INT"),
@@ -487,7 +584,9 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
             with self.subTest(value=value, socket_type=socket_type), self.assertRaises(
                 ComfyUIWorkflowError
             ):
-                ComfyUIWorkflowCompiler._validate_literal(value, socket_type)
+                ComfyUIWorkflowCompiler._validate_literal(
+                    value, socket_type, schema_json=schema_json(socket_type)
+                )
 
     def test_external_url_and_path_scheme_literals_are_rejected(self):
         for value in ("https://example.invalid", "  https://example.invalid", "file:///etc/passwd"):
