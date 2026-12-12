@@ -457,15 +457,16 @@ No image/video execution capability is enabled by this increment. The T2I adapte
 This increment adds catalog domain foundations only. Synthetic tests do not represent admitted upstream packages or usable templates. No Custom Node execution, ComfyUI image/video Driver registration or production video capability is enabled.
 
 
-### ADR-146 implementation increment 6 — verified installed node-package inventory (SOURCE COMMITTED; LOCAL VALIDATION PENDING; latest source 8bef20abf794d4792c0aaf8f422ae968c73d3f1f)
+### ADR-146 implementation increment 6 — verified installed node-package inventory (FOCUSED LOCAL VALIDATION PASS; latest source 8bef20abf794d4792c0aaf8f422ae968c73d3f1f)
 
 - [x] Add a filesystem-backed verifier for exact reviewed node-package file inventories beneath one configured MYAGENT-owned package-store root, with an aggregate 8 GiB dependency-closure byte ceiling.
 - [x] Resolve and verify the complete dependency closure against immutable approved catalog records and exact dependency fingerprints.
 - [x] Open package directories/files descriptor-relatively with no-follow semantics; reject symlinks, non-regular files, hard links, missing/extra files, size/digest drift and concurrent replacement.
 - [x] Return measured `ComfyUIInstalledNodePackageIdentity` values for the existing node-admission catalog resolver; no caller-supplied arbitrary package paths are accepted.
 - [x] Add 12 focused regressions for exact/nested inventory, tampering, extra/missing files, symlinks, hard links, dependency closure, blocked review status and feeding measured identities into catalog admission.
-- [ ] Developer-local focused ComfyUI discovery suite: expected 80 tests (the previous 68 plus 12 verifier tests).
-- [ ] Developer-local focused ComfyUI tests, scoped Ruff, targeted compileall and root diff-check on the new HEAD.
+- [x] Developer-reported macOS focused ComfyUI discovery suite: **80/80 tests passed**.
+- [x] Scoped Ruff: **All checks passed!**; targeted compileall and repository-root diff-check completed without diagnostics.
+- Validation evidence is recorded in `docs/history/VALIDATION_LOG.md`. The command transcript did not echo local `git rev-parse HEAD`; GitHub `main` at documentation time was `0a862006f0a68f03d477e037b3251d91cd9cfbc2`.
 - [ ] Integrate package acquisition, explicit consent, isolated install/activation and process-level sandbox only through existing UMRMP lifecycle authorities.
 - [ ] Keep production package/template records empty until immutable upstream source/license/dependency review and exact installation evidence exist.
 
