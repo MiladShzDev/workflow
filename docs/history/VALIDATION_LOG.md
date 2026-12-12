@@ -1,3 +1,13 @@
+## 2026-12-12 — ADR-144 Batch F / UVG-08 ComfyUI video blocked decision (DOCUMENTATION-ONLY; NO CODE VALIDATION CLAIM)
+
+- Inspected `main` at pre-batch HEAD `b23c2c65ea80c75cc10cd44f89c97eea4f5ee425`, ADR-144, UVG-01 roadmap, universal video runtime contract, source reconciliation, ComfyUI adapter, its focused tests and Backend video Driver composition.
+- Confirmed `ComfyUIManagedInferenceAdapter.supported_tasks == ("text_to_image",)`; generic `generate()` fails closed with `TASK_UNSUPPORTED`; the adapter uses a fixed core-node T2I script and does not call the ComfyUI server/API or accept workflow JSON/custom nodes.
+- Confirmed the existing ComfyUI source pin `v0.46.4` / `4fcb66254e833ef1f22a81f8bcdd033b57579618` is a source-selection record only; it does not supply an accepted video workflow/API/node contract or a signed, admitted video Runtime closure.
+- Confirmed the sole `VideoGenerationExecutionComposition` registers Wan and CogVideoX; no ComfyUI video Driver is registered.
+- Delivered the permitted UVG-08 blocked-decision artifact: `docs/roadmap/UVG-08_COMFYUI_VIDEO_DRIVER_BLOCKED_DECISION.md`. ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`.
+- No production code or tests were changed. No local unittest/Ruff/compileall command was run for this documentation-only decision; no PASS is claimed. Existing regression source: `backend/tests/test_comfyui_runtime_adapter.py` (T2I-only/fail-closed coverage, not video acceptance).
+- No Runtime installation, model-backed inference, visual review or provenance acceptance is claimed.
+
 ## 2026-12-12 — ADR-144 Batch E CogVideoX API lifecycle regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added `test_cogvideox_generation_dispatches_and_creates_request_owned_chat_asset` in `backend/tests/test_video_generation_api.py`.
