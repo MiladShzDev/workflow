@@ -366,7 +366,7 @@ class ComfyUIWorkflowCompiler:
         canonical_nodes = []
         for node in sorted(spec.nodes, key=lambda item: item.node_id):
             inputs = []
-            for name, value in sorted(node.inputs.items()):
+            for name in sorted(node.inputs):
                 inputs.append((name, canonical_inputs[node.node_id][name]))
             canonical_nodes.append({
                 "id": node.node_id,
