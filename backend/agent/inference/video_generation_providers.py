@@ -16,6 +16,7 @@ from typing import Any
 
 COMPONENT_DIRECTORY = "video-components"
 _PROVIDER_ID = re.compile(r"(?:video-provider|sdcpp-video)-[0-9a-f]{24}")
+_DRIVER_ID = re.compile(r"[a-z0-9][a-z0-9._-]{0,127}")
 
 
 class VideoGenerationProviderError(RuntimeError):
@@ -39,21 +40,37 @@ class VideoGenerationProviderStore:
 
     @staticmethod
     def _validate(record: Any) -> dict[str, Any]:
+        legacy_keys = {"provider_id", "model_id", "display_name", "enabled"}
+        current_keys = legacy_keys | {"driver_id"}
         if (
             not isinstance(record, dict)
-            or set(record) != {"provider_id", "model_id", "display_name", "enabled"}
+            or set(record) not in (legacy_keys, current_keys)
             or type(record["enabled"]) is not bool
             or any(
                 not isinstance(record[key], str)
                 or not record[key].strip()
                 or len(record[key]) > 512
-                or "\x00" in record[key]
+                or "\\x00" in record[key]
                 for key in ("provider_id", "model_id", "display_name")
             )
             or not _PROVIDER_ID.fullmatch(record["provider_id"])
+            or (
+                "driver_id" in record
+                and record["driver_id"] is not None
+                and (
+                    not isinstance(record["driver_id"], str)
+                    or not _DRIVER_ID.fullmatch(record["driver_id"])
+                )
+            )
         ):
             raise VideoGenerationProviderError("invalid_video_provider_record")
-        return dict(record)
+        return {
+            "provider_id": record["provider_id"],
+            "model_id": record["model_id"],
+            "display_name": record["display_name"],
+            "enabled": record["enabled"],
+            "driver_id": record.get("driver_id"),
+        }
 
     def list(self) -> list[dict[str, Any]]:
         with self._lock:
@@ -74,7 +91,7 @@ class VideoGenerationProviderStore:
         descriptor, temporary = tempfile.mkstemp(prefix=".video-providers-", dir=self._root)
         try:
             with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
-                json.dump({"schema_version": 1, "providers": providers}, stream)
+                json.dump({"schema_version": 2, "providers": providers}, stream)
                 stream.flush()
                 os.fsync(stream.fileno())
             os.replace(temporary, self._path)
@@ -82,12 +99,19 @@ class VideoGenerationProviderStore:
             if os.path.exists(temporary):
                 os.unlink(temporary)
 
-    def add(self, model_id: str, display_name: str) -> dict[str, Any]:
+    def add(
+        self,
+        model_id: str,
+        display_name: str,
+        *,
+        driver_id: str | None = None,
+    ) -> dict[str, Any]:
         record = self._validate({
             "provider_id": provider_id_for(model_id),
             "model_id": model_id,
             "display_name": display_name,
             "enabled": True,
+            "driver_id": driver_id,
         })
         with self._lock:
             others = [p for p in self.list() if p["provider_id"] != record["provider_id"]]
