@@ -1,7 +1,7 @@
 # ComfyUI Managed Workflow and Node Extension Contract
 
 **Contract ID:** COMFYUI-01  
-**Status:** Architecture baseline approved; implementation in progress; developer-local validation pending  
+**Status:** Architecture baseline approved; implementation in progress; developer-local validation pending
 **Decision:** ADR-146 — General ComfyUI Image/Video and Managed Node Integration  
 **Related:** ADR-123, ADR-144, ADR-145, UVG-08, UMRMP Runtime contracts
 
@@ -203,7 +203,7 @@ The initial managed namespaces are deliberately bounded:
 - `input_asset`, `mask_asset`, `video_asset`: regular files below the MYAGENT-owned `input/` namespace.
 - `output_prefix`: one safe filename component in an existing empty request-owned `output/` namespace. Nested prefixes and pre-populated output directories are rejected to avoid path substitution and stale-output ambiguity.
 
-All file-backed records require exact positive size and SHA-256 metadata. The resolver opens the base/namespace/relative directory chain with `O_NOFOLLOW` and directory file descriptors, opens the final file with `O_NOFOLLOW | O_NONBLOCK`, rejects non-regular files, checks size before hashing, hashes through the opened descriptor, and compares device/inode/link-count/size/mtime before and after reading, and rejects files with more than one hard link. Reference count, per-file bytes and aggregate bytes are bounded. Missing/mismatched references, traversal, symlinks, hard links, special files, digest/size drift and output namespace contamination fail closed.
+All file-backed records require exact positive size and SHA-256 metadata. The resolver opens the base/namespace/relative directory chain with `O_NOFOLLOW` and directory file descriptors, opens the final file with `O_NOFOLLOW | O_NONBLOCK`, rejects non-regular files, checks size before hashing, hashes through the opened descriptor, and compares device/inode/link-count/size/mtime before and after reading, and rejects files with more than one hard link. Reference count, per-file bytes and aggregate bytes are bounded. A missing requested reference or a record whose embedded reference does not match its key fails with `COMFYUI_MANAGED_REFERENCE_UNRESOLVED`; duplicate/malformed reference tuples and unrelated extra inventory entries fail with `COMFYUI_MANAGED_REFERENCE_SET_INVALID`. Symlinks are identified with no-follow metadata inspection at each path component and are still opened only through descriptor-relative `O_NOFOLLOW` operations; this preserves `COMFYUI_MANAGED_ARTIFACT_SYMLINK_REJECTED` across platform-specific `ELOOP`/`ENOTDIR` behavior. Traversal, hard links, special files, digest/size drift and output namespace contamination continue to fail closed.
 
 The compiler now accepts only the immutable typed resolver result rather than an arbitrary mapping, and requires the resolved reference-key set to match the exact references used by the workflow (unused or missing references are rejected). Its canonical fingerprint includes the resolver's artifact fingerprint, which binds the namespace root, reference identity, category, relative path, size and digest. The graph materializer still emits only relative ComfyUI names.
 
