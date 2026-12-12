@@ -1,3 +1,9 @@
+## 2026-12-12 — ADR-146 ComfyUI Runtime/node-set identity binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a pure-domain `ComfyUIRuntimeNodeSetBinding` that binds one trust-verified signed ComfyUI Runtime candidate to an exact application-reviewed node-package dependency closure and the measured installed package identities. The deterministic binding fingerprint includes Runtime candidate/Manifest identity, node admission catalog revision and sorted exact package identities. Runtime Registry records and Custom Node package identities remain separate. Eleven focused regressions cover closure integrity, approval state, cycles/drift and fingerprint invalidation. Local validation is pending. This does not create consent, install packages, activate a Runtime, isolate or launch a process, or import/execute Custom Nodes. The UMRP consent/operation bridge and macOS helper/XPC security gate remain open; ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`.
+
+---
+
 ## 2026-12-12 — ADR-146 ComfyUI node/workflow catalog foundations (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Immutable application-owned node-package admission and versioned workflow-template catalog domain models are source-implemented. Package identity binds source revision, license/provenance, file inventory, exact dependency closure, declared capabilities and node schemas. Template instantiation requires the exact named parameter set and binds a deterministic template fingerprint into the canonical compiled graph. Exact package/dependency fingerprints and live node schemas are checked before compiler admissions are projected.
