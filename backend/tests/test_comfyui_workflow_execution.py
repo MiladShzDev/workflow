@@ -63,7 +63,10 @@ class ComfyUIWorkflowExecutionServiceTests(unittest.IsolatedAsyncioTestCase):
         )
         self.package_verifier = Mock()
         self.package_verifier.verify_closure.return_value = {"core-image": object()}
-        self.discovery = SimpleNamespace(get_node_inventory=AsyncMock(return_value=object()), close=AsyncMock())
+        self.discovery = SimpleNamespace(
+            get_node_inventory=AsyncMock(return_value=object()),
+            close=AsyncMock(),
+        )
         self.artifact_resolver = Mock()
         self.artifact_resolver.resolve.return_value = object()
         self.compiler = Mock()

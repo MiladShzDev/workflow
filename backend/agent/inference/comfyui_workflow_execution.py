@@ -190,7 +190,11 @@ class ComfyUIWorkflowExecutionService:
                 admissions=resolution.admissions,
                 managed_references=resolved_references,
             )
-            if not isinstance(compiled, CompiledComfyUIWorkflow):
+            if (
+                not isinstance(compiled, CompiledComfyUIWorkflow)
+                or compiled.task != template.task
+                or compiled.workflow_id != template.workflow_id
+            ):
                 raise ComfyUIWorkflowExecutionError(
                     "COMFYUI_WORKFLOW_COMPILATION_INVALID"
                 )
