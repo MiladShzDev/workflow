@@ -7,6 +7,7 @@ from agent.inference.comfyui_api_client import (
 )
 from agent.inference.comfyui_workflow_compiler import (
     ComfyUIAdmittedNode,
+    ComfyUIManagedReference,
     ComfyUIOutputLink,
     ComfyUIWorkflowCompiler,
     ComfyUIWorkflowError,
@@ -47,6 +48,7 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
                 optional_input_types=(),
                 output_types=("IMAGE",),
                 output_node=False,
+                path_input_names=("image",),
             ),
             "SaveImage": ComfyUIAdmittedNode(
                 class_type="SaveImage",
@@ -81,7 +83,11 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
                 ComfyUIWorkflowNode(
                     node_id="load",
                     class_type="LoadImage",
-                    inputs={"image": "input.png"},
+                    inputs={
+                        "image": ComfyUIManagedReference(
+                            "input_asset", "image-asset-1"
+                        )
+                    },
                 ),
                 ComfyUIWorkflowNode(
                     node_id="save",
@@ -97,15 +103,22 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
             self._valid_spec(),
             inventory=self.inventory,
             admissions=self.admissions,
+            managed_references={"input_asset:image-asset-1": "inputs/image-asset-1.png"},
         )
         self.assertEqual(len(compiled.fingerprint), 64)
         self.assertEqual(compiled.package_fingerprints, (self.PACKAGE_HASH,))
         graph = compiled.to_prompt_graph()
         self.assertEqual(graph["load"]["class_type"], "LoadImage")
+        self.assertEqual(graph["load"]["inputs"]["image"], "inputs/image-asset-1.png")
         self.assertEqual(graph["save"]["inputs"]["images"], ["load", 0])
         graph["save"]["inputs"]["images"] = ["forged", 99]
+        graph["load"]["inputs"]["image"] = "../../outside.png"
         self.assertEqual(
             compiled.to_prompt_graph()["save"]["inputs"]["images"], ["load", 0]
+        )
+        self.assertEqual(
+            compiled.to_prompt_graph()["load"]["inputs"]["image"],
+            "inputs/image-asset-1.png",
         )
 
     def test_fingerprint_is_independent_of_node_declaration_order(self):
@@ -281,10 +294,64 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
             task="image",
             nodes=(
                 ComfyUIWorkflowNode(
-                    "load", "LoadImage", {"image": {"path": "/etc/passwd"}}
+                    "save", "SaveImage", {"images": {"path": "/etc/passwd"}}
                 ),
             ),
             output_node_ids=("load",),
+        )
+        with self.assertRaises(ComfyUIWorkflowError) as raised:
+            self.compiler.compile(
+                spec, inventory=self.inventory, admissions=self.admissions
+            )
+        self.assertEqual(
+            raised.exception.code, "COMFYUI_WORKFLOW_LITERAL_INVALID"
+        )
+
+    def test_path_inputs_require_resolved_managed_references(self):
+        for value, mapping, expected in (
+            (
+                "input.png",
+                {"input_asset:image-asset-1": "input.png"},
+                "COMFYUI_MANAGED_REFERENCE_REQUIRED",
+            ),
+            (
+                ComfyUIManagedReference("input_asset", "image-asset-1"),
+                {},
+                "COMFYUI_MANAGED_REFERENCE_UNRESOLVED",
+            ),
+            (
+                ComfyUIManagedReference("input_asset", "image-asset-1"),
+                {"input_asset:image-asset-1": "../outside.png"},
+                "COMFYUI_MANAGED_REFERENCE_UNRESOLVED",
+            ),
+        ):
+            spec = ComfyUIWorkflowSpec(
+                workflow_id="unsafe-path",
+                task="image",
+                nodes=(
+                    ComfyUIWorkflowNode("load", "LoadImage", {"image": value}),
+                ),
+                output_node_ids=("load",),
+            )
+            with self.subTest(expected=expected), self.assertRaises(
+                ComfyUIWorkflowError
+            ) as raised:
+                self.compiler.compile(
+                    spec,
+                    inventory=self.inventory,
+                    admissions=self.admissions,
+                    managed_references=mapping,
+                )
+            self.assertEqual(raised.exception.code, expected)
+
+    def test_external_url_literal_is_rejected(self):
+        spec = ComfyUIWorkflowSpec(
+            workflow_id="external-url",
+            task="image",
+            nodes=(
+                ComfyUIWorkflowNode("save", "SaveImage", {"images": "https://example.invalid"}),
+            ),
+            output_node_ids=("save",),
         )
         with self.assertRaises(ComfyUIWorkflowError) as raised:
             self.compiler.compile(
