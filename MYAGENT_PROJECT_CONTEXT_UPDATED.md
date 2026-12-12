@@ -1,8 +1,11 @@
-## 2026-12-12 — ADR-146 ComfyUI verified installed node-package inventory (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-12 — ADR-146 ComfyUI verified installed node-package inventory (FOCUSED LOCAL VALIDATION PASS)
 
-Added a filesystem-backed ComfyUI package verifier and focused regressions. It resolves approved immutable node-package/dependency records, measures exact installed file inventories and SHA-256 digests beneath a configured MYAGENT-owned package root, and rejects symlinks, hard links, non-regular files, missing/extra files, dependency drift and concurrent replacement. The verifier returns measured identities for the existing node-admission catalog resolver. Verifier implementation is committed through `8bef20abf794d4792c0aaf8f422ae968c73d3f1f`, with 12 focused regression tests and catalog-integration coverage committed through `1aabd1fe1f894940a8fcd58a97506ce623489bf0`; developer-local focused tests, Ruff, compileall and root diff-check are pending (expected ComfyUI discovery suite: 80 tests). This does not install or execute Custom Nodes, establish process isolation/consent, qualify a ComfyUI Runtime or register an image/video Driver. ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`. Details: `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` and `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`.
+Developer-reported macOS validation: **80/80** focused ComfyUI tests passed; scoped Ruff reported **All checks passed!**; targeted compileall and repository-root `git diff --check 9d6c554db8f7527e21ea4991b305fce3e13277cf..HEAD` completed without diagnostics. The command transcript did not include local `git rev-parse HEAD`; GitHub `main` at documentation time was `0a862006f0a68f03d477e037b3251d91cd9cfbc2`, so the exact local checkout SHA was not independently echoed.
 
----
+The filesystem-backed verifier checks exact approved node-package/dependency records, file inventory, sizes and SHA-256 digests beneath the configured MYAGENT-owned package root, rejecting symlinks, hard links, non-regular files, missing/extra files, dependency drift and concurrent replacement. Its measured identities integrate with the existing node-admission catalog resolver.
+
+This is focused source validation only. It does not install/import/execute Custom Nodes, establish process isolation or consent, qualify a ComfyUI Runtime, attest a running ComfyUI process or register an image/video Driver. Production package/template records remain empty; ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`. Explicit-consent acquisition, isolated installation/activation and process-level sandboxing remain future work through existing UMRMP lifecycle authorities. Evidence: `docs/history/VALIDATION_LOG.md`.
+
 
 ## 2026-12-12 — ADR-146 ComfyUI node/workflow catalog foundations (FOCUSED LOCAL VALIDATION PASS)
 
