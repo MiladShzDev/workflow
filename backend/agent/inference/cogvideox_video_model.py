@@ -266,9 +266,23 @@ def resolve_cogvideox_video_model(
             if not resolved.is_relative_to(package):
                 raise ValueError
             info = resolved.stat()
+            recorded_path_value = expected.get("path")
+            if not isinstance(recorded_path_value, str):
+                raise CogVideoXModelPackageError(
+                    "COGVIDEOX_MODEL_PACKAGE_FILE_INVALID"
+                )
+            recorded_path = Path(recorded_path_value)
+            if (
+                not recorded_path.is_absolute()
+                or recorded_path.is_symlink()
+                or not recorded_path.is_file()
+                or recorded_path.resolve(strict=True) != resolved
+            ):
+                raise CogVideoXModelPackageError(
+                    "COGVIDEOX_MODEL_PACKAGE_FILE_INVALID"
+                )
             if (
                 info.st_size != expected["size_bytes"]
-                or expected.get("path") != str(resolved)
                 or _sha256(resolved) != expected["sha256"]
             ):
                 raise CogVideoXModelPackageError("COGVIDEOX_MODEL_PACKAGE_DIGEST_MISMATCH")
