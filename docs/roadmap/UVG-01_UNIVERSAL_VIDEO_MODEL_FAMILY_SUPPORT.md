@@ -402,7 +402,7 @@ This is compiler source only; no ComfyUI image/video execution capability is ena
 
 #### Compiler scope clarification
 
-The current compiler pins required/optional socket names, types and canonical per-socket configuration metadata, output types and output-node flag. It preserves bounded numeric min/max/step/default fields and complete ordered COMBO choices, enforces numeric bounds/step alignment and exact COMBO membership, and includes per-node schema fingerprints in the canonical workflow fingerprint. ComfyUI server-side prompt validation remains a mandatory final gate; this source does not submit graphs.
+The current compiler pins required/optional socket names, types and canonical per-socket configuration metadata, output types and output-node flag. It preserves bounded numeric min/max/step/default fields and complete ordered COMBO choices, enforces numeric bounds/step alignment and exact COMBO membership, and includes per-node admission/schema fingerprints (package identity/version, tasks, path-input declarations and socket configuration) in the canonical workflow fingerprint. ComfyUI server-side prompt validation remains a mandatory final gate; this source does not submit graphs.
 
 
 ### ADR-146 implementation increment 3 — managed artifact resolver (SOURCE COMMITTED; VALIDATION PENDING)
