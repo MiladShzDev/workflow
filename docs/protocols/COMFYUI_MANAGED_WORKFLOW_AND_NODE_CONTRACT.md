@@ -121,3 +121,25 @@ Tests MUST cover:
 9. Exact model-backed image and video runs, decoded-frame visual review, resource/process evidence and provenance acceptance.
 
 No stage is accepted from source presence alone. Until the relevant gates pass, ComfyUI image/video capabilities remain explicitly unavailable or partial; the legacy T2I adapter remains the only existing ComfyUI execution path.
+
+
+## 11. Upstream ComfyUI interface and startup-policy audit (2026-12-12)
+
+The current official ComfyUI server documentation/source identifies these integration surfaces:
+- `POST /prompt` submits and validates a prompt graph, returning a `prompt_id` or validation errors.
+- `GET /queue`, `GET /history/{prompt_id}` and `GET /object_info` provide execution state, terminal outputs and installed node schemas.
+- `GET /system_stats` provides runtime/device diagnostics.
+- `POST /interrupt` requests cancellation of the running workflow.
+- `/ws` provides status, execution, progress and node-event messages.
+
+The implementation must pin the exact ComfyUI build and qualify the precise route/schema versions before use; this list is an upstream discovery baseline, not a substitute for immutable source pinning or local API tests.
+
+The current ComfyUI startup flags include `--disable-all-custom-nodes` and `--whitelist-custom-nodes FOLDER...`. The managed Runtime must start with all external nodes disabled and pass only exact application-generated package folder names in the whitelist. The folder name is not itself proof of trust; it must map to an admitted immutable extension record.
+
+ComfyUI's startup path may execute a Custom Node's `prestartup_script.py` before normal node registration when that package is whitelisted. Therefore a node package containing prestartup scripts is blocked by default. Admission of such a package requires a separately reviewed, exact script inventory and explicit capability/risk policy; it must never be implicitly enabled by the folder whitelist. The same rule applies to arbitrary subprocess, dynamic import, network, filesystem and package-install behavior inside extension code: Python imports are code execution, not a sandbox.
+
+**Upstream references (consulted 2026-12-12):**
+- https://github.com/Comfy-Org/docs/blob/main/development/comfyui-server/comms_routes.mdx
+- https://github.com/Comfy-Org/docs/blob/main/development/comfyui-server/startup-flags.mdx
+- https://github.com/Comfy-Org/ComfyUI/blob/master/main.py
+- https://github.com/Comfy-Org/ComfyUI/blob/master/nodes.py
