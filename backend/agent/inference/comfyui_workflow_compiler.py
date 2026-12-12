@@ -455,10 +455,14 @@ class ComfyUIWorkflowCompiler:
             hashlib.sha256(json.dumps(
                 {
                     "class_type": admission.class_type,
+                    "package_id": admission.package_id,
+                    "package_version": admission.package_version,
+                    "tasks": admission.tasks,
                     "required": admission.required_input_schema_json,
                     "optional": admission.optional_input_schema_json,
                     "output_types": admission.output_types,
                     "output_node": admission.output_node,
+                    "path_input_names": admission.path_input_names,
                 },
                 ensure_ascii=False,
                 allow_nan=False,
