@@ -327,7 +327,7 @@ def resolve_cogvideox_video_model(
         separators=(",", ":"), allow_nan=False,
     ).encode("utf-8")).hexdigest()
     identity = VideoModelIdentity(
-        model_id=model_id,
+        model_id=repo_id,
         revision=revision,
         architecture="cogvideox_t2v",
         task="video_generation",
