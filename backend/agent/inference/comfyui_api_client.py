@@ -109,7 +109,8 @@ class ComfyUIReadOnlyApiClient:
             or not 1 <= port <= 65535
         ):
             raise ValueError("comfyui_api_endpoint_invalid")
-        return f"http://{address.compressed if address.version == 4 else '[' + address.compressed + ']'}:{port}"
+        host = address.compressed if address.version == 4 else f"[{address.compressed}]"
+        return f"http://{host}:{port}"
 
     async def _get_json(self, path: str) -> Any:
         if self._closed:
