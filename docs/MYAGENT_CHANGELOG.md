@@ -18,3 +18,8 @@ Developer reported 122/122 focused ComfyUI unittests, clean targeted Ruff, compi
 ## 2026-12-12 — Batch F ComfyUI UMRP API/operation integration
 
 Added the ComfyUI node-package review endpoint, server-held typed review context, decision-time revalidation, and durable operation dispatch through the existing Runtime consent and operation authorities. Catalog registration is application-owned and absent by default; API remains fail-closed until trusted catalog records are supplied. Service/API regression source added; local validation pending. Custom Node execution, Helper/XPC isolation and production image/video Drivers remain open.
+
+
+### Follow-up correction — supervisor ownership recovery and lint
+
+The first developer-local validation exposed a fake-host regression: the fixture kept its ownership flag false after a replacement launch, causing the supervisor to correctly fail closed on the new process. The fixture now models a successful new launch by restoring ownership. The supervisor now treats expected native-host transport/runtime errors during ownership checks as loss of ownership, without broad bare exception catches. The filesystem-scope fingerprint also includes the exact executable path. Re-run of the focused tests/Ruff/compileall/diff-check is pending; no PASS is claimed.

@@ -21,3 +21,8 @@ Added a strict ComfyUI node-package review route using only Runtime version and 
 ## 2026-12-12 — Batch F ComfyUI process-supervisor boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added the Backend supervisor state machine and fake-host regressions. It requires a verified native host with process sandboxing, denied network egress and exact filesystem-scope enforcement; it binds process incarnation, loopback endpoint and exact Runtime/node-set identities. There is no Backend subprocess fallback. The fake-host tests validate Backend orchestration only, not OS isolation. Native macOS XPC implementation and local validation remain pending.
+
+
+### Follow-up correction — supervisor ownership recovery and lint
+
+The first developer-local validation exposed a fake-host regression: the fixture kept its ownership flag false after a replacement launch, causing the supervisor to correctly fail closed on the new process. The fixture now models a successful new launch by restoring ownership. The supervisor now treats expected native-host transport/runtime errors during ownership checks as loss of ownership, without broad bare exception catches. The filesystem-scope fingerprint also includes the exact executable path. Re-run of the focused tests/Ruff/compileall/diff-check is pending; no PASS is claimed.

@@ -6860,3 +6860,8 @@ Developer-local macOS evidence on `56b83a6fe60d67bf57373846543ab105108912b5`: 12
 ### Batch F ComfyUI UMRP API/operation integration (2026-12-12)
 
 Backend now exposes a strict node-package review API that accepts only a Runtime version and root IDs from a release-owned ComfyUI node catalog. The exact signed Runtime candidate and recursive node closure are joined into the existing UMRP consent identity; typed context remains server-side and is re-resolved before approval. Approved acquisition is dispatched through the existing durable Runtime operation manager and existing one-use decision store. The app has a pre-startup catalog registration hook but intentionally registers no production node records by default, so the route is unavailable/fail-closed until a trusted catalog is supplied. No Custom Node code is executed; Helper/XPC isolation and production image/video Drivers remain incomplete. Local validation of this increment is pending.
+
+
+### Follow-up correction — supervisor ownership recovery and lint
+
+The first developer-local validation exposed a fake-host regression: the fixture kept its ownership flag false after a replacement launch, causing the supervisor to correctly fail closed on the new process. The fixture now models a successful new launch by restoring ownership. The supervisor now treats expected native-host transport/runtime errors during ownership checks as loss of ownership, without broad bare exception catches. The filesystem-scope fingerprint also includes the exact executable path. Re-run of the focused tests/Ruff/compileall/diff-check is pending; no PASS is claimed.
