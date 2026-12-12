@@ -1,3 +1,14 @@
+## 2026-12-12 — ADR-146 ComfyUI resolver correction developer rerun (PARTIAL PASS; Ruff correction committed; rerun pending)
+
+- Developer-reported focused ComfyUI unittest discovery on source HEAD `5ea7b9d04ffcc52a8f30491e95faceb4844058d8`: **46 tests passed** (`OK`).
+- Targeted `compileall` completed without diagnostics.
+- Repository-root `git diff --check 18d7f3778723ba8ebf1e66a4824c529509e4bbf3..HEAD` completed without diagnostics.
+- Scoped Ruff found one `TRY203` issue: an immediately re-raised `ComfyUIArtifactError` in the resolver's symlink reclassification path. Removed the redundant handler in source commit `10dbb67039a2e51fd005042efd9e75f718fd53b0`; the direct call still propagates the same typed symlink error.
+- The developer's working tree contains unrelated runtime/test artifacts and modified project data; these were not modified or cleaned.
+- The Ruff correction has not yet been run locally. Final corrected-HEAD Ruff, focused unittest, compileall and diff-check rerun remains pending. No PASS is claimed for the corrected HEAD.
+
+---
+
 ## 2026-12-12 — ADR-146 ComfyUI Batch F managed artifact resolver correction (SOURCE COMMITTED; DEVELOPER-LOCAL RERUN PENDING)
 
 - Developer-reported local validation on pre-correction `main` HEAD `41932515e7f2f64cec90ce43932c67167be84cae`: focused ComfyUI unittest discovery ran 46 tests and reported 3 failures. The failures were (1) missing inventory record classified as `COMFYUI_MANAGED_REFERENCE_SET_INVALID` instead of `COMFYUI_MANAGED_REFERENCE_UNRESOLVED`, (2) symlinked file/parent classified as `COMFYUI_MANAGED_ARTIFACT_UNREADABLE`, and (3) symlinked namespace classified as `COMFYUI_ARTIFACT_NAMESPACE_INVALID`.
