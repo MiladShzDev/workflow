@@ -4,6 +4,7 @@ import hashlib
 import unittest
 
 from agent.inference.comfyui_catalog import (
+    ComfyUICatalogError,
     ComfyUIInstalledNodePackageIdentity,
     ComfyUINodeAdmissionCatalog,
     ComfyUINodeClassAdmission,
@@ -184,19 +185,19 @@ class ComfyUIRuntimeNodeSetBindingTests(unittest.TestCase):
     def test_preinstall_plan_rejects_unapproved_package(self):
         blocked = self._node_package("node-root", b"root", review_status="blocked")
         catalog = self._catalog(blocked, self.dependency)
-        with self.assertRaises(Exception) as raised:
+        with self.assertRaises(ComfyUICatalogError) as raised:
             catalog.resolve_package_set(("node-root",))
         self.assertEqual(
-            getattr(raised.exception, "code", None),
+            raised.exception.code,
             "COMFYUI_NODE_PACKAGE_NOT_ADMITTED",
         )
 
     def test_preinstall_plan_rejects_missing_dependency(self):
         catalog = self._catalog(self.root)
-        with self.assertRaises(Exception) as raised:
+        with self.assertRaises(ComfyUICatalogError) as raised:
             catalog.resolve_package_set(("node-root",))
         self.assertEqual(
-            getattr(raised.exception, "code", None),
+            raised.exception.code,
             "COMFYUI_NODE_PACKAGE_DEPENDENCY_CLOSURE_INVALID",
         )
 
@@ -220,18 +221,18 @@ class ComfyUIRuntimeNodeSetBindingTests(unittest.TestCase):
             ),
         )
         catalog = self._catalog(first, second)
-        with self.assertRaises(Exception) as raised:
+        with self.assertRaises(ComfyUICatalogError) as raised:
             catalog.resolve_package_set(("node-root",))
         self.assertEqual(
-            getattr(raised.exception, "code", None),
+            raised.exception.code,
             "COMFYUI_NODE_PACKAGE_DEPENDENCY_CYCLE",
         )
 
     def test_preinstall_plan_rejects_duplicate_roots(self):
-        with self.assertRaises(Exception) as raised:
+        with self.assertRaises(ComfyUICatalogError) as raised:
             self.catalog.resolve_package_set(("node-root", "node-root"))
         self.assertEqual(
-            getattr(raised.exception, "code", None),
+            raised.exception.code,
             "COMFYUI_NODE_PACKAGE_SET_PLAN_INPUT_INVALID",
         )
 
@@ -248,20 +249,20 @@ class ComfyUIRuntimeNodeSetBindingTests(unittest.TestCase):
     def test_preinstall_plan_verifies_exact_measured_inventory(self):
         plan = self.catalog.resolve_package_set(("node-root",))
         plan.verify_installed(self.installed)
-        with self.assertRaises(Exception) as raised:
+        with self.assertRaises(ComfyUICatalogError) as raised:
             plan.verify_installed({"node-root": self.installed["node-root"]})
         self.assertEqual(
-            getattr(raised.exception, "code", None),
+            raised.exception.code,
             "COMFYUI_NODE_PACKAGE_SET_MISMATCH",
         )
         drifted = dict(self.installed)
         drifted["node-root"] = ComfyUIInstalledNodePackageIdentity(
             "node-root", "1.0.0", "f" * 64
         )
-        with self.assertRaises(Exception) as raised:
+        with self.assertRaises(ComfyUICatalogError) as raised:
             plan.verify_installed(drifted)
         self.assertEqual(
-            getattr(raised.exception, "code", None),
+            raised.exception.code,
             "COMFYUI_NODE_PACKAGE_FINGERPRINT_MISMATCH",
         )
 
