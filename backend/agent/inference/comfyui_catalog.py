@@ -142,6 +142,23 @@ class ComfyUINodePackageDependency:
 
 
 @dataclass(frozen=True, slots=True)
+class ComfyUIInstalledNodePackageIdentity:
+    """Measured identity of one package in the future verified local inventory."""
+
+    package_id: str
+    version: str
+    package_fingerprint: str
+
+    def __post_init__(self) -> None:
+        if (
+            not _token(self.package_id)
+            or not _token(self.version)
+            or not _digest(self.package_fingerprint)
+        ):
+            raise ComfyUICatalogError("COMFYUI_INSTALLED_NODE_PACKAGE_INVALID")
+
+
+@dataclass(frozen=True, slots=True)
 class ComfyUINodeClassAdmission:
     """Reviewed node-class socket contract, independent of live discovery."""
 
@@ -616,38 +633,47 @@ class ComfyUINodeAdmissionCatalog:
         template: ComfyUIWorkflowTemplate,
         *,
         inventory: ComfyUINodeInventory,
-        installed_package_fingerprints: Mapping[str, str],
+        installed_packages: Mapping[str, ComfyUIInstalledNodePackageIdentity],
     ) -> Mapping[str, ComfyUIAdmittedNode]:
         if (
             not isinstance(template, ComfyUIWorkflowTemplate)
             or not isinstance(inventory, ComfyUINodeInventory)
-            or not isinstance(installed_package_fingerprints, Mapping)
+            or not isinstance(installed_packages, Mapping)
         ):
             raise ComfyUICatalogError("COMFYUI_NODE_ADMISSION_INPUT_INVALID")
         package_ids = set(template.required_node_package_ids)
         package_map = {item.package_id: item for item in self.packages}
         package_records: dict[str, ComfyUINodePackageAdmission] = {}
-        expected_installed: dict[str, str] = {}
+        expected_installed: dict[str, ComfyUIInstalledNodePackageIdentity] = {}
         for package_id in package_ids:
             package = package_map.get(package_id)
             if package is None or package.review_status != "approved":
                 raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_NOT_ADMITTED")
             package_records[package_id] = package
-            expected_installed[package.package_id] = package.fingerprint
+            expected_installed[package.package_id] = (
+                ComfyUIInstalledNodePackageIdentity(
+                    package.package_id, package.version, package.fingerprint
+                )
+            )
             for dependency in package.dependencies:
+                dependency_identity = ComfyUIInstalledNodePackageIdentity(
+                    dependency.package_id,
+                    dependency.version,
+                    dependency.package_fingerprint,
+                )
                 previous = expected_installed.get(dependency.package_id)
-                if previous is not None and previous != dependency.package_fingerprint:
+                if previous is not None and previous != dependency_identity:
                     raise ComfyUICatalogError(
                         "COMFYUI_NODE_PACKAGE_DEPENDENCY_CONFLICT"
                     )
-                expected_installed[dependency.package_id] = (
-                    dependency.package_fingerprint
-                )
-        if set(installed_package_fingerprints) != set(expected_installed):
+                expected_installed[dependency.package_id] = dependency_identity
+        if set(installed_packages) != set(expected_installed):
             raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_SET_MISMATCH")
         if any(
-            installed_package_fingerprints.get(package_id) != fingerprint
-            for package_id, fingerprint in expected_installed.items()
+            not isinstance(installed_packages.get(package_id), ComfyUIInstalledNodePackageIdentity)
+            or installed_packages[package_id].package_id != package_id
+            or installed_packages[package_id] != expected_identity
+            for package_id, expected_identity in expected_installed.items()
         ):
             raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_FINGERPRINT_MISMATCH")
 
