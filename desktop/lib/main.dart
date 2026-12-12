@@ -2503,7 +2503,11 @@ class _AgentShellState extends State<AgentShell> {
     if (configuration == null) {
       Map<String, dynamic> capabilities;
       if (isCogVideoX) {
-        capabilities = const <String, dynamic>{};
+        capabilities = Map<String, dynamic>.from(
+          await NativeInferenceService.getCogVideoXProviderReadiness(
+            providerId: selected['provider_id'] as String,
+          ),
+        );
       } else {
         try {
           capabilities = await NativeInferenceService.getVideoGenerationCapabilities();
@@ -3799,7 +3803,6 @@ class _AgentShellState extends State<AgentShell> {
         modelLabel: modelLabel,
         prompt: prompt,
         capabilities: capabilities,
-        driverId: provider['driver_id']?.toString() ?? 'wan22-stable-diffusion-cpp',
         onCancel: () {
           setState(() {
             _pendingVideoPrompt = null;
