@@ -7081,3 +7081,12 @@ Developer-reported macOS validation against Batch A source:
 - Added a regression for whitespace-prefixed URL and file URI literals.
 - Source commits: `83ffb50bd6c4134d4f7bd588fb7fb952916b8d59`, `178cf8076cb5b909b1d36938e268fb029e3b7025`.
 - This remains source-only. Local unittest/Ruff/compileall/diff-check evidence is pending; no PASS is claimed.
+
+
+### Workflow scalar socket type validation follow-up (SOURCE COMMITTED; VALIDATION PENDING)
+
+- The compiler now checks scalar literal values against the admitted socket type: STRING, INT, FLOAT, BOOLEAN and COMBO. Link-only socket types reject scalar literals; booleans are not accepted as integers.
+- Path-bearing admission fields are constrained to STRING sockets and still require resolver-issued managed references.
+- Added focused regression source for valid and invalid scalar/socket combinations.
+- Source commits: `f57e8585f5e7cb943df77e57259a12b91bd52998`, `301539417bdee8ff39fa059f0bfd016a3e6af5cd`.
+- This does not yet pin all upstream socket configuration metadata (e.g. min/max/step/default/COMBO options); final ComfyUI prompt validation is mandatory before future dispatch. Local validation remains pending.
