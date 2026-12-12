@@ -126,3 +126,13 @@ The typed ComfyUI video inspection result now enforces cross-field consistency i
 ## 2026-12-12 — ADR-144 Batch F video-inspection evidence validation
 
 The strict ComfyUI video-inspection evidence implementation (source commit c4731c80aff6f86e9de9246a29f60f1217df9bf7) has developer-reported local validation on main 7d7bc2b5b5bd8797010919814c563ef8e398c181: 144 focused ComfyUI tests passed, targeted Ruff passed, compileall completed without diagnostics, and root diff-check completed without diagnostics. This accepts the output evidence contract increment only; it does not qualify a production video model-family Driver or runtime.
+
+## Batch F — Native ComfyUI host network-isolation decision (2026-12-12)
+
+The dedicated `ComfyUIHostService.xpc` is an IPC scaffold only, not a qualified ComfyUI process host. Its current entitlement set is App Sandbox without network client/server permissions. The stock ComfyUI HTTP control API requires a TCP listener and a local client path; granting the macOS App Sandbox network client/server entitlements is not a loopback-only egress policy. Apple's TCP entitlement semantics restrict connection initiation, not data flow, and do not provide a per-destination allowlist.
+
+Therefore Batch F MUST NOT enable ComfyUI launch or Custom Node execution by merely adding network entitlements or relying on loopback binding, origin middleware, proxy settings or `--offline`. The current service remains fail-closed and the Backend supervisor must continue to reject an unqualified host.
+
+The next implementation step is a supported macOS network-isolation architecture proof that demonstrates (in signed Release and adversarial tests) the required MYAGENT↔ComfyUI local control channel while denying direct network egress from ComfyUI, Custom Nodes and their subprocesses. Exact filesystem scope, process-incarnation attestation and bounded cancellation/orphan cleanup remain independent required gates. If no supported architecture can prove this split, Custom Node execution remains unavailable; the security boundary must not be weakened to achieve compatibility.
+
+Normative details and re-entry criteria: `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` §11.11. Apple entitlement references are recorded there. This is a blocker decision, not a claim that macOS isolation or ComfyUI execution has been implemented. `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.

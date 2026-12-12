@@ -113,3 +113,11 @@ This does not add a video decoder, accept WebM, establish visual quality, regist
 ## 2026-12-12 — Video inspection evidence consistency validated
 
 The strict typed ComfyUI video inspection evidence increment has developer-reported local validation on main 7d7bc2b5b5bd8797010919814c563ef8e398c181: 144 focused tests passed, Ruff passed, compileall and repository-root diff-check completed without diagnostics. The blocked decision remains in force: `VIDEO_DRIVER_NOT_REGISTERED`. This validation is not evidence of production video generation capability.
+
+## 2026-12-12 — Batch F native host network-isolation blocker
+
+The dedicated ComfyUI XPC service remains a fail-closed IPC scaffold. Source inspection confirms its only explicit entitlement is App Sandbox and that launch/cancel/stop are rejected. Apple's App Sandbox network client/server entitlements are coarse connection-initiation permissions; for TCP they do not constrain data flow or express a loopback-only egress policy. Thus the current entitlement model does not yet prove the stock ComfyUI HTTP API can be made available without also giving hostile Custom Node code a network path.
+
+Do not add network entitlements or enable the process supervisor until a supported signed-Release architecture proves the local control channel and hostile-node egress denial simultaneously. Required proof includes direct TCP/UDP/DNS and subprocess egress attempts, exact filesystem scope, actual child sandbox/entitlement inspection, process-incarnation attestation, cancellation and orphan reaping. Full re-entry criteria are in `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` §11.11.
+
+This is a refinement of the existing blocked decision, not a new implementation or capability. ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`; no ComfyUI image/video Driver or Custom Node execution is enabled.

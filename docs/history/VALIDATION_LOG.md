@@ -89,3 +89,11 @@ Developer-reported macOS local validation after fast-forward to main commit 7d7b
 - `git diff --check e7cfad9fbca423271efc5a7e07a710f21f137fdd..HEAD` — no diagnostics.
 
 This supersedes the pending-validation note for source commit c4731c80aff6f86e9de9246a29f60f1217df9bf7. The typed MP4/AVI evidence consistency increment and its three regression tests are accepted on the reported focused suite and quality checks. This is not a full production video capability qualification: no MP4 frame decoder, visual-quality gate, production ComfyUI Runtime/host, production catalog/templates or image/video Driver registration is established. UVG-08 remains blocked with `VIDEO_DRIVER_NOT_REGISTERED`.
+
+## 2026-12-12 — Batch F native ComfyUI host network-isolation review (DOCUMENTATION DECISION; NO EXECUTION ENABLED)
+
+Reviewed the current ComfyUI XPC service implementation, its App Sandbox-only entitlement file, Runner XPC client, target signing settings and existing protocol regression coverage. The service continues to return all host capabilities false and rejects launch/cancel/stop. The Xcode target disables injected base entitlements in Debug and Release.
+
+Apple's current entitlement documentation confirms that network client/server permissions enable outgoing/incoming connection initiation; for TCP they do not restrict the subsequent data flow. This does not establish a loopback-only policy or deny direct network access from arbitrary Custom Node Python. The present helper therefore cannot be promoted to a ComfyUI HTTP process host by simply adding those entitlements.
+
+No source code, Xcode project, entitlement or test was changed in this decision increment. No macOS build, XCTest, signed Release build, sandbox probe or adversarial test was run. This entry is a source/documentation review only; it is not validation evidence. Host launch remains disabled, Custom Node execution remains unavailable, and video readiness remains `VIDEO_DRIVER_NOT_REGISTERED`. Re-entry proof requirements: `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` §11.11.

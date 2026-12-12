@@ -72,3 +72,29 @@ This check does not claim perceptual quality. MP4 remains metadata/timing-only b
 ## 11.10.1 — Validation result
 
 Developer-reported local validation after updating to main commit 7d7bc2b5b5bd8797010919814c563ef8e398c181: 144 focused ComfyUI tests passed; targeted Ruff passed; targeted compileall and root diff-check completed without diagnostics. The strict typed inspection evidence contract in §11.10 is accepted. This does not alter the capability boundary: no approved MP4 decoder, production ComfyUI host/Runtime, model-specific production template/catalog, or registered image/video Driver is implied.
+
+## 11.11 — Native host network-isolation blocker and re-entry gate (ADR-144 Batch F)
+
+The current ComfyUI XPC target is **not a usable process host**. Its entitlement file grants only `com.apple.security.app-sandbox`; the Xcode target disables injected base entitlements for both Debug and Release. The service can communicate with Runner over XPC, but it has no declared network-client or network-server entitlement and deliberately launches no child process.
+
+This is a material architectural constraint for the stock ComfyUI HTTP API:
+
+- Apple documents `com.apple.security.network.client` as permission to initiate outgoing connections to a server on another machine **or the same machine**.
+- Apple documents `com.apple.security.network.server` as permission to listen for incoming network connections.
+- For TCP, Apple states that these entitlements restrict connection initiation, not the subsequent flow of data. They are coarse capability grants, not a destination allowlist or proof that arbitrary Custom Node code cannot reach external hosts.
+- Consequently, adding the client/server entitlements to make a loopback ComfyUI HTTP endpoint work does not establish loopback-only access or network-egress denial. Conversely, retaining the current network-entitlement-free helper does not establish that the stock TCP/HTTP ComfyUI API can be hosted inside that sandbox.
+
+References: Apple Developer Documentation — [network client entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.network.client), [network server entitlement](https://developer.apple.com/documentation/bundleresources/entitlements/com.apple.security.network.server), and [Configuring the macOS App Sandbox](https://developer.apple.com/documentation/xcode/configuring-the-macos-app-sandbox) (reviewed 2026-12-12).
+
+**Decision:** keep the XPC service fail-closed. Do not add network entitlements, enable launch, mark `networkEgressDenied` true, or enable Custom Node execution on the basis of loopback binding, origin checks, proxy configuration, `--listen 127.0.0.1`, or ComfyUI's offline flag. None of those is evidence that hostile Python node code cannot create its own network connection. Do not reuse the Offline Runtime Worker or weaken the process boundary to make the HTTP path work.
+
+**Required next design proof before implementation:**
+
+1. Select a supported, distributable macOS enforcement architecture that permits only the explicitly required MYAGENT↔ComfyUI control path while denying direct outbound TCP/UDP/DNS and alternate network APIs from ComfyUI and every Custom Node subprocess. The policy must be enforced below the Python/ComfyUI layer and must not depend on nodes honoring a proxy.
+2. Demonstrate that the same enforcement remains active in a signed Release build, after child-process creation, and after process restart. Record the effective sandbox/entitlement posture of the actual ComfyUI process, not merely the XPC service.
+3. Demonstrate exact filesystem confinement for the Runtime, immutable node-package closure, approved model roots, and request-owned temporary/output roots. A shared App Group or path fingerprint alone is not enforcement.
+4. Bind the attested PID, process-start incarnation and executable identity to the exact launch request; prove ownership revalidation, bounded startup, cancellation, termination and orphan reaping.
+5. Add adversarial tests that attempt direct socket APIs, DNS, IPv4/IPv6, TCP/UDP, subprocess-based egress and filesystem escape from admitted node code. The required local control path must pass while every unauthorized path fails.
+6. If a supported macOS architecture cannot satisfy both the local control channel and hostile-node egress denial, keep Custom Node execution unavailable and evaluate a stronger isolation substrate as a separate architecture decision. Do not weaken the boundary.
+
+This decision narrows the next engineering task to a network-isolation architecture spike and proof harness. It does not change the existing XPC scaffold's behavior, enable a ComfyUI process, qualify a Runtime, populate production workflow/model catalogs, register an image/video Driver, or change the video readiness reason `VIDEO_DRIVER_NOT_REGISTERED`.
