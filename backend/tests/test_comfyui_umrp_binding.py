@@ -62,7 +62,9 @@ class ComfyUIRuntimeNodeSetBindingTests(unittest.TestCase):
             source_repository=f"https://github.com/example/{package_id}",
             source_revision="a" * 40,
             license_id="MIT",
-            provenance_url=f"https://github.com/example/{package_id}/commit/" + "a" * 40,
+            provenance_url=(
+                f"https://github.com/example/{package_id}/commit/" + "a" * 40
+            ),
             files=(
                 ComfyUINodePackageFile(
                     relative_path="nodes.py",
