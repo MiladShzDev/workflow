@@ -1,3 +1,11 @@
+## 2026-12-12 — ADR-146 ComfyUI node and workflow catalog foundations (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added immutable application-owned domain models for reviewed node-package manifests and versioned workflow templates. Node package identity binds immutable source revision, license/provenance, exact file inventory, pinned dependency fingerprints, declared capabilities and reviewed class socket schemas. The node catalog resolves only the exact package/dependency fingerprint set required by a template and compares every selected class against the live read-only ComfyUI schema. The template catalog binds exact versioned graph structure and required parameters; template fingerprints now participate in canonical compiled graph fingerprints.
+
+This is catalog-domain source only. No production package/template records are populated, no installed-package verifier or process owner exists, and no Custom Node is installed or executed. The catalog does not create a trust root, consent store, installer or Runtime registry. Existing UMRMP authorities remain authoritative. ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`. The immediately preceding source HEAD `136f72400cdbdcb9ea038627cb034b10b37e57e4` passed 49 focused ComfyUI tests, Ruff, compileall and diff-check; this catalog increment is not included in that run.
+
+---
+
 ## 2026-12-12 — ADR-144 Batch F / UVG-08 ComfyUI video blocked decision
 
 Batch F selected the UVG-08 documented blocked-decision deliverable. The existing ComfyUI adapter is a fixed T2I-only path and does not invoke the ComfyUI server/API or accept executable workflows. ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`; no video Driver is registered and no production code is changed. The existing upstream source pin is not a video workflow/API contract or an admitted Runtime. Re-entry prerequisites are recorded in `docs/roadmap/UVG-08_COMFYUI_VIDEO_DRIVER_BLOCKED_DECISION.md`. This is not a video-support claim.
