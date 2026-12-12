@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import tempfile
 import unittest
 
 from agent.inference.comfyui_catalog import (
@@ -16,7 +17,9 @@ from agent.inference.comfyui_umrp_binding import (
     ComfyUIRuntimeNodeSetBinding,
     ComfyUIRuntimeNodeSetPlanBinding,
     ComfyUIUMRPBindingError,
+    build_comfyui_node_set_consent_review,
 )
+from agent.inference.runtime_consent_workflow import RuntimeConsentDecisionStore
 from agent.inference.runtime_catalog import RuntimeCatalogCandidate
 from agent.inference.runtime_manifest_contract import (
     RuntimeArchiveContract,
@@ -279,6 +282,60 @@ class ComfyUIRuntimeNodeSetBindingTests(unittest.TestCase):
             plan.plan_fingerprint,
         )
         binding.verify_installed_packages(self.installed)
+
+    def test_composite_node_set_review_binds_exact_runtime_and_package_plan(self):
+        plan = self.catalog.resolve_package_set(("node-root",))
+        binding = ComfyUIRuntimeNodeSetPlanBinding.resolve(
+            candidate=self.candidate,
+            expected_runtime_id="comfyui",
+            node_package_set_plan=plan,
+        )
+        review = build_comfyui_node_set_consent_review(binding, self.catalog)
+        self.assertTrue(review.approval_ready)
+        self.assertEqual(
+            review.identity.candidate_fingerprint,
+            binding.binding_fingerprint,
+        )
+        self.assertEqual(
+            review.dependency_ids,
+            tuple(
+                f"{item.package_id}@{item.version}#{item.package_fingerprint}"
+                for item in plan.packages
+            ),
+        )
+        self.assertEqual(len(review.review_details), 2)
+        self.assertIn("source=https://github.com/example/node-root@", review.review_details[1])
+
+    def test_composite_node_set_uses_existing_durable_one_use_consent(self):
+        plan = self.catalog.resolve_package_set(("node-root",))
+        binding = ComfyUIRuntimeNodeSetPlanBinding.resolve(
+            candidate=self.candidate,
+            expected_runtime_id="comfyui",
+            node_package_set_plan=plan,
+        )
+        review = build_comfyui_node_set_consent_review(binding, self.catalog)
+        with tempfile.TemporaryDirectory() as temporary:
+            store = RuntimeConsentDecisionStore(temporary)
+            decision = store.decide(
+                reviewed=review,
+                current=review,
+                submitted_identity=review.identity,
+                action="approve",
+            )
+            consumed = store.consume_approval(
+                decision.decision_id,
+                identity=review.identity,
+                installed_version=None,
+            )
+            self.assertIsNotNone(consumed)
+            self.assertTrue(consumed.consumed)
+            self.assertIsNone(
+                store.consume_approval(
+                    decision.decision_id,
+                    identity=review.identity,
+                    installed_version=None,
+                )
+            )
 
     def test_runtime_plan_binding_rejects_wrong_runtime_id(self):
         plan = self.catalog.resolve_package_set(("node-root",))
