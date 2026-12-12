@@ -215,8 +215,8 @@ class ComfyUICatalogTests(unittest.TestCase):
                 inventory=self.inventory,
                 installed_packages={
                     "example-core": ComfyUIInstalledNodePackageIdentity(
-                    "example-core", "1.0.0", package.fingerprint
-                ),
+                        "example-core", "1.0.0", package.fingerprint
+                    ),
                 },
             )
         self.assertEqual(
@@ -227,8 +227,8 @@ class ComfyUICatalogTests(unittest.TestCase):
             inventory=self.inventory,
             installed_packages={
                 "example-core": ComfyUIInstalledNodePackageIdentity(
-                        "example-core", "1.0.0", package.fingerprint
-                    ),
+                    "example-core", "1.0.0", package.fingerprint
+                ),
                 "example-wheel": ComfyUIInstalledNodePackageIdentity(
                     "example-wheel", "2.1.0", "e" * 64
                 ),
@@ -342,8 +342,8 @@ class ComfyUICatalogTests(unittest.TestCase):
             inventory=self.inventory,
             installed_packages={
                 "example-core": ComfyUIInstalledNodePackageIdentity(
-                        "example-core", "1.0.0", self.package.fingerprint
-                    )
+                    "example-core", "1.0.0", self.package.fingerprint
+                )
             },
         )
         compiler = ComfyUIWorkflowCompiler()
