@@ -13,9 +13,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 
 from agent.inference.comfyui_catalog import (
+    ComfyUICatalogError,
     ComfyUIInstalledNodePackageIdentity,
     ComfyUINodeAdmissionCatalog,
-    ComfyUICatalogError,
 )
 from agent.inference.runtime_catalog import RuntimeCatalogCandidate
 
