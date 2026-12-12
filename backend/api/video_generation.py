@@ -1481,6 +1481,12 @@ async def get_video_provider_readiness(provider_id: str, request: Request):
             "package_ready": False, "runtime_ready": False,
             "reason_code": getattr(exc, "code", "COGVIDEOX_MODEL_PACKAGE_UNAVAILABLE"),
         }
+    if not model_resolution.ready:
+        return {
+            "ready": False, "driver_id": COGVIDEOX_DRIVER_ID,
+            "package_ready": False, "runtime_ready": False,
+            "reason_code": model_resolution.reason_code or "VIDEO_MODEL_NOT_READY",
+        }
 
     driver_registry = getattr(
         request.app.state, "video_generation_execution_registry", None
