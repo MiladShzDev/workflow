@@ -35,6 +35,11 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
                 "output": [],
                 "output_node": True,
             },
+            "SaveMask": {
+                "input": {"required": {"mask": ["MASK"]}},
+                "output": [],
+                "output_node": True,
+            },
         }
         self.inventory = ComfyUIReadOnlyApiClient.parse_node_inventory(payload)
         self.admissions = {
@@ -68,6 +73,17 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
                 package_fingerprint=self.PACKAGE_HASH,
                 tasks=("video",),
                 required_input_types=(("video", "VIDEO"),),
+                optional_input_types=(),
+                output_types=(),
+                output_node=True,
+            ),
+            "SaveMask": ComfyUIAdmittedNode(
+                class_type="SaveMask",
+                package_id="comfyui-core",
+                package_version="0.46.4",
+                package_fingerprint=self.PACKAGE_HASH,
+                tasks=("image",),
+                required_input_types=(("mask", "MASK"),),
                 optional_input_types=(),
                 output_types=(),
                 output_node=True,
@@ -193,14 +209,20 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
                 workflow_id="bad-link",
                 task="image",
                 nodes=(
-                    ComfyUIWorkflowNode("load", "LoadImage", {"image": "x"}),
-                    ComfyUIWorkflowNode("save", "SaveVideo", {"video": link}),
+                    ComfyUIWorkflowNode(
+                        "load", "LoadImage",
+                        {"image": ComfyUIManagedReference("input_asset", "image-asset-1")},
+                    ),
+                    ComfyUIWorkflowNode("save", "SaveMask", {"mask": link}),
                 ),
                 output_node_ids=("save",),
             )
             with self.subTest(link=link), self.assertRaises(ComfyUIWorkflowError):
                 self.compiler.compile(
-                    spec, inventory=self.inventory, admissions=self.admissions
+                    spec,
+                    inventory=self.inventory,
+                    admissions=self.admissions,
+                    managed_references={"input_asset:image-asset-1": "input.png"},
                 )
 
     def test_cycle_is_rejected(self):
@@ -262,12 +284,18 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
         spec = ComfyUIWorkflowSpec(
             workflow_id="bad-output",
             task="image",
-            nodes=(ComfyUIWorkflowNode("load", "LoadImage", {"image": "x"}),),
+            nodes=(ComfyUIWorkflowNode(
+                "load", "LoadImage",
+                {"image": ComfyUIManagedReference("input_asset", "image-asset-1")},
+            ),),
             output_node_ids=("load",),
         )
         with self.assertRaises(ComfyUIWorkflowError) as raised:
             self.compiler.compile(
-                spec, inventory=self.inventory, admissions=self.admissions
+                spec,
+                inventory=self.inventory,
+                admissions=self.admissions,
+                managed_references={"input_asset:image-asset-1": "input.png"},
             )
         self.assertEqual(
             raised.exception.code, "COMFYUI_WORKFLOW_OUTPUT_INVALID"
@@ -297,7 +325,7 @@ class ComfyUIWorkflowCompilerTests(unittest.TestCase):
                     "save", "SaveImage", {"images": {"path": "/etc/passwd"}}
                 ),
             ),
-            output_node_ids=("load",),
+            output_node_ids=("save",),
         )
         with self.assertRaises(ComfyUIWorkflowError) as raised:
             self.compiler.compile(
