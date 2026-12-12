@@ -861,8 +861,6 @@ async def decide_runtime_candidate(
     if manager is None:
         manager = runtime_install_operations
     if session.comfyui_context is not None:
-        from agent.inference.comfyui_umrp_service import ComfyUIUMRPServiceError
-
         service = _comfyui_umrp_service(request)
 
         async def comfyui_runner(_operation_id, cancel_event, report_progress):
