@@ -160,6 +160,95 @@ class ComfyUIInstalledNodePackageIdentity:
 
 
 @dataclass(frozen=True, slots=True)
+class ComfyUINodePackagePlanIdentity:
+    """Reviewed source identity for one package before it is installed."""
+
+    package_id: str
+    version: str
+    package_fingerprint: str
+
+    def __post_init__(self) -> None:
+        if (
+            not _token(self.package_id)
+            or not isinstance(self.version, str)
+            or _VERSION.fullmatch(self.version) is None
+            or not _digest(self.package_fingerprint)
+        ):
+            raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_PLAN_IDENTITY_INVALID")
+
+
+@dataclass(frozen=True, slots=True)
+class ComfyUINodePackageSetPlan:
+    """Exact approved package closure for review, before local installation."""
+
+    catalog_id: str
+    catalog_version: str
+    catalog_fingerprint: str
+    root_package_ids: tuple[str, ...]
+    packages: tuple[ComfyUINodePackagePlanIdentity, ...]
+    plan_fingerprint: str
+
+    def __post_init__(self) -> None:
+        package_ids = tuple(item.package_id for item in self.packages)
+        if (
+            not _token(self.catalog_id)
+            or not isinstance(self.catalog_version, str)
+            or _VERSION.fullmatch(self.catalog_version) is None
+            or not _digest(self.catalog_fingerprint)
+            or not isinstance(self.root_package_ids, tuple)
+            or not 1 <= len(self.root_package_ids) <= 256
+            or any(not _token(item) for item in self.root_package_ids)
+            or tuple(sorted(set(self.root_package_ids))) != self.root_package_ids
+            or not isinstance(self.packages, tuple)
+            or not 1 <= len(self.packages) <= 256
+            or any(
+                not isinstance(item, ComfyUINodePackagePlanIdentity)
+                for item in self.packages
+            )
+            or tuple(sorted(package_ids)) != package_ids
+            or len(set(package_ids)) != len(package_ids)
+            or not set(self.root_package_ids).issubset(package_ids)
+            or not _digest(self.plan_fingerprint)
+        ):
+            raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_SET_PLAN_INVALID")
+        expected = _canonical_sha256({
+            "schema": 1,
+            "catalog_id": self.catalog_id,
+            "catalog_version": self.catalog_version,
+            "catalog_fingerprint": self.catalog_fingerprint,
+            "root_package_ids": list(self.root_package_ids),
+            "packages": [
+                (item.package_id, item.version, item.package_fingerprint)
+                for item in self.packages
+            ],
+        })
+        if expected != self.plan_fingerprint:
+            raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_SET_PLAN_FINGERPRINT_MISMATCH")
+
+    def verify_installed(
+        self,
+        installed_packages: Mapping[str, ComfyUIInstalledNodePackageIdentity],
+    ) -> None:
+        """Require post-install measured identities to equal this reviewed plan."""
+        if not isinstance(installed_packages, Mapping):
+            raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_SET_MISMATCH")
+        expected = {
+            item.package_id: ComfyUIInstalledNodePackageIdentity(
+                item.package_id, item.version, item.package_fingerprint
+            )
+            for item in self.packages
+        }
+        if set(installed_packages) != set(expected):
+            raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_SET_MISMATCH")
+        if any(
+            not isinstance(installed_packages.get(package_id), ComfyUIInstalledNodePackageIdentity)
+            or installed_packages[package_id] != identity
+            for package_id, identity in expected.items()
+        ):
+            raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_FINGERPRINT_MISMATCH")
+
+
+@dataclass(frozen=True, slots=True)
 class ComfyUINodeClassAdmission:
     """Reviewed node-class socket contract, independent of live discovery."""
 
@@ -640,6 +729,88 @@ class ComfyUINodeAdmissionCatalog:
                 for item in sorted(self.packages, key=lambda item: item.package_id)
             ],
         })
+
+    def resolve_package_set(
+        self,
+        root_package_ids: Iterable[str],
+    ) -> ComfyUINodePackageSetPlan:
+        """Resolve an exact approved recursive package closure for pre-install review."""
+        if isinstance(root_package_ids, (str, bytes)) or not isinstance(
+            root_package_ids, Iterable
+        ):
+            raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_SET_PLAN_INPUT_INVALID")
+        roots = tuple(root_package_ids)
+        if (
+            not roots
+            or len(roots) > 256
+            or any(not isinstance(item, str) or not _token(item) for item in roots)
+            or len(set(roots)) != len(roots)
+        ):
+            raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_SET_PLAN_INPUT_INVALID")
+
+        package_map = {item.package_id: item for item in self.packages}
+        resolved: dict[str, ComfyUINodePackageAdmission] = {}
+        visiting: set[str] = set()
+
+        def visit(package_id: str) -> None:
+            if package_id in visiting:
+                raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_DEPENDENCY_CYCLE")
+            package = package_map.get(package_id)
+            if package is None or package.review_status != "approved":
+                raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_NOT_ADMITTED")
+            existing = resolved.get(package_id)
+            if existing is not None:
+                if existing.fingerprint != package.fingerprint:
+                    raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_DEPENDENCY_CONFLICT")
+                return
+            visiting.add(package_id)
+            for dependency in package.dependencies:
+                child = package_map.get(dependency.package_id)
+                if (
+                    child is None
+                    or child.version != dependency.version
+                    or child.fingerprint != dependency.package_fingerprint
+                ):
+                    raise ComfyUICatalogError(
+                        "COMFYUI_NODE_PACKAGE_DEPENDENCY_CLOSURE_INVALID"
+                    )
+                visit(dependency.package_id)
+            visiting.remove(package_id)
+            resolved[package_id] = package
+            if len(resolved) > 256:
+                raise ComfyUICatalogError("COMFYUI_NODE_PACKAGE_SET_PLAN_LIMIT_EXCEEDED")
+
+        for package_id in sorted(roots):
+            visit(package_id)
+
+        identities = tuple(
+            ComfyUINodePackagePlanIdentity(
+                package_id=package.package_id,
+                version=package.version,
+                package_fingerprint=package.fingerprint,
+            )
+            for package in sorted(resolved.values(), key=lambda item: item.package_id)
+        )
+        canonical_roots = tuple(sorted(roots))
+        values = {
+            "schema": 1,
+            "catalog_id": self.catalog_id,
+            "catalog_version": self.version,
+            "catalog_fingerprint": self.fingerprint,
+            "root_package_ids": list(canonical_roots),
+            "packages": [
+                (item.package_id, item.version, item.package_fingerprint)
+                for item in identities
+            ],
+        }
+        return ComfyUINodePackageSetPlan(
+            catalog_id=self.catalog_id,
+            catalog_version=self.version,
+            catalog_fingerprint=self.fingerprint,
+            root_package_ids=canonical_roots,
+            packages=identities,
+            plan_fingerprint=_canonical_sha256(values),
+        )
 
     def resolve_for_template(
         self,
