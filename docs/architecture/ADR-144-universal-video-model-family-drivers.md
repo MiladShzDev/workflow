@@ -58,3 +58,10 @@ Batch A adds the canonical package/capability schema and source inventory. Batch
 The repository's `ComfyUIManagedInferenceAdapter` remains a fixed core-node T2I adapter. Its executable task matrix is only `safetensors + text_to_image`; `generate()` returns `TASK_UNSUPPORTED`, and the implementation does not invoke the ComfyUI server/API or load workflow JSON/custom nodes. The historical immutable upstream source pin `v0.46.4` / `4fcb66254e833ef1f22a81f8bcdd033b57579618` is source selection only and does not establish a video workflow/API schema or an admitted signed Runtime.
 
 Batch F therefore selects the UVG-08 permitted **documented blocked decision** rather than widening T2I behavior or registering an unqualified video Driver. ComfyUI video remains unavailable with `VIDEO_DRIVER_NOT_REGISTERED`. The exact missing prerequisites and re-entry criteria are recorded in `docs/roadmap/UVG-08_COMFYUI_VIDEO_DRIVER_BLOCKED_DECISION.md`. No Provider/API/Chat route, Runtime lifecycle, Wan path or CogVideoX path is changed. This does not close overall ADR-144 acceptance.
+
+
+## 2026-12-12 — ComfyUI ecosystem integration requirement (ADR-146)
+
+The product requirement is broader than the UVG-08 blocked-video slice: MYAGENT must provide a general ComfyUI integration for compatible image and video models, including workflows that require Custom Nodes. ADR-146 and the normative `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` define the new architecture: exact local ComfyUI API lifecycle, capability inventory, typed workflow compilation, admitted node-package provenance, explicit-consent isolated extension installation, image/video dispatch and output provenance.
+
+This decision supersedes the earlier Batch F blocked-decision as the forward implementation direction; it does **not** retroactively make ComfyUI video available. The current fixed ComfyUI T2I adapter remains the only existing ComfyUI execution path until the new integration passes its independent security, local validation and model-backed acceptance gates. No ComfyUI video Driver is registered by this architecture-recording step.
