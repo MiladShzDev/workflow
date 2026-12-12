@@ -38,7 +38,7 @@ void main() {
     WidgetTester tester, {
     required String modelLabel,
     required String prompt,
-    String driverId = 'wan22-stable-diffusion-cpp',
+    Map<String, dynamic>? capabilities,
   }) async {
     Map<String, dynamic>? result;
     await tester.pumpWidget(
@@ -50,8 +50,7 @@ void main() {
               child: VideoGenerationPreflightPanel(
                 modelLabel: modelLabel,
                 prompt: prompt,
-                capabilities: testCapabilities(),
-                driverId: driverId,
+                capabilities: capabilities ?? testCapabilities(),
                 onConfirm: (value) => result = value,
                 onCancel: () => result = null,
               ),
@@ -70,10 +69,23 @@ void main() {
       tester,
       modelLabel: 'CogVideoX T2V',
       prompt: 'A cinematic mountain lake',
-      driverId: 'cogvideox-diffusers',
+      capabilities: {
+        'driver_preflight': {
+          'title': 'CogVideoX T2V',
+          'mode': 'text_to_video',
+          'summary': 'Prompt-only T2V · Linux x86_64 CUDA · MP4.',
+          'parameters': [
+            {'name': 'num_frames', 'label': 'Frame count', 'type': 'integer', 'default': 49, 'minimum': 9, 'maximum': 49, 'step': 4},
+            {'name': 'num_inference_steps', 'label': 'Inference steps', 'type': 'integer', 'default': 25, 'minimum': 1, 'maximum': 50, 'step': 1},
+            {'name': 'guidance_scale', 'label': 'Guidance scale', 'type': 'number', 'default': 6.0, 'minimum': 1.0, 'maximum': 10.0, 'step': 0.1},
+            {'name': 'fps', 'label': 'FPS', 'type': 'integer', 'default': 8, 'minimum': 1, 'maximum': 16, 'step': 1},
+            {'name': 'seed', 'label': 'Seed', 'type': 'integer', 'default': 0, 'minimum': 0, 'maximum': 2147483647, 'step': 1},
+          ],
+        },
+      },
     );
-    expect(find.text('CogVideoX · Text to Video'), findsOneWidget);
-    expect(find.byKey(const ValueKey<String>('cogvideox-preflight-profile')), findsOneWidget);
+    expect(find.text('CogVideoX T2V'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('video-driver-preflight-summary')), findsOneWidget);
     expect(find.byKey(const ValueKey<String>('video-generation-resolution-preset')), findsNothing);
     final confirm = find.byKey(const ValueKey<String>('video-generation-preflight-confirm'));
     await tester.ensureVisible(confirm);
