@@ -348,10 +348,7 @@ class ComfyUIManagedArtifactResolver:
                 dir_fd=parent_fd,
             )
         except OSError as exc:
-            try:
-                ComfyUIManagedArtifactResolver._raise_if_symlink(parent_fd, name)
-            except ComfyUIArtifactError:
-                raise
+            ComfyUIManagedArtifactResolver._raise_if_symlink(parent_fd, name)
             if exc.errno == errno.ELOOP:
                 raise ComfyUIArtifactError(
                     "COMFYUI_MANAGED_ARTIFACT_SYMLINK_REJECTED"
