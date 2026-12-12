@@ -450,7 +450,7 @@ No image/video execution capability is enabled by this increment. The T2I adapte
 - [x] Resolve only exact template-required package sets and exact installed package/dependency fingerprints; compare selected classes against live socket schemas.
 - [x] Add an application-owned versioned workflow-template catalog with exact parameter binding and deterministic template fingerprints.
 - [x] Compose node-admission and workflow-template catalogs; bind the combined catalog revision and template fingerprint into canonical compiled workflow fingerprints.
-- [ ] Run developer-local focused ComfyUI tests (expected 66), Ruff, compileall and root diff-check on the new HEAD.
+- [ ] Run developer-local focused ComfyUI tests (expected 68), Ruff, compileall and root diff-check on the new HEAD.
 - [ ] Populate no production records until exact source/license/file/dependency review and the verified installed-package inventory exist.
 - [ ] Implement the verified package inventory, isolated installation/activation and process-level sandbox through existing UMRMP authorities.
 
