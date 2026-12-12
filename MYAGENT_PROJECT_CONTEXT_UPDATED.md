@@ -6846,3 +6846,7 @@ ComfyUI ADR-146 increment 8 local validation (2026-12-12): revision `e561e6ead7c
 ### Batch F ComfyUI node-package local validation checkpoint (2026-12-12)
 
 Developer-reported focused ComfyUI unittest suite: 122 passed; targeted compileall: no diagnostics. The same run found one Ruff import-order issue and two trailing-whitespace lines; source/documentation corrections are committed separately. Post-correction Ruff, unittest and diff-check rerun is pending. This does not enable Custom Node execution, Helper/XPC isolation, public operation API integration or production image/video model-family Drivers.
+
+### Batch F ComfyUI package acquisition local validation accepted (2026-12-12)
+
+Developer-local macOS evidence on `56b83a6fe60d67bf57373846543ab105108912b5`: 122 focused ComfyUI unittests passed; targeted Ruff passed; targeted compileall and root diff-check completed without diagnostics. This is focused validation only. Next implementation remains within Batch F / ADR-144 and must integrate the package lifecycle with existing Runtime consent/operation authorities before any Custom Node execution. Production image/video model-family support remains unclaimed.
