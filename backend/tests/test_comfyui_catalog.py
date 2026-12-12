@@ -7,11 +7,11 @@ import unittest
 from agent.inference.comfyui_api_client import ComfyUIReadOnlyApiClient
 from agent.inference.comfyui_catalog import (
     ComfyUICatalogError,
+    ComfyUIInstalledNodePackageIdentity,
     ComfyUINodeAdmissionCatalog,
     ComfyUINodeClassAdmission,
     ComfyUINodePackageAdmission,
     ComfyUINodePackageDependency,
-    ComfyUIInstalledNodePackageIdentity,
     ComfyUINodePackageFile,
     ComfyUITemplateParameterRef,
     ComfyUIWorkflowTemplate,
