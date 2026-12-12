@@ -1,3 +1,10 @@
+## 2026-12-12 — ADR-146 ComfyUI UMRP Runtime/node-set binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `ComfyUIRuntimeNodeSetBinding`, a deterministic identity join between one trust-verified signed Runtime candidate and an exact reviewed/measured ComfyUI node-package dependency closure.
+- Binding identity includes the Runtime candidate and Manifest identity, node admission catalog revision, and sorted exact package IDs/versions/fingerprints. Runtime Registry identity remains separate from node package identity.
+- Added 11 focused regressions for exact recursive closure, wrong Runtime identity, unapproved/missing/drifted dependencies, cycles, extra/mismatched measured identities and fingerprint invalidation.
+- This is not a consent session, installer, package publisher, Runtime activation path or process sandbox. No package is acquired/installed and no Custom Node is imported/executed. Developer-local validation is pending; no PASS is claimed.
+
 ## 2026-12-12 — ADR-146 ComfyUI UMRP and host-isolation audit
 
 - Audited the existing candidate-bound Runtime consent, durable operation manager, Manifest v2 installer, Registry and activation/rollback ownership; the current installer is not a generic arbitrary Python package installer.
