@@ -1,3 +1,11 @@
+## 2026-12-12 — ADR-144 Batch E Provider inventory fallback exception-boundary correction
+
+- Replaced the broad Provider-list inventory except Exception with a narrow HTTP 503 fallback.
+- Non-503 HTTP failures and unexpected runtime/programming exceptions now propagate rather than being hidden by a successful degraded Provider-list response.
+- Added API regressions for expected 503 fallback, non-503 HTTP propagation and unexpected exception propagation.
+- Implementation commit: 403afc531003bfbb1e5a1613c68edb30ceebfe8b; regression-test commit: 2acf680cf19f390eb644223bc0b0edc6b6f4cf78.
+- Local Backend validation is pending; see docs/history/VALIDATION_LOG.md. No validation PASS or production qualification is claimed.
+
 ## 2026-12-12 — ADR-144 Batch E CogVideoX Provider/readiness/Chat bridge source implementation
 
 - Provider-store schema v2 persists application-owned Driver identity and retains v1 legacy compatibility.
