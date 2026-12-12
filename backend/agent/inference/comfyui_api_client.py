@@ -7,8 +7,8 @@ from __future__ import annotations
 
 import asyncio
 import ipaddress
-import math
 import json
+import math
 import re
 from dataclasses import dataclass
 from typing import Any, Self
@@ -220,6 +220,8 @@ class ComfyUIReadOnlyApiClient:
         else:
             raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
 
+        if socket_type == "COMBO" and not combo_options:
+            raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
         config = definition[1] if len(definition) == 2 else {}
         if not isinstance(config, dict) or len(config) > 32:
             raise ComfyUIApiError("COMFYUI_NODE_SCHEMA_INVALID")
