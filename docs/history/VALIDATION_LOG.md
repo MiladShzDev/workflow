@@ -280,3 +280,11 @@ The error is consistent with an intermittent Apple secure-timestamp-authority fa
 Source change: sign_managed_cpython_macos.sh now retries only the two recognized secure-timestamp errors, with three total attempts and bounded 2/4-second delays. Release signing continues to require --timestamp; there is no fallback to --timestamp=none, ad-hoc signing, or reduced verification. Other codesign errors fail immediately. Commits: 2983bd2352849e2883ba0de8bdd6badb213429dc and formatting correction 5fd160e5dc1eb05030d94e6d4c0f10e877ff4ab3.
 
 Local bash -n, Release packaging, XPC re-seal, strict signature verification, live sandbox-log capture and probe execution after this change remain pending. No network-isolation PASS is claimed. Production ComfyUI host capabilities remain fail-closed; Custom Node execution remains disabled and VIDEO_DRIVER_NOT_REGISTERED remains unchanged.
+
+## 2026-12-13 — ADR-144 Batch F universal ComfyUI scope clarification (DOCUMENTATION ONLY)
+
+Commit: `943d730003395768943409d96bd166ad45574c97`.
+
+The ADR now explicitly requires one managed ComfyUI execution engine for compatible image and video model families, with model-specific versioned workflow templates and exact package/Runtime/artifact/output declarations. The earlier UVG-08 blocked decision is historical evidence, not the forward product scope. Trusted Local ComfyUI is the MVP execution posture; OS sandbox qualification may be deferred, but UMRP consent, package provenance, bounded execution, artifact integrity and output validation remain required.
+
+Validation: documentation-only change. No Python tests, Ruff, compileall, macOS build, model inference, Runtime launch or image/video end-to-end acceptance was run. No production Driver or ComfyUI capability is claimed by this commit.
