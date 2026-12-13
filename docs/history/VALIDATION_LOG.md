@@ -9,7 +9,7 @@ Developer-local validation has not yet been run for this increment. Required com
 - `python -m unittest discover -s tests -p 'test_comfyui_*.py'`
 - `ruff check agent/inference/comfyui_video_driver_composition.py agent/inference/comfyui_process_supervisor.py tests/test_comfyui_video_driver_composition.py main.py`
 - `python -m compileall -q agent/inference/comfyui_video_driver_composition.py agent/inference/comfyui_process_supervisor.py tests/test_comfyui_video_driver_composition.py main.py`
-- repository-root `git diff --check`
+- repository-root `git diff --check c614a905a7406571519b3eb500ae2dcaa0fb789..HEAD`
 
 No local PASS is claimed. The native XPC Host still has no usable process-launch capability, production template/node-package catalogs are not populated, and model-backed ComfyUI inference remains unavailable.
 
