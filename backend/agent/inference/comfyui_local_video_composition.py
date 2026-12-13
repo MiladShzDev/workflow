@@ -7,8 +7,9 @@ ComfyUI process/workflow components to one fixed loopback endpoint.
 from __future__ import annotations
 
 import asyncio
+from collections.abc import Callable
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
 
 from agent.inference.comfyui_api_client import ComfyUIReadOnlyApiClient
 from agent.inference.comfyui_artifact_resolver import ComfyUIManagedArtifactResolver

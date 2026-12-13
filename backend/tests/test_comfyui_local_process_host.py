@@ -31,12 +31,11 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
 
     def test_fixed_port_rejects_invalid_values(self):
         for port in (True, 1023, 65536, "8188"):
-            with self.subTest(port=port):
-                with self.assertRaisesRegex(
-                    ComfyUIProcessError,
-                    "COMFYUI_LOCAL_HOST_CONFIGURATION_INVALID",
-                ):
-                    ComfyUILocalProcessHost(port=port)
+            with self.subTest(port=port), self.assertRaisesRegex(
+                ComfyUIProcessError,
+                "COMFYUI_LOCAL_HOST_CONFIGURATION_INVALID",
+            ):
+                ComfyUILocalProcessHost(port=port)
 
     async def test_launch_uses_configured_port_for_comfyui_endpoint(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -65,6 +64,7 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
             process = Mock()
             process.pid = 123
             process.returncode = None
+            process.wait = AsyncMock(return_value=0)
             plan = SimpleNamespace(
                 executable=Path(sys.executable),
                 arguments=(),
