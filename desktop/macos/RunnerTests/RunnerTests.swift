@@ -2925,7 +2925,7 @@ class RunnerTests: XCTestCase {
         "--disable-all-custom-nodes",
       ],
       workingDirectory: workingDirectory,
-      endpoint: "http://127.0.0.1:\(port}",
+      endpoint: "http://127.0.0.1:\(port)",
       dataRoot: dataRoot,
       runtimeVersion: "comfyui-test-runtime",
       runtimeFingerprint: String(repeating: "a", count: 64),
