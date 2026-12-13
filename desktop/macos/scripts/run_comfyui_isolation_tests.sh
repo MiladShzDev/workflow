@@ -136,15 +136,17 @@ echo "PASS: XPC service did not reach the active IPv4 TCP listener."
 
 # A syscall errno is insufficient; require a kernel sandbox denial correlated
 # to the independently verified live XPC service PID.
-log show --start "$LOG_START" --style compact \
-  --predicate 'eventMessage CONTAINS[c] "ComfyUIHostService" AND eventMessage CONTAINS[c] "deny"' \
+/usr/bin/log show --start "$LOG_START" --style compact --info --debug \
+  --predicate 'subsystem == "com.apple.sandbox.reporting" AND eventMessage CONTAINS[c] "deny("' \
   > "$TMP/sandbox-denials.log"
-if ! grep -E 'ComfyUIHostService\('"$SERVICE_PID"'\).*deny\([0-9]+\).*network-outbound' "$TMP/sandbox-denials.log"; then
+if ! grep -E '\('"$SERVICE_PID"'\)[[:space:]]+deny\([0-9]+\)[[:space:]]+network-outbound' "$TMP/sandbox-denials.log"; then
   echo "ERROR: no sandbox network-denial record correlated to XPC PID $SERVICE_PID." >&2
+  echo "Sandbox-reporting records captured for diagnosis:" >&2
+  grep -E "$SERVICE_PID|network-outbound|deny\(" "$TMP/sandbox-denials.log" | tail -n 40 >&2 || true
   echo "The syscall result is inconclusive without independent sandbox attribution." >&2
   exit 1
 fi
-echo "PASS: sandbox denial log is correlated to the live XPC service PID and network operation."
+echo "PASS: sandbox reporting denial is correlated to the live XPC service PID and network operation."
 
 
 xcodebuild \
