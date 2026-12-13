@@ -10,12 +10,12 @@ from pydantic import BaseModel
 from agent.inference.bundled_runtime_inference_adapters import (
     build_bundled_runtime_inference_adapters,
 )
-from agent.inference.comfyui_video_driver_composition import (
-    ComfyUIVideoDriverComposition,
-)
 from agent.inference.cogvideox_video_driver import (
     CogVideoXDiffusersVideoDriver,
     resolve_cogvideox_runtime_executable,
+)
+from agent.inference.comfyui_video_driver_composition import (
+    ComfyUIVideoDriverComposition,
 )
 from agent.inference.model_format_inspectors import SafeTensorsModelFormatInspector
 from agent.inference.runtime_activation_composition import (
