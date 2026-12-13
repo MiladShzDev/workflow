@@ -192,6 +192,16 @@ class ComfyUIVideoDriverTests(unittest.IsolatedAsyncioTestCase):
         with self.assertRaisesRegex(RuntimeError, "COMFYUI_VIDEO_REQUEST_UNSUPPORTED"):
             await self.driver.execute(request)
 
+    async def test_async_managed_inventory_callback_is_supported(self):
+        self.records_factory = AsyncMock(return_value=(
+            "model-main", {"model:model-main": self.model_record}
+        ))
+        self.driver._artifact_records_factory = self.records_factory
+
+        await self.driver.execute(self.request)
+
+        self.records_factory.assert_awaited_once_with(self.request)
+
     async def test_primary_model_record_must_match_verified_artifact_identity(self):
         self.records_factory.return_value = (
             "model-main",

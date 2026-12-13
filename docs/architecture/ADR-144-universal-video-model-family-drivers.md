@@ -42,7 +42,7 @@ Runtime discovery, trust, consent, provisioning, installation, activation, rollb
 
 ADR-124 establishes model-agnostic local video generation and exact model/revision/artifact/mode/Runtime/host resolution. The existing VG-02.A implementation added a typed one-shot execution primitive, and VG-02.E added a cross-model fixture matrix. Neither migrates the production Wan route or completes real CogVideoX/ComfyUI video integration.
 
-The Provider store now persists opaque model identities without a family regex; Wan identification and artifact/source constraints live in the Wan Driver. The legacy Wan registration endpoint delegates to that Driver validator until UVG-09 generalizes Provider/API/Chat selection. The documented Wan path is the existing stable-diffusion.cpp route; CogVideoX is a separate Diffusers path with distinct host/package constraints and incomplete production Chat asset integration; the ComfyUI adapter is T2I-only.
+The Provider store now persists opaque model identities without a family regex; Wan identification and artifact/source constraints live in the Wan Driver. The legacy Wan registration endpoint delegates to that Driver validator until UVG-09 generalizes Provider/API/Chat selection. The documented Wan path is the existing stable-diffusion.cpp route; CogVideoX is a separate Diffusers path with distinct host/package constraints and incomplete production Chat asset integration. ComfyUI's shared image workflow path is already model-family neutral; ADR-144 now also has a source-implemented universal video Driver bridge, while production Driver registration remains gated on a usable Host and populated reviewed catalogs.
 
 ## Rationale
 

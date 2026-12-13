@@ -247,8 +247,3 @@ Before workflow execution, the Driver MUST invoke the application-composed proce
 The current video result contract carries one media payload; therefore this Driver MUST reject zero or multiple video outputs until a versioned multi-output result contract is introduced. It MUST preserve exact model/runtime/host/Driver/artifact provenance and inspected media metadata.
 
 **Status:** reusable Backend Driver source added; local validation pending. Production registration, a capable ComfyUI Host, production workflow/package catalogs and model-backed qualification remain separate gates.
-
-
-### ADR-144 ComfyUI Driver runtime binding
-
-The ComfyUI Driver accepts only requests carrying a non-null exact `VideoRuntimeIdentity` matching its registered Runtime ID and the request host target. Its process-readiness callback receives the complete immutable request so the application-owned process supervisor can resolve and verify the exact Runtime launch identity before workflow dispatch. Missing Runtime identity is a pre-dispatch unsupported request, not an inferred-ready state.
