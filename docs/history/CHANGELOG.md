@@ -7576,3 +7576,6 @@ Developer-reported local validation now passes: targeted Ruff reports `All check
 - Corrected the default fail-closed capability response to schema v2, matching the DTO validator and XPC client.
 - Kept helper identity, sandbox, network, filesystem, process launch and Trusted Local capabilities disabled.
 - User-reported XCTest failure identified the mismatch; local rerun is pending.
+
+
+- **Batch F / ComfyUI:** recorded developer-reported macOS XCTest PASS for the schema-v2 fail-closed capability contract and ComfyUI isolation-evidence evaluator. This does not enable native process launch or model inference.
