@@ -29,13 +29,13 @@ xcodebuild \
 # broad temporary filesystem access). Rebuild the probe-enabled Release app
 # outside the test action so the artifact inspected below carries only the
 # service target's declared production entitlements.
-xcodebuild \
-  -project "$PROJECT" \
-  -scheme Runner \
-  -configuration Release \
-  -destination 'generic/platform=macOS' \
-  -derivedDataPath "$DERIVED_DATA" \
-  build \
+xcodebuild \\
+  -project "$PROJECT" \\
+  -scheme Runner \\
+  -configuration Release \\
+  -destination 'generic/platform=macOS' \\
+  -derivedDataPath "$DERIVED_DATA" \\
+  build \\
   SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) COMFYUI_ISOLATION_PROBE'
 
 test -d "$TEST_SERVICE"
