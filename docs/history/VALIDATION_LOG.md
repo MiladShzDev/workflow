@@ -233,3 +233,10 @@ Developer-reported run of `./desktop/macos/scripts/run_comfyui_isolation_tests.s
 Accepted scope: Release test invocation, live XPC service identity/peer-PID checks, AF_UNIX socketpair positive control, signed XPC metadata/entitlement/identity comparison, candidate metadata and digest preflight.
 
 Not accepted: network-egress denial, filesystem confinement, child/grandchild sandbox inheritance, inherited-descriptor policy, sandbox-violation attribution, audit-token/process-incarnation binding, cancellation/orphan cleanup, model-backed inference/transcription, or packaging/signing/notarization readiness. `NSXPCConnection.processIdentifier` is a PID cross-check, not an audit-token binding or PID-reuse-proof process-incarnation assertion. Production ComfyUI host capabilities remain fail-closed; Custom Node execution remains disabled and `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
+
+
+## 2026-12-13 — Clean Release IPv4 TCP sandbox probe (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a compile-time-only probe launcher to the Release Runner app and a fixed IPv4 TCP connect probe inside the existing ComfyUIHostService. The orchestration now starts an unsandboxed loopback listener, proves it accepts a positive-control connection, runs the probe-enabled Release app outside XCTest, verifies the XPC-reported socket/connect errno and peer PID, confirms the service did not reach the listener, and requires a unified-log sandbox network-denial record correlated to the live service PID before proceeding to the production Archive and signature/entitlement comparison.
+
+This source increment has not yet been run on the developer's macOS machine. No build, XCTest, live XPC probe, sandbox denial, archive comparison or network-isolation PASS is claimed. The previous v5 result applies only to the earlier XCTest-hosted probe and signed-archive comparison. Production host capabilities remain fail-closed; Custom Node execution is disabled and VIDEO_DRIVER_NOT_REGISTERED remains unchanged.
