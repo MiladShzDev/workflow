@@ -1,3 +1,10 @@
+## 2026-12-13 — Batch F universal ComfyUI template capability resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added exact model-architecture, artifact-format and execution-mode declarations to immutable ComfyUI workflow templates.
+- Added deterministic catalog resolution across task + architecture + artifact format + mode; zero matches and ambiguous matches fail closed.
+- Included compatibility declarations in the template fingerprint. Architecture identifiers are inventory-provided; no hard-coded family allowlist or model-name regex is introduced.
+- Added focused selector, ambiguity and fingerprint regression tests. This source increment does not populate production templates or enable ComfyUI Runtime/API/Driver execution.
+
 ## 2026-12-13 — ComfyUI XPC peer PID cross-check (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Captures the public `NSXPCConnection.processIdentifier` from the same XPC connection that returned probe evidence.

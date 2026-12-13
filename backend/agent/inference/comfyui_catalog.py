@@ -591,6 +591,10 @@ class ComfyUIWorkflowTemplate:
     parameters: tuple[str, ...]
     nodes: tuple[ComfyUIWorkflowTemplateNode, ...]
     output_node_ids: tuple[str, ...]
+    # Exact model capability selectors; empty legacy declarations are never auto-selected.
+    model_architectures: tuple[str, ...] = ()
+    artifact_formats: tuple[str, ...] = ()
+    modes: tuple[str, ...] = ()
 
     def __post_init__(self) -> None:
         if (
@@ -621,6 +625,17 @@ class ComfyUIWorkflowTemplate:
             or len(self.output_node_ids) > _MAX_TEMPLATE_NODES
             or len(set(self.output_node_ids)) != len(self.output_node_ids)
             or set(self.output_node_ids) - {item.node_id for item in self.nodes}
+            or any(
+                not isinstance(getattr(self, field_name), tuple)
+                or len(getattr(self, field_name)) > 256
+                or any(not _token(value) for value in getattr(self, field_name))
+                or len(set(getattr(self, field_name))) != len(getattr(self, field_name))
+                for field_name in ("model_architectures", "artifact_formats", "modes")
+            )
+            or (
+                any((self.model_architectures, self.artifact_formats, self.modes))
+                and not all((self.model_architectures, self.artifact_formats, self.modes))
+            )
         ):
             raise ComfyUICatalogError("COMFYUI_WORKFLOW_TEMPLATE_INVALID")
         used_parameters = {
@@ -646,6 +661,9 @@ class ComfyUIWorkflowTemplate:
             "template_id": self.template_id,
             "version": self.version,
             "task": self.task,
+            "model_architectures": sorted(self.model_architectures),
+            "artifact_formats": sorted(self.artifact_formats),
+            "modes": sorted(self.modes),
             "required_node_package_ids": sorted(self.required_node_package_ids),
             "parameters": sorted(self.parameters),
             "nodes": [
@@ -934,6 +952,36 @@ class ComfyUIWorkflowTemplateCatalog:
         ]
         if len(matches) != 1:
             raise ComfyUICatalogError("COMFYUI_WORKFLOW_TEMPLATE_NOT_FOUND")
+        return matches[0]
+
+    def resolve_compatible(
+        self,
+        *,
+        model_architecture: str,
+        task: str,
+        artifact_format: str,
+        mode: str,
+    ) -> ComfyUIWorkflowTemplate:
+        """Resolve exactly one reviewed template from trusted model capabilities."""
+        if (
+            not _token(model_architecture)
+            or task not in {"image", "video"}
+            or not _token(artifact_format)
+            or not _token(mode)
+        ):
+            raise ComfyUICatalogError("COMFYUI_WORKFLOW_TEMPLATE_COMPATIBILITY_INPUT_INVALID")
+        matches = [
+            item for item in self.templates
+            if item.model_architectures
+            and model_architecture in item.model_architectures
+            and item.task == task
+            and artifact_format in item.artifact_formats
+            and mode in item.modes
+        ]
+        if not matches:
+            raise ComfyUICatalogError("COMFYUI_WORKFLOW_TEMPLATE_NOT_FOUND")
+        if len(matches) != 1:
+            raise ComfyUICatalogError("COMFYUI_WORKFLOW_TEMPLATE_AMBIGUOUS")
         return matches[0]
 
     def instantiate(

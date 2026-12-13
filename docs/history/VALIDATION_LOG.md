@@ -1,3 +1,9 @@
+## 2026-12-13 — Batch F universal ComfyUI template capability resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source-only increment: ComfyUIWorkflowTemplate now carries exact model_architectures, artifact_formats and modes declarations. ComfyUIWorkflowTemplateCatalog.resolve_compatible() resolves a single exact template by task, trusted model architecture, artifact format and mode; no match and ambiguous matches fail closed. Compatibility declarations are covered by the template fingerprint. Focused tests cover exact match, unsupported architecture, ambiguity and fingerprint drift.
+
+No Python tests, Ruff, compileall or repository-root diff-check were run in the implementation environment. Developer-local validation is pending. No production template/package records, ComfyUI Runtime host, API/Driver registration or model-backed image/video inference are claimed.
+
 ## 2026-12-12 — Batch F dedicated ComfyUI XPC service scaffold (SOURCE COMMITTED; LOCAL MACOS VALIDATION PENDING)
 
 Source-only increment on main: added a separate ComfyUIHostService XPC target, bounded request/capability protocol, Team-ID + bundle-ID peer signing requirements, fail-closed service implementation, Runner XPC client and four protocol regressions. The service has App Sandbox only and deliberately refuses all lifecycle operations; no process launch or capability is enabled.

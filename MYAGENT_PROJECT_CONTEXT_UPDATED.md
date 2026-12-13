@@ -1,3 +1,7 @@
+## 2026-12-13 — Batch F universal ComfyUI template capability resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The immutable ComfyUI workflow template contract now carries exact model-architecture, artifact-format and execution-mode selectors. The template catalog resolves exactly one template using task + architecture + artifact format + mode; unsupported combinations and ambiguous matches fail closed. The selector declaration is included in the template fingerprint. Architecture identifiers are trusted model-inventory identifiers, not a compiled family-name allowlist. This is a source contract increment only: production catalogs, Trusted Local Runtime/process lifecycle, image/video API/Driver composition and model-backed inference remain pending. Local focused tests, Ruff, compileall and root diff-check are pending.
+
 ## 2026-12-13 — XPC peer PID cross-check added; local rerun pending
 
 The test-only XPC client now captures the peer PID from the same `NSXPCConnection` that returned probe evidence and requires it to match the service-reported PID before Security.framework code-signature validation. This uses public Foundation PID metadata, not an audit token and not a PID-reuse-proof process-incarnation binding. The prior developer-local run passed the preceding PID-based probe, but predates this increment. Rerun the dedicated Release XPC orchestration before accepting the new check. Network denial, filesystem confinement, child inheritance and sandbox-attributed denials remain unqualified; all production ComfyUI capabilities remain fail-closed.

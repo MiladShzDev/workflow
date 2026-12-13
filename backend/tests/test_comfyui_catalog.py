@@ -3,6 +3,7 @@ from __future__ import annotations
 import hashlib
 import json
 import unittest
+from dataclasses import replace
 
 from agent.inference.comfyui_api_client import ComfyUIReadOnlyApiClient
 from agent.inference.comfyui_catalog import (
@@ -76,6 +77,9 @@ class ComfyUICatalogTests(unittest.TestCase):
                 ),
             ),
             output_node_ids=("prompt",),
+            model_architectures=("diffusion-transformer",),
+            artifact_formats=("safetensors",),
+            modes=("text_to_image",),
         )
         self.template_catalog = ComfyUIWorkflowTemplateCatalog(
             catalog_id="comfyui-workflows",
@@ -378,6 +382,43 @@ class ComfyUICatalogTests(unittest.TestCase):
                 self.template.instantiate(
                     parameters, catalog_fingerprint=self.node_catalog.fingerprint
                 )
+
+    def test_compatible_template_resolution_uses_exact_model_capabilities(self):
+        resolved = self.template_catalog.resolve_compatible(
+            model_architecture="diffusion-transformer",
+            task="image",
+            artifact_format="safetensors",
+            mode="text_to_image",
+        )
+        self.assertEqual(resolved, self.template)
+        with self.assertRaises(ComfyUICatalogError) as raised:
+            self.template_catalog.resolve_compatible(
+                model_architecture="unknown-architecture",
+                task="image",
+                artifact_format="safetensors",
+                mode="text_to_image",
+            )
+        self.assertEqual(raised.exception.code, "COMFYUI_WORKFLOW_TEMPLATE_NOT_FOUND")
+
+    def test_compatible_template_resolution_rejects_ambiguous_catalog(self):
+        second = replace(self.template, template_id="alternate-template")
+        catalog = ComfyUIWorkflowTemplateCatalog(
+            catalog_id="comfyui-workflows",
+            version="1.0.1",
+            templates=(self.template, second),
+        )
+        with self.assertRaises(ComfyUICatalogError) as raised:
+            catalog.resolve_compatible(
+                model_architecture="diffusion-transformer",
+                task="image",
+                artifact_format="safetensors",
+                mode="text_to_image",
+            )
+        self.assertEqual(raised.exception.code, "COMFYUI_WORKFLOW_TEMPLATE_AMBIGUOUS")
+
+    def test_template_fingerprint_binds_model_compatibility_declaration(self):
+        changed = replace(self.template, model_architectures=("another-architecture",))
+        self.assertNotEqual(self.template.fingerprint, changed.fingerprint)
 
     def test_unknown_template_version_fails_closed(self):
         with self.assertRaises(ComfyUICatalogError) as raised:
