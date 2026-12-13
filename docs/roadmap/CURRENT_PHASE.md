@@ -1919,3 +1919,8 @@ The developer reran the focused Backend checks after the previous lint cleanup. 
 ## 2026-12-09 — Final application intent import-order correction
 
 The developer reran the focused Backend checks after the previous source update: Ruff reported one remaining I001 import-order finding in application_intent.py; the focused unittest suite passed **123 tests**, and compileall completed without diagnostics. The import block was corrected in commit 4e08907443cfd12e16ab10d1fa3af704f9059449. The 123-test and compileall evidence predates this final import-only edit. A final Ruff rerun is still required; no post-edit lint PASS is claimed.
+
+
+## 2026-12-13 — Batch F schema-v2 ComfyUI Host launch transport (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The immutable Backend ComfyUI LaunchPlan now serializes into a bounded schema-v2 request for the native XPC Host. The Swift request DTO validates the exact fixed CLI argument vector, absolute runtime/data paths, loopback endpoint/port, Runtime/node/filesystem fingerprints, execution mode, package IDs and optional generated model-path config. The XPC service still returns the fail-closed unavailable response after decode; no Process is spawned and no Host capability is advertised. Next: developer-local Python/Ruff/compile checks and macOS Xcode validation, then implement the actual Trusted Local process lifecycle behind this validated request contract.
