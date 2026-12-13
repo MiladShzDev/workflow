@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-from dataclasses import replace
 import hashlib
 import json
 import unittest
+from dataclasses import replace
 
 from agent.inference.comfyui_api_client import ComfyUIReadOnlyApiClient
 from agent.inference.comfyui_catalog import (
