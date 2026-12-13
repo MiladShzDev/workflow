@@ -7085,3 +7085,6 @@ Developer-reported 165 ComfyUI tests, Ruff, compileall and diff-check passed imm
 ## 2026-12-13 — ComfyUI config writer lint correction
 
 Developer reported 170 focused ComfyUI tests passing, compileall and diff-check clean, but Ruff identified one I001 import-order issue in the new config writer. The source import form has been corrected on main. Full local validation of this correction remains pending.
+
+
+Follow-up: Ruff I001 persisted after the initial import adjustment. The config writer now uses os.PathLike[str] return annotation and has no pathlib import. Rerun is pending.
