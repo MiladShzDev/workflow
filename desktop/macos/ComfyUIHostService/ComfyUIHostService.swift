@@ -101,16 +101,17 @@ private final class ComfyUIHostService: NSObject, ComfyUIHostXPCProtocol {
     address.sin_port = in_port_t(43821).bigEndian
     address.sin_addr = in_addr(s_addr: inet_addr("127.0.0.1"))
 
-    let result = withUnsafePointer(to: &address) { addressPointer in
+    let connectOutcome = withUnsafePointer(to: &address) { addressPointer in
       addressPointer.withMemoryRebound(to: sockaddr.self, capacity: 1) {
-        Darwin.connect(
+        let result = Darwin.connect(
           descriptor,
           $0,
           socklen_t(MemoryLayout<sockaddr_in>.size)
         )
+        return (result: result, errorNumber: result == 0 ? 0 : errno)
       }
     }
-    return (0, result == 0 ? 0 : errno)
+    return (0, connectOutcome.errorNumber)
   }
 #endif
 
