@@ -119,12 +119,7 @@ class ApplicationLifespanTests(unittest.TestCase):
             app.state.comfyui_video_readiness_resolver = previous["readiness_resolver"]
 
         self.addCleanup(restore)
-        from agent.inference.comfyui_catalog import (
-            ComfyUINodeAdmissionCatalog,
-            ComfyUIWorkflowTemplate,
-            ComfyUIWorkflowTemplateCatalog,
-            ComfyUIWorkflowTemplateNode,
-        )
+        from agent.inference.comfyui_catalog import ComfyUINodeAdmissionCatalog
 
         app.state.video_generation_execution_lifecycle_started = False
         app.state.comfyui_node_admission_catalog = ComfyUINodeAdmissionCatalog(
@@ -180,13 +175,12 @@ class ApplicationLifespanTests(unittest.TestCase):
             app.state.comfyui_node_admission_catalog,
             app.state.comfyui_video_driver_composition,
         )
-        self.addCleanup(
-            lambda: (
-                setattr(app.state, "video_generation_execution_lifecycle_started", previous[0]),
-                setattr(app.state, "comfyui_node_admission_catalog", previous[1]),
-                setattr(app.state, "comfyui_video_driver_composition", previous[2]),
-            )
-        )
+        def restore():
+            app.state.video_generation_execution_lifecycle_started = previous[0]
+            app.state.comfyui_node_admission_catalog = previous[1]
+            app.state.comfyui_video_driver_composition = previous[2]
+
+        self.addCleanup(restore)
         app.state.video_generation_execution_lifecycle_started = False
         app.state.comfyui_node_admission_catalog = ComfyUINodeAdmissionCatalog(
             "release-node-catalog", "1.0.0", ()
