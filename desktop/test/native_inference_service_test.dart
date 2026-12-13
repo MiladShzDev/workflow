@@ -5363,6 +5363,7 @@ Return only the text actually captured by the trusted local observation mechanis
       final result =
           await NativeInferenceService.addComfyUIVideoGenerationProvider(
         modelId: 'org/video-model:revision',
+        client: client,
       );
       expect(result['driver_id'], 'comfyui-universal-video');
     });

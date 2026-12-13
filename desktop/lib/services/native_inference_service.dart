@@ -2534,6 +2534,7 @@ $ocrEvidence''';
 
   static Future<Map<String, dynamic>> addComfyUIVideoGenerationProvider({
     required String modelId,
+    http.Client? client,
   }) {
     if (modelId.trim().isEmpty || modelId.length > 128) {
       throw ArgumentError('An exact managed ComfyUI model identity is required.');
@@ -2544,6 +2545,7 @@ $ocrEvidence''';
         'model_id': modelId,
         'driver_id': 'comfyui-universal-video',
       },
+      client: client,
     );
   }
 
