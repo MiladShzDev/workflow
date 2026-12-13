@@ -1,3 +1,12 @@
+## 2026-12-13 — ADR-144 ComfyUI video Driver production composition seam (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `ComfyUIVideoDriverComposition` to bind the universal Driver to the exact ComfyUI process supervisor and workflow execution service.
+- Require the workflow execution API's process-ownership predicate to be bound to the same supervisor; discovery and execution clients must share the same loopback endpoint.
+- Bind process launch plans to the request's exact Runtime version/candidate fingerprint and verify the attested endpoint after launch.
+- Add an opt-in Backend composition hook requiring the release-owned node-admission catalog and explicit Host capability; the Driver is not registered by default.
+- Close the ComfyUI process supervisor during Backend shutdown.
+- No native Host launch, production templates/packages, Custom Node execution or model-backed inference is enabled by this increment.
+
 ## 2026-12-13 — Batch F bind managed ComfyUI data root into process scope (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added required `comfyui_data_root` to the immutable ComfyUI process launch specification.

@@ -60,7 +60,7 @@ No caller-supplied ComfyUI workflow JSON, node code, filesystem path or package 
 
 ## Scope and non-goals
 
-This source increment does not populate production templates or node-package catalogs, implement the native XPC process launch, enable Custom Nodes, register the Driver in production application composition, or qualify model-backed generation. The native Host currently advertises no launch capability. A model family is executable only after its exact model revision, template, package closure, managed artifacts, Runtime/Host and output contract are available and verified.
+The Backend production-composition seam is now source-implemented. It binds the Driver to one process supervisor, requires the workflow execution client to use that supervisor's ownership predicate, checks that discovery and execution share the attested loopback endpoint, and binds launch plans to the exact request Runtime identity. The app registration hook requires the release-owned node-admission catalog and an explicitly supported Host execution posture. The native XPC Host still advertises no usable launch capability, production workflow/package records remain empty, and the hook is not invoked by default. Custom Nodes and model-backed generation remain unavailable.
 
 ## Validation
 
@@ -70,3 +70,8 @@ This source increment does not populate production templates or node-package cat
 ## Exact Runtime identity binding
 
 The ComfyUI video Driver MUST require a non-null `VideoRuntimeIdentity` whose Runtime ID matches the registered ComfyUI Runtime and whose target matches the request host target. The process-readiness callback receives the complete immutable `VideoExecutionRequest`, allowing the application-owned supervisor composition to bind launch/readiness to that exact Runtime identity and host target. A Driver descriptor wildcard MUST NOT weaken Runtime identity or host-target matching. Missing Runtime identity is rejected before process readiness or workflow dispatch.
+
+
+## Production composition binding
+
+`ComfyUIVideoDriverComposition` is the only supported app-owned bridge between the reusable Driver and process/workflow authorities. It rejects a workflow execution client whose process-ownership predicate is not bound to the exact supervisor, endpoint drift between read-only discovery and execution clients, Runtime version/candidate-fingerprint drift in the launch plan, and a process attestation whose endpoint differs from the clients' configured endpoint. The app registration hook also requires the exact release-owned node-admission catalog and an explicitly advertised execution mode. No Host or production catalog is synthesized by this contract.

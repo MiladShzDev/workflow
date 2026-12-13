@@ -1,3 +1,18 @@
+## 2026-12-13 — ADR-144 ComfyUI video Driver production composition seam (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added the Backend composition object, exact process-supervisor ownership binding, Runtime launch identity checks, loopback endpoint attestation check, opt-in `main.py` registration hook and shutdown cleanup. Added focused composition regressions for successful exact binding, Runtime fingerprint drift, endpoint mismatch cleanup, ownership-check mismatch and missing Trusted Local capability.
+
+Developer-local validation has not yet been run for this increment. Required commands from `backend/`:
+- `python -m unittest discover -s tests -p 'test_comfyui_video_driver_composition.py'`
+- `python -m unittest discover -s tests -p 'test_comfyui_video_driver.py'`
+- `python -m unittest discover -s tests -p 'test_comfyui_process_supervisor.py'`
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'`
+- `ruff check agent/inference/comfyui_video_driver_composition.py agent/inference/comfyui_process_supervisor.py tests/test_comfyui_video_driver_composition.py main.py`
+- `python -m compileall -q agent/inference/comfyui_video_driver_composition.py agent/inference/comfyui_process_supervisor.py tests/test_comfyui_video_driver_composition.py main.py`
+- repository-root `git diff --check`
+
+No local PASS is claimed. The native XPC Host still has no usable process-launch capability, production template/node-package catalogs are not populated, and model-backed ComfyUI inference remains unavailable.
+
 ## 2026-12-13 — Batch F ADR-144 universal ComfyUI video Driver local validation PASS
 
 Developer-reported macOS local validation for the ADR-144 universal ComfyUI video Driver source:

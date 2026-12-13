@@ -1,3 +1,7 @@
+## 2026-12-13 — ADR-144 ComfyUI video Driver production composition seam (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added the release-owned Backend composition bridge for the universal ComfyUI video Driver. It binds workflow execution to the exact process supervisor, validates Runtime launch identity and loopback endpoint provenance, requires the release node-admission catalog, and closes the supervisor on shutdown. The registration hook is opt-in and does not run by default because the native XPC Host and production model/template/package catalogs are not yet qualified. Source commit: `2acb927045c63b5af4505c487e990ff2defd9e19`. Local validation is pending.
+
 ## 2026-12-13 — Batch F ComfyUI managed data-root identity (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Backend ComfyUI launch contract now requires an existing managed data root with `models/`, `input/`, and `output/` directories; its path participates in the exact filesystem-scope fingerprint. This aligns process launch identity with the artifact resolver's namespaces but does not yet configure or launch ComfyUI. Native Host implementation, API/Driver composition, production templates and model-backed image/video inference remain pending. Local validation is pending.

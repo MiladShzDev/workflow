@@ -1,3 +1,7 @@
+## 2026-12-13 — ADR-144 ComfyUI video Driver production composition seam (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added the release-owned Backend composition bridge for the universal ComfyUI video Driver. It binds workflow execution to the exact process supervisor, validates Runtime launch identity and loopback endpoint provenance, requires the release node-admission catalog, and closes the supervisor on shutdown. The registration hook is opt-in and does not run by default because the native XPC Host and production model/template/package catalogs are not yet qualified. Source commit: `2acb927045c63b5af4505c487e990ff2defd9e19`. Local validation is pending.
+
 ## 2026-12-13 — XPC peer PID cross-check added; local rerun pending
 
 The test-only XPC client now captures the peer PID from the same `NSXPCConnection` that returned probe evidence and requires it to match the service-reported PID before Security.framework code-signature validation. This uses public Foundation PID metadata, not an audit token and not a PID-reuse-proof process-incarnation binding. The prior developer-local run passed the preceding PID-based probe, but predates this increment. Rerun the dedicated Release XPC orchestration before accepting the new check. Network denial, filesystem confinement, child inheritance and sandbox-attributed denials remain unqualified; all production ComfyUI capabilities remain fail-closed.
