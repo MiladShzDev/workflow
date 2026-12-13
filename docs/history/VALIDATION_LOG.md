@@ -325,3 +325,10 @@ Added a pure compiler and focused tests for the exact executable/Runtime entrypo
 ## 2026-12-13 — Developer-reported ComfyUI supervisor validation PASS
 
 The developer reran the focused ComfyUI suite after the managed data-root fixture-order correction: `python -m unittest discover -s tests -p 'test_comfyui_*.py'` reported **159 tests, OK**. Targeted Ruff returned **All checks passed!**, targeted compileall completed without diagnostics, and root `git diff --check` returned no diagnostics. This confirms the supervisor managed-data-root increment and its fixture correction only. The deterministic process launch-plan compiler was committed after this run and remains unvalidated locally; this PASS must not be attributed to the new launch-plan source or to native process launch/model inference.
+
+
+## 2026-12-13 — Atomic ComfyUI model-path config writer (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `comfyui_process_config.py` and focused tests for atomic, directory-relative materialization of the generated extra-model-path config, fixed in-root destination, bounded JSON/YAML-subset payload, mode 0600, symlink/non-regular destination rejection and no-op behavior when no extra roots are configured. The launch plan now carries its managed data root. Developer-local tests, Ruff, compileall and root diff-check for this increment are pending.
+
+The developer separately reported 165 ComfyUI tests passing, Ruff clean, compileall clean and root diff-check clean immediately before this config-writer increment. That run validates the then-current launch-plan compiler/supervisor only; it does not validate this subsequently committed config writer.
