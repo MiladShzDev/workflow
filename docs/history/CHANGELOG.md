@@ -7401,3 +7401,9 @@ Developer-reported local Xcode test run on `ee930f4733ec435a57ef491ae7b62d166ae1
 - Moved the archive cache out of the packaging directory recreated on each Xcode build.
 - Preserved exact size and SHA-256 checks; added fail-closed cache-path checks, unique temporary downloads and atomic publication.
 - macOS/Xcode validation remains pending; no XPC readiness or execution capability is implied.
+
+## 2026-12-13 — Rebuild probe-enabled Release XPC outside XCTest signing
+
+- The isolation orchestration now rebuilds the probe-enabled Runner Release app after XCTest, outside the test action, before comparing signed XPC entitlements with the Production Archive.
+- This avoids treating XCTest-injected filesystem and testmanagerd entitlements as the service target's declared signing configuration.
+- The XCTest live probe remains only an identity/AF_UNIX smoke test; filesystem isolation is not qualified by it. Local rerun remains pending.

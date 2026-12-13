@@ -25,6 +25,19 @@ xcodebuild \
   ENABLE_TESTABILITY=YES \
   SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) COMFYUI_ISOLATION_PROBE'
 
+# XCTest signs nested host services with test-runner entitlements (including
+# broad temporary filesystem access). Rebuild the probe-enabled Release app
+# outside the test action so the artifact inspected below carries only the
+# service target's declared production entitlements.
+xcodebuild \\
+  -project "$PROJECT" \\
+  -scheme Runner \\
+  -configuration Release \\
+  -destination 'generic/platform=macOS' \\
+  -derivedDataPath "$DERIVED_DATA" \\
+  build \\
+  SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) COMFYUI_ISOLATION_PROBE'
+
 test -d "$TEST_SERVICE"
 
 xcodebuild \
@@ -99,5 +112,5 @@ if strings "$PRODUCTION_EXECUTABLE" | grep -Fq 'runIsolationProbeEvidence'; then
   exit 1
 fi
 
-echo "PASS: test and production XPC service signed entitlements and identity metadata match."
+echo "PASS: clean probe-enabled Release and production XPC service signed entitlements and identity metadata match."
 echo "LIMIT: this does not prove network denial, filesystem confinement, child inheritance or sandbox-attributed denials."

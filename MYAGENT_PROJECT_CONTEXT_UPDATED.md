@@ -1,3 +1,9 @@
+## 2026-12-13 — XCTest signing-entitlement distinction in ComfyUI XPC validation (SOURCE CORRECTION COMMITTED; LOCAL VALIDATION PENDING)
+
+Developer-reported `codesign` inspection found XCTest-injected `temporary-exception.files.absolute-path.read-only = [/]` and testmanagerd Mach lookup entitlements on the nested XPC service after `xcodebuild test`. The Xcode target's resolved settings still select the declared service entitlement file and disable base-entitlement injection; the extra values are introduced by the XCTest signing action and do not appear in the Production Archive.
+
+The isolation orchestration now rebuilds the probe-enabled Release Runner outside the XCTest action before comparing signed service entitlements. This makes the test-side signature comparison meaningful. The live XCTest probe only checks service identity and an AF_UNIX socketpair; its XCTest-signed execution environment is not evidence of filesystem confinement. Local rerun is pending; all ComfyUI host capabilities remain fail-closed and `VIDEO_DRIVER_NOT_REGISTERED` remains.
+
 ## 2026-12-13 — Release Xcode build and bounded ComfyUI XCTest validation PASS
 
 The developer-reported Release `ComfyUIIsolationTests` run completed with **TEST SUCCEEDED**. Candidate staging and the `Package Python Backend` build phase completed; all seven evidence-evaluator tests and the reported RunnerTests passed. The command enabled `ENABLE_TESTABILITY=YES` but did not define `COMFYUI_ISOLATION_PROBE`, so the live XPC probe test was not compiled or run. The dedicated XPC orchestration/production Archive comparison and OS-level adversarial isolation probes remain pending. No ComfyUI host capability, Custom Node execution or video Driver is enabled; `VIDEO_DRIVER_NOT_REGISTERED` remains.
