@@ -532,3 +532,8 @@ Validation status: PENDING. No local Backend tests, Ruff, compileall, Dart tests
 Desktop Provider management now offers pinned Hugging Face Safetensors video artifacts with a declared video task and architecture as explicit ComfyUI Driver candidates. The user must choose Add Local AI Provider; Desktop sends only the canonical repository:revision identity and Driver ID, never a path. Backend reprojects the canonical managed inventory and still requires configured release-owned request/readiness resolvers. The existing GGUF/Wan component-download flow is unchanged. No model is auto-registered merely because it was downloaded.
 
 This source increment has not been run through Flutter tests/analyzer/format. Production readiness remains blocked until exact Runtime, workflow and node-package catalogs plus a functioning Host are configured.
+
+
+## 2026-12-13 — ADR-144 ComfyUI inventory projection test isolation correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The canonical inventory normalizer and the real `_comfyui_inventory_models()` projection were independently exercised with a pinned Hugging Face fixture; the projection returned the expected `repository:revision` identity and source/artifact metadata. Investigation found the regression test itself was invoking the class-level `AsyncMock` installed by `setUp()`, rather than the production projection. The test now explicitly restores the captured production function while patching only the managed-inventory provider. Also corrected the three reported Ruff import-order findings in the ComfyUI bridge, video API and test module. Developer-local unittest, Ruff, compileall and diff-check reruns are pending. No Batch F PASS is claimed.

@@ -25,6 +25,8 @@ from api import video_generation
 from api.local_client_auth import require_local_desktop_client
 
 
+_COMFYUI_INVENTORY_MODELS = video_generation._comfyui_inventory_models
+
 MODEL_ID = "publisher/video-model"
 
 
@@ -242,9 +244,16 @@ class ComfyUIVideoGenerationApiTests(unittest.TestCase):
                 "display_name": "Managed video model",
             }],
         }
-        with patch(
-            "api.native_inference.list_managed_gguf_models",
-            new=AsyncMock(return_value=managed_inventory),
+        with (
+            patch.object(
+                video_generation,
+                "_comfyui_inventory_models",
+                new=_COMFYUI_INVENTORY_MODELS,
+            ),
+            patch(
+                "api.native_inference.list_managed_gguf_models",
+                new=AsyncMock(return_value=managed_inventory),
+            ),
         ):
             models = asyncio.run(video_generation._comfyui_inventory_models())
 

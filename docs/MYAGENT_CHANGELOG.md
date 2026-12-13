@@ -78,3 +78,8 @@ Recorded the security boundary discovered during review of the dedicated XPC sca
 ## 2026-12-12 — Batch F macOS isolation architecture research
 
 Compared the Network Extension Content Filter with an inherited App Sandbox child/private AF_UNIX candidate. Content filters are not a general consumer baseline because product-build NEFilterManager configurations are restricted to supervised devices. The AF_UNIX design remains an unqualified hypothesis; the next increment is a test-only signed-Release proof harness for local IPC, TCP/UDP/DNS egress denial, subprocess inheritance and filesystem scope. No production host capability is enabled. See protocol §11.12.
+
+
+## 2026-12-13 — ADR-144 ComfyUI inventory regression-test isolation
+
+Corrected the canonical inventory projection test so it executes the real projection function instead of the class-level AsyncMock fixture. Normalization/projection behavior is unchanged. Applied the reported Ruff import-order formatting corrections in the ComfyUI bridge, video API and regression test. Local revalidation remains pending.
