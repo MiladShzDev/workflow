@@ -7512,3 +7512,12 @@ The forward Batch F requirement is one managed, model-family-neutral ComfyUI eng
 ## 2026-12-13 — Fix ComfyUI supervisor test fixture initialization order
 
 The developer's 159-test run exposed 15 setup errors because the test fixture instantiated ComfyUIProcessLaunchSpec before creating the required managed data-root namespace directories. The fixture now creates models/input/output first, then constructs the immutable launch spec. Runtime validation remains strict and unchanged. Local rerun is pending.
+
+
+## 2026-12-13 — Batch F deterministic ComfyUI process launch plan
+
+- Added an immutable launch-plan compiler mapping the exact Runtime entrypoint and managed data namespaces to fixed ComfyUI CLI arguments.
+- Bound loopback address/port and Runtime, package-set, filesystem-scope and execution-mode identities; no shell or caller-supplied argument list is accepted.
+- Added deterministic extra-model-path configuration using JSON serialization (valid YAML subset) and the standard ComfyUI model-category paths.
+- Custom Node execution is rejected until the UMRP-approved inert package closure has a separately verified activation/materialization path.
+- The compiler does not launch a process or prove isolation. Native XPC Host and model-backed image/video inference remain unavailable; local validation is pending.
