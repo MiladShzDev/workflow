@@ -3,9 +3,9 @@ from __future__ import annotations
 
 import json
 import os
+import pathlib
 import secrets
 import stat
-from pathlib import Path
 
 from agent.inference.comfyui_process_launch_plan import ComfyUIProcessLaunchPlan
 from agent.inference.comfyui_process_supervisor import ComfyUIProcessError
@@ -17,7 +17,7 @@ _MAX_CONFIG_BYTES = 64 * 1024
 
 def materialize_extra_model_paths_config(
     plan: ComfyUIProcessLaunchPlan,
-) -> Path | None:
+) -> pathlib.Path | None:
     """Atomically persist only the compiler-owned config beneath data root.
 
     The destination is fixed, parent directory is opened without following a
