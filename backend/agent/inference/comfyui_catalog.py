@@ -965,11 +965,14 @@ class ComfyUIWorkflowTemplateCatalog:
         """Resolve exactly one reviewed template from trusted model capabilities."""
         if (
             not _token(model_architecture)
+            or not isinstance(task, str)
             or task not in {"image", "video"}
             or not _token(artifact_format)
             or not _token(mode)
         ):
-            raise ComfyUICatalogError("COMFYUI_WORKFLOW_TEMPLATE_COMPATIBILITY_INPUT_INVALID")
+            raise ComfyUICatalogError(
+                "COMFYUI_WORKFLOW_TEMPLATE_COMPATIBILITY_INPUT_INVALID"
+            )
         matches = [
             item for item in self.templates
             if item.model_architectures

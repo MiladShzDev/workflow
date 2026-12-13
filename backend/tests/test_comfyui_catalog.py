@@ -1,9 +1,9 @@
 from __future__ import annotations
 
+from dataclasses import replace
 import hashlib
 import json
 import unittest
-from dataclasses import replace
 
 from agent.inference.comfyui_api_client import ComfyUIReadOnlyApiClient
 from agent.inference.comfyui_catalog import (
@@ -417,8 +417,30 @@ class ComfyUICatalogTests(unittest.TestCase):
         self.assertEqual(raised.exception.code, "COMFYUI_WORKFLOW_TEMPLATE_AMBIGUOUS")
 
     def test_template_fingerprint_binds_model_compatibility_declaration(self):
-        changed = replace(self.template, model_architectures=("another-architecture",))
+        changed = replace(
+            self.template, model_architectures=("another-architecture",)
+        )
         self.assertNotEqual(self.template.fingerprint, changed.fingerprint)
+
+    def test_compatibility_resolution_rejects_malformed_task(self):
+        with self.assertRaises(ComfyUICatalogError) as raised:
+            self.template_catalog.resolve_compatible(
+                model_architecture="diffusion-transformer",
+                task=["image"],
+                artifact_format="safetensors",
+                mode="text_to_image",
+            )
+        self.assertEqual(
+            raised.exception.code,
+            "COMFYUI_WORKFLOW_TEMPLATE_COMPATIBILITY_INPUT_INVALID",
+        )
+
+    def test_template_requires_complete_compatibility_declaration(self):
+        with self.assertRaises(ComfyUICatalogError) as raised:
+            replace(self.template, modes=())
+        self.assertEqual(
+            raised.exception.code, "COMFYUI_WORKFLOW_TEMPLATE_INVALID"
+        )
 
     def test_unknown_template_version_fails_closed(self):
         with self.assertRaises(ComfyUICatalogError) as raised:
