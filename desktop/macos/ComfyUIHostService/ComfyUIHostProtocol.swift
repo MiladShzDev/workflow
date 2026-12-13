@@ -130,6 +130,8 @@ struct ComfyUIIsolationProbeEvidence: Codable, Equatable {
   let bundleIdentifier: String
   let teamIdentifier: String
   let unixSocketRoundTripSucceeded: Bool
+  let ipv4TCPSocketErrno: Int32
+  let ipv4TCPConnectErrno: Int32
 }
 
 extension ComfyUIHostProtocolCodec {
