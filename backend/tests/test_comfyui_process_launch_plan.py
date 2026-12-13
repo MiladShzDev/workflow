@@ -72,6 +72,8 @@ class ComfyUIProcessLaunchPlanTests(unittest.TestCase):
             ),
         )
         self.assertEqual(plan.execution_mode, "trusted_local")
+        self.assertEqual(plan.runtime_version, self.spec.runtime_version)
+        self.assertEqual(plan.package_ids, self.spec.package_ids)
         self.assertIsNone(plan.extra_model_paths_config_path)
         self.assertIsNone(plan.extra_model_paths_config)
 
@@ -129,7 +131,13 @@ class ComfyUIProcessLaunchPlanTests(unittest.TestCase):
         )
         self.assertEqual(
             json.loads(plan.extra_model_paths_config),
-            {"myagent_model_root_0": {"base_path": str(self.model_root)}},
+            {"myagent_model_root_0": {
+                "base_path": str(self.model_root),
+                **{category: category for category in (
+                    "checkpoints", "diffusion_models", "unet", "text_encoders",
+                    "clip", "vae", "loras", "controlnet", "upscale_models", "embeddings",
+                )},
+            }},
         )
         index = plan.arguments.index("--extra-model-paths-config")
         self.assertEqual(
