@@ -5338,6 +5338,35 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(bytes[7], 0x70);
     });
 
+    test('registers a managed model with the explicit ComfyUI video Driver', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/video-generation/providers');
+        expect(
+          jsonDecode(request.body),
+          {
+            'model_id': 'org/video-model:revision',
+            'driver_id': 'comfyui-universal-video',
+          },
+        );
+        return http.Response(
+          jsonEncode({
+            'provider_id': 'video-provider-comfyui',
+            'model_id': 'org/video-model:revision',
+            'driver_id': 'comfyui-universal-video',
+            'enabled': true,
+          }),
+          201,
+        );
+      });
+      final result =
+          await NativeInferenceService.addComfyUIVideoGenerationProvider(
+        modelId: 'org/video-model:revision',
+      );
+      expect(result['driver_id'], 'comfyui-universal-video');
+    });
+
     test('reads exact ComfyUI Provider readiness without treating blocked as an HTTP failure', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {

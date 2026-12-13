@@ -2532,6 +2532,21 @@ $ocrEvidence''';
     required String modelId,
   }) => _videoProviderRequest('POST', body: {'model_id': modelId});
 
+  static Future<Map<String, dynamic>> addComfyUIVideoGenerationProvider({
+    required String modelId,
+  }) {
+    if (modelId.trim().isEmpty || modelId.length > 128) {
+      throw ArgumentError('An exact managed ComfyUI model identity is required.');
+    }
+    return _videoProviderRequest(
+      'POST',
+      body: {
+        'model_id': modelId,
+        'driver_id': 'comfyui-universal-video',
+      },
+    );
+  }
+
   static Future<void> setVideoGenerationProviderEnabled({
     required String providerId,
     required bool enabled,
