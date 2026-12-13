@@ -214,3 +214,13 @@ Result: **TEST SUCCEEDED** and **ARCHIVE SUCCEEDED**. Candidate metadata/artifac
 Accepted scope: the dedicated Release test invocation included the compile-time XPC probe, which reports the service process identity and executes the fixed AF_UNIX socketpair positive control. The orchestration separately builds the ordinary production Release archive without the probe selector and compares the signed service profile/identity metadata. The local transcript did not include `git rev-parse HEAD`; this evidence is therefore not attributed to an unverified local commit SHA.
 
 Not accepted: this does not prove network-egress denial, filesystem confinement, child/grandchild sandbox inheritance, inherited-descriptor policy, sandbox-violation attribution, process-incarnation/audit-token binding, cancellation or orphan cleanup. The follow-up PID-based Security.framework code-identity cross-check added after this run is source-committed but has not yet been developer-locally validated. No production host capability, Custom Node execution or ComfyUI image/video Driver is enabled; `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
+
+## 2026-12-13 — Release XPC PID identity cross-check PASS (BOUNDED; PRIOR REVISION)
+
+Developer-reported command: `./desktop/macos/scripts/run_comfyui_isolation_tests.sh`. The output reported **TEST SUCCEEDED**, and specifically `RunnerTests.testComfyUIIsolationProbeExecutesInReleaseXPCService()` passed. The candidate artifact digest preflight passed; the Release Archive succeeded; both test and production XPC bundles passed strict signature and designated-requirement verification; signed XPC Info.plist metadata matched; and the clean probe-enabled Release/production XPC signed entitlement and identity metadata comparison passed.
+
+This validates the PID-based Security.framework lookup and dynamic code-requirement check committed before the public NSXPCConnection peer-PID cross-check. The log excerpt did not include a local `git rev-parse HEAD`; the result is not attributed to an unverified local SHA. It does not validate the subsequent peer-PID equality assertion, nor network denial, filesystem confinement, child inheritance or sandbox-attributed denials.
+
+## 2026-12-13 — Public XPC peer PID cross-check (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The test-only client now captures `NSXPCConnection.processIdentifier` from the same connection that returned the probe response and XCTest requires it to match the service-reported PID before independent Security.framework code-signature validation. This uses public Foundation metadata, not an audit token. The previous PASS predates this source increment. Re-run the dedicated Release XPC orchestration; no validation PASS is claimed for this change.
