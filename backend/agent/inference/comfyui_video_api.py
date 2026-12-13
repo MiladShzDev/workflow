@@ -1,8 +1,8 @@
 """Trusted API bridge for catalog-driven ComfyUI video requests."""
 from __future__ import annotations
 
-import inspect
 from collections.abc import Callable, Mapping
+import inspect
 from pathlib import Path
 from typing import Any
 

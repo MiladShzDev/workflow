@@ -26,14 +26,14 @@ from agent.inference.cogvideox_video_driver import (
     COGVIDEOX_RUNTIME_ID,
     CogVideoXDiffusersVideoDriver,
 )
+from agent.inference.cogvideox_video_model import (
+    CogVideoXModelPackageError,
+    resolve_cogvideox_video_model,
+)
 from agent.inference.comfyui_video_api import (
     COMFYUI_VIDEO_DRIVER_ID,
     ComfyUIVideoApiError,
     build_comfyui_video_request,
-)
-from agent.inference.cogvideox_video_model import (
-    CogVideoXModelPackageError,
-    resolve_cogvideox_video_model,
 )
 from agent.inference.hugging_face_download_tasks import (
     HuggingFaceDownloadTaskManager,
@@ -928,11 +928,6 @@ async def generate_cogvideox_video(
     request: Request,
 ):
     """Execute only the manifest-resolved CogVideoX prompt-to-video contract."""
-    if payload.mode != "text_to_video":
-        raise _error(
-            409, "COMFYUI_VIDEO_MODE_NOT_SUPPORTED",
-            "The Chat ComfyUI endpoint currently accepts text_to_video only.",
-        )
     if any(
         not value.strip() or len(value) > 128
         for value in (

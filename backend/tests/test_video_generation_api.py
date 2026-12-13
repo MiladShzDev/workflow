@@ -497,6 +497,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(payload.guidance_scale, 6.0)
         self.assertEqual(payload.fps, 8)
         self.assertEqual(payload.seed, 0)
+        self.assertFalse(hasattr(payload, "mode"))
         for override in (
             {"num_frames": 8},
             {"num_frames": 50},

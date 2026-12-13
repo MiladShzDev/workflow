@@ -1,3 +1,9 @@
+## 2026-12-13 — Batch F CogVideoX endpoint contract correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The dedicated `/generate/cogvideox` route now treats text-to-video as an endpoint-owned contract instead of reading a nonexistent `mode` attribute from `GenerateCogVideoXPayload`. The request schema remains strict and does not accept a caller-supplied mode; frame-sequence validation remains before provider lookup. Added a regression assertion that the dedicated payload has no mode field. Also corrected the identified import-order violations in the API and ComfyUI bridge source.
+
+The canonical ComfyUI inventory revision-projection failure has **not** been changed in this increment: the checked-in normalizer and projection currently appear to preserve the Hugging Face revision, so its reported local mismatch still requires a reproducible local trace before a safe source correction can be made. Do not mark Batch F accepted. Developer-local tests, Ruff, compileall and diff-check remain pending.
+
 ## 2026-12-13 — Trusted Local Host repeated developer validation FAIL; fixture correction applied
 
 The developer reran the commands after the earlier fixture correction commit and reported the same two COMFYUI_PROCESS_LAUNCH_SPEC_INVALID errors. Inspection of the exact main test file showed that the previous correction had not changed either executable=Path(sys.executable) fixture, and the test import ordering and nested context managers also remained unchanged. The earlier commit therefore did not fix the reported issues; its claimed fixture/lint correction was ineffective.
