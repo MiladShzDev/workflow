@@ -110,11 +110,14 @@ class ApplicationLifespanTests(unittest.TestCase):
         }
 
         def restore():
-            app.state.video_generation_execution_lifecycle_started = previous["lifecycle"]
+            app.state.video_generation_execution_lifecycle_started = (
+                previous["lifecycle"]
+            )
             app.state.comfyui_node_admission_catalog = previous["catalog"]
             app.state.comfyui_video_driver_composition = previous["composition"]
             app.state.comfyui_video_request_factory = previous["request_factory"]
             app.state.comfyui_video_readiness_resolver = previous["readiness_resolver"]
+
         self.addCleanup(restore)
         from agent.inference.comfyui_catalog import ComfyUINodeAdmissionCatalog
 
@@ -159,7 +162,7 @@ class ApplicationLifespanTests(unittest.TestCase):
                 )
         build.assert_not_called()
 
-    def test_comfyui_product_composition_registers_driver_and_both_api_resolvers(self):
+    def test_comfyui_composition_registers_driver_and_api_resolvers(self):
         import main
         from agent.inference.comfyui_catalog import ComfyUINodeAdmissionCatalog
 
@@ -218,14 +221,17 @@ class ApplicationLifespanTests(unittest.TestCase):
         self.assertIs(app.state.comfyui_video_readiness_resolver, readiness_resolver)
         self.assertIs(app.state.comfyui_video_driver_composition, composition)
 
-    def test_generic_driver_registration_cannot_bypass_comfyui_product_composition(self):
+    def test_generic_registration_cannot_bypass_comfyui_composition(self):
         import main
 
         app = main.app
         previous = app.state.video_generation_execution_lifecycle_started
         app.state.video_generation_execution_lifecycle_started = False
         self.addCleanup(
-            setattr, app.state, "video_generation_execution_lifecycle_started", previous
+            setattr,
+            app.state,
+            "video_generation_execution_lifecycle_started",
+            previous
         )
         driver = SimpleNamespace(
             descriptor=SimpleNamespace(driver_id="comfyui-universal-video")
