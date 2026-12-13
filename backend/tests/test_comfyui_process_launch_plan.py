@@ -21,9 +21,13 @@ class ComfyUIProcessLaunchPlanTests(unittest.TestCase):
         self.root = Path(self.temp.name)
         self.runtime_root = self.root / "runtime"
         self.runtime_root.mkdir()
-        (self.runtime_root / "main.py").write_text("# ComfyUI entrypoint\\n")
+        (self.runtime_root / "main.py").write_text(
+            "# ComfyUI entrypoint" + chr(10)
+        )
         self.executable = self.root / "python"
-        self.executable.write_text("#!/bin/sh\\nexit 0\\n")
+        self.executable.write_text(
+            "#!/bin/sh" + chr(10) + "exit 0" + chr(10)
+        )
         self.executable.chmod(0o700)
         self.data_root = self.root / "comfyui-data"
         for namespace in ("models", "input", "output"):
@@ -110,9 +114,9 @@ class ComfyUIProcessLaunchPlanTests(unittest.TestCase):
             runtime_fingerprint=self.spec.runtime_fingerprint,
             package_set_fingerprint=self.spec.package_set_fingerprint,
             executable=self.spec.executable,
-            runtime_root=self.spec.runtime_root,
+            runtime_root=self.runtime_root,
             package_store_root=self.spec.package_store_root,
-            comfyui_data_root=self.spec.comfyui_data_root,
+            comfyui_data_root=self.data_root,
             model_roots=(self.model_root,),
             package_ids=(),
             enable_custom_nodes=False,
@@ -140,7 +144,7 @@ class ComfyUIProcessLaunchPlanTests(unittest.TestCase):
             runtime_version=self.spec.runtime_version,
             runtime_fingerprint=self.spec.runtime_fingerprint,
             package_set_fingerprint=self.spec.package_set_fingerprint,
-            executable=self.spec.executable,
+            executable=self.executable,
             runtime_root=self.runtime_root,
             package_store_root=self.spec.package_store_root,
             comfyui_data_root=self.data_root,
