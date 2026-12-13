@@ -337,14 +337,18 @@ class ComfyUIProcessSupervisor:
                 raise ComfyUIProcessError(
                     "COMFYUI_PROCESS_HOST_UNAVAILABLE"
                 ) from exc
-            if (
-                not isinstance(capabilities, ComfyUIProcessHostCapabilities)
-                or not capabilities.supports(
-                    custom_nodes=spec.enable_custom_nodes,
-                    execution_mode=spec.execution_mode,
-                )
+            if not isinstance(capabilities, ComfyUIProcessHostCapabilities):
+                raise ComfyUIProcessError("COMFYUI_PROCESS_HOST_CAPABILITIES_INVALID")
+            if not capabilities.supports(
+                custom_nodes=spec.enable_custom_nodes,
+                execution_mode=spec.execution_mode,
             ):
-                raise ComfyUIProcessError("COMFYUI_PROCESS_ISOLATION_UNAVAILABLE")
+                code = (
+                    "COMFYUI_PROCESS_EXECUTION_MODE_UNAVAILABLE"
+                    if spec.execution_mode == "trusted_local"
+                    else "COMFYUI_PROCESS_ISOLATION_UNAVAILABLE"
+                )
+                raise ComfyUIProcessError(code)
 
             with self._state_lock:
                 current = self._owned

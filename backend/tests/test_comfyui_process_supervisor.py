@@ -175,7 +175,7 @@ class ComfyUIProcessSupervisorTests(unittest.IsolatedAsyncioTestCase):
         )
         supervisor = ComfyUIProcessSupervisor(host)
         with self.assertRaisesRegex(
-            ComfyUIProcessError, "COMFYUI_PROCESS_ISOLATION_UNAVAILABLE"
+            ComfyUIProcessError, "COMFYUI_PROCESS_EXECUTION_MODE_UNAVAILABLE"
         ):
             await supervisor.ensure_started(spec)
         self.assertEqual(host.launch_count, 0)
