@@ -1,3 +1,7 @@
+## 11.17 — Managed data-root binding in process launch identity
+
+`ComfyUIProcessLaunchSpec` MUST identify one absolute, non-symlink `comfyui_data_root`. The root MUST already exist as a directory and MUST contain non-symlink directory namespaces `models/`, `input/`, and `output/`, matching `ComfyUIManagedArtifactResolver`. The root path is included in `filesystem_scope_fingerprint`; changing the data root therefore changes the launch identity and invalidates prior host attestation. This validates the declared namespace only. A future native host must still map the same root into ComfyUI's base/input/output/model configuration and independently prove its effective filesystem access. Trusted Local does not claim filesystem confinement. This change does not enable process launch.
+
 undefined
 
 ## 11.4 UMRP-consented node-package acquisition/publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
