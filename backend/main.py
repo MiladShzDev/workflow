@@ -336,6 +336,33 @@ def register_comfyui_node_admission_catalog(catalog) -> None:
     app.state.comfyui_node_admission_catalog = catalog
 
 
+def _validate_comfyui_video_template_catalog(node_catalog, template_catalog) -> None:
+    """Require at least one exact T2V workflow and its approved package closure."""
+    from agent.inference.comfyui_catalog import (
+        ComfyUICatalogError,
+        ComfyUIWorkflowTemplateCatalog,
+    )
+
+    if not isinstance(template_catalog, ComfyUIWorkflowTemplateCatalog):
+        raise TypeError("comfyui_workflow_template_catalog_required")
+    video_templates = tuple(
+        item for item in template_catalog.templates
+        if item.task == "video"
+        and "text_to_video" in item.modes
+        and item.model_architectures
+        and item.artifact_formats
+    )
+    if not video_templates:
+        raise RuntimeError("comfyui_video_workflow_template_unavailable")
+    try:
+        for template in video_templates:
+            node_catalog.resolve_package_set(template.required_node_package_ids)
+    except ComfyUICatalogError as exc:
+        raise RuntimeError(
+            "comfyui_video_node_package_closure_unavailable"
+        ) from exc
+
+
 def configure_comfyui_local_video_driver(
     *,
     runtime_identity,
@@ -363,6 +390,7 @@ def configure_comfyui_local_video_driver(
     catalog = app.state.comfyui_node_admission_catalog
     if catalog is None:
         raise RuntimeError("comfyui_release_node_catalog_not_registered")
+    _validate_comfyui_video_template_catalog(catalog, template_catalog)
     composition = build_comfyui_local_video_driver_composition(
         runtime_identity=runtime_identity,
         runtime_root=runtime_root,
@@ -416,6 +444,12 @@ def configure_comfyui_video_driver(
         or catalog is not app.state.comfyui_node_admission_catalog
     ):
         raise RuntimeError("comfyui_release_node_catalog_not_registered")
+    template_catalog = getattr(
+        getattr(workflow_execution_service, "_catalog", None),
+        "template_catalog",
+        None,
+    )
+    _validate_comfyui_video_template_catalog(catalog, template_catalog)
     composition = ComfyUIVideoDriverComposition(
         runtime_id=runtime_id,
         host_targets=host_targets,

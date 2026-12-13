@@ -119,7 +119,12 @@ class ApplicationLifespanTests(unittest.TestCase):
             app.state.comfyui_video_readiness_resolver = previous["readiness_resolver"]
 
         self.addCleanup(restore)
-        from agent.inference.comfyui_catalog import ComfyUINodeAdmissionCatalog
+        from agent.inference.comfyui_catalog import (
+            ComfyUINodeAdmissionCatalog,
+            ComfyUIWorkflowTemplate,
+            ComfyUIWorkflowTemplateCatalog,
+            ComfyUIWorkflowTemplateNode,
+        )
 
         app.state.video_generation_execution_lifecycle_started = False
         app.state.comfyui_node_admission_catalog = ComfyUINodeAdmissionCatalog(
@@ -162,9 +167,63 @@ class ApplicationLifespanTests(unittest.TestCase):
                 )
         build.assert_not_called()
 
+    def test_comfyui_composition_rejects_missing_video_template_catalog(self):
+        import main
+        from agent.inference.comfyui_catalog import (
+            ComfyUINodeAdmissionCatalog,
+            ComfyUIWorkflowTemplateCatalog,
+        )
+
+        app = main.app
+        previous = (
+            app.state.video_generation_execution_lifecycle_started,
+            app.state.comfyui_node_admission_catalog,
+            app.state.comfyui_video_driver_composition,
+        )
+        self.addCleanup(
+            lambda: (
+                setattr(app.state, "video_generation_execution_lifecycle_started", previous[0]),
+                setattr(app.state, "comfyui_node_admission_catalog", previous[1]),
+                setattr(app.state, "comfyui_video_driver_composition", previous[2]),
+            )
+        )
+        app.state.video_generation_execution_lifecycle_started = False
+        app.state.comfyui_node_admission_catalog = ComfyUINodeAdmissionCatalog(
+            "release-node-catalog", "1.0.0", ()
+        )
+        app.state.comfyui_video_driver_composition = None
+        empty_catalog = ComfyUIWorkflowTemplateCatalog(
+            "release-workflows", "1.0.0", ()
+        )
+        with (
+            patch.object(
+                ComfyUINodeAdmissionCatalog,
+                "resolve_package_set",
+                return_value=object(),
+            ),
+            patch("main.build_comfyui_local_video_driver_composition") as build,
+        ):
+            with self.assertRaisesRegex(
+                RuntimeError, "comfyui_video_workflow_template_unavailable"
+            ):
+                main.configure_comfyui_local_video_driver(
+                    runtime_identity=object(), runtime_root=object(), executable=object(),
+                    package_store_root=object(), comfyui_data_root=object(),
+                    model_roots=(), template_catalog=empty_catalog,
+                    artifact_records_factory=lambda _request: (),
+                    video_request_factory=lambda *_args, **_kwargs: object(),
+                    video_readiness_resolver=lambda _model: {"ready": False},
+                )
+        build.assert_not_called()
+
     def test_comfyui_composition_registers_driver_and_api_resolvers(self):
         import main
-        from agent.inference.comfyui_catalog import ComfyUINodeAdmissionCatalog
+        from agent.inference.comfyui_catalog import (
+            ComfyUINodeAdmissionCatalog,
+            ComfyUIWorkflowTemplate,
+            ComfyUIWorkflowTemplateCatalog,
+            ComfyUIWorkflowTemplateNode,
+        )
 
         app = main.app
         previous = {
@@ -187,6 +246,23 @@ class ApplicationLifespanTests(unittest.TestCase):
             "release-node-catalog", "1.0.0", ()
         )
         app.state.comfyui_video_driver_composition = None
+        template = ComfyUIWorkflowTemplate(
+            template_id="reviewed-video-template",
+            version="1.0.0",
+            task="video",
+            required_node_package_ids=("reviewed-core",),
+            parameters=(),
+            nodes=(ComfyUIWorkflowTemplateNode(
+                node_id="video-output", class_type="VideoOutput", inputs={},
+            ),),
+            output_node_ids=("video-output",),
+            model_architectures=("example-video-architecture",),
+            artifact_formats=("safetensors",),
+            modes=("text_to_video",),
+        )
+        template_catalog = ComfyUIWorkflowTemplateCatalog(
+            "release-workflows", "1.0.0", (template,),
+        )
         request_factory = lambda *_args, **_kwargs: object()
         readiness_resolver = lambda _model: {"ready": False}
         driver = SimpleNamespace(
@@ -200,6 +276,11 @@ class ApplicationLifespanTests(unittest.TestCase):
                 return_value=composition,
             ),
             patch.object(
+                ComfyUINodeAdmissionCatalog,
+                "resolve_package_set",
+                return_value=object(),
+            ),
+            patch.object(
                 app.state.video_generation_execution_composition,
                 "register_driver",
             ) as register,
@@ -209,7 +290,7 @@ class ApplicationLifespanTests(unittest.TestCase):
                 package_store_root=object(),
                 comfyui_data_root=object(),
                 model_roots=(),
-                template_catalog=object(),
+                template_catalog=template_catalog,
                 artifact_records_factory=lambda _request: (),
                 video_request_factory=request_factory,
                 video_readiness_resolver=readiness_resolver,
