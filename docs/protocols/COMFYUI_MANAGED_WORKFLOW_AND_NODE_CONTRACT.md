@@ -287,3 +287,14 @@ This v7 local run is FAIL/inconclusive for network isolation. It does not qualif
 The orchestration now starts a live log stream for the com.apple.sandbox.reporting subsystem before launching the clean probe-enabled Release app. After the probe, it stops the stream, separately queries the persisted unified-log window, and combines both outputs for the same exact XPC service PID plus network-outbound denial check. The cleanup trap stops the live stream on early failure.
 
 This addresses a possible post-hoc log-query blind spot for short-lived processes; it does not presume that such a blind spot caused v7. The v7 event still identifies myagent-backend PID 41768 and file-read-data, not the XPC service PID 41767 and network-outbound. The acceptance condition is unchanged and remains fail-closed. Local bash syntax and macOS log-stream execution are pending. No network-isolation PASS or production capability is implied.
+
+
+## 11.12.13 — Bounded retry for transient secure-timestamp failures (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The v8 Package Python Backend phase failed during managed CPython signing with "The timestamp service is not available". In v9, Release XCTest succeeded, all managed CPython Mach-O signing steps reached completion, but the final OfflineRuntimeService.xpc re-seal failed with "A timestamp was expected but was not found." A separate copy-only signing experiment later succeeded with and without a secure timestamp using the same Apple Development identity. These observations do not indicate a permanently invalid identity; they are consistent with an intermittent timestamp-authority failure.
+
+Apple Developer Technical Support has documented this exact error in connection with timestamp-server availability and recommended network diagnostics when it recurs: https://developer.apple.com/forums/thread/654794 (reviewed 2026-12-13). This external report supports the retry strategy but does not establish the specific network cause of the local v8/v9 failures.
+
+The managed-runtime signing helper now retries only the recognized timestamp-service errors, for at most three total attempts with bounded 2- and 4-second delays. Release mode continues to pass --timestamp on every signature, including the final XPC bundle re-seal. There is no fallback to --timestamp=none, no ad-hoc identity, and no weakened signature verification. Unrecognized codesign failures return immediately.
+
+Validation status: source committed; local shell syntax, Release packaging, XPC re-seal, strict signature verification and full orchestration rerun are pending. v9 did not reach the live ComfyUI probe. No sandbox network-denial evidence or network-isolation PASS is claimed. Production ComfyUI capabilities remain fail-closed, Custom Node execution remains disabled, and VIDEO_DRIVER_NOT_REGISTERED remains unchanged.
