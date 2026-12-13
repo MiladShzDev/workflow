@@ -7428,3 +7428,12 @@ Developer-reported local Xcode test run on `ee930f4733ec435a57ef491ae7b62d166ae1
 - Preserved PlistBuddy's colon-delimited nested dictionary path for `XPCService:ServiceType`; removed the invalid colon-to-dot conversion.
 - Added an explicit success marker after the test and production XPC Info.plist metadata comparisons.
 - Developer-reported XCTest and archive succeeded, but the orchestration stopped at this plist lookup. Full signature metadata comparison and isolation qualification remain pending a fresh local run.
+
+
+## 2026-12-13 — Clean Release ComfyUI IPv4 TCP sandbox probe (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a compile-time-only Runner launch mode that invokes the existing fixed XPC probe from a clean probe-enabled Release app, outside XCTest's nested-service entitlement injection.
+- Added a fixed loopback IPv4 TCP connect attempt in the XPC service and typed socket/connect errno evidence.
+- Added an unsandboxed active-listener positive control, an assertion that the service never reaches that listener, and a unified-log check correlating the network sandbox denial to the independently verified XPC PID.
+- Removed the live service invocation from XCTest; XCTest remains for unit/regression coverage only.
+- The script still builds a normal production Archive without the probe compile condition and compares signed service entitlements/identity. Local macOS execution of this new harness is pending; no network-isolation PASS is claimed.
