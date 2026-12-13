@@ -1,3 +1,7 @@
+## 2026-12-13 — Batch F ComfyUI managed data-root identity (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Backend ComfyUI launch contract now requires an existing managed data root with `models/`, `input/`, and `output/` directories; its path participates in the exact filesystem-scope fingerprint. This aligns process launch identity with the artifact resolver's namespaces but does not yet configure or launch ComfyUI. Native Host implementation, API/Driver composition, production templates and model-backed image/video inference remain pending. Local validation is pending.
+
 ## 2026-12-13 — Batch F managed-model validation error correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Restored the established COMFYUI_MODEL_CATEGORY_UNSUPPORTED error for absent/unsupported model categories while preserving COMFYUI_MODEL_CAPABILITY_INVALID for malformed or incomplete paired architecture/format metadata. Added regressions for invalid identifiers and incomplete pairs. Source-only correction; local validation pending.
