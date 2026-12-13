@@ -1,3 +1,9 @@
+## 2026-12-13 — Batch F Release XPC orchestration PASS; PID identity follow-up pending
+
+Developer-reported `run_comfyui_isolation_tests.sh` output completed with **TEST SUCCEEDED** and **ARCHIVE SUCCEEDED**. Both XPC bundles passed strict signature verification and designated-requirement checks. Signed `Info.plist` metadata and clean probe-enabled Release/production entitlement and identity metadata comparisons reported PASS. This accepts the live XPC identity/AF_UNIX smoke-test and signature-comparison slice only; it does not prove network denial, filesystem confinement, child inheritance or sandbox-attributed denials.
+
+A follow-up source increment now independently resolves the service-reported PID to a live, dynamically validated code object and compares its signing identity with the XPC response. This is PID-based Security.framework verification, not an XPC-message audit-token binding. Local validation of this follow-up is pending. All ComfyUI host capabilities remain fail-closed; Custom Node execution remains disabled; `VIDEO_DRIVER_NOT_REGISTERED` remains.
+
 ## 2026-12-13 — XCTest signing-entitlement distinction in ComfyUI XPC validation (SOURCE CORRECTION COMMITTED; LOCAL VALIDATION PENDING)
 
 Developer-reported `codesign` inspection found XCTest-injected `temporary-exception.files.absolute-path.read-only = [/]` and testmanagerd Mach lookup entitlements on the nested XPC service after `xcodebuild test`. The Xcode target's resolved settings still select the declared service entitlement file and disable base-entitlement injection; the extra values are introduced by the XCTest signing action and do not appear in the Production Archive.
