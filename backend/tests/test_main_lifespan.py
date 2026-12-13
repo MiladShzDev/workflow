@@ -108,6 +108,7 @@ class ApplicationLifespanTests(unittest.TestCase):
             "request_factory": app.state.comfyui_video_request_factory,
             "readiness_resolver": app.state.comfyui_video_readiness_resolver,
         }
+
         def restore():
             app.state.video_generation_execution_lifecycle_started = previous["lifecycle"]
             app.state.comfyui_node_admission_catalog = previous["catalog"]
@@ -118,18 +119,43 @@ class ApplicationLifespanTests(unittest.TestCase):
         from agent.inference.comfyui_catalog import ComfyUINodeAdmissionCatalog
 
         app.state.video_generation_execution_lifecycle_started = False
-        app.state.comfyui_node_admission_catalog = ComfyUINodeAdmissionCatalog("release-node-catalog", "1.0.0", ())
+        app.state.comfyui_node_admission_catalog = ComfyUINodeAdmissionCatalog(
+            "release-node-catalog", "1.0.0", ()
+        )
         app.state.comfyui_video_driver_composition = None
         app.state.comfyui_video_request_factory = None
         app.state.comfyui_video_readiness_resolver = None
 
         with patch("main.build_comfyui_local_video_driver_composition") as build:
-            with self.assertRaisesRegex(TypeError, "comfyui_video_request_factory_required"):
+            with self.assertRaisesRegex(
+                TypeError, "comfyui_video_request_factory_required"
+            ):
                 main.configure_comfyui_local_video_driver(
-                    runtime_identity=object(), runtime_root=object(), executable=object(),
-                    package_store_root=object(), comfyui_data_root=object(), model_roots=(),
-                    template_catalog=object(), artifact_records_factory=lambda _request: (),
-                    video_request_factory=None, video_readiness_resolver=lambda _model: {},
+                    runtime_identity=object(),
+                    runtime_root=object(),
+                    executable=object(),
+                    package_store_root=object(),
+                    comfyui_data_root=object(),
+                    model_roots=(),
+                    template_catalog=object(),
+                    artifact_records_factory=lambda _request: (),
+                    video_request_factory=None,
+                    video_readiness_resolver=lambda _model: {},
+                )
+            with self.assertRaisesRegex(
+                TypeError, "comfyui_video_readiness_resolver_required"
+            ):
+                main.configure_comfyui_local_video_driver(
+                    runtime_identity=object(),
+                    runtime_root=object(),
+                    executable=object(),
+                    package_store_root=object(),
+                    comfyui_data_root=object(),
+                    model_roots=(),
+                    template_catalog=object(),
+                    artifact_records_factory=lambda _request: (),
+                    video_request_factory=lambda *_args, **_kwargs: object(),
+                    video_readiness_resolver=None,
                 )
         build.assert_not_called()
 
@@ -145,6 +171,7 @@ class ApplicationLifespanTests(unittest.TestCase):
             "request_factory": app.state.comfyui_video_request_factory,
             "readiness_resolver": app.state.comfyui_video_readiness_resolver,
         }
+
         def restore():
             app.state.video_generation_execution_lifecycle_started = previous["lifecycle"]
             app.state.comfyui_node_admission_catalog = previous["catalog"]
@@ -176,8 +203,11 @@ class ApplicationLifespanTests(unittest.TestCase):
         ):
             result = main.configure_comfyui_local_video_driver(
                 runtime_identity=object(), runtime_root=object(), executable=object(),
-                package_store_root=object(), comfyui_data_root=object(), model_roots=(),
-                template_catalog=object(), artifact_records_factory=lambda _request: (),
+                package_store_root=object(),
+                comfyui_data_root=object(),
+                model_roots=(),
+                template_catalog=object(),
+                artifact_records_factory=lambda _request: (),
                 video_request_factory=request_factory,
                 video_readiness_resolver=readiness_resolver,
             )
