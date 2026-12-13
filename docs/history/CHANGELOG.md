@@ -1,3 +1,9 @@
+## 2026-12-13 — Trusted Local Host test fixture follow-up
+
+- The developer rerun demonstrated that the previous attempted fixture/lint fix had not changed the test file; the same two launch-spec construction errors and two Ruff findings remained.
+- Follow-up commit f5a6befe5edf94ce02a99c8cab18695e3249160b explicitly resolves both executable fixture paths, reorders imports and combines nested context managers.
+- Local validation is pending. No successful ComfyUI process launch or video inference is claimed.
+
 ## 2026-12-13 — ADR-144 Driver composition validation accepted
 
 - Recorded developer-reported PASS for 187 ComfyUI tests, including focused Driver-composition and supervisor coverage.

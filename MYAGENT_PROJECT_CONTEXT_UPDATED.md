@@ -1,3 +1,7 @@
+## 2026-12-13 — Trusted Local Host test correction (VALIDATION PENDING)
+
+The developer's rerun found that the previous purported fixture/lint correction had not actually modified the test file: both fixtures still passed the unresolved macOS Python executable path, and the test import ordering and nested context managers were unchanged. Commit f5a6befe5edf94ce02a99c8cab18695e3249160b explicitly fixes both fixtures with Path(sys.executable).resolve(), sorts imports and combines the context managers. The prior developer result remains 192 ComfyUI tests with 2 errors, 15 supervisor tests passing, and two Ruff findings. The follow-up must be rerun before acceptance. No successful local process launch or model-backed video generation is established.
+
 ## 2026-12-13 — Current Batch F / ADR-144 checkpoint
 
 The universal ComfyUI video Driver and its opt-in Backend production-composition seam are source-implemented. Developer-reported local validation for the composition increment is accepted: 187 ComfyUI tests passed, including 5 composition, 8 Driver and 15 process-supervisor focused tests; targeted Ruff passed; targeted compileall and repository-root diff-check reported no errors. Validation record: `docs/history/VALIDATION_LOG.md`. Accepted source checkpoint: `617f38111557a00a5ea9fcd89d47e7e030a1bad5`.

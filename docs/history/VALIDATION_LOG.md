@@ -1,3 +1,9 @@
+## 2026-12-13 — Trusted Local Host repeated developer validation FAIL; fixture correction applied
+
+The developer reran the commands after the earlier fixture correction commit and reported the same two COMFYUI_PROCESS_LAUNCH_SPEC_INVALID errors. Inspection of the exact main test file showed that the previous correction had not changed either executable=Path(sys.executable) fixture, and the test import ordering and nested context managers also remained unchanged. The earlier commit therefore did not fix the reported issues; its claimed fixture/lint correction was ineffective.
+
+Follow-up source commit f5a6befe5edf94ce02a99c8cab18695e3249160b now changes both fixtures to Path(sys.executable).resolve(), sorts the test imports and combines the readiness test context managers. This correction has not yet been developer-validated. The last reported run remains 192 tests with 2 errors, 15 process-supervisor tests passing, and Ruff reporting I001 and SIM117. Do not treat the Host tests, full ComfyUI suite, or local Host execution as passing until the commands are rerun and clean.
+
 ## 2026-12-13 — ADR-144 Driver composition developer-local validation PASS
 
 Developer-reported macOS local validation against the composition increment:
