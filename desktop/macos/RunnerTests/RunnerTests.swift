@@ -2890,9 +2890,10 @@ class RunnerTests: XCTestCase {
     XCTAssertFalse(capabilities.filesystemScopeEnforced)
     XCTAssertFalse(capabilities.customNodeExecutionSupported)
     XCTAssertFalse(capabilities.processLaunchEnabled)
+    XCTAssertFalse(capabilities.trustedLocalExecutionSupported)
 
     let unsafeLaunch = ComfyUIHostCapabilities(
-      schemaVersion: 1,
+      schemaVersion: 2,
       service: "managed-comfyui-host",
       helperIdentityVerified: true,
       processSandboxed: true,
@@ -2900,9 +2901,38 @@ class RunnerTests: XCTestCase {
       filesystemScopeEnforced: true,
       customNodeExecutionSupported: false,
       processLaunchEnabled: true,
+      trustedLocalExecutionSupported: false,
       status: "ready"
     )
     XCTAssertFalse(unsafeLaunch.isValid)
+
+    let trustedLocal = ComfyUIHostCapabilities(
+      schemaVersion: 2,
+      service: "managed-comfyui-host",
+      helperIdentityVerified: true,
+      processSandboxed: false,
+      networkEgressDenied: false,
+      filesystemScopeEnforced: false,
+      customNodeExecutionSupported: false,
+      processLaunchEnabled: false,
+      trustedLocalExecutionSupported: true,
+      status: "ready_trusted_local"
+    )
+    XCTAssertTrue(trustedLocal.isValid)
+
+    let contradictoryTrustedLocal = ComfyUIHostCapabilities(
+      schemaVersion: 2,
+      service: "managed-comfyui-host",
+      helperIdentityVerified: true,
+      processSandboxed: true,
+      networkEgressDenied: false,
+      filesystemScopeEnforced: false,
+      customNodeExecutionSupported: false,
+      processLaunchEnabled: false,
+      trustedLocalExecutionSupported: true,
+      status: "ready_trusted_local"
+    )
+    XCTAssertFalse(contradictoryTrustedLocal.isValid)
   }
 
   func testComfyUIHostLaunchRequestBindsExactLaunchPlanAndFingerprints() throws {

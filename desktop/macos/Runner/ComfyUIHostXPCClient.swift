@@ -46,7 +46,7 @@ final class ComfyUIHostXPCClient {
     ), capabilities.isValid else {
       throw ComfyUIHostXPCClientError.invalidResponse
     }
-    guard capabilities.schemaVersion == 1 else {
+    guard capabilities.schemaVersion == 2 else {
       throw ComfyUIHostXPCClientError.unsupportedSchema
     }
     return capabilities

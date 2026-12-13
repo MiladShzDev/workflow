@@ -20,6 +20,7 @@ struct ComfyUIHostCapabilities: Codable, Equatable {
   let filesystemScopeEnforced: Bool
   let customNodeExecutionSupported: Bool
   let processLaunchEnabled: Bool
+  let trustedLocalExecutionSupported: Bool
   let status: String
 
   static let failClosed = ComfyUIHostCapabilities(
@@ -31,18 +32,23 @@ struct ComfyUIHostCapabilities: Codable, Equatable {
     filesystemScopeEnforced: false,
     customNodeExecutionSupported: false,
     processLaunchEnabled: false,
+    trustedLocalExecutionSupported: false,
     status: "isolation_unqualified"
   )
 
   var isValid: Bool {
-    schemaVersion == 1
+    schemaVersion == 2
       && service == "managed-comfyui-host"
       && status.utf8.count <= 64
       && !status.isEmpty
       && (!processLaunchEnabled
         || (helperIdentityVerified && processSandboxed
           && networkEgressDenied && filesystemScopeEnforced))
-      && (!customNodeExecutionSupported || processLaunchEnabled)
+      && (!trustedLocalExecutionSupported
+        || (helperIdentityVerified && !processSandboxed
+          && !networkEgressDenied && !filesystemScopeEnforced))
+      && (!customNodeExecutionSupported
+        || processLaunchEnabled || trustedLocalExecutionSupported)
   }
 }
 
