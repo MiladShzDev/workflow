@@ -97,7 +97,7 @@ class ComfyUIProcessLaunchSpec:
 
 @dataclass(frozen=True, slots=True)
 class ComfyUIProcessHostCapabilities:
-    """Capabilities reported by a signature-verified native isolation host."""
+    """Explicit execution postures reported by the configured process host."""
 
     helper_verified: bool
     process_sandboxed: bool
@@ -143,7 +143,7 @@ class ComfyUIProcessHostCapabilities:
 
 @dataclass(frozen=True, slots=True)
 class ComfyUIProcessAttestation:
-    """Native-host attestation for one exact process incarnation and endpoint."""
+    """Host attestation for one exact process incarnation and loopback endpoint."""
 
     process_id: int
     process_start_identity: str

@@ -44,10 +44,15 @@ class _FakeHost:
             package_set_fingerprint=spec.package_set_fingerprint,
             filesystem_scope_fingerprint=spec.filesystem_scope_fingerprint,
             helper_identity="dev.example.comfyui.helper",
-            sandbox_profile_id="comfyui-node-sandbox-v1",
-            network_egress_denied=True,
-            filesystem_scope_enforced=True,
+            sandbox_profile_id=(
+                "comfyui-node-sandbox-v1"
+                if spec.execution_mode == "sandboxed"
+                else "trusted-local-no-sandbox"
+            ),
+            network_egress_denied=spec.execution_mode == "sandboxed",
+            filesystem_scope_enforced=spec.execution_mode == "sandboxed",
             custom_nodes_enabled=spec.enable_custom_nodes,
+            execution_mode=spec.execution_mode,
         )
         return self.attestation
 
