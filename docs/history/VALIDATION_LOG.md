@@ -203,3 +203,14 @@ Validation status: **PENDING**. The revised script has not yet been run locally.
 ## 2026-12-13 — Release XPC Info.plist nested-key path correction (SOURCE CORRECTION COMMITTED; LOCAL VALIDATION PENDING)
 
 Developer-reported orchestration output: Release XCTest completed with **TEST SUCCEEDED**, the production archive completed with **ARCHIVE SUCCEEDED**, and strict signature verification plus designated-requirement checks succeeded for both XPC bundles. The script then stopped while reading `:XPCService.ServiceType`. Repository inspection confirms `XPCService` is a nested dictionary in `ComfyUIHostService/Info.plist`; PlistBuddy requires the colon-delimited path `:XPCService:ServiceType`, not a dotted path. The script now preserves the colon-delimited key path and reports a PASS only after all three Info.plist fields compare equal. The entitlement, designated-requirement, identity and Team ID comparisons still require a fresh local run; no XPC isolation qualification is claimed.
+
+
+## 2026-12-13 — Batch F live XPC identity/AF_UNIX smoke and signed Release comparison (BOUNDED PASS)
+
+Command: `./desktop/macos/scripts/run_comfyui_isolation_tests.sh` (developer-reported; `MYAGENT_ENGINE_CANDIDATE_ROOT` pointed at the previously preflighted macOS arm64 candidate).
+
+Result: **TEST SUCCEEDED** and **ARCHIVE SUCCEEDED**. Candidate metadata/artifact digest preflight passed. Both test and production `ComfyUIHostService.xpc` bundles passed strict signature verification and designated-requirement checks. The signed XPC `Info.plist` metadata comparison passed, and the clean probe-enabled Release service matched the production archive's signed entitlements and identity metadata.
+
+Accepted scope: the dedicated Release test invocation included the compile-time XPC probe, which reports the service process identity and executes the fixed AF_UNIX socketpair positive control. The orchestration separately builds the ordinary production Release archive without the probe selector and compares the signed service profile/identity metadata. The local transcript did not include `git rev-parse HEAD`; this evidence is therefore not attributed to an unverified local commit SHA.
+
+Not accepted: this does not prove network-egress denial, filesystem confinement, child/grandchild sandbox inheritance, inherited-descriptor policy, sandbox-violation attribution, process-incarnation/audit-token binding, cancellation or orphan cleanup. The follow-up PID-based Security.framework code-identity cross-check added after this run is source-committed but has not yet been developer-locally validated. No production host capability, Custom Node execution or ComfyUI image/video Driver is enabled; `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
