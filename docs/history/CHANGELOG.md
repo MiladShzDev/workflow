@@ -1,3 +1,10 @@
+## 2026-12-13 — Batch F bind managed ComfyUI data root into process scope (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added required `comfyui_data_root` to the immutable ComfyUI process launch specification.
+- Require an existing root with non-symlink `models/`, `input/`, and `output/` directories matching the managed artifact resolver namespaces.
+- Include the root in the filesystem-scope fingerprint and add regressions for missing namespaces and fingerprint drift.
+- This is launch-contract/path-identity work only; no native process host or ComfyUI launch capability is enabled.
+
 ## 2026-12-13 — Batch F preserve managed-model error classification (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Restored COMFYUI_MODEL_CATEGORY_UNSUPPORTED for absent/unsupported model_category values.
