@@ -4,6 +4,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock, patch
 
 from agent.inference.comfyui_local_process_host import ComfyUILocalProcessHost
@@ -36,6 +37,60 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
                     "COMFYUI_LOCAL_HOST_CONFIGURATION_INVALID",
                 ):
                     ComfyUILocalProcessHost(port=port)
+
+    async def test_launch_uses_configured_port_for_comfyui_endpoint(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            runtime = root / "runtime"
+            package_store = root / "packages"
+            data = root / "data"
+            for path in (
+                runtime, package_store, data,
+                data / "models", data / "input", data / "output",
+            ):
+                path.mkdir(parents=True, exist_ok=True)
+            spec = ComfyUIProcessLaunchSpec(
+                runtime_version="1.0.0",
+                runtime_fingerprint="a" * 64,
+                package_set_fingerprint="b" * 64,
+                executable=Path(sys.executable).resolve(),
+                runtime_root=runtime,
+                package_store_root=package_store,
+                comfyui_data_root=data,
+                model_roots=(data / "models",),
+                package_ids=(),
+                execution_mode="trusted_local",
+            )
+            host = ComfyUILocalProcessHost(port=8188)
+            process = Mock()
+            process.pid = 123
+            process.returncode = None
+            plan = SimpleNamespace(
+                executable=Path(sys.executable),
+                arguments=(),
+                working_directory=runtime,
+                endpoint="http://127.0.0.1:8188",
+            )
+            with (
+                patch(
+                    "agent.inference.comfyui_local_process_host.build_comfyui_process_launch_plan",
+                    return_value=plan,
+                ) as build_plan,
+                patch(
+                    "agent.inference.comfyui_local_process_host.materialize_extra_model_paths_config"
+                ),
+                patch(
+                    "agent.inference.comfyui_local_process_host.asyncio.create_subprocess_exec",
+                    new=AsyncMock(return_value=process),
+                ),
+                patch.object(host, "_wait_until_ready", new=AsyncMock()),
+            ):
+                attestation = await host.launch(spec)
+
+            build_plan.assert_called_once_with(spec, port=8188)
+            self.assertEqual(attestation.endpoint, "http://127.0.0.1:8188")
+            self.assertTrue(host.verify_ownership(attestation))
+            await host.terminate(attestation, timeout_seconds=1)
 
     async def test_launch_rejects_non_launch_spec(self):
         host = ComfyUILocalProcessHost()
