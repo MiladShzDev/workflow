@@ -18,8 +18,8 @@ from agent.inference.comfyui_process_launch_plan import (
     build_comfyui_process_launch_plan,
 )
 from agent.inference.comfyui_process_supervisor import (
-    ComfyUIProcessError,
     ComfyUIProcessAttestation,
+    ComfyUIProcessError,
     ComfyUIProcessHostCapabilities,
     ComfyUIProcessLaunchSpec,
 )
