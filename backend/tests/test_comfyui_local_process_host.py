@@ -72,7 +72,7 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
                 runtime_version="1.0.0",
                 runtime_fingerprint="a" * 64,
                 package_set_fingerprint="b" * 64,
-                executable=Path(sys.executable),
+                executable=Path(sys.executable).resolve(),
                 runtime_root=runtime,
                 package_store_root=package_store,
                 comfyui_data_root=data,
