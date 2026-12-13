@@ -235,3 +235,15 @@ The universal capability is accepted only when:
 ## 12. Implementation task plan
 
 The exact ordered task breakdown and acceptance criteria are maintained in `docs/roadmap/UVG-01_UNIVERSAL_VIDEO_MODEL_FAMILY_SUPPORT.md`. That roadmap is part of this contract's implementation authority.
+
+## ADR-144 — ComfyUI universal video Driver binding
+
+The application MUST register one ComfyUI video-family Driver through the existing `VideoGenerationExecutionRegistry`; it MUST NOT introduce a parallel ComfyUI-specific Driver registry. The Driver descriptor may use the explicit wildcard token `*` for model architecture, artifact format, workflow mode, artifact roles and parameter names. Wildcards are singleton declarations, not mixed allowlists. Task and native host target remain exact.
+
+A wildcard Driver descriptor means that the adapter can receive a family identity; it does not imply that a model is executable. The trusted managed-model inventory supplies the exact architecture/format identity, and `ComfyUIWorkflowExecutionService.execute_compatible()` MUST resolve exactly one versioned application-owned template for task + architecture + artifact format + mode. Missing or ambiguous templates fail closed. The template graph MUST bind the exact primary model reference.
+
+Before workflow execution, the Driver MUST invoke the application-composed process-readiness authority and resolve artifact records through the trusted MYAGENT inventory. It MUST NOT accept provider-supplied workflow JSON, filesystem paths, package identities or executable node code. The existing package closure, live node inventory, artifact resolver, compiler, execution transport and output inspector remain the execution authorities.
+
+The current video result contract carries one media payload; therefore this Driver MUST reject zero or multiple video outputs until a versioned multi-output result contract is introduced. It MUST preserve exact model/runtime/host/Driver/artifact provenance and inspected media metadata.
+
+**Status:** reusable Backend Driver source added; local validation pending. Production registration, a capable ComfyUI Host, production workflow/package catalogs and model-backed qualification remain separate gates.

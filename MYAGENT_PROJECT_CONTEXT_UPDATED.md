@@ -7121,3 +7121,11 @@ Fixed the stale schema-v1 value in `ComfyUIHostCapabilities.failClosed`; it now 
 ### Batch F validation update — 2026-12-13
 
 Developer-reported macOS Xcode test action completed with **TEST SUCCEEDED** after the `ComfyUIHostCapabilities.failClosed` schema correction. RunnerTests and all seven ComfyUIIsolationEvidenceTests passed. This accepts the schema-v2 fail-closed DTO and test-evaluator regression slice only; native ComfyUI launch remains disabled, Trusted Local capability is not advertised, and model-backed image/video execution is not validated.
+
+## 2026-12-13 — ADR-144 universal ComfyUI video Driver bridge (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added one application-owned `ComfyUIVideoDriver` adapter for the existing `VideoGenerationExecutionRegistry`. Its descriptor uses explicit wildcard matching for model architecture, artifact format, workflow mode, managed artifact roles and scalar parameter names; task and host target remain constrained. The adapter starts through an injected ComfyUI supervisor readiness callback, resolves model/artifact records through an app-owned inventory callback, and delegates family compatibility to `ComfyUIWorkflowExecutionService.execute_compatible()`. The existing versioned template catalog, package-closure verifier, live node inventory, managed-artifact resolver, typed compiler, bounded execution API and video-output inspector remain the authorities.
+
+The adapter accepts exactly one inspected video output because the current `VideoExecutionResult` contract is single-payload. It binds output metadata, workflow/catalog/package fingerprints, Driver ID, host target, model identity and artifact fingerprint into the returned result. No model-family name allowlist or caller workflow JSON was added.
+
+This is the reusable Driver implementation slice, not a claim that every ComfyUI model is inherently compatible. A model becomes executable only when a reviewed versioned template, required node-package closure, managed artifact records and a functioning ComfyUI Host are present. The current native XPC Host still advertises no launch capability and production template catalogs remain unpopulated; production registration and model-backed qualification remain pending. Developer-local tests, Ruff, compileall and root diff-check are pending.

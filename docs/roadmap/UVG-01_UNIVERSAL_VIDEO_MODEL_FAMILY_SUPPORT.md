@@ -519,3 +519,19 @@ This increment measures installed package contents only. It does not install, im
 - [ ] Define and accept the dedicated macOS helper/XPC isolation boundary before process launch or Custom Node import/execution.
 
 **Boundary:** the plan is review identity only. It does not acquire or install package bytes, create/persist consent, start an operation, publish package roots, activate a Runtime or execute Custom Nodes. The prior measured binding remains the post-install inventory check. `VIDEO_DRIVER_NOT_REGISTERED` remains.
+
+### ADR-144 implementation increment — universal ComfyUI video Driver bridge (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Add one ComfyUI video Driver adapter for the existing `VideoGenerationExecutionRegistry`.
+- [x] Allow family-neutral architecture, artifact-format, workflow-mode, artifact-role and scalar-parameter matching without a compiled model-family allowlist.
+- [x] Keep task and exact native host target constrained by the registered Driver descriptor.
+- [x] Route execution through the existing process-readiness callback and trusted managed-artifact inventory callback.
+- [x] Delegate model-family compatibility to the exact versioned ComfyUI workflow catalog via `execute_compatible()`.
+- [x] Preserve package-closure verification, live node-schema discovery, managed artifact hashing, typed workflow compilation, bounded execution and common video-output inspection.
+- [x] Bind one inspected output to the existing single-payload VideoExecutionResult provenance contract.
+- [ ] Register the Driver in the production app composition root after the ComfyUI Host can report a usable execution capability.
+- [ ] Populate reviewed model-family templates and node-package closures; no family is enabled by its name alone.
+- [ ] Run developer-local focused ComfyUI/video tests, Ruff, compileall and repository-root diff-check.
+- [ ] Qualify actual model-backed output for each admitted template/model revision.
+
+**Boundary:** this increment implements the reusable Driver bridge only. The current native XPC service remains fail-closed, production template/package catalogs are not populated by this increment, and no model-backed generation or universal compatibility claim is made.

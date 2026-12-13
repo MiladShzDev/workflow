@@ -386,3 +386,23 @@ User-reported Xcode run failed only `RunnerTests.testComfyUIHostCapabilitiesRema
 ## 2026-12-13 — Batch F ComfyUI schema-v2 fail-closed capability XCTest PASS
 
 Developer-reported local macOS Xcode test action on the source revision containing commit `84d6d3e96378e33d37c00cd3a4631f55f8bfc9d9` completed with **TEST SUCCEEDED**. `RunnerTests` passed, including `testComfyUIHostCapabilitiesRemainFailClosedUntilIsolationQualification`, the exact launch-plan DTO/argv binding test, oversized-request rejection and explicit-unavailable operation response. All seven `ComfyUIIsolationEvidenceTests` also passed. This validates the schema-v2 capability DTO and fail-closed contract tests only. The native ComfyUI service still advertises no launch capability and does not spawn a Runtime process; Trusted Local execution, image/video model inference, production workflow catalog qualification and Driver readiness are not established.
+
+## 2026-12-13 — ADR-144 universal ComfyUI video Driver source checkpoint (LOCAL VALIDATION PENDING)
+
+**Source scope:** `ComfyUIVideoDriver`, wildcard Driver descriptor matching, and focused registry/adapter regression tests.
+
+**Validation commands requested from the developer:**
+```bash
+cd backend
+python -m unittest discover -s tests -p 'test_comfyui_video_driver.py'
+python -m unittest discover -s tests -p 'test_video_generation_execution_contract.py'
+python -m unittest discover -s tests -p 'test_comfyui_workflow_execution.py'
+ruff check agent/inference/comfyui_video_driver.py agent/inference/video_generation_execution_contract.py tests/test_comfyui_video_driver.py
+python -m compileall -q agent/inference/comfyui_video_driver.py agent/inference/video_generation_execution_contract.py
+cd ..
+git diff --check
+```
+
+**Result:** not run in the developer's local environment at source-commit time.
+
+**Status:** SOURCE COMMITTED — LOCAL VALIDATION PENDING. Do not interpret source registration contracts or wildcard matching as production Host readiness or model-backed inference acceptance.

@@ -318,10 +318,27 @@ class VideoGenerationDriverDescriptor:
             "artifact_roles", "parameter_names",
         ):
             values = getattr(self, field_name)
+            wildcard_fields = {
+                "architectures", "modes", "artifact_formats",
+                "artifact_roles", "parameter_names",
+            }
+            has_wildcard = (
+                isinstance(values, tuple) and "*" in values
+            )
             if (
                 not isinstance(values, tuple)
                 or (field_name != "parameter_names" and not values)
-                or any(not isinstance(item, str) or not _TOKEN.fullmatch(item) for item in values)
+                or any(
+                    not isinstance(item, str)
+                    or (
+                        item != "*"
+                        and not _TOKEN.fullmatch(item)
+                    )
+                    for item in values
+                )
+                or (has_wildcard and (
+                    field_name not in wildcard_fields or values != ("*",)
+                ))
                 or len(set(values)) != len(values)
             ):
                 raise ValueError(f"video_execution_driver_{field_name}_invalid")
@@ -355,14 +372,20 @@ class VideoGenerationDriverDescriptor:
     def matches(self, request: VideoExecutionRequest) -> bool:
         return (
             request.runtime_id == self.runtime_id
-            and request.model.architecture in self.architectures
+            and ("*" in self.architectures or request.model.architecture in self.architectures)
             and request.model.task in self.tasks
-            and request.mode in self.modes
-            and request.model.artifact_format in self.artifact_formats
-            and tuple(sorted(item.role for item in request.artifacts))
-            == tuple(sorted(self.artifact_roles))
+            and ("*" in self.modes or request.mode in self.modes)
+            and ("*" in self.artifact_formats or request.model.artifact_format in self.artifact_formats)
+            and (
+                self.artifact_roles == ("*",)
+                or tuple(sorted(item.role for item in request.artifacts))
+                == tuple(sorted(self.artifact_roles))
+            )
             and request.host_target in self.host_targets
-            and set(request.parameters).issubset(self.parameter_names)
+            and (
+                self.parameter_names == ("*",)
+                or set(request.parameters).issubset(self.parameter_names)
+            )
         )
 
 
