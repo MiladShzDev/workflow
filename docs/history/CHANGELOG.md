@@ -1,3 +1,10 @@
+## 2026-12-13 — ComfyUI XPC peer PID cross-check (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Captures the public `NSXPCConnection.processIdentifier` from the same XPC connection that returned probe evidence.
+- Requires the peer PID to match the service-reported PID before Security.framework independently resolves and validates the process code identity.
+- This is not an audit-token binding and does not eliminate PID-reuse races. No private API is used.
+- Local Release XPC orchestration rerun required. Production capabilities remain fail-closed.
+
 ## 2026-12-13 — Batch F independent ComfyUI XPC process identity check (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Extended the dedicated Release-only XPC smoke test to resolve the service-reported PID independently through Security.framework using `SecCodeCopyGuestWithAttributes` and `kSecGuestAttributePid`.
