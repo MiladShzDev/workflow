@@ -280,3 +280,10 @@ The revised com.apple.sandbox.reporting query returned a structured kernel-origi
 The harness's exact XPC-PID plus network-outbound requirement is therefore still correct and must remain fail-closed. Do not infer that PID 41768 is a child of PID 41767 merely because the values are adjacent. Investigate the appearance and launch path of myagent-backend during the clean probe, and determine whether Flutter/app initialization starts an unrelated backend process. Then establish independent sandbox attribution for the XPC service's own network syscall. EPERM, listener non-acceptance, the backend file-read event, or a kernel log event with processID: 0 alone cannot qualify network isolation.
 
 This v7 local run is FAIL/inconclusive for network isolation. It does not qualify IPv4 TCP egress, and it did not proceed to the production Archive comparison after the attribution failure. Keep production host capabilities fail-closed, Custom Node execution disabled, and VIDEO_DRIVER_NOT_REGISTERED unchanged.
+
+
+## 11.12.12 — Live unified-log capture for short-lived XPC sandbox probes (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The orchestration now starts a live log stream for the com.apple.sandbox.reporting subsystem before launching the clean probe-enabled Release app. After the probe, it stops the stream, separately queries the persisted unified-log window, and combines both outputs for the same exact XPC service PID plus network-outbound denial check. The cleanup trap stops the live stream on early failure.
+
+This addresses a possible post-hoc log-query blind spot for short-lived processes; it does not presume that such a blind spot caused v7. The v7 event still identifies myagent-backend PID 41768 and file-read-data, not the XPC service PID 41767 and network-outbound. The acceptance condition is unchanged and remains fail-closed. Local bash syntax and macOS log-stream execution are pending. No network-isolation PASS or production capability is implied.
