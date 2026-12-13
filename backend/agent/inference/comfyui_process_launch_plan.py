@@ -26,6 +26,7 @@ class ComfyUIProcessLaunchPlan:
     executable: Path
     arguments: tuple[str, ...]
     working_directory: Path
+    comfyui_data_root: Path
     endpoint: str
     runtime_version: str
     runtime_fingerprint: str
@@ -54,6 +55,8 @@ class ComfyUIProcessLaunchPlan:
             or not self.executable.is_absolute()
             or not isinstance(self.working_directory, Path)
             or not self.working_directory.is_absolute()
+            or not isinstance(self.comfyui_data_root, Path)
+            or not self.comfyui_data_root.is_absolute()
             or not isinstance(self.arguments, tuple)
             or not 1 <= len(self.arguments) <= 64
             or any(
@@ -194,6 +197,7 @@ def build_comfyui_process_launch_plan(
         executable=executable,
         arguments=tuple(arguments),
         working_directory=runtime_root,
+        comfyui_data_root=data_root,
         endpoint=f"http://127.0.0.1:{port}",
         runtime_version=spec.runtime_version,
         runtime_fingerprint=spec.runtime_fingerprint,
