@@ -81,6 +81,7 @@ class ComfyUIProcessSupervisorTests(unittest.IsolatedAsyncioTestCase):
             executable=root / "venv" / "bin" / "python",
             runtime_root=root / "runtime",
             package_store_root=root / "packages",
+            comfyui_data_root=root / "comfyui-data",
             model_roots=(root / "models",),
             package_ids=("comfyui-manager",),
             enable_custom_nodes=True,
@@ -96,6 +97,8 @@ class ComfyUIProcessSupervisorTests(unittest.IsolatedAsyncioTestCase):
                 path.touch()
             else:
                 path.mkdir(exist_ok=True)
+        for namespace in ("models", "input", "output"):
+            (self.spec.comfyui_data_root / namespace).mkdir(parents=True)
 
     def tearDown(self):
         self.temp.cleanup()
@@ -146,6 +149,7 @@ class ComfyUIProcessSupervisorTests(unittest.IsolatedAsyncioTestCase):
             executable=self.spec.executable,
             runtime_root=self.spec.runtime_root,
             package_store_root=self.spec.package_store_root,
+            comfyui_data_root=self.spec.comfyui_data_root,
             model_roots=self.spec.model_roots,
             package_ids=self.spec.package_ids,
             enable_custom_nodes=True,
