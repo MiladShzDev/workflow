@@ -127,7 +127,25 @@ sleep 0.25
 kill "$LISTENER_PID"
 wait "$LISTENER_PID" 2>/dev/null || true
 LISTENER_PID=""
-[[ "$(grep -c '^CONTROL
+[[ "$(grep -c '^CONTROL$' "$TMP/tcp-listener.events")" -eq 1 ]]
+if grep -Fxq "UNEXPECTED" "$TMP/tcp-listener.events"; then
+  echo "ERROR: the sandboxed XPC service reached the TCP positive-control listener." >&2
+  exit 1
+fi
+echo "PASS: XPC service did not reach the active IPv4 TCP listener."
+
+# A syscall errno is insufficient; require a kernel sandbox denial correlated
+# to the independently verified live XPC service PID.
+log show --start "$LOG_START" --style compact \
+  --predicate 'eventMessage CONTAINS[c] "ComfyUIHostService" AND eventMessage CONTAINS[c] "deny"' \
+  > "$TMP/sandbox-denials.log"
+if ! grep -E 'ComfyUIHostService\('"$SERVICE_PID"'\).*deny\([0-9]+\).*network-(outbound|inbound|bind)' "$TMP/sandbox-denials.log"; then
+  echo "ERROR: no sandbox network-denial record correlated to XPC PID $SERVICE_PID." >&2
+  echo "The syscall result is inconclusive without independent sandbox attribution." >&2
+  exit 1
+fi
+echo "PASS: sandbox denial log is correlated to the live XPC service PID and network operation."
+
 
 xcodebuild \
   -project "$PROJECT" \
