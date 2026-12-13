@@ -1,3 +1,20 @@
+## 2026-12-13 — Batch G / ADR-144 ComfyUI Product Integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source changes:
+- `backend/main.py` requires both the release-owned ComfyUI request factory and readiness resolver in each ComfyUI Driver composition hook.
+- Callback state is published only after the single video registry accepts the Driver.
+- The generic `register_video_generation_driver()` hook rejects the ComfyUI Driver ID, preventing bypass of the complete product composition.
+- `backend/tests/test_main_lifespan.py` adds regressions for missing callback rejection, successful paired registration, and generic-hook bypass rejection.
+
+Required developer-local commands (from `backend/`):
+- `python -m unittest discover -s tests -p 'test_main_lifespan.py'`
+- `python -m unittest discover -s tests -p 'test_comfyui_video_api.py'`
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'`
+- `ruff check main.py tests/test_main_lifespan.py`
+- `python -m compileall -q main.py tests/test_main_lifespan.py`
+- repository-root `git diff --check <previous-main>..HEAD`
+
+No local test, Ruff, compileall or diff-check PASS is claimed. This batch closes only the product-composition integrity gap. Production Runtime/catalog records, actual model-backed inference and Trusted Local OS isolation remain outside this source increment.
 ## 2026-12-13 — Batch F CogVideoX endpoint contract correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The dedicated `/generate/cogvideox` route now treats text-to-video as an endpoint-owned contract instead of reading a nonexistent `mode` attribute from `GenerateCogVideoXPayload`. The request schema remains strict and does not accept a caller-supplied mode; frame-sequence validation remains before provider lookup. Added a regression assertion that the dedicated payload has no mode field. Also corrected the identified import-order violations in the API and ComfyUI bridge source.

@@ -17,6 +17,7 @@ from agent.inference.cogvideox_video_driver import (
 from agent.inference.comfyui_local_video_composition import (
     build_comfyui_local_video_driver_composition,
 )
+from agent.inference.comfyui_video_api import COMFYUI_VIDEO_DRIVER_ID
 from agent.inference.comfyui_video_driver_composition import (
     ComfyUIVideoDriverComposition,
 )
@@ -345,8 +346,8 @@ def configure_comfyui_local_video_driver(
     model_roots,
     template_catalog,
     artifact_records_factory,
-    video_request_factory=None,
-    video_readiness_resolver=None,
+    video_request_factory,
+    video_readiness_resolver,
     port: int = 8188,
     startup_timeout_seconds: float = 180.0,
 ):
@@ -355,10 +356,10 @@ def configure_comfyui_local_video_driver(
         raise RuntimeError("comfyui_video_driver_registration_after_startup_forbidden")
     if app.state.comfyui_video_driver_composition is not None:
         raise RuntimeError("comfyui_video_driver_already_configured")
-    if video_request_factory is not None and not callable(video_request_factory):
-        raise TypeError("comfyui_video_request_factory_invalid")
-    if video_readiness_resolver is not None and not callable(video_readiness_resolver):
-        raise TypeError("comfyui_video_readiness_resolver_invalid")
+    if not callable(video_request_factory):
+        raise TypeError("comfyui_video_request_factory_required")
+    if not callable(video_readiness_resolver):
+        raise TypeError("comfyui_video_readiness_resolver_required")
     catalog = app.state.comfyui_node_admission_catalog
     if catalog is None:
         raise RuntimeError("comfyui_release_node_catalog_not_registered")
@@ -379,10 +380,8 @@ def configure_comfyui_local_video_driver(
         composition.driver
     )
     app.state.comfyui_video_driver_composition = composition
-    if video_request_factory is not None:
-        app.state.comfyui_video_request_factory = video_request_factory
-    if video_readiness_resolver is not None:
-        app.state.comfyui_video_readiness_resolver = video_readiness_resolver
+    app.state.comfyui_video_request_factory = video_request_factory
+    app.state.comfyui_video_readiness_resolver = video_readiness_resolver
     return composition.driver
 
 
@@ -395,12 +394,18 @@ def configure_comfyui_video_driver(
     launch_spec_factory,
     artifact_records_factory,
     execution_mode: str,
+    video_request_factory,
+    video_readiness_resolver,
 ):
-    """Register the universal ComfyUI Driver only with release-owned authorities."""
+    """Register the universal ComfyUI Driver and its complete product API bridge."""
     if app.state.video_generation_execution_lifecycle_started:
         raise RuntimeError("comfyui_video_driver_registration_after_startup_forbidden")
     if app.state.comfyui_video_driver_composition is not None:
         raise RuntimeError("comfyui_video_driver_already_configured")
+    if not callable(video_request_factory):
+        raise TypeError("comfyui_video_request_factory_required")
+    if not callable(video_readiness_resolver):
+        raise TypeError("comfyui_video_readiness_resolver_required")
     catalog = getattr(
         getattr(workflow_execution_service, "_catalog", None),
         "node_admission_catalog",
@@ -424,6 +429,8 @@ def configure_comfyui_video_driver(
         composition.driver
     )
     app.state.comfyui_video_driver_composition = composition
+    app.state.comfyui_video_request_factory = video_request_factory
+    app.state.comfyui_video_readiness_resolver = video_readiness_resolver
     return composition.driver
 
 
@@ -431,6 +438,11 @@ def register_video_generation_driver(driver: VideoGenerationDriver) -> None:
     """Register one trusted application-owned video Driver before Backend startup."""
     if app.state.video_generation_execution_lifecycle_started:
         raise RuntimeError("video_generation_driver_registration_after_startup_forbidden")
+    if (
+        getattr(getattr(driver, "descriptor", None), "driver_id", None)
+        == COMFYUI_VIDEO_DRIVER_ID
+    ):
+        raise RuntimeError("comfyui_driver_requires_product_composition")
     app.state.video_generation_execution_composition.register_driver(driver)
 
 

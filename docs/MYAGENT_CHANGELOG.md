@@ -1,3 +1,11 @@
+## 2026-12-13 — Batch G / ADR-144 ComfyUI Product Integration
+
+- Bound ComfyUI Driver registration to the presence of both release-owned request and readiness resolvers.
+- Applied the same requirement to the local Trusted Local composition hook and the lower-level ComfyUI Driver composition hook.
+- Prevented the generic video Driver registration API from bypassing the ComfyUI product composition.
+- Added Backend lifecycle regressions for missing callbacks, successful paired registration and bypass rejection.
+- Local Backend validation is pending; no model/runtime/catalog or production inference capability is claimed.
+
 ## 2026-12-12 — Batch F dedicated ComfyUI XPC service scaffold
 
 Added an independent ComfyUIHostService XPC target and Runner client under ADR-144. The typed bounded protocol binds Runtime/node-set/filesystem fingerprints, enforces Team-bound peer identity, and fails closed: all capabilities remain false and process lifecycle requests are refused. Added four protocol regressions. macOS build/XCTest and signed Release/adversarial isolation validation remain pending; no ComfyUI process or Driver is enabled.

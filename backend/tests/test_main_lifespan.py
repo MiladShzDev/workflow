@@ -97,6 +97,114 @@ class ApplicationLifespanTests(unittest.TestCase):
         app.state.runtime_activation_recovery_status = "not_configured"
         app.state.runtime_activation_lifecycle_started = False
 
+    def test_comfyui_product_composition_requires_both_api_resolvers(self):
+        import main
+
+        app = main.app
+        previous = {
+            "lifecycle": app.state.video_generation_execution_lifecycle_started,
+            "catalog": app.state.comfyui_node_admission_catalog,
+            "composition": app.state.comfyui_video_driver_composition,
+            "request_factory": app.state.comfyui_video_request_factory,
+            "readiness_resolver": app.state.comfyui_video_readiness_resolver,
+        }
+        def restore():
+            app.state.video_generation_execution_lifecycle_started = previous["lifecycle"]
+            app.state.comfyui_node_admission_catalog = previous["catalog"]
+            app.state.comfyui_video_driver_composition = previous["composition"]
+            app.state.comfyui_video_request_factory = previous["request_factory"]
+            app.state.comfyui_video_readiness_resolver = previous["readiness_resolver"]
+        self.addCleanup(restore)
+        from agent.inference.comfyui_catalog import ComfyUINodeAdmissionCatalog
+
+        app.state.video_generation_execution_lifecycle_started = False
+        app.state.comfyui_node_admission_catalog = ComfyUINodeAdmissionCatalog("release-node-catalog", "1.0.0", ())
+        app.state.comfyui_video_driver_composition = None
+        app.state.comfyui_video_request_factory = None
+        app.state.comfyui_video_readiness_resolver = None
+
+        with patch("main.build_comfyui_local_video_driver_composition") as build:
+            with self.assertRaisesRegex(TypeError, "comfyui_video_request_factory_required"):
+                main.configure_comfyui_local_video_driver(
+                    runtime_identity=object(), runtime_root=object(), executable=object(),
+                    package_store_root=object(), comfyui_data_root=object(), model_roots=(),
+                    template_catalog=object(), artifact_records_factory=lambda _request: (),
+                    video_request_factory=None, video_readiness_resolver=lambda _model: {},
+                )
+        build.assert_not_called()
+
+    def test_comfyui_product_composition_registers_driver_and_both_api_resolvers(self):
+        import main
+        from agent.inference.comfyui_catalog import ComfyUINodeAdmissionCatalog
+
+        app = main.app
+        previous = {
+            "lifecycle": app.state.video_generation_execution_lifecycle_started,
+            "catalog": app.state.comfyui_node_admission_catalog,
+            "composition": app.state.comfyui_video_driver_composition,
+            "request_factory": app.state.comfyui_video_request_factory,
+            "readiness_resolver": app.state.comfyui_video_readiness_resolver,
+        }
+        def restore():
+            app.state.video_generation_execution_lifecycle_started = previous["lifecycle"]
+            app.state.comfyui_node_admission_catalog = previous["catalog"]
+            app.state.comfyui_video_driver_composition = previous["composition"]
+            app.state.comfyui_video_request_factory = previous["request_factory"]
+            app.state.comfyui_video_readiness_resolver = previous["readiness_resolver"]
+        self.addCleanup(restore)
+        app.state.video_generation_execution_lifecycle_started = False
+        app.state.comfyui_node_admission_catalog = ComfyUINodeAdmissionCatalog(
+            "release-node-catalog", "1.0.0", ()
+        )
+        app.state.comfyui_video_driver_composition = None
+        request_factory = lambda *_args, **_kwargs: object()
+        readiness_resolver = lambda _model: {"ready": False}
+        driver = SimpleNamespace(
+            descriptor=SimpleNamespace(driver_id="comfyui-universal-video")
+        )
+        composition = SimpleNamespace(driver=driver)
+
+        with (
+            patch(
+                "main.build_comfyui_local_video_driver_composition",
+                return_value=composition,
+            ),
+            patch.object(
+                app.state.video_generation_execution_composition,
+                "register_driver",
+            ) as register,
+        ):
+            result = main.configure_comfyui_local_video_driver(
+                runtime_identity=object(), runtime_root=object(), executable=object(),
+                package_store_root=object(), comfyui_data_root=object(), model_roots=(),
+                template_catalog=object(), artifact_records_factory=lambda _request: (),
+                video_request_factory=request_factory,
+                video_readiness_resolver=readiness_resolver,
+            )
+
+        self.assertIs(result, driver)
+        register.assert_called_once_with(driver)
+        self.assertIs(app.state.comfyui_video_request_factory, request_factory)
+        self.assertIs(app.state.comfyui_video_readiness_resolver, readiness_resolver)
+        self.assertIs(app.state.comfyui_video_driver_composition, composition)
+
+    def test_generic_driver_registration_cannot_bypass_comfyui_product_composition(self):
+        import main
+
+        app = main.app
+        previous = app.state.video_generation_execution_lifecycle_started
+        app.state.video_generation_execution_lifecycle_started = False
+        self.addCleanup(
+            setattr, app.state, "video_generation_execution_lifecycle_started", previous
+        )
+        driver = SimpleNamespace(
+            descriptor=SimpleNamespace(driver_id="comfyui-universal-video")
+        )
+        with self.assertRaisesRegex(
+            RuntimeError, "comfyui_driver_requires_product_composition"
+        ):
+            main.register_video_generation_driver(driver)
+
     def test_startup_reconciles_recovered_task_conversations(self):
         from main import app
 

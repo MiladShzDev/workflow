@@ -1,3 +1,6 @@
+## 2026-12-13 — Batch G / ADR-144 ComfyUI Product Integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Backend release-composition boundary now treats ComfyUI Driver registration and its Provider/API bridge as one product capability. Both supported ComfyUI composition hooks require an application-owned model/Runtime request factory and readiness resolver before registering the Driver; the hooks publish those callbacks only after successful Driver registration. The generic video Driver registration hook rejects direct ComfyUI registration so it cannot bypass the complete product composition. This does not invent or populate Runtime identities, model records, workflow templates or node-package catalogs, and it does not enable generation by default.
 ## 2026-12-13 — Current Batch F / ADR-144 checkpoint
 
 The universal ComfyUI video Driver, opt-in composition seam and direct Trusted Local Python process host are source-implemented. The developer has now reported local validation on `831e8a743fb32e176bb6ebd895e45592850afc0a`: 5 local-host tests, 15 process-supervisor tests and all 192 ComfyUI tests passed; targeted Ruff passed; targeted compileall completed without diagnostics. See `docs/history/VALIDATION_LOG.md`.

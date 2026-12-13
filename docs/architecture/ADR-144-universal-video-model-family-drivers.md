@@ -1,3 +1,8 @@
+## 2026-12-13 — Batch G Product Integration: atomic ComfyUI product registration
+
+The release-owned Backend composition boundary now requires the universal ComfyUI Driver and its API-facing request/readiness authorities to be configured together. Both ComfyUI composition hooks require callable request and readiness resolvers before Driver registration, publish those callbacks only after registry registration succeeds, and the generic video Driver registration hook rejects direct ComfyUI registration. This prevents a registered Driver from being mistaken for a usable Provider/API product while its request/readiness bridge is absent.
+
+This is a composition-integrity gate, not production model support. It does not create Runtime identities, model artifact records, workflow templates, node-package records or local paths. With no exact release-owned catalogs and model/runtime inputs, ComfyUI remains unregistered by default and generation remains fail-closed. Developer-local Backend validation is pending.
 ## 2026-12-13 — Bind ComfyUI managed data namespace into process identity (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Backend process launch specification now requires one existing MYAGENT-owned ComfyUI data root containing non-symlink `models/`, `input/` and `output/` directories. The exact data-root path participates in the filesystem-scope fingerprint, so an attestation cannot be reused after changing the data namespace. This closes the path-identity gap between the managed artifact resolver and process launch contract. It does not implement a native launcher, mount these paths, or enable Runtime execution; local validation is pending.
