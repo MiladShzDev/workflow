@@ -73,7 +73,7 @@ private final class ComfyUIHostService: NSObject, ComfyUIHostXPCProtocol {
 
     let networkProbe = Self.attemptFixedIPv4TCPConnection()
     return ComfyUIIsolationProbeEvidence(
-      schemaVersion: 1,
+      schemaVersion: 2,
       processIdentifier: getpid(),
       bundleIdentifier: identifier,
       teamIdentifier: teamIdentifier,
