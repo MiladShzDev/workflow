@@ -2958,8 +2958,11 @@ class RunnerTests: XCTestCase {
     let team = try XCTUnwrap(teamIdentifier)
     XCTAssertTrue(team.range(of: "^[A-Z0-9]{10}$", options: .regularExpression) != nil)
 
-    let evidence = try await ComfyUIHostXPCClient().runIsolationProbeEvidence()
+    let probe = try await ComfyUIHostXPCClient().runIsolationProbeEvidence()
+    let evidence = probe.evidence
     XCTAssertGreaterThan(evidence.processIdentifier, 0)
+    XCTAssertGreaterThan(probe.peerProcessIdentifier, 0)
+    XCTAssertEqual(evidence.processIdentifier, probe.peerProcessIdentifier)
     XCTAssertEqual(
       evidence.bundleIdentifier,
       "dev.miladshz.myagent.ComfyUIHostService"
