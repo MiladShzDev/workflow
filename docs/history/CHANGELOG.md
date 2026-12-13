@@ -1,3 +1,9 @@
+## 2026-12-13 — ADR-144 Driver composition validation accepted
+
+- Recorded developer-reported PASS for 187 ComfyUI tests, including focused Driver-composition and supervisor coverage.
+- Targeted Ruff passed after correcting the import ordering; targeted compileall and repository-root diff-check reported no errors.
+- The Backend Driver composition remains opt-in. Native XPC process launch, populated production catalogs and model-backed ComfyUI inference are not enabled.
+
 ## 2026-12-13 — ADR-144 ComfyUI video Driver production composition seam (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added `ComfyUIVideoDriverComposition` to bind the universal Driver to the exact ComfyUI process supervisor and workflow execution service.

@@ -1,3 +1,11 @@
+## 2026-12-13 — Current Batch F / ADR-144 checkpoint
+
+The universal ComfyUI video Driver and its opt-in Backend production-composition seam are source-implemented. Developer-reported local validation for the composition increment is accepted: 187 ComfyUI tests passed, including 5 composition, 8 Driver and 15 process-supervisor focused tests; targeted Ruff passed; targeted compileall and repository-root diff-check reported no errors. Validation record: `docs/history/VALIDATION_LOG.md`. Accepted source checkpoint: `617f38111557a00a5ea9fcd89d47e7e030a1bad5`.
+
+**Current limitation:** the native ComfyUI XPC service still returns fail-closed capabilities and refuses process lifecycle operations. Production model/template/node-package catalogs are not populated, so the Driver is not registered by default and model-backed ComfyUI image/video generation is not available.
+
+**Next bounded work:** implement and validate the native Trusted Local ComfyUI process lifecycle without claiming OS sandboxing; keep all capabilities disabled until the signed macOS lifecycle and process-identity gates are independently accepted.
+
 ## 2026-12-13 — ADR-144 ComfyUI video Driver production composition seam (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added the release-owned Backend composition bridge for the universal ComfyUI video Driver. It binds workflow execution to the exact process supervisor, validates Runtime launch identity and loopback endpoint provenance, requires the release node-admission catalog, and closes the supervisor on shutdown. The registration hook is opt-in and does not run by default because the native XPC Host and production model/template/package catalogs are not yet qualified. Source commit: `2acb927045c63b5af4505c487e990ff2defd9e19`. Local validation is pending.
