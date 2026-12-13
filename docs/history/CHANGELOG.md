@@ -7529,3 +7529,8 @@ The developer's 159-test run exposed 15 setup errors because the test fixture in
 - Added a writer for the compiler-generated extra-model-path YAML-subset config, with a fixed in-root destination, bounded JSON validation, directory-relative no-follow checks, exclusive mode-0600 temporary file, fsync and atomic rename.
 - Symlink/non-regular destinations are rejected; plans without extra model roots do not write a file.
 - This does not start ComfyUI or establish process isolation. Local validation is pending.
+
+
+## 2026-12-13 — ComfyUI config writer lint correction
+
+- Normalized the config writer's pathlib import form after developer-reported Ruff I001; local rerun pending.
