@@ -7459,3 +7459,12 @@ Developer-reported local Xcode test run on `ee930f4733ec435a57ef491ae7b62d166ae1
 - Start a live com.apple.sandbox.reporting log stream before the short-lived clean Release XPC probe; also retain the post-run persisted log query.
 - Combine both outputs while preserving exact XPC service PID plus network-outbound correlation. Cleanup terminates the stream on failure.
 - This is a diagnostic capture improvement only. v7's myagent-backend file-read event is not accepted as XPC network-denial evidence. Local validation pending; production remains fail-closed.
+
+
+### Batch F — bounded retry for transient Apple secure-timestamp failures (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- v8 failed while signing a managed CPython dylib with "The timestamp service is not available"; v9 passed Release XCTest but failed while re-sealing OfflineRuntimeService.xpc with "A timestamp was expected but was not found."
+- A manual copy-only test later succeeded with and without --timestamp using the same Apple Development identity. The identity itself is therefore not shown to be invalid.
+- Added three bounded attempts (2/4-second delays) only for the two recognized timestamp-service errors. Release signatures still require secure timestamps; there is no no-timestamp fallback and unrelated signing errors are not retried.
+- The exact error has been discussed by Apple Developer Technical Support as a timestamp-server incident; see https://developer.apple.com/forums/thread/654794.
+- Source commits: 2983bd2352849e2883ba0de8bdd6badb213429dc and 5fd160e5dc1eb05030d94e6d4c0f10e877ff4ab3. Local shell syntax and macOS build validation are pending. This does not qualify network isolation or change ComfyUI capabilities; Custom Node execution remains disabled and VIDEO_DRIVER_NOT_REGISTERED remains unchanged.
