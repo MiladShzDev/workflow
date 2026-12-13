@@ -1,3 +1,13 @@
+## 2026-12-13 — ADR-144 Driver composition developer-local validation (PARTIAL PASS; Ruff correction committed)
+
+Developer-reported macOS local validation against the composition increment:
+- `test_comfyui_video_driver_composition.py` — **5 tests passed**.
+- `test_comfyui_video_driver.py` — **8 tests passed**.
+- `test_comfyui_process_supervisor.py` — **15 tests passed**.
+- All ComfyUI tests — **187 tests passed**.
+- Targeted `compileall` and repository-root `git diff --check` — completed without reported errors.
+- Initial Ruff run reported one `I001` import-order issue in `backend/main.py`. The import was reordered and committed as `666a9858ce39515f343fdd803fac2df640f0172b`. Ruff has not yet been rerun against that correction; final lint acceptance remains pending.
+
 ## 2026-12-13 — ADR-144 ComfyUI video Driver production composition seam (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added the Backend composition object, exact process-supervisor ownership binding, Runtime launch identity checks, loopback endpoint attestation check, opt-in `main.py` registration hook and shutdown cleanup. Added focused composition regressions for successful exact binding, Runtime fingerprint drift, endpoint mismatch cleanup, ownership-check mismatch and missing Trusted Local capability.
