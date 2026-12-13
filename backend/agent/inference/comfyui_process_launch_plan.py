@@ -42,7 +42,8 @@ class ComfyUIProcessLaunchPlan:
             isinstance(self.endpoint, str) and self.endpoint.startswith(endpoint_prefix)
         ) else ""
         valid_port = (
-            port_text.isascii()
+            len(port_text) <= 5
+            and port_text.isascii()
             and port_text.isdigit()
             and not port_text.startswith("0")
             and 1024 <= int(port_text) <= 65535
