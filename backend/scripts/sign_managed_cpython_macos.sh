@@ -69,14 +69,14 @@ sign_with_timestamp_retry() {
   while (( attempt <= max_attempts )); do
     if output="$("$CODESIGN" "${COMMON_FLAGS[@]}" "$@" 2>&1)"; then
       if [[ -n "$output" ]]; then
-        printf '%s\\n' "$output"
+        printf '%s\n' "$output"
       fi
       return 0
     else
       status=$?
     fi
 
-    printf '%s\\n' "$output" >&2
+    printf '%s\n' "$output" >&2
     if [[ "${CONFIGURATION:-Debug}" != "Release" ]] ||
       [[ "$output" != *"A timestamp was expected but was not found."* &&
          "$output" != *"timestamp service is not available"* ]]; then
