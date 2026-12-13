@@ -24,7 +24,7 @@ struct ComfyUIHostCapabilities: Codable, Equatable {
   let status: String
 
   static let failClosed = ComfyUIHostCapabilities(
-    schemaVersion: 2,
+    schemaVersion: 1,
     service: "managed-comfyui-host",
     helperIdentityVerified: false,
     processSandboxed: false,

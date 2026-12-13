@@ -7568,4 +7568,4 @@ Developer-reported local validation now passes: targeted Ruff reports `All check
 
 - Bumped the native ComfyUI Host capability response to schema v2.
 - Added a Trusted Local capability distinct from strict sandboxed process-launch qualification; contradictory sandbox claims are rejected.
-- Kept the production service fail-closed with both execution postures disabled. Added Swift regression coverage; local Xcode validation pending.
+- Kept the production service fail-closed with both execution postures disabled. Added Swift regression coverage; local Xcode validation pending. Source commit: `e26717870a6680f305a676d382c20c96d243f3e0`.
