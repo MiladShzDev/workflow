@@ -221,6 +221,25 @@ class ComfyUIVideoDriverTests(unittest.IsolatedAsyncioTestCase):
             await self.driver.execute(self.request)
         self.workflow_service.execute_compatible.assert_not_awaited()
 
+    async def test_primary_model_record_must_match_family_and_format(self):
+        self.records_factory.return_value = (
+            "model-main",
+            {"model:model-main": ComfyUIManagedArtifactRecord(
+                reference=ComfyUIManagedReference("model", "model-main"),
+                relative_path="checkpoints/model.safetensors",
+                size_bytes=len(self.model_bytes),
+                sha256=self.model_sha256,
+                model_category="checkpoints",
+                model_architecture="different-family",
+                artifact_format="safetensors",
+            )},
+        )
+        with self.assertRaisesRegex(
+            RuntimeError, "COMFYUI_VIDEO_ARTIFACT_IDENTITY_MISMATCH"
+        ):
+            await self.driver.execute(self.request)
+        self.workflow_service.execute_compatible.assert_not_awaited()
+
     async def test_multiple_video_outputs_are_rejected_by_single_result_contract(self):
         from dataclasses import replace
 

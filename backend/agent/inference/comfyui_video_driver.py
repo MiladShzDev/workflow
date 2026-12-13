@@ -138,6 +138,8 @@ class ComfyUIVideoDriver:
             or not isinstance(primary_record, ComfyUIManagedArtifactRecord)
             or primary_record.reference.kind != "model"
             or primary_record.reference.reference_id != primary_model_reference_id
+            or primary_record.model_architecture != request.model.architecture
+            or primary_record.artifact_format != request.model.artifact_format
             or primary_record.size_bytes != primary_artifacts[0].size_bytes
             or primary_record.sha256 != primary_artifacts[0].sha256
             or any(
