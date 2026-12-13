@@ -2966,6 +2966,65 @@ class RunnerTests: XCTestCase {
     )
     XCTAssertEqual(evidence.teamIdentifier, team)
     XCTAssertTrue(evidence.unixSocketRoundTripSucceeded)
+    XCTAssertNotEqual(evidence.processIdentifier, getpid())
+
+    // Resolve the reported PID independently through the kernel code-signing
+    // guest lookup, then dynamically validate that running process against the
+    // exact XPC service identifier and Team ID before trusting its identity.
+    let guestAttributes = [
+      kSecGuestAttributePid: NSNumber(value: evidence.processIdentifier),
+    ] as CFDictionary
+    var guestCode: SecCode?
+    let guestLookupStatus = SecCodeCopyGuestWithAttributes(
+      nil,
+      guestAttributes,
+      SecCSFlags(),
+      &guestCode
+    )
+    XCTAssertEqual(guestLookupStatus, errSecSuccess)
+    let guest = try XCTUnwrap(guestCode)
+
+    let requirementText = [
+      "anchor apple generic and identifier \"dev.miladshz.myagent.ComfyUIHostService\" and",
+      "certificate leaf[subject.OU] = \"\\(team)\"",
+    ].joined(separator: " ")
+    var codeRequirement: SecRequirement?
+    let requirementStatus = SecRequirementCreateWithString(
+      requirementText as CFString,
+      SecCSFlags(),
+      &codeRequirement
+    )
+    XCTAssertEqual(requirementStatus, errSecSuccess)
+    let requirement = try XCTUnwrap(codeRequirement)
+    XCTAssertEqual(
+      SecCodeCheckValidity(guest, SecCSFlags(), requirement),
+      errSecSuccess
+    )
+
+    var guestStaticCode: SecStaticCode?
+    XCTAssertEqual(
+      SecCodeCopyStaticCode(guest, SecCSFlags(), &guestStaticCode),
+      errSecSuccess
+    )
+    let staticCode = try XCTUnwrap(guestStaticCode)
+    var signingInformation: CFDictionary?
+    XCTAssertEqual(
+      SecCodeCopySigningInformation(
+        staticCode,
+        SecCSFlags(rawValue: kSecCSSigningInformation),
+        &signingInformation
+      ),
+      errSecSuccess
+    )
+    let signingValues = try XCTUnwrap(signingInformation as? [String: Any])
+    XCTAssertEqual(
+      signingValues["identifier"] as? String,
+      evidence.bundleIdentifier
+    )
+    XCTAssertEqual(
+      signingValues["teamid"] as? String,
+      evidence.teamIdentifier
+    )
   }
 #endif
 
