@@ -24,7 +24,6 @@ from agent.inference.video_generation_providers import VideoGenerationProviderSt
 from api import video_generation
 from api.local_client_auth import require_local_desktop_client
 
-
 _COMFYUI_INVENTORY_MODELS = video_generation._comfyui_inventory_models
 
 MODEL_ID = "publisher/video-model"

@@ -8,7 +8,6 @@ from typing import Any
 
 from agent.inference.video_generation_execution_contract import VideoExecutionRequest
 
-
 COMFYUI_VIDEO_DRIVER_ID = "comfyui-universal-video"
 
 
