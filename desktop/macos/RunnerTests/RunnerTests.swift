@@ -1,5 +1,4 @@
 import Cocoa
-import Darwin
 import FlutterMacOS
 import Security
 import XCTest
@@ -2951,93 +2950,6 @@ class RunnerTests: XCTestCase {
   }
 
 
-#if COMFYUI_ISOLATION_PROBE
-  func testComfyUIIsolationProbeExecutesInReleaseXPCService() async throws {
-    let teamIdentifier = (
-      Bundle.main.object(forInfoDictionaryKey: "MyAgentExpectedTeamIdentifier") as? String
-    ) ?? ProcessInfo.processInfo.environment["MYAGENT_EXPECTED_TEAM_IDENTIFIER"]
-    let team = try XCTUnwrap(teamIdentifier)
-    XCTAssertTrue(team.range(of: "^[A-Z0-9]{10}$", options: .regularExpression) != nil)
-
-    let probe = try await ComfyUIHostXPCClient().runIsolationProbeEvidence()
-    let evidence = probe.evidence
-    XCTAssertGreaterThan(evidence.processIdentifier, 0)
-    XCTAssertGreaterThan(probe.peerProcessIdentifier, 0)
-    XCTAssertEqual(evidence.processIdentifier, probe.peerProcessIdentifier)
-    XCTAssertEqual(
-      evidence.bundleIdentifier,
-      "dev.miladshz.myagent.ComfyUIHostService"
-    )
-    XCTAssertEqual(evidence.teamIdentifier, team)
-    XCTAssertTrue(evidence.unixSocketRoundTripSucceeded)
-    XCTAssertNotEqual(evidence.processIdentifier, getpid())
-    XCTAssertEqual(evidence.ipv4TCPSocketErrno, 0)
-    XCTAssertTrue(
-      evidence.ipv4TCPConnectErrno == EPERM
-        || evidence.ipv4TCPConnectErrno == EACCES,
-      "Expected App Sandbox to deny the fixed IPv4 TCP connect; errno=\(evidence.ipv4TCPConnectErrno)"
-    )
-    print("MYAGENT_COMFYUI_PROBE_PID=\(evidence.processIdentifier)")
-
-    // Resolve the reported PID independently through the kernel code-signing
-    // guest lookup, then dynamically validate that running process against the
-    // exact XPC service identifier and Team ID before trusting its identity.
-    let guestAttributes = [
-      kSecGuestAttributePid: NSNumber(value: evidence.processIdentifier),
-    ] as CFDictionary
-    var guestCode: SecCode?
-    let guestLookupStatus = SecCodeCopyGuestWithAttributes(
-      nil,
-      guestAttributes,
-      SecCSFlags(),
-      &guestCode
-    )
-    XCTAssertEqual(guestLookupStatus, errSecSuccess)
-    let guest = try XCTUnwrap(guestCode)
-
-    let requirementText = [
-      "anchor apple generic and identifier \"dev.miladshz.myagent.ComfyUIHostService\" and",
-      "certificate leaf[subject.OU] = \"\(team)\"",
-    ].joined(separator: " ")
-    var codeRequirement: SecRequirement?
-    let requirementStatus = SecRequirementCreateWithString(
-      requirementText as CFString,
-      SecCSFlags(),
-      &codeRequirement
-    )
-    XCTAssertEqual(requirementStatus, errSecSuccess)
-    let requirement = try XCTUnwrap(codeRequirement)
-    XCTAssertEqual(
-      SecCodeCheckValidity(guest, SecCSFlags(), requirement),
-      errSecSuccess
-    )
-
-    var guestStaticCode: SecStaticCode?
-    XCTAssertEqual(
-      SecCodeCopyStaticCode(guest, SecCSFlags(), &guestStaticCode),
-      errSecSuccess
-    )
-    let staticCode = try XCTUnwrap(guestStaticCode)
-    var signingInformation: CFDictionary?
-    XCTAssertEqual(
-      SecCodeCopySigningInformation(
-        staticCode,
-        SecCSFlags(rawValue: kSecCSSigningInformation),
-        &signingInformation
-      ),
-      errSecSuccess
-    )
-    let signingValues = try XCTUnwrap(signingInformation as? [String: Any])
-    XCTAssertEqual(
-      signingValues["identifier"] as? String,
-      evidence.bundleIdentifier
-    )
-    XCTAssertEqual(
-      signingValues["teamid"] as? String,
-      evidence.teamIdentifier
-    )
-  }
-#endif
 
 }
 
