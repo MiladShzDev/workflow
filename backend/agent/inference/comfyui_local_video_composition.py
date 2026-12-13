@@ -170,14 +170,12 @@ def build_comfyui_local_video_driver_composition(
     except Exception:
         # Construction has not launched ComfyUI, but owned HTTP clients still
         # need deterministic cleanup if a binding invariant rejects composition.
-        import asyncio as _asyncio
-
         async def close_clients() -> None:
             await execution_client.close()
             await discovery_client.close()
 
         try:
-            _asyncio.get_running_loop().create_task(close_clients())
+            asyncio.get_running_loop().create_task(close_clients())
         except RuntimeError:
-            pass
+            asyncio.run(close_clients())
         raise

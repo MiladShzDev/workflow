@@ -13,8 +13,8 @@ from agent.inference.comfyui_local_video_composition import (
     ComfyUILocalCompositionError,
     build_comfyui_local_video_driver_composition,
 )
-from agent.inference.video_generation_execution_contract import VideoRuntimeIdentity
 from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.video_generation_execution_contract import VideoRuntimeIdentity
 
 
 class ComfyUILocalVideoCompositionTests(unittest.TestCase):

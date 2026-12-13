@@ -14,11 +14,11 @@ from agent.inference.cogvideox_video_driver import (
     CogVideoXDiffusersVideoDriver,
     resolve_cogvideox_runtime_executable,
 )
-from agent.inference.comfyui_video_driver_composition import (
-    ComfyUIVideoDriverComposition,
-)
 from agent.inference.comfyui_local_video_composition import (
     build_comfyui_local_video_driver_composition,
+)
+from agent.inference.comfyui_video_driver_composition import (
+    ComfyUIVideoDriverComposition,
 )
 from agent.inference.model_format_inspectors import SafeTensorsModelFormatInspector
 from agent.inference.runtime_activation_composition import (
