@@ -1,3 +1,7 @@
+## 2026-12-13 — Batch F scope reset to universal ComfyUI image/video integration
+
+The forward Batch F scope is now a single managed ComfyUI execution engine for compatible image and video model families. The existing model-family-neutral workflow service, typed compiler, package catalogs and UMRP authorities are the foundations to complete, not separate or optional experiments. The earlier UVG-08 blocked decision is historical evidence only. Trusted Local ComfyUI is the MVP posture; OS sandbox proof is deferred, not a prerequisite for the first implementation. Model-specific templates and exact package/runtime declarations remain required. No claim of implementation or production readiness is made by this roadmap update.
+
 # UVG-01 — Universal Video Model-Family and Driver Support
 
 **Parent contract:** `docs/protocols/UNIVERSAL_VIDEO_GENERATION_RUNTIME_CONTRACT.md`
