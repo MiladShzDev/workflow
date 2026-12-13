@@ -14,11 +14,16 @@ final class ComfyUIHostXPCClient {
   static let serviceName = "dev.miladshz.myagent.ComfyUIHostService"
 
 #if COMFYUI_ISOLATION_PROBE
-  func runIsolationProbeEvidence() async throws -> ComfyUIIsolationProbeEvidence {
-    let data = try await perform(timeoutSeconds: 5) { proxy, reply in
+  func runIsolationProbeEvidence() async throws -> (
+    evidence: ComfyUIIsolationProbeEvidence,
+    peerProcessIdentifier: Int32
+  ) {
+    let response = try await perform(timeoutSeconds: 5) { proxy, reply in
       proxy.runIsolationProbeEvidence(reply: reply)
     }
+    let data = response.data
     guard data.count <= ComfyUIHostProtocolCodec.maximumIsolationEvidenceBytes,
+          response.peerProcessIdentifier > 0,
           let evidence = try? JSONDecoder().decode(
             ComfyUIIsolationProbeEvidence.self,
             from: data
@@ -26,14 +31,15 @@ final class ComfyUIHostXPCClient {
           evidence.schemaVersion == 1 else {
       throw ComfyUIHostXPCClientError.invalidResponse
     }
-    return evidence
+    return (evidence, response.peerProcessIdentifier)
   }
 #endif
 
   func getCapabilities() async throws -> ComfyUIHostCapabilities {
-    let data = try await perform(timeoutSeconds: 5) { proxy, reply in
+    let response = try await perform(timeoutSeconds: 5) { proxy, reply in
       proxy.getCapabilities(reply: reply)
     }
+    let data = response.data
     guard let capabilities = try? JSONDecoder().decode(
       ComfyUIHostCapabilities.self,
       from: data
@@ -79,7 +85,7 @@ final class ComfyUIHostXPCClient {
       throw ComfyUIHostXPCClientError.invalidResponse
     }
     let response = try await perform(timeoutSeconds: 5, invoke: invoke)
-    return try decodeOperationResponse(response, expectedRequestID: requestID)
+    return try decodeOperationResponse(response.data, expectedRequestID: requestID)
   }
 
   private func decodeOperationResponse(
@@ -107,7 +113,7 @@ final class ComfyUIHostXPCClient {
       ComfyUIHostXPCProtocol,
       @escaping (Data?) -> Void
     ) -> Void
-  ) async throws -> Data {
+  ) async throws -> (data: Data, peerProcessIdentifier: Int32) {
     let connection = NSXPCConnection(serviceName: Self.serviceName)
     connection.remoteObjectInterface = NSXPCInterface(
       with: ComfyUIHostXPCProtocol.self
@@ -123,7 +129,7 @@ final class ComfyUIHostXPCClient {
       var completed = false
       var timeoutWorkItem: DispatchWorkItem?
 
-      func finish(_ result: Result<Data, Error>) {
+      func finish(_ result: Result<(data: Data, peerProcessIdentifier: Int32), Error>) {
         let shouldComplete = lock.withLock {
           guard !completed else { return false }
           completed = true
@@ -166,7 +172,7 @@ final class ComfyUIHostXPCClient {
           finish(.failure(ComfyUIHostXPCClientError.invalidResponse))
           return
         }
-        finish(.success(data))
+        finish(.success((data, connection.processIdentifier)))
       }
     }
   }
