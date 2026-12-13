@@ -2986,7 +2986,7 @@ class RunnerTests: XCTestCase {
 
     let requirementText = [
       "anchor apple generic and identifier \"dev.miladshz.myagent.ComfyUIHostService\" and",
-      "certificate leaf[subject.OU] = \"\\(team)\"",
+      "certificate leaf[subject.OU] = \"\(team)\"",
     ].joined(separator: " ")
     var codeRequirement: SecRequirement?
     let requirementStatus = SecRequirementCreateWithString(
