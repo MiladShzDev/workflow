@@ -1,3 +1,7 @@
+## 2026-12-13 — Batch F managed data-root process identity (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added the required ComfyUI managed data root to the process launch specification, validated the models/input/output directory namespaces, and included the root path in the filesystem-scope fingerprint. Added supervisor regressions for missing namespaces and data-root fingerprint drift. Developer-local focused tests, Ruff, compileall and root diff-check are pending; no PASS is claimed. No process host or ComfyUI execution is enabled.
+
 ## 2026-12-13 — Batch F managed-model error classification correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Developer-local validation exposed a regression where unsupported model_category values were incorrectly reported as COMFYUI_MODEL_CAPABILITY_INVALID. Source correction restores COMFYUI_MODEL_CATEGORY_UNSUPPORTED for model category errors and reserves COMFYUI_MODEL_CAPABILITY_INVALID for malformed/incomplete architecture + artifact-format metadata. Added targeted regression cases. Focused ComfyUI tests, Ruff, compileall and root diff-check are pending; no PASS is claimed.
