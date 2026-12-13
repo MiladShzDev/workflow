@@ -7080,3 +7080,8 @@ Developer-local rerun after the managed data-root fixture correction reported 15
 Added a bounded atomic writer for the compiler-generated ComfyUI extra-model-path configuration. It binds the fixed config destination beneath the managed data root, validates the JSON/YAML-subset payload, verifies managed namespaces without following symlinks, uses an exclusive mode-0600 temporary file relative to an open directory descriptor, and fsyncs/atomically renames. No process launch, Custom Node activation or isolation claim is introduced. Local validation is pending.
 
 Developer-reported 165 ComfyUI tests, Ruff, compileall and diff-check passed immediately before this writer was added. Those results cover the preceding launch-plan/supervisor state only, not the new config writer.
+
+
+## 2026-12-13 — ComfyUI config writer lint correction
+
+Developer reported 170 focused ComfyUI tests passing, compileall and diff-check clean, but Ruff identified one I001 import-order issue in the new config writer. The source import form has been corrected on main. Full local validation of this correction remains pending.
