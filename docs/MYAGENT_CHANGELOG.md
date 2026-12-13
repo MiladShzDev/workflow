@@ -1,3 +1,8 @@
+## 2026-12-13 — Batch G / ADR-144 ComfyUI Product Integration — ACCEPTED
+
+- Developer-local validation passed: 6 lifecycle tests, 3 ComfyUI API tests, 201 ComfyUI wildcard tests (210 total), targeted Ruff, compileall and diff-check.
+- Accepted scope is the product-composition integrity increment; broader production Runtime/model/template/node-package integration and model-backed inference remain outstanding.
+
 ## 2026-12-13 — Batch G / ADR-144 ComfyUI Product Integration
 
 - Bound ComfyUI Driver registration to the presence of both release-owned request and readiness resolvers.

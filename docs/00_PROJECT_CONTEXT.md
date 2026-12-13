@@ -1,4 +1,9 @@
-## 2026-12-13 — Batch G / ADR-144 ComfyUI Product Integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-13 — Batch G / ADR-144 ComfyUI Product Integration — ACCEPTED
+
+The product-composition integrity increment is developer-validated on `9ac492007f2288942e94f4867c324c86200a6a01`: 6 lifecycle tests, 3 ComfyUI API tests and 201 ComfyUI wildcard tests passed; targeted Ruff, compileall and diff-check passed. See `docs/history/VALIDATION_LOG.md` for exact commands and scope.
+
+Acceptance is limited to the atomic Driver + request/readiness resolver composition gate. It does not mean full ADR-144 production integration is complete: real Runtime configuration/registration, model/artifact inventory, versioned workflow and node-package catalogs, model-backed inference and native OS isolation remain outstanding. Keep generation fail-closed until those capabilities are implemented and qualified.
+## 2026-12-13 — Batch G / ADR-144 ComfyUI Product Integration — ACCEPTED
 
 The Backend release-composition boundary now treats ComfyUI Driver registration and its Provider/API bridge as one product capability. Both supported ComfyUI composition hooks require an application-owned model/Runtime request factory and readiness resolver before registering the Driver; the hooks publish those callbacks only after successful Driver registration. The generic video Driver registration hook rejects direct ComfyUI registration so it cannot bypass the complete product composition. This does not invent or populate Runtime identities, model records, workflow templates or node-package catalogs, and it does not enable generation by default.
 ## 2026-12-13 — Current Batch F / ADR-144 checkpoint

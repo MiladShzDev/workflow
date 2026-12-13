@@ -1,4 +1,18 @@
-## 2026-12-13 — Batch G / ADR-144 ComfyUI Product Integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-13 — Batch G / ADR-144 ComfyUI Product Integration (ACCEPTED — DEVELOPER LOCAL VALIDATION PASSED)
+
+Validated by the developer locally from `backend/` on the Batch G source at `9ac492007f2288942e94f4867c324c86200a6a01` (the developer's `git diff --check 22f4fdf34da0b1a1fdd6aef248b77a70941db1a8..HEAD` completed without diagnostics):
+
+- `python -m unittest discover -s tests -p 'test_main_lifespan.py'` — 6 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_video_api.py'` — 3 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — 201 tests, OK.
+- `ruff check main.py tests/test_main_lifespan.py` — All checks passed.
+- `python -m compileall -q main.py tests/test_main_lifespan.py` — completed without diagnostics.
+- `git diff --check 22f4fdf34da0b1a1fdd6aef248b77a70941db1a8..HEAD` — completed without diagnostics.
+
+Total: 210 tests passed across the three reported unittest suites. The startup warning/log messages about Runtime Extension state and Managed Runtime release composition were present, but the relevant unittest process exited successfully. This validation is developer-reported; it was not independently run by the assistant.
+
+Acceptance scope: the Batch G ComfyUI product-composition integrity increment is accepted. This does not claim that the broader ADR-144 product is production-complete: real Runtime configuration/registration, populated model and artifact inventory, versioned workflow/template and node-package catalogs, actual model-backed inference, and native OS isolation remain separate work and must remain fail-closed until implemented and validated.
+## 2026-12-13 — Batch G / ADR-144 ComfyUI Product Integration (ACCEPTED — DEVELOPER LOCAL VALIDATION PASSED)
 
 Source changes:
 - `backend/main.py` requires both the release-owned ComfyUI request factory and readiness resolver in each ComfyUI Driver composition hook.

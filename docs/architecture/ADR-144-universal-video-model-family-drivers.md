@@ -1,4 +1,9 @@
-## 2026-12-13 — Batch G Product Integration: atomic ComfyUI product registration
+## 2026-12-13 — Batch G Product Integration composition increment — ACCEPTED
+
+Developer-local validation passed on `9ac492007f2288942e94f4867c324c86200a6a01`: 6 lifecycle tests, 3 ComfyUI API tests and 201 ComfyUI wildcard tests passed; targeted Ruff, compileall and diff-check passed. The acceptance is limited to requiring the request factory and readiness resolver for ComfyUI Driver registration and preventing generic registration from bypassing the product composition. See `docs/history/VALIDATION_LOG.md`.
+
+This does not establish full production integration under ADR-144. Runtime activation, exact model/artifact inventory, versioned workflow and node-package catalogs, model-backed inference, and native OS isolation remain separate requirements. No production generation capability is claimed.
+## 2026-12-13 — Batch G Product Integration: atomic ComfyUI product registration (ACCEPTED)
 
 The release-owned Backend composition boundary now requires the universal ComfyUI Driver and its API-facing request/readiness authorities to be configured together. Both ComfyUI composition hooks require callable request and readiness resolvers before Driver registration, publish those callbacks only after registry registration succeeds, and the generic video Driver registration hook rejects direct ComfyUI registration. This prevents a registered Driver from being mistaken for a usable Provider/API product while its request/readiness bridge is absent.
 
