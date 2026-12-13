@@ -1,3 +1,7 @@
+## 2026-12-13 — XPC peer PID cross-check added; local rerun pending
+
+The test-only XPC client now captures the peer PID from the same `NSXPCConnection` that returned probe evidence and requires it to match the service-reported PID before Security.framework code-signature validation. This uses public Foundation PID metadata, not an audit token and not a PID-reuse-proof process-incarnation binding. The prior developer-local run passed the preceding PID-based probe, but predates this increment. Rerun the dedicated Release XPC orchestration before accepting the new check. Network denial, filesystem confinement, child inheritance and sandbox-attributed denials remain unqualified; all production ComfyUI capabilities remain fail-closed.
+
 ## 2026-12-13 — Batch F Release XPC orchestration result and next identity gate
 
 Developer-reported `run_comfyui_isolation_tests.sh` output completed with **TEST SUCCEEDED** and **ARCHIVE SUCCEEDED**. Both test and production XPC bundles passed strict signature verification and designated-requirement checks. Signed `Info.plist` metadata and the clean probe-enabled Release/production entitlement and identity metadata comparisons reported PASS. This accepts the live XPC identity/AF_UNIX smoke-test and signature-comparison slice only; it does not prove network denial, filesystem confinement, child inheritance or sandbox-attributed denials.
