@@ -75,6 +75,9 @@ class ComfyUIProcessSupervisorTests(unittest.IsolatedAsyncioTestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         root = Path(self.temp.name)
+        comfyui_data_root = root / "comfyui-data"
+        for namespace in ("models", "input", "output"):
+            (comfyui_data_root / namespace).mkdir(parents=True, exist_ok=True)
         self.spec = ComfyUIProcessLaunchSpec(
             runtime_version="0.46.4",
             runtime_fingerprint=hashlib.sha256(b"runtime").hexdigest(),
@@ -82,7 +85,7 @@ class ComfyUIProcessSupervisorTests(unittest.IsolatedAsyncioTestCase):
             executable=root / "venv" / "bin" / "python",
             runtime_root=root / "runtime",
             package_store_root=root / "packages",
-            comfyui_data_root=root / "comfyui-data",
+            comfyui_data_root=comfyui_data_root,
             model_roots=(root / "models",),
             package_ids=("comfyui-manager",),
             enable_custom_nodes=True,
@@ -98,8 +101,6 @@ class ComfyUIProcessSupervisorTests(unittest.IsolatedAsyncioTestCase):
                 path.touch()
             else:
                 path.mkdir(exist_ok=True)
-        for namespace in ("models", "input", "output"):
-            (self.spec.comfyui_data_root / namespace).mkdir(parents=True)
 
     def tearDown(self):
         self.temp.cleanup()
