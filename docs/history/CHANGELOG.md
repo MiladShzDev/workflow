@@ -1,3 +1,9 @@
+## 2026-12-13 — Release Xcode build and bounded ComfyUI XCTest PASS
+
+- Developer-reported `ComfyUIIsolationTests` Release scheme run completed with **TEST SUCCEEDED**. Candidate staging and `Package Python Backend` build phases completed; all seven `ComfyUIIsolationEvidenceTests` and all reported `RunnerTests` cases passed.
+- The invocation used `ENABLE_TESTABILITY=YES` but did not define `COMFYUI_ISOLATION_PROBE`. Consequently, the conditional live-XPC probe test was not compiled or executed. The dedicated isolation orchestration script, production Release Archive comparison and OS-level network/filesystem/child probes remain pending.
+- This validates the current Release build/package path and existing fail-closed XCTest contracts only. ComfyUI host capabilities remain false; Custom Node execution remains disabled; `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
+
 ## 2026-12-12 — ADR-146 ComfyUI UMRP Runtime/node-set binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added `ComfyUIRuntimeNodeSetBinding`, a deterministic identity join between one trust-verified signed Runtime candidate and an exact reviewed/measured ComfyUI node-package dependency closure.

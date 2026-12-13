@@ -1,8 +1,12 @@
-## 2026-12-13 — Managed CPython packaging cache lifecycle correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-13 — Release Xcode build and bounded ComfyUI XCTest validation PASS
+
+The developer-reported Release `ComfyUIIsolationTests` run completed with **TEST SUCCEEDED**. Candidate staging and the `Package Python Backend` build phase completed; all seven evidence-evaluator tests and the reported RunnerTests passed. The command enabled `ENABLE_TESTABILITY=YES` but did not define `COMFYUI_ISOLATION_PROBE`, so the live XPC probe test was not compiled or run. The dedicated XPC orchestration/production Archive comparison and OS-level adversarial isolation probes remain pending. No ComfyUI host capability, Custom Node execution or video Driver is enabled; `VIDEO_DRIVER_NOT_REGISTERED` remains.
+
+## 2026-12-13 — Managed CPython packaging cache lifecycle correction (SOURCE COMMITTED; XCODE PACKAGE PHASE PASS)
 
 The macOS backend packaging script now preserves the pinned CPython archive cache under Xcode `DERIVED_FILE_DIR`, outside the package staging directory deleted on every invocation. Reuse remains gated by the exact pinned asset size and SHA-256. Cache-root symlinks and non-regular cache entries fail closed; cache misses use unique temporary files, verify the downloaded size/digest and atomically publish the archive. Extraction remains per-build and the runtime is still copied and signed into the Offline Runtime XPC Service bundle.
 
-Target-macOS packaging/Xcode validation is pending. This change does not establish a successful download, Xcode build, signed XPC bundle, Worker readiness or execution capability. Normative desktop boundary: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`; validation record: `docs/history/VALIDATION_LOG.md`.
+Developer-reported Release xcodebuild test execution completed successfully, including the `Package Python Backend` phase. This establishes that the packaging phase completed in that build; the run did not separately verify cache reuse/persistence, signed XPC runtime behavior, Worker readiness or execution capability. See `docs/history/VALIDATION_LOG.md`. Normative desktop boundary: `docs/desktop/MACOS_OFFLINE_RUNTIME_XPC.md`; validation record: `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-12-12 — Batch F ComfyUI common video-output inspection integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 

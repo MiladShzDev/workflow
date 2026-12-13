@@ -22,6 +22,7 @@ xcodebuild \
   -destination 'platform=macOS' \
   -derivedDataPath "$DERIVED_DATA" \
   test \
+  ENABLE_TESTABILITY=YES \
   SWIFT_ACTIVE_COMPILATION_CONDITIONS='$(inherited) COMFYUI_ISOLATION_PROBE'
 
 test -d "$TEST_SERVICE"

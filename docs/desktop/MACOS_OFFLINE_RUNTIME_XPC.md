@@ -691,3 +691,8 @@ The XPC implementation remains a separate native capability and may still be use
 The macOS packaging script now stores the pinned CPython archive in a persistent cache under Xcode's `DERIVED_FILE_DIR`, outside the package staging directory that is recreated on every build. Cache reuse still requires the exact pinned file size and SHA-256. Cache-root symlinks and non-regular archive entries fail closed. Cache misses use unique same-directory temporary files, verify the downloaded size and digest, and atomically publish the archive; failed downloads or integrity checks remove the temporary file. The extracted runtime remains in the per-build package staging directory and is copied/signed into the XPC Service bundle as before.
 
 This is a packaging-cache correction only. It does not change the pinned CPython artifact, extraction validation, signing, XPC capabilities, Worker execution policy or Runtime readiness. Target-macOS Xcode validation is pending.
+
+
+## 2026-12-13 — Managed CPython packaging phase: first successful Release Xcode run
+
+The developer-reported Release `ComfyUIIsolationTests` build completed with **TEST SUCCEEDED**, including the `Package Python Backend` build phase. This confirms that the updated packaging script completed in that Xcode build after the cache was moved outside the recreated package staging directory. The report does not separately establish a cache hit on a subsequent invocation, inspect the cached archive's on-disk size/digest, or validate the signed XPC Service at runtime. Those remain distinct checks; no Worker readiness or production execution capability is inferred.
