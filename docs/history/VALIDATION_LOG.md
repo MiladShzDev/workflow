@@ -376,3 +376,8 @@ This closes the Swift schema-v2 DTO/XCTest compile-and-regression checkpoint onl
 ## 2026-12-13 — Batch F native Host capability posture schema v2 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The Swift Host capability DTO now separates strict sandboxed launch from Trusted Local support. Schema v2 accepts Trusted Local only with verified helper identity and explicit false sandbox/egress/filesystem-enforcement claims; strict sandboxed launch retains its full evidence gate. XCTest adds a valid Trusted Local DTO case and a contradictory sandboxed Trusted Local rejection. The production XPC service continues to advertise both execution postures unavailable and continues to reject process operations. Source commit: `e26717870a6680f305a676d382c20c96d243f3e0`. Local Xcode validation is pending; no launch capability is enabled.
+
+
+## 2026-12-13 — Batch F fail-closed capability schema correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+User-reported Xcode run failed only `RunnerTests.testComfyUIHostCapabilitiesRemainFailClosedUntilIsolationQualification`. Inspection identified `ComfyUIHostCapabilities.failClosed` still emitting schema v1 while the decoder/client and `isValid` require schema v2. Corrected the fail-closed fixture to schema v2; all capability flags remain false and status remains `isolation_unqualified`. This does not enable Trusted Local or sandboxed launch. Re-run the local Xcode suite before recording validation PASS.

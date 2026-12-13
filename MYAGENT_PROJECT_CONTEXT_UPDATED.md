@@ -7111,3 +7111,8 @@ Developer-reported Xcode test action: **TEST SUCCEEDED** for the listed RunnerTe
 ## 2026-12-13 — Batch F Trusted Local capability contract
 
 The ComfyUI Host capability DTO now uses schema v2 to distinguish strict sandboxed launch from Trusted Local support without weakening the strict evidence gate. Current native service remains fail-closed for both modes. See ADR-144 and ComfyUI protocol §11.22.
+
+
+## 2026-12-13 — ComfyUI fail-closed schema correction
+
+Fixed the stale schema-v1 value in `ComfyUIHostCapabilities.failClosed`; it now emits schema v2 while all execution and helper capability flags remain false. User-reported failing XCTest is awaiting local rerun.

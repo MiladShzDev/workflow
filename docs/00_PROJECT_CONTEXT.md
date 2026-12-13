@@ -163,3 +163,8 @@ Developer-reported Xcode validation now passes: all listed RunnerTests and Comfy
 ## 2026-12-13 — Batch F Trusted Local capability contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The native XPC capability schema now distinguishes strict sandboxed process launch from Trusted Local execution. Trusted Local is represented only when the helper identity is verified and the Host explicitly makes no child-sandbox, network-egress-denial or filesystem-scope-enforcement claims. The current service advertises neither mode and still refuses process operations. This is a contract/test increment only; actual unsandboxed helper packaging and ComfyUI lifecycle remain pending. Source commit: `e26717870a6680f305a676d382c20c96d243f3e0`.
+
+
+## 2026-12-13 — ComfyUI fail-closed schema correction
+
+The native ComfyUI Host fail-closed capability value now uses schema v2, consistent with the validator and XPC client. It continues to advertise no execution capabilities. Local XCTest rerun pending.

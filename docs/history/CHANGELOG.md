@@ -7569,3 +7569,10 @@ Developer-reported local validation now passes: targeted Ruff reports `All check
 - Bumped the native ComfyUI Host capability response to schema v2.
 - Added a Trusted Local capability distinct from strict sandboxed process-launch qualification; contradictory sandbox claims are rejected.
 - Kept the production service fail-closed with both execution postures disabled. Added Swift regression coverage; local Xcode validation pending. Source commit: `e26717870a6680f305a676d382c20c96d243f3e0`.
+
+
+## 2026-12-13 — Fix ComfyUI fail-closed capability schema mismatch
+
+- Corrected the default fail-closed capability response to schema v2, matching the DTO validator and XPC client.
+- Kept helper identity, sandbox, network, filesystem, process launch and Trusted Local capabilities disabled.
+- User-reported XCTest failure identified the mismatch; local rerun is pending.
