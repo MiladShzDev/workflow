@@ -7562,3 +7562,10 @@ Developer-reported local validation now passes: targeted Ruff reports `All check
 - Developer-reported macOS Xcode action: **TEST SUCCEEDED**; all listed RunnerTests and ComfyUIIsolationEvidenceTests passed.
 - Confirms the Swift schema-v2 launch DTO, fixed argv/endpoint consistency, bounded payload decoding and current fail-closed capability behavior.
 - Does not validate real ComfyUI process launch, readiness, cancellation/reaping, Trusted Local execution, model-backed image/video inference or production Driver readiness. The Host remains fail-closed.
+
+
+## 2026-12-13 — Batch F: separate Trusted Local Host capability posture
+
+- Bumped the native ComfyUI Host capability response to schema v2.
+- Added a Trusted Local capability distinct from strict sandboxed process-launch qualification; contradictory sandbox claims are rejected.
+- Kept the production service fail-closed with both execution postures disabled. Added Swift regression coverage; local Xcode validation pending.

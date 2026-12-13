@@ -158,3 +158,8 @@ The schema-v2 native XPC request DTO made the old schema-v1 test initializer inc
 ## 2026-12-13 — Batch F schema-v2 native XPC validation checkpoint
 
 Developer-reported Xcode validation now passes: all listed RunnerTests and ComfyUIIsolationEvidenceTests succeeded, including schema-v2 launch-plan binding and oversized request rejection. This closes the native request DTO/XCTest checkpoint only. The Host still returns unavailable and advertises no process-launch capability; actual Trusted Local lifecycle, process readiness/cancellation/reaping, ComfyUI inference and image/video model-family acceptance remain open.
+
+
+## 2026-12-13 — Batch F Trusted Local capability contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The native XPC capability schema now distinguishes strict sandboxed process launch from Trusted Local execution. Trusted Local is represented only when the helper identity is verified and the Host explicitly makes no child-sandbox, network-egress-denial or filesystem-scope-enforcement claims. The current service advertises neither mode and still refuses process operations. This is a contract/test increment only; actual unsandboxed helper packaging and ComfyUI lifecycle remain pending.

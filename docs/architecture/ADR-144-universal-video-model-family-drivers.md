@@ -261,3 +261,8 @@ This is configuration materialization only. It does not spawn ComfyUI, activate 
 ## 2026-12-13 — Batch F versioned Host launch-plan transport contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added a schema-version-2, bounded Backend-to-XPC launch request that carries the compiler-owned executable/argv/cwd/loopback endpoint, managed data root, Runtime/node/filesystem fingerprints, execution mode, package IDs and optional generated model-path config. The native Swift DTO validates the same snake_case fields and fixed ComfyUI CLI contract before the service considers a request. This removes the prior fingerprint-only request shape as the intended launch payload, but the XPC operation remains fail-closed and does not launch a process. Local Python/Swift validation is pending.
+
+
+## 2026-12-13 — Trusted Local Host capability is distinct from sandbox qualification
+
+The native ComfyUI Host capability contract is schema v2. Strict sandboxed launch remains gated by the complete helper-identity + child-sandbox + network-egress + filesystem-scope evidence tuple. Trusted Local is a separate capability and is valid only for a verified helper that explicitly does not claim sandboxing, egress denial or filesystem-scope enforcement. The current XPC service advertises both modes unavailable; this contract change does not implement process launch or weaken the historical strict-isolation gate.

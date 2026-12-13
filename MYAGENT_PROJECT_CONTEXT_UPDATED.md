@@ -7106,3 +7106,8 @@ The macOS build exposed stale RunnerTests initializers after ComfyUIHostLaunchRe
 ## 2026-12-13 — Batch F schema-v2 native XPC validation checkpoint
 
 Developer-reported Xcode test action: **TEST SUCCEEDED** for the listed RunnerTests and ComfyUIIsolationEvidenceTests. This validates the Swift request DTO and current fail-closed behavior only; no ComfyUI process launch, Trusted Local capability, image/video inference or Driver readiness is implied. Next implementation target is the explicitly non-sandbox-claiming Trusted Local process lifecycle.
+
+
+## 2026-12-13 — Batch F Trusted Local capability contract
+
+The ComfyUI Host capability DTO now uses schema v2 to distinguish strict sandboxed launch from Trusted Local support without weakening the strict evidence gate. Current native service remains fail-closed for both modes. See ADR-144 and ComfyUI protocol §11.22.

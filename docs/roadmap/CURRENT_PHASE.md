@@ -1933,3 +1933,8 @@ RunnerTests now constructs the complete ComfyUIHostLaunchRequest schema-v2 DTO a
 ## 2026-12-13 — Batch F native XPC contract validation PASS (DEVELOPER-REPORTED)
 
 The developer reports **TEST SUCCEEDED** for the macOS ComfyUIIsolationTests action. All listed RunnerTests and ComfyUIIsolationEvidenceTests passed, including schema-v2 launch-plan binding and the fail-closed isolation-evidence regressions. This closes the Swift transport-contract test gate only. The ComfyUI Host still rejects launch; actual Trusted Local process lifecycle, readiness/cancellation/reaping, image/video inference and production Driver readiness remain pending.
+
+
+## 2026-12-13 — Batch F capability posture schema v2 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Native XPC capability reporting now distinguishes strict sandboxed launch from Trusted Local execution. The current service advertises neither capability; process lifecycle implementation and local Xcode validation remain pending.

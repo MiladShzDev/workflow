@@ -352,3 +352,10 @@ The Swift XPC DTO decodes the same snake_case schema and validates absolute path
 ## 11.21 — Swift launch-request XCTest fixture aligned with schema v2
 
 The Swift regression fixture constructs the complete schema-v2 request, including the executable, exact fixed CLI argv, working directory, loopback endpoint, managed data root, Runtime version/fingerprints, execution mode, package IDs and optional config field. It also verifies that a port argument inconsistent with the endpoint is rejected. This keeps the test fixture synchronized with the production DTO rather than weakening the DTO's required fields.
+
+
+## 11.22 — Explicit Trusted Local Host capability posture (schema v2)
+
+The native Host capability DTO is now schema version 2 and separates strict sandboxed process launch from the Trusted Local execution posture. `processLaunchEnabled` remains fail-closed unless helper identity, child App Sandbox, network-egress denial and filesystem-scope enforcement are all asserted. The new `trustedLocalExecutionSupported` capability is valid only when the helper identity is verified and the Host makes no claims of child sandboxing, network-egress denial or filesystem-scope enforcement. Custom Node support still requires one of the two explicit process-launch postures.
+
+The current ComfyUI XPC service advertises neither posture and continues to reject launch/cancel/stop. The DTO distinction is not evidence that an unsandboxed Trusted Local helper exists or that a process can launch. Actual helper packaging, process lifecycle, endpoint readiness, cancellation/reaping and model-backed image/video acceptance remain pending.
