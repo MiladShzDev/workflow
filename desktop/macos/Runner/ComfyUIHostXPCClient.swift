@@ -28,7 +28,7 @@ final class ComfyUIHostXPCClient {
             ComfyUIIsolationProbeEvidence.self,
             from: data
           ),
-          evidence.schemaVersion == 1 else {
+          evidence.schemaVersion == 2 else {
       throw ComfyUIHostXPCClientError.invalidResponse
     }
     return (evidence, response.peerProcessIdentifier)
