@@ -84,7 +84,7 @@ private final class ComfyUIHostService: NSObject, ComfyUIHostXPCProtocol {
   }
 
   // The orchestration owns a fixed loopback listener and verifies it before
-  // XCTest starts. This connect must be denied by the signed Release sandbox.
+  // the clean probe-enabled Release app starts. This connect must be denied by the signed Release sandbox.
   private static func attemptFixedIPv4TCPConnection() -> (
     socketErrno: Int32,
     connectErrno: Int32
