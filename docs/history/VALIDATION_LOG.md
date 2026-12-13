@@ -1,4 +1,16 @@
-## 2026-12-13 — ADR-144 Driver composition developer-local validation (PARTIAL PASS; Ruff correction committed)
+## 2026-12-13 — ADR-144 Driver composition developer-local validation PASS
+
+Developer-reported macOS local validation against the composition increment:
+- `test_comfyui_video_driver_composition.py` — **5 tests passed**.
+- `test_comfyui_video_driver.py` — **8 tests passed**.
+- `test_comfyui_process_supervisor.py` — **15 tests passed**.
+- All ComfyUI tests — **187 tests passed**.
+- Targeted Ruff for the composition, supervisor, composition tests and `backend/main.py` — **All checks passed** on the follow-up run after the import-order correction.
+- Targeted `compileall` and repository-root `git diff --check` — completed without reported errors.
+
+This accepts the Backend Driver-composition integration and its reported Python regression/lint checks. The test commands were developer-run; no independent execution by the implementation environment is claimed. Native XPC process launch remains unavailable, production template/node-package catalogs are not populated, and model-backed ComfyUI inference remains unavailable. This PASS does not qualify production ComfyUI generation or OS isolation.
+
+
 
 Developer-reported macOS local validation against the composition increment:
 - `test_comfyui_video_driver_composition.py` — **5 tests passed**.
