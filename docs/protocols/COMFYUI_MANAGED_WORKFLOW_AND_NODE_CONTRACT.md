@@ -226,9 +226,11 @@ The first developer-local execution of `run_comfyui_isolation_tests.sh` reached 
 This adapts the implementation to the documented Security.framework API shape. It does not validate the signature dynamically, bind the returned PID to an independently collected audit token, or add any isolation evidence beyond the existing service identity fields and AF_UNIX positive control. The local run stopped at compilation, so no XPC service launch, XCTest, archive comparison or syscall probe completed. Re-run the macOS isolation script on this source revision; no validation PASS is claimed.
 
 
-## 11.12.6 — Release Runner XCTest baseline (2026-12-13; LIVE XPC PROBE PENDING)
+## 11.12.6 — Earlier Release Runner XCTest baseline (2026-12-13; SUPERSEDED BY ORCHESTRATION RUN)
 
-Developer-reported `ComfyUIIsolationTests` Release scheme execution completed with **TEST SUCCEEDED**. All seven `ComfyUIIsolationEvidenceTests` and all reported `RunnerTests` passed. The invocation set `ENABLE_TESTABILITY=YES` but did not define `COMFYUI_ISOLATION_PROBE`; therefore the conditional `testComfyUIIsolationProbeExecutesInReleaseXPCService()` was not compiled or run. This accepts the evidence-shape evaluator and existing fail-closed protocol tests only. It does not satisfy §11.12.4's live XPC/AF_UNIX smoke test or signed production Archive comparison, and does not qualify any OS isolation property. The next gate is the dedicated orchestration script, which must enable testability for its Release hosted RunnerTests build before the live probe can be exercised. All production capabilities remain false.
+An earlier standalone `ComfyUIIsolationTests` Release scheme run completed with **TEST SUCCEEDED**, but did not define `COMFYUI_ISOLATION_PROBE`; the conditional live XPC test was therefore not compiled or run. That result accepted only the evidence-shape evaluator and existing fail-closed Runner/XPC contract tests. It did not exercise the AF_UNIX smoke probe or compare signed test/production service bundles.
+
+The subsequent developer-reported `run_comfyui_isolation_tests.sh` run is recorded in §11.12.7 and the project validation log. It invokes the compile-time probe, performs the live XPC/AF_UNIX smoke test, builds the normal production Release archive, and compares signed service metadata. It still does not qualify network denial, filesystem confinement, child inheritance or sandbox-attributed denials. All production capabilities remain false.
 
 ## 11.12.7 — Independent live XPC process-code identity cross-check (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
