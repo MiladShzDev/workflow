@@ -144,3 +144,8 @@ The signing helper now retries only those recognized timestamp-service failures 
 ## 2026-12-13 — Batch F atomic ComfyUI config-writer validation PASS
 
 Developer-reported local validation confirms the config writer and its focused ComfyUI regression suite: 170 tests passed, targeted Ruff passed, and targeted compileall completed without diagnostics. This closes the config-writer validation item only. Process Host lifecycle, real ComfyUI Runtime launch, production model-family template population, image/video model-backed E2E and production Driver registration remain separate pending gates. Normative contract: protocol §11.19; implementation: `backend/agent/inference/comfyui_process_config.py`.
+
+
+## 2026-12-13 — Batch F native Host launch request contract added (LOCAL VALIDATION PENDING)
+
+The Backend LaunchPlan now has a bounded schema-v2 encoder for the ComfyUI XPC Host. The Swift service DTO validates the same fixed launch-plan fields, loopback endpoint, CLI switches, fingerprints, package IDs and optional generated model-path config. The XPC service still rejects launch after decoding; process lifecycle and Trusted Local execution remain unimplemented and fail-closed. Python and macOS local validation are pending. See protocol §11.20.

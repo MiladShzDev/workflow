@@ -355,3 +355,8 @@ Developer-reported local validation on the config-writer revision (after the imp
   - Result: completed without diagnostics.
 
 This PASS supersedes the immediately preceding pending Ruff-I001 entries for this config-writer increment. The evidence is limited to the reported focused Python suite, targeted Ruff and compileall commands; no new root `git diff --check`, macOS process launch, ComfyUI Runtime execution, model-backed image/video inference, OS isolation qualification or production Driver acceptance was reported. The writer remains a configuration-materialization component, not a process host.
+
+
+## 2026-12-13 — Batch F versioned ComfyUI Host launch transport (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `encode_comfyui_host_launch_request()` and focused tests for schema-v2 serialization, exact plan binding, generated config base64 round-trip, invalid request IDs and non-plan rejection. Updated the native Swift XPC request DTO to the same snake_case schema, raised the bounded request ceiling to 128 KiB to accommodate the maximum 64 KiB config after base64 encoding, and validates fixed loopback/CLI/path/package/config constraints. The XPC service still returns its fail-closed unavailable response; no process launch or capability advertisement is enabled. Run the focused ComfyUI suite, Ruff, compileall, macOS Xcode build/tests and root diff-check locally. No PASS is claimed.

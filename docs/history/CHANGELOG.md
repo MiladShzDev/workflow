@@ -7541,3 +7541,11 @@ The developer's 159-test run exposed 15 setup errors because the test fixture in
 ## 2026-12-13 — ComfyUI config-writer validation completed
 
 Developer-reported local validation now passes: targeted Ruff reports `All checks passed!`, the focused ComfyUI suite reports 170 tests OK, and targeted compileall completes without diagnostics. This closes the config-writer's prior local-validation-pending note. No process Host, Runtime launch, model-backed image/video inference, OS isolation qualification or production Driver capability is implied.
+
+
+## 2026-12-13 — Batch F versioned Host launch-plan wire contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added bounded schema-v2 serialization from immutable ComfyUI LaunchPlan to the native XPC request format.
+- Bound executable, argument vector, working directory, loopback endpoint, data root, Runtime/node/filesystem fingerprints, execution mode, package IDs and optional generated model-path config.
+- Added matching Swift decoding/validation with fixed ComfyUI CLI and loopback constraints; increased the request ceiling to 128 KiB for bounded base64 config transport.
+- The service remains fail-closed after decoding. This is a transport-contract increment, not a process-launch or Trusted Local capability.

@@ -256,3 +256,8 @@ This is a pure launch-plan compiler, not a process Host: it does not spawn, pers
 Added a bounded atomic writer for the deterministic extra-model-path configuration produced by the process launch-plan compiler. The launch plan binds the managed data root; the writer constrains the filename to that root, validates the JSON/YAML-subset payload, checks managed namespaces without following symlinks, creates a mode-0600 exclusive temporary file using directory-relative operations, fsyncs and atomically renames it. Symlink and non-regular destinations fail closed.
 
 This is configuration materialization only. It does not spawn ComfyUI, activate Custom Nodes, establish OS isolation or enable model-family Drivers. Local validation is pending.
+
+
+## 2026-12-13 — Batch F versioned Host launch-plan transport contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a schema-version-2, bounded Backend-to-XPC launch request that carries the compiler-owned executable/argv/cwd/loopback endpoint, managed data root, Runtime/node/filesystem fingerprints, execution mode, package IDs and optional generated model-path config. The native Swift DTO validates the same snake_case fields and fixed ComfyUI CLI contract before the service considers a request. This removes the prior fingerprint-only request shape as the intended launch payload, but the XPC operation remains fail-closed and does not launch a process. Local Python/Swift validation is pending.

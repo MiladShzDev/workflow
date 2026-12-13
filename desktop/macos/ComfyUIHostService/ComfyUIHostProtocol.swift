@@ -49,16 +49,117 @@ struct ComfyUIHostCapabilities: Codable, Equatable {
 struct ComfyUIHostLaunchRequest: Codable, Equatable {
   let schemaVersion: Int
   let requestID: String
+  let executable: String
+  let arguments: [String]
+  let workingDirectory: String
+  let endpoint: String
+  let dataRoot: String
+  let runtimeVersion: String
   let runtimeFingerprint: String
   let nodeSetFingerprint: String
   let filesystemScopeFingerprint: String
+  let executionMode: String
+  let packageIDs: [String]
+  let extraModelPathsConfigBase64: String?
+
+  enum CodingKeys: String, CodingKey {
+    case schemaVersion = "schema_version"
+    case requestID = "request_id"
+    case executable
+    case arguments
+    case workingDirectory = "working_directory"
+    case endpoint
+    case dataRoot = "data_root"
+    case runtimeVersion = "runtime_version"
+    case runtimeFingerprint = "runtime_fingerprint"
+    case nodeSetFingerprint = "node_set_fingerprint"
+    case filesystemScopeFingerprint = "filesystem_scope_fingerprint"
+    case executionMode = "execution_mode"
+    case packageIDs = "package_ids"
+    case extraModelPathsConfigBase64 = "extra_model_paths_config_base64"
+  }
 
   var isValid: Bool {
-    schemaVersion == 1
-      && Self.isValidIdentifier(requestID, maximum: 128)
-      && Self.isFingerprint(runtimeFingerprint)
-      && Self.isFingerprint(nodeSetFingerprint)
-      && Self.isFingerprint(filesystemScopeFingerprint)
+    guard schemaVersion == 2,
+          Self.isValidIdentifier(requestID, maximum: 128),
+          Self.isFingerprint(runtimeFingerprint),
+          Self.isFingerprint(nodeSetFingerprint),
+          Self.isFingerprint(filesystemScopeFingerprint),
+          !runtimeVersion.isEmpty,
+          runtimeVersion.utf8.count <= 128,
+          executionMode == "sandboxed" || executionMode == "trusted_local",
+          Self.isAbsolutePath(executable),
+          Self.isAbsolutePath(workingDirectory),
+          Self.isAbsolutePath(dataRoot),
+          arguments.count >= 11,
+          arguments.count <= 64,
+          arguments.allSatisfy({ !$0.isEmpty && $0.utf8.count <= 4096 }),
+          arguments[0].hasSuffix("/main.py"),
+          let port = Self.validatedPort(endpoint),
+          let portArgument = arguments.firstIndex(of: "--port"),
+          portArgument + 1 < arguments.count,
+          arguments[portArgument + 1] == String(port),
+          Self.hasArgumentPair(arguments, "--base-directory", dataRoot),
+          Self.hasArgumentPair(arguments, "--input-directory", dataRoot + "/input"),
+          Self.hasArgumentPair(arguments, "--output-directory", dataRoot + "/output"),
+          Self.hasArgumentPair(arguments, "--listen", "127.0.0.1"),
+          arguments.contains("--disable-auto-launch"),
+          arguments.contains("--offline"),
+          arguments.contains("--disable-all-custom-nodes"),
+          packageIDs.count <= 128,
+          packageIDs.allSatisfy({ Self.isValidIdentifier($0, maximum: 128) }) else {
+      return false
+    }
+
+    if let config = extraModelPathsConfigBase64 {
+      guard let decoded = Data(base64Encoded: config),
+            !decoded.isEmpty,
+            decoded.count <= 64 * 1024,
+            let object = try? JSONSerialization.jsonObject(with: decoded),
+            object is [String: Any],
+            Self.hasArgumentPair(
+              arguments,
+              "--extra-model-paths-config",
+              dataRoot + "/myagent-extra-model-paths.yaml"
+            ) else {
+        return false
+      }
+    } else if arguments.contains("--extra-model-paths-config") {
+      return false
+    }
+    return true
+  }
+
+  private static func hasArgumentPair(
+    _ arguments: [String],
+    _ name: String,
+    _ value: String
+  ) -> Bool {
+    guard let index = arguments.firstIndex(of: name),
+          index + 1 < arguments.count else {
+      return false
+    }
+    return arguments[index + 1] == value
+  }
+
+  private static func isAbsolutePath(_ value: String) -> Bool {
+    value.hasPrefix("/") && !value.contains("\0")
+  }
+
+  private static func validatedPort(_ endpoint: String) -> Int? {
+    guard let components = URLComponents(string: endpoint),
+          components.scheme == "http",
+          components.host == "127.0.0.1",
+          components.user == nil,
+          components.password == nil,
+          components.path.isEmpty || components.path == "/",
+          components.query == nil,
+          components.fragment == nil,
+          let port = components.port,
+          (1024...65535).contains(port) else {
+      return nil
+    }
+    return port
   }
 
   private static func isValidIdentifier(_ value: String, maximum: Int) -> Bool {
@@ -81,7 +182,7 @@ struct ComfyUIHostOperationResponse: Codable, Equatable {
 }
 
 enum ComfyUIHostProtocolCodec {
-  static let maximumRequestBytes = 16 * 1024
+  static let maximumRequestBytes = 128 * 1024
   static let maximumResponseBytes = 4 * 1024
   static let maximumRequestIDBytes = 128
 
