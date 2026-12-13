@@ -242,3 +242,10 @@ Separated model-category validation from the new optional architecture/format va
 ## 2026-12-13 — Managed data-root fixture correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The first local test run for the supervisor's managed ComfyUI data-root binding found a fixture-order defect: the test created the required models/input/output directories after constructing the launch spec, although construction validates them synchronously. The fixture now prepares those directories first. Runtime validation is unchanged. The source correction is committed; local rerun is pending.
+
+
+## 2026-12-13 — Deterministic ComfyUI process launch-plan compiler (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `backend/agent/inference/comfyui_process_launch_plan.py` as a model-family-neutral translation from the immutable process launch identity to a fixed ComfyUI CLI invocation. It pins the Python executable and Runtime entrypoint, explicit base/input/output paths, loopback bind and bounded port, plus the Runtime/package/filesystem fingerprints and execution mode. Extra model roots produce deterministic JSON-as-YAML configuration for ComfyUI's model categories.
+
+This is a pure launch-plan compiler, not a process Host: it does not spawn, persist the generated config, attest process ownership or qualify OS isolation. Custom Node execution remains rejected until the consented inert package closure has an exact activation/materialization path. The native XPC service remains fail-closed. Local tests, Ruff, compileall and diff-check are pending; no Runtime launch or image/video inference is claimed.
