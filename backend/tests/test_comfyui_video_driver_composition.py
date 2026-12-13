@@ -139,9 +139,11 @@ class ComfyUIVideoDriverCompositionTests(unittest.IsolatedAsyncioTestCase):
             _execution_client=SimpleNamespace(
                 base_url="http://127.0.0.1:8188",
                 _owned_process_check=self.supervisor.is_owned_process,
+                close=AsyncMock(),
             ),
             _discovery_client=SimpleNamespace(
-                base_url="http://127.0.0.1:8188"
+                base_url="http://127.0.0.1:8188",
+                close=AsyncMock(),
             ),
         )
 
@@ -190,6 +192,16 @@ class ComfyUIVideoDriverCompositionTests(unittest.IsolatedAsyncioTestCase):
         )
 
         await composition.close()
+        self.assertEqual(self.host.terminate_count, 1)
+
+    async def test_close_releases_clients_and_stops_process(self):
+        composition = self._composition()
+        await composition.ensure_process_ready(self.request)
+
+        await composition.close()
+
+        self.workflow_service._execution_client.close.assert_awaited_once()
+        self.workflow_service._discovery_client.close.assert_awaited_once()
         self.assertEqual(self.host.terminate_count, 1)
 
     async def test_runtime_fingerprint_mismatch_is_rejected_before_launch(self):

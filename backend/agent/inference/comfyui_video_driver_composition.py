@@ -177,5 +177,18 @@ class ComfyUIVideoDriverComposition:
             )
 
     async def close(self) -> None:
-        """Stop the one app-owned ComfyUI process before Backend shutdown."""
-        await self._process_supervisor.close()
+        """Release HTTP clients and stop the app-owned process during shutdown."""
+        service = self.driver._workflow_execution_service
+        clients = (
+            getattr(service, "_execution_client", None),
+            getattr(service, "_discovery_client", None),
+        )
+        try:
+            for client in clients:
+                close = getattr(client, "close", None)
+                if callable(close):
+                    value = close()
+                    if inspect.isawaitable(value):
+                        await value
+        finally:
+            await self._process_supervisor.close()
