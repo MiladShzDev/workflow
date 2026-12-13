@@ -230,3 +230,6 @@ ADR-144 Batch F MVP separates the existing strict `sandboxed` host contract from
 ## 2026-12-13 — Trusted model-inventory workflow dispatch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 ComfyUI managed model records now support paired architecture and artifact-format identifiers. The common workflow execution service adds an automatic capability-resolution entry point that reads those identifiers from the managed model record, requires the primary model reference to exist in the application-owned template, resolves exactly one task/architecture/format/mode template, and delegates to the exact package/artifact/compiler/output validation path. This increment connects catalog resolution to execution but does not add production inventory records, templates, Runtime host, API/Driver wiring or model-backed inference.
+## 2026-12-13 — Preserve model-category error contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Separated model-category validation from the new optional architecture/format validation. Unsupported or absent model categories retain the established COMFYUI_MODEL_CATEGORY_UNSUPPORTED code; malformed/incomplete paired capability declarations use COMFYUI_MODEL_CAPABILITY_INVALID. Added focused malformed-capability regression coverage. No execution behavior is enabled by this correction.

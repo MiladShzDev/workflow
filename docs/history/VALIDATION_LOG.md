@@ -1,3 +1,7 @@
+## 2026-12-13 — Batch F managed-model error classification correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Developer-local validation exposed a regression where unsupported model_category values were incorrectly reported as COMFYUI_MODEL_CAPABILITY_INVALID. Source correction restores COMFYUI_MODEL_CATEGORY_UNSUPPORTED for model category errors and reserves COMFYUI_MODEL_CAPABILITY_INVALID for malformed/incomplete architecture + artifact-format metadata. Added targeted regression cases. Focused ComfyUI tests, Ruff, compileall and root diff-check are pending; no PASS is claimed.
+
 ## 2026-12-13 — Batch F model-inventory-backed workflow dispatch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Source increment adds paired model_architecture/artifact_format fields to managed model artifact records and includes them in the resolved reference fingerprint. The workflow execution service offers execute_compatible(), resolving one exact application-owned template from managed model metadata + task + mode, verifying the primary model reference is embedded in the application-owned template graph, then reusing package verification, node schema, artifact digest, compiler, bounded execution and output inspection. Focused tests cover exact dispatch, missing capability metadata, model/template binding mismatch and non-model metadata rejection. Production model metadata/templates, process host, API/Driver wiring and model-backed inference are not included. Local focused tests, Ruff, compileall and root diff-check are pending.

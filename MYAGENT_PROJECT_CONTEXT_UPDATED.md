@@ -1,3 +1,7 @@
+## 2026-12-13 — Batch F managed-model validation error correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Restored the established COMFYUI_MODEL_CATEGORY_UNSUPPORTED error for absent/unsupported model categories while preserving COMFYUI_MODEL_CAPABILITY_INVALID for malformed or incomplete paired architecture/format metadata. Added regressions for invalid identifiers and incomplete pairs. Source-only correction; local validation pending.
+
 ## 2026-12-13 — Batch F model-inventory-backed workflow dispatch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Managed model records now support paired architecture and artifact-format metadata, and the common ComfyUI workflow execution service can resolve an exact reviewed template using that managed record plus task and mode. The primary model reference must be bound in the application-owned template graph. Dispatch reuses the established package, live-node-schema, managed-artifact hash, compiler, bounded execution and output validation gates. This is source-only; production catalog population, Runtime host, API/Driver integration and model-backed image/video inference remain pending. Local validation is pending.

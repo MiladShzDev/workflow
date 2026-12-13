@@ -1,3 +1,10 @@
+## 2026-12-13 — Batch F preserve managed-model error classification (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Restored COMFYUI_MODEL_CATEGORY_UNSUPPORTED for absent/unsupported model_category values.
+- Kept COMFYUI_MODEL_CAPABILITY_INVALID isolated to malformed or incomplete model_architecture/artifact_format declarations.
+- Added malformed architecture/format and incomplete-pair regression cases.
+- This is a validation-contract correction only; no Runtime host, production catalog, API/Driver integration or model-backed inference is added.
+
 ## 2026-12-13 — Batch F model-inventory-backed workflow dispatch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added paired model architecture and artifact-format metadata to managed model inventory records; both are required together for automatic selection and participate in the resolved reference fingerprint.

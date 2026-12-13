@@ -111,7 +111,10 @@ class ComfyUIManagedArtifactRecord:
             if (
                 not isinstance(self.model_category, str)
                 or self.model_category not in _MODEL_CATEGORIES
-                or (
+            ):
+                raise ComfyUIArtifactError("COMFYUI_MODEL_CATEGORY_UNSUPPORTED")
+            if (
+                (
                     self.model_architecture is not None
                     and (
                         not isinstance(self.model_architecture, str)

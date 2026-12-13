@@ -246,6 +246,30 @@ class ComfyUIManagedArtifactResolverTests(unittest.TestCase):
         )
         self.assertEqual(record.model_architecture, "diffusion-transformer")
 
+    def test_invalid_model_capability_identifiers_are_rejected(self) -> None:
+        reference = ComfyUIManagedReference("model", "model-main")
+        for architecture, artifact_format in (
+            ("invalid architecture", "safetensors"),
+            ("diffusion-transformer", "invalid format"),
+            ("", "safetensors"),
+            ("diffusion-transformer", None),
+        ):
+            with self.subTest(
+                architecture=architecture, artifact_format=artifact_format
+            ), self.assertRaises(ComfyUIArtifactError) as raised:
+                ComfyUIManagedArtifactRecord(
+                    reference=reference,
+                    relative_path="model.safetensors",
+                    size_bytes=10,
+                    sha256="a" * 64,
+                    model_category="checkpoints",
+                    model_architecture=architecture,
+                    artifact_format=artifact_format,
+                )
+            self.assertEqual(
+                raised.exception.code, "COMFYUI_MODEL_CAPABILITY_INVALID"
+            )
+
     def test_non_model_records_reject_model_capability_metadata(self) -> None:
         reference = ComfyUIManagedReference("output_prefix", "request-1")
         with self.assertRaises(ComfyUIArtifactError) as raised:
