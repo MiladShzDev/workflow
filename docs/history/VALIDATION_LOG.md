@@ -267,3 +267,16 @@ The script remains fail-closed. Next investigation must establish why a myagent-
 After v7 exposed only a kernel-originated file-read event for myagent-backend PID 41768 while the XPC service PID was 41767, the orchestration was changed to start log stream for the com.apple.sandbox.reporting subsystem before launching the probe-enabled Release app. It then collects both the live stream and the persisted log-show window into one diagnostic file and retains the exact XPC-PID plus network-outbound acceptance check. The stream is terminated by the script's cleanup trap if the probe fails.
 
 This is a diagnostic capture-path improvement only. It does not relax attribution, accept processID 0 as the denied process, infer PID lineage, or treat the backend file-read event as network evidence. The revised script has not yet been run locally; bash syntax, live log-stream availability, and exact sandbox-event capture remain pending. No network-isolation PASS is claimed.
+
+
+## 2026-12-13 — Release CPython/XPC secure-timestamp retry (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Developer-reported v8 packaging failure occurred after PyInstaller completed and while signing managed CPython: codesign reported "The timestamp service is not available" for a nested dylib. A later isolated manual experiment on a copy of the same dylib, using the same Apple Development identity, succeeded both with --timestamp and --timestamp=none; this rules out a permanently unusable signing identity but does not by itself identify the cause of the earlier failure.
+
+Developer-reported v9 completed the Release XCTest action (TEST SUCCEEDED) but failed while the Package Python Backend phase re-sealed OfflineRuntimeService.xpc. All listed CPython Mach-O libraries and the interpreter reached their signing steps; the final XPC bundle signing command reported "A timestamp was expected but was not found." The run did not reach the live ComfyUI probe or production Archive comparison.
+
+The error is consistent with an intermittent Apple secure-timestamp-authority failure. Apple Developer Technical Support has documented this exact error as a timestamp-server incident and recommended network diagnostics when it recurs: https://developer.apple.com/forums/thread/654794 (reviewed 2026-12-13). This is a supported diagnosis, not proof of the specific network failure on this machine.
+
+Source change: sign_managed_cpython_macos.sh now retries only the two recognized secure-timestamp errors, with three total attempts and bounded 2/4-second delays. Release signing continues to require --timestamp; there is no fallback to --timestamp=none, ad-hoc signing, or reduced verification. Other codesign errors fail immediately. Commits: 2983bd2352849e2883ba0de8bdd6badb213429dc and formatting correction 5fd160e5dc1eb05030d94e6d4c0f10e877ff4ab3.
+
+Local bash -n, Release packaging, XPC re-seal, strict signature verification, live sandbox-log capture and probe execution after this change remain pending. No network-isolation PASS is claimed. Production ComfyUI host capabilities remain fail-closed; Custom Node execution remains disabled and VIDEO_DRIVER_NOT_REGISTERED remains unchanged.
