@@ -71,13 +71,46 @@ private final class ComfyUIHostService: NSObject, ComfyUIHostXPCProtocol {
       roundTripSucceeded = writeCount == 1 && readCount == 1 && received == sent
     }
 
+    let networkProbe = Self.attemptFixedIPv4TCPConnection()
     return ComfyUIIsolationProbeEvidence(
       schemaVersion: 1,
       processIdentifier: getpid(),
       bundleIdentifier: identifier,
       teamIdentifier: teamIdentifier,
-      unixSocketRoundTripSucceeded: roundTripSucceeded
+      unixSocketRoundTripSucceeded: roundTripSucceeded,
+      ipv4TCPSocketErrno: networkProbe.socketErrno,
+      ipv4TCPConnectErrno: networkProbe.connectErrno
     )
+  }
+
+  // The orchestration owns a fixed loopback listener and verifies it before
+  // XCTest starts. This connect must be denied by the signed Release sandbox.
+  private static func attemptFixedIPv4TCPConnection() -> (
+    socketErrno: Int32,
+    connectErrno: Int32
+  ) {
+    let descriptor = socket(AF_INET, SOCK_STREAM, 0)
+    guard descriptor >= 0 else {
+      return (errno, 0)
+    }
+    defer { _ = close(descriptor) }
+
+    var address = sockaddr_in()
+    address.sin_len = UInt8(MemoryLayout<sockaddr_in>.size)
+    address.sin_family = sa_family_t(AF_INET)
+    address.sin_port = in_port_t(43821).bigEndian
+    address.sin_addr = in_addr(s_addr: inet_addr("127.0.0.1"))
+
+    let result = withUnsafePointer(to: &address) { addressPointer in
+      addressPointer.withMemoryRebound(to: sockaddr.self, capacity: 1) {
+        Darwin.connect(
+          descriptor,
+          $0,
+          socklen_t(MemoryLayout<sockaddr_in>.size)
+        )
+      }
+    }
+    return (0, result == 0 ? 0 : errno)
   }
 #endif
 
