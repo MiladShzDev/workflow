@@ -36,13 +36,19 @@ class ComfyUIProcessLaunchSpec:
     executable: Path
     runtime_root: Path
     package_store_root: Path
+    comfyui_data_root: Path
     model_roots: tuple[Path, ...]
     package_ids: tuple[str, ...]
     enable_custom_nodes: bool = False
     execution_mode: str = "sandboxed"
 
     def __post_init__(self) -> None:
-        paths = (self.executable, self.runtime_root, self.package_store_root)
+        paths = (
+            self.executable,
+            self.runtime_root,
+            self.package_store_root,
+            self.comfyui_data_root,
+        )
         if (
             not isinstance(self.runtime_version, str)
             or not self.runtime_version
@@ -57,6 +63,12 @@ class ComfyUIProcessLaunchSpec:
                 or not path.is_absolute()
                 or path.is_symlink()
                 for path in paths
+            )
+            or not self.comfyui_data_root.is_dir()
+            or any(
+                (self.comfyui_data_root / name).is_symlink()
+                or not (self.comfyui_data_root / name).is_dir()
+                for name in ("models", "input", "output")
             )
             or not isinstance(self.model_roots, tuple)
             or any(
@@ -88,6 +100,7 @@ class ComfyUIProcessLaunchSpec:
                     str(self.executable),
                     str(self.runtime_root),
                     str(self.package_store_root),
+                    str(self.comfyui_data_root),
                 ]
                 + [str(item) for item in self.model_roots]
             )
