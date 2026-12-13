@@ -381,3 +381,8 @@ The Swift Host capability DTO now separates strict sandboxed launch from Trusted
 ## 2026-12-13 — Batch F fail-closed capability schema correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 User-reported Xcode run failed only `RunnerTests.testComfyUIHostCapabilitiesRemainFailClosedUntilIsolationQualification`. Inspection identified `ComfyUIHostCapabilities.failClosed` still emitting schema v1 while the decoder/client and `isValid` require schema v2. Corrected the fail-closed fixture to schema v2; all capability flags remain false and status remains `isolation_unqualified`. This does not enable Trusted Local or sandboxed launch. Re-run the local Xcode suite before recording validation PASS.
+
+
+## 2026-12-13 — Batch F ComfyUI schema-v2 fail-closed capability XCTest PASS
+
+Developer-reported local macOS Xcode test action on the source revision containing commit `84d6d3e96378e33d37c00cd3a4631f55f8bfc9d9` completed with **TEST SUCCEEDED**. `RunnerTests` passed, including `testComfyUIHostCapabilitiesRemainFailClosedUntilIsolationQualification`, the exact launch-plan DTO/argv binding test, oversized-request rejection and explicit-unavailable operation response. All seven `ComfyUIIsolationEvidenceTests` also passed. This validates the schema-v2 capability DTO and fail-closed contract tests only. The native ComfyUI service still advertises no launch capability and does not spawn a Runtime process; Trusted Local execution, image/video model inference, production workflow catalog qualification and Driver readiness are not established.
