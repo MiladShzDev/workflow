@@ -121,3 +121,8 @@ The existing RunnerTests suite is hosted by the Runner app and the shared Xcode 
 ## 2026-12-13 — Batch F clean Release IPv4 network probe (SOURCE COMMITTED; VALIDATION PENDING)
 
 A compile-time-only probe entry point now runs from the probe-enabled Release Runner app outside XCTest. The existing XPC service attempts one fixed IPv4 loopback TCP connection; the orchestration proves the listener is live with an unsandboxed positive control, checks that the service cannot reach it, and requires a unified-log sandbox network-denial record correlated to the verified XPC PID. This is only one network probe and remains unvalidated locally. It does not qualify IPv6/UDP/DNS/raw sockets, child inheritance, filesystem scope, descriptor policy or lifecycle. Production ComfyUI remains fail-closed and VIDEO_DRIVER_NOT_REGISTERED.
+
+
+### Batch F — IPv4 TCP sandbox attribution checkpoint (2026-12-13)
+
+Developer v6 evidence: Release XCTest and probe-enabled Release build succeeded; XPC service PID equaled the public peer PID; socket creation succeeded; `connect()` returned `EPERM`; and the active listener saw no service connection. The required PID-correlated sandbox `network-outbound` log record was not found, so this is a failed/inconclusive network-isolation probe, not a PASS. The orchestration now queries `com.apple.sandbox.reporting` with info/debug enabled and correlates by exact PID; this source correction awaits local rerun. No ComfyUI host capability, Custom Node execution or video Driver is enabled; `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
