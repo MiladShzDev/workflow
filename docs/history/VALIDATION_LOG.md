@@ -1,3 +1,15 @@
+## 2026-12-13 — Batch F ADR-144 universal ComfyUI video Driver local validation PASS
+
+Developer-reported macOS local validation for the ADR-144 universal ComfyUI video Driver source:
+- `python -m unittest discover -s tests -p 'test_comfyui_video_driver.py'` — **8 tests passed**.
+- `python -m unittest discover -s tests -p 'test_video_generation_execution_contract.py'` — **13 tests passed**.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **182 tests passed**.
+- Targeted Ruff for `agent/inference/comfyui_video_driver.py`, `agent/inference/video_generation_execution_contract.py` and `tests/test_comfyui_video_driver.py` — **All checks passed**.
+- Targeted `python -m compileall -q` for the same three files — no diagnostics.
+- Repository-root `git diff --check` — no diagnostics.
+
+The three reported test commands total **203 successful test executions** (the ComfyUI suite includes the focused Driver tests, so this is not 203 distinct test cases). This accepts the Backend universal Driver, wildcard family-neutral descriptor matching and exact Runtime identity binding regression slice under the reported local checks. The shell emitted `zsh: command not found: #` for pasted comment lines; these are command-entry noise, not failures in the listed checks. The report did not include the tested local Git HEAD, so no tested commit SHA is asserted. Production ComfyUI process launch, production Driver registration, populated trusted template/node-package catalogs and model-backed inference remain unqualified.
+
 ## 2026-12-13 — Batch F managed data-root process identity (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added the required ComfyUI managed data root to the process launch specification, validated the models/input/output directory namespaces, and included the root path in the filesystem-scope fingerprint. Added supervisor regressions for missing namespaces and data-root fingerprint drift. Developer-local focused tests, Ruff, compileall and root diff-check are pending; no PASS is claimed. No process host or ComfyUI execution is enabled.
