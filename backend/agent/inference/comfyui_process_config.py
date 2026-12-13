@@ -3,7 +3,6 @@ from __future__ import annotations
 
 import json
 import os
-import pathlib
 import secrets
 import stat
 
@@ -17,7 +16,7 @@ _MAX_CONFIG_BYTES = 64 * 1024
 
 def materialize_extra_model_paths_config(
     plan: ComfyUIProcessLaunchPlan,
-) -> pathlib.Path | None:
+) -> os.PathLike[str] | None:
     """Atomically persist only the compiler-owned config beneath data root.
 
     The destination is fixed, parent directory is opened without following a
