@@ -7063,3 +7063,8 @@ Validation: documentation-only change. No Python tests, Ruff, compileall, macOS 
 ## 2026-12-13 — ComfyUI managed data-root fixture correction
 
 The first local validation of the required comfyui_data_root contract ran 159 focused tests and reported 15 supervisor setup errors. Root cause: the shared fixture created models/input/output after constructing ComfyUIProcessLaunchSpec, while __post_init__ correctly validates those directories immediately. The fixture now creates the managed namespace before construction. Ruff and compileall were clean in the reported run; the focused suite must be rerun before accepting this increment. No process Host, Driver, or image/video inference is enabled by this test-only fix.
+
+
+## 2026-12-13 — Batch F deterministic ComfyUI launch-plan compiler (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a pure, immutable launch-plan compiler that translates the exact ComfyUI process specification into a fixed no-shell invocation: verified Python executable and Runtime entrypoint, managed base/input/output paths, loopback-only bind, bounded port, and model-root config. Runtime version/fingerprint, package closure identity, filesystem-scope fingerprint and execution posture are retained in the plan. Custom Node launch remains blocked until UMRP-consented inert package publication has a separately verified activation/materialization path. This compiler does not spawn a process or prove isolation; native XPC Host, API/Driver composition, production templates and model-backed image/video inference remain pending. Local validation is pending.
