@@ -7437,3 +7437,10 @@ Developer-reported local Xcode test run on `ee930f4733ec435a57ef491ae7b62d166ae1
 - Added an unsandboxed active-listener positive control, an assertion that the service never reaches that listener, and a unified-log check correlating the network sandbox denial to the independently verified XPC PID.
 - Removed the live service invocation from XCTest; XCTest remains for unit/regression coverage only.
 - The script still builds a normal production Archive without the probe compile condition and compares signed service entitlements/identity. Local macOS execution of this new harness is pending; no network-isolation PASS is claimed.
+
+
+## 2026-12-13 — Correct sandbox-reporting log attribution query (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Developer v6 run passed XCTest and the probe-enabled Release build; the live XPC PID/peer-PID matched, socket creation succeeded, `connect()` returned `EPERM`, and the positive-control listener received no service connection.
+- The run correctly failed closed because the script did not find a PID-correlated `network-outbound` sandbox record. No network denial PASS is claimed.
+- Updated the harness to query `com.apple.sandbox.reporting` with info/debug records enabled, correlate the denial by exact PID, and print bounded diagnostics on failure. A fresh local macOS run is required.
