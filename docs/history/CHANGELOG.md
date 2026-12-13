@@ -7507,3 +7507,8 @@ Developer-reported local Xcode test run on `ee930f4733ec435a57ef491ae7b62d166ae1
 ## 2026-12-13 — ADR-144 Batch F universal ComfyUI scope clarified
 
 The forward Batch F requirement is one managed, model-family-neutral ComfyUI engine covering compatible image and video model families. The earlier UVG-08 blocked decision is retained as historical implementation evidence, not the forward product scope. Family onboarding uses exact model manifests, versioned MYAGENT workflow templates, reviewed node-package closures and Runtime/host/output contracts; it does not require a bespoke engine or a hard-coded family-name allowlist per model. The Trusted Local ComfyUI MVP may defer OS sandbox qualification but retains UMRMP consent, package provenance, bounded execution, exact artifact verification and output validation. This is a documentation/scope correction only; no Driver, Runtime lifecycle, production catalog, Provider/API/Chat route or inference capability is enabled by this commit.
+
+
+## 2026-12-13 — Fix ComfyUI supervisor test fixture initialization order
+
+The developer's 159-test run exposed 15 setup errors because the test fixture instantiated ComfyUIProcessLaunchSpec before creating the required managed data-root namespace directories. The fixture now creates models/input/output first, then constructs the immutable launch spec. Runtime validation remains strict and unchanged. Local rerun is pending.
