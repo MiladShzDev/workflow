@@ -7116,3 +7116,8 @@ The ComfyUI Host capability DTO now uses schema v2 to distinguish strict sandbox
 ## 2026-12-13 — ComfyUI fail-closed schema correction
 
 Fixed the stale schema-v1 value in `ComfyUIHostCapabilities.failClosed`; it now emits schema v2 while all execution and helper capability flags remain false. User-reported failing XCTest is awaiting local rerun.
+
+
+### Batch F validation update — 2026-12-13
+
+Developer-reported macOS Xcode test action completed with **TEST SUCCEEDED** after the `ComfyUIHostCapabilities.failClosed` schema correction. RunnerTests and all seven ComfyUIIsolationEvidenceTests passed. This accepts the schema-v2 fail-closed DTO and test-evaluator regression slice only; native ComfyUI launch remains disabled, Trusted Local capability is not advertised, and model-backed image/video execution is not validated.
