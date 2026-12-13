@@ -147,7 +147,7 @@ class ComfyUIProcessLaunchPlanTests(unittest.TestCase):
 
     def test_rejects_symlink_model_root(self):
         link = self.root / "model-link"
-        link.symlink_to(self.model_root, target_is_directory=True)
+        link.mkdir()
         spec = ComfyUIProcessLaunchSpec(
             runtime_version=self.spec.runtime_version,
             runtime_fingerprint=self.spec.runtime_fingerprint,
@@ -160,6 +160,8 @@ class ComfyUIProcessLaunchPlanTests(unittest.TestCase):
             package_ids=(),
             enable_custom_nodes=False,
         )
+        link.rmdir()
+        link.symlink_to(self.model_root, target_is_directory=True)
         with self.assertRaisesRegex(
             ComfyUIProcessError, "COMFYUI_PROCESS_MODEL_ROOT_INVALID"
         ):
