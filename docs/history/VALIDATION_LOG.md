@@ -473,3 +473,20 @@ git diff --check
 ## 2026-12-13 — Trusted Local ComfyUI process host implementation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added `ComfyUILocalProcessHost` as a direct local-process implementation for the explicit `trusted_local` posture. It starts the configured ComfyUI Python executable with the compiled fixed argv, waits for `/system_stats`, tracks the child process handle and process-incarnation token, and supports terminate/kill/reap. Its capability report explicitly states that no OS sandbox, network-egress restriction, filesystem-scope enforcement, or Custom Node support is provided. It does not enable sandboxed mode or Custom Nodes. This is an ordinary local user process and is not an isolation boundary. The app still needs release configuration to construct the Runtime launch spec, workflow catalog and execution service before the universal Driver can be registered. Developer-local tests and Ruff are pending.
+
+
+## 2026-12-13 — Trusted Local ComfyUI process host local validation PASS (DEVELOPER-REPORTED)
+
+**Validated source revision:** `831e8a743fb32e176bb6ebd895e45592850afc0a` (pulled by the developer with `git pull --ff-only`).
+
+Developer-reported local commands, run from `backend/`:
+
+- `python -m unittest discover -s tests -p 'test_comfyui_local_process_host.py'` — **5 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_process_supervisor.py'` — **15 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **192 tests, OK**.
+- `ruff check agent/inference/comfyui_local_process_host.py tests/test_comfyui_local_process_host.py` — **All checks passed!**
+- `python -m compileall -q agent/inference/comfyui_local_process_host.py tests/test_comfyui_local_process_host.py` — completed without diagnostics.
+
+The earlier two launch-spec fixture errors and Ruff findings are closed for this source revision. This validates the Python local-process-host contract and the complete focused ComfyUI Python regression suite. It does **not** demonstrate a real ComfyUI installation launch, Runtime registration in the application, model/template catalog availability, model-backed image/video inference, native XPC process launch, or OS sandbox/network/filesystem isolation. The Python host is explicitly Trusted Local and provides no OS isolation boundary. Repository-root `git diff --check` was not included in this developer report.
+
+**Status:** PASS — local Python source/regression validation only; end-to-end generation remains open.

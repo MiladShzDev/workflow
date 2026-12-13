@@ -7618,3 +7618,11 @@ Developer-reported local validation: 187 ComfyUI tests passed; the focused compo
 ## 2026-12-13 — Trusted Local ComfyUI process host implementation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added `ComfyUILocalProcessHost` as a direct local-process implementation for the explicit `trusted_local` posture. It starts the configured ComfyUI Python executable with the compiled fixed argv, waits for `/system_stats`, tracks the child process handle and process-incarnation token, and supports terminate/kill/reap. Its capability report explicitly states that no OS sandbox, network-egress restriction, filesystem-scope enforcement, or Custom Node support is provided. It does not enable sandboxed mode or Custom Nodes. This is an ordinary local user process and is not an isolation boundary. The app still needs release configuration to construct the Runtime launch spec, workflow catalog and execution service before the universal Driver can be registered. Developer-local tests and Ruff are pending.
+
+
+## 2026-12-13 — Trusted Local ComfyUI process host validation
+
+- Developer-local focused validation passed: 5 local-host tests, 15 supervisor tests and all 192 `test_comfyui_*.py` tests.
+- Targeted Ruff passed and targeted compileall completed without diagnostics.
+- Closed the previously pending local-host fixture/lint correction.
+- This is Python contract/regression evidence only; app bootstrap, real installed Runtime launch, production model/workflow catalogs and model-backed generation remain outstanding. Trusted Local does not provide OS sandbox, network-egress or filesystem isolation.
