@@ -7088,3 +7088,7 @@ Developer reported 170 focused ComfyUI tests passing, compileall and diff-check 
 
 
 Follow-up: Ruff I001 persisted after the initial import adjustment. The config writer now uses os.PathLike[str] return annotation and has no pathlib import. Rerun is pending.
+
+## 2026-12-13 — Batch F ComfyUI config materialization validated locally
+
+The developer reported a successful focused local validation of the atomic ComfyUI model-path config writer: Ruff passed, all 170 focused ComfyUI tests passed, and targeted compileall completed without diagnostics. This closes the previous local-validation-pending note for the config writer only. It does not establish a running ComfyUI process, model-backed image/video generation, OS isolation qualification or production Driver readiness. See protocol §11.19 and `docs/history/VALIDATION_LOG.md` for the bounded evidence.

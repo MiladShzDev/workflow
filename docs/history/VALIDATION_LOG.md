@@ -342,3 +342,16 @@ The developer ran the focused ComfyUI suite after the atomic config writer was a
 ## 2026-12-13 — Follow-up to config writer Ruff I001
 
 The developer reran the focused suite: **170 tests, OK**; compileall and diff-check remained clean, but Ruff continued to report I001 after the first import-only adjustment. To remove the disputed stdlib import entirely, the config writer now annotates its return type as `os.PathLike[str] | None` and no longer imports `pathlib`. The Ruff rerun on this exact revision remains pending; no PASS is claimed.
+
+## 2026-12-13 — Atomic ComfyUI model-path config writer local validation PASS
+
+Developer-reported local validation on the config-writer revision (after the import-spacing correction on main):
+
+- Command: `ruff check agent/inference/comfyui_process_config.py`
+  - Result: `All checks passed!`
+- Command: `python -m unittest discover -s tests -p 'test_comfyui_*.py'`
+  - Result: `Ran 170 tests ... OK`.
+- Command: `python -m compileall -q agent/inference/comfyui_process_config.py tests/test_comfyui_process_config.py`
+  - Result: completed without diagnostics.
+
+This PASS supersedes the immediately preceding pending Ruff-I001 entries for this config-writer increment. The evidence is limited to the reported focused Python suite, targeted Ruff and compileall commands; no new root `git diff --check`, macOS process launch, ComfyUI Runtime execution, model-backed image/video inference, OS isolation qualification or production Driver acceptance was reported. The writer remains a configuration-materialization component, not a process host.
