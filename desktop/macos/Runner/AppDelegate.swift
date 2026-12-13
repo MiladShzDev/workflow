@@ -98,7 +98,7 @@ class AppDelegate: FlutterAppDelegate {
         of: "^[A-Z0-9]{10}$",
         options: .regularExpression
       ) != nil else {
-        FileHandle.standardError.write(Data("comfyui_probe_team_id_unavailable\\n".utf8))
+        FileHandle.standardError.write(Data("comfyui_probe_team_id_unavailable\n".utf8))
         Darwin.exit(69)
       }
 
@@ -106,11 +106,11 @@ class AppDelegate: FlutterAppDelegate {
         let probe = try await ComfyUIHostXPCClient().runIsolationProbeEvidence()
         let evidence = probe.evidence
         let output = [
-          "MYAGENT_COMFYUI_PROBE_PID=\\(evidence.processIdentifier)",
-          "MYAGENT_COMFYUI_PROBE_PEER_PID=\\(probe.peerProcessIdentifier)",
-          "MYAGENT_COMFYUI_TCP_SOCKET_ERRNO=\\(evidence.ipv4TCPSocketErrno)",
-          "MYAGENT_COMFYUI_TCP_CONNECT_ERRNO=\\(evidence.ipv4TCPConnectErrno)",
-        ].joined(separator: "\\n") + "\\n"
+          "MYAGENT_COMFYUI_PROBE_PID=\(evidence.processIdentifier)",
+          "MYAGENT_COMFYUI_PROBE_PEER_PID=\(probe.peerProcessIdentifier)",
+          "MYAGENT_COMFYUI_TCP_SOCKET_ERRNO=\(evidence.ipv4TCPSocketErrno)",
+          "MYAGENT_COMFYUI_TCP_CONNECT_ERRNO=\(evidence.ipv4TCPConnectErrno)",
+        ].joined(separator: "\n") + "\n"
         FileHandle.standardOutput.write(Data(output.utf8))
 
         let networkDenied = evidence.ipv4TCPConnectErrno == EPERM
@@ -127,12 +127,12 @@ class AppDelegate: FlutterAppDelegate {
                 pid: evidence.processIdentifier,
                 teamIdentifier: teamIdentifier
               ) else {
-          FileHandle.standardError.write(Data("comfyui_probe_evidence_rejected\\n".utf8))
+          FileHandle.standardError.write(Data("comfyui_probe_evidence_rejected\n".utf8))
           Darwin.exit(70)
         }
         Darwin.exit(0)
       } catch {
-        FileHandle.standardError.write(Data("comfyui_probe_xpc_failed\\n".utf8))
+        FileHandle.standardError.write(Data("comfyui_probe_xpc_failed\n".utf8))
         Darwin.exit(69)
       }
     }
@@ -157,8 +157,8 @@ class AppDelegate: FlutterAppDelegate {
     }
 
     let requirementText = [
-      "anchor apple generic and identifier \\"dev.miladshz.myagent.ComfyUIHostService\\" and",
-      "certificate leaf[subject.OU] = \\"\\(teamIdentifier)\\"",
+      "anchor apple generic and identifier \"dev.miladshz.myagent.ComfyUIHostService\" and",
+      "certificate leaf[subject.OU] = \"\(teamIdentifier)\"",
     ].joined(separator: " ")
     var requirement: SecRequirement?
     guard SecRequirementCreateWithString(
