@@ -301,6 +301,8 @@ app.state.runtime_consent_candidate_provider = RuntimeConsentCandidateProvider(
 )
 app.state.comfyui_node_admission_catalog = None
 app.state.comfyui_video_driver_composition = None
+app.state.comfyui_video_request_factory = None
+app.state.comfyui_video_readiness_resolver = None
 # Format inspectors are trusted application code and inspect inert metadata only.
 # Runtime support is still decided exclusively by the verified signed catalog.
 app.state.runtime_consent_candidate_provider.register_model_format_inspector(
@@ -343,6 +345,8 @@ def configure_comfyui_local_video_driver(
     model_roots,
     template_catalog,
     artifact_records_factory,
+    video_request_factory=None,
+    video_readiness_resolver=None,
     port: int = 8188,
     startup_timeout_seconds: float = 180.0,
 ):
@@ -351,6 +355,10 @@ def configure_comfyui_local_video_driver(
         raise RuntimeError("comfyui_video_driver_registration_after_startup_forbidden")
     if app.state.comfyui_video_driver_composition is not None:
         raise RuntimeError("comfyui_video_driver_already_configured")
+    if video_request_factory is not None and not callable(video_request_factory):
+        raise TypeError("comfyui_video_request_factory_invalid")
+    if video_readiness_resolver is not None and not callable(video_readiness_resolver):
+        raise TypeError("comfyui_video_readiness_resolver_invalid")
     catalog = app.state.comfyui_node_admission_catalog
     if catalog is None:
         raise RuntimeError("comfyui_release_node_catalog_not_registered")
@@ -371,6 +379,10 @@ def configure_comfyui_local_video_driver(
         composition.driver
     )
     app.state.comfyui_video_driver_composition = composition
+    if video_request_factory is not None:
+        app.state.comfyui_video_request_factory = video_request_factory
+    if video_readiness_resolver is not None:
+        app.state.comfyui_video_readiness_resolver = video_readiness_resolver
     return composition.driver
 
 

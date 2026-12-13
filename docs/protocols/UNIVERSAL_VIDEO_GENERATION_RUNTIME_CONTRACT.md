@@ -252,3 +252,14 @@ The current video result contract carries one media payload; therefore this Driv
 ### ADR-144 ComfyUI Driver Runtime binding
 
 The ComfyUI Driver requires a non-null exact `VideoRuntimeIdentity` matching its registered Runtime ID and the request host target. Its process-readiness callback receives the complete immutable request so the application-owned ComfyUI process supervisor can resolve and verify the exact Runtime launch identity before workflow dispatch. Missing Runtime identity is rejected before Driver execution; wildcard family matching does not wildcard Runtime identity or host target.
+
+
+## 2026-12-13 — ComfyUI T2V API and Chat integration contract
+
+The existing universal Driver registry remains the only execution dispatch. The Backend API obtains candidate models from the canonical model inventory projection over managed artifacts, not caller paths or caller-provided metadata. Provider registration requires an exact registered ComfyUI Driver plus application-owned model/Runtime request and readiness resolvers.
+
+Readiness is a preflight contract, not a family-name heuristic. A ready response binds the exact Runtime ID, model architecture, model fingerprint, Runtime candidate fingerprint and typed parameter schema. Desktop must echo the two fingerprints in the generation request; Backend resolves the request again and rejects any mismatch before dispatch. The current Chat bridge is deliberately T2V-only (text_to_video) and accepts bounded scalar parameters, never a raw ComfyUI graph.
+
+The VideoExecutionResult is accepted only when Driver, model, Runtime, host and artifact provenance exactly match the request. The current Chat asset contract limits output to supported MP4/AVI media, 1280px maximum dimensions, at most 121 frames and integer 1–24 FPS. Other modes, input-media references, codecs outside the Chat asset manager, and multi-output workflows remain unavailable until separately versioned and qualified.
+
+This source contract does not create production Runtime/catalog configuration. The app composition hook remains opt-in; without the release-owned request/readiness resolvers, versioned workflow templates, admitted node-package closure and a functioning Host, Provider registration/readiness remains unavailable. Trusted Local is not an OS isolation boundary. Local Backend/Desktop validation remains pending.

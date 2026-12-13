@@ -2228,6 +2228,132 @@ $ocrEvidence''';
     }
   }
 
+  static Future<Map<String, dynamic>> getComfyUIProviderReadiness({
+    required String providerId,
+    http.Client? client,
+  }) async {
+    if (providerId.trim().isEmpty || providerId.length > 128) {
+      throw ArgumentError('An exact ComfyUI Provider ID is required.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final uri = Uri.parse(
+        'http://127.0.0.1:8765/api/v1/video-generation/providers/'
+        '${Uri.encodeComponent(providerId)}/readiness',
+      );
+      final response = await requestClient.get(
+        uri,
+        headers: LocalBackendAuth.headers(),
+      ).timeout(const Duration(minutes: 5));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['driver_id'] != 'comfyui-universal-video' ||
+          decoded['ready'] is! bool ||
+          decoded['package_ready'] is! bool ||
+          decoded['runtime_ready'] is! bool ||
+          decoded['reason_code'] != null && decoded['reason_code'] is! String ||
+          decoded['ready'] == true &&
+              (decoded['runtime_id'] is! String ||
+                  decoded['architecture'] is! String ||
+                  decoded['mode'] != 'text_to_video' ||
+                  decoded['model_fingerprint'] is! String ||
+                  !RegExp(r'^[0-9a-f]{64}$').hasMatch(decoded['model_fingerprint'] as String) ||
+                  decoded['runtime_fingerprint'] is! String ||
+                  !RegExp(r'^[0-9a-f]{64}$').hasMatch(decoded['runtime_fingerprint'] as String) ||
+                  decoded['driver_preflight'] is! Map ||
+                  decoded['driver_preflight']['title'] is! String ||
+                  decoded['driver_preflight']['mode'] != 'text_to_video' ||
+                  decoded['driver_preflight']['summary'] is! String ||
+                  decoded['driver_preflight']['parameters'] is! List ||
+                  (decoded['driver_preflight']['parameters'] as List).isEmpty)) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw StateError('ComfyUI readiness unavailable: ' +
+            (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> generateComfyUIVideo({
+    required String providerId,
+    required String modelId,
+    required String prompt,
+    required String requestId,
+    required String conversationId,
+    required String mode,
+    required String expectedModelFingerprint,
+    required String expectedRuntimeFingerprint,
+    required Map<String, dynamic> parameters,
+    http.Client? client,
+  }) async {
+    final parameterBytes = parameters.entries.fold<int>(
+      0,
+      (total, entry) => total + entry.key.length + entry.value.toString().length,
+    );
+    final invalidParameter = parameters.entries.any((entry) {
+      final key = entry.key;
+      final value = entry.value;
+      return key.trim().isEmpty || key.length > 128 ||
+          (value != null && value is! String && value is! num && value is! bool) ||
+          (value is String && value.length > 4096) ||
+          (value is num && !value.isFinite);
+    });
+    if (providerId.trim().isEmpty || providerId.length > 128 ||
+        modelId.trim().isEmpty || modelId.length > 512 ||
+        prompt.trim().isEmpty || prompt.length > 12000 ||
+        requestId.trim().isEmpty || requestId.length > 128 ||
+        conversationId.trim().isEmpty || conversationId.length > 128 ||
+        mode != 'text_to_video' ||
+        !RegExp(r'^[0-9a-f]{64}$').hasMatch(expectedModelFingerprint) ||
+        !RegExp(r'^[0-9a-f]{64}$').hasMatch(expectedRuntimeFingerprint) ||
+        parameters.length > 128 || invalidParameter || parameterBytes > 64 * 1024) {
+      throw ArgumentError('The ComfyUI T2V request is outside the Driver contract.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.post(
+        Uri.parse('http://127.0.0.1:8765/api/v1/video-generation/generate/comfyui'),
+        headers: {...LocalBackendAuth.headers(), 'content-type': 'application/json'},
+        body: jsonEncode({
+          'provider_id': providerId,
+          'model_id': modelId,
+          'prompt': prompt,
+          'request_id': requestId,
+          'conversation_id': conversationId,
+          'mode': mode,
+          'expected_model_fingerprint': expectedModelFingerprint,
+          'expected_runtime_fingerprint': expectedRuntimeFingerprint,
+          'parameters': parameters,
+        }),
+      ).timeout(const Duration(hours: 6, minutes: 5));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['status'] != 'completed' ||
+          decoded['asset'] is! Map ||
+          decoded['asset']['asset_id'] is! String ||
+          decoded['saved'] != false ||
+          decoded['provider_id'] != providerId ||
+          decoded['model_id'] != modelId ||
+          decoded['generation_enabled'] != true ||
+          decoded['generation_profile'] is! Map<String, dynamic>) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw StateError('Local ComfyUI generation failed: ' +
+            (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> generateCogVideoX({
     required String providerId,
     required String modelId,

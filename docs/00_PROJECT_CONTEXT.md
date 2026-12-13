@@ -199,3 +199,8 @@ This is the reusable Driver implementation slice, not a claim that every ComfyUI
 ## 2026-12-13 — ADR-144 fixed-endpoint Trusted Local composition validation
 
 Developer-reported validation on `d04726222229327458891f9846980cdf630ee556`: 8 local-process-host tests and all 198 ComfyUI tests passed; targeted Ruff passed; targeted compileall completed without diagnostics. The process mock's awaitable `wait()` and two Ruff findings are corrected. This accepts only the Python local-host/composition regression slice. Real ComfyUI inference, production catalogs, generation API/provider integration and output delivery remain open. Trusted Local is not an OS isolation boundary.
+
+
+## 2026-12-13 — ADR-144 ComfyUI Provider/API/Chat bridge
+
+The Backend now contains a typed ComfyUI T2V Provider/API path using the canonical managed model inventory and the existing VideoGenerationExecutionRegistry. Desktop Chat resolves exact readiness/preflight, echoes model/Runtime fingerprints and dispatches through the transient video asset lifecycle. The composition hook accepts release-owned resolver callbacks but remains opt-in; no production Runtime, workflow or node-package catalog is synthesized. This source increment is not locally validated and does not establish real model-backed inference. Trusted Local remains non-isolated.

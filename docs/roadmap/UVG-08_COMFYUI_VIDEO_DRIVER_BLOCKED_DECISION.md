@@ -163,3 +163,8 @@ Implemented a compile-time-only fixed XPC smoke probe in the existing ComfyUIHos
 ## 2026-12-12 — Release XPC smoke-probe compile correction (NO READINESS CHANGE)
 
 The developer-provided run of `./desktop/macos/scripts/run_comfyui_isolation_tests.sh` failed while compiling the Release ComfyUIHostService target: Swift reported that `SecCode` could not be passed to the `SecStaticCode` parameter of `SecCodeCopySigningInformation`. The probe now explicitly converts the running code object with `SecCodeCopyStaticCode` before reading its signing metadata. The failure occurred before XPC launch or test execution; all host capabilities remain false, Custom Node execution remains disabled, and `VIDEO_DRIVER_NOT_REGISTERED` remains the video state. The corrected source still requires a fresh local macOS run.
+
+
+## 2026-12-13 — T2V API/Chat source integration (BLOCKED READINESS UNCHANGED)
+
+The earlier blocked-decision record predates the new ADR-144 source increments. A reusable ComfyUI video Driver, Trusted Local Python process Host/composition, typed Backend T2V Provider/API bridge and Desktop Chat dispatch are now present in source. The default application still does not invoke the composition hook, and no release-owned request/readiness resolver, production Runtime record, versioned video workflow template, admitted node-package closure or qualified Host deployment is supplied. Therefore VIDEO_DRIVER_NOT_REGISTERED remains the default production readiness outcome; source presence must not be interpreted as a registered/ready Provider or model-backed inference. The Chat route is currently T2V-only. Trusted Local provides no OS sandbox, network-egress restriction or filesystem isolation.

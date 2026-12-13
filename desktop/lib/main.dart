@@ -2462,8 +2462,10 @@ class _AgentShellState extends State<AgentShell> {
     final selected = Map<String, dynamic>.from(selectedCandidate);
     final driverId = selected['driver_id']?.toString() ?? 'wan22-stable-diffusion-cpp';
     final isCogVideoX = driverId == 'cogvideox-diffusers';
+    final isComfyUI = driverId == 'comfyui-universal-video';
     final configuration = configurationOverride;
     Map<String, dynamic>? cogVideoXReadiness;
+    Map<String, dynamic>? comfyUIReadiness;
     if (isCogVideoX && configuration == null) {
       Map<String, dynamic> readiness;
       try {
@@ -2488,7 +2490,33 @@ class _AgentShellState extends State<AgentShell> {
       cogVideoXReadiness = readiness;
       selected['expected_model_fingerprint'] = readiness['model_fingerprint'];
       selected['expected_runtime_fingerprint'] = readiness['runtime_fingerprint'];
-    } else if (!isCogVideoX && (selected['components_ready'] != true ||
+    } else if (isComfyUI && configuration == null) {
+      Map<String, dynamic> readiness;
+      try {
+        readiness = await NativeInferenceService.getComfyUIProviderReadiness(
+          providerId: selected['provider_id'] as String,
+        );
+      } catch (error) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not verify ComfyUI readiness: $error')),
+        );
+        return;
+      }
+      if (!mounted) return;
+      if (readiness['ready'] != true) {
+        final reason = readiness['reason_code']?.toString() ?? 'COMFYUI_VIDEO_NOT_READY';
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('ComfyUI video generation is blocked: $reason.')),
+        );
+        return;
+      }
+      comfyUIReadiness = readiness;
+      selected['comfyui_mode'] = readiness['mode'];
+      selected['expected_model_fingerprint'] = readiness['model_fingerprint'];
+      selected['expected_runtime_fingerprint'] = readiness['runtime_fingerprint'];
+    } else if (!isCogVideoX && !isComfyUI && (
+        selected['components_ready'] != true ||
         selected['runtime_active'] != true)) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
@@ -2506,6 +2534,8 @@ class _AgentShellState extends State<AgentShell> {
       Map<String, dynamic> capabilities;
       if (isCogVideoX) {
         capabilities = cogVideoXReadiness ?? const <String, dynamic>{};
+      } else if (isComfyUI) {
+        capabilities = comfyUIReadiness ?? const <String, dynamic>{};
       } else {
         try {
           capabilities = await NativeInferenceService.getVideoGenerationCapabilities();
@@ -2586,15 +2616,30 @@ class _AgentShellState extends State<AgentShell> {
         unawaited(loadConversations());
       }
       if (!mounted || activeRequestId != requestId) return;
-      setState(() => _imageProgressLabel = isCogVideoX
-          ? 'Generating CogVideoX video locally…'
-          : 'Generating Wan 2.2 video locally…');
+      setState(() => _imageProgressLabel = isComfyUI
+          ? 'Generating ComfyUI video locally…'
+          : isCogVideoX
+              ? 'Generating CogVideoX video locally…'
+              : 'Generating Wan 2.2 video locally…');
       _startVideoProgressPolling(
         requestId: requestId,
         conversationId: conversationId,
         client: videoClient,
       );
-      final result = isCogVideoX
+      final result = isComfyUI
+          ? await NativeInferenceService.generateComfyUIVideo(
+              providerId: selected['provider_id'] as String,
+              modelId: selected['model_id'] as String,
+              prompt: prompt,
+              requestId: requestId,
+              conversationId: conversationId,
+              mode: selected['comfyui_mode'] as String,
+              expectedModelFingerprint: selected['expected_model_fingerprint'] as String,
+              expectedRuntimeFingerprint: selected['expected_runtime_fingerprint'] as String,
+              parameters: configuration,
+              client: videoClient,
+            )
+          : isCogVideoX
           ? await NativeInferenceService.generateCogVideoX(
               providerId: selected['provider_id'] as String,
               modelId: selected['model_id'] as String,

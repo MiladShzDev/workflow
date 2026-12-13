@@ -475,3 +475,10 @@ The typed stage planner rejects empty plans, duplicate stages and stage sequence
 ### VG-02.5 active-generation thermal monitoring — 2026-12-09 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 During generation, a separate thermal monitor samples the fixed macOS thermal probe every 3 seconds by default. Two consecutive explicit `constrained` readings cancel the request with `VIDEO_THERMAL_PRESSURE`; cancellation is propagated to the adapter's existing child-process cleanup path. `normal` resets the streak. Unknown, malformed or unavailable samples reset the streak and do not independently cancel. The capability response publishes `inflight_thermal_recheck_interval_seconds` and `inflight_thermal_pressure_samples`. This is a cancellation/defer policy, not direct control of clocks, fans or temperature.
+
+
+## 2026-12-13 — ADR-144 ComfyUI T2V Provider/API/Chat source increment
+
+The Backend now has a ComfyUI-specific Provider registration branch and /generate/comfyui route, still using the existing VideoGenerationExecutionRegistry. The route consumes a canonical managed-inventory projection and a trusted application-owned request factory; it never accepts raw workflow JSON, paths, package identities or Runtime identities from the caller. Readiness requires exact model/Runtime fingerprints and a typed preflight. Desktop Chat can present that preflight and dispatch the current text_to_video mode, echoing the fingerprints for Backend revalidation.
+
+This closes only the API/Chat source wiring slice. The registration callback and readiness callback are release-owned opt-in inputs. Production Runtime registration, real workflow templates, node-package closure, process bootstrap and model-backed inference remain open. Local Backend/Dart tests and static checks are pending.

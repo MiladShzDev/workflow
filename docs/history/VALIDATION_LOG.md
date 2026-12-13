@@ -505,3 +505,17 @@ Developer-reported macOS validation from `backend/`:
 This supersedes the immediately preceding failed test-fixture/lint checkpoint: the async process mock now exposes an awaitable `wait()`, and both reported Ruff findings are corrected. This accepts the Python fixed-endpoint local-host and composition wiring regression slice only. It does not establish a real installed ComfyUI launch, populated production model/template/node-package catalogs, a generation API/provider path, model-backed video inference or output delivery. Trusted Local remains an ordinary local process with no OS sandbox, network-egress restriction or filesystem isolation. The developer report did not include a new root `git diff --check` run.
 
 **Status:** PASS — developer-local Python tests, targeted Ruff and compileall only; end-to-end video generation remains open.
+
+
+## 2026-12-13 — ADR-144 ComfyUI T2V Provider/API/Chat bridge (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source added:
+- backend/agent/inference/comfyui_video_api.py: trusted request-factory bridge; exact request ID/model ID/revision/architecture/format/path/size, package-root, model fingerprint, Runtime candidate fingerprint and progress callback binding.
+- backend/api/video_generation.py: canonical managed-inventory projection, explicit ComfyUI Driver Provider registration, exact readiness/preflight contract and typed /generate/comfyui route through the sole video Driver registry. No raw workflow JSON or caller-supplied path/Runtime/artifact identity is accepted.
+- backend/main.py: opt-in registration hook accepts application-owned request and readiness resolvers; neither is synthesized.
+- desktop/lib/services/native_inference_service.dart and desktop/lib/main.dart: ComfyUI readiness/preflight and text-to-video dispatch through existing Chat progress and transient asset lifecycle.
+- backend/tests/test_comfyui_video_api.py and Desktop service tests: focused inventory projection, Provider/readiness, generation dispatch and Chat request contract coverage added.
+
+The route intentionally supports text_to_video only, with bounded scalar parameters and the existing Chat asset output bounds. Image-to-video/video-to-video inputs and multi-output contracts remain unavailable.
+
+Validation status: PENDING. No local Backend tests, Ruff, compileall, Dart tests/analyzer/format or root diff-check are claimed for this source increment. The production hook remains opt-in; release-owned resolver callbacks, exact Runtime identity, populated workflow/node-package catalogs and a functioning ComfyUI Host are still required for real inference. Trusted Local is not OS isolation.

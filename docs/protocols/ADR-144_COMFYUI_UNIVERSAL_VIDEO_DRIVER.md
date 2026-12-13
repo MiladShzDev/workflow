@@ -75,3 +75,17 @@ The ComfyUI video Driver MUST require a non-null `VideoRuntimeIdentity` whose Ru
 ## Production composition binding
 
 `ComfyUIVideoDriverComposition` is the only supported app-owned bridge between the reusable Driver and process/workflow authorities. It rejects a workflow execution client whose process-ownership predicate is not bound to the exact supervisor, endpoint drift between read-only discovery and execution clients, Runtime version/candidate-fingerprint drift in the launch plan, and a process attestation whose endpoint differs from the clients' configured endpoint. The app registration hook also requires the exact release-owned node-admission catalog and an explicitly advertised execution mode. No Host or production catalog is synthesized by this contract.
+
+
+## 2026-12-13 — Provider/API/Chat binding for the ComfyUI T2V Driver (SOURCE COMMITTED; VALIDATION PENDING)
+
+The API/Chat bridge is source-defined around the existing sole VideoGenerationExecutionRegistry:
+
+- Provider registration accepts the explicit comfyui-universal-video Driver only when its descriptor is registered and the managed inventory exposes a pinned/local managed video artifact with exact architecture and format declarations. Both the trusted request factory and readiness resolver must be configured by application composition.
+- The ComfyUI inventory projection is derived from the canonical unified model-inventory normalizer over managed model records. Hugging Face revisions are immutable 40-hex revisions; model IDs bind repository + revision and are bounded for Chat asset metadata. Local-file records remain bound to managed paths.
+- Readiness must report the exact registered Runtime ID, model architecture, package/runtime readiness, 64-hex model and Runtime fingerprints, and a typed driver_preflight parameter schema. A ready claim without these bindings is rejected.
+- The Chat endpoint accepts only text_to_video, prompt and bounded scalar parameters. It rejects arbitrary workflow JSON. The app-owned factory must return a typed VideoExecutionRequest whose model/revision/architecture/format/path/size and model/runtime fingerprints match the inventory and preflight; artifact roots and the primary artifact are required.
+- Desktop echoes preflight model/runtime fingerprints on generation. Backend revalidates them before dispatch, then checks Driver/model/runtime/host/artifact provenance on the result before creating a transient Chat video asset.
+- Output delivery is bounded to the current Chat asset contract; unsupported media, geometry, frame count or frame-rate values fail closed.
+
+This is a T2V API/Chat integration seam, not production readiness. It does not configure callbacks, create model/template/node-package records, launch an installed ComfyUI Runtime by default, or establish real inference. The registration hook remains opt-in and actual model-backed acceptance is outstanding.

@@ -72,3 +72,10 @@ The project-owner-approved contract is authoritative: ADR-144 is Universal Video
 ## Batch F / UVG-08 source reconciliation decision
 
 The current ComfyUI source is T2I-only. Existing tests cover the supported-task allowlist, generic `generate()` rejection and fixed built-in-node script boundary. The historical source pin for ComfyUI `v0.46.4` does not include an accepted video API/workflow/node contract or an admitted signed Runtime closure. No ComfyUI video Driver is registered in the sole video execution composition. Batch F records the documented blocked-decision alternative rather than making an unsupported code change. Stable unavailable reason: `VIDEO_DRIVER_NOT_REGISTERED`. See `docs/roadmap/UVG-08_COMFYUI_VIDEO_DRIVER_BLOCKED_DECISION.md` for the complete prerequisite matrix.
+
+
+## 2026-12-13 — UVG-01 Provider/API/Chat source update (VALIDATION PENDING)
+
+The ADR-144 ComfyUI T2V API/Chat integration is now source-present: explicit Driver-ID Provider registration, canonical managed-inventory projection, typed request-factory bridge, fingerprint-bound readiness/preflight, registry dispatch, transient Chat asset delivery, and Desktop Chat routing through the same progress/asset lifecycle. This is not a family-neutral replacement for all Wan/CogVideoX registration yet; it is a separate explicit ComfyUI Driver path. The current Chat route supports text_to_video only.
+
+The integration remains opt-in and unavailable without release-owned request/readiness resolvers, exact Runtime identity, versioned workflow templates, admitted node-package closure and a functioning local ComfyUI Host. No production model-backed generation or local validation is claimed. See ADR-144 and the protocol update.

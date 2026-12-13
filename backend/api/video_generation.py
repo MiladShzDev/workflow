@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import inspect
 import logging
 import os
 import time
@@ -9,7 +10,7 @@ from pathlib import Path
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictFloat, StrictInt, StrictStr
 
 from agent.inference.chat_video_asset_manager import (
     ChatVideoAssetError,
@@ -24,6 +25,11 @@ from agent.inference.cogvideox_video_driver import (
     COGVIDEOX_PLATFORM_TARGET,
     COGVIDEOX_RUNTIME_ID,
     CogVideoXDiffusersVideoDriver,
+)
+from agent.inference.comfyui_video_api import (
+    COMFYUI_VIDEO_DRIVER_ID,
+    ComfyUIVideoApiError,
+    build_comfyui_video_request,
 )
 from agent.inference.cogvideox_video_model import (
     CogVideoXModelPackageError,
@@ -52,6 +58,7 @@ from agent.inference.video_component_sources import (
 )
 from agent.inference.video_generation_execution_contract import (
     VideoExecutionRequest,
+    VideoExecutionResult,
     VideoGenerationExecutionRegistry,
     VideoRuntimeIdentity,
 )
@@ -98,6 +105,7 @@ class AddVideoProviderPayload(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     model_id: StrictStr = Field(min_length=1, max_length=512)
+    driver_id: StrictStr | None = Field(default=None, min_length=1, max_length=128)
 
 
 class DownloadComponentsPayload(BaseModel):
@@ -132,6 +140,28 @@ class GenerateVideoPayload(BaseModel):
     resource_profile: Literal["balanced", "performance", "quiet"] = "balanced"
     output_container: Literal["mp4", "avi"] = "mp4"
     output_codec: Literal["h264", "h265_main10", "mjpeg"] = "h264"
+
+
+class GenerateComfyUIVideoPayload(BaseModel):
+    """Typed prompt/parameter input; raw ComfyUI workflow JSON is never accepted."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    provider_id: StrictStr = Field(min_length=1, max_length=128)
+    model_id: StrictStr = Field(min_length=1, max_length=512)
+    mode: StrictStr = Field(min_length=1, max_length=128)
+    prompt: StrictStr = Field(min_length=1, max_length=12_000)
+    request_id: StrictStr = Field(min_length=1, max_length=128)
+    conversation_id: StrictStr = Field(min_length=1, max_length=128)
+    expected_model_fingerprint: StrictStr = Field(
+        min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
+    )
+    expected_runtime_fingerprint: StrictStr = Field(
+        min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
+    )
+    parameters: dict[
+        StrictStr, StrictStr | StrictInt | StrictFloat | StrictBool | None
+    ] = Field(default_factory=dict)
 
 
 class GenerateCogVideoXPayload(BaseModel):
@@ -455,6 +485,104 @@ async def _inventory_models() -> list[dict]:
     from api.native_inference import list_managed_gguf_models
 
     return list((await list_managed_gguf_models()).get("models", []))
+
+
+
+async def _comfyui_inventory_models() -> list[dict]:
+    """Project the canonical source-aware inventory into exact ComfyUI candidates.
+
+    Only pinned/local managed artifacts with declared video task, architecture,
+    format and an existing path beneath the managed model root are exposed.
+    The injected request factory still verifies the exact package manifest,
+    artifact digest, Runtime identity and workflow compatibility at dispatch.
+    """
+    from agent.inference.model_inventory import build_unified_model_inventory
+    from api.native_inference import list_managed_gguf_models
+
+    storage = _storage()
+    managed_inventory = await list_managed_gguf_models()
+    managed_records = (
+        managed_inventory.get("models")
+        if isinstance(managed_inventory, dict)
+        else None
+    )
+    if not isinstance(managed_records, list):
+        managed_records = []
+    inventory = build_unified_model_inventory(
+        managed_records, (), ollama_available=True
+    )
+    records = inventory.get("models") if isinstance(inventory, dict) else None
+    if not isinstance(records, list):
+        return []
+
+    video_tasks = {
+        "text-to-video", "text_to_video",
+        "video-generation", "video_generation",
+    }
+    resolved: list[dict] = []
+    for item in records:
+        if not isinstance(item, dict):
+            continue
+        source = item.get("source")
+        source = source if isinstance(source, dict) else {}
+        storage_record = item.get("storage")
+        storage_record = storage_record if isinstance(storage_record, dict) else {}
+        artifact = storage_record.get("artifact")
+        artifact = artifact if isinstance(artifact, dict) else {}
+        model = item.get("model")
+        model = model if isinstance(model, dict) else {}
+        metadata = item.get("metadata")
+        metadata = metadata if isinstance(metadata, dict) else {}
+        architecture = model.get("architecture")
+        model_format = model.get("format")
+        task = model.get("task")
+        source_kind = source.get("kind")
+        revision = source.get("revision")
+        source_model_id = source.get("model_id")
+        artifact_path = artifact.get("path")
+        if (
+            storage_record.get("kind") != "managed_model_store"
+            or artifact.get("kind") != "managed_file"
+            or not isinstance(architecture, str) or not architecture.strip()
+            or not isinstance(model_format, str) or model_format in {"", "unknown"}
+            or not isinstance(task, str) or task not in video_tasks
+            or source_kind not in {"hugging_face", "local_file"}
+            or not isinstance(source_model_id, str) or not source_model_id.strip()
+            or (source_kind == "hugging_face" and (
+                not isinstance(revision, str)
+                or len(revision) != 40
+                or any(char not in "0123456789abcdef" for char in revision.lower())
+            ))
+            or not isinstance(artifact_path, str)
+        ):
+            continue
+        try:
+            path = _resolve_managed_video_model(artifact_path, storage.model_root)
+        except (OSError, RuntimeError, ValueError):
+            continue
+        model_id = (
+            f"{source_model_id}:{revision}"
+            if source_kind == "hugging_face"
+            else source_model_id
+        )
+        if len(model_id) > 128:
+            continue
+        resolved.append({
+            "model_id": model_id,
+            "inventory_id": item.get("inventory_id"),
+            "source": source,
+            "source_kind": source_kind,
+            "path": str(path),
+            "size_bytes": path.stat().st_size,
+            "format": model_format,
+            "architecture": architecture,
+            "task": "video_generation",
+            "artifact_id": source.get("artifact_id"),
+            "revision": revision,
+            "display_name": metadata.get("display_name") or source_model_id,
+            "trust_tier": source.get("trust_tier"),
+        })
+    return resolved
 
 
 def _downloads(request: Request) -> HuggingFaceDownloadTaskManager:
@@ -800,6 +928,11 @@ async def generate_cogvideox_video(
     request: Request,
 ):
     """Execute only the manifest-resolved CogVideoX prompt-to-video contract."""
+    if payload.mode != "text_to_video":
+        raise _error(
+            409, "COMFYUI_VIDEO_MODE_NOT_SUPPORTED",
+            "The Chat ComfyUI endpoint currently accepts text_to_video only.",
+        )
     if any(
         not value.strip() or len(value) > 128
         for value in (
@@ -979,7 +1112,8 @@ async def generate_cogvideox_video(
         execution_result = await task
         report_progress(96, "registering_asset")
         diagnostics = dict(execution_result.diagnostics or {})
-        duration_seconds = execution_result.frame_count / execution_result.fps
+        output_fps = int(execution_result.fps)
+        duration_seconds = execution_result.frame_count / output_fps
         profile = {
             "schema_version": 1,
             "architecture": "cogvideox_t2v",
@@ -1003,7 +1137,7 @@ async def generate_cogvideox_video(
             duration_seconds=duration_seconds,
             width=execution_result.width,
             height=execution_result.height,
-            fps=int(execution_result.fps),
+            fps=output_fps,
             frame_count=execution_result.frame_count,
             generation_profile=profile,
             generation_diagnostics=diagnostics,
@@ -1071,7 +1205,270 @@ async def generate_cogvideox_video(
         "generation_profile": profile,
         "diagnostics": diagnostics,
         "generation_enabled": True,
-        "model_loaded": False,
+    }
+
+
+
+@router.post("/generate/comfyui")
+async def generate_comfyui_video(
+    payload: GenerateComfyUIVideoPayload,
+    request: Request,
+):
+    """Dispatch a catalogued ComfyUI video workflow through the sole Driver registry."""
+    if any(
+        not value.strip() or len(value) > 128
+        for value in (
+            payload.provider_id, payload.model_id,
+            payload.request_id, payload.conversation_id, payload.mode,
+        )
+    ) or not payload.prompt.strip():
+        raise _error(
+            422, "INVALID_VIDEO_GENERATION_REQUEST",
+            "The ComfyUI video generation request is invalid.",
+        )
+    if (
+        len(payload.parameters) > 128
+        or any(
+            not key.strip() or len(key) > 128
+            or (isinstance(value, str) and len(value) > 4096)
+            for key, value in payload.parameters.items()
+        )
+        or sum(len(key) + len(str(value)) for key, value in payload.parameters.items()) > 64 * 1024
+    ):
+        raise _error(
+            422, "COMFYUI_VIDEO_PARAMETERS_INVALID",
+            "The workflow parameter set exceeds the supported bound.",
+        )
+
+    storage = _storage()
+    provider = next((
+        item for item in _store(storage).list()
+        if item["provider_id"] == payload.provider_id
+        and item["model_id"] == payload.model_id
+        and item["enabled"] is True
+        and item.get("driver_id") == COMFYUI_VIDEO_DRIVER_ID
+    ), None)
+    if provider is None:
+        raise _error(
+            409, "COMFYUI_VIDEO_PROVIDER_NOT_ENABLED",
+            "Select an enabled ComfyUI video Provider for this exact model.",
+        )
+
+    model = next((
+        item for item in await _comfyui_inventory_models()
+        if isinstance(item, dict) and item.get("model_id") == payload.model_id
+    ), None)
+    if not isinstance(model, dict):
+        raise _error(
+            409, "VIDEO_MODEL_UNAVAILABLE",
+            "The selected model is not present in the managed model inventory.",
+        )
+
+    driver_registry = getattr(
+        request.app.state, "video_generation_execution_registry", None
+    )
+    if not isinstance(driver_registry, VideoGenerationExecutionRegistry):
+        raise _error(
+            503, "VIDEO_DRIVER_REGISTRY_UNAVAILABLE",
+            "The application-owned video Driver registry is unavailable.",
+        )
+    descriptor = driver_registry.descriptor(COMFYUI_VIDEO_DRIVER_ID)
+    if descriptor is None:
+        raise _error(
+            409, "VIDEO_DRIVER_NOT_REGISTERED",
+            "The universal ComfyUI video Driver is not registered.",
+        )
+    factory = getattr(request.app.state, "comfyui_video_request_factory", None)
+    if not callable(factory):
+        raise _error(
+            409, "COMFYUI_VIDEO_REQUEST_FACTORY_UNAVAILABLE",
+            "The trusted ComfyUI model/Runtime resolver is not configured.",
+        )
+
+    progress_records = getattr(request.app.state, "video_generation_progress", None)
+    if not isinstance(progress_records, dict):
+        progress_records = {}
+        request.app.state.video_generation_progress = progress_records
+    now = time.monotonic()
+    for old_id, record in list(progress_records.items()):
+        if now - record.get("updated_at", now) > 6 * 60 * 60:
+            progress_records.pop(old_id, None)
+    while len(progress_records) >= 64:
+        oldest_id = min(
+            progress_records,
+            key=lambda item: progress_records[item].get("updated_at", 0),
+        )
+        progress_records.pop(oldest_id, None)
+    existing = progress_records.get(payload.request_id)
+    if isinstance(existing, dict) and existing.get("status") == "running":
+        raise _error(409, "DUPLICATE_VIDEO_REQUEST", "This video request is already active.")
+    progress_records[payload.request_id] = {
+        "request_id": payload.request_id,
+        "conversation_id": payload.conversation_id,
+        "progress_percent": 0,
+        "stage": "resolving_model_runtime",
+        "status": "running",
+        "updated_at": now,
+    }
+
+    def report_progress(progress_percent: int, stage: str) -> None:
+        record = progress_records.get(payload.request_id)
+        if record is None or record.get("conversation_id") != payload.conversation_id:
+            return
+        record.update({
+            "progress_percent": max(
+                record["progress_percent"], min(98, progress_percent)
+            ),
+            "stage": stage,
+            "updated_at": time.monotonic(),
+        })
+
+    task: asyncio.Task | None = None
+    try:
+        execution_request = await build_comfyui_video_request(
+            factory,
+            model_record=model,
+            request_id=payload.request_id,
+            mode=payload.mode,
+            prompt=payload.prompt,
+            parameters=payload.parameters,
+            progress_callback=report_progress,
+            expected_model_fingerprint=payload.expected_model_fingerprint,
+            expected_runtime_fingerprint=payload.expected_runtime_fingerprint,
+        )
+        selected_driver = driver_registry.resolve(execution_request)
+        if (
+            getattr(selected_driver, "descriptor", None) is None
+            or selected_driver.descriptor.driver_id != COMFYUI_VIDEO_DRIVER_ID
+            or selected_driver.runtime_id != descriptor.runtime_id
+        ):
+            raise ComfyUIVideoApiError(
+                "COMFYUI_VIDEO_DRIVER_RESOLUTION_MISMATCH"
+            )
+        task = asyncio.create_task(driver_registry.execute(execution_request))
+        report_progress(5, "execution_started")
+        while not task.done():
+            if await request.is_disconnected():
+                await _cancel_video_task(task)
+                raise _error(
+                    499, "VIDEO_GENERATION_CANCELLED",
+                    "ComfyUI video generation was cancelled.",
+                )
+            await asyncio.sleep(0.5)
+        execution_result = await task
+        if (
+            not isinstance(execution_result, VideoExecutionResult)
+            or execution_result.driver_id != COMFYUI_VIDEO_DRIVER_ID
+            or execution_result.model != execution_request.model
+            or execution_result.runtime_id != execution_request.runtime_id
+            or execution_result.host_target != execution_request.host_target
+            or execution_result.artifact_fingerprint != execution_request.artifact_fingerprint
+            or execution_result.runtime_identity != execution_request.runtime_identity
+            or execution_result.media_type not in {"video/mp4", "video/x-msvideo"}
+            or execution_result.width > 1280
+            or execution_result.height > 1280
+            or execution_result.frame_count > 121
+            or not 1 <= execution_result.fps <= 24
+            or not float(execution_result.fps).is_integer()
+        ):
+            raise ComfyUIVideoApiError(
+                "COMFYUI_VIDEO_OUTPUT_PROVENANCE_INVALID"
+            )
+
+        report_progress(96, "registering_asset")
+        diagnostics = dict(execution_result.diagnostics or {})
+        output_fps = int(execution_result.fps)
+        duration_seconds = execution_result.frame_count / output_fps
+        profile = {
+            "schema_version": 1,
+            "architecture": execution_request.model.architecture,
+            "task": execution_request.model.task,
+            "model_fingerprint": execution_request.model.fingerprint,
+            "runtime_id": execution_request.runtime_id,
+            "runtime_fingerprint": execution_request.runtime_identity.candidate_fingerprint,
+            "mode": execution_request.mode,
+            "native_width": execution_result.width,
+            "native_height": execution_result.height,
+            "fps": output_fps,
+            "frame_count": execution_result.frame_count,
+            "duration_seconds": duration_seconds,
+            "parameters": dict(execution_request.parameters),
+            "workflow_id": diagnostics.get("workflow_id"),
+            "workflow_fingerprint": diagnostics.get("workflow_fingerprint"),
+            "catalog_fingerprint": diagnostics.get("catalog_fingerprint"),
+        }
+        asset = _video_assets(request).create_transient(
+            execution_result.data,
+            execution_result.media_type,
+            request_id=payload.request_id,
+            conversation_id=payload.conversation_id,
+            model_id=payload.model_id,
+            duration_seconds=duration_seconds,
+            width=execution_result.width,
+            height=execution_result.height,
+            fps=output_fps,
+            frame_count=execution_result.frame_count,
+            generation_profile=profile,
+            generation_diagnostics=diagnostics,
+        )
+    except RuntimeInferenceError as exc:
+        code = exc.reason_code
+        progress_records[payload.request_id].update({
+            "status": "failed", "stage": code, "updated_at": time.monotonic()
+        })
+        status = (
+            429 if code in {"VIDEO_QUEUE_FULL", "VIDEO_QUEUE_TIMEOUT"}
+            else 503 if exc.code == "RESOURCE_EXHAUSTED"
+            else 409 if code.startswith(("VIDEO_RUNTIME_", "COMFYUI_"))
+            else 500
+        )
+        raise _error(
+            status, code,
+            "The catalogued ComfyUI video Driver could not complete the request.",
+        ) from exc
+    except (ComfyUIVideoApiError, ChatVideoAssetError) as exc:
+        code = getattr(exc, "code", str(exc).upper())
+        progress_records[payload.request_id].update({
+            "status": "failed", "stage": code, "updated_at": time.monotonic()
+        })
+        raise _error(
+            409 if isinstance(exc, ComfyUIVideoApiError) else 413,
+            code,
+            "The ComfyUI video request or generated Chat asset was rejected.",
+        ) from exc
+    except asyncio.CancelledError:
+        progress_records[payload.request_id].update({
+            "status": "cancelled", "stage": "cancelled", "updated_at": time.monotonic()
+        })
+        if task is not None:
+            await _cancel_video_task(task)
+        raise
+    except HTTPException as exc:
+        progress_records[payload.request_id].update({
+            "status": "cancelled" if exc.status_code == 499 else "failed",
+            "stage": "cancelled" if exc.status_code == 499 else "request_rejected",
+            "updated_at": time.monotonic(),
+        })
+        raise
+    except Exception:
+        progress_records[payload.request_id].update({
+            "status": "failed", "stage": "internal_error", "updated_at": time.monotonic()
+        })
+        raise
+
+    progress_records[payload.request_id].update({
+        "progress_percent": 100, "stage": "completed",
+        "status": "completed", "updated_at": time.monotonic(),
+    })
+    return {
+        "status": "completed",
+        "asset": asset,
+        "saved": False,
+        "provider_id": payload.provider_id,
+        "model_id": payload.model_id,
+        "generation_profile": profile,
+        "diagnostics": diagnostics,
+        "generation_enabled": True,
     }
 
 
@@ -1457,10 +1854,11 @@ async def list_video_providers():
                 # endpoint re-verifies the exact package before any generation.
                 driver_id = COGVIDEOX_DRIVER_ID
         is_cogvideox = driver_id == COGVIDEOX_DRIVER_ID
+        is_comfyui = driver_id == COMFYUI_VIDEO_DRIVER_ID
         enriched.append({
             **item,
             "driver_id": driver_id,
-            "driver_candidate": is_cogvideox,
+            "driver_candidate": is_cogvideox or is_comfyui,
             # These legacy flags describe only the Wan Runtime. CogVideoX readiness
             # is resolved separately against its exact signed Runtime closure.
             "components_ready": wan_components_ready if driver_id == WAN_DRIVER_ID else False,
@@ -1483,17 +1881,103 @@ async def get_video_provider_readiness(provider_id: str, request: Request):
     if provider is None:
         raise _error(404, "VIDEO_PROVIDER_NOT_FOUND", "Enabled Video Provider not found.")
 
+    driver_id = provider.get("driver_id")
+    inventory_models = (
+        await _comfyui_inventory_models()
+        if driver_id == COMFYUI_VIDEO_DRIVER_ID
+        else await _inventory_models()
+    )
     model = next((
-        item for item in await _inventory_models()
+        item for item in inventory_models
         if item.get("model_id") == provider["model_id"]
     ), None)
     if not isinstance(model, dict):
         return {
-            "ready": False, "driver_id": COGVIDEOX_DRIVER_ID,
-            "package_ready": False, "runtime_ready": False,
+            "ready": False,
+            "driver_id": driver_id or COGVIDEOX_DRIVER_ID,
+            "package_ready": False,
+            "runtime_ready": False,
             "reason_code": "VIDEO_MODEL_UNAVAILABLE",
         }
-    driver_id = provider.get("driver_id")
+    if driver_id == COMFYUI_VIDEO_DRIVER_ID:
+        resolver = getattr(
+            request.app.state, "comfyui_video_readiness_resolver", None
+        )
+        if not callable(resolver):
+            return {
+                "ready": False, "driver_id": COMFYUI_VIDEO_DRIVER_ID,
+                "package_ready": False, "runtime_ready": False,
+                "reason_code": "COMFYUI_VIDEO_READINESS_UNAVAILABLE",
+            }
+        driver_registry = getattr(
+            request.app.state, "video_generation_execution_registry", None
+        )
+        descriptor = (
+            driver_registry.descriptor(COMFYUI_VIDEO_DRIVER_ID)
+            if isinstance(driver_registry, VideoGenerationExecutionRegistry)
+            else None
+        )
+        if descriptor is None:
+            return {
+                "ready": False, "driver_id": COMFYUI_VIDEO_DRIVER_ID,
+                "package_ready": False, "runtime_ready": False,
+                "reason_code": "VIDEO_DRIVER_NOT_REGISTERED",
+            }
+        try:
+            readiness = resolver(model)
+            if inspect.isawaitable(readiness):
+                readiness = await readiness
+        except Exception:
+            logger.exception("ComfyUI video readiness resolution failed")
+            readiness = None
+        ready_claim_valid = (
+            isinstance(readiness, dict)
+            and readiness.get("ready") is True
+            and readiness.get("package_ready") is True
+            and readiness.get("runtime_ready") is True
+            and readiness.get("runtime_id") == descriptor.runtime_id
+            and readiness.get("architecture") == model.get("architecture")
+            and isinstance(readiness.get("model_fingerprint"), str)
+            and len(readiness["model_fingerprint"]) == 64
+            and all(char in "0123456789abcdef" for char in readiness["model_fingerprint"])
+            and isinstance(readiness.get("runtime_fingerprint"), str)
+            and len(readiness["runtime_fingerprint"]) == 64
+            and all(char in "0123456789abcdef" for char in readiness["runtime_fingerprint"])
+        )
+        if (
+            not isinstance(readiness, dict)
+            or type(readiness.get("ready")) is not bool
+            or readiness.get("driver_id") != COMFYUI_VIDEO_DRIVER_ID
+            or (
+                readiness.get("ready") is True
+                and (
+                    readiness.get("mode") != "text_to_video"
+                    or not isinstance(readiness.get("driver_preflight"), dict)
+                    or not isinstance(readiness["driver_preflight"].get("title"), str)
+                    or readiness["driver_preflight"].get("mode") != "text_to_video"
+                    or not isinstance(readiness["driver_preflight"].get("summary"), str)
+                    or not isinstance(readiness["driver_preflight"].get("parameters"), list)
+                    or not readiness["driver_preflight"]["parameters"]
+                )
+            )
+            or (
+                readiness.get("reason_code") is not None
+                and not isinstance(readiness.get("reason_code"), str)
+            )
+            or (readiness.get("ready") is True and not ready_claim_valid)
+        ):
+            return {
+                "ready": False, "driver_id": COMFYUI_VIDEO_DRIVER_ID,
+                "package_ready": False, "runtime_ready": False,
+                "reason_code": "COMFYUI_VIDEO_READINESS_RESPONSE_INVALID",
+            }
+        allowed = {
+            "ready", "driver_id", "architecture", "mode", "modes",
+            "package_ready", "runtime_ready", "runtime_id", "runtime_version",
+            "model_fingerprint", "runtime_fingerprint", "driver_preflight",
+            "reason_code",
+        }
+        return {key: value for key, value in readiness.items() if key in allowed}
     if driver_id is None and model.get("format") == "safetensors":
         # Legacy CogVideoX Provider records predate persisted Driver identity.
         driver_id = COGVIDEOX_DRIVER_ID
@@ -1594,16 +2078,54 @@ async def get_video_provider_readiness(provider_id: str, request: Request):
 
 
 @router.post("/providers", status_code=201)
-async def add_video_provider(payload: AddVideoProviderPayload):
+async def add_video_provider(payload: AddVideoProviderPayload, request: Request):
     storage = _storage()
     model = next((
-        item for item in await _inventory_models()
+        item for item in await (
+            _comfyui_inventory_models()
+            if payload.driver_id == COMFYUI_VIDEO_DRIVER_ID
+            else _inventory_models()
+        )
         if item.get("model_id") == payload.model_id
     ), None)
     if model is None:
         raise _error(404, "VIDEO_MODEL_NOT_FOUND", "This video model is not in the local inventory.")
 
-    if is_supported_wan_model_id(payload.model_id):
+    if payload.driver_id == COMFYUI_VIDEO_DRIVER_ID:
+        driver_registry = getattr(
+            request.app.state, "video_generation_execution_registry", None
+        )
+        descriptor = (
+            driver_registry.descriptor(COMFYUI_VIDEO_DRIVER_ID)
+            if isinstance(driver_registry, VideoGenerationExecutionRegistry)
+            else None
+        )
+        factory = getattr(request.app.state, "comfyui_video_request_factory", None)
+        readiness_resolver = getattr(
+            request.app.state, "comfyui_video_readiness_resolver", None
+        )
+        architecture = model.get("architecture")
+        model_format = model.get("format")
+        if (
+            descriptor is None
+            or not callable(factory)
+            or not callable(readiness_resolver)
+            or not isinstance(architecture, str) or not architecture.strip()
+            or not isinstance(model_format, str) or not model_format.strip()
+            or model.get("task") != "video_generation"
+        ):
+            raise _error(
+                409, "COMFYUI_VIDEO_MODEL_NOT_ADMITTED",
+                "The model lacks an exact video capability declaration or the ComfyUI model, Runtime and readiness resolvers are unavailable.",
+            )
+        driver_id = COMFYUI_VIDEO_DRIVER_ID
+        display_name = str(model.get("display_name") or model["model_id"])
+    elif payload.driver_id is not None:
+        raise _error(
+            409, "VIDEO_PROVIDER_DRIVER_UNSUPPORTED",
+            "The requested application-owned video Driver is not available for Provider registration.",
+        )
+    elif is_supported_wan_model_id(payload.model_id):
         driver_id = WAN_DRIVER_ID
         if "video-generation" not in model.get("detected_capabilities", []):
             raise _error(409, "VIDEO_MODEL_UNSUPPORTED", "The selected Wan model is not an eligible video model.")

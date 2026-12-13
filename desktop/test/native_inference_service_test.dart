@@ -5338,6 +5338,34 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(bytes[7], 0x70);
     });
 
+    test('reads exact ComfyUI Provider readiness without treating blocked as an HTTP failure', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(
+          request.url.path,
+          '/api/v1/video-generation/providers/provider/readiness',
+        );
+        return http.Response(
+          jsonEncode({
+            'ready': false,
+            'driver_id': 'comfyui-universal-video',
+            'package_ready': true,
+            'runtime_ready': false,
+            'reason_code': 'COMFYUI_RUNTIME_NOT_READY',
+          }),
+          200,
+        );
+      });
+      final readiness = await NativeInferenceService.getComfyUIProviderReadiness(
+        providerId: 'provider',
+        client: client,
+      );
+      expect(readiness['ready'], isFalse);
+      expect(readiness['driver_id'], 'comfyui-universal-video');
+      expect(readiness['reason_code'], 'COMFYUI_RUNTIME_NOT_READY');
+    });
+
     test('reads exact CogVideoX Provider readiness without treating blocked as an HTTP failure', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
@@ -5461,6 +5489,49 @@ Return only the text actually captured by the trusted local observation mechanis
         ),
         throwsArgumentError,
       );
+    });
+
+    test('sends catalog mode, exact fingerprints and typed parameters to ComfyUI', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(
+          request.url.path,
+          '/api/v1/video-generation/generate/comfyui',
+        );
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['provider_id'], 'provider');
+        expect(body['model_id'], 'org/video-model:revision');
+        expect(body['mode'], 'text_to_video');
+        expect(body['expected_model_fingerprint'], 'b' * 64);
+        expect(body['expected_runtime_fingerprint'], 'c' * 64);
+        expect(body['parameters'], {'frames': 24, 'seed': 17});
+        return http.Response(
+          jsonEncode({
+            'status': 'completed',
+            'asset': {'asset_id': 'vid_0123456789abcdef0123456789abcdef'},
+            'saved': false,
+            'provider_id': 'provider',
+            'model_id': 'org/video-model:revision',
+            'generation_enabled': true,
+            'generation_profile': {'mode': 'text_to_video'},
+          }),
+          200,
+        );
+      });
+      final result = await NativeInferenceService.generateComfyUIVideo(
+        providerId: 'provider',
+        modelId: 'org/video-model:revision',
+        prompt: 'A moving landscape',
+        requestId: 'request',
+        conversationId: 'conversation',
+        mode: 'text_to_video',
+        expectedModelFingerprint: 'b' * 64,
+        expectedRuntimeFingerprint: 'c' * 64,
+        parameters: {'frames': 24, 'seed': 17},
+        client: client,
+      );
+      expect(result['generation_profile']['mode'], 'text_to_video');
     });
 
     test('sends the selected output container and codec with video generation', () async {

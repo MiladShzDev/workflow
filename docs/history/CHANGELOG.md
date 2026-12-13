@@ -7631,3 +7631,10 @@ Added `ComfyUILocalProcessHost` as a direct local-process implementation for the
 ## 2026-12-13 — ADR-144 Trusted Local composition validation accepted
 
 Developer-reported local validation on `d04726222229327458891f9846980cdf630ee556`: 8 local-process-host tests and all 198 ComfyUI tests passed; targeted Ruff passed; targeted compileall completed without diagnostics. This closes the reported async process-mock fixture and two lint findings. It accepts Python host/composition regression coverage only; actual installed ComfyUI inference, populated model/template/package catalogs, API/provider dispatch and output delivery remain outstanding. Trusted Local makes no OS isolation claims.
+
+
+## 2026-12-13 — ADR-144 ComfyUI Provider/API/Chat bridge
+
+Backend and Desktop source now include a typed ComfyUI T2V Provider/API/Chat bridge over the existing universal video Driver registry. The API derives candidates from canonical managed inventory, requires explicit ComfyUI Driver registration and release-owned request/readiness callbacks, binds readiness to model/Runtime fingerprints, and delivers a provenance-checked transient Chat asset. Desktop resolves readiness/preflight and dispatches text_to_video through the same progress lifecycle.
+
+This is not a production-ready ComfyUI integration: the app hook remains opt-in, exact Runtime/catalog/resolver inputs are not populated, and real process launch plus model-backed inference are not demonstrated. Local Backend/Dart validation and static checks remain pending. Trusted Local provides no OS sandbox, egress restriction or filesystem isolation.
