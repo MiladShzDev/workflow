@@ -17,6 +17,9 @@ from agent.inference.cogvideox_video_driver import (
 from agent.inference.comfyui_video_driver_composition import (
     ComfyUIVideoDriverComposition,
 )
+from agent.inference.comfyui_local_video_composition import (
+    build_comfyui_local_video_driver_composition,
+)
 from agent.inference.model_format_inspectors import SafeTensorsModelFormatInspector
 from agent.inference.runtime_activation_composition import (
     configure_runtime_activation_controller,
@@ -328,6 +331,47 @@ def register_comfyui_node_admission_catalog(catalog) -> None:
     if app.state.comfyui_node_admission_catalog is not None:
         raise RuntimeError("comfyui_node_admission_catalog_already_registered")
     app.state.comfyui_node_admission_catalog = catalog
+
+
+def configure_comfyui_local_video_driver(
+    *,
+    runtime_identity,
+    runtime_root,
+    executable,
+    package_store_root,
+    comfyui_data_root,
+    model_roots,
+    template_catalog,
+    artifact_records_factory,
+    port: int = 8188,
+    startup_timeout_seconds: float = 180.0,
+):
+    """Compose the local ComfyUI process and universal video Driver before startup."""
+    if app.state.video_generation_execution_lifecycle_started:
+        raise RuntimeError("comfyui_video_driver_registration_after_startup_forbidden")
+    if app.state.comfyui_video_driver_composition is not None:
+        raise RuntimeError("comfyui_video_driver_already_configured")
+    catalog = app.state.comfyui_node_admission_catalog
+    if catalog is None:
+        raise RuntimeError("comfyui_release_node_catalog_not_registered")
+    composition = build_comfyui_local_video_driver_composition(
+        runtime_identity=runtime_identity,
+        runtime_root=runtime_root,
+        executable=executable,
+        package_store_root=package_store_root,
+        comfyui_data_root=comfyui_data_root,
+        model_roots=model_roots,
+        node_admission_catalog=catalog,
+        template_catalog=template_catalog,
+        artifact_records_factory=artifact_records_factory,
+        port=port,
+        startup_timeout_seconds=startup_timeout_seconds,
+    )
+    app.state.video_generation_execution_composition.register_driver(
+        composition.driver
+    )
+    app.state.comfyui_video_driver_composition = composition
+    return composition.driver
 
 
 def configure_comfyui_video_driver(
