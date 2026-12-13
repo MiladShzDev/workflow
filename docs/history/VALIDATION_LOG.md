@@ -360,3 +360,7 @@ This PASS supersedes the immediately preceding pending Ruff-I001 entries for thi
 ## 2026-12-13 — Batch F versioned ComfyUI Host launch transport (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added `encode_comfyui_host_launch_request()` and focused tests for schema-v2 serialization, exact plan binding, generated config base64 round-trip, invalid request IDs and non-plan rejection. Updated the native Swift XPC request DTO to the same snake_case schema, raised the bounded request ceiling to 128 KiB to accommodate the maximum 64 KiB config after base64 encoding, and validates fixed loopback/CLI/path/package/config constraints. The XPC service still returns its fail-closed unavailable response; no process launch or capability advertisement is enabled. Run the focused ComfyUI suite, Ruff, compileall, macOS Xcode build/tests and root diff-check locally. No PASS is claimed.
+
+## 2026-12-13 — Batch F Swift schema-v2 fixture compile correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The developer's macOS test build reached Swift compilation and found that two RunnerTests fixtures still used the removed schema-v1 initializer. Updated the XCTest fixture to supply every required schema-v2 launch-plan field and added a negative assertion for a CLI port that disagrees with the endpoint. The preceding developer-reported 174 Python tests, targeted Ruff, compileall and root diff-check passed; those results do not validate Swift compilation. Rerun the ComfyUIIsolationTests Xcode action locally. No native process launch or Host capability is enabled.

@@ -2905,26 +2905,77 @@ class RunnerTests: XCTestCase {
     XCTAssertFalse(unsafeLaunch.isValid)
   }
 
-  func testComfyUIHostLaunchRequestBindsExactFingerprints() throws {
+  func testComfyUIHostLaunchRequestBindsExactLaunchPlanAndFingerprints() throws {
+    let workingDirectory = "/managed/runtime"
+    let dataRoot = "/managed/comfyui"
+    let port = 8188
     let valid = ComfyUIHostLaunchRequest(
-      schemaVersion: 1,
+      schemaVersion: 2,
       requestID: "comfyui-request-001",
+      executable: "/managed/python/bin/python3",
+      arguments: [
+        workingDirectory + "/main.py",
+        "--base-directory", dataRoot,
+        "--input-directory", dataRoot + "/input",
+        "--output-directory", dataRoot + "/output",
+        "--listen", "127.0.0.1",
+        "--port", String(port),
+        "--disable-auto-launch",
+        "--offline",
+        "--disable-all-custom-nodes",
+      ],
+      workingDirectory: workingDirectory,
+      endpoint: "http://127.0.0.1:\(port}",
+      dataRoot: dataRoot,
+      runtimeVersion: "comfyui-test-runtime",
       runtimeFingerprint: String(repeating: "a", count: 64),
       nodeSetFingerprint: String(repeating: "b", count: 64),
-      filesystemScopeFingerprint: String(repeating: "c", count: 64)
+      filesystemScopeFingerprint: String(repeating: "c", count: 64),
+      executionMode: "trusted_local",
+      packageIDs: [],
+      extraModelPathsConfigBase64: nil
     )
     XCTAssertTrue(valid.isValid)
     let encoded = try JSONEncoder().encode(valid)
     XCTAssertEqual(ComfyUIHostProtocolCodec.decodeLaunchRequest(encoded), valid)
 
-    let invalid = ComfyUIHostLaunchRequest(
-      schemaVersion: 1,
-      requestID: "../escape",
-      runtimeFingerprint: String(repeating: "a", count: 64),
-      nodeSetFingerprint: String(repeating: "b", count: 64),
-      filesystemScopeFingerprint: String(repeating: "c", count: 64)
+    var alteredArguments = valid.arguments
+    alteredArguments[10] = "8189"
+    let invalidArguments = ComfyUIHostLaunchRequest(
+      schemaVersion: valid.schemaVersion,
+      requestID: valid.requestID,
+      executable: valid.executable,
+      arguments: alteredArguments,
+      workingDirectory: valid.workingDirectory,
+      endpoint: valid.endpoint,
+      dataRoot: valid.dataRoot,
+      runtimeVersion: valid.runtimeVersion,
+      runtimeFingerprint: valid.runtimeFingerprint,
+      nodeSetFingerprint: valid.nodeSetFingerprint,
+      filesystemScopeFingerprint: valid.filesystemScopeFingerprint,
+      executionMode: valid.executionMode,
+      packageIDs: valid.packageIDs,
+      extraModelPathsConfigBase64: valid.extraModelPathsConfigBase64
     )
-    XCTAssertFalse(invalid.isValid)
+    XCTAssertFalse(invalidArguments.isValid)
+
+    let invalidRequestID = ComfyUIHostLaunchRequest(
+      schemaVersion: valid.schemaVersion,
+      requestID: "../escape",
+      executable: valid.executable,
+      arguments: valid.arguments,
+      workingDirectory: valid.workingDirectory,
+      endpoint: valid.endpoint,
+      dataRoot: valid.dataRoot,
+      runtimeVersion: valid.runtimeVersion,
+      runtimeFingerprint: valid.runtimeFingerprint,
+      nodeSetFingerprint: valid.nodeSetFingerprint,
+      filesystemScopeFingerprint: valid.filesystemScopeFingerprint,
+      executionMode: valid.executionMode,
+      packageIDs: valid.packageIDs,
+      extraModelPathsConfigBase64: valid.extraModelPathsConfigBase64
+    )
+    XCTAssertFalse(invalidRequestID.isValid)
     XCTAssertNil(ComfyUIHostProtocolCodec.decodeLaunchRequest(Data("{}".utf8)))
   }
 

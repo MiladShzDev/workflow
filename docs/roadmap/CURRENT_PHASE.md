@@ -1924,3 +1924,7 @@ The developer reran the focused Backend checks after the previous source update:
 ## 2026-12-13 — Batch F schema-v2 ComfyUI Host launch transport (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The immutable Backend ComfyUI LaunchPlan now serializes into a bounded schema-v2 request for the native XPC Host. The Swift request DTO validates the exact fixed CLI argument vector, absolute runtime/data paths, loopback endpoint/port, Runtime/node/filesystem fingerprints, execution mode, package IDs and optional generated model-path config. The XPC service still returns the fail-closed unavailable response after decode; no Process is spawned and no Host capability is advertised. Next: developer-local Python/Ruff/compile checks and macOS Xcode validation, then implement the actual Trusted Local process lifecycle behind this validated request contract.
+
+## 2026-12-13 — Batch F schema-v2 Swift test fixture compile correction (LOCAL VALIDATION PENDING)
+
+RunnerTests now constructs the complete ComfyUIHostLaunchRequest schema-v2 DTO and includes a negative port/endpoint mismatch assertion. Python transport validation was reported passing (174 tests, Ruff, compileall and diff-check); Xcode Swift compilation failed on the stale schema-v1 initializer before this correction. Re-run the macOS test action before accepting the native wire-contract increment.

@@ -7549,3 +7549,9 @@ Developer-reported local validation now passes: targeted Ruff reports `All check
 - Bound executable, argument vector, working directory, loopback endpoint, data root, Runtime/node/filesystem fingerprints, execution mode, package IDs and optional generated model-path config.
 - Added matching Swift decoding/validation with fixed ComfyUI CLI and loopback constraints; increased the request ceiling to 128 KiB for bounded base64 config transport.
 - The service remains fail-closed after decoding. This is a transport-contract increment, not a process-launch or Trusted Local capability.
+
+## 2026-12-13 — Batch F Swift schema-v2 test fixture correction (LOCAL VALIDATION PENDING)
+
+- Updated RunnerTests to construct the complete schema-v2 ComfyUI launch request.
+- Added regression coverage rejecting a CLI port that does not match the loopback endpoint.
+- The previous Python validation (174 focused tests, Ruff, compileall and diff-check) remains valid for the Backend transport code; the reported Xcode run failed at Swift test compilation before executing XCTest.

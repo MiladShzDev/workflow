@@ -149,3 +149,7 @@ Developer-reported local validation confirms the config writer and its focused C
 ## 2026-12-13 — Batch F native Host launch request contract added (LOCAL VALIDATION PENDING)
 
 The Backend LaunchPlan now has a bounded schema-v2 encoder for the ComfyUI XPC Host. The Swift service DTO validates the same fixed launch-plan fields, loopback endpoint, CLI switches, fingerprints, package IDs and optional generated model-path config. The XPC service still rejects launch after decoding; process lifecycle and Trusted Local execution remain unimplemented and fail-closed. Python and macOS local validation are pending. See protocol §11.20.
+
+## 2026-12-13 — Batch F Swift schema-v2 XCTest fixture correction (LOCAL VALIDATION PENDING)
+
+The schema-v2 native XPC request DTO made the old schema-v1 test initializer incomplete. RunnerTests now constructs the full request and checks rejection of mismatched CLI/endpoint ports. The reported 174 Python tests, Ruff, compileall and root diff-check passed; the subsequent Xcode run failed during Swift test compilation, so no Swift PASS is claimed.

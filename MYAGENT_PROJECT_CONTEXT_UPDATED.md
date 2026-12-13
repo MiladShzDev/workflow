@@ -7097,3 +7097,7 @@ The developer reported a successful focused local validation of the atomic Comfy
 ## 2026-12-13 — Batch F ComfyUI XPC launch-plan wire contract
 
 Added a schema-v2 Backend-to-native-Host request encoder and matching Swift DTO validation. The request binds the immutable compiled process plan and its optional generated model-path config under a 128 KiB wire limit. This is transport groundwork only: the native service still rejects launch, and no ComfyUI Runtime process, image/video inference or Driver readiness is claimed. See protocol §11.20 and ADR-144.
+
+## 2026-12-13 — Batch F Swift schema-v2 XCTest fixture correction
+
+The macOS build exposed stale RunnerTests initializers after ComfyUIHostLaunchRequest moved to schema v2. The test now supplies the full immutable launch-plan DTO and asserts endpoint/argv port consistency. The prior 174-test Backend validation remains valid; Swift/Xcode validation is pending. No process Host lifecycle or ComfyUI execution is enabled.
