@@ -56,6 +56,46 @@ if [[ "${ENABLE_HARDENED_RUNTIME:-NO}" == "YES" ]]; then
   COMMON_FLAGS+=(--options runtime)
 fi
 
+# Apple's secure timestamp authority can fail transiently even when the same
+# identity and signing command work moments later. Retry only recognized
+# timestamp-service failures; never fall back to an unsigned timestamp.
+# All Release signatures must still carry a secure timestamp.
+sign_with_timestamp_retry() {
+  local attempt=1
+  local max_attempts=3
+  local status=1
+  local output=""
+
+  while (( attempt <= max_attempts )); do
+    if output="$("$CODESIGN" "${COMMON_FLAGS[@]}" "$@" 2>&1)"; then
+      if [[ -n "$output" ]]; then
+        printf '%s\\n' "$output"
+      fi
+      return 0
+    else
+      status=$?
+    fi
+
+    printf '%s\\n' "$output" >&2
+    if [[ "${CONFIGURATION:-Debug}" != "Release" ]] ||
+      [[ "$output" != *"A timestamp was expected but was not found."* &&
+         "$output" != *"timestamp service is not available"* ]]; then
+      return "$status"
+    fi
+
+    if (( attempt == max_attempts )); then
+      echo "ERROR: secure timestamp failed after $max_attempts attempts; refusing to sign without a timestamp" >&2
+      return "$status"
+    fi
+
+    echo "warning: Apple secure timestamp request failed (attempt $attempt/$max_attempts); retrying without weakening signing policy" >&2
+    /bin/sleep "$((attempt * 2))"
+    attempt=$((attempt + 1))
+  done
+
+  return "$status"
+}
+
 is_macho() {
   /usr/bin/file -b "$1" | /usr/bin/grep -q "Mach-O"
 }
@@ -72,9 +112,9 @@ done < <(/usr/bin/find "$PYTHON_ROOT" -type f \
 
 # Dependencies first, then the interpreter that loads them.
 for library in ${LIBRARIES[@]+"${LIBRARIES[@]}"}; do
-  "$CODESIGN" "${COMMON_FLAGS[@]}" "$library"
+  sign_with_timestamp_retry "$library"
 done
-"$CODESIGN" "${COMMON_FLAGS[@]}" --entitlements "$ENTITLEMENTS" "$INTERPRETER"
+sign_with_timestamp_retry --entitlements "$ENTITLEMENTS" "$INTERPRETER"
 
 # Verify: strict signatures everywhere, and the interpreter carries exactly the
 # two sandbox entitlements (any extra entitlement makes an inheriting child crash).
@@ -102,7 +142,7 @@ if [[ -n "$SERVICE_BUNDLE" ]]; then
     echo "ERROR: XPC bundle to re-seal is missing or symlinked: $SERVICE_BUNDLE" >&2
     exit 1
   fi
-  "$CODESIGN" "${COMMON_FLAGS[@]}" \
+  sign_with_timestamp_retry \
     --preserve-metadata=entitlements,identifier,flags,requirements \
     "$SERVICE_BUNDLE"
   "$CODESIGN" --verify --strict "$SERVICE_BUNDLE"
