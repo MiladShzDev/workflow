@@ -133,3 +133,10 @@ Developer v6 evidence: Release XCTest and probe-enabled Release build succeeded;
 The v7 clean Release probe passed XCTest and the probe-enabled app build, but did not qualify network isolation. XPC service/peer PID 41767 returned EPERM from IPv4 TCP connect and did not reach the positive-control listener. The only sandbox log event identified myagent-backend PID 41768 and file-read-data; the structured log event processID was 0 (kernel logger). It is not evidence of XPC PID 41767 network-outbound denial. A post-run ps returned no rows and establishes no process lineage.
 
 The harness now captures com.apple.sandbox.reporting both live (log stream) and from the persisted log window, while retaining exact XPC PID plus network-outbound correlation. This source change is committed but not locally validated. No network-isolation PASS is accepted. Keep all ComfyUI host capabilities fail-closed, Custom Node execution disabled, and VIDEO_DRIVER_NOT_REGISTERED unchanged.
+
+
+### Batch F — secure timestamp signing retry (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The v8/v9 local packaging failures were traced to secure timestamp acquisition during managed CPython/XPC signing ("The timestamp service is not available" and "A timestamp was expected but was not found."). The same Apple Development identity later signed a copied dylib successfully with --timestamp, so the evidence does not establish an invalid signing identity. Apple Developer Technical Support has documented this exact timestamp error as an intermittent timestamp-server issue (https://developer.apple.com/forums/thread/654794).
+
+The signing helper now retries only those recognized timestamp-service failures up to three attempts with bounded backoff. Release signing continues to require secure timestamps; no --timestamp=none fallback or signature-verification relaxation is permitted. Source commits: 2983bd2352849e2883ba0de8bdd6badb213429dc and 5fd160e5dc1eb05030d94e6d4c0f10e877ff4ab3. Local validation remains pending. The v9 run did not reach the live ComfyUI network probe; no network-isolation PASS or production host capability is implied.
