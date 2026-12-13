@@ -7534,3 +7534,6 @@ The developer's 159-test run exposed 15 setup errors because the test fixture in
 ## 2026-12-13 — ComfyUI config writer lint correction
 
 - Normalized the config writer's pathlib import form after developer-reported Ruff I001; local rerun pending.
+
+
+- Follow-up: removed the config writer's pathlib import and used os.PathLike return annotation after Ruff continued reporting I001; local rerun pending.
