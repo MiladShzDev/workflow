@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+from dataclasses import replace
 import tempfile
 import unittest
 from pathlib import Path
@@ -102,6 +103,24 @@ class ComfyUIProcessSupervisorTests(unittest.IsolatedAsyncioTestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    def test_managed_data_root_requires_models_input_and_output_directories(self):
+        missing_root = Path(self.temp.name) / "incomplete-comfyui-data"
+        missing_root.mkdir()
+        with self.assertRaisesRegex(
+            ComfyUIProcessError, "COMFYUI_PROCESS_LAUNCH_SPEC_INVALID"
+        ):
+            replace(self.spec, comfyui_data_root=missing_root)
+
+    def test_filesystem_scope_fingerprint_includes_managed_data_root(self):
+        alternate_root = Path(self.temp.name) / "alternate-comfyui-data"
+        for namespace in ("models", "input", "output"):
+            (alternate_root / namespace).mkdir(parents=True)
+        alternate = replace(self.spec, comfyui_data_root=alternate_root)
+        self.assertNotEqual(
+            self.spec.filesystem_scope_fingerprint,
+            alternate.filesystem_scope_fingerprint,
+        )
 
     async def test_starts_only_through_verified_isolation_host(self):
         host = _FakeHost()
