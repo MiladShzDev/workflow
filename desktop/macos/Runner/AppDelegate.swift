@@ -52,6 +52,17 @@ class AppDelegate: FlutterAppDelegate {
       runOfflineRuntimeHelperRelay(arguments: CommandLine.arguments)
     }
 
+#if COMFYUI_ISOLATION_PROBE
+    // This entry point exists only in the dedicated probe-enabled Release build.
+    // Running the app normally (outside XCTest) makes launchd start the embedded
+    // XPC service with its declared production entitlements, not XCTest additions.
+    if CommandLine.arguments.count == 2,
+       CommandLine.arguments[1] == "--comfyui-isolation-probe" {
+      runComfyUIIsolationProbe()
+      return
+    }
+#endif
+
     // The capability-only invocation must not initialize Flutter: Flutter startup
     // also initializes the normal Desktop/backend path and can require the Debug
     // local-client token. This diagnostic is deliberately independent of that path.
@@ -77,6 +88,112 @@ class AppDelegate: FlutterAppDelegate {
       }
     }
   }
+#if COMFYUI_ISOLATION_PROBE
+  private func runComfyUIIsolationProbe() {
+    Task {
+      guard let teamIdentifier = Bundle.main.object(
+        forInfoDictionaryKey: "MyAgentExpectedTeamIdentifier"
+      ) as? String,
+      teamIdentifier.range(
+        of: "^[A-Z0-9]{10}$",
+        options: .regularExpression
+      ) != nil else {
+        FileHandle.standardError.write(Data("comfyui_probe_team_id_unavailable\\n".utf8))
+        Darwin.exit(69)
+      }
+
+      do {
+        let probe = try await ComfyUIHostXPCClient().runIsolationProbeEvidence()
+        let evidence = probe.evidence
+        let output = [
+          "MYAGENT_COMFYUI_PROBE_PID=\\(evidence.processIdentifier)",
+          "MYAGENT_COMFYUI_PROBE_PEER_PID=\\(probe.peerProcessIdentifier)",
+          "MYAGENT_COMFYUI_TCP_SOCKET_ERRNO=\\(evidence.ipv4TCPSocketErrno)",
+          "MYAGENT_COMFYUI_TCP_CONNECT_ERRNO=\\(evidence.ipv4TCPConnectErrno)",
+        ].joined(separator: "\\n") + "\\n"
+        FileHandle.standardOutput.write(Data(output.utf8))
+
+        let networkDenied = evidence.ipv4TCPConnectErrno == EPERM
+          || evidence.ipv4TCPConnectErrno == EACCES
+        guard evidence.processIdentifier > 0,
+              probe.peerProcessIdentifier == evidence.processIdentifier,
+              evidence.processIdentifier != getpid(),
+              evidence.bundleIdentifier == ComfyUIHostXPCClient.serviceName,
+              evidence.teamIdentifier == teamIdentifier,
+              evidence.unixSocketRoundTripSucceeded,
+              evidence.ipv4TCPSocketErrno == 0,
+              networkDenied,
+              Self.comfyUIProbeServiceIdentityIsValid(
+                pid: evidence.processIdentifier,
+                teamIdentifier: teamIdentifier
+              ) else {
+          FileHandle.standardError.write(Data("comfyui_probe_evidence_rejected\\n".utf8))
+          Darwin.exit(70)
+        }
+        Darwin.exit(0)
+      } catch {
+        FileHandle.standardError.write(Data("comfyui_probe_xpc_failed\\n".utf8))
+        Darwin.exit(69)
+      }
+    }
+  }
+
+  private static func comfyUIProbeServiceIdentityIsValid(
+    pid: Int32,
+    teamIdentifier: String
+  ) -> Bool {
+    let attributes = [
+      kSecGuestAttributePid: NSNumber(value: pid),
+    ] as CFDictionary
+    var guestCode: SecCode?
+    guard SecCodeCopyGuestWithAttributes(
+      nil,
+      attributes,
+      SecCSFlags(),
+      &guestCode
+    ) == errSecSuccess,
+    let guestCode else {
+      return false
+    }
+
+    let requirementText = [
+      "anchor apple generic and identifier \\"dev.miladshz.myagent.ComfyUIHostService\\" and",
+      "certificate leaf[subject.OU] = \\"\\(teamIdentifier)\\"",
+    ].joined(separator: " ")
+    var requirement: SecRequirement?
+    guard SecRequirementCreateWithString(
+      requirementText as CFString,
+      SecCSFlags(),
+      &requirement
+    ) == errSecSuccess,
+    let requirement,
+    SecCodeCheckValidity(guestCode, SecCSFlags(), requirement) == errSecSuccess else {
+      return false
+    }
+
+    var staticCode: SecStaticCode?
+    guard SecCodeCopyStaticCode(
+      guestCode,
+      SecCSFlags(),
+      &staticCode
+    ) == errSecSuccess,
+    let staticCode else {
+      return false
+    }
+    var signingInformation: CFDictionary?
+    guard SecCodeCopySigningInformation(
+      staticCode,
+      SecCSFlags(rawValue: kSecCSSigningInformation),
+      &signingInformation
+    ) == errSecSuccess,
+    let values = signingInformation as? [String: Any] else {
+      return false
+    }
+    return values["identifier"] as? String == ComfyUIHostXPCClient.serviceName
+      && values["teamid"] as? String == teamIdentifier
+  }
+#endif
+
   /// The Debug Flutter engine prints `flutter: ...` lines to stdout while the nib
   /// loads, before the relay runs. In relay mode that stdout is the Helper's
   /// binary/JSON protocol stream, so the engine output is redirected to
