@@ -96,6 +96,8 @@ class ComfyUIManagedArtifactRecord:
                 len(parts) != 1 or not _OUTPUT_PREFIX.fullmatch(self.relative_path)
                 or self.size_bytes is not None or self.sha256 is not None
                 or self.model_category is not None
+                or self.model_architecture is not None
+                or self.artifact_format is not None
             ):
                 raise ComfyUIArtifactError("COMFYUI_OUTPUT_PREFIX_INVALID")
             return

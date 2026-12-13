@@ -1,3 +1,7 @@
+## 2026-12-13 — Batch F model-inventory-backed workflow dispatch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Managed model records now support paired architecture and artifact-format metadata, and the common ComfyUI workflow execution service can resolve an exact reviewed template using that managed record plus task and mode. The primary model reference must be bound in the application-owned template graph. Dispatch reuses the established package, live-node-schema, managed-artifact hash, compiler, bounded execution and output validation gates. This is source-only; production catalog population, Runtime host, API/Driver integration and model-backed image/video inference remain pending. Local validation is pending.
+
 ## 2026-12-13 — Batch F explicit Trusted Local supervisor mode (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The ComfyUI supervisor now has an explicit opt-in Trusted Local execution posture distinct from strict sandboxed execution. The default remains sandboxed. Trusted Local is accepted only with an explicit host capability and reports no OS network-egress denial or filesystem confinement; no sandbox claim is made. This increment changes the contract and fake-host tests only. A real Trusted Local process host, bootstrap wiring, production model-family templates, image/video Drivers and model-backed inference remain pending. Local validation is pending.

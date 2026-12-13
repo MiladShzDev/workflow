@@ -1,3 +1,10 @@
+## 2026-12-13 — Batch F model-inventory-backed workflow dispatch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added paired model architecture and artifact-format metadata to managed model inventory records; both are required together for automatic selection and participate in the resolved reference fingerprint.
+- Added ComfyUIWorkflowExecutionService.execute_compatible(), which resolves a single template from managed model metadata, task and mode and requires the primary model reference to be present in the application-owned template graph.
+- Added regressions for successful capability resolution, incomplete metadata, unbound model references and non-model metadata rejection.
+- Existing package closure, live node schema, exact managed artifact digest, compiler, bounded execution and output inspection remain in the execution path. No production catalog population, Runtime host, API/Driver registration or model-backed inference is claimed.
+
 ## 2026-12-13 — Batch F explicit Trusted Local supervisor mode (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added a separate opt-in `trusted_local` execution mode to the ComfyUI process launch specification and supervisor.
