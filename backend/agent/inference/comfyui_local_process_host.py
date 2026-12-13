@@ -37,16 +37,32 @@ class ComfyUILocalProcessHost:
     def __init__(
         self,
         *,
+        port: int | None = None,
         startup_timeout_seconds: float = 180.0,
         readiness_interval_seconds: float = 0.5,
     ) -> None:
+        if (
+            port is not None
+            and (
+                isinstance(port, bool)
+                or not isinstance(port, int)
+                or not 1024 <= port <= 65535
+            )
+        ):
+            raise ComfyUIProcessError("COMFYUI_LOCAL_HOST_CONFIGURATION_INVALID")
         if not 1 <= startup_timeout_seconds <= 600:
             raise ComfyUIProcessError("COMFYUI_LOCAL_HOST_CONFIGURATION_INVALID")
         if not 0.05 <= readiness_interval_seconds <= 5:
             raise ComfyUIProcessError("COMFYUI_LOCAL_HOST_CONFIGURATION_INVALID")
+        self._port = port
         self._startup_timeout = float(startup_timeout_seconds)
         self._readiness_interval = float(readiness_interval_seconds)
         self._processes: dict[str, _LocalProcess] = {}
+
+    @property
+    def endpoint(self) -> str | None:
+        """Return the stable endpoint when a fixed port was configured."""
+        return f"http://127.0.0.1:{self._port}" if self._port is not None else None
 
     def capabilities(self) -> ComfyUIProcessHostCapabilities:
         return ComfyUIProcessHostCapabilities(
@@ -74,7 +90,7 @@ class ComfyUILocalProcessHost:
         if spec.enable_custom_nodes:
             raise ComfyUIProcessError("COMFYUI_PROCESS_CUSTOM_NODE_ACTIVATION_UNAVAILABLE")
 
-        port = self._allocate_port()
+        port = self._port if self._port is not None else self._allocate_port()
         plan = build_comfyui_process_launch_plan(spec, port=port)
         materialize_extra_model_paths_config(plan)
         process: asyncio.subprocess.Process | None = None

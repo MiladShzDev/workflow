@@ -24,6 +24,19 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(capabilities.filesystem_scope_enforced)
         self.assertFalse(capabilities.custom_node_execution_supported)
 
+    def test_fixed_endpoint_is_available_before_process_launch(self):
+        host = ComfyUILocalProcessHost(port=8188)
+        self.assertEqual(host.endpoint, "http://127.0.0.1:8188")
+
+    def test_fixed_port_rejects_invalid_values(self):
+        for port in (True, 1023, 65536, "8188"):
+            with self.subTest(port=port):
+                with self.assertRaisesRegex(
+                    ComfyUIProcessError,
+                    "COMFYUI_LOCAL_HOST_CONFIGURATION_INVALID",
+                ):
+                    ComfyUILocalProcessHost(port=port)
+
     async def test_launch_rejects_non_launch_spec(self):
         host = ComfyUILocalProcessHost()
         with self.assertRaisesRegex(ComfyUIProcessError, "COMFYUI_PROCESS_LAUNCH_SPEC_INVALID"):
