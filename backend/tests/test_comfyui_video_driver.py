@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import tempfile
 import unittest
@@ -185,7 +184,7 @@ class ComfyUIVideoDriverTests(unittest.IsolatedAsyncioTestCase):
             )},
         )
         with self.assertRaisesRegex(
-            ValueError, "COMFYUI_VIDEO_ARTIFACT_IDENTITY_MISMATCH"
+            RuntimeError, "COMFYUI_VIDEO_ARTIFACT_IDENTITY_MISMATCH"
         ):
             await self.driver.execute(self.request)
         self.workflow_service.execute_compatible.assert_not_awaited()
