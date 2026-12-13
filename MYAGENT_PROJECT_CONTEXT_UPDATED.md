@@ -7068,3 +7068,8 @@ The first local validation of the required comfyui_data_root contract ran 159 fo
 ## 2026-12-13 — Batch F deterministic ComfyUI launch-plan compiler (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added a pure, immutable launch-plan compiler that translates the exact ComfyUI process specification into a fixed no-shell invocation: verified Python executable and Runtime entrypoint, managed base/input/output paths, loopback-only bind, bounded port, and model-root config. Runtime version/fingerprint, package closure identity, filesystem-scope fingerprint and execution posture are retained in the plan. Custom Node launch remains blocked until UMRP-consented inert package publication has a separately verified activation/materialization path. This compiler does not spawn a process or prove isolation; native XPC Host, API/Driver composition, production templates and model-backed image/video inference remain pending. Local validation is pending.
+
+
+## 2026-12-13 — Developer-reported ComfyUI supervisor validation PASS
+
+Developer-local rerun after the managed data-root fixture correction reported 159 ComfyUI tests passing, Ruff `All checks passed!`, compileall without diagnostics and root diff-check without diagnostics. This validates the supervisor/data-root increment. The later deterministic launch-plan compiler was committed after this run and remains locally unvalidated; no native Host launch or model-backed image/video inference is implied.
