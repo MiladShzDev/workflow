@@ -1,3 +1,10 @@
+## 2026-12-13 — Batch F independent ComfyUI XPC process identity check (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Extended the dedicated Release-only XPC smoke test to resolve the service-reported PID independently through Security.framework using `SecCodeCopyGuestWithAttributes` and `kSecGuestAttributePid`.
+- The test dynamically validates the resolved running code against the exact ComfyUIHostService bundle identifier and expected Team ID, then compares its signed identity with the service response.
+- This is PID-based live-process identity verification, not an XPC-message audit-token binding. It does not prove any sandbox policy or isolation property.
+- Developer-local XCTest and the signed Release orchestration must be rerun on this source revision. Production capabilities remain fail-closed and `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
+
 ## 2026-12-13 — Release Xcode build and bounded ComfyUI XCTest PASS
 
 - Developer-reported `ComfyUIIsolationTests` Release scheme run completed with **TEST SUCCEEDED**. Candidate staging and `Package Python Backend` build phases completed; all seven `ComfyUIIsolationEvidenceTests` and all reported `RunnerTests` cases passed.
