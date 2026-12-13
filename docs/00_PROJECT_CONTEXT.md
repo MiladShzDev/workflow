@@ -204,3 +204,8 @@ Developer-reported validation on `d04726222229327458891f9846980cdf630ee556`: 8 l
 ## 2026-12-13 — ADR-144 ComfyUI Provider/API/Chat bridge
 
 The Backend now contains a typed ComfyUI T2V Provider/API path using the canonical managed model inventory and the existing VideoGenerationExecutionRegistry. Desktop Chat resolves exact readiness/preflight, echoes model/Runtime fingerprints and dispatches through the transient video asset lifecycle. The composition hook accepts release-owned resolver callbacks but remains opt-in; no production Runtime, workflow or node-package catalog is synthesized. This source increment is not locally validated and does not establish real model-backed inference. Trusted Local remains non-isolated.
+
+
+## 2026-12-13 — Desktop ComfyUI Provider registration source increment
+
+The Add Local AI Providers flow now recognizes pinned Hugging Face Safetensors video artifacts with a declared video task and architecture as ComfyUI Driver candidates. Explicit user registration calls the ComfyUI Provider API with repository:revision identity and Driver ID only; it does not transmit model paths or automatically register downloaded models. Existing GGUF/Wan component handling is unchanged. Backend request/readiness callbacks and production Runtime/workflow/node-package catalogs remain opt-in prerequisites. Flutter validation is pending.

@@ -79,3 +79,10 @@ The current ComfyUI source is T2I-only. Existing tests cover the supported-task 
 The ADR-144 ComfyUI T2V API/Chat integration is now source-present: explicit Driver-ID Provider registration, canonical managed-inventory projection, typed request-factory bridge, fingerprint-bound readiness/preflight, registry dispatch, transient Chat asset delivery, and Desktop Chat routing through the same progress/asset lifecycle. This is not a family-neutral replacement for all Wan/CogVideoX registration yet; it is a separate explicit ComfyUI Driver path. The current Chat route supports text_to_video only.
 
 The integration remains opt-in and unavailable without release-owned request/readiness resolvers, exact Runtime identity, versioned workflow templates, admitted node-package closure and a functioning local ComfyUI Host. No production model-backed generation or local validation is claimed. See ADR-144 and the protocol update.
+
+
+## 2026-12-13 — Explicit Desktop ComfyUI Provider registration (SOURCE COMMITTED; VALIDATION PENDING)
+
+Desktop Provider management now offers pinned Hugging Face Safetensors video artifacts with a declared video task and architecture as explicit ComfyUI Driver candidates. The user must choose Add Local AI Provider; Desktop sends only the canonical repository:revision identity and Driver ID, never a path. Backend reprojects the canonical managed inventory and still requires configured release-owned request/readiness resolvers. The existing GGUF/Wan component-download flow is unchanged. No model is auto-registered merely because it was downloaded.
+
+This source increment has not been run through Flutter tests/analyzer/format. Production readiness remains blocked until exact Runtime, workflow and node-package catalogs plus a functioning Host are configured.

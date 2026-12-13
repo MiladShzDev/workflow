@@ -519,3 +519,10 @@ Source added:
 The route intentionally supports text_to_video only, with bounded scalar parameters and the existing Chat asset output bounds. Image-to-video/video-to-video inputs and multi-output contracts remain unavailable.
 
 Validation status: PENDING. No local Backend tests, Ruff, compileall, Dart tests/analyzer/format or root diff-check are claimed for this source increment. The production hook remains opt-in; release-owned resolver callbacks, exact Runtime identity, populated workflow/node-package catalogs and a functioning ComfyUI Host are still required for real inference. Trusted Local is not OS isolation.
+
+
+## 2026-12-13 — Explicit Desktop ComfyUI Provider registration (SOURCE COMMITTED; VALIDATION PENDING)
+
+Desktop Provider management now offers pinned Hugging Face Safetensors video artifacts with a declared video task and architecture as explicit ComfyUI Driver candidates. The user must choose Add Local AI Provider; Desktop sends only the canonical repository:revision identity and Driver ID, never a path. Backend reprojects the canonical managed inventory and still requires configured release-owned request/readiness resolvers. The existing GGUF/Wan component-download flow is unchanged. No model is auto-registered merely because it was downloaded.
+
+This source increment has not been run through Flutter tests/analyzer/format. Production readiness remains blocked until exact Runtime, workflow and node-package catalogs plus a functioning Host are configured.

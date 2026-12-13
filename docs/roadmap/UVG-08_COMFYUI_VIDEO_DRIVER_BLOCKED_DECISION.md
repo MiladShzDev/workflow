@@ -168,3 +168,10 @@ The developer-provided run of `./desktop/macos/scripts/run_comfyui_isolation_tes
 ## 2026-12-13 — T2V API/Chat source integration (BLOCKED READINESS UNCHANGED)
 
 The earlier blocked-decision record predates the new ADR-144 source increments. A reusable ComfyUI video Driver, Trusted Local Python process Host/composition, typed Backend T2V Provider/API bridge and Desktop Chat dispatch are now present in source. The default application still does not invoke the composition hook, and no release-owned request/readiness resolver, production Runtime record, versioned video workflow template, admitted node-package closure or qualified Host deployment is supplied. Therefore VIDEO_DRIVER_NOT_REGISTERED remains the default production readiness outcome; source presence must not be interpreted as a registered/ready Provider or model-backed inference. The Chat route is currently T2V-only. Trusted Local provides no OS sandbox, network-egress restriction or filesystem isolation.
+
+
+## 2026-12-13 — Explicit Desktop ComfyUI Provider registration (SOURCE COMMITTED; VALIDATION PENDING)
+
+Desktop Provider management now offers pinned Hugging Face Safetensors video artifacts with a declared video task and architecture as explicit ComfyUI Driver candidates. The user must choose Add Local AI Provider; Desktop sends only the canonical repository:revision identity and Driver ID, never a path. Backend reprojects the canonical managed inventory and still requires configured release-owned request/readiness resolvers. The existing GGUF/Wan component-download flow is unchanged. No model is auto-registered merely because it was downloaded.
+
+This source increment has not been run through Flutter tests/analyzer/format. Production readiness remains blocked until exact Runtime, workflow and node-package catalogs plus a functioning Host are configured.

@@ -22,3 +22,8 @@ The fixed-endpoint Trusted Local Python host and the opt-in local video Driver c
 Backend and Desktop source now include a typed ComfyUI T2V Provider/API/Chat bridge over the existing universal video Driver registry. The API derives candidates from canonical managed inventory, requires explicit ComfyUI Driver registration and release-owned request/readiness callbacks, binds readiness to model/Runtime fingerprints, and delivers a provenance-checked transient Chat asset. Desktop resolves readiness/preflight and dispatches text_to_video through the same progress lifecycle.
 
 This is not a production-ready ComfyUI integration: the app hook remains opt-in, exact Runtime/catalog/resolver inputs are not populated, and real process launch plus model-backed inference are not demonstrated. Local Backend/Dart validation and static checks remain pending. Trusted Local provides no OS sandbox, egress restriction or filesystem isolation.
+
+
+## 2026-12-13 — Desktop ComfyUI Provider registration source increment
+
+The Add Local AI Providers flow now recognizes pinned Hugging Face Safetensors video artifacts with a declared video task and architecture as ComfyUI Driver candidates. Explicit user registration calls the ComfyUI Provider API with repository:revision identity and Driver ID only; it does not transmit model paths or automatically register downloaded models. Existing GGUF/Wan component handling is unchanged. Backend request/readiness callbacks and production Runtime/workflow/node-package catalogs remain opt-in prerequisites. Flutter validation is pending.

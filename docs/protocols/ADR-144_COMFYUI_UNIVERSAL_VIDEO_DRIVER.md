@@ -89,3 +89,8 @@ The API/Chat bridge is source-defined around the existing sole VideoGenerationEx
 - Output delivery is bounded to the current Chat asset contract; unsupported media, geometry, frame count or frame-rate values fail closed.
 
 This is a T2V API/Chat integration seam, not production readiness. It does not configure callbacks, create model/template/node-package records, launch an installed ComfyUI Runtime by default, or establish real inference. The registration hook remains opt-in and actual model-backed acceptance is outstanding.
+
+
+## 2026-12-13 — Explicit Desktop ComfyUI Provider registration
+
+Desktop Provider management now distinguishes managed Safetensors video candidates from the existing GGUF/Wan path. A pinned Hugging Face model revision plus declared video task and architecture is offered as a ComfyUI Driver candidate; the user explicitly registers it through the ComfyUI Provider API. The model path is not sent by Desktop. The Backend reprojects the canonical managed inventory and requires its release-owned request/readiness resolvers before registration. No automatic registration occurs merely because a model was downloaded.

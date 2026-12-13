@@ -482,3 +482,8 @@ During generation, a separate thermal monitor samples the fixed macOS thermal pr
 The Backend now has a ComfyUI-specific Provider registration branch and /generate/comfyui route, still using the existing VideoGenerationExecutionRegistry. The route consumes a canonical managed-inventory projection and a trusted application-owned request factory; it never accepts raw workflow JSON, paths, package identities or Runtime identities from the caller. Readiness requires exact model/Runtime fingerprints and a typed preflight. Desktop Chat can present that preflight and dispatch the current text_to_video mode, echoing the fingerprints for Backend revalidation.
 
 This closes only the API/Chat source wiring slice. The registration callback and readiness callback are release-owned opt-in inputs. Production Runtime registration, real workflow templates, node-package closure, process bootstrap and model-backed inference remain open. Local Backend/Dart tests and static checks are pending.
+
+
+## 2026-12-13 — Explicit Desktop ComfyUI Provider registration
+
+Desktop Provider management now distinguishes managed Safetensors video candidates from the existing GGUF/Wan path. A pinned Hugging Face model revision plus declared video task and architecture is offered as a ComfyUI Driver candidate; the user explicitly registers it through the ComfyUI Provider API. The model path is not sent by Desktop. The Backend reprojects the canonical managed inventory and requires its release-owned request/readiness resolvers before registration. No automatic registration occurs merely because a model was downloaded.

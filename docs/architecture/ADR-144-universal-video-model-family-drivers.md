@@ -285,3 +285,8 @@ Added the first bounded application integration slice above the ADR-144 Driver: 
 Desktop Chat now resolves ComfyUI Provider readiness, presents the existing generic Driver preflight parameter UI and dispatches text-to-video through the same video asset/progress lifecycle. This first route intentionally supports text_to_video only and enforces the current Chat asset bounds (MP4/AVI, maximum 1280px, 121 frames and integer 1–24 FPS). Other modes and input-media references are not advertised by this endpoint.
 
 This source increment does not configure the release-owned request/readiness callbacks, register a production Runtime, populate workflow/node-package catalogs, or create a model-backed ComfyUI Host deployment. The main hook remains opt-in; production catalogs are not populated and no actual ComfyUI generation is established. Trusted Local remains an ordinary process with no OS sandbox, network-egress restriction or filesystem isolation. Developer-local Backend/Dart tests, Ruff, compile/analyzer and diff-check are pending.
+
+
+## 2026-12-13 — Explicit Desktop ComfyUI Provider registration
+
+Desktop Provider management now distinguishes managed Safetensors video candidates from the existing GGUF/Wan path. A pinned Hugging Face model revision plus declared video task and architecture is offered as a ComfyUI Driver candidate; the user explicitly registers it through the ComfyUI Provider API. The model path is not sent by Desktop. The Backend reprojects the canonical managed inventory and requires its release-owned request/readiness resolvers before registration. No automatic registration occurs merely because a model was downloaded.
