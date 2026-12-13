@@ -7452,3 +7452,10 @@ Developer-reported local Xcode test run on `ee930f4733ec435a57ef491ae7b62d166ae1
 - The sandbox log contained only myagent-backend(41768) deny file-read-data ...openssl.cnf; its structured processID is 0 (kernel logger), and the message PID/operation do not match the XPC service's PID/network operation.
 - A post-run ps found neither process because both had exited; no process lineage can be inferred.
 - Keep exact service-PID network-outbound correlation fail-closed. Investigate why myagent-backend appears during probe startup and obtain independent service syscall attribution. No entitlement or production capability changes; VIDEO_DRIVER_NOT_REGISTERED remains.
+
+
+### Batch F — live sandbox log capture (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Start a live com.apple.sandbox.reporting log stream before the short-lived clean Release XPC probe; also retain the post-run persisted log query.
+- Combine both outputs while preserving exact XPC service PID plus network-outbound correlation. Cleanup terminates the stream on failure.
+- This is a diagnostic capture improvement only. v7's myagent-backend file-read event is not accepted as XPC network-denial evidence. Local validation pending; production remains fail-closed.
