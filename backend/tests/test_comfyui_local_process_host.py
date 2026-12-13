@@ -1,12 +1,16 @@
 from __future__ import annotations
 
+import sys
+import tempfile
 import unittest
-from unittest.mock import AsyncMock, patch
+from pathlib import Path
+from unittest.mock import AsyncMock, Mock, patch
 
 from agent.inference.comfyui_local_process_host import ComfyUILocalProcessHost
 from agent.inference.comfyui_process_supervisor import (
     ComfyUIProcessHostCapabilities,
     ComfyUIProcessError,
+    ComfyUIProcessLaunchSpec,
 )
 
 
@@ -20,44 +24,85 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(capabilities.filesystem_scope_enforced)
         self.assertFalse(capabilities.custom_node_execution_supported)
 
-    async def test_launch_rejects_sandboxed_mode(self):
+    async def test_launch_rejects_non_launch_spec(self):
         host = ComfyUILocalProcessHost()
-        spec = unittest.mock.Mock()
-        spec.execution_mode = "sandboxed"
         with self.assertRaisesRegex(ComfyUIProcessError, "COMFYUI_PROCESS_LAUNCH_SPEC_INVALID"):
-            await host.launch(spec)
+            await host.launch(Mock())
 
     async def test_terminate_is_idempotent_for_unknown_process(self):
         host = ComfyUILocalProcessHost()
-        attestation = unittest.mock.Mock()
+        attestation = Mock()
         await host.terminate(attestation, timeout_seconds=1)
         self.assertFalse(host.verify_ownership(attestation))
 
-    async def test_readiness_failure_does_not_leave_process_registered(self):
-        host = ComfyUILocalProcessHost(startup_timeout_seconds=1)
-        process = unittest.mock.Mock()
-        process.returncode = None
-        with patch.object(host, "_wait_until_ready", new=AsyncMock(side_effect=ComfyUIProcessError("COMFYUI_LOCAL_HOST_READINESS_TIMEOUT"))):
-            with patch("agent.inference.comfyui_local_process_host.build_comfyui_process_launch_plan") as build:
-                build.return_value.executable = "/usr/bin/python3"
-                build.return_value.arguments = ("main.py",)
-                build.return_value.working_directory = "/tmp"
-                build.return_value.endpoint = "http://127.0.0.1:8188"
-                build.return_value.extra_model_paths_config = None
-                build.return_value.extra_model_paths_config_path = None
-                with patch("agent.inference.comfyui_local_process_host.materialize_extra_model_paths_config"):
-                    with patch("agent.inference.comfyui_local_process_host.asyncio.create_subprocess_exec", new=AsyncMock(return_value=process)):
-                        with patch.object(host, "_allocate_port", return_value=8188):
-                            spec = unittest.mock.Mock()
-                            spec.execution_mode = "trusted_local"
-                            spec.enable_custom_nodes = False
-                            spec.runtime_version = "1.0"
-                            spec.runtime_fingerprint = "a" * 64
-                            spec.package_set_fingerprint = "b" * 64
-                            spec.filesystem_scope_fingerprint = "c" * 64
-                            with self.assertRaisesRegex(ComfyUIProcessError, "COMFYUI_LOCAL_HOST_READINESS_TIMEOUT"):
-                                await host.launch(spec)
-        self.assertEqual(host._processes, {})
+    async def test_launch_rejects_sandboxed_mode(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            runtime = root / "runtime"
+            package_store = root / "packages"
+            data = root / "data"
+            for path in (runtime, package_store, data, data / "models", data / "input", data / "output"):
+                path.mkdir(parents=True, exist_ok=True)
+            (runtime / "main.py").write_text("# ComfyUI entrypoint", encoding="utf-8")
+            spec = ComfyUIProcessLaunchSpec(
+                runtime_version="1.0.0",
+                runtime_fingerprint="a" * 64,
+                package_set_fingerprint="b" * 64,
+                executable=Path(sys.executable),
+                runtime_root=runtime,
+                package_store_root=package_store,
+                comfyui_data_root=data,
+                model_roots=(data / "models",),
+                package_ids=(),
+                execution_mode="sandboxed",
+            )
+            with self.assertRaisesRegex(ComfyUIProcessError, "COMFYUI_LOCAL_HOST_MODE_UNSUPPORTED"):
+                await ComfyUILocalProcessHost().launch(spec)
+
+    async def test_readiness_failure_reaps_child_and_does_not_register_it(self):
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            runtime = root / "runtime"
+            package_store = root / "packages"
+            data = root / "data"
+            for path in (runtime, package_store, data, data / "models", data / "input", data / "output"):
+                path.mkdir(parents=True, exist_ok=True)
+            (runtime / "main.py").write_text("# ComfyUI entrypoint", encoding="utf-8")
+            spec = ComfyUIProcessLaunchSpec(
+                runtime_version="1.0.0",
+                runtime_fingerprint="a" * 64,
+                package_set_fingerprint="b" * 64,
+                executable=Path(sys.executable),
+                runtime_root=runtime,
+                package_store_root=package_store,
+                comfyui_data_root=data,
+                model_roots=(data / "models",),
+                package_ids=(),
+                execution_mode="trusted_local",
+            )
+            host = ComfyUILocalProcessHost(startup_timeout_seconds=1)
+            process = Mock()
+            process.pid = 123
+            process.returncode = None
+            process.wait = AsyncMock(return_value=0)
+            with patch.object(
+                host,
+                "_wait_until_ready",
+                new=AsyncMock(side_effect=ComfyUIProcessError("COMFYUI_LOCAL_HOST_READINESS_TIMEOUT")),
+            ):
+                with patch(
+                    "agent.inference.comfyui_local_process_host.asyncio.create_subprocess_exec",
+                    new=AsyncMock(return_value=process),
+                ):
+                    with patch.object(host, "_allocate_port", return_value=8188):
+                        with self.assertRaisesRegex(
+                            ComfyUIProcessError,
+                            "COMFYUI_LOCAL_HOST_READINESS_TIMEOUT",
+                        ):
+                            await host.launch(spec)
+            process.terminate.assert_called_once()
+            process.wait.assert_awaited_once()
+            self.assertEqual(host._processes, {})
 
 
 if __name__ == "__main__":
