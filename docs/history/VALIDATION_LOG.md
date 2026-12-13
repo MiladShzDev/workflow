@@ -1,3 +1,7 @@
+## 2026-12-13 — Batch F explicit Trusted Local supervisor mode (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The ComfyUI process launch specification and supervisor now distinguish the default strict `sandboxed` mode from opt-in `trusted_local`. The latter requires a separate host capability and its attestation must explicitly report `network_egress_denied=false`, `filesystem_scope_enforced=false`, and `sandbox_profile_id=trusted-local-no-sandbox`; it is not accepted as sandbox evidence. Regression tests cover opt-in and rejection without host capability. No production process host or app wiring is included. Local focused tests, Ruff, compileall and root diff-check are pending.
+
 ## 2026-12-13 — Batch F universal ComfyUI template capability resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Source-only increment: ComfyUIWorkflowTemplate now carries exact model_architectures, artifact_formats and modes declarations. ComfyUIWorkflowTemplateCatalog.resolve_compatible() resolves a single exact template by task, trusted model architecture, artifact format and mode; no match and ambiguous matches fail closed. Compatibility declarations are covered by the template fingerprint. Focused tests cover exact match, unsupported architecture, ambiguity and fingerprint drift.

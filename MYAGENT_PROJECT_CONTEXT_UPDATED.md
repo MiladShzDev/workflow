@@ -1,3 +1,7 @@
+## 2026-12-13 — Batch F explicit Trusted Local supervisor mode (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The ComfyUI supervisor now has an explicit opt-in Trusted Local execution posture distinct from strict sandboxed execution. The default remains sandboxed. Trusted Local is accepted only with an explicit host capability and reports no OS network-egress denial or filesystem confinement; no sandbox claim is made. This increment changes the contract and fake-host tests only. A real Trusted Local process host, bootstrap wiring, production model-family templates, image/video Drivers and model-backed inference remain pending. Local validation is pending.
+
 ## 2026-12-13 — Batch F universal ComfyUI template capability resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The immutable ComfyUI workflow template contract now carries exact model-architecture, artifact-format and execution-mode selectors. The template catalog resolves exactly one template using task + architecture + artifact format + mode; unsupported combinations and ambiguous matches fail closed. The selector declaration is included in the template fingerprint. Architecture identifiers are trusted model-inventory identifiers, not a compiled family-name allowlist. This is a source contract increment only: production catalogs, Trusted Local Runtime/process lifecycle, image/video API/Driver composition and model-backed inference remain pending. Local focused tests, Ruff, compileall and root diff-check are pending.

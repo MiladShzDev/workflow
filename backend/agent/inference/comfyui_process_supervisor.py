@@ -39,6 +39,7 @@ class ComfyUIProcessLaunchSpec:
     model_roots: tuple[Path, ...]
     package_ids: tuple[str, ...]
     enable_custom_nodes: bool = False
+    execution_mode: str = "sandboxed"
 
     def __post_init__(self) -> None:
         paths = (self.executable, self.runtime_root, self.package_store_root)
@@ -73,6 +74,8 @@ class ComfyUIProcessLaunchSpec:
             )
             or type(self.enable_custom_nodes) is not bool
             or (self.enable_custom_nodes and not self.package_ids)
+            or not isinstance(self.execution_mode, str)
+            or self.execution_mode not in {"sandboxed", "trusted_local"}
         ):
             raise ComfyUIProcessError("COMFYUI_PROCESS_LAUNCH_SPEC_INVALID")
 
@@ -101,6 +104,7 @@ class ComfyUIProcessHostCapabilities:
     network_egress_denied: bool
     filesystem_scope_enforced: bool
     custom_node_execution_supported: bool
+    trusted_local_execution_supported: bool = False
 
     def __post_init__(self) -> None:
         if any(
@@ -111,18 +115,30 @@ class ComfyUIProcessHostCapabilities:
                 self.network_egress_denied,
                 self.filesystem_scope_enforced,
                 self.custom_node_execution_supported,
+                self.trusted_local_execution_supported,
             )
         ):
             raise ComfyUIProcessError("COMFYUI_PROCESS_HOST_CAPABILITIES_INVALID")
 
-    def supports(self, *, custom_nodes: bool) -> bool:
-        return (
-            self.helper_verified
-            and self.process_sandboxed
-            and self.network_egress_denied
-            and self.filesystem_scope_enforced
-            and (not custom_nodes or self.custom_node_execution_supported)
-        )
+    def supports(
+        self, *, custom_nodes: bool, execution_mode: str = "sandboxed"
+    ) -> bool:
+        if type(custom_nodes) is not bool:
+            return False
+        if execution_mode == "sandboxed":
+            return (
+                self.helper_verified
+                and self.process_sandboxed
+                and self.network_egress_denied
+                and self.filesystem_scope_enforced
+                and (not custom_nodes or self.custom_node_execution_supported)
+            )
+        if execution_mode == "trusted_local":
+            return (
+                self.trusted_local_execution_supported
+                and (not custom_nodes or self.custom_node_execution_supported)
+            )
+        return False
 
 
 @dataclass(frozen=True, slots=True)
@@ -141,6 +157,7 @@ class ComfyUIProcessAttestation:
     network_egress_denied: bool
     filesystem_scope_enforced: bool
     custom_nodes_enabled: bool
+    execution_mode: str = "sandboxed"
 
     def __post_init__(self) -> None:
         try:
@@ -180,6 +197,23 @@ class ComfyUIProcessAttestation:
             or type(self.network_egress_denied) is not bool
             or type(self.filesystem_scope_enforced) is not bool
             or type(self.custom_nodes_enabled) is not bool
+            or not isinstance(self.execution_mode, str)
+            or self.execution_mode not in {"sandboxed", "trusted_local"}
+            or (
+                self.execution_mode == "sandboxed"
+                and (
+                    not self.network_egress_denied
+                    or not self.filesystem_scope_enforced
+                )
+            )
+            or (
+                self.execution_mode == "trusted_local"
+                and (
+                    self.network_egress_denied
+                    or self.filesystem_scope_enforced
+                    or self.sandbox_profile_id != "trusted-local-no-sandbox"
+                )
+            )
         ):
             raise ComfyUIProcessError("COMFYUI_PROCESS_ATTESTATION_INVALID")
 
@@ -274,8 +308,19 @@ class ComfyUIProcessSupervisor:
             and attestation.filesystem_scope_fingerprint
             == spec.filesystem_scope_fingerprint
             and attestation.custom_nodes_enabled is spec.enable_custom_nodes
-            and attestation.network_egress_denied
-            and attestation.filesystem_scope_enforced
+            and attestation.execution_mode == spec.execution_mode
+            and (
+                (
+                    spec.execution_mode == "sandboxed"
+                    and attestation.network_egress_denied
+                    and attestation.filesystem_scope_enforced
+                )
+                or (
+                    spec.execution_mode == "trusted_local"
+                    and not attestation.network_egress_denied
+                    and not attestation.filesystem_scope_enforced
+                )
+            )
         )
 
     async def ensure_started(
@@ -294,7 +339,10 @@ class ComfyUIProcessSupervisor:
                 ) from exc
             if (
                 not isinstance(capabilities, ComfyUIProcessHostCapabilities)
-                or not capabilities.supports(custom_nodes=spec.enable_custom_nodes)
+                or not capabilities.supports(
+                    custom_nodes=spec.enable_custom_nodes,
+                    execution_mode=spec.execution_mode,
+                )
             ):
                 raise ComfyUIProcessError("COMFYUI_PROCESS_ISOLATION_UNAVAILABLE")
 

@@ -22,6 +22,7 @@ class _FakeHost:
             network_egress_denied=True,
             filesystem_scope_enforced=True,
             custom_node_execution_supported=True,
+            trusted_local_execution_supported=False,
         )
         self.attestation = None
         self.owned = True
@@ -122,6 +123,57 @@ class ComfyUIProcessSupervisorTests(unittest.IsolatedAsyncioTestCase):
         await supervisor.ensure_started(self.spec)
         self.assertEqual(host.launch_count, 2)
         self.assertEqual(host.terminate_count, 1)
+        await supervisor.close()
+
+    async def test_trusted_local_mode_is_explicit_and_does_not_claim_sandboxing(self):
+        host = _FakeHost(capabilities=ComfyUIProcessHostCapabilities(
+            helper_verified=False,
+            process_sandboxed=False,
+            network_egress_denied=False,
+            filesystem_scope_enforced=False,
+            custom_node_execution_supported=True,
+            trusted_local_execution_supported=True,
+        ))
+        spec = ComfyUIProcessLaunchSpec(
+            runtime_version=self.spec.runtime_version,
+            runtime_fingerprint=self.spec.runtime_fingerprint,
+            package_set_fingerprint=self.spec.package_set_fingerprint,
+            executable=self.spec.executable,
+            runtime_root=self.spec.runtime_root,
+            package_store_root=self.spec.package_store_root,
+            model_roots=self.spec.model_roots,
+            package_ids=self.spec.package_ids,
+            enable_custom_nodes=True,
+            execution_mode="trusted_local",
+        )
+        supervisor = ComfyUIProcessSupervisor(host)
+        attestation = await supervisor.ensure_started(spec)
+        self.assertEqual(attestation.execution_mode, "trusted_local")
+        self.assertFalse(attestation.network_egress_denied)
+        self.assertFalse(attestation.filesystem_scope_enforced)
+        self.assertEqual(attestation.sandbox_profile_id, "trusted-local-no-sandbox")
+        await supervisor.close()
+
+    async def test_trusted_local_mode_requires_explicit_host_capability(self):
+        host = _FakeHost()
+        spec = ComfyUIProcessLaunchSpec(
+            runtime_version=self.spec.runtime_version,
+            runtime_fingerprint=self.spec.runtime_fingerprint,
+            package_set_fingerprint=self.spec.package_set_fingerprint,
+            executable=self.spec.executable,
+            runtime_root=self.spec.runtime_root,
+            package_store_root=self.spec.package_store_root,
+            model_roots=self.spec.model_roots,
+            package_ids=self.spec.package_ids,
+            enable_custom_nodes=False,
+            execution_mode="trusted_local",
+        )
+        supervisor = ComfyUIProcessSupervisor(host)
+        with self.assertRaisesRegex(
+            ComfyUIProcessError, "COMFYUI_PROCESS_ISOLATION_UNAVAILABLE"
+        ):
+            await supervisor.ensure_started(spec)
+        self.assertEqual(host.launch_count, 0)
         await supervisor.close()
 
     async def test_rejects_missing_isolation_capability_before_launch(self):

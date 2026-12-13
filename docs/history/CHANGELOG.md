@@ -1,3 +1,10 @@
+## 2026-12-13 — Batch F explicit Trusted Local supervisor mode (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added a separate opt-in `trusted_local` execution mode to the ComfyUI process launch specification and supervisor.
+- Preserved strict sandboxed mode as the default. Trusted Local requires a distinct host capability and attestations explicitly report no network-egress denial and no filesystem confinement.
+- Added regression coverage for explicit opt-in and fail-closed behavior when the host does not advertise Trusted Local support.
+- No production process host, app bootstrap wiring, model-family catalog or image/video Driver is enabled by this source increment.
+
 ## 2026-12-13 — Batch F universal ComfyUI template capability resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added exact model-architecture, artifact-format and execution-mode declarations to immutable ComfyUI workflow templates.
