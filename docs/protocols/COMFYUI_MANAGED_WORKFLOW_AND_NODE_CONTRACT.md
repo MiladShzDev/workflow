@@ -327,3 +327,10 @@ This increment connects capability-based template selection to the common workfl
 ## 11.16 — Stable managed-model validation error classification
 
 Managed model validation MUST preserve the established `COMFYUI_MODEL_CATEGORY_UNSUPPORTED` error when `model_category` is missing or outside the supported managed ComfyUI namespaces. The paired `model_architecture` / `artifact_format` declaration is validated independently and MUST raise `COMFYUI_MODEL_CAPABILITY_INVALID` for malformed identifiers or incomplete pairs. This keeps pre-existing API/error contracts stable while introducing optional capability metadata.
+
+
+## 11.18 — Deterministic ComfyUI process launch-plan compilation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+`backend/agent/inference/comfyui_process_launch_plan.py` now compiles a reviewed `ComfyUIProcessLaunchSpec` into an immutable, shell-free argv/cwd/loopback-endpoint plan. It binds the exact Runtime version/fingerprint, node-set fingerprint/package IDs, filesystem-scope fingerprint and execution posture. The generated command uses the declared Python executable and exact Runtime `main.py`, maps `comfyui_data_root` to ComfyUI `--base-directory`, maps its input/output namespaces explicitly, binds the server to `127.0.0.1` and a validated port, and uses the existing `--offline`, `--disable-auto-launch` and `--disable-all-custom-nodes` options. Additional model roots are serialized as JSON (a YAML subset) into a deterministic ComfyUI extra-model-paths config with the supported model-category paths.
+
+This compiler does not spawn a process, write the generated config, attest a process incarnation, or establish sandbox/network/filesystem isolation. The `--offline` option is not an OS egress control. Custom Node launch is explicitly rejected until the UMRP-approved inert package closure has a separately verified activation/materialization path into ComfyUI's `custom_nodes` namespace. The native XPC Host remains fail-closed; no image/video Driver or model-backed inference is enabled. Focused local validation is pending.
