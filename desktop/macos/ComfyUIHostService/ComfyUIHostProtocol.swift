@@ -91,21 +91,15 @@ struct ComfyUIHostLaunchRequest: Codable, Equatable {
           Self.isAbsolutePath(executable),
           Self.isAbsolutePath(workingDirectory),
           Self.isAbsolutePath(dataRoot),
-          arguments.count >= 11,
-          arguments.count <= 64,
+          arguments.count == 14 || arguments.count == 16,
           arguments.allSatisfy({ !$0.isEmpty && $0.utf8.count <= 4096 }),
-          arguments[0].hasSuffix("/main.py"),
           let port = Self.validatedPort(endpoint),
-          let portArgument = arguments.firstIndex(of: "--port"),
-          portArgument + 1 < arguments.count,
-          arguments[portArgument + 1] == String(port),
-          Self.hasArgumentPair(arguments, "--base-directory", dataRoot),
-          Self.hasArgumentPair(arguments, "--input-directory", dataRoot + "/input"),
-          Self.hasArgumentPair(arguments, "--output-directory", dataRoot + "/output"),
-          Self.hasArgumentPair(arguments, "--listen", "127.0.0.1"),
-          arguments.contains("--disable-auto-launch"),
-          arguments.contains("--offline"),
-          arguments.contains("--disable-all-custom-nodes"),
+          arguments == Self.expectedArguments(
+            workingDirectory: workingDirectory,
+            dataRoot: dataRoot,
+            port: port,
+            includesExtraModelPaths: extraModelPathsConfigBase64 != nil
+          ),
           packageIDs.count <= 128,
           packageIDs.allSatisfy({ Self.isValidIdentifier($0, maximum: 128) }) else {
       return false
@@ -116,30 +110,37 @@ struct ComfyUIHostLaunchRequest: Codable, Equatable {
             !decoded.isEmpty,
             decoded.count <= 64 * 1024,
             let object = try? JSONSerialization.jsonObject(with: decoded),
-            object is [String: Any],
-            Self.hasArgumentPair(
-              arguments,
-              "--extra-model-paths-config",
-              dataRoot + "/myagent-extra-model-paths.yaml"
-            ) else {
+            object is [String: Any] else {
         return false
       }
-    } else if arguments.contains("--extra-model-paths-config") {
-      return false
     }
     return true
   }
 
-  private static func hasArgumentPair(
-    _ arguments: [String],
-    _ name: String,
-    _ value: String
-  ) -> Bool {
-    guard let index = arguments.firstIndex(of: name),
-          index + 1 < arguments.count else {
-      return false
+  private static func expectedArguments(
+    workingDirectory: String,
+    dataRoot: String,
+    port: Int,
+    includesExtraModelPaths: Bool
+  ) -> [String] {
+    var values = [
+      workingDirectory + "/main.py",
+      "--base-directory", dataRoot,
+      "--input-directory", dataRoot + "/input",
+      "--output-directory", dataRoot + "/output",
+      "--listen", "127.0.0.1",
+      "--port", String(port),
+      "--disable-auto-launch",
+      "--offline",
+      "--disable-all-custom-nodes",
+    ]
+    if includesExtraModelPaths {
+      values += [
+        "--extra-model-paths-config",
+        dataRoot + "/myagent-extra-model-paths.yaml",
+      ]
     }
-    return arguments[index + 1] == value
+    return values
   }
 
   private static func isAbsolutePath(_ value: String) -> Bool {
