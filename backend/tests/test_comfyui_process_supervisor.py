@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import hashlib
-from dataclasses import replace
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 
 from agent.inference.comfyui_process_supervisor import (
@@ -191,6 +191,7 @@ class ComfyUIProcessSupervisorTests(unittest.IsolatedAsyncioTestCase):
             executable=self.spec.executable,
             runtime_root=self.spec.runtime_root,
             package_store_root=self.spec.package_store_root,
+            comfyui_data_root=self.spec.comfyui_data_root,
             model_roots=self.spec.model_roots,
             package_ids=self.spec.package_ids,
             enable_custom_nodes=False,
