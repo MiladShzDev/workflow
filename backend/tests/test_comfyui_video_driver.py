@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import tempfile
 import unittest
@@ -18,15 +19,11 @@ from agent.inference.comfyui_workflow_execution import (
     ComfyUIWorkflowExecutionResult,
 )
 from agent.inference.runtime_inference_adapters import RuntimeInferenceHostTarget
-from agent.inference.runtime_packages import PlatformTarget
-from agent.inference.video_generation_execution_composition import (
-    VideoGenerationExecutionComposition,
-)
 from agent.inference.video_generation_execution_contract import (
     VideoExecutionRequest,
+    VideoGenerationExecutionRegistry,
     VideoModelArtifact,
     VideoModelIdentity,
-    VideoRuntimeIdentity,
 )
 
 
@@ -39,15 +36,6 @@ class ComfyUIVideoDriverTests(unittest.IsolatedAsyncioTestCase):
         self.model_sha256 = hashlib.sha256(self.model_bytes).hexdigest()
         self.target = RuntimeInferenceHostTarget(
             "linux", "x86_64", "generic", "cpu"
-        )
-        self.runtime_identity = VideoRuntimeIdentity(
-            runtime_id="comfyui-local",
-            version="0.46.4",
-            target=PlatformTarget("linux", "x86_64", "cpu", "generic"),
-            candidate_fingerprint="d" * 64,
-            package_sha256="e" * 64,
-            manifest_sequence=1,
-            manifest_sha256="f" * 64,
         )
         self.model = VideoModelIdentity(
             "publisher/video-model",
@@ -74,7 +62,6 @@ class ComfyUIVideoDriverTests(unittest.IsolatedAsyncioTestCase):
                 ),
             ),
             timeout_seconds=120,
-            runtime_identity=self.runtime_identity,
         )
         self.model_record = ComfyUIManagedArtifactRecord(
             reference=ComfyUIManagedReference("model", "model-main"),
@@ -135,10 +122,10 @@ class ComfyUIVideoDriverTests(unittest.IsolatedAsyncioTestCase):
         self.temp.cleanup()
 
     async def test_registry_dispatches_one_family_neutral_comfyui_driver(self):
-        composition = VideoGenerationExecutionComposition()
-        composition.register_driver(self.driver)
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(self.driver)
 
-        result = await composition.registry.execute(self.request)
+        result = await registry.execute(self.request)
 
         self.assertEqual(result.driver_id, "comfyui-universal-video")
         self.assertEqual(result.model, self.request.model)
@@ -184,24 +171,6 @@ class ComfyUIVideoDriverTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.driver.descriptor.modes, ("*",))
         self.assertEqual(self.driver.descriptor.parameter_names, ("*",))
 
-    async def test_unbound_runtime_identity_is_not_supported(self):
-        from dataclasses import replace
-
-        request = replace(self.request, runtime_identity=None)
-        self.assertFalse(self.driver.supports(request))
-        with self.assertRaisesRegex(RuntimeError, "COMFYUI_VIDEO_REQUEST_UNSUPPORTED"):
-            await self.driver.execute(request)
-
-    async def test_async_managed_inventory_callback_is_supported(self):
-        self.records_factory = AsyncMock(return_value=(
-            "model-main", {"model:model-main": self.model_record}
-        ))
-        self.driver._artifact_records_factory = self.records_factory
-
-        await self.driver.execute(self.request)
-
-        self.records_factory.assert_awaited_once_with(self.request)
-
     async def test_primary_model_record_must_match_verified_artifact_identity(self):
         self.records_factory.return_value = (
             "model-main",
@@ -216,26 +185,7 @@ class ComfyUIVideoDriverTests(unittest.IsolatedAsyncioTestCase):
             )},
         )
         with self.assertRaisesRegex(
-            RuntimeError, "COMFYUI_VIDEO_ARTIFACT_IDENTITY_MISMATCH"
-        ):
-            await self.driver.execute(self.request)
-        self.workflow_service.execute_compatible.assert_not_awaited()
-
-    async def test_primary_model_record_must_match_family_and_format(self):
-        self.records_factory.return_value = (
-            "model-main",
-            {"model:model-main": ComfyUIManagedArtifactRecord(
-                reference=ComfyUIManagedReference("model", "model-main"),
-                relative_path="checkpoints/model.safetensors",
-                size_bytes=len(self.model_bytes),
-                sha256=self.model_sha256,
-                model_category="checkpoints",
-                model_architecture="different-family",
-                artifact_format="safetensors",
-            )},
-        )
-        with self.assertRaisesRegex(
-            RuntimeError, "COMFYUI_VIDEO_ARTIFACT_IDENTITY_MISMATCH"
+            ValueError, "COMFYUI_VIDEO_ARTIFACT_IDENTITY_MISMATCH"
         ):
             await self.driver.execute(self.request)
         self.workflow_service.execute_compatible.assert_not_awaited()

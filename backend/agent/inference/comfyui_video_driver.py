@@ -60,10 +60,7 @@ class ComfyUIVideoDriver:
         host_targets: tuple[RuntimeInferenceHostTarget, ...],
         workflow_execution_service: Any,
         ensure_process_ready: Callable[[VideoExecutionRequest], Any],
-        artifact_records_factory: Callable[
-            [VideoExecutionRequest],
-            tuple[str, Mapping[str, ComfyUIManagedArtifactRecord]],
-        ],
+        artifact_records_factory: Callable[[VideoExecutionRequest], Any],
         driver_id: str = "comfyui-universal-video",
     ) -> None:
         if (
