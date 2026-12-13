@@ -104,13 +104,11 @@ class ComfyUIVideoDriver:
     async def _await_if_needed(self, value: Any) -> Any:
         return await value if inspect.isawaitable(value) else value
 
-    async def _resolve_artifact_records(
+    def _resolve_artifact_records(
         self, request: VideoExecutionRequest,
     ) -> tuple[str, Mapping[str, ComfyUIManagedArtifactRecord]]:
         try:
-            resolved = await self._await_if_needed(
-                self._artifact_records_factory(request)
-            )
+            resolved = self._artifact_records_factory(request)
         except Exception as exc:
             raise ComfyUIVideoDriverError(
                 "COMFYUI_VIDEO_ARTIFACT_RESOLUTION_FAILED"
@@ -155,7 +153,7 @@ class ComfyUIVideoDriver:
             raise ComfyUIVideoDriverError("COMFYUI_VIDEO_REQUEST_UNSUPPORTED")
 
         await self._await_if_needed(self._ensure_process_ready())
-        primary_model_reference_id, artifact_records = await self._resolve_artifact_records(
+        primary_model_reference_id, artifact_records = self._resolve_artifact_records(
             request
         )
 

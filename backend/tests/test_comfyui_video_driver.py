@@ -18,9 +18,11 @@ from agent.inference.comfyui_workflow_execution import (
     ComfyUIWorkflowExecutionResult,
 )
 from agent.inference.runtime_inference_adapters import RuntimeInferenceHostTarget
+from agent.inference.video_generation_execution_composition import (
+    VideoGenerationExecutionComposition,
+)
 from agent.inference.video_generation_execution_contract import (
     VideoExecutionRequest,
-    VideoGenerationExecutionRegistry,
     VideoModelArtifact,
     VideoModelIdentity,
 )
@@ -121,10 +123,10 @@ class ComfyUIVideoDriverTests(unittest.IsolatedAsyncioTestCase):
         self.temp.cleanup()
 
     async def test_registry_dispatches_one_family_neutral_comfyui_driver(self):
-        registry = VideoGenerationExecutionRegistry()
-        registry.register(self.driver)
+        composition = VideoGenerationExecutionComposition()
+        composition.register_driver(self.driver)
 
-        result = await registry.execute(self.request)
+        result = await composition.registry.execute(self.request)
 
         self.assertEqual(result.driver_id, "comfyui-universal-video")
         self.assertEqual(result.model, self.request.model)
