@@ -7016,3 +7016,10 @@ The live ComfyUI network probe has been moved out of the XCTest action: a compil
 ### Batch F — IPv4 TCP sandbox attribution v6 result and correction (2026-12-13)
 
 The developer's v6 run completed Release XCTest and the probe-enabled Release build successfully. The live XPC service reported PID `39450`, matching `NSXPCConnection.processIdentifier`; socket creation returned `0`, TCP connect returned `EPERM`, and the external listener received no service connection. However, no sandbox `network-outbound` denial record correlated to that PID was found. The result is therefore inconclusive and must not be recorded as an App Sandbox denial PASS. The harness source was corrected to query `com.apple.sandbox.reporting` with info/debug records and exact PID correlation, with bounded diagnostic output on failure. This correction awaits a fresh local macOS run. Production ComfyUI host capabilities remain fail-closed; Custom Node execution remains disabled and `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
+
+
+## Batch F — ComfyUI IPv4 sandbox attribution checkpoint (2026-12-13)
+
+The v7 clean Release probe passed XCTest and the probe-enabled app build, but did not qualify network isolation. XPC service/peer PID 41767 returned EPERM from IPv4 TCP connect and did not reach the positive-control listener. The only sandbox log event identified myagent-backend PID 41768 and file-read-data; the structured log event processID was 0 (kernel logger). It is not evidence of XPC PID 41767 network-outbound denial. A post-run ps returned no rows and establishes no process lineage.
+
+The harness now captures com.apple.sandbox.reporting both live (log stream) and from the persisted log window, while retaining exact XPC PID plus network-outbound correlation. This source change is committed but not locally validated. No network-isolation PASS is accepted. Keep all ComfyUI host capabilities fail-closed, Custom Node execution disabled, and VIDEO_DRIVER_NOT_REGISTERED unchanged.
