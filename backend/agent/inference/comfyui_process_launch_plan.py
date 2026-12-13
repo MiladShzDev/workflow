@@ -46,6 +46,8 @@ class ComfyUIProcessLaunchPlan:
             or any(not isinstance(item, str) or "\\x00" in item for item in self.arguments)
             or not isinstance(self.endpoint, str)
             or not self.endpoint.startswith("http://127.0.0.1:")
+            or not re.fullmatch(r"http://127\\.0\\.0\\.1:(?:[1-9][0-9]{0,4})", self.endpoint)
+            or int(self.endpoint.rsplit(":", 1)[1]) > 65535
             or not isinstance(self.runtime_fingerprint, str)
             or not isinstance(self.package_set_fingerprint, str)
             or not isinstance(self.filesystem_scope_fingerprint, str)
