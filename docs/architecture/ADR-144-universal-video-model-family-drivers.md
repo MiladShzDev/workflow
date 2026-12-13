@@ -191,3 +191,10 @@ This does not qualify network denial, filesystem confinement, child inheritance,
 ## 2026-12-13 — Public XPC peer PID cross-check (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The test-only ComfyUI XPC client captures the peer PID from `NSXPCConnection.processIdentifier` on the same connection that returned the service probe. XCTest requires equality with the service-reported PID before independently resolving and validating the running code signature. This is a public-API peer PID cross-check, not an audit-token binding and not a PID-reuse-proof process-incarnation assertion. Local validation is pending. No isolation qualification or production capability is inferred.
+
+
+## 2026-12-13 — Public XPC peer-PID and signed Release comparison validation (BOUNDED PASS)
+
+Developer-reported execution of `run_comfyui_isolation_tests.sh` completed with **TEST SUCCEEDED** and **ARCHIVE SUCCEEDED**. The live test-only XPC probe revision includes the public `NSXPCConnection.processIdentifier` peer-PID equality check and independent Security.framework code-signature identity validation. Candidate metadata/digests, both XPC bundle signatures/designated requirements, Info.plist metadata, and clean probe-enabled Release versus production signed entitlement/identity comparisons passed.
+
+This validates only the bounded Release XPC identity/AF_UNIX smoke path and signed-profile comparison. It does not prove network denial, filesystem confinement, child/grandchild sandbox inheritance, inherited-descriptor policy, sandbox-attributed denials, audit-token/process-incarnation binding, cancellation/orphan cleanup, or production ComfyUI execution. The supplied log excerpt does not identify the local Git SHA. Production host capabilities remain fail-closed, Custom Node execution remains disabled, and `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
