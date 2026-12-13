@@ -116,3 +116,8 @@ Developer-reported Xcode test run on `ee930f4733ec435a57ef491ae7b62d166ae1c230` 
 ## 2026-12-12 — Batch F isolation proof harness execution-path blocker
 
 The existing RunnerTests suite is hosted by the Runner app and the shared Xcode TestAction selects Debug. The ComfyUI XPC service has no test-only probe entry point; its production interface continues to reject launch/cancel/stop. Therefore the evidence-shape evaluator PASS does not demonstrate syscalls inside the signed Release XPC sandbox. Do not add a generally callable production diagnostic API or copy an unverified entitlement profile. An auditable test-execution design under the exact production service sandbox is required before implementing the OS probe harness. No readiness change: host capabilities remain false and `VIDEO_DRIVER_NOT_REGISTERED` remains.
+
+
+## 2026-12-13 — Batch F clean Release IPv4 network probe (SOURCE COMMITTED; VALIDATION PENDING)
+
+A compile-time-only probe entry point now runs from the probe-enabled Release Runner app outside XCTest. The existing XPC service attempts one fixed IPv4 loopback TCP connection; the orchestration proves the listener is live with an unsandboxed positive control, checks that the service cannot reach it, and requires a unified-log sandbox network-denial record correlated to the verified XPC PID. This is only one network probe and remains unvalidated locally. It does not qualify IPv6/UDP/DNS/raw sockets, child inheritance, filesystem scope, descriptor policy or lifecycle. Production ComfyUI remains fail-closed and VIDEO_DRIVER_NOT_REGISTERED.
