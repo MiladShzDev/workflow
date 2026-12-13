@@ -364,3 +364,10 @@ Added `encode_comfyui_host_launch_request()` and focused tests for schema-v2 ser
 ## 2026-12-13 — Batch F Swift schema-v2 fixture compile correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The developer's macOS test build reached Swift compilation and found that two RunnerTests fixtures still used the removed schema-v1 initializer. Updated the XCTest fixture to supply every required schema-v2 launch-plan field and added a negative assertion for a CLI port that disagrees with the endpoint. The preceding developer-reported 174 Python tests, targeted Ruff, compileall and root diff-check passed; those results do not validate Swift compilation. Rerun the ComfyUIIsolationTests Xcode action locally. No native process launch or Host capability is enabled.
+
+
+## 2026-12-13 — Batch F schema-v2 native XPC contract validation PASS (DEVELOPER-REPORTED)
+
+The developer reran the macOS `ComfyUIIsolationTests` Xcode action on the corrected schema-v2 RunnerTests fixture. Xcode reports **TEST SUCCEEDED**. All listed `RunnerTests` cases passed, including `testComfyUIHostLaunchRequestBindsExactLaunchPlanAndFingerprints`, oversized-payload rejection, and the explicit fail-closed capability/operation-response checks. All seven `ComfyUIIsolationEvidenceTests` also passed, including the requirement that errno without an observed correlated sandbox violation is not accepted as isolation evidence.
+
+This closes the Swift schema-v2 DTO/XCTest compile-and-regression checkpoint only. The test output does not demonstrate an actual ComfyUI child process launch, endpoint readiness, process cancellation/reaping, Trusted Local capability, Custom Node activation, model-backed image/video inference, or production Driver readiness. The native service remains fail-closed. Next implementation slice: explicit Trusted Local process lifecycle and its bounded launch/ready/cancel/stop contract, without claiming OS sandbox enforcement.

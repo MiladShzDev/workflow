@@ -1928,3 +1928,8 @@ The immutable Backend ComfyUI LaunchPlan now serializes into a bounded schema-v2
 ## 2026-12-13 — Batch F schema-v2 Swift test fixture compile correction (LOCAL VALIDATION PENDING)
 
 RunnerTests now constructs the complete ComfyUIHostLaunchRequest schema-v2 DTO and includes a negative port/endpoint mismatch assertion. Python transport validation was reported passing (174 tests, Ruff, compileall and diff-check); Xcode Swift compilation failed on the stale schema-v1 initializer before this correction. Re-run the macOS test action before accepting the native wire-contract increment.
+
+
+## 2026-12-13 — Batch F native XPC contract validation PASS (DEVELOPER-REPORTED)
+
+The developer reports **TEST SUCCEEDED** for the macOS ComfyUIIsolationTests action. All listed RunnerTests and ComfyUIIsolationEvidenceTests passed, including schema-v2 launch-plan binding and the fail-closed isolation-evidence regressions. This closes the Swift transport-contract test gate only. The ComfyUI Host still rejects launch; actual Trusted Local process lifecycle, readiness/cancellation/reaping, image/video inference and production Driver readiness remain pending.

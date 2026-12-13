@@ -153,3 +153,8 @@ The Backend LaunchPlan now has a bounded schema-v2 encoder for the ComfyUI XPC H
 ## 2026-12-13 — Batch F Swift schema-v2 XCTest fixture correction (LOCAL VALIDATION PENDING)
 
 The schema-v2 native XPC request DTO made the old schema-v1 test initializer incomplete. RunnerTests now constructs the full request and checks rejection of mismatched CLI/endpoint ports. The reported 174 Python tests, Ruff, compileall and root diff-check passed; the subsequent Xcode run failed during Swift test compilation, so no Swift PASS is claimed.
+
+
+## 2026-12-13 — Batch F schema-v2 native XPC validation checkpoint
+
+Developer-reported Xcode validation now passes: all listed RunnerTests and ComfyUIIsolationEvidenceTests succeeded, including schema-v2 launch-plan binding and oversized request rejection. This closes the native request DTO/XCTest checkpoint only. The Host still returns unavailable and advertises no process-launch capability; actual Trusted Local lifecycle, process readiness/cancellation/reaping, ComfyUI inference and image/video model-family acceptance remain open.

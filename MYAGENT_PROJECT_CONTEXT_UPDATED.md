@@ -7101,3 +7101,8 @@ Added a schema-v2 Backend-to-native-Host request encoder and matching Swift DTO 
 ## 2026-12-13 — Batch F Swift schema-v2 XCTest fixture correction
 
 The macOS build exposed stale RunnerTests initializers after ComfyUIHostLaunchRequest moved to schema v2. The test now supplies the full immutable launch-plan DTO and asserts endpoint/argv port consistency. The prior 174-test Backend validation remains valid; Swift/Xcode validation is pending. No process Host lifecycle or ComfyUI execution is enabled.
+
+
+## 2026-12-13 — Batch F schema-v2 native XPC validation checkpoint
+
+Developer-reported Xcode test action: **TEST SUCCEEDED** for the listed RunnerTests and ComfyUIIsolationEvidenceTests. This validates the Swift request DTO and current fail-closed behavior only; no ComfyUI process launch, Trusted Local capability, image/video inference or Driver readiness is implied. Next implementation target is the explicitly non-sandbox-claiming Trusted Local process lifecycle.

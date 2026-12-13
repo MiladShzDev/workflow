@@ -7555,3 +7555,10 @@ Developer-reported local validation now passes: targeted Ruff reports `All check
 - Updated RunnerTests to construct the complete schema-v2 ComfyUI launch request.
 - Added regression coverage rejecting a CLI port that does not match the loopback endpoint.
 - The previous Python validation (174 focused tests, Ruff, compileall and diff-check) remains valid for the Backend transport code; the reported Xcode run failed at Swift test compilation before executing XCTest.
+
+
+## 2026-12-13 — Batch F schema-v2 native XPC contract validation
+
+- Developer-reported macOS Xcode action: **TEST SUCCEEDED**; all listed RunnerTests and ComfyUIIsolationEvidenceTests passed.
+- Confirms the Swift schema-v2 launch DTO, fixed argv/endpoint consistency, bounded payload decoding and current fail-closed capability behavior.
+- Does not validate real ComfyUI process launch, readiness, cancellation/reaping, Trusted Local execution, model-backed image/video inference or production Driver readiness. The Host remains fail-closed.
