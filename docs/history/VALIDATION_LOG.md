@@ -320,3 +320,8 @@ Developer-reported focused run executed 159 ComfyUI tests; 15 supervisor tests e
 ## 2026-12-13 — Batch F ComfyUI launch-plan compiler (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added a pure compiler and focused tests for the exact executable/Runtime entrypoint, managed base/input/output directories, loopback-only server arguments, bounded port parsing, extra model roots, symlink rejection and fail-closed Custom Node activation. The compiler emits argv values rather than shell text and carries exact Runtime/package/filesystem identity. It does not launch ComfyUI, write the generated extra-model-path config, attest a process, or establish OS isolation. The `--offline` CLI option is not treated as an egress boundary. Developer-local ComfyUI tests, Ruff, compileall and root diff-check are pending; no PASS is claimed.
+
+
+## 2026-12-13 — Developer-reported ComfyUI supervisor validation PASS
+
+The developer reran the focused ComfyUI suite after the managed data-root fixture-order correction: `python -m unittest discover -s tests -p 'test_comfyui_*.py'` reported **159 tests, OK**. Targeted Ruff returned **All checks passed!**, targeted compileall completed without diagnostics, and root `git diff --check` returned no diagnostics. This confirms the supervisor managed-data-root increment and its fixture correction only. The deterministic process launch-plan compiler was committed after this run and remains unvalidated locally; this PASS must not be attributed to the new launch-plan source or to native process launch/model inference.
