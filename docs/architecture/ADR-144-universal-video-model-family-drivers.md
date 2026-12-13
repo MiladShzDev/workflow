@@ -249,3 +249,10 @@ The first local test run for the supervisor's managed ComfyUI data-root binding 
 Added `backend/agent/inference/comfyui_process_launch_plan.py` as a model-family-neutral translation from the immutable process launch identity to a fixed ComfyUI CLI invocation. It pins the Python executable and Runtime entrypoint, explicit base/input/output paths, loopback bind and bounded port, plus the Runtime/package/filesystem fingerprints and execution mode. Extra model roots produce deterministic JSON-as-YAML configuration for ComfyUI's model categories.
 
 This is a pure launch-plan compiler, not a process Host: it does not spawn, persist the generated config, attest process ownership or qualify OS isolation. Custom Node execution remains rejected until the consented inert package closure has an exact activation/materialization path. The native XPC service remains fail-closed. Local tests, Ruff, compileall and diff-check are pending; no Runtime launch or image/video inference is claimed.
+
+
+## 2026-12-13 — Atomic ComfyUI model-path config materialization (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a bounded atomic writer for the deterministic extra-model-path configuration produced by the process launch-plan compiler. The launch plan binds the managed data root; the writer constrains the filename to that root, validates the JSON/YAML-subset payload, checks managed namespaces without following symlinks, creates a mode-0600 exclusive temporary file using directory-relative operations, fsyncs and atomically renames it. Symlink and non-regular destinations fail closed.
+
+This is configuration materialization only. It does not spawn ComfyUI, activate Custom Nodes, establish OS isolation or enable model-family Drivers. Local validation is pending.
