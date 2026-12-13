@@ -7,7 +7,6 @@ from __future__ import annotations
 
 import json
 import os
-import re
 import stat
 from dataclasses import dataclass
 from pathlib import Path
@@ -17,7 +16,7 @@ from agent.inference.comfyui_process_supervisor import (
     ComfyUIProcessLaunchSpec,
 )
 
-_TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}\\Z")
+_SHA256 = frozenset("0123456789abcdef")
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,21 +35,43 @@ class ComfyUIProcessLaunchPlan:
     extra_model_paths_config: bytes | None
 
     def __post_init__(self) -> None:
+        endpoint_prefix = "http://127.0.0.1:"
+        port_text = self.endpoint[len(endpoint_prefix):] if (
+            isinstance(self.endpoint, str) and self.endpoint.startswith(endpoint_prefix)
+        ) else ""
+        valid_port = (
+            port_text.isascii()
+            and port_text.isdigit()
+            and not port_text.startswith("0")
+            and 1024 <= int(port_text) <= 65535
+            if port_text else False
+        )
         if (
             not isinstance(self.executable, Path)
             or not self.executable.is_absolute()
             or not isinstance(self.working_directory, Path)
             or not self.working_directory.is_absolute()
             or not isinstance(self.arguments, tuple)
-            or not self.arguments
-            or any(not isinstance(item, str) or "\\x00" in item for item in self.arguments)
-            or not isinstance(self.endpoint, str)
-            or not self.endpoint.startswith("http://127.0.0.1:")
-            or not re.fullmatch(r"http://127\\.0\\.0\\.1:(?:[1-9][0-9]{0,4})", self.endpoint)
-            or int(self.endpoint.rsplit(":", 1)[1]) > 65535
-            or not isinstance(self.runtime_fingerprint, str)
-            or not isinstance(self.package_set_fingerprint, str)
-            or not isinstance(self.filesystem_scope_fingerprint, str)
+            or not 1 <= len(self.arguments) <= 64
+            or any(
+                not isinstance(item, str)
+                or not item
+                or len(item) > 4096
+                or chr(0) in item
+                for item in self.arguments
+            )
+            or not valid_port
+            or any(
+                not isinstance(value, str)
+                or len(value) != 64
+                or any(char not in _SHA256 for char in value)
+                for value in (
+                    self.runtime_fingerprint,
+                    self.package_set_fingerprint,
+                    self.filesystem_scope_fingerprint,
+                )
+            )
+            or not isinstance(self.execution_mode, str)
             or self.execution_mode not in {"sandboxed", "trusted_local"}
             or (
                 (self.extra_model_paths_config_path is None)
@@ -59,7 +80,8 @@ class ComfyUIProcessLaunchPlan:
             or (
                 self.extra_model_paths_config_path is not None
                 and (
-                    not self.extra_model_paths_config_path.is_absolute()
+                    not isinstance(self.extra_model_paths_config_path, Path)
+                    or not self.extra_model_paths_config_path.is_absolute()
                     or not isinstance(self.extra_model_paths_config, bytes)
                     or len(self.extra_model_paths_config) > 64 * 1024
                 )
