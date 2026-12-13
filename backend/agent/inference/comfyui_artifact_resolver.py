@@ -84,6 +84,8 @@ class ComfyUIManagedArtifactRecord:
     size_bytes: int | None
     sha256: str | None
     model_category: str | None = None
+    model_architecture: str | None = None
+    artifact_format: str | None = None
 
     def __post_init__(self) -> None:
         if not isinstance(self.reference, ComfyUIManagedReference):
@@ -107,9 +109,31 @@ class ComfyUIManagedArtifactRecord:
             if (
                 not isinstance(self.model_category, str)
                 or self.model_category not in _MODEL_CATEGORIES
+                or (
+                    self.model_architecture is not None
+                    and (
+                        not isinstance(self.model_architecture, str)
+                        or not _TOKEN.fullmatch(self.model_architecture)
+                    )
+                )
+                or (
+                    self.artifact_format is not None
+                    and (
+                        not isinstance(self.artifact_format, str)
+                        or not _TOKEN.fullmatch(self.artifact_format)
+                    )
+                )
+                or (
+                    (self.model_architecture is None)
+                    is not (self.artifact_format is None)
+                )
             ):
-                raise ComfyUIArtifactError("COMFYUI_MODEL_CATEGORY_UNSUPPORTED")
-        elif self.model_category is not None:
+                raise ComfyUIArtifactError("COMFYUI_MODEL_CAPABILITY_INVALID")
+        elif (
+            self.model_category is not None
+            or self.model_architecture is not None
+            or self.artifact_format is not None
+        ):
             raise ComfyUIArtifactError("COMFYUI_MANAGED_ARTIFACT_RECORD_INVALID")
 
 
@@ -212,6 +236,9 @@ class ComfyUIManagedArtifactResolver:
                 "key": key, "namespace": "/".join(namespace),
                 "relative_path": record.relative_path,
                 "size_bytes": record.size_bytes, "sha256": record.sha256,
+                "model_category": record.model_category,
+                "model_architecture": record.model_architecture,
+                "artifact_format": record.artifact_format,
             })
 
         canonical = {

@@ -223,6 +223,29 @@ class ComfyUIManagedArtifactResolverTests(unittest.TestCase):
             )
         self.assertEqual(raised.exception.code, "COMFYUI_MANAGED_REFERENCE_SET_INVALID")
 
+    def test_model_capability_metadata_must_be_complete_and_tokenized(self) -> None:
+        reference = ComfyUIManagedReference("model", "model-main")
+        with self.assertRaises(ComfyUIArtifactError) as raised:
+            ComfyUIManagedArtifactRecord(
+                reference=reference,
+                relative_path="model.safetensors",
+                size_bytes=10,
+                sha256="a" * 64,
+                model_category="checkpoints",
+                model_architecture="diffusion-transformer",
+            )
+        self.assertEqual(raised.exception.code, "COMFYUI_MODEL_CAPABILITY_INVALID")
+        record = ComfyUIManagedArtifactRecord(
+            reference=reference,
+            relative_path="model.safetensors",
+            size_bytes=10,
+            sha256="a" * 64,
+            model_category="checkpoints",
+            model_architecture="diffusion-transformer",
+            artifact_format="safetensors",
+        )
+        self.assertEqual(record.model_architecture, "diffusion-transformer")
+
     def test_unsupported_model_category_is_rejected(self) -> None:
         reference = ComfyUIManagedReference("model", "model-1")
         with self.assertRaises(ComfyUIArtifactError) as raised:

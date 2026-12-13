@@ -262,6 +262,82 @@ class ComfyUIWorkflowExecutionService:
                     references[key] = value
         return tuple(references[key] for key in sorted(references))
 
+    async def execute_compatible(
+        self,
+        *,
+        task: str,
+        mode: str,
+        primary_model_reference_id: str,
+        parameters: Mapping[str, object],
+        artifact_records: Mapping[str, ComfyUIManagedArtifactRecord],
+        timeout_seconds: int,
+    ) -> ComfyUIWorkflowExecutionResult:
+        """Resolve a workflow from the trusted model record, then use normal gates."""
+        if (
+            not isinstance(task, str)
+            or task not in {"image", "video"}
+            or not isinstance(mode, str)
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.:-]{0,127}", mode)
+            or not isinstance(primary_model_reference_id, str)
+            or not re.fullmatch(
+                r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}",
+                primary_model_reference_id,
+            )
+            or not isinstance(parameters, Mapping)
+            or not isinstance(artifact_records, Mapping)
+            or type(timeout_seconds) is not int
+            or not 1 <= timeout_seconds <= _MAX_TIMEOUT_SECONDS
+        ):
+            raise ComfyUIWorkflowExecutionError(
+                "COMFYUI_WORKFLOW_COMPATIBILITY_INPUT_INVALID"
+            )
+        record = artifact_records.get(f"model:{primary_model_reference_id}")
+        if (
+            not isinstance(record, ComfyUIManagedArtifactRecord)
+            or record.reference.kind != "model"
+            or record.reference.reference_id != primary_model_reference_id
+            or not isinstance(record.model_architecture, str)
+            or not isinstance(record.artifact_format, str)
+        ):
+            raise ComfyUIWorkflowExecutionError(
+                "COMFYUI_MODEL_CAPABILITY_UNAVAILABLE"
+            )
+        try:
+            resolved = self._catalog.template_catalog.resolve_compatible(
+                model_architecture=record.model_architecture,
+                task=task,
+                artifact_format=record.artifact_format,
+                mode=mode,
+            )
+            model_is_bound = any(
+                isinstance(value, ComfyUIManagedReference)
+                and value.kind == "model"
+                and value.reference_id == primary_model_reference_id
+                for node in resolved.nodes
+                for value in node.inputs.values()
+            )
+            if not model_is_bound:
+                raise ComfyUIWorkflowExecutionError(
+                    "COMFYUI_MODEL_NOT_BOUND_TO_WORKFLOW_TEMPLATE"
+                )
+            return await self.execute(
+                template_id=resolved.template_id,
+                template_version=resolved.version,
+                parameters=parameters,
+                artifact_records=artifact_records,
+                timeout_seconds=timeout_seconds,
+                expected_task=task,
+            )
+        except ComfyUIWorkflowExecutionError:
+            raise
+        except (OSError, RuntimeError, TypeError, ValueError) as exc:
+            code = getattr(exc, "code", None)
+            if isinstance(code, str) and re.fullmatch(r"[A-Z0-9_]{1,96}", code):
+                raise ComfyUIWorkflowExecutionError(code) from exc
+            raise ComfyUIWorkflowExecutionError(
+                "COMFYUI_WORKFLOW_COMPATIBILITY_RESOLUTION_FAILED"
+            ) from exc
+
     async def execute(
         self,
         *,

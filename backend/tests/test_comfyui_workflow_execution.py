@@ -7,6 +7,7 @@ from unittest.mock import AsyncMock, Mock
 
 from agent.inference.comfyui_artifact_resolver import (
     ComfyUIArtifactError,
+    ComfyUIManagedArtifactRecord,
     ComfyUIManagedReference,
 )
 from agent.inference.comfyui_execution_api import ComfyUIExecutionArtifact
@@ -137,6 +138,92 @@ class ComfyUIWorkflowExecutionServiceTests(unittest.IsolatedAsyncioTestCase):
         self.execution.execute.assert_awaited_once_with(
             self.compiled, timeout_seconds=30
         )
+
+    async def test_execute_compatible_resolves_from_trusted_model_record(self):
+        compatible = SimpleNamespace(
+            template_id="image",
+            version="1.0.0",
+            task="image",
+            nodes=(SimpleNamespace(inputs={"model": self.reference}),),
+        )
+        self.catalog.template_catalog.resolve_compatible.return_value = compatible
+        model_record = ComfyUIManagedArtifactRecord(
+            reference=self.reference,
+            relative_path="model.safetensors",
+            size_bytes=32,
+            sha256="d" * 64,
+            model_category="checkpoints",
+            model_architecture="diffusion-transformer",
+            artifact_format="safetensors",
+        )
+        result = await self.service.execute_compatible(
+            task="image",
+            mode="text_to_image",
+            primary_model_reference_id="model-main",
+            parameters={"prompt": "a landscape"},
+            artifact_records={"model:model-main": model_record},
+            timeout_seconds=30,
+        )
+        self.assertEqual(result.task, "image")
+        self.catalog.template_catalog.resolve_compatible.assert_called_once_with(
+            model_architecture="diffusion-transformer",
+            task="image",
+            artifact_format="safetensors",
+            mode="text_to_image",
+        )
+
+    async def test_execute_compatible_rejects_missing_model_capabilities(self):
+        model_record = ComfyUIManagedArtifactRecord(
+            reference=self.reference,
+            relative_path="model.safetensors",
+            size_bytes=32,
+            sha256="d" * 64,
+            model_category="checkpoints",
+        )
+        with self.assertRaisesRegex(
+            ComfyUIWorkflowExecutionError, "COMFYUI_MODEL_CAPABILITY_UNAVAILABLE"
+        ):
+            await self.service.execute_compatible(
+                task="image",
+                mode="text_to_image",
+                primary_model_reference_id="model-main",
+                parameters={"prompt": "a landscape"},
+                artifact_records={"model:model-main": model_record},
+                timeout_seconds=30,
+            )
+        self.catalog.template_catalog.resolve_compatible.assert_not_called()
+
+    async def test_execute_compatible_rejects_unbound_primary_model(self):
+        compatible = SimpleNamespace(
+            template_id="image",
+            version="1.0.0",
+            nodes=(SimpleNamespace(
+                inputs={"model": ComfyUIManagedReference("model", "another-model")}
+            ),),
+        )
+        self.catalog.template_catalog.resolve_compatible.return_value = compatible
+        model_record = ComfyUIManagedArtifactRecord(
+            reference=self.reference,
+            relative_path="model.safetensors",
+            size_bytes=32,
+            sha256="d" * 64,
+            model_category="checkpoints",
+            model_architecture="diffusion-transformer",
+            artifact_format="safetensors",
+        )
+        with self.assertRaisesRegex(
+            ComfyUIWorkflowExecutionError,
+            "COMFYUI_MODEL_NOT_BOUND_TO_WORKFLOW_TEMPLATE",
+        ):
+            await self.service.execute_compatible(
+                task="image",
+                mode="text_to_image",
+                primary_model_reference_id="model-main",
+                parameters={"prompt": "a landscape"},
+                artifact_records={"model:model-main": model_record},
+                timeout_seconds=30,
+            )
+        self.execution.execute.assert_not_awaited()
 
     async def test_video_outputs_are_inspected_by_common_video_contract(self):
         video_data = _mp4_video()
