@@ -447,3 +447,18 @@ git diff --check
 **Result:** not run in the developer's local environment at source-commit time.
 
 **Status:** SOURCE COMMITTED — LOCAL VALIDATION PENDING. Do not interpret source registration contracts or wildcard matching as production Host readiness or model-backed inference acceptance.
+
+
+## 2026-12-13 — ADR-144 Batch F Driver composition local validation PASS (DEVELOPER-REPORTED)
+
+**Source checkpoint:** `dff5e1eda85fe273a3e67fd25a13c6fe8874859b` (current `main` before this evidence-only documentation commit).
+
+**Developer-reported test evidence:**
+- `python -m unittest discover -s tests -p 'test_comfyui_video_driver_composition.py'` — 5 tests OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_video_driver.py'` — 8 tests OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_process_supervisor.py'` — 15 tests OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — 187 tests OK.
+- Targeted Ruff over `comfyui_video_driver_composition.py`, `comfyui_process_supervisor.py`, `test_comfyui_video_driver_composition.py` and `main.py` — initial `I001` import-order finding was corrected; developer rerun reports **All checks passed!**
+- Targeted `compileall` and repository-root `git diff --check` previously reported no diagnostics.
+
+**Status:** PASS for the Backend Driver-composition Python validation slice. This does not qualify the native XPC process lifecycle, enable Trusted Local or sandboxed launch, populate production workflow/package catalogs, or establish model-backed image/video inference. Native Host remains fail-closed.
