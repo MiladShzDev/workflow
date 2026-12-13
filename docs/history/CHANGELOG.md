@@ -7407,3 +7407,10 @@ Developer-reported local Xcode test run on `ee930f4733ec435a57ef491ae7b62d166ae1
 - The isolation orchestration now rebuilds the probe-enabled Runner Release app after XCTest, outside the test action, before comparing signed XPC entitlements with the Production Archive.
 - This avoids treating XCTest-injected filesystem and testmanagerd entitlements as the service target's declared signing configuration.
 - The XCTest live probe remains only an identity/AF_UNIX smoke test; filesystem isolation is not qualified by it. Local rerun remains pending.
+
+
+## 2026-12-13 — Correct nested XPC Info.plist key lookup
+
+- Preserved PlistBuddy's colon-delimited nested dictionary path for `XPCService:ServiceType`; removed the invalid colon-to-dot conversion.
+- Added an explicit success marker after the test and production XPC Info.plist metadata comparisons.
+- Developer-reported XCTest and archive succeeded, but the orchestration stopped at this plist lookup. Full signature metadata comparison and isolation qualification remain pending a fresh local run.

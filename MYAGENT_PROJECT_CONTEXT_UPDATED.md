@@ -6984,3 +6984,8 @@ This is only an XPC identity and AF_UNIX smoke probe. It does not authenticate t
 ## 2026-12-12 — Batch F Release XPC probe compile failure and correction
 
 The developer ran `./desktop/macos/scripts/run_comfyui_isolation_tests.sh`; the Release ComfyUIHostService compile failed because the Swift SDK expects `SecStaticCode` for `SecCodeCopySigningInformation` while `SecCodeCopySelf` returns `SecCode`. Corrected the test-only probe to call `SecCodeCopyStaticCode`, check the result, and then read signing metadata from the unwrapped static code. The run stopped before XPC launch, XCTest, archive comparison or syscall execution. The source correction is committed, but local rerun remains pending. No host capability or readiness state changes; Custom Nodes remain disabled and ComfyUI video remains `VIDEO_DRIVER_NOT_REGISTERED`.
+
+
+## 2026-12-13 — Nested XPC Info.plist lookup correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The developer-reported run passed the Release XCTest action and production archive, and both XPC bundles passed strict signature verification and designated-requirement checks. The orchestration then failed because it converted the nested PlistBuddy key `:XPCService:ServiceType` into the invalid dotted path `:XPCService.ServiceType`. The script now retains PlistBuddy's colon-delimited nested path and emits a metadata-comparison PASS only after the test and production bundle values match. A fresh local run is still required to validate entitlement, designated-requirement, identity and Team ID comparisons. Host isolation remains unqualified and all capability gates remain fail-closed.

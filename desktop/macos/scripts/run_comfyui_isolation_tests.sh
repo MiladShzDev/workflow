@@ -100,12 +100,13 @@ grep -Fxq 'dev.miladshz.myagent.ComfyUIHostService' "$TMP/test-identifier.txt"
 test -s "$TMP/test-team.txt"
 
 for key in CFBundleIdentifier CFBundlePackageType XPCService:ServiceType; do
-  plist_key="${key//:/\.}"
+  # PlistBuddy uses colon-delimited paths for nested dictionaries.
   safe_key="${key//:/-}"
-  /usr/libexec/PlistBuddy -c "Print :$plist_key" "$TEST_SERVICE/Contents/Info.plist" > "$TMP/test-$safe_key.txt"
-  /usr/libexec/PlistBuddy -c "Print :$plist_key" "$PRODUCTION_SERVICE/Contents/Info.plist" > "$TMP/production-$safe_key.txt"
+  /usr/libexec/PlistBuddy -c "Print :$key" "$TEST_SERVICE/Contents/Info.plist" > "$TMP/test-$safe_key.txt"
+  /usr/libexec/PlistBuddy -c "Print :$key" "$PRODUCTION_SERVICE/Contents/Info.plist" > "$TMP/production-$safe_key.txt"
   diff -u "$TMP/production-$safe_key.txt" "$TMP/test-$safe_key.txt"
 done
+echo "PASS: signed XPC Info.plist metadata matches."
 
 if strings "$PRODUCTION_EXECUTABLE" | grep -Fq 'runIsolationProbeEvidence'; then
   echo "production Release archive unexpectedly contains the test-only XPC selector" >&2
