@@ -1,9 +1,9 @@
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import tempfile
 import unittest
+from dataclasses import replace
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
@@ -19,11 +19,15 @@ from agent.inference.comfyui_workflow_execution import (
     ComfyUIWorkflowExecutionResult,
 )
 from agent.inference.runtime_inference_adapters import RuntimeInferenceHostTarget
+from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.video_generation_execution_composition import (
+    VideoGenerationExecutionComposition,
+)
 from agent.inference.video_generation_execution_contract import (
     VideoExecutionRequest,
-    VideoGenerationExecutionRegistry,
     VideoModelArtifact,
     VideoModelIdentity,
+    VideoRuntimeIdentity,
 )
 
 
@@ -36,6 +40,15 @@ class ComfyUIVideoDriverTests(unittest.IsolatedAsyncioTestCase):
         self.model_sha256 = hashlib.sha256(self.model_bytes).hexdigest()
         self.target = RuntimeInferenceHostTarget(
             "linux", "x86_64", "generic", "cpu"
+        )
+        self.runtime_identity = VideoRuntimeIdentity(
+            runtime_id="comfyui-local",
+            version="0.46.4",
+            target=PlatformTarget("linux", "x86_64", "cpu", "generic"),
+            candidate_fingerprint="d" * 64,
+            package_sha256="e" * 64,
+            manifest_sequence=1,
+            manifest_sha256="f" * 64,
         )
         self.model = VideoModelIdentity(
             "publisher/video-model",
@@ -62,6 +75,7 @@ class ComfyUIVideoDriverTests(unittest.IsolatedAsyncioTestCase):
                 ),
             ),
             timeout_seconds=120,
+            runtime_identity=self.runtime_identity,
         )
         self.model_record = ComfyUIManagedArtifactRecord(
             reference=ComfyUIManagedReference("model", "model-main"),
@@ -122,10 +136,10 @@ class ComfyUIVideoDriverTests(unittest.IsolatedAsyncioTestCase):
         self.temp.cleanup()
 
     async def test_registry_dispatches_one_family_neutral_comfyui_driver(self):
-        registry = VideoGenerationExecutionRegistry()
-        registry.register(self.driver)
+        composition = VideoGenerationExecutionComposition()
+        composition.register_driver(self.driver)
 
-        result = await registry.execute(self.request)
+        result = await composition.registry.execute(self.request)
 
         self.assertEqual(result.driver_id, "comfyui-universal-video")
         self.assertEqual(result.model, self.request.model)
@@ -136,7 +150,7 @@ class ComfyUIVideoDriverTests(unittest.IsolatedAsyncioTestCase):
             result.diagnostics["workflow_fingerprint"],
             self.workflow_result.workflow_fingerprint,
         )
-        self.ensure_process_ready.assert_awaited_once()
+        self.ensure_process_ready.assert_awaited_once_with(self.request)
         self.workflow_service.execute_compatible.assert_awaited_once()
         self.assertEqual(
             self.workflow_service.execute_compatible.await_args.kwargs["task"],
@@ -152,8 +166,6 @@ class ComfyUIVideoDriverTests(unittest.IsolatedAsyncioTestCase):
         )
 
     async def test_descriptor_accepts_unlisted_model_family_format_mode_and_parameters(self):
-        from dataclasses import replace
-
         model = replace(
             self.model,
             architecture="another-unlisted-video-architecture",
@@ -171,6 +183,22 @@ class ComfyUIVideoDriverTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(self.driver.descriptor.modes, ("*",))
         self.assertEqual(self.driver.descriptor.parameter_names, ("*",))
 
+    async def test_unbound_runtime_identity_is_not_supported(self):
+        request = replace(self.request, runtime_identity=None)
+        self.assertFalse(self.driver.supports(request))
+        with self.assertRaisesRegex(RuntimeError, "COMFYUI_VIDEO_REQUEST_UNSUPPORTED"):
+            await self.driver.execute(request)
+
+    async def test_async_managed_inventory_callback_is_supported(self):
+        self.records_factory = AsyncMock(return_value=(
+            "model-main", {"model:model-main": self.model_record}
+        ))
+        self.driver._artifact_records_factory = self.records_factory
+
+        await self.driver.execute(self.request)
+
+        self.records_factory.assert_awaited_once_with(self.request)
+
     async def test_primary_model_record_must_match_verified_artifact_identity(self):
         self.records_factory.return_value = (
             "model-main",
@@ -185,14 +213,31 @@ class ComfyUIVideoDriverTests(unittest.IsolatedAsyncioTestCase):
             )},
         )
         with self.assertRaisesRegex(
-            ValueError, "COMFYUI_VIDEO_ARTIFACT_IDENTITY_MISMATCH"
+            RuntimeError, "COMFYUI_VIDEO_ARTIFACT_IDENTITY_MISMATCH"
+        ):
+            await self.driver.execute(self.request)
+        self.workflow_service.execute_compatible.assert_not_awaited()
+
+    async def test_primary_model_record_must_match_family_and_format(self):
+        self.records_factory.return_value = (
+            "model-main",
+            {"model:model-main": ComfyUIManagedArtifactRecord(
+                reference=ComfyUIManagedReference("model", "model-main"),
+                relative_path="checkpoints/model.safetensors",
+                size_bytes=len(self.model_bytes),
+                sha256=self.model_sha256,
+                model_category="checkpoints",
+                model_architecture="different-family",
+                artifact_format="safetensors",
+            )},
+        )
+        with self.assertRaisesRegex(
+            RuntimeError, "COMFYUI_VIDEO_ARTIFACT_IDENTITY_MISMATCH"
         ):
             await self.driver.execute(self.request)
         self.workflow_service.execute_compatible.assert_not_awaited()
 
     async def test_multiple_video_outputs_are_rejected_by_single_result_contract(self):
-        from dataclasses import replace
-
         second = replace(
             self.workflow_result.artifacts[0],
             node_id="43",
@@ -212,8 +257,6 @@ class ComfyUIVideoDriverTests(unittest.IsolatedAsyncioTestCase):
             await self.driver.execute(self.request)
 
     async def test_prompt_conflict_is_rejected_before_dispatch(self):
-        from dataclasses import replace
-
         request = replace(
             self.request,
             parameters={"prompt": "different prompt"},
