@@ -39,6 +39,9 @@ from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.video_generation_execution_composition import (
     VideoGenerationExecutionComposition,
 )
+from agent.inference.comfyui_video_driver_composition import (
+    ComfyUIVideoDriverComposition,
+)
 from agent.inference.video_generation_execution_contract import VideoGenerationDriver
 from agent.inference.wan_video_driver import WanStableDiffusionCppVideoDriver
 from api.answer_images import router as answer_images_router
@@ -221,6 +224,14 @@ async def lifespan(_app: FastAPI):
                 except asyncio.CancelledError:
                     pass
         finally:
+            comfyui_composition = getattr(
+                _app.state, "comfyui_video_driver_composition", None
+            )
+            if comfyui_composition is not None:
+                try:
+                    await comfyui_composition.close()
+                except Exception:
+                    logger.exception("ComfyUI process cleanup failed")
             ollama_adapter = getattr(_app.state, "ollama_runtime_adapter", None)
             close_ollama = getattr(ollama_adapter, "close", None)
             if callable(close_ollama):
@@ -286,6 +297,7 @@ app.state.runtime_consent_candidate_provider = RuntimeConsentCandidateProvider(
     capabilities=(),
 )
 app.state.comfyui_node_admission_catalog = None
+app.state.comfyui_video_driver_composition = None
 # Format inspectors are trusted application code and inspect inert metadata only.
 # Runtime support is still decided exclusively by the verified signed catalog.
 app.state.runtime_consent_candidate_provider.register_model_format_inspector(
@@ -316,6 +328,47 @@ def register_comfyui_node_admission_catalog(catalog) -> None:
     if app.state.comfyui_node_admission_catalog is not None:
         raise RuntimeError("comfyui_node_admission_catalog_already_registered")
     app.state.comfyui_node_admission_catalog = catalog
+
+
+def configure_comfyui_video_driver(
+    *,
+    runtime_id: str,
+    host_targets,
+    workflow_execution_service,
+    process_supervisor,
+    launch_spec_factory,
+    artifact_records_factory,
+    execution_mode: str,
+):
+    """Register the universal ComfyUI Driver only with release-owned authorities."""
+    if app.state.video_generation_execution_lifecycle_started:
+        raise RuntimeError("comfyui_video_driver_registration_after_startup_forbidden")
+    if app.state.comfyui_video_driver_composition is not None:
+        raise RuntimeError("comfyui_video_driver_already_configured")
+    catalog = getattr(
+        getattr(workflow_execution_service, "_catalog", None),
+        "node_admission_catalog",
+        None,
+    )
+    if (
+        app.state.comfyui_node_admission_catalog is None
+        or catalog is not app.state.comfyui_node_admission_catalog
+    ):
+        raise RuntimeError("comfyui_release_node_catalog_not_registered")
+    composition = ComfyUIVideoDriverComposition(
+        runtime_id=runtime_id,
+        host_targets=host_targets,
+        workflow_execution_service=workflow_execution_service,
+        process_supervisor=process_supervisor,
+        launch_spec_factory=launch_spec_factory,
+        artifact_records_factory=artifact_records_factory,
+        execution_mode=execution_mode,
+    )
+    app.state.video_generation_execution_composition.register_driver(
+        composition.driver
+    )
+    app.state.comfyui_video_driver_composition = composition
+    return composition.driver
 
 
 def register_video_generation_driver(driver: VideoGenerationDriver) -> None:

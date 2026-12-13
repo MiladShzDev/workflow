@@ -298,6 +298,20 @@ class ComfyUIProcessSupervisor:
         with self._state_lock:
             return self._owned.attestation if self._owned is not None else None
 
+    def host_capabilities(self) -> ComfyUIProcessHostCapabilities:
+        """Return validated native-host capabilities without starting a process."""
+        try:
+            capabilities = self._host.capabilities()
+        except Exception as exc:
+            raise ComfyUIProcessError(
+                "COMFYUI_PROCESS_HOST_UNAVAILABLE"
+            ) from exc
+        if not isinstance(capabilities, ComfyUIProcessHostCapabilities):
+            raise ComfyUIProcessError(
+                "COMFYUI_PROCESS_HOST_CAPABILITIES_INVALID"
+            )
+        return capabilities
+
     def is_owned_process(self) -> bool:
         """Synchronous predicate injected into the ComfyUI execution API client."""
         with self._state_lock:
@@ -344,14 +358,7 @@ class ComfyUIProcessSupervisor:
         async with self._lock:
             if self._closed:
                 raise ComfyUIProcessError("COMFYUI_PROCESS_SUPERVISOR_CLOSED")
-            try:
-                capabilities = self._host.capabilities()
-            except Exception as exc:
-                raise ComfyUIProcessError(
-                    "COMFYUI_PROCESS_HOST_UNAVAILABLE"
-                ) from exc
-            if not isinstance(capabilities, ComfyUIProcessHostCapabilities):
-                raise ComfyUIProcessError("COMFYUI_PROCESS_HOST_CAPABILITIES_INVALID")
+            capabilities = self.host_capabilities()
             if not capabilities.supports(
                 custom_nodes=spec.enable_custom_nodes,
                 execution_mode=spec.execution_mode,
