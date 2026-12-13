@@ -1,3 +1,7 @@
+## 2026-12-13 — Trusted Local process-host validation correction
+
+The first developer-local run for ComfyUILocalProcessHost reported 2 fixture-construction errors because macOS sys.executable was supplied as a symlink path to a launch specification that rejects symlinked executable paths. The 15 process-supervisor tests passed; the 192-test ComfyUI suite had the same 2 errors. Ruff reported four fixable findings. A focused source/test correction is now committed and requires a complete local rerun before acceptance. The local process host remains unvalidated; automatic Driver registration, production model/workflow catalogs and model-backed video generation remain unavailable.
+
 ## 2026-12-13 — Current Batch F / ADR-144 checkpoint
 
 The universal ComfyUI video Driver and its opt-in Backend production-composition seam are source-implemented. Developer-reported local validation for the composition increment is accepted: 187 ComfyUI tests passed, including 5 composition, 8 Driver and 15 process-supervisor focused tests; targeted Ruff passed; targeted compileall and repository-root diff-check reported no errors. Validation record: `docs/history/VALIDATION_LOG.md`. Accepted source checkpoint: `617f38111557a00a5ea9fcd89d47e7e030a1bad5`.

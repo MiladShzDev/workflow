@@ -1,3 +1,13 @@
+## 2026-12-13 — Trusted Local process-host developer validation checkpoint (FAIL; correction committed separately)
+
+Developer-reported local commands on source HEAD b1424106087614aa5329736b8525fae84268aa87:
+- `python -m unittest discover -s tests -p 'test_comfyui_local_process_host.py'` — **5 tests run, 2 errors**. Both errors occur while constructing `ComfyUIProcessLaunchSpec`, before the Host behavior under test; the fixture passed `Path(sys.executable)` without resolving the macOS Python symlink, which violates the launch-spec path contract.
+- `python -m unittest discover -s tests -p 'test_comfyui_process_supervisor.py'` — **15 tests passed**.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **192 tests run, 2 errors**, the same two fixture errors.
+- Ruff reported four findings: import ordering in the Host and test, unused `Path` import in the Host, and nested `with` statements in the readiness-failure test.
+
+This is a FAIL checkpoint, not a validation PASS. The focused correction resolves the Python executable path in the fixtures and addresses the reported Ruff findings. All focused tests, Ruff, compileall and root diff-check must be rerun on the correction commit before acceptance. No claim of successful ComfyUI launch or model-backed video generation is made.
+
 ## 2026-12-13 — ADR-144 Driver composition developer-local validation PASS
 
 Developer-reported macOS local validation against the composition increment:

@@ -48,7 +48,7 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
                 runtime_version="1.0.0",
                 runtime_fingerprint="a" * 64,
                 package_set_fingerprint="b" * 64,
-                executable=Path(sys.executable),
+                executable=Path(sys.executable).resolve(),
                 runtime_root=runtime,
                 package_store_root=package_store,
                 comfyui_data_root=data,
@@ -85,21 +85,27 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
             process.pid = 123
             process.returncode = None
             process.wait = AsyncMock(return_value=0)
-            with patch.object(
-                host,
-                "_wait_until_ready",
-                new=AsyncMock(side_effect=ComfyUIProcessError("COMFYUI_LOCAL_HOST_READINESS_TIMEOUT")),
-            ):
-                with patch(
+            with (
+                patch.object(
+                    host,
+                    "_wait_until_ready",
+                    new=AsyncMock(
+                        side_effect=ComfyUIProcessError(
+                            "COMFYUI_LOCAL_HOST_READINESS_TIMEOUT"
+                        )
+                    ),
+                ),
+                patch(
                     "agent.inference.comfyui_local_process_host.asyncio.create_subprocess_exec",
                     new=AsyncMock(return_value=process),
-                ):
-                    with patch.object(host, "_allocate_port", return_value=8188):
-                        with self.assertRaisesRegex(
-                            ComfyUIProcessError,
-                            "COMFYUI_LOCAL_HOST_READINESS_TIMEOUT",
-                        ):
-                            await host.launch(spec)
+                ),
+                patch.object(host, "_allocate_port", return_value=8188),
+                self.assertRaisesRegex(
+                    ComfyUIProcessError,
+                    "COMFYUI_LOCAL_HOST_READINESS_TIMEOUT",
+                ),
+            ):
+                await host.launch(spec)
             process.terminate.assert_called_once()
             process.wait.assert_awaited_once()
             self.assertEqual(host._processes, {})
