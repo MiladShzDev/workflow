@@ -8,7 +8,6 @@ ARCHIVE="${PRODUCTION_ARCHIVE_PATH:-$ROOT/build/comfyui-production-release.xcarc
 TEST_APP="$DERIVED_DATA/Build/Products/Release/desktop.app"
 TEST_SERVICE="$TEST_APP/Contents/XPCServices/ComfyUIHostService.xpc"
 PRODUCTION_SERVICE="$ARCHIVE/Products/Applications/desktop.app/Contents/XPCServices/ComfyUIHostService.xpc"
-PRODUCTION_APP_EXECUTABLE="$ARCHIVE/Products/Applications/desktop.app/Contents/MacOS/desktop"
 TMP="$(mktemp -d)"
 LISTENER_PID=""
 cleanup() {
