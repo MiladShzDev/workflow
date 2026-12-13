@@ -10,7 +10,12 @@ TEST_SERVICE="$TEST_APP/Contents/XPCServices/ComfyUIHostService.xpc"
 PRODUCTION_SERVICE="$ARCHIVE/Products/Applications/desktop.app/Contents/XPCServices/ComfyUIHostService.xpc"
 TMP="$(mktemp -d)"
 LISTENER_PID=""
+SANDBOX_STREAM_PID=""
 cleanup() {
+  if [[ -n "$SANDBOX_STREAM_PID" ]]; then
+    kill "$SANDBOX_STREAM_PID" 2>/dev/null || true
+    wait "$SANDBOX_STREAM_PID" 2>/dev/null || true
+  fi
   if [[ -n "$LISTENER_PID" ]]; then
     kill "$LISTENER_PID" 2>/dev/null || true
     wait "$LISTENER_PID" 2>/dev/null || true
@@ -108,12 +113,32 @@ test -x "$TEST_APP_EXECUTABLE"
 # Run the probe-enabled Release app directly, outside XCTest. The embedded
 # service is therefore launched with its own declared Release entitlements.
 LOG_START="$(date '+%Y-%m-%d %H:%M:%S')"
+# Capture sandbox reports live as well as from the unified log store. The
+# exact service-PID plus network-outbound acceptance check remains mandatory.
+log stream --style compact --info --debug \
+  --predicate 'subsystem == "com.apple.sandbox.reporting"' \
+  > "$TMP/sandbox-live.log" 2>&1 &
+SANDBOX_STREAM_PID=$!
+sleep 0.25
+kill -0 "$SANDBOX_STREAM_PID" 2>/dev/null || {
+  cat "$TMP/sandbox-live.log" >&2
+  echo "ERROR: live sandbox-reporting stream failed to start." >&2
+  exit 1
+}
 if ! "$TEST_APP_EXECUTABLE" --comfyui-isolation-probe > "$TMP/probe-run.log" 2>&1; then
   cat "$TMP/probe-run.log" >&2
   echo "ERROR: clean Release XPC probe launcher failed." >&2
   exit 1
 fi
 cat "$TMP/probe-run.log"
+sleep 0.5
+kill "$SANDBOX_STREAM_PID" 2>/dev/null || true
+wait "$SANDBOX_STREAM_PID" 2>/dev/null || true
+SANDBOX_STREAM_PID=""
+/usr/bin/log show --start "$LOG_START" --style compact --info --debug \
+  --predicate 'subsystem == "com.apple.sandbox.reporting"' \
+  > "$TMP/sandbox-stored.log"
+cat "$TMP/sandbox-live.log" "$TMP/sandbox-stored.log" > "$TMP/sandbox-denials.log"
 SERVICE_PID="$(sed -n 's/^MYAGENT_COMFYUI_PROBE_PID=//p' "$TMP/probe-run.log" | tail -n 1)"
 PEER_PID="$(sed -n 's/^MYAGENT_COMFYUI_PROBE_PEER_PID=//p' "$TMP/probe-run.log" | tail -n 1)"
 SOCKET_ERRNO="$(sed -n 's/^MYAGENT_COMFYUI_TCP_SOCKET_ERRNO=//p' "$TMP/probe-run.log" | tail -n 1)"
@@ -136,9 +161,6 @@ echo "PASS: XPC service did not reach the active IPv4 TCP listener."
 
 # A syscall errno is insufficient; require a kernel sandbox denial correlated
 # to the independently verified live XPC service PID.
-/usr/bin/log show --start "$LOG_START" --style compact --info --debug \
-  --predicate 'subsystem == "com.apple.sandbox.reporting" AND eventMessage CONTAINS[c] "deny("' \
-  > "$TMP/sandbox-denials.log"
 if ! grep -E '\('"$SERVICE_PID"'\)[[:space:]]+deny\([0-9]+\)[[:space:]]+network-outbound' "$TMP/sandbox-denials.log"; then
   echo "ERROR: no sandbox network-denial record correlated to XPC PID $SERVICE_PID." >&2
   echo "Sandbox-reporting records captured for diagnosis:" >&2
