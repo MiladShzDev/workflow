@@ -168,3 +168,8 @@ The native XPC capability schema now distinguishes strict sandboxed process laun
 ## 2026-12-13 — ComfyUI fail-closed schema correction
 
 The native ComfyUI Host fail-closed capability value now uses schema v2, consistent with the validator and XPC client. It continues to advertise no execution capabilities. Local XCTest rerun pending.
+
+
+### Batch F validation update — 2026-12-13
+
+Developer-reported macOS Xcode test action completed with **TEST SUCCEEDED** after the `ComfyUIHostCapabilities.failClosed` schema correction. RunnerTests and all seven ComfyUIIsolationEvidenceTests passed. This accepts the schema-v2 fail-closed DTO and test-evaluator regression slice only; native ComfyUI launch remains disabled, Trusted Local capability is not advertised, and model-backed image/video execution is not validated.
