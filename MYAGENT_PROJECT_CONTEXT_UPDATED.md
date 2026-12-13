@@ -7073,3 +7073,10 @@ Added a pure, immutable launch-plan compiler that translates the exact ComfyUI p
 ## 2026-12-13 — Developer-reported ComfyUI supervisor validation PASS
 
 Developer-local rerun after the managed data-root fixture correction reported 159 ComfyUI tests passing, Ruff `All checks passed!`, compileall without diagnostics and root diff-check without diagnostics. This validates the supervisor/data-root increment. The later deterministic launch-plan compiler was committed after this run and remains locally unvalidated; no native Host launch or model-backed image/video inference is implied.
+
+
+## 2026-12-13 — Atomic ComfyUI model-path config writer (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a bounded atomic writer for the compiler-generated ComfyUI extra-model-path configuration. It binds the fixed config destination beneath the managed data root, validates the JSON/YAML-subset payload, verifies managed namespaces without following symlinks, uses an exclusive mode-0600 temporary file relative to an open directory descriptor, and fsyncs/atomically renames. No process launch, Custom Node activation or isolation claim is introduced. Local validation is pending.
+
+Developer-reported 165 ComfyUI tests, Ruff, compileall and diff-check passed immediately before this writer was added. Those results cover the preceding launch-plan/supervisor state only, not the new config writer.
