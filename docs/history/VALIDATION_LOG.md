@@ -332,3 +332,8 @@ The developer reran the focused ComfyUI suite after the managed data-root fixtur
 Added `comfyui_process_config.py` and focused tests for atomic, directory-relative materialization of the generated extra-model-path config, fixed in-root destination, bounded JSON/YAML-subset payload, mode 0600, symlink/non-regular destination rejection and no-op behavior when no extra roots are configured. The launch plan now carries its managed data root. Developer-local tests, Ruff, compileall and root diff-check for this increment are pending.
 
 The developer separately reported 165 ComfyUI tests passing, Ruff clean, compileall clean and root diff-check clean immediately before this config-writer increment. That run validates the then-current launch-plan compiler/supervisor only; it does not validate this subsequently committed config writer.
+
+
+## 2026-12-13 — Developer-reported ComfyUI config-writer validation and Ruff correction
+
+The developer ran the focused ComfyUI suite after the atomic config writer was added: **170 tests, OK**. Compileall completed without diagnostics and root `git diff --check` returned no diagnostics. Ruff found one `I001` import-order issue in `comfyui_process_config.py`; therefore the full validation is **not yet PASS**. Source correction committed separately by switching the stdlib Path import to the `pathlib` module form. Targeted Ruff and the focused suite must be rerun before recording the increment as fully validated.
