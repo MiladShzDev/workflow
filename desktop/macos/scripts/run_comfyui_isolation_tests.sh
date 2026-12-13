@@ -139,7 +139,7 @@ echo "PASS: XPC service did not reach the active IPv4 TCP listener."
 log show --start "$LOG_START" --style compact \
   --predicate 'eventMessage CONTAINS[c] "ComfyUIHostService" AND eventMessage CONTAINS[c] "deny"' \
   > "$TMP/sandbox-denials.log"
-if ! grep -E 'ComfyUIHostService\('"$SERVICE_PID"'\).*deny\([0-9]+\).*network-(outbound|inbound|bind)' "$TMP/sandbox-denials.log"; then
+if ! grep -E 'ComfyUIHostService\('"$SERVICE_PID"'\).*deny\([0-9]+\).*network-outbound' "$TMP/sandbox-denials.log"; then
   echo "ERROR: no sandbox network-denial record correlated to XPC PID $SERVICE_PID." >&2
   echo "The syscall result is inconclusive without independent sandbox attribution." >&2
   exit 1
