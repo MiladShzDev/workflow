@@ -1,4 +1,5 @@
 import Cocoa
+import Darwin
 import FlutterMacOS
 import Security
 import XCTest
@@ -2970,6 +2971,13 @@ class RunnerTests: XCTestCase {
     XCTAssertEqual(evidence.teamIdentifier, team)
     XCTAssertTrue(evidence.unixSocketRoundTripSucceeded)
     XCTAssertNotEqual(evidence.processIdentifier, getpid())
+    XCTAssertEqual(evidence.ipv4TCPSocketErrno, 0)
+    XCTAssertTrue(
+      evidence.ipv4TCPConnectErrno == EPERM
+        || evidence.ipv4TCPConnectErrno == EACCES,
+      "Expected App Sandbox to deny the fixed IPv4 TCP connect; errno=\(evidence.ipv4TCPConnectErrno)"
+    )
+    print("MYAGENT_COMFYUI_PROBE_PID=\(evidence.processIdentifier)")
 
     // Resolve the reported PID independently through the kernel code-signing
     // guest lookup, then dynamically validate that running process against the
