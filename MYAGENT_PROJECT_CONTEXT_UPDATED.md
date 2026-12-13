@@ -7,3 +7,11 @@ The universal ComfyUI video Driver, opt-in composition seam and direct Trusted L
 **Next bounded work:** wire an explicit local ComfyUI Runtime configuration into Backend startup and the existing Driver registry, then add a real, versioned core-node workflow/template and managed model record for a locally supplied compatible model. Do not invent local paths, weights or model availability; keep generation unavailable until those exact inputs are configured and validated.
 
 
+
+## 2026-12-13 — Batch F / ADR-144 latest validated checkpoint
+
+Developer-reported local validation on `d04726222229327458891f9846980cdf630ee556`: 8 local-process-host tests and all 198 ComfyUI tests passed; targeted Ruff passed; targeted compileall completed without diagnostics. See `docs/history/VALIDATION_LOG.md`.
+
+The fixed-endpoint Trusted Local Python host and the opt-in local video Driver composition builder are now covered by the reported regression suite. This still does not make video generation available by itself: production Runtime identity/configuration, trusted model inventory records, reviewed workflow templates and node-package catalogs, an API/provider dispatch path, and actual ComfyUI inference/output delivery are not yet integrated or qualified. Trusted Local has no OS sandbox, network-egress restriction or filesystem isolation.
+
+**Next bounded work:** inspect the existing video-generation API/provider route and managed model-inventory contracts, then implement the narrowest end-to-end registry dispatch integration without inventing model weights, Runtime identities or catalog records.

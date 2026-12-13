@@ -7626,3 +7626,8 @@ Added `ComfyUILocalProcessHost` as a direct local-process implementation for the
 - Targeted Ruff passed and targeted compileall completed without diagnostics.
 - Closed the previously pending local-host fixture/lint correction.
 - This is Python contract/regression evidence only; app bootstrap, real installed Runtime launch, production model/workflow catalogs and model-backed generation remain outstanding. Trusted Local does not provide OS sandbox, network-egress or filesystem isolation.
+
+
+## 2026-12-13 — ADR-144 Trusted Local composition validation accepted
+
+Developer-reported local validation on `d04726222229327458891f9846980cdf630ee556`: 8 local-process-host tests and all 198 ComfyUI tests passed; targeted Ruff passed; targeted compileall completed without diagnostics. This closes the reported async process-mock fixture and two lint findings. It accepts Python host/composition regression coverage only; actual installed ComfyUI inference, populated model/template/package catalogs, API/provider dispatch and output delivery remain outstanding. Trusted Local makes no OS isolation claims.

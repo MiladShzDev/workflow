@@ -194,3 +194,8 @@ Added one application-owned `ComfyUIVideoDriver` adapter for the existing `Video
 The adapter accepts exactly one inspected video output because the current `VideoExecutionResult` contract is single-payload. It binds output metadata, workflow/catalog/package fingerprints, Driver ID, host target, model identity and artifact fingerprint into the returned result. No model-family name allowlist or caller workflow JSON was added.
 
 This is the reusable Driver implementation slice, not a claim that every ComfyUI model is inherently compatible. A model becomes executable only when a reviewed versioned template, required node-package closure, managed artifact records and a functioning ComfyUI Host are present. The current native XPC Host still advertises no launch capability and production template catalogs remain unpopulated; production registration and model-backed qualification remain pending. Developer-local tests, Ruff, compileall and root diff-check are pending.
+
+
+## 2026-12-13 — ADR-144 fixed-endpoint Trusted Local composition validation
+
+Developer-reported validation on `d04726222229327458891f9846980cdf630ee556`: 8 local-process-host tests and all 198 ComfyUI tests passed; targeted Ruff passed; targeted compileall completed without diagnostics. The process mock's awaitable `wait()` and two Ruff findings are corrected. This accepts only the Python local-host/composition regression slice. Real ComfyUI inference, production catalogs, generation API/provider integration and output delivery remain open. Trusted Local is not an OS isolation boundary.

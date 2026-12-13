@@ -490,3 +490,18 @@ Developer-reported local commands, run from `backend/`:
 The earlier two launch-spec fixture errors and Ruff findings are closed for this source revision. This validates the Python local-process-host contract and the complete focused ComfyUI Python regression suite. It does **not** demonstrate a real ComfyUI installation launch, Runtime registration in the application, model/template catalog availability, model-backed image/video inference, native XPC process launch, or OS sandbox/network/filesystem isolation. The Python host is explicitly Trusted Local and provides no OS isolation boundary. Repository-root `git diff --check` was not included in this developer report.
 
 **Status:** PASS — local Python source/regression validation only; end-to-end generation remains open.
+
+
+## 2026-12-13 — ADR-144 fixed-endpoint Trusted Local composition validation PASS (DEVELOPER-REPORTED)
+
+**Validated source revision:** `d04726222229327458891f9846980cdf630ee556` (developer pulled this exact main update before running the commands).
+
+Developer-reported macOS validation from `backend/`:
+- `python -m unittest discover -s tests -p 'test_comfyui_local_process_host.py'` — **8 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **198 tests, OK**.
+- Targeted Ruff over the local process host, Driver composition, local composition builder, their tests and `main.py` — **All checks passed!**
+- Targeted `python -m compileall -q` over the same source/test files and `main.py` — completed without diagnostics.
+
+This supersedes the immediately preceding failed test-fixture/lint checkpoint: the async process mock now exposes an awaitable `wait()`, and both reported Ruff findings are corrected. This accepts the Python fixed-endpoint local-host and composition wiring regression slice only. It does not establish a real installed ComfyUI launch, populated production model/template/node-package catalogs, a generation API/provider path, model-backed video inference or output delivery. Trusted Local remains an ordinary local process with no OS sandbox, network-egress restriction or filesystem isolation. The developer report did not include a new root `git diff --check` run.
+
+**Status:** PASS — developer-local Python tests, targeted Ruff and compileall only; end-to-end video generation remains open.
