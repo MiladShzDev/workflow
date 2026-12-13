@@ -7444,3 +7444,11 @@ Developer-reported local Xcode test run on `ee930f4733ec435a57ef491ae7b62d166ae1
 - Developer v6 run passed XCTest and the probe-enabled Release build; the live XPC PID/peer-PID matched, socket creation succeeded, `connect()` returned `EPERM`, and the positive-control listener received no service connection.
 - The run correctly failed closed because the script did not find a PID-correlated `network-outbound` sandbox record. No network denial PASS is claimed.
 - Updated the harness to query `com.apple.sandbox.reporting` with info/debug records enabled, correlate the denial by exact PID, and print bounded diagnostics on failure. A fresh local macOS run is required.
+
+
+### Batch F — IPv4 TCP sandbox attribution v7 investigation checkpoint (2026-12-13)
+
+- Developer-reported v7 run passed XCTest and the probe-enabled Release build, but failed the network-isolation gate: XPC service/peer PID was 41767, connect() returned EPERM, and the listener saw no service connection.
+- The sandbox log contained only myagent-backend(41768) deny file-read-data ...openssl.cnf; its structured processID is 0 (kernel logger), and the message PID/operation do not match the XPC service's PID/network operation.
+- A post-run ps found neither process because both had exited; no process lineage can be inferred.
+- Keep exact service-PID network-outbound correlation fail-closed. Investigate why myagent-backend appears during probe startup and obtain independent service syscall attribution. No entitlement or production capability changes; VIDEO_DRIVER_NOT_REGISTERED remains.
