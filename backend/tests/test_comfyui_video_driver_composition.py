@@ -28,7 +28,12 @@ from agent.inference.video_generation_execution_contract import (
 
 
 class _FakeHost:
-    def __init__(self, *, trusted_local: bool = True, endpoint: str = "http://127.0.0.1:8188"):
+    def __init__(
+        self,
+        *,
+        trusted_local: bool = True,
+        endpoint: str = "http://127.0.0.1:8188",
+    ):
         self.endpoint = endpoint
         self.launch_count = 0
         self.terminate_count = 0

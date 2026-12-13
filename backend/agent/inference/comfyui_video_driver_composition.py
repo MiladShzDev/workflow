@@ -50,8 +50,13 @@ class ComfyUIVideoDriverComposition:
             or not runtime_id
             or not isinstance(host_targets, tuple)
             or not host_targets
-            or any(not isinstance(item, RuntimeInferenceHostTarget) for item in host_targets)
-            or not callable(getattr(workflow_execution_service, "execute_compatible", None))
+            or any(
+                not isinstance(item, RuntimeInferenceHostTarget)
+                for item in host_targets
+            )
+            or not callable(
+                getattr(workflow_execution_service, "execute_compatible", None)
+            )
             or not isinstance(process_supervisor, ComfyUIProcessSupervisor)
             or not callable(launch_spec_factory)
             or not callable(artifact_records_factory)
@@ -61,14 +66,19 @@ class ComfyUIVideoDriverComposition:
                 "COMFYUI_VIDEO_COMPOSITION_CONFIGURATION_INVALID"
             )
 
-        execution_client = getattr(workflow_execution_service, "_execution_client", None)
-        discovery_client = getattr(workflow_execution_service, "_discovery_client", None)
+        execution_client = getattr(
+            workflow_execution_service, "_execution_client", None
+        )
+        discovery_client = getattr(
+            workflow_execution_service, "_discovery_client", None
+        )
         ownership_check = getattr(execution_client, "_owned_process_check", None)
         if (
             not isinstance(getattr(execution_client, "base_url", None), str)
             or not isinstance(getattr(discovery_client, "base_url", None), str)
             or execution_client.base_url != discovery_client.base_url
-            or getattr(ownership_check, "__self__", None) is not process_supervisor
+            or getattr(ownership_check, "__self__", None)
+            is not process_supervisor
             or getattr(ownership_check, "__name__", None) != "is_owned_process"
         ):
             raise ComfyUIVideoDriverCompositionError(

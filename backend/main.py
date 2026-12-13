@@ -10,6 +10,9 @@ from pydantic import BaseModel
 from agent.inference.bundled_runtime_inference_adapters import (
     build_bundled_runtime_inference_adapters,
 )
+from agent.inference.comfyui_video_driver_composition import (
+    ComfyUIVideoDriverComposition,
+)
 from agent.inference.cogvideox_video_driver import (
     CogVideoXDiffusersVideoDriver,
     resolve_cogvideox_runtime_executable,
@@ -38,9 +41,6 @@ from agent.inference.runtime_inference_adapters import (
 from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.video_generation_execution_composition import (
     VideoGenerationExecutionComposition,
-)
-from agent.inference.comfyui_video_driver_composition import (
-    ComfyUIVideoDriverComposition,
 )
 from agent.inference.video_generation_execution_contract import VideoGenerationDriver
 from agent.inference.wan_video_driver import WanStableDiffusionCppVideoDriver
