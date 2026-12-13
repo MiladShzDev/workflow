@@ -1,3 +1,7 @@
+## 2026-12-13 — Bind ComfyUI managed data namespace into process identity (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Backend process launch specification now requires one existing MYAGENT-owned ComfyUI data root containing non-symlink `models/`, `input/` and `output/` directories. The exact data-root path participates in the filesystem-scope fingerprint, so an attestation cannot be reused after changing the data namespace. This closes the path-identity gap between the managed artifact resolver and process launch contract. It does not implement a native launcher, mount these paths, or enable Runtime execution; local validation is pending.
+
 # ADR-144 — Universal Video Model-Family Driver Architecture
 
 **Date:** 2026-12-11
