@@ -310,3 +310,8 @@ Commit: `943d730003395768943409d96bd166ad45574c97`.
 The ADR now explicitly requires one managed ComfyUI execution engine for compatible image and video model families, with model-specific versioned workflow templates and exact package/Runtime/artifact/output declarations. The earlier UVG-08 blocked decision is historical evidence, not the forward product scope. Trusted Local ComfyUI is the MVP execution posture; OS sandbox qualification may be deferred, but UMRP consent, package provenance, bounded execution, artifact integrity and output validation remain required.
 
 Validation: documentation-only change. No Python tests, Ruff, compileall, macOS build, model inference, Runtime launch or image/video end-to-end acceptance was run. No production Driver or ComfyUI capability is claimed by this commit.
+
+
+## 2026-12-13 — ComfyUI managed data-root fixture ordering (FAILURE DIAGNOSIS; SOURCE FIX COMMITTED; LOCAL RERUN PENDING)
+
+Developer-reported focused run executed 159 ComfyUI tests; 15 supervisor tests errored in shared setUp while constructing ComfyUIProcessLaunchSpec. The new launch-spec contract validates that the managed data root and its models/input/output directories already exist during dataclass construction. The fixture created those directories only after constructing the spec, so validation correctly rejected the incomplete fixture before individual tests ran. Ruff passed, compileall completed without diagnostics, and repository diff-check was clean. The test fixture now creates the three managed namespace directories before constructing the launch spec. This is a test-fixture correction, not a relaxation of runtime validation. Local rerun is pending; no PASS is claimed and no production ComfyUI host or Driver is enabled.
