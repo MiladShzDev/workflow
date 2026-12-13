@@ -224,3 +224,12 @@ This validates the PID-based Security.framework lookup and dynamic code-requirem
 ## 2026-12-13 — Public XPC peer PID cross-check (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The test-only client now captures `NSXPCConnection.processIdentifier` from the same connection that returned the probe response and XCTest requires it to match the service-reported PID before independent Security.framework code-signature validation. This uses public Foundation metadata, not an audit token. The previous PASS predates this source increment. Re-run the dedicated Release XPC orchestration; no validation PASS is claimed for this change.
+
+
+## 2026-12-13 — Release XPC peer-PID and signed-profile validation PASS (BOUNDED; DEVELOPER-REPORTED)
+
+Developer-reported run of `./desktop/macos/scripts/run_comfyui_isolation_tests.sh` with the previously preflighted `MYAGENT_ENGINE_CANDIDATE_ROOT`: **TEST SUCCEEDED** and **ARCHIVE SUCCEEDED**. The test log reached the RunnerTests suite; candidate metadata and artifact digest preflight passed; both test and production `ComfyUIHostService.xpc` bundles passed strict signature verification and designated-requirement checks; signed XPC Info.plist metadata matched; and the clean probe-enabled Release service's signed entitlements and identity metadata matched the production archive. The XCTest run validates the current test-only XPC probe revision, including the public `NSXPCConnection.processIdentifier` peer-PID equality assertion and the independent Security.framework code-identity check. The supplied excerpt does not include `git rev-parse HEAD`, so this report is not attributed to an unverified local commit SHA.
+
+Accepted scope: Release test invocation, live XPC service identity/peer-PID checks, AF_UNIX socketpair positive control, signed XPC metadata/entitlement/identity comparison, candidate metadata and digest preflight.
+
+Not accepted: network-egress denial, filesystem confinement, child/grandchild sandbox inheritance, inherited-descriptor policy, sandbox-violation attribution, audit-token/process-incarnation binding, cancellation/orphan cleanup, model-backed inference/transcription, or packaging/signing/notarization readiness. `NSXPCConnection.processIdentifier` is a PID cross-check, not an audit-token binding or PID-reuse-proof process-incarnation assertion. Production ComfyUI host capabilities remain fail-closed; Custom Node execution remains disabled and `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
