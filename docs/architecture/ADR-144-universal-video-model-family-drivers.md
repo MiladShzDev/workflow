@@ -181,3 +181,9 @@ Added a compile-time-only XPC probe method to the existing ComfyUIHostService pr
 ## 2026-12-12 — Batch F Security.framework compile correction
 
 The first developer-local Release XPC isolation-script run exposed a Swift SDK type mismatch at the test-only service identity probe: `SecCodeCopySelf` returns `SecCode`, but the imported `SecCodeCopySigningInformation` overload requires `SecStaticCode`. The service now explicitly obtains the static representation with `SecCodeCopyStaticCode` before reading signing information. All failures remain fail-closed. The compile correction is source-committed; rerun of the local macOS script is pending. No XPC launch, AF_UNIX runtime result, signed archive comparison or isolation qualification is accepted from the failed build. Production capabilities remain false and `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
+
+## 2026-12-13 — Batch F independent XPC process identity verification (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Release-only XPC smoke test now resolves the service-reported PID independently through Security.framework, dynamically validates the running code against the pinned ComfyUIHostService bundle identifier and expected Team ID, and compares the resolved signing identity with the service's self-reported identity. This is a PID-based live-code identity cross-check, not an XPC-message audit-token binding. The dedicated orchestration's previous developer-reported run passed the XCTest, archive, strict XPC signature, Info.plist and signed-entitlement/identity comparisons; this new PID-verification source increment still requires its own local rerun.
+
+This does not qualify network denial, filesystem confinement, child inheritance, sandbox-denial attribution or lifecycle cleanup. The ComfyUI host remains fail-closed; Custom Node execution is disabled and no ComfyUI image/video Driver is registered. `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
