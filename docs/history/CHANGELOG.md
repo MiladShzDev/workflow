@@ -7389,3 +7389,9 @@ Developer-reported local Xcode test run on `ee930f4733ec435a57ef491ae7b62d166ae1
 - Fixed the developer-reported Release compile error by explicitly converting the `SecCode` from `SecCodeCopySelf` into `SecStaticCode` with `SecCodeCopyStaticCode` before calling `SecCodeCopySigningInformation`.
 - Both conversion and signing-information calls are checked; missing code/signing metadata still returns no probe evidence.
 - The first local run failed before XPC launch/tests/archive comparison. The corrected source requires a fresh local run; no validation PASS or isolation qualification is claimed.
+
+## 2026-12-13 — Preserve the pinned managed CPython download cache
+
+- Moved the archive cache out of the packaging directory recreated on each Xcode build.
+- Preserved exact size and SHA-256 checks; added fail-closed cache-path checks, unique temporary downloads and atomic publication.
+- macOS/Xcode validation remains pending; no XPC readiness or execution capability is implied.

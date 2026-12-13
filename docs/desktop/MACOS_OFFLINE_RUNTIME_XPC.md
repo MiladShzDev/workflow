@@ -684,3 +684,10 @@ The primary in-app Direct Upstream PyPI Diffusers Install route now runs through
 
 The XPC implementation remains a separate native capability and may still be used by the distinct offline-bundle transfer/install source strategy. Do not interpret the Direct PyPI change as disabling macOS App Sandbox for the Desktop application or weakening unrelated XPC peer authentication. For Direct PyPI, the explicit trade-off is that package-controlled installation code runs as a child process of the local Backend without the Worker sandbox/network-denial boundary. Exact reviewed wheel hashes, Backend process timeout/cancellation, managed staging and Registry publication protections remain in force. Local validation and a live installation retry are pending.
 
+---
+
+## 2026-12-13 — Managed CPython download-cache lifecycle
+
+The macOS packaging script now stores the pinned CPython archive in a persistent cache under Xcode's `DERIVED_FILE_DIR`, outside the package staging directory that is recreated on every build. Cache reuse still requires the exact pinned file size and SHA-256. Cache-root symlinks and non-regular archive entries fail closed. Cache misses use unique same-directory temporary files, verify the downloaded size and digest, and atomically publish the archive; failed downloads or integrity checks remove the temporary file. The extracted runtime remains in the per-build package staging directory and is copied/signed into the XPC Service bundle as before.
+
+This is a packaging-cache correction only. It does not change the pinned CPython artifact, extraction validation, signing, XPC capabilities, Worker execution policy or Runtime readiness. Target-macOS Xcode validation is pending.

@@ -177,3 +177,9 @@ Developer-provided command: `./desktop/macos/scripts/run_comfyui_isolation_tests
 Result: **FAIL during Swift compilation** of target `ComfyUIHostService` in Release. The compiler reported `cannot convert value of type 'SecCode' to expected argument type 'SecStaticCode'` at the `SecCodeCopySigningInformation` call. The test session was cancelled because the build failed. The log shows no successful XPC launch, XCTest execution, production Archive comparison or syscall probe; this is a compile failure, not a sandbox-denial result.
 
 Source correction: explicitly convert the `SecCode` returned by `SecCodeCopySelf` to `SecStaticCode` using `SecCodeCopyStaticCode`, check the OSStatus and optional result, then call `SecCodeCopySigningInformation` with that static code. This correction is source-committed but has not yet been rerun locally. Validation status for the Release XPC smoke slice remains **PENDING**; no PASS is claimed.
+
+## 2026-12-13 — Managed CPython packaging cache correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source change: `backend/scripts/package_macos_backend.sh` now keeps the pinned CPython download cache outside the per-build package directory that is deleted at the beginning of each invocation. Reuse remains gated by exact file size and SHA-256. Cache-root symlinks and non-regular cache entries are rejected; cache misses download to a unique temporary file, verify size/digest, and atomically rename the verified archive into place. A failed download or integrity check removes its temporary file.
+
+Validation status: **PENDING**. No macOS Xcode packaging/build or XPC runtime validation has been run for this change. This correction does not establish a successful download, Xcode build, signed XPC bundle, Worker readiness or execution capability.

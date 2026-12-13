@@ -136,8 +136,11 @@ PBS_ASSET_ID="788331023"
 PBS_ASSET_SIZE="27090882"
 PBS_ASSET_SHA256="4fc4f7f83df874d623ae6aa700d6024a10bc7c401ef35df8b1117778616ec420"
 PBS_URL="https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.14.10%2B20261124-aarch64-apple-darwin-install_only.tar.gz"
-PBS_CACHE="$PACKAGE_ROOT/$PBS_ASSET"
-PBS_DOWNLOAD="$PACKAGE_ROOT/$PBS_ASSET.download"
+# Keep the verified archive outside PACKAGE_ROOT: that directory is
+# deliberately recreated on every packaging invocation.
+PBS_CACHE_ROOT="$DERIVED_FILE_DIR/managed-cpython-download-cache"
+PBS_CACHE="$PBS_CACHE_ROOT/$PBS_ASSET"
+PBS_DOWNLOAD=""
 PBS_STAGE="$PACKAGE_ROOT/managed-cpython"
 # The runtime must live inside the XPC Service bundle: the sandboxed Worker
 # inherits the Service's App Sandbox, which can open its own bundle but not the
@@ -167,10 +170,29 @@ if [[ ! -L "$LEGACY_PBS_DESTINATION" ]]; then
 fi
 
 mkdir -p "$PACKAGE_ROOT"
-if [[ ! -f "$PBS_CACHE" || -L "$PBS_CACHE" || "$(stat -f %z "$PBS_CACHE" 2>/dev/null || echo 0)" != "$PBS_ASSET_SIZE" || "$(/usr/bin/shasum -a 256 "$PBS_CACHE" 2>/dev/null | /usr/bin/awk '{print $1}')" != "$PBS_ASSET_SHA256" ]]; then
-  rm -f "$PBS_DOWNLOAD"
-  /usr/bin/curl --fail --location --silent --show-error --proto '=https' --tlsv1.2 \
-    --output "$PBS_DOWNLOAD" "$PBS_URL"
+if [[ -L "$PBS_CACHE_ROOT" ]]; then
+  echo "ERROR: refusing symlinked managed CPython download cache: $PBS_CACHE_ROOT" >&2
+  exit 1
+fi
+mkdir -p "$PBS_CACHE_ROOT"
+if [[ -L "$PBS_CACHE_ROOT" || ! -d "$PBS_CACHE_ROOT" ]]; then
+  echo "ERROR: managed CPython download cache is not a real directory" >&2
+  exit 1
+fi
+if [[ -L "$PBS_CACHE" || ( -e "$PBS_CACHE" && ! -f "$PBS_CACHE" ) ]]; then
+  echo "ERROR: refusing non-regular managed CPython cache entry: $PBS_CACHE" >&2
+  exit 1
+fi
+if [[ ! -f "$PBS_CACHE" || "$(stat -f %z "$PBS_CACHE" 2>/dev/null || echo 0)" != "$PBS_ASSET_SIZE" || "$(/usr/bin/shasum -a 256 "$PBS_CACHE" 2>/dev/null | /usr/bin/awk '{print $1}')" != "$PBS_ASSET_SHA256" ]]; then
+  # A unique same-directory temporary file avoids collisions between concurrent
+  # Xcode invocations. The verified archive is atomically published by rename.
+  PBS_DOWNLOAD="$(/usr/bin/mktemp "$PBS_CACHE_ROOT/$PBS_ASSET.download.XXXXXX")"
+  if ! /usr/bin/curl --fail --location --silent --show-error --proto '=https' --tlsv1.2 \
+    --output "$PBS_DOWNLOAD" "$PBS_URL"; then
+    echo "ERROR: managed CPython asset download failed" >&2
+    rm -f "$PBS_DOWNLOAD"
+    exit 1
+  fi
   if [[ -L "$PBS_DOWNLOAD" || ! -f "$PBS_DOWNLOAD" || "$(stat -f %z "$PBS_DOWNLOAD")" != "$PBS_ASSET_SIZE" ]]; then
     echo "ERROR: downloaded CPython asset size/type mismatch" >&2
     rm -f "$PBS_DOWNLOAD"
@@ -181,7 +203,8 @@ if [[ ! -f "$PBS_CACHE" || -L "$PBS_CACHE" || "$(stat -f %z "$PBS_CACHE" 2>/dev/
     rm -f "$PBS_DOWNLOAD"
     exit 1
   fi
-  /bin/mv "$PBS_DOWNLOAD" "$PBS_CACHE"
+  /bin/mv -f "$PBS_DOWNLOAD" "$PBS_CACHE"
+  PBS_DOWNLOAD=""
 fi
 
 # Validate the complete tar member table before writing any member. Extraction
