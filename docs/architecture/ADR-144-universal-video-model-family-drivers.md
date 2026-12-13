@@ -237,3 +237,8 @@ ComfyUI managed model records now support paired architecture and artifact-forma
 ## 2026-12-13 — Preserve model-category error contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Separated model-category validation from the new optional architecture/format validation. Unsupported or absent model categories retain the established COMFYUI_MODEL_CATEGORY_UNSUPPORTED code; malformed/incomplete paired capability declarations use COMFYUI_MODEL_CAPABILITY_INVALID. Added focused malformed-capability regression coverage. No execution behavior is enabled by this correction.
+
+
+## 2026-12-13 — Managed data-root fixture correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The first local test run for the supervisor's managed ComfyUI data-root binding found a fixture-order defect: the test created the required models/input/output directories after constructing the launch spec, although construction validates them synchronously. The fixture now prepares those directories first. Runtime validation is unchanged. The source correction is committed; local rerun is pending.
