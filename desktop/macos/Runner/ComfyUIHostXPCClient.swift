@@ -62,7 +62,7 @@ final class ComfyUIHostXPCClient {
     let response = try await perform(timeoutSeconds: 5) { proxy, reply in
       proxy.requestLaunch(requestData: data, reply: reply)
     }
-    return try decodeOperationResponse(response, expectedRequestID: request.requestID)
+    return try decodeOperationResponse(response.data, expectedRequestID: request.requestID)
   }
 
   func cancelLaunch(requestID: String) async throws -> ComfyUIHostOperationResponse {
