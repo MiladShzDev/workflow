@@ -240,3 +240,12 @@ Not accepted: network-egress denial, filesystem confinement, child/grandchild sa
 Added a compile-time-only probe launcher to the Release Runner app and a fixed IPv4 TCP connect probe inside the existing ComfyUIHostService. The orchestration now starts an unsandboxed loopback listener, proves it accepts a positive-control connection, runs the probe-enabled Release app outside XCTest, verifies the XPC-reported socket/connect errno and peer PID, confirms the service did not reach the listener, and requires a unified-log sandbox network-denial record correlated to the live service PID before proceeding to the production Archive and signature/entitlement comparison.
 
 This source increment has not yet been run on the developer's macOS machine. No build, XCTest, live XPC probe, sandbox denial, archive comparison or network-isolation PASS is claimed. The previous v5 result applies only to the earlier XCTest-hosted probe and signed-archive comparison. Production host capabilities remain fail-closed; Custom Node execution is disabled and VIDEO_DRIVER_NOT_REGISTERED remains unchanged.
+
+
+## 2026-12-13 — Clean Release IPv4 TCP probe v6 (FAIL: sandbox attribution missing)
+
+Developer-reported local run of `run_comfyui_isolation_tests.sh` v6: **TEST SUCCEEDED** and the probe-enabled Release app **BUILD SUCCEEDED**. The clean XPC probe reported service PID `39450` and peer PID `39450`; TCP socket creation returned errno `0` and connect returned errno `1` (`EPERM`). The active external listener did not receive a service connection.
+
+The orchestration then failed because its unified-log query did not find a sandbox `network-outbound` denial correlated to PID `39450`. Therefore the syscall result is inconclusive as to its cause and is **not** accepted as an App Sandbox denial. The run did not reach the production Archive/signature-comparison phase after this failure. Xcode's stale-file removal and always-run build-phase notes were informational and did not cause the failure.
+
+Source correction committed afterward: query the `com.apple.sandbox.reporting` subsystem with info/debug records enabled, correlate the `deny(...) network-outbound` record by the exact XPC PID without assuming a fixed process-name string, and print bounded relevant records on failure. This correction is **not yet locally validated**. No network-isolation capability is qualified; production host capabilities remain fail-closed, Custom Node execution remains disabled, and `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
