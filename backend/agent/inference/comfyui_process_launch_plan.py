@@ -27,10 +27,12 @@ class ComfyUIProcessLaunchPlan:
     arguments: tuple[str, ...]
     working_directory: Path
     endpoint: str
+    runtime_version: str
     runtime_fingerprint: str
     package_set_fingerprint: str
     filesystem_scope_fingerprint: str
     execution_mode: str
+    package_ids: tuple[str, ...]
     extra_model_paths_config_path: Path | None
     extra_model_paths_config: bytes | None
 
@@ -169,8 +171,15 @@ def build_comfyui_process_launch_plan(
     config_bytes: bytes | None = None
     if extra_roots:
         config_path = data_root / "myagent-extra-model-paths.yaml"
+        model_categories = (
+            "checkpoints", "diffusion_models", "unet", "text_encoders",
+            "clip", "vae", "loras", "controlnet", "upscale_models", "embeddings",
+        )
         config = {
-            f"myagent_model_root_{index}": {"base_path": str(root)}
+            f"myagent_model_root_{index}": {
+                "base_path": str(root),
+                **{category: category for category in model_categories},
+            }
             for index, root in enumerate(extra_roots)
         }
         # JSON is a strict YAML subset; serializing as JSON avoids YAML scalar
@@ -185,10 +194,12 @@ def build_comfyui_process_launch_plan(
         arguments=tuple(arguments),
         working_directory=runtime_root,
         endpoint=f"http://127.0.0.1:{port}",
+        runtime_version=spec.runtime_version,
         runtime_fingerprint=spec.runtime_fingerprint,
         package_set_fingerprint=spec.package_set_fingerprint,
         filesystem_scope_fingerprint=spec.filesystem_scope_fingerprint,
         execution_mode=spec.execution_mode,
+        package_ids=spec.package_ids,
         extra_model_paths_config_path=config_path,
         extra_model_paths_config=config_bytes,
     )
