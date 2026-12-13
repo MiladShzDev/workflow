@@ -126,3 +126,10 @@ A compile-time-only probe entry point now runs from the probe-enabled Release Ru
 ### Batch F — IPv4 TCP sandbox attribution checkpoint (2026-12-13)
 
 Developer v6 evidence: Release XCTest and probe-enabled Release build succeeded; XPC service PID equaled the public peer PID; socket creation succeeded; `connect()` returned `EPERM`; and the active listener saw no service connection. The required PID-correlated sandbox `network-outbound` log record was not found, so this is a failed/inconclusive network-isolation probe, not a PASS. The orchestration now queries `com.apple.sandbox.reporting` with info/debug enabled and correlates by exact PID; this source correction awaits local rerun. No ComfyUI host capability, Custom Node execution or video Driver is enabled; `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
+
+
+## Batch F — ComfyUI IPv4 sandbox attribution checkpoint (2026-12-13)
+
+The v7 clean Release probe passed XCTest and the probe-enabled app build, but did not qualify network isolation. XPC service/peer PID 41767 returned EPERM from IPv4 TCP connect and did not reach the positive-control listener. The only sandbox log event identified myagent-backend PID 41768 and file-read-data; the structured log event processID was 0 (kernel logger). It is not evidence of XPC PID 41767 network-outbound denial. A post-run ps returned no rows and establishes no process lineage.
+
+The harness now captures com.apple.sandbox.reporting both live (log stream) and from the persisted log window, while retaining exact XPC PID plus network-outbound correlation. This source change is committed but not locally validated. No network-isolation PASS is accepted. Keep all ComfyUI host capabilities fail-closed, Custom Node execution disabled, and VIDEO_DRIVER_NOT_REGISTERED unchanged.
