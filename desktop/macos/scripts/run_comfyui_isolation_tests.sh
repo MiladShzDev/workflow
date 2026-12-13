@@ -179,8 +179,10 @@ xcodebuild \
 test -d "$PRODUCTION_SERVICE"
 TEST_EXECUTABLE="$TEST_SERVICE/Contents/MacOS/ComfyUIHostService"
 PRODUCTION_EXECUTABLE="$PRODUCTION_SERVICE/Contents/MacOS/ComfyUIHostService"
+PRODUCTION_APP_EXECUTABLE="$ARCHIVE/Products/Applications/desktop.app/Contents/MacOS/desktop"
 test -x "$TEST_EXECUTABLE"
 test -x "$PRODUCTION_EXECUTABLE"
+test -x "$PRODUCTION_APP_EXECUTABLE"
 
 codesign --verify --strict --verbose=2 "$TEST_SERVICE"
 codesign --verify --strict --verbose=2 "$PRODUCTION_SERVICE"
@@ -217,6 +219,10 @@ echo "PASS: signed XPC Info.plist metadata matches."
 
 if strings "$PRODUCTION_EXECUTABLE" | grep -Fq 'runIsolationProbeEvidence'; then
   echo "production Release archive unexpectedly contains the test-only XPC selector" >&2
+  exit 1
+fi
+if strings "$PRODUCTION_APP_EXECUTABLE" | grep -Fq -- '--comfyui-isolation-probe'; then
+  echo "production Release app unexpectedly contains the test-only probe launcher" >&2
   exit 1
 fi
 
