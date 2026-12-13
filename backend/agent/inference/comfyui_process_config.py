@@ -9,7 +9,6 @@ import stat
 from agent.inference.comfyui_process_launch_plan import ComfyUIProcessLaunchPlan
 from agent.inference.comfyui_process_supervisor import ComfyUIProcessError
 
-
 _CONFIG_NAME = "myagent-extra-model-paths.yaml"
 _MAX_CONFIG_BYTES = 64 * 1024
 
