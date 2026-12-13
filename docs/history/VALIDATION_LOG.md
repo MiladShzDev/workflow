@@ -337,3 +337,8 @@ The developer separately reported 165 ComfyUI tests passing, Ruff clean, compile
 ## 2026-12-13 — Developer-reported ComfyUI config-writer validation and Ruff correction
 
 The developer ran the focused ComfyUI suite after the atomic config writer was added: **170 tests, OK**. Compileall completed without diagnostics and root `git diff --check` returned no diagnostics. Ruff found one `I001` import-order issue in `comfyui_process_config.py`; therefore the full validation is **not yet PASS**. Source correction committed separately by switching the stdlib Path import to the `pathlib` module form. Targeted Ruff and the focused suite must be rerun before recording the increment as fully validated.
+
+
+## 2026-12-13 — Follow-up to config writer Ruff I001
+
+The developer reran the focused suite: **170 tests, OK**; compileall and diff-check remained clean, but Ruff continued to report I001 after the first import-only adjustment. To remove the disputed stdlib import entirely, the config writer now annotates its return type as `os.PathLike[str] | None` and no longer imports `pathlib`. The Ruff rerun on this exact revision remains pending; no PASS is claimed.
