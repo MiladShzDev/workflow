@@ -7521,3 +7521,11 @@ The developer's 159-test run exposed 15 setup errors because the test fixture in
 - Added deterministic extra-model-path configuration using JSON serialization (valid YAML subset) and the standard ComfyUI model-category paths.
 - Custom Node execution is rejected until the UMRP-approved inert package closure has a separately verified activation/materialization path.
 - The compiler does not launch a process or prove isolation. Native XPC Host and model-backed image/video inference remain unavailable; local validation is pending.
+
+
+## 2026-12-13 — Batch F atomic ComfyUI model-path config materialization
+
+- Bound the managed ComfyUI data root into the immutable process launch plan.
+- Added a writer for the compiler-generated extra-model-path YAML-subset config, with a fixed in-root destination, bounded JSON validation, directory-relative no-follow checks, exclusive mode-0600 temporary file, fsync and atomic rename.
+- Symlink/non-regular destinations are rejected; plans without extra model roots do not write a file.
+- This does not start ComfyUI or establish process isolation. Local validation is pending.
