@@ -65,3 +65,6 @@ This source increment does not populate production templates or node-package cat
 ## Validation
 
 **Status:** source committed; developer-local focused tests, Ruff, compileall and diff-check pending. No model-backed inference PASS is claimed.
+
+
+The ComfyUI video Driver MUST require a non-null `VideoRuntimeIdentity` whose Runtime ID matches the registered ComfyUI Runtime. The process-readiness callback receives the complete `VideoExecutionRequest`, allowing the application-owned supervisor composition to bind launch/readiness to that exact Runtime identity and host target. A Driver descriptor wildcard MUST NOT weaken Runtime identity or host-target matching.

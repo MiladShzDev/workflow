@@ -275,3 +275,8 @@ Added `backend/agent/inference/comfyui_video_driver.py` as the single model-fami
 The Driver invokes app-composed process readiness, resolves exact managed artifact records through an app-owned callback, delegates execution to `ComfyUIWorkflowExecutionService.execute_compatible()`, and returns one inspected output with model/runtime/host/Driver/artifact and workflow/catalog/package provenance. A focused test now exercises dispatch through the existing application composition rather than constructing a competing registry.
 
 This source increment does not register a production instance: the native XPC Host still reports process launch unavailable, and production workflow/node-package catalog records are not populated. The earlier UVG-08 blocked decision remains historical; ADR-144's later scope reset is the forward product direction. Local tests, Ruff, compileall and root diff-check remain pending.
+
+
+### ADR-144 runtime identity binding correction
+
+The ComfyUI video Driver now requires a non-null `VideoRuntimeIdentity` and passes the complete immutable request to its app-owned process-readiness callback. This preserves the exact signed Runtime/host binding despite family-neutral wildcard matching. The wildcard applies only to model-family and workflow selector dimensions; it does not wildcard Runtime identity or native host target. Local validation remains pending.

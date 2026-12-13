@@ -59,7 +59,7 @@ class ComfyUIVideoDriver:
         runtime_id: str,
         host_targets: tuple[RuntimeInferenceHostTarget, ...],
         workflow_execution_service: Any,
-        ensure_process_ready: Callable[[], Any],
+        ensure_process_ready: Callable[[VideoExecutionRequest], Any],
         artifact_records_factory: Callable[
             [VideoExecutionRequest],
             tuple[str, Mapping[str, ComfyUIManagedArtifactRecord]],
@@ -98,6 +98,8 @@ class ComfyUIVideoDriver:
         """Match any family identity; catalog templates decide real compatibility."""
         return (
             isinstance(request, VideoExecutionRequest)
+            and request.runtime_identity is not None
+            and request.runtime_identity.runtime_id == self.runtime_id
             and self.descriptor.matches(request)
         )
 
@@ -152,7 +154,7 @@ class ComfyUIVideoDriver:
         if not self.supports(request):
             raise ComfyUIVideoDriverError("COMFYUI_VIDEO_REQUEST_UNSUPPORTED")
 
-        await self._await_if_needed(self._ensure_process_ready())
+        await self._await_if_needed(self._ensure_process_ready(request))
         primary_model_reference_id, artifact_records = self._resolve_artifact_records(
             request
         )
