@@ -462,3 +462,8 @@ git diff --check
 - Targeted `compileall` and repository-root `git diff --check` previously reported no diagnostics.
 
 **Status:** PASS for the Backend Driver-composition Python validation slice. This does not qualify the native XPC process lifecycle, enable Trusted Local or sandboxed launch, populate production workflow/package catalogs, or establish model-backed image/video inference. Native Host remains fail-closed.
+
+
+## 2026-12-13 — Trusted Local ComfyUI process host implementation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `ComfyUILocalProcessHost` as a direct local-process implementation for the explicit `trusted_local` posture. It starts the configured ComfyUI Python executable with the compiled fixed argv, waits for `/system_stats`, tracks the child process handle and process-incarnation token, and supports terminate/kill/reap. Its capability report explicitly states that no OS sandbox, network-egress restriction, filesystem-scope enforcement, or Custom Node support is provided. It does not enable sandboxed mode or Custom Nodes. This is an ordinary local user process and is not an isolation boundary. The app still needs release configuration to construct the Runtime launch spec, workflow catalog and execution service before the universal Driver can be registered. Developer-local tests and Ruff are pending.

@@ -7607,3 +7607,8 @@ This is the reusable Driver implementation slice, not a claim that every ComfyUI
 ## 2026-12-13 — ADR-144 Batch F Driver composition validation PASS
 
 Developer-reported local validation: 187 ComfyUI tests passed; the focused composition, universal Driver and process-supervisor suites passed (5, 8 and 15 tests respectively); targeted Ruff was rerun after correcting the import-order finding and reports **All checks passed!** Targeted compileall and root diff-check previously completed without diagnostics. This accepts the Python Driver-composition slice only. Native XPC process launch, Trusted Local/sandboxed Host qualification, production model/template/package catalogs and model-backed inference remain unavailable.
+
+
+## 2026-12-13 — Trusted Local ComfyUI process host implementation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `ComfyUILocalProcessHost` as a direct local-process implementation for the explicit `trusted_local` posture. It starts the configured ComfyUI Python executable with the compiled fixed argv, waits for `/system_stats`, tracks the child process handle and process-incarnation token, and supports terminate/kill/reap. Its capability report explicitly states that no OS sandbox, network-egress restriction, filesystem-scope enforcement, or Custom Node support is provided. It does not enable sandboxed mode or Custom Nodes. This is an ordinary local user process and is not an isolation boundary. The app still needs release configuration to construct the Runtime launch spec, workflow catalog and execution service before the universal Driver can be registered. Developer-local tests and Ruff are pending.
