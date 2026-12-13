@@ -1,10 +1,3 @@
-## 2026-12-13 — Trusted Local process-host fixture and lint correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
-
-- Corrected both local process-host fixtures to resolve the Python executable symlink before constructing the strict launch specification.
-- Reordered imports, removed the unused Path import from the Host module, and combined nested context managers in the readiness-failure test.
-- The preceding developer run reported 15/15 process-supervisor tests passing but 2 fixture-construction errors in the 192-test ComfyUI suite; this follow-up has not yet been locally validated.
-- No successful Host launch, automatic Driver registration, populated model/workflow catalog or model-backed video generation is implied.
-
 ## 2026-12-13 — ADR-144 Driver composition validation accepted
 
 - Recorded developer-reported PASS for 187 ComfyUI tests, including focused Driver-composition and supervisor coverage.

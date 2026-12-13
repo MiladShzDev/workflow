@@ -14,12 +14,14 @@ from dataclasses import dataclass
 import httpx
 
 from agent.inference.comfyui_process_config import materialize_extra_model_paths_config
-from agent.inference.comfyui_process_launch_plan import (\n    build_comfyui_process_launch_plan,\n)
+from agent.inference.comfyui_process_launch_plan import (
+    build_comfyui_process_launch_plan,
+)
 from agent.inference.comfyui_process_supervisor import (
     ComfyUIProcessAttestation,
     ComfyUIProcessHostCapabilities,
-    ComfyUIProcessLaunchSpec,
     ComfyUIProcessError,
+    ComfyUIProcessLaunchSpec,
 )
 
 

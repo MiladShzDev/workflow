@@ -8,8 +8,8 @@ from unittest.mock import AsyncMock, Mock, patch
 
 from agent.inference.comfyui_local_process_host import ComfyUILocalProcessHost
 from agent.inference.comfyui_process_supervisor import (
-    ComfyUIProcessHostCapabilities,
     ComfyUIProcessError,
+    ComfyUIProcessHostCapabilities,
     ComfyUIProcessLaunchSpec,
 )
 
