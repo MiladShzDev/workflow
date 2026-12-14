@@ -50,6 +50,9 @@ from agent.inference.video_generation_execution_contract import VideoGenerationD
 from agent.inference.wan_video_driver import WanStableDiffusionCppVideoDriver
 from api.answer_images import router as answer_images_router
 from api.chat_assets import router as chat_assets_router
+from api.comfyui_native_workflow_product import (
+    router as comfyui_native_workflow_product_router,
+)
 from api.computer_use_approvals import (
     approval_store,
     workspace_operation_store,
@@ -278,7 +281,8 @@ app.state.video_generation_execution_composition.register_driver(
         runtime_executable_resolver=_resolve_cogvideox_runtime_executable
     )
 )
-app.state.video_generation_execution_lifecycle_started = False\napp.state.comfyui_native_workflow_product_service = None
+app.state.video_generation_execution_lifecycle_started = False
+app.state.comfyui_native_workflow_product_service = None
 
 # Resolve only already-present executables for diagnostics. Startup never downloads
 # or installs engines; bundled-engine readiness remains fail-closed until verified.
@@ -676,4 +680,5 @@ app.include_router(runtime_activation_router)
 app.include_router(chat_assets_router)
 app.include_router(answer_images_router)
 app.include_router(image_generation_router)
-app.include_router(video_generation_router)\napp.include_router(comfyui_native_workflow_product_router)
+app.include_router(video_generation_router)
+app.include_router(comfyui_native_workflow_product_router)
