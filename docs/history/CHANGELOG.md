@@ -1,3 +1,10 @@
+## 2026-12-14 — Correct ComfyUI disposal regression real-time wait (FLUTTER REVALIDATION PENDING)
+
+- Third local rerun again reached the ten-minute widget-test watchdog; analyzer reported no issues.
+- The previous five-second `Future.timeout` ran under Flutter fake async and could not fire while the test awaited without advancing fake time.
+- The request-start wait now runs through `tester.runAsync`, making the five-second bound real-time.
+- Test commit: `de58577f482512c4b41d437eb629a000cb5c447d`. The request-start event and disposal assertion still require local rerun; no PASS is claimed.
+
 ## 2026-12-14 — ComfyUI disposal regression: ensure Execute target is visible (FLUTTER REVALIDATION PENDING)
 
 - A second local run timed out while waiting for the request-start completer. Inspection found the test tapped Execute after scrolling the output-node field into view without ensuring the button itself was visible.
