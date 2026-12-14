@@ -1,8 +1,7 @@
-"""Bounded execution client for compiler-produced ComfyUI workflows.
+"""Bounded execution client for native ComfyUI workflows.
 
-Only application-compiled graphs can cross this boundary. The client is bound
-to a caller-verified MYAGENT-owned loopback process and never accepts a URL,
-filesystem path, node class allowlist, or raw workflow from an API caller.
+The client is bound to a caller-verified local process identity and loopback
+endpoint. It never accepts an endpoint URL from an API caller.
 """
 from __future__ import annotations
 
@@ -63,7 +62,7 @@ class ComfyUIExecutionArtifact:
 
 
 class ComfyUIExecutionApiClient:
-    """Execute one workflow at a time against a verified MYAGENT-owned process."""
+    """Execute one workflow at a time against a verified local ComfyUI process."""
 
     MAX_PROMPT_BYTES = 16 * 1024 * 1024
     MAX_RESPONSE_BYTES = 512 * 1024 * 1024
@@ -76,13 +75,17 @@ class ComfyUIExecutionApiClient:
         self,
         base_url: str,
         *,
-        owned_process_check: Callable[[], bool],
         execution_lease: asyncio.Lock,
+        owned_process_check: Callable[[], bool] | None = None,
+        process_binding_check: Callable[[], bool] | None = None,
         client: httpx.AsyncClient | None = None,
         request_timeout_seconds: float = 15.0,
     ) -> None:
-        if not callable(owned_process_check):
-            raise TypeError("comfyui_owned_process_check_required")
+        if (owned_process_check is None) == (process_binding_check is None):
+            raise TypeError("exactly_one_comfyui_process_binding_check_required")
+        binding_check = process_binding_check or owned_process_check
+        if not callable(binding_check):
+            raise TypeError("comfyui_process_binding_check_required")
         if not isinstance(execution_lease, asyncio.Lock):
             raise TypeError("comfyui_execution_lease_required")
         self.base_url = self._validate_base_url(base_url)
@@ -92,7 +95,8 @@ class ComfyUIExecutionApiClient:
             or not 0.1 <= request_timeout_seconds <= 60
         ):
             raise ValueError("comfyui_execution_timeout_invalid")
-        self._owned_process_check = owned_process_check
+        self._process_binding_check = binding_check
+        self._legacy_owned_process_check = owned_process_check is not None
         self._owns_client = client is None
         self._client = client or httpx.AsyncClient(
             timeout=httpx.Timeout(float(request_timeout_seconds)),
@@ -131,17 +135,25 @@ class ComfyUIExecutionApiClient:
         host = address.compressed if address.version == 4 else f"[{address.compressed}]"
         return f"http://{host}:{port}"
 
-    def _assert_owned_process(self) -> None:
+    def _assert_process_binding(self) -> None:
         if self._closed:
             raise ComfyUIExecutionError("COMFYUI_EXECUTION_CLIENT_CLOSED")
         try:
-            owned = self._owned_process_check()
+            bound = self._process_binding_check()
         except Exception as exc:
-            raise ComfyUIExecutionError(
+            code = (
                 "COMFYUI_OWNED_PROCESS_VERIFICATION_FAILED"
-            ) from exc
-        if owned is not True:
-            raise ComfyUIExecutionError("COMFYUI_OWNED_PROCESS_NOT_VERIFIED")
+                if self._legacy_owned_process_check
+                else "COMFYUI_PROCESS_BINDING_VERIFICATION_FAILED"
+            )
+            raise ComfyUIExecutionError(code) from exc
+        if bound is not True:
+            code = (
+                "COMFYUI_OWNED_PROCESS_NOT_VERIFIED"
+                if self._legacy_owned_process_check
+                else "COMFYUI_PROCESS_BINDING_NOT_VERIFIED"
+            )
+            raise ComfyUIExecutionError(code)
 
     async def _request_json(
         self,
@@ -159,7 +171,7 @@ class ComfyUIExecutionApiClient:
             ("POST", "/prompt"), ("POST", "/interrupt"),
         }:
             raise ComfyUIExecutionError("COMFYUI_EXECUTION_API_PATH_REJECTED")
-        self._assert_owned_process()
+        self._assert_process_binding()
         try:
             async with self._client.stream(
                 method,
@@ -213,7 +225,7 @@ class ComfyUIExecutionApiClient:
             or invalid_subfolder
         ):
             raise ComfyUIExecutionError("COMFYUI_EXECUTION_OUTPUT_REFERENCE_INVALID")
-        self._assert_owned_process()
+        self._assert_process_binding()
         try:
             async with self._client.stream(
                 "GET",
@@ -500,7 +512,7 @@ class ComfyUIExecutionApiClient:
     async def __aenter__(self) -> Self:
         if self._closed:
             raise ComfyUIExecutionError("COMFYUI_EXECUTION_CLIENT_CLOSED")
-        self._assert_owned_process()
+        self._assert_process_binding()
         return self
 
     async def __aexit__(self, exc_type, exc, traceback) -> None:
