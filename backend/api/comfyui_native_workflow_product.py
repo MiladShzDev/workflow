@@ -95,7 +95,7 @@ async def native_workflow_status(request: Request) -> dict[str, Any]:
         "supported_tasks": ["image", "video"],
         "execution_mode": execution_mode,
         "process_lifecycle": (
-            "user_owned_not_managed" if trusted_local else "application_composed"
+            "user_owned_not_managed" if trusted_local else "not_reported"
         ),
         "custom_nodes_disclosure": (
             "Selected ComfyUI Custom Nodes are arbitrary third-party code running "
