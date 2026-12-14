@@ -1,3 +1,7 @@
+## 2026-12-14 — Desktop ComfyUI disposal regression (LOCAL VALIDATION PASS)
+
+Developer-reported post-cleanup validation passed all 9 focused workflow screen widget tests, including active HTTP-client closure on disposal; targeted analyzer reported no issues; repository-root diff-check was clean. This closes the bounded Desktop screen lifecycle test gate. It does not establish live Backend disconnect cancellation or ComfyUI runtime/model-family compatibility. See Validation Log, Desktop Testing and ADR-144.
+
 ## 2026-12-14 — Desktop ComfyUI disposal regression (WIDGET PASS; POST-CLEANUP VALIDATION PENDING)
 
 Developer-reported local focused widget test passed 9/9, including active HTTP-client closure on screen disposal. Targeted analyzer found one unnecessary `dart:typed_data` import; removed in `e2a059d66ffadff4cb53d339f8a1eae8255ed45e`. The post-cleanup focused test/analyzer/diff-check rerun is pending. Historical failed runs remain in Validation Log; this is the first reported widget PASS for the disposal regression. See Validation Log, Desktop Testing and ADR-144.
