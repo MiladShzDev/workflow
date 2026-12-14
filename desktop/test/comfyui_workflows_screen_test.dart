@@ -26,7 +26,10 @@ void main() {
   testWidgets('shows unavailable state without inventing a process binding', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: ComfyUIWorkflowsScreen(loadStatus: () async => status()),
+        home: ComfyUIWorkflowsScreen(
+          loadStatus: () async => status(),
+          pickWorkflow: () async => graphBytes,
+        ),
       ),
     );
     await tester.pumpAndSettle();
@@ -34,6 +37,8 @@ void main() {
     expect(find.text('ComfyUI Product is not configured'), findsOneWidget);
     expect(find.textContaining('cannot attach to an arbitrary PID'), findsOneWidget);
     expect(find.textContaining('image, video'), findsOneWidget);
+    await tester.tap(find.byKey(const ValueKey('comfyui-import-workflow')));
+    await tester.pumpAndSettle();
     expect(
       tester.widget<FilledButton>(
         find.byKey(const ValueKey('comfyui-execute-workflow')),
