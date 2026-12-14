@@ -1347,3 +1347,15 @@ Developer-reported results against the pre-style-fix TCP regression source on ma
 Source-only style correction commit: `2cf048c697556244a03b83821f77cfe80cacc357` separates the standard-library and third-party import groups. No production code or test behavior changed.
 
 **Status:** TCP regression tests, compileall and diff-check are accepted as developer-reported PASS for the tested source revision. Ruff is **PENDING RE-RUN** after the style correction. The TCP test uses Uvicorn over loopback with a fake execution client; it does not prove Flutter-originated disconnect, live ComfyUI process cancellation, real inference, or model-family compatibility. The assistant did not independently execute the developer's local commands.
+
+
+## 2026-12-14 — Batch G Uvicorn TCP disconnect regression: second Ruff rerun and correction
+
+Developer-reported rerun after commit `2cf048c697556244a03b83821f77cfe80cacc357`:
+- `git pull --ff-only origin main` fast-forwarded the local checkout to `306987f0c53a59923cde42b346fe9bb91be78b16`.
+- `ruff check tests/test_comfyui_native_workflow_product_api.py` still failed with I001. The previous edit had left a blank line between `import uvicorn` and `from fastapi`; Ruff expects these third-party imports in one contiguous group.
+- Repository-root `git diff --check 00785fdcfba9c9a63df42383e2192970aebae260..HEAD` emitted no diagnostics.
+
+Corrected the third-party import grouping in source commit `6079ed9c0ab9ee373382578973d9707bb5e687c4`: the standard-library group remains separated, while `import uvicorn` and the FastAPI imports are contiguous. This is a test-file style-only change; production behavior and test logic are unchanged.
+
+**Status:** Ruff is **PENDING RE-RUN** against commit `6079ed9c0ab9ee373382578973d9707bb5e687c4`. Do not infer a pass from the source edit. Previously reported 18 focused API tests and 241 ComfyUI tests passed on the pre-style-fix source; no new test execution is reported here. TCP test scope remains Uvicorn loopback transport with a fake execution client, not real ComfyUI inference or Flutter-originated disconnect.
