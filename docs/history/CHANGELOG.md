@@ -1,3 +1,9 @@
+## 2026-12-14 — ComfyUI screen-disposal widget regression passes locally (POST-CLEANUP ANALYZE PENDING)
+
+- Developer-reported focused Flutter test passed all 9 tests, including closing the active workflow HTTP client on screen disposal.
+- Targeted analyze reported one info-level redundant `dart:typed_data` import; removed it in `e2a059d66ffadff4cb53d339f8a1eae8255ed45e`.
+- The focused test, analyzer and diff-check have not yet been rerun on the post-cleanup revision; no clean-analyzer claim is made.
+
 ## 2026-12-14 — Initialize local auth in ComfyUI disposal regression (FLUTTER REVALIDATION PENDING)
 
 - Fourth local run failed at the five-second request-start wait; analyzer and root diff-check passed.
