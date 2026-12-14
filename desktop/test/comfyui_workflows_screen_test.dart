@@ -96,7 +96,12 @@ void main() {
           ensureConversation: () async => 'conversation-test-id',
           publishMessage: ({required conversationId, required content, required requestId}) async {
             expect(conversationId, 'conversation-test-id');
-            expect(requestId, matches(RegExp(r'^[0-9a-f]{32}
+            expect(requestId, matches(RegExp(r'^[0-9a-f]{32}$')));
+            publishedContent = content;
+            return true;
+          },
+          onConversationUpdated: () async => transcriptRefreshed = true,
+          loadStatus: () async => status(available: true),
           pickWorkflow: () async => graphBytes,
           executeWorkflow: ({
             required graph,
@@ -194,13 +199,11 @@ void main() {
     expect(executions, 1);
     expect(publications, 1);
     expect(find.byKey(const ValueKey('comfyui-publication-error')), findsOneWidget);
-
     await tapVisible(tester, find.byKey(const ValueKey('comfyui-retry-publication')));
     expect(executions, 1);
     expect(publications, 2);
     expect(find.byKey(const ValueKey('comfyui-output-published')), findsOneWidget);
   });
-
   testWidgets('rejects duplicate output IDs before dispatch', (tester) async {
     var calls = 0;
     await tester.pumpWidget(
@@ -271,157 +274,6 @@ void main() {
         expect(assetId, 'ast_12345678901234567890123456789012');
         expect(requestId, isNotEmpty);
         expect(conversationId, 'conversation-preview-id');
-        return Uint8List.fromList(const [137, 80, 78, 71, 13, 10, 26, 10]);
-      },
-      executeWorkflow: ({required graph, required task, required outputNodeIds, required requestId, required conversationId}) async => {
-        'status': 'completed', 'task': task, 'workflow_fingerprint': List.filled(64, 'e').join(),
-        'assets': [{'output_node_id': '9', 'asset': {'asset_id': 'ast_12345678901234567890123456789012', 'media_type': 'image/png', 'size_bytes': 8}}],
-      },
-    )));
-    await tester.pumpAndSettle();
-    await tapVisible(tester, find.byKey(const ValueKey('comfyui-import-workflow')));
-    await enterTextVisible(tester, find.byKey(const ValueKey('comfyui-output-node-ids')), '9');
-    await tapVisible(tester, find.byKey(const ValueKey('comfyui-execute-workflow')));
-    await tester.pumpAndSettle();
-    expect(loadedTask, 'image');
-    expect(find.byType(Image), findsOneWidget);
-    expect(find.text('Export image'), findsOneWidget);
-  });
-}
-)));
-            publishedContent = content;
-            return true;
-          },
-          onConversationUpdated: () async => transcriptRefreshed = true,
-          loadStatus: () async => status(available: true),
-          pickWorkflow: () async => graphBytes,
-          executeWorkflow: ({
-            required graph,
-            required task,
-            required outputNodeIds,
-            required requestId,
-            required conversationId,
-          }) async {
-            calls++;
-            dispatchedGraph = graph;
-            dispatchedTask = task;
-            dispatchedOutputs = outputNodeIds;
-            expect(requestId, isNotEmpty);
-            expect(conversationId, startsWith('comfyui-'));
-            return {
-              'status': 'completed',
-              'task': task,
-              'workflow_fingerprint': List.filled(64, 'd').join(),
-              'assets': [
-                {
-                  'output_node_id': outputNodeIds.single,
-                  'asset': {
-                    'asset_id': 'ast_12345678901234567890123456789012',
-                    'media_type': 'image/png',
-                    'size_bytes': 128,
-                  },
-                },
-              ],
-              'saved': false,
-            };
-          },
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-
-    await tapVisible(
-      tester,
-      find.byKey(const ValueKey('comfyui-import-workflow')),
-    );
-    expect(find.textContaining('2 nodes'), findsOneWidget);
-
-    await enterTextVisible(
-      tester,
-      find.byKey(const ValueKey('comfyui-output-node-ids')),
-      '9',
-    );
-    await tapVisible(
-      tester,
-      find.byKey(const ValueKey('comfyui-execute-workflow')),
-    );
-
-    expect(calls, 1);
-    expect(dispatchedGraph, graph);
-    expect(dispatchedTask, 'image');
-    expect(dispatchedOutputs, ['9']);
-    expect(find.text('Workflow execution completed'), findsOneWidget);
-    expect(find.text('ast_12345678901234567890123456789012'), findsOneWidget);
-  });
-
-  testWidgets('rejects duplicate output IDs before dispatch', (tester) async {
-    var calls = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ComfyUIWorkflowsScreen(
-          loadStatus: () async => status(available: true),
-          pickWorkflow: () async => graphBytes,
-          executeWorkflow: ({
-            required graph,
-            required task,
-            required outputNodeIds,
-            required requestId,
-            required conversationId,
-          }) async {
-            calls++;
-            return {};
-          },
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tapVisible(
-      tester,
-      find.byKey(const ValueKey('comfyui-import-workflow')),
-    );
-    await enterTextVisible(
-      tester,
-      find.byKey(const ValueKey('comfyui-output-node-ids')),
-      '9, 9',
-    );
-    await tapVisible(
-      tester,
-      find.byKey(const ValueKey('comfyui-execute-workflow')),
-    );
-
-    expect(calls, 0);
-    expect(find.textContaining('Output node IDs must be unique'), findsOneWidget);
-  });
-
-  testWidgets('refreshes status on explicit request', (tester) async {
-    var calls = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ComfyUIWorkflowsScreen(
-          loadStatus: () async {
-            calls++;
-            return status();
-          },
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    expect(calls, 1);
-
-    await tester.tap(find.byKey(const ValueKey('comfyui-status-refresh')));
-    await tester.pumpAndSettle();
-    expect(calls, 2);
-  });
-  testWidgets('loads and previews request-owned image output bytes', (tester) async {
-    var loadedTask = '';
-    await tester.pumpWidget(MaterialApp(home: ComfyUIWorkflowsScreen(
-      loadStatus: () async => status(available: true),
-      pickWorkflow: () async => graphBytes,
-      loadAssetBytes: ({required task, required assetId, required requestId, required conversationId}) async {
-        loadedTask = task;
-        expect(assetId, 'ast_12345678901234567890123456789012');
-        expect(requestId, isNotEmpty);
-        expect(conversationId, startsWith('comfyui-'));
         return Uint8List.fromList(const [137, 80, 78, 71, 13, 10, 26, 10]);
       },
       executeWorkflow: ({required graph, required task, required outputNodeIds, required requestId, required conversationId}) async => {
