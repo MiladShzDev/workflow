@@ -78,6 +78,34 @@ def _video_assets(request: Request) -> ChatVideoAssetManager:
     return manager
 
 
+@router.get("/status")
+async def native_workflow_status(request: Request) -> dict[str, Any]:
+    """Expose Product availability and the active Trusted Local disclosure."""
+    service = getattr(
+        request.app.state, "comfyui_native_workflow_product_service", None
+    )
+    available = isinstance(service, ComfyUINativeWorkflowProductService)
+    execution_mode = (
+        getattr(request.app.state, "comfyui_native_workflow_execution_mode", None)
+        or ("injected_process" if available else "unavailable")
+    )
+    trusted_local = execution_mode == "user_owned_trusted_local"
+    return {
+        "available": available,
+        "supported_tasks": ["image", "video"],
+        "execution_mode": execution_mode,
+        "process_lifecycle": (
+            "user_owned_not_managed" if trusted_local else "application_composed"
+        ),
+        "custom_nodes_disclosure": (
+            "Selected ComfyUI Custom Nodes are arbitrary third-party code running "
+            "with the current user's local privileges. MYAGENT provides no OS "
+            "sandbox, network-egress denial, or filesystem confinement."
+            if trusted_local else None
+        ),
+    }
+
+
 @router.post("/execute", status_code=201)
 async def execute_native_workflow(
     payload: ExecuteNativeWorkflowPayload,
