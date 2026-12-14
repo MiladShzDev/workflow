@@ -1,5 +1,5 @@
-import 'dart:convert';
 import 'dart:async';
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:desktop/design_system/myagent_tokens.dart';
@@ -1551,6 +1551,7 @@ void main() {
     'removes staged video directory when player is disposed before setup',
     (tester) async {
       final directoryCompleter = Completer<Directory>();
+      var directoryFactoryCalls = 0;
       final temporaryDirectory = await tester.runAsync(
         () => Directory.systemTemp.createTemp('myagent-video-disposal-test-'),
       );
@@ -1563,7 +1564,10 @@ void main() {
           home: Scaffold(
             body: ConversationTimeline(
               conversationId: 'conversation-1',
-              videoTemporaryDirectoryFactory: () => directoryCompleter.future,
+              videoTemporaryDirectoryFactory: () {
+                directoryFactoryCalls++;
+                return directoryCompleter.future;
+              },
               videoControllerFactory: (_) {
                 controllerFactoryCalls++;
                 throw StateError('Controller must not be created after dispose.');
@@ -1585,6 +1589,7 @@ void main() {
         ),
       );
       await tester.pump();
+      expect(directoryFactoryCalls, 1);
       await tester.pumpWidget(const SizedBox.shrink());
 
       directoryCompleter.complete(tempDirectory);
