@@ -1072,8 +1072,10 @@ Ruff follow-up result (developer-reported, after commit 24c7e19987ca1dc325a1c227
 Source commits:
 - `50dde4488ce93a1d00d0cb97452a3f613f276d3c` — bind request IDs to a deterministic request fingerprint, replay successful exact retries, and reject conflicting or terminal request-ID reuse.
 - `e725076df633117833ed885a42f04fce3adc177c` — add API regressions for cached response replay without duplicate execution/asset creation and conflicting payload reuse.
+- `d003a07215f2f7ae79fc8bc0872c9efd865ef0af` — align successful response replay expiry with the shortest transient Chat asset retention.
+- `de283a2f8a5b89d0dfb756cb75eb64ef3ece5b12` — add regression coverage that expired replay never returns stale asset references or reruns inference.
 
-The request fingerprint covers task, graph content, ordered output-node IDs, conversation ID and timeout. The process-local response ledger is bounded to 64 entries and six-hour expiry. It does not claim durable or distributed exactly-once execution; Backend restart clears the ledger.
+The request fingerprint covers task, graph content, ordered output-node IDs, conversation ID and timeout. The process-local ledger is bounded to 64 entries; request-ID tombstones are retained up to six hours, while cached successful responses expire at the minimum transient Chat asset TTL (currently 15 minutes). After response expiry, the ID is rejected instead of replaying stale asset references or executing the graph again. This does not claim durable or distributed exactly-once execution; Backend restart clears the ledger.
 
 Required developer-local validation from `backend/`:
 - `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"`
