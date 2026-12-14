@@ -1,3 +1,16 @@
+## 2026-12-14 — Batch G Desktop disposal regression: test synchronization timeout diagnosed and corrected (REVALIDATION PENDING)
+
+Developer rerun after the Dart annotation correction:
+- `flutter test test/comfyui_workflows_screen_test.dart` — **FAIL**: the new disposal regression timed out after 10 minutes.
+- `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — **PASS**, no issues.
+- `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` — completed without diagnostics.
+
+Code inspection identified the test deadlock: the regression called the shared `tapVisible()` helper, which invokes `pumpAndSettle()` after tapping Execute. The test deliberately holds the HTTP response open until after screen disposal, while the executing screen displays an indeterminate progress indicator. Therefore the animation never settles and the test never reaches its disposal assertion. This is a test synchronization defect, not evidence that client disposal failed.
+
+Corrected the regression to tap Execute and perform one frame pump, await the request-start completer, dispose the screen, assert the injected client was closed, and only then complete the held response. Test correction commit: `5b390f0eea7ece2961157e74e26a943667c8308c`.
+
+**Status: PENDING local rerun.** The corrected Flutter test has not yet been executed. The previous timeout remains historical failure evidence; no Flutter test PASS is claimed.
+
 ## 2026-12-14 — Batch G Desktop disposal regression: malformed annotation found and corrected (REVALIDATION PENDING)
 
 Developer-reported validation on the preceding Desktop source revision failed before test execution. `flutter test test/comfyui_workflows_screen_test.dart` could not compile `desktop/lib/screens/comfyui_workflows_screen.dart`: the source contained the literal malformed token `undefined  @override` at line 95. The compiler consequently treated the widget class as having a non-final field and rejected its const constructor; analyzer reported the same parse/type cascade. The developer-reported `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` completed without diagnostics; this does not validate Dart syntax.
