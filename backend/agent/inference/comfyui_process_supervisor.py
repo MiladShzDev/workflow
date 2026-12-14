@@ -85,7 +85,6 @@ class ComfyUIProcessLaunchSpec:
                 for item in self.package_ids
             )
             or type(self.enable_custom_nodes) is not bool
-            or (self.enable_custom_nodes and not self.package_ids)
             or not isinstance(self.execution_mode, str)
             or self.execution_mode not in {"sandboxed", "trusted_local"}
         ):
