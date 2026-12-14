@@ -127,3 +127,7 @@ The Backend may attach the native workflow Product service to an already-running
 The process binding rejects a PID not owned by the current OS user, a changed process start identity, a PID that does not own the exact `127.0.0.1:<port>` LISTEN socket, or a failed/invalid bounded `/system_stats` probe. The same PID/start identity and socket are rechecked before transport operations. The API request body never accepts a host, URL, port or PID. The attached process is not launched, restarted, interrupted at shutdown, or terminated by MYAGENT; only request-scoped ComfyUI `/interrupt` is used for execution cancellation.
 
 The attachment is a Trusted Local integration, not a sandbox or security boundary around ComfyUI. Custom Nodes remain arbitrary code running with the user's account privileges. No network-egress denial or filesystem confinement is claimed. If the explicit environment configuration is absent or invalid, Product service composition remains unavailable and the API fails closed. Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
+
+
+The API also exposes authenticated `GET /api/v1/comfyui-workflows/status`. For a user-owned Trusted Local attachment it reports `execution_mode=user_owned_trusted_local`, `process_lifecycle=user_owned_not_managed`, both supported tasks, and a disclosure that Custom Nodes execute with the current user's privileges without OS sandbox, network-egress denial or filesystem confinement. Desktop must consume and display this status before dispatch; Desktop integration remains outstanding.
