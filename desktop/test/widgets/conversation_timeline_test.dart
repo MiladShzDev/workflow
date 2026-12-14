@@ -1558,6 +1558,7 @@ void main() {
       expect(temporaryDirectory, isNotNull);
       final tempDirectory = temporaryDirectory!;
       var controllerFactoryCalls = 0;
+      var cleanupCalls = 0;
 
       await tester.pumpWidget(
         MaterialApp(
@@ -1567,6 +1568,10 @@ void main() {
               videoTemporaryDirectoryFactory: () {
                 directoryFactoryCalls++;
                 return directoryCompleter.future;
+              },
+              videoTemporaryDirectoryCleanup: (directory) async {
+                cleanupCalls++;
+                directory.deleteSync(recursive: true);
               },
               videoControllerFactory: (_) {
                 controllerFactoryCalls++;
@@ -1593,18 +1598,14 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
 
       directoryCompleter.complete(tempDirectory);
-      // Flush the fake-async continuation waiting on the injected directory
-      // before allowing the real filesystem cleanup to complete.
+      // Flush the continuation waiting on the injected directory. The
+      // injected cleanup performs synchronous filesystem deletion so this
+      // assertion is deterministic under the widget test's fake-async zone.
       await tester.pump();
-      await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 10)),
-      );
 
       expect(controllerFactoryCalls, 0);
-      final directoryExists = await tester.runAsync(
-        () => tempDirectory.exists(),
-      );
-      expect(directoryExists, isFalse);
+      expect(cleanupCalls, 1);
+      expect(tempDirectory.existsSync(), isFalse);
     },
   );
 
