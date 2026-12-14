@@ -3,11 +3,13 @@ import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import 'package:desktop/screens/comfyui_workflows_screen.dart';
+import 'package:desktop/services/local_backend_auth.dart';
 
 class TrackingMockClient extends MockClient {
   TrackingMockClient(super.handler);
@@ -376,6 +378,20 @@ void main() {
     expect(find.text('Export image'), findsOneWidget);
   });
   testWidgets('closes the active workflow HTTP client when the screen is disposed', (tester) async {
+    const authChannel = MethodChannel('com.myagent/backend-supervisor');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(authChannel, (call) async {
+          if (call.method == 'getLocalClientToken') {
+            return List.filled(64, 'a').join();
+          }
+          return null;
+        });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(authChannel, null);
+    });
+    expect(await LocalBackendAuth.initialize(), isTrue);
+
     final started = Completer<void>();
     final response = Completer<http.Response>();
     final client = TrackingMockClient((request) {
