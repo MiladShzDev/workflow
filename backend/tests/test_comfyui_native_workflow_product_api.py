@@ -7,7 +7,6 @@ import json
 import socket
 import unittest
 from unittest.mock import patch
-
 import uvicorn
 
 from fastapi import FastAPI
@@ -649,6 +648,15 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
                 record = self.app.state.comfyui_native_workflow_progress[
                     "request-tcp-disconnect"
                 ]
+                loop = asyncio.get_running_loop()
+                terminal_deadline = loop.time() + 5
+                while record.get("status") == "running":
+                    if loop.time() >= terminal_deadline:
+                        self.fail(
+                            "TCP disconnect reached the execution client, but "
+                            "the API did not publish terminal cancellation state."
+                        )
+                    await asyncio.sleep(0.01)
                 self.assertEqual(record["status"], "cancelled")
                 self.assertEqual(record["stage"], "client_disconnected")
             finally:

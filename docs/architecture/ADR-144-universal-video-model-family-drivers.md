@@ -1,3 +1,9 @@
+## 2026-12-14 — Batch G TCP disconnect regression race correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Developer-local validation exposed a race in the TCP regression: the fake execution client's cancellation event is set inside its `CancelledError` handler before the parent API coroutine resumes from `await execution_task` and writes the terminal progress record. The test asserted the record immediately after observing that child event, so it could observe the legitimate intermediate `running` state. The same run also reported Ruff I001 for the third-party import grouping.
+
+The test now waits, with a bounded five-second monotonic deadline, for the API-owned progress record to leave `running` before asserting `cancelled` / `client_disconnected`; timeout produces an explicit failure. The third-party imports were regrouped for Ruff. Production API behavior is unchanged. Correction commit: pending publication. Rerun of focused/wildcard tests, Ruff, compileall and diff-check is pending; no PASS is claimed.
+
 ## 2026-12-14 — Batch G real TCP disconnect integration regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added a loopback TCP integration regression using the pinned Uvicorn server and a real HTTP/1.1 client socket. The test submits the native workflow execution request, waits until the fake ComfyUI execution client starts, closes the client connection, and asserts that Uvicorn/ASGI propagates the disconnect to the route, the child execution task receives cancellation, and progress reaches terminal `cancelled` / `client_disconnected`. The fake execution client deliberately blocks; this validates transport-to-ASGI cancellation propagation, not a live ComfyUI process or model inference.

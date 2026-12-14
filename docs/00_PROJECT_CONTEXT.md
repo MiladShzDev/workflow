@@ -1,3 +1,7 @@
+## 2026-12-14 — Batch G TCP disconnect regression synchronization correction (VALIDATION PENDING)
+
+Initial developer-local validation found a test race (18 focused tests/1 failure; 241 ComfyUI tests/1 same failure) and Ruff I001. The fake child cancellation event can precede the parent's terminal progress update. The regression now waits with a bounded deadline for the terminal record; imports are regrouped. Compileall and root diff-check were clean in the initial run. Corrected rerun is pending; production API unchanged.
+
 ## 2026-12-14 — Batch G Uvicorn TCP disconnect integration regression (SOURCE COMMITTED; VALIDATION PENDING)
 
 Added a real loopback TCP → Uvicorn → FastAPI regression for the native ComfyUI workflow endpoint. It closes the client connection while fake execution is blocked and checks child-task cancellation plus terminal `client_disconnected` state. Source commit: `0ee7730f89f36c7d74f465337c7dbcdc1186ea75`. Developer-local Backend tests, Ruff, compileall and diff-check remain pending. This is not Flutter-to-Backend E2E, live ComfyUI inference cancellation or model-family qualification. See ADR-144 and Validation Log.

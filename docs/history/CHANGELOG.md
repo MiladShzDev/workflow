@@ -1,3 +1,10 @@
+## 2026-12-14 — Correct TCP disconnect regression synchronization (VALIDATION PENDING)
+
+- Recorded the first developer-local run: focused suite 18 tests with one failure; ComfyUI wildcard 241 tests with the same failure; Ruff I001; compileall and diff-check clean.
+- Root cause was an assertion race between the fake child cancellation signal and the parent route's subsequent terminal progress update.
+- Updated the test to wait with a bounded monotonic deadline for terminal progress; corrected third-party import grouping.
+- Production API behavior unchanged. Corrected local validation remains pending.
+
 ## 2026-12-14 — Add Uvicorn loopback TCP disconnect regression (VALIDATION PENDING)
 
 - Added a real loopback TCP integration test for the native ComfyUI workflow endpoint using the pinned Uvicorn server.

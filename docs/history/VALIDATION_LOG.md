@@ -1,3 +1,18 @@
+## 2026-12-14 — Uvicorn TCP disconnect regression: first local run FAILED; race correction committed, rerun pending
+
+Developer-reported results for the initial TCP test revision (source commit `0ee7730f89f36c7d74f465337c7dbcdc1186ea75`):
+- Focused native workflow API suite: **18 tests, 1 failure**.
+- ComfyUI wildcard suite: **241 tests, 1 failure** (same test; the focused suite is included).
+- Failure: `test_tcp_client_disconnect_cancels_execution_and_marks_terminal` observed progress `status="running"` immediately after the fake execution client's `cancelled` event was set.
+- Ruff reported I001 import ordering in the same test file.
+- Targeted compileall completed without diagnostics.
+- Repository-root `git diff --check 00785fdcfba9c9a63df42383e2192970aebae260..HEAD` emitted no diagnostics.
+
+The failure is a test synchronization race, not evidence that the route never reaches its terminal state: the fake child sets its cancellation event inside its cancellation handler, before the parent route resumes and updates the shared progress record after awaiting the child. The regression now waits for the terminal record using a bounded monotonic deadline and then asserts `cancelled` / `client_disconnected`. Import grouping was corrected for Ruff. Production API code is unchanged.
+
+**Correction source commit:** pending publication. **Corrected local validation:** pending; do not mark PASS until rerun.
+
+
 ## 2026-12-14 — Batch G Uvicorn loopback TCP disconnect integration regression (SOURCE COMMITTED; VALIDATION PENDING)
 
 Source commit: `0ee7730f89f36c7d74f465337c7dbcdc1186ea75`.
