@@ -1,3 +1,10 @@
+## 2026-12-14 — Validate ComfyUI screen-disposal lifecycle regression
+
+- Focused Desktop ComfyUI workflow widget suite passed 9/9, including closure of the active execution HTTP client on screen disposal.
+- Targeted `flutter analyze` reported no issues after removal of the redundant test import.
+- Repository-root `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` completed without diagnostics.
+- This closes focused widget/static validation only; live Backend-to-ComfyUI cancellation and model-backed inference are not claimed.
+
 ## 2026-12-14 — ComfyUI screen-disposal widget regression passes locally (POST-CLEANUP ANALYZE PENDING)
 
 - Developer-reported focused Flutter test passed all 9 tests, including closing the active workflow HTTP client on screen disposal.
