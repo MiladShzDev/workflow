@@ -7733,4 +7733,3 @@ Developer-reported local validation on `2de76e991e4c0239d5e07885e88d856965dfbddb
 ## 2026-12-14 — Batch G Conversation Timeline inline video playback (SOURCE COMMITTED; VALIDATION PENDING)
 
 Generated Chat video assets now have an inline player with play/pause and scrubbing controls. The player uses a temporary file only while its widget is mounted and removes that file on disposal; it does not autoplay or create persistent Workspace assets. Explicit Save / Open remains available as a fallback for unsupported codecs. Local Flutter validation is pending. This change targets the current macOS Desktop app and does not qualify model-backed inference or other desktop operating systems.
-
