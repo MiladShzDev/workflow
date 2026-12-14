@@ -1,3 +1,11 @@
+## 2026-12-14 — Desktop native ComfyUI workflow cancellation widget validated
+
+Developer-reported local validation after formatting: `flutter test test/comfyui_workflows_screen_test.dart` passed **12/12**; targeted Flutter analysis reported **zero errors and zero warnings**, with five info-level `curly_braces_in_flow_control_structures` lints; `dart format` changed both files and the subsequent formatter check reported **0 changed**. Formatting commit pushed to `main`: `ee12999d1`.
+
+The widget regression covers closing the active request-scoped HTTP client, suppressing late transcript publication and retaining a replacement client for subsequent work. It does not establish cancellation of a real ComfyUI prompt/inference or termination of the user-owned process. Backend Uvicorn/ASGI disconnect tests use a fake execution client and remain a separate validation boundary.
+
+---
+
 ## 2026-12-14 — ASGI disconnect-event propagation regression validated PASS
 
 Developer-reported evidence: focused native workflow API suite **17 tests OK**; full ComfyUI Python regression suite **240 tests OK**; targeted Ruff passed; compileall and repository diff-check emitted no diagnostics.
