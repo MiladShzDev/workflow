@@ -165,3 +165,17 @@ The developer reran the focused Desktop checks after the service-test correction
 Desktop execution now binds user-selected native ComfyUI output assets to the real active Conversation and appends opaque image/video markers to the ordinary transcript using the execution Request ID as the idempotency key. Transcript refresh is guarded by the active Conversation identity. Multiple video output markers render as separate cards. No media bytes or local paths enter the transcript; transient retention and explicit-save behavior remain authoritative. Focused Flutter validation remains pending; this does not establish model-family inference qualification.
 
 Final source follow-ups complete the active-conversation binding, marker publication/retry, and multiple video-card rendering. Relevant commits: `1dcda16f908bd52bf0859487ad0fd6e30462cc83`, `4e634f19b9207c9f181909b0211bc6eef9dca34c`, `0f5f2afb40f49a9432302613ae7852859236ab42`, `9c3905dece8743ae5d66f9701bc8e9780c58dc90`, and `c71effc88240116c7b428aee8c362f89dc104070`. Local Flutter validation remains pending.
+
+
+## 2026-12-14 — Desktop process-attachment API contract (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The authenticated local Desktop route `POST /api/v1/comfyui-workflows/attach` accepts a strict JSON object with exactly:
+- `process_id`: strict integer greater than 1 and at most 2,147,483,647;
+- `port`: strict integer in 1024–65535;
+- `trusted_local_acknowledged`: strict boolean, which must be `true`.
+
+Unknown fields, coercions and missing fields are rejected by the strict request model. No host, URL, scheme or arbitrary endpoint is accepted. The Backend verifies same-user PID ownership, process start identity, exact IPv4 loopback listener and the ComfyUI API before composing the execution client and Product service. Process inspection runs in a worker thread. Failure leaves the existing unavailable state unchanged and returns a stable error code.
+
+Attachment and execution admission share an application-scoped asynchronous lock. The Backend rejects attachment if a process is already attached or a workflow request is running. It does not replace, launch, terminate or otherwise manage the user process. Successful attachment reports `user_owned_trusted_local` and `user_owned_not_managed`; the status route continues to disclose arbitrary Custom Node execution with the user's privileges and the absence of OS sandbox, egress denial and filesystem confinement.
+
+This route is available only through the authenticated local Desktop client boundary. It does not establish a security boundary against other local processes, remove the documented PID/socket TOCTOU limitation, select a model, validate a model-family workflow, or prove inference. Local validation is pending.
