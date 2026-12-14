@@ -130,9 +130,9 @@ class ComfyUIWorkflowService {
           decoded['execution_mode'] != 'user_owned_trusted_local' ||
           decoded['process_lifecycle'] != 'user_owned_not_managed' ||
           decoded['supported_tasks'] is! List ||
-          (decoded['supported_tasks'] as List).toSet().difference(
-            {'image', 'video'},
-          ).isNotEmpty) {
+          (decoded['supported_tasks'] as List).length != 2 ||
+          !(decoded['supported_tasks'] as List).contains('image') ||
+          !(decoded['supported_tasks'] as List).contains('video')) {
         throw const FormatException(
           'ComfyUI process attachment response violates the Product contract.',
         );
