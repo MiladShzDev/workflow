@@ -469,6 +469,7 @@ def configure_comfyui_native_workflow_product_service(service):
     if not isinstance(service, ComfyUINativeWorkflowProductService):
         raise TypeError("comfyui_native_workflow_product_service_required")
     app.state.comfyui_native_workflow_product_service = service
+    app.state.comfyui_native_workflow_execution_mode = "injected_process"
     return service
 
 
