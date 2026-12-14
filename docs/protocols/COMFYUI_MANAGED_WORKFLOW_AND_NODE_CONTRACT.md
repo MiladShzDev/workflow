@@ -1,3 +1,27 @@
+## 2026-12-13 — User-owned ComfyUI workflow execution amendment (NORMATIVE; IMPLEMENTATION IN PROGRESS)
+
+This amendment supersedes the earlier requirement that every user workflow must resolve through an MYAGENT-owned template catalog and every user-selected Node must appear in an MYAGENT-owned admission catalog.
+
+### Ownership
+
+The user owns the selected ComfyUI Runtime, model weights/catalogs, workflow graphs, core/custom Nodes, package dependencies and their trust/compatibility decisions. MYAGENT does not certify these assets and must not reject them solely because they are absent from an MYAGENT catalog.
+
+The user's ComfyUI workflow is the intended execution input. The product integration must preserve the graph selected by the user and submit it through the local ComfyUI API. MYAGENT may validate the transport envelope, bound JSON/payload sizes, bind requests to its configured local endpoint, enforce cancellation/deadlines and validate returned artifacts. These controls are not workflow admission or model-family allowlisting.
+
+### Trusted Local and Custom Nodes
+
+Custom Node execution is opt-in. When enabled in Trusted Local mode, ComfyUI loads the Custom Nodes installed in the user's selected ComfyUI environment. They execute with the user's local account privileges. This mode does not provide an OS sandbox, network-egress denial, filesystem confinement or protection from malicious Custom Nodes. The user is responsible for selecting and trusting installed Nodes.
+
+The MYAGENT-managed node-package catalog and UMRP installation flow remain optional features for users who explicitly choose MYAGENT-managed package installation. They are not a prerequisite for user-installed Nodes.
+
+### Image and video
+
+The common ComfyUI integration must support both image and video outputs and must not require a separate MYAGENT Driver for each model family. Output type, byte limits, media signature checks, inspection and transient-asset handling remain MYAGENT responsibilities. The current T2V-only API and typed-template execution service are transitional and do not satisfy the final contract.
+
+### Implementation status
+
+The current source increment allows enable_custom_nodes to be explicitly selected for the Trusted Local launch plan, propagates the option through local video composition, and records the choice in process attestation. The native user-workflow graph submission path and family-neutral image/video Product API remain pending.
+
 ## 11.17 — Managed data-root binding in process launch identity
 
 `ComfyUIProcessLaunchSpec` MUST identify one absolute, non-symlink `comfyui_data_root`. The root MUST already exist as a directory and MUST contain non-symlink directory namespaces `models/`, `input/`, and `output/`, matching `ComfyUIManagedArtifactResolver`. The root path is included in `filesystem_scope_fingerprint`; changing the data root therefore changes the launch identity and invalidates prior host attestation. This validates the declared namespace only. A future native host must still map the same root into ComfyUI's base/input/output/model configuration and independently prove its effective filesystem access. Trusted Local does not claim filesystem confinement. This change does not enable process launch.
