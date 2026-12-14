@@ -1,3 +1,7 @@
+## 2026-12-14 — ComfyUI Workflows screen disposal regression test synchronization (REVALIDATION PENDING)
+
+The disposal widget regression intentionally holds the execution HTTP response open while checking that screen disposal closes its injected client. Its action sequence must not use `pumpAndSettle()` during the pending request because the indeterminate progress animation does not settle. After entering output node IDs, the test must explicitly `ensureVisible` the Execute button, settle the scroll, assert that the button is enabled, tap it and wait for the mock request-start signal with a bounded timeout. Test correction commit: `6eccc34047b33b835f653a94662a1ec5cf29a0e7`. Local Flutter rerun remains pending; previous timeout evidence is retained in the Validation Log.
+
 ## 2026-12-08 — Native Inference Discovery grid layout regression (SOURCE UPDATED; LOCAL VALIDATION PENDING)
 
 After pulling the latest `main`, run from `desktop/`:
