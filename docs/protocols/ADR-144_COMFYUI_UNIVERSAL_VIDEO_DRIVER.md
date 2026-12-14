@@ -163,3 +163,5 @@ The developer reran the focused Desktop checks after the service-test correction
 ## 2026-12-14 — Native workflow Chat output publication (SOURCE COMMITTED; VALIDATION PENDING)
 
 Desktop execution now binds user-selected native ComfyUI output assets to the real active Conversation and appends opaque image/video markers to the ordinary transcript using the execution Request ID as the idempotency key. Transcript refresh is guarded by the active Conversation identity. Multiple video output markers render as separate cards. No media bytes or local paths enter the transcript; transient retention and explicit-save behavior remain authoritative. Focused Flutter validation remains pending; this does not establish model-family inference qualification.
+
+Final source follow-ups complete the active-conversation binding, marker publication/retry, and multiple video-card rendering. Relevant commits: `1dcda16f908bd52bf0859487ad0fd6e30462cc83`, `4e634f19b9207c9f181909b0211bc6eef9dca34c`, `0f5f2afb40f49a9432302613ae7852859236ab42`, `9c3905dece8743ae5d66f9701bc8e9780c58dc90`, and `c71effc88240116c7b428aee8c362f89dc104070`. Local Flutter validation remains pending.
