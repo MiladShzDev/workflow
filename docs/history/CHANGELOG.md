@@ -5,7 +5,7 @@
 - Reuse the original Request ID for retry; Conversation Store's request/role deduplication prevents duplicate assistant markers after an ambiguous append.
 - Guard against concurrent publication attempts.
 - Add a refresh-only retry after publication has succeeded; do not republish or re-execute the workflow.
-- Add two Desktop widget regressions. Local Flutter validation remains pending.
+- Add two Desktop widget regressions. Developer-reported focused Flutter validation passed 15/15; targeted analysis had zero errors/warnings and five info-level lints; formatter dry-run and root diff-check were clean. The formatter's local source delta still needs a dedicated commit.
 
 Initial implementation commit: `39baee84b23a2f4e4c47d82ceb727113b408c1f4`.
 Clean source correction commit: `17acbfcae30381e7d8be49df3c789e2501c30513`.
