@@ -271,3 +271,6 @@ git diff --check 2e47d0d1241e2fd7db5969d5eb6f08edc88c6177..HEAD
 ```
 
 This regression is committed but local validation is pending. It does not replace macOS native playback testing or establish model-backed ComfyUI inference.
+
+
+Implementation follow-up: source formatting commit `55afe67ea49e8d8965acf62af464aebabb107dac` and stronger test synchronization commit `c3f221ca7cab94402405e3085f55abd86bc00413` are also on `main`. The regression now asserts the delayed directory factory was actually entered before disposing the player, preventing a false-positive test that could otherwise skip the staging path.
