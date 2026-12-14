@@ -1078,6 +1078,8 @@ Source commits:
 - `c59653707ce55f8872a14acd3b89ea3ce81d64d9` — make the six-hour tombstone expiry comparison safe for very large integer timestamps.
 - `863074dc24770cdbf9d6d6f605350c4ad9f3c2c4` — reject non-finite cached-response expiry timestamps.
 - `9f726273e9e7174839890a78e54885f71513ebe8` — compare persisted fingerprints without assuming internal ledger values are hashable.
+- `2c56492b5a492d2c466801ea25000fa706812305` — Desktop accepts HTTP 200 exact-replay responses as well as initial HTTP 201 responses.
+- `f703df1846a0df0f28c8f96ae2a0ec05d27b9ad1` — add a Desktop service regression for the HTTP 200 replay contract.
 
 The request fingerprint covers task, graph content, ordered output-node IDs, conversation ID and timeout. The process-local ledger is bounded to 64 entries; request-ID tombstones are retained up to six hours, while cached successful responses expire at the minimum transient Chat asset TTL (currently 15 minutes). After response expiry, the ID is rejected instead of replaying stale asset references or executing the graph again. This does not claim durable or distributed exactly-once execution; Backend restart clears the ledger.
 
@@ -1086,6 +1088,10 @@ Required developer-local validation from `backend/`:
 - `python -m unittest discover -s tests -p "test_comfyui_*.py"`
 - `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py`
 - `python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py`
+
+From `desktop/`:
+- `flutter test test/comfyui_workflow_service_test.dart`
+- `flutter analyze lib/services/comfyui_workflow_service.dart test/comfyui_workflow_service_test.dart`
 
 From repository root:
 - `git diff --check 02604a5d0401dee3e282de26f733d74f93134931..HEAD`
