@@ -196,18 +196,18 @@ class ApplicationLifespanTests(unittest.TestCase):
                 return_value=object(),
             ),
             patch("main.build_comfyui_local_video_driver_composition") as build,
-        ):
-            with self.assertRaisesRegex(
+            self.assertRaisesRegex(
                 RuntimeError, "comfyui_video_workflow_template_unavailable"
-            ):
-                main.configure_comfyui_local_video_driver(
-                    runtime_identity=object(), runtime_root=object(), executable=object(),
-                    package_store_root=object(), comfyui_data_root=object(),
-                    model_roots=(), template_catalog=empty_catalog,
-                    artifact_records_factory=lambda _request: (),
-                    video_request_factory=lambda *_args, **_kwargs: object(),
-                    video_readiness_resolver=lambda _model: {"ready": False},
-                )
+            ),
+        ):
+            main.configure_comfyui_local_video_driver(
+                runtime_identity=object(), runtime_root=object(), executable=object(),
+                package_store_root=object(), comfyui_data_root=object(),
+                model_roots=(), template_catalog=empty_catalog,
+                artifact_records_factory=lambda _request: (),
+                video_request_factory=lambda *_args, **_kwargs: object(),
+                video_readiness_resolver=lambda _model: {"ready": False},
+            )
         build.assert_not_called()
 
     def test_comfyui_composition_registers_driver_and_api_resolvers(self):
