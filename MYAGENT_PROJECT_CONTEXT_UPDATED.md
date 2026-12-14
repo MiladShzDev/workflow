@@ -69,3 +69,8 @@ The native image/video workflow Product API now has a user-owned process attachm
 ## 2026-12-14 — Desktop ComfyUI Product readiness surface (SOURCE COMMITTED; FLUTTER VALIDATION PENDING)
 
 Desktop Settings now includes a ComfyUI Workflows status surface backed by the authenticated Backend status route. It displays Product availability, image/video tasks, process lifecycle and Trusted Local Custom Node disclosure. It does not configure process attachment or dispatch native graphs yet. Focused Flutter widget tests are committed; local Flutter validation remains pending. Backend Python validation for the preceding process-binding composition is recorded in `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-14 — Batch G Desktop ComfyUI native workflow Product integration (SOURCE COMMITTED; VALIDATION PENDING)
+
+Desktop can now import a ComfyUI API-format prompt graph, select image/video execution, specify output node IDs, and dispatch the exact graph to the authenticated user-owned ComfyUI Product API. The service applies local graph/transport bounds and validates task, fingerprint and transient output asset identities. The UI displays output references without persisting them. Ordinary ComfyUI UI-workflow JSON is not interchangeable with the API prompt graph. This is a source increment only; Flutter validation is pending. See ADR-144 and the validation log.
