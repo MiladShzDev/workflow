@@ -779,3 +779,18 @@ The explicit environment contract is `MYAGENT_COMFYUI_USER_PROCESS_ID`, `MYAGENT
 The focused test runs are included in the wildcard discovery and must not be added to the 229 distinct suite count. This PASS accepts the Python regression and static-validation slice for user-owned process attachment, Product startup composition, execution-client compatibility and Product status API. Evidence is developer-reported; the assistant did not independently execute the commands.
 
 **Scope not accepted by this validation:** Desktop process-selection/settings UI and status/disclosure rendering; actual model-backed Image/Video inference on a user's ComfyUI installation; real-world ComfyUI/Custom Node compatibility across model families; end-to-end Desktop asset dispatch; OS sandboxing, network-egress denial, filesystem confinement or atomic PID-to-socket security. The documented best-effort `ps`/`lsof` binding retains a local TOCTOU limitation.
+
+
+## 2026-12-14 — ADR-144 / ADR-147 user-owned ComfyUI Product composition correction (DEVELOPER LOCAL VALIDATION PASSED)
+
+Validated source checkpoint: `2de76e991e4c0239d5e07885e88d856965dfbddb` (fast-forward from `d4dfbaf7ec1959d91f07cd5402a71a6595f5773e`). Developer-reported local commands:
+- `python -m unittest discover -s tests -p 'test_comfyui_native_workflow_product_api.py'` — 6 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_user_process_binding.py'` — 7 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_user_process_composition.py'` — 4 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_execution_api.py'` — 12 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — 229 tests, OK.
+- Targeted `ruff check` across the native Product API, user-process binding, execution API, main composition and corresponding tests — All checks passed.
+- Targeted `python -m compileall -q` across the same implementation/test files — completed without diagnostics.
+- Repository root: `git diff --check 91cd6fe0a86ba1e56f5fe7a563879021acf81517..HEAD` — completed without diagnostics.
+
+The focused suites overlap with the 229-test wildcard suite; test executions are not additive distinct cases. Evidence is developer-reported and was not independently executed by the assistant. This accepts the Python regression/static validation for the user-owned process binding and native Product API composition correction. It does not validate Desktop UI, live ComfyUI inference, image/video model compatibility, or OS isolation. Trusted Local Custom Nodes remain arbitrary code with the user's local privileges; no sandbox, network-egress denial or filesystem confinement is claimed.
