@@ -721,16 +721,18 @@ Source commits (starting from main checkpoint `91cd6fe0a86ba1e56f5fe7a563879021a
 - `4d4be170fb42a944878453dd8c1a01bb47f6df25` and `c5e94914cc2e697b8141365f2ae0ff170646ec1a` — generalize the execution-client process binding predicate while preserving the existing MYAGENT-owned process API.
 - `7959819e8bbcc455c850898d3fe9e4f5e44c31cb` — auto-composes the native Product service at Backend startup from explicit user PID/port configuration.
 - `9882ba24429540ff1145c5b5465d52704826848f` — requires explicit Trusted Local acknowledgement.
-- Regression coverage: `d18642c493c1eff5f4038fe606599a8ce242b0df`, `ab31dc4ac2ca220d88e3d887da008ebe5a0dc24f`, `11cf77e5d3ecef9ae7c6c2dd7249631bb4e28c2f`, `8b673ab53f96fefe74f0ffe425547b579bc8d10b`, `a1110176c476ef32af0583fa3fe1e09cb2fc7278`, and `f77ab969dc9374ea218a05a4c1aac9ebf99867d0`.
+- The authenticated Product API now also exposes `GET /api/v1/comfyui-workflows/status` with explicit user-owned Trusted Local Custom Node disclosure (`597241aaf84de3810cedcd545ae1bf5bb53b5f19`, `457477504ea0205969a90c5fcb8cf4abcabb1472`, `999ba3e815ce1821ae10ecb4e9434a8c45e1bbd6`). Process/socket inspection is offloaded from the async event loop (`8b032f79864c8aecac3df666fcc367bf0bed2ab1`).
+- Regression coverage: `d18642c493c1eff5f4038fe606599a8ce242b0df`, `ab31dc4ac2ca220d88e3d887da008ebe5a0dc24f`, `11cf77e5d3ecef9ae7c6c2dd7249631bb4e28c2f`, `8b673ab53f96fefe74f0ffe425547b579bc8d10b`, `a1110176c476ef32af0583fa3fe1e09cb2fc7278`, `f77ab969dc9374ea218a05a4c1aac9ebf99867d0`, and `457477504ea0205969a90c5fcb8cf4abcabb1472`.
 - Documentation source status: ADR-147, ADR-144, protocol, project context, root context and changelog updated; see their commits in Git history.
 
 **Validation status: PENDING.** No local tests, Ruff, compileall or diff-check PASS is claimed for this source increment. Required developer-local commands:
+- From `backend/`: `python -m unittest discover -s tests -p 'test_comfyui_native_workflow_product_api.py'`
 - From `backend/`: `python -m unittest discover -s tests -p 'test_comfyui_user_process_binding.py'`
 - From `backend/`: `python -m unittest discover -s tests -p 'test_comfyui_user_process_composition.py'`
 - From `backend/`: `python -m unittest discover -s tests -p 'test_comfyui_execution_api.py'`
 - From `backend/`: `python -m unittest discover -s tests -p 'test_comfyui_*.py'`
-- From `backend/`: `ruff check agent/inference/comfyui_user_process_binding.py agent/inference/comfyui_execution_api.py main.py tests/test_comfyui_user_process_binding.py tests/test_comfyui_user_process_composition.py tests/test_comfyui_execution_api.py`
-- From `backend/`: `python -m compileall -q agent/inference/comfyui_user_process_binding.py agent/inference/comfyui_execution_api.py main.py tests/test_comfyui_user_process_binding.py tests/test_comfyui_user_process_composition.py tests/test_comfyui_execution_api.py`
+- From `backend/`: `ruff check api/comfyui_native_workflow_product.py agent/inference/comfyui_user_process_binding.py agent/inference/comfyui_execution_api.py main.py tests/test_comfyui_native_workflow_product_api.py tests/test_comfyui_user_process_binding.py tests/test_comfyui_user_process_composition.py tests/test_comfyui_execution_api.py`
+- From `backend/`: `python -m compileall -q api/comfyui_native_workflow_product.py agent/inference/comfyui_user_process_binding.py agent/inference/comfyui_execution_api.py main.py tests/test_comfyui_native_workflow_product_api.py tests/test_comfyui_user_process_binding.py tests/test_comfyui_user_process_composition.py tests/test_comfyui_execution_api.py`
 - From repository root: `git diff --check 91cd6fe0a86ba1e56f5fe7a563879021acf81517..HEAD`.
 
 The explicit environment contract is `MYAGENT_COMFYUI_USER_PROCESS_ID`, `MYAGENT_COMFYUI_USER_PORT`, and `MYAGENT_COMFYUI_USER_TRUSTED_LOCAL_ACKNOWLEDGED=1`. The binding is macOS/Unix-process-inspection dependent (`ps` and `lsof`) and fails closed if inspection is unavailable. It does not launch or terminate the selected process, accept caller-supplied URLs, or claim OS sandbox/network/filesystem isolation. Desktop settings/UI, model-backed inference and end-to-end image/video acceptance remain open.
