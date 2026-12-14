@@ -1066,3 +1066,22 @@ Ruff follow-up result (developer-reported, after commit 24c7e19987ca1dc325a1c227
 - From `backend/`, `ruff check agent/inference/chat_video_asset_manager.py api/comfyui_native_workflow_product.py tests/test_chat_video_asset_manager.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
 
 **Status:** The metadata-envelope source increment's reported focused validation is now complete: 12 asset-manager tests, 11 native API tests, 234 ComfyUI wildcard tests, targeted Ruff, compileall and repository-root diff-check all passed. The 12 + 11 focused tests are included within the 234-test wildcard suite and must not be summed as distinct tests. Evidence is developer-reported; the assistant did not independently execute these commands. This does not establish real model-backed inference or qualification across representative user-selected ComfyUI model families.
+
+## 2026-12-14 — Batch G native ComfyUI execution idempotency (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source commits:
+- `50dde4488ce93a1d00d0cb97452a3f613f276d3c` — bind request IDs to a deterministic request fingerprint, replay successful exact retries, and reject conflicting or terminal request-ID reuse.
+- `e725076df633117833ed885a42f04fce3adc177c` — add API regressions for cached response replay without duplicate execution/asset creation and conflicting payload reuse.
+
+The request fingerprint covers task, graph content, ordered output-node IDs, conversation ID and timeout. The process-local response ledger is bounded to 64 entries and six-hour expiry. It does not claim durable or distributed exactly-once execution; Backend restart clears the ledger.
+
+Required developer-local validation from `backend/`:
+- `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"`
+- `python -m unittest discover -s tests -p "test_comfyui_*.py"`
+- `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py`
+- `python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py`
+
+From repository root:
+- `git diff --check 02604a5d0401dee3e282de26f733d74f93134931..HEAD`
+
+**Status: PENDING.** No local test, Ruff, compileall or diff-check result is claimed. GitHub Actions is not local acceptance evidence.
