@@ -742,3 +742,23 @@ The explicit environment contract is `MYAGENT_COMFYUI_USER_PROCESS_ID`, `MYAGENT
 
 
 **Process-binding qualification:** the implementation uses best-effort `ps`/`lsof` PID/start-identity and listener observations before HTTP operations. It does not obtain an atomic kernel PID-to-socket capability, so a local TOCTOU race remains possible. This must not be treated as a security boundary or sandbox.
+
+
+## 2026-12-14 — Developer-local validation result and compatibility/lint corrections
+
+**Developer-reported validation against source checkpoint `d4dfbaf7ec1959d91f07cd5402a71a6595f5773e`:**
+- `test_comfyui_native_workflow_product_api.py`: 6 tests OK.
+- `test_comfyui_user_process_binding.py`: 7 tests OK.
+- `test_comfyui_user_process_composition.py`: 4 tests OK.
+- `test_comfyui_execution_api.py`: 11 tests OK.
+- Full `test_comfyui_*.py` discovery: 228 tests run, 1 error. The failing regression was `test_builds_one_trusted_local_driver_with_fixed_loopback_endpoint`; the legacy `ComfyUIVideoDriverComposition` still inspected `_owned_process_check`, while the generalized execution client had retained only `_process_binding_check`.
+- Ruff reported six findings: UP037 in the binding return annotation; BLE001 in `is_bound`; SIM117 in the async API probe and two test context blocks. The reported fixes are now source-committed.
+- `compileall` and `git diff --check` produced no diagnostics in the developer-reported run.
+
+**Corrective source commits after that run:**
+- `7e51fb361f6e326a17e09b03b2c9fbf3088e66ae` — restores the legacy `_owned_process_check` compatibility alias without changing the generic process-binding callback used by native Product execution.
+- `38431fb9d8f583b9cbfeb10dc73442b17122881f` — resolves the three Ruff findings in the process-binding implementation: future-annotation style, bounded exception handling, and a combined async context manager.
+- `4aa759a66ff3dafc41913cea2ff5a4b041fa0882` and `107220f820bf7f837a381e1b1351767b2dc93b33` — resolve the three SIM117 findings in process-binding/composition tests.
+- `42320a1e9a7bf0b7b719ce690adbae489808c6dc` — adds a regression asserting that the managed-process callback remains available under the legacy composition attribute.
+
+**Current validation status: PENDING rerun.** The earlier 228-test run is recorded as FAILED (one error); the six Ruff findings are recorded as reported and addressed in source, not yet re-verified. No PASS is claimed for the corrective source checkpoint. Rerun the focused suites, full ComfyUI suite, targeted Ruff, compileall and diff-check before changing this status.
