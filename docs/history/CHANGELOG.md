@@ -1,3 +1,10 @@
+## 2026-12-14 — Add video asset download disposal regression (VALIDATION PENDING)
+
+- Added a Desktop widget regression for a pending native video asset GET during ComfyUI screen disposal.
+- The test selects the Video task, checks the video asset endpoint and verifies that the shared screen-owned HTTP client closes on disposal.
+- Test commit: `4f111eff33e5ef232a9b4c43ead2cf8bac1ae5cf`.
+- Focused Flutter test, targeted analyze and root diff-check remain pending; no PASS is claimed.
+
 ## 2026-12-14 — Validate ComfyUI screen-owned execution and asset transport lifecycle
 
 - Developer-reported focused Desktop ComfyUI workflow screen suite passed **10/10**.
