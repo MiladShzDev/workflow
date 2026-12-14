@@ -14,6 +14,13 @@ from agent.inference.cogvideox_video_driver import (
     CogVideoXDiffusersVideoDriver,
     resolve_cogvideox_runtime_executable,
 )
+from agent.inference.comfyui_execution_api import ComfyUIExecutionApiClient
+from agent.inference.comfyui_native_workflow_product import (
+    ComfyUINativeWorkflowProductService,
+)
+from agent.inference.comfyui_user_process_binding import (
+    ComfyUIUserProcessBinding,
+)
 from agent.inference.comfyui_local_video_composition import (
     build_comfyui_local_video_driver_composition,
 )
@@ -104,6 +111,49 @@ logger = logging.getLogger(__name__)
 def _resolve_wan_runtime_executable(runtime_identity):
     return _safe_runtime_executable(video_generation_storage(), runtime_identity)
 
+
+
+async def _configure_comfyui_user_process_from_environment(_app: FastAPI) -> bool:
+    """Attach Product execution to an explicitly selected user-owned ComfyUI PID."""
+    raw_process_id = os.environ.get("MYAGENT_COMFYUI_USER_PROCESS_ID")
+    raw_port = os.environ.get("MYAGENT_COMFYUI_USER_PORT")
+    if raw_process_id is None and raw_port is None:
+        return False
+    if (
+        raw_process_id is None
+        or raw_port is None
+        or not raw_process_id.isascii()
+        or not raw_process_id.isdecimal()
+        or not raw_port.isascii()
+        or not raw_port.isdecimal()
+    ):
+        raise ValueError("comfyui_user_process_environment_invalid")
+    if getattr(_app.state, "comfyui_native_workflow_product_service", None) is not None:
+        return False
+    binding = ComfyUIUserProcessBinding.attach(
+        process_id=int(raw_process_id),
+        port=int(raw_port),
+    )
+    await binding.verify_comfyui_api()
+    execution_client = ComfyUIExecutionApiClient(
+        binding.endpoint,
+        process_binding_check=binding.is_bound,
+        execution_lease=asyncio.Lock(),
+    )
+    service = ComfyUINativeWorkflowProductService(
+        execution_client=execution_client
+    )
+    _app.state.comfyui_native_workflow_product_service = service
+    _app.state.comfyui_native_workflow_process_binding = binding
+    _app.state.comfyui_native_workflow_execution_mode = "user_owned_trusted_local"
+    logger.info(
+        "Attached ComfyUI native Product API to user-owned loopback process pid=%s port=%s",
+        binding.process_id,
+        binding.port,
+    )
+    return True
+
+
 def _resolve_cogvideox_runtime_executable(runtime_identity):
     return resolve_cogvideox_runtime_executable(
         video_generation_storage(), runtime_identity
@@ -113,6 +163,14 @@ def _resolve_cogvideox_runtime_executable(runtime_identity):
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
     """Compose release-owned Runtime activation, recover durable state and own resources."""
+    if getattr(_app.state, "comfyui_native_workflow_product_service", None) is None:
+        try:
+            await _configure_comfyui_user_process_from_environment(_app)
+        except (OSError, TypeError, ValueError, RuntimeError) as exc:
+            logger.warning(
+                "User-owned ComfyUI Product composition unavailable (%s)",
+                type(exc).__name__,
+            )
     _app.state.video_generation_execution_composition.seal()
     _app.state.video_generation_execution_lifecycle_started = True
     extension_composition_error = None
@@ -283,6 +341,8 @@ app.state.video_generation_execution_composition.register_driver(
 )
 app.state.video_generation_execution_lifecycle_started = False
 app.state.comfyui_native_workflow_product_service = None
+app.state.comfyui_native_workflow_process_binding = None
+app.state.comfyui_native_workflow_execution_mode = "unavailable"
 
 # Resolve only already-present executables for diagnostics. Startup never downloads
 # or installs engines; bundled-engine readiness remains fail-closed until verified.
