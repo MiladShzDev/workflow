@@ -309,7 +309,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
               ),
               const SizedBox(height: 8),
               const Text(
-                'Choose the JSON exported by ComfyUI. The graph, model family, weights and nodes remain user-selected; MYAGENT forwards the native graph without an application-owned model or template catalog.',
+                'Choose a ComfyUI API-format prompt JSON (Save (API Format)). The ordinary UI workflow export is not the API prompt graph. Model family, weights and nodes remain user-selected; MYAGENT forwards the native graph without an application-owned model or template catalog.',
                 style: TextStyle(color: MyAgentTokens.textSecondary),
               ),
               const SizedBox(height: 14),
