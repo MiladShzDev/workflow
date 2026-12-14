@@ -1,3 +1,9 @@
+## 2026-12-14 — Transcript publication recovery formatting follow-up completed
+
+The earlier entry titled “ComfyUI transcript publication recovery regressions” is superseded with respect to its FORMAT COMMIT PENDING note. The developer subsequently committed and pushed the actual formatted `comfyui_workflows_screen.dart` as `0cf6fad5e`; the formatting delta is no longer pending. The 15-test PASS and five informational analyzer findings recorded in that earlier entry remain the supplied validation evidence.
+
+---
+
 ## 2026-12-14 — ComfyUI video asset retrieval deferred until export (DEVELOPER LOCAL TEST PASS; THREE INFO LINTS)
 
 - Video asset bytes are no longer fetched when the output card is first built; retrieval begins only after the user presses Export.
