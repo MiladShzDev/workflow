@@ -445,9 +445,13 @@ class ComfyUIExecutionApiClient:
                                     "COMFYUI_EXECUTION_HISTORY_INVALID"
                                 )
                             refs = self._collect_output_references(
-                                candidate, workflow.output_node_ids
+                                candidate, output_node_ids
                             )
                             if refs:
+                                if any(item[1] != task for item in refs):
+                                    raise ComfyUIExecutionError(
+                                        "COMFYUI_EXECUTION_OUTPUT_KIND_MISMATCH"
+                                    )
                                 history_record = refs
                         if history_record is None:
                             await asyncio.sleep(float(poll_interval_seconds))
