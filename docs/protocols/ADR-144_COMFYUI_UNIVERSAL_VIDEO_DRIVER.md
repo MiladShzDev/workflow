@@ -131,3 +131,7 @@ The attachment is a Trusted Local integration, not a sandbox or security boundar
 
 
 The API also exposes authenticated `GET /api/v1/comfyui-workflows/status`. For a user-owned Trusted Local attachment it reports `execution_mode=user_owned_trusted_local`, `process_lifecycle=user_owned_not_managed`, both supported tasks, and a disclosure that Custom Nodes execute with the current user's privileges without OS sandbox, network-egress denial or filesystem confinement. Desktop must consume and display this status before dispatch; Desktop integration remains outstanding.
+
+
+
+The PID/start-identity and listener checks are best-effort local OS observations (`ps` and `lsof`), not an atomic kernel-enforced PID-to-socket capability. A local time-of-check/time-of-use race remains possible between socket inspection and the HTTP connect. This attachment is not a security boundary or sandbox.
