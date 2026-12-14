@@ -7679,3 +7679,12 @@ Developer-reported local validation on `2de76e991e4c0239d5e07885e88d856965dfbddb
 - Made authentication headers injectable at the status-service boundary for isolated tests; production continues using the native short-lived LocalBackendAuth token.
 - Changed the status page body to a vertical scroll view to support constrained desktop/test viewports.
 - Initial Flutter tests exposed both issues; corrective tests and source are committed, but validation must be rerun.
+
+
+
+
+### Desktop ComfyUI readiness follow-up — 2026-12-14
+
+- Follow-up validation passed all three readiness-screen widget tests and Flutter analysis reported no issues.
+- One service test still failed because it did not inject the test auth-header provider; commit `7c466e70989e5b226e94c1f85ae77cc9d934a386` fixes the remaining test setup.
+- Dart formatting changed four files locally but those formatter changes were not included in the GitHub source checkpoint. Service tests and formatting require another local rerun; no Flutter validation PASS is claimed.
