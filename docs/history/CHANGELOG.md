@@ -1,3 +1,10 @@
+## 2026-12-14 — Add Backend disconnected-client cancellation regression (VALIDATION PENDING)
+
+- Added a route-level test for the `Request.is_disconnected()` branch, distinct from direct API task cancellation.
+- The regression signals disconnect during blocked execution and asserts child-task cancellation, HTTP 499 and terminal `client_disconnected` progress state.
+- Commit: `813cdf6ad1441cc578dd190fdc8f56a72650caf9`.
+- Python focused/regression tests and targeted static checks remain pending; no PASS is claimed.
+
 ## 2026-12-14 — Validate ComfyUI video asset download disposal
 
 - Developer-reported focused Desktop ComfyUI workflow screen suite passed **11/11**.
