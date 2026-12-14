@@ -691,3 +691,8 @@ Follow-up hardening commit: `7569e69047f7d7a468bc61553e0082498586eeb6` rejects r
 
 
 Router-registration correction: `23b41a835bb33e247d184ec39d6c10a195193a27` corrects the main.py import/include-router source splice; the route import and include statement are now separate valid Python lines. This correction is also part of the pending local-validation scope.
+
+
+Additional source-review corrections included in the same pending validation checkpoint:
+- `217be8e2ebb57dabc9cf831943340b8c04df2b91` and `995bb6cdfcefd0fc2de460b2b7d62eaebdfeed9a` wrap the quota guard and test fixture lines.
+- `4dcd56433c8c0ebe7d7d17c148121656db28208d` and `b93bc21a9f0d311308cef6f14bc369f478a74639` normalize the source line breaks after those formatting edits.
