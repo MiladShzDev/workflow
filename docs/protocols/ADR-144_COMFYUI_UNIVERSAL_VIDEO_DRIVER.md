@@ -197,6 +197,6 @@ The user-owned native workflow execute endpoint binds each `request_id` to a SHA
 - Repeating a completed request with the same ID and exact fingerprint returns the cached response with HTTP 200. It does not rerun the graph or register duplicate transient assets.
 - Reusing the ID with a different fingerprint returns HTTP 409 (`COMFYUI_NATIVE_WORKFLOW_REQUEST_ID_CONFLICT`).
 - Failed or cancelled terminal request IDs are not reusable; a new execution attempt must use a new request ID.
-- The in-memory ledger is bounded to 64 entries and expires entries after six hours. It is process-local and volatile: it does not provide cross-restart or distributed exactly-once execution guarantees.
+- The in-memory ledger is bounded to 64 entries and retains request-ID tombstones for up to six hours. Successful response replay is shorter: it expires at the minimum transient-asset retention (currently 15 minutes, bounded by the Chat image asset TTL). After that, the same request ID is rejected rather than returning stale asset references or rerunning inference. The ledger is process-local and volatile: it does not provide cross-restart or distributed exactly-once execution guarantees.
 
 This idempotency boundary prevents duplicate work on client retries while preserving the user's exact native graph and model/Node choices. Local Backend validation remains pending; see `docs/history/VALIDATION_LOG.md`.
