@@ -400,3 +400,14 @@ The authenticated `GET /api/v1/comfyui-workflows/status` route exposes Product a
 
 
 **Process-binding limitation:** PID/start-time and listener checks use local `ps`/`lsof` observations before the HTTP request. This is best-effort same-user process binding, not an atomic kernel-enforced PID-to-socket capability; a local time-of-check/time-of-use race remains possible. The integration must not be described as a security boundary or sandbox.
+
+
+## 2026-12-14 — Batch G Desktop native-workflow Product integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Desktop ComfyUI Workflows surface now imports a ComfyUI **API-format prompt graph** from a user-selected JSON file, exposes the image/video task and explicit output-node IDs, and dispatches the unchanged graph through the authenticated local Product endpoint `POST /api/v1/comfyui-workflows/execute`. The Desktop service enforces the 16 MiB graph bound, fixed IPv4 loopback endpoint, request/conversation ownership identifiers, task/output constraints, timeout bounds, response fingerprint and task-specific transient asset-ID shape. The screen presents returned transient asset references and does not save outputs automatically.
+
+This is the Desktop import/dispatch and response-reference slice of Product integration. It does not create an app-owned model/template/node catalog, infer output nodes, launch/terminate the user's ComfyUI process, or claim model-family compatibility beyond the user's selected native graph and the actual ComfyUI execution result. It also does not yet provide inline media preview/export from this screen. The API-format export is required; ordinary ComfyUI UI-workflow JSON is not the ComfyUI API prompt graph contract.
+
+Source commits: `9cd0b9496f09d19d742ff638b91f88693d9a196b`, `652415b14f226c53c09488f54000264db1895dd9`, `6b3198e8260fe1b6a75f585927ed3dafc7ee6040`, `5a4bd40dd7ebf5204cedf33aabeefec99fbba465`, `7943d3fc4d602358d70104f8e42f8fd35b006216`, `2c4fd30066280c38718e666854e1ca63e8dcaebc`, `dfe0bab4e6f41b4c39cd6666c21ddf6899517de3`, `3a13fd615ab9cf7d344e72f6fd7cfcbb04f34c65`.
+
+**Validation:** pending developer-local Flutter test/analyze and repository diff-check. No PASS is claimed for this increment.
