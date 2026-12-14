@@ -688,3 +688,6 @@ This is a source-level API/asset-delivery seam. The service must be explicitly i
 
 
 Follow-up hardening commit: `7569e69047f7d7a468bc61553e0082498586eeb6` rejects request-capacity exhaustion without evicting active request records and preflights the existing image/video asset byte and entry quotas before creating output assets. This correction is included in the pending local-validation scope above.
+
+
+Router-registration correction: `23b41a835bb33e247d184ec39d6c10a195193a27` corrects the main.py import/include-router source splice; the route import and include statement are now separate valid Python lines. This correction is also part of the pending local-validation scope.
