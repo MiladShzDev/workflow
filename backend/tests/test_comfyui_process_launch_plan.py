@@ -84,7 +84,7 @@ class ComfyUIProcessLaunchPlanTests(unittest.TestCase):
             ):
                 build_comfyui_process_launch_plan(self.spec, port=port)
 
-    def test_rejects_custom_nodes_until_activation_path_is_bound(self):
+    def test_trusted_local_custom_node_opt_in_uses_user_runtime_nodes(self):
         spec = ComfyUIProcessLaunchSpec(
             runtime_version=self.spec.runtime_version,
             runtime_fingerprint=self.spec.runtime_fingerprint,
@@ -94,14 +94,13 @@ class ComfyUIProcessLaunchPlanTests(unittest.TestCase):
             package_store_root=self.spec.package_store_root,
             comfyui_data_root=self.spec.comfyui_data_root,
             model_roots=(),
-            package_ids=("reviewed-node",),
+            package_ids=(),
             enable_custom_nodes=True,
             execution_mode="trusted_local",
         )
-        with self.assertRaisesRegex(
-            ComfyUIProcessError, "COMFYUI_PROCESS_CUSTOM_NODE_ACTIVATION_UNAVAILABLE"
-        ):
-            build_comfyui_process_launch_plan(spec, port=8188)
+        plan = build_comfyui_process_launch_plan(spec, port=8188)
+        self.assertNotIn("--disable-all-custom-nodes", plan.arguments)
+        self.assertEqual(plan.package_ids, ())
 
     def test_rejects_missing_comfyui_entrypoint(self):
         (self.runtime_root / "main.py").unlink()
