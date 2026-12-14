@@ -1,3 +1,7 @@
+## 2026-12-14 — Desktop disposal regression: ensure visible Execute target (REVALIDATION PENDING)
+
+A second local widget-test run timed out while waiting for the mock HTTP request-start signal. The test had scrolled the output-node field into view but had not explicitly scrolled the Execute button into view before tapping. The regression now calls `ensureVisible` for the action, settles the scroll, asserts the action is enabled, and bounds request-start synchronization to five seconds. Test commit: `6eccc34047b33b835f653a94662a1ec5cf29a0e7`. This is a test-fixture correction; Flutter revalidation remains pending and no transport-cancellation acceptance is claimed.
+
 ## 2026-12-14 — Desktop disposal regression test synchronization correction (REVALIDATION PENDING)
 
 The first local rerun reached the new widget test but timed out because the test used a helper that calls `pumpAndSettle()` while an intentionally pending HTTP request kept the indeterminate execution indicator animating. The regression now advances one frame, waits for the request-start signal, disposes the screen and checks client closure before releasing the mock response. Test correction: `5b390f0eea7ece2961157e74e26a943667c8308c`. Flutter rerun is pending; this is a test-harness correction, not yet runtime cancellation evidence.
