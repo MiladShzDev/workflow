@@ -1,3 +1,9 @@
+## 2026-12-14 — ComfyUI disposal regression: use real-time request-start bound (REVALIDATION PENDING)
+
+The five-second `Future.timeout` was awaited under Flutter widget-test fake async, so its timer could not fire while the test awaited the unresolved request-start signal without advancing fake time. The regression now awaits that bounded signal inside `tester.runAsync`, giving the diagnostic timeout a real-time clock. Test commit: `de58577f482512c4b41d437eb629a000cb5c447d`.
+
+This only makes a missing request-start signal fail promptly and diagnostically; it does not prove that the request starts or that client disposal works. Rerun the focused widget test locally before acceptance.
+
 ## 2026-12-14 — ComfyUI Workflows screen disposal regression test synchronization (REVALIDATION PENDING)
 
 The disposal widget regression intentionally holds the execution HTTP response open while checking that screen disposal closes its injected client. Its action sequence must not use `pumpAndSettle()` during the pending request because the indeterminate progress animation does not settle. After entering output node IDs, the test must explicitly `ensureVisible` the Execute button, settle the scroll, assert that the button is enabled, tap it and wait for the mock request-start signal with a bounded timeout. Test correction commit: `6eccc34047b33b835f653a94662a1ec5cf29a0e7`. Local Flutter rerun remains pending; previous timeout evidence is retained in the Validation Log.
