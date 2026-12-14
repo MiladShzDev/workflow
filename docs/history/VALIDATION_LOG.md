@@ -950,3 +950,16 @@ User-reported macOS Flutter validation after pulling correction `69b2bac1c324279
 - Targeted `flutter analyze` over six Desktop source/test files completed with **13 info-level lints only**, zero errors and zero warnings. Findings were `use_null_aware_elements` in `lib/main.dart` and `unnecessary_underscores` in the timeline test; no format gate is required for this batch.
 
 The focused publication integration is accepted based on these local test results. No `git diff --check` result was supplied for this follow-up, so it is not recorded as passed. Real ComfyUI model-backed image/video inference and representative model-family qualification remain open.
+
+## 2026-12-14 — Batch G Conversation Timeline inline video playback (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Source commits:** `10b98e8a4a00316d70b10b9bea07dbdd63e89219`, `a6239559b17063e5ecf6f864767bbeadc920ce3d`, `09382cce4bae2f098d09df4bb5d42199289fa5c7`, `7615c38d35a13ce1ccc7692e5aaf35eee3fbaecd`, `608445c6f3ae90ddc1fd238ec761b1692f4f310f`, `547b9c4f0d5b42fbcacc31aa1ae8251d65b45916`.
+
+**Scope:** Add inline playback for generated Chat video assets with play/pause and scrubbing, while retaining explicit Save / Open. The player stages the already-retrieved bytes in an isolated OS temporary directory and deletes that directory when disposed. Playback does not auto-start and does not add persistent asset storage. The existing transcript request/conversation ownership check remains the source of the bytes.
+
+**Required developer-local validation:** from `desktop/`, run `flutter pub get`, `flutter test test/widgets/conversation_timeline_test.dart`, and `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`. Then from repository root run `git diff --check ae92e8a68ca6a17a1733f6228627b155576a7a90..HEAD`.
+
+**Status: PENDING.** The assistant did not run Flutter/Dart validation. Do not treat source commits or GitHub Actions as a PASS. Record the generated `desktop/pubspec.lock` change from `flutter pub get` as part of the developer's local dependency resolution and report any resolver/analyzer/test errors before acceptance.
+
+**Platform boundary:** the repository currently contains a macOS Desktop target. `video_player` provides macOS playback through its endorsed AVFoundation implementation; this batch does not add Linux/Windows targets or claim those platforms are supported. Actual MP4/AVI codec support remains dependent on the host AVFoundation implementation; unsupported formats retain the Save / Open fallback.
+
