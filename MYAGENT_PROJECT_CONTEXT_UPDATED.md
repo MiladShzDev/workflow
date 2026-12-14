@@ -1,3 +1,9 @@
+## 2026-12-13 — ADR-147 user-owned ComfyUI execution (APPROVED; IMPLEMENTATION IN PROGRESS)
+
+ComfyUI is the shared engine for the user's selected image/video models and native workflows across model families. The user owns model/catalog/workflow/Node selection and trust; MYAGENT must not require app-owned model-family, workflow-template or Custom Node allowlists for this path. Trusted Local Custom Nodes are now explicitly opt-in and execute with the user's local privileges, without OS sandbox, egress denial or filesystem confinement. The first launch/composition source increment is committed but awaits developer-local validation.
+
+Important remaining gap: the existing ComfyUI workflow execution service still requires MYAGENT-owned typed templates, and the Product API remains T2V-only. Next work is native user-workflow submission and family-neutral image/video routing. See ADR-147 and the ComfyUI protocol amendment.
+
 ## 2026-12-13 — Batch G / ADR-144 workflow-catalog ownership gate — ACCEPTED
 
 The workflow-template catalog is now an explicit Backend composition dependency. It must be registered exactly once before the video execution lifecycle starts, and both ComfyUI composition paths require the exact registered object. Missing, duplicate, late or mismatched registration fails closed. Developer-reported local validation after source commit `a63d82196809be689a36815c183c2ab2a0e2c03b`: 9 lifecycle tests and 201 ComfyUI tests passed; Ruff passed; compileall and diff-check completed without diagnostics. Exact local HEAD SHA was not supplied; see `docs/history/VALIDATION_LOG.md`.
