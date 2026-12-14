@@ -838,6 +838,34 @@ class _AgentShellState extends State<AgentShell> {
     setState(() => conversations = List<Map<String, dynamic>>.of(loaded));
   }
 
+  Future<void> _refreshActiveConversation() async {
+    final id = activeConversationId;
+    if (id == null || id.trim().isEmpty) return;
+    final generation = _conversationLoadGeneration;
+    final transcript = await TaskService.getConversation(id);
+    if (!mounted ||
+        generation != _conversationLoadGeneration ||
+        activeConversationId != id) {
+      return;
+    }
+    if (transcript == null || transcript['messages'] is! List) {
+      setState(() => conversationError = 'Could not refresh this conversation. Try again.');
+      return;
+    }
+    final messages = (transcript['messages'] as List)
+        .whereType<Map<String, dynamic>>()
+        .where((message) =>
+            message['content'] is String &&
+            (message['role'] == 'user' || message['role'] == 'assistant'))
+        .toList(growable: false);
+    setState(() {
+      conversationMessages = messages;
+      conversationStarted = messages.isNotEmpty;
+      conversationError = null;
+    });
+    await loadConversations();
+  }
+
   Future<void> startNewChat() async {
     if (_imageAbortTrigger != null) await cancelActiveTask();
     if (!mounted) return;
@@ -3879,7 +3907,12 @@ class _AgentShellState extends State<AgentShell> {
   Future<void> openSettings() async {
     await Navigator.of(
       context,
-    ).push<void>(MaterialPageRoute(builder: (_) => const SettingsHubScreen()));
+    ).push<void>(MaterialPageRoute(
+      builder: (_) => SettingsHubScreen(
+        ensureConversation: _ensureActiveConversation,
+        onConversationUpdated: _refreshActiveConversation,
+      ),
+    ));
     if (mounted) await loadChatProviders();
   }
 
