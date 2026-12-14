@@ -3,7 +3,7 @@
 - Add authenticated `POST /api/v1/comfyui-workflows/detach` to release only MYAGENT's binding.
 - Reject detach while workflow execution is active; never detach an injected/non-user-owned Product service.
 - Close MYAGENT's execution client and clear binding state without stopping or restarting the user-owned ComfyUI process.
-- Add a Desktop detach action for `user_owned_trusted_local` and return to the attach flow after status refresh.
+- Add a Desktop detach action for `user_owned_trusted_local`, reset the prior Trusted Local acknowledgement and return to the attach flow after status refresh.
 - Add Backend API, Desktop transport and widget regression coverage.
 - Source is committed; developer-local validation and Dart formatting remain pending.
 
