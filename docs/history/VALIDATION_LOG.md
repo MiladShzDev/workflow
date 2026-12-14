@@ -830,3 +830,20 @@ Developer-reported local validation after source correction `7c466e70989e5b226e9
 - `dart format --output=none --set-exit-if-changed` — **not clean**: formatter reported four of the five files as needing formatting (`comfyui_workflows_screen.dart`, `settings_hub_screen.dart`, `comfyui_workflow_service_test.dart`, `comfyui_workflows_screen_test.dart`). Because output mode was `none`, this check did not apply those formatting changes to the tracked source.
 
 The earlier service-test defect is resolved: both remaining service cases now inject deterministic test headers, and all six focused Flutter tests pass. Flutter analysis is clean. This is a partial acceptance of the Desktop readiness behavior and static analysis; formatting is still open, so the complete Desktop readiness validation is not marked PASS. Evidence is developer-reported and was not independently executed by the assistant.
+
+
+## 2026-12-14 — Batch G Desktop native ComfyUI workflow import/dispatch (PENDING LOCAL VALIDATION)
+
+**Source checkpoint:** `3a13fd615ab9cf7d344e72f6fd7cfcbb04f34c65` (Desktop source/test commits listed in ADR-144).
+
+**Scope:** Desktop native ComfyUI workflow import and Product dispatch. The implementation adds API-format JSON parsing with a 16 MiB bound, authenticated POST to the fixed local endpoint, image/video task selection, explicit output-node IDs, request/conversation identity, bounded timeout, strict response validation and transient asset-reference display. The selected graph is forwarded unchanged; no app-owned model-family, workflow-template or node admission catalog is introduced.
+
+**Required developer-local commands** (from `desktop/` unless noted):
+- `flutter test test/comfyui_workflow_service_test.dart`
+- `flutter test test/comfyui_workflows_screen_test.dart`
+- `flutter analyze lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+- From repository root: `git diff --check 1e85c755faaee0388a8eb60d5ffdeb13bcd2c13d..HEAD`
+
+**Status: PENDING.** The assistant environment does not have Flutter/Dart installed, and no developer-local command output has been supplied for this checkpoint. No test, analyzer or diff-check PASS is inferred. The focused service tests cover graph parsing, image/video dispatch, request payload and response validation; widget tests cover import, dispatch, unavailable-state blocking and duplicate output IDs.
+
+**Known scope limits:** returned asset metadata is displayed, but inline media preview/export and Desktop publication into an existing Chat transcript are not implemented by this increment. Real model-backed inference across model families remains dependent on the user's actual ComfyUI model/workflow/nodes and is not established by contract tests.
