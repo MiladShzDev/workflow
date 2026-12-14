@@ -414,7 +414,9 @@ void main() {
     );
     await tester.tap(executeButton);
     await tester.pump();
-    await started.future.timeout(const Duration(seconds: 5));
+    await tester.runAsync(
+      () => started.future.timeout(const Duration(seconds: 5)),
+    );
 
     await tester.pumpWidget(const SizedBox.shrink());
     expect(client.closed, isTrue);
