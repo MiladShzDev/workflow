@@ -411,3 +411,8 @@ This is the Desktop import/dispatch and response-reference slice of Product inte
 Source commits: `9cd0b9496f09d19d742ff638b91f88693d9a196b`, `652415b14f226c53c09488f54000264db1895dd9`, `6b3198e8260fe1b6a75f585927ed3dafc7ee6040`, `5a4bd40dd7ebf5204cedf33aabeefec99fbba465`, `7943d3fc4d602358d70104f8e42f8fd35b006216`, `2c4fd30066280c38718e666854e1ca63e8dcaebc`, `dfe0bab4e6f41b4c39cd6666c21ddf6899517de3`, `3a13fd615ab9cf7d344e72f6fd7cfcbb04f34c65`.
 
 **Validation:** pending developer-local Flutter test/analyze and repository diff-check. No PASS is claimed for this increment.
+
+
+### Batch G Desktop validation follow-up — first local run and correction
+
+The developer's first local run passed all 8 workflow-service tests and completed `git diff --check` without diagnostics. The screen test could not compile because the code used the pre-v12 `FilePicker.platform` API while the project resolves `file_picker 12.1.2`; targeted analysis reported that same error plus a deprecation info for `DropdownButtonFormField.value`. Commit `c54053eedd4d6695d1a2ab457264f11aba6c7385` corrects this by using the v12 `FilePicker.pickFile()` / `PlatformFile.readAsBytes()` API and `initialValue`. Awaiting developer rerun; no PASS is claimed for the corrected screen yet.
