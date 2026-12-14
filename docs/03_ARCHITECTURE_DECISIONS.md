@@ -32,7 +32,7 @@ ComfyUI already owns the graph, model-loader, node-discovery and workflow-execut
 
 **Implementation status**
 
-The first source increment now allows an explicit enable_custom_nodes=True opt-in in the Trusted Local launch plan and exposes that option through local Driver composition. It removes the requirement for MYAGENT package IDs merely to enable user-installed Custom Nodes and records the exact opt-in in process attestation. This source increment is not locally validated yet.
+The first source increment allows an explicit enable_custom_nodes=True opt-in in the Trusted Local launch plan and exposes that option through local Driver composition. It removes the requirement for MYAGENT package IDs merely to enable user-installed Custom Nodes and records the exact opt-in in process attestation. Developer-local validation PASSED: 6 launch-plan tests, 8 local-host tests, 15 process-supervisor tests and 201 ComfyUI wildcard tests; targeted Ruff, compileall and root diff-check passed. The focused suites overlap with the wildcard suite; exact local HEAD SHA was not supplied.
 
 The current execution service still requires typed application workflow templates and the product API still exposes only a narrow T2V path. Replacing those remaining gates with user-selected native ComfyUI workflow execution and general image/video routing is the next implementation work; ADR-147 is not considered fully implemented until that path and its local regression evidence are complete.
 
