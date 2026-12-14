@@ -4,8 +4,11 @@ import asyncio
 import base64
 import hashlib
 import json
+import socket
 import unittest
 from unittest.mock import patch
+
+import uvicorn
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -556,6 +559,105 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
             ]
             self.assertEqual(record["status"], "cancelled")
             self.assertEqual(record["stage"], "client_disconnected")
+
+        asyncio.run(scenario())
+
+    def test_tcp_client_disconnect_cancels_execution_and_marks_terminal(self):
+        async def scenario():
+            class BlockingExecutionClient:
+                def __init__(self):
+                    self.started = asyncio.Event()
+                    self.cancelled = asyncio.Event()
+
+                async def execute_prompt_graph(
+                    self, graph, *, task, output_node_ids, timeout_seconds,
+                    poll_interval_seconds=0.5,
+                ):
+                    self.started.set()
+                    try:
+                        await asyncio.Event().wait()
+                    except asyncio.CancelledError:
+                        self.cancelled.set()
+                        raise
+
+                async def close(self):
+                    return None
+
+            execution_client = BlockingExecutionClient()
+            self.app.state.comfyui_native_workflow_product_service = (
+                ComfyUINativeWorkflowProductService(
+                    execution_client=execution_client
+                )
+            )
+            request_body = json.dumps({
+                "task": "image",
+                "graph": self._graph(),
+                "output_node_ids": ["9"],
+                "request_id": "request-tcp-disconnect",
+                "conversation_id": "conversation-tcp-disconnect",
+                "timeout_seconds": 30,
+            }).encode("utf-8")
+
+            listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+            listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
+            listener.bind(("127.0.0.1", 0))
+            listener.listen(128)
+            listener.setblocking(False)
+            host, port = listener.getsockname()
+
+            server = uvicorn.Server(
+                uvicorn.Config(
+                    self.app,
+                    host=host,
+                    port=port,
+                    log_config=None,
+                    access_log=False,
+                    lifespan="off",
+                )
+            )
+            server_task = asyncio.create_task(server.serve(sockets=[listener]))
+            writer = None
+            try:
+                loop = asyncio.get_running_loop()
+                startup_deadline = loop.time() + 5
+                while not server.started:
+                    if server_task.done():
+                        await server_task
+                        self.fail("Uvicorn exited before becoming ready.")
+                    if loop.time() >= startup_deadline:
+                        self.fail("Uvicorn did not become ready within five seconds.")
+                    await asyncio.sleep(0.01)
+
+                reader, writer = await asyncio.open_connection(host, port)
+                del reader
+                request = (
+                    "POST /api/v1/comfyui-workflows/execute HTTP/1.1\r\n"
+                    f"Host: {host}:{port}\r\n"
+                    "Content-Type: application/json\r\n"
+                    f"Content-Length: {len(request_body)}\r\n"
+                    "Connection: keep-alive\r\n"
+                    "\r\n"
+                ).encode("ascii") + request_body
+                writer.write(request)
+                await writer.drain()
+
+                await asyncio.wait_for(execution_client.started.wait(), timeout=5)
+                writer.close()
+                await writer.wait_closed()
+
+                await asyncio.wait_for(execution_client.cancelled.wait(), timeout=5)
+                record = self.app.state.comfyui_native_workflow_progress[
+                    "request-tcp-disconnect"
+                ]
+                self.assertEqual(record["status"], "cancelled")
+                self.assertEqual(record["stage"], "client_disconnected")
+            finally:
+                if writer is not None and not writer.is_closing():
+                    writer.close()
+                    await writer.wait_closed()
+                server.should_exit = True
+                await asyncio.wait_for(server_task, timeout=5)
+                listener.close()
 
         asyncio.run(scenario())
 
