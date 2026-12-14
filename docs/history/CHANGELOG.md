@@ -7722,3 +7722,10 @@ Developer-reported local validation on `2de76e991e4c0239d5e07885e88d856965dfbddb
 - Repository `git diff --check`: no diagnostics.
 - The focused asset retrieval, image preview and explicit image/video export slice is accepted. Video is handed to the system player; inline video playback and Chat transcript publication remain unimplemented.
 - Real model-backed image/video inference and model-family qualification remain open.
+
+### ComfyUI Chat transcript publication — focused validation accepted (2026-12-14)
+
+- User-run Flutter tests passed: workflow service 11, workflow screen 7, Conversation Timeline 31.
+- Targeted Flutter Analyze reported 13 info-level lints only; zero errors and zero warnings. No formatting gate was required.
+- Fixed missing `;` on the `task_service.dart` import in commit `69b2bac1c324279257222e310ec2eefa005479cd`.
+- Focused transcript publication and multi-video rendering integration is accepted. Real model-backed inference and model-family qualification remain open; no `git diff --check` result was supplied for this follow-up.
