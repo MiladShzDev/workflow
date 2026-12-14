@@ -1318,8 +1318,9 @@ class _InlineConversationVideoPlayerState
     Directory? temporaryDirectory;
     VideoPlayerController? controller;
     try {
-      final createdDirectory = await (widget.temporaryDirectoryFactory?.call() ??
-          Directory.systemTemp.createTemp('myagent-chat-video-'));
+      final createdDirectory =
+          await (widget.temporaryDirectoryFactory?.call() ??
+              Directory.systemTemp.createTemp('myagent-chat-video-'));
       temporaryDirectory = createdDirectory;
       if (!mounted) {
         await _deleteTemporaryDirectory(createdDirectory);
@@ -1334,8 +1335,8 @@ class _InlineConversationVideoPlayerState
         await _deleteTemporaryDirectory(createdDirectory);
         return;
       }
-      final playerController =
-          widget.controllerFactory?.call(file) ?? VideoPlayerController.file(file);
+      final playerController = widget.controllerFactory?.call(file) ??
+          VideoPlayerController.file(file);
       controller = playerController;
       await playerController.initialize().timeout(
         const Duration(seconds: 30),
