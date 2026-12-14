@@ -1,3 +1,7 @@
+## 2026-12-14 — Desktop disposal regression validated locally
+
+Post-cleanup developer-local validation passed: 9/9 focused Desktop ComfyUI workflow widget tests, including active HTTP-client closure on screen disposal; targeted analyzer reported no issues; repository-root diff-check was clean. This establishes the screen-owned HTTP transport disposal behavior in the Flutter widget test. Live Backend disconnect-to-ComfyUI cancellation, process lifecycle behavior and model-backed inference remain outside this evidence.
+
 ## 2026-12-14 — Desktop disposal regression local widget evidence
 
 Developer-reported `flutter test test/comfyui_workflows_screen_test.dart --reporter expanded` passed 9/9 tests, including screen-owned HTTP client closure during disposal. The same run's targeted analyzer reported one unnecessary import in the test; removed in `e2a059d66ffadff4cb53d339f8a1eae8255ed45e`. Post-cleanup focused validation remains pending. This validates the Flutter widget/client lifecycle regression only; it does not establish a live Backend disconnect-to-ComfyUI cancellation or model-backed inference.
