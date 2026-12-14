@@ -336,13 +336,14 @@ class ComfyUIExecutionApiClient:
             or not isinstance(output_node_ids, tuple)
             or not output_node_ids
             or len(output_node_ids) > cls.MAX_OUTPUTS
-            or len(set(output_node_ids)) != len(output_node_ids)
+            or not isinstance(task, str)
             or task not in {"image", "video"}
             or any(
                 not isinstance(node_id, str)
                 or re.fullmatch(r"[A-Za-z0-9_-]{1,64}", node_id) is None
                 for node_id in output_node_ids
             )
+            or len(set(output_node_ids)) != len(output_node_ids)
         ):
             raise ComfyUIExecutionError("COMFYUI_EXECUTION_INPUT_INVALID")
         normalized: dict[str, Any] = {}
