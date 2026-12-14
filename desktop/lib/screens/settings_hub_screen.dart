@@ -10,7 +10,14 @@ import 'provider_panel.dart';
 import 'comfyui_workflows_screen.dart';
 
 class SettingsHubScreen extends StatelessWidget {
-  const SettingsHubScreen({super.key});
+  const SettingsHubScreen({
+    super.key,
+    this.ensureConversation,
+    this.onConversationUpdated,
+  });
+
+  final Future<String?> Function()? ensureConversation;
+  final Future<void> Function()? onConversationUpdated;
 
   @override
   Widget build(BuildContext context) {
@@ -84,7 +91,12 @@ class SettingsHubScreen extends StatelessWidget {
                         subtitle: 'Inspect native image/video workflow readiness',
                         color: const Color(0xFFB39DDB),
                         onTap: () => Navigator.of(context).push(
-                          MaterialPageRoute(builder: (_) => const ComfyUIWorkflowsScreen()),
+                          MaterialPageRoute(
+                            builder: (_) => ComfyUIWorkflowsScreen(
+                              ensureConversation: ensureConversation,
+                              onConversationUpdated: onConversationUpdated,
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 13),
