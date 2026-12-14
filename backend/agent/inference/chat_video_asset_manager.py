@@ -211,6 +211,25 @@ class ChatVideoAssetManager:
             self._validate_video(data, metadata["media_type"])
             return data, metadata["media_type"]
 
+    def delete_transient(
+        self, asset_id: str, *, request_id: str, conversation_id: str
+    ) -> bool:
+        """Release one transient video only when its owner matches."""
+        with self._lock:
+            self._purge_locked(time.monotonic())
+            entry = self._entries.get(asset_id)
+            if entry is None:
+                return False
+            metadata = entry["metadata"]
+            if (
+                metadata["request_id"] != request_id
+                or metadata["conversation_id"] != conversation_id
+            ):
+                raise ChatVideoAssetError("video_asset_not_found")
+            self._entries.pop(asset_id)
+            self._total_bytes -= len(entry["bytes"])
+            return True
+
     def release_request(self, request_id: str, conversation_id: str) -> int:
         with self._lock:
             selected = [
