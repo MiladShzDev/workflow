@@ -1,3 +1,22 @@
+## 2026-12-14 — Batch G user-owned ComfyUI detach lifecycle (DEVELOPER LOCAL VALIDATION PASS; ANALYZER INFO LINTS)
+
+Developer-reported local validation after pulling source through `dfa8f33dab69331c31b844405e4e1e310632ec9f`, applying Dart formatting, and committing the formatted Desktop files:
+
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **22 tests passed**.
+- From `backend/`, `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+- From `backend/`, `python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — completed without diagnostics.
+- From `desktop/`, `flutter test test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart` — **30 tests passed**.
+- From `desktop/`, `flutter analyze lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart` — five info-level `curly_braces_in_flow_control_structures` lints in `comfyui_workflows_screen.dart`; no Error or Warning was reported. Analyze is therefore not recorded as issue-free.
+- From `desktop/`, `dart format --output=none --set-exit-if-changed lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart` — **4 files, 0 changed** after formatting.
+- From repository root, `git diff --check` — completed without diagnostics.
+- Formatting-only commit pushed to `main`: `6a8edd5d5d2b23b54fc43d4fb22eafd45a8bc010` (`style(desktop): format ComfyUI detach lifecycle`).
+
+**Status: PASS for the developer-reported detach API/service/widget regression and listed static-validation scope.** The 22 Backend tests and 30 Desktop tests validate the detach contract and UI re-consent flow. This does not establish live ComfyUI inference cancellation, process termination (the process intentionally remains user-owned), or universal Image/Video model-family compatibility. The assistant did not independently execute the developer's local commands.
+
+The developer's working tree also contains unrelated modified/generated macOS and untracked backend artifacts/data; they were not staged in the formatting commit and must remain untouched.
+
+---
+
 ## 2026-12-14 — Batch G User-owned ComfyUI process detach lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added an explicit detach operation for a user-owned Trusted Local ComfyUI binding. The Backend serializes detach with attach/execution admission, rejects detach while any workflow request is running, closes only MYAGENT's execution HTTP client, clears the Backend process binding and reports the service unavailable. The endpoint refuses to detach an injected/non-user-owned service and is idempotent when no user process is attached. It never signals, terminates or restarts the user's ComfyUI process.
