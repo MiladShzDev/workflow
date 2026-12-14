@@ -1,3 +1,10 @@
+## 2026-12-14 — Add ASGI disconnect-event propagation regression (VALIDATION PENDING)
+
+- Added an in-process ASGI 3 harness test that emits `http.disconnect` during blocked ComfyUI execution.
+- The test asserts HTTP 499, execution child-task cancellation and terminal `client_disconnected` progress state.
+- Commits: `d7c71d8126291e1786b55bc33bda230be4f45ca6`, `962a8927536cd3bae0e466b3503a1e7e66bbd3b0`.
+- Focused/regression Python tests and targeted static checks remain pending.
+
 ## 2026-12-14 — Validate Backend disconnected-client cancellation branch
 
 - Developer-reported focused native workflow API suite passed **16 tests**.
