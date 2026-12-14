@@ -1,3 +1,7 @@
+## 2026-12-14 — Desktop ComfyUI disposal regression timeout diagnosis (REVALIDATION PENDING)
+
+The local widget-test rerun exposed a test-harness deadlock: `pumpAndSettle()` waited on the indeterminate progress animation while the test intentionally held the execution HTTP response open. The regression now uses a single frame pump and an explicit request-start signal before disposing the screen. Test correction: `5b390f0eea7ece2961157e74e26a943667c8308c`. Developer-reported analyzer passed with no issues and diff-check was clean; the corrected Flutter test has not yet been rerun. See Validation Log, Changelog and ADR-144.
+
 ## 2026-12-14 — Desktop ComfyUI disposal regression compile fix (REVALIDATION PENDING)
 
 Developer validation exposed malformed literal `undefined  @override` in the Desktop screen source. Corrected to `@override` in commit `9b0f90ead9c5e7d55eae39982a29cb156356d2af`. The prior Flutter test/analyzer run failed at compilation; rerun of focused widget test and analyzer is pending. See Validation Log and Changelog.
