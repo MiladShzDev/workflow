@@ -1,3 +1,7 @@
+## 2026-12-14 — ASGI disconnect-event propagation regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added an ASGI-level regression invoking the FastAPI app directly with an ASGI 3 scope/receive/send contract. The harness delivers `http.request`, waits until fake ComfyUI execution begins, then emits `http.disconnect`. Assertions cover HTTP 499, cancellation of the execution child task, and terminal `client_disconnected` progress. Commits: `d7c71d8126291e1786b55bc33bda230be4f45ca6`, `962a8927536cd3bae0e466b3503a1e7e66bbd3b0`. Local validation pending. This verifies app-level ASGI disconnect event handling, not a real TCP disconnect from Desktop or a live ComfyUI inference.
+
 ## 2026-12-14 — Explicit Backend disconnected-request branch validated PASS
 
 The route-level disconnect regression now directly drives `Request.is_disconnected()` to true while the fake ComfyUI execution is blocked. It verifies child-task cancellation, HTTP 499 with `COMFYUI_NATIVE_WORKFLOW_CANCELLED`, and progress terminal state `status="cancelled", stage="client_disconnected"`.
