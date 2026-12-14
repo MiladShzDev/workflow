@@ -1,3 +1,11 @@
+## 2026-12-14 — Bind ComfyUI asset downloads to screen lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Default output image/video asset retrieval now uses the screen-owned HTTP client, so screen disposal closes in-flight asset GET transport as well as workflow execution transport.
+- Preserved injectable asset-loader support.
+- Added a widget regression for disposing the screen while an asset response is pending.
+- Commits: source `42bf4f79186cc05d6d072cdd20f0050c49beff0f`; test `cea72f5f0756b193975e5dec3f5f14d647650936`.
+- Local Flutter test/analyzer/diff-check are pending; no validation PASS is claimed for this increment.
+
 ## 2026-12-14 — Validate ComfyUI screen-disposal lifecycle regression
 
 - Focused Desktop ComfyUI workflow widget suite passed 9/9, including closure of the active execution HTTP client on screen disposal.
