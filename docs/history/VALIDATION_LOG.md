@@ -1,3 +1,29 @@
+## 2026-12-14 — Batch G native ComfyUI multi-output registration rollback — DEVELOPER LOCAL VALIDATION PASS
+
+**Scope:** Rollback of transient Image/Video assets already registered by a native ComfyUI execution when a subsequent output registration fails. Cleanup is restricted to asset IDs created by that request and exact request/conversation ownership; cleanup failures are logged without masking the primary failure.
+
+**Source commits on `main`:**
+- `ec33fb59f0a29c82aa74cef36c9c67bedfc52806` — Product API rollback tracking and cleanup.
+- `ea01683a041f1fb77fc672674dd4ec2fd62ad1d7` — Image/Video partial-registration rollback regressions.
+- `4f95628af50d13ef977b50d8f842103cf55ffdd4` — request-scoped transient image release.
+- `62e0f08fa200b2121b758c17856cc98bfc4dfec6` — request-scoped transient video release.
+- `a230424bb07a626f0e9b862fcbac4cdd51c71e1a` — image release ownership/idempotency tests.
+- `ead8dde3a28267e8dc63aa546b5ca0e013db59a8` — video release ownership/idempotency tests.
+
+**Developer-reported local commands and results** (run from `backend`):
+- `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **28 tests, OK**.
+- `python -m unittest discover -s tests -p "test_chat_asset_manager.py"` — **24 tests, OK**.
+- `python -m unittest discover -s tests -p "test_chat_video_asset_manager.py"` — **13 tests, OK**.
+- `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **251 tests, OK**.
+- Targeted `ruff check` — **All checks passed**.
+- Targeted `python -m compileall -q` — completed with no diagnostics.
+- Targeted `ruff format` — reformatted six files; subsequent `ruff format --check` reported all six already formatted.
+- `git diff --check 4e1a18278299eb265df3c9070de7d790d425a2a4..HEAD` — completed with no diagnostics.
+
+The three focused test suites overlap with the 251-test wildcard suite; test counts are not additive. These are developer-reported local results, not independently executed by the assistant. The six Ruff-only formatting deltas were inspected from the developer's diffs; they do not alter behavior and are not represented as a separate source commit on `main`.
+
+**Status:** PASS for the bounded Python unit/regression and static-check scope. This does not establish live ComfyUI inference, actual process interruption, rollback of ComfyUI-side files, or universal model-family compatibility.
+
 ## 2026-12-14 — Batch G bounded native workflow HTTP request parsing (DEVELOPER LOCAL VALIDATION PASS)
 
 Developer-reported local validation after fast-forwarding `34ee45231..cbdf9cd5f` (the fetched `main` HEAD is `cbdf9cd5fab47acab545cc1c042ee1c1c15a23d5`):
