@@ -581,6 +581,22 @@ class ChatAssetManager:
                     result.append(metadata)
             return result
 
+    def delete_transient(
+        self, asset_id: str, *, request_id: str, conversation_id: str
+    ) -> bool:
+        """Release one transient asset owned by the specified request."""
+        with self._lock:
+            self._purge_expired_locked(time.monotonic())
+            item = self._entries.get(asset_id)
+            if item is None:
+                return False
+            self._require_transient_owner(
+                item["metadata"], request_id, conversation_id
+            )
+            self._entries.pop(asset_id)
+            self._transient_bytes -= len(item["image"])
+            return True
+
     def delete(
         self, asset_id: str, *, request_id: str | None = None,
         conversation_id: str | None = None,
