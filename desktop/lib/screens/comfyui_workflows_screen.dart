@@ -3,12 +3,19 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../design_system/myagent_components.dart';
 import '../design_system/myagent_tokens.dart';
 import '../services/comfyui_workflow_service.dart';
 
 typedef ComfyUIWorkflowPicker = Future<Uint8List?> Function();
+typedef ComfyUIAssetLoader = Future<Uint8List> Function({
+  required String task,
+  required String assetId,
+  required String requestId,
+  required String conversationId,
+});
 typedef ComfyUIWorkflowExecutor = Future<Map<String, dynamic>> Function({
   required Map<String, dynamic> graph,
   required String task,
@@ -23,11 +30,13 @@ class ComfyUIWorkflowsScreen extends StatefulWidget {
     this.loadStatus = ComfyUIWorkflowService.getStatus,
     this.pickWorkflow = _pickWorkflowFile,
     this.executeWorkflow = _executeNativeWorkflow,
+    this.loadAssetBytes = _loadNativeAsset,
   });
 
   final Future<Map<String, dynamic>> Function() loadStatus;
   final ComfyUIWorkflowPicker pickWorkflow;
   final ComfyUIWorkflowExecutor executeWorkflow;
+  final ComfyUIAssetLoader loadAssetBytes;
 
   static Future<Uint8List?> _pickWorkflowFile() async {
     final file = await FilePicker.pickFile(
@@ -37,6 +46,18 @@ class ComfyUIWorkflowsScreen extends StatefulWidget {
     if (file == null) return null;
     return file.readAsBytes();
   }
+
+  static Future<Uint8List> _loadNativeAsset({
+    required String task,
+    required String assetId,
+    required String requestId,
+    required String conversationId,
+  }) => ComfyUIWorkflowService.getAssetBytes(
+    task: task,
+    assetId: assetId,
+    requestId: requestId,
+    conversationId: conversationId,
+  );
 
   static Future<Map<String, dynamic>> _executeNativeWorkflow({
     required Map<String, dynamic> graph,
@@ -167,7 +188,13 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
         conversationId: 'comfyui-$identity',
       );
       if (!mounted) return;
-      setState(() => _execution = result);
+      setState(() {
+        _execution = {
+          ...result,
+          'request_id': identity,
+          'conversation_id': 'comfyui-$identity',
+        };
+      });
     } catch (error) {
       if (mounted) setState(() => _error = error);
     } finally {
@@ -380,7 +407,13 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
                   value: (_execution!['workflow_fingerprint'] as String).substring(0, 16),
                 ),
                 for (final item in (_execution!['assets'] as List))
-                  _OutputAsset(item: Map<String, dynamic>.from(item as Map)),
+                  _OutputAsset(
+                    item: Map<String, dynamic>.from(item as Map),
+                    task: _execution!['task'] as String,
+                    requestId: _execution!['request_id'] as String,
+                    conversationId: _execution!['conversation_id'] as String,
+                    loadAssetBytes: widget.loadAssetBytes,
+                  ),
                 const SizedBox(height: 8),
                 const Text(
                   'Outputs are transient and are not saved automatically.',
@@ -399,27 +432,90 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
   }
 }
 
-class _OutputAsset extends StatelessWidget {
-  const _OutputAsset({required this.item});
-
+class _OutputAsset extends StatefulWidget {
+  const _OutputAsset({required this.item, required this.task, required this.requestId, required this.conversationId, required this.loadAssetBytes});
   final Map<String, dynamic> item;
+  final String task;
+  final String requestId;
+  final String conversationId;
+  final ComfyUIAssetLoader loadAssetBytes;
+  @override
+  State<_OutputAsset> createState() => _OutputAssetState();
+}
 
+class _OutputAssetState extends State<_OutputAsset> {
+  late Future<Uint8List> _bytesFuture;
+  bool _saving = false;
+  @override
+  void initState() {
+    super.initState();
+    _bytesFuture = widget.loadAssetBytes(task: widget.task, assetId: (widget.item['asset'] as Map)['asset_id'] as String, requestId: widget.requestId, conversationId: widget.conversationId);
+  }
+  Future<void> _export(Uint8List bytes, String mediaType) async {
+    if (_saving) return;
+    setState(() => _saving = true);
+    try {
+      final isImage = widget.task == 'image';
+      final extension = switch (mediaType) {
+        'image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp',
+        'video/x-msvideo' => 'avi', _ => 'mp4',
+      };
+      final path = await FilePicker.saveFile(
+        dialogTitle: isImage ? 'Save generated image' : 'Save generated video',
+        fileName: 'myagent-generated-${isImage ? 'image' : 'video'}.$extension',
+        type: FileType.custom, allowedExtensions: [extension], bytes: bytes,
+      );
+      if (!mounted || path == null) return;
+      if (!isImage) await launchUrl(path, mode: LaunchMode.externalApplication);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(isImage ? 'Image exported.' : 'Video exported.')));
+    } catch (error) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not export ComfyUI output: $error')));
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
   @override
   Widget build(BuildContext context) {
-    final asset = Map<String, dynamic>.from(item['asset'] as Map);
+    final asset = Map<String, dynamic>.from(widget.item['asset'] as Map);
+    final assetId = asset['asset_id'] as String;
+    final mediaType = asset['media_type'] as String;
     return Padding(
-      padding: const EdgeInsets.only(top: 10),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text('Output node ${item['output_node_id']}'),
-          SelectableText(asset['asset_id'] as String),
-          Text(
-            '${asset['media_type']} · ${asset['size_bytes']} bytes',
-            style: const TextStyle(color: MyAgentTokens.textSecondary),
-          ),
-        ],
-      ),
+      padding: const EdgeInsets.only(top: 14),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text('Output node ${widget.item['output_node_id']}'),
+        SelectableText(assetId),
+        Text('$mediaType · ${asset['size_bytes'] ?? 'unknown'} bytes', style: const TextStyle(color: MyAgentTokens.textSecondary)),
+        const SizedBox(height: 8),
+        FutureBuilder<Uint8List>(
+          future: _bytesFuture,
+          builder: (context, snapshot) {
+            if (snapshot.hasError) return const Text('Preview unavailable. The transient asset may have expired.', key: ValueKey('comfyui-output-preview-unavailable'));
+            if (!snapshot.hasData) return const LinearProgressIndicator();
+            final bytes = snapshot.data!;
+            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (widget.task == 'image')
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420, maxHeight: 420),
+                  child: Image.memory(bytes, fit: BoxFit.contain, errorBuilder: (_, _, _) => const Text('Image preview could not be decoded.')),
+                )
+              else
+                Container(
+                  width: 360, padding: const EdgeInsets.all(16),
+                  decoration: BoxDecoration(color: MyAgentTokens.surfaceInset, borderRadius: BorderRadius.circular(12)),
+                  child: const Row(children: [Icon(Icons.movie_rounded, size: 30), SizedBox(width: 12), Expanded(child: Text('Video output ready to export or open in the system player.'))]),
+                ),
+              const SizedBox(height: 8),
+              OutlinedButton.icon(
+                key: ValueKey('comfyui-export-$assetId'),
+                onPressed: _saving ? null : () => _export(bytes, mediaType),
+                icon: const Icon(Icons.save_alt_rounded),
+                label: Text(_saving ? 'Exporting…' : 'Export ${widget.task}'),
+              ),
+            ]);
+          },
+        ),
+      ]),
     );
   }
 }

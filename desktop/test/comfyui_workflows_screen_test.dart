@@ -210,4 +210,30 @@ void main() {
     await tester.pumpAndSettle();
     expect(calls, 2);
   });
+  testWidgets('loads and previews request-owned image output bytes', (tester) async {
+    var loadedTask = '';
+    await tester.pumpWidget(MaterialApp(home: ComfyUIWorkflowsScreen(
+      loadStatus: () async => status(available: true),
+      pickWorkflow: () async => graphBytes,
+      loadAssetBytes: ({required task, required assetId, required requestId, required conversationId}) async {
+        loadedTask = task;
+        expect(assetId, 'ast_12345678901234567890123456789012');
+        expect(requestId, isNotEmpty);
+        expect(conversationId, startsWith('comfyui-'));
+        return Uint8List.fromList(const [137, 80, 78, 71, 13, 10, 26, 10]);
+      },
+      executeWorkflow: ({required graph, required task, required outputNodeIds, required requestId, required conversationId}) async => {
+        'status': 'completed', 'task': task, 'workflow_fingerprint': List.filled(64, 'e').join(),
+        'assets': [{'output_node_id': '9', 'asset': {'asset_id': 'ast_12345678901234567890123456789012', 'media_type': 'image/png', 'size_bytes': 8}}],
+      },
+    )));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byKey(const ValueKey('comfyui-import-workflow')));
+    await enterTextVisible(tester, find.byKey(const ValueKey('comfyui-output-node-ids')), '9');
+    await tapVisible(tester, find.byKey(const ValueKey('comfyui-execute-workflow')));
+    await tester.pumpAndSettle();
+    expect(loadedTask, 'image');
+    expect(find.byType(Image), findsOneWidget);
+    expect(find.text('Export image'), findsOneWidget);
+  });
 }
