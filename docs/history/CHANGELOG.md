@@ -7,7 +7,8 @@
 - Add a refresh-only retry after publication has succeeded; do not republish or re-execute the workflow.
 - Add two Desktop widget regressions. Local Flutter validation remains pending.
 
-Source commit: `39baee84b23a2f4e4c47d82ceb727113b408c1f4`.
+Initial implementation commit: `39baee84b23a2f4e4c47d82ceb727113b408c1f4`.
+Clean source correction commit: `17acbfcae30381e7d8be49df3c789e2501c30513`.
 Test commit: `6f1b22bfda3ab5748d65ef30a048a1fd7ff5a4a6`.
 
 ---
