@@ -152,3 +152,10 @@ The first developer-run Flutter test pass exposed two integration defects: the s
 ### Desktop readiness service-test follow-up — 2026-12-14
 
 The follow-up local run passed all three ComfyUI workflow screen widget tests and Flutter analysis reported no issues. One of three service tests failed before contract validation because that test omitted the injected test auth-header provider. Commit `7c466e70989e5b226e94c1f85ae77cc9d934a386` supplies the deterministic test headers to the remaining service cases. The developer also reported that Dart formatting modified four local files; those formatting changes were not yet committed to main. Rerun the formatter and both focused test files before accepting Desktop readiness validation. No Flutter PASS is claimed yet.
+
+
+
+
+### Desktop readiness Flutter test result — 2026-12-14
+
+The developer reran the focused Desktop checks after the service-test correction. Both service and screen test files passed (3 tests each), and Flutter analysis reported no issues. The formatter check still reports four files requiring formatting; because it was run with `--output=none`, those changes were not applied. The behavior/test and analyzer slice is validated, but the complete readiness increment remains pending formatting cleanup. See `docs/history/VALIDATION_LOG.md`.
