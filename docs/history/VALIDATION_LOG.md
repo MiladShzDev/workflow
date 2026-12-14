@@ -1409,3 +1409,17 @@ Developer-reported `flutter pub get` completed successfully. `flutter test test/
 ## 2026-12-14 — Batch G inline video staging cleanup regression: deterministic cleanup seam (LOCAL VALIDATION PENDING)
 
 The second developer-local run again failed the final temporary-directory existence assertion after all 31 preceding Conversation Timeline tests passed. The previous pump-only correction did not resolve the fake-async/filesystem timing issue. The cleanup path now accepts an injectable `ConversationVideoTemporaryDirectoryCleanup`; production continues to use asynchronous `Directory.exists`/`Directory.delete`, while the widget regression injects synchronous deletion and asserts that the post-dispose cleanup branch was invoked exactly once, no controller was constructed, and the directory no longer exists. Source commit `851a6f6c10b656b5bbcb6566fc87dff927e9edcd`; regression commit `83f107c5458f0456fccf236cb112148e99545d4c`. This correction has not yet been run locally. The two failed runs remain recorded and are not overwritten. Developer-reported analyzer output contained 12 info-level `unnecessary_underscores` lints and no errors; diff-check emitted no diagnostics. `flutter pub get` changed the local `desktop/pubspec.lock`, but the developer's output does not include its diff/content, and the GitHub `main` lockfile still lacks `video_player`; do not commit an inferred lockfile. The working tree also contains numerous unrelated backend data/artifacts and generated macOS files; preserve them and stage only explicitly reviewed files.
+
+
+## 2026-12-14 — Batch G Conversation Timeline inline video staging cleanup regression (DEVELOPER LOCAL VALIDATION PASS)
+
+Developer-reported local validation on the pulled `main` checkpoint:
+- Command: `cd desktop && flutter test test/widgets/conversation_timeline_test.dart --reporter expanded`
+- Result: **32 tests passed**, including `removes staged video directory when player is disposed before setup`.
+- Command: `cd desktop && flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`
+- Result: completed with 12 info-level `unnecessary_underscores` lints; no errors or warnings were reported.
+- Command: `git diff --check 2e47d0d1241e2fd7db5969d5eb6f08edc88c6177..HEAD`
+- Result: no diagnostics.
+- Lockfile check: `git diff --numstat -- desktop/pubspec.lock` and `git diff -- desktop/pubspec.lock` produced no output; no lockfile change was reported in this validation.
+
+This accepts the deterministic post-dispose temporary-directory cleanup regression at the Flutter widget-test level. The analyzer findings are informational and were not treated as blockers. The developer did not provide the exact local HEAD SHA or `git status --short`; neither is inferred. This does not establish native video playback across platforms, live ComfyUI inference, or Image/Video model-family qualification. The prior failed cleanup runs remain historical evidence.
