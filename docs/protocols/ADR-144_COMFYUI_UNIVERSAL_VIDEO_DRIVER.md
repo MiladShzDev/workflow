@@ -1,3 +1,13 @@
+## 2026-12-14 — Desktop Chat publication and transcript-refresh failure isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The user-owned native ComfyUI Desktop result lifecycle separates three outcomes: execution completion, durable transcript marker publication, and active Conversation refresh. A thrown/negative publication result leaves the execution and its request/conversation identity available for retry; retry MUST reuse the original request ID and MUST NOT re-run the native graph. Publication is guarded against concurrent attempts. The Conversation Store deduplicates assistant messages by the same request ID and role, making an ambiguous append retry safe from duplicate transcript insertion.
+
+Once publication succeeds, the published state becomes terminal for that result. A subsequent onConversationUpdated failure is represented as a refresh-only error with a refresh retry action; it MUST NOT be presented as workflow or publication failure and MUST NOT append the marker again.
+
+Regression coverage added for thrown publication recovery and refresh-only recovery. Developer-local Flutter test, analyzer, formatter and repository diff-check are pending. No new claim is made for live ComfyUI inference or model-family compatibility.
+
+---
+
 ## 2026-12-14 — User-owned ComfyUI process detach lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The authenticated `POST /api/v1/comfyui-workflows/detach` endpoint releases only the MYAGENT binding to a user-owned Trusted Local ComfyUI process. It shares the attachment/execution admission lock, rejects while any native workflow request is running, closes the Product execution client, clears the stored process binding and changes Product status to unavailable. A missing user binding is an idempotent no-op. A non-user-owned/injected Product service is not eligible for this operation and is left untouched.
