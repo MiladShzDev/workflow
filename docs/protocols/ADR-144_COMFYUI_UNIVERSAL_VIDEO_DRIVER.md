@@ -159,3 +159,7 @@ The follow-up local run passed all three ComfyUI workflow screen widget tests an
 ### Desktop readiness Flutter test result — 2026-12-14
 
 The developer reran the focused Desktop checks after the service-test correction. Both service and screen test files passed (3 tests each), and Flutter analysis reported no issues. The formatter check still reports four files requiring formatting; because it was run with `--output=none`, those changes were not applied. The behavior/test and analyzer slice is validated, but the complete readiness increment remains pending formatting cleanup. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-12-14 — Native workflow Chat output publication (SOURCE COMMITTED; VALIDATION PENDING)
+
+Desktop execution now binds user-selected native ComfyUI output assets to the real active Conversation and appends opaque image/video markers to the ordinary transcript using the execution Request ID as the idempotency key. Transcript refresh is guarded by the active Conversation identity. Multiple video output markers render as separate cards. No media bytes or local paths enter the transcript; transient retention and explicit-save behavior remain authoritative. Focused Flutter validation remains pending; this does not establish model-family inference qualification.
