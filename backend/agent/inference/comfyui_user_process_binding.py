@@ -1,9 +1,10 @@
 """Explicit binding to a user-launched local ComfyUI process.
 
 The binding never launches, terminates, or changes the selected process. It
-accepts only a loopback listener owned by the current OS user and pins both the
-PID's start identity and the listening socket before each execution transport
-operation. This is a Trusted Local integration, not a sandbox.
+uses best-effort local OS inspection to pin a same-user PID's start identity
+and loopback listening socket before each execution transport operation. The
+HTTP connection is not an atomic kernel PID-to-socket capability; local TOCTOU
+races remain possible. This is a Trusted Local integration, not a sandbox.
 """
 from __future__ import annotations
 
