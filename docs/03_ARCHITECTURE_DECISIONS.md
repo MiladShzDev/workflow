@@ -1,3 +1,41 @@
+## ADR-147 — User-owned ComfyUI environment, models and workflows (2026-12-13)
+
+**Status:** APPROVED. This decision supersedes the application-owned model/workflow/node catalog admission assumptions in ADR-146 and the corresponding ComfyUI catalog gates previously added under ADR-144. It does not remove independent MYAGENT security, request-size, process-lifecycle, output-integrity or data-boundary controls.
+
+**Decision**
+
+ComfyUI is the general execution engine for image-generation and video-generation workflows. MYAGENT MUST NOT restrict the user to application-published model families, model catalogs, workflow templates, or Custom Node catalogs. The user owns the choice, installation, configuration, provenance assessment and compatibility of the ComfyUI Runtime, model weights, model catalogs, workflows, core/custom nodes and their dependencies.
+
+MYAGENT MUST integrate with the user's selected ComfyUI environment through its supported local API and preserve the user's selected workflow semantics. The product path must not require one bespoke MYAGENT Driver or one MYAGENT-owned workflow template per model family. Task-specific image/video output handling may remain typed and bounded, but it must not become a model-family allowlist.
+
+The explicit Trusted Local mode may execute the Custom Nodes installed in the selected ComfyUI environment only after an explicit user opt-in. The UI and API must clearly disclose that Custom Nodes are arbitrary third-party code running with the user's local account privileges. Trusted Local provides no OS sandbox, network-egress denial, or filesystem confinement. MYAGENT must not describe it as isolated or secure against malicious nodes.
+
+MYAGENT remains responsible for its own API contracts, local endpoint binding, request and response size limits, cancellation/deadline handling, process ownership where it launches ComfyUI, output validation, and preventing MYAGENT Workspace mutation outside the existing Local Agent boundary. These controls do not certify the safety or correctness of user-selected ComfyUI content.
+
+**Context**
+
+The previous implementation required a release-registered ComfyUIWorkflowTemplateCatalog and ComfyUINodeAdmissionCatalog, required an eligible video/text_to_video template at Driver composition time, and launched Trusted Local ComfyUI with --disable-all-custom-nodes. Those gates made app-owned catalogs a prerequisite and prevented a user from using the models, workflows and nodes already configured in their own ComfyUI environment. That behavior conflicts with the product requirement.
+
+**Rationale**
+
+ComfyUI already owns the graph, model-loader, node-discovery and workflow-execution semantics. Duplicating those catalogs in MYAGENT creates a second source of truth, limits the supported model space, and forces app releases for user ecosystem changes. A user-owned integration keeps model-family extensibility in ComfyUI while MYAGENT remains a bounded client and lifecycle coordinator.
+
+**Consequences**
+
+- The application-owned template catalog is no longer a normative prerequisite for user-owned ComfyUI execution.
+- The application-owned node-admission catalog and UMRP package acquisition may remain as optional MYAGENT-managed conveniences, but they must not block workflows that use packages already installed and selected by the user in Trusted Local mode.
+- User-supplied ComfyUI workflow graphs are the intended execution input for the user-owned path. The API must bound/validate the transport envelope and preserve local-only routing; it must not silently rewrite the user's graph into an app-owned template.
+- Image and video tasks are both first-class. Existing T2V-only Provider/API/Chat integration is an incomplete slice, not the definition of ComfyUI support.
+- The app must report ComfyUI's real node/validation/execution errors rather than rejecting a model merely because it is absent from an MYAGENT catalog.
+- Any future sandboxed mode is a separate, optional security posture and must not be conflated with Trusted Local.
+- Existing managed catalogs, package verifier and UMRP flow may still serve an explicitly selected MYAGENT-managed installation path; they are not the authority for the user's own ComfyUI environment.
+
+**Implementation status**
+
+The first source increment now allows an explicit enable_custom_nodes=True opt-in in the Trusted Local launch plan and exposes that option through local Driver composition. It removes the requirement for MYAGENT package IDs merely to enable user-installed Custom Nodes and records the exact opt-in in process attestation. This source increment is not locally validated yet.
+
+The current execution service still requires typed application workflow templates and the product API still exposes only a narrow T2V path. Replacing those remaining gates with user-selected native ComfyUI workflow execution and general image/video routing is the next implementation work; ADR-147 is not considered fully implemented until that path and its local regression evidence are complete.
+
 ## ADR-124 amendment — VG-02.8 managed multi-format video output (2026-12-10)
 
 The output contract is explicit: MP4/H.264 8-bit (default), MP4/H.265 Main10 10-bit, or AVI/MJPEG 8-bit. A common Backend transcoder converts adapter-native bytes before transient asset registration. The selected container/codec pair is validated, and the final file is checked for container, dimensions, frame count, FPS, codec profile and pixel format. Conversion is shell-free, version/digest-pinned, bounded, cancellable and fail-closed. Flutter exposes the matching controls and accepts MP4/AVI assets. See docs/architecture/ADR-124-video-generation-runtime-chat.md and docs/protocols/VIDEO_OUTPUT_INSPECTION_CONTRACT.md.
