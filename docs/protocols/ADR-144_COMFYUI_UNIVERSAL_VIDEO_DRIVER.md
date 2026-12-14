@@ -1,3 +1,13 @@
+## 2026-12-14 — User-owned ComfyUI process detach lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The authenticated `POST /api/v1/comfyui-workflows/detach` endpoint releases only the MYAGENT binding to a user-owned Trusted Local ComfyUI process. It shares the attachment/execution admission lock, rejects while any native workflow request is running, closes the Product execution client, clears the stored process binding and changes Product status to unavailable. A missing user binding is an idempotent no-op. A non-user-owned/injected Product service is not eligible for this operation and is left untouched.
+
+Desktop exposes the action only for `execution_mode=user_owned_trusted_local`, validates the detach response and refreshes Product status to restore the attach flow. The response explicitly states `process_lifecycle=user_owned_not_managed`. Detach MUST NOT signal, terminate, restart or otherwise manage the user's ComfyUI process. It also MUST NOT be used as evidence that an already-running ComfyUI inference was interrupted.
+
+Source and regression tests are committed; developer-local Backend/Flutter tests, Dart formatting, targeted analysis and diff-check remain pending. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-14 — Desktop native ComfyUI workflow cancellation widget validated
 
 Developer-reported local validation after formatting: `flutter test test/comfyui_workflows_screen_test.dart` passed **12/12**; targeted Flutter analysis reported **zero errors and zero warnings**, with five info-level `curly_braces_in_flow_control_structures` lints; `dart format` changed both files and the subsequent formatter check reported **0 changed**. Formatting commit pushed to `main`: `ee12999d1`.
