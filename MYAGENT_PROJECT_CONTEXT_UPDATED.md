@@ -207,3 +207,8 @@ Test fixture follow-up for the ComfyUI native video metadata envelope: d3e0bbfe3
 
 
 Numeric metadata hardening follow-up: transient ComfyUI video metadata rejects non-finite and overflowing FPS/duration values safely, with an extreme-integer regression. Commits: 1885bca4a0031320d91abf6aadeb3bd36009bd37, ab8099040b391d56755a6330af7de208f35a18b3, df47da539b54fd7bb3eef30cd5bb3b3c17fc78b5. Focused Backend validation remains pending.
+
+
+## 2026-12-14 — Batch G TCP disconnect regression import-order follow-up
+
+The second developer Ruff run still reported I001: a blank line separated `import uvicorn` from FastAPI imports. Corrected the third-party import grouping in `6079ed9c0ab9ee373382578973d9707bb5e687c4`. The updated source requires another local Ruff run; no new PASS is claimed. Historical test results remain tied to the source revision on which they were executed.
