@@ -109,7 +109,7 @@ void main() {
   });
 
   test('posts exact user graph and validates returned image assets', () async {
-    const fingerprint = 'a' * 64;
+    final fingerprint = List.filled(64, 'a').join();
     final client = MockClient((request) async {
       expect(request.method, 'POST');
       expect(
@@ -164,7 +164,7 @@ void main() {
         jsonEncode({
           'status': 'completed',
           'task': 'video',
-          'workflow_fingerprint': 'b' * 64,
+          'workflow_fingerprint': List.filled(64, 'b').join(),
           'assets': [
             {
               'output_node_id': '9',
@@ -199,7 +199,7 @@ void main() {
         jsonEncode({
           'status': 'completed',
           'task': 'image',
-          'workflow_fingerprint': 'c' * 64,
+          'workflow_fingerprint': List.filled(64, 'c').join(),
           'assets': [
             {
               'output_node_id': '9',
