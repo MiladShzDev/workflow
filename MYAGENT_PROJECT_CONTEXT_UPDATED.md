@@ -1,10 +1,10 @@
-## 2026-12-14 — Batch G cancellation regression fixture correction (VALIDATION PENDING)
+## 2026-12-14 — Batch G native ComfyUI API task cancellation (DEVELOPER LOCAL VALIDATION PASS)
 
-Developer-local validation exposed a syntax error in the new regression: `await` appeared in a synchronous `unittest.TestCase` method. Focused and wildcard test discovery failed to import that module; 224 other discovered tests ran before the wildcard suite reported failure. Ruff reported `PLE1142`; compileall reported the same syntax error; diff-check was clean. Commit `6bb5691db92a2e4a9efdcc693b09ba83bff05ecd` corrects the fixture by running its async scenario through `asyncio.run()` on one event loop. Rerun all targeted validation before accepting this cancellation slice.
+Developer-reported local validation: focused native workflow API suite 15 tests passed; ComfyUI wildcard suite 238 tests passed; targeted Ruff passed; targeted compileall and repository-root `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` completed without diagnostics. The earlier SyntaxError in the synchronous unittest fixture is preserved as historical failure evidence; commit `6bb5691db92a2e4a9efdcc693b09ba83bff05ecd` corrected it by running the async scenario through `asyncio.run()`. Accepted scope is API request-task cancellation cleanup and its regression/static checks only; live ComfyUI runtime, model-backed inference and Image/Video model-family qualification remain unverified. See `docs/history/VALIDATION_LOG.md`.
 
-## 2026-12-14 — Batch G native ComfyUI API task cancellation cleanup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-14 — Batch G native ComfyUI API task cancellation cleanup (SOURCE COMMITTED; LOCAL VALIDATION PASS)
 
-The native workflow API now propagates cancellation of its ASGI request task to the child ComfyUI execution, awaits cleanup, and records a terminal `cancelled` state (`api_task_cancelled`). The execution client retains responsibility for `/interrupt` after prompt submission. A focused regression is committed. Source commits: `37b08b13c99f3a83f2aa6d4012d9d735583c7e2f`, `25bf46e4beae79b27f4fe185aded5c426745c21b`, `c2066ed9031bf91d17ddcf75ae0e82fd1036c15d`. Developer-local validation is pending; see the ADR-144 protocol and Validation Log.
+The native workflow API propagates cancellation of its ASGI request task to the child ComfyUI execution, awaits cleanup, and records a terminal `cancelled` state (`api_task_cancelled`). The execution client retains responsibility for `/interrupt` after prompt submission. Source and regression commits: `37b08b13c99f3a83f2aa6d4012d9d735583c7e2f`, `25bf46e4beae79b27f4fe185aded5c426745c21b`, `c2066ed9031bf91d17ddcf75ae0e82fd1036c15d`, `6bb5691db92a2e4a9efdcc693b09ba83bff05ecd`. Developer-local validation passed; see the Validation Log.
 
 ## 2026-12-14 — Batch G native ComfyUI execution idempotency (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
