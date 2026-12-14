@@ -140,3 +140,8 @@ The PID/start-identity and listener checks are best-effort local OS observations
 ## 2026-12-14 — Desktop ComfyUI Product readiness integration (SOURCE COMMITTED; FLUTTER VALIDATION PENDING)
 
 Desktop adds an authenticated, bounded status client and a Settings destination for the native ComfyUI Product. It displays Product availability, supported `image`/`video` tasks, execution mode, process lifecycle and the Trusted Local Custom Node disclosure returned by Backend. It does not accept arbitrary PID/URL/host values, configure Backend process attachment, execute a workflow or claim inference readiness beyond the Backend status response. Focused Flutter widget tests are committed; local Flutter validation is pending.
+
+
+### Desktop readiness validation correction — 2026-12-14
+
+The first developer-run Flutter test pass exposed two integration defects: the service unit tests did not initialize native Desktop authentication, and the status page overflowed a constrained viewport. The service now accepts an injectable auth-header provider for deterministic unit tests while production still defaults to `LocalBackendAuth.headers()`; the screen uses a scrollable content viewport. Corrective commits are on main; rerun Flutter format/tests/analyzer before treating this readiness surface as validated.
