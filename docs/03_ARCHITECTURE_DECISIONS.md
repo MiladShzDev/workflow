@@ -40,6 +40,9 @@ The current source increment adds an explicit user-process binding: the user sel
 
 **Validation status for this process-binding/automatic-composition increment: PENDING developer-local unittest, Ruff, compileall and diff-check.** This source increment does not yet add Desktop settings/UI for selecting the process, nor does it establish real model-backed image/video inference. The previously validated Product API slice remains bounded to its separately recorded 211-test evidence.
 
+
+**2026-12-14 Product lifecycle follow-up — source committed; local validation pending:** Desktop now offers explicit detachment for a user-owned Trusted Local process. The Backend closes only its request/execution API client and clears its binding under the same admission lock used by attach and execution. Detach is rejected during active workflow execution and cannot close an injected/non-user-owned Product service. The user's ComfyUI process remains running and user-owned. Focused Backend and Flutter validation is pending; see `docs/protocols/ADR-144_COMFYUI_UNIVERSAL_VIDEO_DRIVER.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## ADR-124 amendment — VG-02.8 managed multi-format video output (2026-12-10)
 
 The output contract is explicit: MP4/H.264 8-bit (default), MP4/H.265 Main10 10-bit, or AVI/MJPEG 8-bit. A common Backend transcoder converts adapter-native bytes before transient asset registration. The selected container/codec pair is validated, and the final file is checked for container, dimensions, frame count, FPS, codec profile and pixel format. Conversion is shell-free, version/digest-pinned, bounded, cancellable and fail-closed. Flutter exposes the matching controls and accepts MP4/AVI assets. See docs/architecture/ADR-124-video-generation-runtime-chat.md and docs/protocols/VIDEO_OUTPUT_INSPECTION_CONTRACT.md.
