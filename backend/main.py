@@ -15,14 +15,14 @@ from agent.inference.cogvideox_video_driver import (
     resolve_cogvideox_runtime_executable,
 )
 from agent.inference.comfyui_execution_api import ComfyUIExecutionApiClient
+from agent.inference.comfyui_local_video_composition import (
+    build_comfyui_local_video_driver_composition,
+)
 from agent.inference.comfyui_native_workflow_product import (
     ComfyUINativeWorkflowProductService,
 )
 from agent.inference.comfyui_user_process_binding import (
     ComfyUIUserProcessBinding,
-)
-from agent.inference.comfyui_local_video_composition import (
-    build_comfyui_local_video_driver_composition,
 )
 from agent.inference.comfyui_video_api import COMFYUI_VIDEO_DRIVER_ID
 from agent.inference.comfyui_video_driver_composition import (
@@ -112,11 +112,13 @@ def _resolve_wan_runtime_executable(runtime_identity):
     return _safe_runtime_executable(video_generation_storage(), runtime_identity)
 
 
-
 async def _configure_comfyui_user_process_from_environment(_app: FastAPI) -> bool:
     """Attach Product execution to an explicitly selected user-owned ComfyUI PID."""
     raw_process_id = os.environ.get("MYAGENT_COMFYUI_USER_PROCESS_ID")
     raw_port = os.environ.get("MYAGENT_COMFYUI_USER_PORT")
+    trusted_local_ack = os.environ.get(
+        "MYAGENT_COMFYUI_USER_TRUSTED_LOCAL_ACKNOWLEDGED"
+    )
     if raw_process_id is None and raw_port is None:
         return False
     if (
@@ -126,6 +128,7 @@ async def _configure_comfyui_user_process_from_environment(_app: FastAPI) -> boo
         or not raw_process_id.isdecimal()
         or not raw_port.isascii()
         or not raw_port.isdecimal()
+        or trusted_local_ack != "1"
     ):
         raise ValueError("comfyui_user_process_environment_invalid")
     if getattr(_app.state, "comfyui_native_workflow_product_service", None) is not None:
