@@ -7961,3 +7961,11 @@ ComfyUI native video metadata follow-up: transient metadata now rejects non-fini
 - Developer reran the ComfyUI wildcard suite: **241 tests passed** (the focused API tests are included in this count).
 - Targeted Ruff passed and repository-root diff-check emitted no diagnostics in the post-correction validation sequence.
 - The Uvicorn loopback regression uses a fake execution client; it validates transport disconnect propagation and cancellation signalling, not Flutter-originated disconnect or live ComfyUI inference cancellation. No model-family qualification is claimed. Exact local HEAD SHA was not supplied. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-14 — Batch G inline video player staging lifecycle hardening
+
+- Stop temporary video staging when the Conversation Timeline player has been disposed, including checks after directory creation and byte writes.
+- Add injectable directory/controller factories and a widget regression proving no native controller is created after disposal and the temporary directory is removed.
+- Source: `e0b039fe209a91fdadbc9f05f418384fb3250b20`; regression: `c75aecd975013d4aa5e63952980b3175e7563881`.
+- Local Flutter test/analyze and repository diff-check are pending. The existing `desktop/pubspec.lock` is stale for the newly declared `video_player` dependency; regenerate it with `flutter pub get` rather than editing package resolutions manually.
