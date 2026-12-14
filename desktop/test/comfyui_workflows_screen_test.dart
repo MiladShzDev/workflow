@@ -53,8 +53,15 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(find.text('ComfyUI Product is not configured'), findsOneWidget);
-    expect(find.textContaining('cannot attach to an arbitrary PID'), findsOneWidget);
+    expect(find.text('Attach your running ComfyUI process'), findsOneWidget);
+    expect(find.textContaining('no OS sandbox'), findsOneWidget);
     expect(find.textContaining('image, video'), findsOneWidget);
+    expect(
+      tester.widget<FilledButton>(
+        find.byKey(const ValueKey('comfyui-attach-process')),
+      ).onPressed,
+      isNull,
+    );
     await tapVisible(
       tester,
       find.byKey(const ValueKey('comfyui-import-workflow')),
@@ -66,6 +73,69 @@ void main() {
       isNull,
     );
   });
+
+
+  testWidgets('attaches selected process only after explicit Trusted Local consent', (tester) async {
+    var statusCalls = 0;
+    var attachedPid = 0;
+    var attachedPort = 0;
+    var acknowledged = false;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ComfyUIWorkflowsScreen(
+          loadStatus: () async {
+            statusCalls++;
+            return status(available: statusCalls > 1);
+          },
+          attachProcess: ({
+            required processId,
+            required port,
+            required trustedLocalAcknowledged,
+          }) async {
+            attachedPid = processId;
+            attachedPort = port;
+            acknowledged = trustedLocalAcknowledged;
+            return {
+              'available': true,
+              'execution_mode': 'user_owned_trusted_local',
+              'process_lifecycle': 'user_owned_not_managed',
+              'supported_tasks': ['image', 'video'],
+            };
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await enterTextVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-process-id')),
+      '4321',
+    );
+    await enterTextVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-process-port')),
+      '8188',
+    );
+    final attachButton = tester.widget<FilledButton>(
+      find.byKey(const ValueKey('comfyui-attach-process')),
+    );
+    expect(attachButton.onPressed, isNull);
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-trusted-local-ack')),
+    );
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-attach-process')),
+    );
+    expect(attachedPid, 4321);
+    expect(attachedPort, 8188);
+    expect(acknowledged, isTrue);
+    expect(statusCalls, 2);
+    expect(find.text('ComfyUI Product is available'), findsOneWidget);
+    expect(find.text('Trusted Local execution disclosure'), findsOneWidget);
+  });
+
 
   testWidgets('shows Trusted Local disclosure before workflow dispatch', (tester) async {
     await tester.pumpWidget(
