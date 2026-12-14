@@ -284,6 +284,11 @@ class ComfyUIWorkflowService {
         timeoutSeconds > 1800) {
       throw ArgumentError('A bounded native workflow execution is required.');
     }
+    if (outputNodeIds.any((id) => !graph.containsKey(id))) {
+      throw ArgumentError(
+        'Every selected output node ID must exist in the imported workflow graph.',
+      );
+    }
     final graphJson = jsonEncode(graph);
     if (utf8.encode(graphJson).length > maxWorkflowBytes) {
       throw ArgumentError('ComfyUI workflow graph exceeds the 16 MiB limit.');
