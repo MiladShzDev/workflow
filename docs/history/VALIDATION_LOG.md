@@ -1,3 +1,16 @@
+## 2026-12-14 — Batch G Desktop disposal regression: request blocked before MockClient (REVALIDATION PENDING)
+
+Developer's fourth local run:
+- Focused Flutter suite: **FAIL**, eight tests passed and the disposal regression failed with `TimeoutException after 5 seconds` at the request-start wait (test line 417).
+- Targeted `flutter analyze`: **PASS**, no issues.
+- Root `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD`: **PASS**, no diagnostics.
+
+The disposal test already supplied `ensureConversation`; the earlier diagnosis that this callback was missing was incorrect. Inspection of the actual Desktop request path found the real missing precondition: `ComfyUIWorkflowService.executeWorkflow` evaluates `LocalBackendAuth.headers()` before calling `requestClient.post`. That method throws `StateError('Local Desktop authentication is not initialized.')` when the test has not initialized the native-host token. Consequently, the injected MockClient handler is never entered and `started` is never completed.
+
+Test commit `2c7b955e107ac761905fd6f2327201d4f0492d4b` now mocks the backend-supervisor MethodChannel token response and calls `LocalBackendAuth.initialize()` before starting the workflow. This supplies the same authentication prerequisite expected from the desktop host and allows the test to exercise the intended HTTP client lifecycle. This is a test-fixture correction only; Flutter rerun remains pending and no disposal PASS is claimed.
+
+**Status: PENDING local rerun.** Previous timeout failures and the analyzer/diff-check evidence above are retained.
+
 ## 2026-12-14 — Batch G Desktop disposal regression: third timeout and ineffective fake-time bound (REVALIDATION PENDING)
 
 Developer's third local rerun:
