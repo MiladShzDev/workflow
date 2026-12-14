@@ -898,3 +898,18 @@ This PASS is limited to the Desktop native-workflow service/screen tests and tar
 **Status: PENDING.** No local Flutter test, analyzer or diff-check result has been supplied for these commits. The assistant did not run Flutter/Dart validation. Do not treat the source commits as a validation PASS.
 
 **Remaining scope:** inline video playback (current UI offers metadata plus explicit export/open in the system player), publication into the ordinary Chat transcript with durable conversation lifecycle, and real model-backed ComfyUI image/video inference across representative user-selected model families remain open. No model-family coverage is inferred from transport tests.
+
+## 2026-12-14 — Batch G ComfyUI native workflow asset retrieval and Desktop presentation (LOCAL VALIDATION PASS)
+
+**Source commits:** `6ba72c220050a792f2c97ffbcb573dcb374dd606`, `6c76dd83b2042b6fdbfd9d37d83552801c9bbd6d`, `c15141230bc740ee11573ad1b8fc3e24e9555fca`.
+
+**Developer-reported local evidence (after fast-forward to `f374031940b3de93bd443c4408a5edbda557ac24)):**
+- From `desktop/`: `flutter test test/comfyui_workflow_service_test.dart` — **11 tests passed**.
+- From `desktop/`: `flutter test test/comfyui_workflows_screen_test.dart` — **6 tests passed**.
+- From `desktop/`: targeted `flutter analyze` across the service, screen and their two test files — **No issues found**.
+- From repository root: `git diff --check 47c9805e68bfac1efbc523b3a6e269135b443971..HEAD` — completed with no diagnostics.
+- Total focused Flutter tests: **17 passed**.
+
+**Status: PASS for this focused Desktop asset retrieval / image preview / explicit export slice.** Evidence is the developer-provided local command output; the assistant did not independently execute Flutter.
+
+**Scope limitations remain:** video is exported and handed to the system player, not played inline; output is not published as a normal Chat transcript message and is not made durable automatically; real model-backed ComfyUI image/video inference and representative model-family qualification remain unvalidated.

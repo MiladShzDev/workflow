@@ -7713,3 +7713,12 @@ Developer-reported local validation on `2de76e991e4c0239d5e07885e88d856965dfbddb
 - Added image preview plus explicit image/video export from the ComfyUI workflow screen; exported video is handed to the system player.
 - Output bytes remain transient and are not automatically persisted or published into Chat.
 - Source is committed; developer-local Flutter validation is pending.
+
+### ComfyUI native workflow output presentation — validation accepted (2026-12-14)
+
+- Developer-local service tests: 11 passed.
+- Developer-local workflow-screen tests: 6 passed.
+- Targeted Flutter analyze: no issues found.
+- Repository `git diff --check`: no diagnostics.
+- The focused asset retrieval, image preview and explicit image/video export slice is accepted. Video is handed to the system player; inline video playback and Chat transcript publication remain unimplemented.
+- Real model-backed image/video inference and model-family qualification remain open.
