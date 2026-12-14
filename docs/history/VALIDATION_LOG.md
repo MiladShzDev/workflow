@@ -940,3 +940,13 @@ User-reported local evidence (macOS, Flutter):
 - `flutter test test/widgets/conversation_timeline_test.dart`: **31 tests passed**.
 
 Correction committed on `main`: `69b2bac1c324279257222e310ec2eefa005479cd` (`fix(comfyui): terminate task service import`). The screen test and targeted analyzer must be rerun against this correction before this integration can be accepted. Dependency update notices from `flutter pub get` were informational and are not treated as failures.
+
+### Batch G transcript-publication integration — local validation accepted (2026-12-14)
+
+User-reported macOS Flutter validation after pulling correction `69b2bac1c324279257222e310ec2eefa005479cd`:
+- `flutter test test/comfyui_workflow_service_test.dart`: **11 tests passed** (previously reported in the immediately preceding run; no source changes to this service test scope were made for the import correction).
+- `flutter test test/comfyui_workflows_screen_test.dart`: **7 tests passed**.
+- `flutter test test/widgets/conversation_timeline_test.dart`: **31 tests passed** (reported in the preceding run; no changes to that timeline source/test scope followed).
+- Targeted `flutter analyze` over six Desktop source/test files completed with **13 info-level lints only**, zero errors and zero warnings. Findings were `use_null_aware_elements` in `lib/main.dart` and `unnecessary_underscores` in the timeline test; no format gate is required for this batch.
+
+The focused publication integration is accepted based on these local test results. No `git diff --check` result was supplied for this follow-up, so it is not recorded as passed. Real ComfyUI model-backed image/video inference and representative model-family qualification remain open.
