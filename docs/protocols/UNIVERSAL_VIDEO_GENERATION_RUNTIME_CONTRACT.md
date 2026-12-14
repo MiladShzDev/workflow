@@ -1,6 +1,8 @@
 # Universal Video Generation Runtime Contract
 
 **Contract ID:** UVG-01
+
+**ADR-147 scope clarification (2026-12-14):** The managed model-package/Runtime/Driver qualification flow below remains normative for MYAGENT-managed video Drivers. It is not the admission path for a user's own ComfyUI installation. The separate user-owned ComfyUI Product path accepts the user's native API-format image/video graph and relies on the selected ComfyUI environment for model, node and dependency compatibility; it must not be gated by this contract's MYAGENT-managed template or package catalogs. This distinction does not claim model-backed runtime qualification or universal compatibility. See ADR-147 and `docs/protocols/ADR-144_COMFYUI_UNIVERSAL_VIDEO_DRIVER.md`.
 **Status:** Batches A–D retain their accepted focused local Backend evidence. Batch E / UVG-07 remains PARTIAL and its latest Provider/readiness/preflight/Chat bridge still requires developer-local validation. Batch F / ADR-144 has a source-implemented family-neutral ComfyUI video Driver and an opt-in Backend production-composition seam that binds the Driver to the exact process supervisor, Runtime identity and loopback endpoint. The composition increment is awaiting developer-local validation. The native XPC Host remains fail-closed, production model/template/node-package catalogs are not populated, and no ComfyUI model-backed inference or production Driver registration is claimed. Trusted Local is the MVP posture; it is not an assertion of sandbox isolation. Overall UVG-01 through UVG-13 acceptance remains open.
 **Architecture decision:** ADR-144 — Universal Video Model-Family Driver Architecture
 **Parent capability:** ADR-124 — Model-Agnostic Video Generation Runtime and Chat Integration
