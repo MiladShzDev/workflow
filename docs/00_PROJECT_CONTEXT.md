@@ -1,3 +1,7 @@
+## 2026-12-14 — Batch G ASGI disconnect propagation regression PASS
+
+Developer-reported local validation passed 17 focused native workflow API tests and 240 ComfyUI Python regression tests; targeted Ruff passed and compileall/root diff-check emitted no diagnostics. The in-process ASGI 3 regression delivers `http.disconnect` during blocked fake execution and verifies HTTP 499, child-task cancellation and terminal `client_disconnected` state. Source commits: `d7c71d8126291e1786b55bc33bda230be4f45ca6`, `962a8927536cd3bae0e466b3503a1e7e66bbd3b0`. Real Desktop TCP disconnect and live ComfyUI cancellation remain unverified.
+
 ## 2026-12-14 — Batch G ASGI disconnect propagation regression (SOURCE COMMITTED; VALIDATION PENDING)
 
 Added a FastAPI ASGI-stack regression that emits `http.disconnect` while fake ComfyUI execution is blocked and checks HTTP 499, child-task cancellation and terminal `client_disconnected` state. Commits: `d7c71d8126291e1786b55bc33bda230be4f45ca6`, `962a8927536cd3bae0e466b3503a1e7e66bbd3b0`. Local Python validation pending. This is in-process ASGI protocol coverage, not live Desktop TCP propagation or real ComfyUI runtime cancellation.
