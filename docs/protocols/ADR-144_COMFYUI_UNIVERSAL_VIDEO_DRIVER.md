@@ -1,3 +1,9 @@
+## 2026-12-14 — ASGI disconnect-event propagation regression validated PASS
+
+Developer-reported evidence: focused native workflow API suite **17 tests OK**; full ComfyUI Python regression suite **240 tests OK**; targeted Ruff passed; compileall and repository diff-check emitted no diagnostics.
+
+The ASGI 3 regression invokes the FastAPI application directly and emits `http.disconnect` while fake ComfyUI execution is blocked. Assertions cover HTTP 499, child-task cancellation and terminal `client_disconnected` progress. Source commits: `d7c71d8126291e1786b55bc33bda230be4f45ca6`, `962a8927536cd3bae0e466b3503a1e7e66bbd3b0`. This proves in-process ASGI event propagation, not a real TCP disconnect from Desktop or cancellation of a live ComfyUI inference.
+
 ## 2026-12-14 — ASGI disconnect-event propagation regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added an ASGI-level regression invoking the FastAPI app directly with an ASGI 3 scope/receive/send contract. The harness delivers `http.request`, waits until fake ComfyUI execution begins, then emits `http.disconnect`. Assertions cover HTTP 499, cancellation of the execution child task, and terminal `client_disconnected` progress. Commits: `d7c71d8126291e1786b55bc33bda230be4f45ca6`, `962a8927536cd3bae0e466b3503a1e7e66bbd3b0`. Local validation pending. This verifies app-level ASGI disconnect event handling, not a real TCP disconnect from Desktop or a live ComfyUI inference.
