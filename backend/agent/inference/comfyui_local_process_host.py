@@ -70,7 +70,7 @@ class ComfyUILocalProcessHost:
             process_sandboxed=False,
             network_egress_denied=False,
             filesystem_scope_enforced=False,
-            custom_node_execution_supported=False,
+            custom_node_execution_supported=True,
             trusted_local_execution_supported=True,
         )
 
@@ -87,9 +87,6 @@ class ComfyUILocalProcessHost:
             raise ComfyUIProcessError("COMFYUI_PROCESS_LAUNCH_SPEC_INVALID")
         if spec.execution_mode != "trusted_local":
             raise ComfyUIProcessError("COMFYUI_LOCAL_HOST_MODE_UNSUPPORTED")
-        if spec.enable_custom_nodes:
-            raise ComfyUIProcessError("COMFYUI_PROCESS_CUSTOM_NODE_ACTIVATION_UNAVAILABLE")
-
         port = self._port if self._port is not None else self._allocate_port()
         plan = build_comfyui_process_launch_plan(spec, port=port)
         materialize_extra_model_paths_config(plan)
@@ -118,7 +115,7 @@ class ComfyUILocalProcessHost:
                 sandbox_profile_id="trusted-local-no-sandbox",
                 network_egress_denied=False,
                 filesystem_scope_enforced=False,
-                custom_nodes_enabled=False,
+                custom_nodes_enabled=spec.enable_custom_nodes,
                 execution_mode="trusted_local",
             )
             await self._wait_until_ready(process, plan.endpoint)
