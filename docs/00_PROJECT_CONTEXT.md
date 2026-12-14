@@ -1,3 +1,9 @@
+## 2026-12-13 — ADR-147 user-owned ComfyUI architecture (APPROVED; IMPLEMENTATION IN PROGRESS)
+
+ComfyUI is the shared execution engine for user-selected image and video workflows across model families. Model weights, model/catalog selection, workflow graphs, Nodes/Custom Nodes and their dependencies are user-owned choices; MYAGENT must not impose an app-owned model-family/template/node allowlist on this path. MYAGENT remains responsible for bounded local API transport, lifecycle/cancellation, output integrity and its own Workspace boundary. Trusted Local Custom Node execution is explicit opt-in and runs with the user's local privileges without OS sandbox, egress denial or filesystem confinement.
+
+The first implementation increment enables the Trusted Local Custom Node opt-in through the launch plan and local Driver composition. Local validation is pending. The existing app-owned workflow-template execution gate and T2V-only product API remain transitional and are the next migration targets. Canonical decision: docs/03_ARCHITECTURE_DECISIONS.md ADR-147; ADR-144 amendment: docs/architecture/ADR-144-universal-video-model-family-drivers.md.
+
 ## 2026-12-13 — Batch G / ADR-144 workflow-catalog ownership gate — ACCEPTED
 
 Source: `a63d82196809be689a36815c183c2ab2a0e2c03b`. Developer-reported local validation: 9 lifecycle tests and 201 ComfyUI tests passed; targeted Ruff passed; compileall and root diff-check completed without diagnostics. Runtime Extension state-store and Managed Runtime release-composition warnings appeared, but the lifecycle suite exited successfully. Exact local HEAD SHA was not supplied; see `docs/history/VALIDATION_LOG.md`.
