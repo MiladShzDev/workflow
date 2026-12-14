@@ -736,3 +736,7 @@ Source commits (starting from main checkpoint `91cd6fe0a86ba1e56f5fe7a563879021a
 - From repository root: `git diff --check 91cd6fe0a86ba1e56f5fe7a563879021acf81517..HEAD`.
 
 The explicit environment contract is `MYAGENT_COMFYUI_USER_PROCESS_ID`, `MYAGENT_COMFYUI_USER_PORT`, and `MYAGENT_COMFYUI_USER_TRUSTED_LOCAL_ACKNOWLEDGED=1`. The binding is macOS/Unix-process-inspection dependent (`ps` and `lsof`) and fails closed if inspection is unavailable. It does not launch or terminate the selected process, accept caller-supplied URLs, or claim OS sandbox/network/filesystem isolation. Desktop settings/UI, model-backed inference and end-to-end image/video acceptance remain open.
+
+
+
+**Process-binding qualification:** the implementation uses best-effort `ps`/`lsof` PID/start-identity and listener observations before HTTP operations. It does not obtain an atomic kernel PID-to-socket capability, so a local TOCTOU race remains possible. This must not be treated as a security boundary or sandbox.
