@@ -1096,4 +1096,13 @@ From `desktop/`:
 From repository root:
 - `git diff --check 02604a5d0401dee3e282de26f733d74f93134931..HEAD`
 
-**Status: PENDING.** No local test, Ruff, compileall or diff-check result is claimed. GitHub Actions is not local acceptance evidence.
+**Developer-reported local results (2026-12-14):**
+- Backend focused API suite: `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **14 tests passed**.
+- Backend ComfyUI suite: `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **237 tests passed**.
+- Backend Ruff: `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+- Backend compileall: `python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — completed without diagnostics.
+- Desktop service tests: `flutter test test/comfyui_workflow_service_test.dart` — **14 tests passed**.
+- Desktop analyze: `flutter analyze lib/services/comfyui_workflow_service.dart test/comfyui_workflow_service_test.dart` — **No issues found**.
+- Repository-root diff-check: `git diff --check 02604a5d0401dee3e282de26f733d74f93134931..HEAD` — no diagnostics.
+
+**Status: PASS for the recorded local validation scope.** These results were supplied by the developer; the assistant did not independently execute them. The 14 focused Backend tests are included in the 237-test ComfyUI suite and must not be added as separate tests. This validates the request-idempotency and Desktop HTTP 200 replay contract; it does not establish durable/distributed exactly-once behavior or real model-backed inference across ComfyUI video model families. GitHub Actions is not local acceptance evidence.
