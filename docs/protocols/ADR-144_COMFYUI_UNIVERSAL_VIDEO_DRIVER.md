@@ -286,3 +286,13 @@ This idempotency boundary prevents duplicate work on client retries while preser
 ## 2026-12-14 — Native workflow TCP disconnect regression validation
 
 The Backend API regression suite now includes a loopback TCP client disconnect against Uvicorn. Developer-reported local rerun after the final test import correction passed: 18 focused native workflow API tests and 241 ComfyUI wildcard tests (focused tests included), targeted Ruff passed, and repository-root diff-check emitted no diagnostics. The test uses a fake execution client and validates transport-to-ASGI disconnect propagation and cancellation signalling only; it is not evidence of Flutter-originated disconnect, live ComfyUI process/inference cancellation, or model-family compatibility. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-12-14 — Desktop task-bound transient media validation (SOURCE COMMITTED; FLUTTER VALIDATION PENDING)
+
+Before publishing native ComfyUI execution results into Chat, Desktop validates each returned transient asset's media type against the requested task:
+- `image`: `image/png`, `image/jpeg`, or `image/webp`;
+- `video`: `video/mp4` or `video/x-msvideo`.
+
+The asset identity prefix, declared output-node membership, generated purpose and unsaved/transient state remain independently validated. A task/media-type mismatch is rejected before the result is returned to the screen and before transcript publication. These sets match the existing Chat image/video asset managers and the current common video inspector; they do not imply support for additional containers, codecs or model families.
+
+Implementation commit: `5ca7f976af702601e6fca840d182b18ec5c85997`. Regression commit: `c7b022c829018de1bddc3c36100308d24b0eaf92`. Developer-local Flutter test, analyzer, formatter check and repository diff-check are pending; no PASS is claimed.
