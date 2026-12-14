@@ -7733,3 +7733,12 @@ Developer-reported local validation on `2de76e991e4c0239d5e07885e88d856965dfbddb
 ## 2026-12-14 — Batch G Conversation Timeline inline video playback (SOURCE COMMITTED; VALIDATION PENDING)
 
 Generated Chat video assets now have an inline player with play/pause and scrubbing controls. The player uses a temporary file only while its widget is mounted and removes that file on disposal; it does not autoplay or create persistent Workspace assets. Explicit Save / Open remains available as a fallback for unsupported codecs. Local Flutter validation is pending. This change targets the current macOS Desktop app and does not qualify model-backed inference or other desktop operating systems.
+
+
+## 2026-12-14 — Batch G: Desktop-selected ComfyUI process attachment
+
+- Added authenticated `POST /api/v1/comfyui-workflows/attach` with strict PID/port/consent validation, same-user process binding and ComfyUI API readiness verification.
+- Serialized attachment with workflow admission; reject reattachment and attachment during an active workflow.
+- Added Desktop PID/port inputs and mandatory Trusted Local consent before enabling attachment; refresh status after successful verification.
+- Preserved user ownership of the ComfyUI process and explicit disclosure that arbitrary Custom Nodes execute with the user's privileges without OS sandbox, egress denial or filesystem confinement.
+- Local Backend/Flutter validation and repository diff-check are pending.
