@@ -14,8 +14,6 @@ class ChatVideoAssetError(RuntimeError):
     """Safe video asset lifecycle failure."""
 
 
-
-
 def _is_finite_number(value: object) -> bool:
     if type(value) not in (int, float):
         return False
@@ -23,6 +21,7 @@ def _is_finite_number(value: object) -> bool:
         return math.isfinite(float(value))
     except (OverflowError, ValueError):
         return False
+
 
 class ChatVideoAssetManager:
     """In-memory AVI/MP4 assets with strict request/conversation ownership."""
