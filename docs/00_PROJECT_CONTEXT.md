@@ -1,3 +1,7 @@
+## 2026-12-14 — Batch G Desktop ComfyUI transport lifecycle validation PASS
+
+The ComfyUI Workflows screen now uses its screen-owned HTTP client for both default native workflow dispatch and default output image/video asset-byte retrieval. Disposing the screen closes the client while either request is pending. Developer-reported local validation passed all 10 focused workflow-screen widget tests, targeted Flutter analysis reported no issues, and repository-root diff-check was clean. Implementation/test commits: `42bf4f79186cc05d6d072cdd20f0050c49beff0f`, `cea72f5f0756b193975e5dec3f5f14d647650936`. Exact local HEAD SHA was not supplied. This is Desktop widget-level transport lifecycle evidence only; live Backend disconnect-to-ComfyUI cancellation and model-backed inference remain unverified. Next inspection candidate: add direct screen-disposal coverage for the video asset route; current pending-asset screen regression uses the image route.
+
 ## 2026-12-14 — Desktop ComfyUI output-asset transport lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Default native output asset-byte retrieval now uses the screen-owned HTTP client, so disposal closes in-flight asset GET requests. Added a widget regression for this lifecycle boundary. Source/test commits: `42bf4f79186cc05d6d072cdd20f0050c49beff0f`, `cea72f5f0756b193975e5dec3f5f14d647650936`. Local Flutter validation pending; see Validation Log and Desktop Testing.
