@@ -1,3 +1,14 @@
+## 2026-12-14 — ComfyUI transcript publication recovery regressions (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The ComfyUI Workflows screen now has distinct recovery states for:
+- transcript append returning false or throwing: expose publication retry using the same Request ID, without re-executing the graph;
+- Conversation refresh throwing after a successful append: retain the published state and expose refresh-only retry, without republishing the marker;
+- concurrent publication attempts: a screen-local in-flight guard prevents duplicate calls.
+
+Added widget regressions for thrown publication recovery and refresh-only recovery. Run the focused screen suite, targeted analyzer, formatter verification and root diff-check before accepting this increment.
+
+---
+
 ## 2026-12-14 — ASGI disconnect-event propagation regression validated PASS
 
 Developer-reported local validation: focused API suite **17 tests passed**; ComfyUI regression suite **240 tests passed**; targeted Ruff passed; compileall and root diff-check emitted no diagnostics.
