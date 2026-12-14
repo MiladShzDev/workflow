@@ -1,3 +1,7 @@
+## 2026-12-14 — Batch G Desktop ComfyUI transport lifecycle validation PASS
+
+Developer-reported local validation passed 10/10 focused ComfyUI workflow-screen widget tests, including active output-asset GET and workflow POST client closure on screen disposal. Targeted `flutter analyze` reported no issues; repository-root `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` completed without diagnostics. Asset transport implementation/test commits: `42bf4f79186cc05d6d072cdd20f0050c49beff0f` and `cea72f5f0756b193975e5dec3f5f14d647650936`. Exact local HEAD SHA was not supplied. Acceptance is limited to Flutter widget-level HTTP client lifecycle; live Backend disconnect cancellation and ComfyUI inference/model-family compatibility remain unverified. Next bounded inspection: determine whether direct screen-disposal coverage for video asset GET is needed, since the current held-asset regression exercises image.
+
 ## 2026-12-14 — Desktop ComfyUI output-asset transport lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The default output asset loader now shares the screen-owned HTTP client, extending disposal cleanup from workflow dispatch to pending image/video asset downloads. Added a regression that holds the asset GET open and verifies client closure on screen disposal. Source/test commits: `42bf4f79186cc05d6d072cdd20f0050c49beff0f`, `cea72f5f0756b193975e5dec3f5f14d647650936`. Local focused Flutter validation is pending. See Validation Log, Desktop Testing and ADR-144.
