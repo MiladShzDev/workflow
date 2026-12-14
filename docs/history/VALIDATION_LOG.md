@@ -1,3 +1,16 @@
+## 2026-12-14 — Add direct ComfyUI video asset-disposal regression (LOCAL VALIDATION PENDING)
+
+Added a screen-level regression that selects the Video task, holds the native video asset GET open at `/api/v1/video-generation/assets/{asset_id}`, disposes the ComfyUI Workflows screen and asserts that the screen-owned HTTP client is closed. This complements the existing image asset-disposal test and exercises the video-specific route through the same screen-owned client. Test commit: `4f111eff33e5ef232a9b4c43ead2cf8bac1ae5cf`.
+
+The test has not yet been run locally. Required validation from `desktop/`:
+- `flutter test test/comfyui_workflows_screen_test.dart --reporter expanded`
+- `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart`
+
+From repository root:
+- `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD`
+
+Do not infer a PASS from the preceding 10-test run; this new video regression is a separate, unvalidated test increment. It validates only widget-level client ownership/close invocation, not live Backend/ASGI disconnect propagation or ComfyUI runtime cancellation.
+
 ## 2026-12-14 — ComfyUI screen-owned execution and asset HTTP lifecycle (DEVELOPER LOCAL VALIDATION PASS)
 
 Developer-reported local validation from `desktop/` on the current working tree:
