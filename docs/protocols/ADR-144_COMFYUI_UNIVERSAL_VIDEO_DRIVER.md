@@ -1,3 +1,11 @@
+## 2026-12-14 — Desktop ComfyUI video output lazy retrieval (DEVELOPER LOCAL VALIDATION PASS; THREE INFO LINTS)
+
+The ComfyUI Workflows screen keeps image output retrieval eager for preview, but defers video asset-byte retrieval until the user explicitly selects Export. The video card communicates that the output is ready without downloading the payload. Export shows a preparing state; retrieval failure is surfaced inline and the action can be retried. The screen checks widget liveness after retrieval before opening the save flow. This reduces unnecessary video network and memory pressure for workflows that produce multiple outputs; it does not change Backend asset retention, per-asset limits, or user-owned ComfyUI process lifecycle.
+
+Developer-reported local validation: focused `comfyui_workflows_screen_test.dart` passed **15/15**; `dart format` and its dry-run left both files unchanged; root `git diff --check` emitted no diagnostics. Targeted `flutter analyze` reported **three info-level** `curly_braces_in_flow_control_structures` findings at lines 420, 433 and 442, with no errors or warnings. The assistant did not independently execute the local commands. This validates the Desktop widget behavior only; it does not establish live ComfyUI inference or model-family compatibility.
+
+---
+
 ## 2026-12-14 — Desktop Chat publication and transcript-refresh failure isolation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The user-owned native ComfyUI Desktop result lifecycle separates three outcomes: execution completion, durable transcript marker publication, and active Conversation refresh. A thrown/negative publication result leaves the execution and its request/conversation identity available for retry; retry MUST reuse the original request ID and MUST NOT re-run the native graph. Publication is guarded against concurrent attempts. The Conversation Store deduplicates assistant messages by the same request ID and role, making an ambiguous append retry safe from duplicate transcript insertion.
