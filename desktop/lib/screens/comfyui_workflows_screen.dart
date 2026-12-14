@@ -30,14 +30,12 @@ class ComfyUIWorkflowsScreen extends StatefulWidget {
   final ComfyUIWorkflowExecutor executeWorkflow;
 
   static Future<Uint8List?> _pickWorkflowFile() async {
-    final result = await FilePicker.platform.pickFiles(
+    final file = await FilePicker.pickFile(
       type: FileType.custom,
       allowedExtensions: const ['json'],
-      allowMultiple: false,
-      withData: true,
     );
-    if (result == null || result.files.isEmpty) return null;
-    return result.files.single.bytes;
+    if (file == null) return null;
+    return file.readAsBytes();
   }
 
   static Future<Map<String, dynamic>> _executeNativeWorkflow({
@@ -328,7 +326,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
                 ),
                 const SizedBox(height: 12),
                 DropdownButtonFormField<String>(
-                  value: _task,
+                  initialValue: _task,
                   decoration: const InputDecoration(labelText: 'Output task'),
                   items: const [
                     DropdownMenuItem(value: 'image', child: Text('Image')),
