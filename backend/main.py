@@ -391,6 +391,7 @@ def configure_comfyui_local_video_driver(
     artifact_records_factory,
     video_request_factory,
     video_readiness_resolver,
+    enable_custom_nodes: bool = False,
     port: int = 8188,
     startup_timeout_seconds: float = 180.0,
 ):
@@ -420,6 +421,7 @@ def configure_comfyui_local_video_driver(
         node_admission_catalog=catalog,
         template_catalog=template_catalog,
         artifact_records_factory=artifact_records_factory,
+        enable_custom_nodes=enable_custom_nodes,
         port=port,
         startup_timeout_seconds=startup_timeout_seconds,
     )
