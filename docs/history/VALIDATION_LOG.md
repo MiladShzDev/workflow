@@ -1,3 +1,15 @@
+## 2026-12-14 — Direct Backend client-disconnect cancellation regression added (LOCAL VALIDATION PENDING)
+
+Code inspection found that the existing API cancellation regression cancelled the route task directly and asserted `api_task_cancelled`; it did not drive `Request.is_disconnected()` to true. The production endpoint has a separate polling branch that cancels the execution child task and records `stage="client_disconnected"` before returning HTTP 499. Added a focused route-level regression that flips the disconnect signal while the fake ComfyUI execution is blocked, then asserts child-task cancellation, HTTP 499 and the terminal progress stage. Test commit: `813cdf6ad1441cc578dd190fdc8f56a72650caf9`.
+
+This is a deterministic endpoint-level disconnect-signal regression, not a real TCP/ASGI socket disconnect integration test. Local validation is pending:
+- `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"`
+- `python -m unittest discover -s tests -p "test_comfyui_*.py"`
+- targeted Ruff and compile checks for the changed test
+- repository-root `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD`
+
+The previously reported Desktop 11/11 PASS remains valid for the earlier test tree; it does not include this new Backend test. No end-to-end live socket or real ComfyUI inference cancellation claim is made.
+
 ## 2026-12-14 — ComfyUI video asset-disposal regression (DEVELOPER LOCAL VALIDATION PASS)
 
 Developer-reported local validation:
