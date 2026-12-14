@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import logging
 import math
 import time
 from typing import Any
@@ -48,6 +49,7 @@ IDEMPOTENCY_RESPONSE_TTL_SECONDS = min(
 MAX_NATIVE_WORKFLOW_REQUEST_BYTES = (
     ComfyUIExecutionApiClient.MAX_PROMPT_BYTES + 64 * 1024
 )
+logger = logging.getLogger(__name__)
 
 router = APIRouter(
     prefix="/api/v1/comfyui-workflows",
@@ -370,6 +372,24 @@ def _video_assets(request: Request) -> ChatVideoAssetManager:
     return manager
 
 
+def _rollback_native_workflow_assets(
+    registered_assets: list[tuple[Any, str]],
+    *,
+    request_id: str,
+    conversation_id: str,
+) -> None:
+    """Release only assets created by this incomplete execution."""
+    for manager, asset_id in reversed(registered_assets):
+        try:
+            manager.delete_transient(
+                asset_id,
+                request_id=request_id,
+                conversation_id=conversation_id,
+            )
+        except Exception:
+            logger.exception("Failed to roll back native ComfyUI output asset")
+
+
 @router.get("/status")
 async def native_workflow_status(request: Request) -> dict[str, Any]:
     """Expose Product availability and the active Trusted Local disclosure."""
@@ -501,6 +521,7 @@ async def execute_native_workflow(request: Request) -> dict[str, Any]:
             timeout_seconds=payload.timeout_seconds,
         )
     )
+    registered_assets: list[tuple[Any, str]] = []
     try:
         while not execution_task.done():
             if await request.is_disconnected():
@@ -541,6 +562,7 @@ async def execute_native_workflow(request: Request) -> dict[str, Any]:
                     request_id=payload.request_id,
                     conversation_id=payload.conversation_id,
                 )
+                registered_assets.append((manager, metadata["asset_id"]))
                 assets.append(
                     {
                         "asset": metadata,
@@ -608,6 +630,7 @@ async def execute_native_workflow(request: Request) -> dict[str, Any]:
                         "output_node_id": artifact.node_id,
                     },
                 )
+                registered_assets.append((manager, metadata["asset_id"]))
                 assets.append(
                     {
                         "asset": metadata,
@@ -677,3 +700,10 @@ async def execute_native_workflow(request: Request) -> dict[str, Any]:
             updated_at=time.monotonic(),
         )
         raise
+    finally:
+        if record.get("status") != "completed" and registered_assets:
+            _rollback_native_workflow_assets(
+                registered_assets,
+                request_id=payload.request_id,
+                conversation_id=payload.conversation_id,
+            )
