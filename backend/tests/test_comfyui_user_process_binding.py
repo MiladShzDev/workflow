@@ -104,14 +104,16 @@ class ComfyUIUserProcessBindingTests(unittest.TestCase):
 
     def test_rejects_invalid_process_and_port_values(self):
         for process_id, port in ((0, 8188), (True, 8188), (4321, 80), (4321, True)):
-            with self.subTest(process_id=process_id, port=port):
-                with self.assertRaises(ComfyUIUserProcessBindingError):
-                    ComfyUIUserProcessBinding.attach(
-                        process_id=process_id,
-                        port=port,
-                        identity_reader=lambda _: self.identity,
-                        listener_checker=lambda *_: True,
-                    )
+            with (
+                self.subTest(process_id=process_id, port=port),
+                self.assertRaises(ComfyUIUserProcessBindingError),
+            ):
+                ComfyUIUserProcessBinding.attach(
+                    process_id=process_id,
+                    port=port,
+                    identity_reader=lambda _: self.identity,
+                    listener_checker=lambda *_: True,
+                )
 
 
 if __name__ == "__main__":
