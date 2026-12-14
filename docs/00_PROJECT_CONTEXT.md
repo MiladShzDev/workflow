@@ -1,3 +1,7 @@
+## 2026-12-14 — Desktop ComfyUI output-asset transport lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Default native output asset-byte retrieval now uses the screen-owned HTTP client, so disposal closes in-flight asset GET requests. Added a widget regression for this lifecycle boundary. Source/test commits: `42bf4f79186cc05d6d072cdd20f0050c49beff0f`, `cea72f5f0756b193975e5dec3f5f14d647650936`. Local Flutter validation pending; see Validation Log and Desktop Testing.
+
 ## 2026-12-14 — Desktop ComfyUI disposal regression (LOCAL VALIDATION PASS)
 
 Developer-reported post-cleanup validation: 9/9 focused Flutter widget tests passed, targeted analyze reported no issues, and repository-root diff-check was clean. The screen-owned HTTP client disposal regression is accepted at the focused widget/static validation level; live Backend disconnect cancellation and model-backed ComfyUI execution remain unverified. See Validation Log and Desktop Testing.
