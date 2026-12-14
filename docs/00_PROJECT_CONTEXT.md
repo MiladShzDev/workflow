@@ -420,3 +420,8 @@ The second developer-local run again failed the final temporary-directory existe
 ## 2026-12-14 — Latest developer-local Desktop validation
 
 The Batch G Conversation Timeline inline-video staging cleanup regression is developer-locally validated: 32 focused widget tests passed, including disposal before temporary-directory setup completes. Targeted analysis completed with 12 info-level `unnecessary_underscores` findings and no reported errors or warnings; repository-range diff-check emitted no diagnostics. No lockfile diff was reported. Exact local HEAD SHA was not supplied. This is widget-level lifecycle evidence, not proof of ComfyUI inference or model-family compatibility. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-14 — Desktop video playback dependency resolution
+
+The developer-generated `flutter pub get` delta is now committed in `desktop/pubspec.lock`, including `video_player 2.14.1`, its platform implementations and the emitted Dart/Flutter SDK minimums. Pub reported successful dependency resolution and 27 newer versions outside current constraints; no broad upgrades were applied. This closes the missing lockfile entry for the declared dependency, but does not establish native playback qualification. See Validation Log.
