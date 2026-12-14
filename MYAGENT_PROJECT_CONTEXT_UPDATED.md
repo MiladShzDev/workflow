@@ -53,3 +53,8 @@ This is not a production-ready ComfyUI integration: the app hook remains opt-in,
 ## 2026-12-13 — Desktop ComfyUI Provider registration source increment
 
 The Add Local AI Providers flow now recognizes pinned Hugging Face Safetensors video artifacts with a declared video task and architecture as ComfyUI Driver candidates. Explicit user registration calls the ComfyUI Provider API with repository:revision identity and Driver ID only; it does not transmit model paths or automatically register downloaded models. Existing GGUF/Wan component handling is unchanged. Backend request/readiness callbacks and production Runtime/workflow/node-package catalogs remain opt-in prerequisites. Flutter validation is pending.
+
+
+## ADR-144 Product integration checkpoint — 2026-12-13
+
+A catalog-neutral `ComfyUINativeWorkflowProductService` source slice now exists for native user-selected image/video prompt graphs. It validates the bounded graph through the shared execution transport, fingerprints it, binds outputs to declared nodes/task, and inspects video artifacts. This is not yet a Desktop-facing API or asset-delivery path. The transport still requires a verified MYAGENT-owned process; arbitrary already-running user ComfyUI endpoint support remains open. Local validation is pending.
