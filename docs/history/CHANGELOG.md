@@ -1,3 +1,11 @@
+## 2026-12-14 — Add Uvicorn loopback TCP disconnect regression (VALIDATION PENDING)
+
+- Added a real loopback TCP integration test for the native ComfyUI workflow endpoint using the pinned Uvicorn server.
+- The test sends an HTTP/1.1 request, closes the client socket after fake execution starts, and asserts child execution cancellation and terminal `client_disconnected` progress.
+- Source commit: `0ee7730f89f36c7d74f465337c7dbcdc1186ea75`.
+- Local Backend focused/wildcard tests, Ruff, compileall and root diff-check remain pending. No PASS is claimed.
+- Scope is transport integration with a fake execution client; it is not live ComfyUI inference or model-family qualification.
+
 ## 2026-12-14 — Validate ASGI disconnect-event propagation regression
 
 - Developer-reported focused native workflow API suite passed **17 tests**.

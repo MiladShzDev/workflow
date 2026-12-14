@@ -1,3 +1,7 @@
+## 2026-12-14 — Batch G Uvicorn TCP disconnect regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a loopback TCP regression through the pinned Uvicorn server for native ComfyUI workflow cancellation. The test sends the HTTP request over a real socket, closes the client connection after fake execution starts, and checks child-task cancellation plus terminal `client_disconnected` state. Source commit: `0ee7730f89f36c7d74f465337c7dbcdc1186ea75`. Focused/wildcard Backend tests, Ruff, compileall and root diff-check are pending. This does not establish Flutter-originated disconnect, live ComfyUI inference cancellation or model-family compatibility. Details: ADR-144 and Validation Log.
+
 ## 2026-12-14 — Batch G ASGI disconnect propagation regression PASS
 
 Developer-reported validation: 17 focused native workflow API tests and 240 ComfyUI regression tests passed; targeted Ruff passed; compileall and root diff-check emitted no diagnostics. The new in-process ASGI test verifies handling of `http.disconnect`, HTTP 499, execution child-task cancellation and terminal `client_disconnected` progress. Source commits: `d7c71d8126291e1786b55bc33bda230be4f45ca6`, `962a8927536cd3bae0e466b3503a1e7e66bbd3b0`. Live TCP propagation from Flutter and actual ComfyUI inference cancellation are not established.

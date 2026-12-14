@@ -1,3 +1,18 @@
+## 2026-12-14 — Batch G Uvicorn loopback TCP disconnect integration regression (SOURCE COMMITTED; VALIDATION PENDING)
+
+Source commit: `0ee7730f89f36c7d74f465337c7dbcdc1186ea75`.
+
+Added `test_tcp_client_disconnect_cancels_execution_and_marks_terminal` to `backend/tests/test_comfyui_native_workflow_product_api.py`. It starts the actual pinned Uvicorn server on an ephemeral IPv4 loopback port, sends the native workflow HTTP request over a TCP socket, waits for fake execution to begin, closes the client socket, and verifies child-task cancellation plus terminal `client_disconnected` progress.
+
+**Required developer-local validation (pending; no results supplied):**
+- From `backend/`: `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"`
+- From `backend/`: `python -m unittest discover -s tests -p "test_comfyui_*.py"`
+- From `backend/`: `ruff check tests/test_comfyui_native_workflow_product_api.py`
+- From `backend/`: `python -m compileall -q tests/test_comfyui_native_workflow_product_api.py`
+- From repository root: `git diff --check 00785fdcfba9c9a63df42383e2192970aebae260..HEAD`
+
+This test uses a fake execution client and proves only loopback TCP → Uvicorn → ASGI disconnect propagation and cancellation signalling. It does not prove Flutter-originated TCP disconnect, cancellation of a real ComfyUI prompt/inference, or Image/Video model-family runtime compatibility. Do not count this as PASS until the developer-local commands complete successfully.
+
 ## 2026-12-14 — ASGI disconnect-event propagation regression (DEVELOPER LOCAL VALIDATION PASS)
 
 Developer-reported local validation after the ASGI harness regression:

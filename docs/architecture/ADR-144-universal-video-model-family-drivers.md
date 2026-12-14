@@ -1,3 +1,9 @@
+## 2026-12-14 — Batch G real TCP disconnect integration regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a loopback TCP integration regression using the pinned Uvicorn server and a real HTTP/1.1 client socket. The test submits the native workflow execution request, waits until the fake ComfyUI execution client starts, closes the client connection, and asserts that Uvicorn/ASGI propagates the disconnect to the route, the child execution task receives cancellation, and progress reaches terminal `cancelled` / `client_disconnected`. The fake execution client deliberately blocks; this validates transport-to-ASGI cancellation propagation, not a live ComfyUI process or model inference.
+
+Source commit: `0ee7730f89f36c7d74f465337c7dbcdc1186ea75`. Developer-local Backend tests, Ruff, compileall and root diff-check are pending. No PASS is claimed. This is the next transport integration slice beyond the existing in-process ASGI `http.disconnect` regression.
+
 ## 2026-12-13 — ADR-144 user-owned ComfyUI execution amendment (APPROVED)
 
 The product owner clarified that ComfyUI must operate as the shared execution engine for all compatible image-generation and video-generation model families, and that model/catalog/workflow/Node selection belongs to the user rather than MYAGENT. This amendment supersedes earlier ADR-144/Batch F wording that made application-owned workflow templates or node-admission catalogs mandatory for the user's ComfyUI execution path.
