@@ -399,9 +399,22 @@ void main() {
     // The execution intentionally remains pending until after disposal. Do not
     // use tapVisible here: its pumpAndSettle waits forever on the indeterminate
     // progress indicator while the HTTP request is outstanding.
-    await tester.tap(find.byKey(const ValueKey('comfyui-execute-workflow')));
+    final executeButton = find.byKey(
+      const ValueKey('comfyui-execute-workflow'),
+    );
+    // The output field is above the button in the scroll view. Make the
+    // action target visible before tapping; otherwise the pointer can miss
+    // the off-screen button and the request-start future never completes.
+    await tester.ensureVisible(executeButton);
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<FilledButton>(executeButton).onPressed,
+      isNotNull,
+      reason: 'Workflow must be imported and execution must be enabled.',
+    );
+    await tester.tap(executeButton);
     await tester.pump();
-    await started.future;
+    await started.future.timeout(const Duration(seconds: 5));
 
     await tester.pumpWidget(const SizedBox.shrink());
     expect(client.closed, isTrue);
