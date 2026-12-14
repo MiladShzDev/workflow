@@ -282,3 +282,5 @@ The developer ran the two focused Flutter suites after pulling `f374031940b3de93
 ## 2026-12-14 — Batch G ComfyUI Chat transcript publication (SOURCE COMMITTED; VALIDATION PENDING)
 
 ComfyUI native workflow output references are now wired into the existing active Chat transcript. Desktop obtains the actual Conversation ID before dispatch, registers outputs under that owner, appends opaque image/video markers with the exact execution Request ID, and refreshes the transcript only while that Conversation remains active. Failed publication can be retried without re-running ComfyUI. The timeline renders multiple video outputs from one turn. Asset data remains transient and explicit-save-only. Focused Flutter tests/analyze are pending; real model-backed inference and model-family qualification remain open. See ADR-144 and `docs/history/VALIDATION_LOG.md`.
+
+The final implementation follow-ups are committed, including publication marker validation/retry, multi-video rendering and regression tests. Current source HEAD at this update is `9c3905dece8743ae5d66f9701bc8e9780c58dc90`; developer-local Flutter validation remains pending.
