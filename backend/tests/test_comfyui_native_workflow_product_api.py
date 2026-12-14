@@ -9,7 +9,7 @@ import unittest
 from unittest.mock import patch
 
 import uvicorn
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 from starlette.requests import Request
 
@@ -157,8 +157,6 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
                 return {"type": "http.disconnect"}
 
             request = Request(scope, receive)
-            from fastapi import HTTPException
-
             with self.assertRaises(HTTPException) as raised:
                 await _read_native_workflow_payload(request)
             self.assertEqual(raised.exception.status_code, 413)
@@ -551,8 +549,6 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
             route_task = asyncio.create_task(execute_native_workflow(request))
             await asyncio.wait_for(execution_client.started.wait(), timeout=2)
             disconnected.set()
-
-            from fastapi import HTTPException
 
             with self.assertRaises(HTTPException) as raised:
                 await asyncio.wait_for(route_task, timeout=2)
