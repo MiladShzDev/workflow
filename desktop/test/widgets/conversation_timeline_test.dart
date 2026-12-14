@@ -1,4 +1,6 @@
 import 'dart:convert';
+import 'dart:async';
+import 'dart:io';
 
 import 'package:desktop/design_system/myagent_tokens.dart';
 import 'package:flutter/gestures.dart';
@@ -1545,4 +1547,57 @@ void main() {
     expect(captureGranted, isTrue);
     expect(apiGranted, isTrue);
   });
+  testWidgets(
+    'removes staged video directory when player is disposed before setup',
+    (tester) async {
+      final directoryCompleter = Completer<Directory>();
+      final temporaryDirectory = await tester.runAsync(
+        () => Directory.systemTemp.createTemp('myagent-video-disposal-test-'),
+      );
+      expect(temporaryDirectory, isNotNull);
+      final tempDirectory = temporaryDirectory!;
+      var controllerFactoryCalls = 0;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ConversationTimeline(
+              conversationId: 'conversation-1',
+              videoTemporaryDirectoryFactory: () => directoryCompleter.future,
+              videoControllerFactory: (_) {
+                controllerFactoryCalls++;
+                throw StateError('Controller must not be created after dispose.');
+              },
+              messages: [
+                {
+                  'role': 'assistant',
+                  'content': '',
+                  'video_asset_id': 'vid_00000000000000000000000000000003',
+                  'video_bytes': List<int>.filled(24, 0),
+                  'video_metadata': {
+                    'extension': '.mp4',
+                    'media_type': 'video/mp4',
+                  },
+                },
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pumpWidget(const SizedBox.shrink());
+
+      directoryCompleter.complete(tempDirectory);
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 10)),
+      );
+
+      expect(controllerFactoryCalls, 0);
+      final directoryExists = await tester.runAsync(
+        () => tempDirectory.exists(),
+      );
+      expect(directoryExists, isFalse);
+    },
+  );
+
 }
