@@ -7773,4 +7773,4 @@ ComfyUI native video metadata follow-up: transient metadata now rejects non-fini
 - Exact retries of completed requests replay the cached response and asset references without repeating ComfyUI inference or transient asset creation.
 - Conflicting payload reuse, active duplicates and failed/cancelled terminal request reuse fail with explicit HTTP 409 responses.
 - Kept the ledger process-local and bounded to 64 entries, with six-hour request-ID tombstones and successful response replay limited to the shortest transient Chat asset TTL (currently 15 minutes); expired results are rejected instead of replaying stale asset references. No durable or distributed exactly-once guarantee is claimed.
-- Added API regression coverage for successful response replay and conflicting request-ID reuse. Local validation is pending.
+- Added Backend and Desktop regression coverage for successful response replay, expired asset references and conflicting request-ID reuse. Desktop accepts the replay's HTTP 200 response. Local validation is pending.
