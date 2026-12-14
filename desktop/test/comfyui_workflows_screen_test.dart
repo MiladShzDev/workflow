@@ -1,10 +1,25 @@
+import 'dart:async';
 import 'dart:convert';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 import 'package:desktop/screens/comfyui_workflows_screen.dart';
+
+class TrackingMockClient extends MockClient {
+  TrackingMockClient(super.handler);
+
+  bool closed = false;
+
+  @override
+  void close() {
+    closed = true;
+    super.close();
+  }
+}
 
 void main() {
   const disclosure =
@@ -360,4 +375,36 @@ void main() {
     expect(find.byType(Image), findsOneWidget);
     expect(find.text('Export image'), findsOneWidget);
   });
+  testWidgets('closes the active workflow HTTP client when the screen is disposed', (tester) async {
+    final started = Completer<void>();
+    final response = Completer<http.Response>();
+    final client = TrackingMockClient((request) {
+      expect(request.method, 'POST');
+      started.complete();
+      return response.future;
+    });
+
+    await tester.pumpWidget(MaterialApp(
+      home: ComfyUIWorkflowsScreen(
+        loadStatus: () async => status(available: true),
+        ensureConversation: () async => 'conversation-dispose-id',
+        pickWorkflow: () async => graphBytes,
+        createExecutionClient: () => client,
+        publishMessage: ({required conversationId, required content, required requestId}) async => true,
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byKey(const ValueKey('comfyui-import-workflow')));
+    await enterTextVisible(tester, find.byKey(const ValueKey('comfyui-output-node-ids')), '9');
+    await tapVisible(tester, find.byKey(const ValueKey('comfyui-execute-workflow')));
+    await started.future;
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(client.closed, isTrue);
+
+    response.complete(http.Response('{}', 503));
+    await tester.pump();
+  });
+
+
 }
