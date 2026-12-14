@@ -251,3 +251,23 @@ git diff --check
 
 The focused widget/service suite passed **119/119**. Targeted analyzer completed with **no errors** and 82 info-level lint findings. `git diff --check` emitted no diagnostics. The earlier two undefined-identifier errors and two widget-test expectation failures were corrected before this run. This is focused Desktop validation, not full Flutter or end-to-end acceptance. Formatter was not rerun after the final corrections and is not claimed here.
 
+
+
+## 2026-12-14 — Conversation Timeline video staging disposal regression (VALIDATION PENDING)
+
+The inline video player must not construct a native controller after its widget has been disposed while temporary-directory creation or file staging is pending. The regression injects a delayed temporary-directory factory and asserts that disposal removes the staged directory without invoking the controller factory.
+
+Run from `desktop/`:
+
+```bash
+flutter test test/widgets/conversation_timeline_test.dart
+flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart
+```
+
+Run from repository root:
+
+```bash
+git diff --check 2e47d0d1241e2fd7db5969d5eb6f08edc88c6177..HEAD
+```
+
+This regression is committed but local validation is pending. It does not replace macOS native playback testing or establish model-backed ComfyUI inference.
