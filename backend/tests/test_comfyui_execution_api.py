@@ -130,6 +130,17 @@ class ComfyUIExecutionApiTests(unittest.IsolatedAsyncioTestCase):
         ):
             client._assert_owned_process()
 
+    def test_managed_process_callback_keeps_legacy_composition_alias(self):
+        callback = lambda: True
+        client = ComfyUIExecutionApiClient(
+            "http://127.0.0.1:8188",
+            owned_process_check=callback,
+            execution_lease=asyncio.Lock(),
+        )
+        self.assertIs(client._owned_process_check, callback)
+        self.assertIs(client._process_binding_check, callback)
+        self.assertTrue(client._legacy_owned_process_check)
+
     def test_user_owned_process_binding_callback_is_supported(self):
         client = ComfyUIExecutionApiClient(
             "http://127.0.0.1:8188",
