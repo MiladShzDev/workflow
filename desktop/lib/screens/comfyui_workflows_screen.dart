@@ -33,8 +33,7 @@ typedef ComfyUIProcessAttacher =
       required int port,
       required bool trustedLocalAcknowledged,
     });
-typedef ComfyUIProcessDetacher =
-    Future<Map<String, dynamic>> Function();
+typedef ComfyUIProcessDetacher = Future<Map<String, dynamic>> Function();
 typedef ComfyUITranscriptPublisher =
     Future<bool> Function({
       required String conversationId,

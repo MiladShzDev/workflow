@@ -191,7 +191,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    expect(find.byKey(const ValueKey('comfyui-detach-process')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('comfyui-detach-process')),
+      findsOneWidget,
+    );
     await tapVisible(
       tester,
       find.byKey(const ValueKey('comfyui-detach-process')),
