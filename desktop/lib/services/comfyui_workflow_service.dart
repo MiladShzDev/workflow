@@ -1,16 +1,36 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
 import 'local_backend_auth.dart';
 
-/// Read-only Desktop boundary for the user-owned ComfyUI Product API.
+/// Desktop boundary for the user-owned native ComfyUI Product API.
 class ComfyUIWorkflowService {
   ComfyUIWorkflowService._();
 
-  static final Uri _statusUri = Uri.parse(
-    'http://127.0.0.1:8765/api/v1/comfyui-workflows/status',
+  static final Uri _baseUri = Uri.parse(
+    'http://127.0.0.1:8765/api/v1/comfyui-workflows',
   );
+  static final RegExp _fingerprintPattern = RegExp(r'^[0-9a-f]{64}$');
+  static final RegExp _imageAssetPattern = RegExp(r'^ast_[A-Za-z0-9_-]{32}$');
+  static final RegExp _videoAssetPattern = RegExp(r'^vid_[0-9a-f]{32}$');
+  static const int maxWorkflowBytes = 16 * 1024 * 1024;
+
+  static Map<String, dynamic> parseWorkflowGraph(Uint8List bytes) {
+    if (bytes.isEmpty || bytes.length > maxWorkflowBytes) {
+      throw const FormatException(
+        'Workflow JSON must be between 1 byte and 16 MiB.',
+      );
+    }
+    final decoded = jsonDecode(utf8.decode(bytes));
+    if (decoded is! Map<String, dynamic> || decoded.isEmpty) {
+      throw const FormatException(
+        'ComfyUI workflow must be a non-empty native prompt graph object.',
+      );
+    }
+    return Map<String, dynamic>.from(decoded);
+  }
 
   static Future<Map<String, dynamic>> getStatus({
     http.Client? client,
@@ -20,7 +40,10 @@ class ComfyUIWorkflowService {
     final requestClient = client ?? http.Client();
     try {
       final response = await requestClient
-          .get(_statusUri, headers: (headers ?? LocalBackendAuth.headers)())
+          .get(
+            _baseUri.resolve('/api/v1/comfyui-workflows/status'),
+            headers: (headers ?? LocalBackendAuth.headers)(),
+          )
           .timeout(const Duration(seconds: 5));
       final decoded = jsonDecode(response.body);
       if (decoded is! Map<String, dynamic>) {
@@ -49,6 +72,118 @@ class ComfyUIWorkflowService {
         );
       }
       return Map<String, dynamic>.from(decoded);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> executeWorkflow({
+    required Map<String, dynamic> graph,
+    required String task,
+    required List<String> outputNodeIds,
+    required String requestId,
+    required String conversationId,
+    int timeoutSeconds = 900,
+    http.Client? client,
+    Map<String, String> Function()? headers,
+  }) async {
+    if (graph.isEmpty ||
+        (task != 'image' && task != 'video') ||
+        outputNodeIds.isEmpty ||
+        outputNodeIds.length > 64 ||
+        outputNodeIds.any((id) => id.isEmpty || id.length > 64) ||
+        outputNodeIds.toSet().length != outputNodeIds.length ||
+        requestId.trim().isEmpty ||
+        requestId.length > 128 ||
+        conversationId.trim().isEmpty ||
+        conversationId.length > 128 ||
+        timeoutSeconds < 1 ||
+        timeoutSeconds > 1800) {
+      throw ArgumentError('A bounded native workflow execution is required.');
+    }
+    final graphJson = jsonEncode(graph);
+    if (utf8.encode(graphJson).length > maxWorkflowBytes) {
+      throw ArgumentError('ComfyUI workflow graph exceeds the 16 MiB limit.');
+    }
+
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            _baseUri.resolve('/api/v1/comfyui-workflows/execute'),
+            headers: {
+              ...(headers ?? LocalBackendAuth.headers)(),
+              'content-type': 'application/json',
+            },
+            body: jsonEncode({
+              'task': task,
+              'graph': graph,
+              'output_node_ids': outputNodeIds,
+              'request_id': requestId,
+              'conversation_id': conversationId,
+              'timeout_seconds': timeoutSeconds,
+            }),
+          )
+          .timeout(Duration(seconds: timeoutSeconds + 30));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 201 || decoded is! Map<String, dynamic>) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw StateError(
+          'ComfyUI workflow execution failed: '
+          '${code ?? 'HTTP_${response.statusCode}'}.',
+        );
+      }
+      final assets = decoded['assets'];
+      if (decoded['status'] != 'completed' ||
+          decoded['task'] != task ||
+          decoded['workflow_fingerprint'] is! String ||
+          !_fingerprintPattern.hasMatch(
+            decoded['workflow_fingerprint'] as String,
+          ) ||
+          assets is! List ||
+          assets.isEmpty ||
+          assets.length > 64) {
+        throw const FormatException(
+          'ComfyUI execution response does not match the Product contract.',
+        );
+      }
+      final validatedAssets = <Map<String, dynamic>>[];
+      for (final item in assets) {
+        if (item is! Map<String, dynamic> ||
+            item['asset'] is! Map ||
+            item['output_node_id'] is! String ||
+            !outputNodeIds.contains(item['output_node_id'])) {
+          throw const FormatException(
+            'ComfyUI execution returned an invalid output reference.',
+          );
+        }
+        final asset = Map<String, dynamic>.from(item['asset'] as Map);
+        final assetId = asset['asset_id'];
+        final validId = task == 'image'
+            ? assetId is String && _imageAssetPattern.hasMatch(assetId)
+            : assetId is String && _videoAssetPattern.hasMatch(assetId);
+        if (!validId ||
+            asset['saved'] != false ||
+            asset['purpose'] != 'generated' ||
+            asset['media_type'] is! String) {
+          throw const FormatException(
+            'ComfyUI execution returned invalid transient asset metadata.',
+          );
+        }
+        validatedAssets.add({
+          'asset': asset,
+          'output_node_id': item['output_node_id'],
+        });
+      }
+      return {
+        'status': 'completed',
+        'task': task,
+        'workflow_fingerprint': decoded['workflow_fingerprint'],
+        'assets': validatedAssets,
+        'saved': false,
+      };
     } finally {
       if (ownsClient) requestClient.close();
     }
