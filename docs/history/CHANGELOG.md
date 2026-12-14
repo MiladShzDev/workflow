@@ -1,3 +1,10 @@
+## 2026-12-14 — Initialize local auth in ComfyUI disposal regression (FLUTTER REVALIDATION PENDING)
+
+- Fourth local run failed at the five-second request-start wait; analyzer and root diff-check passed.
+- The conversation callback was already present. The request instead failed before MockClient dispatch because `LocalBackendAuth.headers()` requires a token initialized by the native-host MethodChannel.
+- The test now mocks `getLocalClientToken` and initializes `LocalBackendAuth` before execution.
+- Test commit: `2c7b955e107ac761905fd6f2327201d4f0492d4b`. Flutter rerun is pending; no PASS is claimed.
+
 ## 2026-12-14 — Correct ComfyUI disposal regression real-time wait (FLUTTER REVALIDATION PENDING)
 
 - Third local rerun again reached the ten-minute widget-test watchdog; analyzer reported no issues.
