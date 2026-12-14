@@ -1,3 +1,25 @@
+## 2026-12-13 — ADR-147 Trusted Local Custom Node opt-in (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source commits:
+- d77101208c0417953f7ea02c7f59c89877b36d66 — launch plan allows explicit Trusted Local Custom Node loading.
+- 18b92d492724f4dfa2c1c1366637db19d43a4586 — launch identity no longer requires MYAGENT package IDs solely for user-installed Nodes.
+- 785acfbfb312214d8af1e0bcf24afa74292ee913 — Trusted Local host capability and attestation reflect the explicit option.
+- 1b15bb529c1cc9ac04931af2344fb2affec35a13 — local composition builder exposes enable_custom_nodes.
+- fc63cb72600056cf64bab234021189873da2488e — Backend composition hook exposes the option.
+- 12b8c94f0a7324b77e4b71f5947e52fbe450a7a0 — launch-plan regression coverage.
+- 8445ba1fe07b414b5058410f1f94855bed23a7a6 — local-host capability/attestation regression coverage.
+
+Developer-local validation has not yet been reported. Do not mark this increment PASS. Requested commands from backend/:
+- python -m unittest discover -s tests -p 'test_comfyui_process_launch_plan.py'
+- python -m unittest discover -s tests -p 'test_comfyui_local_process_host.py'
+- python -m unittest discover -s tests -p 'test_comfyui_process_supervisor.py'
+- python -m unittest discover -s tests -p 'test_comfyui_*.py'
+- ruff check agent/inference/comfyui_process_launch_plan.py agent/inference/comfyui_process_supervisor.py agent/inference/comfyui_local_process_host.py agent/inference/comfyui_local_video_composition.py tests/test_comfyui_process_launch_plan.py tests/test_comfyui_local_process_host.py main.py
+- python -m compileall -q agent/inference/comfyui_process_launch_plan.py agent/inference/comfyui_process_supervisor.py agent/inference/comfyui_local_process_host.py agent/inference/comfyui_local_video_composition.py tests/test_comfyui_process_launch_plan.py tests/test_comfyui_local_process_host.py main.py
+- Repository root: git diff --check <previous-main>..HEAD
+
+This source increment explicitly does not provide OS sandboxing, network-egress denial or filesystem confinement. The existing app-owned workflow-template gate and T2V-only Product API remain open migration work.
+
 ## 2026-12-13 — Batch G / ADR-144 workflow-catalog ownership gate (ACCEPTED — DEVELOPER LOCAL VALIDATION PASSED)
 
 Source commit: `a63d82196809be689a36815c183c2ab2a0e2c03b` — `feat(comfyui): bind workflow templates to release composition`.
