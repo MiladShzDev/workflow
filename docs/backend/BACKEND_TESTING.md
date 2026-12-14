@@ -17,6 +17,12 @@ These tests have been added to source but have not yet been run in the developer
 ## Policy
 Validation باید ابتدا مستقیم و کم‌هزینه باشد و فقط در صورت نیاز integration/E2E اضافه شود. هر claim وضعیت باید evidence واقعی داشته باشد.
 
+## Native ComfyUI workflow request-boundary regressions
+
+The `POST /api/v1/comfyui-workflows/execute` boundary must cap request bytes while streaming, before JSON/Pydantic parsing. Coverage includes an oversized declared `Content-Length`, an oversized streamed body without that header, duplicate JSON object keys and a non-JSON content type. Also run the wildcard ComfyUI suite to protect the existing native execution lifecycle.
+
+Developer-reported local evidence on 2026-12-14: focused API suite **26 tests passed**; wildcard ComfyUI suite **249 tests passed**; targeted Ruff and compileall passed; repository-range `git diff --check` emitted no diagnostics. Full command output is recorded in `docs/history/VALIDATION_LOG.md`. These tests validate request parsing and bounded transport admission, not live ComfyUI inference or model-family compatibility.
+
 ## Current Regression Evidence
 آخرین resilience regressionها:
 - malformed provider result isolation
