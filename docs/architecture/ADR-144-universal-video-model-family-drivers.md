@@ -493,3 +493,19 @@ The ledger is process-local and capped at 64 entries, with request-ID tombstones
 ## 2026-12-14 — Native workflow TCP disconnect regression validation
 
 Developer-reported local validation passed after the final import correction: 18 focused native workflow API tests, 241 ComfyUI wildcard tests (including the focused suite), targeted Ruff and repository-root diff-check. The loopback Uvicorn test uses a fake execution client; it demonstrates TCP disconnect propagation and cancellation signalling at the API transport boundary, not Flutter-originated disconnect, cancellation of a live ComfyUI process/inference, or model-family compatibility. Exact local HEAD SHA was not supplied. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-14 — Batch G inline video staging cancellation hardening (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Conversation Timeline now checks widget liveness after temporary-directory creation and after writing the staged video bytes. If the player is disposed during either asynchronous staging boundary, it deletes the temporary directory and returns before constructing a native `VideoPlayerController`. Injectable temporary-directory and controller factories make this race deterministic in the widget regression. This is lifecycle/resource cleanup only; it does not change asset ownership, playback platform support, codec support or model-family claims.
+
+Source commit: `e0b039fe209a91fdadbc9f05f418384fb3250b20`. Regression commit: `c75aecd975013d4aa5e63952980b3175e7563881`.
+
+Required developer-local validation from `desktop/`:
+- `flutter test test/widgets/conversation_timeline_test.dart`
+- `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`
+
+From repository root:
+- `git diff --check 2e47d0d1241e2fd7db5969d5eb6f08edc88c6177..HEAD`
+
+**Status: PENDING.** The assistant did not run Flutter tests, analyzer or local diff-check. Existing 31-test Conversation Timeline evidence predates this new disposal-race regression and is not post-change validation. `desktop/pubspec.lock` exists on `main` but does not contain `video_player`, despite `desktop/pubspec.yaml` declaring `video_player: ^2.14.1`; dependency lock resolution remains outstanding and must come from an actual `flutter pub get`, not a guessed lockfile edit.
