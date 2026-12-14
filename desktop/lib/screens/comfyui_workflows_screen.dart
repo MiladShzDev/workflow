@@ -92,7 +92,7 @@ class ComfyUIWorkflowsScreen extends StatefulWidget {
     conversationId: conversationId,
   );
 
-undefined  @override
+@override
   State<ComfyUIWorkflowsScreen> createState() => _ComfyUIWorkflowsScreenState();
 }
 
