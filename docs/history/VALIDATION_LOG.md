@@ -761,4 +761,21 @@ The explicit environment contract is `MYAGENT_COMFYUI_USER_PROCESS_ID`, `MYAGENT
 - `4aa759a66ff3dafc41913cea2ff5a4b041fa0882` and `107220f820bf7f837a381e1b1351767b2dc93b33` — resolve the three SIM117 findings in process-binding/composition tests.
 - `42320a1e9a7bf0b7b719ce690adbae489808c6dc` — adds a regression asserting that the managed-process callback remains available under the legacy composition attribute. `27ecaf441329083dd42b7e0a5def41c766cb7d32` keeps that regression Ruff-compatible.
 
-**Current validation status: PENDING rerun.** The earlier 228-test run is recorded as FAILED (one error); the six Ruff findings are recorded as reported and addressed in source, not yet re-verified. No PASS is claimed for the corrective source checkpoint. Rerun the focused suites, full ComfyUI suite, targeted Ruff, compileall and diff-check before changing this status.
+**Superseded status:** the initial 228-test run failed with one compatibility error and six Ruff findings. The corrective commits are listed above. The developer reran the complete validation against `2de76e991e4c0239d5e07885e88d856965dfbddb`; the result is recorded below.
+
+
+## 2026-12-14 — User-owned ComfyUI process binding and Product auto-composition validation PASS
+
+**Developer-reported local validation on source checkpoint `2de76e991e4c0239d5e07885e88d856965dfbddb`:**
+- `python -m unittest discover -s tests -p 'test_comfyui_native_workflow_product_api.py'` — **6 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_user_process_binding.py'` — **7 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_user_process_composition.py'` — **4 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_execution_api.py'` — **12 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **229 tests, OK**.
+- Targeted Ruff over the Product API, process binding, execution API, Backend composition and associated tests — **All checks passed**.
+- Targeted `python -m compileall -q` — completed without diagnostics.
+- Repository-root `git diff --check 91cd6fe0a86ba1e56f5fe7a563879021acf81517..HEAD` — completed without diagnostics.
+
+The focused test runs are included in the wildcard discovery and must not be added to the 229 distinct suite count. This PASS accepts the Python regression and static-validation slice for user-owned process attachment, Product startup composition, execution-client compatibility and Product status API. Evidence is developer-reported; the assistant did not independently execute the commands.
+
+**Scope not accepted by this validation:** Desktop process-selection/settings UI and status/disclosure rendering; actual model-backed Image/Video inference on a user's ComfyUI installation; real-world ComfyUI/Custom Node compatibility across model families; end-to-end Desktop asset dispatch; OS sandboxing, network-egress denial, filesystem confinement or atomic PID-to-socket security. The documented best-effort `ps`/`lsof` binding retains a local TOCTOU limitation.
