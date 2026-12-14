@@ -94,33 +94,37 @@ class ComfyUIUserProcessCompositionTests(unittest.IsolatedAsyncioTestCase):
     async def test_trusted_local_acknowledgement_is_mandatory(self):
         app = FastAPI()
         app.state.comfyui_native_workflow_product_service = None
-        with patch.dict(
-            os.environ,
-            {
-                "MYAGENT_COMFYUI_USER_PROCESS_ID": "4321",
-                "MYAGENT_COMFYUI_USER_PORT": "8188",
-            },
-            clear=True,
-        ):
-            with self.assertRaisesRegex(
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "MYAGENT_COMFYUI_USER_PROCESS_ID": "4321",
+                    "MYAGENT_COMFYUI_USER_PORT": "8188",
+                },
+                clear=True,
+            ),
+            self.assertRaisesRegex(
                 ValueError, "comfyui_user_process_environment_invalid"
-            ):
-                await main._configure_comfyui_user_process_from_environment(app)
+            ),
+        ):
+            await main._configure_comfyui_user_process_from_environment(app)
 
     async def test_partial_environment_is_rejected(self):
         app = FastAPI()
         app.state.comfyui_native_workflow_product_service = None
-        with patch.dict(
-            os.environ,
-            {
-                "MYAGENT_COMFYUI_USER_PROCESS_ID": "4321",
-            },
-            clear=True,
-        ):
-            with self.assertRaisesRegex(
+        with (
+            patch.dict(
+                os.environ,
+                {
+                    "MYAGENT_COMFYUI_USER_PROCESS_ID": "4321",
+                },
+                clear=True,
+            ),
+            self.assertRaisesRegex(
                 ValueError, "comfyui_user_process_environment_invalid"
-            ):
-                await main._configure_comfyui_user_process_from_environment(app)
+            ),
+        ):
+            await main._configure_comfyui_user_process_from_environment(app)
 
 
 if __name__ == "__main__":
