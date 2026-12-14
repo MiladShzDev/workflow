@@ -1,3 +1,7 @@
+## 2026-12-14 — Desktop ComfyUI disposal regression compile fix (REVALIDATION PENDING)
+
+Developer validation exposed malformed literal `undefined  @override` in the Desktop screen source. Corrected to `@override` in commit `9b0f90ead9c5e7d55eae39982a29cb156356d2af`. The prior Flutter test/analyzer run failed at compilation; rerun of focused widget test and analyzer is pending. See Validation Log and Changelog.
+
 ## 2026-12-14 — Batch G Desktop ComfyUI request lifecycle on screen disposal (SOURCE COMMITTED; FLUTTER VALIDATION PENDING)
 
 The Desktop ComfyUI Workflows screen now owns and closes its default execution HTTP client when disposed. This allows navigation away during generation to terminate the local request transport and activate the Backend's existing disconnect-to-child-cancellation behavior. An injectable client factory and a disposal regression are committed. Source/test commits: `88bc8b2458998ab25a9a4f40e6862366856641f0`, `c2162c8a19275ecc258692e8db844c7cd2d87b42`. Flutter tests and targeted analyze remain pending; no runtime cancellation or Flutter PASS is claimed until local validation. See the ADR-144 ComfyUI Product protocol and Changelog.
