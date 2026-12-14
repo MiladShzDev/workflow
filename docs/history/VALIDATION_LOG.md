@@ -1,3 +1,9 @@
+## 2026-12-14 — Batch G Desktop disposal regression: malformed annotation found and corrected (REVALIDATION PENDING)
+
+Developer-reported validation on the preceding Desktop source revision failed before test execution. `flutter test test/comfyui_workflows_screen_test.dart` could not compile `desktop/lib/screens/comfyui_workflows_screen.dart`: the source contained the literal malformed token `undefined  @override` at line 95. The compiler consequently treated the widget class as having a non-final field and rejected its const constructor; analyzer reported the same parse/type cascade. The developer-reported `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` completed without diagnostics; this does not validate Dart syntax.
+
+The malformed token was replaced with the intended `@override` annotation in commit `9b0f90ead9c5e7d55eae39982a29cb156356d2af`. The Flutter test and analyzer have **not yet been rerun**; status remains **PENDING**.
+
 ## 2026-12-14 — Batch G Desktop ComfyUI request lifecycle on screen disposal (FLUTTER VALIDATION PENDING)
 
 Source commits: `88bc8b2458998ab25a9a4f40e6862366856641f0` (screen-owned execution HTTP client and disposal cleanup), `c2162c8a19275ecc258692e8db844c7cd2d87b42` (widget regression), and `31a6d01a6e8ad10c2efcdd969cb640a12f651140` (import ordering follow-up).
