@@ -1,3 +1,17 @@
+## 2026-12-14 — Batch G ComfyUI video asset lazy retrieval (DEVELOPER LOCAL VALIDATION PASS; THREE INFO LINTS)
+
+Developer-reported local validation after `git pull --ff-only origin main` fast-forwarded `0cf6fad5e..34ee45231`:
+
+- From `desktop/`, `dart format lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — **2 files, 0 changed**.
+- From `desktop/`, `flutter test test/comfyui_workflows_screen_test.dart` — **15 tests passed**.
+- From `desktop/`, `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — **three info-level** `curly_braces_in_flow_control_structures` findings at lines 420, 433 and 442; **no errors or warnings**.
+- From `desktop/`, `dart format --output=none --set-exit-if-changed lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — **2 files, 0 changed**.
+- From repository root, `git diff --check` — no diagnostics.
+
+The regression `defers video asset download until export and closes it on screen disposal` verifies that the video asset GET is not issued before explicit export, starts after the export action, and that disposing the screen closes the client. Image preview retrieval remains eager. The developer supplied the command output; the assistant did not independently execute the commands. **Status: PASS for the focused Desktop widget, formatter and diff-check scope; analyzer retains three informational lints.** No live ComfyUI inference or model-family compatibility is established.
+
+---
+
 ## 2026-12-14 — Batch G ComfyUI transcript publication recovery (DEVELOPER LOCAL TEST PASS; FIVE INFO LINTS; FORMAT COMMIT PENDING)
 
 Developer-reported local validation after `git pull --ff-only` to `8ebd6eaee1e6eb6c0f02cc5b03c5c77b942f8b6a`:
