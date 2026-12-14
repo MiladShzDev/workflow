@@ -1,3 +1,7 @@
+## 2026-12-14 — ComfyUI screen-owned execution client disposal (LOCAL VALIDATION PASS)
+
+Developer-reported post-cleanup validation: focused `comfyui_workflows_screen_test.dart` passed 9/9, including active client closure on screen disposal; targeted `flutter analyze` reported no issues; repository-root `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` was clean. The screen-disposal regression is accepted at the Flutter widget-test and targeted static-analysis level. This does not substitute for live end-to-end verification of Backend disconnect cancellation.
+
 ## 2026-12-14 — ComfyUI screen disposal regression (WIDGET PASS; POST-CLEANUP REVALIDATION PENDING)
 
 Developer-reported focused widget run passed all 9 tests, including the active HTTP-client disposal regression. Targeted analyze reported one info-level unnecessary `dart:typed_data` import in the test file; the import was removed in `e2a059d66ffadff4cb53d339f8a1eae8255ed45e`. Re-run the focused widget test and analyzer after that source cleanup is pending. The prior auth fixture, visibility, fake-async and timeout failure history remains documented below.
