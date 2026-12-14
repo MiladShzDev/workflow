@@ -1,4 +1,10 @@
-## 2026-12-14 — Explicit Backend disconnected-request branch regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-14 — Explicit Backend disconnected-request branch validated PASS
+
+The route-level disconnect regression now directly drives `Request.is_disconnected()` to true while the fake ComfyUI execution is blocked. It verifies child-task cancellation, HTTP 499 with `COMFYUI_NATIVE_WORKFLOW_CANCELLED`, and progress terminal state `status="cancelled", stage="client_disconnected"`.
+
+Developer-reported evidence: focused API suite **16 tests OK**; full ComfyUI Python regression suite **239 tests OK**; targeted Ruff passed; compileall and repository diff-check emitted no diagnostics. Test commit: `813cdf6ad1441cc578dd190fdc8f56a72650caf9`. This proves the controlled ASGI Request disconnect branch, not actual socket-level disconnect delivery from the Flutter HTTP client or cancellation of a live ComfyUI inference.
+
+## 2026-12-14 — Explicit Backend disconnected-request branch regression (VALIDATED PASS BELOW)
 
 The endpoint's existing disconnect poll branch was not directly exercised by the prior cancellation test, which cancelled the route task itself. Added a deterministic route-level test that signals `Request.is_disconnected()` while the execution client is blocked, then checks child execution cancellation, HTTP 499 and progress state `status="cancelled", stage="client_disconnected"`. Commit: `813cdf6ad1441cc578dd190fdc8f56a72650caf9`.
 
