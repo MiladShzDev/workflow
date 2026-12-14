@@ -1,0 +1,161 @@
+from __future__ import annotations
+
+import base64
+import hashlib
+import unittest
+from unittest.mock import patch
+
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from agent.inference.comfyui_execution_api import ComfyUIExecutionArtifact
+from agent.inference.comfyui_native_workflow_product import (
+    ComfyUINativeWorkflowProductService,
+)
+from api.comfyui_native_workflow_product import router
+from api.local_client_auth import require_local_desktop_client
+
+
+class FakeExecutionClient:
+    def __init__(self, artifact):
+        self.artifact = artifact
+        self.calls = []
+
+    async def execute_prompt_graph(
+        self, graph, *, task, output_node_ids, timeout_seconds,
+        poll_interval_seconds=0.5,
+    ):
+        self.calls.append((graph, task, output_node_ids, timeout_seconds))
+        return (self.artifact,)
+
+    async def close(self):
+        return None
+
+
+class FakeImageAssetManager:
+    def __init__(self):
+        self.assets = []
+
+    def create_transient(self, data, media_type, **kwargs):
+        item = {
+            "asset_id": "ast_test",
+            "media_type": media_type,
+            "size_bytes": len(data),
+            "request_id": kwargs["request_id"],
+            "conversation_id": kwargs["conversation_id"],
+        }
+        self.assets.append(item)
+        return item
+
+
+class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
+    PNG = base64.b64decode(
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j1s8AAAAASUVORK5CYII="
+    )
+
+    @staticmethod
+    def _graph():
+        return {
+            "1": {
+                "class_type": "User.CustomLoader",
+                "inputs": {"model": "selected-by-user.safetensors"},
+            },
+            "9": {
+                "class_type": "User.SaveImage",
+                "inputs": {"images": ["1", 0]},
+            },
+        }
+
+    def setUp(self):
+        self.app = FastAPI()
+        self.app.include_router(router)
+        self.app.dependency_overrides[require_local_desktop_client] = lambda: None
+        self.client = TestClient(self.app)
+        self.asset_manager = FakeImageAssetManager()
+        artifact = ComfyUIExecutionArtifact(
+            node_id="9",
+            kind="image",
+            filename="result.png",
+            media_type="image/png",
+            data=self.PNG,
+            sha256=hashlib.sha256(self.PNG).hexdigest(),
+        )
+        self.execution_client = FakeExecutionClient(artifact)
+        self.app.state.comfyui_native_workflow_product_service = (
+            ComfyUINativeWorkflowProductService(
+                execution_client=self.execution_client
+            )
+        )
+
+    def test_execute_registers_transient_image_asset_and_preserves_graph_identity(self):
+        with patch(
+            "api.comfyui_native_workflow_product._image_assets",
+            return_value=self.asset_manager,
+        ):
+            response = self.client.post(
+                "/api/v1/comfyui-workflows/execute",
+                json={
+                    "task": "image",
+                    "graph": self._graph(),
+                    "output_node_ids": ["9"],
+                    "request_id": "request-1",
+                    "conversation_id": "conversation-1",
+                    "timeout_seconds": 30,
+                },
+            )
+
+        self.assertEqual(response.status_code, 201)
+        body = response.json()
+        self.assertEqual(body["status"], "completed")
+        self.assertEqual(len(body["workflow_fingerprint"]), 64)
+        self.assertEqual(body["assets"][0]["output_node_id"], "9")
+        self.assertEqual(body["assets"][0]["asset"]["asset_id"], "ast_test")
+        self.assertEqual(self.execution_client.calls[0][0], self._graph())
+        self.assertEqual(self.execution_client.calls[0][1], "image")
+
+    def test_rejects_duplicate_active_request_id(self):
+        import time
+
+        self.app.state.comfyui_native_workflow_progress = {
+            "request-2": {
+                "status": "running",
+                "updated_at": time.monotonic(),
+            }
+        }
+        response = self.client.post(
+            "/api/v1/comfyui-workflows/execute",
+            json={
+                "task": "image",
+                "graph": self._graph(),
+                "output_node_ids": ["9"],
+                "request_id": "request-2",
+                "conversation_id": "conversation-2",
+            },
+        )
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "DUPLICATE_COMFYUI_NATIVE_WORKFLOW_REQUEST",
+        )
+
+    def test_service_unavailable_fails_closed(self):
+        self.app.state.comfyui_native_workflow_product_service = None
+        response = self.client.post(
+            "/api/v1/comfyui-workflows/execute",
+            json={
+                "task": "image",
+                "graph": self._graph(),
+                "output_node_ids": ["9"],
+                "request_id": "request-3",
+                "conversation_id": "conversation-3",
+            },
+        )
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "COMFYUI_NATIVE_WORKFLOW_PRODUCT_UNAVAILABLE",
+        )
+
+
+if __name__ == "__main__":
+    unittest.main()
