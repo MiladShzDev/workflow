@@ -8,7 +8,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../design_system/myagent_components.dart';
 import '../design_system/myagent_tokens.dart';
 import '../services/comfyui_workflow_service.dart';
-import '../services/task_service.dart'
+import '../services/task_service.dart';
 
 typedef ComfyUIWorkflowPicker = Future<Uint8List?> Function();
 typedef ComfyUIAssetLoader = Future<Uint8List> Function({
