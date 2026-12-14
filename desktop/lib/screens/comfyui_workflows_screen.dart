@@ -24,6 +24,11 @@ typedef ComfyUIWorkflowExecutor = Future<Map<String, dynamic>> Function({
   required String requestId,
   required String conversationId,
 });
+typedef ComfyUIProcessAttacher = Future<Map<String, dynamic>> Function({
+  required int processId,
+  required int port,
+  required bool trustedLocalAcknowledged,
+});
 typedef ComfyUITranscriptPublisher = Future<bool> Function({
   required String conversationId,
   required String content,
@@ -34,6 +39,7 @@ class ComfyUIWorkflowsScreen extends StatefulWidget {
   const ComfyUIWorkflowsScreen({
     super.key,
     this.loadStatus = ComfyUIWorkflowService.getStatus,
+    this.attachProcess = ComfyUIWorkflowService.attachUserProcess,
     this.pickWorkflow = _pickWorkflowFile,
     this.executeWorkflow = _executeNativeWorkflow,
     this.loadAssetBytes = _loadNativeAsset,
@@ -43,6 +49,7 @@ class ComfyUIWorkflowsScreen extends StatefulWidget {
   });
 
   final Future<Map<String, dynamic>> Function() loadStatus;
+  final ComfyUIProcessAttacher attachProcess;
   final ComfyUIWorkflowPicker pickWorkflow;
   final ComfyUIWorkflowExecutor executeWorkflow;
   final ComfyUIAssetLoader loadAssetBytes;
@@ -102,6 +109,8 @@ class ComfyUIWorkflowsScreen extends StatefulWidget {
 
 class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
   final TextEditingController _outputNodeController = TextEditingController();
+  final TextEditingController _processIdController = TextEditingController();
+  final TextEditingController _portController = TextEditingController(text: '8188');
   Map<String, dynamic>? _status;
   Map<String, dynamic>? _graph;
   Map<String, dynamic>? _execution;
@@ -112,6 +121,8 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
   bool _importing = false;
   bool _executing = false;
   bool _published = false;
+  bool _attaching = false;
+  bool _trustedLocalAcknowledged = false;
   String? _publicationError;
 
   @override
@@ -123,6 +134,8 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
   @override
   void dispose() {
     _outputNodeController.dispose();
+    _processIdController.dispose();
+    _portController.dispose();
     super.dispose();
   }
 
@@ -147,6 +160,43 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
       });
     }
   }
+
+
+  Future<void> _attachUserProcess() async {
+    final processId = int.tryParse(_processIdController.text.trim());
+    final port = int.tryParse(_portController.text.trim());
+    if (processId == null || processId <= 1 || port == null ||
+        port < 1024 || port > 65535) {
+      setState(() => _error = const FormatException(
+        'Enter a valid ComfyUI process ID and TCP port (1024–65535).',
+      ));
+      return;
+    }
+    if (!_trustedLocalAcknowledged) {
+      setState(() => _error = StateError(
+        'Explicit Trusted Local acknowledgement is required before attachment.',
+      ));
+      return;
+    }
+    setState(() {
+      _attaching = true;
+      _error = null;
+    });
+    try {
+      await widget.attachProcess(
+        processId: processId,
+        port: port,
+        trustedLocalAcknowledged: true,
+      );
+      if (!mounted) return;
+      await _refresh();
+    } catch (error) {
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _attaching = false);
+    }
+  }
+
 
   Future<void> _importWorkflow() async {
     setState(() {
@@ -380,10 +430,72 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
               _StatusRow(label: 'Process lifecycle', value: status['process_lifecycle'].toString()),
               _StatusRow(label: 'Supported tasks', value: tasks.join(', ')),
               if (!available) ...[
-                const SizedBox(height: 12),
+                const SizedBox(height: 16),
+                const Divider(),
                 const Text(
-                  'The Backend has no verified user-owned ComfyUI process attached. Configure the Backend process binding and restart it; Desktop cannot attach to an arbitrary PID or endpoint through this status view.',
+                  'Attach your running ComfyUI process',
+                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 6),
+                const Text(
+                  'MYAGENT will attach to the exact process ID and loopback port you provide. It will verify same-user ownership, process identity, the 127.0.0.1 listener and the ComfyUI API before enabling execution. MYAGENT will not launch, stop or manage this process.',
                   style: TextStyle(color: MyAgentTokens.textSecondary),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  key: const ValueKey('comfyui-process-id'),
+                  controller: _processIdController,
+                  enabled: !_attaching,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'ComfyUI process ID (PID)',
+                    hintText: 'e.g. 12345',
+                  ),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  key: const ValueKey('comfyui-process-port'),
+                  controller: _portController,
+                  enabled: !_attaching,
+                  keyboardType: TextInputType.number,
+                  decoration: const InputDecoration(
+                    labelText: 'ComfyUI API port',
+                    hintText: '8188',
+                  ),
+                ),
+                const SizedBox(height: 8),
+                CheckboxListTile(
+                  key: const ValueKey('comfyui-trusted-local-ack'),
+                  contentPadding: EdgeInsets.zero,
+                  controlAffinity: ListTileControlAffinity.leading,
+                  value: _trustedLocalAcknowledged,
+                  onChanged: _attaching
+                      ? null
+                      : (value) => setState(
+                          () => _trustedLocalAcknowledged = value == true,
+                        ),
+                  title: const Text(
+                    'I understand and accept Trusted Local execution',
+                    style: TextStyle(fontWeight: FontWeight.w700),
+                  ),
+                  subtitle: const Text(
+                    'Selected workflows and Custom Nodes may execute arbitrary code with my user privileges. MYAGENT provides no OS sandbox, network-egress denial or filesystem confinement.',
+                  ),
+                ),
+                const SizedBox(height: 8),
+                FilledButton.icon(
+                  key: const ValueKey('comfyui-attach-process'),
+                  onPressed: _attaching || !_trustedLocalAcknowledged
+                      ? null
+                      : _attachUserProcess,
+                  icon: _attaching
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.link_rounded),
+                  label: Text(_attaching ? 'Verifying process…' : 'Attach ComfyUI process'),
                 ),
               ],
             ],
