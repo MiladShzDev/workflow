@@ -1,3 +1,9 @@
+## 2026-12-14 — Correct ComfyUI disposal regression test synchronization (FLUTTER REVALIDATION PENDING)
+
+- The disposal test timed out because its shared tap helper called `pumpAndSettle()` while the intentionally pending execution showed an indeterminate progress animation.
+- Changed the test to pump one frame, wait for the HTTP request-start signal, dispose the screen, assert client closure, and then release the held mock response.
+- Test commit: `5b390f0eea7ece2961157e74e26a943667c8308c`. Local Flutter rerun remains pending.
+
 ## 2026-12-14 — Correct malformed annotation in Desktop ComfyUI screen (REVALIDATION PENDING)
 
 - Corrected a source-generation artifact, literal `undefined  @override`, that prevented Dart compilation of the ComfyUI Workflows screen.
