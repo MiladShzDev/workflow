@@ -1,3 +1,11 @@
+## 2026-12-14 — ADR-147 Product integration scope amendment: user-owned ComfyUI is the primary native path
+
+ADR-147 supersedes the earlier managed-catalog-first Batch F scope for a user's own ComfyUI environment. The user-owned Native Product path now supports explicit PID/port attachment with Trusted Local acknowledgement, authenticated status/attach/execute, native API-format graph forwarding for both image and video, bounded task-specific output assets, active-conversation publication, request idempotency and request-scoped cancellation. Desktop exposes process selection/consent and workflow import/execute/cancel. The process-detach lifecycle is now source-implemented; focused Backend/Flutter validation is pending.
+
+This user-owned path does not require MYAGENT model, workflow-template or Custom Node catalogs. The existing managed ComfyUI Driver/catalog/installer path remains a separate optional MYAGENT-managed facility and must not gate user-owned execution. No real model-backed inference or universal model-family compatibility is claimed. See ADR-147, the ADR-144 Product protocol and Validation Log.
+
+---
+
 ## 2026-12-13 — Batch F scope reset to universal ComfyUI image/video integration
 
 The forward Batch F scope is now a single managed ComfyUI execution engine for compatible image and video model families. The existing model-family-neutral workflow service, typed compiler, package catalogs and UMRP authorities are the foundations to complete, not separate or optional experiments. The earlier UVG-08 blocked decision is historical evidence only. Trusted Local ComfyUI is the MVP posture; OS sandbox proof is deferred, not a prerequisite for the first implementation. Model-specific templates and exact package/runtime declarations remain required. No claim of implementation or production readiness is made by this roadmap update.
