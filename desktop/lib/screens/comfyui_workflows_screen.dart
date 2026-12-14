@@ -464,7 +464,9 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
                   ),
                 ),
                 const SizedBox(height: 8),
-                CheckboxListTile(
+                Material(
+                  color: Colors.transparent,
+                  child: CheckboxListTile(
                   key: const ValueKey('comfyui-trusted-local-ack'),
                   contentPadding: EdgeInsets.zero,
                   controlAffinity: ListTileControlAffinity.leading,
@@ -480,6 +482,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
                   ),
                   subtitle: const Text(
                     'Selected workflows and Custom Nodes may execute arbitrary code with my user privileges. MYAGENT provides no OS sandbox, network-egress denial or filesystem confinement.',
+                  ),
                   ),
                 ),
                 const SizedBox(height: 8),
