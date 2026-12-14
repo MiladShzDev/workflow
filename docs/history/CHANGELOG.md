@@ -1,3 +1,8 @@
+## 2026-12-14 — Batch G native ComfyUI API task cancellation cleanup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Native workflow API task cancellation now cancels and awaits its child ComfyUI execution before recording a terminal `cancelled` state; the execution client's existing cancellation handler sends `/interrupt` after submission.
+- Added a regression for ASGI/API task cancellation. Developer-local validation is pending; no inference or model-family qualification is claimed.
+
 ## 2026-12-13 — Trusted Local Host test fixture follow-up
 
 - The developer rerun demonstrated that the previous attempted fixture/lint fix had not changed the test file; the same two launch-spec construction errors and two Ruff findings remained.
