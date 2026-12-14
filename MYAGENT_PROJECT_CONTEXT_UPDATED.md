@@ -1,3 +1,7 @@
+## 2026-12-14 — Batch G cancellation regression fixture correction (VALIDATION PENDING)
+
+Developer-local validation exposed a syntax error in the new regression: `await` appeared in a synchronous `unittest.TestCase` method. Focused and wildcard test discovery failed to import that module; 224 other discovered tests ran before the wildcard suite reported failure. Ruff reported `PLE1142`; compileall reported the same syntax error; diff-check was clean. Commit `6bb5691db92a2e4a9efdcc693b09ba83bff05ecd` corrects the fixture by running its async scenario through `asyncio.run()` on one event loop. Rerun all targeted validation before accepting this cancellation slice.
+
 ## 2026-12-14 — Batch G native ComfyUI API task cancellation cleanup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The native workflow API now propagates cancellation of its ASGI request task to the child ComfyUI execution, awaits cleanup, and records a terminal `cancelled` state (`api_task_cancelled`). The execution client retains responsibility for `/interrupt` after prompt submission. A focused regression is committed. Source commits: `37b08b13c99f3a83f2aa6d4012d9d735583c7e2f`, `25bf46e4beae79b27f4fe185aded5c426745c21b`, `c2066ed9031bf91d17ddcf75ae0e82fd1036c15d`. Developer-local validation is pending; see the ADR-144 protocol and Validation Log.
