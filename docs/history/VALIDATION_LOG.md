@@ -794,3 +794,15 @@ Validated source checkpoint: `2de76e991e4c0239d5e07885e88d856965dfbddb` (fast-fo
 - Repository root: `git diff --check 91cd6fe0a86ba1e56f5fe7a563879021acf81517..HEAD` — completed without diagnostics.
 
 The focused suites overlap with the 229-test wildcard suite; test executions are not additive distinct cases. Evidence is developer-reported and was not independently executed by the assistant. This accepts the Python regression/static validation for the user-owned process binding and native Product API composition correction. It does not validate Desktop UI, live ComfyUI inference, image/video model compatibility, or OS isolation. Trusted Local Custom Nodes remain arbitrary code with the user's local privileges; no sandbox, network-egress denial or filesystem confinement is claimed.
+
+
+## 2026-12-14 — Desktop ComfyUI readiness initial validation (FAILED; corrective source commits applied, rerun pending)
+
+Developer-reported local Flutter validation against the initial readiness implementation:
+- `dart format --output=none --set-exit-if-changed` reported 5 files changed/formatted (the files were not yet formatted).
+- `flutter test test/comfyui_workflow_service_test.dart` — failed: tests reached `LocalBackendAuth.headers()` without native auth initialization. Two service tests failed for this test-isolation issue.
+- `flutter test test/comfyui_workflows_screen_test.dart` — 3 widget tests failed due to vertical RenderFlex overflow at the fixed test viewport height.
+- `flutter analyze` across the five touched Dart files — No issues found.
+- `git diff --check 2de76e991e4c0239d5e07885e88d856965dfbddb..HEAD` — completed without diagnostics.
+
+Corrective commits on main: `2cc0f83d290b91d3ed2306692ce5e18c0add6e18` injects a testable auth-header provider while preserving LocalBackendAuth as the production default; `b79f8c60b30379152ad5d1d30c43c4c3bacd9a29` makes status content vertically scrollable; `705d5467299071e7488d35b8f8a80038a94cda1e` supplies deterministic test-only auth headers. These are source corrections only; Flutter validation remains pending and no PASS is claimed.
