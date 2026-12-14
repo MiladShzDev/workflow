@@ -1173,7 +1173,7 @@ class _ConversationVideoAssetCardState
   Widget build(BuildContext context) {
     final duration = widget.metadata['duration_seconds'];
     final durationText = duration is num
-        ? '\${duration.toStringAsFixed(1)} s'
+        ? '${duration.toStringAsFixed(1)} s'
         : 'Video file';
     return FutureBuilder<Uint8List>(
       future: _bytesFuture,
@@ -1199,7 +1199,7 @@ class _ConversationVideoAssetCardState
         final bytes = snapshot.data!;
         final extension = _extensionFor(bytes);
         return Container(
-          key: ValueKey<String>('chat-video-card-\${widget.assetId}'),
+          key: ValueKey<String>('chat-video-card-${widget.assetId}'),
           width: 360,
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
@@ -1226,7 +1226,7 @@ class _ConversationVideoAssetCardState
               const SizedBox(height: 10),
               widget.videoPlayerBuilder?.call(bytes, extension) ??
                   _InlineConversationVideoPlayer(
-                    key: ValueKey<String>('inline-video-\${widget.assetId}'),
+                    key: ValueKey<String>('inline-video-${widget.assetId}'),
                     bytes: bytes,
                     extension: extension,
                   ),
@@ -1234,7 +1234,7 @@ class _ConversationVideoAssetCardState
               Align(
                 alignment: Alignment.centerRight,
                 child: OutlinedButton.icon(
-                  key: ValueKey<String>('save-open-video-\${widget.assetId}'),
+                  key: ValueKey<String>('save-open-video-${widget.assetId}'),
                   onPressed: _saving ? null : () => _saveAndOpen(bytes),
                   icon: _saving
                       ? const SizedBox(
@@ -1290,8 +1290,8 @@ class _InlineConversationVideoPlayerState
         'myagent-chat-video-',
       );
       final file = File(
-        '\${temporaryDirectory.path}\${Platform.pathSeparator}'
-        'generated.\${widget.extension}',
+        '${temporaryDirectory.path}${Platform.pathSeparator}'
+        'generated.${widget.extension}',
       );
       await file.writeAsBytes(widget.bytes, flush: true);
       controller = VideoPlayerController.file(file);
@@ -1338,7 +1338,7 @@ class _InlineConversationVideoPlayerState
   String _formatDuration(Duration duration) {
     final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
     final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
-    return '\$minutes:\$seconds';
+    return '$minutes:$seconds';
   }
 
   @override
