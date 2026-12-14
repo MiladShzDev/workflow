@@ -1,3 +1,7 @@
+## 2026-12-14 — Desktop disposal regression: real-time request-start timeout (REVALIDATION PENDING)
+
+The third developer-local widget-test run again hit the ten-minute watchdog. The preceding five-second `Future.timeout` was awaited inside Flutter's fake-async zone without advancing fake time, so it was not an effective real-time bound. Commit `de58577f482512c4b41d437eb629a000cb5c447d` moves the bounded wait into `tester.runAsync`. This addresses the test's timeout mechanism only; whether the mock HTTP request starts remains unverified. Local Flutter rerun is required; no transport-cancellation acceptance is claimed.
+
 ## 2026-12-14 — Desktop disposal regression: ensure visible Execute target (REVALIDATION PENDING)
 
 A second local widget-test run timed out while waiting for the mock HTTP request-start signal. The test had scrolled the output-node field into view but had not explicitly scrolled the Execute button into view before tapping. The regression now calls `ensureVisible` for the action, settles the scroll, asserts the action is enabled, and bounds request-start synchronization to five seconds. Test commit: `6eccc34047b33b835f653a94662a1ec5cf29a0e7`. This is a test-fixture correction; Flutter revalidation remains pending and no transport-cancellation acceptance is claimed.
