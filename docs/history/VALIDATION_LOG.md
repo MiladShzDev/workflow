@@ -725,6 +725,8 @@ Source commits (starting from main checkpoint `91cd6fe0a86ba1e56f5fe7a563879021a
 - Regression coverage: `d18642c493c1eff5f4038fe606599a8ce242b0df`, `ab31dc4ac2ca220d88e3d887da008ebe5a0dc24f`, `11cf77e5d3ecef9ae7c6c2dd7249631bb4e28c2f`, `8b673ab53f96fefe74f0ffe425547b579bc8d10b`, `a1110176c476ef32af0583fa3fe1e09cb2fc7278`, `f77ab969dc9374ea218a05a4c1aac9ebf99867d0`, and `457477504ea0205969a90c5fcb8cf4abcabb1472`.
 - Documentation source status: ADR-147, ADR-144, protocol, project context, root context and changelog updated; see their commits in Git history.
 
+**Source-code checkpoint:** `cbf85e2b1dfab1efed7325616c54508ab66ce460` (latest source/test change in this increment; documentation-only sync commits follow).
+
 **Validation status: PENDING.** No local tests, Ruff, compileall or diff-check PASS is claimed for this source increment. Required developer-local commands:
 - From `backend/`: `python -m unittest discover -s tests -p 'test_comfyui_native_workflow_product_api.py'`
 - From `backend/`: `python -m unittest discover -s tests -p 'test_comfyui_user_process_binding.py'`
