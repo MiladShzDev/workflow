@@ -7664,3 +7664,11 @@ The authenticated `GET /api/v1/comfyui-workflows/status` endpoint also reports w
 ## 2026-12-14 — User-owned ComfyUI process attachment validation PASS
 
 Developer-reported local validation on `2de76e991e4c0239d5e07885e88d856965dfbddb`: 229 ComfyUI tests passed; all focused Product API, process-binding, startup-composition and execution-client suites passed; targeted Ruff passed; compileall and repository diff-check completed without diagnostics. This validates the Backend Python attachment/composition slice only. Desktop settings/status integration, actual model-backed Image/Video inference, end-to-end dispatch and OS isolation remain outstanding. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-14 — Desktop ComfyUI Product readiness surface (SOURCE COMMITTED; FLUTTER VALIDATION PENDING)
+
+- Added an authenticated Desktop status client for `GET /api/v1/comfyui-workflows/status` with bounded request timeout and strict response-shape validation.
+- Added Settings → ComfyUI Workflows to display Backend availability, supported image/video tasks, execution mode, process lifecycle and Trusted Local Custom Node risk disclosure.
+- Added focused widget tests for unavailable state, Trusted Local disclosure and explicit status refresh.
+- This is readiness/status integration only. Desktop native graph dispatch, output presentation, PID selection and model-backed inference remain open. No arbitrary endpoint or PID is accepted from the UI.
