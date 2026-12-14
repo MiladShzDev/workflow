@@ -1,4 +1,17 @@
-## 2026-12-14 — Direct Backend client-disconnect cancellation regression added (LOCAL VALIDATION PENDING)
+## 2026-12-14 — Backend client-disconnect cancellation branch (DEVELOPER LOCAL VALIDATION PASS)
+
+Developer-reported local validation:
+- `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **16 tests, OK**.
+- `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **239 tests, OK**.
+- `ruff check tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+- `python -m compileall -q tests/test_comfyui_native_workflow_product_api.py` — completed without diagnostics.
+- Repository-root `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` — completed without diagnostics.
+
+The added route-level regression `test_client_disconnect_cancels_comfyui_execution_and_marks_terminal` directly exercises the `Request.is_disconnected()` branch, asserts cancellation of the blocked execution child task, HTTP 499, and progress state `status="cancelled", stage="client_disconnected"`. Test commit: `813cdf6ad1441cc578dd190fdc8f56a72650caf9`. The exact local HEAD SHA was not included in the developer report and is not inferred.
+
+Acceptance is limited to the endpoint's controlled disconnect-signal branch and the Python ComfyUI regression suite. It is not evidence of an actual TCP disconnect propagating through a live ASGI server from Flutter, nor of stopping a real ComfyUI process/inference. Historical validation failures remain preserved below.
+
+## 2026-12-14 — Direct Backend client-disconnect cancellation regression added (VALIDATED PASS BELOW)
 
 Code inspection found that the existing API cancellation regression cancelled the route task directly and asserted `api_task_cancelled`; it did not drive `Request.is_disconnected()` to true. The production endpoint has a separate polling branch that cancels the execution child task and records `stage="client_disconnected"` before returning HTTP 499. Added a focused route-level regression that flips the disconnect signal while the fake ComfyUI execution is blocked, then asserts child-task cancellation, HTTP 499 and the terminal progress stage. Test commit: `813cdf6ad1441cc578dd190fdc8f56a72650caf9`.
 
