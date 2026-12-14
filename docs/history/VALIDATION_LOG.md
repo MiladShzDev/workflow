@@ -711,3 +711,26 @@ Developer-reported commands, executed from `backend/`:
 - Repository-root `git diff --check 17aea3846bc5ed60d9c9e949c668cb17747dab1b..HEAD` — completed without diagnostics.
 
 The focused API and Product service suites are included in the 211-test ComfyUI wildcard suite; **211 is the total suite count, not 219 distinct tests**. Evidence is developer-reported, not independently executed by the assistant. This PASS accepts the API route, request controls, transient asset registration and targeted Python regression/static-check scope only. It does not establish Desktop UI dispatch, automatic Product service composition, arbitrary already-running user ComfyUI endpoint binding, model-backed image/video inference, or OS sandbox/network/filesystem isolation. The service still requires trusted pre-startup injection and the execution client still verifies MYAGENT process ownership.
+
+
+
+## 2026-12-14 — ADR-144 user-owned ComfyUI process binding + startup Product composition (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source commits (starting from main checkpoint `91cd6fe0a86ba1e56f5fe7a563879021acf81517`):
+- `f11e52edbb044eea43aa2806ce256c9d652b2a91` — adds `ComfyUIUserProcessBinding` for same-user PID/start-identity and exact IPv4 loopback listener verification, plus bounded ComfyUI API probing.
+- `4d4be170fb42a944878453dd8c1a01bb47f6df25` and `c5e94914cc2e697b8141365f2ae0ff170646ec1a` — generalize the execution-client process binding predicate while preserving the existing MYAGENT-owned process API.
+- `7959819e8bbcc455c850898d3fe9e4f5e44c31cb` — auto-composes the native Product service at Backend startup from explicit user PID/port configuration.
+- `9882ba24429540ff1145c5b5465d52704826848f` — requires explicit Trusted Local acknowledgement.
+- Regression coverage: `d18642c493c1eff5f4038fe606599a8ce242b0df`, `ab31dc4ac2ca220d88e3d887da008ebe5a0dc24f`, `11cf77e5d3ecef9ae7c6c2dd7249631bb4e28c2f`, `8b673ab53f96fefe74f0ffe425547b579bc8d10b`, `a1110176c476ef32af0583fa3fe1e09cb2fc7278`, and `f77ab969dc9374ea218a05a4c1aac9ebf99867d0`.
+- Documentation source status: ADR-147, ADR-144, protocol, project context, root context and changelog updated; see their commits in Git history.
+
+**Validation status: PENDING.** No local tests, Ruff, compileall or diff-check PASS is claimed for this source increment. Required developer-local commands:
+- From `backend/`: `python -m unittest discover -s tests -p 'test_comfyui_user_process_binding.py'`
+- From `backend/`: `python -m unittest discover -s tests -p 'test_comfyui_user_process_composition.py'`
+- From `backend/`: `python -m unittest discover -s tests -p 'test_comfyui_execution_api.py'`
+- From `backend/`: `python -m unittest discover -s tests -p 'test_comfyui_*.py'`
+- From `backend/`: `ruff check agent/inference/comfyui_user_process_binding.py agent/inference/comfyui_execution_api.py main.py tests/test_comfyui_user_process_binding.py tests/test_comfyui_user_process_composition.py tests/test_comfyui_execution_api.py`
+- From `backend/`: `python -m compileall -q agent/inference/comfyui_user_process_binding.py agent/inference/comfyui_execution_api.py main.py tests/test_comfyui_user_process_binding.py tests/test_comfyui_user_process_composition.py tests/test_comfyui_execution_api.py`
+- From repository root: `git diff --check 91cd6fe0a86ba1e56f5fe7a563879021acf81517..HEAD`.
+
+The explicit environment contract is `MYAGENT_COMFYUI_USER_PROCESS_ID`, `MYAGENT_COMFYUI_USER_PORT`, and `MYAGENT_COMFYUI_USER_TRUSTED_LOCAL_ACKNOWLEDGED=1`. The binding is macOS/Unix-process-inspection dependent (`ps` and `lsof`) and fails closed if inspection is unavailable. It does not launch or terminate the selected process, accept caller-supplied URLs, or claim OS sandbox/network/filesystem isolation. Desktop settings/UI, model-backed inference and end-to-end image/video acceptance remain open.
