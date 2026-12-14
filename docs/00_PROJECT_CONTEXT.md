@@ -458,3 +458,10 @@ The Batch G Conversation Timeline inline-video staging cleanup regression is dev
 ## 2026-12-14 — Desktop video playback dependency resolution
 
 The developer-generated `flutter pub get` delta is now committed in `desktop/pubspec.lock`, including `video_player 2.14.1`, its platform implementations and the emitted Dart/Flutter SDK minimums. Pub reported successful dependency resolution and 27 newer versions outside current constraints; no broad upgrades were applied. This closes the missing lockfile entry for the declared dependency, but does not establish native playback qualification. See Validation Log.
+
+
+## 2026-12-14 — Latest Batch G Desktop native workflow validation
+
+Desktop validates that every selected native ComfyUI output-node ID exists in the imported user graph before HTTP dispatch. The regression rejects an unknown ID and confirms zero requests are sent. Developer-local validation passed **18/18** service tests and **15/15** workflow screen tests; formatting check reported **3 files, 0 changed**; targeted analysis reported **No issues found**; repository-range diff-check emitted no diagnostics. See `docs/desktop/DESKTOP_TESTING.md`, the ADR-144 protocol and `docs/history/VALIDATION_LOG.md`.
+
+This check validates graph-key membership only. It does not impose a node/model allowlist or demonstrate live ComfyUI inference or universal model-family compatibility. The developer did not provide the exact local HEAD SHA or working-tree status.
