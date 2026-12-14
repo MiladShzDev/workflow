@@ -104,6 +104,7 @@ class ApplicationLifespanTests(unittest.TestCase):
         previous = {
             "lifecycle": app.state.video_generation_execution_lifecycle_started,
             "catalog": app.state.comfyui_node_admission_catalog,
+            "template_catalog": app.state.comfyui_workflow_template_catalog,
             "composition": app.state.comfyui_video_driver_composition,
             "request_factory": app.state.comfyui_video_request_factory,
             "readiness_resolver": app.state.comfyui_video_readiness_resolver,
@@ -114,6 +115,7 @@ class ApplicationLifespanTests(unittest.TestCase):
                 previous["lifecycle"]
             )
             app.state.comfyui_node_admission_catalog = previous["catalog"]
+            app.state.comfyui_workflow_template_catalog = previous["template_catalog"]
             app.state.comfyui_video_driver_composition = previous["composition"]
             app.state.comfyui_video_request_factory = previous["request_factory"]
             app.state.comfyui_video_readiness_resolver = previous["readiness_resolver"]
@@ -173,12 +175,14 @@ class ApplicationLifespanTests(unittest.TestCase):
         previous = (
             app.state.video_generation_execution_lifecycle_started,
             app.state.comfyui_node_admission_catalog,
+            app.state.comfyui_workflow_template_catalog,
             app.state.comfyui_video_driver_composition,
         )
         def restore():
             app.state.video_generation_execution_lifecycle_started = previous[0]
             app.state.comfyui_node_admission_catalog = previous[1]
-            app.state.comfyui_video_driver_composition = previous[2]
+            app.state.comfyui_workflow_template_catalog = previous[2]
+            app.state.comfyui_video_driver_composition = previous[3]
 
         self.addCleanup(restore)
         app.state.video_generation_execution_lifecycle_started = False
@@ -186,9 +190,11 @@ class ApplicationLifespanTests(unittest.TestCase):
             "release-node-catalog", "1.0.0", ()
         )
         app.state.comfyui_video_driver_composition = None
+        app.state.comfyui_workflow_template_catalog = None
         empty_catalog = ComfyUIWorkflowTemplateCatalog(
             "release-workflows", "1.0.0", ()
         )
+        main.register_comfyui_workflow_template_catalog(empty_catalog)
         with (
             patch.object(
                 ComfyUINodeAdmissionCatalog,
@@ -223,6 +229,7 @@ class ApplicationLifespanTests(unittest.TestCase):
         previous = {
             "lifecycle": app.state.video_generation_execution_lifecycle_started,
             "catalog": app.state.comfyui_node_admission_catalog,
+            "template_catalog": app.state.comfyui_workflow_template_catalog,
             "composition": app.state.comfyui_video_driver_composition,
             "request_factory": app.state.comfyui_video_request_factory,
             "readiness_resolver": app.state.comfyui_video_readiness_resolver,
@@ -231,6 +238,7 @@ class ApplicationLifespanTests(unittest.TestCase):
         def restore():
             app.state.video_generation_execution_lifecycle_started = previous["lifecycle"]
             app.state.comfyui_node_admission_catalog = previous["catalog"]
+            app.state.comfyui_workflow_template_catalog = previous["template_catalog"]
             app.state.comfyui_video_driver_composition = previous["composition"]
             app.state.comfyui_video_request_factory = previous["request_factory"]
             app.state.comfyui_video_readiness_resolver = previous["readiness_resolver"]
@@ -240,6 +248,7 @@ class ApplicationLifespanTests(unittest.TestCase):
             "release-node-catalog", "1.0.0", ()
         )
         app.state.comfyui_video_driver_composition = None
+        app.state.comfyui_workflow_template_catalog = None
         template = ComfyUIWorkflowTemplate(
             template_id="reviewed-video-template",
             version="1.0.0",
@@ -257,6 +266,7 @@ class ApplicationLifespanTests(unittest.TestCase):
         template_catalog = ComfyUIWorkflowTemplateCatalog(
             "release-workflows", "1.0.0", (template,),
         )
+        main.register_comfyui_workflow_template_catalog(template_catalog)
         request_factory = lambda *_args, **_kwargs: object()
         readiness_resolver = lambda _model: {"ready": False}
         driver = SimpleNamespace(
@@ -295,6 +305,88 @@ class ApplicationLifespanTests(unittest.TestCase):
         self.assertIs(app.state.comfyui_video_request_factory, request_factory)
         self.assertIs(app.state.comfyui_video_readiness_resolver, readiness_resolver)
         self.assertIs(app.state.comfyui_video_driver_composition, composition)
+
+    def test_comfyui_workflow_catalog_registration_is_single_and_prestartup(self):
+        import main
+        from agent.inference.comfyui_catalog import ComfyUIWorkflowTemplateCatalog
+
+        app = main.app
+        previous = (
+            app.state.video_generation_execution_lifecycle_started,
+            app.state.comfyui_workflow_template_catalog,
+        )
+        self.addCleanup(
+            setattr, app.state, "video_generation_execution_lifecycle_started",
+            previous[0],
+        )
+        self.addCleanup(
+            setattr, app.state, "comfyui_workflow_template_catalog", previous[1]
+        )
+        app.state.video_generation_execution_lifecycle_started = False
+        app.state.comfyui_workflow_template_catalog = None
+        catalog = ComfyUIWorkflowTemplateCatalog("release-workflows", "1.0.0", ())
+        main.register_comfyui_workflow_template_catalog(catalog)
+        self.assertIs(app.state.comfyui_workflow_template_catalog, catalog)
+        with self.assertRaisesRegex(
+            RuntimeError, "comfyui_workflow_template_catalog_already_registered"
+        ):
+            main.register_comfyui_workflow_template_catalog(catalog)
+        app.state.video_generation_execution_lifecycle_started = True
+        app.state.comfyui_workflow_template_catalog = None
+        with self.assertRaisesRegex(
+            RuntimeError,
+            "comfyui_workflow_catalog_registration_after_startup_forbidden",
+        ):
+            main.register_comfyui_workflow_template_catalog(catalog)
+
+    def test_comfyui_composition_rejects_unregistered_workflow_catalog(self):
+        import main
+        from agent.inference.comfyui_catalog import (
+            ComfyUINodeAdmissionCatalog,
+            ComfyUIWorkflowTemplateCatalog,
+        )
+
+        app = main.app
+        previous = (
+            app.state.video_generation_execution_lifecycle_started,
+            app.state.comfyui_node_admission_catalog,
+            app.state.comfyui_workflow_template_catalog,
+            app.state.comfyui_video_driver_composition,
+        )
+
+        def restore():
+            app.state.video_generation_execution_lifecycle_started = previous[0]
+            app.state.comfyui_node_admission_catalog = previous[1]
+            app.state.comfyui_workflow_template_catalog = previous[2]
+            app.state.comfyui_video_driver_composition = previous[3]
+
+        self.addCleanup(restore)
+        app.state.video_generation_execution_lifecycle_started = False
+        app.state.comfyui_node_admission_catalog = ComfyUINodeAdmissionCatalog(
+            "release-node-catalog", "1.0.0", ()
+        )
+        app.state.comfyui_workflow_template_catalog = ComfyUIWorkflowTemplateCatalog(
+            "release-workflows", "1.0.0", ()
+        )
+        app.state.comfyui_video_driver_composition = None
+        unregistered_catalog = ComfyUIWorkflowTemplateCatalog(
+            "other-workflows", "1.0.0", ()
+        )
+        with (
+            patch("main.build_comfyui_local_video_driver_composition") as build,
+            self.assertRaisesRegex(
+                RuntimeError, "comfyui_release_workflow_catalog_not_registered"
+            ),
+        ):
+            main.configure_comfyui_local_video_driver(
+                runtime_identity=object(), runtime_root=object(), executable=object(),
+                package_store_root=object(), comfyui_data_root=object(),
+                model_roots=(), template_catalog=unregistered_catalog,
+                artifact_records_factory=lambda _request: (),
+                video_request_factory=lambda *_args, **_kwargs: object(),
+                video_readiness_resolver=lambda _model: {"ready": False},
+            )
+        build.assert_not_called()
 
     def test_generic_registration_cannot_bypass_comfyui_composition(self):
         import main

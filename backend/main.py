@@ -301,6 +301,7 @@ app.state.runtime_consent_candidate_provider = RuntimeConsentCandidateProvider(
     capabilities=(),
 )
 app.state.comfyui_node_admission_catalog = None
+app.state.comfyui_workflow_template_catalog = None
 app.state.comfyui_video_driver_composition = None
 app.state.comfyui_video_request_factory = None
 app.state.comfyui_video_readiness_resolver = None
@@ -334,6 +335,21 @@ def register_comfyui_node_admission_catalog(catalog) -> None:
     if app.state.comfyui_node_admission_catalog is not None:
         raise RuntimeError("comfyui_node_admission_catalog_already_registered")
     app.state.comfyui_node_admission_catalog = catalog
+
+
+def register_comfyui_workflow_template_catalog(catalog) -> None:
+    """Register the immutable, release-owned workflow catalog before startup."""
+    from agent.inference.comfyui_catalog import ComfyUIWorkflowTemplateCatalog
+
+    if app.state.video_generation_execution_lifecycle_started:
+        raise RuntimeError(
+            "comfyui_workflow_catalog_registration_after_startup_forbidden"
+        )
+    if not isinstance(catalog, ComfyUIWorkflowTemplateCatalog):
+        raise TypeError("comfyui_workflow_template_catalog_required")
+    if app.state.comfyui_workflow_template_catalog is not None:
+        raise RuntimeError("comfyui_workflow_template_catalog_already_registered")
+    app.state.comfyui_workflow_template_catalog = catalog
 
 
 def _validate_comfyui_video_template_catalog(node_catalog, template_catalog) -> None:
@@ -390,7 +406,10 @@ def configure_comfyui_local_video_driver(
     catalog = app.state.comfyui_node_admission_catalog
     if catalog is None:
         raise RuntimeError("comfyui_release_node_catalog_not_registered")
-    _validate_comfyui_video_template_catalog(catalog, template_catalog)
+    registered_templates = app.state.comfyui_workflow_template_catalog
+    if registered_templates is None or template_catalog is not registered_templates:
+        raise RuntimeError("comfyui_release_workflow_catalog_not_registered")
+    _validate_comfyui_video_template_catalog(catalog, registered_templates)
     composition = build_comfyui_local_video_driver_composition(
         runtime_identity=runtime_identity,
         runtime_root=runtime_root,
@@ -449,6 +468,11 @@ def configure_comfyui_video_driver(
         "template_catalog",
         None,
     )
+    if (
+        app.state.comfyui_workflow_template_catalog is None
+        or template_catalog is not app.state.comfyui_workflow_template_catalog
+    ):
+        raise RuntimeError("comfyui_release_workflow_catalog_not_registered")
     _validate_comfyui_video_template_catalog(catalog, template_catalog)
     composition = ComfyUIVideoDriverComposition(
         runtime_id=runtime_id,
