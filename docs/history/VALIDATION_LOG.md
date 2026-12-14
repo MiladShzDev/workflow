@@ -759,6 +759,6 @@ The explicit environment contract is `MYAGENT_COMFYUI_USER_PROCESS_ID`, `MYAGENT
 - `7e51fb361f6e326a17e09b03b2c9fbf3088e66ae` — restores the legacy `_owned_process_check` compatibility alias without changing the generic process-binding callback used by native Product execution.
 - `38431fb9d8f583b9cbfeb10dc73442b17122881f` — resolves the three Ruff findings in the process-binding implementation: future-annotation style, bounded exception handling, and a combined async context manager.
 - `4aa759a66ff3dafc41913cea2ff5a4b041fa0882` and `107220f820bf7f837a381e1b1351767b2dc93b33` — resolve the three SIM117 findings in process-binding/composition tests.
-- `42320a1e9a7bf0b7b719ce690adbae489808c6dc` — adds a regression asserting that the managed-process callback remains available under the legacy composition attribute.
+- `42320a1e9a7bf0b7b719ce690adbae489808c6dc` — adds a regression asserting that the managed-process callback remains available under the legacy composition attribute. `27ecaf441329083dd42b7e0a5def41c766cb7d32` keeps that regression Ruff-compatible.
 
 **Current validation status: PENDING rerun.** The earlier 228-test run is recorded as FAILED (one error); the six Ruff findings are recorded as reported and addressed in source, not yet re-verified. No PASS is claimed for the corrective source checkpoint. Rerun the focused suites, full ComfyUI suite, targeted Ruff, compileall and diff-check before changing this status.
