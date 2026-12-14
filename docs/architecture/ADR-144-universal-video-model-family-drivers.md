@@ -436,3 +436,9 @@ The Desktop ComfyUI workflow Product now retrieves request/conversation-owned im
 ### 2026-12-14 — Native ComfyUI workflow asset retrieval and Desktop output surface (LOCAL VALIDATION PASS)
 
 Developer-local validation after pulling source commit `f374031940b3de93bd443c4408a5edbda557ac24`: service tests **11/11**, workflow-screen tests **6/6**, targeted Flutter analyze **clean**, and repository diff-check **no diagnostics**. This accepts the focused request/conversation-bound image/video asset retrieval, image preview and explicit export implementation. This is not an end-to-end inference qualification. Inline video playback, ordinary Chat transcript publication/durable asset lifecycle, and real model-backed inference across user-selected families remain open.
+
+### 2026-12-14 — ComfyUI native workflow Chat transcript publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Desktop ComfyUI execution now uses the actual active Conversation ID rather than a synthetic per-run owner. After successful execution and asset registration, Desktop appends opaque `[MYAGENT_IMAGE_ASSET:...]` or `[MYAGENT_VIDEO_ASSET:...]` references through the existing Conversation transcript API, keyed by the execution Request ID. The main Chat surface reloads only when that same conversation remains active. Failed transcript publication remains retryable with the same Request ID and does not dispatch the workflow again. Multiple video outputs are rendered as individual cards from the one assistant transcript message. Asset bytes remain transient under existing Chat asset retention and explicit-save rules.
+
+Source commits: `e21328d35cc3272158d5dab3494d19edd209f200`, `6c1233040532be08c3dc83a520d98807999c291f`, `4992a6f50bbe33b1c0ad9ec654d27d2ad83743bd`, `c29800248f4df590f7ac70dba4de6f273b20b6c8`. Focused Flutter tests and analyzer are pending; no validation PASS is claimed. This closes no real model-backed inference or model-family qualification gate.
