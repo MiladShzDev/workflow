@@ -416,11 +416,12 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
         assets is! List ||
         assets.isEmpty ||
         assets.length > 64) {
-      if (mounted)
+      if (mounted) {
         setState(
           () => _publicationError =
               'The execution returned no publishable Chat assets.',
         );
+      }
       return;
     }
     final idPattern = task == 'image'
@@ -429,20 +430,22 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
     final assetIds = <String>[];
     for (final item in assets) {
       if (item is! Map || item['asset'] is! Map) {
-        if (mounted)
+        if (mounted) {
           setState(
             () => _publicationError =
                 'The execution returned malformed asset metadata.',
           );
+        }
         return;
       }
       final assetId = (item['asset'] as Map)['asset_id'];
       if (assetId is! String || !idPattern.hasMatch(assetId)) {
-        if (mounted)
+        if (mounted) {
           setState(
             () => _publicationError =
                 'The execution returned an invalid asset reference.',
           );
+        }
         return;
       }
       assetIds.add(assetId);
