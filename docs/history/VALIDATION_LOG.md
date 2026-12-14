@@ -998,3 +998,16 @@ From repository root:
 **Status: PENDING.** The assistant did not run Python, Ruff, compileall, Flutter tests/analyze or local Git diff-check. Do not treat source commits or GitHub Actions as a local validation PASS. The prior 31-test Conversation Timeline result remains valid only for the earlier inline-player test scope; it does not validate this new process-attachment UI/API.
 
 **Separate dependency artifact:** `desktop/pubspec.yaml` already declares `video_player: ^2.14.1`, but `desktop/pubspec.lock` on `main` still does not contain the package. The developer reported successful local `flutter pub get`; the exact generated lockfile has not been supplied and must not be reconstructed by guesswork.
+
+## 2026-12-14 — Batch G Desktop ComfyUI process attachment — first local validation (PARTIAL FAILURE; FIX COMMITTED; RERUN PENDING)
+
+Developer-reported macOS validation:
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **233 tests passed**.
+- From `backend/`, targeted `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+- From `backend/`, targeted `python -m compileall -q ...` — completed without diagnostics.
+- From `desktop/`, `flutter test test/comfyui_workflow_service_test.dart` — **13 tests passed**.
+- From `desktop/`, `flutter test test/comfyui_workflows_screen_test.dart` — **3 widget tests failed** with Flutter's ListTile background/ink assertion. The Trusted Local `CheckboxListTile` was inside the decorated _Panel without its own Material ancestor.
+- Targeted `flutter analyze` across the ComfyUI service/screen and test files — **No issues found**.
+- Repository-root `git diff --check f66911eeb26ddc792817bb59cd25c5d86356ca35..HEAD` — completed without diagnostics.
+
+Corrective source commit: `eb4dffe6e2d49189f758d855a33d9db1003fc8e3` wraps the Trusted Local consent tile in a transparent `Material`, preserving the panel decoration while providing the proper ink/material surface. This correction has **not yet been rerun locally**. The process-attachment Desktop slice remains **PENDING**, not accepted. No formatter was run or required.
