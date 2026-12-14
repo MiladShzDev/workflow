@@ -23,6 +23,24 @@ void main() {
     'custom_nodes_disclosure': available ? disclosure : null,
   };
 
+
+  Future<void> tapVisible(WidgetTester tester, Finder finder) async {
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.tap(finder);
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> enterTextVisible(
+    WidgetTester tester,
+    Finder finder,
+    String value,
+  ) async {
+    await tester.ensureVisible(finder);
+    await tester.pumpAndSettle();
+    await tester.enterText(finder, value);
+  }
+
   testWidgets('shows unavailable state without inventing a process binding', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -37,8 +55,10 @@ void main() {
     expect(find.text('ComfyUI Product is not configured'), findsOneWidget);
     expect(find.textContaining('cannot attach to an arbitrary PID'), findsOneWidget);
     expect(find.textContaining('image, video'), findsOneWidget);
-    await tester.tap(find.byKey(const ValueKey('comfyui-import-workflow')));
-    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-import-workflow')),
+    );
     expect(
       tester.widget<FilledButton>(
         find.byKey(const ValueKey('comfyui-execute-workflow')),
@@ -108,16 +128,21 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byKey(const ValueKey('comfyui-import-workflow')));
-    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-import-workflow')),
+    );
     expect(find.textContaining('2 nodes'), findsOneWidget);
 
-    await tester.enterText(
+    await enterTextVisible(
+      tester,
       find.byKey(const ValueKey('comfyui-output-node-ids')),
       '9',
     );
-    await tester.tap(find.byKey(const ValueKey('comfyui-execute-workflow')));
-    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-execute-workflow')),
+    );
 
     expect(calls, 1);
     expect(dispatchedGraph, graph);
@@ -148,14 +173,19 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await tester.tap(find.byKey(const ValueKey('comfyui-import-workflow')));
-    await tester.pumpAndSettle();
-    await tester.enterText(
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-import-workflow')),
+    );
+    await enterTextVisible(
+      tester,
       find.byKey(const ValueKey('comfyui-output-node-ids')),
       '9, 9',
     );
-    await tester.tap(find.byKey(const ValueKey('comfyui-execute-workflow')));
-    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-execute-workflow')),
+    );
 
     expect(calls, 0);
     expect(find.textContaining('Output node IDs must be unique'), findsOneWidget);

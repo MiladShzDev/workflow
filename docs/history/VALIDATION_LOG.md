@@ -858,3 +858,14 @@ Developer-reported results against the initial Desktop import/dispatch source:
 - `git diff --check 1e85c755faaee0388a8eb60d5ffdeb13bcd2c13d..HEAD` — completed with no diagnostics.
 
 Corrective commit `c54053eedd4d6695d1a2ab457264f11aba6c7385` changes the picker to the v12 static `FilePicker.pickFile()` API and reads bytes through `PlatformFile.readAsBytes()`; it also changes the dropdown to `initialValue`. This correction is source-committed but has not yet been rerun locally. Therefore the Batch G Desktop slice remains **PENDING**, not accepted. The package-version notices about newer incompatible versions are informational and were not treated as failures.
+
+
+## 2026-12-14 — Batch G Desktop native workflow widget-test follow-up (FAILURE RECORDED; TEST FIX COMMITTED; RERUN PENDING)
+
+Developer-reported local validation against main checkpoint `5e90dcf87e6108e58bec60a7b2045bbd52ade8c8`:
+- From `desktop/`, `flutter test test/comfyui_workflow_service_test.dart` — **8 tests passed**.
+- From `desktop/`, `flutter test test/comfyui_workflows_screen_test.dart` — **failed: 3 widget tests**. The test viewport was 800×600; the import button was located below the visible viewport (reported centers at y=670 and y=710). The tests tapped the off-screen import/execute controls and attempted to interact with an off-screen output-node field. The resulting `No element` and missing-node assertions were downstream effects of those missed interactions.
+- Targeted `flutter analyze` for the workflow service, screen and two test files — **No issues found**.
+- Repository-root `git diff --check 1e85c755faaee0388a8eb60d5ffdeb13bcd2c13d..HEAD` — completed without diagnostics.
+
+The screen intentionally uses a `SingleChildScrollView`; the failing widget tests did not scroll controls into the viewport before tapping or entering text. The test harness is corrected to call `ensureVisible` and settle scrolling before each interaction. This is a test-only correction; no production screen behavior or execution contract is changed. The corrected widget suite has not yet been rerun. **Status remains PENDING; no Desktop widget-test PASS is claimed.** Package notices about newer versions incompatible with the current dependency constraints are informational and are not validation failures.
