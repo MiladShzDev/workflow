@@ -1,3 +1,7 @@
+## 2026-12-14 — Batch G ComfyUI transcript publication recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Desktop now separates native ComfyUI transcript publication from active Conversation refresh. Thrown publication failures remain retryable with the original Request ID, and concurrent publication attempts are guarded. Once the marker is persisted, a refresh failure has a refresh-only retry and cannot cause republishing or workflow re-execution. Two widget regressions are committed; developer-local Flutter validation is pending. See `docs/protocols/ADR-144_COMFYUI_UNIVERSAL_VIDEO_DRIVER.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-14 — Batch G User-owned ComfyUI process detach lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 A detach action now releases MYAGENT's binding to a user-owned Trusted Local ComfyUI process without stopping that process. Backend serializes detach with execution admission, refuses while a workflow is running, closes only its execution client, clears the binding and reports Product unavailable. Desktop exposes detach only for the user-owned Trusted Local mode, clears the previous Trusted Local acknowledgement and returns to the attach flow after status refresh. Injected/non-user-owned Product services cannot be detached through this endpoint. Local validation is pending; see the ADR-144 Product protocol and Validation Log.
