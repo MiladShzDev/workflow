@@ -145,6 +145,57 @@ void main() {
     expect(requests, 0);
   });
 
+  test('posts authenticated user-process detach and validates response', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(
+        request.url,
+        Uri.parse('http://127.0.0.1:8765/api/v1/comfyui-workflows/detach'),
+      );
+      expect(request.headers['authorization'], 'Bearer test-token');
+      expect(request.body, isEmpty);
+      return http.Response(
+        jsonEncode({
+          'detached': true,
+          'available': false,
+          'execution_mode': 'unavailable',
+          'process_lifecycle': 'user_owned_not_managed',
+        }),
+        200,
+      );
+    });
+
+    final result = await ComfyUIWorkflowService.detachUserProcess(
+      client: client,
+      headers: () => testHeaders,
+    );
+
+    expect(result['detached'], isTrue);
+    expect(result['available'], isFalse);
+  });
+
+  test('rejects detach response that does not confirm process preservation', () async {
+    final client = MockClient(
+      (_) async => http.Response(
+        jsonEncode({
+          'detached': true,
+          'available': false,
+          'execution_mode': 'unavailable',
+          'process_lifecycle': 'terminated',
+        }),
+        200,
+      ),
+    );
+
+    await expectLater(
+      ComfyUIWorkflowService.detachUserProcess(
+        client: client,
+        headers: () => testHeaders,
+      ),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
   test('parses native workflow JSON without app-owned node admission', () {
     final parsed = ComfyUIWorkflowService.parseWorkflowGraph(
       Uint8List.fromList(utf8.encode(jsonEncode(graph))),
