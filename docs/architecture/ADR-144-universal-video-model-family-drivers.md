@@ -377,3 +377,18 @@ The authenticated native workflow Product API and transient Chat asset delivery 
 - Targeted compileall and repository-range `git diff --check`: completed without diagnostics.
 
 The exact commands, source checkpoint and evidence provenance are in `docs/history/VALIDATION_LOG.md`. This closes local Python regression/static validation for the route and asset registration slice. It does not establish Desktop UI dispatch, automatic service composition, arbitrary user-owned/external ComfyUI endpoint binding, model-backed inference, or OS isolation. The Product service remains dependent on trusted pre-startup injection and the current execution client still enforces MYAGENT process ownership.
+
+
+
+## 2026-12-14 — User-owned ComfyUI process binding and Product auto-composition (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The execution API client now accepts either the existing MYAGENT-owned process predicate or a generic verified process-binding predicate. A new `ComfyUIUserProcessBinding` attaches to an explicitly selected PID/port without launching or terminating that process. It requires:
+- the selected PID to belong to the current OS user;
+- a stable process start identity (UID, process start time and command) across checks;
+- that exact PID to own a TCP LISTEN socket at `127.0.0.1:<port>` (wildcard and non-loopback listeners are rejected);
+- a bounded successful ComfyUI `/system_stats` probe before Product composition;
+- revalidation of process identity and socket binding before each execution API operation.
+
+Backend startup can construct the catalog-neutral native Product service from the explicit environment configuration `MYAGENT_COMFYUI_USER_PROCESS_ID`, `MYAGENT_COMFYUI_USER_PORT`, and `MYAGENT_COMFYUI_USER_TRUSTED_LOCAL_ACKNOWLEDGED=1`. The acknowledgement is mandatory because the selected Trusted Local ComfyUI process may execute arbitrary user-installed Custom Nodes with the user's account privileges. The binding uses only a fixed IPv4 loopback endpoint; no API payload can supply an endpoint URL. The attached process remains user-owned and is not stopped during Backend shutdown.
+
+This is a source increment only; developer-local unittest, Ruff, compileall and diff-check are pending. It does not add Desktop configuration UI, does not certify the ComfyUI process or its Nodes as safe, and does not provide OS sandbox, network-egress denial or filesystem confinement. Model-backed inference remains unqualified.
