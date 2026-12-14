@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:typed_data';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
@@ -8,6 +9,10 @@ import 'package:desktop/services/comfyui_workflow_service.dart';
 
 void main() {
   const testHeaders = <String, String>{'Authorization': 'Bearer test-token'};
+  const graph = <String, dynamic>{
+    '1': {'class_type': 'User.CustomLoader', 'inputs': {}},
+    '9': {'class_type': 'SaveImage', 'inputs': {'images': ['1', 0]}},
+  };
 
   test('reads and validates the fixed local ComfyUI status contract', () async {
     final client = MockClient((request) async {
@@ -74,6 +79,166 @@ void main() {
         headers: () => testHeaders,
       ),
       throwsA(isA<StateError>()),
+    );
+  });
+
+  test('parses native workflow JSON without app-owned node admission', () {
+    final parsed = ComfyUIWorkflowService.parseWorkflowGraph(
+      Uint8List.fromList(utf8.encode(jsonEncode(graph))),
+    );
+    expect(parsed, graph);
+  });
+
+  test('rejects empty, non-object and oversized workflow JSON', () {
+    expect(
+      () => ComfyUIWorkflowService.parseWorkflowGraph(Uint8List(0)),
+      throwsA(isA<FormatException>()),
+    );
+    expect(
+      () => ComfyUIWorkflowService.parseWorkflowGraph(
+        Uint8List.fromList(utf8.encode('[]')),
+      ),
+      throwsA(isA<FormatException>()),
+    );
+    expect(
+      () => ComfyUIWorkflowService.parseWorkflowGraph(
+        Uint8List(ComfyUIWorkflowService.maxWorkflowBytes + 1),
+      ),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
+  test('posts exact user graph and validates returned image assets', () async {
+    const fingerprint = 'a' * 64;
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(
+        request.url,
+        Uri.parse('http://127.0.0.1:8765/api/v1/comfyui-workflows/execute'),
+      );
+      expect(request.headers['authorization'], 'Bearer test-token');
+      final payload = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(payload['graph'], graph);
+      expect(payload['task'], 'image');
+      expect(payload['output_node_ids'], ['9']);
+      return http.Response(
+        jsonEncode({
+          'status': 'completed',
+          'task': 'image',
+          'workflow_fingerprint': fingerprint,
+          'assets': [
+            {
+              'output_node_id': '9',
+              'asset': {
+                'asset_id': 'ast_12345678901234567890123456789012',
+                'purpose': 'generated',
+                'media_type': 'image/png',
+                'saved': false,
+              },
+            },
+          ],
+          'saved': false,
+        }),
+        201,
+      );
+    });
+    final result = await ComfyUIWorkflowService.executeWorkflow(
+      graph: graph,
+      task: 'image',
+      outputNodeIds: const ['9'],
+      requestId: 'request-1',
+      conversationId: 'conversation-1',
+      timeoutSeconds: 30,
+      client: client,
+      headers: () => testHeaders,
+    );
+    expect(result['workflow_fingerprint'], fingerprint);
+    expect((result['assets'] as List).length, 1);
+  });
+
+  test('supports video outputs with native workflow asset identities', () async {
+    final client = MockClient((request) async {
+      final payload = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(payload['task'], 'video');
+      return http.Response(
+        jsonEncode({
+          'status': 'completed',
+          'task': 'video',
+          'workflow_fingerprint': 'b' * 64,
+          'assets': [
+            {
+              'output_node_id': '9',
+              'asset': {
+                'asset_id': 'vid_12345678901234567890123456789012',
+                'purpose': 'generated',
+                'media_type': 'video/mp4',
+                'saved': false,
+              },
+            },
+          ],
+          'saved': false,
+        }),
+        201,
+      );
+    });
+    final result = await ComfyUIWorkflowService.executeWorkflow(
+      graph: graph,
+      task: 'video',
+      outputNodeIds: const ['9'],
+      requestId: 'request-2',
+      conversationId: 'conversation-2',
+      client: client,
+      headers: () => testHeaders,
+    );
+    expect(result['task'], 'video');
+  });
+
+  test('rejects invalid output asset identity and invalid dispatch inputs', () async {
+    final client = MockClient(
+      (_) async => http.Response(
+        jsonEncode({
+          'status': 'completed',
+          'task': 'image',
+          'workflow_fingerprint': 'c' * 64,
+          'assets': [
+            {
+              'output_node_id': '9',
+              'asset': {
+                'asset_id': 'vid_not-an-image',
+                'purpose': 'generated',
+                'media_type': 'image/png',
+                'saved': false,
+              },
+            },
+          ],
+          'saved': false,
+        }),
+        201,
+      ),
+    );
+    await expectLater(
+      ComfyUIWorkflowService.executeWorkflow(
+        graph: graph,
+        task: 'image',
+        outputNodeIds: const ['9'],
+        requestId: 'request-3',
+        conversationId: 'conversation-3',
+        client: client,
+        headers: () => testHeaders,
+      ),
+      throwsA(isA<FormatException>()),
+    );
+    expect(
+      () => ComfyUIWorkflowService.executeWorkflow(
+        graph: graph,
+        task: 'audio',
+        outputNodeIds: const ['9'],
+        requestId: 'request-4',
+        conversationId: 'conversation-4',
+        client: client,
+        headers: () => testHeaders,
+      ),
+      throwsA(isA<ArgumentError>()),
     );
   });
 }
