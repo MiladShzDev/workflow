@@ -1,4 +1,14 @@
-## 2026-12-14 — Backend disconnect propagation follow-up (BACKEND VALIDATION PENDING)
+## 2026-12-14 — Backend disconnect branch test validated PASS
+
+Developer-reported Python validation:
+- Focused native workflow API tests: **16 passed**.
+- ComfyUI regression suite: **239 passed**.
+- Targeted Ruff: all checks passed.
+- Targeted compileall and repository-root diff-check: no diagnostics.
+
+The new route-level test exercises the explicit `Request.is_disconnected()` branch and verifies cancellation of the execution child task, HTTP 499 and terminal `client_disconnected` progress state. Test commit: `813cdf6ad1441cc578dd190fdc8f56a72650caf9`. This remains deterministic endpoint-level evidence, not a live Desktop socket-to-ASGI integration test.
+
+## 2026-12-14 — Backend disconnect propagation follow-up (VALIDATED PASS BELOW)
 
 Inspection confirmed the Desktop screen owns and closes the shared HTTP client on disposal, while the Backend endpoint polls `Request.is_disconnected()` and cancels its ComfyUI execution child task. The existing Backend cancellation test covered direct ASGI route-task cancellation, not the endpoint's explicit disconnected-client branch. A new route-level regression drives that branch and checks HTTP 499 plus terminal `client_disconnected` progress state. Test commit: `813cdf6ad1441cc578dd190fdc8f56a72650caf9`.
 
