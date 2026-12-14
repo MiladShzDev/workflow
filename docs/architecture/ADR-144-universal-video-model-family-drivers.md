@@ -444,3 +444,7 @@ Desktop ComfyUI execution now uses the actual active Conversation ID rather than
 Source commits: `e21328d35cc3272158d5dab3494d19edd209f200`, `6c1233040532be08c3dc83a520d98807999c291f`, `4992a6f50bbe33b1c0ad9ec654d27d2ad83743bd`, `c29800248f4df590f7ac70dba4de6f273b20b6c8`. Focused Flutter tests and analyzer are pending; no validation PASS is claimed. This closes no real model-backed inference or model-family qualification gate.
 
 Follow-up source commits completing the implementation and regression coverage: `1dcda16f908bd52bf0859487ad0fd6e30462cc83`, `4e634f19b9207c9f181909b0211bc6eef9dca34c`, `0f5f2afb40f49a9432302613ae7852859236ab42`, `9c3905dece8743ae5d66f9701bc8e9780c58dc90`, and `c71effc88240116c7b428aee8c362f89dc104070`. Local Flutter validation remains pending.
+
+### Batch G transcript publication — local validation status
+
+The active-Conversation publication and multi-video Chat rendering slice has passed the user-run focused Flutter tests: service 11, workflow screen 7, and Conversation Timeline 31. Targeted Analyze completed with 13 info-level lints only and no errors or warnings. The earlier import compilation defect was corrected in `69b2bac1c324279257222e310ec2eefa005479cd`. This accepts the focused Desktop integration only; no `git diff --check` evidence was supplied for this follow-up. Real model-backed image/video inference and model-family qualification remain open.
