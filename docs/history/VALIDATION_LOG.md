@@ -1,3 +1,9 @@
+## 2026-12-14 — Transcript publication recovery formatting follow-up (DEVELOPER COMMIT CONFIRMED)
+
+The earlier transcript publication recovery validation entry records the screen formatting delta as pending. This is superseded: the developer later committed and pushed the formatted `desktop/lib/screens/comfyui_workflows_screen.dart` as `0cf6fad5e` (`style(desktop): format ComfyUI transcript recovery`). The earlier reported 15-test PASS, formatter dry-run PASS and root diff-check remain developer-reported evidence; the targeted analyzer retained five info-level control-flow-brace findings and no errors or warnings. This documentation correction does not claim a new test run.
+
+---
+
 ## 2026-12-14 — Batch G ComfyUI video asset lazy retrieval (DEVELOPER LOCAL VALIDATION PASS; THREE INFO LINTS)
 
 Developer-reported local validation after `git pull --ff-only origin main` fast-forwarded `0cf6fad5e..34ee45231`:
