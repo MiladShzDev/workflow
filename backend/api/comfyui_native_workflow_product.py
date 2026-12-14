@@ -154,6 +154,68 @@ async def attach_user_comfyui_process(
     }
 
 
+@router.post("/detach", status_code=200)
+async def detach_user_comfyui_process(request: Request) -> dict[str, Any]:
+    """Release MYAGENT's binding without stopping the user-owned ComfyUI process."""
+    async with _attachment_lock(request):
+        progress = getattr(
+            request.app.state, "comfyui_native_workflow_progress", {}
+        )
+        if isinstance(progress, dict) and any(
+            isinstance(record, dict) and record.get("status") == "running"
+            for record in progress.values()
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "COMFYUI_NATIVE_WORKFLOW_EXECUTION_IN_PROGRESS"},
+            )
+
+        service = getattr(
+            request.app.state, "comfyui_native_workflow_product_service", None
+        )
+        binding = getattr(
+            request.app.state, "comfyui_native_workflow_process_binding", None
+        )
+        if service is None and binding is None:
+            request.app.state.comfyui_native_workflow_execution_mode = "unavailable"
+            return {
+                "detached": True,
+                "available": False,
+                "execution_mode": "unavailable",
+                "process_lifecycle": "user_owned_not_managed",
+            }
+        if (
+            not isinstance(service, ComfyUINativeWorkflowProductService)
+            or binding is None
+            or getattr(
+                request.app.state, "comfyui_native_workflow_execution_mode", None
+            ) != "user_owned_trusted_local"
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "COMFYUI_NATIVE_WORKFLOW_USER_PROCESS_NOT_ATTACHED"},
+            )
+
+        try:
+            await service.close()
+        except Exception as exc:
+            raise HTTPException(
+                status_code=503,
+                detail={"code": "COMFYUI_NATIVE_WORKFLOW_DETACH_FAILED"},
+            ) from exc
+
+        request.app.state.comfyui_native_workflow_product_service = None
+        request.app.state.comfyui_native_workflow_process_binding = None
+        request.app.state.comfyui_native_workflow_execution_mode = "unavailable"
+
+    return {
+        "detached": True,
+        "available": False,
+        "execution_mode": "unavailable",
+        "process_lifecycle": "user_owned_not_managed",
+    }
+
+
 def _request_fingerprint(payload: ExecuteNativeWorkflowPayload) -> str:
     """Bind one request ID to its exact graph, task, outputs and conversation."""
     try:
