@@ -8,7 +8,11 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 
-from agent.inference.chat_asset_manager import ChatAssetError, ChatAssetManager
+from agent.inference.chat_asset_manager import (
+    ChatAssetError,
+    ChatAssetManager,
+    get_shared_chat_asset_manager,
+)
 from agent.inference.chat_video_asset_manager import (
     ChatVideoAssetError,
     ChatVideoAssetManager,
@@ -53,9 +57,16 @@ def _service(request: Request) -> ComfyUINativeWorkflowProductService:
 
 def _image_assets(request: Request) -> ChatAssetManager:
     manager = getattr(request.app.state, "chat_asset_manager", None)
-    if not isinstance(manager, ChatAssetManager):
-        manager = ChatAssetManager()
-        request.app.state.chat_asset_manager = manager
+    if isinstance(manager, ChatAssetManager):
+        return manager
+    try:
+        manager = get_shared_chat_asset_manager()
+    except Exception as exc:
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "CHAT_IMAGE_ASSET_STORE_UNAVAILABLE"},
+        ) from exc
+    request.app.state.chat_asset_manager = manager
     return manager
 
 
