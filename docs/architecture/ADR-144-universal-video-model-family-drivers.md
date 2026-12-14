@@ -364,3 +364,16 @@ Added an authenticated Backend route `POST /api/v1/comfyui-workflows/execute` fo
 Image artifacts are registered through the shared Chat image asset manager. Video artifacts are inspected and registered through the existing transient Chat video asset manager, preserving its established media, geometry, frame-count, frame-rate, ownership and quota bounds. Since this workflow path intentionally does not identify or select a model, the legacy video asset `model_id` slot contains a clearly namespaced `comfyui-native-workflow:<graph-fingerprint>` token; the actual graph fingerprint is also retained in the generation profile and diagnostics.
 
 The router is included in the application and a pre-startup injection hook accepts a trusted `ComfyUINativeWorkflowProductService`; shutdown closes the injected service. The service is not constructed automatically by the current ComfyUI local video composition, so the route remains unavailable (503) until trusted application composition injects it. The injected execution client continues to require MYAGENT process ownership. Arbitrary already-running user ComfyUI endpoint binding, Desktop dispatch, and model-backed generation remain open. This source increment has not yet received developer-local validation.
+
+
+
+## 2026-12-14 — Native workflow Product API local validation (DEVELOPER-REPORTED PASS)
+
+The authenticated native workflow Product API and transient Chat asset delivery source increment is locally validated by the developer:
+- Product API route tests: **3/3 passed**.
+- Product service tests: **5/5 passed**.
+- Complete ComfyUI unittest discovery: **211/211 passed**.
+- Targeted Ruff: **All checks passed**.
+- Targeted compileall and repository-range `git diff --check`: completed without diagnostics.
+
+The exact commands, source checkpoint and evidence provenance are in `docs/history/VALIDATION_LOG.md`. This closes local Python regression/static validation for the route and asset registration slice. It does not establish Desktop UI dispatch, automatic service composition, arbitrary user-owned/external ComfyUI endpoint binding, model-backed inference, or OS isolation. The Product service remains dependent on trusted pre-startup injection and the current execution client still enforces MYAGENT process ownership.
