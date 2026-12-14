@@ -155,6 +155,38 @@ class ChatVideoAssetManagerTests(unittest.TestCase):
                 width=480, height=832, fps=16, frame_count=33,
             )
 
+    def test_delete_transient_releases_only_one_exactly_owned_asset(self):
+        first = self.manager.create_transient(
+            _avi(), "video/x-msvideo", **self.owner,
+            model_id="wan-model", duration_seconds=33 / 16,
+            width=480, height=832, fps=16, frame_count=33,
+        )
+        second = self.manager.create_transient(
+            _avi(), "video/x-msvideo", **self.owner,
+            model_id="wan-model", duration_seconds=33 / 16,
+            width=480, height=832, fps=16, frame_count=33,
+        )
+        self.assertTrue(
+            self.manager.delete_transient(first["asset_id"], **self.owner)
+        )
+        self.assertEqual(
+            self.manager.get_bytes(second["asset_id"], **self.owner)[0], _avi()
+        )
+        with self.assertRaises(ChatVideoAssetError):
+            self.manager.delete_transient(
+                second["asset_id"], request_id="req-1",
+                conversation_id="other-conversation",
+            )
+        self.assertEqual(
+            self.manager.get_bytes(second["asset_id"], **self.owner)[0], _avi()
+        )
+        self.assertTrue(
+            self.manager.delete_transient(second["asset_id"], **self.owner)
+        )
+        self.assertFalse(
+            self.manager.delete_transient(second["asset_id"], **self.owner)
+        )
+
     def test_release_request_clears_only_matching_owner(self):
         first = self.manager.create_transient(
             _avi(), "video/x-msvideo", **self.owner,
