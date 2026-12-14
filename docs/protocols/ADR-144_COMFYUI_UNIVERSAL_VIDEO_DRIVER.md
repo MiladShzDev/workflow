@@ -1,3 +1,14 @@
+## 2026-12-14 — Desktop execution and output-asset transport disposal (DEVELOPER LOCAL VALIDATION PASS)
+
+The ComfyUI Workflows screen owns one HTTP client for its default native workflow dispatch and default image/video asset-byte retrieval. The default asset loader passes this client to `ComfyUIWorkflowService.getAssetBytes`; injected asset loaders remain supported. Screen disposal closes the shared client, covering active workflow POST and output asset GET transports.
+
+Developer-reported local evidence:
+- Focused workflow screen suite: **10 tests passed**, including pending asset-download and pending workflow-execution client closure on disposal.
+- Targeted Flutter analyzer: **No issues found**.
+- Repository-range `git diff --check`: no diagnostics.
+
+Implementation/test commits: `42bf4f79186cc05d6d072cdd20f0050c49beff0f`, `cea72f5f0756b193975e5dec3f5f14d647650936`. Exact local HEAD SHA was not supplied. Acceptance is limited to Desktop widget-level ownership and client-close invocation. It does not prove a live Backend disconnect reaches ASGI cancellation, that ComfyUI execution is interrupted in a real runtime, or that image/video model families infer successfully. The new screen-level pending-asset regression currently uses an image asset; direct video-route disposal coverage remains a useful follow-up.
+
 ## 2026-12-14 — Desktop output-asset transport ownership (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Default native ComfyUI image/video asset-byte retrieval now shares the ComfyUI Workflows screen-owned HTTP client. This extends the screen disposal boundary to in-flight asset GET requests as well as workflow POST dispatch. Explicitly injected asset loaders remain supported. Regression test holds the asset response open and verifies that disposing the screen closes the client. Commits: `42bf4f79186cc05d6d072cdd20f0050c49beff0f` and `cea72f5f0756b193975e5dec3f5f14d647650936`. Local Flutter validation remains pending; no live Backend or ComfyUI runtime cancellation is implied.
