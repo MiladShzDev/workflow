@@ -159,7 +159,7 @@ class ComfyUINativeWorkflowProductService:
                     inspected.append(
                         ComfyUIVideoOutputInspection.from_metadata(metadata)
                     )
-                except (VideoOutputInspectionError, ValueError, TypeError) as exc:
+                except (VideoOutputInspectionError, ValueError, TypeError, RuntimeError) as exc:
                     raise ComfyUINativeWorkflowProductError(
                         "COMFYUI_NATIVE_WORKFLOW_VIDEO_OUTPUT_INVALID"
                     ) from exc
