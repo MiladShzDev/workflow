@@ -9,7 +9,8 @@ Implementation:
 - Treat a post-publication refresh failure separately and provide a refresh-only retry that cannot append another marker.
 - Add widget regressions for thrown publication recovery and refresh-only recovery.
 
-Source commit: `39baee84b23a2f4e4c47d82ceb727113b408c1f4`.
+Initial implementation commit: `39baee84b23a2f4e4c47d82ceb727113b408c1f4`.
+Clean source correction commit: `17acbfcae30381e7d8be49df3c789e2501c30513`.
 Regression commit: `6f1b22bfda3ab5748d65ef30a048a1fd7ff5a4a6`.
 
 Required developer-local validation from `desktop/`:
