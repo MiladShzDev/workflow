@@ -913,3 +913,17 @@ This PASS is limited to the Desktop native-workflow service/screen tests and tar
 **Status: PASS for this focused Desktop asset retrieval / image preview / explicit export slice.** Evidence is the developer-provided local command output; the assistant did not independently execute Flutter.
 
 **Scope limitations remain:** video is exported and handed to the system player, not played inline; output is not published as a normal Chat transcript message and is not made durable automatically; real model-backed ComfyUI image/video inference and representative model-family qualification remain unvalidated.
+
+## 2026-12-14 — Batch G ComfyUI output publication into Chat transcript (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Source commits:** `e21328d35cc3272158d5dab3494d19edd209f200`, `6c1233040532be08c3dc83a520d98807999c291f`, `4992a6f50bbe33b1c0ad9ec654d27d2ad83743bd`, `c29800248f4df590f7ac70dba4de6f273b20b6c8`.
+
+The ComfyUI workflow screen now obtains the real active Chat conversation ID before dispatch, binds execution and asset retrieval to that conversation, and appends opaque image/video asset markers to the existing transcript API using the exact request ID. The AgentShell refreshes only the still-active conversation after successful publication. Publication failure is surfaced separately and can be retried idempotently without re-executing the workflow. The timeline now renders every video marker in one assistant message, matching its existing multi-image marker behavior. Assets remain transient; no implicit save or Workspace mutation was added.
+
+**Validation commands to run from `desktop/`:**
+- `flutter test test/comfyui_workflow_service_test.dart`
+- `flutter test test/comfyui_workflows_screen_test.dart`
+- `flutter test test/widgets/conversation_timeline_test.dart`
+- `flutter analyze lib/main.dart lib/screens/settings_hub_screen.dart lib/screens/comfyui_workflows_screen.dart lib/widgets/conversation_timeline.dart test/comfyui_workflows_screen_test.dart test/widgets/conversation_timeline_test.dart`
+
+Then from repository root run `git diff --check d526093398d6c84ffbafc9a50ca68e9017127a28..HEAD`. No local Flutter validation has been supplied for this increment; **do not treat source commits or GitHub Actions as a PASS**. Real ComfyUI model-backed inference and representative image/video family qualification remain open.
