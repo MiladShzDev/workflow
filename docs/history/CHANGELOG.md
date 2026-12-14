@@ -8100,3 +8100,13 @@ The second developer-local run again failed the final temporary-directory existe
 - Updated the locked SDK minimums to Dart 3.13.0 and Flutter 3.47.0, matching the generated lockfile output.
 - Dependency resolution completed with `Got dependencies!`; 27 newer package versions remain incompatible with current constraints and were not upgraded.
 - Commit: `f4d8d7d5fdf19381904ca3fa2ec2e05f3dcee087`.
+
+
+## 2026-12-14 — Batch G Desktop native output-node reference validation
+
+- Desktop now rejects selected native ComfyUI output-node IDs that are not present in the imported workflow graph before making an HTTP request.
+- Added a regression proving invalid references raise `ArgumentError` and dispatch zero requests.
+- Added braces to three existing `mounted`-guarded screen error updates; no publication behavior changed.
+- Developer-local validation: service tests **18/18**, screen tests **15/15**, formatter **3 files / 0 changed**, targeted analyzer **No issues found**, repository-range diff-check **no diagnostics**.
+- Implementation: `d644e7969ae6d9078b997b8a2e348350e8474535`; regression: `02aa504b7fa7cd53bfbbca42d7f2924abca9c8da`; test formatting: `e31fdb5d4efaa3dc3960faf6afaeab9b90dbae50`; analyzer cleanup: `e4678431e1a3beccc02deeca41fc59e42e2b2005`.
+- This does not establish live ComfyUI inference or universal model-family compatibility.
