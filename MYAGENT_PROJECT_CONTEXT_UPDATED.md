@@ -58,3 +58,9 @@ The Add Local AI Providers flow now recognizes pinned Hugging Face Safetensors v
 ## ADR-144 Product integration checkpoint — 2026-12-13
 
 A catalog-neutral `ComfyUINativeWorkflowProductService` source slice now exists for native user-selected image/video prompt graphs. It validates the bounded graph through the shared execution transport, fingerprints it, binds outputs to declared nodes/task, and inspects video artifacts. This is not yet a Desktop-facing API or asset-delivery path. The transport still requires a verified MYAGENT-owned process; arbitrary already-running user ComfyUI endpoint support remains open. Local validation is pending.
+
+
+
+## 2026-12-14 — ADR-144 / ADR-147 user-owned ComfyUI Product composition (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The native image/video workflow Product API now has a user-owned process attachment path. Backend startup can build the Product service from explicit PID/port configuration after checking current-user ownership, process start identity, exact IPv4 loopback listener and ComfyUI API response. An explicit Trusted Local acknowledgement is mandatory. The process is not launched or terminated by MYAGENT. The new process-binding, startup-composition and execution-transport changes are source-committed but not yet developer-locally validated. Desktop process-selection settings/UI and model-backed inference remain open. See `docs/03_ARCHITECTURE_DECISIONS.md` ADR-147, `docs/architecture/ADR-144-universal-video-model-family-drivers.md`, `docs/protocols/ADR-144_COMFYUI_UNIVERSAL_VIDEO_DRIVER.md`, and `docs/history/VALIDATION_LOG.md`.
