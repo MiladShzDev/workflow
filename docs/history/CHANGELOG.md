@@ -7749,3 +7749,14 @@ Generated Chat video assets now have an inline player with play/pause and scrubb
 - Desktop workflow service tests passed (13); targeted analyze found no issues and repository diff-check emitted no diagnostics.
 - Three workflow-screen widget tests exposed a Flutter Material/ink assertion for the Trusted Local CheckboxListTile inside the decorated panel.
 - Commit `eb4dffe6e2d49189f758d855a33d9db1003fc8e3` adds a transparent Material surface around that tile. Screen widget rerun remains pending; this slice is not yet accepted.
+
+
+## 2026-12-14 — Batch G ComfyUI native video metadata envelope alignment
+
+- Removed the legacy 1280px, 24 FPS, 121-frame and 121-second constraints from the user-owned native ComfyUI video publication path.
+- Aligned transient Chat video metadata validation with the shared bounded output-inspection envelope: up to 16,384px dimensions, 240 FPS, 1,000,000 frames and six hours.
+- Preserved fractional frame rates through asset metadata and generation profiles.
+- Retained request/conversation ownership, AVI/MP4 signature checks, per-asset and aggregate byte quotas, and the existing bounded video inspector.
+- Added Backend regressions for 4K fractional-rate metadata and native ComfyUI publication.
+- Source commits: 80fdc2c378ad8b62b4afc9f7867d6bdcf0abf6d6, 2e0d9248626a4d3c6b8a31a78926b1a675e193eb, 2707c031824ff1cd5b6adcebfdf6b4dec0e9f1a1, e6adbed067982b4d89e2e48cea78e544da28a592.
+- Developer-local Backend validation is pending; no inference or model-family qualification is claimed.
