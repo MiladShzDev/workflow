@@ -1118,10 +1118,6 @@ class _ConversationVideoAssetCardState
   }
 
   String _extensionFor(Uint8List bytes) {
-    final metadataExtension = widget.metadata['extension'];
-    if (metadataExtension == '.mp4' || metadataExtension == '.avi') {
-      return metadataExtension.substring(1);
-    }
     final isAvi = bytes.length >= 12 &&
         bytes[0] == 0x52 &&
         bytes[1] == 0x49 &&
@@ -1131,7 +1127,18 @@ class _ConversationVideoAssetCardState
         bytes[9] == 0x56 &&
         bytes[10] == 0x49 &&
         bytes[11] == 0x20;
-    return isAvi ? 'avi' : 'mp4';
+    if (isAvi) return 'avi';
+    final isMp4 = bytes.length >= 12 &&
+        bytes[4] == 0x66 &&
+        bytes[5] == 0x74 &&
+        bytes[6] == 0x79 &&
+        bytes[7] == 0x70;
+    if (isMp4) return 'mp4';
+    final metadataExtension = widget.metadata['extension'];
+    if (metadataExtension == '.mp4' || metadataExtension == '.avi') {
+      return metadataExtension.substring(1);
+    }
+    return 'mp4';
   }
 
   Future<void> _saveAndOpen(Uint8List bytes) async {
@@ -1286,28 +1293,38 @@ class _InlineConversationVideoPlayerState
     Directory? temporaryDirectory;
     VideoPlayerController? controller;
     try {
-      temporaryDirectory = await Directory.systemTemp.createTemp(
+      final createdDirectory = await Directory.systemTemp.createTemp(
         'myagent-chat-video-',
       );
+      temporaryDirectory = createdDirectory;
       final file = File(
-        '${temporaryDirectory.path}${Platform.pathSeparator}'
+        '${createdDirectory.path}${Platform.pathSeparator}'
         'generated.${widget.extension}',
       );
       await file.writeAsBytes(widget.bytes, flush: true);
-      controller = VideoPlayerController.file(file);
-      await controller.initialize().timeout(const Duration(seconds: 30));
+      final playerController = VideoPlayerController.file(file);
+      controller = playerController;
+      await playerController.initialize().timeout(
+        const Duration(seconds: 30),
+      );
       if (!mounted) {
-        await controller.dispose();
-        await temporaryDirectory.delete(recursive: true);
+        await playerController.dispose();
+        await createdDirectory.delete(recursive: true);
         return;
       }
       setState(() {
-        _temporaryDirectory = temporaryDirectory;
-        _controller = controller;
+        _temporaryDirectory = createdDirectory;
+        _controller = playerController;
         _loading = false;
       });
     } catch (error) {
-      if (controller != null) await controller.dispose();
+      if (controller != null) {
+        try {
+          await controller.dispose();
+        } catch (_) {
+          // Keep the temporary-file cleanup best-effort if native disposal fails.
+        }
+      }
       if (temporaryDirectory != null && await temporaryDirectory.exists()) {
         await temporaryDirectory.delete(recursive: true);
       }
@@ -1323,9 +1340,12 @@ class _InlineConversationVideoPlayerState
     VideoPlayerController? controller,
     Directory? temporaryDirectory,
   ) async {
-    if (controller != null) await controller.dispose();
-    if (temporaryDirectory != null && await temporaryDirectory.exists()) {
-      await temporaryDirectory.delete(recursive: true);
+    try {
+      if (controller != null) await controller.dispose();
+    } finally {
+      if (temporaryDirectory != null && await temporaryDirectory.exists()) {
+        await temporaryDirectory.delete(recursive: true);
+      }
     }
   }
 
