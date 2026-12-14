@@ -165,6 +165,45 @@ void main() {
     },
   );
 
+  testWidgets('detaches user-owned ComfyUI without stopping its process', (
+    tester,
+  ) async {
+    var statusCalls = 0;
+    var detachCalls = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ComfyUIWorkflowsScreen(
+          loadStatus: () async {
+            statusCalls++;
+            return status(available: statusCalls == 1);
+          },
+          detachProcess: () async {
+            detachCalls++;
+            return {
+              'detached': true,
+              'available': false,
+              'execution_mode': 'unavailable',
+              'process_lifecycle': 'user_owned_not_managed',
+            };
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('comfyui-detach-process')), findsOneWidget);
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-detach-process')),
+    );
+
+    expect(detachCalls, 1);
+    expect(statusCalls, 2);
+    expect(find.text('ComfyUI Product is not configured'), findsOneWidget);
+    expect(find.text('Attach your running ComfyUI process'), findsOneWidget);
+    expect(find.byKey(const ValueKey('comfyui-detach-process')), findsNothing);
+  });
+
   testWidgets('shows Trusted Local disclosure before workflow dispatch', (
     tester,
   ) async {
