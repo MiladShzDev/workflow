@@ -1,3 +1,13 @@
+## 2026-12-13 — ADR-147 first Trusted Local user-node increment (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Trusted Local launch plans now permit an explicit Custom Node opt-in; the default remains disabled.
+- When opted in, the launch argv omits --disable-all-custom-nodes; when not opted in, the flag remains present.
+- The Trusted Local host reports Custom Node execution support and records the exact opt-in in process attestation while continuing to report no sandbox, network-egress denial or filesystem confinement.
+- Exposed enable_custom_nodes through build_comfyui_local_video_driver_composition() and configure_comfyui_local_video_driver().
+- Removed the artificial requirement for MYAGENT package IDs just to enable Custom Nodes already installed by the user.
+- Added launch-plan and local-host regression coverage.
+- This is only the first ownership-alignment slice. User-native workflow graph submission and family-neutral image/video Product API remain pending.
+
 ## 2026-12-13 — Batch G / ADR-144 workflow-catalog ownership gate — ACCEPTED
 
 - Added explicit one-time, pre-startup registration for the ComfyUI workflow-template catalog.
