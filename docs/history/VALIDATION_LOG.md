@@ -1127,3 +1127,15 @@ From repository root:
 - Repository-root diff-check: `git diff --check 02604a5d0401dee3e282de26f733d74f93134931..HEAD` — no diagnostics.
 
 **Status: PASS for the recorded local validation scope.** These results were supplied by the developer; the assistant did not independently execute them. The 14 focused Backend tests are included in the 237-test ComfyUI suite and must not be added as separate tests. This validates the request-idempotency and Desktop HTTP 200 replay contract; it does not establish durable/distributed exactly-once behavior or real model-backed inference across ComfyUI video model families. GitHub Actions is not local acceptance evidence.
+
+
+## 2026-12-14 — Batch G native ComfyUI API task cancellation: developer-local validation PASS
+
+Developer-reported local results against main HEAD `674111e6a3eaee3dfe0d5a2bec3949c1df692d12`:
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **15 tests passed**.
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **238 tests passed**. The 15 focused API tests are included in this wildcard suite and are not additive.
+- From `backend/`, `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+- From `backend/`, `python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — completed without diagnostics.
+- From repository root, `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` — completed without diagnostics.
+
+**Status: PASS for the local API cancellation regression and targeted static-validation scope.** Results were supplied by the developer; the assistant did not independently execute the commands. The earlier regression fixture SyntaxError and failed validation remain historical evidence; the corrected fixture is covered by this successful rerun. This validates API request-task cancellation cleanup and test/static checks only. It does not establish live ComfyUI runtime behavior, model-backed inference, or qualification across Image/Video model families.
