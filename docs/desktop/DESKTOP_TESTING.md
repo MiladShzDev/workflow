@@ -1,3 +1,7 @@
+## 2026-12-14 — ComfyUI screen disposal regression (WIDGET PASS; POST-CLEANUP REVALIDATION PENDING)
+
+Developer-reported focused widget run passed all 9 tests, including the active HTTP-client disposal regression. Targeted analyze reported one info-level unnecessary `dart:typed_data` import in the test file; the import was removed in `e2a059d66ffadff4cb53d339f8a1eae8255ed45e`. Re-run the focused widget test and analyzer after that source cleanup is pending. The prior auth fixture, visibility, fake-async and timeout failure history remains documented below.
+
 ## 2026-12-14 — ComfyUI disposal regression: initialize local backend auth (REVALIDATION PENDING)
 
 The fourth local run failed at the five-second request-start wait while targeted analyze and root diff-check passed. The test already provided a conversation ID. The actual request path evaluates `LocalBackendAuth.headers()` before invoking the injected HTTP client; without a token initialized by the native-host MethodChannel, it throws before the MockClient handler can signal request start.
