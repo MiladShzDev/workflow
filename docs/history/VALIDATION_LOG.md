@@ -649,3 +649,17 @@ Source added:
 This service is not yet exposed as a Desktop Product API route and does not create Chat image/video assets. It requires a trusted injected execution client; the current transport remains bound to a verified MYAGENT-owned ComfyUI process. User-owned external endpoint binding, Desktop asset delivery, and model-backed image/video execution remain open.
 
 Validation status: PENDING. No local unittest, Ruff, compileall or diff-check PASS is claimed for this source increment.
+
+
+## 2026-12-13 — ADR-144 catalog-neutral native workflow Product service (DEVELOPER-REPORTED LOCAL VALIDATION PASS)
+
+**Validated source checkpoint:** `bdd677302f468387483051efb63b2cc61bda0ba7` (Batch G2 Product service source).
+
+Developer-reported commands, executed from `backend/`:
+- `python -m unittest discover -s tests -p 'test_comfyui_native_workflow_product.py'` — **5 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **208 tests, OK**.
+- `ruff check agent/inference/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product.py` — **All checks passed!**
+- `python -m compileall -q agent/inference/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product.py` — completed without diagnostics.
+- `git diff --check 86a257cded8945ca53d5a4894ddc5df9411232a6..HEAD` — completed without diagnostics.
+
+The focused 5-test suite is included in the 208-test ComfyUI wildcard suite; these are **208 distinct suite cases, not 213 distinct cases**. Evidence is developer-reported and was not independently executed by the assistant. This PASS accepts the catalog-neutral Product service Python regression and targeted static checks only. It does not establish a public Product API route, Desktop Chat asset lifecycle, arbitrary already-running user ComfyUI endpoint binding, model-backed image/video inference, or OS sandbox/network/filesystem isolation. The service remains bound to the injected execution client and its current MYAGENT process-ownership requirement.
