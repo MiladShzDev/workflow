@@ -18,7 +18,8 @@ from agent.inference.comfyui_native_workflow_product import (
     ComfyUINativeWorkflowProductService,
 )
 from api.comfyui_native_workflow_product import (
-    ExecuteNativeWorkflowPayload,
+    MAX_NATIVE_WORKFLOW_REQUEST_BYTES,
+    _read_native_workflow_payload,
     execute_native_workflow,
     router,
 )
@@ -114,6 +115,88 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
             ComfyUINativeWorkflowProductService(
                 execution_client=self.execution_client
             )
+        )
+
+    def test_execute_rejects_declared_oversized_request_body(self):
+        response = self.client.post(
+            "/api/v1/comfyui-workflows/execute",
+            content=b"x" * (MAX_NATIVE_WORKFLOW_REQUEST_BYTES + 1),
+            headers={"content-type": "application/json"},
+        )
+        self.assertEqual(response.status_code, 413)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "COMFYUI_NATIVE_WORKFLOW_REQUEST_TOO_LARGE",
+        )
+        self.assertEqual(self.execution_client.calls, [])
+
+    def test_execute_bounds_streamed_body_without_content_length(self):
+        async def scenario():
+            sent = False
+            scope = {
+                "type": "http",
+                "method": "POST",
+                "path": "/api/v1/comfyui-workflows/execute",
+                "headers": [(b"content-type", b"application/json")],
+                "query_string": b"",
+                "scheme": "http",
+                "server": ("testserver", 80),
+                "client": ("testclient", 12345),
+                "app": self.app,
+            }
+
+            async def receive():
+                nonlocal sent
+                if not sent:
+                    sent = True
+                    return {
+                        "type": "http.request",
+                        "body": b"x" * (MAX_NATIVE_WORKFLOW_REQUEST_BYTES + 1),
+                        "more_body": False,
+                    }
+                return {"type": "http.disconnect"}
+
+            request = Request(scope, receive)
+            from fastapi import HTTPException
+
+            with self.assertRaises(HTTPException) as raised:
+                await _read_native_workflow_payload(request)
+            self.assertEqual(raised.exception.status_code, 413)
+            self.assertEqual(
+                raised.exception.detail,
+                {"code": "COMFYUI_NATIVE_WORKFLOW_REQUEST_TOO_LARGE"},
+            )
+
+        asyncio.run(scenario())
+
+    def test_execute_rejects_duplicate_json_keys(self):
+        body = (
+            b'{"task":"image","task":"video","graph":{},'
+            b'"output_node_ids":["9"],"request_id":"duplicate",'
+            b'"conversation_id":"duplicate"}'
+        )
+        response = self.client.post(
+            "/api/v1/comfyui-workflows/execute",
+            content=body,
+            headers={"content-type": "application/json"},
+        )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "COMFYUI_NATIVE_WORKFLOW_REQUEST_INVALID",
+        )
+        self.assertEqual(self.execution_client.calls, [])
+
+    def test_execute_rejects_non_json_content_type(self):
+        response = self.client.post(
+            "/api/v1/comfyui-workflows/execute",
+            content=b"{}",
+            headers={"content-type": "text/plain"},
+        )
+        self.assertEqual(response.status_code, 415)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "COMFYUI_NATIVE_WORKFLOW_JSON_REQUIRED",
         )
 
     def test_execute_registers_transient_image_asset_and_preserves_graph_identity(self):
@@ -349,26 +432,37 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
                 "app": self.app,
             }
 
+            request_body = json.dumps({
+                "task": "image",
+                "graph": self._graph(),
+                "output_node_ids": ["9"],
+                "request_id": "request-api-cancel",
+                "conversation_id": "conversation-api-cancel",
+                "timeout_seconds": 30,
+            }).encode("utf-8")
+            body_sent = False
+
             async def receive():
+                nonlocal body_sent
+                if not body_sent:
+                    body_sent = True
+                    return {
+                        "type": "http.request",
+                        "body": request_body,
+                        "more_body": False,
+                    }
                 await asyncio.Event().wait()
 
-            request = Request(scope, receive)
+            request = Request(
+                {**scope, "headers": [(b"content-type", b"application/json")]},
+                receive,
+            )
 
             async def connected():
                 return False
 
             request.is_disconnected = connected
-            payload = ExecuteNativeWorkflowPayload(
-                task="image",
-                graph=self._graph(),
-                output_node_ids=["9"],
-                request_id="request-api-cancel",
-                conversation_id="conversation-api-cancel",
-                timeout_seconds=30,
-            )
-            route_task = asyncio.create_task(
-                execute_native_workflow(payload, request)
-            )
+            route_task = asyncio.create_task(execute_native_workflow(request))
             await asyncio.wait_for(execution_client.started.wait(), timeout=2)
             route_task.cancel()
             with self.assertRaises(asyncio.CancelledError):
@@ -423,26 +517,38 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
                 "app": self.app,
             }
 
-            async def receive():
-                await asyncio.Event().wait()
+            request_body = json.dumps({
+                "task": "image",
+                "graph": self._graph(),
+                "output_node_ids": ["9"],
+                "request_id": "request-client-disconnect",
+                "conversation_id": "conversation-client-disconnect",
+                "timeout_seconds": 30,
+            }).encode("utf-8")
+            body_sent = False
 
-            request = Request(scope, receive)
+            async def receive():
+                nonlocal body_sent
+                if not body_sent:
+                    body_sent = True
+                    return {
+                        "type": "http.request",
+                        "body": request_body,
+                        "more_body": False,
+                    }
+                await disconnected.wait()
+                return {"type": "http.disconnect"}
+
+            request = Request(
+                {**scope, "headers": [(b"content-type", b"application/json")]},
+                receive,
+            )
 
             async def is_disconnected():
                 return disconnected.is_set()
 
             request.is_disconnected = is_disconnected
-            payload = ExecuteNativeWorkflowPayload(
-                task="image",
-                graph=self._graph(),
-                output_node_ids=["9"],
-                request_id="request-client-disconnect",
-                conversation_id="conversation-client-disconnect",
-                timeout_seconds=30,
-            )
-            route_task = asyncio.create_task(
-                execute_native_workflow(payload, request)
-            )
+            route_task = asyncio.create_task(execute_native_workflow(request))
             await asyncio.wait_for(execution_client.started.wait(), timeout=2)
             disconnected.set()
 
