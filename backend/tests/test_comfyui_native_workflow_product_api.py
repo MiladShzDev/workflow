@@ -307,80 +307,77 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
 
 
     def test_api_task_cancellation_cancels_comfyui_execution_and_marks_terminal(self):
-        class BlockingExecutionClient:
-            def __init__(self):
-                self.started = asyncio.Event()
-                self.cancelled = asyncio.Event()
+        async def scenario():
+            class BlockingExecutionClient:
+                def __init__(self):
+                    self.started = asyncio.Event()
+                    self.cancelled = asyncio.Event()
 
-            async def execute_prompt_graph(
-                self, graph, *, task, output_node_ids, timeout_seconds,
-                poll_interval_seconds=0.5,
-            ):
-                self.started.set()
-                try:
-                    await asyncio.Event().wait()
-                except asyncio.CancelledError:
-                    self.cancelled.set()
-                    raise
+                async def execute_prompt_graph(
+                    self, graph, *, task, output_node_ids, timeout_seconds,
+                    poll_interval_seconds=0.5,
+                ):
+                    self.started.set()
+                    try:
+                        await asyncio.Event().wait()
+                    except asyncio.CancelledError:
+                        self.cancelled.set()
+                        raise
 
-            async def close(self):
-                return None
+                async def close(self):
+                    return None
 
-        execution_client = BlockingExecutionClient()
-        self.app.state.comfyui_native_workflow_product_service = (
-            ComfyUINativeWorkflowProductService(
-                execution_client=execution_client
+            execution_client = BlockingExecutionClient()
+            self.app.state.comfyui_native_workflow_product_service = (
+                ComfyUINativeWorkflowProductService(
+                    execution_client=execution_client
+                )
             )
-        )
-        scope = {
-            "type": "http",
-            "method": "POST",
-            "path": "/api/v1/comfyui-workflows/execute",
-            "headers": [],
-            "query_string": b"",
-            "scheme": "http",
-            "server": ("testserver", 80),
-            "client": ("testclient", 12345),
-            "app": self.app,
-        }
+            scope = {
+                "type": "http",
+                "method": "POST",
+                "path": "/api/v1/comfyui-workflows/execute",
+                "headers": [],
+                "query_string": b"",
+                "scheme": "http",
+                "server": ("testserver", 80),
+                "client": ("testclient", 12345),
+                "app": self.app,
+            }
 
-        async def receive():
-            await asyncio.Event().wait()
+            async def receive():
+                await asyncio.Event().wait()
 
-        request = Request(scope, receive)
+            request = Request(scope, receive)
 
-        async def connected():
-            return False
+            async def connected():
+                return False
 
-        request.is_disconnected = connected
-        payload = ExecuteNativeWorkflowPayload(
-            task="image",
-            graph=self._graph(),
-            output_node_ids=["9"],
-            request_id="request-api-cancel",
-            conversation_id="conversation-api-cancel",
-            timeout_seconds=30,
-        )
-        route_task = asyncio.create_task(
-            execute_native_workflow(payload, request)
-        )
-
-        async def wait_until_started():
+            request.is_disconnected = connected
+            payload = ExecuteNativeWorkflowPayload(
+                task="image",
+                graph=self._graph(),
+                output_node_ids=["9"],
+                request_id="request-api-cancel",
+                conversation_id="conversation-api-cancel",
+                timeout_seconds=30,
+            )
+            route_task = asyncio.create_task(
+                execute_native_workflow(payload, request)
+            )
             await asyncio.wait_for(execution_client.started.wait(), timeout=2)
-
-        async def cancel_route():
-            await wait_until_started()
             route_task.cancel()
             with self.assertRaises(asyncio.CancelledError):
                 await route_task
 
-        await cancel_route()
-        self.assertTrue(execution_client.cancelled.is_set())
-        record = self.app.state.comfyui_native_workflow_progress[
-            "request-api-cancel"
-        ]
-        self.assertEqual(record["status"], "cancelled")
-        self.assertEqual(record["stage"], "api_task_cancelled")
+            self.assertTrue(execution_client.cancelled.is_set())
+            record = self.app.state.comfyui_native_workflow_progress[
+                "request-api-cancel"
+            ]
+            self.assertEqual(record["status"], "cancelled")
+            self.assertEqual(record["stage"], "api_task_cancelled")
+
+        asyncio.run(scenario())
 
     def test_rejects_duplicate_active_request_id(self):
         import time
