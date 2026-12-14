@@ -277,8 +277,8 @@ async def execute_native_workflow(
             if (
                 isinstance(updated_at, bool)
                 or not isinstance(updated_at, (int, float))
-                or not math.isfinite(updated_at)
-                or now - updated_at > 6 * 60 * 60
+                or (isinstance(updated_at, float) and not math.isfinite(updated_at))
+                or updated_at < now - 6 * 60 * 60
             ):
                 progress.pop(old_id, None)
         existing = progress.get(payload.request_id)
