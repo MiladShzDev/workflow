@@ -376,6 +376,93 @@ void main() {
     expect(find.byType(Image), findsOneWidget);
     expect(find.text('Export image'), findsOneWidget);
   });
+  testWidgets('closes the active asset download HTTP client when the screen is disposed', (tester) async {
+    const authChannel = MethodChannel('com.myagent/backend-supervisor');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(authChannel, (call) async {
+          if (call.method == 'getLocalClientToken') {
+            return List.filled(64, 'a').join();
+          }
+          return null;
+        });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(authChannel, null);
+    });
+    expect(await LocalBackendAuth.initialize(), isTrue);
+
+    const assetId = 'ast_12345678901234567890123456789012';
+    final started = Completer<void>();
+    final pendingResponse = Completer<http.Response>();
+    final client = TrackingMockClient((request) {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/v1/chat-assets/$assetId/content');
+      expect(request.url.queryParameters['request_id'], isNotEmpty);
+      expect(
+        request.url.queryParameters['conversation_id'],
+        'conversation-asset-dispose-id',
+      );
+      started.complete();
+      return pendingResponse.future;
+    });
+
+    await tester.pumpWidget(MaterialApp(
+      home: ComfyUIWorkflowsScreen(
+        loadStatus: () async => status(available: true),
+        ensureConversation: () async => 'conversation-asset-dispose-id',
+        pickWorkflow: () async => graphBytes,
+        createExecutionClient: () => client,
+        executeWorkflow: ({
+          required graph,
+          required task,
+          required outputNodeIds,
+          required requestId,
+          required conversationId,
+        }) async => {
+          'status': 'completed',
+          'task': task,
+          'workflow_fingerprint': List.filled(64, 'b').join(),
+          'assets': [
+            {
+              'output_node_id': '9',
+              'asset': {
+                'asset_id': assetId,
+                'media_type': 'image/png',
+                'size_bytes': 8,
+              },
+            },
+          ],
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-import-workflow')),
+    );
+    await enterTextVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-output-node-ids')),
+      '9',
+    );
+    final executeButton = find.byKey(
+      const ValueKey('comfyui-execute-workflow'),
+    );
+    await tester.ensureVisible(executeButton);
+    await tester.pumpAndSettle();
+    await tester.tap(executeButton);
+    await tester.pump();
+    await tester.runAsync(
+      () => started.future.timeout(const Duration(seconds: 5)),
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(client.closed, isTrue);
+
+    pendingResponse.complete(http.Response('asset unavailable', 503));
+    await tester.pump();
+  });
+
   testWidgets('closes the active workflow HTTP client when the screen is disposed', (tester) async {
     const authChannel = MethodChannel('com.myagent/backend-supervisor');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
