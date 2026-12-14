@@ -685,3 +685,6 @@ The API accepts the user's exact native ComfyUI graph and does not impose a MYAG
 - Repository-root `git diff --check <previous-main>..HEAD`.
 
 This is a source-level API/asset-delivery seam. The service must be explicitly injected before startup; the application does not currently construct it from the local ComfyUI composition automatically. Its execution client still enforces MYAGENT-owned process verification. It does not yet implement arbitrary already-running user ComfyUI endpoint binding, Desktop UI dispatch, model-backed generation, or OS sandbox/network/filesystem isolation. Video delivery is additionally constrained by the existing Chat asset contract (MP4/AVI, maximum 1280px, 121 frames and integer 1–24 FPS); unsupported inspected outputs fail closed.
+
+
+Follow-up hardening commit: `7569e69047f7d7a468bc61553e0082498586eeb6` rejects request-capacity exhaustion without evicting active request records and preflights the existing image/video asset byte and entry quotas before creating output assets. This correction is included in the pending local-validation scope above.
