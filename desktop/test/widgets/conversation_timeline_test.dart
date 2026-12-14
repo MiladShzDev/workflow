@@ -37,6 +37,30 @@ void main() {
     expect(find.text('Save / Open video'), findsOneWidget);
   });
 
+  testWidgets('renders every persisted native workflow video marker', (tester) async {
+    const first = 'vid_00000000000000000000000000000001';
+    const second = 'vid_00000000000000000000000000000002';
+    await tester.pumpWidget(
+      const MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            conversationId: 'conversation-1',
+            messages: [
+              {
+                'role': 'assistant',
+                'request_id': 'request-native-workflow',
+                'content': '[MYAGENT_VIDEO_ASSET:$first]\\n[MYAGENT_VIDEO_ASSET:$second]',
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+    expect(find.byKey(const ValueKey('conversation-video-asset-card-$first')), findsOneWidget);
+    expect(find.byKey(const ValueKey('conversation-video-asset-card-$second')), findsOneWidget);
+    expect(find.textContaining('MYAGENT_VIDEO_ASSET'), findsNothing);
+  });
+
   testWidgets('shows the video wave and live percentage in the conversation', (tester) async {
     await tester.pumpWidget(
       const MaterialApp(
