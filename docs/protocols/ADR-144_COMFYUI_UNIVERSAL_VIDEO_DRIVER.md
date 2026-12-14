@@ -281,3 +281,8 @@ The user-owned native workflow execute endpoint binds each `request_id` to a SHA
 - The in-memory ledger is bounded to 64 entries and retains request-ID tombstones for up to six hours. Successful response replay is shorter: it expires at the minimum transient-asset retention (currently 15 minutes, bounded by the Chat image asset TTL). After that, the same request ID is rejected rather than returning stale asset references or rerunning inference. Desktop accepts both the initial HTTP 201 response and the exact-replay HTTP 200 response while applying the same asset-contract validation. The ledger is process-local and volatile: it does not provide cross-restart or distributed exactly-once execution guarantees.
 
 This idempotency boundary prevents duplicate work on client retries while preserving the user's exact native graph and model/Node choices. Local Backend validation remains pending; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-14 — Native workflow TCP disconnect regression validation
+
+The Backend API regression suite now includes a loopback TCP client disconnect against Uvicorn. Developer-reported local rerun after the final test import correction passed: 18 focused native workflow API tests and 241 ComfyUI wildcard tests (focused tests included), targeted Ruff passed, and repository-root diff-check emitted no diagnostics. The test uses a fake execution client and validates transport-to-ASGI disconnect propagation and cancellation signalling only; it is not evidence of Flutter-originated disconnect, live ComfyUI process/inference cancellation, or model-family compatibility. See `docs/history/VALIDATION_LOG.md`.
