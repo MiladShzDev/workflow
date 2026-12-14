@@ -155,6 +155,10 @@ class ComfyUIExecutionApiClient:
             )
             raise ComfyUIExecutionError(code)
 
+    def _assert_owned_process(self) -> None:
+        """Backward-compatible alias for existing managed-process callers."""
+        self._assert_process_binding()
+
     async def _request_json(
         self,
         method: str,
