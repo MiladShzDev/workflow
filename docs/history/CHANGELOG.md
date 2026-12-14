@@ -1,3 +1,9 @@
+## 2026-12-14 — Batch G cancellation regression fixture correction (VALIDATION PENDING)
+
+- Developer validation exposed `await outside async function` in the synchronous unittest method; focused discovery and wildcard discovery failed to import that test module, while the other 224 discovered tests ran.
+- Reworked the regression to execute its async scenario with `asyncio.run()` and keep its asyncio objects on the same loop (`6bb5691db92a2e4a9efdcc693b09ba83bff05ecd`).
+- Ruff and compileall findings from the prior revision were syntax-error consequences. Corrected-revision validation is still pending.
+
 ## 2026-12-14 — Batch G native ComfyUI API task cancellation cleanup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Native workflow API task cancellation now cancels and awaits its child ComfyUI execution before recording a terminal `cancelled` state; the execution client's existing cancellation handler sends `/interrupt` after submission.
