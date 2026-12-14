@@ -379,6 +379,88 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
 
         asyncio.run(scenario())
 
+    def test_client_disconnect_cancels_comfyui_execution_and_marks_terminal(self):
+        async def scenario():
+            class BlockingExecutionClient:
+                def __init__(self):
+                    self.started = asyncio.Event()
+                    self.cancelled = asyncio.Event()
+
+                async def execute_prompt_graph(
+                    self, graph, *, task, output_node_ids, timeout_seconds,
+                    poll_interval_seconds=0.5,
+                ):
+                    self.started.set()
+                    try:
+                        await asyncio.Event().wait()
+                    except asyncio.CancelledError:
+                        self.cancelled.set()
+                        raise
+
+                async def close(self):
+                    return None
+
+            execution_client = BlockingExecutionClient()
+            self.app.state.comfyui_native_workflow_product_service = (
+                ComfyUINativeWorkflowProductService(
+                    execution_client=execution_client
+                )
+            )
+            disconnected = asyncio.Event()
+            scope = {
+                "type": "http",
+                "method": "POST",
+                "path": "/api/v1/comfyui-workflows/execute",
+                "headers": [],
+                "query_string": b"",
+                "scheme": "http",
+                "server": ("testserver", 80),
+                "client": ("testclient", 12345),
+                "app": self.app,
+            }
+
+            async def receive():
+                await asyncio.Event().wait()
+
+            request = Request(scope, receive)
+
+            async def is_disconnected():
+                return disconnected.is_set()
+
+            request.is_disconnected = is_disconnected
+            payload = ExecuteNativeWorkflowPayload(
+                task="image",
+                graph=self._graph(),
+                output_node_ids=["9"],
+                request_id="request-client-disconnect",
+                conversation_id="conversation-client-disconnect",
+                timeout_seconds=30,
+            )
+            route_task = asyncio.create_task(
+                execute_native_workflow(payload, request)
+            )
+            await asyncio.wait_for(execution_client.started.wait(), timeout=2)
+            disconnected.set()
+
+            from fastapi import HTTPException
+
+            with self.assertRaises(HTTPException) as raised:
+                await asyncio.wait_for(route_task, timeout=2)
+
+            self.assertEqual(raised.exception.status_code, 499)
+            self.assertEqual(
+                raised.exception.detail,
+                {"code": "COMFYUI_NATIVE_WORKFLOW_CANCELLED"},
+            )
+            self.assertTrue(execution_client.cancelled.is_set())
+            record = self.app.state.comfyui_native_workflow_progress[
+                "request-client-disconnect"
+            ]
+            self.assertEqual(record["status"], "cancelled")
+            self.assertEqual(record["stage"], "client_disconnected")
+
+        asyncio.run(scenario())
+
     def test_rejects_duplicate_active_request_id(self):
         import time
 
