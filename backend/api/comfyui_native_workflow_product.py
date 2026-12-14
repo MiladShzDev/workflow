@@ -33,6 +33,11 @@ from agent.inference.comfyui_user_process_binding import (
 )
 from api.local_client_auth import require_local_desktop_client
 
+IDEMPOTENCY_RESPONSE_TTL_SECONDS = min(
+    ChatAssetManager.TRANSIENT_TTL_SECONDS,
+    ChatVideoAssetManager.TTL_SECONDS,
+)
+
 router = APIRouter(
     prefix="/api/v1/comfyui-workflows",
     tags=["comfyui-workflows"],
@@ -281,10 +286,16 @@ async def execute_native_workflow(
                 )
             if existing.get("status") == "completed":
                 cached_response = existing.get("response")
-                if not isinstance(cached_response, dict):
+                response_expires_at = existing.get("response_expires_at", 0)
+                if (
+                    not isinstance(cached_response, dict)
+                    or not isinstance(response_expires_at, (int, float))
+                    or isinstance(response_expires_at, bool)
+                    or now >= response_expires_at
+                ):
                     raise HTTPException(
                         status_code=409,
-                        detail={"code": "COMFYUI_NATIVE_WORKFLOW_REQUEST_RESULT_UNAVAILABLE"},
+                        detail={"code": "COMFYUI_NATIVE_WORKFLOW_REQUEST_RESULT_EXPIRED"},
                     )
                 return JSONResponse(
                     status_code=200,
@@ -447,6 +458,9 @@ async def execute_native_workflow(
             status="completed",
             stage="assets_registered",
             response=response_payload,
+            response_expires_at=(
+                time.monotonic() + IDEMPOTENCY_RESPONSE_TTL_SECONDS
+            ),
             updated_at=time.monotonic(),
         )
         return response_payload
