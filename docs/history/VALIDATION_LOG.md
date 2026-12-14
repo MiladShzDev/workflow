@@ -1,3 +1,15 @@
+## 2026-12-14 — Batch G Desktop disposal regression: third timeout and ineffective fake-time bound (REVALIDATION PENDING)
+
+Developer's third local rerun:
+- `flutter test test/comfyui_workflows_screen_test.dart` — **FAIL**: the disposal regression again timed out after 10 minutes.
+- `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen.dart` — **PASS**, no issues found.
+
+The prior correction wrapped `started.future` in `Future.timeout(5s)`, but the widget test awaited that future while running under Flutter's fake-async test clock. Because the test did not advance that clock while awaiting, the five-second timer did not provide a real-time bound; the outer ten-minute test watchdog remained the observed timeout. This explains why the intended diagnostic timeout did not fire, but does not yet establish why the mock request-start signal was not completed.
+
+Test commit `de58577f482512c4b41d437eb629a000cb5c447d` moves the bounded wait into `tester.runAsync`, so the five-second diagnostic uses real time rather than the paused fake clock. This is a test-harness correction only. The next local rerun must determine whether the HTTP request actually starts; no disposal assertion PASS or runtime cancellation claim is made.
+
+**Status: PENDING local rerun.** The three timeout failures are retained as historical evidence. Analyzer passed for the latest user-reported run; no new diff-check result was supplied.
+
 ## 2026-12-14 — Batch G Desktop disposal regression: second timeout and scroll-target correction (REVALIDATION PENDING)
 
 Developer's second local rerun:
