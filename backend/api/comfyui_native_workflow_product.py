@@ -204,7 +204,7 @@ async def execute_native_workflow(
                     artifact.media_type,
                     request_id=payload.request_id,
                     conversation_id=payload.conversation_id,
-                    model_id="comfyui-native-workflow",
+                    model_id="comfyui-native-workflow:" + result.graph_fingerprint,
                     duration_seconds=duration,
                     width=inspection.width,
                     height=inspection.height,
