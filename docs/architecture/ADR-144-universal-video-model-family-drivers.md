@@ -1,3 +1,15 @@
+## 2026-12-13 — ADR-144 user-owned ComfyUI execution amendment (APPROVED)
+
+The product owner clarified that ComfyUI must operate as the shared execution engine for all compatible image-generation and video-generation model families, and that model/catalog/workflow/Node selection belongs to the user rather than MYAGENT. This amendment supersedes earlier ADR-144/Batch F wording that made application-owned workflow templates or node-admission catalogs mandatory for the user's ComfyUI execution path.
+
+MYAGENT must connect to the user's selected ComfyUI environment and execute the user's selected native workflow. Model families, model weights, model catalogs, workflow definitions, core nodes, Custom Nodes and their dependencies are user-owned choices. MYAGENT must not maintain a model-family allowlist or require a release-published template for every family. The same ComfyUI integration must serve both image and video tasks; the current T2V-only route is an incomplete implementation checkpoint.
+
+In Trusted Local mode, user-installed Custom Nodes may be enabled only through explicit opt-in. This runs third-party code with the user's local account privileges and makes no OS sandbox, network-egress or filesystem-isolation claim. MYAGENT remains responsible for bounded local API transport, process lifecycle when it launches the user's ComfyUI Runtime, request cancellation/deadlines, output integrity and its own Workspace boundary.
+
+Application-owned node/workflow catalogs and UMRP package acquisition remain optional facilities for users who choose MYAGENT-managed installation. They are not a mandatory admission authority for user-owned ComfyUI workflows. Existing source still contains such mandatory template/catalog gates and must be migrated in follow-up implementation; this amendment does not claim that migration is complete.
+
+The first source increment enables Trusted Local Custom Node opt-in at process launch. Local validation is pending. See ADR-147 in docs/03_ARCHITECTURE_DECISIONS.md for the canonical decision and implementation status.
+
 ## 2026-12-13 — Batch G workflow-catalog ownership and composition gate — ACCEPTED
 
 The Backend now has an explicit pre-startup registration boundary for the ComfyUI workflow-template catalog. Registration accepts only the typed `ComfyUIWorkflowTemplateCatalog`, rejects duplicate registration, and rejects registration after the video execution lifecycle has started. Both ComfyUI composition paths require the exact catalog object registered in application state; passing a different or unregistered catalog fails closed before the Driver composition is built.
