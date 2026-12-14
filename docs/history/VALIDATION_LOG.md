@@ -663,3 +663,25 @@ Developer-reported commands, executed from `backend/`:
 - `git diff --check 86a257cded8945ca53d5a4894ddc5df9411232a6..HEAD` — completed without diagnostics.
 
 The focused 5-test suite is included in the 208-test ComfyUI wildcard suite; these are **208 distinct suite cases, not 213 distinct cases**. Evidence is developer-reported and was not independently executed by the assistant. This PASS accepts the catalog-neutral Product service Python regression and targeted static checks only. It does not establish a public Product API route, Desktop Chat asset lifecycle, arbitrary already-running user ComfyUI endpoint binding, model-backed image/video inference, or OS sandbox/network/filesystem isolation. The service remains bound to the injected execution client and its current MYAGENT process-ownership requirement.
+
+
+## 2026-12-14 — ADR-144 native workflow Product API + transient asset delivery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source commits:
+- `11fddd2e81410511b0e4ecbc7c8e7b19cfe61832` — adds authenticated `POST /api/v1/comfyui-workflows/execute` with strict task/request envelope, native user graph pass-through, declared output-node binding, duplicate-request protection, disconnect cancellation and image/video transient asset registration.
+- `bca627c776f02c0cc6d2200c50f24ce51d8a8166` — registers the router and adds a pre-startup service-injection hook plus shutdown cleanup in `backend/main.py`.
+- `a1a4e515b91e20faa7065790ec34a27a2a244522` — uses the shared Chat image asset store instead of constructing an unconfigured manager.
+- `2f1af112c743ba2bebd685155878e5e23d7330df` — adds API regressions for image asset delivery, duplicate requests and fail-closed service availability.
+- `7373ed505aed5316331f8f19ec2f3e4af8031fcc` — binds video asset metadata to the native workflow fingerprint rather than implying a selected model identity.
+
+The API accepts the user's exact native ComfyUI graph and does not impose a MYAGENT model/template/node catalog. Image outputs use the shared request-owned Chat image asset manager. Video outputs use the transient Chat video asset manager and its existing Chat bounds; the metadata model identifier is an explicit `comfyui-native-workflow:<graph-fingerprint>` workflow token, not a claim about the model selected inside the graph.
+
+**Validation:** PENDING. No Backend unittest, Ruff, compileall or diff-check has yet been reported for these API/router changes. Required commands from `backend/`:
+- `python -m unittest discover -s tests -p 'test_comfyui_native_workflow_product_api.py'`
+- `python -m unittest discover -s tests -p 'test_comfyui_native_workflow_product.py'`
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'`
+- `ruff check api/comfyui_native_workflow_product.py main.py tests/test_comfyui_native_workflow_product_api.py`
+- `python -m compileall -q api/comfyui_native_workflow_product.py main.py tests/test_comfyui_native_workflow_product_api.py`
+- Repository-root `git diff --check <previous-main>..HEAD`.
+
+This is a source-level API/asset-delivery seam. The service must be explicitly injected before startup; the application does not currently construct it from the local ComfyUI composition automatically. Its execution client still enforces MYAGENT-owned process verification. It does not yet implement arbitrary already-running user ComfyUI endpoint binding, Desktop UI dispatch, model-backed generation, or OS sandbox/network/filesystem isolation. Video delivery is additionally constrained by the existing Chat asset contract (MP4/AVI, maximum 1280px, 121 frames and integer 1–24 FPS); unsupported inspected outputs fail closed.
