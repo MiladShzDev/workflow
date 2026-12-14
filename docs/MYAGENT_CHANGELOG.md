@@ -127,3 +127,8 @@ Corrected the canonical inventory projection test so it executes the real projec
 ## 2026-12-13 — ComfyUI native workflow Product service
 
 Added a catalog-neutral Product service for user-selected native ComfyUI graphs across image and video tasks. The service fingerprints the exact graph, binds returned artifacts to declared output nodes and requested task, and applies the existing video inspection contract. Product API routing, Desktop asset lifecycle and user-owned external ComfyUI endpoint support remain pending; local validation is pending.
+
+
+## 2026-12-14 — Batch G Desktop ComfyUI native workflow dispatch
+
+Added Desktop import and dispatch for user-owned ComfyUI API-format prompt graphs. The workflow service sends the unchanged graph to the authenticated local Product API for either image or video, with explicit output-node IDs and bounded request controls. The screen displays validated transient output references and never saves them automatically. Local Flutter validation is pending; media preview/export and Chat transcript publication remain future integration work.
