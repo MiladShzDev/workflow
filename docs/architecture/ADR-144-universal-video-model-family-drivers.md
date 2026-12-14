@@ -328,3 +328,12 @@ This source increment does not configure the release-owned request/readiness cal
 ## 2026-12-13 — Explicit Desktop ComfyUI Provider registration
 
 Desktop Provider management now distinguishes managed Safetensors video candidates from the existing GGUF/Wan path. A pinned Hugging Face model revision plus declared video task and architecture is offered as a ComfyUI Driver candidate; the user explicitly registers it through the ComfyUI Provider API. The model path is not sent by Desktop. The Backend reprojects the canonical managed inventory and requires its release-owned request/readiness resolvers before registration. No automatic registration occurs merely because a model was downloaded.
+
+
+## 2026-12-13 — Native user workflow graph transport (SOURCE + LOCAL VALIDATION PASS)
+
+The low-level ComfyUI execution client now accepts a caller-selected native prompt graph without requiring compilation through an MYAGENT-owned workflow template catalog. It validates graph shape, JSON serialization and byte/node/input/output bounds, preserves the exact graph for ComfyUI `/prompt` submission, collects only caller-declared output nodes, and rejects output artifacts whose media kind differs from the requested image/video task. Custom `class_type` values are not filtered through an app-owned node catalog.
+
+Developer-reported local validation for source revision `d076f4bb66a8f69610d517a65bffb43d0d991480`: focused execution API tests 8/8; full `test_comfyui_*.py` suite 203/203; targeted Ruff, compileall and root-range diff-check clean. Exact commands/results are recorded in `docs/history/VALIDATION_LOG.md`.
+
+**Scope and remaining work:** this is transport-layer support only. It is not yet exposed through the Product API or the image/video Driver composition. The execution client still requires the existing process-ownership predicate, so this increment does not connect to an arbitrary already-running user ComfyUI instance. User-selected endpoint binding/attestation, shared image+video Product API integration, and model-backed end-to-end acceptance remain open. Trusted Local custom nodes are arbitrary local code and this work makes no sandbox, network-egress or filesystem-isolation claim.
