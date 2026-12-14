@@ -235,3 +235,8 @@ The Backend now contains a typed ComfyUI T2V Provider/API path using the canonic
 ## 2026-12-13 — Desktop ComfyUI Provider registration source increment
 
 The Add Local AI Providers flow now recognizes pinned Hugging Face Safetensors video artifacts with a declared video task and architecture as ComfyUI Driver candidates. Explicit user registration calls the ComfyUI Provider API with repository:revision identity and Driver ID only; it does not transmit model paths or automatically register downloaded models. Existing GGUF/Wan component handling is unchanged. Backend request/readiness callbacks and production Runtime/workflow/node-package catalogs remain opt-in prerequisites. Flutter validation is pending.
+
+
+## 2026-12-14 — Native ComfyUI workflow Product API source increment
+
+Added an authenticated Backend API for user-selected native ComfyUI prompt graphs, shared image/video Product execution, output-node binding, request-disconnect cancellation and transient Chat asset registration. The API uses no app-owned model/workflow/node catalog and fingerprints the exact graph. It is only a source-level integration seam: the Product service must be injected by trusted pre-startup composition and is not yet built automatically by the current local video composition. The execution client still requires MYAGENT process ownership. Desktop dispatch, arbitrary already-running user ComfyUI endpoint binding and real model-backed inference remain open. Developer-local validation is pending.
