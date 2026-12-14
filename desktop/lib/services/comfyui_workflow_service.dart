@@ -251,7 +251,8 @@ class ComfyUIWorkflowService {
           )
           .timeout(Duration(seconds: timeoutSeconds + 30));
       final decoded = jsonDecode(response.body);
-      if (response.statusCode != 201 || decoded is! Map<String, dynamic>) {
+      if ((response.statusCode != 200 && response.statusCode != 201) ||
+          decoded is! Map<String, dynamic>) {
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
         throw StateError(
