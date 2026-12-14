@@ -82,6 +82,61 @@ void main() {
     );
   });
 
+
+  test('posts explicit Trusted Local process attachment and validates response', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(
+        request.url,
+        Uri.parse('http://127.0.0.1:8765/api/v1/comfyui-workflows/attach'),
+      );
+      expect(request.headers['authorization'], 'Bearer test-token');
+      final payload = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(payload, {
+        'process_id': 4321,
+        'port': 8188,
+        'trusted_local_acknowledged': true,
+      });
+      return http.Response(
+        jsonEncode({
+          'available': true,
+          'execution_mode': 'user_owned_trusted_local',
+          'process_lifecycle': 'user_owned_not_managed',
+          'supported_tasks': ['image', 'video'],
+        }),
+        200,
+      );
+    });
+    final result = await ComfyUIWorkflowService.attachUserProcess(
+      processId: 4321,
+      port: 8188,
+      trustedLocalAcknowledged: true,
+      client: client,
+      headers: () => testHeaders,
+    );
+    expect(result['available'], isTrue);
+  });
+
+  test('does not send process attachment without explicit consent', () async {
+    var requests = 0;
+    final client = MockClient((_) async {
+      requests++;
+      return http.Response('{}', 200);
+    });
+    await expectLater(
+      ComfyUIWorkflowService.attachUserProcess(
+        processId: 4321,
+        port: 8188,
+        trustedLocalAcknowledged: false,
+        client: client,
+        headers: () => testHeaders,
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
+    expect(requests, 0);
+  });
+
+
   test('parses native workflow JSON without app-owned node admission', () {
     final parsed = ComfyUIWorkflowService.parseWorkflowGraph(
       Uint8List.fromList(utf8.encode(jsonEncode(graph))),
