@@ -1,3 +1,7 @@
+## 2026-12-14 — Batch G native ComfyUI request-body boundary hardening (LOCAL VALIDATION PASS)
+
+The native workflow execute endpoint now bounds the HTTP request body before JSON/Pydantic parsing, including streamed bodies without a declared length. It validates JSON content type and length syntax and rejects oversized bodies, duplicate JSON keys and non-standard JSON constants with stable API errors. The change hardens transport parsing without constraining user-owned native graphs, models, nodes or dependencies. Developer-reported local validation passed 26 focused API tests and 249 ComfyUI tests; targeted Ruff, compileall and repository diff-check passed. This does not establish live inference or universal model-family compatibility. Details: ADR-144 protocol and `docs/history/VALIDATION_LOG.md`.
+
 
 
 ## 2026-12-14 — ComfyUI video output lazy retrieval
