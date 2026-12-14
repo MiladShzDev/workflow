@@ -85,9 +85,13 @@ async def native_workflow_status(request: Request) -> dict[str, Any]:
         request.app.state, "comfyui_native_workflow_product_service", None
     )
     available = isinstance(service, ComfyUINativeWorkflowProductService)
+    configured_mode = getattr(
+        request.app.state, "comfyui_native_workflow_execution_mode", None
+    )
     execution_mode = (
-        getattr(request.app.state, "comfyui_native_workflow_execution_mode", None)
-        or ("injected_process" if available else "unavailable")
+        configured_mode
+        if available and configured_mode not in {None, "unavailable"}
+        else ("injected_process" if available else "unavailable")
     )
     trusted_local = execution_mode == "user_owned_trusted_local"
     return {
