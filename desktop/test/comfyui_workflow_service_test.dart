@@ -7,6 +7,8 @@ import 'package:http/testing.dart';
 import 'package:desktop/services/comfyui_workflow_service.dart';
 
 void main() {
+  const testHeaders = <String, String>{'Authorization': 'Bearer test-token'};
+
   test('reads and validates the fixed local ComfyUI status contract', () async {
     final client = MockClient((request) async {
       expect(request.method, 'GET');
@@ -26,7 +28,7 @@ void main() {
       );
     });
 
-    final status = await ComfyUIWorkflowService.getStatus(client: client);
+    final status = await ComfyUIWorkflowService.getStatus(client: client, headers: () => testHeaders);
     expect(status['available'], isTrue);
     expect(status['supported_tasks'], ['image', 'video']);
     expect(status['execution_mode'], 'user_owned_trusted_local');
