@@ -1,3 +1,7 @@
+## 2026-12-14 — Batch G native ComfyUI API task cancellation cleanup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The native workflow Product API treats cancellation of its own ASGI request task as a terminal execution event. It cancels and awaits the child Product execution task before marking the request `cancelled` with stage `api_task_cancelled` and re-raising cancellation. The shared ComfyUI execution client remains responsible for issuing `/interrupt` after prompt submission. This complements client-disconnect detection; it does not add a user-facing cancel endpoint or durable task recovery. A regression exercises API-task cancellation and verifies that the underlying execution is cancelled and the request record is terminal.
+
 # ADR-144 — Universal ComfyUI Video Model-Family Driver
 
 ## Decision
