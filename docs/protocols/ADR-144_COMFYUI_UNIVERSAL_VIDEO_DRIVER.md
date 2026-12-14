@@ -1,3 +1,7 @@
+## 2026-12-14 — Desktop native workflow request cancellation on screen disposal (SOURCE COMMITTED; FLUTTER VALIDATION PENDING)
+
+The Desktop ComfyUI Workflows screen owns the HTTP client used by its default execution request. Disposing the screen closes that client, terminating the in-flight request transport so the Backend's existing client-disconnect lifecycle can cancel and await the ComfyUI child execution. This adds no cancellation endpoint and does not terminate the user-owned ComfyUI process. An injectable client factory supports deterministic lifecycle regression testing. Source commit: `88bc8b2458998ab25a9a4f40e6862366856641f0`; test commit: `c2162c8a19275ecc258692e8db844c7cd2d87b42`. Local Flutter validation is pending.
+
 ## 2026-12-14 — Batch G native ComfyUI API task cancellation cleanup (DEVELOPER LOCAL VALIDATION PASS)
 
 The native workflow Product API treats cancellation of its own ASGI request task as a terminal execution event. It cancels and awaits the child Product execution task before marking the request `cancelled` with stage `api_task_cancelled` and re-raising cancellation. The shared ComfyUI execution client remains responsible for issuing `/interrupt` after prompt submission. This complements client-disconnect detection; it does not add a user-facing cancel endpoint or durable task recovery. The regression verifies child execution cancellation and terminal request state.
