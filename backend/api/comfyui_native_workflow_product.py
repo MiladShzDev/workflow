@@ -59,7 +59,9 @@ class AttachUserComfyUIProcessPayload(BaseModel):
 
 
 def _attachment_lock(request: Request) -> asyncio.Lock:
-    lock = getattr(request.app.state, "comfyui_native_workflow_attachment_lock", None)
+    lock = getattr(
+        request.app.state, "comfyui_native_workflow_attachment_lock", None
+    )
     if not isinstance(lock, asyncio.Lock):
         lock = asyncio.Lock()
         request.app.state.comfyui_native_workflow_attachment_lock = lock
@@ -71,7 +73,7 @@ async def attach_user_comfyui_process(
     payload: AttachUserComfyUIProcessPayload,
     request: Request,
 ) -> dict[str, Any]:
-    """Attach to one explicitly selected same-user ComfyUI process in Trusted Local mode."""
+    """Attach to one selected same-user ComfyUI process in Trusted Local mode."""
     if payload.trusted_local_acknowledged is not True:
         raise HTTPException(
             status_code=400,
@@ -88,7 +90,9 @@ async def attach_user_comfyui_process(
                 detail={"code": "COMFYUI_NATIVE_WORKFLOW_PROCESS_ALREADY_ATTACHED"},
             )
 
-        progress = getattr(request.app.state, "comfyui_native_workflow_progress", {})
+        progress = getattr(
+            request.app.state, "comfyui_native_workflow_progress", {}
+        )
         if isinstance(progress, dict) and any(
             isinstance(record, dict) and record.get("status") == "running"
             for record in progress.values()
