@@ -158,6 +158,38 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
         self.assertEqual(len(self.execution_client.calls), 1)
         self.assertEqual(len(self.asset_manager.assets), 1)
 
+    def test_expired_replay_window_never_returns_stale_asset_references(self):
+        payload = {
+            "task": "image",
+            "graph": self._graph(),
+            "output_node_ids": ["9"],
+            "request_id": "request-expired-replay",
+            "conversation_id": "conversation-expired-replay",
+            "timeout_seconds": 30,
+        }
+        with patch(
+            "api.comfyui_native_workflow_product._image_assets",
+            return_value=self.asset_manager,
+        ):
+            first = self.client.post(
+                "/api/v1/comfyui-workflows/execute", json=payload
+            )
+            self.app.state.comfyui_native_workflow_progress[
+                "request-expired-replay"
+            ]["response_expires_at"] = 0
+            retry = self.client.post(
+                "/api/v1/comfyui-workflows/execute", json=payload
+            )
+
+        self.assertEqual(first.status_code, 201, first.text)
+        self.assertEqual(retry.status_code, 409)
+        self.assertEqual(
+            retry.json()["detail"]["code"],
+            "COMFYUI_NATIVE_WORKFLOW_REQUEST_RESULT_EXPIRED",
+        )
+        self.assertEqual(len(self.execution_client.calls), 1)
+        self.assertEqual(len(self.asset_manager.assets), 1)
+
     def test_request_id_cannot_be_reused_with_a_different_payload(self):
         payload = {
             "task": "image",
