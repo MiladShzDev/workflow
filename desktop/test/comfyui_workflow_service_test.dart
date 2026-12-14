@@ -11,7 +11,12 @@ void main() {
   const testHeaders = <String, String>{'Authorization': 'Bearer test-token'};
   const graph = <String, dynamic>{
     '1': {'class_type': 'User.CustomLoader', 'inputs': {}},
-    '9': {'class_type': 'SaveImage', 'inputs': {'images': ['1', 0]}},
+    '9': {
+      'class_type': 'SaveImage',
+      'inputs': {
+        'images': ['1', 0],
+      },
+    },
   };
 
   test('reads and validates the fixed local ComfyUI status contract', () async {
@@ -68,7 +73,9 @@ void main() {
   test('surfaces unavailable Product API status without fallback', () async {
     final client = MockClient(
       (_) async => http.Response(
-        jsonEncode({'detail': {'code': 'COMFYUI_NATIVE_WORKFLOW_PRODUCT_UNAVAILABLE'}}),
+        jsonEncode({
+          'detail': {'code': 'COMFYUI_NATIVE_WORKFLOW_PRODUCT_UNAVAILABLE'},
+        }),
         503,
       ),
     );
@@ -82,40 +89,42 @@ void main() {
     );
   });
 
-
-  test('posts explicit Trusted Local process attachment and validates response', () async {
-    final client = MockClient((request) async {
-      expect(request.method, 'POST');
-      expect(
-        request.url,
-        Uri.parse('http://127.0.0.1:8765/api/v1/comfyui-workflows/attach'),
-      );
-      expect(request.headers['authorization'], 'Bearer test-token');
-      final payload = jsonDecode(request.body) as Map<String, dynamic>;
-      expect(payload, {
-        'process_id': 4321,
-        'port': 8188,
-        'trusted_local_acknowledged': true,
+  test(
+    'posts explicit Trusted Local process attachment and validates response',
+    () async {
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(
+          request.url,
+          Uri.parse('http://127.0.0.1:8765/api/v1/comfyui-workflows/attach'),
+        );
+        expect(request.headers['authorization'], 'Bearer test-token');
+        final payload = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(payload, {
+          'process_id': 4321,
+          'port': 8188,
+          'trusted_local_acknowledged': true,
+        });
+        return http.Response(
+          jsonEncode({
+            'available': true,
+            'execution_mode': 'user_owned_trusted_local',
+            'process_lifecycle': 'user_owned_not_managed',
+            'supported_tasks': ['image', 'video'],
+          }),
+          200,
+        );
       });
-      return http.Response(
-        jsonEncode({
-          'available': true,
-          'execution_mode': 'user_owned_trusted_local',
-          'process_lifecycle': 'user_owned_not_managed',
-          'supported_tasks': ['image', 'video'],
-        }),
-        200,
+      final result = await ComfyUIWorkflowService.attachUserProcess(
+        processId: 4321,
+        port: 8188,
+        trustedLocalAcknowledged: true,
+        client: client,
+        headers: () => testHeaders,
       );
-    });
-    final result = await ComfyUIWorkflowService.attachUserProcess(
-      processId: 4321,
-      port: 8188,
-      trustedLocalAcknowledged: true,
-      client: client,
-      headers: () => testHeaders,
-    );
-    expect(result['available'], isTrue);
-  });
+      expect(result['available'], isTrue);
+    },
+  );
 
   test('does not send process attachment without explicit consent', () async {
     var requests = 0;
@@ -135,7 +144,6 @@ void main() {
     );
     expect(requests, 0);
   });
-
 
   test('parses native workflow JSON without app-owned node admission', () {
     final parsed = ComfyUIWorkflowService.parseWorkflowGraph(
@@ -248,72 +256,119 @@ void main() {
     expect(result['request_id'], 'request-replay');
   });
 
-  test('supports video outputs with native workflow asset identities', () async {
-    final client = MockClient((request) async {
-      final payload = jsonDecode(request.body) as Map<String, dynamic>;
-      expect(payload['task'], 'video');
-      return http.Response(
-        jsonEncode({
-          'status': 'completed',
-          'task': 'video',
-          'workflow_fingerprint': List.filled(64, 'b').join(),
-          'assets': [
-            {
-              'output_node_id': '9',
-              'asset': {
-                'asset_id': 'vid_12345678901234567890123456789012',
-                'purpose': 'generated',
-                'media_type': 'video/mp4',
-                'saved': false,
-              },
-            },
-          ],
-          'saved': false,
-        }),
-        201,
-      );
-    });
-    final result = await ComfyUIWorkflowService.executeWorkflow(
-      graph: graph,
-      task: 'video',
-      outputNodeIds: const ['9'],
-      requestId: 'request-2',
-      conversationId: 'conversation-2',
-      client: client,
-      headers: () => testHeaders,
-    );
-    expect(result['task'], 'video');
-  });
-
-  test('rejects transient asset media types that do not match the task', () async {
-    const scenarios = <Map<String, String>>[
-      {
-        'task': 'image',
-        'asset_id': 'ast_12345678901234567890123456789012',
-        'media_type': 'video/mp4',
-      },
-      {
-        'task': 'video',
-        'asset_id': 'vid_12345678901234567890123456789012',
-        'media_type': 'image/png',
-      },
-    ];
-
-    for (final scenario in scenarios) {
-      final task = scenario['task']!;
-      final client = MockClient(
-        (_) async => http.Response(
+  test(
+    'supports video outputs with native workflow asset identities',
+    () async {
+      final client = MockClient((request) async {
+        final payload = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(payload['task'], 'video');
+        return http.Response(
           jsonEncode({
             'status': 'completed',
-            'task': task,
-            'workflow_fingerprint': List.filled(64, 'e').join(),
+            'task': 'video',
+            'workflow_fingerprint': List.filled(64, 'b').join(),
             'assets': [
               {
                 'output_node_id': '9',
                 'asset': {
-                  'asset_id': scenario['asset_id'],
+                  'asset_id': 'vid_12345678901234567890123456789012',
                   'purpose': 'generated',
-                  'media_type': scenario['media_type'],
+                  'media_type': 'video/mp4',
+                  'saved': false,
+                },
+              },
+            ],
+            'saved': false,
+          }),
+          201,
+        );
+      });
+      final result = await ComfyUIWorkflowService.executeWorkflow(
+        graph: graph,
+        task: 'video',
+        outputNodeIds: const ['9'],
+        requestId: 'request-2',
+        conversationId: 'conversation-2',
+        client: client,
+        headers: () => testHeaders,
+      );
+      expect(result['task'], 'video');
+    },
+  );
+
+  test(
+    'rejects transient asset media types that do not match the task',
+    () async {
+      const scenarios = <Map<String, String>>[
+        {
+          'task': 'image',
+          'asset_id': 'ast_12345678901234567890123456789012',
+          'media_type': 'video/mp4',
+        },
+        {
+          'task': 'video',
+          'asset_id': 'vid_12345678901234567890123456789012',
+          'media_type': 'image/png',
+        },
+      ];
+
+      for (final scenario in scenarios) {
+        final task = scenario['task']!;
+        final client = MockClient(
+          (_) async => http.Response(
+            jsonEncode({
+              'status': 'completed',
+              'task': task,
+              'workflow_fingerprint': List.filled(64, 'e').join(),
+              'assets': [
+                {
+                  'output_node_id': '9',
+                  'asset': {
+                    'asset_id': scenario['asset_id'],
+                    'purpose': 'generated',
+                    'media_type': scenario['media_type'],
+                    'saved': false,
+                  },
+                },
+              ],
+              'saved': false,
+            }),
+            201,
+          ),
+        );
+
+        await expectLater(
+          ComfyUIWorkflowService.executeWorkflow(
+            graph: graph,
+            task: task,
+            outputNodeIds: const ['9'],
+            requestId: 'request-media-$task',
+            conversationId: 'conversation-media-$task',
+            client: client,
+            headers: () => testHeaders,
+          ),
+          throwsA(isA<FormatException>()),
+        );
+      }
+    },
+  );
+
+  test(
+    'rejects invalid output asset identity and invalid dispatch inputs',
+    () async {
+      final client = MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'status': 'completed',
+            'task': 'image',
+            'workflow_fingerprint': List.filled(64, 'c').join(),
+            'assets': [
+              {
+                'output_node_id': '9',
+                'asset': {
+                  'asset_id': 'vid_not-an-image',
+                  'purpose': 'generated',
+                  'media_type': 'image/png',
                   'saved': false,
                 },
               },
@@ -323,94 +378,98 @@ void main() {
           201,
         ),
       );
-
       await expectLater(
         ComfyUIWorkflowService.executeWorkflow(
           graph: graph,
-          task: task,
+          task: 'image',
           outputNodeIds: const ['9'],
-          requestId: 'request-media-$task',
-          conversationId: 'conversation-media-$task',
+          requestId: 'request-3',
+          conversationId: 'conversation-3',
           client: client,
           headers: () => testHeaders,
         ),
         throwsA(isA<FormatException>()),
       );
-    }
-  });
-
-  test('rejects invalid output asset identity and invalid dispatch inputs', () async {
-    final client = MockClient(
-      (_) async => http.Response(
-        jsonEncode({
-          'status': 'completed',
-          'task': 'image',
-          'workflow_fingerprint': List.filled(64, 'c').join(),
-          'assets': [
-            {
-              'output_node_id': '9',
-              'asset': {
-                'asset_id': 'vid_not-an-image',
-                'purpose': 'generated',
-                'media_type': 'image/png',
-                'saved': false,
-              },
-            },
-          ],
-          'saved': false,
-        }),
-        201,
-      ),
-    );
-    await expectLater(
-      ComfyUIWorkflowService.executeWorkflow(
-        graph: graph,
-        task: 'image',
-        outputNodeIds: const ['9'],
-        requestId: 'request-3',
-        conversationId: 'conversation-3',
-        client: client,
-        headers: () => testHeaders,
-      ),
-      throwsA(isA<FormatException>()),
-    );
-    expect(
-      () => ComfyUIWorkflowService.executeWorkflow(
-        graph: graph,
-        task: 'audio',
-        outputNodeIds: const ['9'],
-        requestId: 'request-4',
-        conversationId: 'conversation-4',
-        client: client,
-        headers: () => testHeaders,
-      ),
-      throwsA(isA<ArgumentError>()),
-    );
-  });
+      expect(
+        () => ComfyUIWorkflowService.executeWorkflow(
+          graph: graph,
+          task: 'audio',
+          outputNodeIds: const ['9'],
+          requestId: 'request-4',
+          conversationId: 'conversation-4',
+          client: client,
+          headers: () => testHeaders,
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+    },
+  );
   test('retrieves request-owned image asset bytes', () async {
     final client = MockClient((request) async {
-      expect(request.url.path, '/api/v1/chat-assets/ast_12345678901234567890123456789012/content');
+      expect(
+        request.url.path,
+        '/api/v1/chat-assets/ast_12345678901234567890123456789012/content',
+      );
       expect(request.url.queryParameters['request_id'], 'request-image');
-      expect(request.url.queryParameters['conversation_id'], 'conversation-image');
+      expect(
+        request.url.queryParameters['conversation_id'],
+        'conversation-image',
+      );
       expect(request.headers['authorization'], 'Bearer test-token');
-      return http.Response.bytes([1, 2, 3], 200, headers: {'content-type': 'image/png'});
+      return http.Response.bytes(
+        [1, 2, 3],
+        200,
+        headers: {'content-type': 'image/png'},
+      );
     });
-    final bytes = await ComfyUIWorkflowService.getAssetBytes(task: 'image', assetId: 'ast_12345678901234567890123456789012', requestId: 'request-image', conversationId: 'conversation-image', client: client, headers: () => testHeaders);
+    final bytes = await ComfyUIWorkflowService.getAssetBytes(
+      task: 'image',
+      assetId: 'ast_12345678901234567890123456789012',
+      requestId: 'request-image',
+      conversationId: 'conversation-image',
+      client: client,
+      headers: () => testHeaders,
+    );
     expect(bytes, [1, 2, 3]);
   });
 
   test('retrieves request-owned video asset bytes', () async {
     final client = MockClient((request) async {
-      expect(request.url.path, '/api/v1/video-generation/assets/vid_12345678901234567890123456789012');
+      expect(
+        request.url.path,
+        '/api/v1/video-generation/assets/vid_12345678901234567890123456789012',
+      );
       expect(request.url.queryParameters['request_id'], 'request-video');
-      expect(request.url.queryParameters['conversation_id'], 'conversation-video');
-      return http.Response.bytes([4, 5, 6], 200, headers: {'content-type': 'video/mp4'});
+      expect(
+        request.url.queryParameters['conversation_id'],
+        'conversation-video',
+      );
+      return http.Response.bytes(
+        [4, 5, 6],
+        200,
+        headers: {'content-type': 'video/mp4'},
+      );
     });
-    final bytes = await ComfyUIWorkflowService.getAssetBytes(task: 'video', assetId: 'vid_12345678901234567890123456789012', requestId: 'request-video', conversationId: 'conversation-video', client: client, headers: () => testHeaders);
+    final bytes = await ComfyUIWorkflowService.getAssetBytes(
+      task: 'video',
+      assetId: 'vid_12345678901234567890123456789012',
+      requestId: 'request-video',
+      conversationId: 'conversation-video',
+      client: client,
+      headers: () => testHeaders,
+    );
     expect(bytes, [4, 5, 6]);
   });
 
   test('rejects mismatched task and asset identity', () {
-    expect(() => ComfyUIWorkflowService.getAssetBytes(task: 'image', assetId: 'vid_12345678901234567890123456789012', requestId: 'request', conversationId: 'conversation'), throwsA(isA<ArgumentError>()));
+    expect(
+      () => ComfyUIWorkflowService.getAssetBytes(
+        task: 'image',
+        assetId: 'vid_12345678901234567890123456789012',
+        requestId: 'request',
+        conversationId: 'conversation',
+      ),
+      throwsA(isA<ArgumentError>()),
+    );
   });
 }

@@ -78,7 +78,6 @@ class ComfyUIWorkflowService {
     }
   }
 
-
   static Future<Map<String, dynamic>> attachUserProcess({
     required int processId,
     required int port,
@@ -143,7 +142,6 @@ class ComfyUIWorkflowService {
     }
   }
 
-
   static Future<Uint8List> getAssetBytes({
     required String task,
     required String assetId,
@@ -155,17 +153,24 @@ class ComfyUIWorkflowService {
     final validId = task == 'image'
         ? _imageAssetPattern.hasMatch(assetId)
         : task == 'video' && _videoAssetPattern.hasMatch(assetId);
-    if (!validId || requestId.trim().isEmpty || requestId.length > 128 ||
-        conversationId.trim().isEmpty || conversationId.length > 128) {
+    if (!validId ||
+        requestId.trim().isEmpty ||
+        requestId.length > 128 ||
+        conversationId.trim().isEmpty ||
+        conversationId.length > 128) {
       throw ArgumentError('A valid request-owned ComfyUI asset is required.');
     }
     final base = task == 'image'
         ? Uri.parse('http://127.0.0.1:8765/api/v1/chat-assets/$assetId/content')
-        : Uri.parse('http://127.0.0.1:8765/api/v1/video-generation/assets/$assetId');
-    final uri = base.replace(queryParameters: {
-      'request_id': requestId,
-      'conversation_id': conversationId,
-    });
+        : Uri.parse(
+            'http://127.0.0.1:8765/api/v1/video-generation/assets/$assetId',
+          );
+    final uri = base.replace(
+      queryParameters: {
+        'request_id': requestId,
+        'conversation_id': conversationId,
+      },
+    );
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
@@ -175,21 +180,33 @@ class ComfyUIWorkflowService {
           .send(request)
           .timeout(const Duration(seconds: 90));
       if (response.statusCode != 200) {
-        throw StateError('ComfyUI asset retrieval failed: HTTP_${response.statusCode}.');
+        throw StateError(
+          'ComfyUI asset retrieval failed: HTTP_${response.statusCode}.',
+        );
       }
       final contentType = response.headers['content-type']?.split(';').first;
       final validType = task == 'image'
-          ? const {'image/png', 'image/jpeg', 'image/webp'}.contains(contentType)
+          ? const {
+              'image/png',
+              'image/jpeg',
+              'image/webp',
+            }.contains(contentType)
           : const {'video/mp4', 'video/x-msvideo'}.contains(contentType);
       if (!validType) {
-        throw const FormatException('ComfyUI asset response has an unsupported media type.');
+        throw const FormatException(
+          'ComfyUI asset response has an unsupported media type.',
+        );
       }
       final builder = BytesBuilder(copy: false);
       var totalBytes = 0;
-      await for (final chunk in response.stream.timeout(const Duration(seconds: 90))) {
+      await for (final chunk in response.stream.timeout(
+        const Duration(seconds: 90),
+      )) {
         totalBytes += chunk.length;
         if (totalBytes > maxAssetBytes) {
-          throw const FormatException('ComfyUI asset response exceeds 256 MiB.');
+          throw const FormatException(
+            'ComfyUI asset response exceeds 256 MiB.',
+          );
         }
         builder.add(chunk);
       }
@@ -201,6 +218,7 @@ class ComfyUIWorkflowService {
       if (ownsClient) requestClient.close();
     }
   }
+
   static Future<Map<String, dynamic>> executeWorkflow({
     required Map<String, dynamic> graph,
     required String task,
@@ -290,10 +308,15 @@ class ComfyUIWorkflowService {
             ? assetId is String && _imageAssetPattern.hasMatch(assetId)
             : assetId is String && _videoAssetPattern.hasMatch(assetId);
         final validMediaType = task == 'image'
-            ? const {'image/png', 'image/jpeg', 'image/webp'}
-                .contains(asset['media_type'])
-            : const {'video/mp4', 'video/x-msvideo'}
-                .contains(asset['media_type']);
+            ? const {
+                'image/png',
+                'image/jpeg',
+                'image/webp',
+              }.contains(asset['media_type'])
+            : const {
+                'video/mp4',
+                'video/x-msvideo',
+              }.contains(asset['media_type']);
         if (!validId ||
             !validMediaType ||
             asset['saved'] != false ||
