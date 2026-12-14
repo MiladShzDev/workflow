@@ -2,6 +2,7 @@ import 'dart:math';
 import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
+import 'package:http/http.dart' as http;
 import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
@@ -41,7 +42,8 @@ class ComfyUIWorkflowsScreen extends StatefulWidget {
     this.loadStatus = ComfyUIWorkflowService.getStatus,
     this.attachProcess = ComfyUIWorkflowService.attachUserProcess,
     this.pickWorkflow = _pickWorkflowFile,
-    this.executeWorkflow = _executeNativeWorkflow,
+    this.executeWorkflow,
+    this.createExecutionClient,
     this.loadAssetBytes = _loadNativeAsset,
     this.ensureConversation,
     this.onConversationUpdated,
@@ -51,7 +53,8 @@ class ComfyUIWorkflowsScreen extends StatefulWidget {
   final Future<Map<String, dynamic>> Function() loadStatus;
   final ComfyUIProcessAttacher attachProcess;
   final ComfyUIWorkflowPicker pickWorkflow;
-  final ComfyUIWorkflowExecutor executeWorkflow;
+  final ComfyUIWorkflowExecutor? executeWorkflow;
+  final http.Client Function()? createExecutionClient;
   final ComfyUIAssetLoader loadAssetBytes;
   final Future<String?> Function()? ensureConversation;
   final Future<void> Function()? onConversationUpdated;
@@ -89,21 +92,7 @@ class ComfyUIWorkflowsScreen extends StatefulWidget {
     conversationId: conversationId,
   );
 
-  static Future<Map<String, dynamic>> _executeNativeWorkflow({
-    required Map<String, dynamic> graph,
-    required String task,
-    required List<String> outputNodeIds,
-    required String requestId,
-    required String conversationId,
-  }) => ComfyUIWorkflowService.executeWorkflow(
-    graph: graph,
-    task: task,
-    outputNodeIds: outputNodeIds,
-    requestId: requestId,
-    conversationId: conversationId,
-  );
-
-  @override
+undefined  @override
   State<ComfyUIWorkflowsScreen> createState() => _ComfyUIWorkflowsScreenState();
 }
 
@@ -117,6 +106,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
   String? _workflowFileName;
   String _task = 'image';
   Object? _error;
+  late final http.Client _executionClient;
   bool _loading = true;
   bool _importing = false;
   bool _executing = false;
@@ -128,6 +118,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
   @override
   void initState() {
     super.initState();
+    _executionClient = widget.createExecutionClient?.call() ?? http.Client();
     _refresh();
   }
 
@@ -136,6 +127,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
     _outputNodeController.dispose();
     _processIdController.dispose();
     _portController.dispose();
+    _executionClient.close();
     super.dispose();
   }
 
@@ -262,13 +254,23 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
         throw StateError('Start or select a Chat conversation before executing a ComfyUI workflow.');
       }
       final identity = _newRequestIdentity();
-      final result = await widget.executeWorkflow(
-        graph: graph,
-        task: _task,
-        outputNodeIds: outputNodeIds,
-        requestId: identity,
-        conversationId: conversationId,
-      );
+      final executor = widget.executeWorkflow;
+      final result = executor == null
+          ? await ComfyUIWorkflowService.executeWorkflow(
+              graph: graph,
+              task: _task,
+              outputNodeIds: outputNodeIds,
+              requestId: identity,
+              conversationId: conversationId,
+              client: _executionClient,
+            )
+          : await executor(
+              graph: graph,
+              task: _task,
+              outputNodeIds: outputNodeIds,
+              requestId: identity,
+              conversationId: conversationId,
+            );
       if (!mounted) return;
       setState(() {
         _execution = {
