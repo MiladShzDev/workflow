@@ -60,7 +60,7 @@ class ComfyUIUserProcessBinding:
         port: int,
         identity_reader=None,
         listener_checker=None,
-    ) -> "ComfyUIUserProcessBinding":
+    ) -> ComfyUIUserProcessBinding:
         if (
             isinstance(process_id, bool)
             or not isinstance(process_id, int)
@@ -174,7 +174,12 @@ class ComfyUIUserProcessBinding:
                 and current.uid == os.getuid()
                 and self._listener_checker(self.process_id, self.port) is True
             )
-        except Exception:
+        except (
+            ComfyUIUserProcessBindingError,
+            OSError,
+            subprocess.SubprocessError,
+            ValueError,
+        ):
             return False
 
     async def verify_comfyui_api(self) -> None:
@@ -189,24 +194,24 @@ class ComfyUIUserProcessBinding:
                 trust_env=False,
                 follow_redirects=False,
                 limits=httpx.Limits(max_connections=1, max_keepalive_connections=0),
-            ) as client:
-                async with client.stream(
-                    "GET", self.endpoint + "/system_stats",
-                    headers={"Accept": "application/json"},
-                ) as response:
-                    if response.status_code != 200 or response.is_redirect:
+            ) as client, client.stream(
+                "GET",
+                self.endpoint + "/system_stats",
+                headers={"Accept": "application/json"},
+            ) as response:
+                if response.status_code != 200 or response.is_redirect:
+                    raise ComfyUIUserProcessBindingError(
+                        "COMFYUI_USER_PROCESS_API_PROBE_FAILED"
+                    )
+                chunks = []
+                total = 0
+                async for chunk in response.aiter_bytes():
+                    total += len(chunk)
+                    if total > 1024 * 1024:
                         raise ComfyUIUserProcessBindingError(
-                            "COMFYUI_USER_PROCESS_API_PROBE_FAILED"
+                            "COMFYUI_USER_PROCESS_API_PROBE_TOO_LARGE"
                         )
-                    chunks = []
-                    total = 0
-                    async for chunk in response.aiter_bytes():
-                        total += len(chunk)
-                        if total > 1024 * 1024:
-                            raise ComfyUIUserProcessBindingError(
-                                "COMFYUI_USER_PROCESS_API_PROBE_TOO_LARGE"
-                            )
-                        chunks.append(chunk)
+                    chunks.append(chunk)
             payload = json.loads(b"".join(chunks))
         except ComfyUIUserProcessBindingError:
             raise
