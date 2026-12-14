@@ -1333,3 +1333,17 @@ Developer-reported local results against main HEAD `674111e6a3eaee3dfe0d5a2bec39
 - From repository root, `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` — completed without diagnostics.
 
 **Status: PASS for the local API cancellation regression and targeted static-validation scope.** Results were supplied by the developer; the assistant did not independently execute the commands. The earlier regression fixture SyntaxError and failed validation remain historical evidence; the corrected fixture is covered by this successful rerun. This validates API request-task cancellation cleanup and test/static checks only. It does not establish live ComfyUI runtime behavior, model-backed inference, or qualification across Image/Video model families.
+
+
+## 2026-12-14 — Batch G Uvicorn TCP disconnect regression: developer-local rerun
+
+Developer-reported results against the pre-style-fix TCP regression source on main (`f220918a7eeb4252f184fa264134e5111c65ec59`):
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **18 tests passed**.
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **241 tests passed**. The 18 focused API tests are included in this wildcard suite and are not additive.
+- Targeted `python -m compileall -q tests/test_comfyui_native_workflow_product_api.py` — completed without diagnostics.
+- Repository-root `git diff --check 00785fdcfba9c9a63df42383e2192970aebae260..HEAD` — completed without diagnostics.
+- Ruff `ruff check tests/test_comfyui_native_workflow_product_api.py` — **failed with one I001 import-order finding**.
+
+Source-only style correction commit: `2cf048c697556244a03b83821f77cfe80cacc357` separates the standard-library and third-party import groups. No production code or test behavior changed.
+
+**Status:** TCP regression tests, compileall and diff-check are accepted as developer-reported PASS for the tested source revision. Ruff is **PENDING RE-RUN** after the style correction. The TCP test uses Uvicorn over loopback with a fake execution client; it does not prove Flutter-originated disconnect, live ComfyUI process cancellation, real inference, or model-family compatibility. The assistant did not independently execute the developer's local commands.
