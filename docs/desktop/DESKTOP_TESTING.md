@@ -1,3 +1,17 @@
+## 2026-12-14 — ComfyUI video asset retrieval deferred until export (DEVELOPER LOCAL TEST PASS; THREE INFO LINTS)
+
+- Video asset bytes are no longer fetched when the output card is first built; retrieval begins only after the user presses Export.
+- The video card shows a ready state, then a preparing state during retrieval. Retrieval errors are visible and the export action supports retry.
+- Image output behavior remains eager so the existing image preview remains available.
+- Developer-reported focused widget suite: **15/15 passed**.
+- `dart format` reported **2 files, 0 changed**; formatter dry-run also reported **0 changed**.
+- Targeted `flutter analyze` reported three info-level `curly_braces_in_flow_control_structures` lints at lines 420, 433 and 442; no errors or warnings.
+- Repository-root `git diff --check` emitted no diagnostics.
+
+The test `defers video asset download until export and closes it on screen disposal` verifies no video GET occurs before the export action, that the request starts on export, and that screen disposal closes the HTTP client. This is widget-level lifecycle evidence, not proof of live ComfyUI inference or model-family compatibility. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-14 — ComfyUI transcript publication recovery regressions (DEVELOPER LOCAL TEST PASS; FORMAT COMMIT PENDING)
 
 The ComfyUI Workflows screen has distinct recovery states for:
