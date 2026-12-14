@@ -8,7 +8,7 @@ In Trusted Local mode, user-installed Custom Nodes may be enabled only through e
 
 Application-owned node/workflow catalogs and UMRP package acquisition remain optional facilities for users who choose MYAGENT-managed installation. They are not a mandatory admission authority for user-owned ComfyUI workflows. Existing source still contains such mandatory template/catalog gates and must be migrated in follow-up implementation; this amendment does not claim that migration is complete.
 
-The first source increment enables Trusted Local Custom Node opt-in at process launch. Local validation is pending. See ADR-147 in docs/03_ARCHITECTURE_DECISIONS.md for the canonical decision and implementation status.
+The first source increment enables Trusted Local Custom Node opt-in at process launch. Developer-local validation PASSED: 6 launch-plan tests, 8 local-host tests, 15 process-supervisor tests and 201 ComfyUI wildcard tests; targeted Ruff, compileall and root diff-check passed. The focused suites overlap with the wildcard suite; exact local HEAD SHA was not supplied. See ADR-147 in docs/03_ARCHITECTURE_DECISIONS.md for the canonical decision and implementation status.
 
 ## 2026-12-13 — Batch G workflow-catalog ownership and composition gate — ACCEPTED
 
