@@ -33,6 +33,8 @@ typedef ComfyUIProcessAttacher =
       required int port,
       required bool trustedLocalAcknowledged,
     });
+typedef ComfyUIProcessDetacher =
+    Future<Map<String, dynamic>> Function();
 typedef ComfyUITranscriptPublisher =
     Future<bool> Function({
       required String conversationId,
@@ -45,6 +47,7 @@ class ComfyUIWorkflowsScreen extends StatefulWidget {
     super.key,
     this.loadStatus = ComfyUIWorkflowService.getStatus,
     this.attachProcess = ComfyUIWorkflowService.attachUserProcess,
+    this.detachProcess = ComfyUIWorkflowService.detachUserProcess,
     this.pickWorkflow = _pickWorkflowFile,
     this.executeWorkflow,
     this.createExecutionClient,
@@ -56,6 +59,7 @@ class ComfyUIWorkflowsScreen extends StatefulWidget {
 
   final Future<Map<String, dynamic>> Function() loadStatus;
   final ComfyUIProcessAttacher attachProcess;
+  final ComfyUIProcessDetacher detachProcess;
   final ComfyUIWorkflowPicker pickWorkflow;
   final ComfyUIWorkflowExecutor? executeWorkflow;
   final http.Client Function()? createExecutionClient;
@@ -107,6 +111,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
   bool _cancelling = false;
   bool _published = false;
   bool _attaching = false;
+  bool _detaching = false;
   bool _trustedLocalAcknowledged = false;
   String? _publicationError;
 
@@ -211,6 +216,23 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
       if (mounted) setState(() => _error = error);
     } finally {
       if (mounted) setState(() => _attaching = false);
+    }
+  }
+
+  Future<void> _detachUserProcess() async {
+    if (_executing || _attaching || _detaching) return;
+    setState(() {
+      _detaching = true;
+      _error = null;
+    });
+    try {
+      await widget.detachProcess();
+      if (!mounted) return;
+      await _refresh();
+    } catch (error) {
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _detaching = false);
     }
   }
 
@@ -523,6 +545,28 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
                 value: status['process_lifecycle'].toString(),
               ),
               _StatusRow(label: 'Supported tasks', value: tasks.join(', ')),
+              if (available &&
+                  status['execution_mode'] == 'user_owned_trusted_local') ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  key: const ValueKey('comfyui-detach-process'),
+                  onPressed: _detaching || _executing || _attaching
+                      ? null
+                      : _detachUserProcess,
+                  icon: _detaching
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.link_off_rounded),
+                  label: Text(
+                    _detaching
+                        ? 'Detaching ComfyUI…'
+                        : 'Detach ComfyUI (leave process running)',
+                  ),
+                ),
+              ],
               if (!available) ...[
                 const SizedBox(height: 16),
                 const Divider(),
