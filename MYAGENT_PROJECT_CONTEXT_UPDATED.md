@@ -1,3 +1,7 @@
+## 2026-12-14 — Batch G Backend disconnect-branch regression (SOURCE COMMITTED; VALIDATION PENDING)
+
+The existing Backend cancellation regression exercised direct route-task cancellation but not the explicit `Request.is_disconnected()` branch. Added a test that signals client disconnect while execution is blocked and asserts child-task cancellation, HTTP 499 and terminal `client_disconnected` state. Commit: `813cdf6ad1441cc578dd190fdc8f56a72650caf9`. Local Python validation is pending; this does not prove real socket-level propagation or cancellation of a live ComfyUI inference.
+
 ## 2026-12-14 — Batch G Desktop ComfyUI asset transport lifecycle PASS
 
 Developer-reported local validation passed 11/11 focused ComfyUI workflow-screen widget tests, including pending image asset GET, video asset GET and workflow POST client closure on screen disposal. Targeted Flutter analyzer reported no issues; repository-root diff-check was clean. Video disposal regression commit: `4f111eff33e5ef232a9b4c43ead2cf8bac1ae5cf`. Exact local HEAD SHA was not supplied. This proves widget-level HTTP client lifecycle only; live Backend disconnect cancellation and ComfyUI runtime interruption remain separate validation gates.
