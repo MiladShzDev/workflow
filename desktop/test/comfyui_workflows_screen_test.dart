@@ -160,6 +160,47 @@ void main() {
     expect(find.byKey(const ValueKey('comfyui-output-published')), findsOneWidget);
   });
 
+  testWidgets('retries transcript publication without re-executing workflow', (tester) async {
+    var executions = 0;
+    var publications = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ComfyUIWorkflowsScreen(
+          ensureConversation: () async => 'conversation-retry-id',
+          loadStatus: () async => status(available: true),
+          pickWorkflow: () async => graphBytes,
+          executeWorkflow: ({required graph, required task, required outputNodeIds, required requestId, required conversationId}) async {
+            executions++;
+            return {
+              'status': 'completed',
+              'task': 'image',
+              'workflow_fingerprint': List.filled(64, 'f').join(),
+              'assets': [
+                {'output_node_id': '9', 'asset': {'asset_id': 'ast_12345678901234567890123456789012', 'media_type': 'image/png'}},
+              ],
+            };
+          },
+          publishMessage: ({required conversationId, required content, required requestId}) async {
+            publications++;
+            return publications > 1;
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(tester, find.byKey(const ValueKey('comfyui-import-workflow')));
+    await enterTextVisible(tester, find.byKey(const ValueKey('comfyui-output-node-ids')), '9');
+    await tapVisible(tester, find.byKey(const ValueKey('comfyui-execute-workflow')));
+    expect(executions, 1);
+    expect(publications, 1);
+    expect(find.byKey(const ValueKey('comfyui-publication-error')), findsOneWidget);
+
+    await tapVisible(tester, find.byKey(const ValueKey('comfyui-retry-publication')));
+    expect(executions, 1);
+    expect(publications, 2);
+    expect(find.byKey(const ValueKey('comfyui-output-published')), findsOneWidget);
+  });
+
   testWidgets('rejects duplicate output IDs before dispatch', (tester) async {
     var calls = 0;
     await tester.pumpWidget(
