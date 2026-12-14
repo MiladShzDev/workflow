@@ -109,9 +109,11 @@ async def execute_native_workflow(
             status_code=409,
             detail={"code": "DUPLICATE_COMFYUI_NATIVE_WORKFLOW_REQUEST"},
         )
-    while len(progress) >= 64:
-        oldest = min(progress, key=lambda key: progress[key].get("updated_at", 0))
-        progress.pop(oldest, None)
+    if len(progress) >= 64:
+        raise HTTPException(
+            status_code=429,
+            detail={"code": "COMFYUI_NATIVE_WORKFLOW_REQUEST_CAPACITY_REACHED"},
+        )
     record = {
         "request_id": payload.request_id,
         "conversation_id": payload.conversation_id,
@@ -152,6 +154,11 @@ async def execute_native_workflow(
 
         assets: list[dict[str, Any]] = []
         if result.task == "image":
+            if sum(len(item.data) for item in result.artifacts) > ChatAssetManager.MAX_TRANSIENT_BYTES:
+                raise HTTPException(
+                    status_code=413,
+                    detail={"code": "COMFYUI_NATIVE_IMAGE_OUTPUT_BATCH_TOO_LARGE"},
+                )
             manager = _image_assets(request)
             for artifact in result.artifacts:
                 metadata = manager.create_transient(
@@ -168,6 +175,17 @@ async def execute_native_workflow(
                     }
                 )
         else:
+            if (
+                len(result.artifacts) > ChatVideoAssetManager.MAX_ENTRIES
+                or any(
+                    len(item.data) > ChatVideoAssetManager.MAX_ASSET_BYTES
+                    for item in result.artifacts
+                )
+            ):
+                raise HTTPException(
+                    status_code=413,
+                    detail={"code": "COMFYUI_NATIVE_VIDEO_OUTPUT_BATCH_TOO_LARGE"},
+                )
             manager = _video_assets(request)
             for artifact, inspection in zip(
                 result.artifacts, result.video_output_inspections, strict=True
