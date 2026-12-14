@@ -1359,3 +1359,13 @@ Developer-reported rerun after commit `2cf048c697556244a03b83821f77cfe80cacc357`
 Corrected the third-party import grouping in source commit `6079ed9c0ab9ee373382578973d9707bb5e687c4`: the standard-library group remains separated, while `import uvicorn` and the FastAPI imports are contiguous. This is a test-file style-only change; production behavior and test logic are unchanged.
 
 **Status:** Ruff is **PENDING RE-RUN** against commit `6079ed9c0ab9ee373382578973d9707bb5e687c4`. Do not infer a pass from the source edit. Previously reported 18 focused API tests and 241 ComfyUI tests passed on the pre-style-fix source; no new test execution is reported here. TCP test scope remains Uvicorn loopback transport with a fake execution client, not real ComfyUI inference or Flutter-originated disconnect.
+
+
+## 2026-12-14 — Batch G Uvicorn TCP disconnect regression: post-import-fix local validation
+
+Developer-reported local results after source correction `6079ed9c0ab9ee373382578973d9707bb5e687c4`:
+- From `backend/`, `ruff check tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+- From repository root, `git diff --check 00785fdcfba9c9a63df42383e2192970aebae260..HEAD` — completed with no diagnostics.
+- The developer did not provide the exact local HEAD SHA.
+
+The 18 focused API tests and 241 ComfyUI wildcard tests were reported passing on the pre-style-fix TCP regression source; the final source change only corrected third-party import grouping, so those test results are recorded against that earlier revision, not represented as a fresh rerun. The earlier compileall result was also from the pre-final-style-fix revision. **Status: PASS for the newly reported Ruff and diff-check scope; TCP regression test rerun after the import-only correction is not reported.** The Uvicorn loopback test uses a fake execution client and does not prove Flutter-originated disconnect, live ComfyUI process cancellation, real inference, or model-family compatibility. Results are developer-reported; the assistant did not independently execute local commands.
