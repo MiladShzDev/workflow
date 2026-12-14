@@ -1,3 +1,9 @@
+## 2026-12-14 — Explicit Backend disconnected-request branch regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The endpoint's existing disconnect poll branch was not directly exercised by the prior cancellation test, which cancelled the route task itself. Added a deterministic route-level test that signals `Request.is_disconnected()` while the execution client is blocked, then checks child execution cancellation, HTTP 499 and progress state `status="cancelled", stage="client_disconnected"`. Commit: `813cdf6ad1441cc578dd190fdc8f56a72650caf9`.
+
+Focused and regression Python suites plus targeted static checks are pending. This tests the endpoint disconnect branch with a controlled Request object; it does not prove a live Desktop socket close reaches ASGI or that a real ComfyUI process stops inference.
+
 ## 2026-12-14 — Video asset transport disposal regression validated PASS
 
 The screen-level Video asset test selects the Video task, holds a GET to `/api/v1/video-generation/assets/{asset_id}` pending, disposes the ComfyUI Workflows screen and verifies that the shared screen-owned HTTP client closes. Together with the image asset and workflow execution tests, this establishes widget-level disposal coverage for both media asset routes and workflow dispatch.
