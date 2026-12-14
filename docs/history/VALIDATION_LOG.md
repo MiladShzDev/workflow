@@ -818,3 +818,15 @@ Developer-reported local validation after the first readiness corrections, pulle
 - The command `git diff --check 2de76e991e4c0239d5e07885e88d856965dfbddb..HEAD` was present in the submitted command block, but no output/result was included; it is not recorded as passed.
 
 Corrective source commit `7c466e70989e5b226e94c1f85ae77cc9d934a386` injects the deterministic test-only auth-header provider into both remaining service tests, ensuring the contract-validation test reaches response validation and the unavailable-status test reaches its intended HTTP error path. This correction has not yet been rerun locally. Formatting remains pending because the reported formatter changes were local-only and were not included in the source commit. No Desktop Flutter PASS is claimed.
+
+
+## 2026-12-14 — Desktop ComfyUI readiness Flutter validation (TESTS AND ANALYSIS PASSED; FORMAT CHECK OPEN)
+
+Developer-reported local validation after source correction `7c466e70989e5b226e94c1f85ae77cc9d934a386`, pulled with main at `007c9603d780b51867837645722fe90ad8467490`:
+- `flutter test test/comfyui_workflow_service_test.dart` — **3 tests passed**.
+- `flutter test test/comfyui_workflows_screen_test.dart` — **3 tests passed**.
+- `flutter analyze` across the five readiness files — **No issues found**.
+- `git diff --check 2de76e991e4c0239d5e07885e88d856965dfbddb..HEAD` — command was included in the submitted run and emitted no diagnostics.
+- `dart format --output=none --set-exit-if-changed` — **not clean**: formatter reported four of the five files as needing formatting (`comfyui_workflows_screen.dart`, `settings_hub_screen.dart`, `comfyui_workflow_service_test.dart`, `comfyui_workflows_screen_test.dart`). Because output mode was `none`, this check did not apply those formatting changes to the tracked source.
+
+The earlier service-test defect is resolved: both remaining service cases now inject deterministic test headers, and all six focused Flutter tests pass. Flutter analysis is clean. This is a partial acceptance of the Desktop readiness behavior and static analysis; formatting is still open, so the complete Desktop readiness validation is not marked PASS. Evidence is developer-reported and was not independently executed by the assistant.
