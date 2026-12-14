@@ -7697,3 +7697,12 @@ Developer-reported local validation on `2de76e991e4c0239d5e07885e88d856965dfbddb
 - Both focused Flutter test files now pass (3 service tests and 3 screen widget tests).
 - Flutter analysis reports no issues across the five readiness files.
 - Formatting check still identifies four files; formatting was not applied because the command used `--output=none`. Full readiness validation remains pending formatting cleanup.
+
+
+
+## 2026-12-14 — Batch G Desktop native ComfyUI workflow validation
+
+- Developer-local Flutter validation passed: 8 workflow-service tests and 5 workflow-screen widget tests.
+- Targeted Flutter analysis reported no issues; repository-range `git diff --check` completed without diagnostics.
+- The widget-test harness now scrolls controls into view before interactions (commit `ede29fdbfdd2b80576d87731297f0ed820a59958`).
+- This validates the focused Desktop import/dispatch UI slice only; real model-backed ComfyUI inference, inline media preview/export and full Chat asset publication remain open.

@@ -869,3 +869,16 @@ Developer-reported local validation against main checkpoint `5e90dcf87e6108e58be
 - Repository-root `git diff --check 1e85c755faaee0388a8eb60d5ffdeb13bcd2c13d..HEAD` — completed without diagnostics.
 
 The screen intentionally uses a `SingleChildScrollView`; the failing widget tests did not scroll controls into the viewport before tapping or entering text. The test harness is corrected to call `ensureVisible` and settle scrolling before each interaction. This is a test-only correction; no production screen behavior or execution contract is changed. The corrected widget suite has not yet been rerun. **Status remains PENDING; no Desktop widget-test PASS is claimed.** Package notices about newer versions incompatible with the current dependency constraints are informational and are not validation failures.
+
+## 2026-12-14 — Batch G Desktop native ComfyUI workflow validation PASS
+
+Developer-reported local validation against source checkpoint `ede29fdbfdd2b80576d87731297f0ed820a59958`:
+
+- From `desktop/`: `flutter test test/comfyui_workflow_service_test.dart` — **8/8 tests passed**.
+- From `desktop/`: `flutter test test/comfyui_workflows_screen_test.dart` — **5/5 widget tests passed**.
+- From `desktop/`: targeted `flutter analyze lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart` — **No issues found**.
+- From repository root: `git diff --check 5e90dcf87e6108e58bec60a7b2045bbd52ade8c8..HEAD` — completed without diagnostics.
+
+The earlier widget-test failures were caused by interactions targeting controls outside the 800×600 test viewport. Commit `ede29fdbfdd2b80576d87731297f0ed820a59958` updated the tests to scroll controls into view before tapping or entering text. The developer reran the focused suites after fast-forwarding to that commit; all reported checks now pass.
+
+This PASS is limited to the Desktop native-workflow service/screen tests and targeted static analysis. It does not establish real ComfyUI inference across model families, inline media preview/export, or full Desktop-to-Chat asset publication. Dart formatting was not part of the requested validation and is not a blocker.

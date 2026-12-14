@@ -416,3 +416,15 @@ Source commits: `9cd0b9496f09d19d742ff638b91f88693d9a196b`, `652415b14f226c53c09
 ### Batch G Desktop validation follow-up — first local run and correction
 
 The developer's first local run passed all 8 workflow-service tests and completed `git diff --check` without diagnostics. The screen test could not compile because the code used the pre-v12 `FilePicker.platform` API while the project resolves `file_picker 12.1.2`; targeted analysis reported that same error plus a deprecation info for `DropdownButtonFormField.value`. Commit `c54053eedd4d6695d1a2ab457264f11aba6c7385` corrects this by using the v12 `FilePicker.pickFile()` / `PlatformFile.readAsBytes()` API and `initialValue`. Awaiting developer rerun; no PASS is claimed for the corrected screen yet.
+
+
+
+### Batch G Desktop native-workflow validation — 2026-12-14 (DEVELOPER-REPORTED PASS)
+
+Developer-local validation against `ede29fdbfdd2b80576d87731297f0ed820a59958` passed:
+- Workflow service tests: **8/8**.
+- Workflow screen widget tests: **5/5**.
+- Targeted Flutter analysis across the service, screen and both test files: **No issues found**.
+- Repository-range `git diff --check`: completed without diagnostics.
+
+The screen-test follow-up now scrolls off-screen controls into view before interaction. This closes the focused Desktop import/dispatch UI regression-validation checkpoint. It does not qualify actual ComfyUI image/video inference, representative model-family compatibility, inline media preview/export, or full Chat asset publication; those remain separate work.

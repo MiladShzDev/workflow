@@ -264,3 +264,9 @@ Settings now exposes ComfyUI Workflows. Desktop calls the authenticated Backend 
 Desktop Settings' ComfyUI Workflows surface has advanced from status-only readiness to user-driven native workflow import and dispatch. It accepts ComfyUI API-format prompt JSON (not the ordinary UI workflow export), supports both image and video tasks, requires explicit output node IDs, posts the exact graph to the authenticated local Product API, and validates returned workflow fingerprint and transient asset references. Output assets remain transient and are not saved automatically. The implementation adds no MYAGENT-owned model-family/template/node allowlist and does not take ownership of the user's ComfyUI process.
 
 This source increment is not yet locally validated. Inline media preview/export, live inference across representative model families, and full Desktop-to-Chat asset publication remain open. Canonical details: ADR-144 architecture amendment and `docs/history/VALIDATION_LOG.md`.
+
+
+
+## 2026-12-14 — Batch G Desktop native ComfyUI workflow validation PASS
+
+Developer-reported local validation at `ede29fdbfdd2b80576d87731297f0ed820a59958`: 8 workflow-service tests and 5 workflow-screen widget tests passed; targeted Flutter analysis reported no issues; repository-range `git diff --check` completed without diagnostics. This closes focused Desktop native-workflow import/dispatch UI regression validation. Real ComfyUI model-backed image/video inference, representative model-family qualification, inline media preview/export and full Chat asset publication remain open. See ADR-144 and `docs/history/VALIDATION_LOG.md`.

@@ -74,3 +74,9 @@ Desktop Settings now includes a ComfyUI Workflows status surface backed by the a
 ## 2026-12-14 — Batch G Desktop ComfyUI native workflow Product integration (SOURCE COMMITTED; VALIDATION PENDING)
 
 Desktop can now import a ComfyUI API-format prompt graph, select image/video execution, specify output node IDs, and dispatch the exact graph to the authenticated user-owned ComfyUI Product API. The service applies local graph/transport bounds and validates task, fingerprint and transient output asset identities. The UI displays output references without persisting them. Ordinary ComfyUI UI-workflow JSON is not interchangeable with the API prompt graph. This is a source increment only; Flutter validation is pending. See ADR-144 and the validation log.
+
+
+
+## 2026-12-14 — Batch G Desktop native ComfyUI workflow validation PASS
+
+Developer-reported local validation against `ede29fdbfdd2b80576d87731297f0ed820a59958`: 8 service tests and 5 screen widget tests passed; targeted Flutter analysis reported no issues; repository-range `git diff --check` completed without diagnostics. The focused Desktop native-workflow import/dispatch validation checkpoint is accepted. Actual model-backed image/video inference, model-family qualification, inline media preview/export and full Chat asset publication remain outstanding. Exact commands and evidence scope are in `docs/history/VALIDATION_LOG.md`.
