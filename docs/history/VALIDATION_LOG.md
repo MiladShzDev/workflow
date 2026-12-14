@@ -1011,3 +1011,34 @@ Developer-reported macOS validation:
 - Repository-root `git diff --check f66911eeb26ddc792817bb59cd25c5d86356ca35..HEAD` — completed without diagnostics.
 
 Corrective source commit: `eb4dffe6e2d49189f758d855a33d9db1003fc8e3` wraps the Trusted Local consent tile in a transparent `Material`, preserving the panel decoration while providing the proper ink/material surface. This correction has **not yet been rerun locally**. The process-attachment Desktop slice remains **PENDING**, not accepted. No formatter was run or required.
+
+
+## 2026-12-14 — Batch G Desktop ComfyUI process attachment UI validation accepted
+
+Developer-reported local validation after pulling the Trusted Local consent-tile Material correction:
+- From desktop/, flutter test test/comfyui_workflows_screen_test.dart — **8 tests passed**.
+- From repository root, git diff --check f66911eeb26ddc792817bb59cd25c5d86356ca35..HEAD — completed without diagnostics.
+
+This accepts the focused process-attachment screen regression. The earlier user-reported Backend ComfyUI suite (233 tests), Desktop workflow service suite (13 tests), targeted Ruff, compileall and Flutter analyze remain the evidence for their respective source scopes. No new local validation is inferred for later commits.
+
+## 2026-12-14 — Batch G ComfyUI native video metadata envelope alignment (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source commits:
+- 80fdc2c378ad8b62b4afc9f7867d6bdcf0abf6d6 — aligns transient Chat video metadata limits with the common ComfyUI output-inspection envelope.
+- 2e0d9248626a4d3c6b8a31a78926b1a675e193eb — removes legacy 1280px / 24 FPS / 121-frame restrictions from user-owned native ComfyUI video publication and preserves fractional frame rates.
+- 2707c031824ff1cd5b6adcebfdf6b4dec0e9f1a1 — covers high-resolution and fractional-rate asset metadata.
+- e6adbed067982b4d89e2e48cea78e544da28a592 — covers native ComfyUI video API publication at 3840×2160, 23.976 FPS and 240 frames.
+
+The user-owned ComfyUI graph path now accepts video metadata within the already-enforced common inspector envelope: dimensions up to 16,384, frame rates up to 240 FPS, up to 1,000,000 frames and duration up to six hours. Fractional FPS is retained instead of truncated. Existing request/conversation ownership, supported AVI/MP4 signatures, 256 MiB per-asset and 512 MiB aggregate storage limits remain in force. This does not broaden the separate managed Wan/CogVideoX generation profiles or claim new container/codec support.
+
+Required developer-local validation from backend/:
+- python -m unittest discover -s tests -p test_chat_video_asset_manager.py
+- python -m unittest discover -s tests -p test_comfyui_native_workflow_product_api.py
+- python -m unittest discover -s tests -p test_comfyui_*.py
+- ruff check agent/inference/chat_video_asset_manager.py api/comfyui_native_workflow_product.py tests/test_chat_video_asset_manager.py tests/test_comfyui_native_workflow_product_api.py
+- python -m compileall -q agent/inference/chat_video_asset_manager.py api/comfyui_native_workflow_product.py tests/test_chat_video_asset_manager.py tests/test_comfyui_native_workflow_product_api.py
+
+From repository root:
+- git diff --check f44f5408b8a6d6ef80ce8440be159a824a5e613f..HEAD
+
+Status: PENDING. Source and regression tests are committed, but these commands have not been run in the developer's local environment. No PASS or model-backed inference qualification is claimed.
