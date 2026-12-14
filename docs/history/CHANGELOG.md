@@ -7946,3 +7946,10 @@ ComfyUI native video metadata follow-up: transient metadata now rejects non-fini
 - Corrected the import block so third-party imports form one contiguous group. Source commit: `6079ed9c0ab9ee373382578973d9707bb5e687c4`.
 - Developer's root `git diff --check` remained clean.
 - Ruff rerun against the latest source is pending. No new test or Ruff PASS is claimed.
+
+
+### Batch G Uvicorn TCP disconnect regression — post-import-fix static validation (2026-12-14)
+
+- Developer reran targeted Ruff after the final import grouping correction: all checks passed.
+- Repository-root diff-check against `00785fdcfba9c9a63df42383e2192970aebae260..HEAD` completed without diagnostics.
+- Exact local HEAD SHA was not supplied. The 18 focused / 241 wildcard test PASS remains tied to the pre-style-fix source; no post-style-fix test rerun is claimed. See `docs/history/VALIDATION_LOG.md`.
