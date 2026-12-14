@@ -1,3 +1,13 @@
+## 2026-12-14 — Native ComfyUI multi-output registration rollback (DEVELOPER LOCAL VALIDATION PASS)
+
+Native workflow publication is atomic with respect to transient assets created by the current execution request. The Product API tracks each successfully registered Image/Video asset together with its manager and asset ID. If any later registration step fails and the execution record does not reach `completed`, the API releases only those tracked assets, in reverse registration order, through request/conversation-owner-scoped `delete_transient` operations. Cleanup failures are logged and MUST NOT replace the primary execution/publication failure. Assets belonging to other requests or conversations are not eligible for this rollback.
+
+This is an in-memory transient-registration rollback boundary. It does not roll back ComfyUI-side files, stop the user-owned ComfyUI process, or claim inference cancellation. Native graph/model/node ownership remains user-controlled and no model-family or node allowlist is introduced.
+
+Developer-reported local evidence: focused native Product API tests **28/28**, image asset manager tests **24/24**, video asset manager tests **13/13**, and wildcard ComfyUI suite **251/251** passed. Targeted Ruff, compileall, formatter check and repository diff-check passed. The focused suites overlap with the wildcard suite; counts are not additive. See `docs/history/VALIDATION_LOG.md`. The assistant did not independently execute local commands.
+
+---
+
 ## 2026-12-14 — Native workflow HTTP request boundary hardening (DEVELOPER LOCAL VALIDATION PASS)
 
 `POST /api/v1/comfyui-workflows/execute` accepts JSON only and reads the request body incrementally under a fixed byte ceiling derived from the existing prompt cap plus bounded request-envelope overhead. A declared `Content-Length` above the ceiling is rejected before body consumption; streamed bodies are also capped when the header is absent. Malformed length headers, non-JSON media types, oversized bodies, duplicate object keys and non-standard JSON constants are rejected before execution. The bounded bytes are decoded and validated through `ExecuteNativeWorkflowPayload`; native graph content, output-node selection and user-owned model/node ownership remain unchanged.
