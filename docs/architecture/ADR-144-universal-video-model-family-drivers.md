@@ -380,7 +380,7 @@ The exact commands, source checkpoint and evidence provenance are in `docs/histo
 
 
 
-## 2026-12-14 — User-owned ComfyUI process binding and Product auto-composition (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-14 — User-owned ComfyUI process binding and Product auto-composition (DEVELOPER LOCAL VALIDATION PASSED)
 
 The execution API client now accepts either the existing MYAGENT-owned process predicate or a generic verified process-binding predicate. A new `ComfyUIUserProcessBinding` attaches to an explicitly selected PID/port without launching or terminating that process. It requires:
 - the selected PID to belong to the current OS user;
