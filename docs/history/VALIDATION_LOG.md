@@ -638,3 +638,14 @@ Developer-reported commands, run from `backend/`:
 The increment adds a bounded, catalog-neutral native ComfyUI prompt-graph transport with declared output-node collection and requested task-kind enforcement. This evidence accepts the focused Python ComfyUI regression and static checks only. It does not establish Product API/Driver wiring, arbitrary already-running user ComfyUI endpoint ownership, a populated production Runtime/Host, model-backed image/video inference, or OS sandbox/network/filesystem isolation. The graph transport currently remains behind the existing locally owned process check.
 
 **Status:** PASS — developer-local source/regression validation only; Product API integration and end-to-end image/video execution remain open.
+
+
+## 2026-12-13 — ADR-144 catalog-neutral native workflow Product service (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source added:
+- `backend/agent/inference/comfyui_native_workflow_product.py`: shared image/video Product service for exact user-selected native ComfyUI prompt graphs; graph fingerprinting, declared-output binding, task-kind enforcement, and video output inspection.
+- `backend/tests/test_comfyui_native_workflow_product.py`: coverage for catalog-neutral image execution, video inspection contract, output-node binding, pre-dispatch task validation and lifecycle close delegation.
+
+This service is not yet exposed as a Desktop Product API route and does not create Chat image/video assets. It requires a trusted injected execution client; the current transport remains bound to a verified MYAGENT-owned ComfyUI process. User-owned external endpoint binding, Desktop asset delivery, and model-backed image/video execution remain open.
+
+Validation status: PENDING. No local unittest, Ruff, compileall or diff-check PASS is claimed for this source increment.
