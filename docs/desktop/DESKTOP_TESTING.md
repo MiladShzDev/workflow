@@ -1,4 +1,13 @@
-## 2026-12-14 — Add video output-asset disposal regression (LOCAL VALIDATION PENDING)
+## 2026-12-14 — Video output-asset disposal regression validated PASS
+
+Developer-reported local validation:
+- Focused ComfyUI workflow screen suite: **11/11 passed**. Coverage includes pending image asset GET, pending video asset GET and pending workflow POST client closure when the screen is disposed.
+- Targeted Flutter analyzer: **No issues found**.
+- Repository-root `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD`: no diagnostics.
+
+Video regression commit: `4f111eff33e5ef232a9b4c43ead2cf8bac1ae5cf`. Exact local HEAD SHA was not supplied. This is Desktop widget-level client lifecycle evidence only; live Backend cancellation remains a separate validation gate.
+
+## 2026-12-14 — Add video output-asset disposal regression (SUPERSEDED BY PASS BELOW)
 
 Added a second screen-disposal regression for the video asset path. It selects the Video output task, holds the GET to `/api/v1/video-generation/assets/{asset_id}` pending, disposes the screen and asserts that the shared screen-owned HTTP client is closed. This complements the existing image asset GET and workflow POST disposal regressions.
 
