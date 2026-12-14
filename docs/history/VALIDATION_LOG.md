@@ -10,7 +10,7 @@ Developer-reported results for the initial TCP test revision (source commit `0ee
 
 The failure is a test synchronization race, not evidence that the route never reaches its terminal state: the fake child sets its cancellation event inside its cancellation handler, before the parent route resumes and updates the shared progress record after awaiting the child. The regression now waits for the terminal record using a bounded monotonic deadline and then asserts `cancelled` / `client_disconnected`. Import grouping was corrected for Ruff. Production API code is unchanged.
 
-**Correction source commit:** pending publication. **Corrected local validation:** pending; do not mark PASS until rerun.
+**Correction source commit:** `f4b44445e7e1ff374405069b09626faf0eb2f5f9`. **Corrected local validation:** pending; do not mark PASS until rerun.
 
 
 ## 2026-12-14 — Batch G Uvicorn loopback TCP disconnect integration regression (SOURCE COMMITTED; VALIDATION PENDING)

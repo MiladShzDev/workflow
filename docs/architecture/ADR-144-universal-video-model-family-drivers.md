@@ -2,7 +2,7 @@
 
 Developer-local validation exposed a race in the TCP regression: the fake execution client's cancellation event is set inside its `CancelledError` handler before the parent API coroutine resumes from `await execution_task` and writes the terminal progress record. The test asserted the record immediately after observing that child event, so it could observe the legitimate intermediate `running` state. The same run also reported Ruff I001 for the third-party import grouping.
 
-The test now waits, with a bounded five-second monotonic deadline, for the API-owned progress record to leave `running` before asserting `cancelled` / `client_disconnected`; timeout produces an explicit failure. The third-party imports were regrouped for Ruff. Production API behavior is unchanged. Correction commit: pending publication. Rerun of focused/wildcard tests, Ruff, compileall and diff-check is pending; no PASS is claimed.
+The test now waits, with a bounded five-second monotonic deadline, for the API-owned progress record to leave `running` before asserting `cancelled` / `client_disconnected`; timeout produces an explicit failure. The third-party imports were regrouped for Ruff. Production API behavior is unchanged. Correction commit: `f4b44445e7e1ff374405069b09626faf0eb2f5f9`. Rerun of focused/wildcard tests, Ruff, compileall and diff-check is pending; no PASS is claimed.
 
 ## 2026-12-14 — Batch G real TCP disconnect integration regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
