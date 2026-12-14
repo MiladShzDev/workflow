@@ -1057,6 +1057,7 @@ class _ImageGenerationDotMatrixPainter extends CustomPainter {
 
 class _ConversationVideoAssetCard extends StatefulWidget {
   const _ConversationVideoAssetCard({
+    super.key,
     required this.assetId,
     required this.requestId,
     required this.conversationId,
