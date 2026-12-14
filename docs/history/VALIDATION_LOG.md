@@ -1061,3 +1061,8 @@ Developer-reported local results against the native video metadata envelope impl
 - Targeted Ruff initially reported one `PYI041` finding on the `fps: int | float` annotation. Source correction commit `3118f3f12a56eefc2373805b28152003b7265b32` changes the annotation to `float` while runtime validation continues to accept exact integers and floats.
 
 **Status:** Unit/API tests, compileall and diff-check are accepted based on developer output. Ruff is **PENDING RE-RUN** after commit `3118f3f12a56eefc2373805b28152003b7265b32`; do not mark it passed until a clean rerun is reported.
+
+Ruff follow-up result (developer-reported, after commit 24c7e19987ca1dc325a1c227b8d4fa002a1600db):
+- From `backend/`, `ruff check agent/inference/chat_video_asset_manager.py api/comfyui_native_workflow_product.py tests/test_chat_video_asset_manager.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+
+**Status:** The metadata-envelope source increment's reported focused validation is now complete: 12 asset-manager tests, 11 native API tests, 234 ComfyUI wildcard tests, targeted Ruff, compileall and repository-root diff-check all passed. The 12 + 11 focused tests are included within the 234-test wildcard suite and must not be summed as distinct tests. Evidence is developer-reported; the assistant did not independently execute these commands. This does not establish real model-backed inference or qualification across representative user-selected ComfyUI model families.
