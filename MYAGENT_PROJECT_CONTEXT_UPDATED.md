@@ -119,3 +119,6 @@ The user-owned ComfyUI native video workflow path now publishes inspected high-r
 
 
 Test fixture follow-up for the ComfyUI native video metadata envelope: d3e0bbfe3678b8db4a099a06cc361f8b74fffdb6 corrects the API test payload to contain a real MP4 ftyp signature. Focused Backend local validation remains pending.
+
+
+Numeric metadata hardening follow-up: transient ComfyUI video metadata rejects non-finite and overflowing FPS/duration values safely, with an extreme-integer regression. Commits: 1885bca4a0031320d91abf6aadeb3bd36009bd37, ab8099040b391d56755a6330af7de208f35a18b3, df47da539b54fd7bb3eef30cd5bb3b3c17fc78b5. Focused Backend validation remains pending.
