@@ -50,7 +50,7 @@ class FakeImageAssetManager:
 
 class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
     PNG = base64.b64decode(
-        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j1s8AAAAASUVORK5CYII="
+        "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/"\n        "x8AAwMCAO+j1s8AAAAASUVORK5CYII="
     )
 
     @staticmethod
