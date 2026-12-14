@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import os
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from agent.inference.comfyui_user_process_binding import (
     ComfyUIUserProcessBinding,
@@ -60,6 +62,45 @@ class ComfyUIUserProcessBindingTests(unittest.TestCase):
             start_identity="Sun Dec 14 08:00:00 2026|python ComfyUI/main.py",
         )
         self.assertFalse(binding.is_bound())
+
+    def test_process_identity_reader_pins_uid_start_time_and_command(self):
+        completed = SimpleNamespace(
+            returncode=0,
+            stdout="501 Sun Dec 14 07:41:20 2026 python ComfyUI/main.py --listen 127.0.0.1\n",
+        )
+        with patch(
+            "agent.inference.comfyui_user_process_binding.subprocess.run",
+            return_value=completed,
+        ) as run:
+            identity = ComfyUIUserProcessBinding._read_process_identity(4321)
+        self.assertEqual(identity.uid, 501)
+        self.assertIn("Sun Dec 14 07:41:20 2026", identity.start_identity)
+        self.assertIn("ComfyUI/main.py", identity.start_identity)
+        self.assertEqual(run.call_args.args[0][:3], ["ps", "-p", "4321"])
+
+    def test_listener_parser_requires_exact_ipv4_loopback_address(self):
+        completed = SimpleNamespace(
+            returncode=0,
+            stdout="p4321\nn*:8188\nn127.0.0.1:8188\n",
+        )
+        with patch(
+            "agent.inference.comfyui_user_process_binding.subprocess.run",
+            return_value=completed,
+        ):
+            self.assertTrue(
+                ComfyUIUserProcessBinding._has_loopback_listener(4321, 8188)
+            )
+        wildcard_only = SimpleNamespace(
+            returncode=0,
+            stdout="p4321\nn*:8188\n",
+        )
+        with patch(
+            "agent.inference.comfyui_user_process_binding.subprocess.run",
+            return_value=wildcard_only,
+        ):
+            self.assertFalse(
+                ComfyUIUserProcessBinding._has_loopback_listener(4321, 8188)
+            )
 
     def test_rejects_invalid_process_and_port_values(self):
         for process_id, port in ((0, 8188), (True, 8188), (4321, 80), (4321, True)):
