@@ -1075,6 +1075,7 @@ Source commits:
 - `d003a07215f2f7ae79fc8bc0872c9efd865ef0af` — align successful response replay expiry with the shortest transient Chat asset retention.
 - `de283a2f8a5b89d0dfb756cb75eb64ef3ece5b12` — add regression coverage that expired replay never returns stale asset references or reruns inference.
 - `6df7a57afe995a998dc4b0eff5dd6dc1a4e9cc50` — start the replay TTL before asset registration so every cached reference expires no later than the earliest transient asset, and harden ledger expiry pruning against malformed timestamps.
+- `c59653707ce55f8872a14acd3b89ea3ce81d64d9` — make the six-hour tombstone expiry comparison safe for very large integer timestamps.
 
 The request fingerprint covers task, graph content, ordered output-node IDs, conversation ID and timeout. The process-local ledger is bounded to 64 entries; request-ID tombstones are retained up to six hours, while cached successful responses expire at the minimum transient Chat asset TTL (currently 15 minutes). After response expiry, the ID is rejected instead of replaying stale asset references or executing the graph again. This does not claim durable or distributed exactly-once execution; Backend restart clears the ledger.
 
