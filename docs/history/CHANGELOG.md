@@ -7766,3 +7766,11 @@ Native ComfyUI video API regression fixture follow-up: commit d3e0bbfe3678b8db4a
 
 
 ComfyUI native video metadata follow-up: transient metadata now rejects non-finite and overflowing numeric values through a safe numeric validator. Added a regression for extremely large integer FPS. Source commits: 1885bca4a0031320d91abf6aadeb3bd36009bd37, ab8099040b391d56755a6330af7de208f35a18b3 and df47da539b54fd7bb3eef30cd5bb3b3c17fc78b5. Local validation remains pending.
+
+## 2026-12-14 — Batch G native ComfyUI execution idempotency
+
+- Bound each native workflow `request_id` to a deterministic fingerprint of the task, graph, output-node IDs, conversation and timeout.
+- Exact retries of completed requests replay the cached response and asset references without repeating ComfyUI inference or transient asset creation.
+- Conflicting payload reuse, active duplicates and failed/cancelled terminal request reuse fail with explicit HTTP 409 responses.
+- Kept the ledger process-local, bounded to 64 entries and six-hour expiry; no durable or distributed exactly-once guarantee is claimed.
+- Added API regression coverage for successful response replay and conflicting request-ID reuse. Local validation is pending.
