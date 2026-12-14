@@ -7772,5 +7772,5 @@ ComfyUI native video metadata follow-up: transient metadata now rejects non-fini
 - Bound each native workflow `request_id` to a deterministic fingerprint of the task, graph, output-node IDs, conversation and timeout.
 - Exact retries of completed requests replay the cached response and asset references without repeating ComfyUI inference or transient asset creation.
 - Conflicting payload reuse, active duplicates and failed/cancelled terminal request reuse fail with explicit HTTP 409 responses.
-- Kept the ledger process-local, bounded to 64 entries and six-hour expiry; no durable or distributed exactly-once guarantee is claimed.
+- Kept the ledger process-local and bounded to 64 entries, with six-hour request-ID tombstones and successful response replay limited to the shortest transient Chat asset TTL (currently 15 minutes); expired results are rejected instead of replaying stale asset references. No durable or distributed exactly-once guarantee is claimed.
 - Added API regression coverage for successful response replay and conflicting request-ID reuse. Local validation is pending.
