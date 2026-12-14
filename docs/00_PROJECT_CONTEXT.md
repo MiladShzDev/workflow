@@ -240,3 +240,9 @@ The Add Local AI Providers flow now recognizes pinned Hugging Face Safetensors v
 ## 2026-12-14 — Native ComfyUI workflow Product API source increment
 
 Added an authenticated Backend API for user-selected native ComfyUI prompt graphs, shared image/video Product execution, output-node binding, request-disconnect cancellation and transient Chat asset registration. The API uses no app-owned model/workflow/node catalog and fingerprints the exact graph. It is only a source-level integration seam: the Product service must be injected by trusted pre-startup composition and is not yet built automatically by the current local video composition. The execution client still requires MYAGENT process ownership. Desktop dispatch, arbitrary already-running user ComfyUI endpoint binding and real model-backed inference remain open. Developer-local validation is pending.
+
+
+
+## 2026-12-14 — Native ComfyUI Product API local validation
+
+Developer-reported local validation passed at source checkpoint `ba757e3974a1697c72477d41a248575e17fd8d03`: 3 Product API tests, 5 Product service tests, 211 total ComfyUI tests, targeted Ruff, compileall and repository diff-check. This validates the Python API/asset-registration slice only. The service still requires trusted pre-startup injection and MYAGENT-owned ComfyUI process verification; automatic composition, Desktop dispatch, arbitrary already-running user ComfyUI endpoints and model-backed inference remain open. Evidence details are in `docs/history/VALIDATION_LOG.md`.
