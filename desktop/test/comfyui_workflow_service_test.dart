@@ -28,7 +28,10 @@ void main() {
       );
     });
 
-    final status = await ComfyUIWorkflowService.getStatus(client: client, headers: () => testHeaders);
+    final status = await ComfyUIWorkflowService.getStatus(
+      client: client,
+      headers: () => testHeaders,
+    );
     expect(status['available'], isTrue);
     expect(status['supported_tasks'], ['image', 'video']);
     expect(status['execution_mode'], 'user_owned_trusted_local');
@@ -49,7 +52,10 @@ void main() {
     );
 
     expect(
-      () => ComfyUIWorkflowService.getStatus(client: client),
+      () => ComfyUIWorkflowService.getStatus(
+        client: client,
+        headers: () => testHeaders,
+      ),
       throwsA(isA<FormatException>()),
     );
   });
@@ -63,7 +69,10 @@ void main() {
     );
 
     expect(
-      () => ComfyUIWorkflowService.getStatus(client: client),
+      () => ComfyUIWorkflowService.getStatus(
+        client: client,
+        headers: () => testHeaders,
+      ),
       throwsA(isA<StateError>()),
     );
   });
