@@ -47,6 +47,7 @@ class ComfyUIUserProcessCompositionTests(unittest.IsolatedAsyncioTestCase):
                 {
                     "MYAGENT_COMFYUI_USER_PROCESS_ID": "4321",
                     "MYAGENT_COMFYUI_USER_PORT": "8188",
+                    "MYAGENT_COMFYUI_USER_TRUSTED_LOCAL_ACKNOWLEDGED": "1",
                 },
             ),
             patch.object(
@@ -89,6 +90,22 @@ class ComfyUIUserProcessCompositionTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(configured)
         attach.assert_not_called()
         self.assertIsNone(app.state.comfyui_native_workflow_product_service)
+
+    async def test_trusted_local_acknowledgement_is_mandatory(self):
+        app = FastAPI()
+        app.state.comfyui_native_workflow_product_service = None
+        with patch.dict(
+            os.environ,
+            {
+                "MYAGENT_COMFYUI_USER_PROCESS_ID": "4321",
+                "MYAGENT_COMFYUI_USER_PORT": "8188",
+            },
+            clear=True,
+        ):
+            with self.assertRaisesRegex(
+                ValueError, "comfyui_user_process_environment_invalid"
+            ):
+                await main._configure_comfyui_user_process_from_environment(app)
 
     async def test_partial_environment_is_rejected(self):
         app = FastAPI()
