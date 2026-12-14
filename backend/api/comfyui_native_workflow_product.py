@@ -11,7 +11,15 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, ValidationError
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    StrictInt,
+    StrictStr,
+    ValidationError,
+)
 
 from agent.inference.chat_asset_manager import (
     ChatAssetError,
@@ -61,7 +69,6 @@ class ExecuteNativeWorkflowPayload(BaseModel):
     timeout_seconds: StrictInt = Field(default=900, ge=1, le=1800)
 
 
-
 def _reject_duplicate_json_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
     result: dict[str, Any] = {}
     for key, value in pairs:
@@ -79,7 +86,12 @@ async def _read_native_workflow_payload(
     request: Request,
 ) -> ExecuteNativeWorkflowPayload:
     """Read and validate a native workflow envelope under a strict body bound."""
-    content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    content_type = (
+        request.headers.get("content-type", "")
+        .split(";", 1)[0]
+        .strip()
+        .lower()
+    )
     if content_type != "application/json":
         raise HTTPException(
             status_code=415,
@@ -121,7 +133,13 @@ async def _read_native_workflow_payload(
             parse_constant=_reject_json_constant,
         )
         return ExecuteNativeWorkflowPayload.model_validate(decoded)
-    except (UnicodeDecodeError, json.JSONDecodeError, ValueError, RecursionError, ValidationError) as exc:
+    except (
+        UnicodeDecodeError,
+        json.JSONDecodeError,
+        ValueError,
+        RecursionError,
+        ValidationError,
+    ) as exc:
         raise HTTPException(
             status_code=422,
             detail={"code": "COMFYUI_NATIVE_WORKFLOW_REQUEST_INVALID"},
