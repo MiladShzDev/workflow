@@ -1,3 +1,8 @@
+
+
+## 2026-12-14 — ComfyUI video output lazy retrieval
+
+Desktop no longer downloads native ComfyUI video output bytes while constructing the output card. Video retrieval begins only on explicit Export; the card exposes preparing/error/retry states. Image retrieval remains eager for preview. The focused screen widget suite passed 15 tests in developer-reported local validation; formatter and root diff-check were clean, while targeted analysis retained three info-level `curly_braces_in_flow_control_structures` findings and no errors/warnings. This is widget-level evidence only, not live inference or model-family qualification. See `docs/history/VALIDATION_LOG.md`.
 ## 2026-12-14 — Batch G ComfyUI transcript publication recovery (DEVELOPER LOCAL TEST PASS; FORMAT COMMIT PENDING)
 
 Desktop separates native ComfyUI transcript publication from active Conversation refresh. Publication exceptions are retryable with the original Request ID; concurrent attempts are guarded. Once the marker is persisted, refresh failure has a refresh-only retry and cannot cause republishing or workflow re-execution. Developer-reported validation: 15/15 focused Widget tests passed; analyzer has zero errors/warnings and five info-level curly-brace lints; formatter dry-run and repository diff-check are clean. The initial formatter invocation changed `comfyui_workflows_screen.dart`; that local formatting delta still needs a dedicated commit. See `docs/protocols/ADR-144_COMFYUI_UNIVERSAL_VIDEO_DRIVER.md` and `docs/history/VALIDATION_LOG.md`.
