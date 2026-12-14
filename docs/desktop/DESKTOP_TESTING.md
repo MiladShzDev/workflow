@@ -1,3 +1,7 @@
+## 2026-12-14 — ComfyUI output asset download lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The default image/video output loader now receives the screen-owned execution HTTP client rather than creating an independent client. Screen disposal therefore closes both the in-flight workflow dispatch transport and any default asset-content GET using that client. An injected `loadAssetBytes` callback remains available for deterministic tests. A widget regression holds an asset GET open and asserts client closure after disposal. Commits: source `42bf4f79186cc05d6d072cdd20f0050c49beff0f`; test `cea72f5f0756b193975e5dec3f5f14d647650936`. Local focused Flutter test/analyze/diff-check pending.
+
 ## 2026-12-14 — ComfyUI screen-owned execution client disposal (LOCAL VALIDATION PASS)
 
 Developer-reported post-cleanup validation: focused `comfyui_workflows_screen_test.dart` passed 9/9, including active client closure on screen disposal; targeted `flutter analyze` reported no issues; repository-root `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` was clean. The screen-disposal regression is accepted at the Flutter widget-test and targeted static-analysis level. This does not substitute for live end-to-end verification of Backend disconnect cancellation.
