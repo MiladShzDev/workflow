@@ -344,3 +344,14 @@ Developer-reported local validation for source revision `d076f4bb66a8f69610d517a
 Added `ComfyUINativeWorkflowProductService` as a task-neutral Product execution boundary for user-selected native ComfyUI API graphs. It accepts both `image` and `video`, delegates bounded transport and process-ownership verification to the existing execution client, computes a stable fingerprint over the exact normalized graph, constrains returned artifacts to the declared output nodes and requested task, and applies the existing video output inspection contract to video artifacts. It does not resolve model identity, select a model, impose app-owned workflow templates or node admission, or itself create Desktop Chat assets.
 
 The service is a source-level Product integration increment, not yet a public Product API route or a complete Desktop asset lifecycle. It still depends on an injected execution client whose current implementation verifies MYAGENT process ownership; connecting to an arbitrary already-running user ComfyUI instance remains open. Local tests, Ruff, compileall and diff-check are pending. No model-backed generation is claimed.
+
+
+## 2026-12-13 — Catalog-neutral Product service local validation (DEVELOPER-REPORTED PASS)
+
+The preceding `ComfyUINativeWorkflowProductService` source increment is locally validated by the developer:
+- Focused Product service tests: **5/5 passed**.
+- Complete `test_comfyui_*.py` suite: **208/208 passed**.
+- Targeted Ruff: **All checks passed**.
+- Targeted compileall and repository-range `git diff --check`: completed without diagnostics.
+
+Exact commands and evidence provenance are recorded in `docs/history/VALIDATION_LOG.md`. This closes local Python validation for the service only. It does not add or qualify a public Product API route, Desktop asset delivery, arbitrary user-owned/external ComfyUI endpoint binding, model-backed generation, or OS isolation. The current injected execution client still enforces MYAGENT process ownership.
