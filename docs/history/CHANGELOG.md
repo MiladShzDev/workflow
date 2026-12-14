@@ -7991,3 +7991,11 @@ The second developer-local run again failed the final temporary-directory existe
 - Repository-range `git diff --check` emitted no diagnostics.
 - No `desktop/pubspec.lock` diff was reported by the developer.
 - This validates the widget-level staging cleanup regression only; broader ComfyUI runtime and model-family qualification remain open.
+
+
+## 2026-12-14 — Desktop video_player dependency lock synchronized
+
+- Applied the developer-generated `flutter pub get` lockfile delta for `video_player 2.14.1` and its platform packages.
+- Updated the locked SDK minimums to Dart 3.13.0 and Flutter 3.47.0, matching the generated lockfile output.
+- Dependency resolution completed with `Got dependencies!`; 27 newer package versions remain incompatible with current constraints and were not upgraded.
+- Commit: `f4d8d7d5fdf19381904ca3fa2ec2e05f3dcee087`.
