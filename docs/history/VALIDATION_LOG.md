@@ -1369,3 +1369,14 @@ Developer-reported local results after source correction `6079ed9c0ab9ee37338257
 - The developer did not provide the exact local HEAD SHA.
 
 The 18 focused API tests and 241 ComfyUI wildcard tests were reported passing on the pre-style-fix TCP regression source; the final source change only corrected third-party import grouping, so those test results are recorded against that earlier revision, not represented as a fresh rerun. The earlier compileall result was also from the pre-final-style-fix revision. **Status: PASS for the newly reported Ruff and diff-check scope; TCP regression test rerun after the import-only correction is not reported.** The Uvicorn loopback test uses a fake execution client and does not prove Flutter-originated disconnect, live ComfyUI process cancellation, real inference, or model-family compatibility. Results are developer-reported; the assistant did not independently execute local commands.
+
+
+## 2026-12-14 — Batch G Uvicorn TCP disconnect regression: post-import-fix test rerun
+
+Developer-reported local results after the final third-party import-grouping correction in source commit `6079ed9c0ab9ee373382578973d9707bb5e687c4`:
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **18 tests passed**.
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **241 tests passed**. The 18 focused API tests are included in this wildcard total and are not additive.
+- Earlier post-correction checks: `ruff check tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**; repository-root `git diff --check 00785fdcfba9c9a63df42383e2192970aebae260..HEAD` — no diagnostics.
+- The developer did not provide the exact local HEAD SHA.
+
+**Status: PASS for the developer-reported focused API and ComfyUI suites, targeted Ruff and repository diff-check.** The 18-test API suite includes the Uvicorn loopback TCP disconnect regression; the 241-test wildcard suite also includes those focused tests. The test runs Uvicorn on loopback with a fake execution client and verifies disconnect propagation/cancellation signalling and terminal progress. It does not prove Flutter-originated TCP disconnect, cancellation of a live ComfyUI process/inference, or model-family compatibility. The assistant did not independently execute the local commands. Historical failures and corrections above remain preserved.
