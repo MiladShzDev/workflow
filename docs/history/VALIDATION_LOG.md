@@ -1,4 +1,26 @@
-## 2026-12-14 — Batch G ComfyUI transcript publication recovery (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-14 — Batch G ComfyUI transcript publication recovery (DEVELOPER LOCAL TEST PASS; FIVE INFO LINTS; FORMAT COMMIT PENDING)
+
+Developer-reported local validation after `git pull --ff-only` to `8ebd6eaee1e6eb6c0f02cc5b03c5c77b942f8b6a`:
+
+- `dart format lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — formatted the screen file; test file unchanged.
+- `flutter test test/comfyui_workflows_screen_test.dart` — **15 tests passed**.
+- `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — **zero errors and zero warnings; five info-level** `curly_braces_in_flow_control_structures` lints at screen lines 420, 433, 442, 973 and 1002.
+- `dart format --output=none --set-exit-if-changed lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — **0 changed** after formatting.
+- Repository-root `git diff --check` — no diagnostics.
+
+The developer reports that the initial formatter invocation changed `desktop/lib/screens/comfyui_workflows_screen.dart`. The resulting local formatting delta has not yet been committed/pushed; therefore the source formatting follow-up remains pending even though the formatter dry-run is clean. Stage only that screen file if committing the formatting delta; do not include unrelated working-tree content.
+
+Implementation commits:
+- Initial implementation: `39baee84b23a2f4e4c47d82ceb727113b408c1f4`.
+- Clean source correction: `17acbfcae30381e7d8be49df3c789e2501c30513`.
+- Dart control-flow style follow-up: `7b7647ab613ef8df0fccbb255fdd410828a067bb`.
+- Regression tests: `6f1b22bfda3ab5748d65ef30a048a1fd7ff5a4a6`.
+
+This validates the Desktop widget regressions only. It does not establish live ComfyUI inference, real socket cancellation, or universal Image/Video model-family compatibility.
+
+---
+
+
 
 Repository inspection identified two Desktop lifecycle failure modes: an exception thrown by the transcript publisher escaped into the generic workflow error path, and an exception from the post-publication Conversation refresh was likewise surfaced as a workflow error even though the marker had already been persisted. There was also no explicit in-flight guard around publication retry.
 
