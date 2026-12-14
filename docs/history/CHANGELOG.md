@@ -1,4 +1,13 @@
-## 2026-12-14 — Add video asset download disposal regression (VALIDATION PENDING)
+## 2026-12-14 — Validate ComfyUI video asset download disposal
+
+- Developer-reported focused Desktop ComfyUI workflow screen suite passed **11/11**.
+- Coverage includes active image asset GET, video asset GET and workflow POST client closure on screen disposal.
+- Targeted `flutter analyze` reported no issues.
+- Repository-root `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` completed without diagnostics.
+- Video disposal regression: `4f111eff33e5ef232a9b4c43ead2cf8bac1ae5cf`. Exact local HEAD SHA was not supplied.
+- This validates Desktop widget-level HTTP-client lifecycle only; live Backend disconnect cancellation and ComfyUI runtime behavior remain unverified.
+
+## 2026-12-14 — Add video asset download disposal regression (VALIDATED PASS BELOW)
 
 - Added a Desktop widget regression for a pending native video asset GET during ComfyUI screen disposal.
 - The test selects the Video task, checks the video asset endpoint and verifies that the shared screen-owned HTTP client closes on disposal.
