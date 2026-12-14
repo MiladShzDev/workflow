@@ -175,7 +175,7 @@ class ComfyUIExecutionApiClient:
             ("POST", "/prompt"), ("POST", "/interrupt"),
         }:
             raise ComfyUIExecutionError("COMFYUI_EXECUTION_API_PATH_REJECTED")
-        self._assert_process_binding()
+        await asyncio.to_thread(self._assert_process_binding)
         try:
             async with self._client.stream(
                 method,
@@ -229,7 +229,7 @@ class ComfyUIExecutionApiClient:
             or invalid_subfolder
         ):
             raise ComfyUIExecutionError("COMFYUI_EXECUTION_OUTPUT_REFERENCE_INVALID")
-        self._assert_process_binding()
+        await asyncio.to_thread(self._assert_process_binding)
         try:
             async with self._client.stream(
                 "GET",
@@ -516,7 +516,7 @@ class ComfyUIExecutionApiClient:
     async def __aenter__(self) -> Self:
         if self._closed:
             raise ComfyUIExecutionError("COMFYUI_EXECUTION_CLIENT_CLOSED")
-        self._assert_process_binding()
+        await asyncio.to_thread(self._assert_process_binding)
         return self
 
     async def __aexit__(self, exc_type, exc, traceback) -> None:
