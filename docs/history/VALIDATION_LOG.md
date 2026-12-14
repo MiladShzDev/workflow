@@ -2,7 +2,7 @@
 
 Added an explicit detach operation for a user-owned Trusted Local ComfyUI binding. The Backend serializes detach with attach/execution admission, rejects detach while any workflow request is running, closes only MYAGENT's execution HTTP client, clears the Backend process binding and reports the service unavailable. The endpoint refuses to detach an injected/non-user-owned service and is idempotent when no user process is attached. It never signals, terminates or restarts the user's ComfyUI process.
 
-Desktop now exposes a detach action only when status identifies `user_owned_trusted_local`; after detaching it refreshes status and returns to the attach flow. The transport validates the complete detach response, including `process_lifecycle=user_owned_not_managed`.
+Desktop now exposes a detach action only when status identifies `user_owned_trusted_local`; after detaching it resets the previous Trusted Local acknowledgement, refreshes status and returns to the attach flow. The transport validates the complete detach response, including `process_lifecycle=user_owned_not_managed`.
 
 Source files:
 - `backend/api/comfyui_native_workflow_product.py`
