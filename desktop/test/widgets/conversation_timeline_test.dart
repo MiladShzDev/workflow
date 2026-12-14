@@ -49,7 +49,7 @@ void main() {
               {
                 'role': 'assistant',
                 'request_id': 'request-native-workflow',
-                'content': '[MYAGENT_VIDEO_ASSET:$first]\\n[MYAGENT_VIDEO_ASSET:$second]',
+                'content': '[MYAGENT_VIDEO_ASSET:$first]\n[MYAGENT_VIDEO_ASSET:$second]',
               },
             ],
           ),
