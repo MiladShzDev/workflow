@@ -142,6 +142,47 @@ class ComfyUIWorkflowService {
     }
   }
 
+  static Future<Map<String, dynamic>> detachUserProcess({
+    http.Client? client,
+    Map<String, String> Function()? headers,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            _baseUri.resolve('/api/v1/comfyui-workflows/detach'),
+            headers: (headers ?? LocalBackendAuth.headers)(),
+          )
+          .timeout(const Duration(seconds: 8));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException(
+          'ComfyUI process detachment must return a JSON object.',
+        );
+      }
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw StateError(
+          'ComfyUI process detachment failed: '
+          '${code ?? 'HTTP_${response.statusCode}'}.',
+        );
+      }
+      if (decoded['detached'] != true ||
+          decoded['available'] != false ||
+          decoded['execution_mode'] != 'unavailable' ||
+          decoded['process_lifecycle'] != 'user_owned_not_managed') {
+        throw const FormatException(
+          'ComfyUI process detachment response violates the Product contract.',
+        );
+      }
+      return Map<String, dynamic>.from(decoded);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Uint8List> getAssetBytes({
     required String task,
     required String assetId,
