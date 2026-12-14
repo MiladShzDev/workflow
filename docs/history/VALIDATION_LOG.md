@@ -12,6 +12,8 @@ Source files:
 - `desktop/test/comfyui_workflow_service_test.dart`
 - `desktop/test/comfyui_workflows_screen_test.dart`
 
+Source/test commits: `4510b6cb32110422fa2d3e77d87c74f119e00656`, `ef2ff93c3e80d5812c7d169ed40bac15f3ed7018`, `c61c1a37406bd718b52d25912655a714f782ef4b`, `1b52cd6c2c653e704d2195f6421ec45c412b117a`, `87915375f23488ce0476254ab01058986e6823d3`, `a58b29ef9660aa560b1a1e1e69f690d941d39c8f`, `0c95ab661e685bc150743a04d1846c907ff6a923`, `f809375be1f085523c7ff04279d951de004f09dc`, and `2a37348d338d13804ba8fb4782c5fc1fa4e470f5`.
+
 Developer-local validation is pending. Run the following from the repository root:
 
 Backend:
