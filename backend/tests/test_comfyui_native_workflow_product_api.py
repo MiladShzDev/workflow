@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import asyncio
 import base64
 import hashlib
 import unittest
@@ -7,12 +8,17 @@ from unittest.mock import patch
 
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from starlette.requests import Request
 
 from agent.inference.comfyui_execution_api import ComfyUIExecutionArtifact
 from agent.inference.comfyui_native_workflow_product import (
     ComfyUINativeWorkflowProductService,
 )
-from api.comfyui_native_workflow_product import router
+from api.comfyui_native_workflow_product import (
+    ExecuteNativeWorkflowPayload,
+    execute_native_workflow,
+    router,
+)
 from api.local_client_auth import require_local_desktop_client
 
 
@@ -299,6 +305,82 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
             "comfyui-native-workflow:" + response.json()["workflow_fingerprint"],
         )
 
+
+    def test_api_task_cancellation_cancels_comfyui_execution_and_marks_terminal(self):
+        class BlockingExecutionClient:
+            def __init__(self):
+                self.started = asyncio.Event()
+                self.cancelled = asyncio.Event()
+
+            async def execute_prompt_graph(
+                self, graph, *, task, output_node_ids, timeout_seconds,
+                poll_interval_seconds=0.5,
+            ):
+                self.started.set()
+                try:
+                    await asyncio.Event().wait()
+                except asyncio.CancelledError:
+                    self.cancelled.set()
+                    raise
+
+            async def close(self):
+                return None
+
+        execution_client = BlockingExecutionClient()
+        self.app.state.comfyui_native_workflow_product_service = (
+            ComfyUINativeWorkflowProductService(
+                execution_client=execution_client
+            )
+        )
+        scope = {
+            "type": "http",
+            "method": "POST",
+            "path": "/api/v1/comfyui-workflows/execute",
+            "headers": [],
+            "query_string": b"",
+            "scheme": "http",
+            "server": ("testserver", 80),
+            "client": ("testclient", 12345),
+            "app": self.app,
+        }
+
+        async def receive():
+            await asyncio.Event().wait()
+
+        request = Request(scope, receive)
+
+        async def connected():
+            return False
+
+        request.is_disconnected = connected
+        payload = ExecuteNativeWorkflowPayload(
+            task="image",
+            graph=self._graph(),
+            output_node_ids=["9"],
+            request_id="request-api-cancel",
+            conversation_id="conversation-api-cancel",
+            timeout_seconds=30,
+        )
+        route_task = asyncio.create_task(
+            execute_native_workflow(payload, request)
+        )
+
+        async def wait_until_started():
+            await asyncio.wait_for(execution_client.started.wait(), timeout=2)
+
+        async def cancel_route():
+            await wait_until_started()
+            route_task.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await route_task
+
+        asyncio.create_task(cancel_route())
+        await asyncio.wait_for(execution_client.cancelled.wait(), timeout=2)
+        record = self.app.state.comfyui_native_workflow_progress[
+            "request-api-cancel"
+        ]
+        self.assertEqual(record["status"], "cancelled")
+        self.assertEqual(record["stage"], "api_task_cancelled")
 
     def test_rejects_duplicate_active_request_id(self):
         import time
