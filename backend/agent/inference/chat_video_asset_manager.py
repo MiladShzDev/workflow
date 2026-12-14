@@ -21,6 +21,10 @@ class ChatVideoAssetManager:
     MAX_BYTES = 512 * 1024 * 1024
     MAX_ASSET_BYTES = 256 * 1024 * 1024
     TTL_SECONDS = 60 * 60
+    MAX_DIMENSION = 16_384
+    MAX_FPS = 240
+    MAX_FRAME_COUNT = 1_000_000
+    MAX_DURATION_SECONDS = 6 * 60 * 60
 
     def __init__(self) -> None:
         self._lock = threading.RLock()
@@ -62,7 +66,7 @@ class ChatVideoAssetManager:
         duration_seconds: float,
         width: int,
         height: int,
-        fps: int,
+        fps: int | float,
         frame_count: int,
         generation_profile: dict[str, Any] | None = None,
         generation_diagnostics: dict[str, Any] | None = None,
@@ -74,15 +78,19 @@ class ChatVideoAssetManager:
         ):
             raise ChatVideoAssetError("video_asset_ownership_invalid")
         if (
-            type(width) is not int or not 1 <= width <= 1280
-            or type(height) is not int or not 1 <= height <= 1280
-            or type(fps) is not int or not 1 <= fps <= 24
-            or type(frame_count) is not int or not 1 <= frame_count <= 121
+            type(width) is not int or not 1 <= width <= ChatVideoAssetManager.MAX_DIMENSION
+            or type(height) is not int or not 1 <= height <= ChatVideoAssetManager.MAX_DIMENSION
+            or type(fps) not in (int, float)
+            or not math.isfinite(float(fps))
+            or not 0 < fps <= ChatVideoAssetManager.MAX_FPS
+            or type(frame_count) is not int
+            or not 1 <= frame_count <= ChatVideoAssetManager.MAX_FRAME_COUNT
             or type(duration_seconds) not in (int, float)
             or not math.isfinite(float(duration_seconds))
-            or not 0 < duration_seconds <= 121
+            or not 0 < duration_seconds <= ChatVideoAssetManager.MAX_DURATION_SECONDS
             or not math.isclose(
-                float(duration_seconds), frame_count / fps, rel_tol=0.0, abs_tol=1e-9
+                float(duration_seconds), frame_count / float(fps),
+                rel_tol=0.0, abs_tol=1e-9
             )
         ):
             raise ChatVideoAssetError("video_asset_metadata_invalid")
@@ -94,8 +102,12 @@ class ChatVideoAssetManager:
             or generation_profile.get("native_width") != width
             or type(generation_profile.get("native_height")) is not int
             or generation_profile.get("native_height") != height
-            or type(generation_profile.get("fps")) is not int
-            or generation_profile.get("fps") != fps
+            or type(generation_profile.get("fps")) not in (int, float)
+            or not math.isfinite(float(generation_profile.get("fps")))
+            or not math.isclose(
+                float(generation_profile.get("fps")), float(fps),
+                rel_tol=0.0, abs_tol=1e-9
+            )
             or type(generation_profile.get("frame_count")) is not int
             or generation_profile.get("frame_count") != frame_count
             or type(generation_profile.get("duration_seconds")) not in (int, float)
