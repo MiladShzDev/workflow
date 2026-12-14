@@ -111,3 +111,8 @@ Settings can now attach an already-running user-owned ComfyUI process using an e
 ## 2026-12-14 — Batch G process attachment UI validation follow-up
 
 Developer-reported local Backend validation passed: 233 ComfyUI tests, targeted Ruff and compileall. Desktop service tests passed (13); targeted analyze reported no issues; repository diff-check completed without diagnostics. Three Desktop workflow-screen widget tests failed on Flutter's ListTile Material/ink assertion because the Trusted Local CheckboxListTile was nested in the decorated panel without a Material surface. Source correction committed as `eb4dffe6e2d49189f758d855a33d9db1003fc8e3`; corrected screen-suite rerun remains pending. Do not mark the Desktop attachment slice accepted until that rerun passes. Exact evidence is in `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-14 — Batch G ComfyUI native video metadata envelope (SOURCE COMMITTED; VALIDATION PENDING)
+
+The user-owned ComfyUI native video workflow path now publishes inspected high-resolution and longer-duration outputs without inheriting the legacy Wan/CogVideoX profile caps. Transient asset metadata follows the shared inspector limits (16,384px, 240 FPS, 1,000,000 frames, six hours) and preserves fractional FPS; AVI/MP4 signature checks, request/conversation ownership and byte quotas remain enforced. Source commits: 80fdc2c378ad8b62b4afc9f7867d6bdcf0abf6d6, 2e0d9248626a4d3c6b8a31a78926b1a675e193eb, 2707c031824ff1cd5b6adcebfdf6b4dec0e9f1a1, e6adbed067982b4d89e2e48cea78e544da28a592. Focused Backend validation is pending; no model-backed inference or family qualification is claimed. See the ADR-147 amendment, ADR-144 Product protocol and Validation Log.
