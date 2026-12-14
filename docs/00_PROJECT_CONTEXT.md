@@ -392,3 +392,8 @@ Ruff I001 persisted after the first import-order edit because `uvicorn` and Fast
 ## 2026-12-14 — Batch G Uvicorn TCP disconnect regression: static validation follow-up
 
 Developer-reported targeted Ruff now passes after the final import-grouping correction, and repository-root `git diff --check` completed without diagnostics. The 18 focused API / 241 ComfyUI test results remain tied to the pre-style-fix source; no post-correction test rerun is claimed. Exact local HEAD SHA was not supplied. The regression remains a loopback Uvicorn transport test with a fake execution client, not live ComfyUI inference or Flutter-originated disconnect. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-14 — Batch G Uvicorn TCP disconnect regression validation accepted
+
+Developer-reported post-import-correction Backend validation passed: 18 focused native workflow API tests and 241 ComfyUI wildcard tests (focused tests included), targeted Ruff passed, and repository-root diff-check emitted no diagnostics. This accepts the loopback Uvicorn disconnect regression at its test boundary. Its fake execution client does not establish Flutter-originated TCP disconnect, live ComfyUI process/inference cancellation, or model-family compatibility. Exact local HEAD SHA was not supplied. See `docs/history/VALIDATION_LOG.md`.
