@@ -117,7 +117,7 @@ Developer-local validation passed for the new authenticated Product API and tran
 
 
 
-## 2026-12-14 — User-owned ComfyUI process attachment protocol (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-14 — User-owned ComfyUI process attachment protocol (DEVELOPER LOCAL VALIDATION PASSED)
 
 The Backend may attach the native workflow Product service to an already-running ComfyUI process selected by the user. Configuration is server-side and consists of:
 - `MYAGENT_COMFYUI_USER_PROCESS_ID`: decimal PID of the selected ComfyUI process;
