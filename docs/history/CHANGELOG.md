@@ -1,3 +1,12 @@
+## 2026-12-14 — Format Desktop ComfyUI workflow cancellation implementation
+
+- Applied `dart format` to the cancellation screen and widget-test files.
+- Developer-reported post-format validation: 12 focused widget tests passed; targeted analysis had no errors or warnings and retained five info-level `curly_braces_in_flow_control_structures` lints; formatter verification reported no remaining changes.
+- Formatting commit pushed to `main`: `ee12999d1`.
+- This is Desktop widget/client-lifecycle validation, not proof of cancellation of a live ComfyUI inference.
+
+---
+
 ## 2026-12-14 — Correct Desktop ComfyUI cancellation widget regression Finder assertion
 
 - Fix the cancellation widget test to pass its existing `Finder` directly to `expect`, rather than passing it to `find.byKey` (which requires a `Key`).
