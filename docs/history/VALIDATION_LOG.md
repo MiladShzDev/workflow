@@ -1,3 +1,18 @@
+## 2026-12-14 — Batch G native ComfyUI API task cancellation cleanup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source commits: `37b08b13c99f3a83f2aa6d4012d9d735583c7e2f` (propagate API task cancellation to child execution and mark terminal state), `25bf46e4beae79b27f4fe185aded5c426745c21b` (add cancellation regression), and `c2066ed9031bf91d17ddcf75ae0e82fd1036c15d` (make cancellation test await cleanup deterministically).
+
+Required developer-local validation from `backend/`:
+- `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"`
+- `python -m unittest discover -s tests -p "test_comfyui_*.py"`
+- `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py`
+- `python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py`
+
+From repository root:
+- `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD`
+
+**Status: PENDING.** Source and regression test are committed; no local Python, Ruff, compileall or diff-check result has been supplied. This change covers cancellation of the API request task and does not add a separate user-initiated cancellation API or claim model-backed inference qualification.
+
 ## 2026-12-13 — ADR-147 Trusted Local Custom Node opt-in (ACCEPTED — DEVELOPER LOCAL VALIDATION PASSED)
 
 Source commits:
