@@ -1,3 +1,9 @@
+## 2026-12-14 — Batch G cancellation regression fixture correction (VALIDATION PENDING)
+
+Developer-local run on the prior test revision exposed a syntax error: `await` was placed in a synchronous `unittest.TestCase` method. The focused test and ComfyUI wildcard discovery therefore failed to import that module; 224 other discovered ComfyUI tests ran, but the wildcard suite failed overall. Ruff reported `PLE1142`, and compileall reported the same syntax error. `git diff --check` completed without output. This evidence is recorded as FAIL for the prior test revision, not as a pass.
+
+Correction commit: `6bb5691db92a2e4a9efdcc693b09ba83bff05ecd`. The regression now runs its asynchronous scenario via `asyncio.run()` inside the synchronous unittest method, keeping all asyncio primitives and tasks on one event loop. Rerun the focused test, wildcard suite, Ruff, compileall and diff-check against the corrected `main` revision before acceptance. Status remains PENDING.
+
 ## 2026-12-14 — Batch G native ComfyUI API task cancellation cleanup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Source commits: `37b08b13c99f3a83f2aa6d4012d9d735583c7e2f` (propagate API task cancellation to child execution and mark terminal state), `25bf46e4beae79b27f4fe185aded5c426745c21b` (add cancellation regression), and `c2066ed9031bf91d17ddcf75ae0e82fd1036c15d` (make cancellation test await cleanup deterministically).
