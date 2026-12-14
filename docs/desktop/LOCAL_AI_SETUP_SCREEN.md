@@ -1399,3 +1399,12 @@ When no task label exists, `engine_requirement` now infers the task from `config
 ### 2026-12-14 — ComfyUI native workflow readiness surface (SOURCE COMMITTED; FLUTTER VALIDATION PENDING)
 
 Settings now exposes a dedicated ComfyUI Workflows destination. Desktop calls the authenticated `GET /api/v1/comfyui-workflows/status` endpoint through a bounded read-only service, validates the response shape, and displays availability, execution mode, process lifecycle and supported image/video tasks. When Backend reports Trusted Local, Desktop displays the returned Custom Node disclosure, including the absence of OS sandbox, network-egress denial and filesystem confinement. This screen does not configure a PID/port, execute workflows or claim model-backed inference; process attachment remains explicit Backend startup configuration. Focused widget tests were added; Flutter format, test and analyzer validation are pending.
+
+
+### 2026-12-14 — ComfyUI process attachment from Desktop Settings (SOURCE COMMITTED; FLUTTER VALIDATION PENDING)
+
+Settings → ComfyUI Workflows now allows the user to attach an already-running ComfyUI process by entering its PID and API port. The port defaults to 8188 but remains user-editable. Attachment remains disabled until the user explicitly checks the Trusted Local acknowledgement. The screen explains that MYAGENT verifies same-user process ownership, process identity, the exact loopback listener and ComfyUI API; it does not launch, stop or manage the selected process.
+
+The consent text is shown before attachment and states that workflows and Custom Nodes may execute arbitrary code with the user's privileges, without OS sandboxing, network-egress denial or filesystem confinement. On successful attachment, Desktop refreshes the authenticated status response; native graph execution remains disabled until Backend reports the Product available. The UI does not accept arbitrary endpoint URLs or transmit model paths/weights.
+
+Focused screen/service tests were added. Local `flutter test`, targeted `flutter analyze` and repository `git diff --check` remain pending. No local validation PASS is claimed.
