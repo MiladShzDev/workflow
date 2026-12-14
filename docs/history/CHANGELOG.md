@@ -7643,3 +7643,13 @@ This is not a production-ready ComfyUI integration: the app hook remains opt-in,
 ## 2026-12-13 — Desktop ComfyUI Provider registration source increment
 
 The Add Local AI Providers flow now recognizes pinned Hugging Face Safetensors video artifacts with a declared video task and architecture as ComfyUI Driver candidates. Explicit user registration calls the ComfyUI Provider API with repository:revision identity and Driver ID only; it does not transmit model paths or automatically register downloaded models. Existing GGUF/Wan component handling is unchanged. Backend request/readiness callbacks and production Runtime/workflow/node-package catalogs remain opt-in prerequisites. Flutter validation is pending.
+
+
+
+## 2026-12-14 — User-owned ComfyUI process binding and Product startup composition
+
+- Generalized the bounded ComfyUI execution client to accept a verified process-binding predicate while retaining compatibility with the MYAGENT-owned supervisor path.
+- Added a Trusted Local attachment that pins a selected same-user PID, process start identity and exact `127.0.0.1:<port>` listener; it probes `/system_stats` and revalidates the binding before transport operations.
+- Backend startup now auto-composes the native image/video Product service only when explicit PID, port and Trusted Local acknowledgement environment values are configured.
+- The attached process remains user-owned; MYAGENT does not launch or terminate it. No sandbox, network-egress denial or filesystem confinement is claimed.
+- Local validation is pending. Desktop settings/UI for process selection and model-backed image/video inference remain open.
