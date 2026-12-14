@@ -1408,3 +1408,8 @@ Settings → ComfyUI Workflows now allows the user to attach an already-running 
 The consent text is shown before attachment and states that workflows and Custom Nodes may execute arbitrary code with the user's privileges, without OS sandboxing, network-egress denial or filesystem confinement. On successful attachment, Desktop refreshes the authenticated status response; native graph execution remains disabled until Backend reports the Product available. The UI does not accept arbitrary endpoint URLs or transmit model paths/weights.
 
 Focused screen/service tests were added. Local `flutter test`, targeted `flutter analyze` and repository `git diff --check` remain pending. No local validation PASS is claimed.
+
+
+### 2026-12-14 — ComfyUI process attachment screen validation accepted
+
+Developer-reported local Flutter validation after the Trusted Local consent-tile Material fix: flutter test test/comfyui_workflows_screen_test.dart passed 8 tests. Repository-root git diff --check f66911eeb26ddc792817bb59cd25c5d86356ca35..HEAD completed without diagnostics. This closes the focused process-attachment screen widget-test checkpoint; Backend attachment tests and model-backed inference remain separate evidence gates. See docs/history/VALIDATION_LOG.md.
