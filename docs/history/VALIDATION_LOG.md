@@ -696,3 +696,18 @@ Router-registration correction: `23b41a835bb33e247d184ec39d6c10a195193a27` corre
 Additional source-review corrections included in the same pending validation checkpoint:
 - `217be8e2ebb57dabc9cf831943340b8c04df2b91` and `995bb6cdfcefd0fc2de460b2b7d62eaebdfeed9a` wrap the quota guard and test fixture lines.
 - `4dcd56433c8c0ebe7d7d17c148121656db28208d` and `b93bc21a9f0d311308cef6f14bc369f478a74639` normalize the source line breaks after those formatting edits.
+
+
+## 2026-12-14 — ADR-144 native workflow Product API + transient asset delivery (DEVELOPER-REPORTED LOCAL VALIDATION PASS)
+
+**Validated source checkpoint:** `ba757e3974a1697c72477d41a248575e17fd8d03` (the exact HEAD obtained by the developer's successful `git pull --ff-only`; no later source changes were made before the reported commands).
+
+Developer-reported commands, executed from `backend/`:
+- `python -m unittest discover -s tests -p 'test_comfyui_native_workflow_product_api.py'` — **3 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_native_workflow_product.py'` — **5 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **211 tests, OK**.
+- `ruff check api/comfyui_native_workflow_product.py main.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed!**
+- `python -m compileall -q api/comfyui_native_workflow_product.py main.py tests/test_comfyui_native_workflow_product_api.py` — completed without diagnostics.
+- Repository-root `git diff --check 17aea3846bc5ed60d9c9e949c668cb17747dab1b..HEAD` — completed without diagnostics.
+
+The focused API and Product service suites are included in the 211-test ComfyUI wildcard suite; **211 is the total suite count, not 219 distinct tests**. Evidence is developer-reported, not independently executed by the assistant. This PASS accepts the API route, request controls, transient asset registration and targeted Python regression/static-check scope only. It does not establish Desktop UI dispatch, automatic Product service composition, arbitrary already-running user ComfyUI endpoint binding, model-backed image/video inference, or OS sandbox/network/filesystem isolation. The service still requires trusted pre-startup injection and the execution client still verifies MYAGENT process ownership.
