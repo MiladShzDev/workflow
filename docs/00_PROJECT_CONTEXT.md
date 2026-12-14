@@ -303,3 +303,8 @@ Implementation details and contract: `docs/architecture/ADR-144-universal-video-
 ## 2026-12-14 — Batch G Desktop process attachment validation correction (SOURCE FIX COMMITTED; SCREEN RERUN PENDING)
 
 Developer-local Backend validation passed (233 ComfyUI tests, targeted Ruff and compileall). Desktop service tests passed (13), targeted Flutter analyze reported no issues, and repository diff-check completed without diagnostics. Three ComfyUI workflow-screen widget tests failed because the Trusted Local CheckboxListTile lacked its own Material surface inside the decorated panel. Commit `eb4dffe6e2d49189f758d855a33d9db1003fc8e3` wraps that tile in transparent Material. The corrected screen suite must be rerun before accepting the process-attachment Desktop slice. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-14 — Batch G ComfyUI native video metadata envelope (SOURCE COMMITTED; VALIDATION PENDING)
+
+The user-owned native ComfyUI video path no longer inherits the older Wan/CogVideoX Chat metadata limits of 1280px, 24 FPS, 121 frames and 121 seconds. Transient Chat asset validation now aligns with the common bounded video inspector: up to 16,384px dimensions, 240 FPS, 1,000,000 frames and six hours; fractional FPS is retained. AVI/MP4 format validation, byte quotas and request/conversation ownership remain unchanged. Source commits: 80fdc2c378ad8b62b4afc9f7867d6bdcf0abf6d6, 2e0d9248626a4d3c6b8a31a78926b1a675e193eb, 2707c031824ff1cd5b6adcebfdf6b4dec0e9f1a1, e6adbed067982b4d89e2e48cea78e544da28a592. Developer-local Backend validation is pending. This does not qualify actual model-backed inference or add container/codec support.
