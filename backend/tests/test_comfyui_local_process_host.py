@@ -23,7 +23,7 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
         self.assertFalse(capabilities.process_sandboxed)
         self.assertFalse(capabilities.network_egress_denied)
         self.assertFalse(capabilities.filesystem_scope_enforced)
-        self.assertFalse(capabilities.custom_node_execution_supported)
+        self.assertTrue(capabilities.custom_node_execution_supported)
 
     def test_fixed_endpoint_is_available_before_process_launch(self):
         host = ComfyUILocalProcessHost(port=8188)
@@ -58,6 +58,7 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
                 comfyui_data_root=data,
                 model_roots=(data / "models",),
                 package_ids=(),
+                enable_custom_nodes=True,
                 execution_mode="trusted_local",
             )
             host = ComfyUILocalProcessHost(port=8188)
@@ -89,6 +90,9 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
 
             build_plan.assert_called_once_with(spec, port=8188)
             self.assertEqual(attestation.endpoint, "http://127.0.0.1:8188")
+            self.assertTrue(attestation.custom_nodes_enabled)
+            self.assertFalse(attestation.network_egress_denied)
+            self.assertFalse(attestation.filesystem_scope_enforced)
             self.assertTrue(host.verify_ownership(attestation))
             await host.terminate(attestation, timeout_seconds=1)
 
