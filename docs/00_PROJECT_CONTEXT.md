@@ -1,3 +1,7 @@
+## 2026-12-14 — Batch G native ComfyUI execution idempotency (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The user-owned native workflow execute API now fingerprints task, canonical graph, ordered output-node IDs, conversation and timeout under each request ID. Successful exact retries replay cached asset metadata without duplicate inference or asset registration; conflicting reuse and duplicate active/terminal attempts fail closed. The in-memory ledger is capped at 64 entries and six-hour expiry; it is process-local and not durable across Backend restart. Source commits: `50dde4488ce93a1d00d0cb97452a3f613f276d3c`, `e725076df633117833ed885a42f04fce3adc177c`. Local validation pending; see `docs/protocols/ADR-144_COMFYUI_UNIVERSAL_VIDEO_DRIVER.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-13 — ADR-147 user-owned ComfyUI architecture (APPROVED; IMPLEMENTATION IN PROGRESS)
 
 ComfyUI is the shared execution engine for user-selected image and video workflows across model families. Model weights, model/catalog selection, workflow graphs, Nodes/Custom Nodes and their dependencies are user-owned choices; MYAGENT must not impose an app-owned model-family/template/node allowlist on this path. MYAGENT remains responsible for bounded local API transport, lifecycle/cancellation, output integrity and its own Workspace boundary. Trusted Local Custom Node execution is explicit opt-in and runs with the user's local privileges without OS sandbox, egress denial or filesystem confinement.
