@@ -806,3 +806,15 @@ Developer-reported local Flutter validation against the initial readiness implem
 - `git diff --check 2de76e991e4c0239d5e07885e88d856965dfbddb..HEAD` — completed without diagnostics.
 
 Corrective commits on main: `2cc0f83d290b91d3ed2306692ce5e18c0add6e18` injects a testable auth-header provider while preserving LocalBackendAuth as the production default; `b79f8c60b30379152ad5d1d30c43c4c3bacd9a29` makes status content vertically scrollable; `705d5467299071e7488d35b8f8a80038a94cda1e` supplies deterministic test-only auth headers. These are source corrections only; Flutter validation remains pending and no PASS is claimed.
+
+
+## 2026-12-14 — Desktop ComfyUI readiness rerun (PARTIAL; one service test and formatting remain open)
+
+Developer-reported local validation after the first readiness corrections, pulled from main at `e52fdec56f88447a1bf2fe9c55a0379efa995329`:
+- `dart format --output=none --set-exit-if-changed` — reported four files requiring formatting; the formatter changed those files in the local working tree. Those local formatting changes were not part of the GitHub source checkpoint.
+- `flutter test test/comfyui_workflow_service_test.dart` — **failed**: 1 of 3 tests failed because the malformed-status test omitted the injected test auth-header provider and called `LocalBackendAuth.headers()` before initialization. The first service test passed; the unavailable-Product test's StateError expectation also passed, but did not isolate auth from the intended error.
+- `flutter test test/comfyui_workflows_screen_test.dart` — **3 tests passed**.
+- `flutter analyze` across the five readiness files — **No issues found**.
+- The command `git diff --check 2de76e991e4c0239d5e07885e88d856965dfbddb..HEAD` was present in the submitted command block, but no output/result was included; it is not recorded as passed.
+
+Corrective source commit `7c466e70989e5b226e94c1f85ae77cc9d934a386` injects the deterministic test-only auth-header provider into both remaining service tests, ensuring the contract-validation test reaches response validation and the unavailable-status test reaches its intended HTTP error path. This correction has not yet been rerun locally. Formatting remains pending because the reported formatter changes were local-only and were not included in the source commit. No Desktop Flutter PASS is claimed.
