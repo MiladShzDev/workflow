@@ -1,11 +1,11 @@
-## 2026-12-14 — ComfyUI transcript publication recovery regressions (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-14 — ComfyUI transcript publication recovery regressions (DEVELOPER LOCAL TEST PASS; FORMAT COMMIT PENDING)
 
-The ComfyUI Workflows screen now has distinct recovery states for:
-- transcript append returning false or throwing: expose publication retry using the same Request ID, without re-executing the graph;
-- Conversation refresh throwing after a successful append: retain the published state and expose refresh-only retry, without republishing the marker;
+The ComfyUI Workflows screen has distinct recovery states for:
+- transcript append returning false or throwing: retry publication with the same Request ID, without re-executing the graph;
+- Conversation refresh throwing after a successful append: retain published state and expose refresh-only retry, without republishing the marker;
 - concurrent publication attempts: a screen-local in-flight guard prevents duplicate calls.
 
-Added widget regressions for thrown publication recovery and refresh-only recovery. Run the focused screen suite, targeted analyzer, formatter verification and root diff-check before accepting this increment.
+Developer-reported local validation: focused screen suite **15/15 passed**; targeted analyzer had **zero errors/warnings and five info-level** `curly_braces_in_flow_control_structures` findings; formatter dry-run reported **0 changed** after formatting; root `git diff --check` emitted no diagnostics. The initial formatter invocation changed `comfyui_workflows_screen.dart`; its local formatting delta remains to be committed separately. See `docs/history/VALIDATION_LOG.md`.
 
 ---
 
