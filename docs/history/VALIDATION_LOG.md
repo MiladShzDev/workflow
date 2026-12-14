@@ -1042,3 +1042,6 @@ From repository root:
 - git diff --check f44f5408b8a6d6ef80ce8440be159a824a5e613f..HEAD
 
 Status: PENDING. Source and regression tests are committed, but these commands have not been run in the developer's local environment. No PASS or model-backed inference qualification is claimed.
+
+
+Follow-up test-fixture correction: commit d3e0bbfe3678b8db4a099a06cc361f8b74fffdb6 uses an actual MP4 ftyp byte signature in the API regression fixture and wraps the long assertion. The validation status remains PENDING; the required local commands above are unchanged.
