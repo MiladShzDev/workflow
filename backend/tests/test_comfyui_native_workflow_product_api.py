@@ -186,5 +186,111 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
         )
 
 
+    def test_attach_requires_explicit_trusted_local_acknowledgement(self):
+        response = self.client.post(
+            "/api/v1/comfyui-workflows/attach",
+            json={
+                "process_id": 4321,
+                "port": 8188,
+                "trusted_local_acknowledged": False,
+            },
+        )
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "COMFYUI_TRUSTED_LOCAL_ACKNOWLEDGEMENT_REQUIRED",
+        )
+
+    def test_attach_composes_only_verified_user_owned_process(self):
+        class FakeBinding:
+            process_id = 4321
+            port = 8188
+            endpoint = "http://127.0.0.1:8188"
+
+            async def verify_comfyui_api(self):
+                self.verified = True
+
+            def is_bound(self):
+                return True
+
+        binding = FakeBinding()
+        execution_client = FakeExecutionClient(None)
+        with (
+            patch(
+                "api.comfyui_native_workflow_product.ComfyUIUserProcessBinding.attach",
+                return_value=binding,
+            ) as attach,
+            patch(
+                "api.comfyui_native_workflow_product.ComfyUIExecutionApiClient",
+                return_value=execution_client,
+            ) as client_factory,
+        ):
+            response = self.client.post(
+                "/api/v1/comfyui-workflows/attach",
+                json={
+                    "process_id": 4321,
+                    "port": 8188,
+                    "trusted_local_acknowledged": True,
+                },
+            )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(binding.verified)
+        attach.assert_called_once_with(process_id=4321, port=8188)
+        client_factory.assert_called_once()
+        self.assertIs(
+            self.app.state.comfyui_native_workflow_process_binding, binding
+        )
+        self.assertEqual(
+            self.app.state.comfyui_native_workflow_execution_mode,
+            "user_owned_trusted_local",
+        )
+        status = self.client.get("/api/v1/comfyui-workflows/status").json()
+        self.assertTrue(status["available"])
+        self.assertIn("no OS", status["custom_nodes_disclosure"])
+
+    def test_attach_rejects_replacement_of_an_existing_process(self):
+        self.app.state.comfyui_native_workflow_execution_mode = (
+            "user_owned_trusted_local"
+        )
+        with patch(
+            "api.comfyui_native_workflow_product.ComfyUIUserProcessBinding.attach"
+        ) as attach:
+            response = self.client.post(
+                "/api/v1/comfyui-workflows/attach",
+                json={
+                    "process_id": 4321,
+                    "port": 8188,
+                    "trusted_local_acknowledged": True,
+                },
+            )
+        self.assertEqual(response.status_code, 409)
+        attach.assert_not_called()
+
+    def test_attach_rejects_while_execution_is_running(self):
+        import time
+
+        self.app.state.comfyui_native_workflow_product_service = None
+        self.app.state.comfyui_native_workflow_progress = {
+            "request-running": {
+                "status": "running",
+                "updated_at": time.monotonic(),
+            }
+        }
+        with patch(
+            "api.comfyui_native_workflow_product.ComfyUIUserProcessBinding.attach"
+        ) as attach:
+            response = self.client.post(
+                "/api/v1/comfyui-workflows/attach",
+                json={
+                    "process_id": 4321,
+                    "port": 8188,
+                    "trusted_local_acknowledged": True,
+                },
+            )
+        self.assertEqual(response.status_code, 409)
+        attach.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()
