@@ -1,23 +1,19 @@
-## 2026-12-14 — Batch G cancellation regression fixture correction (VALIDATION PENDING)
+## 2026-12-14 — Batch G native ComfyUI API task cancellation (DEVELOPER LOCAL VALIDATION PASS)
 
-Developer-local run on the prior test revision exposed a syntax error: `await` was placed in a synchronous `unittest.TestCase` method. The focused test and ComfyUI wildcard discovery therefore failed to import that module; 224 other discovered ComfyUI tests ran, but the wildcard suite failed overall. Ruff reported `PLE1142`, and compileall reported the same syntax error. `git diff --check` completed without output. This evidence is recorded as FAIL for the prior test revision, not as a pass.
+Source commits: `37b08b13c99f3a83f2aa6d4012d9d735583c7e2f`, `25bf46e4beae79b27f4fe185aded5c426745c21b`, `c2066ed9031bf91d17ddcf75ae0e82fd1036c15d`, and corrected regression fixture `6bb5691db92a2e4a9efdcc693b09ba83bff05ecd`.
 
-Correction commit: `6bb5691db92a2e4a9efdcc693b09ba83bff05ecd`. The regression now runs its asynchronous scenario via `asyncio.run()` inside the synchronous unittest method, keeping all asyncio primitives and tasks on one event loop. Rerun the focused test, wildcard suite, Ruff, compileall and diff-check against the corrected `main` revision before acceptance. Status remains PENDING.
+Developer-reported local validation:
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **15 tests, OK**.
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **238 tests, OK**.
+- `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed!**
+- `python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — completed without diagnostics.
+- From repository root, `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` — completed without diagnostics.
 
-## 2026-12-14 — Batch G native ComfyUI API task cancellation cleanup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+The developer's output is the validation evidence; it was not independently executed by the assistant. The earlier synchronous-test-fixture SyntaxError remains recorded below as historical FAIL evidence; the corrected revision passed the rerun. Accepted scope is API request-task cancellation propagation, child-task cleanup and terminal progress state. This does not qualify live ComfyUI execution, model-backed inference, Image/Video model-family support, or runtime security isolation.
 
-Source commits: `37b08b13c99f3a83f2aa6d4012d9d735583c7e2f` (propagate API task cancellation to child execution and mark terminal state), `25bf46e4beae79b27f4fe185aded5c426745c21b` (add cancellation regression), and `c2066ed9031bf91d17ddcf75ae0e82fd1036c15d` (make cancellation test await cleanup deterministically).
+### Historical failure — cancellation regression fixture syntax error (CORRECTED)
 
-Required developer-local validation from `backend/`:
-- `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"`
-- `python -m unittest discover -s tests -p "test_comfyui_*.py"`
-- `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py`
-- `python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py`
-
-From repository root:
-- `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD`
-
-**Status: PENDING.** Source and regression test are committed; no local Python, Ruff, compileall or diff-check result has been supplied. This change covers cancellation of the API request task and does not add a separate user-initiated cancellation API or claim model-backed inference qualification.
+The initial regression revision placed `await` inside a synchronous unittest method. Focused and wildcard discovery failed to import that test module; 224 other discovered tests ran, but the wildcard suite failed overall. Ruff reported `PLE1142`, compileall reported the same syntax error, and diff-check was clean. Commit `6bb5691db92a2e4a9efdcc693b09ba83bff05ecd` corrected the fixture by executing its async scenario with `asyncio.run()`. The corrected revision passed the validation listed above.
 
 ## 2026-12-13 — ADR-147 Trusted Local Custom Node opt-in (ACCEPTED — DEVELOPER LOCAL VALIDATION PASSED)
 
