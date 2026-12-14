@@ -270,9 +270,15 @@ async def execute_native_workflow(
             request.app.state.comfyui_native_workflow_progress = progress
         now = time.monotonic()
         for old_id, old_record in list(progress.items()):
+            updated_at = (
+                old_record.get("updated_at")
+                if isinstance(old_record, dict) else None
+            )
             if (
-                not isinstance(old_record, dict)
-                or now - old_record.get("updated_at", now) > 6 * 60 * 60
+                isinstance(updated_at, bool)
+                or not isinstance(updated_at, (int, float))
+                or not math.isfinite(updated_at)
+                or now - updated_at > 6 * 60 * 60
             ):
                 progress.pop(old_id, None)
         existing = progress.get(payload.request_id)
@@ -354,6 +360,7 @@ async def execute_native_workflow(
             await asyncio.sleep(0.2)
         result = await execution_task
 
+        asset_registration_started_at = time.monotonic()
         assets: list[dict[str, Any]] = []
         if result.task == "image":
             if (
@@ -459,7 +466,7 @@ async def execute_native_workflow(
             stage="assets_registered",
             response=response_payload,
             response_expires_at=(
-                time.monotonic() + IDEMPOTENCY_RESPONSE_TTL_SECONDS
+                asset_registration_started_at + IDEMPOTENCY_RESPONSE_TTL_SECONDS
             ),
             updated_at=time.monotonic(),
         )
