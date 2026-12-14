@@ -1,3 +1,7 @@
+## 2026-12-14 — Batch G ASGI disconnect propagation regression PASS
+
+Developer-reported validation: 17 focused native workflow API tests and 240 ComfyUI regression tests passed; targeted Ruff passed; compileall and root diff-check emitted no diagnostics. The new in-process ASGI test verifies handling of `http.disconnect`, HTTP 499, execution child-task cancellation and terminal `client_disconnected` progress. Source commits: `d7c71d8126291e1786b55bc33bda230be4f45ca6`, `962a8927536cd3bae0e466b3503a1e7e66bbd3b0`. Live TCP propagation from Flutter and actual ComfyUI inference cancellation are not established.
+
 ## 2026-12-14 — Batch G ASGI disconnect propagation regression (SOURCE COMMITTED; VALIDATION PENDING)
 
 A new in-process ASGI 3 test drives the FastAPI application with `http.disconnect` while the fake execution client is blocked, asserting HTTP 499, execution child-task cancellation and terminal `client_disconnected` progress state. Commits: `d7c71d8126291e1786b55bc33bda230be4f45ca6`, `962a8927536cd3bae0e466b3503a1e7e66bbd3b0`. Local validation pending; this is not live TCP or real ComfyUI inference evidence.
