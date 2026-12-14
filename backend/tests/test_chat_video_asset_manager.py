@@ -86,6 +86,14 @@ class ChatVideoAssetManagerTests(unittest.TestCase):
                 generation_diagnostics={"detail": "x" * (33 * 1024)},
             )
 
+    def test_rejects_overflowing_numeric_metadata_without_leaking_conversion_errors(self):
+        with self.assertRaisesRegex(ChatVideoAssetError, "metadata_invalid"):
+            self.manager.create_transient(
+                _avi(), "video/x-msvideo", **self.owner,
+                model_id="comfyui-native-workflow", duration_seconds=1.0,
+                width=3840, height=2160, fps=10**10000, frame_count=1,
+            )
+
     def test_rejects_duration_that_does_not_match_frame_count_and_fps(self):
         with self.assertRaisesRegex(ChatVideoAssetError, "metadata_invalid"):
             self.manager.create_transient(
