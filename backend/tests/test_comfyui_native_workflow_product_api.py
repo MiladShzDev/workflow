@@ -6,13 +6,16 @@ import hashlib
 import json
 import socket
 import unittest
-from unittest.mock import patch
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, patch
 
 import uvicorn
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 from starlette.requests import Request
 
+from agent.inference.chat_asset_manager import ChatAssetError
+from agent.inference.chat_video_asset_manager import ChatVideoAssetError
 from agent.inference.comfyui_execution_api import ComfyUIExecutionArtifact
 from agent.inference.comfyui_native_workflow_product import (
     ComfyUINativeWorkflowProductService,
@@ -46,10 +49,16 @@ class FakeExecutionClient:
 class FakeImageAssetManager:
     def __init__(self):
         self.assets = []
+        self.deleted = []
+        self.calls = 0
+        self.fail_on_call = None
 
     def create_transient(self, data, media_type, **kwargs):
+        self.calls += 1
+        if self.calls == self.fail_on_call:
+            raise ChatAssetError("transient_asset_entry_quota_exceeded")
         item = {
-            "asset_id": "ast_test",
+            "asset_id": "ast_test" if self.calls == 1 else f"ast_test_{self.calls}",
             "media_type": media_type,
             "size_bytes": len(data),
             "request_id": kwargs["request_id"],
@@ -58,6 +67,11 @@ class FakeImageAssetManager:
         self.assets.append(item)
         return item
 
+    def delete_transient(self, asset_id, *, request_id, conversation_id):
+        self.deleted.append(asset_id)
+        self.assets = [item for item in self.assets if item["asset_id"] != asset_id]
+        return True
+
 
 class FakeVideoAssetManager:
     MAX_ENTRIES = 8
@@ -65,16 +79,27 @@ class FakeVideoAssetManager:
 
     def __init__(self):
         self.assets = []
+        self.deleted = []
+        self.calls = 0
+        self.fail_on_call = None
 
     def create_transient(self, data, media_type, **kwargs):
+        self.calls += 1
+        if self.calls == self.fail_on_call:
+            raise ChatVideoAssetError("video_asset_entry_quota_exceeded")
         item = {
-            "asset_id": "vid_test",
+            "asset_id": "vid_test" if self.calls == 1 else f"vid_test_{self.calls}",
             "media_type": media_type,
             "size_bytes": len(data),
             **kwargs,
         }
         self.assets.append(item)
         return item
+
+    def delete_transient(self, asset_id, *, request_id, conversation_id):
+        self.deleted.append(asset_id)
+        self.assets = [item for item in self.assets if item["asset_id"] != asset_id]
+        return True
 
 
 class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
@@ -222,6 +247,94 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
         self.assertEqual(body["assets"][0]["asset"]["asset_id"], "ast_test")
         self.assertEqual(self.execution_client.calls[0][0], self._graph())
         self.assertEqual(self.execution_client.calls[0][1], "image")
+
+    def test_partial_image_asset_registration_rolls_back_prior_assets(self):
+        manager = FakeImageAssetManager()
+        manager.fail_on_call = 2
+        artifact = self.execution_client.artifact
+        service = self.app.state.comfyui_native_workflow_product_service
+        result = SimpleNamespace(
+            task="image",
+            artifacts=(artifact, artifact),
+            graph_fingerprint="a" * 64,
+        )
+        with (
+            patch.object(service, "execute", new=AsyncMock(return_value=result)),
+            patch(
+                "api.comfyui_native_workflow_product._image_assets",
+                return_value=manager,
+            ),
+        ):
+            response = self.client.post(
+                "/api/v1/comfyui-workflows/execute",
+                json={
+                    "task": "image",
+                    "graph": self._graph(),
+                    "output_node_ids": ["9"],
+                    "request_id": "request-image-rollback",
+                    "conversation_id": "conversation-image-rollback",
+                },
+            )
+
+        self.assertEqual(response.status_code, 422, response.text)
+        self.assertEqual(manager.deleted, ["ast_test"])
+        self.assertEqual(manager.assets, [])
+        record = self.app.state.comfyui_native_workflow_progress[
+            "request-image-rollback"
+        ]
+        self.assertEqual(record["status"], "failed")
+
+    def test_partial_video_asset_registration_rolls_back_prior_assets(self):
+        manager = FakeVideoAssetManager()
+        manager.fail_on_call = 2
+        video_bytes = bytes.fromhex("000000106674797069736f6d00000000")
+        artifact = ComfyUIExecutionArtifact(
+            node_id="9",
+            kind="video",
+            filename="result.mp4",
+            media_type="video/mp4",
+            data=video_bytes,
+            sha256=hashlib.sha256(video_bytes).hexdigest(),
+        )
+        inspection = SimpleNamespace(
+            width=1280,
+            height=720,
+            fps=24,
+            frame_count=24,
+            duration_seconds=1,
+        )
+        result = SimpleNamespace(
+            task="video",
+            artifacts=(artifact, artifact),
+            video_output_inspections=(inspection, inspection),
+            graph_fingerprint="b" * 64,
+        )
+        service = self.app.state.comfyui_native_workflow_product_service
+        with (
+            patch.object(service, "execute", new=AsyncMock(return_value=result)),
+            patch(
+                "api.comfyui_native_workflow_product._video_assets",
+                return_value=manager,
+            ),
+        ):
+            response = self.client.post(
+                "/api/v1/comfyui-workflows/execute",
+                json={
+                    "task": "video",
+                    "graph": self._graph(),
+                    "output_node_ids": ["9"],
+                    "request_id": "request-video-rollback",
+                    "conversation_id": "conversation-video-rollback",
+                },
+            )
+
+        self.assertEqual(response.status_code, 422, response.text)
+        self.assertEqual(manager.deleted, ["vid_test"])
+        self.assertEqual(manager.assets, [])
+        record = self.app.state.comfyui_native_workflow_progress[
+            "request-video-rollback"
+        ]
+        self.assertEqual(record["status"], "failed")
 
     def test_completed_request_replays_cached_assets_without_reexecution(self):
         payload = {
