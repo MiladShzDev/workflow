@@ -211,6 +211,43 @@ void main() {
     expect((result['assets'] as List).length, 1);
   });
 
+  test('accepts cached idempotent execution replay with HTTP 200', () async {
+    final client = MockClient((request) async {
+      return http.Response(
+        jsonEncode({
+          'status': 'completed',
+          'task': 'image',
+          'workflow_fingerprint': List.filled(64, 'd').join(),
+          'assets': [
+            {
+              'output_node_id': '9',
+              'asset': {
+                'asset_id': 'ast_12345678901234567890123456789012',
+                'purpose': 'generated',
+                'media_type': 'image/png',
+                'saved': false,
+              },
+            },
+          ],
+          'saved': false,
+        }),
+        200,
+      );
+    });
+
+    final result = await ComfyUIWorkflowService.executeWorkflow(
+      graph: graph,
+      task: 'image',
+      outputNodeIds: const ['9'],
+      requestId: 'request-replay',
+      conversationId: 'conversation-replay',
+      client: client,
+      headers: () => testHeaders,
+    );
+    expect(result['status'], 'completed');
+    expect(result['request_id'], 'request-replay');
+  });
+
   test('supports video outputs with native workflow asset identities', () async {
     final client = MockClient((request) async {
       final payload = jsonDecode(request.body) as Map<String, dynamic>;
