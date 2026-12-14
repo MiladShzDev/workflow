@@ -1,3 +1,11 @@
+## 2026-12-13 — Batch G workflow-template and package-closure admission gate — ACCEPTED
+
+The ComfyUI Product Composition path now requires a non-empty, valid workflow-template catalog with at least one eligible `task=video`, `mode=text_to_video` template. For eligible templates, required node packages must resolve through the node-admission catalog before Driver composition proceeds. Missing template capability or unresolved package closure fails closed; the Driver builder is not invoked on the empty-template rejection path.
+
+Developer-local validation was reported on `dec3aceeb31bd36918ce275b0c63f45f648b5e2b`: 7 lifecycle tests and 201 ComfyUI tests passed; targeted Ruff, compileall and diff-check passed. See `docs/history/VALIDATION_LOG.md`.
+
+Status is limited to the admission/composition gate. It does not assert that production workflow or package catalogs are populated, that a real Runtime/model inventory is registered, that inference works, or that Trusted Local provides OS isolation. Those ADR-144 requirements remain open.
+
 ## 2026-12-13 — Batch G Product Integration composition increment — ACCEPTED
 
 Developer-local validation passed on `9ac492007f2288942e94f4867c324c86200a6a01`: 6 lifecycle tests, 3 ComfyUI API tests and 201 ComfyUI wildcard tests passed; targeted Ruff, compileall and diff-check passed. The acceptance is limited to requiring the request factory and readiness resolver for ComfyUI Driver registration and preventing generic registration from bypassing the product composition. See `docs/history/VALIDATION_LOG.md`.

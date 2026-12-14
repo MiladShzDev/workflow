@@ -1,3 +1,9 @@
+## 2026-12-13 — Batch G / ADR-144 workflow-template admission gate — ACCEPTED
+
+The ComfyUI Product Composition gate now requires an eligible versioned `video` / `text_to_video` workflow template and successful resolution of its required node-package closure before building/registering the Driver. An empty or unusable template catalog remains fail-closed. Developer-local validation was reported on `dec3aceeb31bd36918ce275b0c63f45f648b5e2b`: 7 lifecycle tests and 201 ComfyUI tests passed; targeted Ruff, compileall and diff-check passed. Exact commands and warning context are recorded in `docs/history/VALIDATION_LOG.md`.
+
+This increment does not establish populated production workflow/package catalogs, real Runtime registration, managed model/artifact inventory, model-backed inference or native OS isolation. The broader ADR-144 integration remains incomplete.
+
 ## 2026-12-13 — Batch G / ADR-144 ComfyUI Product Integration — ACCEPTED
 
 The product-composition integrity increment is developer-validated on `9ac492007f2288942e94f4867c324c86200a6a01`: 6 lifecycle tests, 3 ComfyUI API tests and 201 ComfyUI wildcard tests passed; targeted Ruff, compileall and diff-check passed. See `docs/history/VALIDATION_LOG.md` for exact commands and scope.

@@ -1,3 +1,18 @@
+## 2026-12-13 — Batch G / ADR-144 workflow-template admission gate (ACCEPTED — DEVELOPER LOCAL VALIDATION PASSED)
+
+Source under validation: `dec3aceeb31bd36918ce275b0c63f45f648b5e2b` (includes the workflow-template catalog gate and its Ruff SIM117 correction).
+
+Developer-reported local commands, executed from `backend/`:
+- `python -m unittest discover -s tests -p 'test_main_lifespan.py'` — 7 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — 201 tests, OK.
+- `ruff check main.py tests/test_main_lifespan.py` — All checks passed.
+- `python -m compileall -q main.py tests/test_main_lifespan.py` — completed without diagnostics.
+- `git diff --check 6ad394953e88c2b06c6d64dbdc36d88606f0fce8..HEAD` — completed without diagnostics.
+
+Total: 208 successful test executions across the two reported unittest suites. Runtime Extension state-store and Managed Runtime release-composition warnings appeared during lifecycle tests; unittest exited successfully. Evidence is developer-reported and was not independently executed by the assistant.
+
+Accepted scope: ComfyUI Product Composition now fails closed unless a valid workflow-template catalog contains a `video` / `text_to_video` template and its required node-package closure resolves. Regression coverage verifies rejection when the workflow-template catalog is empty. This acceptance does not qualify populated production catalogs, real Runtime registration, managed model/artifact inventory, model-backed inference, or native OS isolation; those remain outstanding and fail-closed.
+
 ## 2026-12-13 — Batch G / ADR-144 ComfyUI Product Integration (ACCEPTED — DEVELOPER LOCAL VALIDATION PASSED)
 
 Validated by the developer locally from `backend/` on the Batch G source at `9ac492007f2288942e94f4867c324c86200a6a01` (the developer's `git diff --check 22f4fdf34da0b1a1fdd6aef248b77a70941db1a8..HEAD` completed without diagnostics):
