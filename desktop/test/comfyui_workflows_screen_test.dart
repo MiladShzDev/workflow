@@ -202,6 +202,22 @@ void main() {
     expect(find.text('ComfyUI Product is not configured'), findsOneWidget);
     expect(find.text('Attach your running ComfyUI process'), findsOneWidget);
     expect(find.byKey(const ValueKey('comfyui-detach-process')), findsNothing);
+    expect(
+      tester
+          .widget<CheckboxListTile>(
+            find.byKey(const ValueKey('comfyui-trusted-local-ack')),
+          )
+          .value,
+      isFalse,
+    );
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.byKey(const ValueKey('comfyui-attach-process')),
+          )
+          .onPressed,
+      isNull,
+    );
   });
 
   testWidgets('shows Trusted Local disclosure before workflow dispatch', (
