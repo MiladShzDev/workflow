@@ -1,6 +1,8 @@
-## 2026-12-14 — Batch G native ComfyUI API task cancellation cleanup (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-14 — Batch G native ComfyUI API task cancellation cleanup (DEVELOPER LOCAL VALIDATION PASS)
 
-The native workflow Product API treats cancellation of its own ASGI request task as a terminal execution event. It cancels and awaits the child Product execution task before marking the request `cancelled` with stage `api_task_cancelled` and re-raising cancellation. The shared ComfyUI execution client remains responsible for issuing `/interrupt` after prompt submission. This complements client-disconnect detection; it does not add a user-facing cancel endpoint or durable task recovery. A regression exercises API-task cancellation and verifies that the underlying execution is cancelled and the request record is terminal.
+The native workflow Product API treats cancellation of its own ASGI request task as a terminal execution event. It cancels and awaits the child Product execution task before marking the request `cancelled` with stage `api_task_cancelled` and re-raising cancellation. The shared ComfyUI execution client remains responsible for issuing `/interrupt` after prompt submission. This complements client-disconnect detection; it does not add a user-facing cancel endpoint or durable task recovery. The regression verifies child execution cancellation and terminal request state.
+
+Developer-local validation: 15 focused API tests and 238 ComfyUI wildcard tests passed; targeted Ruff passed; targeted compileall and repository-root diff-check completed without diagnostics. This is API lifecycle and Python regression/static evidence only; no live ComfyUI runtime or model-backed inference PASS is claimed.
 
 # ADR-144 — Universal ComfyUI Video Model-Family Driver
 
