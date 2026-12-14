@@ -976,6 +976,9 @@ Developer-reported evidence: `flutter test test/widgets/conversation_timeline_te
 - `b32170596fb48821f18c47a2c8316f8f506841b4` — Desktop PID/port and Trusted Local consent UI.
 - `8c71b34f84ab7f161fbafe2883ae68fc9b71da69` — Desktop attachment UI regression.
 - `25e73b51620e4e865542cc2f1c526e8614718efc` — Desktop attachment transport regression.
+- `d3c6e253c2169688338fc8c368eefa3239dd49ed` — initializes the unavailable Product state in the successful attachment API fixture.
+- `cdf91eba4a0b2606c90f6e8ebc9f482b914935d8` — requires the exact image/video capability pair in the Desktop attach response.
+- `3e2742d09582bf570a0361d6b5b4ef3cc106b138` — keeps the attachment API implementation within project source conventions.
 
 **Required developer-local validation:**
 
