@@ -75,7 +75,7 @@ class ChatVideoAssetManager:
         duration_seconds: float,
         width: int,
         height: int,
-        fps: int | float,
+        fps: float,
         frame_count: int,
         generation_profile: dict[str, Any] | None = None,
         generation_diagnostics: dict[str, Any] | None = None,
