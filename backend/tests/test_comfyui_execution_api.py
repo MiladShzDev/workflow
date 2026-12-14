@@ -150,6 +150,24 @@ class ComfyUIExecutionApiTests(unittest.IsolatedAsyncioTestCase):
         client._assert_process_binding()
         self.assertFalse(client._closed)
 
+    def test_exactly_one_process_binding_callback_is_required(self):
+        with self.assertRaisesRegex(
+            TypeError, "exactly_one_comfyui_process_binding_check_required"
+        ):
+            ComfyUIExecutionApiClient(
+                "http://127.0.0.1:8188",
+                execution_lease=asyncio.Lock(),
+            )
+        with self.assertRaisesRegex(
+            TypeError, "exactly_one_comfyui_process_binding_check_required"
+        ):
+            ComfyUIExecutionApiClient(
+                "http://127.0.0.1:8188",
+                owned_process_check=lambda: True,
+                process_binding_check=lambda: True,
+                execution_lease=asyncio.Lock(),
+            )
+
     def test_output_paths_reject_traversal_and_absolute_paths(self):
         invalid = (
             ("../escape.png", "", "image"),
