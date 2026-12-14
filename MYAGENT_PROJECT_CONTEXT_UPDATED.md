@@ -98,3 +98,8 @@ Final source follow-ups: `1dcda16f908bd52bf0859487ad0fd6e30462cc83`, `4e634f19b9
 ### Batch G Chat transcript publication validation accepted — 2026-12-14
 
 Local user-reported Flutter tests: service 11 passed, workflow screen 7 passed, Conversation Timeline 31 passed. Targeted Analyze: 13 info-level lints only; zero errors and warnings. The import compilation defect was fixed in `69b2bac1c324279257222e310ec2eefa005479cd`. The focused transcript publication and multi-video rendering integration is accepted. Real model-backed inference/model-family qualification remains open; diff-check evidence was not supplied for this follow-up.
+
+## 2026-12-14 — Batch G Chat inline video playback (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Conversation Timeline now embeds generated video playback with user-controlled play/pause and seeking. Video bytes are staged in a per-player OS temporary directory and cleaned up when the player is disposed; no autoplay or persistent Workspace save is introduced. Explicit Save / Open remains available when the host codec is unsupported. Source commits: `10b98e8a4a00316d70b10b9bea07dbdd63e89219`, `a6239559b17063e5ecf6f864767bbeadc920ce3d`, `09382cce4bae2f098d09df4bb5d42199289fa5c7`, `7615c38d35a13ce1ccc7692e5aaf35eee3fbaecd`, `608445c6f3ae90ddc1fd238ec761b1692f4f310f`, `547b9c4f0d5b42fbcacc31aa1ae8251d65b45916`. Local Flutter validation remains pending. Current player integration is scoped to the repository's macOS Desktop target; real ComfyUI inference and model-family qualification remain open.
+
