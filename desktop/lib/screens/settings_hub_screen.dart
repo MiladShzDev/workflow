@@ -7,6 +7,7 @@ import 'native_inference_screen.dart';
 import 'computer_use_permissions_screen.dart';
 import 'computer_use_tool_route_screen.dart';
 import 'provider_panel.dart';
+import 'comfyui_workflows_screen.dart';
 
 class SettingsHubScreen extends StatelessWidget {
   const SettingsHubScreen({super.key});
@@ -74,6 +75,16 @@ class SettingsHubScreen extends StatelessWidget {
                         color: const Color(0xFF39D6C0),
                         onTap: () => Navigator.of(context).push(
                           MaterialPageRoute(builder: (_) => const NativeInferenceScreen()),
+                        ),
+                      ),
+                      const SizedBox(height: 13),
+                      _SettingsTile(
+                        icon: Icons.account_tree_rounded,
+                        title: 'ComfyUI Workflows',
+                        subtitle: 'Inspect native image/video workflow readiness',
+                        color: const Color(0xFFB39DDB),
+                        onTap: () => Navigator.of(context).push(
+                          MaterialPageRoute(builder: (_) => const ComfyUIWorkflowsScreen()),
                         ),
                       ),
                       const SizedBox(height: 13),
