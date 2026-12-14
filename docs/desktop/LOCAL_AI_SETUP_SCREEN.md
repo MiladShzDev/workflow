@@ -1394,3 +1394,8 @@ When no task label exists, `engine_requirement` now infers the task from `config
 ### 2026-12-11 — Specialty detection for undetected local models (no UI change)
 
 `local_model_provider_sync.annotate_managed_models` previously classified a model only from a whitelist of `config.json` architectures, so models without that file (single safetensors, renamed weights, video/diffusion families such as LTX) appeared as "unclassified". It now falls back to the engine resolver's content- and name-based task detection and maps the task to Provider specialties (text, vision, image, video, speech). Config-based results keep precedence. Backend tests pass; Flutter validation pending.
+
+
+### 2026-12-14 — ComfyUI native workflow readiness surface (SOURCE COMMITTED; FLUTTER VALIDATION PENDING)
+
+Settings now exposes a dedicated ComfyUI Workflows destination. Desktop calls the authenticated `GET /api/v1/comfyui-workflows/status` endpoint through a bounded read-only service, validates the response shape, and displays availability, execution mode, process lifecycle and supported image/video tasks. When Backend reports Trusted Local, Desktop displays the returned Custom Node disclosure, including the absence of OS sandbox, network-egress denial and filesystem confinement. This screen does not configure a PID/port, execute workflows or claim model-backed inference; process attachment remains explicit Backend startup configuration. Focused widget tests were added; Flutter format, test and analyzer validation are pending.
