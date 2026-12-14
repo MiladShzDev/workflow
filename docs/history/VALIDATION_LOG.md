@@ -12,7 +12,23 @@ Source files:
 - `desktop/test/comfyui_workflow_service_test.dart`
 - `desktop/test/comfyui_workflows_screen_test.dart`
 
-Focused Backend and Flutter validation, Dart formatting, targeted analysis and repository diff-check are pending developer-local execution. No PASS is claimed. This validates only the MYAGENT binding lifecycle contract; it does not stop or cancel a live ComfyUI inference and does not qualify model-family compatibility.
+Developer-local validation is pending. Run the following from the repository root:
+
+Backend:
+- `cd backend && python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"`
+- `cd backend && ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py`
+- `cd backend && python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py`
+
+Desktop:
+- `cd desktop && dart format lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+- `cd desktop && flutter test test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+- `cd desktop && flutter analyze lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+- `cd desktop && dart format --output=none --set-exit-if-changed lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+
+Repository root:
+- `git diff --check`
+
+No PASS is claimed until these developer-local results are reported. This validates only the MYAGENT binding lifecycle contract; it does not stop or cancel a live ComfyUI inference and does not qualify model-family compatibility.
 
 ---
 
