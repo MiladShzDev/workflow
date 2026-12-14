@@ -132,3 +132,8 @@ Added a catalog-neutral Product service for user-selected native ComfyUI graphs 
 ## 2026-12-14 — Batch G Desktop ComfyUI native workflow dispatch
 
 Added Desktop import and dispatch for user-owned ComfyUI API-format prompt graphs. The workflow service sends the unchanged graph to the authenticated local Product API for either image or video, with explicit output-node IDs and bounded request controls. The screen displays validated transient output references and never saves them automatically. Local Flutter validation is pending; media preview/export and Chat transcript publication remain future integration work.
+
+
+### 2026-12-14 — Batch G Desktop file-picker API correction
+
+Fixed the Desktop workflow importer for the resolved `file_picker 12.1.2` API: use `FilePicker.pickFile()`, read selected bytes asynchronously with `PlatformFile.readAsBytes()`, and use `DropdownButtonFormField.initialValue`. Initial local evidence: 8 service tests passed; the screen test and targeted analysis exposed the obsolete picker API; diff-check emitted no diagnostics. Corrective source commit: `c54053eedd4d6695d1a2ab457264f11aba6c7385`. Local rerun remains pending.
