@@ -622,3 +622,19 @@ This source increment has not been run through Flutter tests/analyzer/format. Pr
 ## 2026-12-13 — ADR-144 ComfyUI inventory projection test isolation correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 The canonical inventory normalizer and the real `_comfyui_inventory_models()` projection were independently exercised with a pinned Hugging Face fixture; the projection returned the expected `repository:revision` identity and source/artifact metadata. Investigation found the regression test itself was invoking the class-level `AsyncMock` installed by `setUp()`, rather than the production projection. The test now explicitly restores the captured production function while patching only the managed-inventory provider. Also corrected the three reported Ruff import-order findings in the ComfyUI bridge, video API and test module. Developer-local unittest, Ruff, compileall and diff-check reruns are pending. No Batch F PASS is claimed.
+
+
+## 2026-12-13 — ADR-144 native user workflow graph transport (LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+**Validated source revision:** `d076f4bb66a8f69610d517a65bffb43d0d991480` (main).
+
+Developer-reported commands, run from `backend/`:
+- `python -m unittest discover -s tests -p 'test_comfyui_execution_api.py'` — **8 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **203 tests, OK**.
+- `ruff check agent/inference/comfyui_execution_api.py tests/test_comfyui_execution_api.py` — **All checks passed!**
+- `python -m compileall -q agent/inference/comfyui_execution_api.py tests/test_comfyui_execution_api.py` — completed without diagnostics.
+- `git diff --check 86a257cded8945ca53d5a4894ddc5df9411232a6..HEAD` — completed without diagnostics.
+
+The increment adds a bounded, catalog-neutral native ComfyUI prompt-graph transport with declared output-node collection and requested task-kind enforcement. This evidence accepts the focused Python ComfyUI regression and static checks only. It does not establish Product API/Driver wiring, arbitrary already-running user ComfyUI endpoint ownership, a populated production Runtime/Host, model-backed image/video inference, or OS sandbox/network/filesystem isolation. The graph transport currently remains behind the existing locally owned process check.
+
+**Status:** PASS — developer-local source/regression validation only; Product API integration and end-to-end image/video execution remain open.
