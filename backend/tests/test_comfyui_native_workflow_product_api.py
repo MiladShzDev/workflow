@@ -202,6 +202,8 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
         )
 
     def test_attach_composes_only_verified_user_owned_process(self):
+        self.app.state.comfyui_native_workflow_product_service = None
+
         class FakeBinding:
             process_id = 4321
             port = 8188
