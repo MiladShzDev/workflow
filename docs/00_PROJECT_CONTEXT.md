@@ -1,6 +1,6 @@
 ## 2026-12-14 — Batch G User-owned ComfyUI process detach lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-A detach action now releases MYAGENT's binding to a user-owned Trusted Local ComfyUI process without stopping that process. Backend serializes detach with execution admission, refuses while a workflow is running, closes only its execution client, clears the binding and reports Product unavailable. Desktop exposes detach only for the user-owned Trusted Local mode and returns to the attach flow after status refresh. Injected/non-user-owned Product services cannot be detached through this endpoint. Local validation is pending; see the ADR-144 Product protocol and Validation Log.
+A detach action now releases MYAGENT's binding to a user-owned Trusted Local ComfyUI process without stopping that process. Backend serializes detach with execution admission, refuses while a workflow is running, closes only its execution client, clears the binding and reports Product unavailable. Desktop exposes detach only for the user-owned Trusted Local mode, clears the previous Trusted Local acknowledgement and returns to the attach flow after status refresh. Injected/non-user-owned Product services cannot be detached through this endpoint. Local validation is pending; see the ADR-144 Product protocol and Validation Log.
 
 ## 2026-12-14 — Batch G Desktop native ComfyUI workflow cancellation control (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
