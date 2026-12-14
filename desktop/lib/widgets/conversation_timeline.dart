@@ -24,6 +24,8 @@ typedef ConversationVideoPlayerBuilder = Widget Function(
 
 typedef ConversationVideoTemporaryDirectoryFactory =
     Future<Directory> Function();
+typedef ConversationVideoTemporaryDirectoryCleanup =
+    Future<void> Function(Directory directory);
 typedef ConversationVideoControllerFactory =
     VideoPlayerController Function(File file);
 
@@ -102,6 +104,7 @@ class ConversationTimeline extends StatelessWidget {
     this.onEditUserMessage,
     this.videoPlayerBuilder,
     this.videoTemporaryDirectoryFactory,
+    this.videoTemporaryDirectoryCleanup,
     this.videoControllerFactory,
   });
 
@@ -142,6 +145,8 @@ class ConversationTimeline extends StatelessWidget {
   final ConversationVideoPlayerBuilder? videoPlayerBuilder;
   final ConversationVideoTemporaryDirectoryFactory?
   videoTemporaryDirectoryFactory;
+  final ConversationVideoTemporaryDirectoryCleanup?
+  videoTemporaryDirectoryCleanup;
   final ConversationVideoControllerFactory? videoControllerFactory;
 
   /// Assistant text with Markdown/HTML is rendered through the sanitizing
@@ -515,6 +520,8 @@ class ConversationTimeline extends StatelessWidget {
                             videoPlayerBuilder: videoPlayerBuilder,
                             videoTemporaryDirectoryFactory:
                                 videoTemporaryDirectoryFactory,
+                            videoTemporaryDirectoryCleanup:
+                                videoTemporaryDirectoryCleanup,
                             videoControllerFactory: videoControllerFactory,
                           ),
                         for (var assetIndex = 0;
@@ -1089,6 +1096,7 @@ class _ConversationVideoAssetCard extends StatefulWidget {
     required this.metadata,
     this.videoPlayerBuilder,
     this.videoTemporaryDirectoryFactory,
+    this.videoTemporaryDirectoryCleanup,
     this.videoControllerFactory,
   });
 
@@ -1100,6 +1108,8 @@ class _ConversationVideoAssetCard extends StatefulWidget {
   final ConversationVideoPlayerBuilder? videoPlayerBuilder;
   final ConversationVideoTemporaryDirectoryFactory?
   videoTemporaryDirectoryFactory;
+  final ConversationVideoTemporaryDirectoryCleanup?
+  videoTemporaryDirectoryCleanup;
   final ConversationVideoControllerFactory? videoControllerFactory;
 
   @override
@@ -1255,6 +1265,8 @@ class _ConversationVideoAssetCardState
                     extension: extension,
                     temporaryDirectoryFactory:
                         widget.videoTemporaryDirectoryFactory,
+                    temporaryDirectoryCleanup:
+                        widget.videoTemporaryDirectoryCleanup,
                     controllerFactory: widget.videoControllerFactory,
                   ),
               const SizedBox(height: 10),
@@ -1287,6 +1299,7 @@ class _InlineConversationVideoPlayer extends StatefulWidget {
     required this.bytes,
     required this.extension,
     this.temporaryDirectoryFactory,
+    this.temporaryDirectoryCleanup,
     this.controllerFactory,
   });
 
@@ -1294,6 +1307,8 @@ class _InlineConversationVideoPlayer extends StatefulWidget {
   final String extension;
   final ConversationVideoTemporaryDirectoryFactory?
   temporaryDirectoryFactory;
+  final ConversationVideoTemporaryDirectoryCleanup?
+  temporaryDirectoryCleanup;
   final ConversationVideoControllerFactory? controllerFactory;
 
   @override
@@ -1373,7 +1388,10 @@ class _InlineConversationVideoPlayerState
   ) async {
     if (temporaryDirectory == null) return;
     try {
-      if (await temporaryDirectory.exists()) {
+      final cleanup = widget.temporaryDirectoryCleanup;
+      if (cleanup != null) {
+        await cleanup(temporaryDirectory);
+      } else if (await temporaryDirectory.exists()) {
         await temporaryDirectory.delete(recursive: true);
       }
     } catch (_) {
