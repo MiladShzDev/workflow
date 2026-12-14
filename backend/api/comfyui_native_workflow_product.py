@@ -477,6 +477,16 @@ async def execute_native_workflow(
             updated_at=time.monotonic(),
         )
         return response_payload
+    except asyncio.CancelledError:
+        if not execution_task.done():
+            execution_task.cancel()
+        await asyncio.gather(execution_task, return_exceptions=True)
+        record.update(
+            status="cancelled",
+            stage="api_task_cancelled",
+            updated_at=time.monotonic(),
+        )
+        raise
     except HTTPException as exc:
         if record.get("status") == "running":
             record.update(
