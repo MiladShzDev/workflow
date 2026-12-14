@@ -1,3 +1,16 @@
+## 2026-12-14 — Batch G Desktop native ComfyUI workflow cancellation widget (DEVELOPER LOCAL VALIDATION PASS; ANALYZER INFO LINTS)
+
+Developer-reported local validation after applying Dart formatting to both files:
+- From `desktop/`: `flutter test test/comfyui_workflows_screen_test.dart` — **12 tests passed**.
+- From `desktop/`: `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — **no errors or warnings**; five info-level `curly_braces_in_flow_control_structures` lints remain at screen-file lines 367, 380, 389, 844 and 873.
+- From `desktop/`: `dart format lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — both files formatted; **2 files changed**.
+- Formatter verification: `dart format --output=none --set-exit-if-changed lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — **2 files, 0 changed**.
+- Formatting-only commit pushed to `main`: `ee12999d1` (`style(desktop): format ComfyUI workflow cancellation`).
+
+This supersedes the earlier cancellation-widget entries marked local validation pending. Acceptance is limited to the Desktop widget cancellation/client lifecycle and late-result suppression regression. It does not prove a real ComfyUI inference is interrupted; Backend Uvicorn/ASGI fake-client disconnect evidence is separate. No live model-backed Image/Video inference or model-family compatibility is claimed.
+
+---
+
 ## 2026-12-14 — Batch G Desktop cancellation widget regression compile failure and correction (SOURCE CORRECTED; LOCAL VALIDATION PENDING)
 
 Developer-reported local validation of commit `c35db076b3f051c350134542e48f1e312d06ae86`:
