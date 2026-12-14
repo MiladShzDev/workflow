@@ -7969,3 +7969,6 @@ ComfyUI native video metadata follow-up: transient metadata now rejects non-fini
 - Add injectable directory/controller factories and a widget regression proving no native controller is created after disposal and the temporary directory is removed.
 - Source: `e0b039fe209a91fdadbc9f05f418384fb3250b20`; regression: `c75aecd975013d4aa5e63952980b3175e7563881`.
 - Local Flutter test/analyze and repository diff-check are pending. The existing `desktop/pubspec.lock` is stale for the newly declared `video_player` dependency; regenerate it with `flutter pub get` rather than editing package resolutions manually.
+
+
+Implementation follow-up: source formatting commit `55afe67ea49e8d8965acf62af464aebabb107dac` and stronger test synchronization commit `c3f221ca7cab94402405e3085f55abd86bc00413` are also on `main`. The regression now asserts the delayed directory factory was actually entered before disposing the player, preventing a false-positive test that could otherwise skip the staging path.
