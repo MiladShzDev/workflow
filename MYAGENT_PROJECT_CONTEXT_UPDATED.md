@@ -1,3 +1,7 @@
+## 2026-12-14 — Desktop video_player dependency lock synchronized
+
+Developer-reported `flutter pub get` completed successfully. The exact generated lockfile delta was committed, adding `video_player 2.14.1` and its platform packages and updating SDK minimums to Dart 3.13.0 / Flutter 3.47.0. Pub noted 27 newer versions incompatible with current constraints; they were not upgraded. Commit: `f4d8d7d5fdf19381904ca3fa2ec2e05f3dcee087`. This closes the declared dependency's lockfile gap only; native playback and ComfyUI runtime qualification remain separate. See `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-14 — Batch G inline video staging cleanup regression PASS
 
 Developer-reported local validation after pulling the cleanup-injection correction: the focused Conversation Timeline widget suite passed **32/32**, including `removes staged video directory when player is disposed before setup`. Targeted `flutter analyze` completed with 12 info-level `unnecessary_underscores` findings and no reported errors or warnings. Repository-range `git diff --check` emitted no diagnostics; no `desktop/pubspec.lock` diff was reported. Exact local HEAD SHA was not supplied. This accepts the widget-level post-dispose staging cleanup regression only; real ComfyUI inference and model-family qualification remain open. Details: `docs/history/VALIDATION_LOG.md`.
