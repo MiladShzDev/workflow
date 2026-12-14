@@ -1,3 +1,9 @@
+## 2026-12-14 — Batch G native ComfyUI partial output registration rollback
+
+Native ComfyUI Image/Video output registration now rolls back transient assets created earlier in the same request if a later output registration fails. Cleanup is performed in reverse order and uses exact request/conversation ownership; unrelated assets are preserved. Added image/video manager request-scoped release methods and regression coverage for ownership, single-asset deletion and idempotency.
+
+Source commits: `ec33fb59f0a29c82aa74cef36c9c67bedfc52806`, `ea01683a041f1fb77fc672674dd4ec2fd62ad1d7`, `4f95628af50d13ef977b50d8f842103cf55ffdd4`, `62e0f08fa200b2121b758c17856cc98bfc4dfec6`, `a230424bb07a626f0e9b862fcbac4cdd51c71e1a`, `ead8dde3a28267e8dc63aa546b5ca0e013db59a8`. Developer-reported local validation passed 28 focused API tests, 24 image manager tests, 13 video manager tests, 251 wildcard ComfyUI tests, Ruff, compileall, formatter check and diff-check. Focused counts overlap the wildcard suite. See Validation Log.
+
 ## 2026-12-14 — Bound native ComfyUI workflow HTTP request bodies
 
 - Enforce a fixed request-body byte ceiling before JSON/Pydantic parsing, including chunked/streamed bodies without `Content-Length`.
