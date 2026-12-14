@@ -102,3 +102,8 @@ Local user-reported Flutter tests: service 11 passed, workflow screen 7 passed, 
 ## 2026-12-14 — Batch G Chat inline video playback (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Conversation Timeline now embeds generated video playback with user-controlled play/pause and seeking. Video bytes are staged in a per-player OS temporary directory and cleaned up when the player is disposed; no autoplay or persistent Workspace save is introduced. Explicit Save / Open remains available when the host codec is unsupported. Source commits: `10b98e8a4a00316d70b10b9bea07dbdd63e89219`, `a6239559b17063e5ecf6f864767bbeadc920ce3d`, `09382cce4bae2f098d09df4bb5d42199289fa5c7`, `7615c38d35a13ce1ccc7692e5aaf35eee3fbaecd`, `608445c6f3ae90ddc1fd238ec761b1692f4f310f`, `547b9c4f0d5b42fbcacc31aa1ae8251d65b45916`. Local Flutter validation remains pending. Current player integration is scoped to the repository's macOS Desktop target; real ComfyUI inference and model-family qualification remain open.
+
+
+## 2026-12-14 — Batch G Desktop ComfyUI process attachment (SOURCE COMMITTED; VALIDATION PENDING)
+
+Settings can now attach an already-running user-owned ComfyUI process using an explicit PID/port and mandatory Trusted Local consent. The authenticated Backend route verifies process identity, exact loopback binding and ComfyUI API readiness before enabling the native image/video Product path. Attachment is serialized against workflow admission and does not launch or terminate the user process. Local Backend/Flutter validation is pending; real model-backed inference and representative model-family qualification remain open. See ADR-144, its Product protocol, Desktop setup documentation and Validation Log.
