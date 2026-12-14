@@ -1,3 +1,9 @@
+## 2026-12-14 — ComfyUI disposal regression: initialize local backend auth (REVALIDATION PENDING)
+
+The fourth local run failed at the five-second request-start wait while targeted analyze and root diff-check passed. The test already provided a conversation ID. The actual request path evaluates `LocalBackendAuth.headers()` before invoking the injected HTTP client; without a token initialized by the native-host MethodChannel, it throws before the MockClient handler can signal request start.
+
+The regression now mocks `com.myagent/backend-supervisor`'s `getLocalClientToken` response and initializes `LocalBackendAuth` before dispatch. Test commit: `2c7b955e107ac761905fd6f2327201d4f0492d4b`. This is pending local Flutter rerun; it does not yet prove disposal behavior.
+
 ## 2026-12-14 — ComfyUI disposal regression: use real-time request-start bound (REVALIDATION PENDING)
 
 The five-second `Future.timeout` was awaited under Flutter widget-test fake async, so its timer could not fire while the test awaited the unresolved request-start signal without advancing fake time. The regression now awaits that bounded signal inside `tester.runAsync`, giving the diagnostic timeout a real-time clock. Test commit: `de58577f482512c4b41d437eb629a000cb5c447d`.
