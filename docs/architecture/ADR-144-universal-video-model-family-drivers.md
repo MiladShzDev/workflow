@@ -509,3 +509,6 @@ From repository root:
 - `git diff --check 2e47d0d1241e2fd7db5969d5eb6f08edc88c6177..HEAD`
 
 **Status: PENDING.** The assistant did not run Flutter tests, analyzer or local diff-check. Existing 31-test Conversation Timeline evidence predates this new disposal-race regression and is not post-change validation. `desktop/pubspec.lock` exists on `main` but does not contain `video_player`, despite `desktop/pubspec.yaml` declaring `video_player: ^2.14.1`; dependency lock resolution remains outstanding and must come from an actual `flutter pub get`, not a guessed lockfile edit.
+
+
+Implementation follow-up: source formatting commit `55afe67ea49e8d8965acf62af464aebabb107dac` and stronger test synchronization commit `c3f221ca7cab94402405e3085f55abd86bc00413` are also on `main`. The regression now asserts the delayed directory factory was actually entered before disposing the player, preventing a false-positive test that could otherwise skip the staging path.
