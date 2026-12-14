@@ -845,7 +845,7 @@ void main() {
   );
 
   testWidgets(
-    'closes the active video asset download HTTP client when the screen is disposed',
+    'defers video asset download until export and closes it on screen disposal',
     (tester) async {
       const authChannel = MethodChannel('com.myagent/backend-supervisor');
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
@@ -940,6 +940,16 @@ void main() {
       await tester.ensureVisible(executeButton);
       await tester.pumpAndSettle();
       await tester.tap(executeButton);
+      await tester.pumpAndSettle();
+
+      expect(started.isCompleted, isFalse);
+      final exportButton = find.byKey(
+        const ValueKey('comfyui-export-$assetId'),
+      );
+      await tester.ensureVisible(exportButton);
+      await tester.pumpAndSettle();
+      expect(find.text('Export video'), findsOneWidget);
+      await tester.tap(exportButton);
       await tester.pump();
       await tester.runAsync(
         () => started.future.timeout(const Duration(seconds: 5)),
