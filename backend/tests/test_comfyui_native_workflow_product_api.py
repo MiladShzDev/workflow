@@ -48,6 +48,24 @@ class FakeImageAssetManager:
         return item
 
 
+class FakeVideoAssetManager:
+    MAX_ENTRIES = 8
+    MAX_ASSET_BYTES = 256 * 1024 * 1024
+
+    def __init__(self):
+        self.assets = []
+
+    def create_transient(self, data, media_type, **kwargs):
+        item = {
+            "asset_id": "vid_test",
+            "media_type": media_type,
+            "size_bytes": len(data),
+            **kwargs,
+        }
+        self.assets.append(item)
+        return item
+
+
 class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
     PNG = base64.b64decode(
         "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/"
@@ -113,6 +131,74 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
         self.assertEqual(body["assets"][0]["asset"]["asset_id"], "ast_test")
         self.assertEqual(self.execution_client.calls[0][0], self._graph())
         self.assertEqual(self.execution_client.calls[0][1], "image")
+
+    def test_native_video_accepts_high_resolution_fractional_rate_output(self):
+        video = b"\\x00\\x00\\x00\\x10ftypisom\\x00\\x00\\x00\\x00"
+        artifact = ComfyUIExecutionArtifact(
+            node_id="9", kind="video", filename="result.mp4",
+            media_type="video/mp4", data=video,
+            sha256=hashlib.sha256(video).hexdigest(),
+        )
+        self.app.state.comfyui_native_workflow_product_service = (
+            ComfyUINativeWorkflowProductService(
+                execution_client=FakeExecutionClient(artifact)
+            )
+        )
+        manager = FakeVideoAssetManager()
+        inspection = {
+            "container": "mp4",
+            "media_type": "video/mp4",
+            "extension": ".mp4",
+            "codec": "avc1",
+            "width": 3840,
+            "height": 2160,
+            "frame_count": 240,
+            "fps": 23.976,
+            "duration_seconds": 240 / 23.976,
+            "inspection_level": "container_and_timing",
+            "frame_decode_status": "unavailable_no_approved_video_decoder",
+        }
+        graph = {
+            "1": {
+                "class_type": "User.CustomLoader",
+                "inputs": {"model": "selected-by-user.safetensors"},
+            },
+            "9": {
+                "class_type": "User.SaveVideo",
+                "inputs": {"images": ["1", 0]},
+            },
+        }
+        with (
+            patch(
+                "agent.inference.comfyui_native_workflow_product.inspect_video_output",
+                return_value=inspection,
+            ),
+            patch(
+                "api.comfyui_native_workflow_product._video_assets",
+                return_value=manager,
+            ),
+        ):
+            response = self.client.post(
+                "/api/v1/comfyui-workflows/execute",
+                json={
+                    "task": "video",
+                    "graph": graph,
+                    "output_node_ids": ["9"],
+                    "request_id": "request-video-1",
+                    "conversation_id": "conversation-video-1",
+                },
+            )
+
+        self.assertEqual(response.status_code, 201, response.text)
+        asset = response.json()["assets"][0]["asset"]
+        self.assertEqual(asset["width"], 3840)
+        self.assertEqual(asset["height"], 2160)
+        self.assertEqual(asset["fps"], 23.976)
+        self.assertEqual(asset["frame_count"], 240)
+        self.assertAlmostEqual(asset["duration_seconds"], 240 / 23.976)
+        self.assertEqual(manager.assets[0]["model_id"],
+                         "comfyui-native-workflow:" + response.json()["workflow_fingerprint"])
+
 
     def test_rejects_duplicate_active_request_id(self):
         import time
