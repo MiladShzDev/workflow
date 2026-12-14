@@ -7763,3 +7763,6 @@ Generated Chat video assets now have an inline player with play/pause and scrubb
 
 
 Native ComfyUI video API regression fixture follow-up: commit d3e0bbfe3678b8db4a099a06cc361f8b74fffdb6 now uses an actual MP4 ftyp signature in its byte fixture. Local Backend validation remains pending.
+
+
+ComfyUI native video metadata follow-up: transient metadata now rejects non-finite and overflowing numeric values through a safe numeric validator. Added a regression for extremely large integer FPS. Source commits: 1885bca4a0031320d91abf6aadeb3bd36009bd37, ab8099040b391d56755a6330af7de208f35a18b3 and df47da539b54fd7bb3eef30cd5bb3b3c17fc78b5. Local validation remains pending.
