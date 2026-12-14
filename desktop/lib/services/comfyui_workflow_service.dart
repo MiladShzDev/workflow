@@ -103,14 +103,13 @@ class ComfyUIWorkflowService {
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
+      final request = http.Request('GET', uri)
+        ..headers.addAll((headers ?? LocalBackendAuth.headers)());
       final response = await requestClient
-          .get(uri, headers: (headers ?? LocalBackendAuth.headers)())
+          .send(request)
           .timeout(const Duration(seconds: 90));
       if (response.statusCode != 200) {
         throw StateError('ComfyUI asset retrieval failed: HTTP_${response.statusCode}.');
-      }
-      if (response.bodyBytes.isEmpty || response.bodyBytes.length > maxAssetBytes) {
-        throw const FormatException('ComfyUI asset response is empty or exceeds 256 MiB.');
       }
       final contentType = response.headers['content-type']?.split(';').first;
       final validType = task == 'image'
@@ -119,7 +118,19 @@ class ComfyUIWorkflowService {
       if (!validType) {
         throw const FormatException('ComfyUI asset response has an unsupported media type.');
       }
-      return response.bodyBytes;
+      final builder = BytesBuilder(copy: false);
+      var totalBytes = 0;
+      await for (final chunk in response.stream.timeout(const Duration(seconds: 90))) {
+        totalBytes += chunk.length;
+        if (totalBytes > maxAssetBytes) {
+          throw const FormatException('ComfyUI asset response exceeds 256 MiB.');
+        }
+        builder.add(chunk);
+      }
+      if (totalBytes == 0) {
+        throw const FormatException('ComfyUI asset response is empty.');
+      }
+      return builder.takeBytes();
     } finally {
       if (ownsClient) requestClient.close();
     }
