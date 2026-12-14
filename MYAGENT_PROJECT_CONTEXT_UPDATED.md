@@ -212,3 +212,8 @@ Numeric metadata hardening follow-up: transient ComfyUI video metadata rejects n
 ## 2026-12-14 — Batch G TCP disconnect regression import-order follow-up
 
 The second developer Ruff run still reported I001: a blank line separated `import uvicorn` from FastAPI imports. Corrected the third-party import grouping in `6079ed9c0ab9ee373382578973d9707bb5e687c4`. The updated source requires another local Ruff run; no new PASS is claimed. Historical test results remain tied to the source revision on which they were executed.
+
+
+## 2026-12-14 — Batch G Uvicorn TCP disconnect regression: Ruff/diff-check follow-up
+
+Developer-reported targeted Ruff now passes after the final import-grouping correction, and repository-root `git diff --check` completed without diagnostics. The 18 focused API / 241 ComfyUI test results remain tied to the pre-style-fix source; no post-correction test rerun is claimed. Exact local HEAD SHA was not supplied. This is static validation of the test-source correction, not proof of Flutter-originated disconnect, live ComfyUI cancellation or model-backed inference. See `docs/history/VALIDATION_LOG.md`.
