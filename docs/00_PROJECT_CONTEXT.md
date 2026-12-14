@@ -246,3 +246,9 @@ Added an authenticated Backend API for user-selected native ComfyUI prompt graph
 ## 2026-12-14 — Native ComfyUI Product API local validation
 
 Developer-reported local validation passed at source checkpoint `ba757e3974a1697c72477d41a248575e17fd8d03`: 3 Product API tests, 5 Product service tests, 211 total ComfyUI tests, targeted Ruff, compileall and repository diff-check. This validates the Python API/asset-registration slice only. The service still requires trusted pre-startup injection and MYAGENT-owned ComfyUI process verification; automatic composition, Desktop dispatch, arbitrary already-running user ComfyUI endpoints and model-backed inference remain open. Evidence details are in `docs/history/VALIDATION_LOG.md`.
+
+
+
+## 2026-12-14 — User-owned ComfyUI process binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The native workflow Product service can now be composed at Backend startup for an explicitly selected already-running ComfyUI process. The Backend pins the selected PID's UID/start identity and exact loopback listener, probes the ComfyUI API, and rechecks the binding before transport operations. Configuration requires `MYAGENT_COMFYUI_USER_PROCESS_ID`, `MYAGENT_COMFYUI_USER_PORT` and `MYAGENT_COMFYUI_USER_TRUSTED_LOCAL_ACKNOWLEDGED=1`. The process remains user-owned and is never launched or terminated by MYAGENT. Local validation is pending. Desktop configuration UI and real model-backed inference remain open. See ADR-147, ADR-144 and the ComfyUI Product attachment protocol.
