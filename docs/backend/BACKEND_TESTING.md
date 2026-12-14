@@ -1,3 +1,16 @@
+## 2026-12-14 — Native ComfyUI partial output registration rollback
+
+Relevant local test coverage for request-scoped transient cleanup:
+
+- `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — 28 tests.
+- `python -m unittest discover -s tests -p "test_chat_asset_manager.py"` — 24 tests.
+- `python -m unittest discover -s tests -p "test_chat_video_asset_manager.py"` — 13 tests.
+- `python -m unittest discover -s tests -p "test_comfyui_*.py"` — 251 tests.
+
+The native Product API tests inject failure during a later Image/Video asset registration and assert that earlier assets created by the same request are removed and the execution record is failed. Asset-manager tests verify exact request/conversation ownership, single-asset release, preservation of unrelated assets and idempotent repeated release.
+
+Developer-reported local static checks for the six implementation/test files: `ruff check`, `python -m compileall -q`, `ruff format --check` and repository-range `git diff --check` passed. The focused test suites are included in the wildcard suite and their counts must not be summed. See `docs/history/VALIDATION_LOG.md`.
+
 ## VG-02.5 Video Generation Scheduler regressions
 
 Focused tests cover profile memory-reserve ordering, one-active-process policy, bounded queue/backpressure, duplicate active request rejection, cancellation/slot release, invalid memory telemetry, transient versus sustained thermal signals, Quiet child-process priority, API profile validation/capability disclosure and Chat preflight propagation.
