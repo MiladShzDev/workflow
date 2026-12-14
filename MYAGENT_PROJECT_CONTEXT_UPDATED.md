@@ -107,3 +107,7 @@ Conversation Timeline now embeds generated video playback with user-controlled p
 ## 2026-12-14 — Batch G Desktop ComfyUI process attachment (SOURCE COMMITTED; VALIDATION PENDING)
 
 Settings can now attach an already-running user-owned ComfyUI process using an explicit PID/port and mandatory Trusted Local consent. The authenticated Backend route verifies process identity, exact loopback binding and ComfyUI API readiness before enabling the native image/video Product path. Attachment is serialized against workflow admission and does not launch or terminate the user process. Local Backend/Flutter validation is pending; real model-backed inference and representative model-family qualification remain open. See ADR-144, its Product protocol, Desktop setup documentation and Validation Log.
+
+## 2026-12-14 — Batch G process attachment UI validation follow-up
+
+Developer-reported local Backend validation passed: 233 ComfyUI tests, targeted Ruff and compileall. Desktop service tests passed (13); targeted analyze reported no issues; repository diff-check completed without diagnostics. Three Desktop workflow-screen widget tests failed on Flutter's ListTile Material/ink assertion because the Trusted Local CheckboxListTile was nested in the decorated panel without a Material surface. Source correction committed as `eb4dffe6e2d49189f758d855a33d9db1003fc8e3`; corrected screen-suite rerun remains pending. Do not mark the Desktop attachment slice accepted until that rerun passes. Exact evidence is in `docs/history/VALIDATION_LOG.md`.
