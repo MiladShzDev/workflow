@@ -374,8 +374,8 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
             with self.assertRaises(asyncio.CancelledError):
                 await route_task
 
-        asyncio.create_task(cancel_route())
-        await asyncio.wait_for(execution_client.cancelled.wait(), timeout=2)
+        await cancel_route()
+        self.assertTrue(execution_client.cancelled.is_set())
         record = self.app.state.comfyui_native_workflow_progress[
             "request-api-cancel"
         ]
