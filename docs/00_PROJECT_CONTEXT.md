@@ -397,3 +397,8 @@ Developer-reported targeted Ruff now passes after the final import-grouping corr
 ## 2026-12-14 — Batch G Uvicorn TCP disconnect regression validation accepted
 
 Developer-reported post-import-correction Backend validation passed: 18 focused native workflow API tests and 241 ComfyUI wildcard tests (focused tests included), targeted Ruff passed, and repository-root diff-check emitted no diagnostics. This accepts the loopback Uvicorn disconnect regression at its test boundary. Its fake execution client does not establish Flutter-originated TCP disconnect, live ComfyUI process/inference cancellation, or model-family compatibility. Exact local HEAD SHA was not supplied. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-14 — Batch G inline video staging lifecycle hardening (SOURCE COMMITTED; VALIDATION PENDING)
+
+Conversation Timeline now abandons video staging after disposal at both asynchronous setup boundaries (temporary-directory creation and staged-byte write), cleaning the temporary directory before a native video controller is created. A deterministic widget regression uses injected directory/controller factories. Source commit `e0b039fe209a91fdadbc9f05f418384fb3250b20`; test commit `c75aecd975013d4aa5e63952980b3175e7563881`. Local Flutter test/analyze and diff-check remain pending. The current `desktop/pubspec.lock` exists but does not include the `video_player: ^2.14.1` dependency declared in `desktop/pubspec.yaml`; dependency resolution must be regenerated with Flutter. This lifecycle fix does not establish native codec playback or model-family inference.
