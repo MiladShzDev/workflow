@@ -1,3 +1,7 @@
+## 2026-12-14 — Desktop ComfyUI disposal regression (LOCAL VALIDATION PASS)
+
+Developer-reported post-cleanup validation: 9/9 focused Flutter widget tests passed, targeted analyze reported no issues, and repository-root diff-check was clean. The screen-owned HTTP client disposal regression is accepted at the focused widget/static validation level; live Backend disconnect cancellation and model-backed ComfyUI execution remain unverified. See Validation Log and Desktop Testing.
+
 ## 2026-12-14 — Desktop ComfyUI disposal regression (WIDGET PASS; POST-CLEANUP VALIDATION PENDING)
 
 Developer-reported focused Flutter suite passed 9/9, including the disposal regression. Analyzer reported one redundant `dart:typed_data` import, removed in `e2a059d66ffadff4cb53d339f8a1eae8255ed45e`; post-cleanup test/analyzer/diff-check rerun remains pending. See Validation Log and Desktop Testing.
