@@ -108,3 +108,9 @@ The Backend exposes an authenticated `POST /api/v1/comfyui-workflows/execute` ro
 The route delegates graph validation, canonical fingerprinting, execution and output-node/task binding to `ComfyUINativeWorkflowProductService`. It does not select a model or consult an MYAGENT-owned model, workflow-template or node catalog. Image outputs enter the shared Chat image asset lifecycle; video outputs enter the existing transient Chat video asset lifecycle after inspection and strict enforcement of its MP4/AVI, 1280px, 121-frame and integer 1–24 FPS bounds. The video asset's legacy model identifier is a namespaced workflow-fingerprint token, not a model identity.
 
 The route is fail-closed until a trusted `ComfyUINativeWorkflowProductService` is injected before app startup. Current main does not automatically construct this service from the local video Driver composition. Its execution client still requires an MYAGENT-owned ComfyUI process. This increment therefore does not yet satisfy arbitrary user-owned/external endpoint support or Desktop UI integration. Local Backend validation is pending; see `docs/history/VALIDATION_LOG.md`.
+
+
+
+## 2026-12-14 — Native workflow Product API validation result
+
+Developer-local validation passed for the new authenticated Product API and transient Chat asset-registration source increment: 3 API tests, 5 Product service tests, and 211 tests in the full `test_comfyui_*.py` discovery; targeted Ruff, compileall and repository diff-check also completed without diagnostics. This is Python regression/static evidence only. The Product service is still unavailable until trusted pre-startup injection; execution remains bound to an MYAGENT-owned ComfyUI process. Desktop UI dispatch, arbitrary user-running ComfyUI endpoint support and real model-backed inference are not validated or implemented by this increment. See `docs/history/VALIDATION_LOG.md` for exact commands and provenance.
