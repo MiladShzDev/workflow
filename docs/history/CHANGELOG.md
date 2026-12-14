@@ -7953,3 +7953,11 @@ ComfyUI native video metadata follow-up: transient metadata now rejects non-fini
 - Developer reran targeted Ruff after the final import grouping correction: all checks passed.
 - Repository-root diff-check against `00785fdcfba9c9a63df42383e2192970aebae260..HEAD` completed without diagnostics.
 - Exact local HEAD SHA was not supplied. The 18 focused / 241 wildcard test PASS remains tied to the pre-style-fix source; no post-style-fix test rerun is claimed. See `docs/history/VALIDATION_LOG.md`.
+
+
+### Batch G Uvicorn TCP disconnect regression — local validation accepted (2026-12-14)
+
+- Developer reran the focused Backend API suite after the final import correction: **18 tests passed**.
+- Developer reran the ComfyUI wildcard suite: **241 tests passed** (the focused API tests are included in this count).
+- Targeted Ruff passed and repository-root diff-check emitted no diagnostics in the post-correction validation sequence.
+- The Uvicorn loopback regression uses a fake execution client; it validates transport disconnect propagation and cancellation signalling, not Flutter-originated disconnect or live ComfyUI inference cancellation. No model-family qualification is claimed. Exact local HEAD SHA was not supplied. See `docs/history/VALIDATION_LOG.md`.
