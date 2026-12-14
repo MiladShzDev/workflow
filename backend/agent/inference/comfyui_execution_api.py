@@ -12,7 +12,7 @@ import ipaddress
 import json
 import re
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 from typing import Any, Self
 from urllib.parse import urlsplit
@@ -324,6 +324,55 @@ class ComfyUIExecutionApiClient:
             # Cancellation/timeout is already the primary outcome.
             return
 
+    @classmethod
+    def _validate_prompt_graph(
+        cls, graph: Mapping[str, Any], output_node_ids: tuple[str, ...], task: str
+    ) -> dict[str, Any]:
+        """Validate the bounded ComfyUI API graph without imposing app-owned node catalogs."""
+        if (
+            not isinstance(graph, Mapping)
+            or not graph
+            or len(graph) > 4096
+            or not isinstance(output_node_ids, tuple)
+            or not output_node_ids
+            or len(output_node_ids) > cls.MAX_OUTPUTS
+            or len(set(output_node_ids)) != len(output_node_ids)
+            or task not in {"image", "video"}
+            or any(
+                not isinstance(node_id, str)
+                or re.fullmatch(r"[A-Za-z0-9_-]{1,64}", node_id) is None
+                for node_id in output_node_ids
+            )
+        ):
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_INPUT_INVALID")
+        normalized: dict[str, Any] = {}
+        for node_id, node in graph.items():
+            if (
+                not isinstance(node_id, str)
+                or re.fullmatch(r"[A-Za-z0-9_-]{1,64}", node_id) is None
+                or not isinstance(node, Mapping)
+                or not isinstance(node.get("class_type"), str)
+                or not node["class_type"].strip()
+                or len(node["class_type"]) > 256
+                or any(ord(char) < 32 for char in node["class_type"])
+                or not isinstance(node.get("inputs"), Mapping)
+                or len(node["inputs"]) > 512
+            ):
+                raise ComfyUIExecutionError("COMFYUI_EXECUTION_GRAPH_INVALID")
+            normalized[node_id] = dict(node)
+        if any(node_id not in normalized for node_id in output_node_ids):
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_OUTPUT_NODE_MISSING")
+        try:
+            encoded = json.dumps(
+                normalized, ensure_ascii=False, allow_nan=False,
+                separators=(",", ":"), sort_keys=True,
+            ).encode("utf-8")
+        except (TypeError, ValueError, RecursionError) as exc:
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_GRAPH_INVALID") from exc
+        if not encoded or len(encoded) > cls.MAX_PROMPT_BYTES:
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_GRAPH_TOO_LARGE")
+        return normalized
+
     async def execute(
         self,
         workflow: CompiledComfyUIWorkflow,
@@ -331,35 +380,36 @@ class ComfyUIExecutionApiClient:
         timeout_seconds: int,
         poll_interval_seconds: float = 0.5,
     ) -> tuple[ComfyUIExecutionArtifact, ...]:
-        """Submit one compiled graph, poll its exact history, and fetch its outputs."""
+        """Execute an application-compiled workflow through the shared transport."""
+        if type(workflow) is not CompiledComfyUIWorkflow:
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_INPUT_INVALID")
+        return await self.execute_prompt_graph(
+            workflow.to_prompt_graph(),
+            task=workflow.task,
+            output_node_ids=workflow.output_node_ids,
+            timeout_seconds=timeout_seconds,
+            poll_interval_seconds=poll_interval_seconds,
+        )
+
+    async def execute_prompt_graph(
+        self,
+        graph: Mapping[str, Any],
+        *,
+        task: str,
+        output_node_ids: tuple[str, ...],
+        timeout_seconds: int,
+        poll_interval_seconds: float = 0.5,
+    ) -> tuple[ComfyUIExecutionArtifact, ...]:
+        """Submit a user-selected native ComfyUI API graph without app catalog admission."""
         if (
-            type(workflow) is not CompiledComfyUIWorkflow
-            or workflow.task not in {"image", "video"}
-            or not isinstance(workflow.output_node_ids, tuple)
-            or not workflow.output_node_ids
-            or any(
-                not isinstance(node_id, str)
-                or re.fullmatch(r"[A-Za-z0-9_-]{1,64}", node_id) is None
-                for node_id in workflow.output_node_ids
-            )
-            or len(set(workflow.output_node_ids)) != len(workflow.output_node_ids)
-            or type(timeout_seconds) is not int
+            type(timeout_seconds) is not int
             or not 1 <= timeout_seconds <= self.MAX_TIMEOUT_SECONDS
             or isinstance(poll_interval_seconds, bool)
             or not isinstance(poll_interval_seconds, (int, float))
             or not 0.1 <= poll_interval_seconds <= 5
         ):
             raise ComfyUIExecutionError("COMFYUI_EXECUTION_INPUT_INVALID")
-        graph = workflow.to_prompt_graph()
-        try:
-            graph_bytes = json.dumps(
-                graph, ensure_ascii=False, allow_nan=False,
-                separators=(",", ":"), sort_keys=True,
-            ).encode("utf-8")
-        except (TypeError, ValueError) as exc:
-            raise ComfyUIExecutionError("COMFYUI_EXECUTION_GRAPH_INVALID") from exc
-        if not graph_bytes or len(graph_bytes) > self.MAX_PROMPT_BYTES:
-            raise ComfyUIExecutionError("COMFYUI_EXECUTION_GRAPH_TOO_LARGE")
+        graph = self._validate_prompt_graph(graph, output_node_ids, task)
         try:
             await asyncio.wait_for(self._execution_lock.acquire(), timeout=1)
         except TimeoutError as exc:
