@@ -1665,3 +1665,21 @@ This accepts the deterministic post-dispose temporary-directory cleanup regressi
 Developer ran `flutter pub get` from `desktop/`; output ended with `Got dependencies!`. The generated lockfile diff added the direct `video_player 2.14.1` dependency and its Android, AVFoundation, platform-interface and web packages, with the exact package hashes/versions emitted by Pub. The same generated diff updated the Dart SDK constraint to `>=3.13.0 <4.0.0` and Flutter SDK constraint to `>=3.47.0`. The output reported 27 packages with newer versions incompatible with current dependency constraints; no dependency upgrade was requested or inferred from that notice. The exact generated lockfile delta was committed as `f4d8d7d5fdf19381904ca3fa2ec2e05f3dcee087`.
 
 This accepts dependency resolution and lockfile synchronization for the declared `video_player` dependency. It is not evidence of cross-platform native playback or runtime ComfyUI inference. No additional Flutter tests or analyzer run were included in this dependency-resolution report.
+
+
+## 2026-12-14 — Batch G Desktop native output-node membership regression (DEVELOPER-REPORTED LOCAL PASS)
+
+Commands executed by the developer from the repository root:
+
+- `cd desktop && dart format --set-exit-if-changed lib/services/comfyui_workflow_service.dart test/comfyui_workflow_service_test.dart lib/screens/comfyui_workflows_screen.dart`
+  - Result: **3 files, 0 changed**.
+- `cd desktop && flutter test test/comfyui_workflow_service_test.dart`
+  - Result: **18 tests passed**.
+- `cd desktop && flutter test test/comfyui_workflows_screen_test.dart`
+  - Result: **15 tests passed**.
+- `cd desktop && flutter analyze lib/services/comfyui_workflow_service.dart test/comfyui_workflow_service_test.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart`
+  - Result: **No issues found** (four analyzed items).
+- `git diff --check 87e9fce54de182e0b779baeb89ecd5567612e3a2..HEAD`
+  - Result: no diagnostics.
+
+The service regression verifies that a selected output-node ID absent from the imported graph is rejected with `ArgumentError` before any HTTP request is dispatched. The screen changes only add braces around existing `mounted`-guarded error updates to satisfy the analyzer. The developer supplied command output, not an independently executed run; no exact local HEAD SHA or working-tree status was supplied. This evidence validates the focused Desktop contract and tests only; it does not establish live ComfyUI inference, actual ComfyUI process cancellation, or universal model-family compatibility.
