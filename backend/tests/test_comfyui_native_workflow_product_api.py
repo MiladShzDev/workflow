@@ -132,6 +132,72 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
         self.assertEqual(self.execution_client.calls[0][0], self._graph())
         self.assertEqual(self.execution_client.calls[0][1], "image")
 
+    def test_completed_request_replays_cached_assets_without_reexecution(self):
+        payload = {
+            "task": "image",
+            "graph": self._graph(),
+            "output_node_ids": ["9"],
+            "request_id": "request-idempotent",
+            "conversation_id": "conversation-idempotent",
+            "timeout_seconds": 30,
+        }
+        with patch(
+            "api.comfyui_native_workflow_product._image_assets",
+            return_value=self.asset_manager,
+        ):
+            first = self.client.post(
+                "/api/v1/comfyui-workflows/execute", json=payload
+            )
+            replay = self.client.post(
+                "/api/v1/comfyui-workflows/execute", json=payload
+            )
+
+        self.assertEqual(first.status_code, 201, first.text)
+        self.assertEqual(replay.status_code, 200, replay.text)
+        self.assertEqual(replay.json(), first.json())
+        self.assertEqual(len(self.execution_client.calls), 1)
+        self.assertEqual(len(self.asset_manager.assets), 1)
+
+    def test_request_id_cannot_be_reused_with_a_different_payload(self):
+        payload = {
+            "task": "image",
+            "graph": self._graph(),
+            "output_node_ids": ["9"],
+            "request_id": "request-conflict",
+            "conversation_id": "conversation-conflict",
+            "timeout_seconds": 30,
+        }
+        with patch(
+            "api.comfyui_native_workflow_product._image_assets",
+            return_value=self.asset_manager,
+        ):
+            first = self.client.post(
+                "/api/v1/comfyui-workflows/execute", json=payload
+            )
+            changed_payload = {
+                **payload,
+                "graph": {
+                    **self._graph(),
+                    "9": {
+                        "class_type": "User.SaveImage",
+                        "inputs": {"images": ["1", 1]},
+                    },
+                },
+            }
+            conflict = self.client.post(
+                "/api/v1/comfyui-workflows/execute",
+                json=changed_payload,
+            )
+
+        self.assertEqual(first.status_code, 201, first.text)
+        self.assertEqual(conflict.status_code, 409)
+        self.assertEqual(
+            conflict.json()["detail"]["code"],
+            "COMFYUI_NATIVE_WORKFLOW_REQUEST_ID_CONFLICT",
+        )
+        self.assertEqual(len(self.execution_client.calls), 1)
+        self.assertEqual(len(self.asset_manager.assets), 1)
+
     def test_native_video_accepts_high_resolution_fractional_rate_output(self):
         video = bytes.fromhex("000000106674797069736f6d00000000")
         artifact = ComfyUIExecutionArtifact(
