@@ -1,3 +1,9 @@
+## 2026-12-14 — Correct malformed annotation in Desktop ComfyUI screen (REVALIDATION PENDING)
+
+- Corrected a source-generation artifact, literal `undefined  @override`, that prevented Dart compilation of the ComfyUI Workflows screen.
+- The developer's Flutter test and analyzer output exposed the syntax error; `git diff --check` was clean but does not check Dart compilation.
+- Fix commit: `9b0f90ead9c5e7d55eae39982a29cb156356d2af`. Flutter test and analyzer rerun remain pending.
+
 ## 2026-12-14 — Batch G Desktop ComfyUI request lifecycle on screen disposal (SOURCE COMMITTED; FLUTTER VALIDATION PENDING)
 
 - The ComfyUI Workflows screen now owns the HTTP client used by its default native workflow execution request and closes it during widget disposal. This lets the in-flight local HTTP request terminate when the user leaves the screen, allowing Backend disconnect handling to cancel the child ComfyUI execution.
