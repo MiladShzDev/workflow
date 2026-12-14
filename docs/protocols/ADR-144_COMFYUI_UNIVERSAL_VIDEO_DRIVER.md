@@ -1,3 +1,7 @@
+## 2026-12-14 — Desktop disposal regression: mock native auth prerequisite (REVALIDATION PENDING)
+
+The fourth local run reached the five-second request-start timeout. Source inspection established that the test's conversation callback was already supplied; the actual missing precondition was local backend authentication. `ComfyUIWorkflowService.executeWorkflow` calls `LocalBackendAuth.headers()` before `MockClient.post`, and the former throws when the native-host token has not been initialized. The test now mocks the backend-supervisor token MethodChannel and initializes `LocalBackendAuth` before dispatch. Test commit `2c7b955e107ac761905fd6f2327201d4f0492d4b`. Flutter rerun remains pending; no disposal acceptance is claimed.
+
 ## 2026-12-14 — Desktop disposal regression: real-time request-start timeout (REVALIDATION PENDING)
 
 The third developer-local widget-test run again hit the ten-minute watchdog. The preceding five-second `Future.timeout` was awaited inside Flutter's fake-async zone without advancing fake time, so it was not an effective real-time bound. Commit `de58577f482512c4b41d437eb629a000cb5c447d` moves the bounded wait into `tester.runAsync`. This addresses the test's timeout mechanism only; whether the mock HTTP request starts remains unverified. Local Flutter rerun is required; no transport-cancellation acceptance is claimed.
