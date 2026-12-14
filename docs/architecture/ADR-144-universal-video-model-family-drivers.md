@@ -470,3 +470,9 @@ This is process attachment and Desktop Product composition, not model-family qua
 The user-owned native graph Product path is distinct from the optional MYAGENT-managed ComfyUIVideoDriver path. It dispatches the exact user-selected ComfyUI API graph for image or video, without MYAGENT model-family, workflow-template or node-package admission catalogs. The managed Driver's catalog and inventory gates must not leak into this user-owned path.
 
 A follow-up removed the legacy Chat video metadata cap (1280px / 24 FPS / 121 frames / 121 seconds) from user-owned native ComfyUI publication. Transient asset validation now follows the common inspector envelope (16,384px, 240 FPS, 1,000,000 frames, six hours) and preserves fractional FPS. Container support and byte quotas remain unchanged. Source commits: 80fdc2c378ad8b62b4afc9f7867d6bdcf0abf6d6, 2e0d9248626a4d3c6b8a31a78926b1a675e193eb, 2707c031824ff1cd5b6adcebfdf6b4dec0e9f1a1, e6adbed067982b4d89e2e48cea78e544da28a592. Local validation is pending; actual model-backed inference remains unqualified.
+
+## 2026-12-14 — Native ComfyUI Product request idempotency
+
+The user-owned native workflow API now treats `request_id` as an idempotency key within the Backend process. The request fingerprint binds the exact task, graph, output-node selection, conversation and timeout. A successful exact retry replays the cached response and asset references without repeating inference or transient asset registration; a payload mismatch is rejected. Active duplicates and terminal failed/cancelled IDs are rejected.
+
+The ledger is process-local, capped at 64 entries and expires after six hours. This is a bounded retry-safety mechanism, not a durable/distributed exactly-once guarantee. A Backend restart loses the ledger; callers must use a fresh request ID for a new execution attempt. Developer-local validation is pending.
