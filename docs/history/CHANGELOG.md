@@ -7653,3 +7653,7 @@ The Add Local AI Providers flow now recognizes pinned Hugging Face Safetensors v
 - Backend startup now auto-composes the native image/video Product service only when explicit PID, port and Trusted Local acknowledgement environment values are configured.
 - The attached process remains user-owned; MYAGENT does not launch or terminate it. No sandbox, network-egress denial or filesystem confinement is claimed.
 - Local validation is pending. Desktop settings/UI for process selection and model-backed image/video inference remain open.
+
+
+
+The authenticated `GET /api/v1/comfyui-workflows/status` endpoint also reports whether the native Product service is available and returns the Trusted Local Custom Node execution disclosure for user-owned process attachments. Desktop consumption of this status remains pending.
