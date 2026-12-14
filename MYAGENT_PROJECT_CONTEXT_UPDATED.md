@@ -1,3 +1,7 @@
+## 2026-12-14 — Batch G Desktop cancellation regression compile correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Corrected the widget test's Finder assertion after developer-local test/analyzer compilation identified a Finder-versus-Key type mismatch. Production cancellation behavior is unchanged. The original failure is preserved in Validation Log; actual formatting and focused post-fix Flutter validation remain pending.
+
 ## 2026-12-14 — Batch G Desktop native ComfyUI workflow cancellation control (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Desktop exposes cancellation for an active user-owned native ComfyUI workflow by closing only the request HTTP client; Backend disconnect handling cancels the request-scoped operation. The selected ComfyUI process remains user-owned and is not terminated. Late results are suppressed from Chat publication. Focused widget test added; local Flutter validation pending. See `docs/protocols/ADR-144_COMFYUI_UNIVERSAL_VIDEO_DRIVER.md`.

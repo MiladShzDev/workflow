@@ -699,7 +699,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(published, 0);
-    expect(find.byKey(cancelButton), findsNothing);
+    expect(cancelButton, findsNothing);
     expect(replacementClient.closed, isFalse);
 
     await tester.pumpWidget(const SizedBox.shrink());

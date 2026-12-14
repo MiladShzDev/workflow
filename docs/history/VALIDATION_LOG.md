@@ -1,3 +1,14 @@
+## 2026-12-14 — Batch G Desktop cancellation widget regression compile failure and correction (SOURCE CORRECTED; LOCAL VALIDATION PENDING)
+
+Developer-reported local validation of commit `c35db076b3f051c350134542e48f1e312d06ae86`:
+- `flutter test test/comfyui_workflows_screen_test.dart` did not compile.
+- `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` reported one compile-time type error at test line 702: a `Finder` was passed to `find.byKey`, which requires a `Key`.
+- `dart format --output=none --set-exit-if-changed ...` reported both Dart files would change; formatting has not yet been applied.
+
+Correction: the assertion now passes the existing Finder directly to `expect(cancelButton, findsNothing)`. No production screen behavior was changed. The failed test/analyzer evidence is retained. Rerun the focused test, targeted analyzer, and actual `dart format`; no PASS is claimed until those results are reported.
+
+---
+
 ## 2026-12-14 — Batch G Desktop native ComfyUI workflow cancellation control (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Desktop now exposes a Cancel workflow action during native ComfyUI execution. The action closes only the active request's HTTP client, allowing the Backend to observe the client disconnect and cancel its request-scoped execution task. A replacement HTTP client is installed for later requests and asset retrieval. The user-owned ComfyUI process is not terminated or managed. Results arriving after cancellation are not published.

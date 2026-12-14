@@ -1,3 +1,12 @@
+## 2026-12-14 — Correct Desktop ComfyUI cancellation widget regression Finder assertion
+
+- Fix the cancellation widget test to pass its existing `Finder` directly to `expect`, rather than passing it to `find.byKey` (which requires a `Key`).
+- No production behavior changed.
+- The developer-reported initial test and analyzer run failed at compile time on this test assertion; the failure remains recorded in `docs/history/VALIDATION_LOG.md`.
+- Actual Dart formatting and post-fix local Flutter validation remain pending.
+
+---
+
 ## 2026-12-14 — Add Desktop cancellation control for native ComfyUI workflows
 
 - Expose a Cancel workflow action while the native workflow request is in flight.
