@@ -461,6 +461,103 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
 
         asyncio.run(scenario())
 
+    def test_asgi_disconnect_event_cancels_execution_and_marks_terminal(self):
+        async def scenario():
+            class BlockingExecutionClient:
+                def __init__(self):
+                    self.started = asyncio.Event()
+                    self.cancelled = asyncio.Event()
+
+                async def execute_prompt_graph(
+                    self, graph, *, task, output_node_ids, timeout_seconds,
+                    poll_interval_seconds=0.5,
+                ):
+                    self.started.set()
+                    try:
+                        await asyncio.Event().wait()
+                    except asyncio.CancelledError:
+                        self.cancelled.set()
+                        raise
+
+                async def close(self):
+                    return None
+
+            execution_client = BlockingExecutionClient()
+            self.app.state.comfyui_native_workflow_product_service = (
+                ComfyUINativeWorkflowProductService(
+                    execution_client=execution_client
+                )
+            )
+            disconnected = asyncio.Event()
+            request_body = json.dumps({
+                "task": "image",
+                "graph": self._graph(),
+                "output_node_ids": ["9"],
+                "request_id": "request-asgi-disconnect",
+                "conversation_id": "conversation-asgi-disconnect",
+                "timeout_seconds": 30,
+            }).encode("utf-8")
+            body_sent = False
+            messages = []
+
+            async def receive():
+                nonlocal body_sent
+                if not body_sent:
+                    body_sent = True
+                    return {
+                        "type": "http.request",
+                        "body": request_body,
+                        "more_body": False,
+                    }
+                await disconnected.wait()
+                return {"type": "http.disconnect"}
+
+            async def send(message):
+                messages.append(message)
+
+            scope = {
+                "type": "http",
+                "asgi": {"version": "3.0", "spec_version": "2.3"},
+                "http_version": "1.1",
+                "method": "POST",
+                "scheme": "http",
+                "path": "/api/v1/comfyui-workflows/execute",
+                "raw_path": b"/api/v1/comfyui-workflows/execute",
+                "query_string": b"",
+                "headers": [(b"content-type", b"application/json")],
+                "server": ("testserver", 80),
+                "client": ("testclient", 12345),
+            }
+            app_task = asyncio.create_task(
+                self.app(scope, receive, send)
+            )
+            await asyncio.wait_for(execution_client.started.wait(), timeout=2)
+            disconnected.set()
+            await asyncio.wait_for(app_task, timeout=2)
+
+            response_start = next(
+                message for message in messages
+                if message["type"] == "http.response.start"
+            )
+            response_body = b"".join(
+                message.get("body", b"")
+                for message in messages
+                if message["type"] == "http.response.body"
+            )
+            self.assertEqual(response_start["status"], 499)
+            self.assertEqual(
+                json.loads(response_body)["detail"]["code"],
+                "COMFYUI_NATIVE_WORKFLOW_CANCELLED",
+            )
+            self.assertTrue(execution_client.cancelled.is_set())
+            record = self.app.state.comfyui_native_workflow_progress[
+                "request-asgi-disconnect"
+            ]
+            self.assertEqual(record["status"], "cancelled")
+            self.assertEqual(record["stage"], "client_disconnected")
+
+        asyncio.run(scenario())
+
     def test_rejects_duplicate_active_request_id(self):
         import time
 
