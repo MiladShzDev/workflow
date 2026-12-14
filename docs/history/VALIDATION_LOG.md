@@ -927,3 +927,7 @@ The ComfyUI workflow screen now obtains the real active Chat conversation ID bef
 - `flutter analyze lib/main.dart lib/screens/settings_hub_screen.dart lib/screens/comfyui_workflows_screen.dart lib/widgets/conversation_timeline.dart test/comfyui_workflows_screen_test.dart test/widgets/conversation_timeline_test.dart`
 
 Then from repository root run `git diff --check d526093398d6c84ffbafc9a50ca68e9017127a28..HEAD`. No local Flutter validation has been supplied for this increment; **do not treat source commits or GitHub Actions as a PASS**. Real ComfyUI model-backed inference and representative image/video family qualification remain open.
+
+### Batch G transcript-publication implementation follow-up — source corrected, validation still pending
+
+The final source state also includes these corrective/integration commits: `1dcda16f908bd52bf0859487ad0fd6e30462cc83` and `4e634f19b9207c9f181909b0211bc6eef9dca34c` (complete and newline-delimit marker publication), `0f5f2afb40f49a9432302613ae7852859236ab42` and `9c3905dece8743ae5d66f9701bc8e9780c58dc90` (multi-video timeline restoration and stable card keys), and `c71effc88240116c7b428aee8c362f89dc104070` (final transcript-publication and retry tests). The resulting source diff from base `d526093398d6c84ffbafc9a50ca68e9017127a28` is limited to the six Desktop source/test files plus the seven documentation files listed in the compare result. Local Flutter tests/analyzer have not yet been run.
