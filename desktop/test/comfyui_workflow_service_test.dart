@@ -228,27 +228,30 @@ void main() {
     );
   });
 
-  test('rejects output node IDs absent from the imported graph before dispatch', () async {
-    var requests = 0;
-    final client = MockClient((_) async {
-      requests++;
-      return http.Response('{}', 201);
-    });
+  test(
+    'rejects output node IDs absent from the imported graph before dispatch',
+    () async {
+      var requests = 0;
+      final client = MockClient((_) async {
+        requests++;
+        return http.Response('{}', 201);
+      });
 
-    await expectLater(
-      ComfyUIWorkflowService.executeWorkflow(
-        graph: graph,
-        task: 'image',
-        outputNodeIds: const ['9', 'missing-node'],
-        requestId: 'request-missing-output',
-        conversationId: 'conversation-missing-output',
-        client: client,
-        headers: () => testHeaders,
-      ),
-      throwsA(isA<ArgumentError>()),
-    );
-    expect(requests, 0);
-  });
+      await expectLater(
+        ComfyUIWorkflowService.executeWorkflow(
+          graph: graph,
+          task: 'image',
+          outputNodeIds: const ['9', 'missing-node'],
+          requestId: 'request-missing-output',
+          conversationId: 'conversation-missing-output',
+          client: client,
+          headers: () => testHeaders,
+        ),
+        throwsA(isA<ArgumentError>()),
+      );
+      expect(requests, 0);
+    },
+  );
 
   test('posts exact user graph and validates returned image assets', () async {
     final fingerprint = List.filled(64, 'a').join();
