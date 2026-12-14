@@ -311,3 +311,6 @@ The user-owned native ComfyUI video path no longer inherits the older Wan/CogVid
 
 
 Test fixture follow-up: d3e0bbfe3678b8db4a099a06cc361f8b74fffdb6 corrects the native video API regression fixture to contain a real MP4 ftyp signature. Backend validation for this metadata-envelope increment remains pending.
+
+
+The ComfyUI native video metadata envelope also uses overflow-safe numeric validation for FPS and duration; an extreme-integer regression is included. Commits: 1885bca4a0031320d91abf6aadeb3bd36009bd37, ab8099040b391d56755a6330af7de208f35a18b3, df47da539b54fd7bb3eef30cd5bb3b3c17fc78b5. Validation remains pending.
