@@ -387,3 +387,8 @@ The ComfyUI native video metadata envelope also uses overflow-safe numeric valid
 ## 2026-12-14 — Batch G TCP disconnect regression import-order follow-up
 
 Ruff I001 persisted after the first import-order edit because `uvicorn` and FastAPI imports were still split by a blank line. Source-only correction commit `6079ed9c0ab9ee373382578973d9707bb5e687c4` makes the third-party import group contiguous. Ruff rerun is pending; prior 18/241 test results apply to the pre-style-fix source only. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-14 — Batch G Uvicorn TCP disconnect regression: static validation follow-up
+
+Developer-reported targeted Ruff now passes after the final import-grouping correction, and repository-root `git diff --check` completed without diagnostics. The 18 focused API / 241 ComfyUI test results remain tied to the pre-style-fix source; no post-correction test rerun is claimed. Exact local HEAD SHA was not supplied. The regression remains a loopback Uvicorn transport test with a fake execution client, not live ComfyUI inference or Flutter-originated disconnect. See `docs/history/VALIDATION_LOG.md`.
