@@ -1,3 +1,7 @@
+## 2026-12-14 — Batch G Desktop task-bound ComfyUI asset validation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Desktop now rejects a native ComfyUI execution response when an asset's declared media type does not match the requested task: image permits PNG/JPEG/WebP; video permits MP4/AVI. Added cross-task mismatch regressions. Source commit `5ca7f976af702601e6fca840d182b18ec5c85997`; test commit `c7b022c829018de1bddc3c36100308d24b0eaf92`. The protocol, Validation Log and Changelog are synchronized. Developer-local Flutter test/analyze/format and repository diff-check are pending. This is Desktop response-contract validation, not model-backed inference or model-family qualification.
+
 ## 2026-12-14 — Batch G TCP disconnect regression synchronization correction (VALIDATION PENDING)
 
 Initial developer-local validation found a test race (18 focused tests/1 failure; 241 ComfyUI tests/1 same failure) and Ruff I001. The fake child cancellation event can precede the parent's terminal progress update. The regression now waits with a bounded deadline for the terminal record; imports are regrouped. Compileall and root diff-check were clean in the initial run. Corrected rerun is pending; production API unchanged.
