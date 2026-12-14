@@ -6,7 +6,7 @@ import time
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 
 from agent.inference.chat_asset_manager import (
     ChatAssetError,
@@ -17,9 +17,14 @@ from agent.inference.chat_video_asset_manager import (
     ChatVideoAssetError,
     ChatVideoAssetManager,
 )
+from agent.inference.comfyui_execution_api import ComfyUIExecutionApiClient
 from agent.inference.comfyui_native_workflow_product import (
     ComfyUINativeWorkflowProductError,
     ComfyUINativeWorkflowProductService,
+)
+from agent.inference.comfyui_user_process_binding import (
+    ComfyUIUserProcessBinding,
+    ComfyUIUserProcessBindingError,
 )
 from api.local_client_auth import require_local_desktop_client
 
@@ -41,6 +46,98 @@ class ExecuteNativeWorkflowPayload(BaseModel):
     request_id: StrictStr = Field(min_length=1, max_length=128)
     conversation_id: StrictStr = Field(min_length=1, max_length=128)
     timeout_seconds: StrictInt = Field(default=900, ge=1, le=1800)
+
+
+class AttachUserComfyUIProcessPayload(BaseModel):
+    """Explicit local-process selection and Trusted Local consent."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    process_id: StrictInt = Field(gt=1, le=2_147_483_647)
+    port: StrictInt = Field(ge=1024, le=65535)
+    trusted_local_acknowledged: StrictBool
+
+
+def _attachment_lock(request: Request) -> asyncio.Lock:
+    lock = getattr(request.app.state, "comfyui_native_workflow_attachment_lock", None)
+    if not isinstance(lock, asyncio.Lock):
+        lock = asyncio.Lock()
+        request.app.state.comfyui_native_workflow_attachment_lock = lock
+    return lock
+
+
+@router.post("/attach", status_code=200)
+async def attach_user_comfyui_process(
+    payload: AttachUserComfyUIProcessPayload,
+    request: Request,
+) -> dict[str, Any]:
+    """Attach to one explicitly selected same-user ComfyUI process in Trusted Local mode."""
+    if payload.trusted_local_acknowledged is not True:
+        raise HTTPException(
+            status_code=400,
+            detail={"code": "COMFYUI_TRUSTED_LOCAL_ACKNOWLEDGEMENT_REQUIRED"},
+        )
+
+    async with _attachment_lock(request):
+        current = getattr(
+            request.app.state, "comfyui_native_workflow_product_service", None
+        )
+        if isinstance(current, ComfyUINativeWorkflowProductService):
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "COMFYUI_NATIVE_WORKFLOW_PROCESS_ALREADY_ATTACHED"},
+            )
+
+        progress = getattr(request.app.state, "comfyui_native_workflow_progress", {})
+        if isinstance(progress, dict) and any(
+            isinstance(record, dict) and record.get("status") == "running"
+            for record in progress.values()
+        ):
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "COMFYUI_NATIVE_WORKFLOW_EXECUTION_IN_PROGRESS"},
+            )
+
+        try:
+            binding = await asyncio.to_thread(
+                ComfyUIUserProcessBinding.attach,
+                process_id=payload.process_id,
+                port=payload.port,
+            )
+            await binding.verify_comfyui_api()
+        except ComfyUIUserProcessBindingError as exc:
+            status_code = (
+                503
+                if exc.code.endswith("_UNAVAILABLE")
+                or exc.code.endswith("_FAILED")
+                or exc.code.endswith("_UNSUPPORTED")
+                else 422
+            )
+            raise HTTPException(
+                status_code=status_code,
+                detail={"code": exc.code},
+            ) from exc
+
+        execution_client = ComfyUIExecutionApiClient(
+            binding.endpoint,
+            process_binding_check=binding.is_bound,
+            execution_lease=asyncio.Lock(),
+        )
+        service = ComfyUINativeWorkflowProductService(
+            execution_client=execution_client
+        )
+        request.app.state.comfyui_native_workflow_product_service = service
+        request.app.state.comfyui_native_workflow_process_binding = binding
+        request.app.state.comfyui_native_workflow_execution_mode = (
+            "user_owned_trusted_local"
+        )
+
+    return {
+        "available": True,
+        "execution_mode": "user_owned_trusted_local",
+        "process_lifecycle": "user_owned_not_managed",
+        "supported_tasks": ["image", "video"],
+    }
 
 
 def _service(request: Request) -> ComfyUINativeWorkflowProductService:
@@ -126,35 +223,36 @@ async def execute_native_workflow(
             detail={"code": "COMFYUI_NATIVE_WORKFLOW_REQUEST_INVALID"},
         )
 
-    service = _service(request)
-    progress = getattr(request.app.state, "comfyui_native_workflow_progress", None)
-    if not isinstance(progress, dict):
-        progress = {}
-        request.app.state.comfyui_native_workflow_progress = progress
-    now = time.monotonic()
-    for old_id, record in list(progress.items()):
-        if now - record.get("updated_at", now) > 6 * 60 * 60:
-            progress.pop(old_id, None)
-    existing = progress.get(payload.request_id)
-    if isinstance(existing, dict) and existing.get("status") == "running":
-        raise HTTPException(
-            status_code=409,
-            detail={"code": "DUPLICATE_COMFYUI_NATIVE_WORKFLOW_REQUEST"},
-        )
-    if len(progress) >= 64:
-        raise HTTPException(
-            status_code=429,
-            detail={"code": "COMFYUI_NATIVE_WORKFLOW_REQUEST_CAPACITY_REACHED"},
-        )
-    record = {
-        "request_id": payload.request_id,
-        "conversation_id": payload.conversation_id,
-        "task": payload.task,
-        "status": "running",
-        "stage": "executing_user_workflow",
-        "updated_at": now,
-    }
-    progress[payload.request_id] = record
+    async with _attachment_lock(request):
+        service = _service(request)
+        progress = getattr(request.app.state, "comfyui_native_workflow_progress", None)
+        if not isinstance(progress, dict):
+            progress = {}
+            request.app.state.comfyui_native_workflow_progress = progress
+        now = time.monotonic()
+        for old_id, old_record in list(progress.items()):
+            if now - old_record.get("updated_at", now) > 6 * 60 * 60:
+                progress.pop(old_id, None)
+        existing = progress.get(payload.request_id)
+        if isinstance(existing, dict) and existing.get("status") == "running":
+            raise HTTPException(
+                status_code=409,
+                detail={"code": "DUPLICATE_COMFYUI_NATIVE_WORKFLOW_REQUEST"},
+            )
+        if len(progress) >= 64:
+            raise HTTPException(
+                status_code=429,
+                detail={"code": "COMFYUI_NATIVE_WORKFLOW_REQUEST_CAPACITY_REACHED"},
+            )
+        record = {
+            "request_id": payload.request_id,
+            "conversation_id": payload.conversation_id,
+            "task": payload.task,
+            "status": "running",
+            "stage": "executing_user_workflow",
+            "updated_at": now,
+        }
+        progress[payload.request_id] = record
 
     execution_task = asyncio.create_task(
         service.execute(
