@@ -217,3 +217,8 @@ The second developer Ruff run still reported I001: a blank line separated `impor
 ## 2026-12-14 — Batch G Uvicorn TCP disconnect regression: Ruff/diff-check follow-up
 
 Developer-reported targeted Ruff now passes after the final import-grouping correction, and repository-root `git diff --check` completed without diagnostics. The 18 focused API / 241 ComfyUI test results remain tied to the pre-style-fix source; no post-correction test rerun is claimed. Exact local HEAD SHA was not supplied. This is static validation of the test-source correction, not proof of Flutter-originated disconnect, live ComfyUI cancellation or model-backed inference. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-14 — Batch G Uvicorn TCP disconnect regression local validation PASS
+
+Developer-reported post-import-correction results: 18 focused native workflow API tests passed; 241 ComfyUI wildcard tests passed (including the focused tests); targeted Ruff passed; repository-root diff-check emitted no diagnostics. The loopback Uvicorn test uses a fake execution client and does not prove Flutter-originated disconnect, live ComfyUI inference cancellation, or model-family compatibility. Exact local HEAD SHA was not supplied. See `docs/history/VALIDATION_LOG.md`.
