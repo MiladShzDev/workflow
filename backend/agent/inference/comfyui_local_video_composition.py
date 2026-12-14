@@ -58,6 +58,7 @@ def build_comfyui_local_video_driver_composition(
     node_admission_catalog: ComfyUINodeAdmissionCatalog,
     template_catalog: ComfyUIWorkflowTemplateCatalog,
     artifact_records_factory: Callable[[VideoExecutionRequest], Any],
+    enable_custom_nodes: bool = False,
     port: int = 8188,
     startup_timeout_seconds: float = 180.0,
 ) -> ComfyUIVideoDriverComposition:
@@ -79,6 +80,7 @@ def build_comfyui_local_video_driver_composition(
         or not isinstance(node_admission_catalog, ComfyUINodeAdmissionCatalog)
         or not isinstance(template_catalog, ComfyUIWorkflowTemplateCatalog)
         or not callable(artifact_records_factory)
+        or type(enable_custom_nodes) is not bool
         or isinstance(port, bool)
         or not isinstance(port, int)
         or not 1024 <= port <= 65535
@@ -154,7 +156,7 @@ def build_comfyui_local_video_driver_composition(
             comfyui_data_root=comfyui_data_root,
             model_roots=model_roots,
             package_ids=package_ids,
-            enable_custom_nodes=False,
+            enable_custom_nodes=enable_custom_nodes,
             execution_mode="trusted_local",
         )
 
