@@ -1,3 +1,21 @@
+## 2026-12-14 — Batch G User-owned ComfyUI process detach lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added an explicit detach operation for a user-owned Trusted Local ComfyUI binding. The Backend serializes detach with attach/execution admission, rejects detach while any workflow request is running, closes only MYAGENT's execution HTTP client, clears the Backend process binding and reports the service unavailable. The endpoint refuses to detach an injected/non-user-owned service and is idempotent when no user process is attached. It never signals, terminates or restarts the user's ComfyUI process.
+
+Desktop now exposes a detach action only when status identifies `user_owned_trusted_local`; after detaching it refreshes status and returns to the attach flow. The transport validates the complete detach response, including `process_lifecycle=user_owned_not_managed`.
+
+Source files:
+- `backend/api/comfyui_native_workflow_product.py`
+- `backend/tests/test_comfyui_native_workflow_product_api.py`
+- `desktop/lib/services/comfyui_workflow_service.dart`
+- `desktop/lib/screens/comfyui_workflows_screen.dart`
+- `desktop/test/comfyui_workflow_service_test.dart`
+- `desktop/test/comfyui_workflows_screen_test.dart`
+
+Focused Backend and Flutter validation, Dart formatting, targeted analysis and repository diff-check are pending developer-local execution. No PASS is claimed. This validates only the MYAGENT binding lifecycle contract; it does not stop or cancel a live ComfyUI inference and does not qualify model-family compatibility.
+
+---
+
 ## 2026-12-14 — Batch G Desktop native ComfyUI workflow cancellation widget (DEVELOPER LOCAL VALIDATION PASS; ANALYZER INFO LINTS)
 
 Developer-reported local validation after applying Dart formatting to both files:
