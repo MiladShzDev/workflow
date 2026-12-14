@@ -7940,3 +7940,9 @@ ComfyUI native video metadata follow-up: transient metadata now rejects non-fini
 - Targeted Ruff passed; targeted compileall and repository-range `git diff --check` completed without diagnostics.
 - The earlier SyntaxError in the cancellation regression fixture is retained as historical failure evidence; the corrected `asyncio.run()` fixture passed this rerun.
 - Accepted scope is API request-task cancellation cleanup and its regression/static checks. Live ComfyUI runtime, model-backed inference and Image/Video model-family qualification remain unverified.
+## 2026-12-14 — Correct third-party import grouping after Ruff rerun
+
+- Developer reran Ruff after the first style correction; I001 remained because a blank line still separated `import uvicorn` from FastAPI imports.
+- Corrected the import block so third-party imports form one contiguous group. Source commit: `6079ed9c0ab9ee373382578973d9707bb5e687c4`.
+- Developer's root `git diff --check` remained clean.
+- Ruff rerun against the latest source is pending. No new test or Ruff PASS is claimed.
