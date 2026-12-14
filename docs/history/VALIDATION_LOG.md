@@ -1,3 +1,30 @@
+## 2026-12-14 — Batch G ComfyUI transcript publication recovery (SOURCE + REGRESSIONS COMMITTED; LOCAL VALIDATION PENDING)
+
+Repository inspection identified two Desktop lifecycle failure modes: an exception thrown by the transcript publisher escaped into the generic workflow error path, and an exception from the post-publication Conversation refresh was likewise surfaced as a workflow error even though the marker had already been persisted. There was also no explicit in-flight guard around publication retry.
+
+Implementation:
+- Catch publication exceptions and keep the completed execution/request identity available for retry.
+- Reuse the same Request ID across retries; the existing Conversation Store deduplicates by Request ID and role.
+- Serialize publication attempts with a screen-local in-flight flag.
+- Treat a post-publication refresh failure separately and provide a refresh-only retry that cannot append another marker.
+- Add widget regressions for thrown publication recovery and refresh-only recovery.
+
+Source commit: `39baee84b23a2f4e4c47d82ceb727113b408c1f4`.
+Regression commit: `6f1b22bfda3ab5748d65ef30a048a1fd7ff5a4a6`.
+
+Required developer-local validation from `desktop/`:
+- `dart format lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart`
+- `flutter test test/comfyui_workflows_screen_test.dart`
+- `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart`
+- `dart format --output=none --set-exit-if-changed lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart`
+
+From repository root:
+- `git diff --check`
+
+**Status: PENDING.** These source and regression changes are committed, but no developer-local validation output has been supplied yet. Do not mark the new tests as passing. This increment does not establish live ComfyUI inference, real socket cancellation, or universal Image/Video model-family compatibility.
+
+---
+
 ## 2026-12-14 — Batch G user-owned ComfyUI detach lifecycle (DEVELOPER LOCAL VALIDATION PASS; ANALYZER INFO LINTS)
 
 Developer-reported local validation after pulling source through `dfa8f33dab69331c31b844405e4e1e310632ec9f`, applying Dart formatting, and committing the formatted Desktop files:
