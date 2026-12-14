@@ -1,3 +1,16 @@
+## 2026-12-14 — ASGI disconnect-event propagation regression added (LOCAL VALIDATION PENDING)
+
+After the controlled `Request.is_disconnected()` endpoint test passed, the next boundary gap was the ASGI protocol event itself. Added `test_asgi_disconnect_event_cancels_execution_and_marks_terminal`, which invokes the FastAPI application as an ASGI 3 app, supplies the request body, then emits `http.disconnect` while the fake ComfyUI execution is blocked. It asserts HTTP 499, child-task cancellation, and terminal progress state `client_disconnected`. Commits: `d7c71d8126291e1786b55bc33bda230be4f45ca6` and import correction `962a8927536cd3bae0e466b3503a1e7e66bbd3b0`.
+
+This exercises ASGI receive/disconnect propagation through the actual FastAPI application stack with a deterministic in-process ASGI harness. It is not a live TCP connection from Flutter nor a real ComfyUI process. Local validation is pending:
+- `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"`
+- `python -m unittest discover -s tests -p "test_comfyui_*.py"`
+- `ruff check tests/test_comfyui_native_workflow_product_api.py`
+- `python -m compileall -q tests/test_comfyui_native_workflow_product_api.py`
+- repository-root `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD`
+
+The previous 16/239 test PASS applies to the tree before this new ASGI-level regression and must not be reused as evidence for it.
+
 ## 2026-12-14 — Backend client-disconnect cancellation branch (DEVELOPER LOCAL VALIDATION PASS)
 
 Developer-reported local validation:
