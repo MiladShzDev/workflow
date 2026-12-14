@@ -379,7 +379,9 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
   }
 
   Future<void> _refreshPublishedConversation() async {
-    if (!_published || _refreshingConversation) return;
+    if (!_published || _refreshingConversation) {
+      return;
+    }
     setState(() {
       _refreshingConversation = true;
       _conversationRefreshError = null;
@@ -405,7 +407,9 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
     String requestId,
     String conversationId,
   ) async {
-    if (_published || _publishing) return;
+    if (_published || _publishing) {
+      return;
+    }
     final task = execution['task'];
     final assets = execution['assets'];
     if ((task != 'image' && task != 'video') ||
@@ -482,7 +486,9 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
         );
       }
     } finally {
-      if (mounted) setState(() => _publishing = false);
+      if (mounted) {
+        setState(() => _publishing = false);
+      }
     }
   }
 
