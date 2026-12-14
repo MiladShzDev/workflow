@@ -1,3 +1,7 @@
+## 2026-12-14 — Desktop ComfyUI disposal regression: second timeout correction (REVALIDATION PENDING)
+
+The second local rerun timed out waiting for the mock request-start signal. The regression now ensures the Execute action is visible after scrolling, asserts it is enabled and bounds the start wait to five seconds. Source test commit: `6eccc34047b33b835f653a94662a1ec5cf29a0e7`. Flutter rerun pending; prior failures retained in Validation Log.
+
 ## 2026-12-14 — Desktop ComfyUI disposal regression timeout diagnosis (REVALIDATION PENDING)
 
 The local widget-test rerun exposed a test-harness deadlock: `pumpAndSettle()` waited on the indeterminate progress animation while the test intentionally held the execution HTTP response open. The regression now uses a single frame pump and an explicit request-start signal before disposing the screen. Test correction: `5b390f0eea7ece2961157e74e26a943667c8308c`. Developer-reported analyzer passed with no issues and diff-check was clean; the corrected Flutter test has not yet been rerun. See Validation Log, Changelog and ADR-144.
