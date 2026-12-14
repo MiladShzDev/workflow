@@ -228,6 +228,14 @@ async def lifespan(_app: FastAPI):
                 except asyncio.CancelledError:
                     pass
         finally:
+            native_product_service = getattr(
+                _app.state, "comfyui_native_workflow_product_service", None
+            )
+            if native_product_service is not None:
+                try:
+                    await native_product_service.close()
+                except Exception:
+                    logger.exception("ComfyUI native Product service cleanup failed")
             comfyui_composition = getattr(
                 _app.state, "comfyui_video_driver_composition", None
             )
@@ -270,7 +278,7 @@ app.state.video_generation_execution_composition.register_driver(
         runtime_executable_resolver=_resolve_cogvideox_runtime_executable
     )
 )
-app.state.video_generation_execution_lifecycle_started = False
+app.state.video_generation_execution_lifecycle_started = False\napp.state.comfyui_native_workflow_product_service = None
 
 # Resolve only already-present executables for diagnostics. Startup never downloads
 # or installs engines; bundled-engine readiness remains fail-closed until verified.
@@ -377,6 +385,24 @@ def _validate_comfyui_video_template_catalog(node_catalog, template_catalog) -> 
         raise RuntimeError(
             "comfyui_video_node_package_closure_unavailable"
         ) from exc
+
+
+def configure_comfyui_native_workflow_product_service(service):
+    """Inject the catalog-neutral ComfyUI Product service before app startup."""
+    from agent.inference.comfyui_native_workflow_product import (
+        ComfyUINativeWorkflowProductService,
+    )
+
+    if app.state.video_generation_execution_lifecycle_started:
+        raise RuntimeError(
+            "comfyui_native_workflow_product_registration_after_startup_forbidden"
+        )
+    if app.state.comfyui_native_workflow_product_service is not None:
+        raise RuntimeError("comfyui_native_workflow_product_service_already_configured")
+    if not isinstance(service, ComfyUINativeWorkflowProductService):
+        raise TypeError("comfyui_native_workflow_product_service_required")
+    app.state.comfyui_native_workflow_product_service = service
+    return service
 
 
 def configure_comfyui_local_video_driver(
@@ -650,4 +676,4 @@ app.include_router(runtime_activation_router)
 app.include_router(chat_assets_router)
 app.include_router(answer_images_router)
 app.include_router(image_generation_router)
-app.include_router(video_generation_router)
+app.include_router(video_generation_router)\napp.include_router(comfyui_native_workflow_product_router)
