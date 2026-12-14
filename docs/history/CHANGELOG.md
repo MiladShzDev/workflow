@@ -1,3 +1,10 @@
+## 2026-12-14 — Batch G Desktop ComfyUI request lifecycle on screen disposal (SOURCE COMMITTED; FLUTTER VALIDATION PENDING)
+
+- The ComfyUI Workflows screen now owns the HTTP client used by its default native workflow execution request and closes it during widget disposal. This lets the in-flight local HTTP request terminate when the user leaves the screen, allowing Backend disconnect handling to cancel the child ComfyUI execution.
+- Added an injectable client factory and a widget regression that verifies the active execution client is closed on disposal.
+- Source commit: `88bc8b2458998ab25a9a4f40e6862366856641f0`; regression commit: `c2162c8a19275ecc258692e8db844c7cd2d87b42`.
+- Focused Flutter tests and analyzer are pending; no Flutter PASS is claimed.
+
 ## 2026-12-14 — Batch G native ComfyUI API task cancellation (LOCAL VALIDATION PASS)
 
 - API request-task cancellation now cancels and awaits its child ComfyUI execution, records terminal `cancelled/api_task_cancelled`, and re-raises cancellation.
