@@ -9,7 +9,6 @@ import unittest
 from unittest.mock import patch
 
 import uvicorn
-
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 from starlette.requests import Request
