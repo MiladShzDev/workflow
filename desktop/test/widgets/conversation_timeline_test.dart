@@ -14,6 +14,14 @@ void main() {
         home: Scaffold(
           body: ConversationTimeline(
             conversationId: 'conversation-1',
+            videoPlayerBuilder: (bytes, extension) {
+              expect(bytes, List<int>.filled(24, 0));
+              expect(extension, 'mp4');
+              return const SizedBox(
+                key: ValueKey<String>('conversation-video-inline-player-test'),
+                height: 180,
+              );
+            },
             messages: [
               {
                 'role': 'assistant',
@@ -35,6 +43,7 @@ void main() {
     expect(find.text('Generated video'), findsOneWidget);
     expect(find.text('1.5 s'), findsOneWidget);
     expect(find.text('Save / Open video'), findsOneWidget);
+    expect(find.byKey(const ValueKey<String>('conversation-video-inline-player-test')), findsOneWidget);
   });
 
   testWidgets('renders every persisted native workflow video marker', (tester) async {
