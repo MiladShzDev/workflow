@@ -1,3 +1,10 @@
+## 2026-12-14 — Batch G native ComfyUI API task cancellation (LOCAL VALIDATION PASS)
+
+- API request-task cancellation now cancels and awaits its child ComfyUI execution, records terminal `cancelled/api_task_cancelled`, and re-raises cancellation.
+- Developer-local validation: focused API suite 15/15; ComfyUI wildcard suite 238/238; targeted Ruff passed; targeted compileall and repository-root diff-check completed without diagnostics.
+- The earlier test-fixture syntax error is retained as historical failure evidence and was corrected in `6bb5691db92a2e4a9efdcc693b09ba83bff05ecd`.
+- Acceptance is limited to API cancellation lifecycle and Python regression/static checks; no live ComfyUI or model-family inference qualification is claimed.
+
 ## 2026-12-14 — Batch G cancellation regression fixture correction (VALIDATION PENDING)
 
 - Developer validation exposed `await outside async function` in the synchronous unittest method; focused discovery and wildcard discovery failed to import that test module, while the other 224 discovered tests ran.
