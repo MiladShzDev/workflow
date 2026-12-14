@@ -14,12 +14,13 @@ class ComfyUIWorkflowService {
 
   static Future<Map<String, dynamic>> getStatus({
     http.Client? client,
+    Map<String, String> Function()? headers,
   }) async {
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
       final response = await requestClient
-          .get(_statusUri, headers: LocalBackendAuth.headers())
+          .get(_statusUri, headers: (headers ?? LocalBackendAuth.headers)())
           .timeout(const Duration(seconds: 5));
       final decoded = jsonDecode(response.body);
       if (decoded is! Map<String, dynamic>) {
