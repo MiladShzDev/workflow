@@ -94,3 +94,17 @@ This is a T2V API/Chat integration seam, not production readiness. It does not c
 ## 2026-12-13 — Explicit Desktop ComfyUI Provider registration
 
 Desktop Provider management now distinguishes managed Safetensors video candidates from the existing GGUF/Wan path. A pinned Hugging Face model revision plus declared video task and architecture is offered as a ComfyUI Driver candidate; the user explicitly registers it through the ComfyUI Provider API. The model path is not sent by Desktop. The Backend reprojects the canonical managed inventory and requires its release-owned request/readiness resolvers before registration. No automatic registration occurs merely because a model was downloaded.
+
+
+## 2026-12-14 — Catalog-neutral native workflow Product API source increment
+
+The Backend exposes an authenticated `POST /api/v1/comfyui-workflows/execute` route for a caller-selected native ComfyUI graph. Its strict envelope contains:
+- `task`: `image` or `video`;
+- `graph`: the native ComfyUI API prompt graph;
+- `output_node_ids`: explicit output-node allowlist for collection;
+- request and conversation IDs for transient asset ownership;
+- a bounded execution timeout.
+
+The route delegates graph validation, canonical fingerprinting, execution and output-node/task binding to `ComfyUINativeWorkflowProductService`. It does not select a model or consult an MYAGENT-owned model, workflow-template or node catalog. Image outputs enter the shared Chat image asset lifecycle; video outputs enter the existing transient Chat video asset lifecycle after inspection and strict enforcement of its MP4/AVI, 1280px, 121-frame and integer 1–24 FPS bounds. The video asset's legacy model identifier is a namespaced workflow-fingerprint token, not a model identity.
+
+The route is fail-closed until a trusted `ComfyUINativeWorkflowProductService` is injected before app startup. Current main does not automatically construct this service from the local video Driver composition. Its execution client still requires an MYAGENT-owned ComfyUI process. This increment therefore does not yet satisfy arbitrary user-owned/external endpoint support or Desktop UI integration. Local Backend validation is pending; see `docs/history/VALIDATION_LOG.md`.
