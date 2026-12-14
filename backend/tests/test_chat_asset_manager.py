@@ -127,6 +127,36 @@ class ChatAssetManagerTests(unittest.TestCase):
             self._get_metadata(source["asset_id"])
         self.assertEqual(self._get_bytes(generated["asset_id"]), (_PNG, "image/png"))
 
+    def test_delete_transient_releases_only_one_exactly_owned_asset(self):
+        first = self._create(_PNG, "image/png")
+        second = self._create(_PNG, "image/png", purpose="generated")
+
+        self.assertTrue(
+            self.manager.delete_transient(
+                first["asset_id"], request_id="request-1",
+                conversation_id="conversation-1",
+            )
+        )
+        self.assertEqual(self._get_bytes(second["asset_id"]), (_PNG, "image/png"))
+        with self.assertRaisesRegex(ChatAssetError, "asset_not_found"):
+            self.manager.delete_transient(
+                second["asset_id"], request_id="request-1",
+                conversation_id="other-conversation",
+            )
+        self.assertEqual(self._get_bytes(second["asset_id"]), (_PNG, "image/png"))
+        self.assertTrue(
+            self.manager.delete_transient(
+                second["asset_id"], request_id="request-1",
+                conversation_id="conversation-1",
+            )
+        )
+        self.assertFalse(
+            self.manager.delete_transient(
+                second["asset_id"], request_id="request-1",
+                conversation_id="conversation-1",
+            )
+        )
+
     def test_transient_assets_are_bound_to_exact_request_and_conversation(self):
         asset = self._create(_PNG, "image/png")
         with self.assertRaisesRegex(ChatAssetError, "asset_not_found"):
