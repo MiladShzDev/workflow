@@ -355,3 +355,12 @@ The preceding `ComfyUINativeWorkflowProductService` source increment is locally 
 - Targeted compileall and repository-range `git diff --check`: completed without diagnostics.
 
 Exact commands and evidence provenance are recorded in `docs/history/VALIDATION_LOG.md`. This closes local Python validation for the service only. It does not add or qualify a public Product API route, Desktop asset delivery, arbitrary user-owned/external ComfyUI endpoint binding, model-backed generation, or OS isolation. The current injected execution client still enforces MYAGENT process ownership.
+
+
+## 2026-12-14 — Native workflow Product API and Chat asset boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added an authenticated Backend route `POST /api/v1/comfyui-workflows/execute` for the user-selected native ComfyUI API graph. The request carries task (`image` or `video`), graph, declared output-node IDs, request/conversation ownership and bounded timeout. The graph is passed unchanged through the catalog-neutral Product service; no model-family/template/node admission catalog is consulted. Duplicate active request IDs are rejected and client disconnect cancels the execution task.
+
+Image artifacts are registered through the shared Chat image asset manager. Video artifacts are inspected and registered through the existing transient Chat video asset manager, preserving its established media, geometry, frame-count, frame-rate, ownership and quota bounds. Since this workflow path intentionally does not identify or select a model, the legacy video asset `model_id` slot contains a clearly namespaced `comfyui-native-workflow:<graph-fingerprint>` token; the actual graph fingerprint is also retained in the generation profile and diagnostics.
+
+The router is included in the application and a pre-startup injection hook accepts a trusted `ComfyUINativeWorkflowProductService`; shutdown closes the injected service. The service is not constructed automatically by the current ComfyUI local video composition, so the route remains unavailable (503) until trusted application composition injects it. The injected execution client continues to require MYAGENT process ownership. Arbitrary already-running user ComfyUI endpoint binding, Desktop dispatch, and model-backed generation remain open. This source increment has not yet received developer-local validation.
