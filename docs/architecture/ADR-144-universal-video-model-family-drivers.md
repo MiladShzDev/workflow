@@ -488,3 +488,8 @@ A follow-up removed the legacy Chat video metadata cap (1280px / 24 FPS / 121 fr
 The user-owned native workflow API now treats `request_id` as an idempotency key within the Backend process. The request fingerprint binds the exact task, graph, output-node selection, conversation and timeout. A successful exact retry replays the cached response and asset references without repeating inference or transient asset registration; a payload mismatch is rejected. Active duplicates and terminal failed/cancelled IDs are rejected.
 
 The ledger is process-local and capped at 64 entries, with request-ID tombstones retained for up to six hours. Cached success responses expire at the shortest transient Chat asset retention (currently 15 minutes); retries after that return an explicit expired-result conflict rather than stale asset references or a second inference run. This is not a durable/distributed exactly-once guarantee. A Backend restart loses the ledger; callers must use a fresh request ID for a new execution attempt. Developer-local validation is pending.
+
+
+## 2026-12-14 — Native workflow TCP disconnect regression validation
+
+Developer-reported local validation passed after the final import correction: 18 focused native workflow API tests, 241 ComfyUI wildcard tests (including the focused suite), targeted Ruff and repository-root diff-check. The loopback Uvicorn test uses a fake execution client; it demonstrates TCP disconnect propagation and cancellation signalling at the API transport boundary, not Flutter-originated disconnect, cancellation of a live ComfyUI process/inference, or model-family compatibility. Exact local HEAD SHA was not supplied. See `docs/history/VALIDATION_LOG.md`.
