@@ -1,3 +1,13 @@
+## 2026-12-14 — Complete Desktop ComfyUI task-bound media validation formatting
+
+- Applied `dart format` to `desktop/lib/services/comfyui_workflow_service.dart` and `desktop/test/comfyui_workflow_service_test.dart`.
+- Developer-reported post-format validation: 15 focused Flutter tests passed and targeted Flutter analysis reported no issues.
+- Commit: `5b71398c3489602a9a2c0e5e2e0891394f7460d6`.
+- No post-format repository diff-check result was supplied; no claim is made for that check.
+- This is formatting and focused Desktop contract validation only; live ComfyUI inference and model-family compatibility remain unqualified.
+
+---
+
 ## 2026-12-14 — Bind Desktop ComfyUI output media types to task
 
 - Desktop accepts only PNG/JPEG/WebP media types for image workflows and MP4/AVI media types for video workflows.

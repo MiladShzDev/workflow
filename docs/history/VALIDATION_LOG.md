@@ -1,3 +1,15 @@
+## 2026-12-14 — Batch G Desktop task-bound transient media validation after formatting (DEVELOPER LOCAL PASS)
+
+Developer-reported local validation after the Dart formatting changes:
+- From `desktop/`: `flutter test test/comfyui_workflow_service_test.dart` — **15 tests passed**.
+- From `desktop/`: `flutter analyze lib/services/comfyui_workflow_service.dart test/comfyui_workflow_service_test.dart` — **No issues found**.
+- From `desktop/`: `dart format lib/services/comfyui_workflow_service.dart test/comfyui_workflow_service_test.dart` — formatted both files; **2 files changed**.
+- Formatting changes were committed on `main` as `5b71398c3489602a9a2c0e5e2e0891394f7460d6`.
+
+The earlier formatter-pending entry below is retained as historical evidence and is superseded by this post-format run. No post-format `git diff --check` result was supplied, so that check is not claimed here. This validation accepts the focused Desktop response-contract regression only; it does not prove live ComfyUI inference or model-family compatibility.
+
+---
+
 ## 2026-12-14 — Batch G Desktop task-bound transient media validation (TEST/ANALYZER PASS; FORMAT CLEANUP PENDING)
 
 Developer-reported local validation:

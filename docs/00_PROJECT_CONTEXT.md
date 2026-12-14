@@ -1,3 +1,7 @@
+## 2026-12-14 — Batch G Desktop task-bound ComfyUI asset validation (FOCUSED LOCAL VALIDATION PASS)
+
+The Desktop service rejects native ComfyUI output metadata when its media type does not match the requested task: image permits PNG/JPEG/WebP; video permits MP4/AVI. Developer-reported post-format validation passed 15 focused Flutter tests and targeted analysis reported no issues. Both changed Dart files were formatted and committed as `5b71398c3489602a9a2c0e5e2e0891394f7460d6`. No post-format diff-check result was supplied. This is response-contract validation, not live inference or model-family qualification. Details: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-14 — Batch G Desktop task-bound ComfyUI asset validation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Desktop now rejects a native ComfyUI execution response when an asset's declared media type does not match the requested task: image permits PNG/JPEG/WebP; video permits MP4/AVI. Added cross-task mismatch regressions. Source commit `5ca7f976af702601e6fca840d182b18ec5c85997`; test commit `c7b022c829018de1bddc3c36100308d24b0eaf92`. The protocol, Validation Log and Changelog are synchronized. Developer-local Flutter test/analyze/format and repository diff-check are pending. This is Desktop response-contract validation, not model-backed inference or model-family qualification.

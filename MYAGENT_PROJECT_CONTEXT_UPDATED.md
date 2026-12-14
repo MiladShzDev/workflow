@@ -1,3 +1,7 @@
+## 2026-12-14 — Batch G Desktop task-bound ComfyUI asset validation (FOCUSED LOCAL VALIDATION PASS)
+
+Post-format developer-local validation: 15 focused Flutter tests passed; targeted analysis reported no issues; both Dart files were formatted and the formatting commit `5b71398c3489602a9a2c0e5e2e0891394f7460d6` is on `main`. No post-format `git diff --check` result was supplied. This closes only the Desktop task/media response-contract and formatting increment; actual ComfyUI inference and model-family compatibility remain unqualified. See `docs/protocols/ADR-144_COMFYUI_UNIVERSAL_VIDEO_DRIVER.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-14 — Batch G Desktop task-bound ComfyUI asset validation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Desktop validates task-specific transient media types before accepting native ComfyUI output metadata: image → PNG/JPEG/WebP; video → MP4/AVI. Cross-task mismatch regressions were added. Source commit: `5ca7f976af702601e6fca840d182b18ec5c85997`; test commit: `c7b022c829018de1bddc3c36100308d24b0eaf92`. Protocol and history are synchronized. Developer-local Flutter tests/analyze/format and repository diff-check are pending. This does not qualify real ComfyUI inference or model-family compatibility; see `docs/protocols/ADR-144_COMFYUI_UNIVERSAL_VIDEO_DRIVER.md` and `docs/history/VALIDATION_LOG.md`.
