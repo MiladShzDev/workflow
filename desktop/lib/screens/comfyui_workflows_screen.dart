@@ -274,7 +274,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
     }
     final marker = assetIds.map((id) => task == 'image'
         ? '[MYAGENT_IMAGE_ASSET:$id]'
-        : '[MYAGENT_VIDEO_ASSET:$id]').join('\\n');
+        : '[MYAGENT_VIDEO_ASSET:$id]').join('\n');
     final saved = await widget.publishMessage(
       conversationId: conversationId,
       content: marker,
