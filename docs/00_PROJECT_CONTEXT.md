@@ -402,3 +402,6 @@ Developer-reported post-import-correction Backend validation passed: 18 focused 
 ## 2026-12-14 — Batch G inline video staging lifecycle hardening (SOURCE COMMITTED; VALIDATION PENDING)
 
 Conversation Timeline now abandons video staging after disposal at both asynchronous setup boundaries (temporary-directory creation and staged-byte write), cleaning the temporary directory before a native video controller is created. A deterministic widget regression uses injected directory/controller factories. Source commit `e0b039fe209a91fdadbc9f05f418384fb3250b20`; test commit `c75aecd975013d4aa5e63952980b3175e7563881`. Local Flutter test/analyze and diff-check remain pending. The current `desktop/pubspec.lock` exists but does not include the `video_player: ^2.14.1` dependency declared in `desktop/pubspec.yaml`; dependency resolution must be regenerated with Flutter. This lifecycle fix does not establish native codec playback or model-family inference.
+
+
+Implementation follow-up: source formatting commit `55afe67ea49e8d8965acf62af464aebabb107dac` and stronger test synchronization commit `c3f221ca7cab94402405e3085f55abd86bc00413` are also on `main`. The regression now asserts the delayed directory factory was actually entered before disposing the player, preventing a false-positive test that could otherwise skip the staging path.
