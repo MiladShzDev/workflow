@@ -1,4 +1,8 @@
-## 2026-12-14 — Batch G Backend disconnect-branch regression (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-12-14 — Batch G Backend disconnect-branch regression PASS
+
+Developer-reported local validation passed 16 focused native workflow API tests and 239 ComfyUI Python regression tests; targeted Ruff passed and compileall/root diff-check emitted no diagnostics. The direct `Request.is_disconnected()` regression verifies cancellation of the blocked execution child task, HTTP 499 and terminal `client_disconnected` state. Test commit: `813cdf6ad1441cc578dd190fdc8f56a72650caf9`. This is controlled endpoint-level disconnect evidence only; live Desktop-to-ASGI socket propagation and real ComfyUI inference cancellation remain unverified.
+
+## 2026-12-14 — Batch G Backend disconnect-branch regression (VALIDATED PASS BELOW)
 
 Added a deterministic route-level regression for the Backend's explicit `Request.is_disconnected()` branch. It triggers disconnect while the ComfyUI execution child task is blocked and checks child cancellation, HTTP 499 and terminal `client_disconnected` state. Commit: `813cdf6ad1441cc578dd190fdc8f56a72650caf9`. Python focused/regression validation is pending. This is not a real socket-level Desktop-to-ASGI test or proof of stopping a live ComfyUI inference.
 
