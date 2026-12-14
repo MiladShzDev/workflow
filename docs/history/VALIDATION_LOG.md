@@ -11,6 +11,7 @@ Implementation:
 
 Initial implementation commit: `39baee84b23a2f4e4c47d82ceb727113b408c1f4`.
 Clean source correction commit: `17acbfcae30381e7d8be49df3c789e2501c30513`.
+Dart control-flow style follow-up: `7b7647ab613ef8df0fccbb255fdd410828a067bb`.
 Regression commit: `6f1b22bfda3ab5748d65ef30a048a1fd7ff5a4a6`.
 
 Required developer-local validation from `desktop/`:
