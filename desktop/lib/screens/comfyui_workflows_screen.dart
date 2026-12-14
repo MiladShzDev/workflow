@@ -228,6 +228,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
     try {
       await widget.detachProcess();
       if (!mounted) return;
+      setState(() => _trustedLocalAcknowledged = false);
       await _refresh();
     } catch (error) {
       if (mounted) setState(() => _error = error);
