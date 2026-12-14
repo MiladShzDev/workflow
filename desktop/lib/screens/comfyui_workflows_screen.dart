@@ -1,30 +1,84 @@
+import 'dart:math';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 
 import '../design_system/myagent_components.dart';
 import '../design_system/myagent_tokens.dart';
 import '../services/comfyui_workflow_service.dart';
 
+typedef ComfyUIWorkflowPicker = Future<Uint8List?> Function();
+typedef ComfyUIWorkflowExecutor = Future<Map<String, dynamic>> Function({
+  required Map<String, dynamic> graph,
+  required String task,
+  required List<String> outputNodeIds,
+  required String requestId,
+  required String conversationId,
+});
+
 class ComfyUIWorkflowsScreen extends StatefulWidget {
   const ComfyUIWorkflowsScreen({
     super.key,
     this.loadStatus = ComfyUIWorkflowService.getStatus,
+    this.pickWorkflow = _pickWorkflowFile,
+    this.executeWorkflow = _executeNativeWorkflow,
   });
 
   final Future<Map<String, dynamic>> Function() loadStatus;
+  final ComfyUIWorkflowPicker pickWorkflow;
+  final ComfyUIWorkflowExecutor executeWorkflow;
+
+  static Future<Uint8List?> _pickWorkflowFile() async {
+    final result = await FilePicker.platform.pickFiles(
+      type: FileType.custom,
+      allowedExtensions: const ['json'],
+      allowMultiple: false,
+      withData: true,
+    );
+    if (result == null || result.files.isEmpty) return null;
+    return result.files.single.bytes;
+  }
+
+  static Future<Map<String, dynamic>> _executeNativeWorkflow({
+    required Map<String, dynamic> graph,
+    required String task,
+    required List<String> outputNodeIds,
+    required String requestId,
+    required String conversationId,
+  }) => ComfyUIWorkflowService.executeWorkflow(
+    graph: graph,
+    task: task,
+    outputNodeIds: outputNodeIds,
+    requestId: requestId,
+    conversationId: conversationId,
+  );
 
   @override
   State<ComfyUIWorkflowsScreen> createState() => _ComfyUIWorkflowsScreenState();
 }
 
 class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
+  final TextEditingController _outputNodeController = TextEditingController();
   Map<String, dynamic>? _status;
+  Map<String, dynamic>? _graph;
+  Map<String, dynamic>? _execution;
+  String? _workflowFileName;
+  String _task = 'image';
   Object? _error;
   bool _loading = true;
+  bool _importing = false;
+  bool _executing = false;
 
   @override
   void initState() {
     super.initState();
     _refresh();
+  }
+
+  @override
+  void dispose() {
+    _outputNodeController.dispose();
+    super.dispose();
   }
 
   Future<void> _refresh() async {
@@ -46,6 +100,79 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
         _error = error;
         _loading = false;
       });
+    }
+  }
+
+  Future<void> _importWorkflow() async {
+    setState(() {
+      _importing = true;
+      _error = null;
+    });
+    try {
+      final bytes = await widget.pickWorkflow();
+      if (bytes == null) return;
+      final graph = ComfyUIWorkflowService.parseWorkflowGraph(bytes);
+      if (!mounted) return;
+      setState(() {
+        _graph = graph;
+        _workflowFileName = 'Imported ComfyUI JSON';
+        _execution = null;
+      });
+    } catch (error) {
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _importing = false);
+    }
+  }
+
+  List<String> _selectedOutputNodeIds() => _outputNodeController.text
+      .split(',')
+      .map((value) => value.trim())
+      .where((value) => value.isNotEmpty)
+      .toList(growable: false);
+
+  String _newRequestIdentity() {
+    final random = Random.secure();
+    final value = List.generate(
+      16,
+      (_) => random.nextInt(256).toRadixString(16).padLeft(2, '0'),
+    ).join();
+    return value;
+  }
+
+  Future<void> _execute() async {
+    final graph = _graph;
+    final outputNodeIds = _selectedOutputNodeIds();
+    if (graph == null || outputNodeIds.isEmpty) {
+      setState(() => _error = StateError(
+        'Import a workflow and enter at least one output node ID.',
+      ));
+      return;
+    }
+    if (outputNodeIds.toSet().length != outputNodeIds.length) {
+      setState(() => _error = StateError('Output node IDs must be unique.'));
+      return;
+    }
+    setState(() {
+      _executing = true;
+      _error = null;
+      _execution = null;
+    });
+    try {
+      final identity = _newRequestIdentity();
+      final result = await widget.executeWorkflow(
+        graph: graph,
+        task: _task,
+        outputNodeIds: outputNodeIds,
+        requestId: identity,
+        conversationId: 'comfyui-$identity',
+      );
+      if (!mounted) return;
+      setState(() => _execution = result);
+    } catch (error) {
+      if (mounted) setState(() => _error = error);
+    } finally {
+      if (mounted) setState(() => _executing = false);
     }
   }
 
@@ -171,17 +298,129 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
           ),
         ],
         const SizedBox(height: 16),
-        const _Panel(
-          child: Text(
-            'Model selection, workflow graphs, core/custom nodes and their dependencies remain under your control in ComfyUI. MYAGENT does not impose a model-family or workflow-template catalog on this native workflow path. Workflow execution from Desktop is the next integration increment; this screen currently reports readiness only.',
-            style: TextStyle(color: MyAgentTokens.textSecondary),
+        _Panel(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const Text(
+                'Import and execute a native ComfyUI workflow',
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+              ),
+              const SizedBox(height: 8),
+              const Text(
+                'Choose the JSON exported by ComfyUI. The graph, model family, weights and nodes remain user-selected; MYAGENT forwards the native graph without an application-owned model or template catalog.',
+                style: TextStyle(color: MyAgentTokens.textSecondary),
+              ),
+              const SizedBox(height: 14),
+              OutlinedButton.icon(
+                key: const ValueKey('comfyui-import-workflow'),
+                onPressed: _importing ? null : _importWorkflow,
+                icon: const Icon(Icons.file_open_outlined),
+                label: Text(_importing ? 'Importing…' : 'Import workflow JSON'),
+              ),
+              if (_graph != null) ...[
+                const SizedBox(height: 8),
+                Text(
+                  '${_workflowFileName ?? 'Workflow'} · ${_graph!.length} nodes',
+                  key: const ValueKey('comfyui-imported-workflow'),
+                  style: const TextStyle(color: MyAgentTokens.success),
+                ),
+                const SizedBox(height: 12),
+                DropdownButtonFormField<String>(
+                  value: _task,
+                  decoration: const InputDecoration(labelText: 'Output task'),
+                  items: const [
+                    DropdownMenuItem(value: 'image', child: Text('Image')),
+                    DropdownMenuItem(value: 'video', child: Text('Video')),
+                  ],
+                  onChanged: _executing
+                      ? null
+                      : (value) => setState(() => _task = value ?? 'image'),
+                ),
+                const SizedBox(height: 10),
+                TextField(
+                  key: const ValueKey('comfyui-output-node-ids'),
+                  controller: _outputNodeController,
+                  enabled: !_executing,
+                  decoration: const InputDecoration(
+                    labelText: 'Output node IDs',
+                    hintText: 'e.g. 9, 12',
+                    helperText: 'Enter the ComfyUI output node IDs, comma-separated.',
+                  ),
+                ),
+                const SizedBox(height: 14),
+                FilledButton.icon(
+                  key: const ValueKey('comfyui-execute-workflow'),
+                  onPressed: !available || _executing ? null : _execute,
+                  icon: _executing
+                      ? const SizedBox(
+                          width: 18,
+                          height: 18,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.play_arrow_rounded),
+                  label: Text(_executing ? 'Executing workflow…' : 'Execute workflow'),
+                ),
+              ],
+            ],
           ),
         ),
+        if (_execution != null) ...[
+          const SizedBox(height: 16),
+          _Panel(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Workflow execution completed',
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800),
+                ),
+                const SizedBox(height: 8),
+                _StatusRow(
+                  label: 'Workflow fingerprint',
+                  value: (_execution!['workflow_fingerprint'] as String).substring(0, 16),
+                ),
+                for (final item in (_execution!['assets'] as List))
+                  _OutputAsset(item: Map<String, dynamic>.from(item as Map)),
+                const SizedBox(height: 8),
+                const Text(
+                  'Outputs are transient and are not saved automatically.',
+                  style: TextStyle(color: MyAgentTokens.textSecondary),
+                ),
+              ],
+            ),
+          ),
+        ],
         if (_error != null) ...[
           const SizedBox(height: 12),
-          Text('Last refresh failed: $_error', style: const TextStyle(color: MyAgentTokens.warning)),
+          Text('Workflow error: $_error', style: const TextStyle(color: MyAgentTokens.warning)),
         ],
       ],
+    );
+  }
+}
+
+class _OutputAsset extends StatelessWidget {
+  const _OutputAsset({required this.item});
+
+  final Map<String, dynamic> item;
+
+  @override
+  Widget build(BuildContext context) {
+    final asset = Map<String, dynamic>.from(item['asset'] as Map);
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Output node ${item['output_node_id']}'),
+          SelectableText(asset['asset_id'] as String),
+          Text(
+            '${asset['media_type']} · ${asset['size_bytes']} bytes',
+            style: const TextStyle(color: MyAgentTokens.textSecondary),
+          ),
+        ],
+      ),
     );
   }
 }
