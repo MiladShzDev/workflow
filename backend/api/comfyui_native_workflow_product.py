@@ -297,6 +297,10 @@ async def execute_native_workflow(
                     not isinstance(cached_response, dict)
                     or not isinstance(response_expires_at, (int, float))
                     or isinstance(response_expires_at, bool)
+                    or (
+                        isinstance(response_expires_at, float)
+                        and not math.isfinite(response_expires_at)
+                    )
                     or now >= response_expires_at
                 ):
                     raise HTTPException(
