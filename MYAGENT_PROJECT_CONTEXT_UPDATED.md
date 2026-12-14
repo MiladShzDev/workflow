@@ -88,3 +88,7 @@ Desktop now retrieves image/video outputs through existing authenticated Chat as
 ## 2026-12-14 — Batch G ComfyUI native workflow asset retrieval and output presentation (LOCAL VALIDATION PASS)
 
 Developer-local evidence: 11 service tests and 6 Desktop workflow-screen tests passed; targeted Flutter analyze reported no issues; repository diff-check emitted no diagnostics. The focused image/video asset retrieval, image preview and explicit export slice is accepted. Inline video playback, Chat transcript publication/durable lifecycle, and actual model-backed inference/model-family qualification remain open. See ADR-144 and `docs/history/VALIDATION_LOG.md`.
+
+## 2026-12-14 — Batch G ComfyUI Chat transcript publication (SOURCE COMMITTED; VALIDATION PENDING)
+
+The native ComfyUI workflow path now uses the active Chat Conversation ID as the execution and asset owner, publishes opaque image/video asset markers through the existing transcript API with Request-ID idempotency, and refreshes only the matching active transcript. Publication retry does not repeat inference. Multiple video outputs are rendered in Chat; assets remain transient until explicit save. Local Flutter validation is pending. Real model-backed image/video inference and representative model-family qualification remain open. See `docs/architecture/ADR-144-universal-video-model-family-drivers.md` and `docs/history/VALIDATION_LOG.md`.
