@@ -315,3 +315,16 @@ Developer-reported `flutter pub get` completed successfully. `flutter test test/
 ## 2026-12-14 — Batch G inline video staging cleanup regression: deterministic cleanup seam (LOCAL VALIDATION PENDING)
 
 The second developer-local run again failed the final temporary-directory existence assertion after all 31 preceding Conversation Timeline tests passed. The previous pump-only correction did not resolve the fake-async/filesystem timing issue. The cleanup path now accepts an injectable `ConversationVideoTemporaryDirectoryCleanup`; production continues to use asynchronous `Directory.exists`/`Directory.delete`, while the widget regression injects synchronous deletion and asserts that the post-dispose cleanup branch was invoked exactly once, no controller was constructed, and the directory no longer exists. Source commit `851a6f6c10b656b5bbcb6566fc87dff927e9edcd`; regression commit `83f107c5458f0456fccf236cb112148e99545d4c`. This correction has not yet been run locally. The two failed runs remain recorded and are not overwritten. Developer-reported analyzer output contained 12 info-level `unnecessary_underscores` lints and no errors; diff-check emitted no diagnostics. `flutter pub get` changed the local `desktop/pubspec.lock`, but the developer's output does not include its diff/content, and the GitHub `main` lockfile still lacks `video_player`; do not commit an inferred lockfile. The working tree also contains numerous unrelated backend data/artifacts and generated macOS files; preserve them and stage only explicitly reviewed files.
+
+
+## 2026-12-14 — Native ComfyUI output-node membership validation (DEVELOPER LOCAL PASS)
+
+- `ComfyUIWorkflowService.executeWorkflow` now rejects any selected output-node ID that is not a key in the imported user graph, before JSON serialization and HTTP dispatch.
+- Regression `rejects output node IDs absent from the imported graph before dispatch` verifies an `ArgumentError` and zero HTTP requests when one selected ID is unknown.
+- Developer-local `comfyui_workflow_service_test.dart`: **18/18 passed**.
+- Developer-local `comfyui_workflows_screen_test.dart`: **15/15 passed**.
+- `dart format --set-exit-if-changed` reported **3 files, 0 changed**.
+- Targeted `flutter analyze` reported **No issues found** for four files.
+- Repository-range `git diff --check 87e9fce54de182e0b779baeb89ecd5567612e3a2..HEAD` emitted no diagnostics.
+
+This validates only local output-node reference integrity. It deliberately does not validate or restrict `class_type`, model names, node families, weights, custom nodes or dependencies, and it is not evidence of live ComfyUI inference or universal model-family compatibility. Source/test commits: `d644e7969ae6d9078b997b8a2e348350e8474535`, `02aa504b7fa7cd53bfbbca42d7f2924abca9c8da`; test formatting commit: `e31fdb5d4efaa3dc3960faf6afaeab9b90dbae50`. Follow-up screen lint cleanup: `e4678431e1a3beccc02deeca41fc59e42e2b2005`.
