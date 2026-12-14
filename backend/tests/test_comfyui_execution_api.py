@@ -42,6 +42,83 @@ class ComfyUIExecutionApiTests(unittest.IsolatedAsyncioTestCase):
                     execution_lease=asyncio.Lock()
                 )
 
+    def test_native_user_graph_validation_is_catalog_neutral_and_bounded(self):
+        graph = {
+            "1": {
+                "class_type": "ThirdParty.CustomImageNode",
+                "inputs": {"prompt": "a test", "seed": 7},
+            },
+            "9": {"class_type": "SaveImage", "inputs": {"images": ["1", 0]}},
+        }
+        normalized = ComfyUIExecutionApiClient._validate_prompt_graph(
+            graph, ("9",), "image"
+        )
+        self.assertEqual(normalized, graph)
+        with self.assertRaisesRegex(
+            ComfyUIExecutionError, "COMFYUI_EXECUTION_OUTPUT_NODE_MISSING"
+        ):
+            ComfyUIExecutionApiClient._validate_prompt_graph(
+                graph, ("missing",), "image"
+            )
+        with self.assertRaises(ComfyUIExecutionError):
+            ComfyUIExecutionApiClient._validate_prompt_graph(
+                {"1": {"class_type": "", "inputs": {}}}, ("1",), "image"
+            )
+        with self.assertRaises(ComfyUIExecutionError):
+            ComfyUIExecutionApiClient._validate_prompt_graph(
+                {"1": {"class_type": "SaveImage", "inputs": {}}},
+                (["1"],), "image"
+            )
+
+    async def test_execute_accepts_native_user_graph(self):
+        class FakeClient(ComfyUIExecutionApiClient):
+            def __init__(self):
+                super().__init__(
+                    "http://127.0.0.1:8188",
+                    owned_process_check=lambda: True,
+                    execution_lease=asyncio.Lock(),
+                )
+                self.calls = []
+
+            async def _request_json(self, method, path, *, payload=None):
+                self.calls.append((method, path, payload))
+                if path == "/prompt":
+                    return {"prompt_id": "native-123", "node_errors": {}}
+                return {
+                    "native-123": {
+                        "status": {"completed": True, "status_str": "success"},
+                        "outputs": {
+                            "9": {"images": [{
+                                "filename": "native.png",
+                                "subfolder": "",
+                                "type": "output",
+                            }]}
+                        },
+                    }
+                }
+
+            async def _download_output(self, *, filename, subfolder, expected_kind):
+                self.assertion = (filename, subfolder, expected_kind)
+                return ("image/png", b"\\x89PNG\\r\\n\\x1a\\n" + b"x" * 16)
+
+        client = FakeClient()
+        graph = {
+            "1": {
+                "class_type": "Community.CustomImageNode",
+                "inputs": {"prompt": "native workflow"},
+            },
+            "9": {"class_type": "SaveImage", "inputs": {"images": ["1", 0]}},
+        }
+        artifacts = await client.execute_prompt_graph(
+            graph, task="image", output_node_ids=("9",),
+            timeout_seconds=5, poll_interval_seconds=0.1,
+        )
+        self.assertEqual(len(artifacts), 1)
+        self.assertEqual(artifacts[0].kind, "image")
+        self.assertEqual(client.assertion, ("native.png", "", "image"))
+        self.assertEqual(client.calls[0][2]["prompt"], graph)
+        await client.close()
+
     def test_process_ownership_is_required_before_execution(self):
         client = ComfyUIExecutionApiClient(
             "http://127.0.0.1:8188",
