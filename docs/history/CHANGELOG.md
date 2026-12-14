@@ -7688,3 +7688,12 @@ Developer-reported local validation on `2de76e991e4c0239d5e07885e88d856965dfbddb
 - Follow-up validation passed all three readiness-screen widget tests and Flutter analysis reported no issues.
 - One service test still failed because it did not inject the test auth-header provider; commit `7c466e70989e5b226e94c1f85ae77cc9d934a386` fixes the remaining test setup.
 - Dart formatting changed four files locally but those formatter changes were not included in the GitHub source checkpoint. Service tests and formatting require another local rerun; no Flutter validation PASS is claimed.
+
+
+
+
+### Desktop ComfyUI readiness validation update — 2026-12-14
+
+- Both focused Flutter test files now pass (3 service tests and 3 screen widget tests).
+- Flutter analysis reports no issues across the five readiness files.
+- Formatting check still identifies four files; formatting was not applied because the command used `--output=none`. Full readiness validation remains pending formatting cleanup.
