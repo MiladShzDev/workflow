@@ -1,3 +1,7 @@
+## 2026-12-14 — Desktop ComfyUI screen-disposal regression (WIDGET PASS; ANALYZER CLEANUP PENDING)
+
+Developer-reported local validation on the pre-cleanup test revision: `flutter test test/comfyui_workflows_screen_test.dart --reporter expanded` passed all 9 tests, including `closes the active workflow HTTP client when the screen is disposed`; `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` produced no diagnostics. Targeted `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` exited with one info-level `unnecessary_import` finding for `dart:typed_data` at test line 3. Removed that redundant import in `e2a059d66ffadff4cb53d339f8a1eae8255ed45e`. Re-run of the focused Flutter test, targeted analyzer and root diff-check on the post-cleanup revision is pending; analyzer cleanliness is not yet claimed. Historical timeout evidence above is retained.
+
 ## 2026-12-14 — Batch G Desktop disposal regression: request blocked before MockClient (REVALIDATION PENDING)
 
 Developer's fourth local run:
