@@ -1,3 +1,7 @@
+## 2026-12-14 — Desktop disposal regression local widget evidence
+
+Developer-reported `flutter test test/comfyui_workflows_screen_test.dart --reporter expanded` passed 9/9 tests, including screen-owned HTTP client closure during disposal. The same run's targeted analyzer reported one unnecessary import in the test; removed in `e2a059d66ffadff4cb53d339f8a1eae8255ed45e`. Post-cleanup focused validation remains pending. This validates the Flutter widget/client lifecycle regression only; it does not establish a live Backend disconnect-to-ComfyUI cancellation or model-backed inference.
+
 ## 2026-12-14 — Desktop disposal regression: mock native auth prerequisite (REVALIDATION PENDING)
 
 The fourth local run reached the five-second request-start timeout. Source inspection established that the test's conversation callback was already supplied; the actual missing precondition was local backend authentication. `ComfyUIWorkflowService.executeWorkflow` calls `LocalBackendAuth.headers()` before `MockClient.post`, and the former throws when the native-host token has not been initialized. The test now mocks the backend-supervisor token MethodChannel and initializes `LocalBackendAuth` before dispatch. Test commit `2c7b955e107ac761905fd6f2327201d4f0492d4b`. Flutter rerun remains pending; no disposal acceptance is claimed.
