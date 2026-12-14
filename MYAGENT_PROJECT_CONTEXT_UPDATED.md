@@ -1,3 +1,7 @@
+## 2026-12-14 — Batch G Desktop task-bound ComfyUI asset validation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Desktop validates task-specific transient media types before accepting native ComfyUI output metadata: image → PNG/JPEG/WebP; video → MP4/AVI. Cross-task mismatch regressions were added. Source commit: `5ca7f976af702601e6fca840d182b18ec5c85997`; test commit: `c7b022c829018de1bddc3c36100308d24b0eaf92`. Protocol and history are synchronized. Developer-local Flutter tests/analyze/format and repository diff-check are pending. This does not qualify real ComfyUI inference or model-family compatibility; see `docs/protocols/ADR-144_COMFYUI_UNIVERSAL_VIDEO_DRIVER.md` and `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-14 — Desktop video_player dependency lock synchronized
 
 Developer-reported `flutter pub get` completed successfully. The exact generated lockfile delta was committed, adding `video_player 2.14.1` and its platform packages and updating SDK minimums to Dart 3.13.0 / Flutter 3.47.0. Pub noted 27 newer versions incompatible with current constraints; they were not upgraded. Commit: `f4d8d7d5fdf19381904ca3fa2ec2e05f3dcee087`. This closes the declared dependency's lockfile gap only; native playback and ComfyUI runtime qualification remain separate. See `docs/history/VALIDATION_LOG.md`.
