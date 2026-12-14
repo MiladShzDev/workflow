@@ -1,3 +1,9 @@
+## 2026-12-14 — ComfyUI disposal regression: ensure Execute target is visible (FLUTTER REVALIDATION PENDING)
+
+- A second local run timed out while waiting for the request-start completer. Inspection found the test tapped Execute after scrolling the output-node field into view without ensuring the button itself was visible.
+- The regression now scrolls the Execute button into view, settles that scroll, asserts the action is enabled, and applies a five-second timeout to request-start synchronization.
+- Test commit: `6eccc34047b33b835f653a94662a1ec5cf29a0e7`. Local rerun remains pending.
+
 ## 2026-12-14 — Correct ComfyUI disposal regression test synchronization (FLUTTER REVALIDATION PENDING)
 
 - The disposal test timed out because its shared tap helper called `pumpAndSettle()` while the intentionally pending execution showed an indeterminate progress animation.
