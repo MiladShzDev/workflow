@@ -1,3 +1,7 @@
+## 2026-12-14 — Batch G inline video staging cleanup regression PASS
+
+Developer-reported local validation after pulling the cleanup-injection correction: the focused Conversation Timeline widget suite passed **32/32**, including `removes staged video directory when player is disposed before setup`. Targeted `flutter analyze` completed with 12 info-level `unnecessary_underscores` findings and no reported errors or warnings. Repository-range `git diff --check` emitted no diagnostics; no `desktop/pubspec.lock` diff was reported. Exact local HEAD SHA was not supplied. This accepts the widget-level post-dispose staging cleanup regression only; real ComfyUI inference and model-family qualification remain open. Details: `docs/history/VALIDATION_LOG.md`.
+
 ## 2026-12-14 — Batch G TCP disconnect regression synchronization correction (VALIDATION PENDING)
 
 The first developer-local run of the Uvicorn TCP regression reported one failure in both the 18-test focused suite and 241-test ComfyUI suite, plus Ruff I001; compileall and diff-check were clean. The test observed the fake execution client's cancellation signal before the route had completed its terminal progress update. The test now waits, with a bounded deadline, for the route-owned record to become terminal and the import grouping is corrected. Production API code is unchanged. Corrected local rerun pending; no PASS claimed.
