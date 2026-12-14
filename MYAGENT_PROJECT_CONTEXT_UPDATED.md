@@ -1,3 +1,7 @@
+## 2026-12-14 — Desktop ComfyUI disposal regression: real-time wait correction (REVALIDATION PENDING)
+
+The third local widget-test run again timed out after ten minutes; targeted analyzer passed. The previous five-second `Future.timeout` was running under Flutter fake async and could not fire while awaiting an unresolved signal without advancing fake time. Commit `de58577f482512c4b41d437eb629a000cb5c447d` moves the wait into `tester.runAsync` so its bound uses real time. This does not yet establish why the mock request-start signal was absent or prove client disposal. Local rerun remains required; see Validation Log, Desktop Testing and ADR-144.
+
 ## 2026-12-14 — Desktop ComfyUI disposal regression: second timeout correction (REVALIDATION PENDING)
 
 The second local widget-test run again timed out, this time while waiting for the request-start signal. Inspection found the test tapped Execute without ensuring that button was visible after scrolling the output-node field into view. Commit `6eccc34047b33b835f653a94662a1ec5cf29a0e7` ensures the action is visible, asserts it is enabled and bounds request-start synchronization to five seconds. Flutter rerun is pending; both historical timeouts remain in Validation Log. See `docs/desktop/DESKTOP_TESTING.md`, ADR-144 and Changelog.
