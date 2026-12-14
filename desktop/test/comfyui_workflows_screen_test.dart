@@ -27,7 +27,12 @@ void main() {
       'Custom Nodes run with the current user privileges; no sandbox or filesystem confinement.';
   final graph = <String, dynamic>{
     '1': {'class_type': 'User.CustomLoader', 'inputs': {}},
-    '9': {'class_type': 'User.SaveImage', 'inputs': {'images': ['1', 0]}},
+    '9': {
+      'class_type': 'User.SaveImage',
+      'inputs': {
+        'images': ['1', 0],
+      },
+    },
   };
   final graphBytes = Uint8List.fromList(utf8.encode(jsonEncode(graph)));
 
@@ -38,7 +43,6 @@ void main() {
     'process_lifecycle': available ? 'user_owned_not_managed' : 'not_reported',
     'custom_nodes_disclosure': available ? disclosure : null,
   };
-
 
   Future<void> tapVisible(WidgetTester tester, Finder finder) async {
     await tester.ensureVisible(finder);
@@ -57,7 +61,9 @@ void main() {
     await tester.enterText(finder, value);
   }
 
-  testWidgets('shows unavailable state without inventing a process binding', (tester) async {
+  testWidgets('shows unavailable state without inventing a process binding', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         home: ComfyUIWorkflowsScreen(
@@ -73,9 +79,11 @@ void main() {
     expect(find.textContaining('no OS sandbox'), findsOneWidget);
     expect(find.textContaining('image, video'), findsOneWidget);
     expect(
-      tester.widget<FilledButton>(
-        find.byKey(const ValueKey('comfyui-attach-process')),
-      ).onPressed,
+      tester
+          .widget<FilledButton>(
+            find.byKey(const ValueKey('comfyui-attach-process')),
+          )
+          .onPressed,
       isNull,
     );
     await tapVisible(
@@ -83,77 +91,83 @@ void main() {
       find.byKey(const ValueKey('comfyui-import-workflow')),
     );
     expect(
-      tester.widget<FilledButton>(
-        find.byKey(const ValueKey('comfyui-execute-workflow')),
-      ).onPressed,
+      tester
+          .widget<FilledButton>(
+            find.byKey(const ValueKey('comfyui-execute-workflow')),
+          )
+          .onPressed,
       isNull,
     );
   });
 
-
-  testWidgets('attaches selected process only after explicit Trusted Local consent', (tester) async {
-    var statusCalls = 0;
-    var attachedPid = 0;
-    var attachedPort = 0;
-    var acknowledged = false;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ComfyUIWorkflowsScreen(
-          loadStatus: () async {
-            statusCalls++;
-            return status(available: statusCalls > 1);
-          },
-          attachProcess: ({
-            required processId,
-            required port,
-            required trustedLocalAcknowledged,
-          }) async {
-            attachedPid = processId;
-            attachedPort = port;
-            acknowledged = trustedLocalAcknowledged;
-            return {
-              'available': true,
-              'execution_mode': 'user_owned_trusted_local',
-              'process_lifecycle': 'user_owned_not_managed',
-              'supported_tasks': ['image', 'video'],
-            };
-          },
+  testWidgets(
+    'attaches selected process only after explicit Trusted Local consent',
+    (tester) async {
+      var statusCalls = 0;
+      var attachedPid = 0;
+      var attachedPort = 0;
+      var acknowledged = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ComfyUIWorkflowsScreen(
+            loadStatus: () async {
+              statusCalls++;
+              return status(available: statusCalls > 1);
+            },
+            attachProcess:
+                ({
+                  required processId,
+                  required port,
+                  required trustedLocalAcknowledged,
+                }) async {
+                  attachedPid = processId;
+                  attachedPort = port;
+                  acknowledged = trustedLocalAcknowledged;
+                  return {
+                    'available': true,
+                    'execution_mode': 'user_owned_trusted_local',
+                    'process_lifecycle': 'user_owned_not_managed',
+                    'supported_tasks': ['image', 'video'],
+                  };
+                },
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await enterTextVisible(
-      tester,
-      find.byKey(const ValueKey('comfyui-process-id')),
-      '4321',
-    );
-    await enterTextVisible(
-      tester,
-      find.byKey(const ValueKey('comfyui-process-port')),
-      '8188',
-    );
-    final attachButton = tester.widget<FilledButton>(
-      find.byKey(const ValueKey('comfyui-attach-process')),
-    );
-    expect(attachButton.onPressed, isNull);
-    await tapVisible(
-      tester,
-      find.byKey(const ValueKey('comfyui-trusted-local-ack')),
-    );
-    await tapVisible(
-      tester,
-      find.byKey(const ValueKey('comfyui-attach-process')),
-    );
-    expect(attachedPid, 4321);
-    expect(attachedPort, 8188);
-    expect(acknowledged, isTrue);
-    expect(statusCalls, 2);
-    expect(find.text('ComfyUI Product is available'), findsOneWidget);
-    expect(find.text('Trusted Local execution disclosure'), findsOneWidget);
-  });
+      );
+      await tester.pumpAndSettle();
+      await enterTextVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-process-id')),
+        '4321',
+      );
+      await enterTextVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-process-port')),
+        '8188',
+      );
+      final attachButton = tester.widget<FilledButton>(
+        find.byKey(const ValueKey('comfyui-attach-process')),
+      );
+      expect(attachButton.onPressed, isNull);
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-trusted-local-ack')),
+      );
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-attach-process')),
+      );
+      expect(attachedPid, 4321);
+      expect(attachedPort, 8188);
+      expect(acknowledged, isTrue);
+      expect(statusCalls, 2);
+      expect(find.text('ComfyUI Product is available'), findsOneWidget);
+      expect(find.text('Trusted Local execution disclosure'), findsOneWidget);
+    },
+  );
 
-
-  testWidgets('shows Trusted Local disclosure before workflow dispatch', (tester) async {
+  testWidgets('shows Trusted Local disclosure before workflow dispatch', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         home: ComfyUIWorkflowsScreen(
@@ -169,67 +183,155 @@ void main() {
     expect(find.textContaining('image, video'), findsOneWidget);
   });
 
-  testWidgets('imports and dispatches the exact native graph for image or video', (tester) async {
-    Map<String, dynamic>? dispatchedGraph;
-    String? dispatchedTask;
-    List<String>? dispatchedOutputs;
-    var calls = 0;
-    String? publishedContent;
-    var transcriptRefreshed = false;
+  testWidgets(
+    'imports and dispatches the exact native graph for image or video',
+    (tester) async {
+      Map<String, dynamic>? dispatchedGraph;
+      String? dispatchedTask;
+      List<String>? dispatchedOutputs;
+      var calls = 0;
+      String? publishedContent;
+      var transcriptRefreshed = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ComfyUIWorkflowsScreen(
+            ensureConversation: () async => 'conversation-test-id',
+            publishMessage:
+                ({
+                  required conversationId,
+                  required content,
+                  required requestId,
+                }) async {
+                  expect(conversationId, 'conversation-test-id');
+                  expect(requestId, matches(RegExp(r'^[0-9a-f]{32}$')));
+                  publishedContent = content;
+                  return true;
+                },
+            onConversationUpdated: () async => transcriptRefreshed = true,
+            loadStatus: () async => status(available: true),
+            pickWorkflow: () async => graphBytes,
+            executeWorkflow:
+                ({
+                  required graph,
+                  required task,
+                  required outputNodeIds,
+                  required requestId,
+                  required conversationId,
+                }) async {
+                  calls++;
+                  dispatchedGraph = graph;
+                  dispatchedTask = task;
+                  dispatchedOutputs = outputNodeIds;
+                  expect(requestId, isNotEmpty);
+                  expect(conversationId, 'conversation-test-id');
+                  return {
+                    'status': 'completed',
+                    'task': task,
+                    'workflow_fingerprint': List.filled(64, 'd').join(),
+                    'assets': [
+                      {
+                        'output_node_id': outputNodeIds.single,
+                        'asset': {
+                          'asset_id': 'ast_12345678901234567890123456789012',
+                          'media_type': 'image/png',
+                          'size_bytes': 128,
+                        },
+                      },
+                    ],
+                    'saved': false,
+                  };
+                },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-import-workflow')),
+      );
+      expect(find.textContaining('2 nodes'), findsOneWidget);
+
+      await enterTextVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-output-node-ids')),
+        '9',
+      );
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-execute-workflow')),
+      );
+
+      expect(calls, 1);
+      expect(dispatchedGraph, graph);
+      expect(dispatchedTask, 'image');
+      expect(dispatchedOutputs, ['9']);
+      expect(find.text('Workflow execution completed'), findsOneWidget);
+      expect(find.text('ast_12345678901234567890123456789012'), findsOneWidget);
+      expect(
+        publishedContent,
+        '[MYAGENT_IMAGE_ASSET:ast_12345678901234567890123456789012]',
+      );
+      expect(transcriptRefreshed, isTrue);
+      expect(
+        find.byKey(const ValueKey('comfyui-output-published')),
+        findsOneWidget,
+      );
+    },
+  );
+
+  testWidgets('retries transcript publication without re-executing workflow', (
+    tester,
+  ) async {
+    var executions = 0;
+    var publications = 0;
     await tester.pumpWidget(
       MaterialApp(
         home: ComfyUIWorkflowsScreen(
-          ensureConversation: () async => 'conversation-test-id',
-          publishMessage: ({required conversationId, required content, required requestId}) async {
-            expect(conversationId, 'conversation-test-id');
-            expect(requestId, matches(RegExp(r'^[0-9a-f]{32}$')));
-            publishedContent = content;
-            return true;
-          },
-          onConversationUpdated: () async => transcriptRefreshed = true,
+          ensureConversation: () async => 'conversation-retry-id',
           loadStatus: () async => status(available: true),
           pickWorkflow: () async => graphBytes,
-          executeWorkflow: ({
-            required graph,
-            required task,
-            required outputNodeIds,
-            required requestId,
-            required conversationId,
-          }) async {
-            calls++;
-            dispatchedGraph = graph;
-            dispatchedTask = task;
-            dispatchedOutputs = outputNodeIds;
-            expect(requestId, isNotEmpty);
-            expect(conversationId, 'conversation-test-id');
-            return {
-              'status': 'completed',
-              'task': task,
-              'workflow_fingerprint': List.filled(64, 'd').join(),
-              'assets': [
-                {
-                  'output_node_id': outputNodeIds.single,
-                  'asset': {
-                    'asset_id': 'ast_12345678901234567890123456789012',
-                    'media_type': 'image/png',
-                    'size_bytes': 128,
-                  },
-                },
-              ],
-              'saved': false,
-            };
-          },
+          executeWorkflow:
+              ({
+                required graph,
+                required task,
+                required outputNodeIds,
+                required requestId,
+                required conversationId,
+              }) async {
+                executions++;
+                return {
+                  'status': 'completed',
+                  'task': 'image',
+                  'workflow_fingerprint': List.filled(64, 'f').join(),
+                  'assets': [
+                    {
+                      'output_node_id': '9',
+                      'asset': {
+                        'asset_id': 'ast_12345678901234567890123456789012',
+                        'media_type': 'image/png',
+                      },
+                    },
+                  ],
+                };
+              },
+          publishMessage:
+              ({
+                required conversationId,
+                required content,
+                required requestId,
+              }) async {
+                publications++;
+                return publications > 1;
+              },
         ),
       ),
     );
     await tester.pumpAndSettle();
-
     await tapVisible(
       tester,
       find.byKey(const ValueKey('comfyui-import-workflow')),
     );
-    expect(find.textContaining('2 nodes'), findsOneWidget);
-
     await enterTextVisible(
       tester,
       find.byKey(const ValueKey('comfyui-output-node-ids')),
@@ -239,56 +341,22 @@ void main() {
       tester,
       find.byKey(const ValueKey('comfyui-execute-workflow')),
     );
-
-    expect(calls, 1);
-    expect(dispatchedGraph, graph);
-    expect(dispatchedTask, 'image');
-    expect(dispatchedOutputs, ['9']);
-    expect(find.text('Workflow execution completed'), findsOneWidget);
-    expect(find.text('ast_12345678901234567890123456789012'), findsOneWidget);
-    expect(publishedContent, '[MYAGENT_IMAGE_ASSET:ast_12345678901234567890123456789012]');
-    expect(transcriptRefreshed, isTrue);
-    expect(find.byKey(const ValueKey('comfyui-output-published')), findsOneWidget);
-  });
-
-  testWidgets('retries transcript publication without re-executing workflow', (tester) async {
-    var executions = 0;
-    var publications = 0;
-    await tester.pumpWidget(
-      MaterialApp(
-        home: ComfyUIWorkflowsScreen(
-          ensureConversation: () async => 'conversation-retry-id',
-          loadStatus: () async => status(available: true),
-          pickWorkflow: () async => graphBytes,
-          executeWorkflow: ({required graph, required task, required outputNodeIds, required requestId, required conversationId}) async {
-            executions++;
-            return {
-              'status': 'completed',
-              'task': 'image',
-              'workflow_fingerprint': List.filled(64, 'f').join(),
-              'assets': [
-                {'output_node_id': '9', 'asset': {'asset_id': 'ast_12345678901234567890123456789012', 'media_type': 'image/png'}},
-              ],
-            };
-          },
-          publishMessage: ({required conversationId, required content, required requestId}) async {
-            publications++;
-            return publications > 1;
-          },
-        ),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tapVisible(tester, find.byKey(const ValueKey('comfyui-import-workflow')));
-    await enterTextVisible(tester, find.byKey(const ValueKey('comfyui-output-node-ids')), '9');
-    await tapVisible(tester, find.byKey(const ValueKey('comfyui-execute-workflow')));
     expect(executions, 1);
     expect(publications, 1);
-    expect(find.byKey(const ValueKey('comfyui-publication-error')), findsOneWidget);
-    await tapVisible(tester, find.byKey(const ValueKey('comfyui-retry-publication')));
+    expect(
+      find.byKey(const ValueKey('comfyui-publication-error')),
+      findsOneWidget,
+    );
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-retry-publication')),
+    );
     expect(executions, 1);
     expect(publications, 2);
-    expect(find.byKey(const ValueKey('comfyui-output-published')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('comfyui-output-published')),
+      findsOneWidget,
+    );
   });
   testWidgets('rejects duplicate output IDs before dispatch', (tester) async {
     var calls = 0;
@@ -297,16 +365,17 @@ void main() {
         home: ComfyUIWorkflowsScreen(
           loadStatus: () async => status(available: true),
           pickWorkflow: () async => graphBytes,
-          executeWorkflow: ({
-            required graph,
-            required task,
-            required outputNodeIds,
-            required requestId,
-            required conversationId,
-          }) async {
-            calls++;
-            return {};
-          },
+          executeWorkflow:
+              ({
+                required graph,
+                required task,
+                required outputNodeIds,
+                required requestId,
+                required conversationId,
+              }) async {
+                calls++;
+                return {};
+              },
         ),
       ),
     );
@@ -326,7 +395,10 @@ void main() {
     );
 
     expect(calls, 0);
-    expect(find.textContaining('Output node IDs must be unique'), findsOneWidget);
+    expect(
+      find.textContaining('Output node IDs must be unique'),
+      findsOneWidget,
+    );
   });
 
   testWidgets('refreshes status on explicit request', (tester) async {
@@ -348,318 +420,415 @@ void main() {
     await tester.pumpAndSettle();
     expect(calls, 2);
   });
-  testWidgets('loads and previews request-owned image output bytes', (tester) async {
+  testWidgets('loads and previews request-owned image output bytes', (
+    tester,
+  ) async {
     var loadedTask = '';
-    await tester.pumpWidget(MaterialApp(home: ComfyUIWorkflowsScreen(
-      ensureConversation: () async => 'conversation-preview-id',
-      publishMessage: ({required conversationId, required content, required requestId}) async => true,
-      loadStatus: () async => status(available: true),
-      pickWorkflow: () async => graphBytes,
-      loadAssetBytes: ({required task, required assetId, required requestId, required conversationId}) async {
-        loadedTask = task;
-        expect(assetId, 'ast_12345678901234567890123456789012');
-        expect(requestId, isNotEmpty);
-        expect(conversationId, 'conversation-preview-id');
-        return Uint8List.fromList(const [137, 80, 78, 71, 13, 10, 26, 10]);
-      },
-      executeWorkflow: ({required graph, required task, required outputNodeIds, required requestId, required conversationId}) async => {
-        'status': 'completed', 'task': task, 'workflow_fingerprint': List.filled(64, 'e').join(),
-        'assets': [{'output_node_id': '9', 'asset': {'asset_id': 'ast_12345678901234567890123456789012', 'media_type': 'image/png', 'size_bytes': 8}}],
-      },
-    )));
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ComfyUIWorkflowsScreen(
+          ensureConversation: () async => 'conversation-preview-id',
+          publishMessage:
+              ({
+                required conversationId,
+                required content,
+                required requestId,
+              }) async => true,
+          loadStatus: () async => status(available: true),
+          pickWorkflow: () async => graphBytes,
+          loadAssetBytes:
+              ({
+                required task,
+                required assetId,
+                required requestId,
+                required conversationId,
+              }) async {
+                loadedTask = task;
+                expect(assetId, 'ast_12345678901234567890123456789012');
+                expect(requestId, isNotEmpty);
+                expect(conversationId, 'conversation-preview-id');
+                return Uint8List.fromList(const [
+                  137,
+                  80,
+                  78,
+                  71,
+                  13,
+                  10,
+                  26,
+                  10,
+                ]);
+              },
+          executeWorkflow:
+              ({
+                required graph,
+                required task,
+                required outputNodeIds,
+                required requestId,
+                required conversationId,
+              }) async => {
+                'status': 'completed',
+                'task': task,
+                'workflow_fingerprint': List.filled(64, 'e').join(),
+                'assets': [
+                  {
+                    'output_node_id': '9',
+                    'asset': {
+                      'asset_id': 'ast_12345678901234567890123456789012',
+                      'media_type': 'image/png',
+                      'size_bytes': 8,
+                    },
+                  },
+                ],
+              },
+        ),
+      ),
+    );
     await tester.pumpAndSettle();
-    await tapVisible(tester, find.byKey(const ValueKey('comfyui-import-workflow')));
-    await enterTextVisible(tester, find.byKey(const ValueKey('comfyui-output-node-ids')), '9');
-    await tapVisible(tester, find.byKey(const ValueKey('comfyui-execute-workflow')));
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-import-workflow')),
+    );
+    await enterTextVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-output-node-ids')),
+      '9',
+    );
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-execute-workflow')),
+    );
     await tester.pumpAndSettle();
     expect(loadedTask, 'image');
     expect(find.byType(Image), findsOneWidget);
     expect(find.text('Export image'), findsOneWidget);
   });
-  testWidgets('closes the active asset download HTTP client when the screen is disposed', (tester) async {
-    const authChannel = MethodChannel('com.myagent/backend-supervisor');
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(authChannel, (call) async {
-          if (call.method == 'getLocalClientToken') {
-            return List.filled(64, 'a').join();
-          }
-          return null;
-        });
-    addTearDown(() {
+  testWidgets(
+    'closes the active asset download HTTP client when the screen is disposed',
+    (tester) async {
+      const authChannel = MethodChannel('com.myagent/backend-supervisor');
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(authChannel, null);
-    });
-    expect(await LocalBackendAuth.initialize(), isTrue);
+          .setMockMethodCallHandler(authChannel, (call) async {
+            if (call.method == 'getLocalClientToken') {
+              return List.filled(64, 'a').join();
+            }
+            return null;
+          });
+      addTearDown(() {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(authChannel, null);
+      });
+      expect(await LocalBackendAuth.initialize(), isTrue);
 
-    const assetId = 'ast_12345678901234567890123456789012';
-    final started = Completer<void>();
-    final pendingResponse = Completer<http.Response>();
-    final client = TrackingMockClient((request) {
-      expect(request.method, 'GET');
-      expect(request.url.path, '/api/v1/chat-assets/$assetId/content');
-      expect(request.url.queryParameters['request_id'], isNotEmpty);
-      expect(
-        request.url.queryParameters['conversation_id'],
-        'conversation-asset-dispose-id',
-      );
-      started.complete();
-      return pendingResponse.future;
-    });
+      const assetId = 'ast_12345678901234567890123456789012';
+      final started = Completer<void>();
+      final pendingResponse = Completer<http.Response>();
+      final client = TrackingMockClient((request) {
+        expect(request.method, 'GET');
+        expect(request.url.path, '/api/v1/chat-assets/$assetId/content');
+        expect(request.url.queryParameters['request_id'], isNotEmpty);
+        expect(
+          request.url.queryParameters['conversation_id'],
+          'conversation-asset-dispose-id',
+        );
+        started.complete();
+        return pendingResponse.future;
+      });
 
-    await tester.pumpWidget(MaterialApp(
-      home: ComfyUIWorkflowsScreen(
-        loadStatus: () async => status(available: true),
-        ensureConversation: () async => 'conversation-asset-dispose-id',
-        pickWorkflow: () async => graphBytes,
-        createExecutionClient: () => client,
-        executeWorkflow: ({
-          required graph,
-          required task,
-          required outputNodeIds,
-          required requestId,
-          required conversationId,
-        }) async => {
-          'status': 'completed',
-          'task': task,
-          'workflow_fingerprint': List.filled(64, 'b').join(),
-          'assets': [
-            {
-              'output_node_id': '9',
-              'asset': {
-                'asset_id': assetId,
-                'media_type': 'image/png',
-                'size_bytes': 8,
-              },
-            },
-          ],
-        },
-      ),
-    ));
-    await tester.pumpAndSettle();
-    await tapVisible(
-      tester,
-      find.byKey(const ValueKey('comfyui-import-workflow')),
-    );
-    await enterTextVisible(
-      tester,
-      find.byKey(const ValueKey('comfyui-output-node-ids')),
-      '9',
-    );
-    final executeButton = find.byKey(
-      const ValueKey('comfyui-execute-workflow'),
-    );
-    await tester.ensureVisible(executeButton);
-    await tester.pumpAndSettle();
-    await tester.tap(executeButton);
-    await tester.pump();
-    await tester.runAsync(
-      () => started.future.timeout(const Duration(seconds: 5)),
-    );
-
-    await tester.pumpWidget(const SizedBox.shrink());
-    expect(client.closed, isTrue);
-
-    pendingResponse.complete(http.Response('asset unavailable', 503));
-    await tester.pump();
-  });
-
-  testWidgets('closes the active video asset download HTTP client when the screen is disposed', (tester) async {
-    const authChannel = MethodChannel('com.myagent/backend-supervisor');
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(authChannel, (call) async {
-          if (call.method == 'getLocalClientToken') {
-            return List.filled(64, 'a').join();
-          }
-          return null;
-        });
-    addTearDown(() {
-      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(authChannel, null);
-    });
-    expect(await LocalBackendAuth.initialize(), isTrue);
-
-    const assetId = 'vid_12345678901234567890123456789012';
-    final started = Completer<void>();
-    final pendingResponse = Completer<http.Response>();
-    final client = TrackingMockClient((request) {
-      expect(request.method, 'GET');
-      expect(request.url.path, '/api/v1/video-generation/assets/$assetId');
-      expect(request.url.queryParameters['request_id'], isNotEmpty);
-      expect(
-        request.url.queryParameters['conversation_id'],
-        'conversation-video-asset-dispose-id',
-      );
-      started.complete();
-      return pendingResponse.future;
-    });
-
-    await tester.pumpWidget(MaterialApp(
-      home: ComfyUIWorkflowsScreen(
-        loadStatus: () async => status(available: true),
-        ensureConversation: () async => 'conversation-video-asset-dispose-id',
-        pickWorkflow: () async => graphBytes,
-        createExecutionClient: () => client,
-        publishMessage: ({required conversationId, required content, required requestId}) async => true,
-        executeWorkflow: ({
-          required graph,
-          required task,
-          required outputNodeIds,
-          required requestId,
-          required conversationId,
-        }) async {
-          expect(task, 'video');
-          return {
-            'status': 'completed',
-            'task': task,
-            'workflow_fingerprint': List.filled(64, 'c').join(),
-            'assets': [
-              {
-                'output_node_id': '9',
-                'asset': {
-                  'asset_id': assetId,
-                  'media_type': 'video/mp4',
-                  'size_bytes': 8,
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ComfyUIWorkflowsScreen(
+            loadStatus: () async => status(available: true),
+            ensureConversation: () async => 'conversation-asset-dispose-id',
+            pickWorkflow: () async => graphBytes,
+            createExecutionClient: () => client,
+            executeWorkflow:
+                ({
+                  required graph,
+                  required task,
+                  required outputNodeIds,
+                  required requestId,
+                  required conversationId,
+                }) async => {
+                  'status': 'completed',
+                  'task': task,
+                  'workflow_fingerprint': List.filled(64, 'b').join(),
+                  'assets': [
+                    {
+                      'output_node_id': '9',
+                      'asset': {
+                        'asset_id': assetId,
+                        'media_type': 'image/png',
+                        'size_bytes': 8,
+                      },
+                    },
+                  ],
                 },
-              },
-            ],
-          };
-        },
-      ),
-    ));
-    await tester.pumpAndSettle();
-    await tapVisible(
-      tester,
-      find.byKey(const ValueKey('comfyui-import-workflow')),
-    );
-    final taskDropdown = find.byType(DropdownButtonFormField<String>);
-    await tester.ensureVisible(taskDropdown);
-    await tester.tap(taskDropdown);
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Video').last);
-    await tester.pumpAndSettle();
-    await enterTextVisible(
-      tester,
-      find.byKey(const ValueKey('comfyui-output-node-ids')),
-      '9',
-    );
-    final executeButton = find.byKey(
-      const ValueKey('comfyui-execute-workflow'),
-    );
-    await tester.ensureVisible(executeButton);
-    await tester.pumpAndSettle();
-    await tester.tap(executeButton);
-    await tester.pump();
-    await tester.runAsync(
-      () => started.future.timeout(const Duration(seconds: 5)),
-    );
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-import-workflow')),
+      );
+      await enterTextVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-output-node-ids')),
+        '9',
+      );
+      final executeButton = find.byKey(
+        const ValueKey('comfyui-execute-workflow'),
+      );
+      await tester.ensureVisible(executeButton);
+      await tester.pumpAndSettle();
+      await tester.tap(executeButton);
+      await tester.pump();
+      await tester.runAsync(
+        () => started.future.timeout(const Duration(seconds: 5)),
+      );
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    expect(client.closed, isTrue);
+      await tester.pumpWidget(const SizedBox.shrink());
+      expect(client.closed, isTrue);
 
-    pendingResponse.complete(http.Response('asset unavailable', 503));
-    await tester.pump();
-  });
+      pendingResponse.complete(http.Response('asset unavailable', 503));
+      await tester.pump();
+    },
+  );
 
-  testWidgets('closes the active workflow HTTP client when the screen is disposed', (tester) async {
-    const authChannel = MethodChannel('com.myagent/backend-supervisor');
-    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(authChannel, (call) async {
-          if (call.method == 'getLocalClientToken') {
-            return List.filled(64, 'a').join();
-          }
-          return null;
-        });
-    addTearDown(() {
+  testWidgets(
+    'closes the active video asset download HTTP client when the screen is disposed',
+    (tester) async {
+      const authChannel = MethodChannel('com.myagent/backend-supervisor');
       TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-          .setMockMethodCallHandler(authChannel, null);
-    });
-    expect(await LocalBackendAuth.initialize(), isTrue);
+          .setMockMethodCallHandler(authChannel, (call) async {
+            if (call.method == 'getLocalClientToken') {
+              return List.filled(64, 'a').join();
+            }
+            return null;
+          });
+      addTearDown(() {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(authChannel, null);
+      });
+      expect(await LocalBackendAuth.initialize(), isTrue);
 
-    final started = Completer<void>();
-    final response = Completer<http.Response>();
-    final client = TrackingMockClient((request) {
-      expect(request.method, 'POST');
-      started.complete();
-      return response.future;
-    });
+      const assetId = 'vid_12345678901234567890123456789012';
+      final started = Completer<void>();
+      final pendingResponse = Completer<http.Response>();
+      final client = TrackingMockClient((request) {
+        expect(request.method, 'GET');
+        expect(request.url.path, '/api/v1/video-generation/assets/$assetId');
+        expect(request.url.queryParameters['request_id'], isNotEmpty);
+        expect(
+          request.url.queryParameters['conversation_id'],
+          'conversation-video-asset-dispose-id',
+        );
+        started.complete();
+        return pendingResponse.future;
+      });
 
-    await tester.pumpWidget(MaterialApp(
-      home: ComfyUIWorkflowsScreen(
-        loadStatus: () async => status(available: true),
-        ensureConversation: () async => 'conversation-dispose-id',
-        pickWorkflow: () async => graphBytes,
-        createExecutionClient: () => client,
-        publishMessage: ({required conversationId, required content, required requestId}) async => true,
-      ),
-    ));
-    await tester.pumpAndSettle();
-    await tapVisible(tester, find.byKey(const ValueKey('comfyui-import-workflow')));
-    await enterTextVisible(tester, find.byKey(const ValueKey('comfyui-output-node-ids')), '9');
-    // The execution intentionally remains pending until after disposal. Do not
-    // use tapVisible here: its pumpAndSettle waits forever on the indeterminate
-    // progress indicator while the HTTP request is outstanding.
-    final executeButton = find.byKey(
-      const ValueKey('comfyui-execute-workflow'),
-    );
-    // The output field is above the button in the scroll view. Make the
-    // action target visible before tapping; otherwise the pointer can miss
-    // the off-screen button and the request-start future never completes.
-    await tester.ensureVisible(executeButton);
-    await tester.pumpAndSettle();
-    expect(
-      tester.widget<FilledButton>(executeButton).onPressed,
-      isNotNull,
-      reason: 'Workflow must be imported and execution must be enabled.',
-    );
-    await tester.tap(executeButton);
-    await tester.pump();
-    await tester.runAsync(
-      () => started.future.timeout(const Duration(seconds: 5)),
-    );
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ComfyUIWorkflowsScreen(
+            loadStatus: () async => status(available: true),
+            ensureConversation: () async =>
+                'conversation-video-asset-dispose-id',
+            pickWorkflow: () async => graphBytes,
+            createExecutionClient: () => client,
+            publishMessage:
+                ({
+                  required conversationId,
+                  required content,
+                  required requestId,
+                }) async => true,
+            executeWorkflow:
+                ({
+                  required graph,
+                  required task,
+                  required outputNodeIds,
+                  required requestId,
+                  required conversationId,
+                }) async {
+                  expect(task, 'video');
+                  return {
+                    'status': 'completed',
+                    'task': task,
+                    'workflow_fingerprint': List.filled(64, 'c').join(),
+                    'assets': [
+                      {
+                        'output_node_id': '9',
+                        'asset': {
+                          'asset_id': assetId,
+                          'media_type': 'video/mp4',
+                          'size_bytes': 8,
+                        },
+                      },
+                    ],
+                  };
+                },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-import-workflow')),
+      );
+      final taskDropdown = find.byType(DropdownButtonFormField<String>);
+      await tester.ensureVisible(taskDropdown);
+      await tester.tap(taskDropdown);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Video').last);
+      await tester.pumpAndSettle();
+      await enterTextVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-output-node-ids')),
+        '9',
+      );
+      final executeButton = find.byKey(
+        const ValueKey('comfyui-execute-workflow'),
+      );
+      await tester.ensureVisible(executeButton);
+      await tester.pumpAndSettle();
+      await tester.tap(executeButton);
+      await tester.pump();
+      await tester.runAsync(
+        () => started.future.timeout(const Duration(seconds: 5)),
+      );
 
-    await tester.pumpWidget(const SizedBox.shrink());
-    expect(client.closed, isTrue);
+      await tester.pumpWidget(const SizedBox.shrink());
+      expect(client.closed, isTrue);
 
-    response.complete(http.Response('{}', 503));
-    await tester.pump();
-  });
+      pendingResponse.complete(http.Response('asset unavailable', 503));
+      await tester.pump();
+    },
+  );
 
+  testWidgets(
+    'closes the active workflow HTTP client when the screen is disposed',
+    (tester) async {
+      const authChannel = MethodChannel('com.myagent/backend-supervisor');
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(authChannel, (call) async {
+            if (call.method == 'getLocalClientToken') {
+              return List.filled(64, 'a').join();
+            }
+            return null;
+          });
+      addTearDown(() {
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+            .setMockMethodCallHandler(authChannel, null);
+      });
+      expect(await LocalBackendAuth.initialize(), isTrue);
 
+      final started = Completer<void>();
+      final response = Completer<http.Response>();
+      final client = TrackingMockClient((request) {
+        expect(request.method, 'POST');
+        started.complete();
+        return response.future;
+      });
 
-  testWidgets('cancels a running workflow by closing only its request client', (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ComfyUIWorkflowsScreen(
+            loadStatus: () async => status(available: true),
+            ensureConversation: () async => 'conversation-dispose-id',
+            pickWorkflow: () async => graphBytes,
+            createExecutionClient: () => client,
+            publishMessage:
+                ({
+                  required conversationId,
+                  required content,
+                  required requestId,
+                }) async => true,
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-import-workflow')),
+      );
+      await enterTextVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-output-node-ids')),
+        '9',
+      );
+      // The execution intentionally remains pending until after disposal. Do not
+      // use tapVisible here: its pumpAndSettle waits forever on the indeterminate
+      // progress indicator while the HTTP request is outstanding.
+      final executeButton = find.byKey(
+        const ValueKey('comfyui-execute-workflow'),
+      );
+      // The output field is above the button in the scroll view. Make the
+      // action target visible before tapping; otherwise the pointer can miss
+      // the off-screen button and the request-start future never completes.
+      await tester.ensureVisible(executeButton);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<FilledButton>(executeButton).onPressed,
+        isNotNull,
+        reason: 'Workflow must be imported and execution must be enabled.',
+      );
+      await tester.tap(executeButton);
+      await tester.pump();
+      await tester.runAsync(
+        () => started.future.timeout(const Duration(seconds: 5)),
+      );
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      expect(client.closed, isTrue);
+
+      response.complete(http.Response('{}', 503));
+      await tester.pump();
+    },
+  );
+
+  testWidgets('cancels a running workflow by closing only its request client', (
+    tester,
+  ) async {
     final started = Completer<void>();
     final execution = Completer<Map<String, dynamic>>();
-    final firstClient = TrackingMockClient((request) async => http.Response('{}', 500));
-    final replacementClient = TrackingMockClient((request) async => http.Response('{}', 500));
+    final firstClient = TrackingMockClient(
+      (request) async => http.Response('{}', 500),
+    );
+    final replacementClient = TrackingMockClient(
+      (request) async => http.Response('{}', 500),
+    );
     final clients = <TrackingMockClient>[firstClient, replacementClient];
     var published = 0;
 
-    await tester.pumpWidget(MaterialApp(
-      home: ComfyUIWorkflowsScreen(
-        loadStatus: () async => status(available: true),
-        ensureConversation: () async => 'conversation-cancel-id',
-        pickWorkflow: () async => graphBytes,
-        createExecutionClient: () => clients.removeAt(0),
-        executeWorkflow: ({
-          required graph,
-          required task,
-          required outputNodeIds,
-          required requestId,
-          required conversationId,
-        }) {
-          started.complete();
-          return execution.future;
-        },
-        publishMessage: ({
-          required conversationId,
-          required content,
-          required requestId,
-        }) async {
-          published++;
-          return true;
-        },
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ComfyUIWorkflowsScreen(
+          loadStatus: () async => status(available: true),
+          ensureConversation: () async => 'conversation-cancel-id',
+          pickWorkflow: () async => graphBytes,
+          createExecutionClient: () => clients.removeAt(0),
+          executeWorkflow:
+              ({
+                required graph,
+                required task,
+                required outputNodeIds,
+                required requestId,
+                required conversationId,
+              }) {
+                started.complete();
+                return execution.future;
+              },
+          publishMessage:
+              ({
+                required conversationId,
+                required content,
+                required requestId,
+              }) async {
+                published++;
+                return true;
+              },
+        ),
       ),
-    ));
+    );
     await tester.pumpAndSettle();
     await tapVisible(
       tester,
@@ -681,9 +850,7 @@ void main() {
       () => started.future.timeout(const Duration(seconds: 5)),
     );
 
-    final cancelButton = find.byKey(
-      const ValueKey('comfyui-cancel-execution'),
-    );
+    final cancelButton = find.byKey(const ValueKey('comfyui-cancel-execution'));
     await tester.ensureVisible(cancelButton);
     await tester.tap(cancelButton);
     await tester.pump();
@@ -705,5 +872,4 @@ void main() {
     await tester.pumpWidget(const SizedBox.shrink());
     expect(replacementClient.closed, isTrue);
   });
-
 }

@@ -12,29 +12,33 @@ import '../services/comfyui_workflow_service.dart';
 import '../services/task_service.dart';
 
 typedef ComfyUIWorkflowPicker = Future<Uint8List?> Function();
-typedef ComfyUIAssetLoader = Future<Uint8List> Function({
-  required String task,
-  required String assetId,
-  required String requestId,
-  required String conversationId,
-});
-typedef ComfyUIWorkflowExecutor = Future<Map<String, dynamic>> Function({
-  required Map<String, dynamic> graph,
-  required String task,
-  required List<String> outputNodeIds,
-  required String requestId,
-  required String conversationId,
-});
-typedef ComfyUIProcessAttacher = Future<Map<String, dynamic>> Function({
-  required int processId,
-  required int port,
-  required bool trustedLocalAcknowledged,
-});
-typedef ComfyUITranscriptPublisher = Future<bool> Function({
-  required String conversationId,
-  required String content,
-  required String requestId,
-});
+typedef ComfyUIAssetLoader =
+    Future<Uint8List> Function({
+      required String task,
+      required String assetId,
+      required String requestId,
+      required String conversationId,
+    });
+typedef ComfyUIWorkflowExecutor =
+    Future<Map<String, dynamic>> Function({
+      required Map<String, dynamic> graph,
+      required String task,
+      required List<String> outputNodeIds,
+      required String requestId,
+      required String conversationId,
+    });
+typedef ComfyUIProcessAttacher =
+    Future<Map<String, dynamic>> Function({
+      required int processId,
+      required int port,
+      required bool trustedLocalAcknowledged,
+    });
+typedef ComfyUITranscriptPublisher =
+    Future<bool> Function({
+      required String conversationId,
+      required String content,
+      required String requestId,
+    });
 
 class ComfyUIWorkflowsScreen extends StatefulWidget {
   const ComfyUIWorkflowsScreen({
@@ -80,14 +84,16 @@ class ComfyUIWorkflowsScreen extends StatefulWidget {
     return file.readAsBytes();
   }
 
-@override
+  @override
   State<ComfyUIWorkflowsScreen> createState() => _ComfyUIWorkflowsScreenState();
 }
 
 class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
   final TextEditingController _outputNodeController = TextEditingController();
   final TextEditingController _processIdController = TextEditingController();
-  final TextEditingController _portController = TextEditingController(text: '8188');
+  final TextEditingController _portController = TextEditingController(
+    text: '8188',
+  );
   Map<String, dynamic>? _status;
   Map<String, dynamic>? _graph;
   Map<String, dynamic>? _execution;
@@ -166,21 +172,27 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
     }
   }
 
-
   Future<void> _attachUserProcess() async {
     final processId = int.tryParse(_processIdController.text.trim());
     final port = int.tryParse(_portController.text.trim());
-    if (processId == null || processId <= 1 || port == null ||
-        port < 1024 || port > 65535) {
-      setState(() => _error = const FormatException(
-        'Enter a valid ComfyUI process ID and TCP port (1024–65535).',
-      ));
+    if (processId == null ||
+        processId <= 1 ||
+        port == null ||
+        port < 1024 ||
+        port > 65535) {
+      setState(
+        () => _error = const FormatException(
+          'Enter a valid ComfyUI process ID and TCP port (1024–65535).',
+        ),
+      );
       return;
     }
     if (!_trustedLocalAcknowledged) {
-      setState(() => _error = StateError(
-        'Explicit Trusted Local acknowledgement is required before attachment.',
-      ));
+      setState(
+        () => _error = StateError(
+          'Explicit Trusted Local acknowledgement is required before attachment.',
+        ),
+      );
       return;
     }
     setState(() {
@@ -201,7 +213,6 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
       if (mounted) setState(() => _attaching = false);
     }
   }
-
 
   Future<void> _importWorkflow() async {
     setState(() {
@@ -261,9 +272,11 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
     final graph = _graph;
     final outputNodeIds = _selectedOutputNodeIds();
     if (graph == null || outputNodeIds.isEmpty) {
-      setState(() => _error = StateError(
-        'Import a workflow and enter at least one output node ID.',
-      ));
+      setState(
+        () => _error = StateError(
+          'Import a workflow and enter at least one output node ID.',
+        ),
+      );
       return;
     }
     if (outputNodeIds.toSet().length != outputNodeIds.length) {
@@ -282,7 +295,9 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
       final conversationId = await widget.ensureConversation?.call();
       if (!mounted || _cancelling) return;
       if (conversationId == null || conversationId.trim().isEmpty) {
-        throw StateError('Start or select a Chat conversation before executing a ComfyUI workflow.');
+        throw StateError(
+          'Start or select a Chat conversation before executing a ComfyUI workflow.',
+        );
       }
       final identity = _newRequestIdentity();
       final executor = widget.executeWorkflow;
@@ -344,8 +359,15 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
     if (_published) return;
     final task = execution['task'];
     final assets = execution['assets'];
-    if ((task != 'image' && task != 'video') || assets is! List || assets.isEmpty || assets.length > 64) {
-      if (mounted) setState(() => _publicationError = 'The execution returned no publishable Chat assets.');
+    if ((task != 'image' && task != 'video') ||
+        assets is! List ||
+        assets.isEmpty ||
+        assets.length > 64) {
+      if (mounted)
+        setState(
+          () => _publicationError =
+              'The execution returned no publishable Chat assets.',
+        );
       return;
     }
     final idPattern = task == 'image'
@@ -354,19 +376,31 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
     final assetIds = <String>[];
     for (final item in assets) {
       if (item is! Map || item['asset'] is! Map) {
-        if (mounted) setState(() => _publicationError = 'The execution returned malformed asset metadata.');
+        if (mounted)
+          setState(
+            () => _publicationError =
+                'The execution returned malformed asset metadata.',
+          );
         return;
       }
       final assetId = (item['asset'] as Map)['asset_id'];
       if (assetId is! String || !idPattern.hasMatch(assetId)) {
-        if (mounted) setState(() => _publicationError = 'The execution returned an invalid asset reference.');
+        if (mounted)
+          setState(
+            () => _publicationError =
+                'The execution returned an invalid asset reference.',
+          );
         return;
       }
       assetIds.add(assetId);
     }
-    final marker = assetIds.map((id) => task == 'image'
-        ? '[MYAGENT_IMAGE_ASSET:$id]'
-        : '[MYAGENT_VIDEO_ASSET:$id]').join('\n');
+    final marker = assetIds
+        .map(
+          (id) => task == 'image'
+              ? '[MYAGENT_IMAGE_ASSET:$id]'
+              : '[MYAGENT_VIDEO_ASSET:$id]',
+        )
+        .join('\n');
     final saved = await widget.publishMessage(
       conversationId: conversationId,
       content: marker,
@@ -374,7 +408,10 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
     );
     if (!mounted) return;
     if (!saved) {
-      setState(() => _publicationError = 'The output is ready but could not be added to this Chat transcript. Retry publication before the transient asset expires.');
+      setState(
+        () => _publicationError =
+            'The output is ready but could not be added to this Chat transcript. Retry publication before the transient asset expires.',
+      );
       return;
     }
     setState(() {
@@ -455,21 +492,36 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
               Row(
                 children: [
                   Icon(
-                    available ? Icons.check_circle_outline : Icons.pause_circle_outline,
-                    color: available ? MyAgentTokens.success : MyAgentTokens.warning,
+                    available
+                        ? Icons.check_circle_outline
+                        : Icons.pause_circle_outline,
+                    color: available
+                        ? MyAgentTokens.success
+                        : MyAgentTokens.warning,
                   ),
                   const SizedBox(width: 10),
                   Expanded(
                     child: Text(
-                      available ? 'ComfyUI Product is available' : 'ComfyUI Product is not configured',
-                      style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800),
+                      available
+                          ? 'ComfyUI Product is available'
+                          : 'ComfyUI Product is not configured',
+                      style: const TextStyle(
+                        fontSize: 19,
+                        fontWeight: FontWeight.w800,
+                      ),
                     ),
                   ),
                 ],
               ),
               const SizedBox(height: 14),
-              _StatusRow(label: 'Execution mode', value: status['execution_mode'].toString()),
-              _StatusRow(label: 'Process lifecycle', value: status['process_lifecycle'].toString()),
+              _StatusRow(
+                label: 'Execution mode',
+                value: status['execution_mode'].toString(),
+              ),
+              _StatusRow(
+                label: 'Process lifecycle',
+                value: status['process_lifecycle'].toString(),
+              ),
               _StatusRow(label: 'Supported tasks', value: tasks.join(', ')),
               if (!available) ...[
                 const SizedBox(height: 16),
@@ -509,22 +561,22 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
                 Material(
                   color: Colors.transparent,
                   child: CheckboxListTile(
-                  key: const ValueKey('comfyui-trusted-local-ack'),
-                  contentPadding: EdgeInsets.zero,
-                  controlAffinity: ListTileControlAffinity.leading,
-                  value: _trustedLocalAcknowledged,
-                  onChanged: _attaching
-                      ? null
-                      : (value) => setState(
-                          () => _trustedLocalAcknowledged = value == true,
-                        ),
-                  title: const Text(
-                    'I understand and accept Trusted Local execution',
-                    style: TextStyle(fontWeight: FontWeight.w700),
-                  ),
-                  subtitle: const Text(
-                    'Selected workflows and Custom Nodes may execute arbitrary code with my user privileges. MYAGENT provides no OS sandbox, network-egress denial or filesystem confinement.',
-                  ),
+                    key: const ValueKey('comfyui-trusted-local-ack'),
+                    contentPadding: EdgeInsets.zero,
+                    controlAffinity: ListTileControlAffinity.leading,
+                    value: _trustedLocalAcknowledged,
+                    onChanged: _attaching
+                        ? null
+                        : (value) => setState(
+                            () => _trustedLocalAcknowledged = value == true,
+                          ),
+                    title: const Text(
+                      'I understand and accept Trusted Local execution',
+                      style: TextStyle(fontWeight: FontWeight.w700),
+                    ),
+                    subtitle: const Text(
+                      'Selected workflows and Custom Nodes may execute arbitrary code with my user privileges. MYAGENT provides no OS sandbox, network-egress denial or filesystem confinement.',
+                    ),
                   ),
                 ),
                 const SizedBox(height: 8),
@@ -540,7 +592,11 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.link_rounded),
-                  label: Text(_attaching ? 'Verifying process…' : 'Attach ComfyUI process'),
+                  label: Text(
+                    _attaching
+                        ? 'Verifying process…'
+                        : 'Attach ComfyUI process',
+                  ),
                 ),
               ],
             ],
@@ -554,18 +610,27 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
               children: [
                 const Row(
                   children: [
-                    Icon(Icons.warning_amber_rounded, color: MyAgentTokens.warning),
+                    Icon(
+                      Icons.warning_amber_rounded,
+                      color: MyAgentTokens.warning,
+                    ),
                     SizedBox(width: 9),
                     Expanded(
                       child: Text(
                         'Trusted Local execution disclosure',
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                        style: TextStyle(
+                          fontSize: 16,
+                          fontWeight: FontWeight.w800,
+                        ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 10),
-                Text(disclosure, style: const TextStyle(color: MyAgentTokens.textSecondary)),
+                Text(
+                  disclosure,
+                  style: const TextStyle(color: MyAgentTokens.textSecondary),
+                ),
               ],
             ),
           ),
@@ -618,7 +683,8 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
                   decoration: const InputDecoration(
                     labelText: 'Output node IDs',
                     hintText: 'e.g. 9, 12',
-                    helperText: 'Enter the ComfyUI output node IDs, comma-separated.',
+                    helperText:
+                        'Enter the ComfyUI output node IDs, comma-separated.',
                   ),
                 ),
                 const SizedBox(height: 14),
@@ -632,7 +698,9 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
                       : const Icon(Icons.play_arrow_rounded),
-                  label: Text(_executing ? 'Executing workflow…' : 'Execute workflow'),
+                  label: Text(
+                    _executing ? 'Executing workflow…' : 'Execute workflow',
+                  ),
                 ),
                 if (_executing) ...[
                   const SizedBox(height: 8),
@@ -662,7 +730,8 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
                 const SizedBox(height: 8),
                 _StatusRow(
                   label: 'Workflow fingerprint',
-                  value: (_execution!['workflow_fingerprint'] as String).substring(0, 16),
+                  value: (_execution!['workflow_fingerprint'] as String)
+                      .substring(0, 16),
                 ),
                 for (final item in (_execution!['assets'] as List))
                   _OutputAsset(
@@ -679,7 +748,11 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
                     key: ValueKey('comfyui-output-published'),
                   )
                 else if (_publicationError != null) ...[
-                  Text(_publicationError!, key: const ValueKey('comfyui-publication-error'), style: const TextStyle(color: MyAgentTokens.warning)),
+                  Text(
+                    _publicationError!,
+                    key: const ValueKey('comfyui-publication-error'),
+                    style: const TextStyle(color: MyAgentTokens.warning),
+                  ),
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
                     key: const ValueKey('comfyui-retry-publication'),
@@ -698,7 +771,10 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
         ],
         if (_error != null) ...[
           const SizedBox(height: 12),
-          Text('Workflow error: $_error', style: const TextStyle(color: MyAgentTokens.warning)),
+          Text(
+            'Workflow error: $_error',
+            style: const TextStyle(color: MyAgentTokens.warning),
+          ),
         ],
       ],
     );
@@ -706,7 +782,13 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
 }
 
 class _OutputAsset extends StatefulWidget {
-  const _OutputAsset({required this.item, required this.task, required this.requestId, required this.conversationId, required this.loadAssetBytes});
+  const _OutputAsset({
+    required this.item,
+    required this.task,
+    required this.requestId,
+    required this.conversationId,
+    required this.loadAssetBytes,
+  });
   final Map<String, dynamic> item;
   final String task;
   final String requestId;
@@ -722,32 +804,51 @@ class _OutputAssetState extends State<_OutputAsset> {
   @override
   void initState() {
     super.initState();
-    _bytesFuture = widget.loadAssetBytes(task: widget.task, assetId: (widget.item['asset'] as Map)['asset_id'] as String, requestId: widget.requestId, conversationId: widget.conversationId);
+    _bytesFuture = widget.loadAssetBytes(
+      task: widget.task,
+      assetId: (widget.item['asset'] as Map)['asset_id'] as String,
+      requestId: widget.requestId,
+      conversationId: widget.conversationId,
+    );
   }
+
   Future<void> _export(Uint8List bytes, String mediaType) async {
     if (_saving) return;
     setState(() => _saving = true);
     try {
       final isImage = widget.task == 'image';
       final extension = switch (mediaType) {
-        'image/png' => 'png', 'image/jpeg' => 'jpg', 'image/webp' => 'webp',
-        'video/x-msvideo' => 'avi', _ => 'mp4',
+        'image/png' => 'png',
+        'image/jpeg' => 'jpg',
+        'image/webp' => 'webp',
+        'video/x-msvideo' => 'avi',
+        _ => 'mp4',
       };
       final path = await FilePicker.saveFile(
         dialogTitle: isImage ? 'Save generated image' : 'Save generated video',
         fileName: 'myagent-generated-${isImage ? 'image' : 'video'}.$extension',
-        type: FileType.custom, allowedExtensions: [extension], bytes: bytes,
+        type: FileType.custom,
+        allowedExtensions: [extension],
+        bytes: bytes,
       );
       if (!mounted || path == null) return;
       if (!isImage) await launchUrl(path, mode: LaunchMode.externalApplication);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(isImage ? 'Image exported.' : 'Video exported.')));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(isImage ? 'Image exported.' : 'Video exported.'),
+        ),
+      );
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not export ComfyUI output: $error')));
+      if (mounted)
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not export ComfyUI output: $error')),
+        );
     } finally {
       if (mounted) setState(() => _saving = false);
     }
   }
+
   @override
   Widget build(BuildContext context) {
     final asset = Map<String, dynamic>.from(widget.item['asset'] as Map);
@@ -755,40 +856,77 @@ class _OutputAssetState extends State<_OutputAsset> {
     final mediaType = asset['media_type'] as String;
     return Padding(
       padding: const EdgeInsets.only(top: 14),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text('Output node ${widget.item['output_node_id']}'),
-        SelectableText(assetId),
-        Text('$mediaType · ${asset['size_bytes'] ?? 'unknown'} bytes', style: const TextStyle(color: MyAgentTokens.textSecondary)),
-        const SizedBox(height: 8),
-        FutureBuilder<Uint8List>(
-          future: _bytesFuture,
-          builder: (context, snapshot) {
-            if (snapshot.hasError) return const Text('Preview unavailable. The transient asset may have expired.', key: ValueKey('comfyui-output-preview-unavailable'));
-            if (!snapshot.hasData) return const LinearProgressIndicator();
-            final bytes = snapshot.data!;
-            return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              if (widget.task == 'image')
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 420, maxHeight: 420),
-                  child: Image.memory(bytes, fit: BoxFit.contain, errorBuilder: (_, _, _) => const Text('Image preview could not be decoded.')),
-                )
-              else
-                Container(
-                  width: 360, padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: MyAgentTokens.surfaceInset, borderRadius: BorderRadius.circular(12)),
-                  child: const Row(children: [Icon(Icons.movie_rounded, size: 30), SizedBox(width: 12), Expanded(child: Text('Video output ready to export or open in the system player.'))]),
-                ),
-              const SizedBox(height: 8),
-              OutlinedButton.icon(
-                key: ValueKey('comfyui-export-$assetId'),
-                onPressed: _saving ? null : () => _export(bytes, mediaType),
-                icon: const Icon(Icons.save_alt_rounded),
-                label: Text(_saving ? 'Exporting…' : 'Export ${widget.task}'),
-              ),
-            ]);
-          },
-        ),
-      ]),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Output node ${widget.item['output_node_id']}'),
+          SelectableText(assetId),
+          Text(
+            '$mediaType · ${asset['size_bytes'] ?? 'unknown'} bytes',
+            style: const TextStyle(color: MyAgentTokens.textSecondary),
+          ),
+          const SizedBox(height: 8),
+          FutureBuilder<Uint8List>(
+            future: _bytesFuture,
+            builder: (context, snapshot) {
+              if (snapshot.hasError)
+                return const Text(
+                  'Preview unavailable. The transient asset may have expired.',
+                  key: ValueKey('comfyui-output-preview-unavailable'),
+                );
+              if (!snapshot.hasData) return const LinearProgressIndicator();
+              final bytes = snapshot.data!;
+              return Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (widget.task == 'image')
+                    ConstrainedBox(
+                      constraints: const BoxConstraints(
+                        maxWidth: 420,
+                        maxHeight: 420,
+                      ),
+                      child: Image.memory(
+                        bytes,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, _, _) =>
+                            const Text('Image preview could not be decoded.'),
+                      ),
+                    )
+                  else
+                    Container(
+                      width: 360,
+                      padding: const EdgeInsets.all(16),
+                      decoration: BoxDecoration(
+                        color: MyAgentTokens.surfaceInset,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: const Row(
+                        children: [
+                          Icon(Icons.movie_rounded, size: 30),
+                          SizedBox(width: 12),
+                          Expanded(
+                            child: Text(
+                              'Video output ready to export or open in the system player.',
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    key: ValueKey('comfyui-export-$assetId'),
+                    onPressed: _saving ? null : () => _export(bytes, mediaType),
+                    icon: const Icon(Icons.save_alt_rounded),
+                    label: Text(
+                      _saving ? 'Exporting…' : 'Export ${widget.task}',
+                    ),
+                  ),
+                ],
+              );
+            },
+          ),
+        ],
+      ),
     );
   }
 }
@@ -824,7 +962,10 @@ class _StatusRow extends StatelessWidget {
       children: [
         SizedBox(
           width: 150,
-          child: Text(label, style: const TextStyle(color: MyAgentTokens.textSecondary)),
+          child: Text(
+            label,
+            style: const TextStyle(color: MyAgentTokens.textSecondary),
+          ),
         ),
         Expanded(child: Text(value)),
       ],
