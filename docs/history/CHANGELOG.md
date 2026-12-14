@@ -1,3 +1,12 @@
+## 2026-12-14 — Validate ComfyUI screen-owned execution and asset transport lifecycle
+
+- Developer-reported focused Desktop ComfyUI workflow screen suite passed **10/10**.
+- The passing suite includes closure of the active workflow HTTP client and the active output-asset download HTTP client when the screen is disposed.
+- Targeted `flutter analyze` reported no issues.
+- Repository-root `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` completed without diagnostics.
+- The asset transport source and regression are in `42bf4f79186cc05d6d072cdd20f0050c49beff0f` and `cea72f5f0756b193975e5dec3f5f14d647650936`. Exact local HEAD SHA was not provided.
+- This validates the Flutter screen's HTTP-client ownership/disposal behavior only; live Backend disconnect cancellation, ComfyUI runtime execution and model-family qualification remain unverified.
+
 ## 2026-12-14 — Bind ComfyUI asset downloads to screen lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Default output image/video asset retrieval now uses the screen-owned HTTP client, so screen disposal closes in-flight asset GET transport as well as workflow execution transport.
