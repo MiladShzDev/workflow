@@ -154,7 +154,7 @@ async def execute_native_workflow(
 
         assets: list[dict[str, Any]] = []
         if result.task == "image":
-            if sum(len(item.data) for item in result.artifacts) > ChatAssetManager.MAX_TRANSIENT_BYTES:
+            if (\n                sum(len(item.data) for item in result.artifacts)\n                > ChatAssetManager.MAX_TRANSIENT_BYTES\n            ):
                 raise HTTPException(
                     status_code=413,
                     detail={"code": "COMFYUI_NATIVE_IMAGE_OUTPUT_BATCH_TOO_LARGE"},
