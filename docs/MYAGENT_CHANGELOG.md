@@ -122,3 +122,8 @@ Compared the Network Extension Content Filter with an inherited App Sandbox chil
 ## 2026-12-13 — ADR-144 ComfyUI inventory regression-test isolation
 
 Corrected the canonical inventory projection test so it executes the real projection function instead of the class-level AsyncMock fixture. Normalization/projection behavior is unchanged. Applied the reported Ruff import-order formatting corrections in the ComfyUI bridge, video API and regression test. Local revalidation remains pending.
+
+
+## 2026-12-13 — ComfyUI native workflow Product service
+
+Added a catalog-neutral Product service for user-selected native ComfyUI graphs across image and video tasks. The service fingerprints the exact graph, binds returned artifacts to declared output nodes and requested task, and applies the existing video inspection contract. Product API routing, Desktop asset lifecycle and user-owned external ComfyUI endpoint support remain pending; local validation is pending.
