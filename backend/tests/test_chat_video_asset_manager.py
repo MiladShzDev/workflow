@@ -38,6 +38,29 @@ class ChatVideoAssetManagerTests(unittest.TestCase):
         self.assertEqual(data, _avi())
         self.assertEqual(media_type, "video/x-msvideo")
 
+    def test_accepts_comfyui_scale_dimensions_fps_and_fractional_timing(self):
+        fps = 23.976
+        frame_count = 240
+        duration = frame_count / fps
+        asset = self.manager.create_transient(
+            _avi(), "video/x-msvideo", request_id="req-comfyui",
+            conversation_id="conv-comfyui", model_id="comfyui-native-workflow",
+            duration_seconds=duration, width=3840, height=2160,
+            fps=fps, frame_count=frame_count,
+            generation_profile={
+                "schema_version": 1,
+                "native_width": 3840,
+                "native_height": 2160,
+                "fps": fps,
+                "frame_count": frame_count,
+                "duration_seconds": duration,
+            },
+        )
+        self.assertEqual(asset["width"], 3840)
+        self.assertEqual(asset["height"], 2160)
+        self.assertEqual(asset["fps"], fps)
+        self.assertEqual(asset["frame_count"], frame_count)
+
     def test_generation_diagnostics_are_persisted_with_asset_metadata(self):
         diagnostics = {
             "schema_version": 1,
