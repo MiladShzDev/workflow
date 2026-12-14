@@ -1045,3 +1045,6 @@ Status: PENDING. Source and regression tests are committed, but these commands h
 
 
 Follow-up test-fixture correction: commit d3e0bbfe3678b8db4a099a06cc361f8b74fffdb6 uses an actual MP4 ftyp byte signature in the API regression fixture and wraps the long assertion. The validation status remains PENDING; the required local commands above are unchanged.
+
+
+Numeric-input hardening follow-up: commits 1885bca4a0031320d91abf6aadeb3bd36009bd37, ab8099040b391d56755a6330af7de208f35a18b3 and df47da539b54fd7bb3eef30cd5bb3b3c17fc78b add overflow-safe finite-number validation for transient video metadata and a regression for extremely large integer FPS. The focused local validation status remains PENDING; run the commands in the Batch G metadata-envelope section against the latest main.
