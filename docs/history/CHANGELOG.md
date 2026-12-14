@@ -1,3 +1,10 @@
+## 2026-12-14 — ComfyUI video output lazy retrieval
+
+- Defer video asset-byte download until explicit Export, avoiding eager transfer of potentially large video outputs.
+- Preserve eager image retrieval for image preview.
+- Add a widget regression for no pre-export GET, export-triggered retrieval, and HTTP-client closure on screen disposal.
+- Developer-reported local validation: 15 focused widget tests passed; formatter and diff-check clean; three analyzer info-level control-flow-brace lints remain, with no errors or warnings.
+
 ## 2026-12-14 — Harden ComfyUI transcript publication and refresh recovery
 
 - Separate transcript append failure from active Conversation refresh failure after native ComfyUI execution.
