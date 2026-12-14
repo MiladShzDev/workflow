@@ -107,7 +107,7 @@ The Backend exposes an authenticated `POST /api/v1/comfyui-workflows/execute` ro
 
 The route delegates graph validation, canonical fingerprinting, execution and output-node/task binding to `ComfyUINativeWorkflowProductService`. It does not select a model or consult an MYAGENT-owned model, workflow-template or node catalog. Image outputs enter the shared Chat image asset lifecycle; video outputs enter the existing transient Chat video asset lifecycle after inspection and strict enforcement of its MP4/AVI, 1280px, 121-frame and integer 1–24 FPS bounds. The video asset's legacy model identifier is a namespaced workflow-fingerprint token, not a model identity.
 
-The route is fail-closed until a trusted `ComfyUINativeWorkflowProductService` is injected before app startup. Current main does not automatically construct this service from the local video Driver composition. Its execution client still requires an MYAGENT-owned ComfyUI process. This increment therefore does not yet satisfy arbitrary user-owned/external endpoint support or Desktop UI integration. Local Backend validation is pending; see `docs/history/VALIDATION_LOG.md`.
+Backend startup now conditionally constructs this service from the explicit user-owned PID/port/Trusted Local environment binding described below. It remains fail-closed when that configuration is absent or invalid. The attached process is not launched or terminated by MYAGENT. Desktop status visibility is implemented as a separate readiness surface; native graph dispatch from Desktop and model-backed inference remain outstanding.
 
 
 
@@ -130,8 +130,13 @@ The attachment is a Trusted Local integration, not a sandbox or security boundar
 
 
 
-The API also exposes authenticated `GET /api/v1/comfyui-workflows/status`. For a user-owned Trusted Local attachment it reports `execution_mode=user_owned_trusted_local`, `process_lifecycle=user_owned_not_managed`, both supported tasks, and a disclosure that Custom Nodes execute with the current user's privileges without OS sandbox, network-egress denial or filesystem confinement. Desktop must consume and display this status before dispatch; Desktop integration remains outstanding.
+The API also exposes authenticated `GET /api/v1/comfyui-workflows/status`. For a user-owned Trusted Local attachment it reports `execution_mode=user_owned_trusted_local`, `process_lifecycle=user_owned_not_managed`, both supported tasks, and a disclosure that Custom Nodes execute with the current user's privileges without OS sandbox, network-egress denial or filesystem confinement. Desktop now consumes and displays this status in Settings → ComfyUI Workflows before any future dispatch is enabled. This increment is status-only; Desktop graph selection/submission and asset presentation remain outstanding.
 
 
 
 The PID/start-identity and listener checks are best-effort local OS observations (`ps` and `lsof`), not an atomic kernel-enforced PID-to-socket capability. A local time-of-check/time-of-use race remains possible between socket inspection and the HTTP connect. This attachment is not a security boundary or sandbox.
+
+
+## 2026-12-14 — Desktop ComfyUI Product readiness integration (SOURCE COMMITTED; FLUTTER VALIDATION PENDING)
+
+Desktop adds an authenticated, bounded status client and a Settings destination for the native ComfyUI Product. It displays Product availability, supported `image`/`video` tasks, execution mode, process lifecycle and the Trusted Local Custom Node disclosure returned by Backend. It does not accept arbitrary PID/URL/host values, configure Backend process attachment, execute a workflow or claim inference readiness beyond the Backend status response. Focused Flutter widget tests are committed; local Flutter validation is pending.
