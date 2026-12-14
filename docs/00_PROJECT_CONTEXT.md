@@ -308,3 +308,6 @@ Developer-local Backend validation passed (233 ComfyUI tests, targeted Ruff and 
 ## 2026-12-14 — Batch G ComfyUI native video metadata envelope (SOURCE COMMITTED; VALIDATION PENDING)
 
 The user-owned native ComfyUI video path no longer inherits the older Wan/CogVideoX Chat metadata limits of 1280px, 24 FPS, 121 frames and 121 seconds. Transient Chat asset validation now aligns with the common bounded video inspector: up to 16,384px dimensions, 240 FPS, 1,000,000 frames and six hours; fractional FPS is retained. AVI/MP4 format validation, byte quotas and request/conversation ownership remain unchanged. Source commits: 80fdc2c378ad8b62b4afc9f7867d6bdcf0abf6d6, 2e0d9248626a4d3c6b8a31a78926b1a675e193eb, 2707c031824ff1cd5b6adcebfdf6b4dec0e9f1a1, e6adbed067982b4d89e2e48cea78e544da28a592. Developer-local Backend validation is pending. This does not qualify actual model-backed inference or add container/codec support.
+
+
+Test fixture follow-up: d3e0bbfe3678b8db4a099a06cc361f8b74fffdb6 corrects the native video API regression fixture to contain a real MP4 ftyp signature. Backend validation for this metadata-envelope increment remains pending.
