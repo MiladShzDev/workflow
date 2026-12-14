@@ -1,6 +1,6 @@
-## 2026-12-14 — Batch G ComfyUI transcript publication recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-14 — Batch G ComfyUI transcript publication recovery (DEVELOPER LOCAL TEST PASS; FORMAT COMMIT PENDING)
 
-Desktop now separates native ComfyUI transcript publication from active Conversation refresh. Thrown publication failures remain retryable with the original Request ID, and concurrent publication attempts are guarded. Once the marker is persisted, a refresh failure has a refresh-only retry and cannot cause republishing or workflow re-execution. Two widget regressions are committed; developer-local Flutter validation is pending. See `docs/protocols/ADR-144_COMFYUI_UNIVERSAL_VIDEO_DRIVER.md` and `docs/history/VALIDATION_LOG.md`.
+Desktop separates native ComfyUI transcript publication from active Conversation refresh. Publication exceptions are retryable with the original Request ID; concurrent attempts are guarded. Once the marker is persisted, refresh failure has a refresh-only retry and cannot cause republishing or workflow re-execution. Developer-reported validation: 15/15 focused Widget tests passed; analyzer has zero errors/warnings and five info-level curly-brace lints; formatter dry-run and repository diff-check are clean. The initial formatter invocation changed `comfyui_workflows_screen.dart`; that local formatting delta still needs a dedicated commit. See `docs/protocols/ADR-144_COMFYUI_UNIVERSAL_VIDEO_DRIVER.md` and `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-12-14 — Batch G User-owned ComfyUI process detach lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
