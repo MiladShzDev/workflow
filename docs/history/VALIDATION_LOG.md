@@ -1,4 +1,13 @@
-## 2026-12-14 — Add direct ComfyUI video asset-disposal regression (LOCAL VALIDATION PENDING)
+## 2026-12-14 — ComfyUI video asset-disposal regression (DEVELOPER LOCAL VALIDATION PASS)
+
+Developer-reported local validation:
+- `flutter test test/comfyui_workflows_screen_test.dart --reporter expanded` — **11 tests, all passed**, including pending image asset GET, pending video asset GET and pending workflow POST client closure on screen disposal.
+- `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — **PASS**, `No issues found!`.
+- Repository-root `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` — no diagnostics.
+
+The video-route regression was added in `4f111eff33e5ef232a9b4c43ead2cf8bac1ae5cf`. The exact local HEAD SHA was not included in the developer report, so the result is recorded against the supplied working tree without inventing a revision. This closes the previous video asset disposal validation gap at the Desktop widget/client-ownership layer. It does not establish live socket disconnect propagation through Backend/ASGI or cancellation of a real ComfyUI inference. Earlier failed validation attempts and their corrections remain in the historical entries below.
+
+## 2026-12-14 — Add direct ComfyUI video asset-disposal regression (SUPERSEDED BY PASS BELOW)
 
 Added a screen-level regression that selects the Video task, holds the native video asset GET open at `/api/v1/video-generation/assets/{asset_id}`, disposes the ComfyUI Workflows screen and asserts that the screen-owned HTTP client is closed. This complements the existing image asset-disposal test and exercises the video-specific route through the same screen-owned client. Test commit: `4f111eff33e5ef232a9b4c43ead2cf8bac1ae5cf`.
 
