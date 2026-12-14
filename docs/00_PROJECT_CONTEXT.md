@@ -382,3 +382,8 @@ Test fixture follow-up: d3e0bbfe3678b8db4a099a06cc361f8b74fffdb6 corrects the na
 
 
 The ComfyUI native video metadata envelope also uses overflow-safe numeric validation for FPS and duration; an extreme-integer regression is included. Commits: 1885bca4a0031320d91abf6aadeb3bd36009bd37, ab8099040b391d56755a6330af7de208f35a18b3, df47da539b54fd7bb3eef30cd5bb3b3c17fc78b5. Validation remains pending.
+
+
+## 2026-12-14 — Batch G TCP disconnect regression import-order follow-up
+
+Ruff I001 persisted after the first import-order edit because `uvicorn` and FastAPI imports were still split by a blank line. Source-only correction commit `6079ed9c0ab9ee373382578973d9707bb5e687c4` makes the third-party import group contiguous. Ruff rerun is pending; prior 18/241 test results apply to the pre-style-fix source only. See `docs/history/VALIDATION_LOG.md`.
