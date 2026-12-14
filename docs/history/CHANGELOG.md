@@ -1,3 +1,14 @@
+## 2026-12-14 — Bound native ComfyUI workflow HTTP request bodies
+
+- Enforce a fixed request-body byte ceiling before JSON/Pydantic parsing, including chunked/streamed bodies without `Content-Length`.
+- Validate JSON content type and malformed length headers; reject duplicate object keys and non-standard JSON constants.
+- Preserve the user-owned native graph and model/node ownership boundary; this is transport/input hardening, not a workflow allowlist.
+- Add API regressions for declared and streamed oversized bodies, duplicate keys and non-JSON content types.
+- Developer-reported local validation: 26 focused API tests and 249 wildcard ComfyUI tests passed; targeted Ruff, compileall and repository diff-check passed.
+- Implementation and regression commits: `70a0f6738e06224413385792a714732fa0655d94`, `d437a02c481171f6e988a3511ce3f8d6ea39829e`, `1f2873d4be31e55a2dc8fcca2093bf34f56a80bd`, `64767f9e3589fc0866f78588113450ab2971b888`, `cbdf9cd5fab47acab545cc1c042ee1c1c15a23d5`.
+
+---
+
 ## 2026-12-14 — ComfyUI video output lazy retrieval
 
 - Defer video asset-byte download until explicit Export, avoiding eager transfer of potentially large video outputs.
