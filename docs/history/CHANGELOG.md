@@ -1,4 +1,13 @@
-## 2026-12-14 — Add Backend disconnected-client cancellation regression (VALIDATION PENDING)
+## 2026-12-14 — Validate Backend disconnected-client cancellation branch
+
+- Developer-reported focused native workflow API suite passed **16 tests**.
+- Full ComfyUI Python regression suite passed **239 tests**.
+- Targeted Ruff passed; compileall and repository diff-check emitted no diagnostics.
+- The new route-level test covers `Request.is_disconnected()`, child execution task cancellation, HTTP 499 and `client_disconnected` terminal progress state.
+- Test commit: `813cdf6ad1441cc578dd190fdc8f56a72650caf9`.
+- This does not yet prove a live Desktop TCP disconnect reaches ASGI or cancels an actual ComfyUI inference.
+
+## 2026-12-14 — Add Backend disconnected-client cancellation regression (VALIDATED PASS BELOW)
 
 - Added a route-level test for the `Request.is_disconnected()` branch, distinct from direct API task cancellation.
 - The regression signals disconnect during blocked execution and asserts child-task cancellation, HTTP 499 and terminal `client_disconnected` progress state.
