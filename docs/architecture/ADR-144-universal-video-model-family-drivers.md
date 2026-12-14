@@ -396,3 +396,7 @@ This is a source increment only; developer-local unittest, Ruff, compileall and 
 
 
 The authenticated `GET /api/v1/comfyui-workflows/status` route exposes Product availability, image/video task support, the execution mode and an explicit Trusted Local Custom Node risk disclosure for Desktop to display before dispatch. Desktop has not yet been wired to this status or to the PID/port selection settings.
+
+
+
+**Process-binding limitation:** PID/start-time and listener checks use local `ps`/`lsof` observations before the HTTP request. This is best-effort same-user process binding, not an atomic kernel-enforced PID-to-socket capability; a local time-of-check/time-of-use race remains possible. The integration must not be described as a security boundary or sandbox.
