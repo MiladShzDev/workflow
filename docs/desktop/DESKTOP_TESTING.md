@@ -1,3 +1,9 @@
+## 2026-12-14 — Add video output-asset disposal regression (LOCAL VALIDATION PENDING)
+
+Added a second screen-disposal regression for the video asset path. It selects the Video output task, holds the GET to `/api/v1/video-generation/assets/{asset_id}` pending, disposes the screen and asserts that the shared screen-owned HTTP client is closed. This complements the existing image asset GET and workflow POST disposal regressions.
+
+Test commit: `4f111eff33e5ef232a9b4c43ead2cf8bac1ae5cf`. Local validation is pending; run the focused workflow-screen test, targeted analyze and repository-root diff-check before accepting this increment. This is still widget-level lifecycle coverage, not live Backend cancellation.
+
 ## 2026-12-14 — ComfyUI screen-owned HTTP lifecycle validation PASS
 
 Developer-reported local validation from `desktop/`:
