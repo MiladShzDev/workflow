@@ -1,3 +1,10 @@
+## 2026-12-14 — Correct native workflow test import grouping
+
+- Developer rerun passed the focused API suite (**18 tests**) and ComfyUI wildcard suite (**241 tests**); compileall and root diff-check emitted no diagnostics.
+- The same run reported one Ruff I001 import-order finding. Corrected the standard-library/third-party import separation in the TCP disconnect regression test.
+- Source commit: `2cf048c697556244a03b83821f77cfe80cacc357`.
+- Ruff rerun after this correction remains pending; no clean Ruff result is claimed.
+
 ## 2026-12-14 — Correct TCP disconnect regression synchronization (VALIDATION PENDING)
 
 - Recorded the first developer-local run: focused suite 18 tests with one failure; ComfyUI wildcard 241 tests with the same failure; Ruff I001; compileall and diff-check clean.
