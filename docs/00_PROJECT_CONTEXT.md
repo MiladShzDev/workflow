@@ -1,4 +1,8 @@
-## 2026-12-14 — Batch G ComfyUI video asset-disposal regression (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-12-14 — Batch G Desktop ComfyUI asset transport lifecycle PASS
+
+Developer-reported local validation passed all 11 focused ComfyUI workflow-screen widget tests, including pending image asset GET, video asset GET and workflow POST client closure on screen disposal. Targeted Flutter analysis reported no issues and repository-root diff-check emitted no diagnostics. Video disposal regression commit: `4f111eff33e5ef232a9b4c43ead2cf8bac1ae5cf`. Exact local HEAD SHA was not supplied. Acceptance is limited to Desktop widget-level client ownership/disposal; live Backend disconnect-to-ASGI cancellation and ComfyUI runtime interruption remain unverified.
+
+## 2026-12-14 — Batch G ComfyUI video asset-disposal regression (VALIDATED PASS BELOW)
 
 Added a direct Desktop widget regression for disposing the ComfyUI Workflows screen while a native video asset GET is pending. The test selects Video and verifies closure of the screen-owned client used for `/api/v1/video-generation/assets/{asset_id}`. Test commit: `4f111eff33e5ef232a9b4c43ead2cf8bac1ae5cf`. Focused Flutter test/analyze and root diff-check are pending; the preceding 10-test PASS does not include this newly added test.
 
