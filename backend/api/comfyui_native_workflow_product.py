@@ -283,9 +283,11 @@ async def execute_native_workflow(
                 progress.pop(old_id, None)
         existing = progress.get(payload.request_id)
         if isinstance(existing, dict):
-            if existing.get("request_fingerprint") not in {
-                None, request_fingerprint,
-            }:
+            stored_fingerprint = existing.get("request_fingerprint")
+            if (
+                stored_fingerprint is not None
+                and stored_fingerprint != request_fingerprint
+            ):
                 raise HTTPException(
                     status_code=409,
                     detail={"code": "COMFYUI_NATIVE_WORKFLOW_REQUEST_ID_CONFLICT"},
