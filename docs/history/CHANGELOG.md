@@ -7785,3 +7785,12 @@ ComfyUI native video metadata follow-up: transient metadata now rejects non-fini
 - Conflicting payload reuse, active duplicates and failed/cancelled terminal request reuse fail with explicit HTTP 409 responses.
 - Kept the ledger process-local and bounded to 64 entries, with six-hour request-ID tombstones and successful response replay limited to the shortest transient Chat asset TTL (currently 15 minutes); expired results are rejected instead of replaying stale asset references. No durable or distributed exactly-once guarantee is claimed.
 - Added Backend and Desktop regression coverage for successful response replay, expired asset references and conflicting request-ID reuse. Desktop accepts the replay's HTTP 200 response. Local validation is pending.
+
+
+### Batch G native ComfyUI API task cancellation — local validation accepted (2026-12-14)
+
+- Developer-local Backend focused API suite: 15 tests passed.
+- Developer-local ComfyUI wildcard suite: 238 tests passed (the focused suite is included in this count).
+- Targeted Ruff passed; targeted compileall and repository-range `git diff --check` completed without diagnostics.
+- The earlier SyntaxError in the cancellation regression fixture is retained as historical failure evidence; the corrected `asyncio.run()` fixture passed this rerun.
+- Accepted scope is API request-task cancellation cleanup and its regression/static checks. Live ComfyUI runtime, model-backed inference and Image/Video model-family qualification remain unverified.
