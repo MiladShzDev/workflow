@@ -1593,6 +1593,9 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
 
       directoryCompleter.complete(tempDirectory);
+      // Flush the fake-async continuation waiting on the injected directory
+      // before allowing the real filesystem cleanup to complete.
+      await tester.pump();
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 10)),
       );
