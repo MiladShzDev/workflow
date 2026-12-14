@@ -2,11 +2,15 @@
 from __future__ import annotations
 
 import asyncio
+import hashlib
+import json
 import math
 import time
 from typing import Any
 
 from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi.encoders import jsonable_encoder
+from fastapi.responses import JSONResponse
 from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
 
 from agent.inference.chat_asset_manager import (
@@ -145,6 +149,30 @@ async def attach_user_comfyui_process(
     }
 
 
+def _request_fingerprint(payload: ExecuteNativeWorkflowPayload) -> str:
+    """Bind one request ID to its exact graph, task, outputs and conversation."""
+    try:
+        encoded = json.dumps(
+            {
+                "conversation_id": payload.conversation_id,
+                "graph": payload.graph,
+                "output_node_ids": payload.output_node_ids,
+                "task": payload.task,
+                "timeout_seconds": payload.timeout_seconds,
+            },
+            ensure_ascii=False,
+            allow_nan=False,
+            separators=(",", ":"),
+            sort_keys=True,
+        ).encode("utf-8")
+    except (TypeError, ValueError, RecursionError) as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "COMFYUI_NATIVE_WORKFLOW_REQUEST_INVALID"},
+        ) from exc
+    return hashlib.sha256(encoded).hexdigest()
+
+
 def _service(request: Request) -> ComfyUINativeWorkflowProductService:
     service = getattr(
         request.app.state, "comfyui_native_workflow_product_service", None
@@ -228,6 +256,7 @@ async def execute_native_workflow(
             detail={"code": "COMFYUI_NATIVE_WORKFLOW_REQUEST_INVALID"},
         )
 
+    request_fingerprint = _request_fingerprint(payload)
     async with _attachment_lock(request):
         service = _service(request)
         progress = getattr(request.app.state, "comfyui_native_workflow_progress", None)
@@ -236,13 +265,39 @@ async def execute_native_workflow(
             request.app.state.comfyui_native_workflow_progress = progress
         now = time.monotonic()
         for old_id, old_record in list(progress.items()):
-            if now - old_record.get("updated_at", now) > 6 * 60 * 60:
+            if (
+                not isinstance(old_record, dict)
+                or now - old_record.get("updated_at", now) > 6 * 60 * 60
+            ):
                 progress.pop(old_id, None)
         existing = progress.get(payload.request_id)
-        if isinstance(existing, dict) and existing.get("status") == "running":
+        if isinstance(existing, dict):
+            if existing.get("request_fingerprint") not in {
+                None, request_fingerprint,
+            }:
+                raise HTTPException(
+                    status_code=409,
+                    detail={"code": "COMFYUI_NATIVE_WORKFLOW_REQUEST_ID_CONFLICT"},
+                )
+            if existing.get("status") == "completed":
+                cached_response = existing.get("response")
+                if not isinstance(cached_response, dict):
+                    raise HTTPException(
+                        status_code=409,
+                        detail={"code": "COMFYUI_NATIVE_WORKFLOW_REQUEST_RESULT_UNAVAILABLE"},
+                    )
+                return JSONResponse(
+                    status_code=200,
+                    content=jsonable_encoder(cached_response),
+                )
+            if existing.get("status") == "running":
+                raise HTTPException(
+                    status_code=409,
+                    detail={"code": "DUPLICATE_COMFYUI_NATIVE_WORKFLOW_REQUEST"},
+                )
             raise HTTPException(
                 status_code=409,
-                detail={"code": "DUPLICATE_COMFYUI_NATIVE_WORKFLOW_REQUEST"},
+                detail={"code": "COMFYUI_NATIVE_WORKFLOW_REQUEST_ALREADY_TERMINAL"},
             )
         if len(progress) >= 64:
             raise HTTPException(
@@ -253,6 +308,7 @@ async def execute_native_workflow(
             "request_id": payload.request_id,
             "conversation_id": payload.conversation_id,
             "task": payload.task,
+            "request_fingerprint": request_fingerprint,
             "status": "running",
             "stage": "executing_user_workflow",
             "updated_at": now,
@@ -380,18 +436,20 @@ async def execute_native_workflow(
                     }
                 )
 
-        record.update(
-            status="completed",
-            stage="assets_registered",
-            updated_at=time.monotonic(),
-        )
-        return {
+        response_payload = {
             "status": "completed",
             "task": result.task,
             "workflow_fingerprint": result.graph_fingerprint,
             "assets": assets,
             "saved": False,
         }
+        record.update(
+            status="completed",
+            stage="assets_registered",
+            response=response_payload,
+            updated_at=time.monotonic(),
+        )
+        return response_payload
     except HTTPException as exc:
         if record.get("status") == "running":
             record.update(
