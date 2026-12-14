@@ -152,6 +152,13 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
         self.assertIn("arbitrary third-party code", body["custom_nodes_disclosure"])
         self.assertIn("no OS", body["custom_nodes_disclosure"])
 
+    def test_status_labels_preinjected_service_without_stale_unavailable_mode(self):
+        self.app.state.comfyui_native_workflow_execution_mode = "unavailable"
+        response = self.client.get("/api/v1/comfyui-workflows/status")
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()["available"])
+        self.assertEqual(response.json()["execution_mode"], "injected_process")
+
     def test_status_reports_unavailable_without_service(self):
         self.app.state.comfyui_native_workflow_product_service = None
         response = self.client.get("/api/v1/comfyui-workflows/status")
