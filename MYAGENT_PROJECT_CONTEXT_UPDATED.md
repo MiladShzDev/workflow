@@ -1,3 +1,7 @@
+## 2026-12-14 — Desktop ComfyUI disposal regression: missing local-auth fixture (REVALIDATION PENDING)
+
+The fourth local run failed at the five-second request-start wait; targeted analyze and root diff-check passed. The test already supplied `ensureConversation`; the missing precondition was local backend authentication. The execution service calls `LocalBackendAuth.headers()` before the injected MockClient, and this throws unless the native-host token is initialized. Test commit `2c7b955e107ac761905fd6f2327201d4f0492d4b` mocks the backend-supervisor token MethodChannel and initializes auth before dispatch. Flutter rerun is pending; no disposal PASS is claimed. See Validation Log, Desktop Testing and ADR-144.
+
 ## 2026-12-14 — Desktop ComfyUI disposal regression: real-time wait correction (REVALIDATION PENDING)
 
 The third local widget-test run again timed out after ten minutes; targeted analyzer passed. The previous five-second `Future.timeout` was running under Flutter fake async and could not fire while awaiting an unresolved signal without advancing fake time. Commit `de58577f482512c4b41d437eb629a000cb5c447d` moves the wait into `tester.runAsync` so its bound uses real time. This does not yet establish why the mock request-start signal was absent or prove client disposal. Local rerun remains required; see Validation Log, Desktop Testing and ADR-144.
