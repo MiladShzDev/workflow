@@ -551,3 +551,8 @@ This increment measures installed package contents only. It does not install, im
 - [ ] Integrate the ComfyUI Provider/readiness/preflight/Chat path and accept representative model-backed image/video outputs.
 
 **Boundary:** this is a Backend composition increment only. It does not create a native process host, register the Driver in the default app composition, populate production catalogs, execute Custom Nodes or qualify model-backed generation.
+
+
+## 2026-12-14 — Batch G Desktop ComfyUI Product integration alignment
+
+ADR-147's user-owned native workflow path is the normative ComfyUI integration path for all compatible image/video model families. The legacy UVG-01 text describing mandatory app-owned templates, model manifests and package admission applies only to the separate MYAGENT-managed installation/Driver path; it must not be used to gate user-owned native ComfyUI workflow execution. The Desktop increment now imports API-format prompt graphs and dispatches them through the catalog-neutral Product API. See ADR-144 amendment and the pending validation entry.
