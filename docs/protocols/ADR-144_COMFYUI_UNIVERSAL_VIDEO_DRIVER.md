@@ -188,3 +188,15 @@ The application-owned ComfyUIVideoDriver / VideoGenerationExecutionRegistry path
 For user-owned native video outputs, Chat asset metadata limits must not reintroduce the legacy Wan/CogVideoX profile envelope. The Product path accepts the common inspector's bounded metadata range (dimensions ≤16,384, FPS ≤240, frame count ≤1,000,000, duration ≤6 hours), including fractional FPS. Existing AVI/MP4 parsing, per-output byte limit, aggregate quota and request/conversation ownership remain mandatory. These metadata bounds do not imply support for additional containers, codecs or decoder capabilities.
 
 Implementation status (2026-12-14): source committed in 80fdc2c378ad8b62b4afc9f7867d6bdcf0abf6d6, 2e0d9248626a4d3c6b8a31a78926b1a675e193eb, 2707c031824ff1cd5b6adcebfdf6b4dec0e9f1a1 and e6adbed067982b4d89e2e48cea78e544da28a592. Developer-local validation is pending.
+
+## 2026-12-14 — Native workflow execution idempotency (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The user-owned native workflow execute endpoint binds each `request_id` to a SHA-256 fingerprint of the task, canonical JSON graph content, ordered output-node IDs, conversation ID and timeout.
+
+- A duplicate request while the original is running returns HTTP 409 and does not start another ComfyUI execution.
+- Repeating a completed request with the same ID and exact fingerprint returns the cached response with HTTP 200. It does not rerun the graph or register duplicate transient assets.
+- Reusing the ID with a different fingerprint returns HTTP 409 (`COMFYUI_NATIVE_WORKFLOW_REQUEST_ID_CONFLICT`).
+- Failed or cancelled terminal request IDs are not reusable; a new execution attempt must use a new request ID.
+- The in-memory ledger is bounded to 64 entries and expires entries after six hours. It is process-local and volatile: it does not provide cross-restart or distributed exactly-once execution guarantees.
+
+This idempotency boundary prevents duplicate work on client retries while preserving the user's exact native graph and model/Node choices. Local Backend validation remains pending; see `docs/history/VALIDATION_LOG.md`.
