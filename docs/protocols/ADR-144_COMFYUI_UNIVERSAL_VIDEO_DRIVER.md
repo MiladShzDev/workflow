@@ -179,3 +179,12 @@ Unknown fields, coercions and missing fields are rejected by the strict request 
 Attachment and execution admission share an application-scoped asynchronous lock. The Backend rejects attachment if a process is already attached or a workflow request is running. It does not replace, launch, terminate or otherwise manage the user process. Successful attachment reports `user_owned_trusted_local` and `user_owned_not_managed`; the status route continues to disclose arbitrary Custom Node execution with the user's privileges and the absence of OS sandbox, egress denial and filesystem confinement.
 
 This route is available only through the authenticated local Desktop client boundary. It does not establish a security boundary against other local processes, remove the documented PID/socket TOCTOU limitation, select a model, validate a model-family workflow, or prove inference. Local validation is pending.
+
+
+## ADR-147 amendment — user-owned native workflow path and output envelope
+
+The application-owned ComfyUIVideoDriver / VideoGenerationExecutionRegistry path above remains an optional MYAGENT-managed installation integration. Its release-owned model inventory, workflow templates and node-package closure are not admission requirements for the separate user-owned ComfyUI Product path. The user-owned path accepts the user's native API prompt graph directly and supports both image and video; it does not route through the managed-template Driver or select model families on the user's behalf. See the approved ADR-147 amendment in docs/architecture/ADR-144-universal-video-model-family-drivers.md and docs/03_ARCHITECTURE_DECISIONS.md.
+
+For user-owned native video outputs, Chat asset metadata limits must not reintroduce the legacy Wan/CogVideoX profile envelope. The Product path accepts the common inspector's bounded metadata range (dimensions ≤16,384, FPS ≤240, frame count ≤1,000,000, duration ≤6 hours), including fractional FPS. Existing AVI/MP4 parsing, per-output byte limit, aggregate quota and request/conversation ownership remain mandatory. These metadata bounds do not imply support for additional containers, codecs or decoder capabilities.
+
+Implementation status (2026-12-14): source committed in 80fdc2c378ad8b62b4afc9f7867d6bdcf0abf6d6, 2e0d9248626a4d3c6b8a31a78926b1a675e193eb, 2707c031824ff1cd5b6adcebfdf6b4dec0e9f1a1 and e6adbed067982b4d89e2e48cea78e544da28a592. Developer-local validation is pending.
