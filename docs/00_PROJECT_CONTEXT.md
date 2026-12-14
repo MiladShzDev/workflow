@@ -1,3 +1,7 @@
+## 2026-12-14 — Desktop ComfyUI disposal regression: real-time wait correction (REVALIDATION PENDING)
+
+The third local widget-test run again timed out after ten minutes; targeted analyzer passed. The five-second future timeout was ineffective under Flutter fake async because its clock was not advanced while awaiting the request-start signal. Test commit `de58577f482512c4b41d437eb629a000cb5c447d` moves that wait into `tester.runAsync` for a real-time bound. Whether the HTTP request starts and whether disposal closes the active client remain unverified; local rerun is required.
+
 ## 2026-12-14 — Desktop ComfyUI disposal regression: second timeout correction (REVALIDATION PENDING)
 
 The second local rerun timed out waiting for the mock request-start signal. The regression now ensures the Execute action is visible after scrolling, asserts it is enabled and bounds the start wait to five seconds. Source test commit: `6eccc34047b33b835f653a94662a1ec5cf29a0e7`. Flutter rerun pending; prior failures retained in Validation Log.
