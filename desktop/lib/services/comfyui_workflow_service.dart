@@ -16,6 +16,7 @@ class ComfyUIWorkflowService {
   static final RegExp _imageAssetPattern = RegExp(r'^ast_[A-Za-z0-9_-]{32}$');
   static final RegExp _videoAssetPattern = RegExp(r'^vid_[0-9a-f]{32}$');
   static const int maxWorkflowBytes = 16 * 1024 * 1024;
+  static const int maxAssetBytes = 256 * 1024 * 1024;
 
   static Map<String, dynamic> parseWorkflowGraph(Uint8List bytes) {
     if (bytes.isEmpty || bytes.length > maxWorkflowBytes) {
@@ -77,6 +78,52 @@ class ComfyUIWorkflowService {
     }
   }
 
+  static Future<Uint8List> getAssetBytes({
+    required String task,
+    required String assetId,
+    required String requestId,
+    required String conversationId,
+    http.Client? client,
+    Map<String, String> Function()? headers,
+  }) async {
+    final validId = task == 'image'
+        ? _imageAssetPattern.hasMatch(assetId)
+        : task == 'video' && _videoAssetPattern.hasMatch(assetId);
+    if (!validId || requestId.trim().isEmpty || requestId.length > 128 ||
+        conversationId.trim().isEmpty || conversationId.length > 128) {
+      throw ArgumentError('A valid request-owned ComfyUI asset is required.');
+    }
+    final base = task == 'image'
+        ? Uri.parse('http://127.0.0.1:8765/api/v1/chat-assets/$assetId/content')
+        : Uri.parse('http://127.0.0.1:8765/api/v1/video-generation/assets/$assetId');
+    final uri = base.replace(queryParameters: {
+      'request_id': requestId,
+      'conversation_id': conversationId,
+    });
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .get(uri, headers: (headers ?? LocalBackendAuth.headers)())
+          .timeout(const Duration(seconds: 90));
+      if (response.statusCode != 200) {
+        throw StateError('ComfyUI asset retrieval failed: HTTP_${response.statusCode}.');
+      }
+      if (response.bodyBytes.isEmpty || response.bodyBytes.length > maxAssetBytes) {
+        throw const FormatException('ComfyUI asset response is empty or exceeds 256 MiB.');
+      }
+      final contentType = response.headers['content-type']?.split(';').first;
+      final validType = task == 'image'
+          ? const {'image/png', 'image/jpeg', 'image/webp'}.contains(contentType)
+          : const {'video/mp4', 'video/x-msvideo'}.contains(contentType);
+      if (!validType) {
+        throw const FormatException('ComfyUI asset response has an unsupported media type.');
+      }
+      return response.bodyBytes;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
   static Future<Map<String, dynamic>> executeWorkflow({
     required Map<String, dynamic> graph,
     required String task,
@@ -181,6 +228,8 @@ class ComfyUIWorkflowService {
         'status': 'completed',
         'task': task,
         'workflow_fingerprint': decoded['workflow_fingerprint'],
+        'request_id': requestId,
+        'conversation_id': conversationId,
         'assets': validatedAssets,
         'saved': false,
       };

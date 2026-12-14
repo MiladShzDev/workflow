@@ -241,4 +241,30 @@ void main() {
       throwsA(isA<ArgumentError>()),
     );
   });
+  test('retrieves request-owned image asset bytes', () async {
+    final client = MockClient((request) async {
+      expect(request.url.path, '/api/v1/chat-assets/ast_12345678901234567890123456789012/content');
+      expect(request.url.queryParameters['request_id'], 'request-image');
+      expect(request.url.queryParameters['conversation_id'], 'conversation-image');
+      expect(request.headers['authorization'], 'Bearer test-token');
+      return http.Response.bytes([1, 2, 3], 200, headers: {'content-type': 'image/png'});
+    });
+    final bytes = await ComfyUIWorkflowService.getAssetBytes(task: 'image', assetId: 'ast_12345678901234567890123456789012', requestId: 'request-image', conversationId: 'conversation-image', client: client, headers: () => testHeaders);
+    expect(bytes, [1, 2, 3]);
+  });
+
+  test('retrieves request-owned video asset bytes', () async {
+    final client = MockClient((request) async {
+      expect(request.url.path, '/api/v1/video-generation/assets/vid_12345678901234567890123456789012');
+      expect(request.url.queryParameters['request_id'], 'request-video');
+      expect(request.url.queryParameters['conversation_id'], 'conversation-video');
+      return http.Response.bytes([4, 5, 6], 200, headers: {'content-type': 'video/mp4'});
+    });
+    final bytes = await ComfyUIWorkflowService.getAssetBytes(task: 'video', assetId: 'vid_12345678901234567890123456789012', requestId: 'request-video', conversationId: 'conversation-video', client: client, headers: () => testHeaders);
+    expect(bytes, [4, 5, 6]);
+  });
+
+  test('rejects mismatched task and asset identity', () {
+    expect(() => ComfyUIWorkflowService.getAssetBytes(task: 'image', assetId: 'vid_12345678901234567890123456789012', requestId: 'request', conversationId: 'conversation'), throwsA(isA<ArgumentError>()));
+  });
 }
