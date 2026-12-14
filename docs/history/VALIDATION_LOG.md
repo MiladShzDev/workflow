@@ -1048,3 +1048,16 @@ Follow-up test-fixture correction: commit d3e0bbfe3678b8db4a099a06cc361f8b74fffd
 
 
 Numeric-input hardening follow-up: commits 1885bca4a0031320d91abf6aadeb3bd36009bd37, ab8099040b391d56755a6330af7de208f35a18b3 and df47da539b54fd7bb3eef30cd5bb3b3c17fc78b add overflow-safe finite-number validation for transient video metadata and a regression for extremely large integer FPS. The focused local validation status remains PENDING; run the commands in the Batch G metadata-envelope section against the latest main.
+
+
+## 2026-12-14 — Batch G native ComfyUI video envelope: developer validation results
+
+Developer-reported local results against the native video metadata envelope implementation:
+- `python -m unittest discover -s tests -p "test_chat_video_asset_manager.py"` — **12 tests passed**.
+- `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **11 tests passed**.
+- `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **234 tests passed**.
+- Targeted `python -m compileall -q ...` — completed without diagnostics.
+- `git diff --check f44f5408b8a6d6ef80ce8440be159a824a5e613f..HEAD` — completed without diagnostics.
+- Targeted Ruff initially reported one `PYI041` finding on the `fps: int | float` annotation. Source correction commit `3118f3f12a56eefc2373805b28152003b7265b32` changes the annotation to `float` while runtime validation continues to accept exact integers and floats.
+
+**Status:** Unit/API tests, compileall and diff-check are accepted based on developer output. Ruff is **PENDING RE-RUN** after commit `3118f3f12a56eefc2373805b28152003b7265b32`; do not mark it passed until a clean rerun is reported.
