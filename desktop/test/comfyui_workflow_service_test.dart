@@ -285,6 +285,60 @@ void main() {
     expect(result['task'], 'video');
   });
 
+  test('rejects transient asset media types that do not match the task', () async {
+    const scenarios = <Map<String, String>>[
+      {
+        'task': 'image',
+        'asset_id': 'ast_12345678901234567890123456789012',
+        'media_type': 'video/mp4',
+      },
+      {
+        'task': 'video',
+        'asset_id': 'vid_12345678901234567890123456789012',
+        'media_type': 'image/png',
+      },
+    ];
+
+    for (final scenario in scenarios) {
+      final task = scenario['task']!;
+      final client = MockClient(
+        (_) async => http.Response(
+          jsonEncode({
+            'status': 'completed',
+            'task': task,
+            'workflow_fingerprint': List.filled(64, 'e').join(),
+            'assets': [
+              {
+                'output_node_id': '9',
+                'asset': {
+                  'asset_id': scenario['asset_id'],
+                  'purpose': 'generated',
+                  'media_type': scenario['media_type'],
+                  'saved': false,
+                },
+              },
+            ],
+            'saved': false,
+          }),
+          201,
+        ),
+      );
+
+      await expectLater(
+        ComfyUIWorkflowService.executeWorkflow(
+          graph: graph,
+          task: task,
+          outputNodeIds: const ['9'],
+          requestId: 'request-media-$task',
+          conversationId: 'conversation-media-$task',
+          client: client,
+          headers: () => testHeaders,
+        ),
+        throwsA(isA<FormatException>()),
+      );
+    }
+  });
+
   test('rejects invalid output asset identity and invalid dispatch inputs', () async {
     final client = MockClient(
       (_) async => http.Response(
