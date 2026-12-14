@@ -22,6 +22,11 @@ typedef ConversationVideoPlayerBuilder = Widget Function(
   String extension,
 );
 
+typedef ConversationVideoTemporaryDirectoryFactory =
+    Future<Directory> Function();
+typedef ConversationVideoControllerFactory =
+    VideoPlayerController Function(File file);
+
 TextDirection _conversationTextDirection(
   List<Map<String, dynamic>> messages,
 ) {
@@ -96,6 +101,8 @@ class ConversationTimeline extends StatelessWidget {
     this.conversationId,
     this.onEditUserMessage,
     this.videoPlayerBuilder,
+    this.videoTemporaryDirectoryFactory,
+    this.videoControllerFactory,
   });
 
   final List<Map<String, dynamic>> messages;
@@ -133,6 +140,9 @@ class ConversationTimeline extends StatelessWidget {
   final Future<bool> Function(Map<String, dynamic>, String)?
   onEditUserMessage;
   final ConversationVideoPlayerBuilder? videoPlayerBuilder;
+  final ConversationVideoTemporaryDirectoryFactory?
+  videoTemporaryDirectoryFactory;
+  final ConversationVideoControllerFactory? videoControllerFactory;
 
   /// Assistant text with Markdown/HTML is rendered through the sanitizing
   /// [RichResponseRenderer]; plain text and user messages stay selectable text.
@@ -503,6 +513,9 @@ class ConversationTimeline extends StatelessWidget {
                                 ? Map<String, dynamic>.from(message['video_metadata'] as Map)
                                 : const {},
                             videoPlayerBuilder: videoPlayerBuilder,
+                            videoTemporaryDirectoryFactory:
+                                videoTemporaryDirectoryFactory,
+                            videoControllerFactory: videoControllerFactory,
                           ),
                         for (var assetIndex = 0;
                             assetIndex < imageAssetIds.length;
@@ -1075,6 +1088,8 @@ class _ConversationVideoAssetCard extends StatefulWidget {
     required this.initialBytes,
     required this.metadata,
     this.videoPlayerBuilder,
+    this.videoTemporaryDirectoryFactory,
+    this.videoControllerFactory,
   });
 
   final String assetId;
@@ -1083,6 +1098,9 @@ class _ConversationVideoAssetCard extends StatefulWidget {
   final Uint8List? initialBytes;
   final Map<String, dynamic> metadata;
   final ConversationVideoPlayerBuilder? videoPlayerBuilder;
+  final ConversationVideoTemporaryDirectoryFactory?
+  videoTemporaryDirectoryFactory;
+  final ConversationVideoControllerFactory? videoControllerFactory;
 
   @override
   State<_ConversationVideoAssetCard> createState() =>
@@ -1235,6 +1253,9 @@ class _ConversationVideoAssetCardState
                     key: ValueKey<String>('inline-video-${widget.assetId}'),
                     bytes: bytes,
                     extension: extension,
+                    temporaryDirectoryFactory:
+                        widget.videoTemporaryDirectoryFactory,
+                    controllerFactory: widget.videoControllerFactory,
                   ),
               const SizedBox(height: 10),
               Align(
@@ -1265,10 +1286,15 @@ class _InlineConversationVideoPlayer extends StatefulWidget {
     super.key,
     required this.bytes,
     required this.extension,
+    this.temporaryDirectoryFactory,
+    this.controllerFactory,
   });
 
   final Uint8List bytes;
   final String extension;
+  final ConversationVideoTemporaryDirectoryFactory?
+  temporaryDirectoryFactory;
+  final ConversationVideoControllerFactory? controllerFactory;
 
   @override
   State<_InlineConversationVideoPlayer> createState() =>
@@ -1292,16 +1318,24 @@ class _InlineConversationVideoPlayerState
     Directory? temporaryDirectory;
     VideoPlayerController? controller;
     try {
-      final createdDirectory = await Directory.systemTemp.createTemp(
-        'myagent-chat-video-',
-      );
+      final createdDirectory = await (widget.temporaryDirectoryFactory?.call() ??
+          Directory.systemTemp.createTemp('myagent-chat-video-'));
       temporaryDirectory = createdDirectory;
+      if (!mounted) {
+        await _deleteTemporaryDirectory(createdDirectory);
+        return;
+      }
       final file = File(
         '${createdDirectory.path}${Platform.pathSeparator}'
         'generated.${widget.extension}',
       );
       await file.writeAsBytes(widget.bytes, flush: true);
-      final playerController = VideoPlayerController.file(file);
+      if (!mounted) {
+        await _deleteTemporaryDirectory(createdDirectory);
+        return;
+      }
+      final playerController =
+          widget.controllerFactory?.call(file) ?? VideoPlayerController.file(file);
       controller = playerController;
       await playerController.initialize().timeout(
         const Duration(seconds: 30),
