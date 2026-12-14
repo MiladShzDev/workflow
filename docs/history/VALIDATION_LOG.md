@@ -1,3 +1,18 @@
+## 2026-12-14 — Batch G Desktop ComfyUI request lifecycle on screen disposal (FLUTTER VALIDATION PENDING)
+
+Source commits: `88bc8b2458998ab25a9a4f40e6862366856641f0` (screen-owned execution HTTP client and disposal cleanup), `c2162c8a19275ecc258692e8db844c7cd2d87b42` (widget regression), and `31a6d01a6e8ad10c2efcdd969cb640a12f651140` (import ordering follow-up).
+
+The default Desktop execution path now supplies a screen-owned HTTP client to `ComfyUIWorkflowService.executeWorkflow()`; widget disposal closes the client. The new widget regression injects a tracking client, starts a real service request through the HTTP mock, disposes the screen and asserts the client was closed. This tests client ownership/close invocation, not a live socket disconnect or ComfyUI runtime cancellation.
+
+Required developer-local validation from `desktop/`:
+- `flutter test test/comfyui_workflows_screen_test.dart`
+- `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart`
+
+From repository root:
+- `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD`
+
+**Status: PENDING.** No Flutter test or analyzer PASS is claimed.
+
 ## 2026-12-14 — Batch G native ComfyUI API task cancellation (DEVELOPER LOCAL VALIDATION PASS)
 
 Source commits: `37b08b13c99f3a83f2aa6d4012d9d735583c7e2f`, `25bf46e4beae79b27f4fe185aded5c426745c21b`, `c2066ed9031bf91d17ddcf75ae0e82fd1036c15d`, and corrected regression fixture `6bb5691db92a2e4a9efdcc693b09ba83bff05ecd`.
