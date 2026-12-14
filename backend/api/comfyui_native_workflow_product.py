@@ -105,7 +105,14 @@ async def _read_native_workflow_payload(
                 status_code=400,
                 detail={"code": "COMFYUI_NATIVE_WORKFLOW_CONTENT_LENGTH_INVALID"},
             )
-        if int(declared_length) > MAX_NATIVE_WORKFLOW_REQUEST_BYTES:
+        try:
+            declared_size = int(declared_length)
+        except ValueError as exc:
+            raise HTTPException(
+                status_code=400,
+                detail={"code": "COMFYUI_NATIVE_WORKFLOW_CONTENT_LENGTH_INVALID"},
+            ) from exc
+        if declared_size > MAX_NATIVE_WORKFLOW_REQUEST_BYTES:
             raise HTTPException(
                 status_code=413,
                 detail={"code": "COMFYUI_NATIVE_WORKFLOW_REQUEST_TOO_LARGE"},
