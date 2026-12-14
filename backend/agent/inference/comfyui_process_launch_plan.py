@@ -103,9 +103,10 @@ def build_comfyui_process_launch_plan(
 ) -> ComfyUIProcessLaunchPlan:
     """Compile one fixed local-server invocation from a reviewed launch spec.
 
-    Custom Nodes remain rejected until the reviewed inert package closure has
-    a separately verified activation/materialization path into ComfyUI's
-    custom_nodes namespace. No caller-supplied arguments or shell are accepted.
+    Trusted Local may load the Custom Nodes already installed by the user in
+    this ComfyUI environment. The user accepts their code-execution risk; this
+    mode makes no sandbox, egress, or filesystem-isolation claim. No
+    caller-supplied process arguments or shell are accepted.
     """
     if (
         not isinstance(spec, ComfyUIProcessLaunchSpec)
@@ -114,9 +115,6 @@ def build_comfyui_process_launch_plan(
         or not 1024 <= port <= 65535
     ):
         raise ComfyUIProcessError("COMFYUI_PROCESS_LAUNCH_PLAN_INPUT_INVALID")
-
-    if spec.enable_custom_nodes:
-        raise ComfyUIProcessError("COMFYUI_PROCESS_CUSTOM_NODE_ACTIVATION_UNAVAILABLE")
 
     executable = spec.executable
     runtime_root = spec.runtime_root
@@ -164,8 +162,9 @@ def build_comfyui_process_launch_plan(
         str(port),
         "--disable-auto-launch",
         "--offline",
-        "--disable-all-custom-nodes",
     ]
+    if not spec.enable_custom_nodes:
+        arguments.append("--disable-all-custom-nodes")
 
     extra_roots = tuple(
         root for root in spec.model_roots
