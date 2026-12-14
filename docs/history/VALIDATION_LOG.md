@@ -1,3 +1,20 @@
+## 2026-12-13 — Batch G / ADR-144 workflow-catalog ownership gate (ACCEPTED — DEVELOPER LOCAL VALIDATION PASSED)
+
+Source commit: `a63d82196809be689a36815c183c2ab2a0e2c03b` — `feat(comfyui): bind workflow templates to release composition`.
+
+Developer-reported local commands, executed from `backend/`:
+- `python -m unittest discover -s tests -p 'test_main_lifespan.py'` — 9 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — 201 tests, OK.
+- `ruff check main.py tests/test_main_lifespan.py` — All checks passed.
+- `python -m compileall -q main.py tests/test_main_lifespan.py` — completed without diagnostics.
+- Repository-root `git diff --check aca59e8ea438ff2503ed89bdf610b25986de7a9c..HEAD` — completed without diagnostics.
+
+Total: 210 successful test executions across the two reported unittest suites. Runtime Extension state-store and Managed Runtime release-composition warning messages appeared during lifecycle tests; the lifecycle unittest process exited successfully. Evidence is developer-reported and was not independently executed by the assistant. The exact local HEAD SHA was not included in the report.
+
+Accepted scope: the workflow-template catalog is now an explicit application composition dependency, registered once before the execution lifecycle starts. Both ComfyUI composition paths require the exact same registered catalog object; a missing or different catalog fails closed before composition/build. Regression coverage verifies single/pre-start registration and rejection of an unregistered catalog.
+
+This does not establish a populated production Release-owned catalog, actual Runtime activation/registration, managed model/artifact inventory, model-backed inference, or native OS isolation. Those ADR-144 requirements remain open and fail-closed.
+
 ## 2026-12-13 — Batch G / ADR-144 workflow-template admission gate (ACCEPTED — DEVELOPER LOCAL VALIDATION PASSED)
 
 Source under validation: `dec3aceeb31bd36918ce275b0c63f45f648b5e2b` (includes the workflow-template catalog gate and its Ruff SIM117 correction).

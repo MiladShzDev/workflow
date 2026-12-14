@@ -1,3 +1,9 @@
+## 2026-12-13 — Batch G / ADR-144 workflow-catalog ownership gate — ACCEPTED
+
+Source: `a63d82196809be689a36815c183c2ab2a0e2c03b`. Developer-reported local validation: 9 lifecycle tests and 201 ComfyUI tests passed; targeted Ruff passed; compileall and root diff-check completed without diagnostics. Runtime Extension state-store and Managed Runtime release-composition warnings appeared, but the lifecycle suite exited successfully. Exact local HEAD SHA was not supplied; see `docs/history/VALIDATION_LOG.md`.
+
+The ComfyUI workflow-template catalog is now registered once before lifecycle startup, and both composition paths require object identity with that registered catalog. Missing, duplicate, late, or mismatched registration fails closed. This is a composition-ownership gate only: production Release catalogs, Runtime activation, model/artifact inventory, model-backed inference and native OS isolation remain open.
+
 ## 2026-12-13 — Batch G / ADR-144 workflow-template admission gate — ACCEPTED
 
 The ComfyUI Product Composition gate now requires an eligible versioned `video` / `text_to_video` workflow template and successful resolution of its required node-package closure before building/registering the Driver. An empty or unusable template catalog remains fail-closed. Developer-local validation was reported on `dec3aceeb31bd36918ce275b0c63f45f648b5e2b`: 7 lifecycle tests and 201 ComfyUI tests passed; targeted Ruff, compileall and diff-check passed. Exact commands and warning context are recorded in `docs/history/VALIDATION_LOG.md`.

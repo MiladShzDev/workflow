@@ -1,3 +1,11 @@
+## 2026-12-13 — Batch G workflow-catalog ownership and composition gate — ACCEPTED
+
+The Backend now has an explicit pre-startup registration boundary for the ComfyUI workflow-template catalog. Registration accepts only the typed `ComfyUIWorkflowTemplateCatalog`, rejects duplicate registration, and rejects registration after the video execution lifecycle has started. Both ComfyUI composition paths require the exact catalog object registered in application state; passing a different or unregistered catalog fails closed before the Driver composition is built.
+
+Developer-reported validation after source commit `a63d82196809be689a36815c183c2ab2a0e2c03b`: 9 lifecycle tests and 201 ComfyUI wildcard tests passed; targeted Ruff passed; targeted compileall and root diff-check completed without diagnostics. Exact commands and warning context are recorded in `docs/history/VALIDATION_LOG.md`. The developer did not include the exact local HEAD SHA.
+
+Acceptance is limited to workflow-catalog ownership and composition integrity. It does not populate a production Release catalog or establish Runtime activation, managed model/artifact inventory, model-backed inference, or native OS isolation.
+
 ## 2026-12-13 — Batch G workflow-template and package-closure admission gate — ACCEPTED
 
 The ComfyUI Product Composition path now requires a non-empty, valid workflow-template catalog with at least one eligible `task=video`, `mode=text_to_video` template. For eligible templates, required node packages must resolve through the node-admission catalog before Driver composition proceeds. Missing template capability or unresolved package closure fails closed; the Driver builder is not invoked on the empty-template rejection path.
