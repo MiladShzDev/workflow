@@ -7,6 +7,7 @@ import json
 import socket
 import unittest
 from unittest.mock import patch
+
 import uvicorn
 
 from fastapi import FastAPI
