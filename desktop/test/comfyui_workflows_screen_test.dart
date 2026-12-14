@@ -396,7 +396,11 @@ void main() {
     await tester.pumpAndSettle();
     await tapVisible(tester, find.byKey(const ValueKey('comfyui-import-workflow')));
     await enterTextVisible(tester, find.byKey(const ValueKey('comfyui-output-node-ids')), '9');
-    await tapVisible(tester, find.byKey(const ValueKey('comfyui-execute-workflow')));
+    // The execution intentionally remains pending until after disposal. Do not
+    // use tapVisible here: its pumpAndSettle waits forever on the indeterminate
+    // progress indicator while the HTTP request is outstanding.
+    await tester.tap(find.byKey(const ValueKey('comfyui-execute-workflow')));
+    await tester.pump();
     await started.future;
 
     await tester.pumpWidget(const SizedBox.shrink());
