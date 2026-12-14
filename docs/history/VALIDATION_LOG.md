@@ -931,3 +931,12 @@ Then from repository root run `git diff --check d526093398d6c84ffbafc9a50ca68e90
 ### Batch G transcript-publication implementation follow-up — source corrected, validation still pending
 
 The final source state also includes these corrective/integration commits: `1dcda16f908bd52bf0859487ad0fd6e30462cc83` and `4e634f19b9207c9f181909b0211bc6eef9dca34c` (complete and newline-delimit marker publication), `0f5f2afb40f49a9432302613ae7852859236ab42` and `9c3905dece8743ae5d66f9701bc8e9780c58dc90` (multi-video timeline restoration and stable card keys), and `c71effc88240116c7b428aee8c362f89dc104070` (final transcript-publication and retry tests). The resulting source diff from base `d526093398d6c84ffbafc9a50ca68e9017127a28` is limited to the six Desktop source/test files plus the seven documentation files listed in the compare result. Local Flutter tests/analyzer have not yet been run.
+
+### Batch G transcript-publication integration — first local validation attempt
+
+User-reported local evidence (macOS, Flutter):
+- `flutter test test/comfyui_workflow_service_test.dart`: **11 tests passed**.
+- `flutter test test/comfyui_workflows_screen_test.dart`: **blocked at Dart compilation** because the newly added `task_service.dart` import lacked a terminating semicolon. This was a source defect, not a test assertion failure.
+- `flutter test test/widgets/conversation_timeline_test.dart`: **31 tests passed**.
+
+Correction committed on `main`: `69b2bac1c324279257222e310ec2eefa005479cd` (`fix(comfyui): terminate task service import`). The screen test and targeted analyzer must be rerun against this correction before this integration can be accepted. Dependency update notices from `flutter pub get` were informational and are not treated as failures.
