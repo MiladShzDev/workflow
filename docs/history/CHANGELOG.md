@@ -7760,3 +7760,6 @@ Generated Chat video assets now have an inline player with play/pause and scrubb
 - Added Backend regressions for 4K fractional-rate metadata and native ComfyUI publication.
 - Source commits: 80fdc2c378ad8b62b4afc9f7867d6bdcf0abf6d6, 2e0d9248626a4d3c6b8a31a78926b1a675e193eb, 2707c031824ff1cd5b6adcebfdf6b4dec0e9f1a1, e6adbed067982b4d89e2e48cea78e544da28a592.
 - Developer-local Backend validation is pending; no inference or model-family qualification is claimed.
+
+
+Native ComfyUI video API regression fixture follow-up: commit d3e0bbfe3678b8db4a099a06cc361f8b74fffdb6 now uses an actual MP4 ftyp signature in its byte fixture. Local Backend validation remains pending.
