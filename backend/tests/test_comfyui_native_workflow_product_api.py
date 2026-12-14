@@ -888,6 +888,8 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
         self.assertFalse(status.json()["available"])
 
     def test_detach_is_idempotent_when_no_user_process_is_attached(self):
+        self.app.state.comfyui_native_workflow_product_service = None
+        self.app.state.comfyui_native_workflow_process_binding = None
         response = self.client.post("/api/v1/comfyui-workflows/detach")
 
         self.assertEqual(response.status_code, 200, response.text)
