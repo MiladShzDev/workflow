@@ -257,3 +257,10 @@ The native workflow Product service can now be composed at Backend startup for a
 ## 2026-12-14 — Desktop ComfyUI Product readiness surface (SOURCE COMMITTED; FLUTTER VALIDATION PENDING)
 
 Settings now exposes ComfyUI Workflows. Desktop calls the authenticated Backend status endpoint and displays whether the native Product service is available, image/video task support, process lifecycle and Trusted Local Custom Node disclosure. This is intentionally status-only: no PID/endpoint configuration, native graph submission, Chat asset presentation or model-backed inference is claimed. Focused widget tests are committed; local Flutter validation remains pending. See `docs/desktop/LOCAL_AI_SETUP_SCREEN.md`, `docs/protocols/ADR-144_COMFYUI_UNIVERSAL_VIDEO_DRIVER.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-14 — Batch G Desktop native ComfyUI workflow integration (SOURCE COMMITTED; VALIDATION PENDING)
+
+Desktop Settings' ComfyUI Workflows surface has advanced from status-only readiness to user-driven native workflow import and dispatch. It accepts ComfyUI API-format prompt JSON (not the ordinary UI workflow export), supports both image and video tasks, requires explicit output node IDs, posts the exact graph to the authenticated local Product API, and validates returned workflow fingerprint and transient asset references. Output assets remain transient and are not saved automatically. The implementation adds no MYAGENT-owned model-family/template/node allowlist and does not take ownership of the user's ComfyUI process.
+
+This source increment is not yet locally validated. Inline media preview/export, live inference across representative model families, and full Desktop-to-Chat asset publication remain open. Canonical details: ADR-144 architecture amendment and `docs/history/VALIDATION_LOG.md`.
