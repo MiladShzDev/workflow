@@ -391,7 +391,7 @@ The execution API client now accepts either the existing MYAGENT-owned process p
 
 Backend startup can construct the catalog-neutral native Product service from the explicit environment configuration `MYAGENT_COMFYUI_USER_PROCESS_ID`, `MYAGENT_COMFYUI_USER_PORT`, and `MYAGENT_COMFYUI_USER_TRUSTED_LOCAL_ACKNOWLEDGED=1`. The acknowledgement is mandatory because the selected Trusted Local ComfyUI process may execute arbitrary user-installed Custom Nodes with the user's account privileges. The binding uses only a fixed IPv4 loopback endpoint; no API payload can supply an endpoint URL. The attached process remains user-owned and is not stopped during Backend shutdown.
 
-This is a source increment only; developer-local unittest, Ruff, compileall and diff-check are pending. It does not add Desktop configuration UI, does not certify the ComfyUI process or its Nodes as safe, and does not provide OS sandbox, network-egress denial or filesystem confinement. Model-backed inference remains unqualified.
+Developer-local validation passed on `2de76e991e4c0239d5e07885e88d856965dfbddb`: 229 ComfyUI tests, the four focused suites (6, 7, 4 and 12 tests), targeted Ruff, compileall and repository diff-check all passed. This accepts the Python process-binding and Product auto-composition regression/static-validation slice only. It does not add Desktop configuration UI, certify the ComfyUI process or its Nodes as safe, provide OS sandbox/network-egress/filesystem confinement, or qualify model-backed inference. Exact evidence and provenance are recorded in `docs/history/VALIDATION_LOG.md`.
 
 
 
