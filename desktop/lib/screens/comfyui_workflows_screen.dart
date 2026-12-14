@@ -928,22 +928,48 @@ class _OutputAsset extends StatefulWidget {
 }
 
 class _OutputAssetState extends State<_OutputAsset> {
-  late Future<Uint8List> _bytesFuture;
+  Future<Uint8List>? _bytesFuture;
   bool _saving = false;
+  Object? _loadError;
+
   @override
   void initState() {
     super.initState();
-    _bytesFuture = widget.loadAssetBytes(
-      task: widget.task,
-      assetId: (widget.item['asset'] as Map)['asset_id'] as String,
-      requestId: widget.requestId,
-      conversationId: widget.conversationId,
-    );
+    if (widget.task == 'image') _bytesFuture = _loadBytes();
   }
 
-  Future<void> _export(Uint8List bytes, String mediaType) async {
+  Future<Uint8List> _loadBytes() => widget.loadAssetBytes(
+    task: widget.task,
+    assetId: (widget.item['asset'] as Map)['asset_id'] as String,
+    requestId: widget.requestId,
+    conversationId: widget.conversationId,
+  );
+
+  Future<void> _export(String mediaType, {Uint8List? bytes}) async {
     if (_saving) return;
-    setState(() => _saving = true);
+    setState(() {
+      _saving = true;
+      _loadError = null;
+    });
+
+    Uint8List assetBytes;
+    try {
+      assetBytes = bytes ?? await (_bytesFuture ??= _loadBytes());
+    } catch (error) {
+      if (mounted) {
+        setState(() {
+          _loadError = error;
+          if (widget.task == 'video') _bytesFuture = null;
+        });
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not retrieve ComfyUI output: $error')),
+        );
+      }
+      if (mounted) setState(() => _saving = false);
+      return;
+    }
+
+    if (!mounted) return;
     try {
       final isImage = widget.task == 'image';
       final extension = switch (mediaType) {
@@ -958,7 +984,7 @@ class _OutputAssetState extends State<_OutputAsset> {
         fileName: 'myagent-generated-${isImage ? 'image' : 'video'}.$extension',
         type: FileType.custom,
         allowedExtensions: [extension],
-        bytes: bytes,
+        bytes: assetBytes,
       );
       if (!mounted || path == null) return;
       if (!isImage) await launchUrl(path, mode: LaunchMode.externalApplication);
@@ -969,10 +995,11 @@ class _OutputAssetState extends State<_OutputAsset> {
         ),
       );
     } catch (error) {
-      if (mounted)
+      if (mounted) {
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Could not export ComfyUI output: $error')),
         );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -995,20 +1022,23 @@ class _OutputAssetState extends State<_OutputAsset> {
             style: const TextStyle(color: MyAgentTokens.textSecondary),
           ),
           const SizedBox(height: 8),
-          FutureBuilder<Uint8List>(
-            future: _bytesFuture,
-            builder: (context, snapshot) {
-              if (snapshot.hasError)
-                return const Text(
-                  'Preview unavailable. The transient asset may have expired.',
-                  key: ValueKey('comfyui-output-preview-unavailable'),
-                );
-              if (!snapshot.hasData) return const LinearProgressIndicator();
-              final bytes = snapshot.data!;
-              return Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  if (widget.task == 'image')
+          if (widget.task == 'image')
+            FutureBuilder<Uint8List>(
+              future: _bytesFuture,
+              builder: (context, snapshot) {
+                if (snapshot.hasError) {
+                  return const Text(
+                    'Preview unavailable. The transient asset may have expired.',
+                    key: ValueKey('comfyui-output-preview-unavailable'),
+                  );
+                }
+                if (!snapshot.hasData) {
+                  return const LinearProgressIndicator();
+                }
+                final bytes = snapshot.data!;
+                return Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
                     ConstrainedBox(
                       constraints: const BoxConstraints(
                         maxWidth: 420,
@@ -1020,40 +1050,68 @@ class _OutputAssetState extends State<_OutputAsset> {
                         errorBuilder: (_, _, _) =>
                             const Text('Image preview could not be decoded.'),
                       ),
-                    )
-                  else
-                    Container(
-                      width: 360,
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(
-                        color: MyAgentTokens.surfaceInset,
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: const Row(
-                        children: [
-                          Icon(Icons.movie_rounded, size: 30),
-                          SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              'Video output ready to export or open in the system player.',
-                            ),
-                          ),
-                        ],
-                      ),
                     ),
-                  const SizedBox(height: 8),
-                  OutlinedButton.icon(
-                    key: ValueKey('comfyui-export-$assetId'),
-                    onPressed: _saving ? null : () => _export(bytes, mediaType),
-                    icon: const Icon(Icons.save_alt_rounded),
-                    label: Text(
-                      _saving ? 'Exporting…' : 'Export ${widget.task}',
+                    const SizedBox(height: 8),
+                    OutlinedButton.icon(
+                      key: ValueKey('comfyui-export-$assetId'),
+                      onPressed: _saving
+                          ? null
+                          : () => _export(mediaType, bytes: bytes),
+                      icon: const Icon(Icons.save_alt_rounded),
+                      label: Text(_saving ? 'Exporting…' : 'Export image'),
+                    ),
+                  ],
+                );
+              },
+            )
+          else ...[
+            Container(
+              width: 360,
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: MyAgentTokens.surfaceInset,
+                borderRadius: BorderRadius.circular(12),
+              ),
+              child: const Row(
+                children: [
+                  Icon(Icons.movie_rounded, size: 30),
+                  SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      'Video output ready. Download starts only when you export.',
                     ),
                   ),
                 ],
-              );
-            },
-          ),
+              ),
+            ),
+            if (_loadError != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Video download failed: $_loadError',
+                key: const ValueKey('comfyui-video-download-error'),
+                style: const TextStyle(color: MyAgentTokens.warning),
+              ),
+            ],
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              key: ValueKey('comfyui-export-$assetId'),
+              onPressed: _saving ? null : () => _export(mediaType),
+              icon: _saving
+                  ? const SizedBox(
+                      width: 18,
+                      height: 18,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    )
+                  : const Icon(Icons.save_alt_rounded),
+              label: Text(
+                _saving
+                    ? 'Preparing video…'
+                    : _loadError == null
+                    ? 'Export video'
+                    : 'Retry video export',
+              ),
+            ),
+          ],
         ],
       ),
     );
