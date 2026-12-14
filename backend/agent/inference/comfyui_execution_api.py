@@ -101,6 +101,8 @@ class ComfyUIExecutionApiClient:
             raise ValueError("comfyui_execution_timeout_invalid")
         self._process_binding_check = binding_check
         self._legacy_owned_process_check = owned_process_check is not None
+        # Compatibility for the existing managed-process composition contract.
+        self._owned_process_check = owned_process_check
         self._owns_client = client is None
         self._client = client or httpx.AsyncClient(
             timeout=httpx.Timeout(float(request_timeout_seconds)),
