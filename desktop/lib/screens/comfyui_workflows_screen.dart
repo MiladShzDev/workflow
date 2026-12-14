@@ -886,9 +886,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
                           )
                         : const Icon(Icons.refresh_rounded),
                     label: Text(
-                      _publishing
-                          ? 'Publishing…'
-                          : 'Retry Chat publication',
+                      _publishing ? 'Publishing…' : 'Retry Chat publication',
                     ),
                   ),
                 ],
