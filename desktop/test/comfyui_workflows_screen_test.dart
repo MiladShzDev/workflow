@@ -416,6 +416,197 @@ void main() {
       findsOneWidget,
     );
   });
+  testWidgets(
+    'retries a thrown transcript publication without re-executing workflow',
+    (tester) async {
+      var executions = 0;
+      var publications = 0;
+      final publicationRequestIds = <String>[];
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ComfyUIWorkflowsScreen(
+            ensureConversation: () async => 'conversation-throw-retry',
+            loadStatus: () async => status(available: true),
+            pickWorkflow: () async => graphBytes,
+            executeWorkflow:
+                ({
+                  required graph,
+                  required task,
+                  required outputNodeIds,
+                  required requestId,
+                  required conversationId,
+                }) async {
+                  executions++;
+                  return {
+                    'status': 'completed',
+                    'task': 'image',
+                    'workflow_fingerprint': List.filled(64, 'e').join(),
+                    'assets': [
+                      {
+                        'output_node_id': '9',
+                        'asset': {
+                          'asset_id': 'ast_12345678901234567890123456789012',
+                          'media_type': 'image/png',
+                        },
+                      },
+                    ],
+                  };
+                },
+            publishMessage:
+                ({
+                  required conversationId,
+                  required content,
+                  required requestId,
+                }) async {
+                  publications++;
+                  publicationRequestIds.add(requestId);
+                  if (publications == 1) {
+                    throw StateError('temporary transcript write failure');
+                  }
+                  return true;
+                },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-import-workflow')),
+      );
+      await enterTextVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-output-node-ids')),
+        '9',
+      );
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-execute-workflow')),
+      );
+
+      expect(executions, 1);
+      expect(publications, 1);
+      expect(
+        find.byKey(const ValueKey('comfyui-publication-error')),
+        findsOneWidget,
+      );
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-retry-publication')),
+      );
+
+      expect(executions, 1);
+      expect(publications, 2);
+      expect(publicationRequestIds.first, publicationRequestIds.last);
+      expect(
+        find.byKey(const ValueKey('comfyui-output-published')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('comfyui-publication-error')),
+        findsNothing,
+      );
+    },
+  );
+
+  testWidgets(
+    'retries transcript refresh without republishing or re-executing',
+    (tester) async {
+      var executions = 0;
+      var publications = 0;
+      var refreshes = 0;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ComfyUIWorkflowsScreen(
+            ensureConversation: () async => 'conversation-refresh-retry',
+            loadStatus: () async => status(available: true),
+            pickWorkflow: () async => graphBytes,
+            executeWorkflow:
+                ({
+                  required graph,
+                  required task,
+                  required outputNodeIds,
+                  required requestId,
+                  required conversationId,
+                }) async {
+                  executions++;
+                  return {
+                    'status': 'completed',
+                    'task': 'image',
+                    'workflow_fingerprint': List.filled(64, 'c').join(),
+                    'assets': [
+                      {
+                        'output_node_id': '9',
+                        'asset': {
+                          'asset_id': 'ast_12345678901234567890123456789012',
+                          'media_type': 'image/png',
+                        },
+                      },
+                    ],
+                  };
+                },
+            publishMessage:
+                ({
+                  required conversationId,
+                  required content,
+                  required requestId,
+                }) async {
+                  publications++;
+                  return true;
+                },
+            onConversationUpdated: () async {
+              refreshes++;
+              if (refreshes == 1) {
+                throw StateError('temporary transcript refresh failure');
+              }
+            },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-import-workflow')),
+      );
+      await enterTextVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-output-node-ids')),
+        '9',
+      );
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-execute-workflow')),
+      );
+
+      expect(executions, 1);
+      expect(publications, 1);
+      expect(refreshes, 1);
+      expect(
+        find.byKey(const ValueKey('comfyui-output-published')),
+        findsOneWidget,
+      );
+      expect(
+        find.byKey(const ValueKey('comfyui-conversation-refresh-error')),
+        findsOneWidget,
+      );
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-retry-conversation-refresh')),
+      );
+
+      expect(executions, 1);
+      expect(publications, 1);
+      expect(refreshes, 2);
+      expect(
+        find.byKey(const ValueKey('comfyui-conversation-refresh-error')),
+        findsNothing,
+      );
+      expect(
+        find.byKey(const ValueKey('comfyui-output-published')),
+        findsOneWidget,
+      );
+    },
+  );
+
   testWidgets('rejects duplicate output IDs before dispatch', (tester) async {
     var calls = 0;
     await tester.pumpWidget(
