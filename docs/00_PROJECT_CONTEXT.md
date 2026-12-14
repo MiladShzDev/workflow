@@ -1,3 +1,7 @@
+## 2026-12-14 — Desktop ComfyUI disposal regression (WIDGET PASS; POST-CLEANUP VALIDATION PENDING)
+
+Developer-reported focused Flutter suite passed 9/9, including the disposal regression. Analyzer reported one redundant `dart:typed_data` import, removed in `e2a059d66ffadff4cb53d339f8a1eae8255ed45e`; post-cleanup test/analyzer/diff-check rerun remains pending. See Validation Log and Desktop Testing.
+
 ## 2026-12-14 — Desktop ComfyUI disposal regression: initialize local auth in test (REVALIDATION PENDING)
 
 The fourth local run failed at the five-second request-start wait; analyzer and root diff-check passed. The test already supplied a conversation ID. The actual missing precondition was local backend authentication: `LocalBackendAuth.headers()` throws before MockClient dispatch if the native-host token is uninitialized. Test commit `2c7b955e107ac761905fd6f2327201d4f0492d4b` mocks the MethodChannel token and initializes auth. Local Flutter rerun is pending; disposal behavior is not yet accepted.
