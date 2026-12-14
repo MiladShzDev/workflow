@@ -92,3 +92,5 @@ Developer-local evidence: 11 service tests and 6 Desktop workflow-screen tests p
 ## 2026-12-14 — Batch G ComfyUI Chat transcript publication (SOURCE COMMITTED; VALIDATION PENDING)
 
 The native ComfyUI workflow path now uses the active Chat Conversation ID as the execution and asset owner, publishes opaque image/video asset markers through the existing transcript API with Request-ID idempotency, and refreshes only the matching active transcript. Publication retry does not repeat inference. Multiple video outputs are rendered in Chat; assets remain transient until explicit save. Local Flutter validation is pending. Real model-backed image/video inference and representative model-family qualification remain open. See `docs/architecture/ADR-144-universal-video-model-family-drivers.md` and `docs/history/VALIDATION_LOG.md`.
+
+Final source follow-ups: `1dcda16f908bd52bf0859487ad0fd6e30462cc83`, `4e634f19b9207c9f181909b0211bc6eef9dca34c`, `0f5f2afb40f49a9432302613ae7852859236ab42`, `9c3905dece8743ae5d66f9701bc8e9780c58dc90`, and `c71effc88240116c7b428aee8c362f89dc104070`. Local Flutter validation is still pending; see the Validation Log.
