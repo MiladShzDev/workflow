@@ -1,10 +1,14 @@
+import 'dart:async';
+import 'dart:io';
 import 'dart:math' as math;
+import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:url_launcher/url_launcher.dart';
+import 'package:video_player/video_player.dart';
 
 import '../design_system/myagent_tokens.dart';
 import '../services/computer_use_operation_runner.dart';
@@ -13,6 +17,11 @@ import '../services/chat_image_asset_service.dart';
 import '../services/native_inference_service.dart';
 import '../services/computer_use_operation_service.dart';
 import 'rich_response_renderer.dart';
+
+typedef ConversationVideoPlayerBuilder = Widget Function(
+  Uint8List bytes,
+  String extension,
+);
 
 TextDirection _conversationTextDirection(
   List<Map<String, dynamic>> messages,
@@ -87,6 +96,7 @@ class ConversationTimeline extends StatelessWidget {
     this.cancellingProposalIds = const {},
     this.conversationId,
     this.onEditUserMessage,
+    this.videoPlayerBuilder,
   });
 
   final List<Map<String, dynamic>> messages;
@@ -123,6 +133,7 @@ class ConversationTimeline extends StatelessWidget {
   final String? conversationId;
   final Future<bool> Function(Map<String, dynamic>, String)?
   onEditUserMessage;
+  final ConversationVideoPlayerBuilder? videoPlayerBuilder;
 
   /// Assistant text with Markdown/HTML is rendered through the sanitizing
   /// [RichResponseRenderer]; plain text and user messages stay selectable text.
@@ -492,6 +503,7 @@ class ConversationTimeline extends StatelessWidget {
                             metadata: message['video_metadata'] is Map
                                 ? Map<String, dynamic>.from(message['video_metadata'] as Map)
                                 : const {},
+                            videoPlayerBuilder: videoPlayerBuilder,
                           ),
                         for (var assetIndex = 0;
                             assetIndex < imageAssetIds.length;
@@ -1063,6 +1075,7 @@ class _ConversationVideoAssetCard extends StatefulWidget {
     required this.conversationId,
     required this.initialBytes,
     required this.metadata,
+    this.videoPlayerBuilder,
   });
 
   final String assetId;
@@ -1070,12 +1083,15 @@ class _ConversationVideoAssetCard extends StatefulWidget {
   final String? conversationId;
   final Uint8List? initialBytes;
   final Map<String, dynamic> metadata;
+  final ConversationVideoPlayerBuilder? videoPlayerBuilder;
 
   @override
-  State<_ConversationVideoAssetCard> createState() => _ConversationVideoAssetCardState();
+  State<_ConversationVideoAssetCard> createState() =>
+      _ConversationVideoAssetCardState();
 }
 
-class _ConversationVideoAssetCardState extends State<_ConversationVideoAssetCard> {
+class _ConversationVideoAssetCardState
+    extends State<_ConversationVideoAssetCard> {
   late Future<Uint8List> _bytesFuture;
   bool _saving = false;
 
@@ -1089,7 +1105,9 @@ class _ConversationVideoAssetCardState extends State<_ConversationVideoAssetCard
     if (widget.initialBytes != null) {
       _bytesFuture = Future<Uint8List>.value(widget.initialBytes!);
     } else if (widget.requestId == null || widget.conversationId == null) {
-      _bytesFuture = Future.error(StateError('Video asset ownership is unavailable.'));
+      _bytesFuture = Future.error(
+        StateError('Video asset ownership is unavailable.'),
+      );
     } else {
       _bytesFuture = NativeInferenceService.getChatVideoAssetBytes(
         assetId: widget.assetId,
@@ -1099,26 +1117,53 @@ class _ConversationVideoAssetCardState extends State<_ConversationVideoAssetCard
     }
   }
 
+  String _extensionFor(Uint8List bytes) {
+    final metadataExtension = widget.metadata['extension'];
+    if (metadataExtension == '.mp4' || metadataExtension == '.avi') {
+      return metadataExtension.substring(1);
+    }
+    final isAvi = bytes.length >= 12 &&
+        bytes[0] == 0x52 &&
+        bytes[1] == 0x49 &&
+        bytes[2] == 0x46 &&
+        bytes[3] == 0x46 &&
+        bytes[8] == 0x41 &&
+        bytes[9] == 0x56 &&
+        bytes[10] == 0x49 &&
+        bytes[11] == 0x20;
+    return isAvi ? 'avi' : 'mp4';
+  }
+
   Future<void> _saveAndOpen(Uint8List bytes) async {
     if (_saving) return;
     setState(() => _saving = true);
     try {
-      final extension = widget.metadata['extension'] == '.mp4' ? '.mp4' : '.avi';
+      final extension = _extensionFor(bytes);
       final path = await FilePicker.saveFile(
         dialogTitle: 'Save generated video',
-        fileName: 'myagent-generated-video$extension',
+        fileName: 'myagent-generated-video.$extension',
         type: FileType.custom,
-        allowedExtensions: [extension.substring(1)],
+        allowedExtensions: [extension],
         bytes: bytes,
       );
       if (!mounted || path == null) return;
       final opened = await launchUrl(path, mode: LaunchMode.externalApplication);
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text(opened ? 'Video saved and opened in the default player.' : 'Video saved. Open the video file with a compatible player.'),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            opened
+                ? 'Video saved and opened in the default player.'
+                : 'Video saved. Open the video file with a compatible player.',
+          ),
+        ),
+      );
     } catch (error) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Could not save/open video: $error')));
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Could not save/open video: $error')),
+        );
+      }
     } finally {
       if (mounted) setState(() => _saving = false);
     }
@@ -1127,37 +1172,255 @@ class _ConversationVideoAssetCardState extends State<_ConversationVideoAssetCard
   @override
   Widget build(BuildContext context) {
     final duration = widget.metadata['duration_seconds'];
-    final durationText = duration is num ? '${duration.toStringAsFixed(1)} s' : 'Video file';
+    final durationText = duration is num
+        ? '\${duration.toStringAsFixed(1)} s'
+        : 'Video file';
     return FutureBuilder<Uint8List>(
       future: _bytesFuture,
       builder: (context, snapshot) {
-        if (snapshot.hasError) return const SizedBox(width: 340, height: 100, child: Center(child: Text('Video is unavailable or its temporary asset expired.')));
-        if (!snapshot.hasData) return const SizedBox(width: 340, height: 100, child: Center(child: CircularProgressIndicator()));
+        if (snapshot.hasError) {
+          return const SizedBox(
+            width: 340,
+            height: 100,
+            child: Center(
+              child: Text(
+                'Video is unavailable or its temporary asset expired.',
+              ),
+            ),
+          );
+        }
+        if (!snapshot.hasData) {
+          return const SizedBox(
+            width: 340,
+            height: 100,
+            child: Center(child: CircularProgressIndicator()),
+          );
+        }
+        final bytes = snapshot.data!;
+        final extension = _extensionFor(bytes);
         return Container(
-          key: ValueKey<String>('chat-video-card-${widget.assetId}'),
+          key: ValueKey<String>('chat-video-card-\${widget.assetId}'),
           width: 360,
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: MyAgentTokens.surfaceInset, border: Border.all(color: MyAgentTokens.glassFrame), borderRadius: BorderRadius.circular(16)),
-          child: Row(children: [
-            const SizedBox(width: 58, height: 58, child: Icon(Icons.movie_rounded, size: 32)),
-            const SizedBox(width: 10),
-            Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              const Text('Generated video', style: TextStyle(fontWeight: FontWeight.w600)),
-              const SizedBox(height: 4),
-              Text(durationText, style: const TextStyle(fontSize: 12, color: MyAgentTokens.textSecondary)),
-              const SizedBox(height: 8),
-              FilledButton.icon(
-                onPressed: _saving ? null : () => _saveAndOpen(snapshot.data!),
-                icon: _saving ? const SizedBox(width: 14, height: 14, child: CircularProgressIndicator(strokeWidth: 2)) : const Icon(Icons.play_arrow_rounded, size: 18),
-                label: Text(_saving ? 'Saving…' : 'Save / Open video'),
+          decoration: BoxDecoration(
+            color: MyAgentTokens.surfaceInset,
+            border: Border.all(color: MyAgentTokens.glassFrame),
+            borderRadius: BorderRadius.circular(16),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              const Text(
+                'Generated video',
+                style: TextStyle(fontWeight: FontWeight.w600),
               ),
-            ])),
-          ]),
+              const SizedBox(height: 4),
+              Text(
+                durationText,
+                style: const TextStyle(
+                  fontSize: 12,
+                  color: MyAgentTokens.textSecondary,
+                ),
+              ),
+              const SizedBox(height: 10),
+              widget.videoPlayerBuilder?.call(bytes, extension) ??
+                  _InlineConversationVideoPlayer(
+                    key: ValueKey<String>('inline-video-\${widget.assetId}'),
+                    bytes: bytes,
+                    extension: extension,
+                  ),
+              const SizedBox(height: 10),
+              Align(
+                alignment: Alignment.centerRight,
+                child: OutlinedButton.icon(
+                  key: ValueKey<String>('save-open-video-\${widget.assetId}'),
+                  onPressed: _saving ? null : () => _saveAndOpen(bytes),
+                  icon: _saving
+                      ? const SizedBox(
+                          width: 14,
+                          height: 14,
+                          child: CircularProgressIndicator(strokeWidth: 2),
+                        )
+                      : const Icon(Icons.open_in_new_rounded, size: 18),
+                  label: Text(_saving ? 'Saving…' : 'Save / Open video'),
+                ),
+              ),
+            ],
+          ),
         );
       },
     );
   }
 }
+
+class _InlineConversationVideoPlayer extends StatefulWidget {
+  const _InlineConversationVideoPlayer({
+    super.key,
+    required this.bytes,
+    required this.extension,
+  });
+
+  final Uint8List bytes;
+  final String extension;
+
+  @override
+  State<_InlineConversationVideoPlayer> createState() =>
+      _InlineConversationVideoPlayerState();
+}
+
+class _InlineConversationVideoPlayerState
+    extends State<_InlineConversationVideoPlayer> {
+  VideoPlayerController? _controller;
+  Directory? _temporaryDirectory;
+  bool _loading = true;
+  String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _initialize();
+  }
+
+  Future<void> _initialize() async {
+    Directory? temporaryDirectory;
+    VideoPlayerController? controller;
+    try {
+      temporaryDirectory = await Directory.systemTemp.createTemp(
+        'myagent-chat-video-',
+      );
+      final file = File(
+        '\${temporaryDirectory.path}\${Platform.pathSeparator}'
+        'generated.\${widget.extension}',
+      );
+      await file.writeAsBytes(widget.bytes, flush: true);
+      controller = VideoPlayerController.file(file);
+      await controller.initialize().timeout(const Duration(seconds: 30));
+      if (!mounted) {
+        await controller.dispose();
+        await temporaryDirectory.delete(recursive: true);
+        return;
+      }
+      setState(() {
+        _temporaryDirectory = temporaryDirectory;
+        _controller = controller;
+        _loading = false;
+      });
+    } catch (error) {
+      if (controller != null) await controller.dispose();
+      if (temporaryDirectory != null && await temporaryDirectory.exists()) {
+        await temporaryDirectory.delete(recursive: true);
+      }
+      if (!mounted) return;
+      setState(() {
+        _error = error.toString();
+        _loading = false;
+      });
+    }
+  }
+
+  Future<void> _disposeResources(
+    VideoPlayerController? controller,
+    Directory? temporaryDirectory,
+  ) async {
+    if (controller != null) await controller.dispose();
+    if (temporaryDirectory != null && await temporaryDirectory.exists()) {
+      await temporaryDirectory.delete(recursive: true);
+    }
+  }
+
+  @override
+  void dispose() {
+    unawaited(_disposeResources(_controller, _temporaryDirectory));
+    super.dispose();
+  }
+
+  String _formatDuration(Duration duration) {
+    final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
+    final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+    return '\$minutes:\$seconds';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (_loading) {
+      return const SizedBox(
+        key: ValueKey<String>('conversation-video-player-loading'),
+        height: 180,
+        child: Center(child: CircularProgressIndicator()),
+      );
+    }
+    final controller = _controller;
+    if (_error != null || controller == null) {
+      return Container(
+        key: const ValueKey<String>('conversation-video-inline-unavailable'),
+        height: 92,
+        alignment: Alignment.center,
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(
+          color: MyAgentTokens.surface,
+          borderRadius: BorderRadius.circular(10),
+        ),
+        child: const Text(
+          'Inline preview is unavailable for this video format. You can still save and open the video.',
+          textAlign: TextAlign.center,
+        ),
+      );
+    }
+    return ValueListenableBuilder<VideoPlayerValue>(
+      valueListenable: controller,
+      builder: (context, value, _) {
+        final aspectRatio = value.aspectRatio > 0 ? value.aspectRatio : 16 / 9;
+        return Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            ClipRRect(
+              borderRadius: BorderRadius.circular(10),
+              child: AspectRatio(
+                aspectRatio: aspectRatio,
+                child: VideoPlayer(controller),
+              ),
+            ),
+            Row(
+              children: [
+                IconButton(
+                  key: const ValueKey<String>('conversation-video-play-pause'),
+                  tooltip: value.isPlaying ? 'Pause video' : 'Play video',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () async {
+                    if (value.isPlaying) {
+                      await controller.pause();
+                    } else {
+                      await controller.play();
+                    }
+                  },
+                  icon: Icon(
+                    value.isPlaying
+                        ? Icons.pause_rounded
+                        : Icons.play_arrow_rounded,
+                  ),
+                ),
+                Expanded(
+                  child: VideoProgressIndicator(
+                    controller,
+                    allowScrubbing: true,
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Text(
+                  _formatDuration(value.position),
+                  style: Theme.of(context).textTheme.labelSmall,
+                ),
+              ],
+            ),
+          ],
+        );
+      },
+    );
+  }
+}
+
 class _ConversationImageAssetCard extends StatefulWidget {
   const _ConversationImageAssetCard({
     super.key,
