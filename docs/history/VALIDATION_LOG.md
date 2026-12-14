@@ -1,3 +1,16 @@
+## 2026-12-14 — ASGI disconnect-event propagation regression (DEVELOPER LOCAL VALIDATION PASS)
+
+Developer-reported local validation after the ASGI harness regression:
+- `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **17 tests, OK**.
+- `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **240 tests, OK**.
+- `ruff check tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+- `python -m compileall -q tests/test_comfyui_native_workflow_product_api.py` — completed without diagnostics.
+- Repository-root `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` — completed without diagnostics.
+
+The ASGI regression `test_asgi_disconnect_event_cancels_execution_and_marks_terminal` invokes the FastAPI application with an ASGI 3 scope and emits `http.disconnect` while the fake ComfyUI execution is blocked. It verifies HTTP 499, child-task cancellation, and terminal `client_disconnected` progress. Source commits: `d7c71d8126291e1786b55bc33bda230be4f45ca6` and import correction `962a8927536cd3bae0e466b3503a1e7e66bbd3b0`. Exact local HEAD SHA was not included in the developer report and is not inferred.
+
+Acceptance is limited to in-process ASGI event propagation and controlled fake execution cancellation. It does not establish a real TCP disconnect from the Flutter HTTP client, production ASGI server behavior under socket closure, or cancellation of a real ComfyUI process/inference. Historical validation failures remain preserved below.
+
 ## 2026-12-14 — ASGI disconnect-event propagation regression added (LOCAL VALIDATION PENDING)
 
 After the controlled `Request.is_disconnected()` endpoint test passed, the next boundary gap was the ASGI protocol event itself. Added `test_asgi_disconnect_event_cancels_execution_and_marks_terminal`, which invokes the FastAPI application as an ASGI 3 app, supplies the request body, then emits `http.disconnect` while the fake ComfyUI execution is blocked. It asserts HTTP 499, child-task cancellation, and terminal progress state `client_disconnected`. Commits: `d7c71d8126291e1786b55bc33bda230be4f45ca6` and import correction `962a8927536cd3bae0e466b3503a1e7e66bbd3b0`.
