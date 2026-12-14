@@ -463,6 +463,103 @@ void main() {
     await tester.pump();
   });
 
+  testWidgets('closes the active video asset download HTTP client when the screen is disposed', (tester) async {
+    const authChannel = MethodChannel('com.myagent/backend-supervisor');
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(authChannel, (call) async {
+          if (call.method == 'getLocalClientToken') {
+            return List.filled(64, 'a').join();
+          }
+          return null;
+        });
+    addTearDown(() {
+      TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+          .setMockMethodCallHandler(authChannel, null);
+    });
+    expect(await LocalBackendAuth.initialize(), isTrue);
+
+    const assetId = 'vid_12345678901234567890123456789012';
+    final started = Completer<void>();
+    final pendingResponse = Completer<http.Response>();
+    final client = TrackingMockClient((request) {
+      expect(request.method, 'GET');
+      expect(request.url.path, '/api/v1/video-generation/assets/$assetId');
+      expect(request.url.queryParameters['request_id'], isNotEmpty);
+      expect(
+        request.url.queryParameters['conversation_id'],
+        'conversation-video-asset-dispose-id',
+      );
+      started.complete();
+      return pendingResponse.future;
+    });
+
+    await tester.pumpWidget(MaterialApp(
+      home: ComfyUIWorkflowsScreen(
+        loadStatus: () async => status(available: true),
+        ensureConversation: () async => 'conversation-video-asset-dispose-id',
+        pickWorkflow: () async => graphBytes,
+        createExecutionClient: () => client,
+        publishMessage: ({required conversationId, required content, required requestId}) async => true,
+        executeWorkflow: ({
+          required graph,
+          required task,
+          required outputNodeIds,
+          required requestId,
+          required conversationId,
+        }) async {
+          expect(task, 'video');
+          return {
+            'status': 'completed',
+            'task': task,
+            'workflow_fingerprint': List.filled(64, 'c').join(),
+            'assets': [
+              {
+                'output_node_id': '9',
+                'asset': {
+                  'asset_id': assetId,
+                  'media_type': 'video/mp4',
+                  'size_bytes': 8,
+                },
+              },
+            ],
+          };
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-import-workflow')),
+    );
+    final taskDropdown = find.byType(DropdownButtonFormField<String>);
+    await tester.ensureVisible(taskDropdown);
+    await tester.tap(taskDropdown);
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Video').last);
+    await tester.pumpAndSettle();
+    await enterTextVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-output-node-ids')),
+      '9',
+    );
+    final executeButton = find.byKey(
+      const ValueKey('comfyui-execute-workflow'),
+    );
+    await tester.ensureVisible(executeButton);
+    await tester.pumpAndSettle();
+    await tester.tap(executeButton);
+    await tester.pump();
+    await tester.runAsync(
+      () => started.future.timeout(const Duration(seconds: 5)),
+    );
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(client.closed, isTrue);
+
+    pendingResponse.complete(http.Response('asset unavailable', 503));
+    await tester.pump();
+  });
+
   testWidgets('closes the active workflow HTTP client when the screen is disposed', (tester) async {
     const authChannel = MethodChannel('com.myagent/backend-supervisor');
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
