@@ -7742,3 +7742,10 @@ Generated Chat video assets now have an inline player with play/pause and scrubb
 - Added Desktop PID/port inputs and mandatory Trusted Local consent before enabling attachment; refresh status after successful verification.
 - Preserved user ownership of the ComfyUI process and explicit disclosure that arbitrary Custom Nodes execute with the user's privileges without OS sandbox, egress denial or filesystem confinement.
 - Local Backend/Flutter validation and repository diff-check are pending.
+
+### ComfyUI process attachment consent tile — 2026-12-14
+
+- Developer-local Backend validation passed: 233 ComfyUI tests, targeted Ruff and compileall.
+- Desktop workflow service tests passed (13); targeted analyze found no issues and repository diff-check emitted no diagnostics.
+- Three workflow-screen widget tests exposed a Flutter Material/ink assertion for the Trusted Local CheckboxListTile inside the decorated panel.
+- Commit `eb4dffe6e2d49189f758d855a33d9db1003fc8e3` adds a transparent Material surface around that tile. Screen widget rerun remains pending; this slice is not yet accepted.
