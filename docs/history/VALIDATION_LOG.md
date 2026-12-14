@@ -965,3 +965,33 @@ The focused publication integration is accepted based on these local test result
 ## 2026-12-14 — Batch G inline video playback local Flutter validation
 
 Developer-reported evidence: `flutter test test/widgets/conversation_timeline_test.dart` passed (31 tests). `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` completed with 13 info-level lint findings and no errors or warnings. `flutter pub get` resolved `video_player 2.14.1` and its platform packages; 27 newer package versions were reported as incompatible with current constraints, informational only. The reported `git diff --check ae92e8a68ca6a17a1733f6228627b155576a7a90..HEAD` found one extra blank line at EOF in each of five documentation files. Those EOF whitespace defects are corrected in this commit; rerun diff-check after pulling before recording it as PASS. The generated local `desktop/pubspec.lock` was not present in the GitHub branch at validation time and still needs to be supplied/committed. No formatter was run or required.
+
+
+## 2026-12-14 — Batch G Desktop-selected ComfyUI process attachment (SOURCE COMMITTED; VALIDATION PENDING)
+
+**Source commits:**
+- `c37fe94809ad4587eebe609604aaf93285dfed79` — authenticated Backend attachment route and shared attachment/execution admission lock.
+- `b14b0f91b72e4c40dea899d9c5a8d820ecb8e0f5` — Backend attachment consent, composition, replacement and active-execution regressions.
+- `89da154c635cd98068d9f6cf113d5a4f06ccb4cc` — Desktop attachment transport client.
+- `b32170596fb48821f18c47a2c8316f8f506841b4` — Desktop PID/port and Trusted Local consent UI.
+- `8c71b34f84ab7f161fbafe2883ae68fc9b71da69` — Desktop attachment UI regression.
+- `25e73b51620e4e865542cc2f1c526e8614718efc` — Desktop attachment transport regression.
+
+**Required developer-local validation:**
+
+From `backend/`:
+- `python -m unittest tests.test_comfyui_native_workflow_product_api tests.test_comfyui_user_process_binding tests.test_comfyui_user_process_composition`
+- `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py`
+- `python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py`
+
+From `desktop/`:
+- `flutter test test/comfyui_workflow_service_test.dart`
+- `flutter test test/comfyui_workflows_screen_test.dart`
+- `flutter analyze lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+
+From repository root:
+- `git diff --check f66911eeb26ddc792817bb59cd25c5d86356ca35..HEAD`
+
+**Status: PENDING.** The assistant did not run Python, Ruff, compileall, Flutter tests/analyze or local Git diff-check. Do not treat source commits or GitHub Actions as a local validation PASS. The prior 31-test Conversation Timeline result remains valid only for the earlier inline-player test scope; it does not validate this new process-attachment UI/API.
+
+**Separate dependency artifact:** `desktop/pubspec.yaml` already declares `video_player: ^2.14.1`, but `desktop/pubspec.lock` on `main` still does not contain the package. The developer reported successful local `flutter pub get`; the exact generated lockfile has not been supplied and must not be reconstructed by guesswork.
