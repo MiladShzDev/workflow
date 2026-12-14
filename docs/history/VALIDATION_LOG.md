@@ -1,18 +1,18 @@
-## 2026-12-14 — Batch G Desktop task-bound transient media validation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-14 — Batch G Desktop task-bound transient media validation (TEST/ANALYZER PASS; FORMAT CLEANUP PENDING)
 
-Implementation: `desktop/lib/services/comfyui_workflow_service.dart` now validates the returned `media_type` against the requested task before accepting native ComfyUI output metadata. Image accepts only PNG/JPEG/WebP; video accepts only MP4/AVI. The regression in `desktop/test/comfyui_workflow_service_test.dart` rejects image-task/video-media and video-task/image-media mismatches.
+Developer-reported local validation:
+- From `desktop/`: `flutter test test/comfyui_workflow_service_test.dart` — **15 tests passed**.
+- From `desktop/`: `flutter analyze lib/services/comfyui_workflow_service.dart test/comfyui_workflow_service_test.dart` — **No issues found**.
+- Formatter check: `dart format --output=none --set-exit-if-changed lib/services/comfyui_workflow_service.dart test/comfyui_workflow_service_test.dart` reported **2 files changed**. Because `--output=none` was used, formatting changes were not applied; formatter-clean status remains pending.
+- From `desktop/`: `git diff --check bc4299f7de87438061c7c12f93b9c79b6f156a5d..HEAD` — no diagnostics.
+
+Implementation: `desktop/lib/services/comfyui_workflow_service.dart` validates returned `media_type` against the requested task before accepting native ComfyUI output metadata. Image accepts only PNG/JPEG/WebP; video accepts only MP4/AVI. Regression tests reject image-task/video-media and video-task/image-media mismatches.
 
 Source commit: `5ca7f976af702601e6fca840d182b18ec5c85997`.
 Regression commit: `c7b022c829018de1bddc3c36100308d24b0eaf92`.
 Protocol update: `e1b921545168ac2ba8a30f82f081102be08c2e24`.
 
-**Developer-local validation required (not yet run):**
-- From `desktop/`: `flutter test test/comfyui_workflow_service_test.dart`
-- From `desktop/`: `flutter analyze lib/services/comfyui_workflow_service.dart test/comfyui_workflow_service_test.dart`
-- From `desktop/`: `dart format --output=none --set-exit-if-changed lib/services/comfyui_workflow_service.dart test/comfyui_workflow_service_test.dart`
-- From repository root: `git diff --check bc4299f7de87438061c7c12f93b9c79b6f156a5d..HEAD`
-
-No test, analyzer, formatter or diff-check PASS is claimed for this source increment. The change validates the Desktop response boundary only; it does not prove live ComfyUI inference or model-family compatibility.
+Scope: this validates the Desktop response contract only. It does not prove live ComfyUI inference or model-family compatibility.
 
 ---
 
