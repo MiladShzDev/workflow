@@ -1,3 +1,13 @@
+## 2026-12-14 — Native workflow HTTP request boundary hardening (DEVELOPER LOCAL VALIDATION PASS)
+
+`POST /api/v1/comfyui-workflows/execute` accepts JSON only and reads the request body incrementally under a fixed byte ceiling derived from the existing prompt cap plus bounded request-envelope overhead. A declared `Content-Length` above the ceiling is rejected before body consumption; streamed bodies are also capped when the header is absent. Malformed length headers, non-JSON media types, oversized bodies, duplicate object keys and non-standard JSON constants are rejected before execution. The bounded bytes are decoded and validated through `ExecuteNativeWorkflowPayload`; native graph content, output-node selection and user-owned model/node ownership remain unchanged.
+
+Stable request-boundary responses: 415 `COMFYUI_NATIVE_WORKFLOW_JSON_REQUIRED`, 400 `COMFYUI_NATIVE_WORKFLOW_CONTENT_LENGTH_INVALID`, 413 `COMFYUI_NATIVE_WORKFLOW_REQUEST_TOO_LARGE`, and 422 `COMFYUI_NATIVE_WORKFLOW_REQUEST_INVALID`. This protects API request buffering/parsing; it is not a ComfyUI graph semantic allowlist and does not qualify runtime/model-family compatibility.
+
+Developer-reported local validation: focused native workflow API suite **26/26**, wildcard ComfyUI suite **249/249**, targeted Ruff passed, targeted compileall completed without diagnostics, and repository-range `git diff --check` emitted no diagnostics. See `docs/history/VALIDATION_LOG.md`. The assistant did not independently execute the local commands.
+
+---
+
 ## 2026-12-14 — Desktop ComfyUI video output lazy retrieval (DEVELOPER LOCAL VALIDATION PASS; THREE INFO LINTS)
 
 The ComfyUI Workflows screen keeps image output retrieval eager for preview, but defers video asset-byte retrieval until the user explicitly selects Export. The video card communicates that the output is ready without downloading the payload. Export shows a preparing state; retrieval failure is surfaced inline and the action can be retried. The screen checks widget liveness after retrieval before opening the save flow. This reduces unnecessary video network and memory pressure for workflows that produce multiple outputs; it does not change Backend asset retention, per-asset limits, or user-owned ComfyUI process lifecycle.
