@@ -29,6 +29,7 @@ class FakeExecutionClient:
     def __init__(self, artifact):
         self.artifact = artifact
         self.calls = []
+        self.close_calls = 0
 
     async def execute_prompt_graph(
         self, graph, *, task, output_node_ids, timeout_seconds,
@@ -38,7 +39,7 @@ class FakeExecutionClient:
         return (self.artifact,)
 
     async def close(self):
-        return None
+        self.close_calls += 1
 
 
 class FakeImageAssetManager:
@@ -847,6 +848,90 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
             )
         self.assertEqual(response.status_code, 409)
         attach.assert_not_called()
+
+
+    def test_detach_closes_only_binding_and_never_stops_user_process(self):
+        class FakeBinding:
+            process_id = 4321
+            port = 8188
+
+        binding = FakeBinding()
+        self.app.state.comfyui_native_workflow_process_binding = binding
+        self.app.state.comfyui_native_workflow_execution_mode = (
+            "user_owned_trusted_local"
+        )
+
+        response = self.client.post("/api/v1/comfyui-workflows/detach")
+
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(
+            response.json(),
+            {
+                "detached": True,
+                "available": False,
+                "execution_mode": "unavailable",
+                "process_lifecycle": "user_owned_not_managed",
+            },
+        )
+        self.assertEqual(self.execution_client.close_calls, 1)
+        self.assertIsNone(
+            self.app.state.comfyui_native_workflow_product_service
+        )
+        self.assertIsNone(
+            self.app.state.comfyui_native_workflow_process_binding
+        )
+        self.assertEqual(
+            self.app.state.comfyui_native_workflow_execution_mode,
+            "unavailable",
+        )
+        status = self.client.get("/api/v1/comfyui-workflows/status")
+        self.assertFalse(status.json()["available"])
+
+    def test_detach_is_idempotent_when_no_user_process_is_attached(self):
+        response = self.client.post("/api/v1/comfyui-workflows/detach")
+
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertTrue(response.json()["detached"])
+        self.assertFalse(response.json()["available"])
+        self.assertEqual(self.execution_client.close_calls, 0)
+
+    def test_detach_rejects_while_workflow_execution_is_running(self):
+        import time
+
+        self.app.state.comfyui_native_workflow_process_binding = object()
+        self.app.state.comfyui_native_workflow_execution_mode = (
+            "user_owned_trusted_local"
+        )
+        self.app.state.comfyui_native_workflow_progress = {
+            "request-running": {
+                "status": "running",
+                "updated_at": time.monotonic(),
+            }
+        }
+
+        response = self.client.post("/api/v1/comfyui-workflows/detach")
+
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "COMFYUI_NATIVE_WORKFLOW_EXECUTION_IN_PROGRESS",
+        )
+        self.assertIsNotNone(
+            self.app.state.comfyui_native_workflow_product_service
+        )
+        self.assertEqual(self.execution_client.close_calls, 0)
+
+    def test_detach_does_not_close_non_user_owned_injected_service(self):
+        self.app.state.comfyui_native_workflow_execution_mode = "injected_process"
+
+        response = self.client.post("/api/v1/comfyui-workflows/detach")
+
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "COMFYUI_NATIVE_WORKFLOW_USER_PROCESS_NOT_ATTACHED",
+        )
+        self.assertEqual(self.execution_client.close_calls, 0)
 
 
 if __name__ == "__main__":
