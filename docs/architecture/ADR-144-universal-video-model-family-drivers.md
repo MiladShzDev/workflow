@@ -337,3 +337,10 @@ The low-level ComfyUI execution client now accepts a caller-selected native prom
 Developer-reported local validation for source revision `d076f4bb66a8f69610d517a65bffb43d0d991480`: focused execution API tests 8/8; full `test_comfyui_*.py` suite 203/203; targeted Ruff, compileall and root-range diff-check clean. Exact commands/results are recorded in `docs/history/VALIDATION_LOG.md`.
 
 **Scope and remaining work:** this is transport-layer support only. It is not yet exposed through the Product API or the image/video Driver composition. The execution client still requires the existing process-ownership predicate, so this increment does not connect to an arbitrary already-running user ComfyUI instance. User-selected endpoint binding/attestation, shared image+video Product API integration, and model-backed end-to-end acceptance remain open. Trusted Local custom nodes are arbitrary local code and this work makes no sandbox, network-egress or filesystem-isolation claim.
+
+
+## 2026-12-13 — Catalog-neutral Product execution service (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `ComfyUINativeWorkflowProductService` as a task-neutral Product execution boundary for user-selected native ComfyUI API graphs. It accepts both `image` and `video`, delegates bounded transport and process-ownership verification to the existing execution client, computes a stable fingerprint over the exact normalized graph, constrains returned artifacts to the declared output nodes and requested task, and applies the existing video output inspection contract to video artifacts. It does not resolve model identity, select a model, impose app-owned workflow templates or node admission, or itself create Desktop Chat assets.
+
+The service is a source-level Product integration increment, not yet a public Product API route or a complete Desktop asset lifecycle. It still depends on an injected execution client whose current implementation verifies MYAGENT process ownership; connecting to an arbitrary already-running user ComfyUI instance remains open. Local tests, Ruff, compileall and diff-check are pending. No model-backed generation is claimed.
