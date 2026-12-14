@@ -1,4 +1,4 @@
-## 2026-12-13 — ADR-147 Trusted Local Custom Node opt-in (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-13 — ADR-147 Trusted Local Custom Node opt-in (ACCEPTED — DEVELOPER LOCAL VALIDATION PASSED)
 
 Source commits:
 - d77101208c0417953f7ea02c7f59c89877b36d66 — launch plan allows explicit Trusted Local Custom Node loading.
@@ -9,7 +9,7 @@ Source commits:
 - 12b8c94f0a7324b77e4b71f5947e52fbe450a7a0 — launch-plan regression coverage.
 - 8445ba1fe07b414b5058410f1f94855bed23a7a6 — local-host capability/attestation regression coverage.
 
-Developer-local validation has not yet been reported. Do not mark this increment PASS. Requested commands from backend/:
+Developer-local validation was reported and passed from `backend/`:
 - python -m unittest discover -s tests -p 'test_comfyui_process_launch_plan.py'
 - python -m unittest discover -s tests -p 'test_comfyui_local_process_host.py'
 - python -m unittest discover -s tests -p 'test_comfyui_process_supervisor.py'
@@ -18,7 +18,7 @@ Developer-local validation has not yet been reported. Do not mark this increment
 - python -m compileall -q agent/inference/comfyui_process_launch_plan.py agent/inference/comfyui_process_supervisor.py agent/inference/comfyui_local_process_host.py agent/inference/comfyui_local_video_composition.py tests/test_comfyui_process_launch_plan.py tests/test_comfyui_local_process_host.py main.py
 - Repository root: git diff --check <previous-main>..HEAD
 
-This source increment explicitly does not provide OS sandboxing, network-egress denial or filesystem confinement. The existing app-owned workflow-template gate and T2V-only Product API remain open migration work.
+Total: 230 successful test executions across the four reported unittest commands; the three focused suites are also included in the 201-test wildcard suite, so this is not 230 distinct test cases. Evidence is developer-reported and was not independently executed by the assistant. The local HEAD SHA was not included in the report. The source increment does not provide OS sandboxing, network-egress denial or filesystem confinement. The existing app-owned workflow-template gate and T2V-only Product API remain open migration work.
 
 ## 2026-12-13 — Batch G / ADR-144 workflow-catalog ownership gate (ACCEPTED — DEVELOPER LOCAL VALIDATION PASSED)
 
