@@ -882,3 +882,19 @@ Developer-reported local validation against source checkpoint `ede29fdbfdd2b8057
 The earlier widget-test failures were caused by interactions targeting controls outside the 800×600 test viewport. Commit `ede29fdbfdd2b80576d87731297f0ed820a59958` updated the tests to scroll controls into view before tapping or entering text. The developer reran the focused suites after fast-forwarding to that commit; all reported checks now pass.
 
 This PASS is limited to the Desktop native-workflow service/screen tests and targeted static analysis. It does not establish real ComfyUI inference across model families, inline media preview/export, or full Desktop-to-Chat asset publication. Dart formatting was not part of the requested validation and is not a blocker.
+
+## 2026-12-14 — Batch G ComfyUI native workflow asset retrieval and Desktop presentation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Source commits:** `6ba72c220050a792f2c97ffbcb573dcb374dd606`, `6c76dd83b2042b6fdbfd9d37d83552801c9bbd6d`, `c15141230bc740ee11573ad1b8fc3e24e9555fca`.
+
+**Scope implemented:** Desktop now retrieves generated native-workflow image/video bytes through the existing authenticated Chat asset APIs, binding every retrieval to the exact request and conversation IDs. Asset IDs are task-specific and validated before transport. Responses require the expected image/video MIME types, are streamed with a 256 MiB aggregate byte ceiling and 90-second inactivity/operation deadlines. The workflow screen previews image outputs, provides explicit image/video export, and opens exported video with the system player. Outputs remain transient; no implicit persistence or transcript publication is introduced.
+
+**Required developer-local validation (from `desktop/`):**
+- `flutter test test/comfyui_workflow_service_test.dart`
+- `flutter test test/comfyui_workflows_screen_test.dart`
+- `flutter analyze lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+- From repository root: `git diff --check 47c9805e68bfac1efbc523b3a6e269135b443971..HEAD`
+
+**Status: PENDING.** No local Flutter test, analyzer or diff-check result has been supplied for these commits. The assistant did not run Flutter/Dart validation. Do not treat the source commits as a validation PASS.
+
+**Remaining scope:** inline video playback (current UI offers metadata plus explicit export/open in the system player), publication into the ordinary Chat transcript with durable conversation lifecycle, and real model-backed ComfyUI image/video inference across representative user-selected model families remain open. No model-family coverage is inferred from transport tests.

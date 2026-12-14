@@ -80,3 +80,7 @@ Desktop can now import a ComfyUI API-format prompt graph, select image/video exe
 ## 2026-12-14 — Batch G Desktop native ComfyUI workflow validation PASS
 
 Developer-reported local validation against `ede29fdbfdd2b80576d87731297f0ed820a59958`: 8 service tests and 5 screen widget tests passed; targeted Flutter analysis reported no issues; repository-range `git diff --check` completed without diagnostics. The focused Desktop native-workflow import/dispatch validation checkpoint is accepted. Actual model-backed image/video inference, model-family qualification, inline media preview/export and full Chat asset publication remain outstanding. Exact commands and evidence scope are in `docs/history/VALIDATION_LOG.md`.
+
+## 2026-12-14 — Batch G ComfyUI native workflow asset retrieval and output presentation (SOURCE COMMITTED; VALIDATION PENDING)
+
+Desktop now retrieves image/video outputs through existing authenticated Chat asset APIs, with request/conversation-bound ownership, task-specific opaque-ID and MIME validation, bounded streaming (256 MiB) and timeouts. The workflow screen previews images and provides explicit image/video export; exported videos open in the system player. No output is persisted automatically or published into Chat. Local Flutter validation remains pending. See ADR-144 and `docs/history/VALIDATION_LOG.md`.

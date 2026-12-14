@@ -7706,3 +7706,10 @@ Developer-reported local validation on `2de76e991e4c0239d5e07885e88d856965dfbddb
 - Targeted Flutter analysis reported no issues; repository-range `git diff --check` completed without diagnostics.
 - The widget-test harness now scrolls controls into view before interactions (commit `ede29fdbfdd2b80576d87731297f0ed820a59958`).
 - This validates the focused Desktop import/dispatch UI slice only; real model-backed ComfyUI inference, inline media preview/export and full Chat asset publication remain open.
+
+### ComfyUI native workflow output presentation — 2026-12-14
+
+- Added authenticated request/conversation-bound image and video asset retrieval to the Desktop workflow service, with task-specific ID/MIME validation and bounded streaming.
+- Added image preview plus explicit image/video export from the ComfyUI workflow screen; exported video is handed to the system player.
+- Output bytes remain transient and are not automatically persisted or published into Chat.
+- Source is committed; developer-local Flutter validation is pending.

@@ -428,3 +428,7 @@ Developer-local validation against `ede29fdbfdd2b80576d87731297f0ed820a59958` pa
 - Repository-range `git diff --check`: completed without diagnostics.
 
 The screen-test follow-up now scrolls off-screen controls into view before interaction. This closes the focused Desktop import/dispatch UI regression-validation checkpoint. It does not qualify actual ComfyUI image/video inference, representative model-family compatibility, inline media preview/export, or full Chat asset publication; those remain separate work.
+
+### 2026-12-14 — Native ComfyUI workflow asset retrieval and Desktop output surface (SOURCE COMMITTED; VALIDATION PENDING)
+
+The Desktop ComfyUI workflow Product now retrieves request/conversation-owned image and video output bytes using the existing authenticated Chat asset routes. Retrieval validates task-specific opaque asset IDs and MIME types, uses streaming transfer with a 256 MiB cap and bounded timeout, and retains transient asset semantics. The workflow screen adds image preview and explicit export for image/video; exported video is opened using the system player. This does not publish an assistant message, persist an asset, or implement inline video playback. Source commits: `6ba72c220050a792f2c97ffbcb573dcb374dd606`, `6c76dd83b2042b6fdbfd9d37d83552801c9bbd6d`, `c15141230bc740ee11573ad1b8fc3e24e9555fca`. Developer-local Flutter tests/analyze and repository diff-check are pending; no PASS is claimed. Real model-backed image/video inference and family qualification remain open.
