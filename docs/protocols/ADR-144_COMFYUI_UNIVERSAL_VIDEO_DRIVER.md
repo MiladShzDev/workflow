@@ -145,3 +145,10 @@ Desktop adds an authenticated, bounded status client and a Settings destination 
 ### Desktop readiness validation correction — 2026-12-14
 
 The first developer-run Flutter test pass exposed two integration defects: the service unit tests did not initialize native Desktop authentication, and the status page overflowed a constrained viewport. The service now accepts an injectable auth-header provider for deterministic unit tests while production still defaults to `LocalBackendAuth.headers()`; the screen uses a scrollable content viewport. Corrective commits are on main; rerun Flutter format/tests/analyzer before treating this readiness surface as validated.
+
+
+
+
+### Desktop readiness service-test follow-up — 2026-12-14
+
+The follow-up local run passed all three ComfyUI workflow screen widget tests and Flutter analysis reported no issues. One of three service tests failed before contract validation because that test omitted the injected test auth-header provider. Commit `7c466e70989e5b226e94c1f85ae77cc9d934a386` supplies the deterministic test headers to the remaining service cases. The developer also reported that Dart formatting modified four local files; those formatting changes were not yet committed to main. Rerun the formatter and both focused test files before accepting Desktop readiness validation. No Flutter PASS is claimed yet.
