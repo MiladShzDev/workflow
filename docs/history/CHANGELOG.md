@@ -1,3 +1,17 @@
+## 2026-12-14 — Harden ComfyUI transcript publication and refresh recovery
+
+- Separate transcript append failure from active Conversation refresh failure after native ComfyUI execution.
+- Catch thrown publication failures and preserve the completed execution for retry.
+- Reuse the original Request ID for retry; Conversation Store's request/role deduplication prevents duplicate assistant markers after an ambiguous append.
+- Guard against concurrent publication attempts.
+- Add a refresh-only retry after publication has succeeded; do not republish or re-execute the workflow.
+- Add two Desktop widget regressions. Local Flutter validation remains pending.
+
+Source commit: `39baee84b23a2f4e4c47d82ceb727113b408c1f4`.
+Test commit: `6f1b22bfda3ab5748d65ef30a048a1fd7ff5a4a6`.
+
+---
+
 ## 2026-12-14 — Add safe detach for user-owned ComfyUI process
 
 - Add authenticated `POST /api/v1/comfyui-workflows/detach` to release only MYAGENT's binding.
