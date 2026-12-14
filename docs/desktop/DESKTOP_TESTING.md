@@ -1,3 +1,9 @@
+## 2026-12-14 — Backend disconnect propagation follow-up (BACKEND VALIDATION PENDING)
+
+Inspection confirmed the Desktop screen owns and closes the shared HTTP client on disposal, while the Backend endpoint polls `Request.is_disconnected()` and cancels its ComfyUI execution child task. The existing Backend cancellation test covered direct ASGI route-task cancellation, not the endpoint's explicit disconnected-client branch. A new route-level regression drives that branch and checks HTTP 499 plus terminal `client_disconnected` progress state. Test commit: `813cdf6ad1441cc578dd190fdc8f56a72650caf9`.
+
+This is outside Flutter widget validation and remains pending Python validation. It is not a real socket-level Desktop-to-ASGI integration test.
+
 ## 2026-12-14 — Video output-asset disposal regression validated PASS
 
 Developer-reported local validation:
