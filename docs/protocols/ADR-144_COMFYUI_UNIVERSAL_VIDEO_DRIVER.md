@@ -114,3 +114,16 @@ The route is fail-closed until a trusted `ComfyUINativeWorkflowProductService` i
 ## 2026-12-14 — Native workflow Product API validation result
 
 Developer-local validation passed for the new authenticated Product API and transient Chat asset-registration source increment: 3 API tests, 5 Product service tests, and 211 tests in the full `test_comfyui_*.py` discovery; targeted Ruff, compileall and repository diff-check also completed without diagnostics. This is Python regression/static evidence only. The Product service is still unavailable until trusted pre-startup injection; execution remains bound to an MYAGENT-owned ComfyUI process. Desktop UI dispatch, arbitrary user-running ComfyUI endpoint support and real model-backed inference are not validated or implemented by this increment. See `docs/history/VALIDATION_LOG.md` for exact commands and provenance.
+
+
+
+## 2026-12-14 — User-owned ComfyUI process attachment protocol (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Backend may attach the native workflow Product service to an already-running ComfyUI process selected by the user. Configuration is server-side and consists of:
+- `MYAGENT_COMFYUI_USER_PROCESS_ID`: decimal PID of the selected ComfyUI process;
+- `MYAGENT_COMFYUI_USER_PORT`: decimal TCP port;
+- `MYAGENT_COMFYUI_USER_TRUSTED_LOCAL_ACKNOWLEDGED=1`: explicit acknowledgement that workflow execution can run user-installed Custom Nodes with the current user's local privileges.
+
+The process binding rejects a PID not owned by the current OS user, a changed process start identity, a PID that does not own the exact `127.0.0.1:<port>` LISTEN socket, or a failed/invalid bounded `/system_stats` probe. The same PID/start identity and socket are rechecked before transport operations. The API request body never accepts a host, URL, port or PID. The attached process is not launched, restarted, interrupted at shutdown, or terminated by MYAGENT; only request-scoped ComfyUI `/interrupt` is used for execution cancellation.
+
+The attachment is a Trusted Local integration, not a sandbox or security boundary around ComfyUI. Custom Nodes remain arbitrary code running with the user's account privileges. No network-egress denial or filesystem confinement is claimed. If the explicit environment configuration is absent or invalid, Product service composition remains unavailable and the API fails closed. Local validation is pending; see `docs/history/VALIDATION_LOG.md`.
