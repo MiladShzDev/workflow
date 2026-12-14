@@ -10,13 +10,13 @@ Source commits:
 - 8445ba1fe07b414b5058410f1f94855bed23a7a6 — local-host capability/attestation regression coverage.
 
 Developer-local validation was reported and passed from `backend/`:
-- python -m unittest discover -s tests -p 'test_comfyui_process_launch_plan.py'
-- python -m unittest discover -s tests -p 'test_comfyui_local_process_host.py'
-- python -m unittest discover -s tests -p 'test_comfyui_process_supervisor.py'
-- python -m unittest discover -s tests -p 'test_comfyui_*.py'
-- ruff check agent/inference/comfyui_process_launch_plan.py agent/inference/comfyui_process_supervisor.py agent/inference/comfyui_local_process_host.py agent/inference/comfyui_local_video_composition.py tests/test_comfyui_process_launch_plan.py tests/test_comfyui_local_process_host.py main.py
-- python -m compileall -q agent/inference/comfyui_process_launch_plan.py agent/inference/comfyui_process_supervisor.py agent/inference/comfyui_local_process_host.py agent/inference/comfyui_local_video_composition.py tests/test_comfyui_process_launch_plan.py tests/test_comfyui_local_process_host.py main.py
-- Repository root: git diff --check <previous-main>..HEAD
+- `python -m unittest discover -s tests -p 'test_comfyui_process_launch_plan.py'` — 6 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_local_process_host.py'` — 8 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_process_supervisor.py'` — 15 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — 201 tests, OK.
+- `ruff check agent/inference/comfyui_process_launch_plan.py agent/inference/comfyui_process_supervisor.py agent/inference/comfyui_local_process_host.py agent/inference/comfyui_local_video_composition.py tests/test_comfyui_process_launch_plan.py tests/test_comfyui_local_process_host.py main.py` — All checks passed.
+- `python -m compileall -q agent/inference/comfyui_process_launch_plan.py agent/inference/comfyui_process_supervisor.py agent/inference/comfyui_local_process_host.py agent/inference/comfyui_local_video_composition.py tests/test_comfyui_process_launch_plan.py tests/test_comfyui_local_process_host.py main.py` — completed without diagnostics.
+- Repository root: `git diff --check a42dacf09e07ed83e96ba59e638ea4d3881158f9..HEAD` — completed without diagnostics.
 
 Total: 230 successful test executions across the four reported unittest commands; the three focused suites are also included in the 201-test wildcard suite, so this is not 230 distinct test cases. Evidence is developer-reported and was not independently executed by the assistant. The local HEAD SHA was not included in the report. The source increment does not provide OS sandboxing, network-egress denial or filesystem confinement. The existing app-owned workflow-template gate and T2V-only Product API remain open migration work.
 
