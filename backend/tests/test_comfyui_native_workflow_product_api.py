@@ -133,7 +133,7 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
         self.assertEqual(self.execution_client.calls[0][1], "image")
 
     def test_native_video_accepts_high_resolution_fractional_rate_output(self):
-        video = b"\\x00\\x00\\x00\\x10ftypisom\\x00\\x00\\x00\\x00"
+        video = bytes.fromhex("000000106674797069736f6d00000000")
         artifact = ComfyUIExecutionArtifact(
             node_id="9", kind="video", filename="result.mp4",
             media_type="video/mp4", data=video,
@@ -196,8 +196,10 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
         self.assertEqual(asset["fps"], 23.976)
         self.assertEqual(asset["frame_count"], 240)
         self.assertAlmostEqual(asset["duration_seconds"], 240 / 23.976)
-        self.assertEqual(manager.assets[0]["model_id"],
-                         "comfyui-native-workflow:" + response.json()["workflow_fingerprint"])
+        self.assertEqual(
+            manager.assets[0]["model_id"],
+            "comfyui-native-workflow:" + response.json()["workflow_fingerprint"],
+        )
 
 
     def test_rejects_duplicate_active_request_id(self):
