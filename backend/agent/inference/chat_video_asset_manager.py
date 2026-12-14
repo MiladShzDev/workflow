@@ -14,6 +14,16 @@ class ChatVideoAssetError(RuntimeError):
     """Safe video asset lifecycle failure."""
 
 
+
+
+def _is_finite_number(value: object) -> bool:
+    if type(value) not in (int, float):
+        return False
+    try:
+        return math.isfinite(float(value))
+    except (OverflowError, ValueError):
+        return False
+
 class ChatVideoAssetManager:
     """In-memory AVI/MP4 assets with strict request/conversation ownership."""
 
@@ -81,12 +91,12 @@ class ChatVideoAssetManager:
             type(width) is not int or not 1 <= width <= ChatVideoAssetManager.MAX_DIMENSION
             or type(height) is not int or not 1 <= height <= ChatVideoAssetManager.MAX_DIMENSION
             or type(fps) not in (int, float)
-            or not math.isfinite(float(fps))
+            or not _is_finite_number(fps)
             or not 0 < fps <= ChatVideoAssetManager.MAX_FPS
             or type(frame_count) is not int
             or not 1 <= frame_count <= ChatVideoAssetManager.MAX_FRAME_COUNT
             or type(duration_seconds) not in (int, float)
-            or not math.isfinite(float(duration_seconds))
+            or not _is_finite_number(duration_seconds)
             or not 0 < duration_seconds <= ChatVideoAssetManager.MAX_DURATION_SECONDS
             or not math.isclose(
                 float(duration_seconds), frame_count / float(fps),
@@ -103,14 +113,14 @@ class ChatVideoAssetManager:
             or type(generation_profile.get("native_height")) is not int
             or generation_profile.get("native_height") != height
             or type(generation_profile.get("fps")) not in (int, float)
-            or not math.isfinite(float(generation_profile.get("fps")))
+            or not _is_finite_number(generation_profile.get("fps"))
             or not math.isclose(
                 float(generation_profile.get("fps")), float(fps),
                 rel_tol=0.0, abs_tol=1e-9
             )
             or type(generation_profile.get("frame_count")) is not int
             or generation_profile.get("frame_count") != frame_count
-            or type(generation_profile.get("duration_seconds")) not in (int, float)
+            or not _is_finite_number(generation_profile.get("duration_seconds"))
             or not math.isclose(
                 float(generation_profile["duration_seconds"]),
                 float(duration_seconds),
