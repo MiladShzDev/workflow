@@ -1,3 +1,9 @@
+## 2026-12-14 — ASGI disconnect-event propagation regression validated PASS
+
+Developer-reported local validation: focused API suite **17 tests passed**; ComfyUI regression suite **240 tests passed**; targeted Ruff passed; compileall and root diff-check emitted no diagnostics.
+
+The test drives the FastAPI app through an in-process ASGI 3 scope, delivers `http.disconnect` during blocked execution, and verifies HTTP 499, child execution cancellation and terminal `client_disconnected` progress. Source commits: `d7c71d8126291e1786b55bc33bda230be4f45ca6`, `962a8927536cd3bae0e466b3503a1e7e66bbd3b0`. This is not a real Desktop TCP socket-to-ASGI integration test.
+
 ## 2026-12-14 — ASGI disconnect-event propagation regression (LOCAL VALIDATION PENDING)
 
 Added a FastAPI ASGI-stack regression that sends `http.disconnect` while ComfyUI execution is blocked, then asserts HTTP 499, child execution cancellation and terminal `client_disconnected` progress state. Commits: `d7c71d8126291e1786b55bc33bda230be4f45ca6`, `962a8927536cd3bae0e466b3503a1e7e66bbd3b0`. Focused/regression Python suites, Ruff, compileall and root diff-check are pending. This uses an in-process ASGI harness, not a live Flutter TCP socket.
