@@ -1,3 +1,7 @@
+## 2026-12-14 — Batch G Backend disconnect-branch regression (SOURCE COMMITTED; VALIDATION PENDING)
+
+Added a deterministic route-level regression for the Backend's explicit `Request.is_disconnected()` branch. It triggers disconnect while the ComfyUI execution child task is blocked and checks child cancellation, HTTP 499 and terminal `client_disconnected` state. Commit: `813cdf6ad1441cc578dd190fdc8f56a72650caf9`. Python focused/regression validation is pending. This is not a real socket-level Desktop-to-ASGI test or proof of stopping a live ComfyUI inference.
+
 ## 2026-12-14 — Batch G Desktop ComfyUI asset transport lifecycle PASS
 
 Developer-reported local validation passed all 11 focused ComfyUI workflow-screen widget tests, including pending image asset GET, video asset GET and workflow POST client closure on screen disposal. Targeted Flutter analysis reported no issues and repository-root diff-check emitted no diagnostics. Video disposal regression commit: `4f111eff33e5ef232a9b4c43ead2cf8bac1ae5cf`. Exact local HEAD SHA was not supplied. Acceptance is limited to Desktop widget-level client ownership/disposal; live Backend disconnect-to-ASGI cancellation and ComfyUI runtime interruption remain unverified.
