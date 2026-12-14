@@ -139,6 +139,27 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
             "DUPLICATE_COMFYUI_NATIVE_WORKFLOW_REQUEST",
         )
 
+    def test_status_discloses_user_owned_trusted_local_execution(self):
+        self.app.state.comfyui_native_workflow_execution_mode = (
+            "user_owned_trusted_local"
+        )
+        response = self.client.get("/api/v1/comfyui-workflows/status")
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertTrue(body["available"])
+        self.assertEqual(body["supported_tasks"], ["image", "video"])
+        self.assertEqual(body["process_lifecycle"], "user_owned_not_managed")
+        self.assertIn("arbitrary third-party code", body["custom_nodes_disclosure"])
+        self.assertIn("no OS", body["custom_nodes_disclosure"])
+
+    def test_status_reports_unavailable_without_service(self):
+        self.app.state.comfyui_native_workflow_product_service = None
+        response = self.client.get("/api/v1/comfyui-workflows/status")
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(response.json()["available"])
+        self.assertEqual(response.json()["execution_mode"], "unavailable")
+        self.assertIsNone(response.json()["custom_nodes_disclosure"])
+
     def test_service_unavailable_fails_closed(self):
         self.app.state.comfyui_native_workflow_product_service = None
         response = self.client.post(
