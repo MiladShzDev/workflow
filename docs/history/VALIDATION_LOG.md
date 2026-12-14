@@ -1,3 +1,16 @@
+## 2026-12-14 — Batch G Desktop disposal regression: second timeout and scroll-target correction (REVALIDATION PENDING)
+
+Developer's second local rerun:
+- `flutter test test/comfyui_workflows_screen_test.dart` — **FAIL**: disposal regression again timed out after 10 minutes.
+- `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — **PASS**, no issues.
+- `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` — completed without diagnostics.
+
+The first synchronization fix removed the indeterminate-animation `pumpAndSettle()` wait from the execution-pending portion, but the next run still blocked waiting for the request-start completer. Inspection found the test scrolled the output-node field into view and then tapped the Execute finder without first bringing that button into the viewport. The pointer could therefore miss the off-screen action; the unbounded `started.future` then waited indefinitely. This is the identified test-harness risk; local rerun is required to confirm the correction.
+
+Test commit `6eccc34047b33b835f653a94662a1ec5cf29a0e7` now explicitly ensures the Execute button is visible, settles the scroll before interaction, asserts the button is enabled, and bounds the request-start wait to five seconds so a missed action fails promptly instead of consuming the ten-minute test timeout.
+
+**Status: PENDING local rerun.** The two previous timeout failures remain historical evidence. Analyzer and diff-check passed on the pre-correction revision only; no Flutter test PASS is claimed.
+
 ## 2026-12-14 — Batch G Desktop disposal regression: test synchronization timeout diagnosed and corrected (REVALIDATION PENDING)
 
 Developer rerun after the Dart annotation correction:
