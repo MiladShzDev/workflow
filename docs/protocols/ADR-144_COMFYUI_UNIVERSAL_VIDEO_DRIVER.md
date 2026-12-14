@@ -1,3 +1,7 @@
+## 2026-12-14 — Video asset transport disposal regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a direct screen-level regression for the video asset retrieval route. The test selects `video`, holds the request to `/api/v1/video-generation/assets/{asset_id}` open, disposes the ComfyUI Workflows screen and checks that its shared HTTP client is closed. This complements image asset and workflow execution disposal coverage. Test commit: `4f111eff33e5ef232a9b4c43ead2cf8bac1ae5cf`. Focused Flutter test, targeted analyzer and root diff-check are pending. No live Backend disconnect or ComfyUI runtime cancellation is implied.
+
 ## 2026-12-14 — Desktop execution and output-asset transport disposal (DEVELOPER LOCAL VALIDATION PASS)
 
 The ComfyUI Workflows screen owns one HTTP client for its default native workflow dispatch and default image/video asset-byte retrieval. The default asset loader passes this client to `ComfyUIWorkflowService.getAssetBytes`; injected asset loaders remain supported. Screen disposal closes the shared client, covering active workflow POST and output asset GET transports.
