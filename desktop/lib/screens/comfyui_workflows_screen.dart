@@ -44,7 +44,7 @@ class ComfyUIWorkflowsScreen extends StatefulWidget {
     this.pickWorkflow = _pickWorkflowFile,
     this.executeWorkflow,
     this.createExecutionClient,
-    this.loadAssetBytes = _loadNativeAsset,
+    this.loadAssetBytes,
     this.ensureConversation,
     this.onConversationUpdated,
     this.publishMessage = _publishTranscriptMessage,
@@ -55,7 +55,7 @@ class ComfyUIWorkflowsScreen extends StatefulWidget {
   final ComfyUIWorkflowPicker pickWorkflow;
   final ComfyUIWorkflowExecutor? executeWorkflow;
   final http.Client Function()? createExecutionClient;
-  final ComfyUIAssetLoader loadAssetBytes;
+  final ComfyUIAssetLoader? loadAssetBytes;
   final Future<String?> Function()? ensureConversation;
   final Future<void> Function()? onConversationUpdated;
   final ComfyUITranscriptPublisher publishMessage;
@@ -79,18 +79,6 @@ class ComfyUIWorkflowsScreen extends StatefulWidget {
     if (file == null) return null;
     return file.readAsBytes();
   }
-
-  static Future<Uint8List> _loadNativeAsset({
-    required String task,
-    required String assetId,
-    required String requestId,
-    required String conversationId,
-  }) => ComfyUIWorkflowService.getAssetBytes(
-    task: task,
-    assetId: assetId,
-    requestId: requestId,
-    conversationId: conversationId,
-  );
 
 @override
   State<ComfyUIWorkflowsScreen> createState() => _ComfyUIWorkflowsScreenState();
@@ -129,6 +117,30 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
     _portController.dispose();
     _executionClient.close();
     super.dispose();
+  }
+
+  Future<Uint8List> _loadAssetBytes({
+    required String task,
+    required String assetId,
+    required String requestId,
+    required String conversationId,
+  }) {
+    final injectedLoader = widget.loadAssetBytes;
+    if (injectedLoader != null) {
+      return injectedLoader(
+        task: task,
+        assetId: assetId,
+        requestId: requestId,
+        conversationId: conversationId,
+      );
+    }
+    return ComfyUIWorkflowService.getAssetBytes(
+      task: task,
+      assetId: assetId,
+      requestId: requestId,
+      conversationId: conversationId,
+      client: _executionClient,
+    );
   }
 
   Future<void> _refresh() async {
@@ -619,7 +631,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
                     task: _execution!['task'] as String,
                     requestId: _execution!['request_id'] as String,
                     conversationId: _execution!['conversation_id'] as String,
-                    loadAssetBytes: widget.loadAssetBytes,
+                    loadAssetBytes: _loadAssetBytes,
                   ),
                 const SizedBox(height: 8),
                 if (_published)
