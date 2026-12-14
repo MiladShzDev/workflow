@@ -1,3 +1,13 @@
+## 2026-12-14 — Bind Desktop ComfyUI output media types to task
+
+- Desktop now accepts only PNG/JPEG/WebP media types for image workflows and MP4/AVI media types for video workflows.
+- A task/media mismatch is rejected before output metadata reaches the screen or Chat transcript publication.
+- Added regression coverage for image-with-video-media and video-with-image-media responses.
+- Source: `5ca7f976af702601e6fca840d182b18ec5c85997`; tests: `c7b022c829018de1bddc3c36100308d24b0eaf92`.
+- Developer-local Flutter tests, analyzer, formatter check and diff-check remain pending.
+
+---
+
 ## 2026-12-14 — Correct native workflow test import grouping
 
 - Developer rerun passed the focused API suite (**18 tests**) and ComfyUI wildcard suite (**241 tests**); compileall and root diff-check emitted no diagnostics.
