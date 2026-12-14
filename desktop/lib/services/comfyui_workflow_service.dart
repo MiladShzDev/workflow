@@ -78,6 +78,72 @@ class ComfyUIWorkflowService {
     }
   }
 
+
+  static Future<Map<String, dynamic>> attachUserProcess({
+    required int processId,
+    required int port,
+    required bool trustedLocalAcknowledged,
+    http.Client? client,
+    Map<String, String> Function()? headers,
+  }) async {
+    if (processId <= 1 ||
+        processId > 2147483647 ||
+        port < 1024 ||
+        port > 65535 ||
+        !trustedLocalAcknowledged) {
+      throw ArgumentError(
+        'A valid process, port and explicit Trusted Local acknowledgement are required.',
+      );
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .post(
+            _baseUri.resolve('/api/v1/comfyui-workflows/attach'),
+            headers: {
+              ...(headers ?? LocalBackendAuth.headers)(),
+              'content-type': 'application/json',
+            },
+            body: jsonEncode({
+              'process_id': processId,
+              'port': port,
+              'trusted_local_acknowledged': true,
+            }),
+          )
+          .timeout(const Duration(seconds: 8));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException(
+          'ComfyUI process attachment must return a JSON object.',
+        );
+      }
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw StateError(
+          'ComfyUI process attachment failed: '
+          '${code ?? 'HTTP_${response.statusCode}'}.',
+        );
+      }
+      if (decoded['available'] != true ||
+          decoded['execution_mode'] != 'user_owned_trusted_local' ||
+          decoded['process_lifecycle'] != 'user_owned_not_managed' ||
+          decoded['supported_tasks'] is! List ||
+          (decoded['supported_tasks'] as List).toSet().difference(
+            {'image', 'video'},
+          ).isNotEmpty) {
+        throw const FormatException(
+          'ComfyUI process attachment response violates the Product contract.',
+        );
+      }
+      return Map<String, dynamic>.from(decoded);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+
   static Future<Uint8List> getAssetBytes({
     required String task,
     required String assetId,
