@@ -1,4 +1,10 @@
-## 2026-12-14 — Video asset transport disposal regression (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-14 — Video asset transport disposal regression validated PASS
+
+The screen-level Video asset test selects the Video task, holds a GET to `/api/v1/video-generation/assets/{asset_id}` pending, disposes the ComfyUI Workflows screen and verifies that the shared screen-owned HTTP client closes. Together with the image asset and workflow execution tests, this establishes widget-level disposal coverage for both media asset routes and workflow dispatch.
+
+Developer-reported evidence: **11 focused tests passed**, targeted analyzer reported no issues, and repository diff-check emitted no diagnostics. Test commit: `4f111eff33e5ef232a9b4c43ead2cf8bac1ae5cf`. Exact local HEAD SHA was not supplied. This does not establish live Backend/ASGI disconnect propagation or ComfyUI runtime cancellation.
+
+## 2026-12-14 — Video asset transport disposal regression (SUPERSEDED BY PASS BELOW)
 
 Added a direct screen-level regression for the video asset retrieval route. The test selects `video`, holds the request to `/api/v1/video-generation/assets/{asset_id}` open, disposes the ComfyUI Workflows screen and checks that its shared HTTP client is closed. This complements image asset and workflow execution disposal coverage. Test commit: `4f111eff33e5ef232a9b4c43ead2cf8bac1ae5cf`. Focused Flutter test, targeted analyzer and root diff-check are pending. No live Backend disconnect or ComfyUI runtime cancellation is implied.
 
