@@ -1,3 +1,17 @@
+## 2026-12-14 — Batch G bounded native workflow HTTP request parsing (DEVELOPER LOCAL VALIDATION PASS)
+
+Developer-reported local validation after fast-forwarding `34ee45231..cbdf9cd5f` (the fetched `main` HEAD is `cbdf9cd5fab47acab545cc1c042ee1c1c15a23d5`):
+
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **26 tests passed**.
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **249 tests passed**.
+- Targeted `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+- Targeted `python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — completed without diagnostics.
+- Repository-root `git diff --check 4cda1cc1547b3ea8ec0286c0d865db527d3f5a0d..HEAD` — completed without diagnostics.
+
+The request-boundary regression covers declared and streamed oversized bodies, duplicate JSON object keys and non-JSON content types. The endpoint now enforces a bounded streamed body before JSON/Pydantic validation and rejects non-standard JSON constants. **Status: PASS for the developer-reported focused API, ComfyUI regression and listed static-validation scope.** The assistant did not independently execute the local commands. This does not establish live ComfyUI inference or universal Image/Video model-family compatibility.
+
+---
+
 ## 2026-12-14 — Transcript publication recovery formatting follow-up (DEVELOPER COMMIT CONFIRMED)
 
 The earlier transcript publication recovery validation entry records the screen formatting delta as pending. This is superseded: the developer later committed and pushed the formatted `desktop/lib/screens/comfyui_workflows_screen.dart` as `0cf6fad5e` (`style(desktop): format ComfyUI transcript recovery`). The earlier reported 15-test PASS, formatter dry-run PASS and root diff-check remain developer-reported evidence; the targeted analyzer retained five info-level control-flow-brace findings and no errors or warnings. This documentation correction does not claim a new test run.
