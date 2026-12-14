@@ -1,21 +1,32 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:desktop/screens/comfyui_workflows_screen.dart';
 
 void main() {
+  const disclosure =
+      'Custom Nodes run with the current user privileges; no sandbox or filesystem confinement.';
+  final graph = <String, dynamic>{
+    '1': {'class_type': 'User.CustomLoader', 'inputs': {}},
+    '9': {'class_type': 'User.SaveImage', 'inputs': {'images': ['1', 0]}},
+  };
+  final graphBytes = Uint8List.fromList(utf8.encode(jsonEncode(graph)));
+
+  Map<String, dynamic> status({bool available = false}) => {
+    'available': available,
+    'supported_tasks': ['image', 'video'],
+    'execution_mode': available ? 'user_owned_trusted_local' : 'unavailable',
+    'process_lifecycle': available ? 'user_owned_not_managed' : 'not_reported',
+    'custom_nodes_disclosure': available ? disclosure : null,
+  };
+
   testWidgets('shows unavailable state without inventing a process binding', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
-        home: ComfyUIWorkflowsScreen(
-          loadStatus: () async => {
-            'available': false,
-            'supported_tasks': ['image', 'video'],
-            'execution_mode': 'unavailable',
-            'process_lifecycle': 'not_reported',
-            'custom_nodes_disclosure': null,
-          },
-        ),
+        home: ComfyUIWorkflowsScreen(loadStatus: () async => status()),
       ),
     );
     await tester.pumpAndSettle();
@@ -23,21 +34,19 @@ void main() {
     expect(find.text('ComfyUI Product is not configured'), findsOneWidget);
     expect(find.textContaining('cannot attach to an arbitrary PID'), findsOneWidget);
     expect(find.textContaining('image, video'), findsOneWidget);
+    expect(
+      tester.widget<FilledButton>(
+        find.byKey(const ValueKey('comfyui-execute-workflow')),
+      ).onPressed,
+      isNull,
+    );
   });
 
-  testWidgets('shows Trusted Local disclosure before any workflow dispatch', (tester) async {
-    const disclosure =
-        'Custom Nodes run with the current user privileges; no sandbox or filesystem confinement.';
+  testWidgets('shows Trusted Local disclosure before workflow dispatch', (tester) async {
     await tester.pumpWidget(
       MaterialApp(
         home: ComfyUIWorkflowsScreen(
-          loadStatus: () async => {
-            'available': true,
-            'supported_tasks': ['image', 'video'],
-            'execution_mode': 'user_owned_trusted_local',
-            'process_lifecycle': 'user_owned_not_managed',
-            'custom_nodes_disclosure': disclosure,
-          },
+          loadStatus: () async => status(available: true),
         ),
       ),
     );
@@ -49,6 +58,104 @@ void main() {
     expect(find.textContaining('image, video'), findsOneWidget);
   });
 
+  testWidgets('imports and dispatches the exact native graph for image or video', (tester) async {
+    Map<String, dynamic>? dispatchedGraph;
+    String? dispatchedTask;
+    List<String>? dispatchedOutputs;
+    var calls = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ComfyUIWorkflowsScreen(
+          loadStatus: () async => status(available: true),
+          pickWorkflow: () async => graphBytes,
+          executeWorkflow: ({
+            required graph,
+            required task,
+            required outputNodeIds,
+            required requestId,
+            required conversationId,
+          }) async {
+            calls++;
+            dispatchedGraph = graph;
+            dispatchedTask = task;
+            dispatchedOutputs = outputNodeIds;
+            expect(requestId, isNotEmpty);
+            expect(conversationId, startsWith('comfyui-'));
+            return {
+              'status': 'completed',
+              'task': task,
+              'workflow_fingerprint': List.filled(64, 'd').join(),
+              'assets': [
+                {
+                  'output_node_id': outputNodeIds.single,
+                  'asset': {
+                    'asset_id': 'ast_12345678901234567890123456789012',
+                    'media_type': 'image/png',
+                    'size_bytes': 128,
+                  },
+                },
+              ],
+              'saved': false,
+            };
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byKey(const ValueKey('comfyui-import-workflow')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('2 nodes'), findsOneWidget);
+
+    await tester.enterText(
+      find.byKey(const ValueKey('comfyui-output-node-ids')),
+      '9',
+    );
+    await tester.tap(find.byKey(const ValueKey('comfyui-execute-workflow')));
+    await tester.pumpAndSettle();
+
+    expect(calls, 1);
+    expect(dispatchedGraph, graph);
+    expect(dispatchedTask, 'image');
+    expect(dispatchedOutputs, ['9']);
+    expect(find.text('Workflow execution completed'), findsOneWidget);
+    expect(find.text('ast_12345678901234567890123456789012'), findsOneWidget);
+  });
+
+  testWidgets('rejects duplicate output IDs before dispatch', (tester) async {
+    var calls = 0;
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ComfyUIWorkflowsScreen(
+          loadStatus: () async => status(available: true),
+          pickWorkflow: () async => graphBytes,
+          executeWorkflow: ({
+            required graph,
+            required task,
+            required outputNodeIds,
+            required requestId,
+            required conversationId,
+          }) async {
+            calls++;
+            return {};
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const ValueKey('comfyui-import-workflow')));
+    await tester.pumpAndSettle();
+    await tester.enterText(
+      find.byKey(const ValueKey('comfyui-output-node-ids')),
+      '9, 9',
+    );
+    await tester.tap(find.byKey(const ValueKey('comfyui-execute-workflow')));
+    await tester.pumpAndSettle();
+
+    expect(calls, 0);
+    expect(find.textContaining('Output node IDs must be unique'), findsOneWidget);
+  });
+
   testWidgets('refreshes status on explicit request', (tester) async {
     var calls = 0;
     await tester.pumpWidget(
@@ -56,13 +163,7 @@ void main() {
         home: ComfyUIWorkflowsScreen(
           loadStatus: () async {
             calls++;
-            return {
-              'available': false,
-              'supported_tasks': ['image', 'video'],
-              'execution_mode': 'unavailable',
-              'process_lifecycle': 'not_reported',
-              'custom_nodes_disclosure': null,
-            };
+            return status();
           },
         ),
       ),
