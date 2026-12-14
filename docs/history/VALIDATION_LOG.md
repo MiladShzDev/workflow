@@ -847,3 +847,14 @@ The earlier service-test defect is resolved: both remaining service cases now in
 **Status: PENDING.** The assistant environment does not have Flutter/Dart installed, and no developer-local command output has been supplied for this checkpoint. No test, analyzer or diff-check PASS is inferred. The focused service tests cover graph parsing, image/video dispatch, request payload and response validation; widget tests cover import, dispatch, unavailable-state blocking and duplicate output IDs.
 
 **Known scope limits:** returned asset metadata is displayed, but inline media preview/export and Desktop publication into an existing Chat transcript are not implemented by this increment. Real model-backed inference across model families remains dependent on the user's actual ComfyUI model/workflow/nodes and is not established by contract tests.
+
+
+## 2026-12-14 — Batch G Desktop native workflow first developer validation (PARTIAL FAILURE; FIX COMMITTED; RERUN PENDING)
+
+Developer-reported results against the initial Desktop import/dispatch source:
+- `flutter test test/comfyui_workflow_service_test.dart` — **8 tests passed**.
+- `flutter test test/comfyui_workflows_screen_test.dart` — **failed to compile**: `FilePicker.platform` is not present in the resolved `file_picker 12.1.2` API.
+- Targeted `flutter analyze` — **1 error and 1 info**: the same removed `FilePicker.platform` getter and deprecated `DropdownButtonFormField.value`.
+- `git diff --check 1e85c755faaee0388a8eb60d5ffdeb13bcd2c13d..HEAD` — completed with no diagnostics.
+
+Corrective commit `c54053eedd4d6695d1a2ab457264f11aba6c7385` changes the picker to the v12 static `FilePicker.pickFile()` API and reads bytes through `PlatformFile.readAsBytes()`; it also changes the dropdown to `initialValue`. This correction is source-committed but has not yet been rerun locally. Therefore the Batch G Desktop slice remains **PENDING**, not accepted. The package-version notices about newer incompatible versions are informational and were not treated as failures.
