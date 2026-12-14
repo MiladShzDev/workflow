@@ -289,10 +289,15 @@ class ComfyUIWorkflowService {
         final validId = task == 'image'
             ? assetId is String && _imageAssetPattern.hasMatch(assetId)
             : assetId is String && _videoAssetPattern.hasMatch(assetId);
+        final validMediaType = task == 'image'
+            ? const {'image/png', 'image/jpeg', 'image/webp'}
+                .contains(asset['media_type'])
+            : const {'video/mp4', 'video/x-msvideo'}
+                .contains(asset['media_type']);
         if (!validId ||
+            !validMediaType ||
             asset['saved'] != false ||
-            asset['purpose'] != 'generated' ||
-            asset['media_type'] is! String) {
+            asset['purpose'] != 'generated') {
           throw const FormatException(
             'ComfyUI execution returned invalid transient asset metadata.',
           );
