@@ -1,4 +1,8 @@
-## 2026-12-14 — Batch G Backend disconnect-branch regression (SOURCE COMMITTED; VALIDATION PENDING)
+## 2026-12-14 — Batch G Backend disconnect-branch regression PASS
+
+Developer-reported validation: 16 focused native workflow API tests and 239 ComfyUI regression tests passed; targeted Ruff passed; compileall and root diff-check emitted no diagnostics. The new controlled disconnect-signal test verifies child execution task cancellation, HTTP 499 and terminal `client_disconnected` progress state. Test commit: `813cdf6ad1441cc578dd190fdc8f56a72650caf9`. Actual TCP disconnect propagation from Flutter through ASGI and cancellation of live ComfyUI inference are not established.
+
+## 2026-12-14 — Batch G Backend disconnect-branch regression (VALIDATED PASS BELOW)
 
 The existing Backend cancellation regression exercised direct route-task cancellation but not the explicit `Request.is_disconnected()` branch. Added a test that signals client disconnect while execution is blocked and asserts child-task cancellation, HTTP 499 and terminal `client_disconnected` state. Commit: `813cdf6ad1441cc578dd190fdc8f56a72650caf9`. Local Python validation is pending; this does not prove real socket-level propagation or cancellation of a live ComfyUI inference.
 
