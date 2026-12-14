@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import math
 import time
 from typing import Any
 
@@ -327,13 +328,14 @@ async def execute_native_workflow(
             for artifact, inspection in zip(
                 result.artifacts, result.video_output_inspections, strict=True
             ):
-                fps = int(inspection.fps)
+                fps = float(inspection.fps)
                 if (
-                    not float(inspection.fps).is_integer()
-                    or not 1 <= fps <= 24
-                    or not 1 <= inspection.width <= 1280
-                    or not 1 <= inspection.height <= 1280
-                    or not 1 <= inspection.frame_count <= 121
+                    not math.isfinite(fps)
+                    or not 0 < fps <= ChatVideoAssetManager.MAX_FPS
+                    or not 1 <= inspection.width <= ChatVideoAssetManager.MAX_DIMENSION
+                    or not 1 <= inspection.height <= ChatVideoAssetManager.MAX_DIMENSION
+                    or not 1 <= inspection.frame_count <= ChatVideoAssetManager.MAX_FRAME_COUNT
+                    or not 0 < inspection.duration_seconds <= ChatVideoAssetManager.MAX_DURATION_SECONDS
                 ):
                     raise HTTPException(
                         status_code=422,
