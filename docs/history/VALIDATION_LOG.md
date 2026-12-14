@@ -1423,3 +1423,10 @@ Developer-reported local validation on the pulled `main` checkpoint:
 - Lockfile check: `git diff --numstat -- desktop/pubspec.lock` and `git diff -- desktop/pubspec.lock` produced no output; no lockfile change was reported in this validation.
 
 This accepts the deterministic post-dispose temporary-directory cleanup regression at the Flutter widget-test level. The analyzer findings are informational and were not treated as blockers. The developer did not provide the exact local HEAD SHA or `git status --short`; neither is inferred. This does not establish native video playback across platforms, live ComfyUI inference, or Image/Video model-family qualification. The prior failed cleanup runs remain historical evidence.
+
+
+## 2026-12-14 — Desktop video_player dependency resolution (DEVELOPER-REPORTED PASS)
+
+Developer ran `flutter pub get` from `desktop/`; output ended with `Got dependencies!`. The generated lockfile diff added the direct `video_player 2.14.1` dependency and its Android, AVFoundation, platform-interface and web packages, with the exact package hashes/versions emitted by Pub. The same generated diff updated the Dart SDK constraint to `>=3.13.0 <4.0.0` and Flutter SDK constraint to `>=3.47.0`. The output reported 27 packages with newer versions incompatible with current dependency constraints; no dependency upgrade was requested or inferred from that notice. The exact generated lockfile delta was committed as `f4d8d7d5fdf19381904ca3fa2ec2e05f3dcee087`.
+
+This accepts dependency resolution and lockfile synchronization for the declared `video_player` dependency. It is not evidence of cross-platform native playback or runtime ComfyUI inference. No additional Flutter tests or analyzer run were included in this dependency-resolution report.
