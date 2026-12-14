@@ -79,7 +79,10 @@ class ComfyUINativeWorkflowProductService:
     """Execute user-owned native graphs without MYAGENT template/node catalogs."""
 
     def __init__(self, *, execution_client: ComfyUIExecutionApiClient) -> None:
-        if not callable(getattr(execution_client, "execute_prompt_graph", None)):
+        if (
+            not callable(getattr(execution_client, "execute_prompt_graph", None))
+            or not callable(getattr(execution_client, "close", None))
+        ):
             raise TypeError("comfyui_native_execution_client_required")
         self._execution_client = execution_client
 
@@ -97,6 +100,9 @@ class ComfyUINativeWorkflowProductService:
             or not isinstance(output_node_ids, tuple)
             or type(timeout_seconds) is not int
             or not 1 <= timeout_seconds <= ComfyUIExecutionApiClient.MAX_TIMEOUT_SECONDS
+            or isinstance(poll_interval_seconds, bool)
+            or not isinstance(poll_interval_seconds, (int, float))
+            or not 0.1 <= poll_interval_seconds <= 5
         ):
             raise ComfyUINativeWorkflowProductError(
                 "COMFYUI_NATIVE_WORKFLOW_INPUT_INVALID"
@@ -135,6 +141,8 @@ class ComfyUINativeWorkflowProductService:
                 not isinstance(item, ComfyUIExecutionArtifact)
                 or item.node_id not in output_node_ids
                 or item.kind != task
+                or (task == "image" and not item.media_type.startswith("image/"))
+                or (task == "video" and not item.media_type.startswith("video/"))
                 for item in artifacts
             )
         ):
@@ -142,12 +150,13 @@ class ComfyUINativeWorkflowProductService:
                 "COMFYUI_NATIVE_WORKFLOW_OUTPUT_INVALID"
             )
 
+        if sum(len(item.data) for item in artifacts) > 512 * 1024 * 1024:
+            raise ComfyUINativeWorkflowProductError(
+                "COMFYUI_NATIVE_WORKFLOW_OUTPUT_BATCH_TOO_LARGE"
+            )
+
         inspections: tuple[ComfyUIVideoOutputInspection, ...] = ()
         if task == "video":
-            if sum(len(item.data) for item in artifacts) > 512 * 1024 * 1024:
-                raise ComfyUINativeWorkflowProductError(
-                    "COMFYUI_NATIVE_WORKFLOW_OUTPUT_BATCH_TOO_LARGE"
-                )
             inspected = []
             for artifact in artifacts:
                 try:
