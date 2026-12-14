@@ -1325,14 +1325,25 @@ class _InlineConversationVideoPlayerState
           // Keep the temporary-file cleanup best-effort if native disposal fails.
         }
       }
-      if (temporaryDirectory != null && await temporaryDirectory.exists()) {
-        await temporaryDirectory.delete(recursive: true);
-      }
+      await _deleteTemporaryDirectory(temporaryDirectory);
       if (!mounted) return;
       setState(() {
         _error = error.toString();
         _loading = false;
       });
+    }
+  }
+
+  Future<void> _deleteTemporaryDirectory(
+    Directory? temporaryDirectory,
+  ) async {
+    if (temporaryDirectory == null) return;
+    try {
+      if (await temporaryDirectory.exists()) {
+        await temporaryDirectory.delete(recursive: true);
+      }
+    } catch (_) {
+      // The OS may already have reclaimed the temporary directory.
     }
   }
 
@@ -1342,10 +1353,10 @@ class _InlineConversationVideoPlayerState
   ) async {
     try {
       if (controller != null) await controller.dispose();
+    } catch (_) {
+      // Always attempt to remove the temporary file after native disposal.
     } finally {
-      if (temporaryDirectory != null && await temporaryDirectory.exists()) {
-        await temporaryDirectory.delete(recursive: true);
-      }
+      await _deleteTemporaryDirectory(temporaryDirectory);
     }
   }
 
