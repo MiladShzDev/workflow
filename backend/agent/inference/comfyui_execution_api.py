@@ -83,7 +83,11 @@ class ComfyUIExecutionApiClient:
     ) -> None:
         if (owned_process_check is None) == (process_binding_check is None):
             raise TypeError("exactly_one_comfyui_process_binding_check_required")
-        binding_check = process_binding_check or owned_process_check
+        binding_check = (
+            process_binding_check
+            if process_binding_check is not None
+            else owned_process_check
+        )
         if not callable(binding_check):
             raise TypeError("comfyui_process_binding_check_required")
         if not isinstance(execution_lease, asyncio.Lock):
