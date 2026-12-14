@@ -11,7 +11,7 @@ from typing import Any
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr
+from pydantic import BaseModel, ConfigDict, Field, StrictBool, StrictInt, StrictStr, ValidationError
 
 from agent.inference.chat_asset_manager import (
     ChatAssetError,
@@ -37,6 +37,9 @@ IDEMPOTENCY_RESPONSE_TTL_SECONDS = min(
     ChatAssetManager.TRANSIENT_TTL_SECONDS,
     ChatVideoAssetManager.TTL_SECONDS,
 )
+MAX_NATIVE_WORKFLOW_REQUEST_BYTES = (
+    ComfyUIExecutionApiClient.MAX_PROMPT_BYTES + 64 * 1024
+)
 
 router = APIRouter(
     prefix="/api/v1/comfyui-workflows",
@@ -56,6 +59,73 @@ class ExecuteNativeWorkflowPayload(BaseModel):
     request_id: StrictStr = Field(min_length=1, max_length=128)
     conversation_id: StrictStr = Field(min_length=1, max_length=128)
     timeout_seconds: StrictInt = Field(default=900, ge=1, le=1800)
+
+
+
+def _reject_duplicate_json_keys(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
+    result: dict[str, Any] = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("duplicate_json_key")
+        result[key] = value
+    return result
+
+
+def _reject_json_constant(value: str) -> None:
+    raise ValueError(f"invalid_json_constant:{value}")
+
+
+async def _read_native_workflow_payload(
+    request: Request,
+) -> ExecuteNativeWorkflowPayload:
+    """Read and validate a native workflow envelope under a strict body bound."""
+    content_type = request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
+    if content_type != "application/json":
+        raise HTTPException(
+            status_code=415,
+            detail={"code": "COMFYUI_NATIVE_WORKFLOW_JSON_REQUIRED"},
+        )
+
+    declared_length = request.headers.get("content-length")
+    if declared_length is not None:
+        if not declared_length.isascii() or not declared_length.isdecimal():
+            raise HTTPException(
+                status_code=400,
+                detail={"code": "COMFYUI_NATIVE_WORKFLOW_CONTENT_LENGTH_INVALID"},
+            )
+        if int(declared_length) > MAX_NATIVE_WORKFLOW_REQUEST_BYTES:
+            raise HTTPException(
+                status_code=413,
+                detail={"code": "COMFYUI_NATIVE_WORKFLOW_REQUEST_TOO_LARGE"},
+            )
+
+    body = bytearray()
+    async for chunk in request.stream():
+        if len(body) + len(chunk) > MAX_NATIVE_WORKFLOW_REQUEST_BYTES:
+            raise HTTPException(
+                status_code=413,
+                detail={"code": "COMFYUI_NATIVE_WORKFLOW_REQUEST_TOO_LARGE"},
+            )
+        body.extend(chunk)
+
+    if not body:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "COMFYUI_NATIVE_WORKFLOW_REQUEST_INVALID"},
+        )
+
+    try:
+        decoded = json.loads(
+            bytes(body).decode("utf-8"),
+            object_pairs_hook=_reject_duplicate_json_keys,
+            parse_constant=_reject_json_constant,
+        )
+        return ExecuteNativeWorkflowPayload.model_validate(decoded)
+    except (UnicodeDecodeError, json.JSONDecodeError, ValueError, RecursionError, ValidationError) as exc:
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "COMFYUI_NATIVE_WORKFLOW_REQUEST_INVALID"},
+        ) from exc
 
 
 class AttachUserComfyUIProcessPayload(BaseModel):
@@ -308,11 +378,9 @@ async def native_workflow_status(request: Request) -> dict[str, Any]:
 
 
 @router.post("/execute", status_code=201)
-async def execute_native_workflow(
-    payload: ExecuteNativeWorkflowPayload,
-    request: Request,
-) -> dict[str, Any]:
+async def execute_native_workflow(request: Request) -> dict[str, Any]:
     """Execute the exact user-supplied graph and register bounded transient assets."""
+    payload = await _read_native_workflow_payload(request)
     if (
         not payload.request_id.strip()
         or not payload.conversation_id.strip()
