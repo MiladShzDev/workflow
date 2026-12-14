@@ -625,4 +625,85 @@ void main() {
   });
 
 
+
+  testWidgets('cancels a running workflow by closing only its request client', (tester) async {
+    final started = Completer<void>();
+    final execution = Completer<Map<String, dynamic>>();
+    final firstClient = TrackingMockClient((request) async => http.Response('{}', 500));
+    final replacementClient = TrackingMockClient((request) async => http.Response('{}', 500));
+    final clients = <TrackingMockClient>[firstClient, replacementClient];
+    var published = 0;
+
+    await tester.pumpWidget(MaterialApp(
+      home: ComfyUIWorkflowsScreen(
+        loadStatus: () async => status(available: true),
+        ensureConversation: () async => 'conversation-cancel-id',
+        pickWorkflow: () async => graphBytes,
+        createExecutionClient: () => clients.removeAt(0),
+        executeWorkflow: ({
+          required graph,
+          required task,
+          required outputNodeIds,
+          required requestId,
+          required conversationId,
+        }) {
+          started.complete();
+          return execution.future;
+        },
+        publishMessage: ({
+          required conversationId,
+          required content,
+          required requestId,
+        }) async {
+          published++;
+          return true;
+        },
+      ),
+    ));
+    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-import-workflow')),
+    );
+    await enterTextVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-output-node-ids')),
+      '9',
+    );
+    final executeButton = find.byKey(
+      const ValueKey('comfyui-execute-workflow'),
+    );
+    await tester.ensureVisible(executeButton);
+    await tester.pumpAndSettle();
+    await tester.tap(executeButton);
+    await tester.pump();
+    await tester.runAsync(
+      () => started.future.timeout(const Duration(seconds: 5)),
+    );
+
+    final cancelButton = find.byKey(
+      const ValueKey('comfyui-cancel-execution'),
+    );
+    await tester.ensureVisible(cancelButton);
+    await tester.tap(cancelButton);
+    await tester.pump();
+    expect(firstClient.closed, isTrue);
+    expect(find.text('Cancelling workflow…'), findsOneWidget);
+
+    execution.complete({
+      'status': 'completed',
+      'task': 'image',
+      'workflow_fingerprint': List.filled(64, 'a').join(),
+      'assets': const [],
+    });
+    await tester.pumpAndSettle();
+
+    expect(published, 0);
+    expect(find.byKey(cancelButton), findsNothing);
+    expect(replacementClient.closed, isFalse);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    expect(replacementClient.closed, isTrue);
+  });
+
 }

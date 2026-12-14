@@ -1,3 +1,7 @@
+## 2026-12-14 — Batch G Desktop native ComfyUI workflow cancellation control (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Desktop exposes cancellation for an active user-owned native ComfyUI workflow by closing only the request HTTP client; Backend disconnect handling cancels the request-scoped operation. The selected ComfyUI process remains user-owned and is not terminated. Late results are suppressed from Chat publication. Focused widget test added; local Flutter validation pending. See `docs/protocols/ADR-144_COMFYUI_UNIVERSAL_VIDEO_DRIVER.md`.
+
 ## 2026-12-14 — Batch G Desktop task-bound ComfyUI asset validation (FOCUSED LOCAL VALIDATION PASS)
 
 Post-format developer-local validation: 15 focused Flutter tests passed; targeted analysis reported no issues; both Dart files were formatted and the formatting commit `5b71398c3489602a9a2c0e5e2e0891394f7460d6` is on `main`. No post-format `git diff --check` result was supplied. This closes only the Desktop task/media response-contract and formatting increment; actual ComfyUI inference and model-family compatibility remain unqualified. See `docs/protocols/ADR-144_COMFYUI_UNIVERSAL_VIDEO_DRIVER.md` and `docs/history/VALIDATION_LOG.md`.

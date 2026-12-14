@@ -287,6 +287,10 @@ This idempotency boundary prevents duplicate work on client retries while preser
 
 The Backend API regression suite now includes a loopback TCP client disconnect against Uvicorn. Developer-reported local rerun after the final test import correction passed: 18 focused native workflow API tests and 241 ComfyUI wildcard tests (focused tests included), targeted Ruff passed, and repository-root diff-check emitted no diagnostics. The test uses a fake execution client and validates transport-to-ASGI disconnect propagation and cancellation signalling only; it is not evidence of Flutter-originated disconnect, live ComfyUI process/inference cancellation, or model-family compatibility. See `docs/history/VALIDATION_LOG.md`.
 
+## 2026-12-14 — Desktop native workflow cancellation control (SOURCE COMMITTED; FLUTTER VALIDATION PENDING)
+
+While a native workflow request is active, Desktop exposes a Cancel workflow action. It closes the request's HTTP client so the Backend observes the client disconnect and cancels the request-scoped execution task. Desktop replaces the closed client for later asset downloads and subsequent requests. Cancellation does not terminate, restart or otherwise manage the user-owned ComfyUI process. Late results are ignored and are not published to Chat. Focused widget regression and local Flutter validation are pending.
+
 ## 2026-12-14 — Desktop task-bound transient media validation (SOURCE COMMITTED; FLUTTER VALIDATION PENDING)
 
 Before publishing native ComfyUI execution results into Chat, Desktop validates each returned transient asset's media type against the requested task:

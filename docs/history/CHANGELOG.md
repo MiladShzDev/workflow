@@ -1,3 +1,15 @@
+## 2026-12-14 — Add Desktop cancellation control for native ComfyUI workflows
+
+- Expose a Cancel workflow action while the native workflow request is in flight.
+- Cancel by closing the request-scoped HTTP client, relying on the Backend's existing disconnect-to-cancellation path.
+- Replace the closed client for subsequent requests and asset downloads.
+- Do not terminate or otherwise manage the user-owned ComfyUI process.
+- Suppress late results after cancellation so they are not published to Chat.
+- Add a widget regression for request-client closure, late-result suppression and replacement-client lifecycle.
+- Local Flutter test/analyze/format validation pending.
+
+---
+
 ## 2026-12-14 — Complete Desktop ComfyUI task-bound media validation formatting
 
 - Applied `dart format` to `desktop/lib/services/comfyui_workflow_service.dart` and `desktop/test/comfyui_workflow_service_test.dart`.

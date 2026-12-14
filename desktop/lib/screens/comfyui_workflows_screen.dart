@@ -94,10 +94,11 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
   String? _workflowFileName;
   String _task = 'image';
   Object? _error;
-  late final http.Client _executionClient;
+  late http.Client _executionClient;
   bool _loading = true;
   bool _importing = false;
   bool _executing = false;
+  bool _cancelling = false;
   bool _published = false;
   bool _attaching = false;
   bool _trustedLocalAcknowledged = false;
@@ -239,6 +240,23 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
     return value;
   }
 
+  void _cancelExecution() {
+    if (!_executing || _cancelling) return;
+    final activeClient = _executionClient;
+    final replacement = widget.createExecutionClient?.call() ?? http.Client();
+    setState(() {
+      _cancelling = true;
+      _error = null;
+    });
+    _executionClient = identical(replacement, activeClient)
+        ? http.Client()
+        : replacement;
+    // Closing the request's HTTP client drops the local API connection. The
+    // Backend observes the disconnect and cancels this request; it does not
+    // terminate or take ownership of the user's ComfyUI process.
+    activeClient.close();
+  }
+
   Future<void> _execute() async {
     final graph = _graph;
     final outputNodeIds = _selectedOutputNodeIds();
@@ -254,6 +272,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
     }
     setState(() {
       _executing = true;
+      _cancelling = false;
       _error = null;
       _publicationError = null;
       _published = false;
@@ -261,7 +280,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
     });
     try {
       final conversationId = await widget.ensureConversation?.call();
-      if (!mounted) return;
+      if (!mounted || _cancelling) return;
       if (conversationId == null || conversationId.trim().isEmpty) {
         throw StateError('Start or select a Chat conversation before executing a ComfyUI workflow.');
       }
@@ -283,19 +302,28 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
               requestId: identity,
               conversationId: conversationId,
             );
-      if (!mounted) return;
+      if (!mounted || _cancelling) return;
       setState(() {
         _execution = {
           ...result,
           'request_id': identity,
           'conversation_id': conversationId,
         };
+        _executing = false;
       });
       await _publishExecution(result, identity, conversationId);
     } catch (error) {
-      if (mounted) setState(() => _error = error);
+      if (mounted && !_cancelling) setState(() => _error = error);
     } finally {
-      if (mounted) setState(() => _executing = false);
+      if (mounted) {
+        setState(() {
+          _executing = false;
+          if (_cancelling) {
+            _error = StateError('Workflow execution cancelled.');
+            _cancelling = false;
+          }
+        });
+      }
     }
   }
 
@@ -606,6 +634,17 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
                       : const Icon(Icons.play_arrow_rounded),
                   label: Text(_executing ? 'Executing workflow…' : 'Execute workflow'),
                 ),
+                if (_executing) ...[
+                  const SizedBox(height: 8),
+                  OutlinedButton.icon(
+                    key: const ValueKey('comfyui-cancel-execution'),
+                    onPressed: _cancelling ? null : _cancelExecution,
+                    icon: const Icon(Icons.cancel_outlined),
+                    label: Text(
+                      _cancelling ? 'Cancelling workflow…' : 'Cancel workflow',
+                    ),
+                  ),
+                ],
               ],
             ],
           ),

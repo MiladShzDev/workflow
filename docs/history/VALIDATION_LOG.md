@@ -1,3 +1,18 @@
+## 2026-12-14 — Batch G Desktop native ComfyUI workflow cancellation control (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Desktop now exposes a Cancel workflow action during native ComfyUI execution. The action closes only the active request's HTTP client, allowing the Backend to observe the client disconnect and cancel its request-scoped execution task. A replacement HTTP client is installed for later requests and asset retrieval. The user-owned ComfyUI process is not terminated or managed. Results arriving after cancellation are not published.
+
+Regression added: `desktop/test/comfyui_workflows_screen_test.dart` verifies that cancellation closes the active request client, suppresses transcript publication, and preserves a replacement client until screen disposal.
+
+Required developer-local validation from `desktop/`:
+- `flutter test test/comfyui_workflows_screen_test.dart`
+- `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart`
+- `dart format --output=none --set-exit-if-changed lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart`
+
+Status: PENDING. No local Flutter test, analyzer or formatter result is claimed.
+
+---
+
 ## 2026-12-14 — Batch G Desktop task-bound transient media validation after formatting (DEVELOPER LOCAL PASS)
 
 Developer-reported local validation after the Dart formatting changes:
