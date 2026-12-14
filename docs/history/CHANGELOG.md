@@ -7672,3 +7672,10 @@ Developer-reported local validation on `2de76e991e4c0239d5e07885e88d856965dfbddb
 - Added Settings → ComfyUI Workflows to display Backend availability, supported image/video tasks, execution mode, process lifecycle and Trusted Local Custom Node risk disclosure.
 - Added focused widget tests for unavailable state, Trusted Local disclosure and explicit status refresh.
 - This is readiness/status integration only. Desktop native graph dispatch, output presentation, PID selection and model-backed inference remain open. No arbitrary endpoint or PID is accepted from the UI.
+
+
+### Desktop ComfyUI readiness follow-up — 2026-12-14 (validation pending)
+
+- Made authentication headers injectable at the status-service boundary for isolated tests; production continues using the native short-lived LocalBackendAuth token.
+- Changed the status page body to a vertical scroll view to support constrained desktop/test viewports.
+- Initial Flutter tests exposed both issues; corrective tests and source are committed, but validation must be rerun.
