@@ -642,7 +642,9 @@ async def execute_native_workflow(request: Request) -> dict[str, Any]:
                     await execution_task
                 except asyncio.CancelledError:
                     pass
-                await _update_native_workflow_progress(request, record,
+                await _update_native_workflow_progress(
+                    request,
+                    record,
                     status="cancelled",
                     stage="client_disconnected",
                     updated_at=time.monotonic(),
@@ -766,7 +768,9 @@ async def execute_native_workflow(request: Request) -> dict[str, Any]:
             "assets": assets,
             "saved": False,
         }
-        await _update_native_workflow_progress(request, record,
+        await _update_native_workflow_progress(
+            request,
+            record,
             status="completed",
             stage="assets_registered",
             response=response_payload,
@@ -780,7 +784,9 @@ async def execute_native_workflow(request: Request) -> dict[str, Any]:
         if not execution_task.done():
             execution_task.cancel()
         await asyncio.gather(execution_task, return_exceptions=True)
-        await _update_native_workflow_progress(request, record,
+        await _update_native_workflow_progress(
+            request,
+            record,
             status="cancelled",
             stage="api_task_cancelled",
             updated_at=time.monotonic(),
@@ -788,14 +794,18 @@ async def execute_native_workflow(request: Request) -> dict[str, Any]:
         raise
     except HTTPException as exc:
         if record.get("status") == "running":
-            await _update_native_workflow_progress(request, record,
+            await _update_native_workflow_progress(
+                request,
+                record,
                 status="cancelled" if exc.status_code == 499 else "failed",
                 stage="request_rejected",
                 updated_at=time.monotonic(),
             )
         raise
     except ComfyUINativeWorkflowProductError as exc:
-        await _update_native_workflow_progress(request, record,
+        await _update_native_workflow_progress(
+            request,
+            record,
             status="failed",
             stage=exc.code,
             updated_at=time.monotonic(),
@@ -805,7 +815,9 @@ async def execute_native_workflow(request: Request) -> dict[str, Any]:
             detail={"code": exc.code},
         ) from exc
     except (ChatAssetError, ChatVideoAssetError) as exc:
-        await _update_native_workflow_progress(request, record,
+        await _update_native_workflow_progress(
+            request,
+            record,
             status="failed",
             stage="asset_registration_failed",
             updated_at=time.monotonic(),
@@ -815,7 +827,9 @@ async def execute_native_workflow(request: Request) -> dict[str, Any]:
             detail={"code": str(exc)},
         ) from exc
     except Exception:
-        await _update_native_workflow_progress(request, record,
+        await _update_native_workflow_progress(
+            request,
+            record,
             status="failed",
             stage="internal_error",
             updated_at=time.monotonic(),
