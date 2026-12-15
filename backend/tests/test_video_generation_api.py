@@ -1705,16 +1705,19 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             "model_fingerprint": "a" * 64,
             "runtime_fingerprint": "b" * 64,
         }
-        with (
-            patch.object(
-                video_generation, "get_video_provider_readiness",
-                new=AsyncMock(return_value=readiness),
-            ),
-            patch.object(
-                video_generation, "generate_cogvideox_video",
-                new=AsyncMock(return_value=generated),
-            ) as execute,
-        ):
+        from agent.inference.cogvideox_video_driver import (
+            CogVideoXDiffusersVideoDriver,
+        )
+        self.app.state.video_generation_execution_registry.register(
+            CogVideoXDiffusersVideoDriver()
+        )
+        video_generation._store(self.storage).add(
+            "org/model@revision", "CogVideoX", driver_id=COGVIDEOX_DRIVER_ID
+        )
+        with patch.object(
+            video_generation, "generate_cogvideox_video",
+            new=AsyncMock(return_value=generated),
+        ) as execute:
             response = self.client.post(
                 "/api/v1/video-generation/generate/driver",
                 json={
@@ -1755,21 +1758,13 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             "generation_enabled": True,
             "generation_profile": {"architecture": "wan22_ti2v"},
         }
-        with (
-            patch.object(
-                video_generation, "get_video_provider_readiness",
-                new=AsyncMock(return_value={
-                    "ready": True,
-                    "driver_id": WAN_DRIVER_ID,
-                    "model_fingerprint": "a" * 64,
-                    "runtime_fingerprint": "b" * 64,
-                }),
-            ),
-            patch.object(
-                video_generation, "generate_video",
-                new=AsyncMock(return_value=generated),
-            ) as execute,
-        ):
+        video_generation._store(self.storage).add(
+            MODEL_ID, "Wan", driver_id=WAN_DRIVER_ID
+        )
+        with patch.object(
+            video_generation, "generate_video",
+            new=AsyncMock(return_value=generated),
+        ) as execute:
             response = self.client.post(
                 "/api/v1/video-generation/generate/driver",
                 json={
@@ -1809,30 +1804,21 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             driver_payload.expected_runtime_fingerprint, "b" * 64
         )
 
-    def test_generic_managed_driver_dispatch_rejects_stale_preflight_fingerprint(self):
+    def test_generic_managed_driver_dispatch_rejects_provider_driver_drift(self):
         from agent.inference.cogvideox_video_driver import COGVIDEOX_DRIVER_ID
 
-        with (
-            patch.object(
-                video_generation, "get_video_provider_readiness",
-                new=AsyncMock(return_value={
-                    "ready": True,
-                    "driver_id": COGVIDEOX_DRIVER_ID,
-                    "model_fingerprint": "c" * 64,
-                    "runtime_fingerprint": "b" * 64,
-                }),
-            ),
-            patch.object(
-                video_generation, "generate_cogvideox_video",
-                new=AsyncMock(),
-            ) as execute,
-        ):
+        video_generation._store(self.storage).add(
+            "org/model@revision", "CogVideoX", driver_id=COGVIDEOX_DRIVER_ID
+        )
+        with patch.object(
+            video_generation, "generate_video", new=AsyncMock()
+        ) as execute:
             response = self.client.post(
                 "/api/v1/video-generation/generate/driver",
                 json={
                     "provider_id": "provider",
                     "model_id": "org/model@revision",
-                    "driver_id": COGVIDEOX_DRIVER_ID,
+                    "driver_id": WAN_DRIVER_ID,
                     "prompt": "A cinematic landscape",
                     "request_id": "request",
                     "conversation_id": "conversation",
@@ -1844,7 +1830,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 409)
         self.assertEqual(
-            response.json()["detail"]["code"], "VIDEO_CAPABILITY_CHANGED"
+            response.json()["detail"]["code"], "VIDEO_PROVIDER_DRIVER_CHANGED"
         )
         execute.assert_not_awaited()
 
