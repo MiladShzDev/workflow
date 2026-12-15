@@ -232,12 +232,8 @@ void main() {
       expect(acknowledged, isTrue);
       expect(statusCalls, 2);
       expect(
-        tester
-            .widget<CheckboxListTile>(
-              find.byKey(const ValueKey('comfyui-trusted-local-ack')),
-            )
-            .value,
-        isTrue,
+        find.byKey(const ValueKey('comfyui-trusted-local-ack')),
+        findsNothing,
       );
 
       await tapVisible(
