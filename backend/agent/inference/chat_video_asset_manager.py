@@ -1,4 +1,5 @@
 """Bounded request-owned transient video assets for local Chat generation."""
+
 from __future__ import annotations
 
 import hashlib
@@ -57,7 +58,8 @@ class ChatVideoAssetManager:
 
     def _purge_locked(self, now: float) -> None:
         expired = [
-            key for key, entry in self._entries.items()
+            key
+            for key, entry in self._entries.items()
             if entry["expires_at_monotonic"] <= now
         ]
         for key in expired:
@@ -87,8 +89,10 @@ class ChatVideoAssetManager:
         ):
             raise ChatVideoAssetError("video_asset_ownership_invalid")
         if (
-            type(width) is not int or not 1 <= width <= ChatVideoAssetManager.MAX_DIMENSION
-            or type(height) is not int or not 1 <= height <= ChatVideoAssetManager.MAX_DIMENSION
+            type(width) is not int
+            or not 1 <= width <= ChatVideoAssetManager.MAX_DIMENSION
+            or type(height) is not int
+            or not 1 <= height <= ChatVideoAssetManager.MAX_DIMENSION
             or type(fps) not in (int, float)
             or not _is_finite_number(fps)
             or not 0 < fps <= ChatVideoAssetManager.MAX_FPS
@@ -98,8 +102,10 @@ class ChatVideoAssetManager:
             or not _is_finite_number(duration_seconds)
             or not 0 < duration_seconds <= ChatVideoAssetManager.MAX_DURATION_SECONDS
             or not math.isclose(
-                float(duration_seconds), frame_count / float(fps),
-                rel_tol=0.0, abs_tol=1e-9
+                float(duration_seconds),
+                frame_count / float(fps),
+                rel_tol=0.0,
+                abs_tol=1e-9,
             )
         ):
             raise ChatVideoAssetError("video_asset_metadata_invalid")
@@ -114,8 +120,10 @@ class ChatVideoAssetManager:
             or type(generation_profile.get("fps")) not in (int, float)
             or not _is_finite_number(generation_profile.get("fps"))
             or not math.isclose(
-                float(generation_profile.get("fps")), float(fps),
-                rel_tol=0.0, abs_tol=1e-9
+                float(generation_profile.get("fps")),
+                float(fps),
+                rel_tol=0.0,
+                abs_tol=1e-9,
             )
             or type(generation_profile.get("frame_count")) is not int
             or generation_profile.get("frame_count") != frame_count
@@ -190,7 +198,10 @@ class ChatVideoAssetManager:
             if entry is None:
                 raise ChatVideoAssetError("video_asset_not_found")
             metadata = entry["metadata"]
-            if metadata["request_id"] != request_id or metadata["conversation_id"] != conversation_id:
+            if (
+                metadata["request_id"] != request_id
+                or metadata["conversation_id"] != conversation_id
+            ):
                 raise ChatVideoAssetError("video_asset_not_found")
             return dict(metadata)
 
@@ -203,7 +214,10 @@ class ChatVideoAssetManager:
             if entry is None:
                 raise ChatVideoAssetError("video_asset_not_found")
             metadata = entry["metadata"]
-            if metadata["request_id"] != request_id or metadata["conversation_id"] != conversation_id:
+            if (
+                metadata["request_id"] != request_id
+                or metadata["conversation_id"] != conversation_id
+            ):
                 raise ChatVideoAssetError("video_asset_not_found")
             data = bytes(entry["bytes"])
             if hashlib.sha256(data).hexdigest() != metadata["sha256"]:
@@ -233,7 +247,8 @@ class ChatVideoAssetManager:
     def release_request(self, request_id: str, conversation_id: str) -> int:
         with self._lock:
             selected = [
-                key for key, entry in self._entries.items()
+                key
+                for key, entry in self._entries.items()
                 if entry["metadata"]["request_id"] == request_id
                 and entry["metadata"]["conversation_id"] == conversation_id
             ]

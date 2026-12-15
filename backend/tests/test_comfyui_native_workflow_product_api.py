@@ -36,7 +36,12 @@ class FakeExecutionClient:
         self.close_calls = 0
 
     async def execute_prompt_graph(
-        self, graph, *, task, output_node_ids, timeout_seconds,
+        self,
+        graph,
+        *,
+        task,
+        output_node_ids,
+        timeout_seconds,
         poll_interval_seconds=0.5,
     ):
         self.calls.append((graph, task, output_node_ids, timeout_seconds))
@@ -137,9 +142,7 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
         )
         self.execution_client = FakeExecutionClient(artifact)
         self.app.state.comfyui_native_workflow_product_service = (
-            ComfyUINativeWorkflowProductService(
-                execution_client=self.execution_client
-            )
+            ComfyUINativeWorkflowProductService(execution_client=self.execution_client)
         )
 
     def test_execute_rejects_declared_oversized_request_body(self):
@@ -349,12 +352,8 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
             "api.comfyui_native_workflow_product._image_assets",
             return_value=self.asset_manager,
         ):
-            first = self.client.post(
-                "/api/v1/comfyui-workflows/execute", json=payload
-            )
-            replay = self.client.post(
-                "/api/v1/comfyui-workflows/execute", json=payload
-            )
+            first = self.client.post("/api/v1/comfyui-workflows/execute", json=payload)
+            replay = self.client.post("/api/v1/comfyui-workflows/execute", json=payload)
 
         self.assertEqual(first.status_code, 201, first.text)
         self.assertEqual(replay.status_code, 200, replay.text)
@@ -375,15 +374,11 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
             "api.comfyui_native_workflow_product._image_assets",
             return_value=self.asset_manager,
         ):
-            first = self.client.post(
-                "/api/v1/comfyui-workflows/execute", json=payload
-            )
-            self.app.state.comfyui_native_workflow_progress[
-                "request-expired-replay"
-            ]["response_expires_at"] = 0
-            retry = self.client.post(
-                "/api/v1/comfyui-workflows/execute", json=payload
-            )
+            first = self.client.post("/api/v1/comfyui-workflows/execute", json=payload)
+            self.app.state.comfyui_native_workflow_progress["request-expired-replay"][
+                "response_expires_at"
+            ] = 0
+            retry = self.client.post("/api/v1/comfyui-workflows/execute", json=payload)
 
         self.assertEqual(first.status_code, 201, first.text)
         self.assertEqual(retry.status_code, 409)
@@ -407,9 +402,7 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
             "api.comfyui_native_workflow_product._image_assets",
             return_value=self.asset_manager,
         ):
-            first = self.client.post(
-                "/api/v1/comfyui-workflows/execute", json=payload
-            )
+            first = self.client.post("/api/v1/comfyui-workflows/execute", json=payload)
             changed_payload = {
                 **payload,
                 "graph": {
@@ -437,8 +430,11 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
     def test_native_video_accepts_high_resolution_fractional_rate_output(self):
         video = bytes.fromhex("000000106674797069736f6d00000000")
         artifact = ComfyUIExecutionArtifact(
-            node_id="9", kind="video", filename="result.mp4",
-            media_type="video/mp4", data=video,
+            node_id="9",
+            kind="video",
+            filename="result.mp4",
+            media_type="video/mp4",
+            data=video,
             sha256=hashlib.sha256(video).hexdigest(),
         )
         self.app.state.comfyui_native_workflow_product_service = (
@@ -503,7 +499,6 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
             "comfyui-native-workflow:" + response.json()["workflow_fingerprint"],
         )
 
-
     def test_api_task_cancellation_cancels_comfyui_execution_and_marks_terminal(self):
         async def scenario():
             class BlockingExecutionClient:
@@ -512,7 +507,12 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
                     self.cancelled = asyncio.Event()
 
                 async def execute_prompt_graph(
-                    self, graph, *, task, output_node_ids, timeout_seconds,
+                    self,
+                    graph,
+                    *,
+                    task,
+                    output_node_ids,
+                    timeout_seconds,
                     poll_interval_seconds=0.5,
                 ):
                     self.started.set()
@@ -527,9 +527,7 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
 
             execution_client = BlockingExecutionClient()
             self.app.state.comfyui_native_workflow_product_service = (
-                ComfyUINativeWorkflowProductService(
-                    execution_client=execution_client
-                )
+                ComfyUINativeWorkflowProductService(execution_client=execution_client)
             )
             scope = {
                 "type": "http",
@@ -543,14 +541,16 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
                 "app": self.app,
             }
 
-            request_body = json.dumps({
-                "task": "image",
-                "graph": self._graph(),
-                "output_node_ids": ["9"],
-                "request_id": "request-api-cancel",
-                "conversation_id": "conversation-api-cancel",
-                "timeout_seconds": 30,
-            }).encode("utf-8")
+            request_body = json.dumps(
+                {
+                    "task": "image",
+                    "graph": self._graph(),
+                    "output_node_ids": ["9"],
+                    "request_id": "request-api-cancel",
+                    "conversation_id": "conversation-api-cancel",
+                    "timeout_seconds": 30,
+                }
+            ).encode("utf-8")
             body_sent = False
 
             async def receive():
@@ -596,7 +596,12 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
                     self.cancelled = asyncio.Event()
 
                 async def execute_prompt_graph(
-                    self, graph, *, task, output_node_ids, timeout_seconds,
+                    self,
+                    graph,
+                    *,
+                    task,
+                    output_node_ids,
+                    timeout_seconds,
                     poll_interval_seconds=0.5,
                 ):
                     self.started.set()
@@ -611,9 +616,7 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
 
             execution_client = BlockingExecutionClient()
             self.app.state.comfyui_native_workflow_product_service = (
-                ComfyUINativeWorkflowProductService(
-                    execution_client=execution_client
-                )
+                ComfyUINativeWorkflowProductService(execution_client=execution_client)
             )
             disconnected = asyncio.Event()
             scope = {
@@ -628,14 +631,16 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
                 "app": self.app,
             }
 
-            request_body = json.dumps({
-                "task": "image",
-                "graph": self._graph(),
-                "output_node_ids": ["9"],
-                "request_id": "request-client-disconnect",
-                "conversation_id": "conversation-client-disconnect",
-                "timeout_seconds": 30,
-            }).encode("utf-8")
+            request_body = json.dumps(
+                {
+                    "task": "image",
+                    "graph": self._graph(),
+                    "output_node_ids": ["9"],
+                    "request_id": "request-client-disconnect",
+                    "conversation_id": "conversation-client-disconnect",
+                    "timeout_seconds": 30,
+                }
+            ).encode("utf-8")
             body_sent = False
 
             async def receive():
@@ -688,7 +693,12 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
                     self.cancelled = asyncio.Event()
 
                 async def execute_prompt_graph(
-                    self, graph, *, task, output_node_ids, timeout_seconds,
+                    self,
+                    graph,
+                    *,
+                    task,
+                    output_node_ids,
+                    timeout_seconds,
                     poll_interval_seconds=0.5,
                 ):
                     self.started.set()
@@ -703,19 +713,19 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
 
             execution_client = BlockingExecutionClient()
             self.app.state.comfyui_native_workflow_product_service = (
-                ComfyUINativeWorkflowProductService(
-                    execution_client=execution_client
-                )
+                ComfyUINativeWorkflowProductService(execution_client=execution_client)
             )
             disconnected = asyncio.Event()
-            request_body = json.dumps({
-                "task": "image",
-                "graph": self._graph(),
-                "output_node_ids": ["9"],
-                "request_id": "request-asgi-disconnect",
-                "conversation_id": "conversation-asgi-disconnect",
-                "timeout_seconds": 30,
-            }).encode("utf-8")
+            request_body = json.dumps(
+                {
+                    "task": "image",
+                    "graph": self._graph(),
+                    "output_node_ids": ["9"],
+                    "request_id": "request-asgi-disconnect",
+                    "conversation_id": "conversation-asgi-disconnect",
+                    "timeout_seconds": 30,
+                }
+            ).encode("utf-8")
             body_sent = False
             messages = []
 
@@ -747,15 +757,14 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
                 "server": ("testserver", 80),
                 "client": ("testclient", 12345),
             }
-            app_task = asyncio.create_task(
-                self.app(scope, receive, send)
-            )
+            app_task = asyncio.create_task(self.app(scope, receive, send))
             await asyncio.wait_for(execution_client.started.wait(), timeout=2)
             disconnected.set()
             await asyncio.wait_for(app_task, timeout=2)
 
             response_start = next(
-                message for message in messages
+                message
+                for message in messages
                 if message["type"] == "http.response.start"
             )
             response_body = b"".join(
@@ -785,7 +794,12 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
                     self.cancelled = asyncio.Event()
 
                 async def execute_prompt_graph(
-                    self, graph, *, task, output_node_ids, timeout_seconds,
+                    self,
+                    graph,
+                    *,
+                    task,
+                    output_node_ids,
+                    timeout_seconds,
                     poll_interval_seconds=0.5,
                 ):
                     self.started.set()
@@ -800,18 +814,18 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
 
             execution_client = BlockingExecutionClient()
             self.app.state.comfyui_native_workflow_product_service = (
-                ComfyUINativeWorkflowProductService(
-                    execution_client=execution_client
-                )
+                ComfyUINativeWorkflowProductService(execution_client=execution_client)
             )
-            request_body = json.dumps({
-                "task": "image",
-                "graph": self._graph(),
-                "output_node_ids": ["9"],
-                "request_id": "request-tcp-disconnect",
-                "conversation_id": "conversation-tcp-disconnect",
-                "timeout_seconds": 30,
-            }).encode("utf-8")
+            request_body = json.dumps(
+                {
+                    "task": "image",
+                    "graph": self._graph(),
+                    "output_node_ids": ["9"],
+                    "request_id": "request-tcp-disconnect",
+                    "conversation_id": "conversation-tcp-disconnect",
+                    "timeout_seconds": 30,
+                }
+            ).encode("utf-8")
 
             listener = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
             listener.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
@@ -1073,7 +1087,6 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
             "COMFYUI_NATIVE_WORKFLOW_PRODUCT_UNAVAILABLE",
         )
 
-
     def test_attach_requires_explicit_trusted_local_acknowledgement(self):
         response = self.client.post(
             "/api/v1/comfyui-workflows/attach",
@@ -1128,9 +1141,7 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
         self.assertTrue(binding.verified)
         attach.assert_called_once_with(process_id=4321, port=8188)
         client_factory.assert_called_once()
-        self.assertIs(
-            self.app.state.comfyui_native_workflow_process_binding, binding
-        )
+        self.assertIs(self.app.state.comfyui_native_workflow_process_binding, binding)
         self.assertEqual(
             self.app.state.comfyui_native_workflow_execution_mode,
             "user_owned_trusted_local",
@@ -1181,7 +1192,6 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 409)
         attach.assert_not_called()
 
-
     def test_detach_closes_only_binding_and_never_stops_user_process(self):
         class FakeBinding:
             process_id = 4321
@@ -1206,12 +1216,8 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
             },
         )
         self.assertEqual(self.execution_client.close_calls, 1)
-        self.assertIsNone(
-            self.app.state.comfyui_native_workflow_product_service
-        )
-        self.assertIsNone(
-            self.app.state.comfyui_native_workflow_process_binding
-        )
+        self.assertIsNone(self.app.state.comfyui_native_workflow_product_service)
+        self.assertIsNone(self.app.state.comfyui_native_workflow_process_binding)
         self.assertEqual(
             self.app.state.comfyui_native_workflow_execution_mode,
             "unavailable",
@@ -1250,9 +1256,7 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
             response.json()["detail"]["code"],
             "COMFYUI_NATIVE_WORKFLOW_EXECUTION_IN_PROGRESS",
         )
-        self.assertIsNotNone(
-            self.app.state.comfyui_native_workflow_product_service
-        )
+        self.assertIsNotNone(self.app.state.comfyui_native_workflow_product_service)
         self.assertEqual(self.execution_client.close_calls, 0)
 
     def test_detach_does_not_close_non_user_owned_injected_service(self):

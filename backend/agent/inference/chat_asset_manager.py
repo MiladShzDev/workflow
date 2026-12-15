@@ -3,6 +3,7 @@
 Transient inputs and generated results live in process memory. Generated results
 become durable only after an explicit save request from the trusted Desktop.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -101,7 +102,10 @@ class ChatAssetManager:
             with Image.open(io.BytesIO(image), formats=[expected_format]) as decoded:
                 width, height = decoded.size
                 if (
-                    width <= 0 or height <= 0 or width > MAX_IMAGE_DIMENSION or height > MAX_IMAGE_DIMENSION
+                    width <= 0
+                    or height <= 0
+                    or width > MAX_IMAGE_DIMENSION
+                    or height > MAX_IMAGE_DIMENSION
                     or width * height > MAX_IMAGE_PIXELS
                 ):
                     raise ChatAssetError("image_dimensions_out_of_bounds")
@@ -119,7 +123,8 @@ class ChatAssetManager:
 
     def _purge_expired_locked(self, now_monotonic: float) -> int:
         expired = [
-            asset_id for asset_id, item in self._entries.items()
+            asset_id
+            for asset_id, item in self._entries.items()
             if item["expires_at_monotonic"] <= now_monotonic
         ]
         for asset_id in expired:
@@ -132,11 +137,17 @@ class ChatAssetManager:
             return self._purge_expired_locked(time.monotonic())
 
     def clear_request(
-        self, request_id: str, conversation_id: str | None = None,
-        *, purpose: str | None = None, capture_generation: int | None = None,
+        self,
+        request_id: str,
+        conversation_id: str | None = None,
+        *,
+        purpose: str | None = None,
+        capture_generation: int | None = None,
     ) -> int:
         """Release selected transient assets for a request or capture generation."""
-        identities = (request_id,) if conversation_id is None else (request_id, conversation_id)
+        identities = (
+            (request_id,) if conversation_id is None else (request_id, conversation_id)
+        )
         if purpose is not None and (
             not isinstance(purpose, str) or purpose not in {"input", "generated"}
         ):
@@ -156,9 +167,13 @@ class ChatAssetManager:
         with self._lock:
             self._purge_expired_locked(time.monotonic())
             owned = [
-                asset_id for asset_id, item in self._entries.items()
+                asset_id
+                for asset_id, item in self._entries.items()
                 if item["metadata"]["request_id"] == request_id
-                and (conversation_id is None or item["metadata"]["conversation_id"] == conversation_id)
+                and (
+                    conversation_id is None
+                    or item["metadata"]["conversation_id"] == conversation_id
+                )
                 and (purpose is None or item["metadata"]["purpose"] == purpose)
                 and (
                     capture_generation is None
@@ -321,20 +336,32 @@ class ChatAssetManager:
             manifest = directory / "manifest.json"
             image_path = directory / "image.bin"
             if (
-                manifest.is_symlink() or image_path.is_symlink()
-                or not manifest.is_file() or not image_path.is_file()
+                manifest.is_symlink()
+                or image_path.is_symlink()
+                or not manifest.is_file()
+                or not image_path.is_file()
                 or manifest.stat().st_size > 8192
                 or not 1 <= image_path.stat().st_size <= MAX_IMAGE_BYTES
             ):
                 return None
             data = json.loads(manifest.read_text(encoding="utf-8"))
             required = {
-                "asset_id", "purpose", "media_type", "size_bytes", "sha256",
-                "width", "height", "created_at", "saved_at", "source_asset_id",
-                "request_id", "conversation_id",
+                "asset_id",
+                "purpose",
+                "media_type",
+                "size_bytes",
+                "sha256",
+                "width",
+                "height",
+                "created_at",
+                "saved_at",
+                "source_asset_id",
+                "request_id",
+                "conversation_id",
             }
             if (
-                not isinstance(data, dict) or set(data) != required
+                not isinstance(data, dict)
+                or set(data) != required
                 or data.get("asset_id") != asset_id
                 or data.get("purpose") != "generated"
                 or data.get("size_bytes") != image_path.stat().st_size
@@ -343,26 +370,41 @@ class ChatAssetManager:
             if (
                 type(data.get("size_bytes")) is not int
                 or not 1 <= data["size_bytes"] <= MAX_IMAGE_BYTES
-                or type(data.get("width")) is not int or not 1 <= data["width"] <= MAX_IMAGE_DIMENSION
-                or type(data.get("height")) is not int or not 1 <= data["height"] <= MAX_IMAGE_DIMENSION
+                or type(data.get("width")) is not int
+                or not 1 <= data["width"] <= MAX_IMAGE_DIMENSION
+                or type(data.get("height")) is not int
+                or not 1 <= data["height"] <= MAX_IMAGE_DIMENSION
                 or data["width"] * data["height"] > MAX_IMAGE_PIXELS
                 or data.get("media_type") not in self._MEDIA_EXTENSIONS
                 or not isinstance(data.get("sha256"), str)
                 or not re.fullmatch(r"[0-9a-f]{64}", data["sha256"])
                 or not isinstance(data.get("created_at"), str)
                 or not isinstance(data.get("saved_at"), str)
-                or (data.get("source_asset_id") is not None
-                    and (not isinstance(data["source_asset_id"], str)
-                         or not self._ASSET_ID.fullmatch(data["source_asset_id"])))
+                or (
+                    data.get("source_asset_id") is not None
+                    and (
+                        not isinstance(data["source_asset_id"], str)
+                        or not self._ASSET_ID.fullmatch(data["source_asset_id"])
+                    )
+                )
             ):
                 return None
             if any(
-                not isinstance(data.get(key), str) or not data[key].strip() or len(data[key]) > 128
+                not isinstance(data.get(key), str)
+                or not data[key].strip()
+                or len(data[key]) > 128
                 for key in ("request_id", "conversation_id")
             ):
                 return None
             return {**data, "saved": True}
-        except (OSError, RuntimeError, ValueError, TypeError, json.JSONDecodeError, ChatAssetError):
+        except (
+            OSError,
+            RuntimeError,
+            ValueError,
+            TypeError,
+            json.JSONDecodeError,
+            ChatAssetError,
+        ):
             return None
 
     def _metadata_locked(self, asset_id: str) -> dict[str, Any] | None:
@@ -374,19 +416,26 @@ class ChatAssetManager:
         return self._read_saved_metadata_locked(asset_id)
 
     def _require_transient_owner(
-        self, metadata: dict[str, Any], request_id: str | None, conversation_id: str | None
+        self,
+        metadata: dict[str, Any],
+        request_id: str | None,
+        conversation_id: str | None,
     ) -> None:
         if metadata.get("saved") is True:
             return
         if (
-            not isinstance(request_id, str) or not isinstance(conversation_id, str)
+            not isinstance(request_id, str)
+            or not isinstance(conversation_id, str)
             or metadata.get("request_id") != request_id
             or metadata.get("conversation_id") != conversation_id
         ):
             raise ChatAssetError("asset_not_found")
 
     def get_metadata(
-        self, asset_id: str, *, request_id: str | None = None,
+        self,
+        asset_id: str,
+        *,
+        request_id: str | None = None,
         conversation_id: str | None = None,
     ) -> dict[str, Any]:
         with self._lock:
@@ -398,14 +447,19 @@ class ChatAssetManager:
             return metadata
 
     def get_bytes(
-        self, asset_id: str, *, request_id: str | None = None,
+        self,
+        asset_id: str,
+        *,
+        request_id: str | None = None,
         conversation_id: str | None = None,
     ) -> tuple[bytes, str]:
         with self._lock:
             self._purge_expired_locked(time.monotonic())
             item = self._entries.get(asset_id) if isinstance(asset_id, str) else None
             if item is not None:
-                self._require_transient_owner(item["metadata"], request_id, conversation_id)
+                self._require_transient_owner(
+                    item["metadata"], request_id, conversation_id
+                )
                 return bytes(item["image"]), str(item["metadata"]["media_type"])
             metadata = self._read_saved_metadata_locked(asset_id)
             if metadata is None:
@@ -520,7 +574,9 @@ class ChatAssetManager:
                 self._write_private_file(staging_directory / "image.bin", image)
                 self._write_private_file(
                     staging_directory / "manifest.json",
-                    json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8"),
+                    json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode(
+                        "utf-8"
+                    ),
                 )
                 if os.name != "nt":
                     directory_fd = os.open(staging_directory, os.O_RDONLY)
@@ -590,15 +646,16 @@ class ChatAssetManager:
             item = self._entries.get(asset_id)
             if item is None:
                 return False
-            self._require_transient_owner(
-                item["metadata"], request_id, conversation_id
-            )
+            self._require_transient_owner(item["metadata"], request_id, conversation_id)
             self._entries.pop(asset_id)
             self._transient_bytes -= len(item["image"])
             return True
 
     def delete(
-        self, asset_id: str, *, request_id: str | None = None,
+        self,
+        asset_id: str,
+        *,
+        request_id: str | None = None,
         conversation_id: str | None = None,
     ) -> None:
         with self._lock:
@@ -607,7 +664,9 @@ class ChatAssetManager:
                 raise ChatAssetError("invalid_asset_id")
             item = self._entries.get(asset_id)
             if item is not None:
-                self._require_transient_owner(item["metadata"], request_id, conversation_id)
+                self._require_transient_owner(
+                    item["metadata"], request_id, conversation_id
+                )
                 self._entries.pop(asset_id)
                 self._transient_bytes -= len(item["image"])
                 return

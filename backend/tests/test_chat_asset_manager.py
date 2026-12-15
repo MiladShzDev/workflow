@@ -26,8 +26,11 @@ class ChatAssetManagerTests(unittest.TestCase):
 
     def _create(self, image=_PNG, media_type="image/png", **kwargs):
         return self.manager.create_transient(
-            image, media_type, request_id="request-1",
-            conversation_id="conversation-1", **kwargs
+            image,
+            media_type,
+            request_id="request-1",
+            conversation_id="conversation-1",
+            **kwargs,
         )
 
     def _get_bytes(self, asset_id):
@@ -81,15 +84,21 @@ class ChatAssetManagerTests(unittest.TestCase):
 
         restarted = ChatAssetManager(self.root)
         try:
-            self.assertEqual(restarted.get_metadata(output["asset_id"])["sha256"], output["sha256"])
-            self.assertEqual(restarted.get_bytes(output["asset_id"]), (_PNG, "image/png"))
+            self.assertEqual(
+                restarted.get_metadata(output["asset_id"])["sha256"], output["sha256"]
+            )
+            self.assertEqual(
+                restarted.get_bytes(output["asset_id"]), (_PNG, "image/png")
+            )
             self.assertEqual(len(restarted.list_saved()), 1)
         finally:
             restarted.close()
 
     def test_user_input_cannot_be_persisted_as_generated_output(self):
         source = self._create(_PNG, "image/png")
-        with self.assertRaisesRegex(ChatAssetError, "only_generated_assets_can_be_saved"):
+        with self.assertRaisesRegex(
+            ChatAssetError, "only_generated_assets_can_be_saved"
+        ):
             self._save_generated(source["asset_id"])
         self.assertFalse((self.root / "assets").exists())
 
@@ -97,7 +106,9 @@ class ChatAssetManagerTests(unittest.TestCase):
         first = self._create(_PNG, "image/png")
         second = self._create(_PNG, "image/png", purpose="generated")
         other = self.manager.create_transient(
-            _PNG, "image/png", request_id="other-request",
+            _PNG,
+            "image/png",
+            request_id="other-request",
             conversation_id="conversation-1",
         )
 
@@ -108,7 +119,8 @@ class ChatAssetManagerTests(unittest.TestCase):
             self._get_metadata(second["asset_id"])
         self.assertEqual(
             self.manager.get_bytes(
-                other["asset_id"], request_id="other-request",
+                other["asset_id"],
+                request_id="other-request",
                 conversation_id="conversation-1",
             ),
             (_PNG, "image/png"),
@@ -133,26 +145,30 @@ class ChatAssetManagerTests(unittest.TestCase):
 
         self.assertTrue(
             self.manager.delete_transient(
-                first["asset_id"], request_id="request-1",
+                first["asset_id"],
+                request_id="request-1",
                 conversation_id="conversation-1",
             )
         )
         self.assertEqual(self._get_bytes(second["asset_id"]), (_PNG, "image/png"))
         with self.assertRaisesRegex(ChatAssetError, "asset_not_found"):
             self.manager.delete_transient(
-                second["asset_id"], request_id="request-1",
+                second["asset_id"],
+                request_id="request-1",
                 conversation_id="other-conversation",
             )
         self.assertEqual(self._get_bytes(second["asset_id"]), (_PNG, "image/png"))
         self.assertTrue(
             self.manager.delete_transient(
-                second["asset_id"], request_id="request-1",
+                second["asset_id"],
+                request_id="request-1",
                 conversation_id="conversation-1",
             )
         )
         self.assertFalse(
             self.manager.delete_transient(
-                second["asset_id"], request_id="request-1",
+                second["asset_id"],
+                request_id="request-1",
                 conversation_id="conversation-1",
             )
         )
@@ -161,12 +177,14 @@ class ChatAssetManagerTests(unittest.TestCase):
         asset = self._create(_PNG, "image/png")
         with self.assertRaisesRegex(ChatAssetError, "asset_not_found"):
             self.manager.get_bytes(
-                asset["asset_id"], request_id="other-request",
+                asset["asset_id"],
+                request_id="other-request",
                 conversation_id="conversation-1",
             )
         with self.assertRaisesRegex(ChatAssetError, "asset_not_found"):
             self.manager.delete(
-                asset["asset_id"], request_id="request-1",
+                asset["asset_id"],
+                request_id="request-1",
                 conversation_id="other-conversation",
             )
         self.assertEqual(self._get_bytes(asset["asset_id"]), (_PNG, "image/png"))
@@ -178,22 +196,31 @@ class ChatAssetManagerTests(unittest.TestCase):
 
     def test_lineage_cannot_cross_transient_request_ownership(self):
         source = self.manager.create_transient(
-            _PNG, "image/png", request_id="other-request",
+            _PNG,
+            "image/png",
+            request_id="other-request",
             conversation_id="conversation-1",
         )
         with self.assertRaisesRegex(ChatAssetError, "source_asset_ownership_mismatch"):
             self._create(
-                _PNG, "image/png", purpose="generated",
+                _PNG,
+                "image/png",
+                purpose="generated",
                 source_asset_id=source["asset_id"],
             )
 
     def test_lineage_requires_existing_source_and_generated_purpose(self):
         with self.assertRaisesRegex(ChatAssetError, "source_asset_not_found"):
             self._create(
-                _PNG, "image/png", purpose="generated", source_asset_id="ast_" + "a" * 32
+                _PNG,
+                "image/png",
+                purpose="generated",
+                source_asset_id="ast_" + "a" * 32,
             )
         source = self._create(_PNG, "image/png")
-        with self.assertRaisesRegex(ChatAssetError, "asset_lineage_requires_generated_output"):
+        with self.assertRaisesRegex(
+            ChatAssetError, "asset_lineage_requires_generated_output"
+        ):
             self._create(
                 _PNG, "image/png", purpose="input", source_asset_id=source["asset_id"]
             )
@@ -201,18 +228,24 @@ class ChatAssetManagerTests(unittest.TestCase):
     def test_transient_entry_and_byte_quotas_are_enforced(self):
         with patch.object(ChatAssetManager, "MAX_TRANSIENT_ENTRIES", 1):
             self._create(_PNG, "image/png")
-            with self.assertRaisesRegex(ChatAssetError, "transient_asset_entry_quota_exceeded"):
+            with self.assertRaisesRegex(
+                ChatAssetError, "transient_asset_entry_quota_exceeded"
+            ):
                 self._create(_PNG, "image/png")
 
         self.manager.close()
         with patch.object(ChatAssetManager, "MAX_TRANSIENT_BYTES", len(_PNG)):
             self._create(_PNG, "image/png")
-            with self.assertRaisesRegex(ChatAssetError, "transient_asset_byte_quota_exceeded"):
+            with self.assertRaisesRegex(
+                ChatAssetError, "transient_asset_byte_quota_exceeded"
+            ):
                 self._create(_PNG, "image/png")
 
     def test_expired_transient_assets_are_purged(self):
         metadata = self._create(_PNG, "image/png")
-        with patch("agent.inference.chat_asset_manager.time.monotonic", return_value=10_000_000):
+        with patch(
+            "agent.inference.chat_asset_manager.time.monotonic", return_value=10_000_000
+        ):
             self.assertEqual(self.manager.cleanup_expired(), 1)
             with self.assertRaisesRegex(ChatAssetError, "asset_not_found"):
                 self._get_metadata(metadata["asset_id"])
@@ -248,7 +281,9 @@ class ChatAssetManagerTests(unittest.TestCase):
             original(path, payload)
 
         with (
-            patch.object(self.manager, "_write_private_file", side_effect=fail_second_write),
+            patch.object(
+                self.manager, "_write_private_file", side_effect=fail_second_write
+            ),
             self.assertRaisesRegex(ChatAssetError, "asset_persistence_failed"),
         ):
             self._save_generated(output["asset_id"])
@@ -279,7 +314,8 @@ class ChatAssetManagerTests(unittest.TestCase):
         asset = self._create(_PNG, "image/png")
         with self.assertRaisesRegex(ChatAssetError, "asset_not_found"):
             self.manager.delete(
-                asset["asset_id"], request_id="another-request",
+                asset["asset_id"],
+                request_id="another-request",
                 conversation_id="conversation-1",
             )
         self.assertEqual(self._get_bytes(asset["asset_id"]), (_PNG, "image/png"))
@@ -296,11 +332,15 @@ class ChatAssetManagerTests(unittest.TestCase):
         try:
             self.assertEqual(manager.list_saved(), [])
             generated = manager.create_transient(
-                _PNG, "image/png", purpose="generated",
-                request_id="request-1", conversation_id="conversation-1",
+                _PNG,
+                "image/png",
+                purpose="generated",
+                request_id="request-1",
+                conversation_id="conversation-1",
             )
             saved = manager.save_generated(
-                generated["asset_id"], request_id="request-1",
+                generated["asset_id"],
+                request_id="request-1",
                 conversation_id="conversation-1",
             )
             self.assertTrue(saved["saved"])
