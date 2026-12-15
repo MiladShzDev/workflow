@@ -1825,25 +1825,54 @@ async def generate_registered_video_driver(
     fingerprints are checked here and again at execution for both families.
     Native/managed ComfyUI intentionally stays on its separate Product route.
     """
-    readiness = await get_video_provider_readiness(payload.provider_id, request)
-    if readiness.get("driver_id") != payload.driver_id:
+    storage = _storage()
+    provider = next((
+        item for item in _store(storage).list()
+        if item["provider_id"] == payload.provider_id
+        and item["model_id"] == payload.model_id
+        and item["enabled"] is True
+    ), None)
+    if provider is None:
+        raise _error(
+            409, "VIDEO_PROVIDER_NOT_ENABLED",
+            "Select an enabled exact Video Provider in Chat.",
+        )
+
+    driver_registry = getattr(
+        request.app.state, "video_generation_execution_registry", None
+    )
+    if not isinstance(driver_registry, VideoGenerationExecutionRegistry):
+        raise _error(
+            503, "VIDEO_DRIVER_REGISTRY_UNAVAILABLE",
+            "The application-owned video Driver registry is unavailable.",
+        )
+    if driver_registry.descriptor(payload.driver_id) is None:
+        raise _error(
+            409, "VIDEO_DRIVER_NOT_REGISTERED",
+            "The requested application-owned video Driver is not registered.",
+        )
+    stored_driver_id = provider.get("driver_id")
+    if stored_driver_id is None:
+        # Legacy Providers may have a null persisted Driver. Resolve only the
+        # side-effect-free metadata candidate; package/runtime readiness and
+        # exact fingerprints are checked once by the selected legacy adapter.
+        model = next((
+            item for item in await _inventory_models()
+            if item.get("model_id") == payload.model_id
+        ), None)
+        candidates = (
+            driver_registry.inventory_candidate_driver_ids(model)
+            if isinstance(model, dict) else ()
+        )
+        if candidates != (payload.driver_id,):
+            raise _error(
+                409, "VIDEO_PROVIDER_DRIVER_CHANGED",
+                "The legacy Provider no longer has this unique registered Driver candidate.",
+            )
+    elif stored_driver_id != payload.driver_id:
         raise _error(
             409, "VIDEO_PROVIDER_DRIVER_CHANGED",
-            "The selected Provider no longer resolves to the requested Driver.",
-        )
-    if readiness.get("ready") is not True:
-        reason = readiness.get("reason_code") or "VIDEO_DRIVER_NOT_READY"
-        raise _error(
-            409, reason,
-            "The selected Driver is not ready. Refresh Provider readiness before generation.",
-        )
-    if (
-        readiness.get("model_fingerprint") != payload.expected_model_fingerprint
-        or readiness.get("runtime_fingerprint") != payload.expected_runtime_fingerprint
-    ):
-        raise _error(
-            409, "VIDEO_CAPABILITY_CHANGED",
-            "The exact model package or signed Runtime changed after Chat preflight. Review readiness again.",
+            "The selected Provider is bound to a different Driver.",
         )
 
     common = {
