@@ -73,6 +73,79 @@ void main() {
     await tester.enterText(finder, value);
   }
 
+  testWidgets('shows the Backend execution phase while a native workflow runs', (
+    tester,
+  ) async {
+    final pendingExecution = Completer<Map<String, dynamic>>();
+    var progressCalls = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ComfyUIWorkflowsScreen(
+          loadStatus: () async => status(available: true),
+          pickWorkflow: () async => graphBytes,
+          ensureConversation: () async => 'conversation-progress',
+          loadProgress:
+              ({required requestId, required conversationId}) async {
+                progressCalls++;
+                return {
+                  'request_id': requestId,
+                  'conversation_id': conversationId,
+                  'task': 'video',
+                  'status': 'running',
+                  'stage': 'executing_user_workflow',
+                };
+              },
+          executeWorkflow:
+              ({
+                required graph,
+                required task,
+                required outputNodeIds,
+                required requestId,
+                required conversationId,
+              }) => pendingExecution.future,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-import-workflow')),
+    );
+    await enterTextVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-output-node-ids')),
+      '9',
+    );
+    final executeButton = find.byKey(
+      const ValueKey('comfyui-execute-workflow'),
+    );
+    await tester.ensureVisible(executeButton);
+    await tester.pumpAndSettle();
+    await tester.tap(executeButton);
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 20));
+
+    expect(progressCalls, 1);
+    expect(
+      find.byKey(const ValueKey('comfyui-execution-stage')),
+      findsOneWidget,
+    );
+    expect(
+      find.text('ComfyUI is executing the selected workflow…'),
+      findsOneWidget,
+    );
+
+    pendingExecution.complete({
+      'task': 'video',
+      'assets': [],
+      'workflow_fingerprint': 'a' * 64,
+    });
+    await tester.pump();
+    await tester.pumpAndSettle();
+  });
+
   testWidgets('shows unavailable state without inventing a process binding', (
     tester,
   ) async {
