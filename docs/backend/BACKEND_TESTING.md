@@ -1,3 +1,14 @@
+## 2026-12-15 — Native ComfyUI progress projection local validation PASS
+
+Developer-reported local evidence from `backend/`:
+- `python -m pytest tests/test_comfyui_native_workflow_product_api.py` — **33 passed**, with one non-failing AnyIO `PytestRemovedIn10Warning` about the deprecated `CallSpec2` alias.
+- `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+- `ruff format --check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **2 files already formatted**.
+
+This validates the focused progress API contract and regressions. It does not establish live ComfyUI inference or universal model-family compatibility. Full command evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Native ComfyUI execution progress projection
 
 The authenticated progress route must return only the request's task, lifecycle status and phase when both `request_id` and `conversation_id` match the in-memory request ledger. Unknown IDs and conversation-owner mismatches must return the same 404 code; graph content, request fingerprints, cached responses and asset payloads must not be exposed.
