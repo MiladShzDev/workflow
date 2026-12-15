@@ -1,3 +1,18 @@
+## 2026-12-15 — Conversation Timeline inline video controls (DEVELOPER LOCAL VALIDATION FAIL; TEST CORRECTION COMMITTED; REVALIDATION PENDING)
+
+**Developer-reported commands/results** after pulling `fd10ffdba89440e6e2aa2d8969dec2a8ccfbd55e`:
+- `dart format` on the source and focused test — **2 files changed**.
+- `dart format --set-exit-if-changed` on the same files — **2 files, 0 changed** (format state stable after applying formatter).
+- `flutter test test/widgets/conversation_timeline_test.dart` — **FAIL**, one regression failed: tooltip-based Play tap was not hit-testable and expected `playCalls == 1`, actual `0`; the remaining tests reported 34 passing.
+- Targeted `flutter analyze` — **1 warning**, `must_call_super` on the fake controller's `dispose` override.
+- `git diff --check` — invoked; no diagnostic was included in the supplied output.
+
+**Correction:** test taps now target the stable `conversation-video-play-pause` key. The fake controller's `dispose` override has a narrowly scoped `must_call_super` suppression because the fake deliberately avoids the plugin's native disposal path. Test correction commit: `24f2d8449f3b4dab1b79264711d2b7c75f425d32`.
+
+**Status:** **PENDING REVALIDATION**. The correction has not yet been validated locally. No PASS is claimed; no native codec or ComfyUI runtime coverage is implied.
+
+---
+
 ## 2026-12-15 — Conversation Timeline inline video controls (LOCAL VALIDATION PENDING)
 
 Source commit: `30b982a0ae34cf6486779d74803689b65d9451f1`.
