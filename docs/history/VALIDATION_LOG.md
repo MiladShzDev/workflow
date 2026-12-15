@@ -1,3 +1,18 @@
+## 2026-12-15 — Native ComfyUI workflow API exception and formatting cleanup (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Narrow exception handling in the native Product API and Ruff formatting of the API implementation and focused test file.
+
+**Commits on main:** exception handling `4d31775ce42d2505b8119c51b81691354eaeb4a6`; API formatting `e6c7234ade5f39be2f294bb39af0d1c47789899a`; test formatting `1c6c2e81eaba5852ec064d041c91ed0c0dbc21f9`; final API formatting correction `235a7c534a0d5935c018a234abee92884a3be12d`.
+
+**Developer-reported local validation (from `backend/`):**
+- `ruff check` on the six targeted implementation/test files — **All checks passed**.
+- `ruff format --check agent/inference/chat_asset_manager.py agent/inference/chat_video_asset_manager.py api/comfyui_native_workflow_product.py tests/test_chat_asset_manager.py tests/test_chat_video_asset_manager.py tests/test_comfyui_native_workflow_product_api.py` — **6 files already formatted**.
+- `python -m pytest tests/test_comfyui_native_workflow_product_api.py` — **31 passed**, 1 third-party `PytestRemovedIn10Warning` from AnyIO regarding the `CallSpec2` alias.
+
+**Status:** PASS for the focused API suite, targeted Ruff lint and formatting. The warning is non-failing and originates in the installed AnyIO pytest plugin. No new compileall, wildcard-suite, live ComfyUI inference or repository-root diff-check result is claimed by this entry. These tests use controlled test doubles where applicable and do not establish live inference or universal model-family compatibility.
+
+---
+
 ## 2026-12-15 — Batch G Desktop stale ComfyUI binding recovery (VALIDATION PENDING)
 
 **Scope:** Desktop status-contract validation and explicit Trusted Local reattachment after the Backend reports a lost user-owned process binding.
