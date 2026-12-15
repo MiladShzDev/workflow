@@ -461,10 +461,12 @@ async def native_workflow_progress(
         stage = record.get("stage")
         task = record.get("task")
         if (
-            status not in {"running", "completed", "failed", "cancelled"}
+            not isinstance(status, str)
+            or status not in {"running", "completed", "failed", "cancelled"}
             or not isinstance(stage, str)
             or not stage
             or len(stage) > 128
+            or not isinstance(task, str)
             or task not in {"image", "video"}
         ):
             raise HTTPException(
