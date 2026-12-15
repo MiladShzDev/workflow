@@ -1,3 +1,16 @@
+## Native ComfyUI workflow API exception and formatting validation — 2026-12-15
+
+The native Product API's focused regression suite was run locally after the exception-handling correction and final Ruff formatting synchronization.
+
+Developer-reported local evidence from `backend/`:
+- `python -m pytest tests/test_comfyui_native_workflow_product_api.py` — **31 passed** (2.60 s); one non-failing AnyIO `PytestRemovedIn10Warning` notes the deprecated `CallSpec2` alias.
+- `ruff check` across the six targeted manager/API implementation and test files — **All checks passed**.
+- `ruff format --check agent/inference/chat_asset_manager.py agent/inference/chat_video_asset_manager.py api/comfyui_native_workflow_product.py tests/test_chat_asset_manager.py tests/test_chat_video_asset_manager.py tests/test_comfyui_native_workflow_product_api.py` — **6 files already formatted**.
+
+This closes local validation for the focused native Product API regression suite and the six-file Ruff lint/format scope. It does not claim a new wildcard ComfyUI suite, compileall, repository-root diff-check, live ComfyUI inference or universal model-family compatibility. Detailed command evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Trusted Local ComfyUI stale-process recovery regressions
 
 The native Product API status route must not report a user-owned ComfyUI attachment as available unless the stored process binding still verifies the selected PID incarnation and exact loopback listener. Coverage includes:
