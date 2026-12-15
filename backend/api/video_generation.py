@@ -91,7 +91,6 @@ from agent.inference.wan_video_driver import (
     WanStableDiffusionCppVideoDriver,
     find_verified_wan_component,
     has_exact_wan_component_source,
-    is_supported_wan_model_id,
     record_wan_component_provenance,
     resolve_wan_video_model,
 )
@@ -1850,10 +1849,7 @@ async def list_video_providers(request: Request):
     enriched = []
     for item in providers:
         driver_id = item.get("driver_id")
-        if driver_id is None and is_supported_wan_model_id(item["model_id"]):
-            # Deterministic migration for legacy Wan Provider records.
-            driver_id = WAN_DRIVER_ID
-        elif driver_id is None:
+        if driver_id is None:
             legacy_model = inventory_by_id.get(item["model_id"])
             if (
                 isinstance(legacy_model, dict)
@@ -1919,9 +1915,6 @@ async def get_video_provider_readiness(provider_id: str, request: Request):
             "runtime_ready": False,
             "reason_code": "VIDEO_MODEL_UNAVAILABLE",
         }
-    if driver_id is None and is_supported_wan_model_id(provider["model_id"]):
-        # Deterministic migration for legacy Wan Provider records.
-        driver_id = WAN_DRIVER_ID
     if driver_id is None:
         driver_registry = getattr(
             request.app.state, "video_generation_execution_registry", None
@@ -2332,13 +2325,6 @@ async def add_video_provider(payload: AddVideoProviderPayload, request: Request)
             409, "VIDEO_PROVIDER_DRIVER_UNSUPPORTED",
             "The requested application-owned video Driver is not available for Provider registration.",
         )
-    elif is_supported_wan_model_id(payload.model_id):
-        driver_id = WAN_DRIVER_ID
-        if "video-generation" not in model.get("detected_capabilities", []):
-            raise _error(409, "VIDEO_MODEL_UNSUPPORTED", "The selected Wan model is not an eligible video model.")
-        # Provider registration records user intent only. Component completeness,
-        # Driver availability and exact signed Runtime readiness are separate gates.
-        display_name = payload.model_id.rsplit(":", 1)[-1].removesuffix(".gguf")
     else:
         driver_registry = getattr(
             request.app.state, "video_generation_execution_registry", None
@@ -2352,7 +2338,10 @@ async def add_video_provider(payload: AddVideoProviderPayload, request: Request)
             # Adding a Provider records user intent and a Driver candidate only.
             # Exact package/component and Runtime readiness are resolved separately.
             driver_id = candidate_driver_ids[0]
-            display_name = str(model.get("display_name") or payload.model_id)
+            display_name = str(
+                model.get("display_name")
+                or payload.model_id.rsplit(":", 1)[-1].removesuffix(".gguf")
+            )
         elif len(candidate_driver_ids) > 1:
             raise _error(
                 409, "VIDEO_DRIVER_AMBIGUOUS",
