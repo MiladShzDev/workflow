@@ -406,3 +406,8 @@ The Completer-based test revision timed out before reaching the injected control
 ## 2026-12-15 — Batch G Desktop Trusted Local stale-binding recovery (DEVELOPER LOCAL VALIDATION PASS)
 
 Desktop now distinguishes a lost Trusted Local ComfyUI process binding from an unconfigured Product and invalidates the previous consent after a verified-to-lost transition. Reattachment requires fresh explicit Trusted Local acknowledgement. Developer-reported local validation: focused workflow service/screen suites **37/37 passed**, targeted Flutter analysis **No issues found**, Dart formatter check **4 files / 0 changed**, and repository-root `git diff --check` emitted no diagnostics. The first screen-test attempt failed with `StateError: Bad state: No element`; after restoring that test file from `origin/main`, the focused rerun passed. This is Desktop regression evidence only, not live ComfyUI inference or OS isolation qualification. See `docs/desktop/DESKTOP_TESTING.md` and `docs/history/VALIDATION_LOG.md`.
+
+## 2026-12-15 — Batch G native ComfyUI Product API validation (DEVELOPER LOCAL PASS)
+
+The focused Backend native ComfyUI Product API suite passed **33/33** tests. Targeted Ruff passed, compileall completed without diagnostics, two files were already formatted, and repository `git diff --check` completed without diagnostics. Pytest emitted one non-failing AnyIO plugin deprecation warning. This accepts the focused Backend API regression slice only; live ComfyUI inference, external process cancellation and universal model-family compatibility remain open. See `docs/backend/BACKEND_TESTING.md`, ADR-144 Product protocol and `docs/history/VALIDATION_LOG.md`.
+
