@@ -1,3 +1,11 @@
+## 2026-12-15 — Batch G Desktop Driver admission guard (DEVELOPER LOCAL VALIDATION PASS)
+
+Chat Desktop now fails closed when a persisted Provider has no Driver ID or an unrecognized Driver ID; it no longer substitutes Wan for a null ID. The explicit admitted set is Wan, CogVideoX and managed ComfyUI. The native user-owned ComfyUI Product remains a separate integration and is not added to this managed Driver allowlist.
+
+Developer-local validation passed **3/3** focused Flutter tests, targeted Flutter analysis (**No issues found**) and repository-root `git diff --check` at source HEAD `a75440e13216c650e1297272afc5bc9f5280e693`. This closes only the Desktop admission-guard slice. Production Wan/CogVideoX Driver-owned readiness and unified generation dispatch remain open; Batch G is not complete.
+
+---
+
 ## 2026-12-15 — Generic Provider readiness dispatch correction (DEVELOPER LOCAL VALIDATION PASS)
 
 The generic Provider readiness path is now reachable for registered Driver IDs other than CogVideoX, after the dedicated Wan/ComfyUI branches and before the CogVideoX-specific package/runtime resolver. It delegates to the execution registry's optional Driver-owned sync/async readiness contract, whose response is validated against the immutable registered descriptor. The correction removes the unreachable duplicate branch and prevents the CogVideoX fallback from intercepting future registered Drivers. Source commit: `3376bad32437609ae6315f50b3e34d8e085c7220`.
