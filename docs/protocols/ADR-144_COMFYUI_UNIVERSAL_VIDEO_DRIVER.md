@@ -6,13 +6,15 @@ Source commit: `321d3ef857b7c1a50a4400f1b24e87564f68e3cf`. Developer-reported lo
 
 ---
 
-## 2026-12-15 — Native workflow execution phase projection (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-15 — Native workflow execution phase projection (DEVELOPER LOCAL VALIDATION PASS)
 
 The authenticated `GET /api/v1/comfyui-workflows/progress/{request_id}?conversation_id=...` endpoint exposes a read-only projection of the native Product request ledger. It returns only request/conversation identity, task, lifecycle status and current phase; it does not return the graph, output bytes, cached response or request fingerprint. A request is visible only to the exact conversation owner; unknown IDs and owner mismatches share the same not-found response.
 
 The current phases are `executing_user_workflow`, `registering_output_assets`, and terminal stages already recorded by the execution lifecycle (for example `assets_registered`, `client_disconnected` or `api_task_cancelled`). Desktop polls at a bounded interval and labels the active phase. This is phase visibility, not percentage progress or ComfyUI node-level progress. Polling failure is observational and MUST NOT fail or cancel the execution.
 
-The projection uses the existing bounded process-local request ledger and shared admission lock; it adds no durable task store, no new execution authority and no second cancellation mechanism. Backend and Desktop regression source is committed; developer-local Backend/Flutter tests, Ruff/format/analyzer and repository diff-check remain pending.
+The projection uses the existing bounded process-local request ledger and shared admission lock; it adds no durable task store, no new execution authority and no second cancellation mechanism.
+
+Developer-local evidence: Backend focused API tests **33/33 passed**, targeted Ruff lint passed and Ruff format check reported **2 files already formatted**; Desktop focused service/screen tests **40/40 passed**, targeted Flutter analysis reported no issues, and `git diff --check` emitted no diagnostics. The Desktop formatter changed three of four targets; no stability rerun is claimed. See `docs/history/VALIDATION_LOG.md`. This evidence does not qualify live ComfyUI inference or universal model-family compatibility.
 
 ---
 
