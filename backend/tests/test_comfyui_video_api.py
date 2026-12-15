@@ -30,14 +30,14 @@ MODEL_ID = "publisher/video-model"
 
 
 class _ComfyUIDriver:
-    def __init__(self, host):
+    def __init__(self, host, *, modes=("*",)):
         self.runtime_id = "comfyui-local"
         self.descriptor = VideoGenerationDriverDescriptor(
             driver_id="comfyui-universal-video",
             runtime_id=self.runtime_id,
             architectures=("*",),
             tasks=("video_generation",),
-            modes=("*",),
+            modes=modes,
             artifact_formats=("*",),
             artifact_roles=("*",),
             host_targets=(host,),
@@ -133,19 +133,27 @@ class ComfyUIVideoGenerationApiTests(unittest.TestCase):
         app.dependency_overrides[require_local_desktop_client] = lambda: None
         app.state.video_generation_execution_registry = self.registry
         app.state.comfyui_video_request_factory = self._request_factory
-        app.state.comfyui_video_readiness_resolver = lambda model: {
+        app.state.comfyui_video_readiness_resolver = self._readiness
+        self.app = app
+        self.client = TestClient(app)
+        self.providers = VideoGenerationProviderStore(self.storage.app_state_root)
+
+    def _readiness(self, model, *, mode="text_to_video", parameters=None):
+        if parameters is None:
+            parameters = [{
+                "name": "frames", "label": "Frames", "type": "integer",
+                "default": 24, "minimum": 8, "maximum": 121, "step": 8,
+            }]
+        return {
             "ready": True,
             "driver_id": "comfyui-universal-video",
             "architecture": model["architecture"],
-            "mode": "text_to_video",
+            "mode": mode,
             "driver_preflight": {
-                "title": "Universal ComfyUI T2V",
-                "mode": "text_to_video",
-                "summary": "Catalog-resolved text-to-video workflow.",
-                "parameters": [{
-                    "name": "frames", "label": "Frames", "type": "integer",
-                    "default": 24, "minimum": 8, "maximum": 121, "step": 8,
-                }],
+                "title": "Universal ComfyUI video workflow",
+                "mode": mode,
+                "summary": "Catalog-resolved video workflow.",
+                "parameters": parameters,
             },
             "package_ready": True,
             "runtime_ready": True,
@@ -154,8 +162,6 @@ class ComfyUIVideoGenerationApiTests(unittest.TestCase):
             "runtime_fingerprint": "e" * 64,
             "reason_code": None,
         }
-        self.client = TestClient(app)
-        self.providers = VideoGenerationProviderStore(self.storage.app_state_root)
 
     def _request_factory(
         self, model_record, *, request_id, mode, prompt, parameters,
@@ -220,6 +226,88 @@ class ComfyUIVideoGenerationApiTests(unittest.TestCase):
             "family-neutral.video.v1",
         )
         self.asset_manager.create_transient.assert_called_once()
+
+    def test_readiness_accepts_non_t2v_mode_from_wildcard_driver(self):
+        provider = self.providers.add(
+            MODEL_ID, "Managed video model",
+            driver_id="comfyui-universal-video",
+        )
+        self.app.state.comfyui_video_readiness_resolver = lambda model: self._readiness(
+            model, mode="image_to_video", parameters=[],
+        )
+
+        response = self.client.get(
+            f"/api/v1/video-generation/providers/{provider['provider_id']}/readiness"
+        )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertTrue(response.json()["ready"])
+        self.assertEqual(response.json()["mode"], "image_to_video")
+        self.assertEqual(response.json()["driver_preflight"]["parameters"], [])
+
+    def test_readiness_rejects_mode_outside_registered_driver_descriptor(self):
+        provider = self.providers.add(
+            MODEL_ID, "Managed video model",
+            driver_id="comfyui-universal-video",
+        )
+        restricted_registry = VideoGenerationExecutionRegistry()
+        restricted_registry.register(
+            _ComfyUIDriver(self.host, modes=("text_to_video",))
+        )
+        self.app.state.video_generation_execution_registry = restricted_registry
+        self.app.state.comfyui_video_readiness_resolver = lambda model: self._readiness(
+            model, mode="image_to_video",
+        )
+
+        response = self.client.get(
+            f"/api/v1/video-generation/providers/{provider['provider_id']}/readiness"
+        )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertFalse(response.json()["ready"])
+        self.assertEqual(
+            response.json()["reason_code"],
+            "COMFYUI_VIDEO_READINESS_RESPONSE_INVALID",
+        )
+
+    def test_readiness_rejects_preflight_parameters_outside_driver_descriptor(self):
+        provider = self.providers.add(
+            MODEL_ID, "Managed video model",
+            driver_id="comfyui-universal-video",
+        )
+        restricted = _ComfyUIDriver(self.host)
+        restricted.descriptor = VideoGenerationDriverDescriptor(
+            driver_id=restricted.descriptor.driver_id,
+            runtime_id=restricted.descriptor.runtime_id,
+            architectures=restricted.descriptor.architectures,
+            tasks=restricted.descriptor.tasks,
+            modes=restricted.descriptor.modes,
+            artifact_formats=restricted.descriptor.artifact_formats,
+            artifact_roles=restricted.descriptor.artifact_roles,
+            host_targets=restricted.descriptor.host_targets,
+            parameter_names=("frames",),
+        )
+        restricted_registry = VideoGenerationExecutionRegistry()
+        restricted_registry.register(restricted)
+        self.app.state.video_generation_execution_registry = restricted_registry
+        self.app.state.comfyui_video_readiness_resolver = lambda model: self._readiness(
+            model,
+            parameters=[
+                {"name": "frames", "type": "integer"},
+                {"name": "unregistered_parameter", "type": "number"},
+            ],
+        )
+
+        response = self.client.get(
+            f"/api/v1/video-generation/providers/{provider['provider_id']}/readiness"
+        )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertFalse(response.json()["ready"])
+        self.assertEqual(
+            response.json()["reason_code"],
+            "COMFYUI_VIDEO_READINESS_RESPONSE_INVALID",
+        )
 
     def test_canonical_inventory_projection_requires_pinned_managed_video_artifact(self):
         revision = "f" * 40
