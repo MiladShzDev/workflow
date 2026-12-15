@@ -2305,28 +2305,32 @@ async def add_video_provider(payload: AddVideoProviderPayload, request: Request)
         # Provider registration records user intent only. Component completeness,
         # Driver availability and exact signed Runtime readiness are separate gates.
         display_name = payload.model_id.rsplit(":", 1)[-1].removesuffix(".gguf")
-    elif model.get("format") == "safetensors":
-        driver_id = COGVIDEOX_DRIVER_ID
-        try:
-            resolved = await asyncio.to_thread(
-                resolve_cogvideox_video_model, model, storage.model_root
-            )
-        except (CogVideoXModelPackageError, OSError, RuntimeError, ValueError) as exc:
-            code = getattr(exc, "code", "COGVIDEOX_MODEL_PACKAGE_UNAVAILABLE")
+    else:
+        driver_registry = getattr(
+            request.app.state, "video_generation_execution_registry", None
+        )
+        candidate_driver_ids = (
+            driver_registry.inventory_candidate_driver_ids(model)
+            if isinstance(driver_registry, VideoGenerationExecutionRegistry)
+            else ()
+        )
+        if len(candidate_driver_ids) == 1:
+            # Adding a Provider records user intent and a Driver candidate only.
+            # Exact package/component and Runtime readiness are resolved separately.
+            driver_id = candidate_driver_ids[0]
+            display_name = str(model.get("display_name") or payload.model_id)
+        elif len(candidate_driver_ids) > 1:
             raise _error(
-                409, code,
-                "The selected Safetensors package is not a verified CogVideoX T2V model.",
-            ) from exc
-        if not resolved.ready:
-            raise _error(
-                409,
-                resolved.reason_code or "COGVIDEOX_MODEL_PACKAGE_UNAVAILABLE",
-                "The selected CogVideoX package is not complete and ready for its declared Driver.",
+                409, "VIDEO_DRIVER_AMBIGUOUS",
+                "More than one registered Driver recognizes this model metadata; Provider registration is blocked until the candidate is unambiguous.",
             )
-        if resolved.model.architecture != "cogvideox_t2v":
-            raise _error(409, "VIDEO_MODEL_UNSUPPORTED", "The selected model is not CogVideoX T2V.")
-        display_name = str(model.get("display_name") or resolved.model.model_id)
-    elif "video-generation" in model.get("detected_capabilities", []):
+        elif "video-generation" in model.get("detected_capabilities", []):
+            # Unsupported or unrecognized video models remain visible as blocked
+            # Providers; a null Driver is never an execution candidate.
+            driver_id = None
+            display_name = str(model.get("display_name") or payload.model_id)
+        else:
+            raise _error(409, "VIDEO_MODEL_UNSUPPORTED", "The selected inventory model does not declare video-generation capability.");
         # Preserve downloaded but currently unsupported video models as blocked
         # Providers. A null Driver is never an execution candidate.
         driver_id = None
