@@ -1673,6 +1673,69 @@ void main() {
   );
 
   testWidgets(
+    'falls back when the native video controller reports initialization error',
+    (tester) async {
+      final createdDirectory = await tester.runAsync(
+        () => Directory.systemTemp.createTemp(
+          'myagent-video-initialize-error-test-',
+        ),
+      );
+      expect(createdDirectory, isNotNull);
+      final temporaryDirectory = createdDirectory!;
+      late _ErrorConversationVideoController controller;
+      var cleanupCalls = 0;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ConversationTimeline(
+              conversationId: 'conversation-video-initialize-error',
+              videoTemporaryDirectoryFactory: () async => temporaryDirectory,
+              videoTemporaryDirectoryCleanup: (directory) async {
+                cleanupCalls++;
+                directory.deleteSync(recursive: true);
+              },
+              videoFileWriter: (file, bytes) async {
+                file.writeAsBytesSync(bytes);
+              },
+              videoControllerFactory: (_) {
+                controller = _ErrorConversationVideoController(
+                  duration: const Duration(seconds: 2),
+                );
+                return controller;
+              },
+              messages: [
+                {
+                  'role': 'assistant',
+                  'content': '',
+                  'video_asset_id': 'vid_00000000000000000000000000000006',
+                  'video_bytes': List<int>.filled(24, 0),
+                  'video_metadata': {
+                    'extension': '.mp4',
+                    'media_type': 'video/mp4',
+                  },
+                },
+              ],
+            ),
+          ),
+        ),
+      );
+
+      await tester.pump();
+      await tester.pump();
+
+      expect(
+        find.byKey(const ValueKey('conversation-video-inline-unavailable')),
+        findsOneWidget,
+      );
+      expect(find.text('Save / Open video'), findsOneWidget);
+      expect(controller.disposeCalls, 1);
+      expect(cleanupCalls, 1);
+      expect(temporaryDirectory.existsSync(), isFalse);
+    },
+  );
+
+  testWidgets(
     'plays, pauses, and seeks an inline conversation video',
     (tester) async {
       final directory = await tester.runAsync(
@@ -1810,6 +1873,18 @@ void main() {
     expect(temporaryDirectory.existsSync(), isFalse);
   });
 
+}
+
+class _ErrorConversationVideoController
+    extends _FakeConversationVideoController {
+  _ErrorConversationVideoController({required super.duration});
+
+  @override
+  Future<void> initialize() async {
+    value = value.copyWith(
+      errorDescription: 'native decoder initialization failed',
+    );
+  }
 }
 
 class _FakeConversationVideoController extends VideoPlayerController {
