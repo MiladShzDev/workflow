@@ -1,3 +1,13 @@
+## 2026-12-15 — Desktop inline-video initialization-error fallback (DEVELOPER LOCAL VALIDATION PASS)
+
+The inline Conversation Timeline player now inspects `VideoPlayerController.value.hasError` after the asynchronous `initialize()` call. Some native/plugin initialization failures are reported through the controller value rather than thrown by the factory or initialization future. Such a reported error is converted into the existing setup-failure path: the controller is disposed, staged temporary bytes are cleaned, the inline preview becomes unavailable, and explicit Save / Open remains available.
+
+Source commit: `13ebdde9ce87a4298470ba152c5ba14261fda7ed`; regression test: `eb009a10a6a213a4e4fc7df17f78d0ca4dce455a`. Developer-local validation from `desktop/`: focused Conversation Timeline tests **36/36 passed**, targeted Flutter analysis reported **No issues found** across two files, and `git diff --check` emitted no diagnostics. No formatter run is claimed. Detailed evidence: `docs/desktop/DESKTOP_TESTING.md` and `docs/history/VALIDATION_LOG.md`.
+
+This verifies the widget's reported-initialization-error fallback with a fake controller. It does not qualify native host codec playback, real ComfyUI inference or universal model-family compatibility.
+
+---
+
 ## 2026-12-15 — Desktop progress-poll timer lifecycle correction (DEVELOPER LOCAL VALIDATION PASS)
 
 The Desktop progress observer owns its 500 ms delay timer and pending delay completion. The timer is cancelled and the waiter released when the screen is disposed, execution is cancelled, execution completes, or the execution method exits. Polling also rechecks widget/execution liveness after an observational request failure before scheduling another delay. Progress remains observational and does not affect execution outcome.
