@@ -1,3 +1,9 @@
+## 2026-12-15 — UVG-09 Wan Provider projection validation
+
+Wan inventory candidate recognition now resides in `WanStableDiffusionCppVideoDriver.matches_inventory_model`. New Provider registration and legacy Provider listing/readiness use the trusted execution registry's Driver-owned inventory projection; the residual API-side Wan identity fallback was removed. Regression coverage verifies exact Wan model identity plus declared video-generation capability, and migration of a legacy Wan Provider through the registered Driver. Developer-reported local validation passed **78/78** focused Backend unittests, scoped Ruff, targeted compileall and repository-root `git diff --check`. This is focused regression evidence only: UVG-09/10, live model-backed inference, exact Runtime/model/accelerator qualification and universal compatibility remain open. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-15 — UVG-09 Provider projection fallback regression validated
 
 The legacy Provider listing/readiness projection now preserves explicitly persisted known Driver identities when inventory retrieval returns 503, while legacy or unknown models still require an unambiguous Driver-owned inventory match. The regression correction is committed as `3dca34e996c09528bc93cc36b616744b90922086`. Developer-reported Backend validation passed **68/68** focused unittests, scoped Ruff, targeted compileall and repository-root `git diff --check`. This validates the focused fallback/projection contract only; UVG-09/10, live model-backed inference, exact Runtime/model/accelerator qualification and universal compatibility remain open. See `docs/history/VALIDATION_LOG.md`.
