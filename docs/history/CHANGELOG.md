@@ -1,3 +1,14 @@
+## 2026-12-15 — Batch G Driver-owned Wan and CogVideoX readiness integration
+
+- Added a shared fail-closed readiness resolver and moved Wan/CogVideoX package plus signed-Runtime readiness behind their registered Drivers.
+- Backend composition injects the trusted model-package resolvers and runtime-compatibility resolver; Provider readiness uses the execution registry for registered managed Drivers.
+- Kept native user-owned ComfyUI separate and preserved the dedicated managed ComfyUI readiness path.
+- Developer-reported local validation: **105/105** focused Backend tests passed; scoped Ruff passed; targeted compileall completed; repository-root `git diff --check` completed without diagnostics.
+- Source commits include `8aa49eb4472b98070e2b8f5903c96518eea66af3`, `9ec97aea6c711c1f85a0bbb3f3c3ae1a01cf25fc`, `89c4b88d13fd5e219e03cb435723927a6e0b23e3`, `becaa5ad8eabaa4fbe6b28bb2357b9af99457deb`, and final import cleanup/validated HEAD `5b36909c93d72589ae799344b7e0f25eae1fcfdc`.
+- This validates readiness only; UVG-10 unified generation API/Chat dispatch and real model-backed qualification remain open. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-15 — Batch G Desktop video Driver admission guard
 
 - Replaced the null-Driver-to-Wan fallback with explicit fail-closed Chat admission for Wan, CogVideoX and managed ComfyUI.
