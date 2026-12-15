@@ -1723,12 +1723,16 @@ void main() {
       expect(find.byTooltip('Play video'), findsOneWidget);
       expect(find.text('00:00 / 00:10'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Play video'));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('conversation-video-play-pause')),
+      );
       await tester.pump();
       expect(controller.playCalls, 1);
       expect(find.byTooltip('Pause video'), findsOneWidget);
 
-      await tester.tap(find.byTooltip('Pause video'));
+      await tester.tap(
+        find.byKey(const ValueKey<String>('conversation-video-play-pause')),
+      );
       await tester.pump();
       expect(controller.pauseCalls, 1);
       expect(find.byTooltip('Play video'), findsOneWidget);
@@ -1834,6 +1838,8 @@ class _FakeConversationVideoController extends VideoPlayerController {
     value = value.copyWith(position: position);
   }
 
+  // The fake deliberately avoids the plugin's native platform disposal path.
+  // ignore: must_call_super
   @override
   Future<void> dispose() async {
     disposeCalls++;
