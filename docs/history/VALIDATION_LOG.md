@@ -1,3 +1,18 @@
+## 2026-12-15 — Conversation Timeline inline video controls (LOCAL VALIDATION PENDING)
+
+Source commit: `30b982a0ae34cf6486779d74803689b65d9451f1`.
+Test commit: `5552fa8845d070dbf6458d660e71abbe8b503381`.
+
+Added fake-controller widget coverage for Play/Pause, progress-indicator seek, elapsed/total duration rendering, hour formatting and controller/temp-directory cleanup. The implementation uses the existing `video_player` API; the test does not instantiate a native codec or ComfyUI runtime.
+
+Required developer-local evidence (not yet supplied):
+- `flutter test test/widgets/conversation_timeline_test.dart`
+- `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`
+- `dart format --set-exit-if-changed lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`
+- Repository-root `git diff --check`
+
+Status: **PENDING**. No PASS is claimed.
+
 ## 2026-12-15 — Inline video staging writer dependency propagation (DEVELOPER LOCAL VALIDATION PASS)
 
 **Scope:** Complete the optional test-writer dependency path from `ConversationTimeline` through `_ConversationVideoAssetCard` to `_InlineConversationVideoPlayer`, preserving production's default flushed file-write path.
