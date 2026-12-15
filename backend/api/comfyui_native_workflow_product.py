@@ -228,7 +228,7 @@ async def attach_user_comfyui_process(
                 current_binding_is_bound = (
                     await asyncio.to_thread(binding_check) is True
                 )
-            except Exception:
+            except ComfyUIUserProcessBindingError:
                 current_binding_is_bound = False
             if current_binding_is_bound:
                 raise HTTPException(
@@ -457,7 +457,7 @@ async def native_workflow_status(request: Request) -> dict[str, Any]:
                     callable(binding_check)
                     and await asyncio.to_thread(binding_check) is True
                 )
-            except Exception:
+            except ComfyUIUserProcessBindingError:
                 is_bound = False
             binding_state = "verified" if is_bound else "lost"
             available = is_bound
