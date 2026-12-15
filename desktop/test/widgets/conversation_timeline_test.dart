@@ -1609,4 +1609,60 @@ void main() {
     },
   );
 
+  testWidgets(
+    'keeps Save / Open available and cleans staging when inline controller setup fails',
+    (tester) async {
+      final createdDirectory = await tester.runAsync(
+        () => Directory.systemTemp.createTemp('myagent-video-fallback-test-'),
+      );
+      expect(createdDirectory, isNotNull);
+      final temporaryDirectory = createdDirectory!;
+      var cleanupCalls = 0;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ConversationTimeline(
+              conversationId: 'conversation-video-fallback',
+              videoTemporaryDirectoryFactory: () async => temporaryDirectory,
+              videoTemporaryDirectoryCleanup: (directory) async {
+                cleanupCalls++;
+                directory.deleteSync(recursive: true);
+              },
+              videoControllerFactory: (_) {
+                throw StateError('native video codec unavailable');
+              },
+              messages: [
+                {
+                  'role': 'assistant',
+                  'content': '',
+                  'video_asset_id': 'vid_00000000000000000000000000000004',
+                  'video_bytes': List<int>.filled(24, 0),
+                  'video_metadata': {
+                    'extension': '.mp4',
+                    'media_type': 'video/mp4',
+                  },
+                },
+              ],
+            ),
+          ),
+        ),
+      );
+
+      await tester.pump();
+      await tester.runAsync(
+        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+      );
+      await tester.pumpAndSettle();
+
+      expect(
+        find.byKey(const ValueKey('conversation-video-inline-unavailable')),
+        findsOneWidget,
+      );
+      expect(find.text('Save / Open video'), findsOneWidget);
+      expect(cleanupCalls, 1);
+      expect(temporaryDirectory.existsSync(), isFalse);
+    },
+  );
+
 }
