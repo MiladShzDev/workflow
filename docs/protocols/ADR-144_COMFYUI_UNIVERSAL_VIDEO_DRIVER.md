@@ -443,3 +443,10 @@ The first local run exposed a test-harness timeout caused by using `pumpAndSettl
 ### 2026-12-15 — Desktop inline video staging testability seam (LOCAL VALIDATION PENDING)
 
 `ConversationTimeline` now accepts an optional `ConversationVideoFileWriter` dependency for the inline player's staging write. When omitted, production behavior remains `File.writeAsBytes(..., flush: true)`; the injected writer exists to make filesystem staging deterministic in widget tests without relying on fake-async scheduling of real file IO. The setup-failure regression uses a synchronous real-file write, then injects a throwing controller factory and verifies fallback/Save-Open/cleanup behavior. Source commit `eb0b29199abd637eb22883a361d2f31f43a25600`; test commit `addc4f947842d626b80ad89ea94fbbb8c8570892`. Local validation is pending; this does not establish native codec playback.
+
+## 2026-12-15 — Native ComfyUI Product API focused validation accepted
+
+The focused native Product API regression suite is developer-locally validated: **33/33 tests passed**. Targeted Ruff passed, compileall completed without diagnostics, both targeted files were already formatted, and repository `git diff --check` completed without diagnostics. The run emitted one non-failing AnyIO pytest-plugin deprecation warning concerning `_pytest.python.CallSpec2`. Exact command and evidence are recorded in `docs/history/VALIDATION_LOG.md`.
+
+This evidence is scoped to the Backend Product API tests and static checks. It does not demonstrate live ComfyUI inference, external ComfyUI process cancellation/termination, or universal model-family compatibility. The user-owned native ComfyUI route remains distinct from the optional managed Driver/catalog path.
+
