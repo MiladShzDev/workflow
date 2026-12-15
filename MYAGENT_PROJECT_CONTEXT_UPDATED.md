@@ -1,3 +1,9 @@
+## 2026-12-15 — Inline video playback test harness correction (REVALIDATION PENDING)
+
+Developer-local validation exposed a widget-test interaction issue: `find.byTooltip` resolved the tooltip overlay rather than the actionable Play/Pause button, so the fake controller received no play call. The test now taps the stable `conversation-video-play-pause` key. The fake controller's `dispose` override also has a narrowly scoped `must_call_super` suppression because invoking the superclass would enter plugin/native disposal instead of testing the fake lifecycle. Test correction commit: `24f2d8449f3b4dab1b79264711d2b7c75f425d32`. Focused Flutter test, targeted analyze, formatter dry-run and root diff-check must be rerun locally; status remains pending.
+
+---
+
 ## 2026-12-15 — Conversation Timeline inline video playback controls (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 The existing inline video player already exposed Play/Pause and scrubbing. This increment makes elapsed/total duration explicit, formats durations over one hour as HH:MM:SS, and adds widget regressions for play, pause, seek, time display and controller/temp-directory disposal. Source commit: `30b982a0ae34cf6486779d74803689b65d9451f1`; test commit: `5552fa8845d070dbf6458d660e71abbe8b503381`. Developer-local Flutter test, analyze, formatter and repository diff-check are pending. The fake controller verifies UI-to-controller calls only; it does not qualify native codec playback or ComfyUI inference. See Desktop Testing and Validation Log.
