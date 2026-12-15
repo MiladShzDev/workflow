@@ -1,3 +1,9 @@
+## 2026-12-15 — Inline video seek regression correction (LOCAL REVALIDATION PENDING)
+
+The latest developer-local run passed formatter stability and targeted analysis, but the timeline suite reported **34 passed / 1 failed**: tapping the built-in VideoProgressIndicator did not reach its scrub gesture in the current widget-test surface, leaving the fake controller's seekCalls empty. The control now uses a keyed Material Slider whose value reflects the controller position and whose onChanged seeks to the selected millisecond. The regression invokes the rendered Slider callback directly and checks both the controller seek and updated elapsed-time label. This isolates the UI callback-to-controller contract; it does not claim physical pointer dispatch or native codec playback. Source commit: 5bbe0402eb6e59f3417e771b70ab891ed1ff5349; test commit: be196609714543592723a20998d7ac5f967035b8. Re-run focused test, targeted analyze, formatter dry-run and root diff-check locally.
+
+---
+
 ## 2026-12-15 — Inline video controls test harness follow-up (REVALIDATION PENDING)
 
 The developer-local rerun found that pointer taps on the Play/Pause button still failed hit testing in the test overlay. The regression now invokes the rendered `IconButton.onPressed` callback directly and asserts the callback is available before invocation; this tests the control's callback-to-controller contract, not physical pointer dispatch. The fake controller now calls `super.dispose()` so the notifier is disposed correctly without creating a native codec. Correction commit: `c12023d3a759ca6a8be4dd5b7f2bd679ff3112d0`. Re-run local focused tests, analyzer, formatter dry-run and root diff-check. Native playback remains unverified.
