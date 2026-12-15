@@ -178,6 +178,8 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             "primary_artifact": "transformer/diffusion_pytorch_model.safetensors",
             "path": str(package / "transformer/diffusion_pytorch_model.safetensors"),
             "format": "safetensors",
+            "task": "text-to-video",
+            "model_metadata": metadata,
             "display_name": "CogVideoX",
         }
 
@@ -221,11 +223,22 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertFalse(readiness.json()["ready"])
         self.assertEqual(readiness.json()["reason_code"], "VIDEO_DRIVER_UNAVAILABLE")
 
-    def test_cogvideox_provider_registration_requires_verified_package(self):
+    def test_cogvideox_provider_registration_does_not_require_package_readiness(self):
+        from agent.inference.cogvideox_video_driver import CogVideoXDiffusersVideoDriver
+
         model = self._install_cogvideox_package()
-        with patch.object(
-            video_generation, "_inventory_models",
-            AsyncMock(return_value=[model]),
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(CogVideoXDiffusersVideoDriver())
+        self.app.state.video_generation_execution_registry = registry
+        with (
+            patch.object(
+                video_generation, "_inventory_models",
+                AsyncMock(return_value=[model]),
+            ),
+            patch.object(
+                video_generation, "resolve_cogvideox_video_model",
+                side_effect=AssertionError("Provider registration must not resolve package readiness"),
+            ),
         ):
             response = self.client.post(
                 "/api/v1/video-generation/providers",
@@ -239,6 +252,28 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(listed[0]["driver_id"], "cogvideox-diffusers")
         self.assertTrue(listed[0]["driver_candidate"])
         self.assertFalse(listed[0]["runtime_active"])
+
+    def test_unknown_safetensors_video_model_is_registered_without_driver(self):
+        model = {
+            "model_id": "community/unknown-video@"+ "b" * 40,
+            "display_name": "Unknown Safetensors video model",
+            "format": "safetensors",
+            "detected_capabilities": ["video-generation"],
+            "model_metadata": {
+                "architectures": ["UnrecognizedVideoTransformer"],
+                "pipeline_tag": "text-to-video",
+            },
+        }
+        with patch.object(
+            video_generation, "_inventory_models",
+            AsyncMock(return_value=[model]),
+        ):
+            response = self.client.post(
+                "/api/v1/video-generation/providers",
+                json={"model_id": model["model_id"]},
+            )
+        self.assertEqual(response.status_code, 201, response.text)
+        self.assertIsNone(response.json()["driver_id"])
 
     def test_cogvideox_readiness_reports_exact_signed_runtime_block_reason(self):
         from agent.inference.cogvideox_video_driver import (
