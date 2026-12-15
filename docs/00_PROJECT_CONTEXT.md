@@ -465,3 +465,8 @@ The developer-generated `flutter pub get` delta is now committed in `desktop/pub
 Desktop validates that every selected native ComfyUI output-node ID exists in the imported user graph before HTTP dispatch. The regression rejects an unknown ID and confirms zero requests are sent. Developer-local validation passed **18/18** service tests and **15/15** workflow screen tests; formatting check reported **3 files, 0 changed**; targeted analysis reported **No issues found**; repository-range diff-check emitted no diagnostics. See `docs/desktop/DESKTOP_TESTING.md`, the ADR-144 protocol and `docs/history/VALIDATION_LOG.md`.
 
 This check validates graph-key membership only. It does not impose a node/model allowlist or demonstrate live ComfyUI inference or universal model-family compatibility. The developer did not provide the exact local HEAD SHA or working-tree status.
+
+
+## 2026-12-15 — Batch G Desktop native output asset-reference uniqueness (LOCAL VALIDATION PASS)
+
+Desktop now rejects duplicate transient asset IDs in a native ComfyUI execution response before returning output references for presentation. Distinct assets remain valid. Developer-reported local validation passed 19 workflow-service tests and 15 workflow-screen tests; formatter check reported 2 files / 0 changed and targeted analyzer reported no issues across four files. This is response-contract validation only and does not establish live ComfyUI inference or universal model-family compatibility. Details: docs/desktop/DESKTOP_TESTING.md, docs/protocols/ADR-144_COMFYUI_UNIVERSAL_VIDEO_DRIVER.md and docs/history/VALIDATION_LOG.md.
