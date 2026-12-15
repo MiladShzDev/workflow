@@ -1864,9 +1864,16 @@ async def list_video_providers(request: Request):
                     driver_id = candidates[0]
         is_wan = driver_id == WAN_DRIVER_ID
         driver_candidate = (
-            isinstance(driver_registry, VideoGenerationExecutionRegistry)
-            and driver_registry.descriptor(driver_id) is not None
-            if driver_id is not None else False
+            driver_id in {
+                WAN_DRIVER_ID,
+                COGVIDEOX_DRIVER_ID,
+                COMFYUI_VIDEO_DRIVER_ID,
+            }
+            or (
+                isinstance(driver_registry, VideoGenerationExecutionRegistry)
+                and driver_registry.descriptor(driver_id) is not None
+                if driver_id is not None else False
+            )
         )
         enriched.append({
             **item,
