@@ -1,3 +1,9 @@
+## 2026-12-15 — Batch G Desktop Driver admission guard validated
+
+Chat Desktop now blocks missing/unknown Provider Driver IDs rather than falling back to Wan. The policy admits only Wan, CogVideoX and managed ComfyUI for the current Chat execution path; native user-owned ComfyUI remains separate. Developer-local validation at `a75440e13216c650e1297272afc5bc9f5280e693`: **3/3** focused Flutter tests passed, targeted Flutter analysis reported **No issues found**, and repository-root `git diff --check` completed without diagnostics. See Desktop Testing, ADR-144, UVG-01 and Validation Log. Batch G remains open; production Driver-owned readiness integration and unified generation dispatch are still outstanding.
+
+---
+
 ## 2026-12-15 — Generic Driver-owned Provider readiness dispatch validated
 
 Provider readiness now routes registered non-CogVideoX Driver IDs through the execution registry's generic sync/async Driver-owned readiness contract; dedicated Wan/ComfyUI paths and CogVideoX package/runtime resolution remain separate. The registry validates the response against the registered descriptor. API dispatch fix: `3376bad32437609ae6315f50b3e34d8e085c7220`. Developer-reported local Backend validation passed **85/85** focused tests, scoped Ruff, targeted compileall and repository-root `git diff --check`. This remains a focused UVG-09 increment; UVG-09/10 completion, production Runtime qualification and real model-backed inference remain open. See the Video Generation Execution Contract, ADR-144, UVG-01 roadmap and Validation Log.
