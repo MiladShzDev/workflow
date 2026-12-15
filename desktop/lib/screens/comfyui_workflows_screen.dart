@@ -167,6 +167,10 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
       final status = await widget.loadStatus();
       if (!mounted) return;
       setState(() {
+        if (_status?['available'] == true &&
+            status['binding_state'] == 'lost') {
+          _trustedLocalAcknowledged = false;
+        }
         _status = status;
         _loading = false;
       });
@@ -554,6 +558,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
     }
 
     final available = status['available'] == true;
+    final bindingLost = status['binding_state'] == 'lost';
     final tasks = (status['supported_tasks'] as List).cast<String>();
     final disclosure = status['custom_nodes_disclosure'] as String?;
     return Column(
@@ -578,6 +583,8 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
                     child: Text(
                       available
                           ? 'ComfyUI Product is available'
+                          : bindingLost
+                          ? 'ComfyUI process connection was lost'
                           : 'ComfyUI Product is not configured',
                       style: const TextStyle(
                         fontSize: 19,
@@ -622,14 +629,22 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
               if (!available) ...[
                 const SizedBox(height: 16),
                 const Divider(),
-                const Text(
-                  'Attach your running ComfyUI process',
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
+                Text(
+                  bindingLost
+                      ? 'Reattach to your running ComfyUI process'
+                      : 'Attach your running ComfyUI process',
+                  key: const ValueKey('comfyui-attach-heading'),
+                  style: const TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
                 const SizedBox(height: 6),
-                const Text(
-                  'MYAGENT will attach to the exact process ID and loopback port you provide. It will verify same-user ownership, process identity, the 127.0.0.1 listener and the ComfyUI API before enabling execution. MYAGENT will not launch, stop or manage this process.',
-                  style: TextStyle(color: MyAgentTokens.textSecondary),
+                Text(
+                  bindingLost
+                      ? 'The previously attached process is no longer verifiably bound. Enter the PID and port of the ComfyUI process you want to use. A fresh Trusted Local acknowledgement is required; MYAGENT will not stop the previous or selected process.'
+                      : 'MYAGENT will attach to the exact process ID and loopback port you provide. It will verify same-user ownership, process identity, the 127.0.0.1 listener and the ComfyUI API before enabling execution. MYAGENT will not launch, stop or manage this process.',
+                  style: const TextStyle(color: MyAgentTokens.textSecondary),
                 ),
                 const SizedBox(height: 10),
                 TextField(
