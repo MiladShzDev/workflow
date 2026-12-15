@@ -1,3 +1,11 @@
+## 2026-12-15 — UVG-09 Driver-owned Provider candidate registration
+
+Added a read-only inventory-candidate projection to the sole video execution registry. The CogVideoX Driver identifies pinned Safetensors T2V candidates from exact architecture/task/revision metadata; Provider registration records that candidate without resolving package readiness. Unrecognized Safetensors video models remain blocked with no Driver, and ambiguous candidate sets fail closed. Local Backend validation pending; no Runtime or inference qualification is implied.
+
+Source commits: `a054067cda23b7bdeee26e3b384b0f9f9810d41e`, `c08e740745f8c521d64d559374f640be6f6bc399`, `4d8a3cbc097208514da8d9b7e9319fbc4394f482`, `d1ba855d25996f6edfeb064e67cb7e0ef47e1d46`, `685267ba1b1ec8dc2efcd416276db5e9329c6578`, `ae204f556e92487d90cf0d17df47bcee21b87dbf`, `f4579632a92e0d74976049762040559097e43abb`, `9a19256a5ad0bf28d10e76fc3234d9cff535dde9`, `c4510d6b9f9e0163f12f0214e0c9ffc650352ad5`, `1d5ac5f6c4cde433bb178d248fedd0952a73a788`.
+
+---
+
 ## 2026-12-15 — Desktop native ComfyUI ambiguous-response recovery
 
 Added a typed retryable execution outcome for transport timeouts/client/socket failures and duplicate in-flight Backend requests. Desktop retains the immutable request envelope and retries with the original Request ID and Conversation ID, enabling the Backend's existing idempotency replay for completed executions. Added service and widget regressions. Local Flutter validation remains pending; no runtime inference or universal model-family qualification is claimed.
