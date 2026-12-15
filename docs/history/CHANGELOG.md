@@ -1,3 +1,9 @@
+## 2026-12-15 — Inline Conversation video playback controls validated
+
+The Conversation Timeline inline-video control regression now passes the focused 35-test suite. Coverage includes Play/Pause, Slider-driven seek and elapsed-time update, HH:MM:SS formatting for long videos, controller disposal and temporary-directory cleanup. Targeted analyzer reported no issues; formatter dry-run reported zero changes after formatting. This is callback-level widget validation, not physical pointer dispatch, native codec playback or live ComfyUI inference. The two targeted Dart files were formatted locally and their final commit status remains unconfirmed.
+
+---
+
 ## 2026-12-15 — Inline Conversation video seek control correction
 
 Replaced the built-in VideoProgressIndicator scrubber with a Material Slider keyed for stable test/accessibility targeting. Slider changes seek the active controller and the elapsed/total label updates from controller state. Added a callback-level regression for the 75% seek and resulting time label. The prior local run had 34/35 tests pass; corrected local validation is pending. Source/test commits: 5bbe0402eb6e59f3417e771b70ab891ed1ff5349, be196609714543592723a20998d7ac5f967035b8. This does not establish native codec playback.
