@@ -1,3 +1,9 @@
+## 2026-12-15 — Batch G Desktop inline-video initialization-error fallback (DEVELOPER LOCAL VALIDATION PASS)
+
+Conversation Timeline now routes `VideoPlayerValue.hasError` after controller initialization into the existing unavailable-preview fallback, while preserving Save / Open and cleaning controller/temp resources. Developer-local validation passed **36/36** focused widget tests; targeted Flutter analysis reported **No issues found**; Desktop `git diff --check` emitted no diagnostics. No formatter run is claimed. Commits: source `13ebdde9ce87a4298470ba152c5ba14261fda7ed`, test `eb009a10a6a213a4e4fc7df17f78d0ca4dce455a`. This does not establish native codec playback, live ComfyUI inference or universal model-family compatibility. Details: ADR-144 Product protocol, Desktop Testing and Validation Log.
+
+---
+
 ## 2026-12-15 — Native ComfyUI phase visibility and polling lifecycle (DEVELOPER LOCAL VALIDATION PASS)
 
 The native conversation-bound progress projection and Desktop phase observer are locally validated: Backend focused API tests **33/33**, targeted Ruff lint passed, Ruff format check reported **2 files already formatted**, Desktop focused service/screen tests **40/40**, targeted Flutter analysis **No issues found**, and `git diff --check` emitted no diagnostics. Dart formatter ran on the four Desktop targets and changed three files; no subsequent formatter-stability check is claimed. Timer lifecycle correction commit: `321d3ef857b7c1a50a4400f1b24e87564f68e3cf`. Initial failure and detailed commands are retained in `docs/history/VALIDATION_LOG.md`. This does not establish live ComfyUI inference or percentage/node-level progress.
