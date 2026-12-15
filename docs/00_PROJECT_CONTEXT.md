@@ -1,3 +1,7 @@
+## 2026-12-15 — Inline Conversation video playback test correction (REVALIDATION PENDING)
+
+The developer-local run exposed a test-harness issue: tooltip-based taps did not hit the Play/Pause button and the fake controller's `dispose` override triggered a targeted analyzer lint. The regression now taps the button's stable key and narrowly suppresses `must_call_super` on the fake's intentionally non-native disposal override. Test correction commit: `24f2d8449f3b4dab1b79264711d2b7c75f425d32`. Re-run local focused tests/analyze/format/diff-check before acceptance; no PASS is claimed.
+
 ## 2026-12-15 — Inline Conversation video playback controls (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 Conversation Timeline now displays elapsed and total video duration, including HH:MM:SS formatting for clips at least one hour long. Widget coverage was added for Play/Pause, timeline seeking, duration formatting and resource cleanup using an injected fake controller. Commits: source `30b982a0ae34cf6486779d74803689b65d9451f1`, tests `5552fa8845d070dbf6458d660e71abbe8b503381`. Local Flutter test/analyze/format/diff-check remain pending. This is Desktop control-surface evidence only, not native codec or model-family runtime qualification.
