@@ -61,11 +61,13 @@ class ComfyUIWorkflowService {
         );
       }
       final tasks = decoded['supported_tasks'];
+      const bindingStates = {'verified', 'lost', 'not_applicable'};
       if (decoded['available'] is! bool ||
           tasks is! List ||
           tasks.any((task) => task != 'image' && task != 'video') ||
           decoded['execution_mode'] is! String ||
           decoded['process_lifecycle'] is! String ||
+          !bindingStates.contains(decoded['binding_state']) ||
           (decoded['custom_nodes_disclosure'] != null &&
               decoded['custom_nodes_disclosure'] is! String)) {
         throw const FormatException(
