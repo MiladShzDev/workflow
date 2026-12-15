@@ -163,9 +163,13 @@ class _VideoGenerationPreflightPanelState
 
   void _resetDriverParameterControllers(Map<String, dynamic> profile) {
     for (final entry in _driverParameterDefaults(profile).entries) {
-      _driverParameterControllers[entry.key] = TextEditingController(
+      final controller = TextEditingController(
         text: entry.value.toString(),
       );
+      controller.addListener(() {
+        if (mounted) setState(() {});
+      });
+      _driverParameterControllers[entry.key] = controller;
     }
   }
 
@@ -319,7 +323,7 @@ class _VideoGenerationPreflightPanelState
                           helperText: parameter['minimum'].toString() +
                               ' – ' + parameter['maximum'].toString(),
                         ),
-                        onChanged: (_) => setState(() {}),
+                        onChanged: (_) {},
                       ),
                     ),
                   ],
