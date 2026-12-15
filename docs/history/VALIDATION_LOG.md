@@ -1,3 +1,21 @@
+## 2026-12-15 — Batch G Conversation Timeline inline-video initialization-error fallback (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Detect a native video controller that completes `initialize()` but reports `VideoPlayerValue.hasError`, then use the existing unavailable-preview fallback while preserving explicit Save / Open and releasing the controller and staged temporary directory.
+
+**Commits on `main`:**
+- Source: `13ebdde9ce87a4298470ba152c5ba14261fda7ed`.
+- Regression test: `eb009a10a6a213a4e4fc7df17f78d0ca4dce455a`.
+
+**Developer-reported local validation (from `desktop/`, after `git pull --ff-only` reported Already up to date):**
+- `flutter test test/widgets/conversation_timeline_test.dart` — **36/36 passed**.
+- `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` — **No issues found** (2 items).
+- `git diff --check` — no diagnostics; the chained command completed successfully.
+- No formatter command was run in this validation pass; no formatter-stability claim is made.
+
+**Status: PASS** for the focused Timeline widget suite, targeted analyzer and Desktop working-tree diff check. The regression uses an injected fake controller and validates the reported initialization-error branch, controller disposal, fallback UI, retained Save / Open action and temporary-directory cleanup. It does not establish native host codec playback, live ComfyUI inference or universal model-family compatibility.
+
+---
+
 ## 2026-12-15 — Native ComfyUI phase visibility and Desktop polling lifecycle (DEVELOPER LOCAL VALIDATION PASS)
 
 **Scope:** Conversation-bound read-only native workflow progress projection and Desktop phase display, including the follow-up correction that cancels the screen-owned polling delay across dispose/cancel/completion.
