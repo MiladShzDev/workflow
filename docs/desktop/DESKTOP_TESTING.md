@@ -1,3 +1,19 @@
+## 2026-12-15 — Conversation Timeline inline-video initialization-error fallback (DEVELOPER LOCAL VALIDATION PASS)
+
+The inline player now checks `VideoPlayerController.value.hasError` after `initialize()` completes. A controller that reports an initialization error without throwing is routed through the same unavailable-preview fallback as a thrown setup error; the controller is disposed and the staged temporary directory is cleaned while **Save / Open video** remains available.
+
+Developer-local validation from `desktop/`:
+- `flutter test test/widgets/conversation_timeline_test.dart`: **36/36 passed**.
+- `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`: **No issues found**.
+- `git diff --check`: no diagnostics.
+- No formatter command was run in this validation pass.
+
+Commits: source `13ebdde9ce87a4298470ba152c5ba14261fda7ed`; regression test `eb009a10a6a213a4e4fc7df17f78d0ca4dce455a`.
+
+The new regression sets the fake controller's `errorDescription` during initialization and verifies fallback rendering, Save / Open retention, controller disposal and exactly-once staging cleanup. This is widget-level failure-path validation, not evidence of native codec playback or live ComfyUI inference.
+
+---
+
 ## 2026-12-15 — Native ComfyUI progress phase and polling lifecycle (DEVELOPER LOCAL VALIDATION PASS)
 
 Developer-reported local evidence from `desktop/`:
