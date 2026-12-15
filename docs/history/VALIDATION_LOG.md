@@ -1,3 +1,19 @@
+## 2026-12-15 — Inline video staging writer dependency propagation (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Complete the optional test-writer dependency path from `ConversationTimeline` through `_ConversationVideoAssetCard` to `_InlineConversationVideoPlayer`, preserving production's default flushed file-write path.
+
+**Developer-reported local commands/results** (after pulling corrected `main` at `77341a5398992a9da359b38f1d676232ce253dd1`):
+- `dart format --set-exit-if-changed lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` — completed; formatter reported **2 files formatted, 2 changed**. This confirms formatting was applied, not that the formatter dry-run was clean.
+- `flutter test test/widgets/conversation_timeline_test.dart` — **33 tests passed**.
+- `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` — **No issues found**.
+- Root `git diff --check` — command was invoked and the supplied output showed no diagnostics; no explicit exit code was included.
+
+**Prior failure and correction:** The first local run on the preceding revision failed compilation and analyze because `_ConversationVideoAssetCard` did not declare/receive `videoFileWriter`. Source correction commit: `25a9dc310ca84367aa87c5b6c16dbb845e5fb81e`.
+
+**Status:** PASS for the focused widget regression and targeted analyzer on the corrected working tree. Formatting was applied to two files. The developer's output does not establish whether those formatter changes remain uncommitted or were otherwise persisted; working-tree/commit status is pending. No claim is made about live ComfyUI inference or native codec integration.
+
+---
+
 ## 2026-12-15 — Inline video staging writer dependency propagation (DEVELOPER LOCAL VALIDATION FAIL; CORRECTION COMMITTED; REVALIDATION PENDING)
 
 **Scope:** Complete the optional test-writer dependency path from `ConversationTimeline` through `_ConversationVideoAssetCard` to `_InlineConversationVideoPlayer`.
