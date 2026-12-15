@@ -1741,12 +1741,14 @@ void main() {
       expect(controller.pauseCalls, 1);
       expect(find.byTooltip('Play video'), findsOneWidget);
 
-      final progressRect = tester.getRect(find.byType(VideoProgressIndicator));
-      await tester.tapAt(
-        Offset(progressRect.left + progressRect.width * 0.75, progressRect.center.dy),
+      final seekSlider = tester.widget<Slider>(
+        find.byKey(const ValueKey<String>('conversation-video-seek')),
       );
+      expect(seekSlider.onChanged, isNotNull);
+      seekSlider.onChanged!.call(7500);
       await tester.pump();
       expect(controller.seekCalls, [const Duration(milliseconds: 7500)]);
+      expect(find.text('00:07 / 00:10'), findsOneWidget);
 
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump();
