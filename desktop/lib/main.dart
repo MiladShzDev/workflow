@@ -2491,6 +2491,7 @@ class _AgentShellState extends State<AgentShell> {
     final driverId = selected['driver_id']?.toString();
     final isCogVideoX = driverId == 'cogvideox-diffusers';
     final isComfyUI = driverId == 'comfyui-universal-video';
+    final isWan = driverId == 'wan22-stable-diffusion-cpp';
     final blockedDriverReason =
         VideoGenerationDriverPolicy.blockedReason(driverId);
     if (blockedDriverReason != null) {
@@ -2505,7 +2506,7 @@ class _AgentShellState extends State<AgentShell> {
     }
     final configuration = configurationOverride;
     Map<String, dynamic>? driverReadiness;
-    if ((isCogVideoX || isComfyUI) && configuration == null) {
+    if ((isCogVideoX || isComfyUI || isWan) && configuration == null) {
       Map<String, dynamic> readiness;
       try {
         readiness = await NativeInferenceService.getVideoProviderReadiness(
@@ -2514,7 +2515,7 @@ class _AgentShellState extends State<AgentShell> {
         );
       } catch (error) {
         if (!mounted) return;
-        final driverLabel = isCogVideoX ? 'CogVideoX' : 'ComfyUI';
+        final driverLabel = isCogVideoX ? 'CogVideoX' : isWan ? 'Wan' : 'ComfyUI';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('Could not verify $driverLabel readiness: $error')),
         );
@@ -2524,10 +2525,12 @@ class _AgentShellState extends State<AgentShell> {
       if (readiness['ready'] != true) {
         final reason = readiness['reason_code']?.toString() ??
             'VIDEO_RUNTIME_NOT_QUALIFIED';
-        final driverLabel = isCogVideoX ? 'CogVideoX' : 'ComfyUI';
+        final driverLabel = isCogVideoX ? 'CogVideoX' : isWan ? 'Wan' : 'ComfyUI';
         final requirement = isCogVideoX
             ? 'Requires a verified package and signed Linux x86_64 CUDA Runtime.'
-            : 'The exact ComfyUI Runtime, model and workflow capability must be ready.';
+            : isWan
+                ? 'Requires the verified Wan package and signed macOS arm64 CPU Runtime.'
+                : 'The exact ComfyUI Runtime, model and workflow capability must be ready.';
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(content: Text('$driverLabel video generation is blocked: $reason. $requirement')),
         );
@@ -2537,7 +2540,7 @@ class _AgentShellState extends State<AgentShell> {
       if (isComfyUI) selected['comfyui_mode'] = readiness['mode'];
       selected['expected_model_fingerprint'] = readiness['model_fingerprint'];
       selected['expected_runtime_fingerprint'] = readiness['runtime_fingerprint'];
-    } else if (!isCogVideoX && !isComfyUI && (
+    } else if (!isCogVideoX && !isComfyUI && !isWan && (
         selected['components_ready'] != true ||
         selected['runtime_active'] != true)) {
       ScaffoldMessenger.of(context).showSnackBar(
@@ -2659,8 +2662,8 @@ class _AgentShellState extends State<AgentShell> {
               parameters: configuration,
               client: videoClient,
             )
-          : isCogVideoX
-          ? await NativeInferenceService.generateCogVideoX(
+          : await NativeInferenceService.generateManagedVideoDriver(
+              driverId: driverId!,
               providerId: selected['provider_id'] as String,
               modelId: selected['model_id'] as String,
               prompt: prompt,
@@ -2668,31 +2671,28 @@ class _AgentShellState extends State<AgentShell> {
               conversationId: conversationId,
               expectedModelFingerprint: selected['expected_model_fingerprint'] as String,
               expectedRuntimeFingerprint: selected['expected_runtime_fingerprint'] as String,
-              numFrames: configuration['num_frames'] as int,
-              numInferenceSteps: configuration['num_inference_steps'] as int,
-              guidanceScale: configuration['guidance_scale'] as double,
-              fps: configuration['fps'] as int,
-              seed: configuration['seed'] as int,
-              client: videoClient,
-            )
-          : await NativeInferenceService.generateVideo(
-              providerId: selected['provider_id'] as String,
-              modelId: selected['model_id'] as String,
-              prompt: prompt,
-              requestId: requestId,
-              conversationId: conversationId,
-              profileVersion: configuration['profile_version'] as int,
-              resolutionPreset: configuration['resolution_preset'] as String,
-              aspectRatio: configuration['aspect_ratio'] as String,
-              durationFrames: configuration['duration_frames'] as int,
-              fps: configuration['fps'] as int,
-              detailPreset: configuration['detail_preset'] as String,
-              cfgScale: configuration['cfg_scale'] as double,
-              seed: configuration['seed'] as int,
-              negativePrompt: configuration['negative_prompt'] as String,
-              resourceProfile: configuration['resource_profile'] as String,
-              outputContainer: configuration['output_container'] as String,
-              outputCodec: configuration['output_codec'] as String,
+              parameters: isCogVideoX
+                  ? {
+                      'num_frames': configuration['num_frames'],
+                      'num_inference_steps': configuration['num_inference_steps'],
+                      'guidance_scale': configuration['guidance_scale'],
+                      'fps': configuration['fps'],
+                      'seed': configuration['seed'],
+                    }
+                  : {
+                      'profile_version': configuration['profile_version'],
+                      'resolution_preset': configuration['resolution_preset'],
+                      'aspect_ratio': configuration['aspect_ratio'],
+                      'duration_frames': configuration['duration_frames'],
+                      'fps': configuration['fps'],
+                      'detail_preset': configuration['detail_preset'],
+                      'cfg_scale': configuration['cfg_scale'],
+                      'seed': configuration['seed'],
+                      'negative_prompt': configuration['negative_prompt'],
+                      'resource_profile': configuration['resource_profile'],
+                      'output_container': configuration['output_container'],
+                      'output_codec': configuration['output_codec'],
+                    },
               client: videoClient,
             );
       if (!mounted || activeRequestId != requestId) return;
