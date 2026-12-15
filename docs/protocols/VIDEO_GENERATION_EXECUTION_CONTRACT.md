@@ -1,3 +1,11 @@
+## Generic Driver-owned Provider readiness dispatch — validated (2026-12-15)
+
+The Provider readiness endpoint now delegates registered non-CogVideoX Driver IDs to `VideoGenerationExecutionRegistry.resolve_readiness`; the existing dedicated Wan and ComfyUI paths remain distinct, and CogVideoX retains its model/package/runtime-specific resolver. The registry invokes an optional sync or async Driver-owned readiness hook, validates the response against the registered descriptor and projects only the allowed readiness fields. The unreachable generic branch and premature family-specific fallback were corrected in source commit `3376bad32437609ae6315f50b3e34d8e085c7220`.
+
+Developer-reported local Backend validation passed **85/85** focused unittests across Provider API, execution registry, CogVideoX and Wan Driver suites; scoped Ruff passed, targeted compileall completed without errors, and repository-root `git diff --check` completed without diagnostics. This validates the generic dispatch contract and its regression coverage, not live inference or production Runtime/model-family qualification.
+
+---
+
 ## Wan Provider candidate projection — Driver-owned matcher (2026-12-15)
 
 Wan inventory recognition is owned by `WanStableDiffusionCppVideoDriver.matches_inventory_model`, which accepts only the supported Wan model identity when the inventory record explicitly declares the `video-generation` capability. Provider registration and legacy Provider listing/readiness resolve candidates through the trusted execution registry projection; API-side model-family fallback is not used. No-match remains unavailable and multiple matches remain ambiguous/fail-closed. Regression coverage includes the legacy Wan Provider migration and matcher identity/capability boundaries.
