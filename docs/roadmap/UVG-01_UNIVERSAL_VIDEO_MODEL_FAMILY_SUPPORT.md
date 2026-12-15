@@ -676,3 +676,9 @@ These results accept the covered local API/service/widget contracts only. They d
 The structured blocked-readiness correction for an unregistered persisted Driver is developer-locally validated: **80/80** focused Backend tests passed across Provider API, execution registry, CogVideoX and Wan Driver suites; targeted Ruff passed; compileall and repository-root diff-check completed without diagnostics. Validated source HEAD: `f062e3c6f3957f67423f82ce241ee9e107da422d`. See `docs/history/VALIDATION_LOG.md`.
 
 This closes only the tested response-compatibility regression. The generic Driver-owned readiness hook and integration into the common Provider readiness path remain open UVG-09 work; UVG-10 unified API/Chat integration and real model/runtime qualification also remain open. No universal compatibility claim is made.
+
+## 2026-12-15 — UVG-09 generic readiness dependency invariants validated
+
+The generic registry readiness contract now rejects contradictory package/runtime/ready states. Developer-local validation passed **86/86** focused Backend tests across Provider API, execution registry, CogVideoX and Wan Driver suites; targeted Ruff passed; compileall and repository-root diff-check completed without diagnostics. Validated source HEAD: `bbb5eb7a9f70976f1f4dc70023e845004378847b`. See `docs/history/VALIDATION_LOG.md`.
+
+This is a contract-hardening increment, not completion of UVG-09. Production Wan/CogVideoX readiness still resides in API family branches, and UVG-10 unified generation API/Chat dispatch remains open. No universal model compatibility or real inference claim is made.
