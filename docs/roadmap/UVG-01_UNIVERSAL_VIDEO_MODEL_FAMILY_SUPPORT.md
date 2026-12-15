@@ -568,3 +568,8 @@ ADR-147's user-owned native workflow path is the normative ComfyUI integration p
 ## 2026-12-15 — Batch G native ComfyUI Backend disconnect regression validated
 
 The loopback TCP/Uvicorn client-disconnect regression is now developer-locally validated: 28 focused native Product API tests and 251 wildcard ComfyUI tests passed, with targeted Ruff, compileall, formatter check and repository diff-check clean. The test verifies cancellation propagation to a fake execution client and terminal Backend progress state; it does not demonstrate real ComfyUI process/inference cancellation or model-family qualification. User-owned native ComfyUI remains catalog-neutral and separate from the optional managed Driver path. See the ADR-144 Product protocol and Validation Log.
+
+
+## 2026-12-15 — Batch G Desktop inline video fallback regression added
+
+Added a Conversation Timeline regression for native video-controller setup failure after staging. The intended contract preserves explicit Save / Open while presenting the inline-preview-unavailable state and cleaning temporary files. Test commit: `526f0e2f7194b2e82f56d565848c1592545c7045`. Developer-local Flutter validation remains pending. This is a Desktop lifecycle/fallback test, not model-family qualification or proof of host codec playback.
