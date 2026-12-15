@@ -2072,9 +2072,7 @@ async def get_video_provider_readiness(provider_id: str, request: Request):
             "reason_code",
         }
         return {key: value for key, value in readiness.items() if key in allowed}
-    if driver_id == WAN_DRIVER_ID or (
-        driver_id is None and is_supported_wan_model_id(provider["model_id"])
-    ):
+    if driver_id == WAN_DRIVER_ID:
         try:
             model_resolution = await asyncio.to_thread(
                 resolve_wan_video_model, model, storage.model_root
