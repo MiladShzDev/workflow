@@ -8274,3 +8274,12 @@ Source commits: 91b25e982a799a2d0f3c991b5011d5dfe86895ea, e0cd6e2b5efd9ddc641cba
 - This validates the focused Backend Product API regression boundary only; live ComfyUI inference, external process cancellation and universal model-family compatibility remain unqualified.
 - Full command and result: `docs/history/VALIDATION_LOG.md`.
 
+
+
+## 2026-12-15 — Trusted Local ComfyUI binding recovery and detach validation
+
+- Backend focused Product API suite passed **33/33**, including verified/lost process binding, stale reattachment, active-execution guard and user-owned detach regressions.
+- Targeted Ruff, compileall, two-file format check and repository-root diff-check passed; one non-failing AnyIO pytest-plugin deprecation warning was emitted.
+- Desktop focused service/screen suites passed **37/37**, including fresh Trusted Local consent after binding loss and detach UI behavior; targeted analyzer, four-file formatter stability and repository diff-check passed.
+- The initial Desktop screen-test failure (StateError: Bad state: No element) was corrected by restoring the affected test file from origin/main before the passing rerun.
+- Detach closes only MYAGENT's client and leaves the user-owned ComfyUI process running. This does not qualify live inference or universal model-family compatibility. See docs/history/VALIDATION_LOG.md.
