@@ -144,3 +144,9 @@ Developer-reported local evidence on 2026-12-14: focused API suite **26 tests pa
 
 Developer-reported local evidence (run from `backend/`): focused `test_comfyui_native_workflow_product_api.py` — **28 tests, OK**; wildcard `test_comfyui_*.py` — **251 tests, OK**; targeted Ruff — **All checks passed**; targeted compileall — no diagnostics; Ruff format check — **2 files already formatted**. Repository-root `git diff --check 7ad0b3109bece2cafbb42ef2f5aad8918761be64..HEAD` emitted no diagnostics. The focused API tests overlap the wildcard suite. This validates client disconnect propagation and Backend task cancellation with a fake execution client; it does not establish cancellation of a real ComfyUI process or model inference.
 
+## 2026-12-15 — Native ComfyUI Product API regression validation
+
+Developer-reported local validation from `backend/` passed the focused `tests/test_comfyui_native_workflow_product_api.py` suite: **33/33 tests passed**. Targeted `ruff check` passed, `compileall` completed without diagnostics, `ruff format --check` reported **2 files already formatted**, and `git diff --check` completed without diagnostics. Pytest emitted one non-failing AnyIO plugin deprecation warning for `_pytest.python.CallSpec2`. Exact command and evidence are recorded in `docs/history/VALIDATION_LOG.md`.
+
+This accepts the focused Backend Product API regression boundary only. It does not prove live ComfyUI inference, cancellation/termination of the external ComfyUI process, or universal model-family compatibility. No wildcard ComfyUI suite result is claimed by this run.
+
