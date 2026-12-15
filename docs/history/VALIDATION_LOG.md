@@ -1,3 +1,18 @@
+## 2026-12-15 — Batch G Desktop video-generation Driver admission guard (DEVELOPER LOCAL VALIDATION PASS)
+
+**Validated source HEAD:** `a75440e13216c650e1297272afc5bc9f5280e693` (developer-reported `git pull --ff-only origin main` fast-forwarded local `main` from `3bc8b1f29`).
+
+**Scope:** Fail-closed Chat admission for video Providers: null/blank Driver IDs are blocked as `VIDEO_DRIVER_UNAVAILABLE`; unrecognized persisted IDs are blocked as `VIDEO_DRIVER_NOT_REGISTERED`; only the explicitly admitted Wan, CogVideoX and managed ComfyUI Driver IDs proceed to preflight. This prevents a null Provider Driver ID from silently falling back to Wan.
+
+**Developer-reported local validation (run from `desktop/`, after the pull):**
+- `flutter test test/video_generation_driver_policy_test.dart` — **3/3 passed**.
+- `flutter analyze lib/main.dart lib/services/video_generation_driver_policy.dart test/video_generation_driver_policy_test.dart` — **No issues found**.
+- From repository root, `git diff --check` — no diagnostics; the chained command completed successfully.
+
+**Status:** PASS for the focused Desktop Driver admission policy test, targeted analyzer and repository diff check. This does not validate end-to-end video generation, Backend Driver-owned readiness/execution integration, live model-backed inference, or universal model-family compatibility. Batch G / ADR-144 remains open.
+
+---
+
 ## 2026-12-15 — Generic Driver-owned Provider readiness dispatch (DEVELOPER LOCAL VALIDATION PASS)
 
 **Scope:** Correct the Provider readiness API dispatch so registered non-CogVideoX Drivers are resolved through the execution registry's generic `resolve_readiness` contract, rather than falling through to the CogVideoX-specific resolver. The registry supports synchronous or asynchronous Driver readiness hooks and validates/projects the returned readiness fields against the registered descriptor. Existing dedicated Wan and ComfyUI readiness paths remain in place.
