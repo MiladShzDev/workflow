@@ -1,3 +1,9 @@
+## 2026-12-15 — Native ComfyUI workflow API validation PASS
+
+The native Product API exception-handling correction and final Ruff formatting synchronization are now developer-locally validated: focused API tests **31/31 passed**, targeted Ruff lint passed, and all six targeted files are Ruff-formatted. Pytest emitted one non-failing AnyIO `CallSpec2` deprecation warning. Relevant commits: `4d31775ce42d2505b8119c51b81691354eaeb4a6`, `e6c7234ade5f39be2f294bb39af0d1c47789899a`, `1c6c2e81eaba5852ec064d041c91ed0c0dbc21f9`, `235a7c534a0d5935c018a234abee92884a3be12d`. This focused API validation does not establish live ComfyUI inference or universal model-family compatibility. See Backend Testing and Validation Log.
+
+---
+
 ## 2026-12-15 — Batch G Desktop stale ComfyUI binding recovery (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 Desktop now consumes the Native Product binding_state enum, differentiates a lost Trusted Local process from an unconfigured Product, and clears prior consent after a verified-to-lost transition. Reattachment requires a fresh explicit Trusted Local acknowledgement. Service and screen regressions cover lost/unknown status and the reattach consent cycle. Commits: `5c6e7b04c835f40a7ca5dd7ce70fb0cbad54a265`, `f1a9bbe113d6306b30b7ac3514c0bdc8e178b9d2`, `d5ddc52764e7dda7b578ecbf1d05cdb0a6b5ff3b`, `8165e8782f2480e351165696774170cc12916e39`. Developer-local Flutter validation is pending. See ADR-144 Product protocol, Desktop Testing and Validation Log.
