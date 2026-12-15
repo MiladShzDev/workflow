@@ -1,3 +1,11 @@
+## 2026-12-15 — Wan/CogVideoX Driver-owned readiness integration validated
+
+Wan and CogVideoX Drivers now implement the same optional asynchronous `resolve_readiness(inventory_model)` hook. The shared Backend helper resolves package manifests off the event loop, obtains the application-composed signed Runtime compatibility resolver, and verifies the returned `VideoRuntimeIdentity` against the Driver's exact Runtime ID and platform target. A ready projection includes exact model and Runtime fingerprints plus the Driver-owned preflight descriptor; missing resolvers, package failures, Runtime qualification failures or identity mismatches remain blocked with stable reason codes. The API delegates registered managed Driver readiness to `VideoGenerationExecutionRegistry.resolve_readiness`, which validates the projection against the immutable registered descriptor. Managed ComfyUI and user-owned Native ComfyUI retain their separate boundaries.
+
+Developer-reported local Backend validation passed **105/105** focused tests, scoped Ruff, targeted compileall and repository-root `git diff --check` at source HEAD `5b36909c93d72589ae799344b7e0f25eae1fcfdc`. See `docs/history/VALIDATION_LOG.md`. This is Provider-readiness evidence only; it does not complete UVG-10 unified generation request construction/API dispatch or establish model-backed inference and universal compatibility.
+
+---
+
 ## Generic Driver-owned Provider readiness dispatch — validated (2026-12-15)
 
 The Provider readiness endpoint now delegates registered non-CogVideoX Driver IDs to `VideoGenerationExecutionRegistry.resolve_readiness`; the existing dedicated Wan and ComfyUI paths remain distinct, and CogVideoX retains its model/package/runtime-specific resolver. The registry invokes an optional sync or async Driver-owned readiness hook, validates the response against the registered descriptor and projects only the allowed readiness fields. The unreachable generic branch and premature family-specific fallback were corrected in source commit `3376bad32437609ae6315f50b3e34d8e085c7220`.
