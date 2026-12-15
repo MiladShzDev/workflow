@@ -8,7 +8,7 @@ The screen now cancels its owned progress-poll delay on disposal, cancellation a
 - Unknown request IDs and conversation-owner mismatches return the same not-found response; internal graph/fingerprint/cached response data is not projected.
 - Desktop polls through its screen-owned HTTP client and displays the coarse execution phase. Polling errors are observational and do not fail execution.
 - This is phase visibility only; no percentage or ComfyUI node-level progress is claimed.
-- Backend and Desktop regression source is committed; developer-local validation remains pending. See docs/protocols/ADR-144_COMFYUI_UNIVERSAL_VIDEO_DRIVER.md and docs/backend/BACKEND_TESTING.md.
+- Developer-local validation passed: Backend focused API tests **33/33**, targeted Ruff lint and format check; Desktop focused service/screen tests **40/40**, targeted Flutter analysis and repository diff-check. Dart formatter changed three of four Desktop targets; no stability rerun is claimed. See `docs/history/VALIDATION_LOG.md`.
 
 ---
 
