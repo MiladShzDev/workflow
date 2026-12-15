@@ -479,3 +479,8 @@ The native workflow Product API has a loopback TCP/Uvicorn regression for client
 ## 2026-12-15 — Batch G inline video setup-failure fallback regression (LOCAL VALIDATION PENDING)
 
 Added a Conversation Timeline widget regression for failure to construct the native inline video controller after staging bytes. It asserts the preview-unavailable fallback, continued Save / Open action and exactly-once temporary-directory cleanup. Test commit: `526f0e2f7194b2e82f56d565848c1592545c7045`. Local Flutter format, focused tests, analyzer and repository diff-check remain pending; this is not evidence of real codec playback or model-family qualification. Details: `docs/desktop/DESKTOP_TESTING.md`, ADR-144 Product protocol and `docs/history/VALIDATION_LOG.md`.
+
+
+### 2026-12-15 — Inline video fallback regression harness correction (RETEST PENDING)
+
+The first local run reached 32 passing Timeline tests before the new fallback test timed out at `pumpAndSettle`; targeted analysis reported 12 `unnecessary_underscores` infos. Commit `ba50b4f5959b5129d89c3b9035e4a78381b0ed4c` replaces settling with a bounded pump and normalizes unused callback parameters. Fresh local test, formatter and analyzer evidence is pending. The developer also has an unreviewed local formatter diff in `conversation_timeline.dart`; preserve it for review. No PASS is claimed.
