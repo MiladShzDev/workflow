@@ -1,3 +1,13 @@
+## 2026-12-15 — Native ComfyUI workflow API exception and Ruff cleanup
+
+- Narrowed the process-binding exception handler to the expected `ComfyUIUserProcessBindingError`, avoiding suppression of unexpected exceptions while preserving the binding's fail-closed handling for known operational failures.
+- Synchronized Ruff formatting in the native Product API implementation and its focused test.
+- Developer-local validation: focused API pytest **31/31 passed**; targeted six-file Ruff lint passed; six-file `ruff format --check` reported all files already formatted. Pytest emitted one non-failing AnyIO deprecation warning for `CallSpec2`.
+- Commits: exception handling `4d31775ce42d2505b8119c51b81691354eaeb4a6`; API formatting `e6c7234ade5f39be2f294bb39af0d1c47789899a`; test formatting `1c6c2e81eaba5852ec064d041c91ed0c0dbc21f9`; final API formatting correction `235a7c534a0d5935c018a234abee92884a3be12d`.
+- This evidence does not establish live ComfyUI inference or universal model-family compatibility. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-15 — Batch G Desktop ComfyUI stale-binding recovery
 
 Desktop now distinguishes a lost Trusted Local process binding from an unconfigured Product. A verified-to-lost status transition clears the previous Trusted Local acknowledgement, and the reattach action remains disabled until the user acknowledges again. The Service validates the Backend binding_state enum. Commits: Service `5c6e7b04c835f40a7ca5dd7ce70fb0cbad54a265`, Screen `f1a9bbe113d6306b30b7ac3514c0bdc8e178b9d2`, tests `d5ddc52764e7dda7b578ecbf1d05cdb0a6b5ff3b` and `8165e8782f2480e351165696774170cc12916e39`. Developer-local Flutter validation remains pending.
