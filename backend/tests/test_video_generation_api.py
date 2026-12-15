@@ -237,7 +237,9 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             ),
             patch.object(
                 video_generation, "resolve_cogvideox_video_model",
-                side_effect=AssertionError("Provider registration must not resolve package readiness"),
+                side_effect=AssertionError(
+                    "Provider registration must not resolve package readiness"
+                ),
             ),
         ):
             response = self.client.post(
