@@ -489,3 +489,8 @@ The first local run reached 32 passing Timeline tests before the new fallback te
 ## 2026-12-15 — Inline video controller setup-failure regression (TEST CORRECTION COMMITTED; RETEST PENDING)
 
 The developer-local focused Timeline suite failed in the new inline-controller setup-failure test because the expected unavailable-preview key was not present after a fixed 100 ms delay; targeted analyzer reported no issues. The test synchronization was corrected to await controller-factory entry and cleanup completion using Completers and to assert one factory call. Test commit: `83647f5d8290ca1a9920a5937da555d14902ef9f`. Focused local Flutter rerun is pending; this regression is not yet accepted. See Desktop Testing and Validation Log.
+
+
+## 2026-12-15 — Inline video controller setup-failure testability correction (SOURCE + TEST COMMITTED; RETEST PENDING)
+
+The Completer-based regression still timed out before controller-factory invocation, while targeted analysis was clean. The test had stalled at asynchronous filesystem staging under Flutter's fake-async zone. Added optional `ConversationVideoFileWriter`; production retains the existing flushed asynchronous file write, and the widget regression injects a synchronous real-file writer before triggering controller-factory failure. Source commit `eb0b29199abd637eb22883a361d2f31f43a25600`; test commit `addc4f947842d626b80ad89ea94fbbb8c8570892`. Focused local test/format/analyze/diff-check are pending. No native codec playback claim is made.
