@@ -1,3 +1,9 @@
+## 2026-12-15 — Batch G Desktop inline-video initialization-error fallback validated
+
+The Conversation Timeline inline player now handles controllers that complete `initialize()` but expose `VideoPlayerValue.hasError`: the existing unavailable-preview fallback is shown, explicit Save / Open remains available, and controller/temp-directory cleanup runs. Developer-local validation passed **36/36** focused widget tests; targeted Flutter analysis reported **No issues found**; `git diff --check` emitted no diagnostics. No formatter run is claimed. Source commit: `13ebdde9ce87a4298470ba152c5ba14261fda7ed`; test commit: `eb009a10a6a213a4e4fc7df17f78d0ca4dce455a`. This is a Desktop failure-path regression, not native codec, live ComfyUI inference or model-family qualification. See ADR-144 Product protocol and Validation Log.
+
+---
+
 ## 2026-12-15 — Native ComfyUI execution phase visibility (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 The user-owned native workflow API now provides an authenticated progress projection bound to both request ID and conversation ID. It exposes only task, lifecycle status and coarse phase; unknown requests and wrong conversation owners share the same 404 response. Desktop polls with its screen-owned HTTP client and displays whether ComfyUI is executing the graph or Backend is registering output assets. Polling remains observational and does not cancel or fail generation. This is not percentage or node-level progress. Backend/Flutter local validation is pending. See the ADR-144 Product protocol and Validation Log.
