@@ -536,15 +536,9 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         ))
         self.app.state.video_runtime_compatibility_resolver = runtime_resolver
 
-        with (
-            patch.object(
-                video_generation, "resolve_wan_video_model",
-                return_value=model_resolution,
-            ),
-            patch.object(
-                video_generation, "_inventory_models",
-                AsyncMock(return_value=[{"model_id": MODEL_ID}]),
-            ),
+        with patch.object(
+            video_generation, "_inventory_models",
+            AsyncMock(return_value=[{"model_id": MODEL_ID}]),
         ):
             response = self.client.get(
                 f"/api/v1/video-generation/providers/{provider['provider_id']}/readiness"
