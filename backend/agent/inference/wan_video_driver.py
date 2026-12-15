@@ -799,6 +799,15 @@ class WanStableDiffusionCppVideoDriver:
         self._scheduler = scheduler
         self._runtime_executable_resolver = runtime_executable_resolver
 
+    def matches_inventory_model(self, inventory_model: Mapping[str, Any]) -> bool:
+        """Recognize only Wan inventory records with an explicit video capability."""
+        return (
+            isinstance(inventory_model, Mapping)
+            and is_supported_wan_model_id(inventory_model.get("model_id"))
+            and isinstance(inventory_model.get("detected_capabilities"), (list, tuple, set))
+            and "video-generation" in inventory_model["detected_capabilities"]
+        )
+
     def supports(self, request: VideoExecutionRequest) -> bool:
         if not (
             isinstance(request, VideoExecutionRequest)
