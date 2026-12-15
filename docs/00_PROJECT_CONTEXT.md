@@ -1,3 +1,9 @@
+## 2026-12-15 — Inline video seek control correction (LOCAL REVALIDATION PENDING)
+
+A local run found that the VideoProgressIndicator scrub gesture was not dispatched in the current widget-test surface (34 tests passed, one seek assertion failed). The control now uses a keyed Material Slider wired to VideoPlayerController.seekTo; the regression invokes the Slider callback and verifies the updated elapsed-time label. Source/test commits: 5bbe0402eb6e59f3417e771b70ab891ed1ff5349, be196609714543592723a20998d7ac5f967035b8. Focused Flutter test, targeted analysis, formatter stability and root diff-check on the correction remain pending. This is callback-level widget evidence, not physical pointer or native codec validation.
+
+---
+
 ## 2026-12-15 — Inline video playback regression harness follow-up (REVALIDATION PENDING)
 
 The second local run showed pointer hit-testing still failed for the Play/Pause control despite using its stable key. The widget regression now invokes the rendered `IconButton.onPressed` callback directly to test UI-to-controller behavior without relying on pointer hit testing. The fake controller's `dispose` calls `super.dispose()` to satisfy notifier lifecycle semantics. Correction commit: `c12023d3a759ca6a8be4dd5b7f2bd679ff3112d0`. Local focused test/analyze/format/diff-check remain pending.
