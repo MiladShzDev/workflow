@@ -60,6 +60,7 @@ class ComfyUIWorkflowsScreen extends StatefulWidget {
     this.ensureConversation,
     this.onConversationUpdated,
     this.publishMessage = _publishTranscriptMessage,
+    this.loadProgress,
   });
 
   final Future<Map<String, dynamic>> Function() loadStatus;
