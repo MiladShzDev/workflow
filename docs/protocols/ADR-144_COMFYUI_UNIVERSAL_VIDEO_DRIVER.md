@@ -381,3 +381,8 @@ Developer-reported local validation: focused native Product API suite **28/28**,
 ## 2026-12-15 — Inline video controller failure fallback regression (LOCAL VALIDATION PENDING)
 
 Added a Conversation Timeline widget regression for the failure path where the inline native video-controller factory throws during setup (for example, an unavailable host codec). The expected contract is that the inline preview becomes unavailable without hiding the explicit **Save / Open video** action, and the per-player temporary staging directory is cleaned exactly once. Test commit: `526f0e2f7194b2e82f56d565848c1592545c7045`. Local Flutter formatting, focused Conversation Timeline tests, targeted analyzer and repository diff-check have not yet been run; no PASS is claimed. This is a Desktop fallback/resource-lifecycle regression, not evidence of native codec playback or ComfyUI model-family compatibility.
+
+
+### Desktop inline-video fallback regression — harness follow-up (RETEST PENDING)
+
+The first local run exposed a test-harness timeout caused by using `pumpAndSettle` against the continuously animated Conversation Timeline, plus `unnecessary_underscores` analyzer infos. Commit `ba50b4f5959b5129d89c3b9035e4a78381b0ed4c` changes the test to a bounded pump and uses wildcard `_` parameters. Fresh local validation is pending; this does not change the ComfyUI execution contract or prove native codec compatibility.
