@@ -1821,9 +1821,10 @@ async def generate_registered_video_driver(
 ):
     """Single Chat dispatch envelope for registered managed Wan/CogVideoX Drivers.
 
-    Driver-specific legacy payloads remain as compatibility adapters; readiness
-    fingerprints are checked here and again at execution for both families.
-    Native/managed ComfyUI intentionally stays on its separate Product route.
+    The envelope validates exact Provider/Driver binding and translates the
+    bounded parameter map into the existing strict family adapters. Each adapter
+    re-resolves package and signed Runtime state and compares both preflight
+    fingerprints immediately before execution. ComfyUI remains a separate Product path.
     """
     storage = _storage()
     provider = next((
