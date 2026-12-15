@@ -313,3 +313,8 @@ Added a Conversation Timeline regression for native inline video-controller setu
 ### 2026-12-15 — Inline video fallback regression harness correction (RETEST PENDING)
 
 The first developer-local run passed 32 Timeline tests but the new fallback test timed out in `pumpAndSettle`; targeted analysis also reported 12 `unnecessary_underscores` infos in callback parameters. Commit `ba50b4f5959b5129d89c3b9035e4a78381b0ed4c` changes the test to a bounded 100 ms pump and uses `_` wildcard parameters. The fixed suite, format and analyzer have not yet been rerun. The developer's formatter also changed the local `conversation_timeline.dart` working copy; that local diff has not been reviewed or committed and must be preserved. No validation PASS is claimed.
+
+
+## 2026-12-15 — Inline video controller setup-failure regression (TEST SYNCHRONIZATION CORRECTED; RETEST PENDING)
+
+Developer-local focused Conversation Timeline tests failed because the new fallback key was absent after a fixed 100 ms delay; targeted analyzer reported no issues. Test-only commit `83647f5d8290ca1a9920a5937da555d14902ef9f` now synchronizes on controller-factory entry and cleanup completion using Completers and asserts exactly one factory call. Local focused Flutter rerun remains pending; no PASS is claimed. See `docs/desktop/DESKTOP_TESTING.md` and `docs/history/VALIDATION_LOG.md`.
