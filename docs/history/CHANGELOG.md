@@ -1,3 +1,13 @@
+## 2026-12-15 — Native ComfyUI execution phase visibility
+
+- Added authenticated GET /api/v1/comfyui-workflows/progress/{request_id}, requiring the exact conversation ID and returning only task, lifecycle status and phase.
+- Unknown request IDs and conversation-owner mismatches return the same not-found response; internal graph/fingerprint/cached response data is not projected.
+- Desktop polls through its screen-owned HTTP client and displays the coarse execution phase. Polling errors are observational and do not fail execution.
+- This is phase visibility only; no percentage or ComfyUI node-level progress is claimed.
+- Backend and Desktop regression source is committed; developer-local validation remains pending. See docs/protocols/ADR-144_COMFYUI_UNIVERSAL_VIDEO_DRIVER.md and docs/backend/BACKEND_TESTING.md.
+
+---
+
 ## 2026-12-15 — Native ComfyUI workflow API exception and Ruff cleanup
 
 - Narrowed the process-binding exception handler to the expected `ComfyUIUserProcessBindingError`, avoiding suppression of unexpected exceptions while preserving the binding's fail-closed handling for known operational failures.
