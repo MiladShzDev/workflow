@@ -109,6 +109,9 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         app.include_router(video_generation.router)
         app.dependency_overrides[require_local_desktop_client] = lambda: None
         self.app = app
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(WanStableDiffusionCppVideoDriver())
+        self.app.state.video_generation_execution_registry = registry
         self.client = TestClient(app)
         self.url = "/api/v1/video-generation/providers"
 
@@ -197,6 +200,15 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
 
         self.assertEqual(response.status_code, 201, response.text)
         self.assertEqual(response.json()["driver_id"], WAN_DRIVER_ID)
+
+    def test_legacy_wan_provider_uses_registered_driver_inventory_projection(self):
+        provider = video_generation._store(self.storage).add(
+            MODEL_ID, "Legacy Wan", driver_id=None
+        )
+        listed = self.client.get(self.url).json()["providers"]
+        self.assertEqual(listed[0]["provider_id"], provider["provider_id"])
+        self.assertEqual(listed[0]["driver_id"], WAN_DRIVER_ID)
+        self.assertTrue(listed[0]["driver_candidate"])
 
     def test_unknown_video_model_can_be_registered_but_remains_blocked(self):
         model = {
