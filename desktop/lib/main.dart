@@ -2488,9 +2488,23 @@ class _AgentShellState extends State<AgentShell> {
       return;
     }
     final selected = Map<String, dynamic>.from(selectedCandidate);
-    final driverId = selected['driver_id']?.toString() ?? 'wan22-stable-diffusion-cpp';
+    final driverId = selected['driver_id']?.toString();
+    final isWan = driverId == 'wan22-stable-diffusion-cpp';
     final isCogVideoX = driverId == 'cogvideox-diffusers';
     final isComfyUI = driverId == 'comfyui-universal-video';
+    if (!isWan && !isCogVideoX && !isComfyUI) {
+      final reason = driverId == null || driverId.isEmpty
+          ? 'VIDEO_DRIVER_UNAVAILABLE'
+          : 'VIDEO_DRIVER_NOT_REGISTERED';
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Video generation is blocked: $reason. This Provider has no admitted execution Driver.',
+          ),
+        ),
+      );
+      return;
+    }
     final configuration = configurationOverride;
     Map<String, dynamic>? driverReadiness;
     if ((isCogVideoX || isComfyUI) && configuration == null) {
