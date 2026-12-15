@@ -637,6 +637,54 @@ void main() {
       );
     },
   );
+  test('treats a duplicate in-flight request as safely retryable', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'POST');
+      expect(request.url.path, '/api/v1/comfyui-workflows/execute');
+      final body = jsonDecode(request.body) as Map<String, dynamic>;
+      expect(body['request_id'], 'request-retry');
+      expect(body['conversation_id'], 'conversation-retry');
+      return http.Response(
+        jsonEncode({
+          'detail': {'code': 'DUPLICATE_COMFYUI_NATIVE_WORKFLOW_REQUEST'},
+        }),
+        409,
+      );
+    });
+
+    await expectLater(
+      ComfyUIWorkflowService.executeWorkflow(
+        graph: graph,
+        task: 'image',
+        outputNodeIds: const ['9'],
+        requestId: 'request-retry',
+        conversationId: 'conversation-retry',
+        client: client,
+        headers: () => testHeaders,
+      ),
+      throwsA(isA<ComfyUIWorkflowRetryableException>()),
+    );
+  });
+
+  test('classifies a lost execution transport as retryable', () async {
+    final client = MockClient(
+      (_) async => throw http.ClientException('connection closed'),
+    );
+
+    await expectLater(
+      ComfyUIWorkflowService.executeWorkflow(
+        graph: graph,
+        task: 'image',
+        outputNodeIds: const ['9'],
+        requestId: 'request-transport-retry',
+        conversationId: 'conversation-transport-retry',
+        client: client,
+        headers: () => testHeaders,
+      ),
+      throwsA(isA<ComfyUIWorkflowRetryableException>()),
+    );
+  });
+
   test('retrieves request-owned image asset bytes', () async {
     final client = MockClient((request) async {
       expect(
