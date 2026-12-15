@@ -1,3 +1,24 @@
+## 2026-12-15 — UVG-09 Wan Driver-owned Provider projection (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Move Wan inventory candidate recognition into `WanStableDiffusionCppVideoDriver.matches_inventory_model` and route new Provider registration, legacy Provider listing and readiness resolution through the trusted execution registry's Driver-owned inventory projection. Remove residual API-side Wan model-ID fallback. Unknown and unrecognized video models remain blocked; they are not promoted to an execution candidate.
+
+**Source commits on `main`:**
+- `abb2df9ccbbef621b92eace5e89a3a3c8e449add` — Wan Driver inventory matcher.
+- `2eb9408d4bed104c7428b8deebcc2241895f3719` — Provider registration and legacy listing/readiness use registry projection.
+- `bbe58941c3e32d8a2bc994d4ff1957ac7171d83a` — remove residual Wan identity fallback in readiness.
+- `aa3c980045623dcb961d0665b7fe456b4fde697a` — API test composition and legacy Wan Provider migration regression.
+- `5e945e7c8f84f1e194b9269291f5cc617740eb6f` — exact Wan inventory matcher regression tests.
+
+**Developer-reported local Backend validation (from `backend/`):**
+- `python -m unittest tests.test_video_generation_api tests.test_video_generation_execution_contract tests.test_cogvideox_video_driver tests.test_wan_video_driver` — **78/78 passed**.
+- Scoped `ruff check` — **All checks passed**.
+- Targeted `python -m compileall -q` — completed without errors.
+- Repository-root `git diff --check` — no diagnostics.
+
+**Status:** PASS for this focused Wan/CogVideoX Provider projection and Driver matcher regression scope. This does not complete UVG-09 or UVG-10, establish live model-backed inference, qualify any model revision/runtime/accelerator, or prove universal model-family compatibility.
+
+---
+
 ## 2026-12-15 — UVG-09 legacy Provider projection regression correction (DEVELOPER LOCAL VALIDATION PASS)
 
 **Scope:** Preserve the candidate flag for explicitly persisted, known Driver IDs when Provider inventory retrieval is unavailable, while keeping legacy/unknown model candidate discovery dependent on the trusted registry's Driver-owned inventory matcher. This restores the existing Inventory-503 fallback without broad Safetensors-to-CogVideoX inference.
