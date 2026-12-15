@@ -1,3 +1,9 @@
+## 2026-12-15 — Inline video file-writer injection propagation correction (LOCAL REVALIDATION PENDING)
+
+The first developer-local run after the inline staging test seam was introduced failed at Dart compilation: `_ConversationVideoAssetCard` referenced `widget.videoFileWriter`, but that intermediate widget did not declare or receive the dependency. The source correction now forwards `ConversationTimeline.videoFileWriter` into `_ConversationVideoAssetCard` and then into `_InlineConversationVideoPlayer`. Production still uses `File.writeAsBytes(..., flush: true)` when no writer is injected; the injected writer remains a deterministic widget-test seam. Source correction commit: `25a9dc310ca84367aa87c5b6c16dbb845e5fb81e`. Focused Flutter test, targeted analyze, formatter and root diff-check must be rerun locally before acceptance.
+
+---
+
 ## 2026-12-14 — Transcript publication recovery formatting follow-up completed
 
 The earlier entry titled “ComfyUI transcript publication recovery regressions” is superseded with respect to its FORMAT COMMIT PENDING note. The developer subsequently committed and pushed the actual formatted `comfyui_workflows_screen.dart` as `0cf6fad5e`; the formatting delta is no longer pending. The 15-test PASS and five informational analyzer findings recorded in that earlier entry remain the supplied validation evidence.
