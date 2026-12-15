@@ -1,3 +1,11 @@
+## 2026-12-15 — Batch G Desktop Driver admission guard validated
+
+The Chat Desktop no longer treats a Provider with a null Driver ID as Wan. The fail-closed policy admits only the currently registered Chat execution IDs (Wan, CogVideoX and managed ComfyUI), returning stable blocked reason codes for missing and unknown IDs. Implementation commits: `ea265ce902eb74ffad5ce0fa0556905130c032d6`, `efb3186fe485ab3210d54a3d1434bc6088d12a1e`, `24ca68302da621dd684ce44725805da70249591d`, `9e84d6c77f5a4ffa9792474fd348758d94ba0bbb`, and analyzer correction `a75440e13216c650e1297272afc5bc9f5280e693`.
+
+Developer-local validation passed **3/3** focused Flutter tests, targeted Flutter analysis (**No issues found**) and repository-root `git diff --check`. This is a focused Desktop guard increment, not end-to-end Chat generation validation. Batch G remains open; next backend integration work is to move production Wan/CogVideoX readiness resolution behind their Driver-owned hooks and reduce API family-specific readiness branching.
+
+---
+
 ## 2026-12-15 — UVG-09 generic Driver-owned Provider readiness dispatch validated
 
 The Provider readiness API now dispatches registered non-CogVideoX Driver IDs through the execution registry's generic Driver-owned readiness hook. Dedicated Wan and ComfyUI paths remain separate; CogVideoX continues to use its exact package/runtime resolution path. The registry supports sync/async hooks and validates the readiness projection against the registered descriptor. Dispatch correction: `3376bad32437609ae6315f50b3e34d8e085c7220`.
