@@ -396,7 +396,6 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         provider = video_generation._store(self.storage).add(
             model["model_id"], "Legacy CogVideoX", driver_id=None
         )
-        from agent.inference.cogvideox_video_model import resolve_cogvideox_video_model
 
         registry = VideoGenerationExecutionRegistry()
         registry.register(CogVideoXDiffusersVideoDriver(
@@ -467,6 +466,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             COGVIDEOX_DRIVER_ID,
             CogVideoXDiffusersVideoDriver,
         )
+        from agent.inference.cogvideox_video_model import resolve_cogvideox_video_model
 
         model = self._install_cogvideox_package()
         provider = video_generation._store(self.storage).add(
