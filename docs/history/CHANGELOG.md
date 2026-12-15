@@ -8265,3 +8265,12 @@ Source commits: 91b25e982a799a2d0f3c991b5011d5dfe86895ea, e0cd6e2b5efd9ddc641cba
 - Developer-local validation: **37/37** focused service/screen tests passed; targeted Flutter analyze reported no issues; Dart formatter check reported **4 files / 0 changed**; repository-root `git diff --check` emitted no diagnostics.
 - The initial screen-test run failed with `StateError: Bad state: No element`; after restoring the affected test file from `origin/main`, the rerun passed 37/37. Final format and diff checks followed the restoration.
 - This is Desktop UI/service evidence only; live ComfyUI inference and OS isolation are not qualified.
+
+## 2026-12-15 — Batch G native ComfyUI Product API regression validation
+
+- Developer-local focused Backend Product API suite passed **33/33** tests.
+- Targeted Ruff passed; compileall completed without diagnostics; Ruff format check reported **2 files already formatted**; repository `git diff --check` completed without diagnostics.
+- Pytest emitted one non-failing AnyIO plugin deprecation warning for `_pytest.python.CallSpec2`.
+- This validates the focused Backend Product API regression boundary only; live ComfyUI inference, external process cancellation and universal model-family compatibility remain unqualified.
+- Full command and result: `docs/history/VALIDATION_LOG.md`.
+
