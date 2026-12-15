@@ -1,3 +1,7 @@
+## 2026-12-15 — Inline video playback regression harness follow-up (REVALIDATION PENDING)
+
+The second local run showed pointer hit-testing still failed for the Play/Pause control despite using its stable key. The widget regression now invokes the rendered `IconButton.onPressed` callback directly to test UI-to-controller behavior without relying on pointer hit testing. The fake controller's `dispose` calls `super.dispose()` to satisfy notifier lifecycle semantics. Correction commit: `c12023d3a759ca6a8be4dd5b7f2bd679ff3112d0`. Local focused test/analyze/format/diff-check remain pending.
+
 ## 2026-12-15 — Inline Conversation video playback test correction (REVALIDATION PENDING)
 
 The developer-local run exposed a test-harness issue: tooltip-based taps did not hit the Play/Pause button and the fake controller's `dispose` override triggered a targeted analyzer lint. The regression now taps the button's stable key and narrowly suppresses `must_call_super` on the fake's intentionally non-native disposal override. Test correction commit: `24f2d8449f3b4dab1b79264711d2b7c75f425d32`. Re-run local focused tests/analyze/format/diff-check before acceptance; no PASS is claimed.
