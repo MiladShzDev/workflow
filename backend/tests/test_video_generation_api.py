@@ -390,13 +390,21 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             COGVIDEOX_DRIVER_ID,
             CogVideoXDiffusersVideoDriver,
         )
+        from agent.inference.cogvideox_video_model import resolve_cogvideox_video_model
 
         model = self._install_cogvideox_package()
         provider = video_generation._store(self.storage).add(
             model["model_id"], "Legacy CogVideoX", driver_id=None
         )
+        from agent.inference.cogvideox_video_model import resolve_cogvideox_video_model
+
         registry = VideoGenerationExecutionRegistry()
-        registry.register(CogVideoXDiffusersVideoDriver())
+        registry.register(CogVideoXDiffusersVideoDriver(
+            model_resolver=lambda entry: resolve_cogvideox_video_model(
+                entry, self.storage.model_root
+            ),
+            runtime_resolver_provider=lambda: None,
+        ))
         self.app.state.video_generation_execution_registry = registry
         with patch.object(
             video_generation, "_inventory_models",
@@ -467,6 +475,10 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         registry = VideoGenerationExecutionRegistry()
         registry.register(CogVideoXDiffusersVideoDriver(
             runtime_executable_resolver=lambda _identity: self.models / "unused-python",
+            model_resolver=lambda entry: resolve_cogvideox_video_model(
+                entry, self.storage.model_root
+            ),
+            runtime_resolver_provider=lambda: self.app.state.video_runtime_compatibility_resolver,
         ))
         self.app.state.video_generation_execution_registry = registry
         self.app.state.video_runtime_compatibility_resolver = SimpleNamespace(
@@ -515,6 +527,8 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         registry = VideoGenerationExecutionRegistry()
         registry.register(WanStableDiffusionCppVideoDriver(
             runtime_executable_resolver=lambda _identity: self.models / "unused-sd-cli",
+            model_resolver=lambda _entry: model_resolution,
+            runtime_resolver_provider=lambda: runtime_resolver,
         ))
         self.app.state.video_generation_execution_registry = registry
         runtime_resolver = SimpleNamespace(resolve=lambda **_kwargs: SimpleNamespace(
@@ -573,6 +587,10 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         registry = VideoGenerationExecutionRegistry()
         registry.register(CogVideoXDiffusersVideoDriver(
             runtime_executable_resolver=lambda _identity: self.models / "unused-python",
+            model_resolver=lambda entry: resolve_cogvideox_video_model(
+                entry, self.storage.model_root
+            ),
+            runtime_resolver_provider=lambda: self.app.state.video_runtime_compatibility_resolver,
         ))
         self.app.state.video_generation_execution_registry = registry
         self.app.state.video_runtime_compatibility_resolver = SimpleNamespace(
