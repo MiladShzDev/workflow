@@ -232,6 +232,66 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertFalse(response.json()["runtime_ready"])
         self.assertEqual(response.json()["reason_code"], "COGVIDEOX_RUNTIME_NOT_ACTIVE")
 
+    def test_wan_readiness_returns_exact_package_and_runtime_fingerprints(self):
+        from agent.inference.wan_video_driver import (
+            WAN_DRIVER_ID,
+            WAN_PLATFORM_TARGET,
+            WAN_RUNTIME_ID,
+        )
+
+        provider = video_generation._store(self.storage).add(
+            MODEL_ID, "Wan", driver_id=WAN_DRIVER_ID
+        )
+        model_resolution = SimpleNamespace(
+            ready=True,
+            model=SimpleNamespace(architecture="wan22_ti2v"),
+            manifest_fingerprint="b" * 64,
+            reason_code=None,
+        )
+        runtime_identity = VideoRuntimeIdentity(
+            runtime_id=WAN_RUNTIME_ID,
+            version="1.2.3",
+            target=WAN_PLATFORM_TARGET,
+            candidate_fingerprint="c" * 64,
+            package_sha256="d" * 64,
+            manifest_sequence=1,
+            manifest_sha256="e" * 64,
+        )
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(WanStableDiffusionCppVideoDriver(
+            runtime_executable_resolver=lambda _identity: self.models / "unused-sd-cli",
+        ))
+        self.app.state.video_generation_execution_registry = registry
+        runtime_resolver = SimpleNamespace(resolve=lambda **_kwargs: SimpleNamespace(
+            ready=True, runtime=runtime_identity, reason_code=None,
+        ))
+        self.app.state.video_runtime_compatibility_resolver = runtime_resolver
+
+        with (
+            patch.object(
+                video_generation, "resolve_wan_video_model",
+                return_value=model_resolution,
+            ),
+            patch.object(
+                video_generation, "_inventory_models",
+                AsyncMock(return_value=[{"model_id": MODEL_ID}]),
+            ),
+        ):
+            response = self.client.get(
+                f"/api/v1/video-generation/providers/{provider['provider_id']}/readiness"
+            )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertTrue(body["ready"])
+        self.assertEqual(body["driver_id"], WAN_DRIVER_ID)
+        self.assertEqual(body["architecture"], "wan22_ti2v")
+        self.assertEqual(body["mode"], "text_to_video")
+        self.assertEqual(body["runtime_id"], WAN_RUNTIME_ID)
+        self.assertEqual(body["model_fingerprint"], "b" * 64)
+        self.assertEqual(body["runtime_fingerprint"], "c" * 64)
+        self.assertEqual(body["driver_preflight"]["parameters"], [])
+
     def test_cogvideox_readiness_returns_exact_model_and_runtime_fingerprints(self):
         from agent.inference.cogvideox_video_driver import (
             COGVIDEOX_DRIVER_ID,
