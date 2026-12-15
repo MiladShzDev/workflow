@@ -484,3 +484,8 @@ Added a Conversation Timeline widget regression for failure to construct the nat
 ### 2026-12-15 — Inline video fallback regression harness correction (RETEST PENDING)
 
 The first local run reached 32 passing Timeline tests before the new fallback test timed out at `pumpAndSettle`; targeted analysis reported 12 `unnecessary_underscores` infos. Commit `ba50b4f5959b5129d89c3b9035e4a78381b0ed4c` replaces settling with a bounded pump and normalizes unused callback parameters. Fresh local test, formatter and analyzer evidence is pending. The developer also has an unreviewed local formatter diff in `conversation_timeline.dart`; preserve it for review. No PASS is claimed.
+
+
+## 2026-12-15 — Inline video controller setup-failure regression (TEST CORRECTION COMMITTED; RETEST PENDING)
+
+The developer-local focused Timeline suite failed in the new inline-controller setup-failure test because the expected unavailable-preview key was not present after a fixed 100 ms delay; targeted analyzer reported no issues. The test synchronization was corrected to await controller-factory entry and cleanup completion using Completers and to assert one factory call. Test commit: `83647f5d8290ca1a9920a5937da555d14902ef9f`. Focused local Flutter rerun is pending; this regression is not yet accepted. See Desktop Testing and Validation Log.
