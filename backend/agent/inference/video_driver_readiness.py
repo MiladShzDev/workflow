@@ -7,7 +7,6 @@ import logging
 from collections.abc import Callable, Mapping
 from typing import Any
 
-from agent.inference.runtime_inference_adapters import RuntimeInferenceHostTarget
 from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.video_generation_execution_contract import VideoRuntimeIdentity
 
