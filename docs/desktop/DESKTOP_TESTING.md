@@ -1,3 +1,23 @@
+## Native ComfyUI stale process binding recovery
+
+The Desktop status contract requires `binding_state` to be `verified`, `lost`, or `not_applicable`; unknown or missing values fail closed. When a previously available Trusted Local process transitions to `lost`, the screen distinguishes process loss from an unconfigured Product and clears the previous Trusted Local acknowledgement. Reattachment remains disabled until the user explicitly acknowledges Trusted Local again.
+
+Focused regression coverage:
+- Service accepts a lost user-owned process binding as unavailable and rejects unknown binding states.
+- Screen refresh from verified to lost shows the reattachment state and resets the prior consent checkbox.
+- A second attach cannot be dispatched until fresh consent is supplied; the test then verifies the selected PID/port and restored available state.
+
+Developer-local validation is pending. From `desktop/`:
+```bash
+dart format lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart
+dart format --set-exit-if-changed lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart
+flutter test test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart
+flutter analyze lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart
+```
+From repository root, run `git diff --check`. The two Flutter test files overlap only where explicitly invoked; report their combined command result once, not as separate additive counts. These are service/widget contract regressions, not live ComfyUI inference or OS process-termination evidence.
+
+---
+
 ## 2026-12-15 — Inline video playback controls regression (DEVELOPER LOCAL VALIDATION PASS)
 
 Developer-local validation on the seek-slider correction:
