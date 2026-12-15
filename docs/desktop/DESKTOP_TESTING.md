@@ -1,3 +1,7 @@
+## 2026-12-15 — Conversation Timeline inline video playback controls (LOCAL VALIDATION PENDING)
+
+The inline video player presents elapsed and total duration as `MM:SS / MM:SS`, switching to `HH:MM:SS` when the duration is at least one hour. The existing Play/Pause button and scrub-enabled progress indicator are covered by a fake-controller widget regression that checks the controller calls and confirms disposal/temporary-directory cleanup. Test commit: `5552fa8845d070dbf6458d660e71abbe8b503381`; source commit: `30b982a0ae34cf6486779d74803689b65d9451f1`. Run the focused timeline test, targeted analyzer, formatter check and repository-root diff-check locally before accepting this increment. The fake controller does not prove native codec or platform playback.
+
 ## 2026-12-15 — Inline video staging writer dependency propagation (DEVELOPER LOCAL VALIDATION PASS)
 
 The optional `videoFileWriter` dependency is forwarded from `ConversationTimeline` through `_ConversationVideoAssetCard` into `_InlineConversationVideoPlayer`. When no writer is injected, production retains the flushed `File.writeAsBytes(..., flush: true)` path.
