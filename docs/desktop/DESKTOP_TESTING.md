@@ -1,3 +1,9 @@
+## 2026-12-15 — Inline video controls test harness follow-up (REVALIDATION PENDING)
+
+The developer-local rerun found that pointer taps on the Play/Pause button still failed hit testing in the test overlay. The regression now invokes the rendered `IconButton.onPressed` callback directly and asserts the callback is available before invocation; this tests the control's callback-to-controller contract, not physical pointer dispatch. The fake controller now calls `super.dispose()` so the notifier is disposed correctly without creating a native codec. Correction commit: `c12023d3a759ca6a8be4dd5b7f2bd679ff3112d0`. Re-run local focused tests, analyzer, formatter dry-run and root diff-check. Native playback remains unverified.
+
+---
+
 ## 2026-12-15 — Inline Conversation video playback test harness correction (REVALIDATION PENDING)
 
 The first developer-local run of the playback-control regression failed because `find.byTooltip('Play video')` selected a tooltip overlay render object that was not hit-testable; the fake controller's play call therefore remained at zero. The test now taps `conversation-video-play-pause` by key. The fake controller's `dispose` override intentionally avoids native/plugin disposal and has a narrowly scoped `must_call_super` suppression. Test correction: `24f2d8449f3b4dab1b79264711d2b7c75f425d32`. Re-run the focused widget suite, targeted analyzer, formatter dry-run and root diff-check. This remains widget-level fake-controller evidence only.
