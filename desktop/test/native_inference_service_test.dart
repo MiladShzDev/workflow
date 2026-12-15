@@ -5607,7 +5607,7 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(result['generation_profile']['mode'], 'image_to_video');
     });
 
-    test('sends Wan and CogVideoX through the unified managed Driver endpoint', () async {
+    test('sends CogVideoX through the unified managed Driver endpoint', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
         expect(request.method, 'POST');
