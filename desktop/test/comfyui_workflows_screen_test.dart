@@ -8,8 +8,8 @@ import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 
 import 'package:desktop/screens/comfyui_workflows_screen.dart';
-import 'package:desktop/services/local_backend_auth.dart';
 import 'package:desktop/services/comfyui_workflow_service.dart';
+import 'package:desktop/services/local_backend_auth.dart';
 
 class TrackingMockClient extends MockClient {
   TrackingMockClient(super.handler);
@@ -1295,7 +1295,10 @@ void main() {
               }) async {
                 publications++;
                 expect(conversationId, 'conversation-idempotent-retry');
-                expect(content, contains('ast_12345678901234567890123456789012'));
+                expect(
+                  content,
+                  contains('ast_12345678901234567890123456789012'),
+                );
                 expect(requestId, requestIds.first);
                 return true;
               },
@@ -1337,7 +1340,10 @@ void main() {
     expect(requestIds[1], requestIds[0]);
     expect(conversationLookups, 1);
     expect(publications, 1);
-    expect(find.byKey(const ValueKey('comfyui-output-published')), findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('comfyui-output-published')),
+      findsOneWidget,
+    );
     expect(find.byKey(const ValueKey('comfyui-retry-execution')), findsNothing);
   });
 
