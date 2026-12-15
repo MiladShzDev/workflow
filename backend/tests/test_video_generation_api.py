@@ -257,7 +257,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
 
     def test_unknown_safetensors_video_model_is_registered_without_driver(self):
         model = {
-            "model_id": "community/unknown-video@"+ "b" * 40,
+            "model_id": "community/unknown-video@" + ("b" * 40),
             "display_name": "Unknown Safetensors video model",
             "format": "safetensors",
             "detected_capabilities": ["video-generation"],
