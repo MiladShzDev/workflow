@@ -1,8 +1,8 @@
-## Driver-owned Provider candidate projection — 2026-12-15 (SOURCE COMMITTED; VALIDATION PENDING)
+## Driver-owned Provider candidate projection — 2026-12-15 (SOURCE COMMITTED; DEVELOPER LOCAL VALIDATION PASS)
 
 The sole `VideoGenerationExecutionRegistry` exposes `inventory_candidate_driver_ids(inventory_model)` as a read-only registration-time projection. It calls only an optional `matches_inventory_model` hook implemented by trusted, application-owned Drivers, returns sorted matching Driver IDs, and does not resolve artifacts, install/activate a Runtime, or dispatch inference. A Driver without the hook is not an inventory candidate. No registration-order winner is selected: callers must treat multiple candidate IDs as ambiguous and fail closed. Candidate recognition is not package readiness, Runtime qualification, or permission to execute; the canonical request, exact package resolver, Runtime/host resolver and normal one-shot registry dispatch remain authoritative.
 
-The current CogVideoX Driver hook recognizes only pinned Hugging Face Safetensors T2V metadata naming `CogVideoXTransformer3DModel` at a 40-character immutable revision. The Provider API stores that Driver candidate without invoking package resolution. Unrecognized video models remain blocked with a null Driver. Local Backend validation is pending.
+The current CogVideoX Driver hook recognizes only pinned Hugging Face Safetensors T2V metadata naming `CogVideoXTransformer3DModel` at a 40-character immutable revision. The Provider API stores that Driver candidate without invoking package resolution. Unrecognized video models remain blocked with a null Driver. Developer-reported local Backend validation passed: 67 focused unittests, scoped Ruff, compileall and repository-root git diff-check. Exact local HEAD SHA was not supplied; see `docs/history/VALIDATION_LOG.md`. This validates candidate projection only, not production Runtime qualification or universal model-family compatibility.
 
 ---
 
