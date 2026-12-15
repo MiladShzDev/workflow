@@ -362,3 +362,8 @@ Local validation is pending. This test exercises fallback and temporary-file cle
 The first developer-local run exposed two test-harness issues: `pumpAndSettle` timed out because the Conversation Timeline includes continuously animated widgets, and the targeted analyzer reported 12 `unnecessary_underscores` infos in existing multi-underscore callback parameters in the same test file. The regression was adjusted to use a bounded 100 ms pump instead of settling the entire timeline, and unused callback parameter names were changed to `_` wildcards.
 
 Follow-up source/test commit: `ba50b4f5959b5129d89c3b9035e4a78381b0ed4c`. Re-run formatting, the focused widget suite and targeted analyzer; the result remains **VALIDATION PENDING** until the new run is supplied. The first run reached 32 passing tests before the new regression timed out; do not treat it as a passing suite.
+
+
+## 2026-12-15 — Inline video controller setup-failure regression (RETEST PENDING)
+
+The first developer-local rerun after replacing `pumpAndSettle` with a bounded pump still failed: the expected `conversation-video-inline-unavailable` key was absent, while targeted `flutter analyze` reported no issues. The test had relied on a fixed 100 ms delay after asynchronous file staging, which did not prove that the injected controller factory and cleanup had completed. Commit `83647f5d8290ca1a9920a5937da555d14902ef9f` replaces that delay with explicit `Completer` synchronization for controller-factory entry and cleanup completion, and asserts exactly one factory call. The focused Flutter test must be rerun locally; no PASS is claimed.
