@@ -1,3 +1,9 @@
+## 2026-12-15 — Native ComfyUI execution phase visibility (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+The user-owned Native Product API now exposes an authenticated, conversation-bound read-only progress projection for each request. It reports lifecycle status and the current coarse phase (executing_user_workflow or registering_output_assets, plus terminal stages) without exposing graph data, request fingerprints, cached response payloads or asset bytes. Desktop polls the projection through its screen-owned HTTP client and displays the phase; polling failure does not fail execution. This is phase visibility only, not node-level or percentage progress. Backend/Flutter local validation remains pending. See the ADR-144 Product protocol and Backend Testing.
+
+---
+
 ## 2026-12-15 — Native ComfyUI workflow API validation PASS
 
 The native Product API exception-handling correction and final Ruff formatting synchronization are now developer-locally validated: focused API tests **31/31 passed**, targeted Ruff lint passed, and all six targeted files are Ruff-formatted. Pytest emitted one non-failing AnyIO `CallSpec2` deprecation warning. Relevant commits: `4d31775ce42d2505b8119c51b81691354eaeb4a6`, `e6c7234ade5f39be2f294bb39af0d1c47789899a`, `1c6c2e81eaba5852ec064d041c91ed0c0dbc21f9`, `235a7c534a0d5935c018a234abee92884a3be12d`. This focused API validation does not establish live ComfyUI inference or universal model-family compatibility. See Backend Testing and Validation Log.
