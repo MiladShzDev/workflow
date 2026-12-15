@@ -1274,7 +1274,7 @@ void main() {
                 return {
                   'status': 'completed',
                   'task': task,
-                  'workflow_fingerprint': 'd' * 64,
+                  'workflow_fingerprint': List.filled(64, 'd').join(),
                   'assets': [
                     {
                       'output_node_id': '9',
