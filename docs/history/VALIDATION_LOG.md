@@ -1,3 +1,27 @@
+## 2026-12-15 — Batch G Desktop stale ComfyUI binding recovery (VALIDATION PENDING)
+
+**Scope:** Desktop status-contract validation and explicit Trusted Local reattachment after the Backend reports a lost user-owned process binding.
+
+**Commits on main:**
+- Service contract: `5c6e7b04c835f40a7ca5dd7ce70fb0cbad54a265`.
+- Screen behavior: `f1a9bbe113d6306b30b7ac3514c0bdc8e178b9d2`.
+- Service regressions: `d5ddc52764e7dda7b578ecbf1d05cdb0a6b5ff3b`.
+- Screen regressions: `8165e8782f2480e351165696774170cc12916e39`.
+
+**Added behavior/tests:** validate the binding_state enum; distinguish a lost process from an unconfigured Product; clear the previous acknowledgement on verified-to-lost transition; require fresh Trusted Local acknowledgement before reattach.
+
+**Required developer-local validation (from `desktop/`):**
+- `dart format lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+- `dart format --set-exit-if-changed lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+- `flutter test test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+- `flutter analyze lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+
+**Required repository-root validation:** `git diff --check`.
+
+No developer-local command output has been supplied for these commits; status is **PENDING**. GitHub Actions is not a substitute for local validation. The tests do not establish live ComfyUI inference, native process termination or model-family compatibility.
+
+---
+
 ## 2026-12-15 — Batch G Trusted Local ComfyUI stale-binding recovery (VALIDATION PENDING)
 
 Scope: status liveness check and safe reattachment for a stale user-owned ComfyUI PID/listener binding.
