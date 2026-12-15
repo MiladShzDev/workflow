@@ -282,6 +282,25 @@ class WanVideoDriverTests(unittest.TestCase):
         })
         self.assertTrue(has_verified_wan_component(self.root, "text_encoder", path))
 
+    def test_inventory_matcher_requires_exact_wan_identity_and_video_capability(self) -> None:
+        driver = WanStableDiffusionCppVideoDriver()
+        self.assertTrue(driver.matches_inventory_model({
+            "model_id": (
+                f"{WAN_REPOSITORY}:Wan2.2-TI2V-5B-Q4_K_S.gguf"
+            ),
+            "detected_capabilities": ["video-generation"],
+        }))
+        self.assertFalse(driver.matches_inventory_model({
+            "model_id": (
+                f"{WAN_REPOSITORY}:Wan2.2-TI2V-5B-Q4_K_S.gguf"
+            ),
+            "detected_capabilities": ["text-generation"],
+        }))
+        self.assertFalse(driver.matches_inventory_model({
+            "model_id": "community/unverified-wan-model",
+            "detected_capabilities": ["video-generation"],
+        }))
+
     def test_driver_rejects_other_host_or_mode(self) -> None:
         driver = WanStableDiffusionCppVideoDriver(
             adapter=_FakeAdapter(),
