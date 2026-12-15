@@ -1,3 +1,9 @@
+## 2026-12-15 — Inline Conversation video seek control correction
+
+Replaced the built-in VideoProgressIndicator scrubber with a Material Slider keyed for stable test/accessibility targeting. Slider changes seek the active controller and the elapsed/total label updates from controller state. Added a callback-level regression for the 75% seek and resulting time label. The prior local run had 34/35 tests pass; corrected local validation is pending. Source/test commits: 5bbe0402eb6e59f3417e771b70ab891ed1ff5349, be196609714543592723a20998d7ac5f967035b8. This does not establish native codec playback.
+
+---
+
 ## 2026-12-15 — Refine inline video playback widget regression
 
 - Invoke the Play/Pause `IconButton.onPressed` callback directly in the widget test because pointer hit testing is intercepted by the test overlay.
