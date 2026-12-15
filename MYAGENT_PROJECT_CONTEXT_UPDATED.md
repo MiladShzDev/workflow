@@ -1,3 +1,9 @@
+## 2026-12-15 — Inline video staging fallback regression (DEVELOPER LOCAL VALIDATION PASS)
+
+The video staging writer dependency is now forwarded from `ConversationTimeline` through `_ConversationVideoAssetCard` to `_InlineConversationVideoPlayer`, while production retains the default flushed file write. Developer-reported local validation on the corrected working tree: conversation timeline widget tests **33/33 passed**, targeted Flutter analyze **No issues found**, Dart formatter applied to both targeted files, and root `git diff --check` showed no diagnostics. The formatter changed two files; their final local commit status is unconfirmed. Source correction commit: `25a9dc310ca84367aa87c5b6c16dbb845e5fb81e`. See Desktop Testing and Validation Log.
+
+---
+
 ## 2026-12-15 — Inline video staging writer dependency propagation correction (LOCAL REVALIDATION PENDING)
 
 The first developer-local run exposed a compile-time dependency propagation gap: `_ConversationVideoAssetCard` referenced `videoFileWriter` without receiving it from `ConversationTimeline`. The optional writer is now forwarded through the intermediate asset card into the inline player; production continues to use the normal flushed file write when no test writer is injected. Source correction commit: `25a9dc310ca84367aa87c5b6c16dbb845e5fb81e`. The reported test/analyze run failed on the preceding revision; corrected-revision local validation remains pending. See Desktop Testing and Validation Log.
