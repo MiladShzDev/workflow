@@ -29,7 +29,6 @@ from agent.inference.cogvideox_video_driver import (
     COGVIDEOX_HOST_TARGET,
     COGVIDEOX_MODE,
     COGVIDEOX_PARAMETER_DEFAULTS,
-    COGVIDEOX_PARAMETER_SCHEMA,
     COGVIDEOX_PLATFORM_TARGET,
     COGVIDEOX_RUNTIME_ID,
     CogVideoXDiffusersVideoDriver,
