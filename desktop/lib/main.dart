@@ -1497,8 +1497,7 @@ class _AgentShellState extends State<AgentShell> {
           operationId: operationId,
         );
         observation = await ComputerUseOperationService.observe(
-          operationId: operationId,
-          requestId: requestId,
+          operationId: operationId,          requestId: requestId,
           conversationId: conversationId,
           approvalId: approvalId,
           digest: digest,
@@ -2490,7 +2489,6 @@ class _AgentShellState extends State<AgentShell> {
     }
     final selected = Map<String, dynamic>.from(selectedCandidate);
     final driverId = selected['driver_id']?.toString();
-    final isWan = driverId == 'wan22-stable-diffusion-cpp';
     final isCogVideoX = driverId == 'cogvideox-diffusers';
     final isComfyUI = driverId == 'comfyui-universal-video';
     final blockedDriverReason =
@@ -2512,7 +2510,7 @@ class _AgentShellState extends State<AgentShell> {
       try {
         readiness = await NativeInferenceService.getVideoProviderReadiness(
           providerId: selected['provider_id'] as String,
-          expectedDriverId: driverId,
+          expectedDriverId: driverId!,
         );
       } catch (error) {
         if (!mounted) return;
@@ -2997,8 +2995,7 @@ class _AgentShellState extends State<AgentShell> {
       ).showSnackBar(const SnackBar(content: Text('Invalid task request')));
       return;
     }
-    final pollingCancellation = TaskPollingCancellation();
-    setState(() {
+    final pollingCancellation = TaskPollingCancellation();    setState(() {
       activeRequestId = requestId;
       _activeTaskPollingCancellation = pollingCancellation;
       taskRunning = true;
@@ -4497,8 +4494,7 @@ class AgentHome extends StatelessWidget {
                         style: OutlinedButton.styleFrom(
                           foregroundColor: MyAgentTokens.primaryBright,
                           side: BorderSide(
-                            color: MyAgentTokens.primaryBright.withValues(
-                              alpha: 0.72,
+                            color: MyAgentTokens.primaryBright.withValues(                              alpha: 0.72,
                             ),
                           ),
                           shape: RoundedRectangleBorder(
@@ -4832,7 +4828,7 @@ class AgentHome extends StatelessWidget {
                         : onEditUserMessage,
                   ),
                 ),
-                if (pendingVideoConfiguration != null) pendingVideoConfiguration!,
+                ?pendingVideoConfiguration,
               ],
             ),
           ),
