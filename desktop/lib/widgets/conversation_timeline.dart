@@ -26,6 +26,8 @@ typedef ConversationVideoTemporaryDirectoryFactory =
     Future<Directory> Function();
 typedef ConversationVideoTemporaryDirectoryCleanup =
     Future<void> Function(Directory directory);
+typedef ConversationVideoFileWriter =
+    Future<void> Function(File file, Uint8List bytes);
 typedef ConversationVideoControllerFactory =
     VideoPlayerController Function(File file);
 
@@ -105,6 +107,7 @@ class ConversationTimeline extends StatelessWidget {
     this.videoPlayerBuilder,
     this.videoTemporaryDirectoryFactory,
     this.videoTemporaryDirectoryCleanup,
+    this.videoFileWriter,
     this.videoControllerFactory,
   });
 
@@ -147,6 +150,7 @@ class ConversationTimeline extends StatelessWidget {
   videoTemporaryDirectoryFactory;
   final ConversationVideoTemporaryDirectoryCleanup?
   videoTemporaryDirectoryCleanup;
+  final ConversationVideoFileWriter? videoFileWriter;
   final ConversationVideoControllerFactory? videoControllerFactory;
 
   /// Assistant text with Markdown/HTML is rendered through the sanitizing
@@ -1267,6 +1271,7 @@ class _ConversationVideoAssetCardState
                         widget.videoTemporaryDirectoryFactory,
                     temporaryDirectoryCleanup:
                         widget.videoTemporaryDirectoryCleanup,
+                    fileWriter: widget.videoFileWriter,
                     controllerFactory: widget.videoControllerFactory,
                   ),
               const SizedBox(height: 10),
@@ -1300,6 +1305,7 @@ class _InlineConversationVideoPlayer extends StatefulWidget {
     required this.extension,
     this.temporaryDirectoryFactory,
     this.temporaryDirectoryCleanup,
+    this.fileWriter,
     this.controllerFactory,
   });
 
@@ -1309,6 +1315,7 @@ class _InlineConversationVideoPlayer extends StatefulWidget {
   temporaryDirectoryFactory;
   final ConversationVideoTemporaryDirectoryCleanup?
   temporaryDirectoryCleanup;
+  final ConversationVideoFileWriter? fileWriter;
   final ConversationVideoControllerFactory? controllerFactory;
 
   @override
@@ -1345,7 +1352,12 @@ class _InlineConversationVideoPlayerState
         '${createdDirectory.path}${Platform.pathSeparator}'
         'generated.${widget.extension}',
       );
-      await file.writeAsBytes(widget.bytes, flush: true);
+      final fileWriter = widget.fileWriter;
+      if (fileWriter == null) {
+        await file.writeAsBytes(widget.bytes, flush: true);
+      } else {
+        await fileWriter(file, widget.bytes);
+      }
       if (!mounted) {
         await _deleteTemporaryDirectory(createdDirectory);
         return;
