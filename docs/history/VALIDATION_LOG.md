@@ -6,7 +6,7 @@
 - Backend progress endpoint and serialized state updates: `b305e98dc0ef44b9307a9a997336f455bd0055dc`, `785422445b2cd51cc6dd8273342c229be5260748`, formatting `76dbc18c04942352f5e36712ef51c751ff916b23`, helper formatting `2ba4a23573db336867be2f8c16bf0be032fffaff`.
 - Backend progress ownership/non-disclosure and completed-transition regressions: `c08008688b88cef18d9592b9330554ce510bb109`, `1ef8618ba90a3276b0b442b5c302d0e780c98061`.
 - Desktop progress service: `3d2f5972d10b479de456fc50b5cf3f04bea56ab9`; service regressions: `75ed45ba652b34a43f02e4335d8dd54a46bf09a3`.
-- Desktop screen phase polling/display: `28eb8a7a70871d623162c67b4ccab8bf4dad3504`, shared-client lifecycle correction `cde692dba074c079e8c2b4bf5810ad1551a3bf65`; screen regression: `90f7aa7caf00e1c06fe676b5d2c85efe8e6deee7`.
+- Desktop screen phase polling/display: `28eb8a7a70871d623162c67b4ccab8bf4dad3504`, shared-client lifecycle correction `cde692dba074c079e8c2b4bf5810ad1551a3bf65`; screen regression: `90f7aa7caf00e1c06fe676b5d2c85efe8e6deee7`; constructor injection correction `d5e83ea88404ae735c3815d4f8a810de28e9d52a`.
 - Contract/testing docs and context were synchronized in subsequent documentation commits.
 
 **Contract boundary:** the API returns only request ID, conversation ID, task, lifecycle status and coarse phase. Wrong conversation owners and unknown IDs receive the same 404. Desktop polling is observational and shares the screen-owned HTTP client; polling errors do not fail execution. This is not percentage or ComfyUI node-level progress.
