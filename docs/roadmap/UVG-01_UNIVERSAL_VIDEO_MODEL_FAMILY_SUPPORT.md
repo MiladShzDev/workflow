@@ -1,3 +1,11 @@
+## 2026-12-15 — Trusted Local process-binding liveness recovery (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+The user-owned Native ComfyUI Product status path now revalidates the stored process binding and reports a stale PID/listener as unavailable. Explicit attach can recover from a stale binding by closing only MYAGENT's old HTTP client and attaching to a newly selected PID/port, but only when no workflow is running. Valid bindings cannot be replaced; active executions block reattachment. The process remains user-owned and is never terminated by this lifecycle.
+
+Implementation: 2172793cb3f184e1c051f3432a83d0170e0cbbb4. Tests: 188f0253d2418f9fb902e78a6124cbea52afee64, 10111aa724bd6640de409ddc1a50b59b62af8479. Local Backend test/Ruff/compileall/format/diff-check evidence is pending. This does not qualify model-family compatibility or live inference.
+
+---
+
 ## 2026-12-15 — Desktop Conversation Timeline video playback controls (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 The inline Conversation Timeline control surface now exposes elapsed/total duration (including hour formatting) alongside the existing Play/Pause and seek controls. Widget regressions exercise the controls through an injected fake VideoPlayerController and verify disposal cleanup. Commits: `30b982a0ae34cf6486779d74803689b65d9451f1`, `5552fa8845d070dbf6458d660e71abbe8b503381`. Local validation is pending. This is a Desktop integration slice; it does not establish native codec compatibility, live ComfyUI inference, or universal model-family support.
