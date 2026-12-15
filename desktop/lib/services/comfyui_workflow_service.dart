@@ -339,6 +339,7 @@ class ComfyUIWorkflowService {
         );
       }
       final validatedAssets = <Map<String, dynamic>>[];
+      final seenAssetIds = <String>{};
       for (final item in assets) {
         if (item is! Map<String, dynamic> ||
             item['asset'] is! Map ||
@@ -369,6 +370,11 @@ class ComfyUIWorkflowService {
             asset['purpose'] != 'generated') {
           throw const FormatException(
             'ComfyUI execution returned invalid transient asset metadata.',
+          );
+        }
+        if (!seenAssetIds.add(assetId as String)) {
+          throw const FormatException(
+            'ComfyUI execution returned a duplicate transient asset reference.',
           );
         }
         validatedAssets.add({
