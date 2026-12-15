@@ -28,9 +28,9 @@ Desktop now consumes the Native Product binding_state enum, distinguishes a lost
 
 ---
 
-## 2026-12-15 — Batch G Trusted Local ComfyUI stale-binding recovery (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-15 — Batch G Trusted Local ComfyUI stale-binding recovery (DEVELOPER LOCAL VALIDATION PASS)
 
-The native ComfyUI Product status route now checks that the attached user-owned PID incarnation and exact loopback listener remain bound; stale bindings report unavailable. Explicit reattachment may replace a stale binding only after confirming no workflow is running and closes only MYAGENT's previous HTTP execution client. The selected ComfyUI process remains user-owned and is never terminated. Regressions cover verified/lost status, stale reattachment and active-execution rejection. Source: 2172793cb3f184e1c051f3432a83d0170e0cbbb4; tests: 188f0253d2418f9fb902e78a6124cbea52afee64, 10111aa724bd6640de409ddc1a50b59b62af8479. Developer-local validation is pending; see ADR-144 Product protocol, Backend Testing and Validation Log.
+The native ComfyUI Product status route revalidates the attached user-owned PID incarnation and exact loopback listener; stale bindings report unavailable. Explicit reattachment may replace a stale binding only after confirming no workflow is running and closes only MYAGENT's previous HTTP execution client. The selected ComfyUI process remains user-owned and is never terminated. Backend regressions cover verified/lost status, stale reattachment and active-execution rejection. Developer-reported Backend validation passed **33/33** focused Product API tests, including detach and stale-binding cases; Ruff, compileall, format check and repository diff-check passed. Desktop service/screen validation passed **37/37** tests with clean targeted analysis, formatter stability and diff-check. See ADR-144 Product protocol, Backend/Desktop Testing and Validation Log.
 
 ---
 
