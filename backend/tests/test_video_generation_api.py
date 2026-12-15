@@ -288,7 +288,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(readiness.json()["driver_id"], COGVIDEOX_DRIVER_ID)
         self.assertEqual(
             readiness.json()["reason_code"],
-            "COGVIDEOX_MODEL_PACKAGE_UNAVAILABLE",
+            "VIDEO_RUNTIME_QUALIFICATION_UNAVAILABLE",
         )
 
     def test_unknown_safetensors_video_model_is_registered_without_driver(self):
