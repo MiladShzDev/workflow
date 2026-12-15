@@ -127,6 +127,97 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             ("engine-a-one", "engine-a-two"),
         )
 
+    def test_generic_readiness_fails_closed_without_driver_hook(self):
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(Driver(self.result))
+        readiness = asyncio.run(registry.resolve_readiness(
+            "engine-a-driver", {"candidate_architecture": "architecture-a"}
+        ))
+        self.assertFalse(readiness["ready"])
+        self.assertEqual(
+            readiness["reason_code"], "VIDEO_DRIVER_READINESS_UNAVAILABLE"
+        )
+
+    def test_generic_readiness_delegates_to_registered_driver_and_validates_claim(self):
+        class ReadinessDriver(Driver):
+            async def resolve_readiness(self, inventory_model):
+                self.received_model = inventory_model
+                return {
+                    "ready": True,
+                    "driver_id": self.descriptor.driver_id,
+                    "architecture": "architecture-a",
+                    "mode": "text_to_video",
+                    "modes": ["text_to_video"],
+                    "package_ready": True,
+                    "runtime_ready": True,
+                    "runtime_id": "engine-a",
+                    "runtime_version": "1.0.0",
+                    "model_fingerprint": "a" * 64,
+                    "runtime_fingerprint": "b" * 64,
+                    "driver_preflight": {
+                        "title": "Engine A",
+                        "mode": "text_to_video",
+                        "summary": "Prompt-to-video",
+                        "parameters": [],
+                    },
+                    "reason_code": None,
+                }
+
+        registry = VideoGenerationExecutionRegistry()
+        driver = ReadinessDriver(self.result)
+        registry.register(driver)
+        model = {"candidate_architecture": "architecture-a"}
+        readiness = asyncio.run(
+            registry.resolve_readiness("engine-a-driver", model)
+        )
+        self.assertTrue(readiness["ready"])
+        self.assertIs(driver.received_model, model)
+        self.assertEqual(readiness["runtime_id"], "engine-a")
+        self.assertEqual(readiness["driver_preflight"]["parameters"], [])
+
+    def test_generic_readiness_rejects_unqualified_ready_claim(self):
+        class InvalidReadinessDriver(Driver):
+            def resolve_readiness(self, _inventory_model):
+                return {
+                    "ready": True,
+                    "driver_id": self.descriptor.driver_id,
+                    "architecture": "architecture-a",
+                    "mode": "text_to_video",
+                    "package_ready": True,
+                    "runtime_ready": True,
+                    "runtime_id": "engine-a",
+                    "model_fingerprint": "not-a-fingerprint",
+                    "runtime_fingerprint": "b" * 64,
+                    "driver_preflight": {
+                        "title": "Engine A",
+                        "mode": "text_to_video",
+                        "summary": "Prompt-to-video",
+                        "parameters": [],
+                    },
+                }
+
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(InvalidReadinessDriver(self.result))
+        readiness = asyncio.run(
+            registry.resolve_readiness(
+                "engine-a-driver", {"candidate_architecture": "architecture-a"}
+            )
+        )
+        self.assertFalse(readiness["ready"])
+        self.assertEqual(
+            readiness["reason_code"], "VIDEO_DRIVER_READINESS_RESPONSE_INVALID"
+        )
+
+    def test_generic_readiness_keeps_unregistered_driver_blocked(self):
+        readiness = asyncio.run(
+            VideoGenerationExecutionRegistry().resolve_readiness(
+                "future-driver", {"candidate_architecture": "architecture-a"}
+            )
+        )
+        self.assertFalse(readiness["ready"])
+        self.assertEqual(readiness["driver_id"], "future-driver")
+        self.assertEqual(readiness["reason_code"], "VIDEO_DRIVER_NOT_REGISTERED")
+
     def test_registry_executes_exactly_one_compatible_driver(self):
         recorder = BoundedVideoRuntimeEventRecorder()
         registry = VideoGenerationExecutionRegistry(observer=recorder)
