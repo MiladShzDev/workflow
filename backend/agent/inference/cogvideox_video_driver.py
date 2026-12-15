@@ -190,6 +190,7 @@ class CogVideoXDiffusersVideoDriver:
         return (
             isinstance(architectures, list)
             and "CogVideoXTransformer3DModel" in architectures
+            and isinstance(pipeline_tag, str)
             and pipeline_tag in {"text-to-video", "text_to_video"}
         )
 
