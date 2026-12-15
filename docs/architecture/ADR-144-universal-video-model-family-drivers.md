@@ -1,3 +1,13 @@
+## 2026-12-15 implementation update — Driver-owned readiness
+
+Wan and CogVideoX readiness now uses the shared `backend/agent/inference/video_driver_readiness.py` projection, invoked by each registered Driver. Package resolution is injected from trusted Backend composition; signed Runtime resolution is obtained from the application-composed compatibility resolver. The Provider readiness API delegates registered managed Drivers to the execution registry, which validates the returned readiness projection against the immutable Driver descriptor. This keeps model/package/runtime ownership in the Driver integration boundary and removes Wan/CogVideoX family-specific readiness resolution from the API route.
+
+The managed ComfyUI readiness path remains distinct because its catalog/template/node-package admission and request factory are a separate managed integration. User-owned Native ComfyUI remains outside this registry path. Developer-reported local validation: 105 focused Backend tests, scoped Ruff, targeted compileall and repository-root diff-check passed at `5b36909c93d72589ae799344b7e0f25eae1fcfdc`; see `docs/history/VALIDATION_LOG.md`.
+
+This is readiness integration only. Generation request construction and Chat/API convergence remain open under UVG-10; it does not qualify real model-backed inference or universal compatibility.
+
+---
+
 ## 2026-12-15 — Batch G Desktop Driver admission guard (DEVELOPER LOCAL VALIDATION PASS)
 
 Chat Desktop now fails closed when a persisted Provider has no Driver ID or an unrecognized Driver ID; it no longer substitutes Wan for a null ID. The explicit admitted set is Wan, CogVideoX and managed ComfyUI. The native user-owned ComfyUI Product remains a separate integration and is not added to this managed Driver allowlist.
