@@ -1,3 +1,19 @@
+## 2026-12-15 — Generic Driver-owned Provider readiness dispatch (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Correct the Provider readiness API dispatch so registered non-CogVideoX Drivers are resolved through the execution registry's generic `resolve_readiness` contract, rather than falling through to the CogVideoX-specific resolver. The registry supports synchronous or asynchronous Driver readiness hooks and validates/projects the returned readiness fields against the registered descriptor. Existing dedicated Wan and ComfyUI readiness paths remain in place.
+
+**Source correction on `main`:** `3376bad32437609ae6315f50b3e34d8e085c7220` — `fix(video): dispatch generic readiness before CogVideoX fallback`.
+
+**Developer-reported local Backend validation (from repository root, with tests/lint/compile run from `backend/`):**
+- `python -m unittest tests.test_video_generation_api tests.test_video_generation_execution_contract tests.test_cogvideox_video_driver tests.test_wan_video_driver` — **85/85 passed**.
+- Scoped `ruff check` across `api/video_generation.py`, the execution contract and the two corresponding API/contract test modules — **All checks passed**.
+- Targeted `python -m compileall -q` for the API, execution contract and corresponding test modules — completed without errors.
+- Repository-root `git diff --check` — command completed with no diagnostics.
+
+**Status:** PASS for this focused generic readiness dispatch/registry contract and Provider API regression scope. This does not establish that every production Driver implements the optional readiness hook, complete UVG-09/10, live model-backed inference, exact model/runtime/accelerator qualification, or universal model-family compatibility.
+
+---
+
 ## 2026-12-15 — UVG-09 Wan Driver-owned Provider projection (DEVELOPER LOCAL VALIDATION PASS)
 
 **Scope:** Move Wan inventory candidate recognition into `WanStableDiffusionCppVideoDriver.matches_inventory_model` and route new Provider registration, legacy Provider listing and readiness resolution through the trusted execution registry's Driver-owned inventory projection. Remove residual API-side Wan model-ID fallback. Unknown and unrecognized video models remain blocked; they are not promoted to an execution candidate.
