@@ -5607,6 +5607,82 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(result['generation_profile']['mode'], 'image_to_video');
     });
 
+    test('sends Wan and CogVideoX through the unified managed Driver endpoint', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/video-generation/generate/driver');
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['driver_id'], 'cogvideox-diffusers');
+        expect(body['provider_id'], 'provider');
+        expect(body['model_id'], 'org/model@revision');
+        expect(body['expected_model_fingerprint'], 'b' * 64);
+        expect(body['expected_runtime_fingerprint'], 'c' * 64);
+        expect(body['parameters'], {
+          'num_frames': 49,
+          'num_inference_steps': 25,
+          'guidance_scale': 6.0,
+          'fps': 8,
+          'seed': 0,
+        });
+        return http.Response(
+          jsonEncode({
+            'status': 'completed',
+            'asset': {'asset_id': 'vid_0123456789abcdef0123456789abcdef'},
+            'saved': false,
+            'provider_id': 'provider',
+            'model_id': 'org/model@revision',
+            'driver_id': 'cogvideox-diffusers',
+            'generation_enabled': true,
+            'generation_profile': {'architecture': 'cogvideox_t2v'},
+          }),
+          200,
+        );
+      });
+      final result = await NativeInferenceService.generateManagedVideoDriver(
+        driverId: 'cogvideox-diffusers',
+        providerId: 'provider',
+        modelId: 'org/model@revision',
+        prompt: 'A cinematic landscape',
+        requestId: 'request',
+        conversationId: 'conversation',
+        expectedModelFingerprint: 'b' * 64,
+        expectedRuntimeFingerprint: 'c' * 64,
+        parameters: {
+          'num_frames': 49,
+          'num_inference_steps': 25,
+          'guidance_scale': 6.0,
+          'fps': 8,
+          'seed': 0,
+        },
+        client: client,
+      );
+      expect(result['driver_id'], 'cogvideox-diffusers');
+    });
+
+    test('rejects unknown managed Driver before HTTP dispatch', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        fail('An unknown Driver must not reach the Backend.');
+        return http.Response('', 500);
+      });
+      await expectLater(
+        NativeInferenceService.generateManagedVideoDriver(
+          driverId: 'unknown-driver',
+          providerId: 'provider',
+          modelId: 'model',
+          prompt: 'scene',
+          requestId: 'request',
+          conversationId: 'conversation',
+          expectedModelFingerprint: 'b' * 64,
+          expectedRuntimeFingerprint: 'c' * 64,
+          parameters: {},
+          client: client,
+        ),
+        throwsArgumentError,
+      );
+    });
+
     test('sends the selected output container and codec with video generation', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
