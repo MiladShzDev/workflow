@@ -2007,3 +2007,17 @@ Developer-reported final local evidence after synchronizing the four target Desk
 Historical first-run failure: the screen test `lost process binding requires fresh Trusted Local consent before reattach` failed with `StateError: Bad state: No element` at test line 236. The developer restored only `desktop/test/comfyui_workflows_screen_test.dart` from `origin/main`; the subsequent focused rerun passed 37/37. The final format and diff checks were run after that restoration. Targeted analyzer was also clean on the initial run.
 
 Accepted scope: Desktop binding-state handling and the explicit fresh-consent reattach UI regression. This does not prove live ComfyUI inference, atomic PID-to-socket binding, OS sandboxing, network-egress denial, filesystem confinement, or termination/cancellation of the user-owned ComfyUI process. Backend runtime validation remains a separate pending item.
+
+## 2026-12-15 — Batch G native ComfyUI Product API regression validation (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Validate the native ComfyUI Product API request/execution lifecycle regression suite, including Trusted Local process-binding recovery and API-owned disconnect handling covered by the focused Product API tests.
+
+**Developer-reported local command (run from `backend/`):**
+```bash
+python -m pytest tests/test_comfyui_native_workflow_product_api.py && ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py && python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py && ruff format --check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py && git diff --check
+```
+
+**Result:** **33/33 tests passed** in 2.66s; Ruff reported **All checks passed**; compileall completed without diagnostics; Ruff format reported **2 files already formatted**; `git diff --check` completed without diagnostics (the chained command reached its final prompt). Pytest emitted one `PytestRemovedIn10Warning` from the installed AnyIO pytest plugin concerning the deprecated `_pytest.python.CallSpec2` alias. This warning did not fail the run.
+
+**Status:** PASS for the focused Backend Product API regression and the listed static checks, based on developer-reported local output. This does not establish live ComfyUI inference, termination/cancellation of the external ComfyUI process, or universal model-family compatibility. The focused API suite must not be added to wildcard-suite counts unless a separate wildcard run is reported.
+
