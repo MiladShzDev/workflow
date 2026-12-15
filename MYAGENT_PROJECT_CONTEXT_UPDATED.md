@@ -1,3 +1,9 @@
+## 2026-12-15 — Batch G Desktop native ComfyUI ambiguous-response recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Desktop now preserves the exact native workflow request envelope after ambiguous transport failures and retries with the same Request ID/conversation, allowing Backend's existing idempotency ledger to replay a completed result instead of running the graph twice. Added service and screen regression coverage. Commits: service `4e11812ea49a580c04846bfc6cf0534813777281`, screen `dcb58abbfede3ccb4cbed9937bcf112fc296e651`, service test `b99e3cdce902d380199e1f77203aeb4069941696`, screen test `09101ebd3b1eca85a11384cb221f991d8a36b1ef`. Local Flutter tests/analyze/diff-check pending. This does not establish durable idempotency across Backend restart, real inference cancellation or universal model-family compatibility. See ADR-144 Product protocol, UVG-01 roadmap and Desktop Testing.
+
+---
+
 ## 2026-12-15 — Batch G Desktop inline-video initialization-error fallback (DEVELOPER LOCAL VALIDATION PASS)
 
 Conversation Timeline now routes `VideoPlayerValue.hasError` after controller initialization into the existing unavailable-preview fallback, while preserving Save / Open and cleaning controller/temp resources. Developer-local validation passed **36/36** focused widget tests; targeted Flutter analysis reported **No issues found**; Desktop `git diff --check` emitted no diagnostics. No formatter run is claimed. Commits: source `13ebdde9ce87a4298470ba152c5ba14261fda7ed`, test `eb009a10a6a213a4e4fc7df17f78d0ca4dce455a`. This does not establish native codec playback, live ComfyUI inference or universal model-family compatibility. Details: ADR-144 Product protocol, Desktop Testing and Validation Log.
