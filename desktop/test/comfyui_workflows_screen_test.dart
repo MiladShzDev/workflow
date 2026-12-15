@@ -9,6 +9,7 @@ import 'package:http/testing.dart';
 
 import 'package:desktop/screens/comfyui_workflows_screen.dart';
 import 'package:desktop/services/local_backend_auth.dart';
+import 'package:desktop/services/comfyui_workflow_service.dart';
 
 class TrackingMockClient extends MockClient {
   TrackingMockClient(super.handler);
@@ -1229,6 +1230,116 @@ void main() {
       await tester.pump();
     },
   );
+
+  testWidgets('retries an ambiguous execution with the same request identity', (
+    tester,
+  ) async {
+    final requestIds = <String>[];
+    var attempts = 0;
+    var conversationLookups = 0;
+    var publications = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: ComfyUIWorkflowsScreen(
+          loadStatus: () async => status(available: true),
+          ensureConversation: () async {
+            conversationLookups++;
+            return 'conversation-idempotent-retry';
+          },
+          pickWorkflow: () async => graphBytes,
+          loadProgress:
+              ({required requestId, required conversationId}) async => {
+                'request_id': requestId,
+                'conversation_id': conversationId,
+                'task': 'image',
+                'status': 'running',
+                'stage': 'executing_user_workflow',
+              },
+          executeWorkflow:
+              ({
+                required graph,
+                required task,
+                required outputNodeIds,
+                required requestId,
+                required conversationId,
+              }) async {
+                requestIds.add(requestId);
+                attempts++;
+                if (attempts == 1) {
+                  throw const ComfyUIWorkflowRetryableException(
+                    'simulated lost HTTP response',
+                  );
+                }
+                return {
+                  'status': 'completed',
+                  'task': task,
+                  'workflow_fingerprint': 'd' * 64,
+                  'assets': [
+                    {
+                      'output_node_id': '9',
+                      'asset': {
+                        'asset_id': 'ast_12345678901234567890123456789012',
+                        'media_type': 'image/png',
+                        'size_bytes': 8,
+                      },
+                    },
+                  ],
+                };
+              },
+          publishMessage:
+              ({
+                required conversationId,
+                required content,
+                required requestId,
+              }) async {
+                publications++;
+                expect(conversationId, 'conversation-idempotent-retry');
+                expect(content, contains('ast_12345678901234567890123456789012'));
+                expect(requestId, requestIds.first);
+                return true;
+              },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-import-workflow')),
+    );
+    await enterTextVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-output-node-ids')),
+      '9',
+    );
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-execute-workflow')),
+    );
+
+    expect(requestIds, hasLength(1));
+    expect(conversationLookups, 1);
+    expect(
+      find.byKey(const ValueKey('comfyui-retry-execution')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('comfyui-retry-execution-disclosure')),
+      findsOneWidget,
+    );
+
+    await tapVisible(
+      tester,
+      find.byKey(const ValueKey('comfyui-retry-execution')),
+    );
+
+    expect(requestIds, hasLength(2));
+    expect(requestIds[1], requestIds[0]);
+    expect(conversationLookups, 1);
+    expect(publications, 1);
+    expect(find.byKey(const ValueKey('comfyui-output-published')), findsOneWidget);
+    expect(find.byKey(const ValueKey('comfyui-retry-execution')), findsNothing);
+  });
 
   testWidgets('cancels a running workflow by closing only its request client', (
     tester,
