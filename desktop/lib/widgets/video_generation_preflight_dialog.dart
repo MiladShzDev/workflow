@@ -43,7 +43,7 @@ class _VideoGenerationPreflightPanelState
   late final TextEditingController _seedController;
   late final TextEditingController _negativePromptController;
   String? _validationError;
-  final Map<String, dynamic> _driverParameterValuesByName = {};
+  final Map<String, TextEditingController> _driverParameterControllers = {};
 
   @override
   void initState() {
@@ -52,7 +52,7 @@ class _VideoGenerationPreflightPanelState
     _negativePromptController = TextEditingController();
     final profile = widget.capabilities['driver_preflight'];
     if (profile is Map<String, dynamic>) {
-      _driverParameterValuesByName.addAll(_driverParameterDefaults(profile));
+      _resetDriverParameterControllers(profile);
     }
   }
 
@@ -60,10 +60,10 @@ class _VideoGenerationPreflightPanelState
   void didUpdateWidget(covariant VideoGenerationPreflightPanel oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (!identical(oldWidget.capabilities, widget.capabilities)) {
-      _driverParameterValuesByName.clear();
+      _disposeDriverParameterControllers();
       final profile = widget.capabilities['driver_preflight'];
       if (profile is Map<String, dynamic>) {
-        _driverParameterValuesByName.addAll(_driverParameterDefaults(profile));
+        _resetDriverParameterControllers(profile);
       }
     }
   }
@@ -72,6 +72,7 @@ class _VideoGenerationPreflightPanelState
   void dispose() {
     _seedController.dispose();
     _negativePromptController.dispose();
+    _disposeDriverParameterControllers();
     super.dispose();
   }
 
@@ -160,6 +161,21 @@ class _VideoGenerationPreflightPanelState
     return defaults;
   }
 
+  void _resetDriverParameterControllers(Map<String, dynamic> profile) {
+    for (final entry in _driverParameterDefaults(profile).entries) {
+      _driverParameterControllers[entry.key] = TextEditingController(
+        text: entry.value.toString(),
+      );
+    }
+  }
+
+  void _disposeDriverParameterControllers() {
+    for (final controller in _driverParameterControllers.values) {
+      controller.dispose();
+    }
+    _driverParameterControllers.clear();
+  }
+
   Map<String, dynamic>? _validatedDriverParameterValues(
     List<Map> parameters,
   ) {
@@ -170,23 +186,28 @@ class _VideoGenerationPreflightPanelState
       final minimum = parameter['minimum'];
       final maximum = parameter['maximum'];
       final step = parameter['step'];
-      final raw = _driverParameterValuesByName[name];
+      final controller = _driverParameterControllers[name];
       if (name is! String || minimum is! num || maximum is! num ||
-          step is! num || step <= 0 || raw is! num || !raw.isFinite ||
-          raw < minimum || raw > maximum) {
+          step is! num || step <= 0 || controller == null) {
         return null;
       }
+
+      final text = controller.text.trim();
+      final num? raw = type == 'integer'
+          ? int.tryParse(text)
+          : type == 'number'
+              ? num.tryParse(text)
+              : null;
+      if (raw == null || !raw.isFinite || raw < minimum || raw > maximum) {
+        return null;
+      }
+      if (type == 'integer' && raw is! int) return null;
+
       final stepsFromMinimum = (raw - minimum) / step;
       if ((stepsFromMinimum - stepsFromMinimum.round()).abs() >= 1e-8) {
         return null;
       }
-      if (type == 'integer' && raw is int) {
-        values[name] = raw;
-      } else if (type == 'number') {
-        values[name] = raw.toDouble();
-      } else {
-        return null;
-      }
+      values[name] = type == 'integer' ? raw.toInt() : raw.toDouble();
     }
     return values;
   }
@@ -286,8 +307,8 @@ class _VideoGenerationPreflightPanelState
                               '-' +
                               parameter['name'].toString(),
                         ),
-                        initialValue: _driverParameterValuesByName[
-                            parameter['name']]?.toString() ?? '',
+                        controller:
+                            _driverParameterControllers[parameter['name']],
                         keyboardType: TextInputType.numberWithOptions(
                           decimal: parameter['type'] == 'number',
                           signed: (parameter['minimum'] as num) < 0,
@@ -298,18 +319,7 @@ class _VideoGenerationPreflightPanelState
                           helperText: parameter['minimum'].toString() +
                               ' – ' + parameter['maximum'].toString(),
                         ),
-                        onChanged: (text) {
-                          final parsed = parameter['type'] == 'integer'
-                              ? int.tryParse(text)
-                              : num.tryParse(text);
-                          setState(() {
-                            if (parsed == null) {
-                              _driverParameterValuesByName.remove(parameter['name']);
-                            } else {
-                              _driverParameterValuesByName[parameter['name']] = parsed;
-                            }
-                          });
-                        },
+                        onChanged: (_) => setState(() {}),
                       ),
                     ),
                   ],
