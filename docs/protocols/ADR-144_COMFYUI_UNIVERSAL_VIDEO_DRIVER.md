@@ -1,3 +1,13 @@
+## 2026-12-15 — Desktop native ComfyUI ambiguous-response recovery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Desktop now classifies native workflow transport timeouts/socket/client failures and Backend's `DUPLICATE_COMFYUI_NATIVE_WORKFLOW_REQUEST` response as retryable ambiguous outcomes. It retains the exact graph, task, output-node selection, conversation ID and Request ID; the retry action resubmits that immutable envelope. Backend can then accept the request if it was never admitted, report that the same request is still running, or replay the cached completed response without repeating inference or output registration. Non-retryable API failures and explicit cancellation do not expose this retry action. While a retryable envelope is retained, the workflow inputs are locked against accidental mutation.
+
+Commits: service `4e11812ea49a580c04846bfc6cf0534813777281`; screen `dcb58abbfede3ccb4cbed9937bcf112fc296e651`; service tests `b99e3cdce902d380199e1f77203aeb4069941696`; screen test `09101ebd3b1eca85a11384cb221f991d8a36b1ef`.
+
+Developer-local Flutter tests, targeted analysis and repository diff-check are pending. This change improves recovery across the Desktop/Backend idempotency boundary; it does not make the process-local Backend ledger durable across restart, guarantee exactly-once behavior across multiple Backend instances, cancel real ComfyUI inference, or qualify model-family compatibility.
+
+---
+
 ## 2026-12-15 — Desktop inline-video initialization-error fallback (DEVELOPER LOCAL VALIDATION PASS)
 
 The inline Conversation Timeline player now inspects `VideoPlayerController.value.hasError` after the asynchronous `initialize()` call. Some native/plugin initialization failures are reported through the controller value rather than thrown by the factory or initialization future. Such a reported error is converted into the existing setup-failure path: the controller is disposed, staged temporary bytes are cleaned, the inline preview becomes unavailable, and explicit Save / Open remains available.
