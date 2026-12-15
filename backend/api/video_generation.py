@@ -1822,7 +1822,7 @@ def get_video_asset(
 
 
 @router.get("/providers")
-async def list_video_providers():
+async def list_video_providers(request: Request):
     storage = _storage()
     try:
         providers = _store(storage).list()
@@ -1844,6 +1844,9 @@ async def list_video_providers():
             extra={"status_code": exc.status_code},
         )
         inventory_by_id = {}
+    driver_registry = getattr(
+        request.app.state, "video_generation_execution_registry", None
+    )
     enriched = []
     for item in providers:
         driver_id = item.get("driver_id")
@@ -1852,10 +1855,13 @@ async def list_video_providers():
             driver_id = WAN_DRIVER_ID
         elif driver_id is None:
             legacy_model = inventory_by_id.get(item["model_id"])
-            if isinstance(legacy_model, dict) and legacy_model.get("format") == "safetensors":
-                # Safetensors is only a route candidate here; the dedicated readiness
-                # endpoint re-verifies the exact package before any generation.
-                driver_id = COGVIDEOX_DRIVER_ID
+            if (
+                isinstance(legacy_model, dict)
+                and isinstance(driver_registry, VideoGenerationExecutionRegistry)
+            ):
+                candidates = driver_registry.inventory_candidate_driver_ids(legacy_model)
+                if len(candidates) == 1:
+                    driver_id = candidates[0]
         is_wan = driver_id == WAN_DRIVER_ID
         is_cogvideox = driver_id == COGVIDEOX_DRIVER_ID
         is_comfyui = driver_id == COMFYUI_VIDEO_DRIVER_ID
@@ -1903,6 +1909,27 @@ async def get_video_provider_readiness(provider_id: str, request: Request):
             "runtime_ready": False,
             "reason_code": "VIDEO_MODEL_UNAVAILABLE",
         }
+    if driver_id is None and is_supported_wan_model_id(provider["model_id"]):
+        # Deterministic migration for legacy Wan Provider records.
+        driver_id = WAN_DRIVER_ID
+    if driver_id is None:
+        driver_registry = getattr(
+            request.app.state, "video_generation_execution_registry", None
+        )
+        candidates = (
+            driver_registry.inventory_candidate_driver_ids(model)
+            if isinstance(driver_registry, VideoGenerationExecutionRegistry)
+            else ()
+        )
+        if len(candidates) > 1:
+            return {
+                "ready": False, "driver_id": None,
+                "candidate_driver_ids": list(candidates),
+                "package_ready": False, "runtime_ready": False,
+                "reason_code": "VIDEO_DRIVER_AMBIGUOUS",
+            }
+        if len(candidates) == 1:
+            driver_id = candidates[0]
     if driver_id == COMFYUI_VIDEO_DRIVER_ID:
         resolver = getattr(
             request.app.state, "comfyui_video_readiness_resolver", None
@@ -2145,9 +2172,6 @@ async def get_video_provider_readiness(provider_id: str, request: Request):
             "reason_code": None,
         }
 
-    if driver_id is None and model.get("format") == "safetensors":
-        # Legacy CogVideoX Provider records predate persisted Driver identity.
-        driver_id = COGVIDEOX_DRIVER_ID
     if driver_id is None:
         return {
             "ready": False, "driver_id": None,
