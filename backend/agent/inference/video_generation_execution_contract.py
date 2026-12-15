@@ -4,6 +4,7 @@ from __future__ import annotations
 import asyncio
 import hashlib
 import json
+import logging
 import math
 import re
 import time
@@ -23,6 +24,8 @@ from agent.inference.video_runtime_observability import (
     VideoRuntimeEventObserver,
     emit_video_runtime_event,
 )
+
+logger = logging.getLogger(__name__)
 
 _TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/+-]{0,255}")
 _CAPABILITY = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,127}")
@@ -445,8 +448,12 @@ class VideoGenerationExecutionRegistry:
             try:
                 if matcher(inventory_model) is True:
                     matches.append(driver_id)
-            except Exception:
-                continue
+            except (AttributeError, KeyError, RuntimeError, TypeError, ValueError):
+                logger.warning(
+                    "Video Driver inventory matcher failed; excluding candidate",
+                    exc_info=True,
+                    extra={"driver_id": driver_id},
+                )
         return tuple(sorted(matches))
 
     def _resolve_binding(
