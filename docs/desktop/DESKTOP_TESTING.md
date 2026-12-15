@@ -1,3 +1,17 @@
+## 2026-12-15 — Native ComfyUI ambiguous execution retry (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Desktop service now surfaces a typed retryable outcome for execution transport timeout/client/socket failures and Backend's duplicate-in-flight response. The workflow screen retains the immutable request envelope and reuses the same Request ID and conversation on retry. It locks workflow editing while that envelope is pending and clears it on success, explicit cancellation, or non-retryable failure.
+
+From `desktop/` run:
+
+```bash
+flutter test test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart && flutter analyze lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart && git diff --check
+```
+
+Expected coverage: duplicate-in-flight response classification, transport failure classification, and a widget retry that reuses the original Request ID and does not resolve a new Conversation or re-execute after a successful replay. Formatter is intentionally not part of this validation request. No local PASS is claimed yet.
+
+---
+
 ## 2026-12-15 — Video-generation Driver preflight numeric parameter editing
 
 The Chat preflight panel exposes editable fields for numeric Driver parameter descriptors. Values are parsed as integers or numbers, checked against descriptor bounds and step, and submitted with their numeric type preserved. Confirmation is disabled while any descriptor value is invalid. The widget regression synchronizes the frame after text entry before asserting the controller text and confirmation state.
