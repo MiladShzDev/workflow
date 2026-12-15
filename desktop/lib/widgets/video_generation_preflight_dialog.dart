@@ -57,6 +57,18 @@ class _VideoGenerationPreflightPanelState
   }
 
   @override
+  void didUpdateWidget(covariant VideoGenerationPreflightPanel oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (!identical(oldWidget.capabilities, widget.capabilities)) {
+      _driverParameterValuesByName.clear();
+      final profile = widget.capabilities['driver_preflight'];
+      if (profile is Map<String, dynamic>) {
+        _driverParameterValuesByName.addAll(_driverParameterDefaults(profile));
+      }
+    }
+  }
+
+  @override
   void dispose() {
     _seedController.dispose();
     _negativePromptController.dispose();
@@ -136,8 +148,10 @@ class _VideoGenerationPreflightPanelState
           step is int && step > 0 && value >= minimum && value <= maximum;
       final validNumber = type == 'number' &&
           value is num && value.isFinite &&
-          minimum is num && maximum is num && step is num &&
-          step > 0 && value >= minimum && value <= maximum;
+          minimum is num && minimum.isFinite &&
+          maximum is num && maximum.isFinite &&
+          step is num && step.isFinite && step > 0 &&
+          minimum <= maximum && value >= minimum && value <= maximum;
       if (name is String && name.trim().isNotEmpty &&
           !defaults.containsKey(name) && (validInteger || validNumber)) {
         defaults[name] = value;
@@ -266,7 +280,11 @@ class _VideoGenerationPreflightPanelState
                       width: 132,
                       child: TextFormField(
                         key: ValueKey<String>(
-                          'video-driver-preflight-input-' + parameter['name'].toString(),
+                          'video-driver-preflight-input-' +
+                              (widget.capabilities['model_fingerprint']?.toString() ??
+                                  widget.modelLabel) +
+                              '-' +
+                              parameter['name'].toString(),
                         ),
                         initialValue: _driverParameterValuesByName[
                             parameter['name']]?.toString() ?? '',
