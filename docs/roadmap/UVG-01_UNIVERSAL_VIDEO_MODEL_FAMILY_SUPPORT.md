@@ -573,3 +573,8 @@ The loopback TCP/Uvicorn client-disconnect regression is now developer-locally v
 ## 2026-12-15 — Batch G Desktop inline video fallback regression added
 
 Added a Conversation Timeline regression for native video-controller setup failure after staging. The intended contract preserves explicit Save / Open while presenting the inline-preview-unavailable state and cleaning temporary files. Test commit: `526f0e2f7194b2e82f56d565848c1592545c7045`. Developer-local Flutter validation remains pending. This is a Desktop lifecycle/fallback test, not model-family qualification or proof of host codec playback.
+
+
+### 2026-12-15 — Inline video fallback test harness correction
+
+A first local test attempt exposed a Timeline `pumpAndSettle` timeout and callback-parameter analyzer infos. The regression harness was corrected in commit `ba50b4f5959b5129d89c3b9035e4a78381b0ed4c`; retest remains pending. This is Desktop test-harness maintenance, not model-family qualification.
