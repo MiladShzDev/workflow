@@ -230,7 +230,7 @@ class _VideoGenerationPreflightPanelState
     final values = _validatedDriverParameterValues(parameters);
     final valid = title != null && title.isNotEmpty &&
         summary != null && summary.isNotEmpty &&
-        parameters.isNotEmpty && defaults.length == parameters.length &&
+        defaults.length == parameters.length &&
         values != null;
     return Card(
       key: const ValueKey<String>('video-generation-preflight-panel'),
