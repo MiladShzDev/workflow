@@ -131,6 +131,12 @@ void main() {
     await tester.enterText(framesField, '17');
     await tester.ensureVisible(guidanceField);
     await tester.enterText(guidanceField, '7.2');
+    expect(
+      tester.widget<TextFormField>(guidanceField).controller!.text,
+      '7.2',
+      reason: 'The guidance field must retain the entered text before validation.',
+    );
+    await tester.pump();
     final confirm = find.byKey(
       const ValueKey<String>('video-generation-preflight-confirm'),
     );
@@ -167,6 +173,12 @@ void main() {
     );
     await tester.ensureVisible(framesField);
     await tester.enterText(framesField, '53');
+    expect(
+      tester.widget<TextFormField>(framesField).controller!.text,
+      '53',
+      reason: 'The frame field must retain the out-of-range text before validation.',
+    );
+    await tester.pump();
     expect(
       tester.widget<FilledButton>(
         find.byKey(const ValueKey<String>('video-generation-preflight-confirm')),
