@@ -1,3 +1,12 @@
+## 2026-12-15 — Fix inline video file-writer dependency propagation
+
+- Forward the optional `videoFileWriter` test seam from `ConversationTimeline` through `_ConversationVideoAssetCard` to `_InlineConversationVideoPlayer`.
+- Preserve the production default of writing staged video bytes with `File.writeAsBytes(..., flush: true)`.
+- The first developer-local compile/test run exposed the missing intermediate property; corrected in source commit `25a9dc310ca84367aa87c5b6c16dbb845e5fb81e`.
+- Focused Flutter test/analyze and formatting validation on the corrected revision remain pending.
+
+---
+
 ## 2026-12-14 — Batch G native ComfyUI partial output registration rollback
 
 Native ComfyUI Image/Video output registration now rolls back transient assets created earlier in the same request if a later output registration fails. Cleanup is performed in reverse order and uses exact request/conversation ownership; unrelated assets are preserved. Added image/video manager request-scoped release methods and regression coverage for ownership, single-asset deletion and idempotency.
