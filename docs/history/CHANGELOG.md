@@ -8126,3 +8126,11 @@ Source commits: 91b25e982a799a2d0f3c991b5011d5dfe86895ea, e0cd6e2b5efd9ddc641cba
 - Developer-reported local validation: focused Product API tests **28/28**, wildcard ComfyUI tests **251/251**, Ruff passed, compileall completed without diagnostics, Ruff format check **2 files already formatted**, and repository diff-check emitted no diagnostics. Focused test count overlaps the wildcard suite.
 - Source commits: `0ee7730f89f36c7d74f465337c7dbcdc1186ea75`, `f4b44445e7e1ff374405069b09626faf0eb2f5f9`.
 - This validates Backend disconnect propagation using a fake execution client; it does not establish interruption of real ComfyUI inference or universal model-family compatibility. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-15 — Batch G inline video setup-failure fallback regression
+
+- Added a Conversation Timeline widget regression for inline video-controller setup failure after temporary bytes are staged.
+- The regression asserts the fallback message, retained Save / Open action and exactly-once staging-directory cleanup.
+- Source/test commit: `526f0e2f7194b2e82f56d565848c1592545c7045`.
+- Local Flutter test, format, analyzer and repository diff-check are pending; no PASS is claimed.
