@@ -6,6 +6,7 @@ import 'package:desktop/design_system/myagent_tokens.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:video_player/video_player.dart';
 import 'package:desktop/widgets/conversation_timeline.dart';
 import 'package:desktop/widgets/rich_response_renderer.dart';
 
@@ -1671,4 +1672,170 @@ void main() {
     },
   );
 
+  testWidgets(
+    'plays, pauses, and seeks an inline conversation video',
+    (tester) async {
+      final directory = await tester.runAsync(
+        () => Directory.systemTemp.createTemp('myagent-video-controls-test-'),
+      );
+      expect(directory, isNotNull);
+      final temporaryDirectory = directory!;
+      late _FakeConversationVideoController controller;
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(
+            body: ConversationTimeline(
+              conversationId: 'conversation-video-controls',
+              videoTemporaryDirectoryFactory: () async => temporaryDirectory,
+              videoTemporaryDirectoryCleanup: (value) async {
+                if (value.existsSync()) value.deleteSync(recursive: true);
+              },
+              videoFileWriter: (file, bytes) async {
+                file.writeAsBytesSync(bytes);
+              },
+              videoControllerFactory: (_) {
+                controller = _FakeConversationVideoController(
+                  duration: const Duration(seconds: 10),
+                );
+                return controller;
+              },
+              messages: [
+                {
+                  'role': 'assistant',
+                  'content': '',
+                  'video_asset_id': 'vid_00000000000000000000000000000005',
+                  'video_bytes': List<int>.filled(24, 0),
+                  'video_metadata': {
+                    'extension': '.mp4',
+                    'media_type': 'video/mp4',
+                  },
+                },
+              ],
+            ),
+          ),
+        ),
+      );
+      await tester.pump();
+      await tester.pump();
+
+      expect(find.byKey(const ValueKey('conversation-video-play-pause')), findsOneWidget);
+      expect(find.byTooltip('Play video'), findsOneWidget);
+      expect(find.text('00:00 / 00:10'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Play video'));
+      await tester.pump();
+      expect(controller.playCalls, 1);
+      expect(find.byTooltip('Pause video'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Pause video'));
+      await tester.pump();
+      expect(controller.pauseCalls, 1);
+      expect(find.byTooltip('Play video'), findsOneWidget);
+
+      final progressRect = tester.getRect(find.byType(VideoProgressIndicator));
+      await tester.tapAt(
+        Offset(progressRect.left + progressRect.width * 0.75, progressRect.center.dy),
+      );
+      await tester.pump();
+      expect(controller.seekCalls, [const Duration(milliseconds: 7500)]);
+
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump();
+      expect(controller.disposeCalls, 1);
+      expect(temporaryDirectory.existsSync(), isFalse);
+    },
+  );
+
+  testWidgets('formats inline video duration beyond one hour', (tester) async {
+    final directory = await tester.runAsync(
+      () => Directory.systemTemp.createTemp('myagent-video-duration-test-'),
+    );
+    expect(directory, isNotNull);
+    final temporaryDirectory = directory!;
+    late _FakeConversationVideoController controller;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: ConversationTimeline(
+            conversationId: 'conversation-video-duration',
+            videoTemporaryDirectoryFactory: () async => temporaryDirectory,
+            videoTemporaryDirectoryCleanup: (value) async {
+              if (value.existsSync()) value.deleteSync(recursive: true);
+            },
+            videoFileWriter: (file, bytes) async {
+              file.writeAsBytesSync(bytes);
+            },
+            videoControllerFactory: (_) {
+              controller = _FakeConversationVideoController(
+                duration: const Duration(hours: 1, seconds: 1),
+              );
+              return controller;
+            },
+            messages: [
+              {
+                'role': 'assistant',
+                'content': '',
+                'video_asset_id': 'vid_00000000000000000000000000000006',
+                'video_bytes': List<int>.filled(24, 0),
+                'video_metadata': {
+                  'extension': '.mp4',
+                  'media_type': 'video/mp4',
+                },
+              },
+            ],
+          ),
+        ),
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('00:00 / 01:00:01'), findsOneWidget);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pump();
+    expect(controller.disposeCalls, 1);
+    expect(temporaryDirectory.existsSync(), isFalse);
+  });
+
+}
+
+class _FakeConversationVideoController extends VideoPlayerController {
+  _FakeConversationVideoController({required Duration duration})
+    : super.file(File('fake-conversation-video.mp4')) {
+    value = value.copyWith(duration: duration, isInitialized: true);
+  }
+
+  int playCalls = 0;
+  int pauseCalls = 0;
+  int disposeCalls = 0;
+  final List<Duration> seekCalls = [];
+
+  @override
+  Future<void> initialize() async {}
+
+  @override
+  Future<void> play() async {
+    playCalls++;
+    value = value.copyWith(isPlaying: true);
+  }
+
+  @override
+  Future<void> pause() async {
+    pauseCalls++;
+    value = value.copyWith(isPlaying: false);
+  }
+
+  @override
+  Future<void> seekTo(Duration position) async {
+    seekCalls.add(position);
+    value = value.copyWith(position: position);
+  }
+
+  @override
+  Future<void> dispose() async {
+    disposeCalls++;
+  }
 }
