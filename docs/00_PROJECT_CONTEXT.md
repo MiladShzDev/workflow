@@ -576,3 +576,10 @@ Desktop consumes the Native Product `binding_state`, distinguishes a lost Truste
 
 The focused Backend native ComfyUI Product API suite passed **33/33** tests; targeted Ruff, compileall, two-file format check and repository diff-check all passed. One non-failing AnyIO pytest-plugin deprecation warning was emitted. This accepts the focused Backend Product API regression slice only. Live ComfyUI inference, external process cancellation and universal model-family compatibility remain open. See `docs/backend/BACKEND_TESTING.md`, ADR-144 Product protocol and `docs/history/VALIDATION_LOG.md`.
 
+
+ 
+## 2026-12-15 — Batch G Trusted Local ComfyUI binding and detach validation
+
+The Native Product API's Trusted Local process-binding recovery and user-owned detach lifecycle are developer-locally validated. Backend focused API tests passed **33/33**; targeted Ruff, compileall, two-file format check (**2 already formatted**) and repository diff-check passed. Desktop focused service/screen tests passed **37/37**, targeted Flutter analysis reported no issues, formatter check reported **4 files / 0 changed**, and repository diff-check emitted no diagnostics. The initial Desktop screen-test failure and corrected rerun are retained in Validation Log.
+
+Detach closes only MYAGENT's HTTP execution client and clears its binding. The user-owned ComfyUI process remains running; no external inference interruption is claimed. Live model-backed inference and universal model-family compatibility remain open. See ADR-144 Product protocol, Backend/Desktop Testing and Validation Log.
