@@ -602,3 +602,10 @@ Added a Conversation Timeline regression for native video-controller setup failu
 ### 2026-12-15 — Inline video fallback test harness correction
 
 A first local test attempt exposed a Timeline `pumpAndSettle` timeout and callback-parameter analyzer infos. The regression harness was corrected in commit `ba50b4f5959b5129d89c3b9035e4a78381b0ed4c`; retest remains pending. This is Desktop test-harness maintenance, not model-family qualification.
+
+## 2026-12-15 — Batch G native ComfyUI Product API validation update
+
+The focused native ComfyUI Product API suite now has developer-local validation evidence: **33/33 tests passed**, targeted Ruff passed, compileall completed without diagnostics, two files were already formatted, and repository `git diff --check` completed without diagnostics. One non-failing AnyIO pytest-plugin deprecation warning was emitted. See `docs/history/VALIDATION_LOG.md` and `docs/backend/BACKEND_TESTING.md`.
+
+This closes only the focused Backend Product API validation item for this increment. It does not qualify model-backed output for any model family, prove real ComfyUI process/inference cancellation, or establish universal compatibility. Keep representative model-backed family qualification open; do not conflate the user-owned native workflow path with the optional managed Driver path.
+
