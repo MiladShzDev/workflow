@@ -1,3 +1,11 @@
+## 2026-12-15 — Desktop progress-poll timer lifecycle correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+
+The Desktop progress observer now owns its 500 ms delay timer and pending delay completion. The timer is cancelled and the waiter released when the screen is disposed, execution is cancelled, execution completes, or the execution method exits. Polling also rechecks widget/execution liveness after an observational request failure before scheduling another delay. This prevents a post-dispose polling timer from surviving the screen lifecycle. Progress remains observational and does not affect execution outcome.
+
+Source commit: `321d3ef857b7c1a50a4400f1b24e87564f68e3cf`. Developer-local focused Flutter tests, analyzer, formatter and repository diff-check are pending; no PASS is claimed.
+
+---
+
 ## 2026-12-15 — Native workflow execution phase projection (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The authenticated `GET /api/v1/comfyui-workflows/progress/{request_id}?conversation_id=...` endpoint exposes a read-only projection of the native Product request ledger. It returns only request/conversation identity, task, lifecycle status and current phase; it does not return the graph, output bytes, cached response or request fingerprint. A request is visible only to the exact conversation owner; unknown IDs and owner mismatches share the same not-found response.
