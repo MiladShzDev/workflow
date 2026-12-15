@@ -1,3 +1,7 @@
+## 2026-12-15 — Desktop Conversation Timeline video playback controls (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+The inline Conversation Timeline control surface now exposes elapsed/total duration (including hour formatting) alongside the existing Play/Pause and seek controls. Widget regressions exercise the controls through an injected fake VideoPlayerController and verify disposal cleanup. Commits: `30b982a0ae34cf6486779d74803689b65d9451f1`, `5552fa8845d070dbf6458d660e71abbe8b503381`. Local validation is pending. This is a Desktop integration slice; it does not establish native codec compatibility, live ComfyUI inference, or universal model-family support.
+
 ## 2026-12-14 — ADR-147 Product integration scope amendment: user-owned ComfyUI is the primary native path
 
 ADR-147 supersedes the earlier managed-catalog-first Batch F scope for a user's own ComfyUI environment. The user-owned Native Product path now supports explicit PID/port attachment with Trusted Local acknowledgement, authenticated status/attach/execute, native API-format graph forwarding for both image and video, bounded task-specific output assets, active-conversation publication, request idempotency and request-scoped cancellation. Desktop exposes process selection/consent and workflow import/execute/cancel. The process-detach lifecycle is now source-implemented; focused Backend/Flutter validation is pending.
