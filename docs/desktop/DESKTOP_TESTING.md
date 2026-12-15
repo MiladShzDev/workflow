@@ -1,3 +1,17 @@
+## 2026-12-15 — Inline video staging writer dependency propagation (DEVELOPER LOCAL VALIDATION PASS)
+
+The optional `videoFileWriter` dependency is forwarded from `ConversationTimeline` through `_ConversationVideoAssetCard` into `_InlineConversationVideoPlayer`. When no writer is injected, production retains the flushed `File.writeAsBytes(..., flush: true)` path.
+
+Developer-reported local validation on the corrected revision:
+- `dart format --set-exit-if-changed lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` — completed and formatted **2 files** (both files changed by the formatter; this was a formatting run, not a clean dry-run).
+- `flutter test test/widgets/conversation_timeline_test.dart` — **33/33 passed**.
+- `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` — **No issues found**.
+- Root `git diff --check` — no diagnostics appeared in the supplied output.
+
+The test covers the inline unavailable fallback, Save/Open availability, controller-factory invocation and exactly-once temporary-directory cleanup under setup failure. This is widget-level evidence, not proof of native codec coverage or live ComfyUI inference. The two formatter-modified local files' working-tree status/commit is not yet confirmed.
+
+---
+
 ## 2026-12-15 — Inline video file-writer injection propagation correction (LOCAL REVALIDATION PENDING)
 
 The first developer-local run after the inline staging test seam was introduced failed at Dart compilation: `_ConversationVideoAssetCard` referenced `widget.videoFileWriter`, but that intermediate widget did not declare or receive the dependency. The source correction now forwards `ConversationTimeline.videoFileWriter` into `_ConversationVideoAssetCard` and then into `_InlineConversationVideoPlayer`. Production still uses `File.writeAsBytes(..., flush: true)` when no writer is injected; the injected writer remains a deterministic widget-test seam. Source correction commit: `25a9dc310ca84367aa87c5b6c16dbb845e5fb81e`. Focused Flutter test, targeted analyze, formatter and root diff-check must be rerun locally before acceptance.
