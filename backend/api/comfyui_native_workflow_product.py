@@ -1,4 +1,5 @@
 """Catalog-neutral Product API for user-selected native ComfyUI workflows."""
+
 from __future__ import annotations
 
 import asyncio
@@ -89,10 +90,7 @@ async def _read_native_workflow_payload(
 ) -> ExecuteNativeWorkflowPayload:
     """Read and validate a native workflow envelope under a strict body bound."""
     content_type = (
-        request.headers.get("content-type", "")
-        .split(";", 1)[0]
-        .strip()
-        .lower()
+        request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
     )
     if content_type != "application/json":
         raise HTTPException(
@@ -173,9 +171,7 @@ def _has_running_native_workflow(progress: Any) -> bool:
 
 
 def _attachment_lock(request: Request) -> asyncio.Lock:
-    lock = getattr(
-        request.app.state, "comfyui_native_workflow_attachment_lock", None
-    )
+    lock = getattr(request.app.state, "comfyui_native_workflow_attachment_lock", None)
     if not isinstance(lock, asyncio.Lock):
         lock = asyncio.Lock()
         request.app.state.comfyui_native_workflow_attachment_lock = lock
@@ -195,9 +191,7 @@ async def attach_user_comfyui_process(
         )
 
     async with _attachment_lock(request):
-        progress = getattr(
-            request.app.state, "comfyui_native_workflow_progress", {}
-        )
+        progress = getattr(request.app.state, "comfyui_native_workflow_progress", {})
         if _has_running_native_workflow(progress):
             raise HTTPException(
                 status_code=409,
@@ -220,9 +214,7 @@ async def attach_user_comfyui_process(
             ):
                 raise HTTPException(
                     status_code=409,
-                    detail={
-                        "code": "COMFYUI_NATIVE_WORKFLOW_PROCESS_ALREADY_ATTACHED"
-                    },
+                    detail={"code": "COMFYUI_NATIVE_WORKFLOW_PROCESS_ALREADY_ATTACHED"},
                 )
             try:
                 current_binding_is_bound = (
@@ -273,9 +265,7 @@ async def attach_user_comfyui_process(
             process_binding_check=binding.is_bound,
             execution_lease=asyncio.Lock(),
         )
-        service = ComfyUINativeWorkflowProductService(
-            execution_client=execution_client
-        )
+        service = ComfyUINativeWorkflowProductService(execution_client=execution_client)
         request.app.state.comfyui_native_workflow_product_service = service
         request.app.state.comfyui_native_workflow_process_binding = binding
         request.app.state.comfyui_native_workflow_execution_mode = (
@@ -325,7 +315,8 @@ async def detach_user_comfyui_process(request: Request) -> dict[str, Any]:
             or binding is None
             or getattr(
                 request.app.state, "comfyui_native_workflow_execution_mode", None
-            ) != "user_owned_trusted_local"
+            )
+            != "user_owned_trusted_local"
         ):
             raise HTTPException(
                 status_code=409,
@@ -474,7 +465,8 @@ async def native_workflow_status(request: Request) -> dict[str, Any]:
                 "Selected ComfyUI Custom Nodes are arbitrary third-party code running "
                 "with the current user's local privileges. MYAGENT provides no OS "
                 "sandbox, network-egress denial, or filesystem confinement."
-                if trusted_local else None
+                if trusted_local
+                else None
             ),
         }
 
@@ -503,8 +495,7 @@ async def execute_native_workflow(request: Request) -> dict[str, Any]:
         now = time.monotonic()
         for old_id, old_record in list(progress.items()):
             updated_at = (
-                old_record.get("updated_at")
-                if isinstance(old_record, dict) else None
+                old_record.get("updated_at") if isinstance(old_record, dict) else None
             )
             if (
                 isinstance(updated_at, bool)
@@ -539,7 +530,9 @@ async def execute_native_workflow(request: Request) -> dict[str, Any]:
                 ):
                     raise HTTPException(
                         status_code=409,
-                        detail={"code": "COMFYUI_NATIVE_WORKFLOW_REQUEST_RESULT_EXPIRED"},
+                        detail={
+                            "code": "COMFYUI_NATIVE_WORKFLOW_REQUEST_RESULT_EXPIRED"
+                        },
                     )
                 return JSONResponse(
                     status_code=200,
@@ -627,12 +620,9 @@ async def execute_native_workflow(request: Request) -> dict[str, Any]:
                     }
                 )
         else:
-            if (
-                len(result.artifacts) > ChatVideoAssetManager.MAX_ENTRIES
-                or any(
-                    len(item.data) > ChatVideoAssetManager.MAX_ASSET_BYTES
-                    for item in result.artifacts
-                )
+            if len(result.artifacts) > ChatVideoAssetManager.MAX_ENTRIES or any(
+                len(item.data) > ChatVideoAssetManager.MAX_ASSET_BYTES
+                for item in result.artifacts
             ):
                 raise HTTPException(
                     status_code=413,
@@ -648,12 +638,18 @@ async def execute_native_workflow(request: Request) -> dict[str, Any]:
                     or not 0 < fps <= ChatVideoAssetManager.MAX_FPS
                     or not 1 <= inspection.width <= ChatVideoAssetManager.MAX_DIMENSION
                     or not 1 <= inspection.height <= ChatVideoAssetManager.MAX_DIMENSION
-                    or not 1 <= inspection.frame_count <= ChatVideoAssetManager.MAX_FRAME_COUNT
-                    or not 0 < inspection.duration_seconds <= ChatVideoAssetManager.MAX_DURATION_SECONDS
+                    or not 1
+                    <= inspection.frame_count
+                    <= ChatVideoAssetManager.MAX_FRAME_COUNT
+                    or not 0
+                    < inspection.duration_seconds
+                    <= ChatVideoAssetManager.MAX_DURATION_SECONDS
                 ):
                     raise HTTPException(
                         status_code=422,
-                        detail={"code": "COMFYUI_NATIVE_VIDEO_OUTPUT_OUTSIDE_CHAT_BOUNDS"},
+                        detail={
+                            "code": "COMFYUI_NATIVE_VIDEO_OUTPUT_OUTSIDE_CHAT_BOUNDS"
+                        },
                     )
                 duration = inspection.frame_count / fps
                 # This identifier names the workflow execution class, not a model.
