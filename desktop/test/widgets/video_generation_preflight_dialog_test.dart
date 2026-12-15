@@ -118,11 +118,11 @@ void main() {
     );
 
     await tester.enterText(
-      find.byKey(const ValueKey<String>('video-driver-preflight-input-num_frames')),
+      find.byKey(const ValueKey<String>('video-driver-preflight-input-CogVideoX model package-num_frames')),
       '17',
     );
     await tester.enterText(
-      find.byKey(const ValueKey<String>('video-driver-preflight-input-guidance_scale')),
+      find.byKey(const ValueKey<String>('video-driver-preflight-input-CogVideoX model package-guidance_scale')),
       '7.2',
     );
     final confirm = find.byKey(
@@ -155,7 +155,7 @@ void main() {
     );
 
     await tester.enterText(
-      find.byKey(const ValueKey<String>('video-driver-preflight-input-num_frames')),
+      find.byKey(const ValueKey<String>('video-driver-preflight-input-CogVideoX model package-num_frames')),
       '53',
     );
     expect(
