@@ -8308,3 +8308,12 @@ Source commits: 91b25e982a799a2d0f3c991b5011d5dfe86895ea, e0cd6e2b5efd9ddc641cba
 - The initial Desktop screen-test failure and corrected rerun remain preserved in docs/history/VALIDATION_LOG.md.
 - Detach closes only MYAGENT's client; it does not terminate or cancel the user-owned ComfyUI process. Live inference and universal model-family compatibility remain unqualified.
 - See ADR-144 Product protocol, Backend/Desktop Testing and Validation Log.
+
+## 2026-12-15 — UVG-09 unknown Provider readiness fallback correction
+
+- Preserved `driver_id: null` when an unknown video Provider's model is absent from the current inventory; readiness now returns `VIDEO_MODEL_UNAVAILABLE` without guessing CogVideoX.
+- Added a regression test for the missing-inventory case.
+- Source commits: API correction `7a7006643f80e924a3a836a52447357d48883ace`; test `f6a3174cdbfdffacc9a46727b0ecab7290b0bd66`.
+- Developer-local validation: **50/50** Provider API tests passed; targeted Ruff passed; compileall and repository-root `git diff --check` completed without diagnostics.
+- This is a narrow UVG-09 fallback correction. Generic Driver-owned readiness, UVG-10, production Runtime qualification and real model-backed inference remain open. See `docs/history/VALIDATION_LOG.md`.
+
