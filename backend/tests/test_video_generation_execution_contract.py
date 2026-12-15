@@ -208,6 +208,30 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             readiness["reason_code"], "VIDEO_DRIVER_READINESS_RESPONSE_INVALID"
         )
 
+    def test_generic_readiness_rejects_runtime_ready_without_ready_claim(self):
+        class ContradictoryReadinessDriver(Driver):
+            def resolve_readiness(self, _inventory_model):
+                return {
+                    "ready": False,
+                    "driver_id": self.descriptor.driver_id,
+                    "package_ready": True,
+                    "runtime_ready": True,
+                    "reason_code": "VIDEO_RUNTIME_NOT_QUALIFIED",
+                }
+
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(ContradictoryReadinessDriver(self.result))
+        readiness = asyncio.run(
+            registry.resolve_readiness(
+                "engine-a-driver", {"candidate_architecture": "architecture-a"}
+            )
+        )
+        self.assertFalse(readiness["ready"])
+        self.assertFalse(readiness["runtime_ready"])
+        self.assertEqual(
+            readiness["reason_code"], "VIDEO_DRIVER_READINESS_RESPONSE_INVALID"
+        )
+
     def test_generic_readiness_keeps_unregistered_driver_blocked(self):
         readiness = asyncio.run(
             VideoGenerationExecutionRegistry().resolve_readiness(
