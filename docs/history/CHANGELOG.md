@@ -1,3 +1,12 @@
+## 2026-12-15 — Validate inline video controller initialization-error fallback
+
+- Detect `VideoPlayerValue.hasError` after native video-controller initialization completes, including failures reported through controller state rather than a thrown exception.
+- Route the failure through the existing unavailable-preview fallback, preserving explicit Save / Open and cleaning the controller and staged temporary directory.
+- Developer-local validation: Conversation Timeline widget tests **36/36 passed**; targeted Flutter analysis **No issues found**; `git diff --check` emitted no diagnostics. No formatter run is claimed.
+- Commits: source `13ebdde9ce87a4298470ba152c5ba14261fda7ed`; regression test `eb009a10a6a213a4e4fc7df17f78d0ca4dce455a`.
+- This is widget-level failure-path evidence, not native codec playback or universal model-family qualification. See `docs/history/VALIDATION_LOG.md`.
+
+---
 ## 2026-12-15 — Fix Desktop ComfyUI progress polling timer lifecycle
 
 The screen now cancels its owned progress-poll delay on disposal, cancellation and execution completion, and does not schedule a new delay after the widget/execution becomes inactive. Developer-local validation passed: focused Desktop service/screen tests **40/40**, targeted Flutter analysis reported no issues, and repository diff-check emitted no diagnostics. Backend progress API tests passed **33/33** with targeted Ruff lint and format checks passing. Dart formatter ran and changed three of the four Desktop targets; no subsequent formatter-stability check is claimed. See `docs/history/VALIDATION_LOG.md`.
