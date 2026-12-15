@@ -99,6 +99,77 @@ void main() {
     });
   });
 
+  testWidgets('Driver preflight submits edited values within declared bounds', (tester) async {
+    final result = await mountPanel(
+      tester,
+      modelLabel: 'CogVideoX model package',
+      prompt: 'A cinematic mountain lake',
+      capabilities: {
+        'driver_preflight': <String, dynamic>{
+          'title': 'CogVideoX T2V',
+          'mode': 'text_to_video',
+          'summary': 'Prompt-only T2V.',
+          'parameters': [
+            {'name': 'num_frames', 'label': 'Frame count', 'type': 'integer', 'default': 49, 'minimum': 9, 'maximum': 49, 'step': 4},
+            {'name': 'guidance_scale', 'label': 'Guidance scale', 'type': 'number', 'default': 6.0, 'minimum': 1.0, 'maximum': 10.0, 'step': 0.1},
+          ],
+        },
+      },
+    );
+
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('video-driver-preflight-input-num_frames')),
+      '17',
+    );
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('video-driver-preflight-input-guidance_scale')),
+      '7.2',
+    );
+    final confirm = find.byKey(
+      const ValueKey<String>('video-generation-preflight-confirm'),
+    );
+    expect(tester.widget<FilledButton>(confirm).onPressed, isNotNull);
+    await tester.tap(confirm);
+
+    expect(result(), {
+      'num_frames': 17,
+      'guidance_scale': 7.2,
+    });
+  });
+
+  testWidgets('Driver preflight disables confirmation for out-of-range values', (tester) async {
+    await mountPanel(
+      tester,
+      modelLabel: 'CogVideoX model package',
+      prompt: 'A cinematic mountain lake',
+      capabilities: {
+        'driver_preflight': <String, dynamic>{
+          'title': 'CogVideoX T2V',
+          'mode': 'text_to_video',
+          'summary': 'Prompt-only T2V.',
+          'parameters': [
+            {'name': 'num_frames', 'label': 'Frame count', 'type': 'integer', 'default': 49, 'minimum': 9, 'maximum': 49, 'step': 4},
+          ],
+        },
+      },
+    );
+
+    await tester.enterText(
+      find.byKey(const ValueKey<String>('video-driver-preflight-input-num_frames')),
+      '53',
+    );
+    expect(
+      tester.widget<FilledButton>(
+        find.byKey(const ValueKey<String>('video-generation-preflight-confirm')),
+      ).onPressed,
+      isNull,
+    );
+    expect(
+      find.byKey(const ValueKey<String>('video-driver-preflight-validation-error')),
+      findsOneWidget,
+    );
+  });
+
   testWidgets('inline panel shows model, prompt and profile controls', (tester) async {
     await mountPanel(tester, modelLabel: 'Wan 2.2 TI2V',
         prompt: 'A cinematic shot of a mountain lake at sunrise.');
