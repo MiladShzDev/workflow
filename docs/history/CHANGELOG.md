@@ -1,6 +1,6 @@
 ## 2026-12-15 — Fix Desktop ComfyUI progress polling timer lifecycle
 
-The screen now cancels its owned progress-poll delay on disposal, cancellation and execution completion, and does not schedule a new delay after the widget/execution becomes inactive. Focused local Flutter revalidation is pending.
+The screen now cancels its owned progress-poll delay on disposal, cancellation and execution completion, and does not schedule a new delay after the widget/execution becomes inactive. Developer-local validation passed: focused Desktop service/screen tests **40/40**, targeted Flutter analysis reported no issues, and repository diff-check emitted no diagnostics. Backend progress API tests passed **33/33** with targeted Ruff lint and format checks passing. Dart formatter ran and changed three of the four Desktop targets; no subsequent formatter-stability check is claimed. See `docs/history/VALIDATION_LOG.md`.
 
 ## 2026-12-15 — Native ComfyUI execution phase visibility
 
