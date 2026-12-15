@@ -8222,3 +8222,13 @@ Source commits: 91b25e982a799a2d0f3c991b5011d5dfe86895ea, e0cd6e2b5efd9ddc641cba
 - Added an optional `ConversationVideoFileWriter` seam to the inline Conversation Timeline video player. With no injection, production continues to use flushed asynchronous `File.writeAsBytes`; tests can supply a deterministic writer.
 - Updated the setup-failure regression to write a real staged file synchronously, then exercise the throwing controller factory and cleanup fallback without fake-async filesystem waits.
 - Source commit `eb0b29199abd637eb22883a361d2f31f43a25600`; test commit `addc4f947842d626b80ad89ea94fbbb8c8570892`. Local validation pending.
+
+
+## 2026-12-15 — Batch G Desktop Trusted Local stale-binding recovery (DEVELOPER LOCAL VALIDATION PASS)
+
+- Desktop distinguishes a lost Trusted Local ComfyUI process binding from an unconfigured Product.
+- A verified-to-lost binding transition clears the previous Trusted Local acknowledgement; reattachment requires fresh explicit consent.
+- Service and screen regressions cover lost/unknown binding state and the consent/reattach cycle.
+- Developer-local validation: **37/37** focused service/screen tests passed; targeted Flutter analyze reported no issues; Dart formatter check reported **4 files / 0 changed**; repository-root `git diff --check` emitted no diagnostics.
+- The initial screen-test run failed with `StateError: Bad state: No element`; after restoring the affected test file from `origin/main`, the rerun passed 37/37. Final format and diff checks followed the restoration.
+- This is Desktop UI/service evidence only; live ComfyUI inference and OS isolation are not qualified.
