@@ -1,3 +1,9 @@
+## 2026-12-15 — Inline video staging writer dependency propagation correction (LOCAL REVALIDATION PENDING)
+
+The first developer-local run exposed a compile-time dependency propagation gap: `_ConversationVideoAssetCard` referenced `videoFileWriter` without receiving it from `ConversationTimeline`. The optional writer is now forwarded through the intermediate asset card into the inline player; production continues to use the normal flushed file write when no test writer is injected. Source correction commit: `25a9dc310ca84367aa87c5b6c16dbb845e5fb81e`. The reported test/analyze run failed on the preceding revision; corrected-revision local validation remains pending. See Desktop Testing and Validation Log.
+
+---
+
 ## 2026-12-14 — Batch G native ComfyUI multi-output registration rollback (DEVELOPER LOCAL VALIDATION PASS)
 
 Native ComfyUI Image/Video output registration now rolls back transient assets created earlier by the same request when a later registration fails. The cleanup path tracks exact asset IDs, releases them in reverse order under request/conversation ownership checks and preserves the primary failure if cleanup itself fails. Developer-reported local validation: 28 focused native Product API tests, 24 image manager tests, 13 video manager tests and 251 wildcard ComfyUI tests passed; targeted Ruff, compileall, formatter check and repository diff-check passed. Focused test counts overlap with the wildcard suite. This does not establish live inference, ComfyUI process interruption or universal model-family compatibility. See ADR-144 protocol, Backend Testing and Validation Log.
