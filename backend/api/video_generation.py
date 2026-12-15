@@ -2180,7 +2180,25 @@ async def get_video_provider_readiness(provider_id: str, request: Request):
             "reason_code": "VIDEO_DRIVER_UNAVAILABLE",
         }
     if driver_id != COGVIDEOX_DRIVER_ID:
-        raise _error(409, "VIDEO_PROVIDER_DRIVER_UNSUPPORTED", "This readiness endpoint accepts only the CogVideoX Driver.")
+        driver_registry = getattr(
+            request.app.state, "video_generation_execution_registry", None
+        )
+        descriptor = (
+            driver_registry.descriptor(driver_id)
+            if isinstance(driver_registry, VideoGenerationExecutionRegistry)
+            else None
+        )
+        return {
+            "ready": False,
+            "driver_id": driver_id,
+            "package_ready": False,
+            "runtime_ready": False,
+            "reason_code": (
+                "VIDEO_DRIVER_READINESS_UNAVAILABLE"
+                if descriptor is not None
+                else "VIDEO_DRIVER_NOT_REGISTERED"
+            ),
+        }
     try:
         model_resolution = await asyncio.to_thread(
             resolve_cogvideox_video_model, model, storage.model_root
