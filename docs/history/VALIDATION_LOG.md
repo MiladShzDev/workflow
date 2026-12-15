@@ -1735,3 +1735,12 @@ The focused API suite overlaps the wildcard suite; counts are not additive. Thes
 - `git diff --check <previous-main-sha>..HEAD`
 
 No local output has been supplied yet; status remains **PENDING**. The test uses an injected controller failure and does not establish real native codec playback, live ComfyUI inference or universal model-family compatibility.
+
+
+### Follow-up attempt — inline video fallback regression (FAILURE OBSERVED; FIX COMMITTED; RETEST PENDING)
+
+**Developer-reported first run:** `dart format --set-exit-if-changed` formatted `conversation_timeline.dart` and `conversation_timeline_test.dart` (2 files changed). The focused `conversation_timeline_test.dart` run reached **32 passing tests**, then the new fallback regression failed because `pumpAndSettle` timed out. Targeted `flutter analyze` reported **12 info diagnostics**, all `unnecessary_underscores` in multi-underscore callback parameter names in the test file. `git diff --check` emitted no diagnostics.
+
+**Fix on `main`:** commit `ba50b4f5959b5129d89c3b9035e4a78381b0ed4c` replaces `pumpAndSettle` with a bounded 100 ms pump because the Timeline has continuously animated widgets, and changes unused multi-underscore callback parameters to `_` wildcards. This is a test synchronization/lint fix, not a production player behavior change.
+
+**Status:** focused test suite, format check and analyzer must be rerun against the fix. No PASS is claimed until fresh output is supplied. The source widget file was also formatted in the developer working tree; that local formatting diff has not been supplied or committed to `main` and must be preserved rather than discarded.
