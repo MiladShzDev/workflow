@@ -1,3 +1,10 @@
+## 2026-12-15 — Correct inline video playback widget regression harness (REVALIDATION PENDING)
+
+- Replace tooltip-overlay taps with taps on the stable Play/Pause button key.
+- Suppress `must_call_super` only on the fake controller's disposal override, which intentionally does not invoke native/plugin disposal.
+- Test correction commit: `24f2d8449f3b4dab1b79264711d2b7c75f425d32`.
+- Developer-local focused test and analyzer rerun remain pending.
+
 ## 2026-12-15 — Conversation Timeline video controls and duration display (SOURCE COMMITTED; VALIDATION PENDING)
 
 - Kept the existing inline Play/Pause and scrub-to-seek interactions and added an explicit elapsed / total duration display.
