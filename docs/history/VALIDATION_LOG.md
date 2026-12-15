@@ -1,10 +1,29 @@
-## 2026-12-15 — Native ComfyUI progress polling timer leak (DEVELOPER LOCAL FAILURE; CORRECTION COMMITTED, REVALIDATION PENDING)
+## 2026-12-15 — Native ComfyUI phase visibility and Desktop polling lifecycle (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Conversation-bound read-only native workflow progress projection and Desktop phase display, including the follow-up correction that cancels the screen-owned polling delay across dispose/cancel/completion.
+
+**Implementation correction on `main`:** `321d3ef857b7c1a50a4400f1b24e87564f68e3cf` owns and cancels the polling Timer/completion pair on screen disposal, execution cancellation, successful completion and execution-finally. The original local failure below is retained as historical evidence.
+
+**Developer-reported local validation:**
+- From `backend/`, `python -m pytest tests/test_comfyui_native_workflow_product_api.py` — **33 passed** in 3.03 s; one non-failing AnyIO `PytestRemovedIn10Warning` about the deprecated `CallSpec2` alias.
+- From `backend/`, `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+- From `backend/`, `ruff format --check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **2 files already formatted**.
+- From `desktop/`, `flutter test test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart` — **40 tests passed**.
+- From `desktop/`, targeted `flutter analyze` across the service, screen and their two test files — **No issues found** (4 items).
+- From `desktop/`, `dart format --set-exit-if-changed` was run on those four files and reported **3 files changed, 1 unchanged**. No subsequent formatter-stability check is claimed.
+- From `desktop/`, `git diff --check` — no diagnostics.
+
+**Status: PASS** for the focused Backend API suite, targeted Ruff lint/format check, focused Desktop service/screen tests, targeted Flutter analysis and whitespace diff check. The initial two-test Timer failure is preserved below; the corrected revision passed the 40-test rerun. This evidence validates the phase projection and Desktop observer lifecycle with test doubles; it does not establish live ComfyUI inference, node-level progress, or universal model-family compatibility.
+
+---
+
+## 2026-12-15 — Native ComfyUI progress polling timer leak (DEVELOPER LOCAL FAILURE; CORRECTION COMMITTED, REVALIDATION PENDING AT TIME OF FAILURE)
 
 **Observed local failure:** `flutter test test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart` failed two screen tests: `closes the active asset download HTTP client when the screen is disposed` and `closes the active workflow HTTP client when the screen is disposed`. Both reported a pending 500 ms Timer created by `_ComfyUIWorkflowsScreenState._pollExecutionProgress` after the widget tree was disposed. The other 37 tests completed without a reported failure; overall result was 38 tests run with 2 failures.
 
 **Correction on `main`:** `321d3ef857b7c1a50a4400f1b24e87564f68e3cf` gives the progress observer an owned cancellable Timer/completion pair and stops it on dispose, execution cancellation, successful completion and execution-finally. The poll loop now checks liveness after an observational request failure before scheduling another delay.
 
-**Status: REVALIDATION PENDING.** The original failure is retained. Re-run the focused Flutter suite, then targeted analyzer, Dart formatter check and repository-root `git diff --check`. The correction has not yet been locally validated; no PASS is claimed.
+**Historical status:** The failure was superseded by the successful developer-local revalidation recorded in the section above. The initial failure is retained for traceability.
 
 ---
 
