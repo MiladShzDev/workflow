@@ -1,3 +1,9 @@
+## Provider candidate projection — legacy fallback regression validated (2026-12-15)
+
+The legacy Provider listing/readiness projection preserves explicitly persisted known Driver IDs when inventory retrieval is unavailable, without treating arbitrary Safetensors models as CogVideoX candidates. Legacy/unknown inventory records continue to require exactly one trusted Driver-owned matcher; ambiguity and no-match remain fail-closed. Source correction: `3dca34e996c09528bc93cc36b616744b90922086`. Developer-reported local validation passed **68/68** focused Backend unittests, scoped Ruff, targeted compileall and repository-root diff-check. This evidence is limited to the Provider projection/fallback regression and does not establish model/runtime qualification or universal compatibility.
+
+---
+
 ## Driver-owned Provider candidate projection — 2026-12-15 (SOURCE COMMITTED; DEVELOPER LOCAL VALIDATION PASS)
 
 The sole `VideoGenerationExecutionRegistry` exposes `inventory_candidate_driver_ids(inventory_model)` as a read-only registration-time projection. It calls only an optional `matches_inventory_model` hook implemented by trusted, application-owned Drivers, returns sorted matching Driver IDs, and does not resolve artifacts, install/activate a Runtime, or dispatch inference. A Driver without the hook is not an inventory candidate. No registration-order winner is selected: callers must treat multiple candidate IDs as ambiguous and fail closed. Candidate recognition is not package readiness, Runtime qualification, or permission to execute; the canonical request, exact package resolver, Runtime/host resolver and normal one-shot registry dispatch remain authoritative.
