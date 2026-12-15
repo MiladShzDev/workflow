@@ -1,3 +1,11 @@
+## 2026-12-15 — Generic Provider readiness dispatch correction (DEVELOPER LOCAL VALIDATION PASS)
+
+The generic Provider readiness path is now reachable for registered Driver IDs other than CogVideoX, after the dedicated Wan/ComfyUI branches and before the CogVideoX-specific package/runtime resolver. It delegates to the execution registry's optional Driver-owned sync/async readiness contract, whose response is validated against the immutable registered descriptor. The correction removes the unreachable duplicate branch and prevents the CogVideoX fallback from intercepting future registered Drivers. Source commit: `3376bad32437609ae6315f50b3e34d8e085c7220`.
+
+Developer-reported local Backend validation passed **85/85** focused Provider API, registry, CogVideoX and Wan tests; scoped Ruff and targeted compileall passed; repository-root `git diff --check` completed without diagnostics. This is focused API/contract regression evidence only. It does not complete Batch G or UVG-09/10 and does not qualify production model-backed inference or universal compatibility.
+
+---
+
 ## 2026-12-15 — UVG-09 Driver-owned Provider candidate projection (DEVELOPER LOCAL VALIDATION PASS)
 
 The sole `VideoGenerationExecutionRegistry` now exposes a read-only inventory-candidate projection that delegates candidate recognition to optional hooks on trusted application-owned Drivers. The CogVideoX Driver recognizes only pinned Hugging Face Safetensors T2V metadata with the exact CogVideoX transformer architecture and a 40-character revision. Provider registration stores this Driver candidate without invoking the package resolver; exact package completeness and signed Runtime readiness remain separate readiness gates. Unknown Safetensors video models remain representable as blocked Providers with a null Driver, and multiple candidate Drivers fail closed as ambiguous. This is a narrow UVG-09 source increment; the generic cross-Driver API/Chat contract and full Batch G acceptance remain open. Developer-reported local Backend validation passed: 67 focused unittests, scoped Ruff, compileall and repository-root git diff-check. Exact local HEAD SHA was not supplied; see `docs/history/VALIDATION_LOG.md`. This does not complete UVG-09/10 or qualify production model-family inference. See the UVG-01 roadmap and Video Generation Execution Contract.
