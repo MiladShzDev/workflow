@@ -1,3 +1,9 @@
+## 2026-12-15 — Inline video seek control correction (LOCAL REVALIDATION PENDING)
+
+The latest local run reported 34/35 focused Conversation Timeline tests passing; the only failure was the seek gesture not reaching the built-in VideoProgressIndicator scrub handler. The UI now uses a keyed Material Slider wired to controller.seekTo, and the test checks the Slider callback plus updated elapsed-time display. Source/test commits: 5bbe0402eb6e59f3417e771b70ab891ed1ff5349, be196609714543592723a20998d7ac5f967035b8. Re-run focused Flutter tests, targeted analysis, formatter stability and root diff-check before acceptance. The callback-level test does not prove pointer hit testing or native codec playback.
+
+---
+
 ## 2026-12-15 — Inline video playback regression harness follow-up (REVALIDATION PENDING)
 
 The follow-up local run confirmed that tapping by widget key still cannot reach the control: the test framework reports the button as disabled/offstage under the current test overlay and the fake controller receives no play call. The test now obtains the `IconButton` and invokes its non-null callback directly, isolating the UI callback-to-controller contract from pointer hit testing. The fake controller now calls `super.dispose()` to satisfy `ChangeNotifier` lifecycle requirements without invoking a native player implementation. Correction commit: `c12023d3a759ca6a8be4dd5b7f2bd679ff3112d0`. Focused local test/analyze/format/diff-check must be rerun; status remains pending.
