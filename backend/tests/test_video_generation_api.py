@@ -1705,7 +1705,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.app.state.video_generation_execution_registry.register(
             CogVideoXDiffusersVideoDriver()
         )
-        video_generation._store(self.storage).add(
+        provider = video_generation._store(self.storage).add(
             "org/model@revision", "CogVideoX", driver_id=COGVIDEOX_DRIVER_ID
         )
         with patch.object(
@@ -1715,7 +1715,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             response = self.client.post(
                 "/api/v1/video-generation/generate/driver",
                 json={
-                    "provider_id": "provider",
+                    "provider_id": provider["provider_id"],
                     "model_id": "org/model@revision",
                     "driver_id": COGVIDEOX_DRIVER_ID,
                     "prompt": "A cinematic landscape",
@@ -1752,7 +1752,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             "generation_enabled": True,
             "generation_profile": {"architecture": "wan22_ti2v"},
         }
-        video_generation._store(self.storage).add(
+        provider = video_generation._store(self.storage).add(
             MODEL_ID, "Wan", driver_id=WAN_DRIVER_ID
         )
         with patch.object(
@@ -1762,7 +1762,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             response = self.client.post(
                 "/api/v1/video-generation/generate/driver",
                 json={
-                    "provider_id": "provider",
+                    "provider_id": provider["provider_id"],
                     "model_id": MODEL_ID,
                     "driver_id": WAN_DRIVER_ID,
                     "prompt": "A cinematic landscape",
@@ -1801,7 +1801,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
     def test_generic_managed_driver_dispatch_rejects_provider_driver_drift(self):
         from agent.inference.cogvideox_video_driver import COGVIDEOX_DRIVER_ID
 
-        video_generation._store(self.storage).add(
+        provider = video_generation._store(self.storage).add(
             "org/model@revision", "CogVideoX", driver_id=COGVIDEOX_DRIVER_ID
         )
         with patch.object(
@@ -1810,7 +1810,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             response = self.client.post(
                 "/api/v1/video-generation/generate/driver",
                 json={
-                    "provider_id": "provider",
+                    "provider_id": provider["provider_id"],
                     "model_id": "org/model@revision",
                     "driver_id": WAN_DRIVER_ID,
                     "prompt": "A cinematic landscape",
