@@ -1754,3 +1754,12 @@ Developer-reported local evidence:
 - `git diff -- desktop/lib/widgets/conversation_timeline.dart`: empty; no local source-formatting delta remained.
 
 The failure shows that the test's fixed 100 ms delay did not establish completion of the asynchronous staging/controller-factory/cleanup path. Test-only correction commit `83647f5d8290ca1a9920a5937da555d14902ef9f` now waits for explicit controller-factory and cleanup Completers and asserts one factory invocation. This correction has not yet been validated locally. No widget-test PASS is claimed for this failure path.
+
+
+## 2026-12-15 — Conversation Timeline inline video controller setup-failure regression (SECOND TEST SYNCHRONIZATION FAILURE; WRITER SEAM COMMITTED, RETEST PENDING)
+
+Developer-reported local evidence for the Completer-based test revision:
+- Focused widget suite: **FAIL**; 32 tests passed, then both five-second Completer waits timed out and `controllerFactoryCalls` remained zero.
+- Targeted `flutter analyze`: **PASS**, `No issues found!`.
+
+The observed zero factory calls placed the stall before controller construction. The production setup path awaited `File.writeAsBytes` from the widget test's fake-async zone; the Completer wait did not drive that filesystem IO boundary. A testability seam was added: optional `ConversationVideoFileWriter`; production default remains the existing flushed asynchronous write, while the regression injects a synchronous write to a real temporary file. The test uses bounded `pump()` calls and still asserts factory invocation, fallback UI, Save / Open retention and exactly-once cleanup. Source commit `eb0b29199abd637eb22883a361d2f31f43a25600`; test commit `addc4f947842d626b80ad89ea94fbbb8c8570892`. These commits have not yet been validated locally. No PASS is claimed.
