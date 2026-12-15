@@ -80,6 +80,59 @@ class ComfyUIWorkflowService {
     }
   }
 
+  static Future<Map<String, dynamic>> getProgress({
+    required String requestId,
+    required String conversationId,
+    http.Client? client,
+    Map<String, String> Function()? headers,
+  }) async {
+    if (requestId.trim().isEmpty ||
+        requestId.length > 128 ||
+        conversationId.trim().isEmpty ||
+        conversationId.length > 128) {
+      throw ArgumentError('A request and conversation identity are required.');
+    }
+    final uri = _baseUri
+        .resolve('/api/v1/comfyui-workflows/progress/${Uri.encodeComponent(requestId)}')
+        .replace(queryParameters: {'conversation_id': conversationId});
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient
+          .get(uri, headers: (headers ?? LocalBackendAuth.headers)())
+          .timeout(const Duration(seconds: 5));
+      final decoded = jsonDecode(response.body);
+      if (decoded is! Map<String, dynamic>) {
+        throw const FormatException(
+          'ComfyUI workflow progress must be a JSON object.',
+        );
+      }
+      if (response.statusCode != 200) {
+        final detail = decoded['detail'];
+        final code = detail is Map ? detail['code'] : null;
+        throw StateError(
+          'ComfyUI workflow progress unavailable: '
+          '${code ?? 'HTTP_${response.statusCode}'}.',
+        );
+      }
+      const statuses = {'running', 'completed', 'failed', 'cancelled'};
+      if (decoded['request_id'] != requestId ||
+          decoded['conversation_id'] != conversationId ||
+          (decoded['task'] != 'image' && decoded['task'] != 'video') ||
+          !statuses.contains(decoded['status']) ||
+          decoded['stage'] is! String ||
+          (decoded['stage'] as String).isEmpty ||
+          (decoded['stage'] as String).length > 128) {
+        throw const FormatException(
+          'ComfyUI workflow progress does not match the Desktop contract.',
+        );
+      }
+      return Map<String, dynamic>.from(decoded);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> attachUserProcess({
     required int processId,
     required int port,
