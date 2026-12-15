@@ -1856,16 +1856,17 @@ async def list_video_providers():
                 # Safetensors is only a route candidate here; the dedicated readiness
                 # endpoint re-verifies the exact package before any generation.
                 driver_id = COGVIDEOX_DRIVER_ID
+        is_wan = driver_id == WAN_DRIVER_ID
         is_cogvideox = driver_id == COGVIDEOX_DRIVER_ID
         is_comfyui = driver_id == COMFYUI_VIDEO_DRIVER_ID
         enriched.append({
             **item,
             "driver_id": driver_id,
-            "driver_candidate": is_cogvideox or is_comfyui,
-            # These legacy flags describe only the Wan Runtime. CogVideoX readiness
-            # is resolved separately against its exact signed Runtime closure.
-            "components_ready": wan_components_ready if driver_id == WAN_DRIVER_ID else False,
-            "runtime_active": wan_runtime_active if driver_id == WAN_DRIVER_ID else False,
+            "driver_candidate": is_wan or is_cogvideox or is_comfyui,
+            # These legacy flags describe only the Wan Runtime. Other Drivers
+            # expose exact package/Runtime state through the readiness endpoint.
+            "components_ready": wan_components_ready if is_wan else False,
+            "runtime_active": wan_runtime_active if is_wan else False,
         })
     return {"providers": enriched}
 
@@ -2147,6 +2148,12 @@ async def get_video_provider_readiness(provider_id: str, request: Request):
     if driver_id is None and model.get("format") == "safetensors":
         # Legacy CogVideoX Provider records predate persisted Driver identity.
         driver_id = COGVIDEOX_DRIVER_ID
+    if driver_id is None:
+        return {
+            "ready": False, "driver_id": None,
+            "package_ready": False, "runtime_ready": False,
+            "reason_code": "VIDEO_DRIVER_UNAVAILABLE",
+        }
     if driver_id != COGVIDEOX_DRIVER_ID:
         raise _error(409, "VIDEO_PROVIDER_DRIVER_UNSUPPORTED", "This readiness endpoint accepts only the CogVideoX Driver.")
     try:
@@ -2295,16 +2302,8 @@ async def add_video_provider(payload: AddVideoProviderPayload, request: Request)
         driver_id = WAN_DRIVER_ID
         if "video-generation" not in model.get("detected_capabilities", []):
             raise _error(409, "VIDEO_MODEL_UNSUPPORTED", "The selected Wan model is not an eligible video model.")
-        if not _engine_installed(storage):
-            raise _error(
-                409, "VIDEO_ENGINE_NOT_INSTALLED",
-                "Install the stable-diffusion.cpp engine first (Bundled inference engines).",
-            )
-        if _missing(storage):
-            raise _error(
-                409, "VIDEO_COMPONENTS_MISSING",
-                "Required model files are missing. Download them in the app first.",
-            )
+        # Provider registration records user intent only. Component completeness,
+        # Driver availability and exact signed Runtime readiness are separate gates.
         display_name = payload.model_id.rsplit(":", 1)[-1].removesuffix(".gguf")
     elif model.get("format") == "safetensors":
         driver_id = COGVIDEOX_DRIVER_ID
@@ -2327,8 +2326,13 @@ async def add_video_provider(payload: AddVideoProviderPayload, request: Request)
         if resolved.model.architecture != "cogvideox_t2v":
             raise _error(409, "VIDEO_MODEL_UNSUPPORTED", "The selected model is not CogVideoX T2V.")
         display_name = str(model.get("display_name") or resolved.model.model_id)
+    elif "video-generation" in model.get("detected_capabilities", []):
+        # Preserve downloaded but currently unsupported video models as blocked
+        # Providers. A null Driver is never an execution candidate.
+        driver_id = None
+        display_name = str(model.get("display_name") or payload.model_id)
     else:
-        raise _error(409, "VIDEO_MODEL_UNSUPPORTED", "No registered video Driver accepts this model package.")
+        raise _error(409, "VIDEO_MODEL_UNSUPPORTED", "The selected inventory model does not declare video-generation capability.")
 
     try:
         return _store(storage).add(
