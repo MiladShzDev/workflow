@@ -1,3 +1,11 @@
+## 2026-12-15 — Desktop native ComfyUI ambiguous-response recovery
+
+Added a typed retryable execution outcome for transport timeouts/client/socket failures and duplicate in-flight Backend requests. Desktop retains the immutable request envelope and retries with the original Request ID and Conversation ID, enabling the Backend's existing idempotency replay for completed executions. Added service and widget regressions. Local Flutter validation remains pending; no runtime inference or universal model-family qualification is claimed.
+
+Commits: `4e11812ea49a580c04846bfc6cf0534813777281`, `dcb58abbfede3ccb4cbed9937bcf112fc296e651`, `b99e3cdce902d380199e1f77203aeb4069941696`, `09101ebd3b1eca85a11384cb221f991d8a36b1ef`, `251e83345b040e24d0d9a3422a5781b9cabcc92d`.
+
+---
+
 ## 2026-12-15 — Validate inline video controller initialization-error fallback
 
 - Detect `VideoPlayerValue.hasError` after native video-controller initialization completes, including failures reported through controller state rather than a thrown exception.
