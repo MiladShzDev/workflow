@@ -1,3 +1,9 @@
+## 2026-12-15 — Native ComfyUI execution phase visibility (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+The user-owned native workflow API now provides an authenticated progress projection bound to both request ID and conversation ID. It exposes only task, lifecycle status and coarse phase; unknown requests and wrong conversation owners share the same 404 response. Desktop polls with its screen-owned HTTP client and displays whether ComfyUI is executing the graph or Backend is registering output assets. Polling remains observational and does not cancel or fail generation. This is not percentage or node-level progress. Backend/Flutter local validation is pending. See the ADR-144 Product protocol and Validation Log.
+
+---
+
 ## 2026-12-15 — Trusted Local process-binding liveness recovery (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 The user-owned Native ComfyUI Product status path now revalidates the stored process binding and reports a stale PID/listener as unavailable. Explicit attach can recover from a stale binding by closing only MYAGENT's old HTTP client and attaching to a newly selected PID/port, but only when no workflow is running. Valid bindings cannot be replaced; active executions block reattachment. The process remains user-owned and is never terminated by this lifecycle.
