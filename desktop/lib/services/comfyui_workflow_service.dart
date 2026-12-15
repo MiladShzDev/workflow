@@ -372,7 +372,7 @@ class ComfyUIWorkflowService {
             'ComfyUI execution returned invalid transient asset metadata.',
           );
         }
-        if (!seenAssetIds.add(assetId as String)) {
+        if (!seenAssetIds.add(assetId)) {
           throw const FormatException(
             'ComfyUI execution returned a duplicate transient asset reference.',
           );
