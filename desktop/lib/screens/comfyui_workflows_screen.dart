@@ -125,6 +125,8 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
   String? _publicationError;
   String? _conversationRefreshError;
   String? _executionStage;
+  Timer? _executionProgressPollTimer;
+  Completer<void>? _executionProgressPollDelay;
 
   @override
   void initState() {
@@ -135,6 +137,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
 
   @override
   void dispose() {
+    _stopExecutionProgressPolling();
     _outputNodeController.dispose();
     _processIdController.dispose();
     _portController.dispose();
@@ -291,6 +294,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
 
   void _cancelExecution() {
     if (!_executing || _cancelling) return;
+    _stopExecutionProgressPolling();
     final activeClient = _executionClient;
     final replacement = widget.createExecutionClient?.call() ?? http.Client();
     setState(() {
@@ -332,8 +336,29 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
       } catch (_) {
         // Progress is observational; polling failure must not fail execution.
       }
-      await Future<void>.delayed(const Duration(milliseconds: 500));
+      if (!mounted || !_executing || _cancelling) return;
+      final delay = Completer<void>();
+      _executionProgressPollDelay = delay;
+      _executionProgressPollTimer = Timer(
+        const Duration(milliseconds: 500),
+        () {
+          if (!delay.isCompleted) delay.complete();
+        },
+      );
+      await delay.future;
+      if (identical(_executionProgressPollDelay, delay)) {
+        _executionProgressPollDelay = null;
+        _executionProgressPollTimer = null;
+      }
     }
+  }
+
+  void _stopExecutionProgressPolling() {
+    _executionProgressPollTimer?.cancel();
+    _executionProgressPollTimer = null;
+    final delay = _executionProgressPollDelay;
+    _executionProgressPollDelay = null;
+    if (delay != null && !delay.isCompleted) delay.complete();
   }
 
   Future<void> _execute() async {
@@ -391,6 +416,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
               conversationId: conversationId,
             );
       if (!mounted || _cancelling) return;
+      _stopExecutionProgressPolling();
       setState(() {
         _execution = {
           ...result,
@@ -404,6 +430,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
     } catch (error) {
       if (mounted && !_cancelling) setState(() => _error = error);
     } finally {
+      _stopExecutionProgressPolling();
       if (mounted) {
         setState(() {
           _executing = false;
