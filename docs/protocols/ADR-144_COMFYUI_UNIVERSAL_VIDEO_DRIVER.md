@@ -38,7 +38,7 @@ Commits: Service `5c6e7b04c835f40a7ca5dd7ce70fb0cbad54a265`; Screen `f1a9bbe113d
 
 ---
 
-## 2026-12-15 — Trusted Local process-binding liveness and reattachment (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-15 — Trusted Local process-binding liveness and reattachment (DEVELOPER LOCAL VALIDATION PASS)
 
 The native Product status endpoint now revalidates the selected user-owned ComfyUI PID incarnation and exact loopback listener before reporting available=true. The response adds binding_state with verified, lost, or not_applicable. A lost binding is reported unavailable while retaining the Trusted Local disclosure and without closing an in-flight execution client or terminating the user's ComfyUI process.
 
@@ -46,7 +46,7 @@ A subsequent explicit attach may replace a stale user-owned binding only when no
 
 This is best-effort local process identity/listener revalidation, not an atomic kernel PID-to-socket capability. Transient OS inspection failures fail closed. Trusted Local remains unsandboxed and does not claim network-egress denial or filesystem confinement. The process remains user-owned; MYAGENT never signals or terminates it.
 
-Implementation commit: 2172793cb3f184e1c051f3432a83d0170e0cbbb4. Regression commits: 188f0253d2418f9fb902e78a6124cbea52afee64, 10111aa724bd6640de409ddc1a50b59b62af8479. Developer-local focused tests, Ruff, compileall, formatter and repository diff-check are pending; see docs/history/VALIDATION_LOG.md.
+Implementation commit: `2172793cb3f184e1c051f3432a83d0170e0cbbb4`. Regression commits: `188f0253d2418f9fb902e78a6124cbea52afee64`, `10111aa724bd6640de409ddc1a50b59b62af8479`. Developer-reported Backend validation passed **33/33** focused Product API tests, including verified/lost binding, stale reattachment, active-execution rejection and detach cases; Ruff, compileall, two-file format check and repository diff-check passed. Desktop service/screen validation passed **37/37** tests with targeted analysis clean, four-file formatter stability and repository diff-check clean. The first Desktop screen-test attempt failed and was corrected by restoring the affected test from `origin/main` before the passing rerun. See `docs/history/VALIDATION_LOG.md`.
 
 ---
 
@@ -88,13 +88,13 @@ Regression coverage added for thrown publication recovery and refresh-only recov
 
 ---
 
-## 2026-12-14 — User-owned ComfyUI process detach lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-14 — User-owned ComfyUI process detach lifecycle (DEVELOPER LOCAL VALIDATION PASS; LATEST REGRESSION SUITES RECONFIRM)
 
 The authenticated `POST /api/v1/comfyui-workflows/detach` endpoint releases only the MYAGENT binding to a user-owned Trusted Local ComfyUI process. It shares the attachment/execution admission lock, rejects while any native workflow request is running, closes the Product execution client, clears the stored process binding and changes Product status to unavailable. A missing user binding is an idempotent no-op. A non-user-owned/injected Product service is not eligible for this operation and is left untouched.
 
 Desktop exposes the action only for `execution_mode=user_owned_trusted_local`, validates the detach response and refreshes Product status to restore the attach flow. It also clears the prior Trusted Local acknowledgement so attaching again requires a fresh explicit opt-in. The response explicitly states `process_lifecycle=user_owned_not_managed`. Detach MUST NOT signal, terminate, restart or otherwise manage the user's ComfyUI process. It also MUST NOT be used as evidence that an already-running ComfyUI inference was interrupted.
 
-Source and regression tests are committed; developer-local Backend/Flutter tests, Dart formatting, targeted analysis and diff-check remain pending. See `docs/history/VALIDATION_LOG.md`.
+The earlier developer-local detach validation passed 22 Backend tests and 30 Desktop tests, with Ruff, compileall, formatter and diff-check evidence recorded in `docs/history/VALIDATION_LOG.md`. The latest Backend 33-test run includes the detach regressions, and the latest Desktop 37-test service/screen run includes detach and fresh-consent UI coverage. Targeted Desktop analysis, formatter stability and repository diff-check passed. See `docs/history/VALIDATION_LOG.md`.
 
 ---
 
