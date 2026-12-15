@@ -60,7 +60,6 @@ class ComfyUIWorkflowsScreen extends StatefulWidget {
     this.ensureConversation,
     this.onConversationUpdated,
     this.publishMessage = _publishTranscriptMessage,
-    this.loadProgress = ComfyUIWorkflowService.getProgress,
   });
 
   final Future<Map<String, dynamic>> Function() loadStatus;
@@ -73,7 +72,7 @@ class ComfyUIWorkflowsScreen extends StatefulWidget {
   final Future<String?> Function()? ensureConversation;
   final Future<void> Function()? onConversationUpdated;
   final ComfyUITranscriptPublisher publishMessage;
-  final ComfyUIWorkflowProgressLoader loadProgress;
+  final ComfyUIWorkflowProgressLoader? loadProgress;
 
   static Future<bool> _publishTranscriptMessage({
     required String conversationId,
@@ -312,11 +311,18 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
   ) async {
     while (mounted && _executing && !_cancelling) {
       try {
-        final progress = await widget.loadProgress(
-          requestId: requestId,
-          conversationId: conversationId,
-        );
-        if (!mounted || _cancelling) return;
+        final progressLoader = widget.loadProgress;
+        final progress = progressLoader == null
+            ? await ComfyUIWorkflowService.getProgress(
+                requestId: requestId,
+                conversationId: conversationId,
+                client: _executionClient,
+              )
+            : await progressLoader(
+                requestId: requestId,
+                conversationId: conversationId,
+              );
+        if (!mounted || !_executing || _cancelling) return;
         if (progress['status'] != 'running') return;
         final stage = progress['stage'];
         if (stage is String && stage != _executionStage) {
