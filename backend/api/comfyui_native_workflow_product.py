@@ -225,9 +225,7 @@ async def attach_user_comfyui_process(
             if current_binding_is_bound:
                 raise HTTPException(
                     status_code=409,
-                    detail={
-                        "code": "COMFYUI_NATIVE_WORKFLOW_PROCESS_ALREADY_ATTACHED"
-                    },
+                    detail={"code": "COMFYUI_NATIVE_WORKFLOW_PROCESS_ALREADY_ATTACHED"},
                 )
             try:
                 await current.close()
@@ -284,9 +282,7 @@ async def attach_user_comfyui_process(
 async def detach_user_comfyui_process(request: Request) -> dict[str, Any]:
     """Release MYAGENT's binding without stopping the user-owned ComfyUI process."""
     async with _attachment_lock(request):
-        progress = getattr(
-            request.app.state, "comfyui_native_workflow_progress", {}
-        )
+        progress = getattr(request.app.state, "comfyui_native_workflow_progress", {})
         if isinstance(progress, dict) and any(
             isinstance(record, dict) and record.get("status") == "running"
             for record in progress.values()
