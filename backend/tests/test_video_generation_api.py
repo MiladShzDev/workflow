@@ -1687,5 +1687,103 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             self.client.get(self.url)
 
 
+    def test_generic_managed_driver_dispatch_uses_exact_preflight_and_cog_adapter(self):
+        from agent.inference.cogvideox_video_driver import COGVIDEOX_DRIVER_ID
+
+        generated = {
+            "status": "completed",
+            "asset": {"asset_id": "vid_0123456789abcdef0123456789abcdef"},
+            "saved": False,
+            "provider_id": "provider",
+            "model_id": "org/model@revision",
+            "generation_enabled": True,
+            "generation_profile": {"architecture": "cogvideox_t2v"},
+        }
+        readiness = {
+            "ready": True,
+            "driver_id": COGVIDEOX_DRIVER_ID,
+            "model_fingerprint": "a" * 64,
+            "runtime_fingerprint": "b" * 64,
+        }
+        with (
+            patch.object(
+                video_generation, "get_video_provider_readiness",
+                new=AsyncMock(return_value=readiness),
+            ),
+            patch.object(
+                video_generation, "generate_cogvideox_video",
+                new=AsyncMock(return_value=generated),
+            ) as execute,
+        ):
+            response = self.client.post(
+                "/api/v1/video-generation/generate/driver",
+                json={
+                    "provider_id": "provider",
+                    "model_id": "org/model@revision",
+                    "driver_id": COGVIDEOX_DRIVER_ID,
+                    "prompt": "A cinematic landscape",
+                    "request_id": "request",
+                    "conversation_id": "conversation",
+                    "expected_model_fingerprint": "a" * 64,
+                    "expected_runtime_fingerprint": "b" * 64,
+                    "parameters": {
+                        "num_frames": 49,
+                        "num_inference_steps": 25,
+                        "guidance_scale": 6.0,
+                        "fps": 8,
+                        "seed": 0,
+                    },
+                },
+            )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["driver_id"], COGVIDEOX_DRIVER_ID)
+        driver_payload = execute.await_args.args[0]
+        self.assertEqual(driver_payload.num_frames, 49)
+        self.assertEqual(driver_payload.num_inference_steps, 25)
+        self.assertEqual(
+            driver_payload.expected_model_fingerprint, "a" * 64
+        )
+
+    def test_generic_managed_driver_dispatch_rejects_stale_preflight_fingerprint(self):
+        from agent.inference.cogvideox_video_driver import COGVIDEOX_DRIVER_ID
+
+        with (
+            patch.object(
+                video_generation, "get_video_provider_readiness",
+                new=AsyncMock(return_value={
+                    "ready": True,
+                    "driver_id": COGVIDEOX_DRIVER_ID,
+                    "model_fingerprint": "c" * 64,
+                    "runtime_fingerprint": "b" * 64,
+                }),
+            ),
+            patch.object(
+                video_generation, "generate_cogvideox_video",
+                new=AsyncMock(),
+            ) as execute,
+        ):
+            response = self.client.post(
+                "/api/v1/video-generation/generate/driver",
+                json={
+                    "provider_id": "provider",
+                    "model_id": "org/model@revision",
+                    "driver_id": COGVIDEOX_DRIVER_ID,
+                    "prompt": "A cinematic landscape",
+                    "request_id": "request",
+                    "conversation_id": "conversation",
+                    "expected_model_fingerprint": "a" * 64,
+                    "expected_runtime_fingerprint": "b" * 64,
+                    "parameters": {},
+                },
+            )
+
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["detail"]["code"], "VIDEO_CAPABILITY_CHANGED"
+        )
+        execute.assert_not_awaited()
+
+
 if __name__ == "__main__":
     unittest.main()
