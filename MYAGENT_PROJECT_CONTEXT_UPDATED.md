@@ -308,3 +308,8 @@ The native ComfyUI Product API's client-disconnect lifecycle now has a loopback 
 ## 2026-12-15 — Batch G inline video controller failure fallback (SOURCE TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 Added a Conversation Timeline regression for native inline video-controller setup failure after temporary video staging. The expected behavior is an unavailable-inline-preview fallback while preserving explicit Save / Open and cleaning the staging directory exactly once. Test commit: `526f0e2f7194b2e82f56d565848c1592545c7045`. Local Flutter formatting, focused widget suite, targeted analyzer and repository diff-check remain pending. This does not establish real codec playback or ComfyUI model-family compatibility. See `docs/desktop/DESKTOP_TESTING.md`, ADR-144 Product protocol and `docs/history/VALIDATION_LOG.md`.
+
+
+### 2026-12-15 — Inline video fallback regression harness correction (RETEST PENDING)
+
+The first developer-local run passed 32 Timeline tests but the new fallback test timed out in `pumpAndSettle`; targeted analysis also reported 12 `unnecessary_underscores` infos in callback parameters. Commit `ba50b4f5959b5129d89c3b9035e4a78381b0ed4c` changes the test to a bounded 100 ms pump and uses `_` wildcard parameters. The fixed suite, format and analyzer have not yet been rerun. The developer's formatter also changed the local `conversation_timeline.dart` working copy; that local diff has not been reviewed or committed and must be preserved. No validation PASS is claimed.
