@@ -1,3 +1,11 @@
+## 2026-12-15 — Conversation Timeline video controls and duration display (SOURCE COMMITTED; VALIDATION PENDING)
+
+- Kept the existing inline Play/Pause and scrub-to-seek interactions and added an explicit elapsed / total duration display.
+- Durations of one hour or more use HH:MM:SS formatting.
+- Added widget regressions for Play, Pause, seek position, duration formatting and player/temp-directory cleanup.
+- Commits: source `30b982a0ae34cf6486779d74803689b65d9451f1`; tests `5552fa8845d070dbf6458d660e71abbe8b503381`.
+- Developer-local Flutter validation has not yet been reported. No native codec or model-family compatibility claim is made.
+
 ## 2026-12-15 — Validate inline video staging writer dependency propagation
 
 - Confirmed the corrected dependency path from `ConversationTimeline` through `_ConversationVideoAssetCard` to `_InlineConversationVideoPlayer`.
