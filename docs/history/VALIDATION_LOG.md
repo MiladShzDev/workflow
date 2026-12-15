@@ -1683,3 +1683,20 @@ Commands executed by the developer from the repository root:
   - Result: no diagnostics.
 
 The service regression verifies that a selected output-node ID absent from the imported graph is rejected with `ArgumentError` before any HTTP request is dispatched. The screen changes only add braces around existing `mounted`-guarded error updates to satisfy the analyzer. The developer supplied command output, not an independently executed run; no exact local HEAD SHA or working-tree status was supplied. This evidence validates the focused Desktop contract and tests only; it does not establish live ComfyUI inference, actual ComfyUI process cancellation, or universal model-family compatibility.
+
+
+## 2026-12-15 — Batch G Desktop native output asset-reference uniqueness — DEVELOPER LOCAL VALIDATION PASS
+
+**Scope:** Reject duplicate transient asset_id references in a single native ComfyUI execution response. Multiple distinct output assets remain supported. The check is limited to Desktop response validation and does not introduce model-family or node allowlists.
+
+**Source commits on main:**
+- 91b25e982a799a2d0f3c991b5011d5dfe86895ea — reject repeated native output asset references and add the regression.
+- 308da287a8961cc5bb7f9d5cf48f606ac6b56417 — remove the unnecessary cast reported by the first analyzer run.
+
+**Developer-reported local commands and results** (run from desktop/):
+- dart format --set-exit-if-changed lib/services/comfyui_workflow_service.dart test/comfyui_workflow_service_test.dart — **2 files, 0 changed**.
+- flutter test test/comfyui_workflow_service_test.dart — **19 tests passed**.
+- flutter test test/comfyui_workflows_screen_test.dart — **15 tests passed**.
+- Targeted flutter analyze across the service, service test, screen and screen test — **No issues found**.
+
+The first analyzer run reported one unnecessary cast; it was removed in the follow-up source commit and the developer reran formatter, both test suites and analyzer successfully. The latest command sequence did not include a post-fix repository git diff --check; no such result is claimed here. These are developer-reported local results, not independently executed by the assistant. The tests validate duplicate-reference rejection only and do not establish live ComfyUI inference, actual ComfyUI inference cancellation or universal model-family compatibility.
