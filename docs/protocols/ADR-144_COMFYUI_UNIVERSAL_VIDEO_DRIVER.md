@@ -1,3 +1,13 @@
+## 2026-12-15 — Native workflow execution phase projection (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The authenticated `GET /api/v1/comfyui-workflows/progress/{request_id}?conversation_id=...` endpoint exposes a read-only projection of the native Product request ledger. It returns only request/conversation identity, task, lifecycle status and current phase; it does not return the graph, output bytes, cached response or request fingerprint. A request is visible only to the exact conversation owner; unknown IDs and owner mismatches share the same not-found response.
+
+The current phases are `executing_user_workflow`, `registering_output_assets`, and terminal stages already recorded by the execution lifecycle (for example `assets_registered`, `client_disconnected` or `api_task_cancelled`). Desktop polls at a bounded interval and labels the active phase. This is phase visibility, not percentage progress or ComfyUI node-level progress. Polling failure is observational and MUST NOT fail or cancel the execution.
+
+The projection uses the existing bounded process-local request ledger and shared admission lock; it adds no durable task store, no new execution authority and no second cancellation mechanism. Backend and Desktop regression source is committed; developer-local Backend/Flutter tests, Ruff/format/analyzer and repository diff-check remain pending.
+
+---
+
 ## 2026-12-15 — Desktop stale-binding recovery and renewed Trusted Local consent (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 The Native Product status contract's binding_state is consumed by Desktop as one of verified, lost, or not_applicable. A lost binding is distinct from an unattached Product: Desktop labels the process connection as lost, retains the Trusted Local disclosure, and presents the explicit reattachment flow. When a previously available binding transitions to lost, Desktop clears the prior Trusted Local acknowledgement. Reattachment is disabled until the user explicitly acknowledges Trusted Local again. This is a fresh consent to attach to the newly selected PID/port; it does not stop or manage the previous or selected ComfyUI process.
