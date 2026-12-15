@@ -99,6 +99,30 @@ void main() {
     });
   });
 
+  testWidgets('Driver preflight confirms a mode with no tunable parameters', (tester) async {
+    final result = await mountPanel(
+      tester,
+      modelLabel: 'ComfyUI video model',
+      prompt: 'Animate the supplied source image.',
+      capabilities: {
+        'driver_preflight': <String, dynamic>{
+          'title': 'ComfyUI image-to-video',
+          'mode': 'image_to_video',
+          'summary': 'Catalog-resolved image-to-video workflow.',
+          'parameters': <Map<String, dynamic>>[],
+        },
+      },
+    );
+
+    final confirm = find.byKey(
+      const ValueKey<String>('video-generation-preflight-confirm'),
+    );
+    expect(tester.widget<FilledButton>(confirm).onPressed, isNotNull);
+    await tester.ensureVisible(confirm);
+    await tester.tap(confirm);
+    expect(result(), isEmpty);
+  });
+
   testWidgets('Driver preflight submits edited values within declared bounds', (tester) async {
     final result = await mountPanel(
       tester,
