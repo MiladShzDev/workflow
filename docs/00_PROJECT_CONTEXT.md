@@ -1,3 +1,7 @@
+## 2026-12-15 — Inline Conversation video playback controls (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+Conversation Timeline now displays elapsed and total video duration, including HH:MM:SS formatting for clips at least one hour long. Widget coverage was added for Play/Pause, timeline seeking, duration formatting and resource cleanup using an injected fake controller. Commits: source `30b982a0ae34cf6486779d74803689b65d9451f1`, tests `5552fa8845d070dbf6458d660e71abbe8b503381`. Local Flutter test/analyze/format/diff-check remain pending. This is Desktop control-surface evidence only, not native codec or model-family runtime qualification.
+
 ## 2026-12-15 — Inline video staging fallback regression (DEVELOPER LOCAL VALIDATION PASS)
 
 The optional `videoFileWriter` test seam now propagates through the conversation timeline and intermediate video asset card into the inline player. Production retains the default flushed file write. Developer-reported local validation on the corrected working tree: focused conversation timeline widget tests **33/33 passed** and targeted Flutter analyze reported **No issues found**. Dart format ran and changed two targeted files; root `git diff --check` showed no diagnostics. The formatter changes' final working-tree/commit status is not confirmed. Source correction commit: `25a9dc310ca84367aa87c5b6c16dbb845e5fb81e`. See Desktop Testing and Validation Log.
