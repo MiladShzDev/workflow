@@ -185,9 +185,7 @@ async def _update_native_workflow_progress(
 ) -> None:
     """Publish one request-state transition under the shared admission lock."""
     async with _attachment_lock(request):
-        progress = getattr(
-            request.app.state, "comfyui_native_workflow_progress", None
-        )
+        progress = getattr(request.app.state, "comfyui_native_workflow_progress", None)
         request_id = record.get("request_id")
         if isinstance(progress, dict) and progress.get(request_id) is record:
             record.update(updates)
