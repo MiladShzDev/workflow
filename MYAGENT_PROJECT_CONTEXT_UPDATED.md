@@ -1,3 +1,9 @@
+## 2026-12-15 — Inline Conversation video playback controls (DEVELOPER LOCAL VALIDATION PASS)
+
+Developer-local focused validation passed **35/35** Conversation Timeline widget tests. Targeted Flutter analysis reported no issues, and formatter dry-run reported 0 changed after the initial formatting pass. Regression coverage includes Play/Pause callbacks, 75% seek callback and updated elapsed time, long-duration formatting, controller disposal and temporary-directory cleanup. This remains callback-level widget evidence; it does not prove physical pointer dispatch, native codec playback or live ComfyUI inference. The formatter changed the two target Dart files locally; their final commit/status is not confirmed. See Desktop Testing and Validation Log.
+
+---
+
 ## 2026-12-15 — Inline video seek control correction (LOCAL REVALIDATION PENDING)
 
 The latest local run reported 34/35 focused Conversation Timeline tests passing; the only failure was the seek gesture not reaching the built-in VideoProgressIndicator scrub handler. The UI now uses a keyed Material Slider wired to controller.seekTo, and the test checks the Slider callback plus updated elapsed-time display. Source/test commits: 5bbe0402eb6e59f3417e771b70ab891ed1ff5349, be196609714543592723a20998d7ac5f967035b8. Re-run focused Flutter tests, targeted analysis, formatter stability and root diff-check before acceptance. The callback-level test does not prove pointer hit testing or native codec playback.
