@@ -924,6 +924,69 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
             "DUPLICATE_COMFYUI_NATIVE_WORKFLOW_REQUEST",
         )
 
+    def test_progress_is_read_only_and_bound_to_the_exact_conversation(self):
+        self.app.state.comfyui_native_workflow_progress = {
+            "request-progress": {
+                "request_id": "request-progress",
+                "conversation_id": "conversation-progress",
+                "task": "video",
+                "status": "running",
+                "stage": "executing_user_workflow",
+                "request_fingerprint": "private-fingerprint",
+                "response": {"private": "payload"},
+            }
+        }
+
+        response = self.client.get(
+            "/api/v1/comfyui-workflows/progress/request-progress",
+            params={"conversation_id": "conversation-progress"},
+        )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(
+            response.json(),
+            {
+                "request_id": "request-progress",
+                "conversation_id": "conversation-progress",
+                "task": "video",
+                "status": "running",
+                "stage": "executing_user_workflow",
+            },
+        )
+        self.assertNotIn("response", response.json())
+        self.assertNotIn("request_fingerprint", response.json())
+
+    def test_progress_does_not_disclose_another_conversation_or_unknown_request(self):
+        self.app.state.comfyui_native_workflow_progress = {
+            "request-progress": {
+                "request_id": "request-progress",
+                "conversation_id": "conversation-owner",
+                "task": "image",
+                "status": "completed",
+                "stage": "assets_registered",
+            }
+        }
+
+        wrong_owner = self.client.get(
+            "/api/v1/comfyui-workflows/progress/request-progress",
+            params={"conversation_id": "different-conversation"},
+        )
+        missing = self.client.get(
+            "/api/v1/comfyui-workflows/progress/missing-request",
+            params={"conversation_id": "conversation-owner"},
+        )
+
+        self.assertEqual(wrong_owner.status_code, 404)
+        self.assertEqual(missing.status_code, 404)
+        self.assertEqual(
+            wrong_owner.json()["detail"]["code"],
+            "COMFYUI_NATIVE_WORKFLOW_PROGRESS_NOT_FOUND",
+        )
+        self.assertEqual(
+            missing.json()["detail"]["code"],
+            "COMFYUI_NATIVE_WORKFLOW_PROGRESS_NOT_FOUND",
+        )
+
     def test_status_discloses_user_owned_trusted_local_execution(self):
         self.app.state.comfyui_native_workflow_execution_mode = (
             "user_owned_trusted_local"
