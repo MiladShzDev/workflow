@@ -564,3 +564,7 @@ This increment measures installed package contents only. It does not install, im
 ## 2026-12-14 — Batch G Desktop ComfyUI Product integration alignment
 
 ADR-147's user-owned native workflow path is the normative ComfyUI integration path for all compatible image/video model families. The legacy UVG-01 text describing mandatory app-owned templates, model manifests and package admission applies only to the separate MYAGENT-managed installation/Driver path; it must not be used to gate user-owned native ComfyUI workflow execution. The Desktop increment now imports API-format prompt graphs and dispatches them through the catalog-neutral Product API. See ADR-144 amendment and the pending validation entry.
+
+## 2026-12-15 — Batch G native ComfyUI Backend disconnect regression validated
+
+The loopback TCP/Uvicorn client-disconnect regression is now developer-locally validated: 28 focused native Product API tests and 251 wildcard ComfyUI tests passed, with targeted Ruff, compileall, formatter check and repository diff-check clean. The test verifies cancellation propagation to a fake execution client and terminal Backend progress state; it does not demonstrate real ComfyUI process/inference cancellation or model-family qualification. User-owned native ComfyUI remains catalog-neutral and separate from the optional managed Driver path. See the ADR-144 Product protocol and Validation Log.
