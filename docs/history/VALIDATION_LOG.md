@@ -1,3 +1,13 @@
+## 2026-12-15 — Native ComfyUI progress polling timer leak (DEVELOPER LOCAL FAILURE; CORRECTION COMMITTED, REVALIDATION PENDING)
+
+**Observed local failure:** `flutter test test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart` failed two screen tests: `closes the active asset download HTTP client when the screen is disposed` and `closes the active workflow HTTP client when the screen is disposed`. Both reported a pending 500 ms Timer created by `_ComfyUIWorkflowsScreenState._pollExecutionProgress` after the widget tree was disposed. The other 37 tests completed without a reported failure; overall result was 38 tests run with 2 failures.
+
+**Correction on `main`:** `321d3ef857b7c1a50a4400f1b24e87564f68e3cf` gives the progress observer an owned cancellable Timer/completion pair and stops it on dispose, execution cancellation, successful completion and execution-finally. The poll loop now checks liveness after an observational request failure before scheduling another delay.
+
+**Status: REVALIDATION PENDING.** The original failure is retained. Re-run the focused Flutter suite, then targeted analyzer, Dart formatter check and repository-root `git diff --check`. The correction has not yet been locally validated; no PASS is claimed.
+
+---
+
 ## 2026-12-15 — Native ComfyUI execution phase visibility (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 **Scope:** expose a read-only native workflow lifecycle/phase projection to the exact owning Conversation and display it in Desktop while execution remains in flight.
