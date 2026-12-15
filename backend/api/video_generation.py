@@ -1863,12 +1863,15 @@ async def list_video_providers(request: Request):
                 if len(candidates) == 1:
                     driver_id = candidates[0]
         is_wan = driver_id == WAN_DRIVER_ID
-        is_cogvideox = driver_id == COGVIDEOX_DRIVER_ID
-        is_comfyui = driver_id == COMFYUI_VIDEO_DRIVER_ID
+        driver_candidate = (
+            isinstance(driver_registry, VideoGenerationExecutionRegistry)
+            and driver_registry.descriptor(driver_id) is not None
+            if driver_id is not None else False
+        )
         enriched.append({
             **item,
             "driver_id": driver_id,
-            "driver_candidate": is_wan or is_cogvideox or is_comfyui,
+            "driver_candidate": driver_candidate,
             # These legacy flags describe only the Wan Runtime. Other Drivers
             # expose exact package/Runtime state through the readiness endpoint.
             "components_ready": wan_components_ready if is_wan else False,
