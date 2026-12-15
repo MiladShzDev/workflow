@@ -1,3 +1,11 @@
+## 2026-12-15 — UVG-09 Provider candidate projection and readiness separation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The sole `VideoGenerationExecutionRegistry` now exposes a read-only Driver-owned inventory-candidate projection. A registered Driver may recognize pinned inventory metadata without performing package resolution or Runtime readiness. CogVideoX T2V uses exact pinned Hugging Face revision metadata, Safetensors format, the CogVideoX transformer architecture and text-to-video task to identify a Provider candidate. Provider registration stores the candidate Driver ID without calling the package resolver; readiness continues to verify the exact package and signed Runtime separately. Unrecognized Safetensors video models are retained as blocked Providers with a null Driver; multiple matching registered Drivers fail closed as ambiguous. This is a narrow UVG-09 improvement, not complete family-neutral Provider migration. Local Backend validation pending.
+
+Source commits: `a054067cda23b7bdeee26e3b384b0f9f9810d41e`, `c08e740745f8c521d64d559374f640be6f6bc399`, `4d8a3cbc097208514da8d9b7e9319fbc4394f482`, `d1ba855d25996f6edfeb064e67cb7e0ef47e1d46`, `685267ba1b1ec8dc2efcd416276db5e9329c6578`, `ae204f556e92487d90cf0d17df47bcee21b87dbf`, `f4579632a92e0d74976049762040559097e43abb`, `9a19256a5ad0bf28d10e76fc3234d9cff535dde9`, `c4510d6b9f9e0163f12f0214e0c9ffc650352ad5`, `1d5ac5f6c4cde433bb178d248fedd0952a73a788`.
+
+---
+
 ## 2026-12-15 — Batch G Desktop native workflow idempotent retry (DEVELOPER LOCAL VALIDATION PASS)
 
 The Desktop native workflow screen retains the exact request envelope after an ambiguous HTTP outcome and retries with the same Request ID, conversation, task, graph and output-node selection. The service treats transport failures/timeouts and Backend's duplicate-in-flight response as retryable. A completed Backend request can be replayed through its existing process-local idempotency ledger without repeating ComfyUI execution or transient asset registration. Added service and screen regressions for duplicate-in-flight classification and same-identity retry.
