@@ -318,3 +318,8 @@ The first developer-local run passed 32 Timeline tests but the new fallback test
 ## 2026-12-15 — Inline video controller setup-failure regression (TEST SYNCHRONIZATION CORRECTED; RETEST PENDING)
 
 Developer-local focused Conversation Timeline tests failed because the new fallback key was absent after a fixed 100 ms delay; targeted analyzer reported no issues. Test-only commit `83647f5d8290ca1a9920a5937da555d14902ef9f` now synchronizes on controller-factory entry and cleanup completion using Completers and asserts exactly one factory call. Local focused Flutter rerun remains pending; no PASS is claimed. See `docs/desktop/DESKTOP_TESTING.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-15 — Inline video controller setup-failure regression (WRITER SEAM COMMITTED; RETEST PENDING)
+
+The Completer-based test revision timed out before reaching the injected controller factory; targeted analyzer remained clean. The stall was at real asynchronous file staging inside Flutter fake-async. Added optional `ConversationVideoFileWriter`, preserving the production default `File.writeAsBytes(..., flush: true)` while allowing the test to stage a real file synchronously and deterministically. Regression still checks factory invocation, fallback UI, Save / Open and exactly-once cleanup. Source commit `eb0b29199abd637eb22883a361d2f31f43a25600`; test commit `addc4f947842d626b80ad89ea94fbbb8c8570892`. Local validation pending; no PASS claimed.
