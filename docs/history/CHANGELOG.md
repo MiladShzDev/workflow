@@ -8142,3 +8142,10 @@ Source commits: 91b25e982a799a2d0f3c991b5011d5dfe86895ea, e0cd6e2b5efd9ddc641cba
 - Replaced global settling with a bounded pump and normalized unused callback parameter names to `_`.
 - Fix commit: `ba50b4f5959b5129d89c3b9035e4a78381b0ed4c`.
 - Focused tests, formatter and analyzer remain pending rerun; the first attempt was not a passing suite.
+
+
+## 2026-12-15 — Conversation Timeline inline video setup-failure test synchronization
+
+- Recorded the developer-local failure where the new fallback assertion ran before the inline controller setup/cleanup path was observably complete; targeted analyzer was clean.
+- Replaced the test's fixed delay with explicit controller-factory and cleanup Completer synchronization and an exactly-once factory assertion.
+- Test-only commit: `83647f5d8290ca1a9920a5937da555d14902ef9f`. Focused Flutter rerun remains pending; no PASS is claimed.
