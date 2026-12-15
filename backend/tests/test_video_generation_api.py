@@ -210,6 +210,25 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(listed[0]["driver_id"], WAN_DRIVER_ID)
         self.assertTrue(listed[0]["driver_candidate"])
 
+    def test_missing_inventory_model_readiness_preserves_unknown_driver(self):
+        provider = video_generation._store(self.storage).add(
+            "community/missing-video-model", "Missing video model", driver_id=None
+        )
+        with patch.object(
+            video_generation, "_inventory_models",
+            AsyncMock(return_value=[]),
+        ):
+            readiness = self.client.get(
+                f"/api/v1/video-generation/providers/{provider['provider_id']}/readiness"
+            )
+
+        self.assertEqual(readiness.status_code, 200, readiness.text)
+        self.assertFalse(readiness.json()["ready"])
+        self.assertIsNone(readiness.json()["driver_id"])
+        self.assertEqual(
+            readiness.json()["reason_code"], "VIDEO_MODEL_UNAVAILABLE"
+        )
+
     def test_unknown_video_model_can_be_registered_but_remains_blocked(self):
         model = {
             "model_id": "community/unknown-video-model",
