@@ -1,3 +1,9 @@
+## 2026-12-15 — Inline video staging writer dependency propagation correction (LOCAL REVALIDATION PENDING)
+
+The first local validation of the inline video staging fallback regression exposed a compile-time gap: `_ConversationVideoAssetCard` did not receive the optional `videoFileWriter` passed by `ConversationTimeline`. The dependency is now forwarded through the intermediate card to the inline player (source commit `25a9dc310ca84367aa87c5b6c16dbb845e5fb81e`). Production's default file-write behavior is unchanged. The reported revision failed focused Flutter test and analyze; corrected-revision local rerun is pending. See `docs/desktop/DESKTOP_TESTING.md` and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-14 — Batch G native ComfyUI output registration rollback
 
 The user-owned native ComfyUI Product API now removes transient Image/Video assets already registered by a request when a later output registration fails. Rollback is request-scoped, ownership-checked per asset, reverse-ordered and best-effort without masking the primary failure. Image and Video asset managers expose exact-owner single-asset release operations. Developer-reported local validation: focused API 28/28, image manager 24/24, video manager 13/13, wildcard ComfyUI 251/251; targeted Ruff, compileall, formatter check and diff-check passed. The focused suites overlap with the wildcard suite. This does not establish live ComfyUI inference or universal model-family compatibility. Details: `docs/protocols/ADR-144_COMFYUI_UNIVERSAL_VIDEO_DRIVER.md`, `docs/backend/BACKEND_TESTING.md` and `docs/history/VALIDATION_LOG.md`.
