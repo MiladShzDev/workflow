@@ -28,13 +28,13 @@ Developer-local evidence: Backend focused API tests **33/33 passed**, targeted R
 
 ---
 
-## 2026-12-15 — Desktop stale-binding recovery and renewed Trusted Local consent (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-15 — Desktop stale-binding recovery and renewed Trusted Local consent (DEVELOPER LOCAL VALIDATION PASS)
 
 The Native Product status contract's binding_state is consumed by Desktop as one of verified, lost, or not_applicable. A lost binding is distinct from an unattached Product: Desktop labels the process connection as lost, retains the Trusted Local disclosure, and presents the explicit reattachment flow. When a previously available binding transitions to lost, Desktop clears the prior Trusted Local acknowledgement. Reattachment is disabled until the user explicitly acknowledges Trusted Local again. This is a fresh consent to attach to the newly selected PID/port; it does not stop or manage the previous or selected ComfyUI process.
 
 Desktop Service rejects unknown/missing binding_state values. Regression coverage validates lost-state parsing, unknown-state rejection, transition messaging, consent reset and the second explicit acknowledgement before reattachment.
 
-Commits: Service `5c6e7b04c835f40a7ca5dd7ce70fb0cbad54a265`; Screen `f1a9bbe113d6306b30b7ac3514c0bdc8e178b9d2`; Service tests `d5ddc52764e7dda7b578ecbf1d05cdb0a6b5ff3b`; Screen tests `8165e8782f2480e351165696774170cc12916e39`. Developer-local Flutter tests, analyzer, formatter and repository diff-check are pending. See `docs/history/VALIDATION_LOG.md`.
+Commits: Service `5c6e7b04c835f40a7ca5dd7ce70fb0cbad54a265`; Screen `f1a9bbe113d6306b30b7ac3514c0bdc8e178b9d2`; Service tests `d5ddc52764e7dda7b578ecbf1d05cdb0a6b5ff3b`; Screen tests `8165e8782f2480e351165696774170cc12916e39`. Developer-reported local validation passed **37/37** focused service/screen tests, targeted Flutter analysis reported **No issues found**, formatter check reported **4 files / 0 changed**, and repository-root `git diff --check` emitted no diagnostics. The first screen-test attempt failed with `StateError: Bad state: No element`; after restoring the affected test file from `origin/main`, the focused rerun passed. See `docs/history/VALIDATION_LOG.md`.
 
 ---
 
