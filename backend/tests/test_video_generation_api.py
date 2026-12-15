@@ -24,6 +24,7 @@ from agent.inference.video_resource_planner import (
     VideoStagePlan,
 )
 from agent.inference.wan_video_driver import (
+    WAN_DRIVER_ID,
     UMT5_FILENAME,
     UMT5_REPOSITORY,
     WAN_REPOSITORY,
