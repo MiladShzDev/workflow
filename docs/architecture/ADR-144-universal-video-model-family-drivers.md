@@ -1,3 +1,9 @@
+## 2026-12-15 — UVG-09 Driver-owned Provider candidate projection (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The sole `VideoGenerationExecutionRegistry` now exposes a read-only inventory-candidate projection that delegates candidate recognition to optional hooks on trusted application-owned Drivers. The CogVideoX Driver recognizes only pinned Hugging Face Safetensors T2V metadata with the exact CogVideoX transformer architecture and a 40-character revision. Provider registration stores this Driver candidate without invoking the package resolver; exact package completeness and signed Runtime readiness remain separate readiness gates. Unknown Safetensors video models remain representable as blocked Providers with a null Driver, and multiple candidate Drivers fail closed as ambiguous. This is a narrow UVG-09 source increment; the generic cross-Driver API/Chat contract and full Batch G acceptance remain open. Local Backend validation pending. See the UVG-01 roadmap and Video Generation Execution Contract.
+
+---
+
 ## 2026-12-14 — Batch G TCP disconnect regression race correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Developer-local validation exposed a race in the TCP regression: the fake execution client's cancellation event is set inside its `CancelledError` handler before the parent API coroutine resumes from `await execution_task` and writes the terminal progress record. The test asserted the record immediately after observing that child event, so it could observe the legitimate intermediate `running` state. The same run also reported Ruff I001 for the third-party import grouping.
