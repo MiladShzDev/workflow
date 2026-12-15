@@ -1745,6 +1745,70 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             driver_payload.expected_model_fingerprint, "a" * 64
         )
 
+    def test_generic_managed_driver_dispatch_preserves_wan_profile_and_fingerprints(self):
+        generated = {
+            "status": "completed",
+            "asset": {"asset_id": "vid_0123456789abcdef0123456789abcdef"},
+            "saved": False,
+            "provider_id": "provider",
+            "model_id": MODEL_ID,
+            "generation_enabled": True,
+            "generation_profile": {"architecture": "wan22_ti2v"},
+        }
+        with (
+            patch.object(
+                video_generation, "get_video_provider_readiness",
+                new=AsyncMock(return_value={
+                    "ready": True,
+                    "driver_id": WAN_DRIVER_ID,
+                    "model_fingerprint": "a" * 64,
+                    "runtime_fingerprint": "b" * 64,
+                }),
+            ),
+            patch.object(
+                video_generation, "generate_video",
+                new=AsyncMock(return_value=generated),
+            ) as execute,
+        ):
+            response = self.client.post(
+                "/api/v1/video-generation/generate/driver",
+                json={
+                    "provider_id": "provider",
+                    "model_id": MODEL_ID,
+                    "driver_id": WAN_DRIVER_ID,
+                    "prompt": "A cinematic landscape",
+                    "request_id": "request",
+                    "conversation_id": "conversation",
+                    "expected_model_fingerprint": "a" * 64,
+                    "expected_runtime_fingerprint": "b" * 64,
+                    "parameters": {
+                        "profile_version": 1,
+                        "resolution_preset": "480p",
+                        "aspect_ratio": "9:16",
+                        "duration_frames": 33,
+                        "fps": 16,
+                        "detail_preset": "standard",
+                        "cfg_scale": 6.0,
+                        "seed": 42,
+                        "negative_prompt": "",
+                        "resource_profile": "balanced",
+                        "output_container": "mp4",
+                        "output_codec": "h264",
+                    },
+                },
+            )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["driver_id"], WAN_DRIVER_ID)
+        driver_payload = execute.await_args.args[0]
+        self.assertEqual(driver_payload.resolution_preset, "480p")
+        self.assertEqual(
+            driver_payload.expected_model_fingerprint, "a" * 64
+        )
+        self.assertEqual(
+            driver_payload.expected_runtime_fingerprint, "b" * 64
+        )
+
     def test_generic_managed_driver_dispatch_rejects_stale_preflight_fingerprint(self):
         from agent.inference.cogvideox_video_driver import COGVIDEOX_DRIVER_ID
 
