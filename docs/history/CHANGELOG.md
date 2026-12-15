@@ -8317,3 +8317,11 @@ Source commits: 91b25e982a799a2d0f3c991b5011d5dfe86895ea, e0cd6e2b5efd9ddc641cba
 - Developer-local validation: **50/50** Provider API tests passed; targeted Ruff passed; compileall and repository-root `git diff --check` completed without diagnostics.
 - This is a narrow UVG-09 fallback correction. Generic Driver-owned readiness, UVG-10, production Runtime qualification and real model-backed inference remain open. See `docs/history/VALIDATION_LOG.md`.
 
+
+
+## 2026-12-15 — UVG-09 persisted Driver readiness fallback validated
+
+- Provider readiness now reports a structured blocked state for an explicitly persisted Driver ID that is not registered, preserving the ID and returning `VIDEO_DRIVER_NOT_REGISTERED`.
+- Developer-local validation passed **80/80** focused Backend tests across Provider API, execution registry, CogVideoX and Wan Driver suites; targeted Ruff passed; compileall and repository-root `git diff --check` completed without diagnostics.
+- Validated source HEAD: `f062e3c6f3957f67423f82ce241ee9e107da422d`.
+- This is a response-compatibility correction, not a generic readiness implementation or runtime qualification. See `docs/history/VALIDATION_LOG.md`.
