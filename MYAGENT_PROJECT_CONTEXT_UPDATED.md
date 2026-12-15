@@ -1,3 +1,9 @@
+## 2026-12-15 — Conversation Timeline inline video playback controls (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+The existing inline video player already exposed Play/Pause and scrubbing. This increment makes elapsed/total duration explicit, formats durations over one hour as HH:MM:SS, and adds widget regressions for play, pause, seek, time display and controller/temp-directory disposal. Source commit: `30b982a0ae34cf6486779d74803689b65d9451f1`; test commit: `5552fa8845d070dbf6458d660e71abbe8b503381`. Developer-local Flutter test, analyze, formatter and repository diff-check are pending. The fake controller verifies UI-to-controller calls only; it does not qualify native codec playback or ComfyUI inference. See Desktop Testing and Validation Log.
+
+---
+
 ## 2026-12-15 — Inline video staging fallback regression (DEVELOPER LOCAL VALIDATION PASS)
 
 The video staging writer dependency is now forwarded from `ConversationTimeline` through `_ConversationVideoAssetCard` to `_InlineConversationVideoPlayer`, while production retains the default flushed file write. Developer-reported local validation on the corrected working tree: conversation timeline widget tests **33/33 passed**, targeted Flutter analyze **No issues found**, Dart formatter applied to both targeted files, and root `git diff --check` showed no diagnostics. The formatter changed two files; their final local commit status is unconfirmed. Source correction commit: `25a9dc310ca84367aa87c5b6c16dbb845e5fb81e`. See Desktop Testing and Validation Log.
