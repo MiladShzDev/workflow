@@ -14,7 +14,7 @@ The user-owned native workflow API now provides an authenticated progress projec
 
 The user-owned Native ComfyUI Product status path now revalidates the stored process binding and reports a stale PID/listener as unavailable. Explicit attach can recover from a stale binding by closing only MYAGENT's old HTTP client and attaching to a newly selected PID/port, but only when no workflow is running. Valid bindings cannot be replaced; active executions block reattachment. The process remains user-owned and is never terminated by this lifecycle.
 
-Implementation: 2172793cb3f184e1c051f3432a83d0170e0cbbb4. Tests: 188f0253d2418f9fb902e78a6124cbea52afee64, 10111aa724bd6640de409ddc1a50b59b62af8479. Local Backend test/Ruff/compileall/format/diff-check evidence is pending. This does not qualify model-family compatibility or live inference.
+Implementation: 2172793cb3f184e1c051f3432a83d0170e0cbbb4. Tests: `188f0253d2418f9fb902e78a6124cbea52afee64`, `10111aa724bd6640de409ddc1a50b59b62af8479`. Developer-reported Backend validation passed 33/33 focused Product API tests, including stale-binding recovery and detach; Ruff, compileall, format check and diff-check passed. Desktop service/screen validation passed 37/37 tests with targeted analysis and formatter/diff checks clean. This does not qualify model-family compatibility or live inference.
 
 ---
 
@@ -24,7 +24,7 @@ The inline Conversation Timeline control surface now exposes elapsed/total durat
 
 ## 2026-12-14 — ADR-147 Product integration scope amendment: user-owned ComfyUI is the primary native path
 
-ADR-147 supersedes the earlier managed-catalog-first Batch F scope for a user's own ComfyUI environment. The user-owned Native Product path now supports explicit PID/port attachment with Trusted Local acknowledgement, authenticated status/attach/execute, native API-format graph forwarding for both image and video, bounded task-specific output assets, active-conversation publication, request idempotency and request-scoped cancellation. Desktop exposes process selection/consent and workflow import/execute/cancel. The process-detach lifecycle is now source-implemented; focused Backend/Flutter validation is pending.
+ADR-147 supersedes the earlier managed-catalog-first Batch F scope for a user's own ComfyUI environment. The user-owned Native Product path now supports explicit PID/port attachment with Trusted Local acknowledgement, authenticated status/attach/execute, native API-format graph forwarding for both image and video, bounded task-specific output assets, active-conversation publication, request idempotency and request-scoped cancellation. Desktop exposes process selection/consent and workflow import/execute/cancel. The process-detach lifecycle is developer-locally validated by the focused Backend Product API suite (33/33) and Desktop service/screen suite (37/37); detach leaves the user-owned ComfyUI process running.
 
 This user-owned path does not require MYAGENT model, workflow-template or Custom Node catalogs. The existing managed ComfyUI Driver/catalog/installer path remains a separate optional MYAGENT-managed facility and must not gate user-owned execution. No real model-backed inference or universal model-family compatibility is claimed. See ADR-147, the ADR-144 Product protocol and Validation Log.
 
