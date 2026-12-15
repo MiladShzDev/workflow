@@ -22,9 +22,9 @@ Developer-local validation passed the focused native Product API suite (**31/31*
 
 ---
 
-## 2026-12-15 — Batch G Desktop stale ComfyUI binding recovery (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-15 — Batch G Desktop stale ComfyUI binding recovery (DEVELOPER LOCAL VALIDATION PASS)
 
-Desktop now consumes the Native Product binding_state enum, distinguishes a lost Trusted Local process from an unconfigured Product, and clears the previous acknowledgement after a verified-to-lost transition. Reattachment requires a fresh explicit Trusted Local acknowledgement. Service and screen regressions cover lost/unknown status and the explicit reattach consent cycle. Commits: `5c6e7b04c835f40a7ca5dd7ce70fb0cbad54a265`, `f1a9bbe113d6306b30b7ac3514c0bdc8e178b9d2`, `d5ddc52764e7dda7b578ecbf1d05cdb0a6b5ff3b`, `8165e8782f2480e351165696774170cc12916e39`. Developer-local Flutter validation remains pending; see ADR-144 Product protocol, Desktop Testing and Validation Log.
+Desktop now consumes the Native Product binding_state enum, distinguishes a lost Trusted Local process from an unconfigured Product, and clears the previous acknowledgement after a verified-to-lost transition. Reattachment requires a fresh explicit Trusted Local acknowledgement. Service and screen regressions cover lost/unknown status and the explicit reattach consent cycle. Commits: `5c6e7b04c835f40a7ca5dd7ce70fb0cbad54a265`, `f1a9bbe113d6306b30b7ac3514c0bdc8e178b9d2`, `d5ddc52764e7dda7b578ecbf1d05cdb0a6b5ff3b`, `8165e8782f2480e351165696774170cc12916e39`. Developer-reported validation passed 37/37 focused service/screen tests, targeted Flutter analysis, a four-file formatter stability check (0 changed) and repository-root diff-check. The first screen-test attempt failed; after restoring the affected test from origin/main, the rerun passed. See ADR-144 Product protocol, Desktop Testing and Validation Log.
 
 ---
 
