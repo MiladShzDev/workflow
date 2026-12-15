@@ -1,3 +1,25 @@
+## 2026-12-15 — Batch G native ComfyUI ambiguous-response retry (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Desktop native ComfyUI Product execution recovery when the POST outcome is ambiguous. Service transport timeout/client/socket failures and Backend's duplicate-in-flight response are typed as retryable. The screen retains the immutable graph/task/output-node/request/conversation envelope and offers a retry that reuses the same Request ID. Added service coverage for duplicate-in-flight and transport failures, plus a widget regression proving the same request identity and conversation are reused and successful output is published once.
+
+**Implementation/test commits on `main`:**
+- Service classification: `4e11812ea49a580c04846bfc6cf0534813777281`.
+- Screen request-envelope retention/retry: `dcb58abbfede3ccb4cbed9937bcf112fc296e651`.
+- Service tests: `b99e3cdce902d380199e1f77203aeb4069941696`.
+- Widget retry test: `09101ebd3b1eca85a11384cb221f991d8a36b1ef`.
+- Test fixture correction: `251e83345b040e24d0d9a3422a5781b9cabcc92d`.
+- Test import/layout cleanup: `532c4a96f8208953ba2fcecff26f7e01c8afad73`.
+
+**Developer-reported local validation (from `desktop/`):**
+- `flutter test test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart` — **43/43 passed**.
+- `flutter analyze lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart` — **No issues found**.
+- `git diff --check` — no diagnostics.
+- Formatter was not run, consistent with the developer's instruction.
+
+This validates the focused Desktop service/widget path. It does not prove process-durable idempotency across Backend restart, exactly-once execution across multiple Backend instances, actual ComfyUI inference cancellation, or universal video model-family compatibility.
+
+---
+
 ## 2026-12-15 — Batch G Desktop video-generation Driver preflight numeric parameter editing (DEVELOPER LOCAL VALIDATION: FOCUSED TEST PASS; ANALYZER INFOS REMAIN)
 
 **Scope:** Allow numeric Driver preflight descriptors to be edited in the Chat preflight panel, validate integer/number values against descriptor minimum, maximum and step, submit the edited typed values, and disable confirmation when a value is invalid. The regression test explicitly synchronizes the widget frame after text entry before checking the controller value and confirmation state.
