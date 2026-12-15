@@ -14,6 +14,7 @@ from agent.inference.cogvideox_video_driver import (
     CogVideoXDiffusersVideoDriver,
     resolve_cogvideox_runtime_executable,
 )
+from agent.inference.cogvideox_video_model import resolve_cogvideox_video_model
 from agent.inference.comfyui_execution_api import ComfyUIExecutionApiClient
 from agent.inference.comfyui_local_video_composition import (
     build_comfyui_local_video_driver_composition,
@@ -54,7 +55,10 @@ from agent.inference.video_generation_execution_composition import (
     VideoGenerationExecutionComposition,
 )
 from agent.inference.video_generation_execution_contract import VideoGenerationDriver
-from agent.inference.wan_video_driver import WanStableDiffusionCppVideoDriver
+from agent.inference.wan_video_driver import (
+    WanStableDiffusionCppVideoDriver,
+    resolve_wan_video_model,
+)
 from api.answer_images import router as answer_images_router
 from api.chat_assets import router as chat_assets_router
 from api.comfyui_native_workflow_product import (
@@ -334,12 +338,24 @@ app.state.video_generation_execution_registry = (
 )
 app.state.video_generation_execution_composition.register_driver(
     WanStableDiffusionCppVideoDriver(
-        runtime_executable_resolver=_resolve_wan_runtime_executable
+        runtime_executable_resolver=_resolve_wan_runtime_executable,
+        model_resolver=lambda model: resolve_wan_video_model(
+            model, video_generation_storage().model_root
+        ),
+        runtime_resolver_provider=lambda: getattr(
+            app.state, "video_runtime_compatibility_resolver", None
+        ),
     )
 )
 app.state.video_generation_execution_composition.register_driver(
     CogVideoXDiffusersVideoDriver(
-        runtime_executable_resolver=_resolve_cogvideox_runtime_executable
+        runtime_executable_resolver=_resolve_cogvideox_runtime_executable,
+        model_resolver=lambda model: resolve_cogvideox_video_model(
+            model, video_generation_storage().model_root
+        ),
+        runtime_resolver_provider=lambda: getattr(
+            app.state, "video_runtime_compatibility_resolver", None
+        ),
     )
 )
 app.state.video_generation_execution_lifecycle_started = False
