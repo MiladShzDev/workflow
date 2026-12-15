@@ -224,7 +224,9 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(readiness.json()["reason_code"], "VIDEO_DRIVER_UNAVAILABLE")
 
     def test_cogvideox_provider_registration_does_not_require_package_readiness(self):
-        from agent.inference.cogvideox_video_driver import CogVideoXDiffusersVideoDriver
+        from agent.inference.cogvideox_video_driver import (
+            CogVideoXDiffusersVideoDriver,
+        )
 
         model = self._install_cogvideox_package()
         registry = VideoGenerationExecutionRegistry()
@@ -250,7 +252,9 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(response.json()["model_id"], model["model_id"])
         self.assertEqual(response.json()["display_name"], "CogVideoX")
         self.assertEqual(response.json()["driver_id"], "cogvideox-diffusers")
-        listed = self.client.get("/api/v1/video-generation/providers").json()["providers"]
+        listed = self.client.get(
+            "/api/v1/video-generation/providers"
+        ).json()["providers"]
         self.assertEqual(listed[0]["driver_id"], "cogvideox-diffusers")
         self.assertTrue(listed[0]["driver_candidate"])
         self.assertFalse(listed[0]["runtime_active"])
