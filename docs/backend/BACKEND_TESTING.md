@@ -150,3 +150,10 @@ Developer-reported local validation from `backend/` passed the focused `tests/te
 
 This accepts the focused Backend Product API regression boundary only. It does not prove live ComfyUI inference, cancellation/termination of the external ComfyUI process, or universal model-family compatibility. No wildcard ComfyUI suite result is claimed by this run.
 
+
+
+## Trusted Local process-binding liveness, stale reattachment and detach
+
+The focused `test_comfyui_native_workflow_product_api.py` suite includes regressions for a verified user-owned binding, a lost PID/listener binding reported as unavailable, explicit reattachment to a replacement PID/port, rejection of replacement while execution is active, detach idempotency, refusal to detach an injected/non-user-owned service, and detach while execution is running. Detach closes only MYAGENT's execution client and never terminates the user-owned ComfyUI process.
+
+Developer-reported local validation passed **33/33** focused Product API tests; targeted Ruff passed, compileall completed without diagnostics, Ruff format check reported **2 files already formatted**, and repository-root `git diff --check` emitted no diagnostics. One non-failing AnyIO pytest-plugin deprecation warning was emitted. See `docs/history/VALIDATION_LOG.md`.
