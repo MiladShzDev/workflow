@@ -386,3 +386,8 @@ Added a Conversation Timeline widget regression for the failure path where the i
 ### Desktop inline-video fallback regression — harness follow-up (RETEST PENDING)
 
 The first local run exposed a test-harness timeout caused by using `pumpAndSettle` against the continuously animated Conversation Timeline, plus `unnecessary_underscores` analyzer infos. Commit `ba50b4f5959b5129d89c3b9035e4a78381b0ed4c` changes the test to a bounded pump and uses wildcard `_` parameters. Fresh local validation is pending; this does not change the ComfyUI execution contract or prove native codec compatibility.
+
+
+### 2026-12-15 — Desktop inline video staging testability seam (LOCAL VALIDATION PENDING)
+
+`ConversationTimeline` now accepts an optional `ConversationVideoFileWriter` dependency for the inline player's staging write. When omitted, production behavior remains `File.writeAsBytes(..., flush: true)`; the injected writer exists to make filesystem staging deterministic in widget tests without relying on fake-async scheduling of real file IO. The setup-failure regression uses a synchronous real-file write, then injects a throwing controller factory and verifies fallback/Save-Open/cleanup behavior. Source commit `eb0b29199abd637eb22883a361d2f31f43a25600`; test commit `addc4f947842d626b80ad89ea94fbbb8c8570892`. Local validation is pending; this does not establish native codec playback.
