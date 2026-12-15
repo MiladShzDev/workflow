@@ -1617,6 +1617,9 @@ void main() {
       );
       expect(createdDirectory, isNotNull);
       final temporaryDirectory = createdDirectory!;
+      final controllerSetupCompleter = Completer<void>();
+      final cleanupCompleter = Completer<void>();
+      var controllerFactoryCalls = 0;
       var cleanupCalls = 0;
 
       await tester.pumpWidget(
@@ -1628,8 +1631,11 @@ void main() {
               videoTemporaryDirectoryCleanup: (directory) async {
                 cleanupCalls++;
                 directory.deleteSync(recursive: true);
+                cleanupCompleter.complete();
               },
               videoControllerFactory: (_) {
+                controllerFactoryCalls++;
+                controllerSetupCompleter.complete();
                 throw StateError('native video codec unavailable');
               },
               messages: [
@@ -1651,12 +1657,18 @@ void main() {
 
       await tester.pump();
       await tester.runAsync(
-        () => Future<void>.delayed(const Duration(milliseconds: 100)),
+        () => controllerSetupCompleter.future.timeout(
+          const Duration(seconds: 5),
+        ),
+      );
+      await tester.runAsync(
+        () => cleanupCompleter.future.timeout(const Duration(seconds: 5)),
       );
       // The timeline contains continuously animated widgets, so settle is
       // not a valid synchronization primitive for this failure-path test.
-      await tester.pump(const Duration(milliseconds: 100));
+      await tester.pump();
 
+      expect(controllerFactoryCalls, 1);
       expect(
         find.byKey(const ValueKey('conversation-video-inline-unavailable')),
         findsOneWidget,
