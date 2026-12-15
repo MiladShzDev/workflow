@@ -26,6 +26,7 @@ import 'models/local_inference_error_policy.dart';
 import 'models/computer_use_model_selection_policy.dart';
 import 'models/computer_use_operation_model_binding.dart';
 import 'services/native_inference_service.dart';
+import 'services/video_generation_driver_policy.dart';
 import 'services/native_inference_tuning_settings.dart';
 import 'services/chat_image_asset_service.dart';
 import 'services/computer_use_ingress_service.dart';
@@ -2492,14 +2493,13 @@ class _AgentShellState extends State<AgentShell> {
     final isWan = driverId == 'wan22-stable-diffusion-cpp';
     final isCogVideoX = driverId == 'cogvideox-diffusers';
     final isComfyUI = driverId == 'comfyui-universal-video';
-    if (!isWan && !isCogVideoX && !isComfyUI) {
-      final reason = driverId == null || driverId.isEmpty
-          ? 'VIDEO_DRIVER_UNAVAILABLE'
-          : 'VIDEO_DRIVER_NOT_REGISTERED';
+    final blockedDriverReason =
+        VideoGenerationDriverPolicy.blockedReason(driverId);
+    if (blockedDriverReason != null) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(
-            'Video generation is blocked: $reason. This Provider has no admitted execution Driver.',
+            'Video generation is blocked: $blockedDriverReason. This Provider has no admitted execution Driver.',
           ),
         ),
       );
