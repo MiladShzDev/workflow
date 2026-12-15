@@ -1,6 +1,6 @@
-## 2026-12-15 — Native ComfyUI progress polling lifecycle correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-15 — Native ComfyUI phase visibility and polling lifecycle (DEVELOPER LOCAL VALIDATION PASS)
 
-A developer-local Desktop run exposed two pending progress-poll timers after the ComfyUI Workflows screen was disposed. The screen now owns and cancels the polling delay on disposal, cancellation and execution completion, and checks liveness before scheduling another delay. Source commit: `321d3ef857b7c1a50a4400f1b24e87564f68e3cf`. Focused Flutter revalidation, targeted analyzer, formatter check and repository diff-check remain pending; see ADR-144 protocol and Validation Log.
+The conversation-bound native workflow progress projection and Desktop phase display are locally validated. Backend focused API tests passed **33/33**, targeted Ruff lint passed, and Ruff format check reported **2 files already formatted**. Desktop focused service/screen tests passed **40/40**, targeted Flutter analysis reported **No issues found** across four files, and `git diff --check` emitted no diagnostics. Dart formatter was run and changed three of the four target files; no separate formatter-stability check is claimed. The follow-up Timer lifecycle correction is commit `321d3ef857b7c1a50a4400f1b24e87564f68e3cf`. The initial two-test pending-Timer failure and its correction are documented in Validation Log. These tests do not establish live ComfyUI inference, percentage/node-level progress or universal model-family compatibility.
 
 ---
 
