@@ -1,3 +1,19 @@
+## 2026-12-15 — Conversation Timeline inline video controls (SECOND LOCAL VALIDATION FAIL; CALLBACK-LEVEL CORRECTION COMMITTED; REVALIDATION PENDING)
+
+**Developer-reported rerun after pulling `92ce8e8179e6056a077d8d78b7b91f6c80ebc2aa`:**
+- `git stash push` — no local changes to save.
+- `git pull --ff-only origin main` — fast-forward succeeded.
+- `dart format --set-exit-if-changed` — formatted both files (2 changed); therefore the formatter check was not clean.
+- `flutter test test/widgets/conversation_timeline_test.dart` — **FAIL**, Play/Pause test failed because the keyed IconButton was reported non-hit-testable/disabled under the test overlay; expected `playCalls == 1`, actual `0`; remaining tests reported 34 passing.
+- `flutter analyze` — **1 warning**, fake controller `dispose` override did not call `super.dispose()`.
+- `git diff --check` — invoked; no diagnostic included in supplied output.
+
+**Correction:** the test now directly invokes the rendered `IconButton.onPressed` callback (after asserting it is non-null), isolating callback-to-controller behavior from pointer hit testing. The fake controller now calls `super.dispose()`. Commit: `c12023d3a759ca6a8be4dd5b7f2bd679ff3112d0`.
+
+**Status:** **PENDING REVALIDATION**. No PASS is claimed; direct callback testing does not validate pointer dispatch, native codec playback or ComfyUI inference.
+
+---
+
 ## 2026-12-15 — Conversation Timeline inline video controls (DEVELOPER LOCAL VALIDATION FAIL; TEST CORRECTION COMMITTED; REVALIDATION PENDING)
 
 **Developer-reported commands/results** after pulling `fd10ffdba89440e6e2aa2d8969dec2a8ccfbd55e`:
