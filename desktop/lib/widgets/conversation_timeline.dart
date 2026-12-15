@@ -1503,10 +1503,25 @@ class _InlineConversationVideoPlayerState
                   ),
                 ),
                 Expanded(
-                  child: VideoProgressIndicator(
-                    controller,
-                    allowScrubbing: true,
-                    padding: const EdgeInsets.symmetric(vertical: 8),
+                  child: Slider(
+                    key: const ValueKey<String>('conversation-video-seek'),
+                    min: 0,
+                    max: value.duration.inMilliseconds > 0
+                        ? value.duration.inMilliseconds.toDouble()
+                        : 1,
+                    value: value.duration.inMilliseconds > 0
+                        ? value.position.inMilliseconds
+                              .clamp(0, value.duration.inMilliseconds)
+                              .toDouble()
+                        : 0,
+                    onChanged: value.isInitialized &&
+                            value.duration.inMilliseconds > 0
+                        ? (position) async {
+                            await controller.seekTo(
+                              Duration(milliseconds: position.round()),
+                            );
+                          }
+                        : null,
                   ),
                 ),
                 const SizedBox(width: 8),
