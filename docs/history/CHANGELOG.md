@@ -1,3 +1,11 @@
+## 2026-12-15 — Generic Driver-owned Provider readiness dispatch
+
+Corrected Provider readiness routing so registered non-CogVideoX Drivers use the execution registry's generic Driver-owned readiness resolver. Dedicated Wan/ComfyUI paths and CogVideoX-specific package/runtime resolution remain distinct. The registry validates sync/async readiness responses against the registered Driver descriptor. Source commit: `3376bad32437609ae6315f50b3e34d8e085c7220`.
+
+Developer-reported local validation: **85/85** focused Backend tests passed; scoped Ruff and targeted compileall passed; repository-root `git diff --check` completed without diagnostics. No live model/runtime or universal compatibility qualification is implied. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-15 — UVG-09 Driver-owned Provider candidate registration
 
 Added a read-only inventory-candidate projection to the sole video execution registry. The CogVideoX Driver identifies pinned Safetensors T2V candidates from exact architecture/task/revision metadata; Provider registration records that candidate without resolving package readiness. Unrecognized Safetensors video models remain blocked with no Driver, and ambiguous candidate sets fail closed. Developer-reported local Backend validation passed: 67 focused unittests, scoped Ruff, compileall and repository-root git diff-check; exact local HEAD SHA was not supplied. No Runtime or inference qualification is implied. See `docs/history/VALIDATION_LOG.md`.
