@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 
@@ -40,6 +41,11 @@ typedef ComfyUITranscriptPublisher =
       required String content,
       required String requestId,
     });
+typedef ComfyUIWorkflowProgressLoader =
+    Future<Map<String, dynamic>> Function({
+      required String requestId,
+      required String conversationId,
+    });
 
 class ComfyUIWorkflowsScreen extends StatefulWidget {
   const ComfyUIWorkflowsScreen({
@@ -54,6 +60,7 @@ class ComfyUIWorkflowsScreen extends StatefulWidget {
     this.ensureConversation,
     this.onConversationUpdated,
     this.publishMessage = _publishTranscriptMessage,
+    this.loadProgress = ComfyUIWorkflowService.getProgress,
   });
 
   final Future<Map<String, dynamic>> Function() loadStatus;
@@ -66,6 +73,7 @@ class ComfyUIWorkflowsScreen extends StatefulWidget {
   final Future<String?> Function()? ensureConversation;
   final Future<void> Function()? onConversationUpdated;
   final ComfyUITranscriptPublisher publishMessage;
+  final ComfyUIWorkflowProgressLoader loadProgress;
 
   static Future<bool> _publishTranscriptMessage({
     required String conversationId,
@@ -116,6 +124,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
   bool _trustedLocalAcknowledged = false;
   String? _publicationError;
   String? _conversationRefreshError;
+  String? _executionStage;
 
   @override
   void initState() {
@@ -297,6 +306,29 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
     activeClient.close();
   }
 
+  Future<void> _pollExecutionProgress(
+    String requestId,
+    String conversationId,
+  ) async {
+    while (mounted && _executing && !_cancelling) {
+      try {
+        final progress = await widget.loadProgress(
+          requestId: requestId,
+          conversationId: conversationId,
+        );
+        if (!mounted || _cancelling) return;
+        if (progress['status'] != 'running') return;
+        final stage = progress['stage'];
+        if (stage is String && stage != _executionStage) {
+          setState(() => _executionStage = stage);
+        }
+      } catch (_) {
+        // Progress is observational; polling failure must not fail execution.
+      }
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    }
+  }
+
   Future<void> _execute() async {
     final graph = _graph;
     final outputNodeIds = _selectedOutputNodeIds();
@@ -321,6 +353,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
       _published = false;
       _publishing = false;
       _execution = null;
+      _executionStage = null;
     });
     try {
       final conversationId = await widget.ensureConversation?.call();
@@ -331,6 +364,8 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
         );
       }
       final identity = _newRequestIdentity();
+      setState(() => _executionStage = 'executing_user_workflow');
+      unawaited(_pollExecutionProgress(identity, conversationId));
       final executor = widget.executeWorkflow;
       final result = executor == null
           ? await ComfyUIWorkflowService.executeWorkflow(
@@ -356,6 +391,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
           'conversation_id': conversationId,
         };
         _executing = false;
+        _executionStage = null;
       });
       await _publishExecution(result, identity, conversationId);
     } catch (error) {
@@ -364,6 +400,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
       if (mounted) {
         setState(() {
           _executing = false;
+          _executionStage = null;
           if (_cancelling) {
             _error = StateError('Workflow execution cancelled.');
             _cancelling = false;
@@ -814,6 +851,13 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
                   ),
                 ),
                 if (_executing) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    _executionStage == 'registering_output_assets'
+                        ? 'Validating and registering ComfyUI outputs…'
+                        : 'ComfyUI is executing the selected workflow…',
+                    key: const ValueKey('comfyui-execution-stage'),
+                  ),
                   const SizedBox(height: 8),
                   OutlinedButton.icon(
                     key: const ValueKey('comfyui-cancel-execution'),
