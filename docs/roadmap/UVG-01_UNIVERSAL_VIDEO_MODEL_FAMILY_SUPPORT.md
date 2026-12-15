@@ -1,3 +1,11 @@
+## 2026-12-15 — Batch G Desktop native workflow idempotent retry (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Desktop native workflow screen now retains the exact request envelope after an ambiguous HTTP outcome and retries with the same Request ID, conversation, task, graph and output-node selection. The service treats transport failures/timeouts and Backend's duplicate-in-flight response as retryable. A completed Backend request can be replayed through its existing process-local idempotency ledger without repeating ComfyUI execution or transient asset registration. Added service and screen regressions for duplicate-in-flight classification and same-identity retry.
+
+Source/test commits: `4e11812ea49a580c04846bfc6cf0534813777281`, `dcb58abbfede3ccb4cbed9937bcf112fc296e651`, `b99e3cdce902d380199e1f77203aeb4069941696`, `09101ebd3b1eca85a11384cb221f991d8a36b1ef`. Focused developer-local Flutter validation remains pending. This does not change the process-local/durability boundary or qualify live model-backed inference and universal compatibility.
+
+---
+
 ## 2026-12-15 — Batch G Desktop inline-video initialization-error fallback validated
 
 The Conversation Timeline inline player now handles controllers that complete `initialize()` but expose `VideoPlayerValue.hasError`: the existing unavailable-preview fallback is shown, explicit Save / Open remains available, and controller/temp-directory cleanup runs. Developer-local validation passed **36/36** focused widget tests; targeted Flutter analysis reported **No issues found**; `git diff --check` emitted no diagnostics. No formatter run is claimed. Source commit: `13ebdde9ce87a4298470ba152c5ba14261fda7ed`; test commit: `eb009a10a6a213a4e4fc7df17f78d0ca4dce455a`. This is a Desktop failure-path regression, not native codec, live ComfyUI inference or model-family qualification. See ADR-144 Product protocol and Validation Log.
