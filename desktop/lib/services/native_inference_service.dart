@@ -2180,12 +2180,14 @@ $ocrEvidence''';
     }
   }
 
-  static Future<Map<String, dynamic>> getCogVideoXProviderReadiness({
+  static Future<Map<String, dynamic>> getVideoProviderReadiness({
     required String providerId,
+    required String expectedDriverId,
     http.Client? client,
   }) async {
-    if (providerId.trim().isEmpty || providerId.length > 128) {
-      throw ArgumentError('An exact CogVideoX Provider ID is required.');
+    if (providerId.trim().isEmpty || providerId.length > 128 ||
+        expectedDriverId.trim().isEmpty || expectedDriverId.length > 128) {
+      throw ArgumentError('An exact video Provider ID and Driver ID are required.');
     }
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
@@ -2199,27 +2201,63 @@ $ocrEvidence''';
         headers: LocalBackendAuth.headers(),
       ).timeout(const Duration(minutes: 5));
       final decoded = jsonDecode(response.body);
+      final preflight = decoded is Map<String, dynamic>
+          ? decoded['driver_preflight']
+          : null;
+      final parameters = preflight is Map ? preflight['parameters'] : null;
+      final parameterNames = parameters is List
+          ? parameters.map((item) => item is Map ? item['name'] : null).toList()
+          : const <dynamic>[];
+      final parameterSchemaValid = parameters is List &&
+          parameters.length <= 128 &&
+          parameterNames.every((name) =>
+              name is String && name.trim().isNotEmpty && name.length <= 128) &&
+          parameterNames.toSet().length == parameterNames.length;
+      final mode = decoded is Map<String, dynamic> ? decoded['mode'] : null;
+      final advertisedModes = decoded is Map<String, dynamic>
+          ? decoded['modes']
+          : null;
+      final advertisedModesValid = advertisedModes == null ||
+          (advertisedModes is List &&
+              advertisedModes.isNotEmpty &&
+              advertisedModes.every((item) =>
+                  item is String && item.trim().isNotEmpty) &&
+              advertisedModes.contains(mode));
+      final readyDescriptorValid = decoded is Map<String, dynamic> &&
+          decoded['runtime_id'] is String &&
+          (decoded['runtime_id'] as String).trim().isNotEmpty &&
+          decoded['architecture'] is String &&
+          (decoded['architecture'] as String).trim().isNotEmpty &&
+          mode is String && mode.trim().isNotEmpty &&
+          RegExp(r'^[0-9a-f]{64}$').hasMatch(
+            decoded['model_fingerprint'] is String
+                ? decoded['model_fingerprint'] as String
+                : '',
+          ) &&
+          RegExp(r'^[0-9a-f]{64}$').hasMatch(
+            decoded['runtime_fingerprint'] is String
+                ? decoded['runtime_fingerprint'] as String
+                : '',
+          ) &&
+          preflight is Map &&
+          preflight['title'] is String &&
+          (preflight['title'] as String).trim().isNotEmpty &&
+          preflight['mode'] == mode &&
+          preflight['summary'] is String &&
+          (preflight['summary'] as String).trim().isNotEmpty &&
+          parameterSchemaValid &&
+          advertisedModesValid;
       if (response.statusCode != 200 ||
           decoded is! Map<String, dynamic> ||
-          decoded['driver_id'] != 'cogvideox-diffusers' ||
+          decoded['driver_id'] != expectedDriverId ||
           decoded['ready'] is! bool ||
           decoded['package_ready'] is! bool ||
           decoded['runtime_ready'] is! bool ||
           decoded['reason_code'] != null && decoded['reason_code'] is! String ||
-          decoded['ready'] == true &&
-              (decoded['model_fingerprint'] is! String ||
-                  !RegExp(r'^[0-9a-f]{64}$').hasMatch(decoded['model_fingerprint'] as String) ||
-                  decoded['runtime_fingerprint'] is! String ||
-                  !RegExp(r'^[0-9a-f]{64}$').hasMatch(decoded['runtime_fingerprint'] as String) ||
-                  decoded['driver_preflight'] is! Map ||
-                  decoded['driver_preflight']['title'] is! String ||
-                  decoded['driver_preflight']['mode'] != 'text_to_video' ||
-                  decoded['driver_preflight']['summary'] is! String ||
-                  decoded['driver_preflight']['parameters'] is! List ||
-                  (decoded['driver_preflight']['parameters'] as List).isEmpty)) {
+          decoded['ready'] == true && !readyDescriptorValid) {
         final detail = decoded is Map ? decoded['detail'] : null;
         final code = detail is Map ? detail['code'] : null;
-        throw StateError('CogVideoX readiness unavailable: ' +
+        throw StateError('Video Provider readiness unavailable: ' +
             (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
       }
       return decoded;
@@ -2228,56 +2266,25 @@ $ocrEvidence''';
     }
   }
 
+  static Future<Map<String, dynamic>> getCogVideoXProviderReadiness({
+    required String providerId,
+    http.Client? client,
+  }) =>
+      getVideoProviderReadiness(
+        providerId: providerId,
+        expectedDriverId: 'cogvideox-diffusers',
+        client: client,
+      );
+
   static Future<Map<String, dynamic>> getComfyUIProviderReadiness({
     required String providerId,
     http.Client? client,
-  }) async {
-    if (providerId.trim().isEmpty || providerId.length > 128) {
-      throw ArgumentError('An exact ComfyUI Provider ID is required.');
-    }
-    final ownsClient = client == null;
-    final requestClient = client ?? http.Client();
-    try {
-      final uri = Uri.parse(
-        'http://127.0.0.1:8765/api/v1/video-generation/providers/'
-        '${Uri.encodeComponent(providerId)}/readiness',
+  }) =>
+      getVideoProviderReadiness(
+        providerId: providerId,
+        expectedDriverId: 'comfyui-universal-video',
+        client: client,
       );
-      final response = await requestClient.get(
-        uri,
-        headers: LocalBackendAuth.headers(),
-      ).timeout(const Duration(minutes: 5));
-      final decoded = jsonDecode(response.body);
-      if (response.statusCode != 200 ||
-          decoded is! Map<String, dynamic> ||
-          decoded['driver_id'] != 'comfyui-universal-video' ||
-          decoded['ready'] is! bool ||
-          decoded['package_ready'] is! bool ||
-          decoded['runtime_ready'] is! bool ||
-          decoded['reason_code'] != null && decoded['reason_code'] is! String ||
-          decoded['ready'] == true &&
-              (decoded['runtime_id'] is! String ||
-                  decoded['architecture'] is! String ||
-                  decoded['mode'] != 'text_to_video' ||
-                  decoded['model_fingerprint'] is! String ||
-                  !RegExp(r'^[0-9a-f]{64}$').hasMatch(decoded['model_fingerprint'] as String) ||
-                  decoded['runtime_fingerprint'] is! String ||
-                  !RegExp(r'^[0-9a-f]{64}$').hasMatch(decoded['runtime_fingerprint'] as String) ||
-                  decoded['driver_preflight'] is! Map ||
-                  decoded['driver_preflight']['title'] is! String ||
-                  decoded['driver_preflight']['mode'] != 'text_to_video' ||
-                  decoded['driver_preflight']['summary'] is! String ||
-                  decoded['driver_preflight']['parameters'] is! List ||
-                  (decoded['driver_preflight']['parameters'] as List).isEmpty)) {
-        final detail = decoded is Map ? decoded['detail'] : null;
-        final code = detail is Map ? detail['code'] : null;
-        throw StateError('ComfyUI readiness unavailable: ' +
-            (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
-      }
-      return decoded;
-    } finally {
-      if (ownsClient) requestClient.close();
-    }
-  }
 
   static Future<Map<String, dynamic>> generateComfyUIVideo({
     required String providerId,
@@ -2308,11 +2315,11 @@ $ocrEvidence''';
         prompt.trim().isEmpty || prompt.length > 12000 ||
         requestId.trim().isEmpty || requestId.length > 128 ||
         conversationId.trim().isEmpty || conversationId.length > 128 ||
-        mode != 'text_to_video' ||
+        mode.trim().isEmpty || mode.length > 128 ||
         !RegExp(r'^[0-9a-f]{64}$').hasMatch(expectedModelFingerprint) ||
         !RegExp(r'^[0-9a-f]{64}$').hasMatch(expectedRuntimeFingerprint) ||
         parameters.length > 128 || invalidParameter || parameterBytes > 64 * 1024) {
-      throw ArgumentError('The ComfyUI T2V request is outside the Driver contract.');
+      throw ArgumentError('The ComfyUI video request is outside the Driver contract.');
     }
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
