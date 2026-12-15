@@ -1947,6 +1947,64 @@ async def get_video_provider_readiness(provider_id: str, request: Request):
             and len(readiness["runtime_fingerprint"]) == 64
             and all(char in "0123456789abcdef" for char in readiness["runtime_fingerprint"])
         )
+        selected_mode = readiness.get("mode") if isinstance(readiness, dict) else None
+        mode_supported = (
+            isinstance(selected_mode, str)
+            and bool(selected_mode)
+            and selected_mode == selected_mode.strip()
+            and (
+                "*" in descriptor.modes
+                or selected_mode in descriptor.modes
+            )
+        )
+        preflight = (
+            readiness.get("driver_preflight")
+            if isinstance(readiness, dict) else None
+        )
+        parameter_descriptors = (
+            preflight.get("parameters") if isinstance(preflight, dict) else None
+        )
+        parameter_names = [
+            item.get("name")
+            for item in parameter_descriptors
+            if isinstance(item, dict)
+        ] if isinstance(parameter_descriptors, list) else []
+        parameter_descriptors_valid = (
+            isinstance(parameter_descriptors, list)
+            and len(parameter_descriptors) <= 128
+            and len(parameter_names) == len(parameter_descriptors)
+            and all(
+                isinstance(name, str)
+                and bool(name)
+                and name == name.strip()
+                and len(name) <= 128
+                for name in parameter_names
+            )
+            and len(set(parameter_names)) == len(parameter_names)
+            and (
+                descriptor.parameter_names == ("*",)
+                or set(parameter_names).issubset(descriptor.parameter_names)
+            )
+        )
+        advertised_modes = (
+            readiness.get("modes") if isinstance(readiness, dict) else None
+        )
+        advertised_modes_valid = (
+            "modes" not in readiness
+            if isinstance(readiness, dict)
+            else False
+        ) or (
+            isinstance(advertised_modes, list)
+            and 1 <= len(advertised_modes) <= 32
+            and all(
+                isinstance(mode, str)
+                and bool(mode)
+                and mode == mode.strip()
+                and ("*" in descriptor.modes or mode in descriptor.modes)
+                for mode in advertised_modes
+            )
+            and selected_mode in advertised_modes
+        )
         if (
             not isinstance(readiness, dict)
             or type(readiness.get("ready")) is not bool
@@ -1954,13 +2012,15 @@ async def get_video_provider_readiness(provider_id: str, request: Request):
             or (
                 readiness.get("ready") is True
                 and (
-                    readiness.get("mode") != "text_to_video"
-                    or not isinstance(readiness.get("driver_preflight"), dict)
-                    or not isinstance(readiness["driver_preflight"].get("title"), str)
-                    or readiness["driver_preflight"].get("mode") != "text_to_video"
-                    or not isinstance(readiness["driver_preflight"].get("summary"), str)
-                    or not isinstance(readiness["driver_preflight"].get("parameters"), list)
-                    or not readiness["driver_preflight"]["parameters"]
+                    not mode_supported
+                    or not isinstance(preflight, dict)
+                    or not isinstance(preflight.get("title"), str)
+                    or not preflight["title"].strip()
+                    or preflight.get("mode") != selected_mode
+                    or not isinstance(preflight.get("summary"), str)
+                    or not preflight["summary"].strip()
+                    or not parameter_descriptors_valid
+                    or not advertised_modes_valid
                 )
             )
             or (
