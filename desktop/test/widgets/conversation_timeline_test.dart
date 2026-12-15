@@ -880,7 +880,7 @@ void main() {
             body: ConversationTimeline(
               messages: const [],
               operations: [operation],
-              onOperationDecision: (_, __, ___, ____, _____, ______) async {},
+              onOperationDecision: (_, _, _, _, _, _) async {},
             ),
           ),
         ),
@@ -937,7 +937,7 @@ void main() {
             body: ConversationTimeline(
               messages: const [],
               operations: [operation],
-              onOperationDecision: (_, __, ___, ____, _____, ______) async {
+              onOperationDecision: (_, _, _, _, _, _) async {
                 decided = true;
               },
             ),
@@ -1507,7 +1507,7 @@ void main() {
             messages: const [],
             operations: [operation],
             apiVisionProviderModels: const {'provider-api::gpt-4o-mini'},
-            onOperationDecision: (_, choice, capture, __, api, ___) async {
+            onOperationDecision: (_, choice, capture, _, api, _) async {
               if (choice == 'approved') {
                 captureGranted = capture;
                 apiGranted = api;
@@ -1653,7 +1653,9 @@ void main() {
       await tester.runAsync(
         () => Future<void>.delayed(const Duration(milliseconds: 100)),
       );
-      await tester.pumpAndSettle();
+      // The timeline contains continuously animated widgets, so settle is
+      // not a valid synchronization primitive for this failure-path test.
+      await tester.pump(const Duration(milliseconds: 100));
 
       expect(
         find.byKey(const ValueKey('conversation-video-inline-unavailable')),
