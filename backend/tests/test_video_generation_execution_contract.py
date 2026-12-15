@@ -38,6 +38,9 @@ class Driver:
         self.supported = supported
         self.calls = 0
 
+    def matches_inventory_model(self, model):
+        return model.get("candidate_architecture") == self.descriptor.architectures[0]
+
     def supports(self, request):
         return self.supported
 
@@ -95,6 +98,34 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         with self.assertRaises(RuntimeInferenceError) as error:
             VideoGenerationExecutionRegistry().resolve(self.request)
         self.assertEqual(error.exception.code, RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED.value)
+
+    def test_inventory_candidate_projection_is_driver_owned_and_fail_closed(self):
+        registry = VideoGenerationExecutionRegistry()
+        selected = Driver(self.result)
+        registry.register(selected)
+        self.assertEqual(
+            registry.inventory_candidate_driver_ids(
+                {"candidate_architecture": "architecture-a"}
+            ),
+            ("engine-a-driver",),
+        )
+        self.assertEqual(
+            registry.inventory_candidate_driver_ids(
+                {"candidate_architecture": "architecture-unknown"}
+            ),
+            (),
+        )
+
+    def test_ambiguous_inventory_candidates_are_reported_without_order_selection(self):
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(Driver(self.result, driver_id="engine-a-one"))
+        registry.register(Driver(self.result, driver_id="engine-a-two"))
+        self.assertEqual(
+            registry.inventory_candidate_driver_ids(
+                {"candidate_architecture": "architecture-a"}
+            ),
+            ("engine-a-one", "engine-a-two"),
+        )
 
     def test_registry_executes_exactly_one_compatible_driver(self):
         recorder = BoundedVideoRuntimeEventRecorder()
