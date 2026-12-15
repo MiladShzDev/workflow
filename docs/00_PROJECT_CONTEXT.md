@@ -474,3 +474,8 @@ Desktop now rejects duplicate transient asset IDs in a native ComfyUI execution 
 ## 2026-12-15 — Batch G native ComfyUI TCP disconnect regression (DEVELOPER LOCAL VALIDATION PASS)
 
 The native workflow Product API has a loopback TCP/Uvicorn regression for client disconnect during execution. It verifies cancellation of the API-owned task and terminal progress state `cancelled` / `client_disconnected`. Developer-reported local validation passed **28/28** focused Product API tests and **251/251** wildcard ComfyUI tests; targeted Ruff passed, compileall completed without diagnostics, two files were already formatted, and repository-range diff-check emitted no diagnostics. Focused tests overlap with the wildcard suite. This validates Backend disconnect propagation with a fake execution client only; it does not establish real ComfyUI process/inference cancellation or universal model-family compatibility. Details: ADR-144 protocol, Backend Testing and Validation Log.
+
+
+## 2026-12-15 — Batch G inline video setup-failure fallback regression (LOCAL VALIDATION PENDING)
+
+Added a Conversation Timeline widget regression for failure to construct the native inline video controller after staging bytes. It asserts the preview-unavailable fallback, continued Save / Open action and exactly-once temporary-directory cleanup. Test commit: `526f0e2f7194b2e82f56d565848c1592545c7045`. Local Flutter format, focused tests, analyzer and repository diff-check remain pending; this is not evidence of real codec playback or model-family qualification. Details: `docs/desktop/DESKTOP_TESTING.md`, ADR-144 Product protocol and `docs/history/VALIDATION_LOG.md`.
