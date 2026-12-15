@@ -1,3 +1,9 @@
+## 2026-12-15 — Batch G Trusted Local ComfyUI stale-binding recovery (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+The native ComfyUI Product status route now checks that the attached user-owned PID incarnation and exact loopback listener remain bound; stale bindings report unavailable. Explicit reattachment may replace a stale binding only after confirming no workflow is running and closes only MYAGENT's previous HTTP execution client. The selected ComfyUI process remains user-owned and is never terminated. Regressions cover verified/lost status, stale reattachment and active-execution rejection. Source: 2172793cb3f184e1c051f3432a83d0170e0cbbb4; tests: 188f0253d2418f9fb902e78a6124cbea52afee64, 10111aa724bd6640de409ddc1a50b59b62af8479. Developer-local validation is pending; see ADR-144 Product protocol, Backend Testing and Validation Log.
+
+---
+
 ## 2026-12-15 — Inline Conversation video playback controls (DEVELOPER LOCAL VALIDATION PASS)
 
 Developer-local focused validation passed **35/35** Conversation Timeline widget tests. Targeted Flutter analysis reported no issues, and formatter dry-run reported 0 changed after the initial formatting pass. Regression coverage includes Play/Pause callbacks, 75% seek callback and updated elapsed time, long-duration formatting, controller disposal and temporary-directory cleanup. This remains callback-level widget evidence; it does not prove physical pointer dispatch, native codec playback or live ComfyUI inference. The formatter changed the two target Dart files locally; their final commit/status is not confirmed. See Desktop Testing and Validation Log.
