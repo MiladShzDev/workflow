@@ -2087,3 +2087,18 @@ git pull --ff-only origin main && cd backend && python -m unittest tests.test_vi
 The test output included the expected log line `Video Provider model inventory unavailable during driver projection`; it did not fail the suite.
 
 **Accepted scope:** Backend API regressions for Provider registration/listing/readiness and the existing Wan, CogVideoX and unknown-model paths, plus the listed static checks. This validates the tested Backend slice only. It does not complete UVG-09 dynamic family-neutral Driver registration, UVG-10 unified generation API/Chat selection, Desktop validation, production Runtime qualification, or real model-backed inference. Batch G remains open.
+
+## 2026-12-15 — Batch G / UVG-09 Driver-owned Provider candidate projection (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Validate the read-only, trusted-Driver-owned inventory candidate projection, CogVideoX pinned-metadata recognition, Provider registration without package-readiness resolution, unknown video-model blocked registration, and ambiguous-candidate handling.
+
+**Developer-reported command (run from `backend/`):**
+```bash
+python -m unittest tests.test_video_generation_api tests.test_video_generation_execution_contract tests.test_cogvideox_video_driver && ruff check api/video_generation.py agent/inference/video_generation_execution_contract.py agent/inference/cogvideox_video_driver.py tests/test_video_generation_api.py tests/test_video_generation_execution_contract.py && python -m compileall -q api/video_generation.py agent/inference/video_generation_execution_contract.py agent/inference/cogvideox_video_driver.py tests/test_video_generation_api.py tests/test_video_generation_execution_contract.py && cd .. && git diff --check
+```
+
+**Result:** **67/67 tests passed** in 3.246s; Ruff reported **All checks passed!**; targeted compileall completed without diagnostics; repository-root `git diff --check` completed without diagnostics (the chained command reached the repository-root prompt). The test output included the informational log line `Video Provider model inventory unavailable during driver projection`; it did not fail the suite. A preceding validation run had exposed two Ruff diagnostics for broad exception handling in the candidate projection; the matcher handler was narrowed to explicit exception types and now logs the excluded Driver candidate. This PASS is for the subsequent run after that correction.
+
+**Validated source checkpoint:** the matcher error-handling correction was committed on `main` as `90d23913b120651df0f8e38b6b54c04c4e105bdc`. The developer did not provide the exact local `git rev-parse HEAD` or working-tree status, so the exact local source HEAD is not independently established.
+
+**Accepted scope:** The focused Backend candidate-projection and Provider-registration regression slice plus the listed static checks. This does not complete UVG-09 family-neutral Provider migration, UVG-10 unified generation API/Chat selection, Desktop integration, signed production Runtime qualification, model-backed inference, or universal compatibility. Batch G / ADR-144 remains open.
