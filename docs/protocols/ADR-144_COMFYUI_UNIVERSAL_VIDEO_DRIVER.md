@@ -1,3 +1,13 @@
+## 2026-12-15 — Desktop stale-binding recovery and renewed Trusted Local consent (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+
+The Native Product status contract's binding_state is consumed by Desktop as one of verified, lost, or not_applicable. A lost binding is distinct from an unattached Product: Desktop labels the process connection as lost, retains the Trusted Local disclosure, and presents the explicit reattachment flow. When a previously available binding transitions to lost, Desktop clears the prior Trusted Local acknowledgement. Reattachment is disabled until the user explicitly acknowledges Trusted Local again. This is a fresh consent to attach to the newly selected PID/port; it does not stop or manage the previous or selected ComfyUI process.
+
+Desktop Service rejects unknown/missing binding_state values. Regression coverage validates lost-state parsing, unknown-state rejection, transition messaging, consent reset and the second explicit acknowledgement before reattachment.
+
+Commits: Service `5c6e7b04c835f40a7ca5dd7ce70fb0cbad54a265`; Screen `f1a9bbe113d6306b30b7ac3514c0bdc8e178b9d2`; Service tests `d5ddc52764e7dda7b578ecbf1d05cdb0a6b5ff3b`; Screen tests `8165e8782f2480e351165696774170cc12916e39`. Developer-local Flutter tests, analyzer, formatter and repository diff-check are pending. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-15 — Trusted Local process-binding liveness and reattachment (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The native Product status endpoint now revalidates the selected user-owned ComfyUI PID incarnation and exact loopback listener before reporting available=true. The response adds binding_state with verified, lost, or not_applicable. A lost binding is reported unavailable while retaining the Trusted Local disclosure and without closing an in-flight execution client or terminating the user's ComfyUI process.
