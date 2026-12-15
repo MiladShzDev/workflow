@@ -340,3 +340,18 @@ This validates only local output-node reference integrity. It deliberately does 
 - Targeted flutter analyze reported **No issues found** across four files after removing an unnecessary cast in commit 308da287a8961cc5bb7f9d5cf48f606ac6b56417.
 
 This validates duplicate transient asset-reference rejection at the Desktop response boundary. It does not qualify live ComfyUI inference or universal model-family compatibility. The latest validation output did not include a post-fix repository git diff --check result.
+
+
+## 2026-12-15 — Conversation Timeline inline video setup-failure fallback (VALIDATION PENDING)
+
+A widget regression now injects a video-controller factory failure after temporary video bytes have been staged. It asserts that the Timeline renders the inline-preview-unavailable fallback, retains **Save / Open video**, invokes the injected staging cleanup once, and removes the temporary directory. Test commit: `526f0e2f7194b2e82f56d565848c1592545c7045`.
+
+Run from `desktop/`:
+- `dart format --set-exit-if-changed test/widgets/conversation_timeline_test.dart`
+- `flutter test test/widgets/conversation_timeline_test.dart`
+- `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`
+
+Run from repository root:
+- `git diff --check <previous-main-sha>..HEAD`
+
+Local validation is pending. This test exercises fallback and temporary-file cleanup with an injected controller failure; it does not prove playback on a real host codec or live ComfyUI inference.
