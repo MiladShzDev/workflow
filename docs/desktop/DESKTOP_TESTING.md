@@ -447,3 +447,16 @@ The first developer-local rerun after replacing `pumpAndSettle` with a bounded p
 ## 2026-12-15 — Inline video controller setup-failure regression (LOCAL RETEST PENDING)
 
 The Completer-based test synchronization also timed out before the injected controller factory was reached. The asynchronous `File.writeAsBytes` staging operation was running inside the widget test's fake-async zone, so waiting on external Completers did not advance that IO boundary. Added an injectable `ConversationVideoFileWriter` seam to `ConversationTimeline`; production retains the default flushed asynchronous file write, while the regression injects a synchronous real-file writer to keep IO outside fake-async scheduling. The test now pumps bounded frames and verifies controller-factory invocation, unavailable-preview fallback, retained Save / Open action and exactly-once cleanup. Source commit `eb0b29199abd637eb22883a361d2f31f43a25600`; test commit `addc4f947842d626b80ad89ea94fbbb8c8570892`. Local formatter, focused test, analyzer and diff-check remain pending; no PASS is claimed.
+
+
+## 2026-12-15 — Trusted Local stale ComfyUI binding recovery (DEVELOPER LOCAL VALIDATION PASS)
+
+The Desktop workflow service validates the Native Product `binding_state` response and the workflow screen distinguishes a lost Trusted Local process binding from an unconfigured Product. A verified-to-lost transition clears the previous Trusted Local acknowledgement; reattachment therefore requires a fresh explicit consent action. Service and screen regressions cover lost/unknown binding states and the consent/reattach cycle.
+
+Developer-local validation:
+- `flutter test test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`: **37/37 passed**.
+- `flutter analyze` on the four changed service/screen source and test files: **No issues found**.
+- `dart format --set-exit-if-changed` on those four files: **4 files, 0 changed**.
+- Repository-root `git diff --check`: no diagnostics.
+
+The first run had one test failure at line 236 (`StateError: Bad state: No element`); the screen-test file was restored from `origin/main`, then the focused suites passed 37/37. The final formatter check and diff-check were run after that restoration and were clean. This is Desktop service/widget regression evidence; it does not establish live ComfyUI inference, OS sandboxing or termination of the user-owned process.
