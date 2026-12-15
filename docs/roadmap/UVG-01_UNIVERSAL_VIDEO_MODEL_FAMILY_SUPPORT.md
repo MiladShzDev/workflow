@@ -661,3 +661,10 @@ The previously pending native ComfyUI phase-visibility increment is validated: B
 The direct video-asset disposal regression is already present: explicit Export triggers the video GET, and screen disposal closes the shared client while that GET is pending. It is included in the later 37/37 Desktop service/screen validation; the earlier “video route coverage” follow-up note is superseded.
 
 These results accept the covered local API/service/widget contracts only. They do not establish native codec playback on a real host, live ComfyUI model inference, actual interruption of an external ComfyUI process, or universal model-family compatibility. Preserve those runtime qualification gates as open.
+
+
+## 2026-12-15 — UVG-09 persisted Driver readiness fallback validated
+
+The structured blocked-readiness correction for an unregistered persisted Driver is developer-locally validated: **80/80** focused Backend tests passed across Provider API, execution registry, CogVideoX and Wan Driver suites; targeted Ruff passed; compileall and repository-root diff-check completed without diagnostics. Validated source HEAD: `f062e3c6f3957f67423f82ce241ee9e107da422d`. See `docs/history/VALIDATION_LOG.md`.
+
+This closes only the tested response-compatibility regression. The generic Driver-owned readiness hook and integration into the common Provider readiness path remain open UVG-09 work; UVG-10 unified API/Chat integration and real model/runtime qualification also remain open. No universal compatibility claim is made.
