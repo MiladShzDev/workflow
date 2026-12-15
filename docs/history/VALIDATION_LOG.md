@@ -1719,3 +1719,19 @@ The first analyzer run reported one unnecessary cast; it was removed in the foll
 
 The focused API suite overlaps the wildcard suite; counts are not additive. These are developer-reported local results, not independently executed by the assistant. The test uses a fake execution client and proves Backend HTTP disconnect propagation/task cancellation only. It does not prove cancellation of a real ComfyUI process or inference, and does not qualify universal model-family compatibility.
 
+
+## 2026-12-15 — Batch G inline video controller failure fallback regression — VALIDATION PENDING
+
+**Scope:** Conversation Timeline video card when the injected native video-controller factory fails after video bytes have been staged. The regression expects an inline-preview-unavailable state, continued explicit Save / Open availability, exactly one cleanup invocation and removal of the temporary directory.
+
+**Commit:** `526f0e2f7194b2e82f56d565848c1592545c7045` — add the widget regression.
+
+**Required developer-local validation (from `desktop/`):**
+- `dart format --set-exit-if-changed test/widgets/conversation_timeline_test.dart`
+- `flutter test test/widgets/conversation_timeline_test.dart`
+- `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`
+
+**Required repository-root validation:**
+- `git diff --check <previous-main-sha>..HEAD`
+
+No local output has been supplied yet; status remains **PENDING**. The test uses an injected controller failure and does not establish real native codec playback, live ComfyUI inference or universal model-family compatibility.
