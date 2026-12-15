@@ -740,11 +740,14 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertTrue(arguments["model_store_root"].endswith("owner--repo--" + "a" * 40))
         self.assertEqual(arguments["expected_sha256"], "b" * 64)
 
-    def test_missing_components_block_registration(self):
+    def test_missing_components_do_not_block_provider_registration(self):
         response = self.client.post(self.url, json={"model_id": MODEL_ID})
-        self.assertEqual(response.status_code, 409)
-        self.assertEqual(response.json()["detail"]["code"], "VIDEO_COMPONENTS_MISSING")
-        self.assertEqual(self.client.get(self.url).json(), {"providers": []})
+        self.assertEqual(response.status_code, 201, response.text)
+        self.assertEqual(response.json()["driver_id"], WAN_DRIVER_ID)
+        self.assertEqual(
+            self.client.get(self.url).json()["providers"][0]["provider_id"],
+            response.json()["provider_id"],
+        )
 
     def test_provider_store_persists_opaque_model_identity_without_family_gate(self):
         store = VideoGenerationProviderStore(self.storage.app_state_root)
