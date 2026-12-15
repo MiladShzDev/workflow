@@ -526,6 +526,7 @@ class ConversationTimeline extends StatelessWidget {
                                 videoTemporaryDirectoryFactory,
                             videoTemporaryDirectoryCleanup:
                                 videoTemporaryDirectoryCleanup,
+                            videoFileWriter: videoFileWriter,
                             videoControllerFactory: videoControllerFactory,
                           ),
                         for (var assetIndex = 0;
@@ -1101,6 +1102,7 @@ class _ConversationVideoAssetCard extends StatefulWidget {
     this.videoPlayerBuilder,
     this.videoTemporaryDirectoryFactory,
     this.videoTemporaryDirectoryCleanup,
+    this.videoFileWriter,
     this.videoControllerFactory,
   });
 
@@ -1114,6 +1116,7 @@ class _ConversationVideoAssetCard extends StatefulWidget {
   videoTemporaryDirectoryFactory;
   final ConversationVideoTemporaryDirectoryCleanup?
   videoTemporaryDirectoryCleanup;
+  final ConversationVideoFileWriter? videoFileWriter;
   final ConversationVideoControllerFactory? videoControllerFactory;
 
   @override
