@@ -1687,7 +1687,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             self.client.get(self.url)
 
 
-    def test_generic_managed_driver_dispatch_uses_exact_preflight_and_cog_adapter(self):
+    def test_generic_managed_driver_dispatch_uses_exact_envelope_and_cog_adapter(self):
         from agent.inference.cogvideox_video_driver import COGVIDEOX_DRIVER_ID
 
         generated = {
@@ -1698,12 +1698,6 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             "model_id": "org/model@revision",
             "generation_enabled": True,
             "generation_profile": {"architecture": "cogvideox_t2v"},
-        }
-        readiness = {
-            "ready": True,
-            "driver_id": COGVIDEOX_DRIVER_ID,
-            "model_fingerprint": "a" * 64,
-            "runtime_fingerprint": "b" * 64,
         }
         from agent.inference.cogvideox_video_driver import (
             CogVideoXDiffusersVideoDriver,
