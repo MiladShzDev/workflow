@@ -1,3 +1,10 @@
+## 2026-12-15 — Refine inline video playback widget regression
+
+- Invoke the Play/Pause `IconButton.onPressed` callback directly in the widget test because pointer hit testing is intercepted by the test overlay.
+- Dispose the fake controller's notifier superclass correctly with `super.dispose()`.
+- Test correction commit: `c12023d3a759ca6a8be4dd5b7f2bd679ff3112d0`.
+- Developer-local focused test and analyzer rerun remain pending.
+
 ## 2026-12-15 — Correct inline video playback widget regression harness (REVALIDATION PENDING)
 
 - Replace tooltip-overlay taps with taps on the stable Play/Pause button key.
