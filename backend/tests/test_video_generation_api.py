@@ -229,6 +229,23 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             readiness.json()["reason_code"], "VIDEO_MODEL_UNAVAILABLE"
         )
 
+    def test_unregistered_persisted_driver_returns_blocked_readiness(self):
+        provider = video_generation._store(self.storage).add(
+            MODEL_ID, "Future video model", driver_id="future-video-driver"
+        )
+        readiness = self.client.get(
+            f"/api/v1/video-generation/providers/{provider['provider_id']}/readiness"
+        )
+
+        self.assertEqual(readiness.status_code, 200, readiness.text)
+        self.assertFalse(readiness.json()["ready"])
+        self.assertEqual(
+            readiness.json()["driver_id"], "future-video-driver"
+        )
+        self.assertEqual(
+            readiness.json()["reason_code"], "VIDEO_DRIVER_NOT_REGISTERED"
+        )
+
     def test_unknown_video_model_can_be_registered_but_remains_blocked(self):
         model = {
             "model_id": "community/unknown-video-model",
