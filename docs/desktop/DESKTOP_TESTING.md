@@ -1,3 +1,20 @@
+## 2026-12-15 — Video-generation Driver preflight numeric parameter editing
+
+The Chat preflight panel exposes editable fields for numeric Driver parameter descriptors. Values are parsed as integers or numbers, checked against descriptor bounds and step, and submitted with their numeric type preserved. Confirmation is disabled while any descriptor value is invalid. The widget regression synchronizes the frame after text entry before asserting the controller text and confirmation state.
+
+Developer-local evidence from `desktop/`:
+- Focused widget suite: `flutter test test/widgets/video_generation_preflight_dialog_test.dart` — **8/8 passed**.
+- Targeted `flutter analyze` reported **11 info-level lints** (3 string-interpolation suggestions and 8 deprecated `DropdownButtonFormField.value` usages); no error- or warning-level diagnostics appeared. Analyzer is not recorded as clean.
+- `git diff --check` — no diagnostics.
+- No formatter command was run.
+- Working-tree status included unrelated generated/runtime files under `backend/data/`, `backend/artifacts/`, `data/`, and `macos/Flutter/GeneratedPluginRegistrant.swift`; they were preserved and excluded from this change.
+
+Implementation commit: `da404d0651b0a869ef21f791b9e88b31a7e3929d`. Test synchronization commit: `4cc46c3209cf454fae51e1c6ff390aa6120e2455`.
+
+This accepts the focused widget behavior only. It does not qualify live ComfyUI inference, native runtime behavior or universal model-family compatibility. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-15 — Conversation Timeline inline-video initialization-error fallback (DEVELOPER LOCAL VALIDATION PASS)
 
 The inline player now checks `VideoPlayerController.value.hasError` after `initialize()` completes. A controller that reports an initialization error without throwing is routed through the same unavailable-preview fallback as a thrown setup error; the controller is disposed and the staged temporary directory is cleaned while **Save / Open video** remains available.
