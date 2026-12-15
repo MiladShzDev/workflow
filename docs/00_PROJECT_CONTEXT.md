@@ -1,3 +1,9 @@
+## 2026-12-15 — Inline Conversation video playback controls (DEVELOPER LOCAL VALIDATION PASS)
+
+The inline video playback control regression passed all **35/35** focused Conversation Timeline widget tests after replacing the scrubber with a keyed Material Slider. Targeted analysis reported no issues; formatter dry-run reported 0 changed after formatting. Coverage includes Play/Pause callbacks, 75% seek callback and time-label update, long-duration formatting and resource cleanup. The callback-level test does not establish physical pointer dispatch or native codec playback. The two target Dart files were modified by local formatting and their commit status is unconfirmed. See Desktop Testing and Validation Log.
+
+---
+
 ## 2026-12-15 — Inline video seek control correction (LOCAL REVALIDATION PENDING)
 
 A local run found that the VideoProgressIndicator scrub gesture was not dispatched in the current widget-test surface (34 tests passed, one seek assertion failed). The control now uses a keyed Material Slider wired to VideoPlayerController.seekTo; the regression invokes the Slider callback and verifies the updated elapsed-time label. Source/test commits: 5bbe0402eb6e59f3417e771b70ab891ed1ff5349, be196609714543592723a20998d7ac5f967035b8. Focused Flutter test, targeted analysis, formatter stability and root diff-check on the correction remain pending. This is callback-level widget evidence, not physical pointer or native codec validation.
