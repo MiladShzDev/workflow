@@ -1,3 +1,11 @@
+## 2026-12-15 — UVG-09 generic Driver-owned Provider readiness dispatch validated
+
+The Provider readiness API now dispatches registered non-CogVideoX Driver IDs through the execution registry's generic Driver-owned readiness hook. Dedicated Wan and ComfyUI paths remain separate; CogVideoX continues to use its exact package/runtime resolution path. The registry supports sync/async hooks and validates the readiness projection against the registered descriptor. Dispatch correction: `3376bad32437609ae6315f50b3e34d8e085c7220`.
+
+Developer-reported local Backend validation passed **85/85** focused tests, scoped Ruff, targeted compileall and repository-root `git diff --check`. This is a focused UVG-09 contract increment. It does not complete UVG-09/10, prove that all production Drivers implement readiness, or qualify live model/runtime/accelerator combinations and universal compatibility. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-15 — UVG-09 Wan Provider projection validation
 
 Wan inventory candidate recognition now resides in `WanStableDiffusionCppVideoDriver.matches_inventory_model`. New Provider registration and legacy Provider listing/readiness use the trusted execution registry's Driver-owned inventory projection; the residual API-side Wan identity fallback was removed. Regression coverage verifies exact Wan model identity plus declared video-generation capability, and migration of a legacy Wan Provider through the registered Driver. Developer-reported local validation passed **78/78** focused Backend unittests, scoped Ruff, targeted compileall and repository-root `git diff --check`. This is focused regression evidence only: UVG-09/10, live model-backed inference, exact Runtime/model/accelerator qualification and universal compatibility remain open. See `docs/history/VALIDATION_LOG.md`.
