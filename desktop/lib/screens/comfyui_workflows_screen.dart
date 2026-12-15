@@ -108,6 +108,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
   Map<String, dynamic>? _status;
   Map<String, dynamic>? _graph;
   Map<String, dynamic>? _execution;
+  Map<String, dynamic>? _retryableExecution;
   String? _workflowFileName;
   String _task = 'image';
   Object? _error;
@@ -269,6 +270,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
         _graph = graph;
         _workflowFileName = 'Imported ComfyUI JSON';
         _execution = null;
+        _retryableExecution = null;
       });
     } catch (error) {
       if (mounted) setState(() => _error = error);
@@ -361,9 +363,16 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
     if (delay != null && !delay.isCompleted) delay.complete();
   }
 
-  Future<void> _execute() async {
-    final graph = _graph;
-    final outputNodeIds = _selectedOutputNodeIds();
+  Future<void> _execute({bool retry = false}) async {
+    final pending = retry ? _retryableExecution : null;
+    if (retry && pending == null) return;
+    final graph = pending == null
+        ? _graph
+        : Map<String, dynamic>.from(pending['graph'] as Map);
+    final task = pending == null ? _task : pending['task'] as String;
+    final outputNodeIds = pending == null
+        ? _selectedOutputNodeIds()
+        : List<String>.from(pending['output_node_ids'] as List);
     if (graph == null || outputNodeIds.isEmpty) {
       setState(
         () => _error = StateError(
@@ -386,23 +395,42 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
       _publishing = false;
       _execution = null;
       _executionStage = null;
+      if (!retry) _retryableExecution = null;
     });
+    Map<String, dynamic>? requestEnvelope;
     try {
-      final conversationId = await widget.ensureConversation?.call();
-      if (!mounted || _cancelling) return;
-      if (conversationId == null || conversationId.trim().isEmpty) {
-        throw StateError(
-          'Start or select a Chat conversation before executing a ComfyUI workflow.',
-        );
+      late final String conversationId;
+      late final String identity;
+      if (pending != null) {
+        conversationId = pending['conversation_id'] as String;
+        identity = pending['request_id'] as String;
+        requestEnvelope = pending;
+      } else {
+        final selectedConversation = await widget.ensureConversation?.call();
+        if (!mounted || _cancelling) return;
+        if (selectedConversation == null || selectedConversation.trim().isEmpty) {
+          throw StateError(
+            'Start or select a Chat conversation before executing a ComfyUI workflow.',
+          );
+        }
+        conversationId = selectedConversation;
+        identity = _newRequestIdentity();
+        requestEnvelope = {
+          'graph': Map<String, dynamic>.from(graph),
+          'task': task,
+          'output_node_ids': List<String>.from(outputNodeIds),
+          'request_id': identity,
+          'conversation_id': conversationId,
+        };
       }
-      final identity = _newRequestIdentity();
+      if (!mounted || _cancelling) return;
       setState(() => _executionStage = 'executing_user_workflow');
       unawaited(_pollExecutionProgress(identity, conversationId));
       final executor = widget.executeWorkflow;
       final result = executor == null
           ? await ComfyUIWorkflowService.executeWorkflow(
               graph: graph,
-              task: _task,
+              task: task,
               outputNodeIds: outputNodeIds,
               requestId: identity,
               conversationId: conversationId,
@@ -410,7 +438,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
             )
           : await executor(
               graph: graph,
-              task: _task,
+              task: task,
               outputNodeIds: outputNodeIds,
               requestId: identity,
               conversationId: conversationId,
@@ -423,12 +451,20 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
           'request_id': identity,
           'conversation_id': conversationId,
         };
+        _retryableExecution = null;
         _executing = false;
         _executionStage = null;
       });
       await _publishExecution(result, identity, conversationId);
     } catch (error) {
-      if (mounted && !_cancelling) setState(() => _error = error);
+      if (mounted && !_cancelling) {
+        setState(() {
+          _error = error;
+          _retryableExecution = error is ComfyUIWorkflowRetryableException
+              ? requestEnvelope
+              : null;
+        });
+      }
     } finally {
       _stopExecutionProgressPolling();
       if (mounted) {
@@ -436,6 +472,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
           _executing = false;
           _executionStage = null;
           if (_cancelling) {
+            _retryableExecution = null;
             _error = StateError('Workflow execution cancelled.');
             _cancelling = false;
           }
@@ -443,6 +480,8 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
       }
     }
   }
+
+  Future<void> _retryPendingExecution() => _execute(retry: true);
 
   Future<void> _publishCurrentExecution() async {
     final execution = _execution;
@@ -834,7 +873,9 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
               const SizedBox(height: 14),
               OutlinedButton.icon(
                 key: const ValueKey('comfyui-import-workflow'),
-                onPressed: _importing ? null : _importWorkflow,
+                onPressed: _importing || _retryableExecution != null
+                      ? null
+                      : _importWorkflow,
                 icon: const Icon(Icons.file_open_outlined),
                 label: Text(_importing ? 'Importing…' : 'Import workflow JSON'),
               ),
@@ -853,7 +894,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
                     DropdownMenuItem(value: 'image', child: Text('Image')),
                     DropdownMenuItem(value: 'video', child: Text('Video')),
                   ],
-                  onChanged: _executing
+                  onChanged: _executing || _retryableExecution != null
                       ? null
                       : (value) => setState(() => _task = value ?? 'image'),
                 ),
@@ -861,7 +902,7 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
                 TextField(
                   key: const ValueKey('comfyui-output-node-ids'),
                   controller: _outputNodeController,
-                  enabled: !_executing,
+                  enabled: !_executing && _retryableExecution == null,
                   decoration: const InputDecoration(
                     labelText: 'Output node IDs',
                     hintText: 'e.g. 9, 12',
@@ -872,7 +913,9 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
                 const SizedBox(height: 14),
                 FilledButton.icon(
                   key: const ValueKey('comfyui-execute-workflow'),
-                  onPressed: !available || _executing ? null : _execute,
+                  onPressed: !available || _executing || _retryableExecution != null
+                      ? null
+                      : _execute,
                   icon: _executing
                       ? const SizedBox(
                           width: 18,
@@ -1000,6 +1043,19 @@ class _ComfyUIWorkflowsScreenState extends State<ComfyUIWorkflowsScreen> {
             'Workflow error: $_error',
             style: const TextStyle(color: MyAgentTokens.warning),
           ),
+          if (_retryableExecution != null) ...[
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              key: const ValueKey('comfyui-retry-execution'),
+              onPressed: _executing ? null : _retryPendingExecution,
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Retry same request'),
+            ),
+            const Text(
+              'The original request ID and workflow inputs will be reused; Backend will replay a completed result instead of running the workflow again.',
+              key: ValueKey('comfyui-retry-execution-disclosure'),
+            ),
+          ],
         ],
       ],
     );
