@@ -301,6 +301,43 @@ void main() {
     expect((result['assets'] as List).length, 1);
   });
 
+  test('rejects duplicate transient asset references in one response', () async {
+    final asset = {
+      'asset_id': 'ast_12345678901234567890123456789012',
+      'purpose': 'generated',
+      'media_type': 'image/png',
+      'saved': false,
+    };
+    final client = MockClient(
+      (_) async => http.Response(
+        jsonEncode({
+          'status': 'completed',
+          'task': 'image',
+          'workflow_fingerprint': List.filled(64, 'a').join(),
+          'assets': [
+            {'output_node_id': '9', 'asset': asset},
+            {'output_node_id': '9', 'asset': asset},
+          ],
+          'saved': false,
+        }),
+        201,
+      ),
+    );
+
+    await expectLater(
+      ComfyUIWorkflowService.executeWorkflow(
+        graph: graph,
+        task: 'image',
+        outputNodeIds: const ['9'],
+        requestId: 'request-duplicate-assets',
+        conversationId: 'conversation-duplicate-assets',
+        client: client,
+        headers: () => testHeaders,
+      ),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
   test('accepts cached idempotent execution replay with HTTP 200', () async {
     final client = MockClient((request) async {
       return http.Response(
