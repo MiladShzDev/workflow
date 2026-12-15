@@ -1,3 +1,9 @@
+## 2026-12-15 — Batch G Desktop ComfyUI stale-binding recovery
+
+Desktop now distinguishes a lost Trusted Local process binding from an unconfigured Product. A verified-to-lost status transition clears the previous Trusted Local acknowledgement, and the reattach action remains disabled until the user acknowledges again. The Service validates the Backend binding_state enum. Commits: Service `5c6e7b04c835f40a7ca5dd7ce70fb0cbad54a265`, Screen `f1a9bbe113d6306b30b7ac3514c0bdc8e178b9d2`, tests `d5ddc52764e7dda7b578ecbf1d05cdb0a6b5ff3b` and `8165e8782f2480e351165696774170cc12916e39`. Developer-local Flutter validation remains pending.
+
+---
+
 ## 2026-12-15 — Batch G Trusted Local ComfyUI stale-binding recovery
 
 Native Product status now reports a user-owned ComfyUI attachment unavailable when its PID incarnation or exact loopback listener no longer verifies. Explicit reattachment can replace a stale binding only after confirming no workflow is running; it closes only MYAGENT's prior HTTP client and never terminates the user's process. Added regressions for verified/lost status, stale reattachment and the active-execution guard. Source commit: 2172793cb3f184e1c051f3432a83d0170e0cbbb4; test commits: 188f0253d2418f9fb902e78a6124cbea52afee64, 10111aa724bd6640de409ddc1a50b59b62af8479. Developer-local validation remains pending.
