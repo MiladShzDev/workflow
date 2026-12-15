@@ -1,3 +1,19 @@
+## 2026-12-15 — UVG-09 legacy Provider projection regression correction (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Preserve the candidate flag for explicitly persisted, known Driver IDs when Provider inventory retrieval is unavailable, while keeping legacy/unknown model candidate discovery dependent on the trusted registry's Driver-owned inventory matcher. This restores the existing Inventory-503 fallback without broad Safetensors-to-CogVideoX inference.
+
+**Source correction on `main`:** `3dca34e996c09528bc93cc36b616744b90922086`. Related UVG-09 projection increments include `fd6c47ec612fa1ba52126f4f991b0769c94ca355`, `acb1ed4966e340f1da1e5a3af23eb2cbcbc7ba33`, `62f7f5c1834ad163e569e76455ff1b28951c1686` and `83e4909ff79de8d35ee7f51c373df5b74946586f`.
+
+**Developer-reported local Backend validation (from `backend/`):**
+- `python -m unittest tests.test_video_generation_api tests.test_video_generation_execution_contract tests.test_cogvideox_video_driver` — **68/68 passed**.
+- Scoped `ruff check` — **All checks passed**.
+- Targeted `python -m compileall -q` — completed without errors.
+- Repository-root `git diff --check` — no diagnostics.
+
+**Status:** PASS for this focused Provider projection/API/registry/CogVideoX Driver regression scope. This does not complete UVG-09 or UVG-10, establish live model-backed inference, qualify any model revision/runtime/accelerator, or prove universal model-family compatibility.
+
+---
+
 ## 2026-12-15 — Batch G native ComfyUI ambiguous-response retry (DEVELOPER LOCAL VALIDATION PASS)
 
 **Scope:** Desktop native ComfyUI Product execution recovery when the POST outcome is ambiguous. Service transport timeout/client/socket failures and Backend's duplicate-in-flight response are typed as retryable. The screen retains the immutable graph/task/output-node/request/conversation envelope and offers a retry that reuses the same Request ID. Added service coverage for duplicate-in-flight and transport failures, plus a widget regression proving the same request identity and conversation are reused and successful output is published once.
