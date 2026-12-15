@@ -180,6 +180,46 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             "display_name": "CogVideoX",
         }
 
+    def test_wan_provider_registration_does_not_require_runtime_or_components(self):
+        from agent.inference.wan_video_driver import WAN_DRIVER_ID
+
+        with (
+            patch.object(video_generation, "_engine_installed", return_value=False),
+            patch.object(video_generation, "_missing", return_value=["vae.gguf"]),
+        ):
+            response = self.client.post(
+                "/api/v1/video-generation/providers",
+                json={"model_id": MODEL_ID},
+            )
+
+        self.assertEqual(response.status_code, 201, response.text)
+        self.assertEqual(response.json()["driver_id"], WAN_DRIVER_ID)
+
+    def test_unknown_video_model_can_be_registered_but_remains_blocked(self):
+        model = {
+            "model_id": "community/unknown-video-model",
+            "display_name": "Unknown video model",
+            "format": "safetensors",
+            "detected_capabilities": ["video-generation"],
+        }
+        with patch.object(
+            video_generation, "_inventory_models",
+            AsyncMock(return_value=[model]),
+        ):
+            added = self.client.post(
+                "/api/v1/video-generation/providers",
+                json={"model_id": model["model_id"]},
+            )
+            self.assertEqual(added.status_code, 201, added.text)
+            self.assertIsNone(added.json()["driver_id"])
+            readiness = self.client.get(
+                f"/api/v1/video-generation/providers/{added.json()['provider_id']}/readiness"
+            )
+
+        self.assertEqual(readiness.status_code, 200, readiness.text)
+        self.assertFalse(readiness.json()["ready"])
+        self.assertEqual(readiness.json()["reason_code"], "VIDEO_DRIVER_UNAVAILABLE")
+
     def test_cogvideox_provider_registration_requires_verified_package(self):
         model = self._install_cogvideox_package()
         with patch.object(
