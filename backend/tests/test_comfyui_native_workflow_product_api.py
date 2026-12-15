@@ -250,6 +250,13 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
         self.assertEqual(body["assets"][0]["asset"]["asset_id"], "ast_test")
         self.assertEqual(self.execution_client.calls[0][0], self._graph())
         self.assertEqual(self.execution_client.calls[0][1], "image")
+        progress = self.client.get(
+            "/api/v1/comfyui-workflows/progress/request-1",
+            params={"conversation_id": "conversation-1"},
+        )
+        self.assertEqual(progress.status_code, 200, progress.text)
+        self.assertEqual(progress.json()["status"], "completed")
+        self.assertEqual(progress.json()["stage"], "assets_registered")
 
     def test_partial_image_asset_registration_rolls_back_prior_assets(self):
         manager = FakeImageAssetManager()
