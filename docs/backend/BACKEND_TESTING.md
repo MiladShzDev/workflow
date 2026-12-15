@@ -1,3 +1,22 @@
+## Trusted Local ComfyUI stale-process recovery regressions
+
+The native Product API status route must not report a user-owned ComfyUI attachment as available unless the stored process binding still verifies the selected PID incarnation and exact loopback listener. Coverage includes:
+- a verified binding reports available=true and binding_state=verified;
+- a lost binding reports available=false and binding_state=lost, while preserving the service and never closing its client from the read-only status request;
+- explicit attach replaces a stale binding only after confirming no workflow is running, closes only the prior MYAGENT execution client, and binds the newly selected process;
+- reattachment is rejected while a workflow execution is running, leaving the current service/client untouched.
+
+Developer-local validation is pending. Required commands from backend/:
+python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py" -v
+python -m unittest discover -s tests -p "test_comfyui_*.py"
+ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py
+python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py
+ruff format --check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py
+
+From repository root, run git diff --check. The focused API suite is included in the wildcard suite; do not add their counts. These tests validate Backend status/reattachment behavior with fake process bindings and execution clients, not live ComfyUI inference or process termination.
+
+---
+
 ## 2026-12-14 — Native ComfyUI partial output registration rollback
 
 Relevant local test coverage for request-scoped transient cleanup:
