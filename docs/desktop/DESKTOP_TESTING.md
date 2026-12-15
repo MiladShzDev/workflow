@@ -355,3 +355,10 @@ Run from repository root:
 - `git diff --check <previous-main-sha>..HEAD`
 
 Local validation is pending. This test exercises fallback and temporary-file cleanup with an injected controller failure; it does not prove playback on a real host codec or live ComfyUI inference.
+
+
+### Follow-up: bounded pumping and analyzer cleanup
+
+The first developer-local run exposed two test-harness issues: `pumpAndSettle` timed out because the Conversation Timeline includes continuously animated widgets, and the targeted analyzer reported 12 `unnecessary_underscores` infos in existing multi-underscore callback parameters in the same test file. The regression was adjusted to use a bounded 100 ms pump instead of settling the entire timeline, and unused callback parameter names were changed to `_` wildcards.
+
+Follow-up source/test commit: `ba50b4f5959b5129d89c3b9035e4a78381b0ed4c`. Re-run formatting, the focused widget suite and targeted analyzer; the result remains **VALIDATION PENDING** until the new run is supplied. The first run reached 32 passing tests before the new regression timed out; do not treat it as a passing suite.
