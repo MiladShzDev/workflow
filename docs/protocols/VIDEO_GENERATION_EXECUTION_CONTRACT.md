@@ -63,7 +63,7 @@ The package-level schema is defined by `docs/protocols/schemas/video-model-packa
 
 The existing Wan 2.2 stable-diffusion.cpp generation API is now source-migrated through the registry. The Driver resolves exact GGUF/VAE/UMT5 artifacts, uses the existing serial scheduler and adapter, and preserves progress, cancellation, FFmpeg conversion, output inspection and transient asset ownership. Only prompt-only `text_to_video` is declared; image-to-video is not enabled. Diffusers/CogVideoX remains separately constrained and is not promoted to a supported route.
 
-Batch B wires the sole family-neutral registry into explicit Backend application composition and Batch C validates exact package and Runtime readiness. Batch D / UVG-06 now registers the Wan Driver and routes the existing generation API through the same registry; its source is committed but developer-local validation is pending. The Provider store is family-neutral, while the legacy Wan registration endpoint delegates to the Wan Driver validator pending UVG-09 generalization. No accepted video Runtime identity exists in the current UMRMP inventory; production qualification and real model-backed acceptance remain open.
+Batch B wires the sole family-neutral registry into explicit Backend application composition and Batch C validates exact package and Runtime readiness. Batch D / UVG-06 registers the Wan Driver and routes the existing generation API through the same registry. UVG-09 Provider registration, legacy listing and legacy readiness now use the trusted registry's Driver-owned inventory candidate projection for Wan and CogVideoX; unknown video-capable models remain persisted with a null Driver and blocked readiness, while ambiguous matches fail closed. Explicitly persisted known Driver IDs are retained when inventory retrieval is unavailable. No accepted video Runtime identity exists in the current UMRMP inventory; production qualification and real model-backed acceptance remain open.
 
 ## Failure semantics
 
@@ -78,3 +78,10 @@ Required local Backend checks:
 - repository-root git diff --check
 
 Batch B local validation evidence and Batch C pending-validation commands are recorded in `docs/history/VALIDATION_LOG.md`. Batch C has not yet been locally accepted and does not establish production Driver qualification or route migration.
+
+
+## UVG-09 unknown Provider readiness fallback — validated 2026-12-15
+
+When an inventory lookup no longer returns a previously registered unknown video model, the readiness response preserves the persisted null Driver identity and returns `VIDEO_MODEL_UNAVAILABLE`. It must not infer CogVideoX or another family from absence of inventory data. Regression coverage and the developer-local 50-test API validation are recorded in `docs/history/VALIDATION_LOG.md` (source commits `7a7006643f80e924a3a836a52447357d48883ace` and `f6a3174cdbfdffacc9a46727b0ecab7290b0bd66`).
+
+This closes only the missing-inventory fallback regression. It does not complete generic Driver-owned readiness resolution, UVG-09/10, production Runtime qualification or real model-backed inference.
