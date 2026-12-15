@@ -2186,3 +2186,16 @@ git pull --ff-only origin main && cd backend && python -m unittest tests.test_vi
 **Result:** **80/80 tests passed** in 3.304s; targeted Ruff reported **All checks passed!**; targeted compileall completed without diagnostics; repository-root `git diff --check` completed without diagnostics. The test output included the expected informational log line `Video Provider model inventory unavailable during driver projection`; it did not fail the suite. The pull fast-forwarded local `main` from `f6a3174cd` to `f062e3c6f`.
 
 **Accepted scope:** The four focused Backend suites covering Provider readiness, execution-registry candidate projection, CogVideoX and Wan Driver regressions, including structured fail-closed readiness for an unregistered persisted Driver. This does not implement a generic Driver-owned readiness hook, complete UVG-09/10, qualify a production Runtime/model revision, establish real model-backed inference, or prove universal model-family compatibility. Batch G / ADR-144 remains open.
+
+## 2026-12-15 — UVG-09 generic Driver readiness response hardening (DEVELOPER LOCAL VALIDATION PASS)
+
+**Validated source HEAD:** `bbb5eb7a9f70976f1f4dc70023e845004378847b` (developer-reported `git pull --ff-only origin main` fast-forwarded local `main` from `3376bad32` to this revision).
+
+**Developer-reported command (run from repository root):**
+```bash
+git pull --ff-only origin main && cd backend && python -m unittest tests.test_video_generation_api tests.test_video_generation_execution_contract tests.test_cogvideox_video_driver tests.test_wan_video_driver && ruff check agent/inference/video_generation_execution_contract.py tests/test_video_generation_execution_contract.py api/video_generation.py tests/test_video_generation_api.py && python -m compileall -q agent/inference/video_generation_execution_contract.py tests/test_video_generation_execution_contract.py api/video_generation.py tests/test_video_generation_api.py && cd .. && git diff --check
+```
+
+**Result:** **86/86 tests passed** in 3.479s; Ruff reported **All checks passed!**; targeted compileall completed without errors; repository-root `git diff --check` completed without diagnostics. The expected informational log line `Video Provider model inventory unavailable during driver projection` appeared and did not fail the suite.
+
+**Accepted scope:** The focused Provider API, execution-registry readiness contract, CogVideoX and Wan Driver regression suites. The added invariant rejects contradictory generic readiness claims (`runtime_ready=true` when `package_ready=false`, or `ready=false` while `runtime_ready=true`). This does not move production Wan/CogVideoX readiness resolution into their Driver implementations, complete UVG-09/10, add a family-neutral generation endpoint, qualify a production Runtime/model revision, or prove real model-backed inference. Batch G / ADR-144 remains open.
