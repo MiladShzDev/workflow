@@ -426,6 +426,29 @@ class VideoGenerationExecutionRegistry:
         binding = self._drivers.get(driver_id)
         return binding[0] if binding is not None else None
 
+    def inventory_candidate_driver_ids(
+        self, inventory_model: Mapping[str, Any],
+    ) -> tuple[str, ...]:
+        """Return trusted Drivers that recognize this inventory metadata as a candidate.
+
+        Candidate recognition is a side-effect-free, Driver-owned metadata check.
+        It does not resolve package completeness, Runtime readiness, or execution
+        support. Drivers without this optional projection hook are not candidates.
+        """
+        if not isinstance(inventory_model, Mapping):
+            return ()
+        matches = []
+        for driver_id, (_descriptor, driver) in self._drivers.items():
+            matcher = getattr(driver, "matches_inventory_model", None)
+            if not callable(matcher):
+                continue
+            try:
+                if matcher(inventory_model) is True:
+                    matches.append(driver_id)
+            except Exception:
+                continue
+        return tuple(sorted(matches))
+
     def _resolve_binding(
         self, request: VideoExecutionRequest,
     ) -> tuple[VideoGenerationDriverDescriptor, VideoGenerationDriver]:
