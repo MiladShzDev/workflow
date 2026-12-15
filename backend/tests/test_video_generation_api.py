@@ -259,6 +259,38 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertTrue(listed[0]["driver_candidate"])
         self.assertFalse(listed[0]["runtime_active"])
 
+    def test_legacy_provider_uses_registered_driver_inventory_projection(self):
+        from agent.inference.cogvideox_video_driver import (
+            COGVIDEOX_DRIVER_ID,
+            CogVideoXDiffusersVideoDriver,
+        )
+
+        model = self._install_cogvideox_package()
+        provider = video_generation._store(self.storage).add(
+            model["model_id"], "Legacy CogVideoX", driver_id=None
+        )
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(CogVideoXDiffusersVideoDriver())
+        self.app.state.video_generation_execution_registry = registry
+        with patch.object(
+            video_generation, "_inventory_models",
+            AsyncMock(return_value=[model]),
+        ):
+            listed = self.client.get(
+                "/api/v1/video-generation/providers"
+            ).json()["providers"]
+            readiness = self.client.get(
+                f"/api/v1/video-generation/providers/{provider['provider_id']}/readiness"
+            )
+        self.assertEqual(listed[0]["driver_id"], COGVIDEOX_DRIVER_ID)
+        self.assertTrue(listed[0]["driver_candidate"])
+        self.assertEqual(readiness.status_code, 200, readiness.text)
+        self.assertEqual(readiness.json()["driver_id"], COGVIDEOX_DRIVER_ID)
+        self.assertEqual(
+            readiness.json()["reason_code"],
+            "COGVIDEOX_MODEL_PACKAGE_UNAVAILABLE",
+        )
+
     def test_unknown_safetensors_video_model_is_registered_without_driver(self):
         model = {
             "model_id": "community/unknown-video@" + ("b" * 40),
@@ -280,6 +312,21 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             )
         self.assertEqual(response.status_code, 201, response.text)
         self.assertIsNone(response.json()["driver_id"])
+        with patch.object(
+            video_generation, "_inventory_models",
+            AsyncMock(return_value=[model]),
+        ):
+            listed = self.client.get(
+                "/api/v1/video-generation/providers"
+            ).json()["providers"]
+            readiness = self.client.get(
+                f"/api/v1/video-generation/providers/{response.json()['provider_id']}/readiness"
+            )
+        self.assertIsNone(listed[0]["driver_id"])
+        self.assertFalse(listed[0]["driver_candidate"])
+        self.assertEqual(readiness.status_code, 200, readiness.text)
+        self.assertIsNone(readiness.json()["driver_id"])
+        self.assertEqual(readiness.json()["reason_code"], "VIDEO_DRIVER_UNAVAILABLE")
 
     def test_cogvideox_readiness_reports_exact_signed_runtime_block_reason(self):
         from agent.inference.cogvideox_video_driver import (
