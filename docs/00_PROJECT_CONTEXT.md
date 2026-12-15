@@ -571,3 +571,8 @@ The Completer-based regression still timed out before controller-factory invocat
 ## 2026-12-15 — Batch G Desktop Trusted Local stale-binding recovery (DEVELOPER LOCAL VALIDATION PASS)
 
 Desktop consumes the Native Product `binding_state`, distinguishes a lost Trusted Local ComfyUI process from an unconfigured Product, and clears prior consent after a verified-to-lost transition. Reattachment requires fresh explicit Trusted Local acknowledgement. Developer-reported local validation passed **37/37** focused service/screen tests; targeted Flutter analysis reported no issues; formatter check reported **4 files / 0 changed**; repository-root `git diff --check` emitted no diagnostics. The first screen-test run failed with `StateError: Bad state: No element`; restoring the affected test file from `origin/main` was followed by the passing 37-test rerun. This validates Desktop state/consent UI regressions only, not live inference or OS sandboxing. See `docs/desktop/DESKTOP_TESTING.md` and `docs/history/VALIDATION_LOG.md`.
+
+## 2026-12-15 — Batch G native ComfyUI Product API validation (DEVELOPER LOCAL PASS)
+
+The focused Backend native ComfyUI Product API suite passed **33/33** tests; targeted Ruff, compileall, two-file format check and repository diff-check all passed. One non-failing AnyIO pytest-plugin deprecation warning was emitted. This accepts the focused Backend Product API regression slice only. Live ComfyUI inference, external process cancellation and universal model-family compatibility remain open. See `docs/backend/BACKEND_TESTING.md`, ADR-144 Product protocol and `docs/history/VALIDATION_LOG.md`.
+
