@@ -377,3 +377,8 @@ Developer-local focused Conversation Timeline tests failed because the new fallb
 ## 2026-12-15 — Inline video controller setup-failure regression (WRITER SEAM COMMITTED; RETEST PENDING)
 
 The Completer-based test revision timed out before reaching the injected controller factory; targeted analyzer remained clean. The stall was at real asynchronous file staging inside Flutter fake-async. Added optional `ConversationVideoFileWriter`, preserving the production default `File.writeAsBytes(..., flush: true)` while allowing the test to stage a real file synchronously and deterministically. Regression still checks factory invocation, fallback UI, Save / Open and exactly-once cleanup. Source commit `eb0b29199abd637eb22883a361d2f31f43a25600`; test commit `addc4f947842d626b80ad89ea94fbbb8c8570892`. Local validation pending; no PASS claimed.
+
+
+## 2026-12-15 — Batch G Desktop Trusted Local stale-binding recovery (DEVELOPER LOCAL VALIDATION PASS)
+
+Desktop now distinguishes a lost Trusted Local ComfyUI process binding from an unconfigured Product and invalidates the previous consent after a verified-to-lost transition. Reattachment requires fresh explicit Trusted Local acknowledgement. Developer-reported local validation: focused workflow service/screen suites **37/37 passed**, targeted Flutter analysis **No issues found**, Dart formatter check **4 files / 0 changed**, and repository-root `git diff --check` emitted no diagnostics. The first screen-test attempt failed with `StateError: Bad state: No element`; after restoring that test file from `origin/main`, the focused rerun passed. This is Desktop regression evidence only, not live ComfyUI inference or OS isolation qualification. See `docs/desktop/DESKTOP_TESTING.md` and `docs/history/VALIDATION_LOG.md`.
