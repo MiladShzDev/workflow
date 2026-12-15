@@ -43,12 +43,17 @@ class _VideoGenerationPreflightPanelState
   late final TextEditingController _seedController;
   late final TextEditingController _negativePromptController;
   String? _validationError;
+  final Map<String, dynamic> _driverParameterValuesByName = {};
 
   @override
   void initState() {
     super.initState();
     _seedController = TextEditingController(text: '42');
     _negativePromptController = TextEditingController();
+    final profile = widget.capabilities['driver_preflight'];
+    if (profile is Map<String, dynamic>) {
+      _driverParameterValuesByName.addAll(_driverParameterDefaults(profile));
+    }
   }
 
   @override
@@ -141,6 +146,37 @@ class _VideoGenerationPreflightPanelState
     return defaults;
   }
 
+  Map<String, dynamic>? _validatedDriverParameterValues(
+    List<Map> parameters,
+  ) {
+    final values = <String, dynamic>{};
+    for (final parameter in parameters) {
+      final name = parameter['name'];
+      final type = parameter['type'];
+      final minimum = parameter['minimum'];
+      final maximum = parameter['maximum'];
+      final step = parameter['step'];
+      final raw = _driverParameterValuesByName[name];
+      if (name is! String || minimum is! num || maximum is! num ||
+          step is! num || step <= 0 || raw is! num || !raw.isFinite ||
+          raw < minimum || raw > maximum) {
+        return null;
+      }
+      final stepsFromMinimum = (raw - minimum) / step;
+      if ((stepsFromMinimum - stepsFromMinimum.round()).abs() >= 1e-8) {
+        return null;
+      }
+      if (type == 'integer' && raw is int) {
+        values[name] = raw;
+      } else if (type == 'number') {
+        values[name] = raw.toDouble();
+      } else {
+        return null;
+      }
+    }
+    return values;
+  }
+
   Widget _buildDriverPreflightPanel(
     BuildContext context,
     Map<String, dynamic> profile,
@@ -152,9 +188,11 @@ class _VideoGenerationPreflightPanelState
         ? rawParameters.whereType<Map>().toList(growable: false)
         : const <Map>[];
     final defaults = _driverParameterDefaults(profile);
+    final values = _validatedDriverParameterValues(parameters);
     final valid = title != null && title.isNotEmpty &&
         summary != null && summary.isNotEmpty &&
-        parameters.isNotEmpty && defaults.length == parameters.length;
+        parameters.isNotEmpty && defaults.length == parameters.length &&
+        values != null;
     return Card(
       key: const ValueKey<String>('video-generation-preflight-panel'),
       margin: EdgeInsets.zero,
@@ -217,20 +255,54 @@ class _VideoGenerationPreflightPanelState
             const SizedBox(height: 12),
             for (final parameter in parameters)
               Padding(
-                padding: const EdgeInsets.symmetric(vertical: 3),
+                padding: const EdgeInsets.symmetric(vertical: 5),
                 child: Row(
                   children: [
                     Expanded(
                       child: Text(parameter['label']?.toString() ??
                           parameter['name']?.toString() ?? 'Parameter'),
                     ),
-                    Text(
-                      parameter['default']?.toString() ?? '—',
-                      key: ValueKey<String>(
-                        'video-driver-preflight-value-${parameter['name']}',
+                    SizedBox(
+                      width: 132,
+                      child: TextFormField(
+                        key: ValueKey<String>(
+                          'video-driver-preflight-input-' + parameter['name'].toString(),
+                        ),
+                        initialValue: _driverParameterValuesByName[
+                            parameter['name']]?.toString() ?? '',
+                        keyboardType: TextInputType.numberWithOptions(
+                          decimal: parameter['type'] == 'number',
+                          signed: (parameter['minimum'] as num) < 0,
+                        ),
+                        decoration: InputDecoration(
+                          isDense: true,
+                          border: const OutlineInputBorder(),
+                          helperText: parameter['minimum'].toString() +
+                              ' – ' + parameter['maximum'].toString(),
+                        ),
+                        onChanged: (text) {
+                          final parsed = parameter['type'] == 'integer'
+                              ? int.tryParse(text)
+                              : num.tryParse(text);
+                          setState(() {
+                            if (parsed == null) {
+                              _driverParameterValuesByName.remove(parameter['name']);
+                            } else {
+                              _driverParameterValuesByName[parameter['name']] = parsed;
+                            }
+                          });
+                        },
                       ),
                     ),
                   ],
+                ),
+              ),
+            if (values == null)
+              const Padding(
+                padding: EdgeInsets.only(top: 8),
+                child: Text(
+                  'مقادیر باید در محدوده و گام تعیین‌شده توسط Driver باشند.',
+                  key: ValueKey<String>('video-driver-preflight-validation-error'),
                 ),
               ),
             const SizedBox(height: 16),
@@ -246,7 +318,7 @@ class _VideoGenerationPreflightPanelState
                 FilledButton.icon(
                   key: const ValueKey<String>('video-generation-preflight-confirm'),
                   onPressed: valid
-                      ? () => widget.onConfirm(defaults)
+                      ? () => widget.onConfirm(values)
                       : null,
                   icon: const Icon(Icons.play_arrow_rounded),
                   label: const Text('تأیید و تولید ویدیو'),
