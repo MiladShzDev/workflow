@@ -1,3 +1,16 @@
+## 2026-12-15 — Inline video seek control regression (FAILED; CORRECTION PENDING)
+
+Developer-local validation on 8bd25057bfb91ab699b4fe0de231eec3a6e6866a:
+- dart format lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart — formatted 2 files.
+- dart format --set-exit-if-changed lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart — 2 files, 0 changed.
+- flutter test test/widgets/conversation_timeline_test.dart — **34 passed, 1 failed**. Play/Pause callback assertions passed, but the tap on VideoProgressIndicator did not invoke the fake controller's seekTo; expected 7500 ms, actual call list empty.
+- flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart — **No issues found**.
+- git diff --check — no diagnostics appeared in the supplied output.
+
+Correction replaces the built-in scrubber with a keyed Material Slider, routes its change callback to controller.seekTo, and updates the regression to invoke that callback directly and assert the displayed position. Source commit: 5bbe0402eb6e59f3417e771b70ab891ed1ff5349; test commit: be196609714543592723a20998d7ac5f967035b8. Corrected-revision local test/analyze/format/diff-check are pending. This callback-level test does not validate physical pointer dispatch or native video decoding.
+
+---
+
 ## 2026-12-15 — Conversation Timeline inline video controls (SECOND LOCAL VALIDATION FAIL; CALLBACK-LEVEL CORRECTION COMMITTED; REVALIDATION PENDING)
 
 **Developer-reported rerun after pulling `92ce8e8179e6056a077d8d78b7b91f6c80ebc2aa`:**
