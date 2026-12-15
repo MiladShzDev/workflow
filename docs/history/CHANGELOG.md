@@ -8117,3 +8117,12 @@ The second developer-local run again failed the final temporary-directory existe
 Desktop now rejects a native ComfyUI execution response that repeats a transient asset_id across output entries, preventing duplicate publication references while preserving support for multiple distinct outputs. Added a regression for repeated asset identity and removed an unnecessary cast found during analyzer validation. Developer-reported local validation passed 19 workflow-service tests and 15 workflow-screen tests; formatter check reported 2 files / 0 changed and targeted Flutter analysis reported no issues. See docs/history/VALIDATION_LOG.md.
 
 Source commits: 91b25e982a799a2d0f3c991b5011d5dfe86895ea, e0cd6e2b5efd9ddc641cbad19d95ac0d017f232f, 308da287a8961cc5bb7f9d5cf48f606ac6b56417.
+
+## 2026-12-15 — Batch G native ComfyUI TCP disconnect cancellation regression
+
+- Added a loopback TCP/Uvicorn integration regression that disconnects the HTTP client after fake native workflow execution starts.
+- Asserted execution-task cancellation and terminal progress state `cancelled` / `client_disconnected`; bounded waiting prevents a race with parent-coroutine state publication.
+- Corrected third-party import grouping for Ruff.
+- Developer-reported local validation: focused Product API tests **28/28**, wildcard ComfyUI tests **251/251**, Ruff passed, compileall completed without diagnostics, Ruff format check **2 files already formatted**, and repository diff-check emitted no diagnostics. Focused test count overlaps the wildcard suite.
+- Source commits: `0ee7730f89f36c7d74f465337c7dbcdc1186ea75`, `f4b44445e7e1ff374405069b09626faf0eb2f5f9`.
+- This validates Backend disconnect propagation using a fake execution client; it does not establish interruption of real ComfyUI inference or universal model-family compatibility. See `docs/history/VALIDATION_LOG.md`.
