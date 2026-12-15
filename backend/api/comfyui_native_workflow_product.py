@@ -165,6 +165,13 @@ class AttachUserComfyUIProcessPayload(BaseModel):
     trusted_local_acknowledged: StrictBool
 
 
+def _has_running_native_workflow(progress: Any) -> bool:
+    return isinstance(progress, dict) and any(
+        isinstance(record, dict) and record.get("status") == "running"
+        for record in progress.values()
+    )
+
+
 def _attachment_lock(request: Request) -> asyncio.Lock:
     lock = getattr(
         request.app.state, "comfyui_native_workflow_attachment_lock", None
@@ -188,26 +195,58 @@ async def attach_user_comfyui_process(
         )
 
     async with _attachment_lock(request):
-        current = getattr(
-            request.app.state, "comfyui_native_workflow_product_service", None
-        )
-        if isinstance(current, ComfyUINativeWorkflowProductService):
-            raise HTTPException(
-                status_code=409,
-                detail={"code": "COMFYUI_NATIVE_WORKFLOW_PROCESS_ALREADY_ATTACHED"},
-            )
-
         progress = getattr(
             request.app.state, "comfyui_native_workflow_progress", {}
         )
-        if isinstance(progress, dict) and any(
-            isinstance(record, dict) and record.get("status") == "running"
-            for record in progress.values()
-        ):
+        if _has_running_native_workflow(progress):
             raise HTTPException(
                 status_code=409,
                 detail={"code": "COMFYUI_NATIVE_WORKFLOW_EXECUTION_IN_PROGRESS"},
             )
+
+        current = getattr(
+            request.app.state, "comfyui_native_workflow_product_service", None
+        )
+        if isinstance(current, ComfyUINativeWorkflowProductService):
+            current_binding = getattr(
+                request.app.state, "comfyui_native_workflow_process_binding", None
+            )
+            binding_check = getattr(current_binding, "is_bound", None)
+            current_mode = getattr(
+                request.app.state, "comfyui_native_workflow_execution_mode", None
+            )
+            if current_mode != "user_owned_trusted_local" or not callable(
+                binding_check
+            ):
+                raise HTTPException(
+                    status_code=409,
+                    detail={
+                        "code": "COMFYUI_NATIVE_WORKFLOW_PROCESS_ALREADY_ATTACHED"
+                    },
+                )
+            try:
+                current_binding_is_bound = (
+                    await asyncio.to_thread(binding_check) is True
+                )
+            except Exception:
+                current_binding_is_bound = False
+            if current_binding_is_bound:
+                raise HTTPException(
+                    status_code=409,
+                    detail={
+                        "code": "COMFYUI_NATIVE_WORKFLOW_PROCESS_ALREADY_ATTACHED"
+                    },
+                )
+            try:
+                await current.close()
+            except Exception as exc:
+                raise HTTPException(
+                    status_code=503,
+                    detail={"code": "COMFYUI_NATIVE_WORKFLOW_DETACH_FAILED"},
+                ) from exc
+            request.app.state.comfyui_native_workflow_product_service = None
+            request.app.state.comfyui_native_workflow_process_binding = None
+            request.app.state.comfyui_native_workflow_execution_mode = "unavailable"
 
         try:
             binding = await asyncio.to_thread(
@@ -392,34 +431,52 @@ def _rollback_native_workflow_assets(
 
 @router.get("/status")
 async def native_workflow_status(request: Request) -> dict[str, Any]:
-    """Expose Product availability and the active Trusted Local disclosure."""
-    service = getattr(
-        request.app.state, "comfyui_native_workflow_product_service", None
-    )
-    available = isinstance(service, ComfyUINativeWorkflowProductService)
-    configured_mode = getattr(
-        request.app.state, "comfyui_native_workflow_execution_mode", None
-    )
-    execution_mode = (
-        configured_mode
-        if available and configured_mode not in {None, "unavailable"}
-        else ("injected_process" if available else "unavailable")
-    )
-    trusted_local = execution_mode == "user_owned_trusted_local"
-    return {
-        "available": available,
-        "supported_tasks": ["image", "video"],
-        "execution_mode": execution_mode,
-        "process_lifecycle": (
-            "user_owned_not_managed" if trusted_local else "not_reported"
-        ),
-        "custom_nodes_disclosure": (
-            "Selected ComfyUI Custom Nodes are arbitrary third-party code running "
-            "with the current user's local privileges. MYAGENT provides no OS "
-            "sandbox, network-egress denial, or filesystem confinement."
-            if trusted_local else None
-        ),
-    }
+    """Expose Product availability only while its user-owned process is bound."""
+    async with _attachment_lock(request):
+        service = getattr(
+            request.app.state, "comfyui_native_workflow_product_service", None
+        )
+        available = isinstance(service, ComfyUINativeWorkflowProductService)
+        configured_mode = getattr(
+            request.app.state, "comfyui_native_workflow_execution_mode", None
+        )
+        execution_mode = (
+            configured_mode
+            if available and configured_mode not in {None, "unavailable"}
+            else ("injected_process" if available else "unavailable")
+        )
+        binding_state = "not_applicable"
+        trusted_local = execution_mode == "user_owned_trusted_local"
+        if available and trusted_local:
+            binding = getattr(
+                request.app.state, "comfyui_native_workflow_process_binding", None
+            )
+            binding_check = getattr(binding, "is_bound", None)
+            try:
+                is_bound = (
+                    callable(binding_check)
+                    and await asyncio.to_thread(binding_check) is True
+                )
+            except Exception:
+                is_bound = False
+            binding_state = "verified" if is_bound else "lost"
+            available = is_bound
+
+        return {
+            "available": available,
+            "supported_tasks": ["image", "video"],
+            "execution_mode": execution_mode,
+            "binding_state": binding_state,
+            "process_lifecycle": (
+                "user_owned_not_managed" if trusted_local else "not_reported"
+            ),
+            "custom_nodes_disclosure": (
+                "Selected ComfyUI Custom Nodes are arbitrary third-party code running "
+                "with the current user's local privileges. MYAGENT provides no OS "
+                "sandbox, network-egress denial, or filesystem confinement."
+                if trusted_local else None
+            ),
+        }
 
 
 @router.post("/execute", status_code=201)
