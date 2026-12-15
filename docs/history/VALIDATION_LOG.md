@@ -1913,3 +1913,16 @@ Developer-reported local evidence for the Completer-based test revision:
 - Targeted `flutter analyze`: **PASS**, `No issues found!`.
 
 The observed zero factory calls placed the stall before controller construction. The production setup path awaited `File.writeAsBytes` from the widget test's fake-async zone; the Completer wait did not drive that filesystem IO boundary. A testability seam was added: optional `ConversationVideoFileWriter`; production default remains the existing flushed asynchronous write, while the regression injects a synchronous write to a real temporary file. The test uses bounded `pump()` calls and still asserts factory invocation, fallback UI, Save / Open retention and exactly-once cleanup. Source commit `eb0b29199abd637eb22883a361d2f31f43a25600`; test commit `addc4f947842d626b80ad89ea94fbbb8c8570892`. These commits have not yet been validated locally. No PASS is claimed.
+
+
+## 2026-12-15 — Batch G Desktop Trusted Local stale-binding recovery (DEVELOPER LOCAL VALIDATION PASS)
+
+Developer-reported final local evidence after synchronizing the four target Desktop files from `origin/main`:
+- `flutter test test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`: **37/37 passed**.
+- Targeted `flutter analyze` across `comfyui_workflow_service.dart`, `comfyui_workflows_screen.dart`, and their two test files: **No issues found**.
+- `dart format --set-exit-if-changed` across the same four files: **4 files / 0 changed**.
+- Repository-root `git diff --check`: no diagnostics.
+
+Historical first-run failure: the screen test `lost process binding requires fresh Trusted Local consent before reattach` failed with `StateError: Bad state: No element` at test line 236. The developer restored only `desktop/test/comfyui_workflows_screen_test.dart` from `origin/main`; the subsequent focused rerun passed 37/37. The final format and diff checks were run after that restoration. Targeted analyzer was also clean on the initial run.
+
+Accepted scope: Desktop binding-state handling and the explicit fresh-consent reattach UI regression. This does not prove live ComfyUI inference, atomic PID-to-socket binding, OS sandboxing, network-egress denial, filesystem confinement, or termination/cancellation of the user-owned ComfyUI process. Backend runtime validation remains a separate pending item.
