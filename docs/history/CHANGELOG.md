@@ -8333,3 +8333,10 @@ Source commits: 91b25e982a799a2d0f3c991b5011d5dfe86895ea, e0cd6e2b5efd9ddc641cba
 - Developer-local validation passed **80/80** focused Backend tests across Provider API, execution registry, CogVideoX and Wan Driver suites; targeted Ruff passed; compileall and repository-root `git diff --check` completed without diagnostics.
 - Validated source HEAD: `f062e3c6f3957f67423f82ce241ee9e107da422d`.
 - This is a response-compatibility correction, not a generic readiness implementation or runtime qualification. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-12-15 — UVG-09 generic Driver readiness invariant hardening
+
+- Generic readiness rejects contradictory states where Runtime is ready without Package readiness, or the overall Driver is blocked while Runtime is marked ready.
+- Added regression coverage for the contradictory readiness response.
+- Developer-local validation: **86/86** focused Backend tests passed; targeted Ruff passed; compileall and repository-root `git diff --check` completed without diagnostics. Validated source HEAD: `bbb5eb7a9f70976f1f4dc70023e845004378847b`.
+- This is readiness-contract hardening only. Production Driver-owned readiness, unified generation API/Chat dispatch and Batch G closure remain open. See `docs/history/VALIDATION_LOG.md`.
