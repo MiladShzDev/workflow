@@ -1,3 +1,14 @@
+## 2026-12-15 — Video Driver admission guard (LOCAL VALIDATION PASS)
+
+Developer-local validation against `a75440e13216c650e1297272afc5bc9f5280e693`:
+- `flutter test test/video_generation_driver_policy_test.dart`: **3/3 passed**.
+- Targeted `flutter analyze` for `main.dart`, the policy service and its test: **No issues found**.
+- Repository-root `git diff --check`: no diagnostics.
+
+This validates the fail-closed Chat Driver admission guard only. It does not validate the full Chat preflight/generation flow or live inference.
+
+---
+
 ## 2026-12-15 — Native ComfyUI ambiguous execution retry (DEVELOPER LOCAL VALIDATION PASS)
 
 The Desktop service surfaces a typed retryable outcome for execution transport timeout/client/socket failures and Backend's duplicate-in-flight response. The workflow screen retains the immutable request envelope and reuses the same Request ID and conversation on retry. It locks workflow editing while that envelope is pending and clears it on success, explicit cancellation, or non-retryable failure.
