@@ -1,3 +1,16 @@
+## 2026-12-15 — Inline video playback controls regression (DEVELOPER LOCAL VALIDATION PASS)
+
+Developer-reported validation after pulling revision `858a7f96996c9b2bb1df25d6898d182dcce6897b`:
+- `dart format lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` — formatted 2 files.
+- `dart format --set-exit-if-changed lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` — 2 files, 0 changed.
+- `flutter test test/widgets/conversation_timeline_test.dart` — **35/35 passed**.
+- `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` — **No issues found**.
+- Root `git diff --check` — no diagnostics appeared in the supplied output.
+
+The regression covers Play/Pause callbacks, a 7500 ms seek from the Slider callback, the updated `00:07 / 00:10` label, long-duration formatting, controller disposal and temporary-directory cleanup. The Slider callback is invoked directly in the test; physical pointer dispatch and native codec playback are not established. The formatter changed both targeted Dart files locally; their final working-tree/commit status is unconfirmed. This does not establish live ComfyUI inference or universal model-family compatibility.
+
+---
+
 ## 2026-12-15 — Inline video seek control regression (FAILED; CORRECTION PENDING)
 
 Developer-local validation on 8bd25057bfb91ab699b4fe0de231eec3a6e6866a:
