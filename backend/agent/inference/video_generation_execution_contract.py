@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import asyncio
 import hashlib
+import inspect
 import json
 import logging
 import math
@@ -455,6 +456,134 @@ class VideoGenerationExecutionRegistry:
                     extra={"driver_id": driver_id},
                 )
         return tuple(sorted(matches))
+
+    async def resolve_readiness(
+        self, driver_id: str, inventory_model: Mapping[str, Any],
+    ) -> dict[str, Any]:
+        """Resolve one registered Driver's model-specific readiness without dispatch."""
+        blocked = {
+            "ready": False,
+            "driver_id": driver_id if isinstance(driver_id, str) else None,
+            "package_ready": False,
+            "runtime_ready": False,
+        }
+        if not isinstance(driver_id, str) or not driver_id.strip() or not isinstance(
+            inventory_model, Mapping
+        ):
+            return {**blocked, "reason_code": "VIDEO_DRIVER_READINESS_REQUEST_INVALID"}
+        binding = self._drivers.get(driver_id)
+        if binding is None:
+            return {**blocked, "reason_code": "VIDEO_DRIVER_NOT_REGISTERED"}
+        descriptor, driver = binding
+        resolver = getattr(driver, "resolve_readiness", None)
+        if not callable(resolver):
+            return {**blocked, "reason_code": "VIDEO_DRIVER_READINESS_UNAVAILABLE"}
+        try:
+            result = resolver(inventory_model)
+            if inspect.isawaitable(result):
+                result = await result
+        except Exception:
+            logger.exception(
+                "Video Driver readiness resolver failed",
+                extra={"driver_id": driver_id},
+            )
+            return {**blocked, "reason_code": "VIDEO_DRIVER_READINESS_FAILED"}
+
+        allowed = {
+            "ready", "driver_id", "architecture", "mode", "modes",
+            "package_ready", "runtime_ready", "runtime_id", "runtime_version",
+            "model_fingerprint", "runtime_fingerprint", "driver_preflight",
+            "reason_code",
+        }
+        if (
+            not isinstance(result, Mapping)
+            or set(result) - allowed
+            or type(result.get("ready")) is not bool
+            or result.get("driver_id") != driver_id
+            or type(result.get("package_ready")) is not bool
+            or type(result.get("runtime_ready")) is not bool
+            or (
+                result.get("reason_code") is not None
+                and (
+                    not isinstance(result.get("reason_code"), str)
+                    or not result["reason_code"]
+                    or result["reason_code"] != result["reason_code"].strip()
+                    or len(result["reason_code"]) > 128
+                )
+            )
+        ):
+            return {**blocked, "reason_code": "VIDEO_DRIVER_READINESS_RESPONSE_INVALID"}
+
+        if result["ready"] is False:
+            if not isinstance(result.get("reason_code"), str):
+                return {**blocked, "reason_code": "VIDEO_DRIVER_READINESS_RESPONSE_INVALID"}
+            return {key: value for key, value in result.items() if key in allowed}
+
+        architecture = result.get("architecture")
+        mode = result.get("mode")
+        model_fingerprint = result.get("model_fingerprint")
+        runtime_fingerprint = result.get("runtime_fingerprint")
+        preflight = result.get("driver_preflight")
+        parameters = preflight.get("parameters") if isinstance(preflight, Mapping) else None
+        parameter_names = [
+            item.get("name") for item in parameters if isinstance(item, Mapping)
+        ] if isinstance(parameters, list) else []
+        modes = result.get("modes")
+        modes_valid = (
+            modes is None
+            or (
+                isinstance(modes, list)
+                and 1 <= len(modes) <= 32
+                and all(
+                    isinstance(item, str)
+                    and item == item.strip()
+                    and bool(item)
+                    and (descriptor.modes == ("*",) or item in descriptor.modes)
+                    for item in modes
+                )
+                and mode in modes
+            )
+        )
+        preflight_valid = (
+            isinstance(preflight, Mapping)
+            and isinstance(preflight.get("title"), str)
+            and bool(preflight["title"].strip())
+            and isinstance(preflight.get("summary"), str)
+            and bool(preflight["summary"].strip())
+            and preflight.get("mode") == mode
+            and isinstance(parameters, list)
+            and len(parameters) <= 128
+            and len(parameter_names) == len(parameters)
+            and len(set(parameter_names)) == len(parameter_names)
+            and all(
+                isinstance(name, str)
+                and bool(name)
+                and name == name.strip()
+                and len(name) <= 128
+                for name in parameter_names
+            )
+            and (
+                descriptor.parameter_names == ("*",)
+                or set(parameter_names).issubset(descriptor.parameter_names)
+            )
+        )
+        if (
+            result["package_ready"] is not True
+            or result["runtime_ready"] is not True
+            or result.get("runtime_id") != descriptor.runtime_id
+            or not isinstance(architecture, str)
+            or (descriptor.architectures != ("*",) and architecture not in descriptor.architectures)
+            or not isinstance(mode, str)
+            or (descriptor.modes != ("*",) and mode not in descriptor.modes)
+            or not isinstance(model_fingerprint, str)
+            or not _SHA256.fullmatch(model_fingerprint)
+            or not isinstance(runtime_fingerprint, str)
+            or not _SHA256.fullmatch(runtime_fingerprint)
+            or not preflight_valid
+            or not modes_valid
+        ):
+            return {**blocked, "reason_code": "VIDEO_DRIVER_READINESS_RESPONSE_INVALID"}
+        return {key: value for key, value in result.items() if key in allowed}
 
     def _resolve_binding(
         self, request: VideoExecutionRequest,
