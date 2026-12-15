@@ -26,6 +26,7 @@ from agent.inference.stable_diffusion_cpp_video_adapter import (
     StableDiffusionCppVideoAdapter,
     StableDiffusionCppVideoError,
 )
+from agent.inference.video_driver_readiness import resolve_video_driver_readiness
 from agent.inference.video_generation_execution_contract import (
     VideoExecutionRequest,
     VideoExecutionResult,
@@ -773,6 +774,8 @@ class WanStableDiffusionCppVideoDriver:
         adapter: StableDiffusionCppVideoAdapter | None = None,
         scheduler: VideoGenerationScheduler | None = None,
         runtime_executable_resolver: Callable[[VideoRuntimeIdentity], Path] | None = None,
+        model_resolver: Callable[[Mapping[str, Any]], Any] | None = None,
+        runtime_resolver_provider: Callable[[], Any] | None = None,
     ) -> None:
         self.descriptor = VideoGenerationDriverDescriptor(
             driver_id=WAN_DRIVER_ID,
@@ -798,6 +801,34 @@ class WanStableDiffusionCppVideoDriver:
         self._adapter = adapter or StableDiffusionCppVideoAdapter()
         self._scheduler = scheduler
         self._runtime_executable_resolver = runtime_executable_resolver
+        if model_resolver is not None and not callable(model_resolver):
+            raise TypeError("wan_model_resolver_invalid")
+        if runtime_resolver_provider is not None and not callable(runtime_resolver_provider):
+            raise TypeError("wan_runtime_resolver_provider_invalid")
+        self._model_resolver = model_resolver
+        self._runtime_resolver_provider = runtime_resolver_provider
+
+    async def resolve_readiness(self, inventory_model: Mapping[str, Any]) -> Mapping[str, Any]:
+        """Resolve exact Wan package and signed Runtime readiness for Provider preflight."""
+        return await resolve_video_driver_readiness(
+            driver_id=WAN_DRIVER_ID,
+            runtime_id=WAN_RUNTIME_ID,
+            architecture="wan22_ti2v",
+            mode=WAN_MODE,
+            platform_target=WAN_PLATFORM_TARGET,
+            inventory_model=inventory_model,
+            model_resolver=self._model_resolver,
+            runtime_resolver_provider=self._runtime_resolver_provider,
+            preflight={
+                "title": "Wan T2V",
+                "mode": WAN_MODE,
+                "summary": (
+                    "Prompt-only text-to-video. macOS arm64 CPU and the exact "
+                    "active signed stable-diffusion.cpp Runtime are required."
+                ),
+                "parameters": [],
+            },
+        )
 
     def matches_inventory_model(self, inventory_model: Mapping[str, Any]) -> bool:
         """Recognize only Wan inventory records with an explicit video capability."""
