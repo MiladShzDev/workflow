@@ -1,3 +1,9 @@
+## 2026-12-15 — Native ComfyUI progress polling lifecycle correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+A developer-local Desktop test run exposed two pending 500 ms progress-poll timers after the ComfyUI Workflows screen was disposed. The polling delay is now explicitly owned and cancellable across dispose/cancel/completion/finally; the poll loop checks liveness before scheduling another delay. Source commit: `321d3ef857b7c1a50a4400f1b24e87564f68e3cf`. Focused Flutter tests, targeted analyzer, formatter check and repository diff-check remain pending. See ADR-144 protocol and Validation Log. The original test failure is retained; no post-fix PASS is claimed.
+
+---
+
 ## 2026-12-15 — Native ComfyUI execution phase visibility (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
 
 Added an authenticated read-only progress projection bound to the exact native workflow request and conversation. The API exposes only task/status/phase, with indistinguishable not-found responses for unknown IDs and wrong conversation owners; internal fingerprints, graphs and cached responses are not exposed. Desktop polls through its screen-owned HTTP client and displays the coarse execution phase. This does not claim percentage or node-level ComfyUI progress. Source/test commits include Backend API b305e98dc0ef44b9307a9a997336f455bd0055dc, API regressions c08008688b88cef18d9592b9330554ce510bb109, Desktop service 3d2f5972d10b479de456fc50b5cf3f04bea56ab9, screen 28eb8a7a70871d623162c67b4ccab8bf4dad3504, and associated tests/formatting corrections. Developer-local Backend/Flutter validation remains pending; see ADR-144 Product protocol and Backend Testing.
