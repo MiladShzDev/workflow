@@ -1,3 +1,23 @@
+## Native ComfyUI execution progress projection
+
+The authenticated progress route must return only the request's task, lifecycle status and phase when both `request_id` and `conversation_id` match the in-memory request ledger. Unknown IDs and conversation-owner mismatches must return the same 404 code; graph content, request fingerprints, cached responses and asset payloads must not be exposed.
+
+Focused API regressions cover the exact owner projection, non-disclosure of internal ledger fields and indistinguishable unknown/wrong-owner responses. Desktop service tests validate the response correlation and lifecycle enums; the workflow screen test holds execution open and verifies the phase label while polling. This projection is phase-only and does not claim node-level or percentage progress.
+
+Required developer-local commands from `backend/`:
+- `python -m pytest tests/test_comfyui_native_workflow_product_api.py`
+- `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py`
+- `ruff format --check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py`
+
+Required developer-local commands from `desktop/`:
+- `flutter test test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+- `flutter analyze lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+- `dart format --set-exit-if-changed lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+
+From repository root, run `git diff --check`. These checks validate the API phase projection and Desktop display/polling only, not real ComfyUI model inference or node-level progress.
+
+---
+
 ## Native ComfyUI workflow API exception and formatting validation — 2026-12-15
 
 The native Product API's focused regression suite was run locally after the exception-handling correction and final Ruff formatting synchronization.
