@@ -13,8 +13,12 @@ from fastapi.testclient import TestClient
 from agent.inference.chat_video_asset_manager import ChatVideoAssetManager
 from agent.inference.managed_storage import ManagedInferenceStorage
 from agent.inference.model_dependency_resolver import ModelDependencyResolutionError
-from agent.inference.runtime_inference_adapters import RuntimeInferenceError
+from agent.inference.runtime_inference_adapters import (
+    RuntimeInferenceError,
+    RuntimeInferenceHostTarget,
+)
 from agent.inference.video_generation_execution_contract import (
+    VideoGenerationDriverDescriptor,
     VideoGenerationExecutionRegistry,
     VideoRuntimeIdentity,
 )
@@ -245,6 +249,80 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(
             readiness.json()["reason_code"], "VIDEO_DRIVER_NOT_REGISTERED"
         )
+
+    def test_registered_future_driver_uses_generic_provider_readiness_hook(self):
+        class FutureDriver:
+            runtime_id = "future-runtime"
+
+            def __init__(self):
+                self.descriptor = VideoGenerationDriverDescriptor(
+                    "future-video-driver",
+                    self.runtime_id,
+                    ("future_video_arch",),
+                    ("video_generation",),
+                    ("text_to_video",),
+                    ("gguf",),
+                    ("primary_model",),
+                    (RuntimeInferenceHostTarget(
+                        "linux", "x86_64", "generic", "cpu"
+                    ),),
+                    ("frames",),
+                )
+
+            def supports(self, _request):
+                return False
+
+            async def execute(self, _request):
+                raise AssertionError("readiness must not dispatch inference")
+
+            async def resolve_readiness(self, inventory_model):
+                self.inventory_model = inventory_model
+                return {
+                    "ready": True,
+                    "driver_id": self.descriptor.driver_id,
+                    "architecture": "future_video_arch",
+                    "mode": "text_to_video",
+                    "modes": ["text_to_video"],
+                    "package_ready": True,
+                    "runtime_ready": True,
+                    "runtime_id": self.runtime_id,
+                    "runtime_version": "1.0.0",
+                    "model_fingerprint": "a" * 64,
+                    "runtime_fingerprint": "b" * 64,
+                    "driver_preflight": {
+                        "title": "Future video model",
+                        "mode": "text_to_video",
+                        "summary": "Future Driver-owned readiness",
+                        "parameters": [],
+                    },
+                    "reason_code": None,
+                }
+
+        model = {
+            "model_id": MODEL_ID,
+            "architecture": "future_video_arch",
+            "format": "gguf",
+        }
+        provider = video_generation._store(self.storage).add(
+            MODEL_ID, "Future video model", driver_id="future-video-driver"
+        )
+        registry = VideoGenerationExecutionRegistry()
+        driver = FutureDriver()
+        registry.register(driver)
+        self.app.state.video_generation_execution_registry = registry
+        with patch.object(
+            video_generation, "_inventory_models",
+            AsyncMock(return_value=[model]),
+        ):
+            readiness = self.client.get(
+                f"/api/v1/video-generation/providers/{provider['provider_id']}/readiness"
+            )
+
+        self.assertEqual(readiness.status_code, 200, readiness.text)
+        self.assertTrue(readiness.json()["ready"])
+        self.assertEqual(readiness.json()["driver_id"], "future-video-driver")
+        self.assertEqual(readiness.json()["runtime_id"], "future-runtime")
+        self.assertIs(driver.inventory_model, model)
 
     def test_unknown_video_model_can_be_registered_but_remains_blocked(self):
         model = {
