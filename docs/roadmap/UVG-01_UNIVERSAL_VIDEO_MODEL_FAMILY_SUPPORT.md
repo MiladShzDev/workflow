@@ -609,3 +609,10 @@ The focused native ComfyUI Product API suite now has developer-local validation 
 
 This closes only the focused Backend Product API validation item for this increment. It does not qualify model-backed output for any model family, prove real ComfyUI process/inference cancellation, or establish universal compatibility. Keep representative model-backed family qualification open; do not conflate the user-owned native workflow path with the optional managed Driver path.
 
+
+ 
+## 2026-12-15 — Batch G Trusted Local process-binding recovery and detach accepted
+
+The Native Product Backend binding-liveness, stale reattachment and user-owned detach lifecycle is developer-locally validated: focused Product API tests **33/33** passed; Ruff, compileall, two-file format check (**2 already formatted**) and repository diff-check passed. Desktop stale-binding state, renewed Trusted Local acknowledgement and detach UI are validated by **37/37** focused service/screen tests, clean targeted analysis, four-file formatter stability (**0 changed**) and repository diff-check. The initial Desktop screen-test failure and corrected rerun remain in Validation Log.
+
+This accepts the local Product lifecycle contract only. Detach releases MYAGENT's client/binding and leaves the user-owned ComfyUI process running; it does not interrupt inference. Live model-backed inference and universal model-family qualification remain open.
