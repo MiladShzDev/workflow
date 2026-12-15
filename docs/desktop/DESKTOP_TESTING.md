@@ -1,3 +1,16 @@
+## 2026-12-15 — Inline video playback controls regression (DEVELOPER LOCAL VALIDATION PASS)
+
+Developer-local validation on the seek-slider correction:
+- `dart format lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` — formatted 2 files.
+- `dart format --set-exit-if-changed lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` — 2 files, 0 changed.
+- `flutter test test/widgets/conversation_timeline_test.dart` — **35/35 passed**.
+- `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` — **No issues found**.
+- Repository-root `git diff --check` — no diagnostics appeared in the supplied output.
+
+Coverage includes Play/Pause controller callbacks, 75% seek callback and elapsed-time update, long-duration formatting, controller disposal and temporary-directory cleanup. The seek test invokes the rendered Slider callback directly; it does not prove physical pointer hit testing, native codec playback or live ComfyUI inference. The formatter changed the two targeted files locally; their final commit/status is not yet confirmed.
+
+---
+
 ## 2026-12-15 — Inline video seek regression correction (LOCAL REVALIDATION PENDING)
 
 The latest developer-local run passed formatter stability and targeted analysis, but the timeline suite reported **34 passed / 1 failed**: tapping the built-in VideoProgressIndicator did not reach its scrub gesture in the current widget-test surface, leaving the fake controller's seekCalls empty. The control now uses a keyed Material Slider whose value reflects the controller position and whose onChanged seeks to the selected millisecond. The regression invokes the rendered Slider callback directly and checks both the controller seek and updated elapsed-time label. This isolates the UI callback-to-controller contract; it does not claim physical pointer dispatch or native codec playback. Source commit: 5bbe0402eb6e59f3417e771b70ab891ed1ff5349; test commit: be196609714543592723a20998d7ac5f967035b8. Re-run focused test, targeted analyze, formatter dry-run and root diff-check locally.
