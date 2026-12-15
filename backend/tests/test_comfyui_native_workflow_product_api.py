@@ -914,14 +914,133 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
         self.app.state.comfyui_native_workflow_execution_mode = (
             "user_owned_trusted_local"
         )
+        self.app.state.comfyui_native_workflow_process_binding = SimpleNamespace(
+            is_bound=lambda: True
+        )
         response = self.client.get("/api/v1/comfyui-workflows/status")
         self.assertEqual(response.status_code, 200)
         body = response.json()
         self.assertTrue(body["available"])
+        self.assertEqual(body["binding_state"], "verified")
         self.assertEqual(body["supported_tasks"], ["image", "video"])
         self.assertEqual(body["process_lifecycle"], "user_owned_not_managed")
         self.assertIn("arbitrary third-party code", body["custom_nodes_disclosure"])
         self.assertIn("no OS", body["custom_nodes_disclosure"])
+
+    def test_status_reports_lost_user_process_binding_as_unavailable(self):
+        self.app.state.comfyui_native_workflow_execution_mode = (
+            "user_owned_trusted_local"
+        )
+        self.app.state.comfyui_native_workflow_process_binding = SimpleNamespace(
+            is_bound=lambda: False
+        )
+
+        response = self.client.get("/api/v1/comfyui-workflows/status")
+
+        self.assertEqual(response.status_code, 200)
+        body = response.json()
+        self.assertFalse(body["available"])
+        self.assertEqual(body["binding_state"], "lost")
+        self.assertEqual(body["execution_mode"], "user_owned_trusted_local")
+        self.assertEqual(body["process_lifecycle"], "user_owned_not_managed")
+        self.assertEqual(self.execution_client.close_calls, 0)
+        self.assertIs(
+            self.app.state.comfyui_native_workflow_product_service,
+            not_none := self.app.state.comfyui_native_workflow_product_service,
+        )
+        self.assertIsNotNone(not_none)
+
+    def test_attach_replaces_stale_user_process_binding_without_stopping_process(self):
+        self.app.state.comfyui_native_workflow_execution_mode = (
+            "user_owned_trusted_local"
+        )
+        self.app.state.comfyui_native_workflow_process_binding = SimpleNamespace(
+            is_bound=lambda: False
+        )
+
+        class ReplacementBinding:
+            endpoint = "http://127.0.0.1:8189"
+            process_id = 4322
+            port = 8189
+
+            async def verify_comfyui_api(self):
+                self.verified = True
+
+            def is_bound(self):
+                return True
+
+        replacement_binding = ReplacementBinding()
+        replacement_client = FakeExecutionClient(None)
+        with (
+            patch(
+                "api.comfyui_native_workflow_product.ComfyUIUserProcessBinding.attach",
+                return_value=replacement_binding,
+            ) as attach,
+            patch(
+                "api.comfyui_native_workflow_product.ComfyUIExecutionApiClient",
+                return_value=replacement_client,
+            ),
+        ):
+            response = self.client.post(
+                "/api/v1/comfyui-workflows/attach",
+                json={
+                    "process_id": 4322,
+                    "port": 8189,
+                    "trusted_local_acknowledged": True,
+                },
+            )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(self.execution_client.close_calls, 1)
+        self.assertTrue(replacement_binding.verified)
+        attach.assert_called_once_with(process_id=4322, port=8189)
+        self.assertIs(
+            self.app.state.comfyui_native_workflow_process_binding,
+            replacement_binding,
+        )
+        self.assertIs(
+            self.app.state.comfyui_native_workflow_product_service._execution_client,
+            replacement_client,
+        )
+        self.assertEqual(
+            self.app.state.comfyui_native_workflow_execution_mode,
+            "user_owned_trusted_local",
+        )
+
+    def test_attach_does_not_replace_stale_binding_while_execution_is_running(self):
+        import time
+
+        self.app.state.comfyui_native_workflow_execution_mode = (
+            "user_owned_trusted_local"
+        )
+        self.app.state.comfyui_native_workflow_process_binding = SimpleNamespace(
+            is_bound=lambda: False
+        )
+        self.app.state.comfyui_native_workflow_progress = {
+            "request-running": {
+                "status": "running",
+                "updated_at": time.monotonic(),
+            }
+        }
+        with patch(
+            "api.comfyui_native_workflow_product.ComfyUIUserProcessBinding.attach"
+        ) as attach:
+            response = self.client.post(
+                "/api/v1/comfyui-workflows/attach",
+                json={
+                    "process_id": 4322,
+                    "port": 8189,
+                    "trusted_local_acknowledged": True,
+                },
+            )
+
+        self.assertEqual(response.status_code, 409)
+        self.assertEqual(
+            response.json()["detail"]["code"],
+            "COMFYUI_NATIVE_WORKFLOW_EXECUTION_IN_PROGRESS",
+        )
+        attach.assert_not_called()
+        self.assertEqual(self.execution_client.close_calls, 0)
 
     def test_status_labels_preinjected_service_without_stale_unavailable_mode(self):
         self.app.state.comfyui_native_workflow_execution_mode = "unavailable"
