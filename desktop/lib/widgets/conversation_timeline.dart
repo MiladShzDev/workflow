@@ -1371,6 +1371,13 @@ class _InlineConversationVideoPlayerState
       await playerController.initialize().timeout(
         const Duration(seconds: 30),
       );
+      final initializedValue = playerController.value;
+      if (initializedValue.hasError) {
+        throw StateError(
+          initializedValue.errorDescription ??
+              'The native video player could not initialize this file.',
+        );
+      }
       if (!mounted) {
         await playerController.dispose();
         await createdDirectory.delete(recursive: true);
