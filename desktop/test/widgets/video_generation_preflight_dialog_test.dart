@@ -117,14 +117,20 @@ void main() {
       },
     );
 
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('video-driver-preflight-input-CogVideoX model package-num_frames')),
-      '17',
+    final framesField = find.byKey(
+      const ValueKey<String>(
+        'video-driver-preflight-input-CogVideoX model package-num_frames',
+      ),
     );
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('video-driver-preflight-input-CogVideoX model package-guidance_scale')),
-      '7.2',
+    final guidanceField = find.byKey(
+      const ValueKey<String>(
+        'video-driver-preflight-input-CogVideoX model package-guidance_scale',
+      ),
     );
+    await tester.ensureVisible(framesField);
+    await tester.enterText(framesField, '17');
+    await tester.ensureVisible(guidanceField);
+    await tester.enterText(guidanceField, '7.2');
     final confirm = find.byKey(
       const ValueKey<String>('video-generation-preflight-confirm'),
     );
@@ -154,10 +160,13 @@ void main() {
       },
     );
 
-    await tester.enterText(
-      find.byKey(const ValueKey<String>('video-driver-preflight-input-CogVideoX model package-num_frames')),
-      '53',
+    final framesField = find.byKey(
+      const ValueKey<String>(
+        'video-driver-preflight-input-CogVideoX model package-num_frames',
+      ),
     );
+    await tester.ensureVisible(framesField);
+    await tester.enterText(framesField, '53');
     expect(
       tester.widget<FilledButton>(
         find.byKey(const ValueKey<String>('video-generation-preflight-confirm')),
