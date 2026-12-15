@@ -2050,3 +2050,18 @@ The latest focused Backend Product API run passed **33/33** tests. The current s
 The latest developer-reported Desktop service/screen validation passed **37/37** tests, including stale-binding UI recovery, renewed Trusted Local acknowledgement and detach/return-to-attach behavior. Targeted Flutter analysis reported no issues; Dart formatter check reported **4 files / 0 changed**; repository-root `git diff --check` emitted no diagnostics. The first screen-test attempt failed with `StateError: Bad state: No element`; the affected test was restored from `origin/main` and the subsequent 37-test rerun passed.
 
 **Status:** PASS for the tested Backend binding/detach API behavior and Desktop service/widget/consent lifecycle. Detach closes only MYAGENT's HTTP execution client; it does not stop or cancel an external ComfyUI process or prove interruption of an in-progress inference. No live model-backed inference or universal model-family compatibility is established.
+
+## 2026-12-15 — Batch G / UVG-09 Backend Provider registration and readiness regression validation (DEVELOPER LOCAL VALIDATION PASS)
+
+**Validated source HEAD:** `371ffd38b87324485ec1cc5d3b3cdddd3b3eaabd`.
+
+**Developer-reported command (run from repository root):**
+```bash
+git pull --ff-only origin main && cd backend && python -m unittest tests.test_video_generation_api && ruff check api/video_generation.py tests/test_video_generation_api.py && python -m compileall -q api/video_generation.py tests/test_video_generation_api.py && cd .. && git diff --check
+```
+
+**Result:** `git pull --ff-only` fast-forwarded to the validated source HEAD; **46/46** `tests.test_video_generation_api` tests passed; targeted Ruff reported **All checks passed!**; targeted compileall completed without diagnostics; repository-root `git diff --check` completed without diagnostics (the chained command reached the final prompt).
+
+The test output included the expected log line `Video Provider model inventory unavailable during driver projection`; it did not fail the suite.
+
+**Accepted scope:** Backend API regressions for Provider registration/listing/readiness and the existing Wan, CogVideoX and unknown-model paths, plus the listed static checks. This validates the tested Backend slice only. It does not complete UVG-09 dynamic family-neutral Driver registration, UVG-10 unified generation API/Chat selection, Desktop validation, production Runtime qualification, or real model-backed inference. Batch G remains open.
