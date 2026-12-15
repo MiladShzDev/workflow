@@ -803,12 +803,17 @@ class WanStableDiffusionCppVideoDriver:
         self._runtime_executable_resolver = runtime_executable_resolver
         if model_resolver is not None and not callable(model_resolver):
             raise TypeError("wan_model_resolver_invalid")
-        if runtime_resolver_provider is not None and not callable(runtime_resolver_provider):
+        if (
+            runtime_resolver_provider is not None
+            and not callable(runtime_resolver_provider)
+        ):
             raise TypeError("wan_runtime_resolver_provider_invalid")
         self._model_resolver = model_resolver
         self._runtime_resolver_provider = runtime_resolver_provider
 
-    async def resolve_readiness(self, inventory_model: Mapping[str, Any]) -> Mapping[str, Any]:
+    async def resolve_readiness(
+        self, inventory_model: Mapping[str, Any],
+    ) -> Mapping[str, Any]:
         """Resolve exact Wan package and signed Runtime readiness for Provider preflight."""
         return await resolve_video_driver_readiness(
             driver_id=WAN_DRIVER_ID,
