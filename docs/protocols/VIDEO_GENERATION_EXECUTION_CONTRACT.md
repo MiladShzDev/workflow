@@ -1,3 +1,11 @@
+## Driver-owned Provider candidate projection — 2026-12-15 (SOURCE COMMITTED; VALIDATION PENDING)
+
+The sole `VideoGenerationExecutionRegistry` exposes `inventory_candidate_driver_ids(inventory_model)` as a read-only registration-time projection. It calls only an optional `matches_inventory_model` hook implemented by trusted, application-owned Drivers, returns sorted matching Driver IDs, and does not resolve artifacts, install/activate a Runtime, or dispatch inference. A Driver without the hook is not an inventory candidate. No registration-order winner is selected: callers must treat multiple candidate IDs as ambiguous and fail closed. Candidate recognition is not package readiness, Runtime qualification, or permission to execute; the canonical request, exact package resolver, Runtime/host resolver and normal one-shot registry dispatch remain authoritative.
+
+The current CogVideoX Driver hook recognizes only pinned Hugging Face Safetensors T2V metadata naming `CogVideoXTransformer3DModel` at a 40-character immutable revision. The Provider API stores that Driver candidate without invoking package resolution. Unrecognized video models remain blocked with a null Driver. Local Backend validation is pending.
+
+---
+
 # VG-02.A — Model-Agnostic Execution Contract
 
 **Status:** Batch B / UVG-03, Batch C / UVG-04 + UVG-05, and Batch D / UVG-06 Wan Driver/API migration focused Backend source validation are accepted locally. Batch D passed 115 focused unittests, scoped Ruff, compileall and Git integrity checks. Batch E / UVG-07 has a registered partial CogVideoX Diffusers Driver; focused Driver/composition validation passed 43 tests, and the API/Chat asset-delivery compatibility slice passed 74 focused Backend tests, scoped Ruff, compileall and Git diff-check at `95b392c6303f93d1298df6ac5f56c9197044d65e`. The API change preserves MP4/AVI asset filename extensions but does not yet migrate the Wan-specific generation contract or enable CogVideoX request dispatch. CogVideoX request mapping, progress/Chat response integration, exact model/package and signed CUDA Runtime qualification, and real inference remain open. No production Runtime/Driver qualification or actual device/accelerator qualification is established.
