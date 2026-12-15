@@ -5660,6 +5660,59 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(result['driver_id'], 'cogvideox-diffusers');
     });
 
+    test('sends Wan through the unified managed Driver endpoint', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'POST');
+        expect(request.url.path, '/api/v1/video-generation/generate/driver');
+        final body = jsonDecode(request.body) as Map<String, dynamic>;
+        expect(body['driver_id'], 'wan22-stable-diffusion-cpp');
+        expect(body['expected_model_fingerprint'], 'b' * 64);
+        expect(body['expected_runtime_fingerprint'], 'c' * 64);
+        expect(body['parameters']['resolution_preset'], '480p');
+        expect(body['parameters']['output_codec'], 'h264');
+        return http.Response(
+          jsonEncode({
+            'status': 'completed',
+            'asset': {'asset_id': 'vid_0123456789abcdef0123456789abcdef'},
+            'saved': false,
+            'provider_id': 'provider',
+            'model_id': 'wan-model',
+            'driver_id': 'wan22-stable-diffusion-cpp',
+            'generation_enabled': true,
+            'generation_profile': {'architecture': 'wan22_ti2v'},
+          }),
+          200,
+        );
+      });
+      final result = await NativeInferenceService.generateManagedVideoDriver(
+        driverId: 'wan22-stable-diffusion-cpp',
+        providerId: 'provider',
+        modelId: 'wan-model',
+        prompt: 'A cinematic landscape',
+        requestId: 'request',
+        conversationId: 'conversation',
+        expectedModelFingerprint: 'b' * 64,
+        expectedRuntimeFingerprint: 'c' * 64,
+        parameters: {
+          'profile_version': 1,
+          'resolution_preset': '480p',
+          'aspect_ratio': '9:16',
+          'duration_frames': 33,
+          'fps': 16,
+          'detail_preset': 'standard',
+          'cfg_scale': 6.0,
+          'seed': 42,
+          'negative_prompt': '',
+          'resource_profile': 'balanced',
+          'output_container': 'mp4',
+          'output_codec': 'h264',
+        },
+        client: client,
+      );
+      expect(result['driver_id'], 'wan22-stable-diffusion-cpp');
+    });
+
     test('rejects unknown managed Driver before HTTP dispatch', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
