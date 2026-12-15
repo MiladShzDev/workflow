@@ -18,6 +18,7 @@ from pydantic import (
     StrictFloat,
     StrictInt,
     StrictStr,
+    ValidationError,
 )
 
 from agent.inference.chat_video_asset_manager import (
@@ -206,7 +207,7 @@ class GenerateVideoDriverPayload(BaseModel):
 
     provider_id: StrictStr = Field(min_length=1, max_length=128)
     model_id: StrictStr = Field(min_length=1, max_length=512)
-    driver_id: Literal["wan22-stable-diffusion-cpp", "cogvideox-diffusers"]
+    driver_id: StrictStr = Field(min_length=1, max_length=128)
     prompt: StrictStr = Field(min_length=1, max_length=12_000)
     request_id: StrictStr = Field(min_length=1, max_length=128)
     conversation_id: StrictStr = Field(min_length=1, max_length=128)
@@ -1511,6 +1512,14 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
     if not payload.prompt.strip() or len(payload.prompt) > WanStableDiffusionCppVideoDriver.MAX_PROMPT_CHARS:
         raise _error(422, "INVALID_VIDEO_GENERATION_PROMPT", "The prompt is empty or too long.")
     if (
+        (payload.expected_model_fingerprint is None)
+        != (payload.expected_runtime_fingerprint is None)
+    ):
+        raise _error(
+            422, "VIDEO_PREFLIGHT_FINGERPRINTS_REQUIRED",
+            "Both model and Runtime fingerprints must be supplied together.",
+        )
+    if (
         (payload.output_container == "avi" and payload.output_codec != "mjpeg")
         or (payload.output_container == "mp4" and payload.output_codec == "mjpeg")
     ):
@@ -1859,7 +1868,7 @@ async def generate_registered_video_driver(
             driver_payload = GenerateCogVideoXPayload.model_validate({
                 **common, **payload.parameters,
             })
-        except Exception as exc:
+        except ValidationError as exc:
             raise _error(
                 422, "VIDEO_DRIVER_PARAMETERS_INVALID",
                 "The CogVideoX parameter values are outside the Driver contract.",
