@@ -958,9 +958,7 @@ class ComfyUINativeWorkflowProductApiTests(unittest.TestCase):
         self.assertEqual(body["execution_mode"], "user_owned_trusted_local")
         self.assertEqual(body["process_lifecycle"], "user_owned_not_managed")
         self.assertEqual(self.execution_client.close_calls, 0)
-        self.assertIsNotNone(
-            self.app.state.comfyui_native_workflow_product_service
-        )
+        self.assertIsNotNone(self.app.state.comfyui_native_workflow_product_service)
 
     def test_attach_replaces_stale_user_process_binding_without_stopping_process(self):
         self.app.state.comfyui_native_workflow_execution_mode = (
