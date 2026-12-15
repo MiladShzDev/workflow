@@ -1,3 +1,9 @@
+## 2026-12-15 — Inline Conversation video playback test harness correction (REVALIDATION PENDING)
+
+The first developer-local run of the playback-control regression failed because `find.byTooltip('Play video')` selected a tooltip overlay render object that was not hit-testable; the fake controller's play call therefore remained at zero. The test now taps `conversation-video-play-pause` by key. The fake controller's `dispose` override intentionally avoids native/plugin disposal and has a narrowly scoped `must_call_super` suppression. Test correction: `24f2d8449f3b4dab1b79264711d2b7c75f425d32`. Re-run the focused widget suite, targeted analyzer, formatter dry-run and root diff-check. This remains widget-level fake-controller evidence only.
+
+---
+
 ## 2026-12-15 — Conversation Timeline inline video playback controls (LOCAL VALIDATION PENDING)
 
 The inline video player presents elapsed and total duration as `MM:SS / MM:SS`, switching to `HH:MM:SS` when the duration is at least one hour. The existing Play/Pause button and scrub-enabled progress indicator are covered by a fake-controller widget regression that checks the controller calls and confirms disposal/temporary-directory cleanup. Test commit: `5552fa8845d070dbf6458d660e71abbe8b503381`; source commit: `30b982a0ae34cf6486779d74803689b65d9451f1`. Run the focused timeline test, targeted analyzer, formatter check and repository-root diff-check locally before accepting this increment. The fake controller does not prove native codec or platform playback.
