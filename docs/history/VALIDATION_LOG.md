@@ -2021,3 +2021,12 @@ python -m pytest tests/test_comfyui_native_workflow_product_api.py && ruff check
 
 **Status:** PASS for the focused Backend Product API regression and the listed static checks, based on developer-reported local output. This does not establish live ComfyUI inference, termination/cancellation of the external ComfyUI process, or universal model-family compatibility. The focused API suite must not be added to wildcard-suite counts unless a separate wildcard run is reported.
 
+
+
+## 2026-12-15 — Batch G Trusted Local process-binding recovery and user-owned detach (LATEST DEVELOPER LOCAL VALIDATION PASS)
+
+The latest focused Backend Product API run passed **33/33** tests. The current suite includes regressions for verified/lost binding status, stale PID/listener reattachment, rejection while a workflow is active, user-owned detach, idempotent detach, refusal to detach injected/non-user-owned services, and preservation of the user-owned ComfyUI process. Targeted Ruff passed, compileall completed without diagnostics, Ruff format check reported **2 files already formatted**, and repository-root `git diff --check` completed without diagnostics. Pytest emitted one non-failing AnyIO plugin warning for the deprecated `_pytest.python.CallSpec2` alias.
+
+The latest developer-reported Desktop service/screen validation passed **37/37** tests, including stale-binding UI recovery, renewed Trusted Local acknowledgement and detach/return-to-attach behavior. Targeted Flutter analysis reported no issues; Dart formatter check reported **4 files / 0 changed**; repository-root `git diff --check` emitted no diagnostics. The first screen-test attempt failed with `StateError: Bad state: No element`; the affected test was restored from `origin/main` and the subsequent 37-test rerun passed.
+
+**Status:** PASS for the tested Backend binding/detach API behavior and Desktop service/widget/consent lifecycle. Detach closes only MYAGENT's HTTP execution client; it does not stop or cancel an external ComfyUI process or prove interruption of an in-progress inference. No live model-backed inference or universal model-family compatibility is established.
