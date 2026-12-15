@@ -1,9 +1,22 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
 
 import 'local_backend_auth.dart';
+
+/// A request may have reached Backend even though Desktop did not receive its response.
+/// Retrying the same immutable request identity lets Backend replay a completed result.
+class ComfyUIWorkflowRetryableException implements Exception {
+  const ComfyUIWorkflowRetryableException(this.reason);
+
+  final String reason;
+
+  @override
+  String toString() => 'ComfyUI workflow request outcome is unknown: $reason';
+}
 
 /// Desktop boundary for the user-owned native ComfyUI Product API.
 class ComfyUIWorkflowService {
@@ -352,24 +365,42 @@ class ComfyUIWorkflowService {
     final ownsClient = client == null;
     final requestClient = client ?? http.Client();
     try {
-      final response = await requestClient
-          .post(
-            _baseUri.resolve('/api/v1/comfyui-workflows/execute'),
-            headers: {
-              ...(headers ?? LocalBackendAuth.headers)(),
-              'content-type': 'application/json',
-            },
-            body: jsonEncode({
-              'task': task,
-              'graph': graph,
-              'output_node_ids': outputNodeIds,
-              'request_id': requestId,
-              'conversation_id': conversationId,
-              'timeout_seconds': timeoutSeconds,
-            }),
-          )
-          .timeout(Duration(seconds: timeoutSeconds + 30));
+      late final http.Response response;
+      try {
+        response = await requestClient
+            .post(
+              _baseUri.resolve('/api/v1/comfyui-workflows/execute'),
+              headers: {
+                ...(headers ?? LocalBackendAuth.headers)(),
+                'content-type': 'application/json',
+              },
+              body: jsonEncode({
+                'task': task,
+                'graph': graph,
+                'output_node_ids': outputNodeIds,
+                'request_id': requestId,
+                'conversation_id': conversationId,
+                'timeout_seconds': timeoutSeconds,
+              }),
+            )
+            .timeout(Duration(seconds: timeoutSeconds + 30));
+      } on TimeoutException catch (error) {
+        throw ComfyUIWorkflowRetryableException('HTTP request timed out: $error');
+      } on http.ClientException catch (error) {
+        throw ComfyUIWorkflowRetryableException('HTTP transport failed: $error');
+      } on SocketException catch (error) {
+        throw ComfyUIWorkflowRetryableException('Socket transport failed: $error');
+      }
       final decoded = jsonDecode(response.body);
+      if (response.statusCode == 409 && decoded is Map<String, dynamic>) {
+        final detail = decoded['detail'];
+        if (detail is Map &&
+            detail['code'] == 'DUPLICATE_COMFYUI_NATIVE_WORKFLOW_REQUEST') {
+          throw const ComfyUIWorkflowRetryableException(
+            'the original request is still running; retry the same request ID after it settles',
+          );
+        }
+      }
       if ((response.statusCode != 200 && response.statusCode != 201) ||
           decoded is! Map<String, dynamic>) {
         final detail = decoded is Map ? decoded['detail'] : null;
