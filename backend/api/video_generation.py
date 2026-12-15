@@ -1864,7 +1864,9 @@ async def generate_registered_video_driver(
                 422, "VIDEO_DRIVER_PARAMETERS_INVALID",
                 "The CogVideoX parameter values are outside the Driver contract.",
             ) from exc
-        return await generate_cogvideox_video(driver_payload, request)
+        result = await generate_cogvideox_video(driver_payload, request)
+        result["driver_id"] = payload.driver_id
+        return result
 
     if payload.driver_id == WAN_DRIVER_ID:
         allowed = {
@@ -1886,7 +1888,9 @@ async def generate_registered_video_driver(
                 422, "VIDEO_DRIVER_PARAMETERS_INVALID",
                 "The Wan parameter values are outside the Driver contract.",
             ) from exc
-        return await generate_video(driver_payload, request)
+        result = await generate_video(driver_payload, request)
+        result["driver_id"] = payload.driver_id
+        return result
 
     raise _error(
         409, "VIDEO_DRIVER_NOT_REGISTERED",
