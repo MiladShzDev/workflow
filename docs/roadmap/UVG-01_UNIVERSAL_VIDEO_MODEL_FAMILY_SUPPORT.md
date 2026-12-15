@@ -1,3 +1,13 @@
+## 2026-12-15 — UVG-09 Driver-owned Wan/CogVideoX readiness validated
+
+Wan and CogVideoX now implement the shared Driver-owned readiness projection. The common helper resolves each Driver's exact package through its injected model resolver and the exact signed Runtime/host/compute state through the application-composed compatibility resolver. `main.py` injects those authorities; the Provider readiness endpoint dispatches registered managed Drivers through `VideoGenerationExecutionRegistry.resolve_readiness`. Native user-owned ComfyUI remains a separate Product path, while managed ComfyUI keeps its dedicated resolver.
+
+Developer-reported local Backend validation passed **105/105** focused tests, scoped Ruff, targeted compileall and repository-root `git diff --check` at source HEAD `5b36909c93d72589ae799344b7e0f25eae1fcfdc`. Details: `docs/history/VALIDATION_LOG.md`.
+
+This closes the current Driver-owned readiness implementation slice, not all of UVG-09/10. The next bounded integration is family-neutral generation request construction/dispatch and Chat submission for eligible application-owned Drivers, while preserving explicit Native ComfyUI separation. Real model-backed inference and platform/model qualification remain governed by UVG-12/13.
+
+---
+
 ## 2026-12-15 — Batch G Desktop Driver admission guard validated
 
 The Chat Desktop no longer treats a Provider with a null Driver ID as Wan. The fail-closed policy admits only the currently registered Chat execution IDs (Wan, CogVideoX and managed ComfyUI), returning stable blocked reason codes for missing and unknown IDs. Implementation commits: `ea265ce902eb74ffad5ce0fa0556905130c032d6`, `efb3186fe485ab3210d54a3d1434bc6088d12a1e`, `24ca68302da621dd684ce44725805da70249591d`, `9e84d6c77f5a4ffa9792474fd348758d94ba0bbb`, and analyzer correction `a75440e13216c650e1297272afc5bc9f5280e693`.
