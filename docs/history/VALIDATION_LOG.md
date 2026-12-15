@@ -2157,3 +2157,16 @@ git pull --ff-only origin main && cd backend && python -m unittest tests.test_vi
 
 **Accepted scope:** The focused Provider API regression and the listed static checks. This does not complete UVG-09/10, qualify a production Runtime or model revision, establish real model-backed inference, or prove universal model-family compatibility. Batch G / ADR-144 remains open.
 
+
+## 2026-12-15 — UVG-09 persisted Driver readiness fallback validation (DEVELOPER LOCAL VALIDATION PASS)
+
+**Validated source HEAD:** `f062e3c6f3957f67423f82ce241ee9e107da422d` (the developer's `git pull --ff-only origin main` fast-forwarded local `main` to this revision).
+
+**Developer-reported command (run from repository root):**
+```bash
+git pull --ff-only origin main && cd backend && python -m unittest tests.test_video_generation_api tests.test_video_generation_execution_contract tests.test_cogvideox_video_driver tests.test_wan_video_driver && ruff check api/video_generation.py tests/test_video_generation_api.py && python -m compileall -q api/video_generation.py tests/test_video_generation_api.py && cd .. && git diff --check
+```
+
+**Result:** **80/80 tests passed** in 3.304s; targeted Ruff reported **All checks passed!**; targeted compileall completed without diagnostics; repository-root `git diff --check` completed without diagnostics. The test output included the expected informational log line `Video Provider model inventory unavailable during driver projection`; it did not fail the suite. The pull fast-forwarded local `main` from `f6a3174cd` to `f062e3c6f`.
+
+**Accepted scope:** The four focused Backend suites covering Provider readiness, execution-registry candidate projection, CogVideoX and Wan Driver regressions, including structured fail-closed readiness for an unregistered persisted Driver. This does not implement a generic Driver-owned readiness hook, complete UVG-09/10, qualify a production Runtime/model revision, establish real model-backed inference, or prove universal model-family compatibility. Batch G / ADR-144 remains open.
