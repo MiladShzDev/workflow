@@ -31,6 +31,7 @@ void main() {
           'available': true,
           'supported_tasks': ['image', 'video'],
           'execution_mode': 'user_owned_trusted_local',
+          'binding_state': 'verified',
           'process_lifecycle': 'user_owned_not_managed',
           'custom_nodes_disclosure': 'Trusted Local disclosure.',
         }),
@@ -54,6 +55,7 @@ void main() {
           'available': true,
           'supported_tasks': ['image', 'audio'],
           'execution_mode': 'user_owned_trusted_local',
+          'binding_state': 'verified',
           'process_lifecycle': 'user_owned_not_managed',
           'custom_nodes_disclosure': null,
         }),
@@ -63,6 +65,55 @@ void main() {
 
     expect(
       () => ComfyUIWorkflowService.getStatus(
+        client: client,
+        headers: () => testHeaders,
+      ),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
+  test('accepts a lost Trusted Local process binding as unavailable', () async {
+    final client = MockClient(
+      (_) async => http.Response(
+        jsonEncode({
+          'available': false,
+          'supported_tasks': ['image', 'video'],
+          'execution_mode': 'user_owned_trusted_local',
+          'binding_state': 'lost',
+          'process_lifecycle': 'user_owned_not_managed',
+          'custom_nodes_disclosure': 'Trusted Local disclosure.',
+        }),
+        200,
+      ),
+    );
+
+    final status = await ComfyUIWorkflowService.getStatus(
+      client: client,
+      headers: () => testHeaders,
+    );
+
+    expect(status['available'], isFalse);
+    expect(status['binding_state'], 'lost');
+    expect(status['execution_mode'], 'user_owned_trusted_local');
+  });
+
+  test('rejects unknown native process binding states', () async {
+    final client = MockClient(
+      (_) async => http.Response(
+        jsonEncode({
+          'available': false,
+          'supported_tasks': ['image', 'video'],
+          'execution_mode': 'user_owned_trusted_local',
+          'binding_state': 'stale-ish',
+          'process_lifecycle': 'user_owned_not_managed',
+          'custom_nodes_disclosure': 'Trusted Local disclosure.',
+        }),
+        200,
+      ),
+    );
+
+    await expectLater(
+      ComfyUIWorkflowService.getStatus(
         client: client,
         headers: () => testHeaders,
       ),
