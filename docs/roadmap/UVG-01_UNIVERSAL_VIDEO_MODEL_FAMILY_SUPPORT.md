@@ -616,3 +616,12 @@ This closes only the focused Backend Product API validation item for this increm
 The Native Product Backend binding-liveness, stale reattachment and user-owned detach lifecycle is developer-locally validated: focused Product API tests **33/33** passed; Ruff, compileall, two-file format check (**2 already formatted**) and repository diff-check passed. Desktop stale-binding state, renewed Trusted Local acknowledgement and detach UI are validated by **37/37** focused service/screen tests, clean targeted analysis, four-file formatter stability (**0 changed**) and repository diff-check. The initial Desktop screen-test failure and corrected rerun remain in Validation Log.
 
 This accepts the local Product lifecycle contract only. Detach releases MYAGENT's client/binding and leaves the user-owned ComfyUI process running; it does not interrupt inference. Live model-backed inference and universal model-family qualification remain open.
+
+ 
+## 2026-12-15 — Batch G Desktop Product lifecycle validation reconciliation
+
+The previously pending native ComfyUI phase-visibility increment is validated: Backend focused Product API tests **33/33** passed and Desktop focused service/screen tests **40/40** passed; targeted Ruff/Flutter analysis and the recorded format/diff checks passed. The inline Conversation Timeline playback-control and initialization-error fallback increments are also validated by the recorded **35/35** and **36/36** focused widget runs respectively. Trusted Local stale-binding recovery and detach are validated by Backend **33/33** and Desktop **37/37** focused tests.
+
+The direct video-asset disposal regression is already present: explicit Export triggers the video GET, and screen disposal closes the shared client while that GET is pending. It is included in the later 37/37 Desktop service/screen validation; the earlier “video route coverage” follow-up note is superseded.
+
+These results accept the covered local API/service/widget contracts only. They do not establish native codec playback on a real host, live ComfyUI model inference, actual interruption of an external ComfyUI process, or universal model-family compatibility. Preserve those runtime qualification gates as open.
