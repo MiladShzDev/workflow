@@ -540,3 +540,9 @@ The second developer-local run again failed the final temporary-directory existe
 ## 2026-12-15 — Batch G native ComfyUI TCP disconnect regression accepted
 
 The TCP disconnect regression and its synchronization correction have now passed developer-local validation. Against a loopback Uvicorn listener, the test closes the client socket after fake workflow execution starts, verifies execution-task cancellation, and waits for the progress record to publish `cancelled` / `client_disconnected`. Focused Product API tests **28/28** and wildcard ComfyUI tests **251/251** passed; Ruff, compileall, formatter check and repository diff-check passed. The focused suite overlaps the wildcard suite. This is transport/Backend lifecycle evidence with a fake execution client, not proof of stopping a real ComfyUI process or model inference. See the ADR-144 Product protocol and Validation Log.
+
+## 2026-12-15 — UVG-09 generic readiness dependency invariants validated
+
+The generic Driver readiness registry rejects impossible dependency states: `runtime_ready` cannot be true when `package_ready` is false, and `ready=false` cannot coexist with `runtime_ready=true`. Developer-local focused Backend validation passed **86/86** tests with Ruff, compileall and repository-root diff-check clean at source HEAD `bbb5eb7a9f70976f1f4dc70023e845004378847b`. See `docs/history/VALIDATION_LOG.md`.
+
+The API still owns the production Wan/CogVideoX readiness branches. The family-neutral generation API and full Desktop Chat dispatch required by Batch G remain incomplete; this result does not qualify production inference or universal compatibility.
