@@ -187,8 +187,13 @@ class CogVideoXDiffusersVideoDriver:
             return False
         architectures = metadata.get("architectures")
         pipeline_tag = metadata.get("pipeline_tag")
+        model_id = model.get("model_id")
         return (
-            isinstance(architectures, list)
+            isinstance(model_id, str)
+            and "@" in model_id
+            and _REVISION.fullmatch(model_id.rsplit("@", 1)[-1]) is not None
+            and metadata.get("metadata_source") == "hugging_face_pinned_revision"
+            and isinstance(architectures, list)
             and "CogVideoXTransformer3DModel" in architectures
             and isinstance(pipeline_tag, str)
             and pipeline_tag in {"text-to-video", "text_to_video"}
