@@ -8134,3 +8134,11 @@ Source commits: 91b25e982a799a2d0f3c991b5011d5dfe86895ea, e0cd6e2b5efd9ddc641cba
 - The regression asserts the fallback message, retained Save / Open action and exactly-once staging-directory cleanup.
 - Source/test commit: `526f0e2f7194b2e82f56d565848c1592545c7045`.
 - Local Flutter test, format, analyzer and repository diff-check are pending; no PASS is claimed.
+
+
+### Inline video fallback regression follow-up
+
+- First local run exposed a `pumpAndSettle` timeout due to continuously animated Timeline widgets and 12 `unnecessary_underscores` analyzer infos in callback parameters.
+- Replaced global settling with a bounded pump and normalized unused callback parameter names to `_`.
+- Fix commit: `ba50b4f5959b5129d89c3b9035e4a78381b0ed4c`.
+- Focused tests, formatter and analyzer remain pending rerun; the first attempt was not a passing suite.
