@@ -74,3 +74,10 @@ Developer-reported local evidence on 2026-12-14: focused API suite **26 tests pa
 
 ## Test Discipline
 تست تکراری یا بدون ارزش اثباتی اضافه نشود. نام test باید contract مورد نظر را روشن کند.
+
+## Native ComfyUI TCP client-disconnect lifecycle regression
+
+`test_tcp_client_disconnect_cancels_execution_and_marks_terminal` runs the FastAPI application behind a loopback Uvicorn TCP listener, sends a native workflow request over a real socket, waits until the fake execution client begins, then closes the client connection. It must observe cancellation in the execution client and the API progress record must leave `running` within a bounded deadline and become `cancelled` with stage `client_disconnected`.
+
+Developer-reported local evidence (run from `backend/`): focused `test_comfyui_native_workflow_product_api.py` — **28 tests, OK**; wildcard `test_comfyui_*.py` — **251 tests, OK**; targeted Ruff — **All checks passed**; targeted compileall — no diagnostics; Ruff format check — **2 files already formatted**. Repository-root `git diff --check 7ad0b3109bece2cafbb42ef2f5aad8918761be64..HEAD` emitted no diagnostics. The focused API tests overlap the wildcard suite. This validates client disconnect propagation and Backend task cancellation with a fake execution client; it does not establish cancellation of a real ComfyUI process or model inference.
+
