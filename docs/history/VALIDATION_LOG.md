@@ -1,3 +1,21 @@
+## 2026-12-15 — Batch G / Driver-owned Wan and CogVideoX readiness validation (DEVELOPER LOCAL VALIDATION PASS)
+
+**Validated source HEAD:** `5b36909c93d72589ae799344b7e0f25eae1fcfdc` (developer-reported fast-forward from `8e12fb257`).
+
+**Scope:** Move Wan and CogVideoX package/signed-Runtime readiness behind their registered Drivers through the shared `video_driver_readiness` resolver. `main.py` injects the trusted package and Runtime authorities; the Provider readiness API delegates registered managed Drivers to `VideoGenerationExecutionRegistry.resolve_readiness`. Native user-owned ComfyUI remains a separate Product path, and managed ComfyUI retains its dedicated readiness path.
+
+**Developer-reported local Backend validation (from `backend/`, after pulling `main`):**
+- `python -m unittest tests.test_video_generation_api tests.test_video_generation_execution_contract tests.test_cogvideox_video_driver tests.test_wan_video_driver tests.test_video_runtime_resolution` — **105 tests passed**.
+- Scoped `ruff check` across the shared readiness helper, Wan/CogVideoX Drivers, video API, `main.py` and API tests — **All checks passed**.
+- Targeted `python -m compileall -q` across the same implementation/test targets — completed without errors.
+- Repository-root `git diff --check` — command completed with no diagnostics.
+
+The test output included the log line `Video Provider model inventory unavailable during driver projection`; it was non-failing and the suite completed with `OK`.
+
+**Status:** PASS for the Driver-owned Wan/CogVideoX Provider-readiness integration and the listed Backend regression/static checks. This does not complete generic generation API/Chat dispatch (UVG-10), Desktop integration validation for this slice, production model/runtime inference qualification, or universal model-family compatibility. Batch G remains open.
+
+---
+
 ## 2026-12-15 — Batch G Desktop video-generation Driver admission guard (DEVELOPER LOCAL VALIDATION PASS)
 
 **Validated source HEAD:** `a75440e13216c650e1297272afc5bc9f5280e693` (developer-reported `git pull --ff-only origin main` fast-forwarded local `main` from `3bc8b1f29`).
