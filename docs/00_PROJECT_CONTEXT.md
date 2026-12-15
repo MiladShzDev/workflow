@@ -22,15 +22,15 @@ The native Product API exception-handling correction and final Ruff formatting s
 
 ---
 
-## 2026-12-15 — Batch G Desktop stale ComfyUI binding recovery (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-15 — Batch G Desktop stale ComfyUI binding recovery (DEVELOPER LOCAL VALIDATION PASS)
 
-Desktop now consumes the Native Product binding_state enum, differentiates a lost Trusted Local process from an unconfigured Product, and clears prior consent after a verified-to-lost transition. Reattachment requires a fresh explicit Trusted Local acknowledgement. Service and screen regressions cover lost/unknown status and the reattach consent cycle. Commits: `5c6e7b04c835f40a7ca5dd7ce70fb0cbad54a265`, `f1a9bbe113d6306b30b7ac3514c0bdc8e178b9d2`, `d5ddc52764e7dda7b578ecbf1d05cdb0a6b5ff3b`, `8165e8782f2480e351165696774170cc12916e39`. Developer-local Flutter validation is pending. See ADR-144 Product protocol, Desktop Testing and Validation Log.
+Desktop now consumes the Native Product binding_state enum, differentiates a lost Trusted Local process from an unconfigured Product, and clears prior consent after a verified-to-lost transition. Reattachment requires a fresh explicit Trusted Local acknowledgement. Service and screen regressions cover lost/unknown status and the reattach consent cycle. Commits: `5c6e7b04c835f40a7ca5dd7ce70fb0cbad54a265`, `f1a9bbe113d6306b30b7ac3514c0bdc8e178b9d2`, `d5ddc52764e7dda7b578ecbf1d05cdb0a6b5ff3b`, `8165e8782f2480e351165696774170cc12916e39`. Developer-reported validation passed 37/37 focused service/screen tests; targeted Flutter analysis reported no issues, formatter check reported 4 files / 0 changed, and repository-root diff-check emitted no diagnostics. See ADR-144 Product protocol, Desktop Testing and Validation Log.
 
 ---
 
-## 2026-12-15 — Batch G Trusted Local ComfyUI stale-binding recovery (SOURCE + TEST COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-15 — Batch G Trusted Local ComfyUI stale-binding recovery (DEVELOPER LOCAL VALIDATION PASS)
 
-Native ComfyUI Product status now revalidates the user-owned PID/listener binding and reports stale bindings as unavailable. Explicit reattachment can replace a stale binding only when no workflow is running; the previous MYAGENT HTTP client is closed without stopping the user-owned ComfyUI process. Regression tests cover lost/verified status, stale reattachment and the running-execution guard. Source: 2172793cb3f184e1c051f3432a83d0170e0cbbb4; tests: 188f0253d2418f9fb902e78a6124cbea52afee64, 10111aa724bd6640de409ddc1a50b59b62af8479. Developer-local validation remains pending. See ADR-144 Product protocol and Backend Testing.
+Native ComfyUI Product status now revalidates the user-owned PID/listener binding and reports stale bindings as unavailable. Explicit reattachment can replace a stale binding only when no workflow is running; the previous MYAGENT HTTP client is closed without stopping the user-owned ComfyUI process. Regression tests cover lost/verified status, stale reattachment and the running-execution guard. Source: 2172793cb3f184e1c051f3432a83d0170e0cbbb4; tests: 188f0253d2418f9fb902e78a6124cbea52afee64, 10111aa724bd6640de409ddc1a50b59b62af8479. Developer-reported Backend validation passed 33/33 focused Product API tests, including stale-binding and detach regressions; targeted Ruff, compileall, format check and repository diff-check passed. See ADR-144 Product protocol and Backend Testing.
 
 ---
 
