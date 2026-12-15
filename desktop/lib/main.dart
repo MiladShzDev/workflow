@@ -2492,55 +2492,37 @@ class _AgentShellState extends State<AgentShell> {
     final isCogVideoX = driverId == 'cogvideox-diffusers';
     final isComfyUI = driverId == 'comfyui-universal-video';
     final configuration = configurationOverride;
-    Map<String, dynamic>? cogVideoXReadiness;
-    Map<String, dynamic>? comfyUIReadiness;
-    if (isCogVideoX && configuration == null) {
+    Map<String, dynamic>? driverReadiness;
+    if ((isCogVideoX || isComfyUI) && configuration == null) {
       Map<String, dynamic> readiness;
       try {
-        readiness = await NativeInferenceService.getCogVideoXProviderReadiness(
+        readiness = await NativeInferenceService.getVideoProviderReadiness(
           providerId: selected['provider_id'] as String,
+          expectedDriverId: driverId,
         );
       } catch (error) {
         if (!mounted) return;
+        final driverLabel = isCogVideoX ? 'CogVideoX' : 'ComfyUI';
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not verify CogVideoX readiness: $error')),
+          SnackBar(content: Text('Could not verify $driverLabel readiness: $error')),
         );
         return;
       }
       if (!mounted) return;
       if (readiness['ready'] != true) {
-        final reason = readiness['reason_code']?.toString() ?? 'VIDEO_RUNTIME_NOT_QUALIFIED';
+        final reason = readiness['reason_code']?.toString() ??
+            'VIDEO_RUNTIME_NOT_QUALIFIED';
+        final driverLabel = isCogVideoX ? 'CogVideoX' : 'ComfyUI';
+        final requirement = isCogVideoX
+            ? 'Requires a verified package and signed Linux x86_64 CUDA Runtime.'
+            : 'The exact ComfyUI Runtime, model and workflow capability must be ready.';
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('CogVideoX is blocked: $reason. Requires a verified package and signed Linux x86_64 CUDA Runtime.')),
+          SnackBar(content: Text('$driverLabel video generation is blocked: $reason. $requirement')),
         );
         return;
       }
-      cogVideoXReadiness = readiness;
-      selected['expected_model_fingerprint'] = readiness['model_fingerprint'];
-      selected['expected_runtime_fingerprint'] = readiness['runtime_fingerprint'];
-    } else if (isComfyUI && configuration == null) {
-      Map<String, dynamic> readiness;
-      try {
-        readiness = await NativeInferenceService.getComfyUIProviderReadiness(
-          providerId: selected['provider_id'] as String,
-        );
-      } catch (error) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not verify ComfyUI readiness: $error')),
-        );
-        return;
-      }
-      if (!mounted) return;
-      if (readiness['ready'] != true) {
-        final reason = readiness['reason_code']?.toString() ?? 'COMFYUI_VIDEO_NOT_READY';
-        ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('ComfyUI video generation is blocked: $reason.')),
-        );
-        return;
-      }
-      comfyUIReadiness = readiness;
-      selected['comfyui_mode'] = readiness['mode'];
+      driverReadiness = readiness;
+      if (isComfyUI) selected['comfyui_mode'] = readiness['mode'];
       selected['expected_model_fingerprint'] = readiness['model_fingerprint'];
       selected['expected_runtime_fingerprint'] = readiness['runtime_fingerprint'];
     } else if (!isCogVideoX && !isComfyUI && (
@@ -2560,10 +2542,8 @@ class _AgentShellState extends State<AgentShell> {
         : selected['model_id']?.toString() ?? 'Local video model';
     if (configuration == null) {
       Map<String, dynamic> capabilities;
-      if (isCogVideoX) {
-        capabilities = cogVideoXReadiness ?? const <String, dynamic>{};
-      } else if (isComfyUI) {
-        capabilities = comfyUIReadiness ?? const <String, dynamic>{};
+      if (isCogVideoX || isComfyUI) {
+        capabilities = driverReadiness ?? const <String, dynamic>{};
       } else {
         try {
           capabilities = await NativeInferenceService.getVideoGenerationCapabilities();
