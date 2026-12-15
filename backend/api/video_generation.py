@@ -1910,7 +1910,7 @@ async def get_video_provider_readiness(provider_id: str, request: Request):
     if not isinstance(model, dict):
         return {
             "ready": False,
-            "driver_id": driver_id or COGVIDEOX_DRIVER_ID,
+            "driver_id": driver_id,
             "package_ready": False,
             "runtime_ready": False,
             "reason_code": "VIDEO_MODEL_UNAVAILABLE",
