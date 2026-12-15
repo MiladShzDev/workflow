@@ -2322,7 +2322,8 @@ async def add_video_provider(payload: AddVideoProviderPayload, request: Request)
         elif len(candidate_driver_ids) > 1:
             raise _error(
                 409, "VIDEO_DRIVER_AMBIGUOUS",
-                "More than one registered Driver recognizes this model metadata; Provider registration is blocked until the candidate is unambiguous.",
+                "More than one registered Driver recognizes this model metadata; "
+                "Provider registration is blocked until the candidate is unambiguous.",
             )
         elif "video-generation" in model.get("detected_capabilities", []):
             # Unsupported or unrecognized video models remain visible as blocked
