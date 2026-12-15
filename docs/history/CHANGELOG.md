@@ -8110,3 +8110,10 @@ The second developer-local run again failed the final temporary-directory existe
 - Developer-local validation: service tests **18/18**, screen tests **15/15**, formatter **3 files / 0 changed**, targeted analyzer **No issues found**, repository-range diff-check **no diagnostics**.
 - Implementation: `d644e7969ae6d9078b997b8a2e348350e8474535`; regression: `02aa504b7fa7cd53bfbbca42d7f2924abca9c8da`; test formatting: `e31fdb5d4efaa3dc3960faf6afaeab9b90dbae50`; analyzer cleanup: `e4678431e1a3beccc02deeca41fc59e42e2b2005`.
 - This does not establish live ComfyUI inference or universal model-family compatibility.
+
+
+## 2026-12-15 — Batch G Desktop native output asset-reference uniqueness
+
+Desktop now rejects a native ComfyUI execution response that repeats a transient asset_id across output entries, preventing duplicate publication references while preserving support for multiple distinct outputs. Added a regression for repeated asset identity and removed an unnecessary cast found during analyzer validation. Developer-reported local validation passed 19 workflow-service tests and 15 workflow-screen tests; formatter check reported 2 files / 0 changed and targeted Flutter analysis reported no issues. See docs/history/VALIDATION_LOG.md.
+
+Source commits: 91b25e982a799a2d0f3c991b5011d5dfe86895ea, e0cd6e2b5efd9ddc641cbad19d95ac0d017f232f, 308da287a8961cc5bb7f9d5cf48f606ac6b56417.
