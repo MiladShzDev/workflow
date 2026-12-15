@@ -1700,3 +1700,22 @@ The service regression verifies that a selected output-node ID absent from the i
 - Targeted flutter analyze across the service, service test, screen and screen test — **No issues found**.
 
 The first analyzer run reported one unnecessary cast; it was removed in the follow-up source commit and the developer reran formatter, both test suites and analyzer successfully. The latest command sequence did not include a post-fix repository git diff --check; no such result is claimed here. These are developer-reported local results, not independently executed by the assistant. The tests validate duplicate-reference rejection only and do not establish live ComfyUI inference, actual ComfyUI inference cancellation or universal model-family compatibility.
+
+## 2026-12-15 — Batch G native ComfyUI TCP disconnect cancellation — DEVELOPER LOCAL VALIDATION PASS
+
+**Scope:** Real loopback TCP client disconnect against Uvicorn during a native ComfyUI workflow request. The regression observes fake execution-client cancellation and terminal progress state `cancelled` / `client_disconnected`; a bounded monotonic deadline accounts for scheduling between child-task cancellation and parent API progress publication.
+
+**Source commits on `main`:**
+- `0ee7730f89f36c7d74f465337c7dbcdc1186ea75` — add TCP/Uvicorn disconnect regression.
+- `f4b44445e7e1ff374405069b09626faf0eb2f5f9` — wait for terminal progress publication and correct third-party import grouping.
+
+**Developer-reported local commands and results:**
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **28 tests, OK**.
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **251 tests, OK**.
+- Targeted `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+- Targeted `python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — completed without diagnostics.
+- Targeted `ruff format --check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **2 files already formatted**.
+- From repository root, `git diff --check 7ad0b3109bece2cafbb42ef2f5aad8918761be64..HEAD` — completed without diagnostics.
+
+The focused API suite overlaps the wildcard suite; counts are not additive. These are developer-reported local results, not independently executed by the assistant. The test uses a fake execution client and proves Backend HTTP disconnect propagation/task cancellation only. It does not prove cancellation of a real ComfyUI process or inference, and does not qualify universal model-family compatibility.
+
