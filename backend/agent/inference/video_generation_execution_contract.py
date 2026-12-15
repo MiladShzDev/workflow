@@ -511,6 +511,14 @@ class VideoGenerationExecutionRegistry:
             or type(result.get("package_ready")) is not bool
             or type(result.get("runtime_ready")) is not bool
             or (
+                result.get("runtime_ready") is True
+                and result.get("package_ready") is not True
+            )
+            or (
+                result.get("ready") is False
+                and result.get("runtime_ready") is True
+            )
+            or (
                 result.get("reason_code") is not None
                 and (
                     not isinstance(result.get("reason_code"), str)
