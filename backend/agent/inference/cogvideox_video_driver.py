@@ -7,7 +7,7 @@ from __future__ import annotations
 
 import os
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 
 from agent.inference.diffusers_video_runtime_adapter import (
@@ -176,6 +176,22 @@ class CogVideoXDiffusersVideoDriver:
             raise TypeError("cogvideox_runtime_executable_resolver_invalid")
         self._adapter = adapter or DiffusersVideoGenerationAdapter()
         self._runtime_executable_resolver = runtime_executable_resolver
+
+    @staticmethod
+    def matches_inventory_model(model: Mapping[str, object]) -> bool:
+        """Recognize a pinned CogVideoX T2V inventory candidate without package I/O."""
+        if not isinstance(model, Mapping) or model.get("format") != "safetensors":
+            return False
+        metadata = model.get("model_metadata")
+        if not isinstance(metadata, Mapping):
+            return False
+        architectures = metadata.get("architectures")
+        pipeline_tag = metadata.get("pipeline_tag")
+        return (
+            isinstance(architectures, list)
+            and "CogVideoXTransformer3DModel" in architectures
+            and pipeline_tag in {"text-to-video", "text_to_video"}
+        )
 
     def supports(self, request: VideoExecutionRequest) -> bool:
         if not isinstance(request, VideoExecutionRequest):
