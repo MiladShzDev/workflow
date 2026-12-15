@@ -199,7 +199,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         model = {
             "model_id": "community/unknown-video-model",
             "display_name": "Unknown video model",
-            "format": "safetensors",
+            "format": "gguf",
             "detected_capabilities": ["video-generation"],
         }
         with patch.object(
