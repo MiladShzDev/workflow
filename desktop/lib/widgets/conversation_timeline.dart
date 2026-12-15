@@ -1434,8 +1434,12 @@ class _InlineConversationVideoPlayerState
   }
 
   String _formatDuration(Duration duration) {
+    final hours = duration.inHours;
     final minutes = duration.inMinutes.remainder(60).toString().padLeft(2, '0');
     final seconds = duration.inSeconds.remainder(60).toString().padLeft(2, '0');
+    if (hours > 0) {
+      return '${hours.toString().padLeft(2, '0')}:$minutes:$seconds';
+    }
     return '$minutes:$seconds';
   }
 
@@ -1506,9 +1510,16 @@ class _InlineConversationVideoPlayerState
                   ),
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  _formatDuration(value.position),
-                  style: Theme.of(context).textTheme.labelSmall,
+                Semantics(
+                  label:
+                      'Video position ${_formatDuration(value.position)} '
+                      'of ${_formatDuration(value.duration)}',
+                  child: Text(
+                    key: const ValueKey<String>('conversation-video-time'),
+                    '${_formatDuration(value.position)} / '
+                    '${_formatDuration(value.duration)}',
+                    style: Theme.of(context).textTheme.labelSmall,
+                  ),
                 ),
               ],
             ),
