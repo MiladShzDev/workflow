@@ -1,3 +1,12 @@
+## 2026-12-15 — Batch G Desktop video Driver admission guard
+
+- Replaced the null-Driver-to-Wan fallback with explicit fail-closed Chat admission for Wan, CogVideoX and managed ComfyUI.
+- Added a dedicated policy service and regression tests for admitted, missing and unknown Driver IDs.
+- Local validation: 3/3 focused Flutter tests passed; targeted Flutter analysis reported no issues; repository-root `git diff --check` completed without diagnostics.
+- Validation evidence: `docs/history/VALIDATION_LOG.md`. Batch G remains open.
+
+---
+
 ## 2026-12-15 — Generic Driver-owned Provider readiness dispatch
 
 Corrected Provider readiness routing so registered non-CogVideoX Drivers use the execution registry's generic Driver-owned readiness resolver. Dedicated Wan/ComfyUI paths and CogVideoX-specific package/runtime resolution remain distinct. The registry validates sync/async readiness responses against the registered Driver descriptor. Source commit: `3376bad32437609ae6315f50b3e34d8e085c7220`.
