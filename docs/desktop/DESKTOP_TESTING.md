@@ -35,7 +35,7 @@ Focused regression coverage:
 - Screen refresh from verified to lost shows the reattachment state and resets the prior consent checkbox.
 - A second attach cannot be dispatched until fresh consent is supplied; the test then verifies the selected PID/port and restored available state.
 
-Developer-local validation is pending. From `desktop/`:
+Developer-local validation passed **37/37** focused service/screen tests; targeted Flutter analysis reported no issues, formatter check reported **4 files / 0 changed**, and repository-root `git diff --check` emitted no diagnostics. The first screen-test attempt failed with `StateError: Bad state: No element`; after restoring the affected test file from `origin/main`, the focused rerun passed. From `desktop/`:
 ```bash
 dart format lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart
 dart format --set-exit-if-changed lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart
@@ -488,3 +488,10 @@ Developer-local validation:
 - Repository-root `git diff --check`: no diagnostics.
 
 The first run had one test failure at line 236 (`StateError: Bad state: No element`); the screen-test file was restored from `origin/main`, then the focused suites passed 37/37. The final formatter check and diff-check were run after that restoration and were clean. This is Desktop service/widget regression evidence; it does not establish live ComfyUI inference, OS sandboxing or termination of the user-owned process.
+
+
+## User-owned ComfyUI process detach regression coverage
+
+The service regression verifies the authenticated `POST /api/v1/comfyui-workflows/detach` request and requires the response to confirm `detached=true`, Product unavailable and `process_lifecycle=user_owned_not_managed`. A malformed response that claims the process was terminated is rejected. The screen regression verifies that detach is exposed only for the user-owned Trusted Local binding, invokes the detach callback once, refreshes Product status and returns to the attach flow without implying that the ComfyUI process stopped.
+
+Developer-reported local evidence: the combined service/screen suite passed **37/37** tests; targeted Flutter analysis reported no issues; formatter check reported **4 files / 0 changed**; repository-root `git diff --check` emitted no diagnostics. Backend detach regressions are included in the 33/33 focused Product API run. See `docs/history/VALIDATION_LOG.md`.
