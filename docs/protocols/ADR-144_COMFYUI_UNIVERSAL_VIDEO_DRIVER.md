@@ -1,3 +1,15 @@
+## 2026-12-15 — Trusted Local process-binding liveness and reattachment (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The native Product status endpoint now revalidates the selected user-owned ComfyUI PID incarnation and exact loopback listener before reporting available=true. The response adds binding_state with verified, lost, or not_applicable. A lost binding is reported unavailable while retaining the Trusted Local disclosure and without closing an in-flight execution client or terminating the user's ComfyUI process.
+
+A subsequent explicit attach may replace a stale user-owned binding only when no native workflow execution is recorded as running. It closes only the old MYAGENT HTTP execution client, clears the stale binding, and then performs the new PID/port/API verification. A still-valid binding remains non-replaceable; a running execution blocks reattachment. The new attach still requires explicit Trusted Local acknowledgement. A failed close aborts reattachment with COMFYUI_NATIVE_WORKFLOW_DETACH_FAILED.
+
+This is best-effort local process identity/listener revalidation, not an atomic kernel PID-to-socket capability. Transient OS inspection failures fail closed. Trusted Local remains unsandboxed and does not claim network-egress denial or filesystem confinement. The process remains user-owned; MYAGENT never signals or terminates it.
+
+Implementation commit: 2172793cb3f184e1c051f3432a83d0170e0cbbb4. Regression commits: 188f0253d2418f9fb902e78a6124cbea52afee64, 10111aa724bd6640de409ddc1a50b59b62af8479. Developer-local focused tests, Ruff, compileall, formatter and repository diff-check are pending; see docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-14 — Native ComfyUI multi-output registration rollback (DEVELOPER LOCAL VALIDATION PASS)
 
 Native workflow publication is atomic with respect to transient assets created by the current execution request. The Product API tracks each successfully registered Image/Video asset together with its manager and asset ID. If any later registration step fails and the execution record does not reach `completed`, the API releases only those tracked assets, in reverse registration order, through request/conversation-owner-scoped `delete_transient` operations. Cleanup failures are logged and MUST NOT replace the primary execution/publication failure. Assets belonging to other requests or conversations are not eligible for this rollback.
