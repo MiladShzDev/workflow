@@ -2330,13 +2330,10 @@ async def add_video_provider(payload: AddVideoProviderPayload, request: Request)
             driver_id = None
             display_name = str(model.get("display_name") or payload.model_id)
         else:
-            raise _error(409, "VIDEO_MODEL_UNSUPPORTED", "The selected inventory model does not declare video-generation capability.");
-        # Preserve downloaded but currently unsupported video models as blocked
-        # Providers. A null Driver is never an execution candidate.
-        driver_id = None
-        display_name = str(model.get("display_name") or payload.model_id)
-    else:
-        raise _error(409, "VIDEO_MODEL_UNSUPPORTED", "The selected inventory model does not declare video-generation capability.")
+            raise _error(
+                409, "VIDEO_MODEL_UNSUPPORTED",
+                "The selected inventory model does not declare video-generation capability.",
+            )
 
     try:
         return _store(storage).add(
