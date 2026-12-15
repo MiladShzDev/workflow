@@ -1744,3 +1744,13 @@ No local output has been supplied yet; status remains **PENDING**. The test uses
 **Fix on `main`:** commit `ba50b4f5959b5129d89c3b9035e4a78381b0ed4c` replaces `pumpAndSettle` with a bounded 100 ms pump because the Timeline has continuously animated widgets, and changes unused multi-underscore callback parameters to `_` wildcards. This is a test synchronization/lint fix, not a production player behavior change.
 
 **Status:** focused test suite, format check and analyzer must be rerun against the fix. No PASS is claimed until fresh output is supplied. The source widget file was also formatted in the developer working tree; that local formatting diff has not been supplied or committed to `main` and must be preserved rather than discarded.
+
+
+## 2026-12-15 — Conversation Timeline inline video controller setup-failure regression (FAILED; deterministic synchronization correction committed, RETEST PENDING)
+
+Developer-reported local evidence:
+- `flutter test test/widgets/conversation_timeline_test.dart`: **FAIL**; 32 tests passed before the new regression failed because `conversation-video-inline-unavailable` was not found.
+- `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`: **PASS**, `No issues found!`.
+- `git diff -- desktop/lib/widgets/conversation_timeline.dart`: empty; no local source-formatting delta remained.
+
+The failure shows that the test's fixed 100 ms delay did not establish completion of the asynchronous staging/controller-factory/cleanup path. Test-only correction commit `83647f5d8290ca1a9920a5937da555d14902ef9f` now waits for explicit controller-factory and cleanup Completers and asserts one factory invocation. This correction has not yet been validated locally. No widget-test PASS is claimed for this failure path.
