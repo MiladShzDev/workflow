@@ -36,12 +36,24 @@ void main() {
   };
   final graphBytes = Uint8List.fromList(utf8.encode(jsonEncode(graph)));
 
-  Map<String, dynamic> status({bool available = false}) => {
+  Map<String, dynamic> status({
+    bool available = false,
+    bool bindingLost = false,
+  }) => {
     'available': available,
     'supported_tasks': ['image', 'video'],
-    'execution_mode': available ? 'user_owned_trusted_local' : 'unavailable',
-    'process_lifecycle': available ? 'user_owned_not_managed' : 'not_reported',
-    'custom_nodes_disclosure': available ? disclosure : null,
+    'execution_mode': available || bindingLost
+        ? 'user_owned_trusted_local'
+        : 'unavailable',
+    'binding_state': bindingLost
+        ? 'lost'
+        : available
+        ? 'verified'
+        : 'not_applicable',
+    'process_lifecycle': available || bindingLost
+        ? 'user_owned_not_managed'
+        : 'not_reported',
+    'custom_nodes_disclosure': available || bindingLost ? disclosure : null,
   };
 
   Future<void> tapVisible(WidgetTester tester, Finder finder) async {
@@ -162,6 +174,111 @@ void main() {
       expect(statusCalls, 2);
       expect(find.text('ComfyUI Product is available'), findsOneWidget);
       expect(find.text('Trusted Local execution disclosure'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'lost process binding requires fresh Trusted Local consent before reattach',
+    (tester) async {
+      var statusCalls = 0;
+      var attachCalls = 0;
+      var acknowledged = false;
+      await tester.pumpWidget(
+        MaterialApp(
+          home: ComfyUIWorkflowsScreen(
+            loadStatus: () async {
+              statusCalls++;
+              if (statusCalls == 1) return status();
+              if (statusCalls == 2) return status(available: true);
+              if (statusCalls == 3) return status(bindingLost: true);
+              return status(available: true);
+            },
+            attachProcess:
+                ({
+                  required processId,
+                  required port,
+                  required trustedLocalAcknowledged,
+                }) async {
+                  attachCalls++;
+                  acknowledged = trustedLocalAcknowledged;
+                  expect(processId, 4321);
+                  expect(port, 8188);
+                  return {
+                    'available': true,
+                    'execution_mode': 'user_owned_trusted_local',
+                    'process_lifecycle': 'user_owned_not_managed',
+                    'supported_tasks': ['image', 'video'],
+                  };
+                },
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+
+      await enterTextVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-process-id')),
+        '4321',
+      );
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-trusted-local-ack')),
+      );
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-attach-process')),
+      );
+      expect(attachCalls, 1);
+      expect(acknowledged, isTrue);
+      expect(statusCalls, 2);
+      expect(
+        tester
+            .widget<CheckboxListTile>(
+              find.byKey(const ValueKey('comfyui-trusted-local-ack')),
+            )
+            .value,
+        isTrue,
+      );
+
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-status-refresh')),
+      );
+      expect(statusCalls, 3);
+      expect(find.text('ComfyUI process connection was lost'), findsOneWidget);
+      expect(
+        find.text('Reattach to your running ComfyUI process'),
+        findsOneWidget,
+      );
+      expect(
+        tester
+            .widget<CheckboxListTile>(
+              find.byKey(const ValueKey('comfyui-trusted-local-ack')),
+            )
+            .value,
+        isFalse,
+      );
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.byKey(const ValueKey('comfyui-attach-process')),
+            )
+            .onPressed,
+        isNull,
+      );
+
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-trusted-local-ack')),
+      );
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('comfyui-attach-process')),
+      );
+      expect(attachCalls, 2);
+      expect(acknowledged, isTrue);
+      expect(statusCalls, 4);
+      expect(find.text('ComfyUI Product is available'), findsOneWidget);
     },
   );
 
