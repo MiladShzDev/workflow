@@ -1892,7 +1892,7 @@ async def generate_registered_video_driver(
             driver_payload = GenerateVideoPayload.model_validate({
                 **common, **payload.parameters,
             })
-        except Exception as exc:
+        except ValidationError as exc:
             raise _error(
                 422, "VIDEO_DRIVER_PARAMETERS_INVALID",
                 "The Wan parameter values are outside the Driver contract.",
