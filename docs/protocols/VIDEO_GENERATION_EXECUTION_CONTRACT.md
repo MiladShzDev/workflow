@@ -1,3 +1,11 @@
+## Wan Provider candidate projection — Driver-owned matcher (2026-12-15)
+
+Wan inventory recognition is owned by `WanStableDiffusionCppVideoDriver.matches_inventory_model`, which accepts only the supported Wan model identity when the inventory record explicitly declares the `video-generation` capability. Provider registration and legacy Provider listing/readiness resolve candidates through the trusted execution registry projection; API-side model-family fallback is not used. No-match remains unavailable and multiple matches remain ambiguous/fail-closed. Regression coverage includes the legacy Wan Provider migration and matcher identity/capability boundaries.
+
+Developer-reported local validation passed **78/78** focused Backend unittests (`test_video_generation_api`, `test_video_generation_execution_contract`, `test_cogvideox_video_driver`, `test_wan_video_driver`), scoped Ruff, targeted compileall and repository-root `git diff --check`. This evidence does not establish model/runtime qualification or universal compatibility.
+
+---
+
 ## Provider candidate projection — legacy fallback regression validated (2026-12-15)
 
 The legacy Provider listing/readiness projection preserves explicitly persisted known Driver IDs when inventory retrieval is unavailable, without treating arbitrary Safetensors models as CogVideoX candidates. Legacy/unknown inventory records continue to require exactly one trusted Driver-owned matcher; ambiguity and no-match remain fail-closed. Source correction: `3dca34e996c09528bc93cc36b616744b90922086`. Developer-reported local validation passed **68/68** focused Backend unittests, scoped Ruff, targeted compileall and repository-root diff-check. This evidence is limited to the Provider projection/fallback regression and does not establish model/runtime qualification or universal compatibility.
