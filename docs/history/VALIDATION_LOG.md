@@ -1,3 +1,26 @@
+## 2026-12-15 — Batch G Trusted Local ComfyUI stale-binding recovery (VALIDATION PENDING)
+
+Scope: status liveness check and safe reattachment for a stale user-owned ComfyUI PID/listener binding.
+
+Commits on main:
+- Source: 2172793cb3f184e1c051f3432a83d0170e0cbbb4.
+- Tests: 188f0253d2418f9fb902e78a6124cbea52afee64, 10111aa724bd6640de409ddc1a50b59b62af8479.
+
+Added regressions: verified/lost status; status does not close the existing execution client; stale binding replacement closes only the prior MYAGENT client; active workflow blocks reattachment.
+
+Required developer-local validation (from backend/):
+- python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py" -v
+- python -m unittest discover -s tests -p "test_comfyui_*.py"
+- ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py
+- python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py
+- ruff format --check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py
+
+Required repository-root validation: git diff --check.
+
+No local command output has been supplied for these commits; status is PENDING. GitHub Actions, if any, is not a substitute for developer-local validation. The fake binding/client tests do not establish live ComfyUI inference, OS sandboxing or termination of the user's process.
+
+---
+
 ## 2026-12-15 — Inline video playback controls regression (DEVELOPER LOCAL VALIDATION PASS)
 
 Developer-reported validation after pulling revision `858a7f96996c9b2bb1df25d6898d182dcce6897b`:
