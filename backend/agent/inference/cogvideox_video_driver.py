@@ -8,6 +8,7 @@ from __future__ import annotations
 import os
 import re
 from collections.abc import Callable, Mapping
+from typing import Any
 from pathlib import Path
 
 from agent.inference.diffusers_video_runtime_adapter import (
@@ -25,6 +26,7 @@ from agent.inference.runtime_registry import (
     ManagedRuntimeRegistry,
     ManagedRuntimeRegistryError,
 )
+from agent.inference.video_driver_readiness import resolve_video_driver_readiness
 from agent.inference.video_generation_execution_contract import (
     VideoExecutionRequest,
     VideoExecutionResult,
@@ -154,6 +156,8 @@ class CogVideoXDiffusersVideoDriver:
         *,
         adapter: DiffusersVideoGenerationAdapter | None = None,
         runtime_executable_resolver: Callable[[VideoRuntimeIdentity], Path] | None = None,
+        model_resolver: Callable[[Mapping[str, Any]], Any] | None = None,
+        runtime_resolver_provider: Callable[[], Any] | None = None,
     ) -> None:
         self.descriptor = VideoGenerationDriverDescriptor(
             driver_id=COGVIDEOX_DRIVER_ID,
@@ -176,6 +180,34 @@ class CogVideoXDiffusersVideoDriver:
             raise TypeError("cogvideox_runtime_executable_resolver_invalid")
         self._adapter = adapter or DiffusersVideoGenerationAdapter()
         self._runtime_executable_resolver = runtime_executable_resolver
+        if model_resolver is not None and not callable(model_resolver):
+            raise TypeError("cogvideox_model_resolver_invalid")
+        if runtime_resolver_provider is not None and not callable(runtime_resolver_provider):
+            raise TypeError("cogvideox_runtime_resolver_provider_invalid")
+        self._model_resolver = model_resolver
+        self._runtime_resolver_provider = runtime_resolver_provider
+
+    async def resolve_readiness(self, inventory_model: Mapping[str, Any]) -> Mapping[str, Any]:
+        """Resolve CogVideoX package and signed Runtime readiness for Provider preflight."""
+        return await resolve_video_driver_readiness(
+            driver_id=COGVIDEOX_DRIVER_ID,
+            runtime_id=COGVIDEOX_RUNTIME_ID,
+            architecture=COGVIDEOX_ARCHITECTURE,
+            mode=COGVIDEOX_MODE,
+            platform_target=COGVIDEOX_PLATFORM_TARGET,
+            inventory_model=inventory_model,
+            model_resolver=self._model_resolver,
+            runtime_resolver_provider=self._runtime_resolver_provider,
+            preflight={
+                "title": "CogVideoX T2V",
+                "mode": COGVIDEOX_MODE,
+                "summary": (
+                    "Prompt-only text-to-video. Linux x86_64 generic CUDA and the exact "
+                    "active signed Diffusers Runtime are required. Output is MP4."
+                ),
+                "parameters": list(COGVIDEOX_PARAMETER_SCHEMA),
+            },
+        )
 
     @staticmethod
     def matches_inventory_model(model: Mapping[str, object]) -> bool:
