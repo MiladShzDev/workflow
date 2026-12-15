@@ -1,3 +1,7 @@
+## 2026-12-15 — Fix Desktop ComfyUI progress polling timer lifecycle
+
+The screen now cancels its owned progress-poll delay on disposal, cancellation and execution completion, and does not schedule a new delay after the widget/execution becomes inactive. Focused local Flutter revalidation is pending.
+
 ## 2026-12-15 — Native ComfyUI execution phase visibility
 
 - Added authenticated GET /api/v1/comfyui-workflows/progress/{request_id}, requiring the exact conversation ID and returning only task, lifecycle status and phase.
