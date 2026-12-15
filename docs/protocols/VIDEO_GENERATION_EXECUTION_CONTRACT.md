@@ -100,3 +100,9 @@ This closes only the missing-inventory fallback regression. It does not complete
 The Provider readiness endpoint now returns a structured blocked response for an explicitly persisted Driver ID that is not registered, preserving that Driver ID and reporting `VIDEO_DRIVER_NOT_REGISTERED` instead of returning the prior CogVideoX-only conflict. The regression and developer-local validation passed **80/80** tests across Provider API, execution registry, CogVideoX and Wan Driver suites, with scoped Ruff, compileall and repository-root diff-check clean at source HEAD `f062e3c6f3957f67423f82ce241ee9e107da422d`; details are in `docs/history/VALIDATION_LOG.md`.
 
 This is a fail-closed response-compatibility correction only. It does not supply a generic Driver-owned readiness resolver or imply readiness for an unregistered/unknown Driver. Generic readiness, UVG-09/10, production Runtime qualification and real model-backed inference remain open.
+
+## 2026-12-15 — generic readiness dependency invariants validated
+
+The registry now rejects contradictory readiness responses: Runtime readiness cannot be true unless package readiness is true, and a response cannot claim `ready=false` while `runtime_ready=true`. The regression is developer-locally validated at source HEAD `bbb5eb7a9f70976f1f4dc70023e845004378847b`: **86/86** focused Backend tests passed, Ruff passed, compileall completed without errors and repository-root `git diff --check` emitted no diagnostics. See `docs/history/VALIDATION_LOG.md`.
+
+This hardens the generic response contract only. Wan/CogVideoX readiness resolution remains API-owned; generic generation dispatch and UVG-09/10 Product integration remain open.
