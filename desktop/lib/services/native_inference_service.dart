@@ -2395,7 +2395,56 @@ $ocrEvidence''';
         prompt.trim().isEmpty || prompt.length > 12000 ||
         requestId.trim().isEmpty || requestId.length > 128 ||
         conversationId.trim().isEmpty || conversationId.length > 128 ||
-        !RegExp(r'^[0-9a-f]{64}\
+        expectedModelFingerprint.length != 64 ||
+        !RegExp(r'^[0-9a-f]{64}').hasMatch(expectedModelFingerprint) ||
+        expectedRuntimeFingerprint.length != 64 ||
+        !RegExp(r'^[0-9a-f]{64}').hasMatch(expectedRuntimeFingerprint) ||
+        parameters.length > 128 || invalidParameter || parameterBytes > 64 * 1024) {
+      throw ArgumentError('The managed video Driver request is outside the Product contract.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.post(
+        Uri.parse('http://127.0.0.1:8765/api/v1/video-generation/generate/driver'),
+        headers: {...LocalBackendAuth.headers(), 'content-type': 'application/json'},
+        body: jsonEncode({
+          'provider_id': providerId,
+          'model_id': modelId,
+          'driver_id': driverId,
+          'prompt': prompt,
+          'request_id': requestId,
+          'conversation_id': conversationId,
+          'expected_model_fingerprint': expectedModelFingerprint,
+          'expected_runtime_fingerprint': expectedRuntimeFingerprint,
+          'parameters': parameters,
+        }),
+      ).timeout(const Duration(hours: 6, minutes: 5));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['status'] != 'completed' ||
+          decoded['asset'] is! Map ||
+          decoded['asset']['asset_id'] is! String ||
+          decoded['saved'] != false ||
+          decoded['provider_id'] != providerId ||
+          decoded['model_id'] != modelId ||
+          decoded['driver_id'] != driverId ||
+          decoded['generation_enabled'] != true ||
+          decoded['generation_profile'] is! Map<String, dynamic>) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw StateError('Managed video Driver generation failed: ' +
+            (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  static Future<Map<String, dynamic>> generateCogVideoX({
+    required String providerId,
     required String modelId,
     required String prompt,
     required String requestId,
