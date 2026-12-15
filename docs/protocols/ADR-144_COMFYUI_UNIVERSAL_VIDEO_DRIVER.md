@@ -1,8 +1,8 @@
-## 2026-12-15 — Desktop progress-poll timer lifecycle correction (SOURCE COMMITTED; LOCAL REVALIDATION PENDING)
+## 2026-12-15 — Desktop progress-poll timer lifecycle correction (DEVELOPER LOCAL VALIDATION PASS)
 
-The Desktop progress observer now owns its 500 ms delay timer and pending delay completion. The timer is cancelled and the waiter released when the screen is disposed, execution is cancelled, execution completes, or the execution method exits. Polling also rechecks widget/execution liveness after an observational request failure before scheduling another delay. This prevents a post-dispose polling timer from surviving the screen lifecycle. Progress remains observational and does not affect execution outcome.
+The Desktop progress observer owns its 500 ms delay timer and pending delay completion. The timer is cancelled and the waiter released when the screen is disposed, execution is cancelled, execution completes, or the execution method exits. Polling also rechecks widget/execution liveness after an observational request failure before scheduling another delay. Progress remains observational and does not affect execution outcome.
 
-Source commit: `321d3ef857b7c1a50a4400f1b24e87564f68e3cf`. Developer-local focused Flutter tests, analyzer, formatter and repository diff-check are pending; no PASS is claimed.
+Source commit: `321d3ef857b7c1a50a4400f1b24e87564f68e3cf`. Developer-reported local evidence: focused service/screen Flutter tests **40/40 passed**; targeted Flutter analysis reported **No issues found** across four files; formatter ran and changed three of the four targets (no formatter-stability rerun is claimed); `git diff --check` emitted no diagnostics. Backend progress API tests **33/33 passed**, targeted Ruff lint passed, and Ruff format check reported **2 files already formatted**. Detailed commands and the initial Timer failure are recorded in `docs/history/VALIDATION_LOG.md`.
 
 ---
 
