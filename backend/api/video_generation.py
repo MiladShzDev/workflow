@@ -2041,6 +2041,109 @@ async def get_video_provider_readiness(provider_id: str, request: Request):
             "reason_code",
         }
         return {key: value for key, value in readiness.items() if key in allowed}
+    if driver_id == WAN_DRIVER_ID or (
+        driver_id is None and is_supported_wan_model_id(provider["model_id"])
+    ):
+        try:
+            model_resolution = await asyncio.to_thread(
+                resolve_wan_video_model, model, storage.model_root
+            )
+        except (OSError, RuntimeError, ValueError) as exc:
+            return {
+                "ready": False, "driver_id": WAN_DRIVER_ID,
+                "package_ready": False, "runtime_ready": False,
+                "reason_code": getattr(exc, "code", "WAN_MODEL_PACKAGE_UNAVAILABLE"),
+            }
+        if not model_resolution.ready:
+            return {
+                "ready": False, "driver_id": WAN_DRIVER_ID,
+                "package_ready": False, "runtime_ready": False,
+                "reason_code": model_resolution.reason_code or "VIDEO_MODEL_NOT_READY",
+            }
+
+        driver_registry = getattr(
+            request.app.state, "video_generation_execution_registry", None
+        )
+        if not isinstance(driver_registry, VideoGenerationExecutionRegistry):
+            return {
+                "ready": False, "driver_id": WAN_DRIVER_ID,
+                "package_ready": True, "runtime_ready": False,
+                "reason_code": "VIDEO_DRIVER_REGISTRY_UNAVAILABLE",
+            }
+        if driver_registry.descriptor(WAN_DRIVER_ID) is None:
+            return {
+                "ready": False, "driver_id": WAN_DRIVER_ID,
+                "package_ready": True, "runtime_ready": False,
+                "reason_code": "VIDEO_DRIVER_NOT_REGISTERED",
+            }
+
+        runtime_resolver = getattr(
+            request.app.state, "video_runtime_compatibility_resolver", None
+        )
+        if runtime_resolver is None or not callable(
+            getattr(runtime_resolver, "resolve", None)
+        ):
+            return {
+                "ready": False, "driver_id": WAN_DRIVER_ID,
+                "package_ready": True, "runtime_ready": False,
+                "reason_code": "VIDEO_RUNTIME_QUALIFICATION_UNAVAILABLE",
+            }
+        try:
+            runtime_resolution = runtime_resolver.resolve(
+                model=model_resolution,
+                driver_id=WAN_DRIVER_ID,
+                mode=WAN_MODE,
+                host_target=WAN_PLATFORM_TARGET,
+            )
+        except (TypeError, ValueError):
+            return {
+                "ready": False, "driver_id": WAN_DRIVER_ID,
+                "package_ready": True, "runtime_ready": False,
+                "reason_code": "VIDEO_RUNTIME_RESOLUTION_FAILED",
+            }
+        if not getattr(runtime_resolution, "ready", False):
+            return {
+                "ready": False, "driver_id": WAN_DRIVER_ID,
+                "architecture": model_resolution.model.architecture,
+                "mode": WAN_MODE,
+                "package_ready": True, "runtime_ready": False,
+                "reason_code": getattr(runtime_resolution, "reason_code", None)
+                or "VIDEO_RUNTIME_NOT_QUALIFIED",
+            }
+        runtime_identity = getattr(runtime_resolution, "runtime", None)
+        if (
+            not isinstance(runtime_identity, VideoRuntimeIdentity)
+            or runtime_identity.runtime_id != WAN_RUNTIME_ID
+            or runtime_identity.target != WAN_PLATFORM_TARGET
+        ):
+            return {
+                "ready": False, "driver_id": WAN_DRIVER_ID,
+                "architecture": model_resolution.model.architecture,
+                "mode": WAN_MODE,
+                "package_ready": True, "runtime_ready": False,
+                "reason_code": "VIDEO_RUNTIME_IDENTITY_UNAVAILABLE",
+            }
+        return {
+            "ready": True, "driver_id": WAN_DRIVER_ID,
+            "architecture": model_resolution.model.architecture,
+            "mode": WAN_MODE, "modes": [WAN_MODE],
+            "package_ready": True, "runtime_ready": True,
+            "runtime_id": runtime_identity.runtime_id,
+            "runtime_version": runtime_identity.version,
+            "model_fingerprint": model_resolution.manifest_fingerprint,
+            "runtime_fingerprint": runtime_identity.candidate_fingerprint,
+            "driver_preflight": {
+                "title": "Wan T2V",
+                "mode": WAN_MODE,
+                "summary": (
+                    "Prompt-only text-to-video. macOS arm64 CPU and the exact "
+                    "active signed stable-diffusion.cpp Runtime are required."
+                ),
+                "parameters": [],
+            },
+            "reason_code": None,
+        }
+
     if driver_id is None and model.get("format") == "safetensors":
         # Legacy CogVideoX Provider records predate persisted Driver identity.
         driver_id = COGVIDEOX_DRIVER_ID
