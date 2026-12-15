@@ -1617,8 +1617,6 @@ void main() {
       );
       expect(createdDirectory, isNotNull);
       final temporaryDirectory = createdDirectory!;
-      final controllerSetupCompleter = Completer<void>();
-      final cleanupCompleter = Completer<void>();
       var controllerFactoryCalls = 0;
       var cleanupCalls = 0;
 
@@ -1631,11 +1629,12 @@ void main() {
               videoTemporaryDirectoryCleanup: (directory) async {
                 cleanupCalls++;
                 directory.deleteSync(recursive: true);
-                cleanupCompleter.complete();
+              },
+              videoFileWriter: (file, bytes) async {
+                file.writeAsBytesSync(bytes);
               },
               videoControllerFactory: (_) {
                 controllerFactoryCalls++;
-                controllerSetupCompleter.complete();
                 throw StateError('native video codec unavailable');
               },
               messages: [
@@ -1655,17 +1654,10 @@ void main() {
         ),
       );
 
+      // Use the injected synchronous file writer to keep filesystem IO out
+      // of the widget test's fake-async zone. The timeline contains continuous
+      // animations, so pump bounded frames rather than calling pumpAndSettle.
       await tester.pump();
-      await tester.runAsync(
-        () => controllerSetupCompleter.future.timeout(
-          const Duration(seconds: 5),
-        ),
-      );
-      await tester.runAsync(
-        () => cleanupCompleter.future.timeout(const Duration(seconds: 5)),
-      );
-      // The timeline contains continuously animated widgets, so settle is
-      // not a valid synchronization primitive for this failure-path test.
       await tester.pump();
 
       expect(controllerFactoryCalls, 1);
