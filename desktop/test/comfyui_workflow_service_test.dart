@@ -121,6 +121,66 @@ void main() {
     );
   });
 
+  test('reads conversation-bound native workflow execution progress', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'GET');
+      expect(
+        request.url.path,
+        '/api/v1/comfyui-workflows/progress/request-progress',
+      );
+      expect(
+        request.url.queryParameters,
+        {'conversation_id': 'conversation-progress'},
+      );
+      expect(request.headers['authorization'], 'Bearer test-token');
+      return http.Response(
+        jsonEncode({
+          'request_id': 'request-progress',
+          'conversation_id': 'conversation-progress',
+          'task': 'video',
+          'status': 'running',
+          'stage': 'registering_output_assets',
+        }),
+        200,
+      );
+    });
+
+    final progress = await ComfyUIWorkflowService.getProgress(
+      requestId: 'request-progress',
+      conversationId: 'conversation-progress',
+      client: client,
+      headers: () => testHeaders,
+    );
+
+    expect(progress['status'], 'running');
+    expect(progress['stage'], 'registering_output_assets');
+  });
+
+  test('rejects native workflow progress with mismatched request ownership', () async {
+    final client = MockClient(
+      (_) async => http.Response(
+        jsonEncode({
+          'request_id': 'another-request',
+          'conversation_id': 'conversation-progress',
+          'task': 'video',
+          'status': 'running',
+          'stage': 'executing_user_workflow',
+        }),
+        200,
+      ),
+    );
+
+    await expectLater(
+      ComfyUIWorkflowService.getProgress(
+        requestId: 'request-progress',
+        conversationId: 'conversation-progress',
+        client: client,
+        headers: () => testHeaders,
+      ),
+      throwsA(isA<FormatException>()),
+    );
+  });
+
   test('surfaces unavailable Product API status without fallback', () async {
     final client = MockClient(
       (_) async => http.Response(
