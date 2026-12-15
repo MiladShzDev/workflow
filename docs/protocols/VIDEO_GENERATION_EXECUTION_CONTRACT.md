@@ -85,3 +85,10 @@ Batch B local validation evidence and Batch C pending-validation commands are re
 When an inventory lookup no longer returns a previously registered unknown video model, the readiness response preserves the persisted null Driver identity and returns `VIDEO_MODEL_UNAVAILABLE`. It must not infer CogVideoX or another family from absence of inventory data. Regression coverage and the developer-local 50-test API validation are recorded in `docs/history/VALIDATION_LOG.md` (source commits `7a7006643f80e924a3a836a52447357d48883ace` and `f6a3174cdbfdffacc9a46727b0ecab7290b0bd66`).
 
 This closes only the missing-inventory fallback regression. It does not complete generic Driver-owned readiness resolution, UVG-09/10, production Runtime qualification or real model-backed inference.
+
+
+## UVG-09 persisted Driver readiness fallback — validated 2026-12-15
+
+The Provider readiness endpoint now returns a structured blocked response for an explicitly persisted Driver ID that is not registered, preserving that Driver ID and reporting `VIDEO_DRIVER_NOT_REGISTERED` instead of returning the prior CogVideoX-only conflict. The regression and developer-local validation passed **80/80** tests across Provider API, execution registry, CogVideoX and Wan Driver suites, with scoped Ruff, compileall and repository-root diff-check clean at source HEAD `f062e3c6f3957f67423f82ce241ee9e107da422d`; details are in `docs/history/VALIDATION_LOG.md`.
+
+This is a fail-closed response-compatibility correction only. It does not supply a generic Driver-owned readiness resolver or imply readiness for an unregistered/unknown Driver. Generic readiness, UVG-09/10, production Runtime qualification and real model-backed inference remain open.
