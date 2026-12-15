@@ -1,4 +1,12 @@
-## 2026-12-15 — Batch G Desktop native workflow idempotent retry (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-15 — Batch G Desktop native workflow idempotent retry (DEVELOPER LOCAL VALIDATION PASS)
+
+The Desktop native workflow screen retains the exact request envelope after an ambiguous HTTP outcome and retries with the same Request ID, conversation, task, graph and output-node selection. The service treats transport failures/timeouts and Backend's duplicate-in-flight response as retryable. A completed Backend request can be replayed through its existing process-local idempotency ledger without repeating ComfyUI execution or transient asset registration. Added service and screen regressions for duplicate-in-flight classification and same-identity retry.
+
+Source/test commits: `4e11812ea49a580c04846bfc6cf0534813777281`, `dcb58abbfede3ccb4cbed9937bcf112fc296e651`, `b99e3cdce902d380199e1f77203aeb4069941696`, `09101ebd3b1eca85a11384cb221f991d8a36b1ef`, `251e83345b040e24d0d9a3422a5781b9cabcc92d`, `532c4a96f8208953ba2fcecff26f7e01c8afad73`. Developer-local validation: **43/43 focused Flutter tests passed**, targeted analyzer **No issues found**, and `git diff --check` emitted no diagnostics. Formatter was not run. This does not change the process-local/durability boundary or qualify live model-backed inference and universal compatibility.
+
+---
+
+## 2026-12-15 — Batch G Desktop native workflow idempotent retry (DEVELOPER LOCAL VALIDATION PASS)
 
 The Desktop native workflow screen now retains the exact request envelope after an ambiguous HTTP outcome and retries with the same Request ID, conversation, task, graph and output-node selection. The service treats transport failures/timeouts and Backend's duplicate-in-flight response as retryable. A completed Backend request can be replayed through its existing process-local idempotency ledger without repeating ComfyUI execution or transient asset registration. Added service and screen regressions for duplicate-in-flight classification and same-identity retry.
 
