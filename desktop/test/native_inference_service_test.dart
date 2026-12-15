@@ -5473,6 +5473,9 @@ Return only the text actually captured by the trusted local observation mechanis
           'driver_id': 'cogvideox-diffusers',
           'package_ready': true,
           'runtime_ready': true,
+          'runtime_id': 'cogvideox-runtime',
+          'architecture': 'cogvideox_t2v',
+          'mode': 'text_to_video',
           'model_fingerprint': 'b' * 64,
           'runtime_fingerprint': 'c' * 64,
           'driver_preflight': {
