@@ -450,3 +450,10 @@ The focused native Product API regression suite is developer-locally validated: 
 
 This evidence is scoped to the Backend Product API tests and static checks. It does not demonstrate live ComfyUI inference, external ComfyUI process cancellation/termination, or universal model-family compatibility. The user-owned native ComfyUI route remains distinct from the optional managed Driver/catalog path.
 
+
+ 
+## 2026-12-15 — Reconcile ComfyUI Desktop asset-download disposal coverage
+
+The earlier note describing direct video-route disposal coverage as a follow-up is superseded. The current screen regression named “defers video asset download until export and closes it on screen disposal” selects the Video task, verifies no eager GET occurs, starts the request to /api/v1/video-generation/assets/{asset_id} only after explicit Export, holds the response pending, disposes the screen and asserts that the screen-owned HTTP client is closed. It also checks request_id and conversation_id query binding.
+
+The regression was committed in 34ee4523180953f6a5e72a76cd05e4ad7f3e8e7f and is present in the Desktop screen suite used by the later 37/37 service/screen local validation. This is widget-level lazy retrieval and transport-disposal evidence only; it does not prove a live Backend disconnect or ComfyUI inference cancellation. The older image-only follow-up note should not be treated as an open implementation gap.
