@@ -1,3 +1,14 @@
+## 2026-12-15 — Validate inline video staging writer dependency propagation
+
+- Confirmed the corrected dependency path from `ConversationTimeline` through `_ConversationVideoAssetCard` to `_InlineConversationVideoPlayer`.
+- Developer-reported focused widget suite: **33/33 passed**.
+- Targeted `flutter analyze`: **No issues found**.
+- Dart formatter ran and changed both targeted files; this is not recorded as a clean format dry-run.
+- Root `git diff --check` emitted no diagnostics in the supplied output.
+- Source correction: `25a9dc310ca84367aa87c5b6c16dbb845e5fb81e`. Local formatter changes' final commit status remains unconfirmed.
+
+---
+
 ## 2026-12-15 — Fix inline video file-writer dependency propagation
 
 - Forward the optional `videoFileWriter` test seam from `ConversationTimeline` through `_ConversationVideoAssetCard` to `_InlineConversationVideoPlayer`.
