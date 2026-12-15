@@ -401,6 +401,14 @@ class VideoGenerationDriver(Protocol):
     async def execute(self, request: VideoExecutionRequest) -> VideoExecutionResult: ...
 
 
+class VideoGenerationReadinessDriver(Protocol):
+    """Optional Driver-owned, side-effect-free Provider readiness projection."""
+
+    async def resolve_readiness(
+        self, inventory_model: Mapping[str, Any],
+    ) -> Mapping[str, Any]: ...
+
+
 class VideoGenerationExecutionRegistry:
     """Single explicit allowlist; descriptors are code-owned, never model supplied."""
 
@@ -554,7 +562,6 @@ class VideoGenerationExecutionRegistry:
             and isinstance(parameters, list)
             and len(parameters) <= 128
             and len(parameter_names) == len(parameters)
-            and len(set(parameter_names)) == len(parameter_names)
             and all(
                 isinstance(name, str)
                 and bool(name)
@@ -562,6 +569,7 @@ class VideoGenerationExecutionRegistry:
                 and len(name) <= 128
                 for name in parameter_names
             )
+            and len(set(parameter_names)) == len(parameter_names)
             and (
                 descriptor.parameter_names == ("*",)
                 or set(parameter_names).issubset(descriptor.parameter_names)
