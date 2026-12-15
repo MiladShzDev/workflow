@@ -457,3 +457,12 @@ This evidence is scoped to the Backend Product API tests and static checks. It d
 The earlier note describing direct video-route disposal coverage as a follow-up is superseded. The current screen regression named “defers video asset download until export and closes it on screen disposal” selects the Video task, verifies no eager GET occurs, starts the request to /api/v1/video-generation/assets/{asset_id} only after explicit Export, holds the response pending, disposes the screen and asserts that the screen-owned HTTP client is closed. It also checks request_id and conversation_id query binding.
 
 The regression was committed in 34ee4523180953f6a5e72a76cd05e4ad7f3e8e7f and is present in the Desktop screen suite used by the later 37/37 service/screen local validation. This is widget-level lazy retrieval and transport-disposal evidence only; it does not prove a live Backend disconnect or ComfyUI inference cancellation. The older image-only follow-up note should not be treated as an open implementation gap.
+
+ 
+## 2026-12-15 — Reconcile Desktop Chat publication and progress-observer validation
+
+The earlier 2026-12-14 entry marking Chat transcript publication/refresh recovery as LOCAL VALIDATION PENDING is superseded by the developer-reported focused workflow-screen run: **15/15 tests passed**, including thrown publication recovery with the original Request ID and refresh-only retry without duplicate publication or workflow execution. The initial targeted analyzer reported five info-level control-flow-brace lints and no errors/warnings; subsequent style commits corrected the formatting/control-flow findings. Later focused Desktop service/screen validation reported **37/37** tests and a clean targeted analyzer.
+
+Native workflow phase projection and the Desktop observer are also locally validated: Backend Product API tests **33/33** and Desktop service/screen tests **40/40** passed; targeted Ruff and Flutter analysis passed. Polling remains observational, conversation-bound and phase-level only.
+
+These validations accept the covered local API/widget contracts. They do not prove live ComfyUI inference, node-level progress, native codec playback or interruption of an external ComfyUI process.
