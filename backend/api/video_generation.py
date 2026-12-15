@@ -2293,6 +2293,24 @@ async def get_video_provider_readiness(provider_id: str, request: Request):
     }
 
 
+    driver_registry = getattr(
+        request.app.state, "video_generation_execution_registry", None
+    )
+    if driver_id is None:
+        return {
+            "ready": False, "driver_id": None,
+            "package_ready": False, "runtime_ready": False,
+            "reason_code": "VIDEO_DRIVER_UNAVAILABLE",
+        }
+    if not isinstance(driver_registry, VideoGenerationExecutionRegistry):
+        return {
+            "ready": False, "driver_id": driver_id,
+            "package_ready": False, "runtime_ready": False,
+            "reason_code": "VIDEO_DRIVER_REGISTRY_UNAVAILABLE",
+        }
+    return await driver_registry.resolve_readiness(driver_id, model)
+
+
 @router.post("/providers", status_code=201)
 async def add_video_provider(payload: AddVideoProviderPayload, request: Request):
     storage = _storage()
