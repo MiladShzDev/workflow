@@ -134,6 +134,12 @@ class GenerateVideoPayload(BaseModel):
     prompt: StrictStr = Field(min_length=1, max_length=WanStableDiffusionCppVideoDriver.MAX_PROMPT_CHARS)
     request_id: StrictStr = Field(min_length=1, max_length=128)
     conversation_id: StrictStr = Field(min_length=1, max_length=128)
+    expected_model_fingerprint: StrictStr | None = Field(
+        default=None, min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
+    )
+    expected_runtime_fingerprint: StrictStr | None = Field(
+        default=None, min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
+    )
     profile_version: StrictInt = PROFILE_SCHEMA_VERSION
     resolution_preset: StrictStr = "480p"
     aspect_ratio: StrictStr = "9:16"
@@ -191,6 +197,28 @@ class GenerateCogVideoXPayload(BaseModel):
     guidance_scale: float = Field(default=COGVIDEOX_PARAMETER_DEFAULTS["guidance_scale"], ge=1.0, le=10.0, allow_inf_nan=False)
     fps: StrictInt = Field(default=COGVIDEOX_PARAMETER_DEFAULTS["fps"], ge=1, le=16)
     seed: StrictInt = Field(default=COGVIDEOX_PARAMETER_DEFAULTS["seed"], ge=0, le=2**31 - 1)
+
+
+class GenerateVideoDriverPayload(BaseModel):
+    """Family-neutral Chat envelope for registered managed video Drivers."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    provider_id: StrictStr = Field(min_length=1, max_length=128)
+    model_id: StrictStr = Field(min_length=1, max_length=512)
+    driver_id: Literal["wan22-stable-diffusion-cpp", "cogvideox-diffusers"]
+    prompt: StrictStr = Field(min_length=1, max_length=12_000)
+    request_id: StrictStr = Field(min_length=1, max_length=128)
+    conversation_id: StrictStr = Field(min_length=1, max_length=128)
+    expected_model_fingerprint: StrictStr = Field(
+        min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
+    )
+    expected_runtime_fingerprint: StrictStr = Field(
+        min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
+    )
+    parameters: dict[
+        StrictStr, StrictStr | StrictInt | StrictFloat | StrictBool | None
+    ] = Field(default_factory=dict)
 
 
 class VideoResolutionCapability(BaseModel):
@@ -1587,6 +1615,18 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             409, "VIDEO_RUNTIME_IDENTITY_UNAVAILABLE",
             "The qualified Wan Runtime identity is unavailable.",
         )
+    if (
+        payload.expected_model_fingerprint is not None
+        and (
+            model_resolution.manifest_fingerprint != payload.expected_model_fingerprint
+            or runtime_identity.candidate_fingerprint
+            != payload.expected_runtime_fingerprint
+        )
+    ):
+        raise _error(
+            409, "VIDEO_CAPABILITY_CHANGED",
+            "The exact Wan package or signed Runtime changed after Chat preflight. Review readiness again.",
+        )
     progress_records = getattr(request.app.state, "video_generation_progress", None)
     if not isinstance(progress_records, dict):
         progress_records = {}
@@ -1763,6 +1803,95 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
         "diagnostics": result["diagnostics"],
         "generation_enabled": True, "model_loaded": False,
     }
+
+
+@router.post("/generate/driver")
+async def generate_registered_video_driver(
+    payload: GenerateVideoDriverPayload,
+    request: Request,
+):
+    """Single Chat dispatch envelope for registered managed Wan/CogVideoX Drivers.
+
+    Driver-specific legacy payloads remain as compatibility adapters; readiness
+    fingerprints are checked here and again at execution for both families.
+    Native/managed ComfyUI intentionally stays on its separate Product route.
+    """
+    readiness = await get_video_provider_readiness(payload.provider_id, request)
+    if readiness.get("driver_id") != payload.driver_id:
+        raise _error(
+            409, "VIDEO_PROVIDER_DRIVER_CHANGED",
+            "The selected Provider no longer resolves to the requested Driver.",
+        )
+    if readiness.get("ready") is not True:
+        reason = readiness.get("reason_code") or "VIDEO_DRIVER_NOT_READY"
+        raise _error(
+            409, reason,
+            "The selected Driver is not ready. Refresh Provider readiness before generation.",
+        )
+    if (
+        readiness.get("model_fingerprint") != payload.expected_model_fingerprint
+        or readiness.get("runtime_fingerprint") != payload.expected_runtime_fingerprint
+    ):
+        raise _error(
+            409, "VIDEO_CAPABILITY_CHANGED",
+            "The exact model package or signed Runtime changed after Chat preflight. Review readiness again.",
+        )
+
+    common = {
+        "provider_id": payload.provider_id,
+        "model_id": payload.model_id,
+        "prompt": payload.prompt,
+        "request_id": payload.request_id,
+        "conversation_id": payload.conversation_id,
+        "expected_model_fingerprint": payload.expected_model_fingerprint,
+        "expected_runtime_fingerprint": payload.expected_runtime_fingerprint,
+    }
+    if payload.driver_id == COGVIDEOX_DRIVER_ID:
+        allowed = {
+            "num_frames", "num_inference_steps", "guidance_scale", "fps", "seed",
+        }
+        if set(payload.parameters) - allowed:
+            raise _error(
+                422, "VIDEO_DRIVER_PARAMETERS_INVALID",
+                "The CogVideoX parameter set contains unsupported fields.",
+            )
+        try:
+            driver_payload = GenerateCogVideoXPayload.model_validate({
+                **common, **payload.parameters,
+            })
+        except Exception as exc:
+            raise _error(
+                422, "VIDEO_DRIVER_PARAMETERS_INVALID",
+                "The CogVideoX parameter values are outside the Driver contract.",
+            ) from exc
+        return await generate_cogvideox_video(driver_payload, request)
+
+    if payload.driver_id == WAN_DRIVER_ID:
+        allowed = {
+            "profile_version", "resolution_preset", "aspect_ratio",
+            "duration_frames", "fps", "detail_preset", "cfg_scale", "seed",
+            "negative_prompt", "resource_profile", "output_container", "output_codec",
+        }
+        if set(payload.parameters) - allowed:
+            raise _error(
+                422, "VIDEO_DRIVER_PARAMETERS_INVALID",
+                "The Wan parameter set contains unsupported fields.",
+            )
+        try:
+            driver_payload = GenerateVideoPayload.model_validate({
+                **common, **payload.parameters,
+            })
+        except Exception as exc:
+            raise _error(
+                422, "VIDEO_DRIVER_PARAMETERS_INVALID",
+                "The Wan parameter values are outside the Driver contract.",
+            ) from exc
+        return await generate_video(driver_payload, request)
+
+    raise _error(
+        409, "VIDEO_DRIVER_NOT_REGISTERED",
+        "The requested managed video Driver is not admitted for Chat dispatch.",
+    )
 
 
 @router.get("/progress/{request_id}")
