@@ -1,3 +1,18 @@
+## 2026-12-15 — Inline video staging writer dependency propagation (DEVELOPER LOCAL VALIDATION FAIL; CORRECTION COMMITTED; REVALIDATION PENDING)
+
+**Scope:** Complete the optional test-writer dependency path from `ConversationTimeline` through `_ConversationVideoAssetCard` to `_InlineConversationVideoPlayer`.
+
+**Developer-reported local commands/results** (after pulling `c198fee410befe5098ab7dec0100195be25549f4`, from `desktop/`):
+- `flutter test test/widgets/conversation_timeline_test.dart` — **FAIL at compilation**: `_ConversationVideoAssetCard` has no getter `videoFileWriter` at `conversation_timeline.dart:1274`.
+- `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` — **FAIL**, one `undefined_getter` error at the same reference.
+- Root `git diff --check` was invoked; the supplied output contains no diagnostics, but does not show an explicit exit status.
+
+**Correction:** Commit `25a9dc310ca84367aa87c5b6c16dbb845e5fb81e` forwards `videoFileWriter` through the intermediate asset-card constructor and field. The default production file-write path remains unchanged. The existing widget regression exercises the injected writer and controller-setup failure/cleanup behavior.
+
+**Status:** FAIL for the reported revision; correction is on `main`, but local Flutter test/analyze, Dart formatting and root diff-check on the corrected revision are **PENDING**. No PASS is claimed.
+
+---
+
 ## 2026-12-14 — Batch G native ComfyUI multi-output registration rollback — DEVELOPER LOCAL VALIDATION PASS
 
 **Scope:** Rollback of transient Image/Video assets already registered by a native ComfyUI execution when a subsequent output registration fails. Cleanup is restricted to asset IDs created by that request and exact request/conversation ownership; cleanup failures are logged without masking the primary failure.
