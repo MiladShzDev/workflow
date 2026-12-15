@@ -8283,3 +8283,12 @@ Source commits: 91b25e982a799a2d0f3c991b5011d5dfe86895ea, e0cd6e2b5efd9ddc641cba
 - Desktop focused service/screen suites passed **37/37**, including fresh Trusted Local consent after binding loss and detach UI behavior; targeted analyzer, four-file formatter stability and repository diff-check passed.
 - The initial Desktop screen-test failure (StateError: Bad state: No element) was corrected by restoring the affected test file from origin/main before the passing rerun.
 - Detach closes only MYAGENT's client and leaves the user-owned ComfyUI process running. This does not qualify live inference or universal model-family compatibility. See docs/history/VALIDATION_LOG.md.
+
+ 
+## 2026-12-15 — Batch G Trusted Local ComfyUI binding recovery and detach validated
+
+- Accepted Backend process-binding and detach regressions: **33/33** focused Product API tests passed; targeted Ruff, compileall, two-file Ruff format check (**2 already formatted**) and repository diff-check passed.
+- Accepted Desktop stale-binding recovery, renewed Trusted Local consent and detach UI: **37/37** focused service/screen tests passed; targeted analyzer reported no issues, four-file formatter check reported **0 changed**, and repository diff-check passed.
+- The initial Desktop screen-test failure and corrected rerun remain preserved in docs/history/VALIDATION_LOG.md.
+- Detach closes only MYAGENT's client; it does not terminate or cancel the user-owned ComfyUI process. Live inference and universal model-family compatibility remain unqualified.
+- See ADR-144 Product protocol, Backend/Desktop Testing and Validation Log.
