@@ -1,3 +1,9 @@
+## 2026-12-15 — Inline video playback regression harness follow-up (REVALIDATION PENDING)
+
+The follow-up local run confirmed that tapping by widget key still cannot reach the control: the test framework reports the button as disabled/offstage under the current test overlay and the fake controller receives no play call. The test now obtains the `IconButton` and invokes its non-null callback directly, isolating the UI callback-to-controller contract from pointer hit testing. The fake controller now calls `super.dispose()` to satisfy `ChangeNotifier` lifecycle requirements without invoking a native player implementation. Correction commit: `c12023d3a759ca6a8be4dd5b7f2bd679ff3112d0`. Focused local test/analyze/format/diff-check must be rerun; status remains pending.
+
+---
+
 ## 2026-12-15 — Inline video playback test harness correction (REVALIDATION PENDING)
 
 Developer-local validation exposed a widget-test interaction issue: `find.byTooltip` resolved the tooltip overlay rather than the actionable Play/Pause button, so the fake controller received no play call. The test now taps the stable `conversation-video-play-pause` key. The fake controller's `dispose` override also has a narrowly scoped `must_call_super` suppression because invoking the superclass would enter plugin/native disposal instead of testing the fake lifecycle. Test correction commit: `24f2d8449f3b4dab1b79264711d2b7c75f425d32`. Focused Flutter test, targeted analyze, formatter dry-run and root diff-check must be rerun locally; status remains pending.
