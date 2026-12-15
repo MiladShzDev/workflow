@@ -5396,6 +5396,46 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(readiness['reason_code'], 'COMFYUI_RUNTIME_NOT_READY');
     });
 
+    test('shared Driver readiness accepts a declared mode with no parameters', () async {
+      await _initializeLocalBackendAuthForTest();
+      final client = MockClient((request) async {
+        expect(request.method, 'GET');
+        expect(
+          request.url.path,
+          '/api/v1/video-generation/providers/provider/readiness',
+        );
+        return http.Response(
+          jsonEncode({
+            'ready': true,
+            'driver_id': 'comfyui-universal-video',
+            'package_ready': true,
+            'runtime_ready': true,
+            'runtime_id': 'comfyui-local',
+            'architecture': 'video_architecture',
+            'mode': 'image_to_video',
+            'modes': ['text_to_video', 'image_to_video'],
+            'model_fingerprint': 'b' * 64,
+            'runtime_fingerprint': 'c' * 64,
+            'driver_preflight': {
+              'title': 'ComfyUI image-to-video',
+              'mode': 'image_to_video',
+              'summary': 'Catalog-resolved image-to-video workflow.',
+              'parameters': [],
+            },
+            'reason_code': null,
+          }),
+          200,
+        );
+      });
+      final readiness = await NativeInferenceService.getVideoProviderReadiness(
+        providerId: 'provider',
+        expectedDriverId: 'comfyui-universal-video',
+        client: client,
+      );
+      expect(readiness['mode'], 'image_to_video');
+      expect(readiness['driver_preflight']['parameters'], isEmpty);
+    });
+
     test('reads exact CogVideoX Provider readiness without treating blocked as an HTTP failure', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
@@ -5532,10 +5572,10 @@ Return only the text actually captured by the trusted local observation mechanis
         final body = jsonDecode(request.body) as Map<String, dynamic>;
         expect(body['provider_id'], 'provider');
         expect(body['model_id'], 'org/video-model:revision');
-        expect(body['mode'], 'text_to_video');
+        expect(body['mode'], 'image_to_video');
         expect(body['expected_model_fingerprint'], 'b' * 64);
         expect(body['expected_runtime_fingerprint'], 'c' * 64);
-        expect(body['parameters'], {'frames': 24, 'seed': 17});
+        expect(body['parameters'], isEmpty);
         return http.Response(
           jsonEncode({
             'status': 'completed',
@@ -5544,7 +5584,7 @@ Return only the text actually captured by the trusted local observation mechanis
             'provider_id': 'provider',
             'model_id': 'org/video-model:revision',
             'generation_enabled': true,
-            'generation_profile': {'mode': 'text_to_video'},
+            'generation_profile': {'mode': 'image_to_video'},
           }),
           200,
         );
@@ -5555,13 +5595,13 @@ Return only the text actually captured by the trusted local observation mechanis
         prompt: 'A moving landscape',
         requestId: 'request',
         conversationId: 'conversation',
-        mode: 'text_to_video',
+        mode: 'image_to_video',
         expectedModelFingerprint: 'b' * 64,
         expectedRuntimeFingerprint: 'c' * 64,
-        parameters: {'frames': 24, 'seed': 17},
+        parameters: {},
         client: client,
       );
-      expect(result['generation_profile']['mode'], 'text_to_video');
+      expect(result['generation_profile']['mode'], 'image_to_video');
     });
 
     test('sends the selected output container and codec with video generation', () async {
