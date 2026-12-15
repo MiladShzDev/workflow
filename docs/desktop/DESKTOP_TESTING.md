@@ -328,3 +328,15 @@ The second developer-local run again failed the final temporary-directory existe
 - Repository-range `git diff --check 87e9fce54de182e0b779baeb89ecd5567612e3a2..HEAD` emitted no diagnostics.
 
 This validates only local output-node reference integrity. It deliberately does not validate or restrict `class_type`, model names, node families, weights, custom nodes or dependencies, and it is not evidence of live ComfyUI inference or universal model-family compatibility. Source/test commits: `d644e7969ae6d9078b997b8a2e348350e8474535`, `02aa504b7fa7cd53bfbbca42d7f2924abca9c8da`; test formatting commit: `e31fdb5d4efaa3dc3960faf6afaeab9b90dbae50`. Follow-up screen lint cleanup: `e4678431e1a3beccc02deeca41fc59e42e2b2005`.
+
+
+## 2026-12-15 — Native ComfyUI duplicate output asset-reference validation (DEVELOPER LOCAL PASS)
+
+- Desktop rejects a native execution response that repeats the same transient asset_id across output entries, before returning results for transcript publication.
+- The regression supplies two output entries with the same asset identity and expects FormatException; distinct output assets remain supported.
+- Developer-local comfyui_workflow_service_test.dart: **19/19 passed**.
+- Developer-local comfyui_workflows_screen_test.dart: **15/15 passed**.
+- dart format --set-exit-if-changed reported **2 files, 0 changed**.
+- Targeted flutter analyze reported **No issues found** across four files after removing an unnecessary cast in commit 308da287a8961cc5bb7f9d5cf48f606ac6b56417.
+
+This validates duplicate transient asset-reference rejection at the Desktop response boundary. It does not qualify live ComfyUI inference or universal model-family compatibility. The latest validation output did not include a post-fix repository git diff --check result.
