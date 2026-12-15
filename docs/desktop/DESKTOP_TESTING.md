@@ -495,3 +495,10 @@ The first run had one test failure at line 236 (`StateError: Bad state: No eleme
 The service regression verifies the authenticated `POST /api/v1/comfyui-workflows/detach` request and requires the response to confirm `detached=true`, Product unavailable and `process_lifecycle=user_owned_not_managed`. A malformed response that claims the process was terminated is rejected. The screen regression verifies that detach is exposed only for the user-owned Trusted Local binding, invokes the detach callback once, refreshes Product status and returns to the attach flow without implying that the ComfyUI process stopped.
 
 Developer-reported local evidence: the combined service/screen suite passed **37/37** tests; targeted Flutter analysis reported no issues; formatter check reported **4 files / 0 changed**; repository-root `git diff --check` emitted no diagnostics. Backend detach regressions are included in the 33/33 focused Product API run. See `docs/history/VALIDATION_LOG.md`.
+
+ 
+## 2026-12-15 — Confirm lazy video retrieval and screen-disposal regression
+
+The current ComfyUI Workflows screen test named “defers video asset download until export and closes it on screen disposal” covers the video route directly. It verifies that execution completion does not eagerly request video bytes, explicit Export starts the request-owned GET to /api/v1/video-generation/assets/{asset_id}, and disposing the screen closes the shared screen-owned HTTP client while the response is pending. The request retains its request_id and conversation_id binding.
+
+The test was committed in 34ee4523180953f6a5e72a76cd05e4ad7f3e8e7f and is included in the subsequently reported 37/37 focused Desktop service/screen validation. This supersedes older notes suggesting that only image-route disposal was covered. It remains widget-level lifecycle evidence, not proof of live ComfyUI inference cancellation.
