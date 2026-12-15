@@ -1,3 +1,15 @@
+## 2026-12-15 — Native ComfyUI progress phase and polling lifecycle (DEVELOPER LOCAL VALIDATION PASS)
+
+Developer-reported local evidence from `desktop/`:
+- `flutter test test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart` — **40 tests passed**.
+- Targeted `flutter analyze` across the service, screen and their two test files — **No issues found** (4 items).
+- `dart format --set-exit-if-changed` was run on the same four files and reported **3 files changed, 1 unchanged**. No subsequent formatter-stability check is claimed.
+- `git diff --check` — no diagnostics.
+
+The initial Timer regression failed two disposal tests because a 500 ms polling delay remained pending after screen disposal. The screen-owned Timer cancellation correction is committed as `321d3ef857b7c1a50a4400f1b24e87564f68e3cf`; the 40-test rerun passed. These are service/widget lifecycle tests, not live ComfyUI inference or node-level progress evidence. Full combined Backend/Desktop evidence is in `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## Native ComfyUI stale process binding recovery
 
 The Desktop status contract requires `binding_state` to be `verified`, `lost`, or `not_applicable`; unknown or missing values fail closed. When a previously available Trusted Local process transitions to `lost`, the screen distinguishes process loss from an unconfigured Product and clears the previous Trusted Local acknowledgement. Reattachment remains disabled until the user explicitly acknowledges Trusted Local again.
