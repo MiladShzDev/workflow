@@ -1,3 +1,9 @@
+## 2026-12-15 — Inline video staging fallback regression (DEVELOPER LOCAL VALIDATION PASS)
+
+The optional `videoFileWriter` test seam now propagates through the conversation timeline and intermediate video asset card into the inline player. Production retains the default flushed file write. Developer-reported local validation on the corrected working tree: focused conversation timeline widget tests **33/33 passed** and targeted Flutter analyze reported **No issues found**. Dart format ran and changed two targeted files; root `git diff --check` showed no diagnostics. The formatter changes' final working-tree/commit status is not confirmed. Source correction commit: `25a9dc310ca84367aa87c5b6c16dbb845e5fb81e`. See Desktop Testing and Validation Log.
+
+---
+
 ## 2026-12-15 — Inline video staging writer dependency propagation correction (LOCAL REVALIDATION PENDING)
 
 The first local validation of the inline video staging fallback regression exposed a compile-time gap: `_ConversationVideoAssetCard` did not receive the optional `videoFileWriter` passed by `ConversationTimeline`. The dependency is now forwarded through the intermediate card to the inline player (source commit `25a9dc310ca84367aa87c5b6c16dbb845e5fb81e`). Production's default file-write behavior is unchanged. The reported revision failed focused Flutter test and analyze; corrected-revision local rerun is pending. See `docs/desktop/DESKTOP_TESTING.md` and `docs/history/VALIDATION_LOG.md`.
