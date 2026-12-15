@@ -2139,3 +2139,21 @@ python -m unittest tests.test_video_generation_api tests.test_video_generation_e
 **Validated source checkpoint:** the matcher error-handling correction was committed on `main` as `90d23913b120651df0f8e38b6b54c04c4e105bdc`. The developer did not provide the exact local `git rev-parse HEAD` or working-tree status, so the exact local source HEAD is not independently established.
 
 **Accepted scope:** The focused Backend candidate-projection and Provider-registration regression slice plus the listed static checks. This does not complete UVG-09 family-neutral Provider migration, UVG-10 unified generation API/Chat selection, Desktop integration, signed production Runtime qualification, model-backed inference, or universal compatibility. Batch G / ADR-144 remains open.
+
+## 2026-12-15 — UVG-09 legacy Provider readiness fallback correction (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Preserve the null Driver identity for an unknown Provider when its inventory model is no longer available. The readiness response now reports `driver_id: null` with `VIDEO_MODEL_UNAVAILABLE`, rather than inferring CogVideoX. Added a regression test for the missing-inventory case.
+
+**Source commits on `main`:**
+- API correction: `7a7006643f80e924a3a836a52447357d48883ace`.
+- Regression test: `f6a3174cdbfdffacc9a46727b0ecab7290b0bd66`.
+
+**Developer-reported command (run from repository root):**
+```bash
+git pull --ff-only origin main && cd backend && python -m unittest tests.test_video_generation_api && ruff check api/video_generation.py tests/test_video_generation_api.py && python -m compileall -q api/video_generation.py tests/test_video_generation_api.py && cd .. && git diff --check
+```
+
+**Result:** **50/50 tests passed** in 2.208s; Ruff reported **All checks passed!**; targeted compileall completed without errors; repository-root `git diff --check` completed without diagnostics. The test output included the expected informational inventory-unavailable log line; it did not fail the suite. The pull fast-forwarded local `main` from `751193aa5` to `f6a3174cd`.
+
+**Accepted scope:** The focused Provider API regression and the listed static checks. This does not complete UVG-09/10, qualify a production Runtime or model revision, establish real model-backed inference, or prove universal model-family compatibility. Batch G / ADR-144 remains open.
+
