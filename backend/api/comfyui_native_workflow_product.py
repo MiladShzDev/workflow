@@ -177,6 +177,18 @@ def _attachment_lock(request: Request) -> asyncio.Lock:
         request.app.state.comfyui_native_workflow_attachment_lock = lock
     return lock
 
+async def _update_native_workflow_progress(
+    request: Request,
+    record: dict[str, Any],
+    **updates: Any,
+) -> None:
+    """Publish one request-state transition under the shared admission lock."""
+    async with _attachment_lock(request):
+        progress = getattr(request.app.state, "comfyui_native_workflow_progress", None)
+        request_id = record.get("request_id")
+        if isinstance(progress, dict) and progress.get(request_id) is record:
+            record.update(updates)
+
 
 @router.post("/attach", status_code=200)
 async def attach_user_comfyui_process(
@@ -416,6 +428,58 @@ def _rollback_native_workflow_assets(
             logger.exception("Failed to roll back native ComfyUI output asset")
 
 
+@router.get("/progress/{request_id}")
+async def native_workflow_progress(
+    request_id: str,
+    conversation_id: str,
+    request: Request,
+) -> dict[str, Any]:
+    """Return a read-only, conversation-bound execution phase projection."""
+    if (
+        not request_id.strip()
+        or len(request_id) > 128
+        or not conversation_id.strip()
+        or len(conversation_id) > 128
+    ):
+        raise HTTPException(
+            status_code=422,
+            detail={"code": "COMFYUI_NATIVE_WORKFLOW_PROGRESS_REQUEST_INVALID"},
+        )
+
+    async with _attachment_lock(request):
+        progress = getattr(request.app.state, "comfyui_native_workflow_progress", None)
+        record = progress.get(request_id) if isinstance(progress, dict) else None
+        if (
+            not isinstance(record, dict)
+            or record.get("conversation_id") != conversation_id
+        ):
+            raise HTTPException(
+                status_code=404,
+                detail={"code": "COMFYUI_NATIVE_WORKFLOW_PROGRESS_NOT_FOUND"},
+            )
+        status = record.get("status")
+        stage = record.get("stage")
+        task = record.get("task")
+        if (
+            status not in {"running", "completed", "failed", "cancelled"}
+            or not isinstance(stage, str)
+            or not stage
+            or len(stage) > 128
+            or task not in {"image", "video"}
+        ):
+            raise HTTPException(
+                status_code=503,
+                detail={"code": "COMFYUI_NATIVE_WORKFLOW_PROGRESS_UNAVAILABLE"},
+            )
+        return {
+            "request_id": request_id,
+            "conversation_id": conversation_id,
+            "task": task,
+            "status": status,
+            "stage": stage,
+        }
+
+
 @router.get("/status")
 async def native_workflow_status(request: Request) -> dict[str, Any]:
     """Expose Product availability only while its user-owned process is bound."""
@@ -576,7 +640,7 @@ async def execute_native_workflow(request: Request) -> dict[str, Any]:
                     await execution_task
                 except asyncio.CancelledError:
                     pass
-                record.update(
+                await _update_native_workflow_progress(request, record,
                     status="cancelled",
                     stage="client_disconnected",
                     updated_at=time.monotonic(),
@@ -587,6 +651,12 @@ async def execute_native_workflow(request: Request) -> dict[str, Any]:
                 )
             await asyncio.sleep(0.2)
         result = await execution_task
+        await _update_native_workflow_progress(
+            request,
+            record,
+            stage="registering_output_assets",
+            updated_at=time.monotonic(),
+        )
 
         asset_registration_started_at = time.monotonic()
         assets: list[dict[str, Any]] = []
@@ -694,7 +764,7 @@ async def execute_native_workflow(request: Request) -> dict[str, Any]:
             "assets": assets,
             "saved": False,
         }
-        record.update(
+        await _update_native_workflow_progress(request, record,
             status="completed",
             stage="assets_registered",
             response=response_payload,
@@ -708,7 +778,7 @@ async def execute_native_workflow(request: Request) -> dict[str, Any]:
         if not execution_task.done():
             execution_task.cancel()
         await asyncio.gather(execution_task, return_exceptions=True)
-        record.update(
+        await _update_native_workflow_progress(request, record,
             status="cancelled",
             stage="api_task_cancelled",
             updated_at=time.monotonic(),
@@ -716,14 +786,14 @@ async def execute_native_workflow(request: Request) -> dict[str, Any]:
         raise
     except HTTPException as exc:
         if record.get("status") == "running":
-            record.update(
+            await _update_native_workflow_progress(request, record,
                 status="cancelled" if exc.status_code == 499 else "failed",
                 stage="request_rejected",
                 updated_at=time.monotonic(),
             )
         raise
     except ComfyUINativeWorkflowProductError as exc:
-        record.update(
+        await _update_native_workflow_progress(request, record,
             status="failed",
             stage=exc.code,
             updated_at=time.monotonic(),
@@ -733,7 +803,7 @@ async def execute_native_workflow(request: Request) -> dict[str, Any]:
             detail={"code": exc.code},
         ) from exc
     except (ChatAssetError, ChatVideoAssetError) as exc:
-        record.update(
+        await _update_native_workflow_progress(request, record,
             status="failed",
             stage="asset_registration_failed",
             updated_at=time.monotonic(),
@@ -743,7 +813,7 @@ async def execute_native_workflow(request: Request) -> dict[str, Any]:
             detail={"code": str(exc)},
         ) from exc
     except Exception:
-        record.update(
+        await _update_native_workflow_progress(request, record,
             status="failed",
             stage="internal_error",
             updated_at=time.monotonic(),
