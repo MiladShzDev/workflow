@@ -1,3 +1,23 @@
+## 2026-12-15 — Batch G Desktop video-generation Driver preflight numeric parameter editing (DEVELOPER LOCAL VALIDATION: FOCUSED TEST PASS; ANALYZER INFOS REMAIN)
+
+**Scope:** Allow numeric Driver preflight descriptors to be edited in the Chat preflight panel, validate integer/number values against descriptor minimum, maximum and step, submit the edited typed values, and disable confirmation when a value is invalid. The regression test explicitly synchronizes the widget frame after text entry before checking the controller value and confirmation state.
+
+**Implementation/test commits on `main`:**
+- Numeric parameter controller implementation: `da404d0651b0a869ef21f791b9e88b31a7e3929d`.
+- Test synchronization and controller-value assertions: `4cc46c3209cf454fae51e1c6ff390aa6120e2455`.
+
+**Developer-reported local validation (from `desktop/`):**
+- `git pull --ff-only origin main` — fast-forward to the test-synchronization revision.
+- `flutter test test/widgets/video_generation_preflight_dialog_test.dart` — **8/8 passed**.
+- `flutter analyze lib/widgets/video_generation_preflight_dialog.dart test/widgets/video_generation_preflight_dialog_test.dart` — reported **11 info-level lints** (3 `prefer_interpolation_to_compose_strings`, 8 `deprecated_member_use` for `DropdownButtonFormField.value`); no error- or warning-level diagnostics appeared. This is not recorded as a clean analyzer pass.
+- `git diff --check` — no diagnostics.
+- No formatter command was run, per the developer's instruction.
+- `git status --short` showed unrelated local generated/runtime files, including `macos/Flutter/GeneratedPluginRegistrant.swift`, `backend/artifacts/`, multiple `backend/data/` entries and `data/`. These were not modified, staged or included in this documentation update.
+
+**Status:** PASS for the focused eight-test Driver preflight widget suite and whitespace diff check. Targeted analyzer reports 11 info-level lints and is not clean. No formatter stability is claimed. The working tree is not clean due to unrelated generated/runtime artifacts. This widget evidence does not establish model-backed ComfyUI inference, universal model-family compatibility or runtime qualification.
+
+---
+
 ## 2026-12-15 — Batch G Conversation Timeline inline-video initialization-error fallback (DEVELOPER LOCAL VALIDATION PASS)
 
 **Scope:** Detect a native video controller that completes `initialize()` but reports `VideoPlayerValue.hasError`, then use the existing unavailable-preview fallback while preserving explicit Save / Open and releasing the controller and staged temporary directory.
