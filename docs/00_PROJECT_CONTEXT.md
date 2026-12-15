@@ -1,3 +1,9 @@
+## 2026-12-15 — Batch G Desktop inline-video initialization-error fallback (DEVELOPER LOCAL VALIDATION PASS)
+
+The inline Conversation Timeline player now detects a controller-reported initialization error after `initialize()` and enters the existing preview-unavailable path, preserving Save / Open and cleaning staged resources. Developer-local validation passed **36/36** focused widget tests; targeted Flutter analysis reported **No issues found**; Desktop `git diff --check` emitted no diagnostics. No formatter run is claimed. Source/test commits: `13ebdde9ce87a4298470ba152c5ba14261fda7ed`, `eb009a10a6a213a4e4fc7df17f78d0ca4dce455a`. This does not establish native codec playback, live ComfyUI inference or universal model-family compatibility. See ADR-144 Product protocol and Validation Log.
+
+---
+
 ## 2026-12-15 — Native ComfyUI phase visibility and polling lifecycle (DEVELOPER LOCAL VALIDATION PASS)
 
 The conversation-bound native workflow progress projection and Desktop phase display are locally validated. Backend focused API tests passed **33/33**, targeted Ruff lint passed, and Ruff format check reported **2 files already formatted**. Desktop focused service/screen tests passed **40/40**, targeted Flutter analysis reported **No issues found** across four files, and `git diff --check` emitted no diagnostics. Dart formatter was run and changed three of the four target files; no separate formatter-stability check is claimed. The follow-up Timer lifecycle correction is commit `321d3ef857b7c1a50a4400f1b24e87564f68e3cf`. The initial two-test pending-Timer failure and its correction are documented in Validation Log. These tests do not establish live ComfyUI inference, percentage/node-level progress or universal model-family compatibility.
