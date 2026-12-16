@@ -2784,3 +2784,14 @@ Developer-reported local validation after pulling source HEAD `297b9c002527783ce
 - Scoped Ruff found one remaining `F401`: unused `VideoGenerationClientDisconnected` import in `agent/inference/video_generation_product_orchestration.py`.
 
 The unused import has been removed in a follow-up source commit. Ruff has **not yet been rerun** against that correction; therefore the full validation gate remains pending. The pytest result applies to the immediately preceding source revision, not the post-lint-fix commit. Batch G / ADR-144 remains PARTIAL; this focused suite does not establish real model-backed inference, production Runtime/model/accelerator qualification, external inference-process cancellation, or universal compatibility.
+
+
+## 2026-12-16 — Batch G Product orchestration/API focused regression validation PASS
+
+**Developer-confirmed local source HEAD:** `69a4aac790288f789974a7ebe85524fc4e48644c`.
+
+**Command scope:** From `backend`, scoped Ruff over `agent/inference/video_generation_product_orchestration.py`, `api/video_generation.py` and `tests/test_video_generation_product_service.py`; focused pytest over `tests/test_video_generation_product_service.py` and `tests/test_video_generation_api.py`; targeted `compileall` over the same implementation/test modules; repository-root `git diff --check`.
+
+**Developer-reported result:** Ruff **All checks passed!**; pytest **75 passed, 34 subtests passed** in 2.82s; targeted `compileall` and `git diff --check` completed without diagnostics. One non-failing AnyIO pytest-plugin `PytestRemovedIn10Warning` reports that `_pytest.python.CallSpec2` was renamed to `CallSpec`.
+
+**Status:** PASS for this focused Product orchestration/API regression and static-validation slice at the exact confirmed HEAD above. Batch G / ADR-144 remains PARTIAL overall: this does not establish real model-backed inference, production Runtime/model/accelerator qualification, cancellation of an underlying inference process, or universal model-family compatibility. Native ComfyUI remains a separate execution path.
