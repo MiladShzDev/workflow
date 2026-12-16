@@ -1,3 +1,9 @@
+## 2026-12-16 — Batch G ComfyUI finalization assertion correction (LOCAL REVALIDATION PENDING)
+
+The developer reran the focused seven-module suite at main HEAD 5ad2719a1d46fc8196e37e0bf59c5a792404e7f2: 151 passed, 2 failed and 51 subtests passed; scoped Ruff passed. Both failures were test assertions matching detailed reason codes against the RuntimeInferenceError string. The stable exception string intentionally remains RESPONSE_INVALID; detailed causes are exposed by the reason_code attribute. Updated both tests to capture RuntimeInferenceError and assert reason_code directly. No production code changed. Post-fix local pytest, Ruff, targeted compileall and repository-root diff-check are pending; no PASS is claimed. Batch G remains PARTIAL. See docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-16 — Batch G ComfyUI Driver finalization test-import correction (LOCAL REVALIDATION PENDING)
 
 The developer-reported finalization validation run at c881cb733f971bc59094922049da7c53d06bbf08 produced 151 passed, 2 failed and 51 subtests passed. Both pytest failures were NameError in the new ComfyUI Driver finalization tests; Ruff also identified the same missing imports. Added the existing VideoGenerationExecutionRegistry and VideoGenerationProductResult contract types to the test module imports. This is a test-only correction; production code is unchanged. The corrected checkout must rerun the focused pytest suite, scoped Ruff, targeted compileall and repository-root git diff --check. No post-fix PASS is claimed. Batch G remains PARTIAL. See docs/history/VALIDATION_LOG.md.

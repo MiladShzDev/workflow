@@ -3038,3 +3038,14 @@ Source/test commits: `d4f2c34b2bf9b4ac7ca2fc4c75626639a2b104a0`, `c93cac30fd03b7
 **Correction:** Added both existing contract types to the test module's video_generation_execution_contract import list. No production code or runtime behavior changed. Correction commit: ba54ac8ba531ac5a79ce989dd6bb23b9b4421cf2.
 
 **Required local revalidation after fast-forwarding main:** rerun the same seven-module pytest suite, the same scoped Ruff command, targeted compileall, repository-root git diff --check, and report git rev-parse HEAD. The prior pytest result is a FAIL and must not be reclassified as PASS. The AnyIO warning is non-failing. Batch G remains PARTIAL.
+
+
+## 2026-12-16 — Batch G ComfyUI finalization failure-code assertions corrected
+
+**Developer-reported checkout:** 5ad2719a1d46fc8196e37e0bf59c5a792404e7f2.
+
+**Observed local result:** Focused pytest reported **151 passed, 2 failed, 51 subtests passed**. Scoped Ruff reported **All checks passed!**. Both failures came from tests using `assertRaisesRegex(RuntimeError, ...)` against `RuntimeInferenceError`. The production exception intentionally exposes the stable category in `exception.code` / its string representation (`RESPONSE_INVALID`) and the detailed machine-readable cause in `exception.reason_code`; therefore the regex was asserting the wrong public field.
+
+**Correction:** Updated both regressions to capture `RuntimeInferenceError` and assert the exact `reason_code` attribute (`COMFYUI_VIDEO_OUTPUT_PROVENANCE_INVALID` and `VIDEO_DRIVER_REGISTRATION_CHANGED`). Production behavior and exception taxonomy are unchanged. Test-only correction commit: pending.
+
+**Required local revalidation:** Repeat the same seven-module pytest command, scoped Ruff, targeted compileall and repository-root `git diff --check`; include `git rev-parse HEAD`. No post-correction PASS is claimed. Batch G remains PARTIAL.

@@ -8738,3 +8738,10 @@ The API retains preflight identity resolution, progress/disconnect monitoring, W
 - Fixed the two newly added Driver finalization tests by importing VideoGenerationExecutionRegistry and VideoGenerationProductResult from the existing execution contract module.
 - The developer-reported pytest failure and Ruff F821 findings were both limited to these missing test imports; no production implementation change was needed.
 - Corrected-checkout local pytest, Ruff, compileall and repository-root diff-check remain pending. Batch G remains PARTIAL.
+
+
+## 2026-12-16 — Batch G ComfyUI finalization reason-code assertions
+
+- Corrected two test assertions to inspect `RuntimeInferenceError.reason_code` rather than regex-match the exception string, which intentionally remains the stable category `RESPONSE_INVALID`.
+- The asserted reason codes remain `COMFYUI_VIDEO_OUTPUT_PROVENANCE_INVALID` and `VIDEO_DRIVER_REGISTRATION_CHANGED`.
+- Production implementation and exception taxonomy are unchanged. Local pytest/Ruff/compileall/diff-check after this test-only correction remain pending. Batch G remains PARTIAL.

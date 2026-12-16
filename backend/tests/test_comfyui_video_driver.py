@@ -193,15 +193,17 @@ class ComfyUIVideoDriverTests(unittest.IsolatedAsyncioTestCase):
         )
 
         invalid_result = replace(result, width=1281)
-        with self.assertRaisesRegex(
-            RuntimeError, "COMFYUI_VIDEO_OUTPUT_PROVENANCE_INVALID"
-        ):
+        with self.assertRaises(RuntimeInferenceError) as raised:
             registry.finalize_product_result(
                 self.driver.descriptor.driver_id,
                 self.request,
                 invalid_result,
                 {},
             )
+        self.assertEqual(
+            raised.exception.reason_code,
+            "COMFYUI_VIDEO_OUTPUT_PROVENANCE_INVALID",
+        )
 
     async def test_finalization_rejects_changed_registered_driver_identity(self):
         result = await self.driver.execute(self.request)
@@ -212,12 +214,14 @@ class ComfyUIVideoDriverTests(unittest.IsolatedAsyncioTestCase):
             runtime_id="different-runtime",
         )
 
-        with self.assertRaisesRegex(
-            RuntimeError, "VIDEO_DRIVER_REGISTRATION_CHANGED"
-        ):
+        with self.assertRaises(RuntimeInferenceError) as raised:
             registry.finalize_product_result(
                 "comfyui-universal-video", self.request, result, {},
             )
+        self.assertEqual(
+            raised.exception.reason_code,
+            "VIDEO_DRIVER_REGISTRATION_CHANGED",
+        )
 
     async def test_descriptor_accepts_unlisted_model_family_format_mode_and_parameters(self):
         model = replace(
