@@ -6,7 +6,6 @@ import inspect
 import logging
 import os
 import time
-from collections.abc import Awaitable, Callable
 from pathlib import Path
 from typing import Any, Literal
 
@@ -351,6 +350,7 @@ class VideoGenerationAssetResponse(BaseModel):
 class GenerateVideoResponse(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
+    driver_id: StrictStr
     status: Literal["completed"]
     asset: VideoGenerationAssetResponse
     saved: StrictBool
@@ -424,6 +424,16 @@ async def _execute_registered_product_payload(
     request: Request,
 ) -> Any:
     """Route legacy family endpoints through the same registered Driver boundary."""
+    if (
+        driver_id == COGVIDEOX_DRIVER_ID
+        and isinstance(payload, GenerateCogVideoXPayload)
+        and (payload.num_frames - 1) % 4
+    ):
+        raise _error(
+            422, "INVALID_COGVIDEOX_FRAME_COUNT",
+            "CogVideoX frame count must be 9..49 and satisfy (frames - 1) % 4 == 0.",
+        )
+
     registry = getattr(
         request.app.state, "video_generation_execution_registry", None
     )
