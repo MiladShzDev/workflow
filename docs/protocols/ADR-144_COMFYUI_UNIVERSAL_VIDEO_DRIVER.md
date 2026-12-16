@@ -539,3 +539,12 @@ This validates the registry model-resolution contract and current Wan/CogVideoX 
 Wan and CogVideoX Product Drivers now own the family-specific Runtime-resolution hook. `VideoGenerationExecutionRegistry.resolve_product_runtime` validates the incoming ready model resolution against the exact registered Driver descriptor (task, architecture, artifact format, supported mode and required artifact roles), delegates to that Driver, and validates returned Driver identity, host target, runtime identity and ready/blocked result invariants. The Product API consumes this registry boundary rather than directly invoking the Runtime resolver. Developer-local validation at source HEAD `f896da42e8f5402beb711d677f729c16c5e4df2c`: **129/129** focused Backend tests passed; scoped Ruff passed; targeted compileall and repository-root `git diff --check` completed without diagnostics.
 
 This accepts the Runtime-resolution contract and current Wan/CogVideoX test integrations only. It does not prove real model-backed inference, production Runtime/model/accelerator qualification, universal compatibility or actual inference cancellation. Product lifecycle orchestration and preservation of its existing progress/cancellation/transcoding/transient-asset semantics remain open Batch G work.
+
+
+## 2026-12-16 — Registry-owned managed Product generation lifecycle validation PASS
+
+The managed Product lifecycle now has a registry-level orchestration entry point that sequences the exact registered Driver's request construction, registry execution and Driver-owned Product finalization, returning a validated bundle containing the request, execution result and finalized Product result. Wan and CogVideoX API paths consume this entry point rather than separately orchestrating those three stages.
+
+Developer-reported local validation at source HEAD `53791a3ec44bf969c019b057ccfe66d5df91d516` passed **129/129** focused Backend tests; targeted Ruff, compileall and repository-root `git diff --check` also passed. Expected invalid-parameter negative-path logs did not fail the suite.
+
+The API still owns model/Runtime preflight identity resolution, progress and disconnect monitoring, Wan transcoding and transient-asset registration. Native ComfyUI remains on its separate route. This increment does not prove real model-backed inference, production Runtime/model/accelerator qualification, universal compatibility, or cancellation of underlying inference. Batch G remains open.
