@@ -6,6 +6,7 @@ digest-verified local package records; filenames alone never qualify artifacts.
 """
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import os
@@ -889,6 +890,17 @@ class WanStableDiffusionCppVideoDriver:
                 reason_code="WAN_PRODUCT_RESPONSE_INVALID",
             )
         return result
+
+    async def resolve_product_model(self, inventory_model: Mapping[str, Any]):
+        """Resolve this Driver's exact verified package for managed Product execution."""
+        if not isinstance(inventory_model, Mapping):
+            raise TypeError("wan_product_model_inventory_invalid")
+        if not callable(self._model_resolver):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.MODEL_UNAVAILABLE,
+                reason_code="WAN_MODEL_RESOLVER_UNAVAILABLE",
+            )
+        return await asyncio.to_thread(self._model_resolver, inventory_model)
 
     async def resolve_readiness(
         self, inventory_model: Mapping[str, Any],
