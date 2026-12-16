@@ -1,3 +1,21 @@
+## 2026-12-16 — Batch G local regression feedback and corrective source updates
+
+**Developer-reported validation on the pre-fix checkout:**
+- Focused pytest: `71 passed, 2 failed, 34 subtests passed`.
+- Failure A: `test_generation_returns_typed_effective_profile_and_asset_metadata` returned `VIDEO_SOURCE_INSPECTION_FAILED`. The test still patched the API module's former transcoder symbol after transcoding ownership had moved into Product orchestration.
+- Failure B: `test_generic_managed_driver_dispatch_preserves_wan_profile_and_fingerprints` returned `UNSAFE_APPLICATION_STATE_ROOT`. Generic registered-Driver dispatch did not forward the API-bound Product dependency adapters, so the Driver fell back to environment defaults rather than the test/application storage adapter.
+- Ruff reported 11 findings: import ordering/formatting, stale imports after the orchestration move, and a redundant exception handler.
+- `compileall` and `git diff --check` emitted no errors in the reported command sequence.
+
+**Corrective source updates committed:**
+- Transcoding regression now patches the Product orchestration boundary.
+- Request context can carry a validated `VideoGenerationProductDependencies` instance; API generic dispatch injects its request-scoped adapter bundle, and Wan/CogVideoX Driver entrypoints forward it to Product orchestration.
+- Generic Wan dispatch regression now mocks the Driver-owned Product orchestration entrypoint and asserts the dependency contract is forwarded.
+- Added context tests for accepted/rejected dependency bundles.
+- Cleaned the reported stale imports and redundant exception handler.
+
+**Current validation state:** The corrective commits have not yet been rerun in the developer's local environment. Do not treat the prior 71 passing tests as validation of the corrected HEAD. Re-run focused pytest, Ruff, compileall and `git diff --check` on the latest `main` before marking this increment PASS. Batch G remains PARTIAL.
+
 ## 2026-12-16 — Batch G transport-neutral Product request boundary (LOCAL VALIDATION NOT RUN)
 
 **Source scope:** `video_generation_product_orchestration.py`, `api/video_generation.py`, Product-service boundary regressions, ADR-144, UVG-01 roadmap and project context.
