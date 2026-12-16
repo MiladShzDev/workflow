@@ -11,16 +11,43 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any
 
-from agent.inference.chat_video_asset_manager import ChatVideoAssetError, ChatVideoAssetManager
-from agent.inference.cogvideox_video_driver import COGVIDEOX_DRIVER_ID, COGVIDEOX_MODE, COGVIDEOX_RUNTIME_ID
-from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
+from agent.inference.chat_video_asset_manager import (
+    ChatVideoAssetError,
+    ChatVideoAssetManager,
+)
+from agent.inference.cogvideox_video_driver import (
+    COGVIDEOX_DRIVER_ID,
+    COGVIDEOX_MODE,
+    COGVIDEOX_RUNTIME_ID,
+)
+from agent.inference.managed_storage import (
+    ManagedInferenceStorage,
+    ManagedInferenceStorageError,
+)
 from agent.inference.runtime_inference_adapters import RuntimeInferenceError
-from agent.inference.video_generation_execution_contract import VideoGenerationExecutionRegistry, VideoGenerationRequestBuildContext, VideoRuntimeIdentity
-from agent.inference.video_generation_product_service import VideoGenerationClientDisconnected, VideoGenerationProductService
-from agent.inference.video_generation_profile import VideoGenerationProfileError, resolve_video_generation_profile
-from agent.inference.video_generation_providers import VideoGenerationProviderError, VideoGenerationProviderStore
+from agent.inference.video_generation_execution_contract import (
+    VideoGenerationExecutionRegistry,
+    VideoGenerationRequestBuildContext,
+    VideoRuntimeIdentity,
+)
+from agent.inference.video_generation_product_service import (
+    VideoGenerationClientDisconnected,
+    VideoGenerationProductService,
+)
+from agent.inference.video_generation_profile import (
+    VideoGenerationProfileError,
+    resolve_video_generation_profile,
+)
+from agent.inference.video_generation_providers import (
+    VideoGenerationProviderError,
+    VideoGenerationProviderStore,
+)
 from agent.inference.video_transcoder import VideoTranscodeError, transcode_video_output
-from agent.inference.wan_video_driver import WAN_DRIVER_ID, WAN_RUNTIME_ID, WanStableDiffusionCppVideoDriver
+from agent.inference.wan_video_driver import (
+    WAN_DRIVER_ID,
+    WAN_RUNTIME_ID,
+    WanStableDiffusionCppVideoDriver,
+)
 
 
 class VideoGenerationProductError(RuntimeError):
