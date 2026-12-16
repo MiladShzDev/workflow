@@ -709,6 +709,11 @@ class VideoGenerationExecutionRegistry:
         self, driver_id: str, context: VideoGenerationRequestBuildContext,
     ) -> VideoExecutionRequest:
         """Delegate engine-neutral request construction to one registered Driver."""
+        if not isinstance(context, VideoGenerationRequestBuildContext):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="VIDEO_DRIVER_REQUEST_CONTEXT_INVALID",
+            )
         binding = self._drivers.get(driver_id) if isinstance(driver_id, str) else None
         if binding is None:
             raise RuntimeInferenceError(RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED)
@@ -723,6 +728,10 @@ class VideoGenerationExecutionRegistry:
             request = builder(context)
             if inspect.isawaitable(request):
                 raise TypeError("video_driver_request_builder_must_be_synchronous")
+            supported = (
+                driver.supports(request)
+                if isinstance(request, VideoExecutionRequest) else False
+            )
         except RuntimeInferenceError:
             raise
         except Exception as exc:
@@ -740,7 +749,7 @@ class VideoGenerationExecutionRegistry:
             or request.artifacts != context.artifacts
             or request.progress_callback is not context.progress_callback
             or request.timeout_seconds != context.timeout_seconds
-            or driver.supports(request) is not True
+            or supported is not True
         ):
             raise RuntimeInferenceError(
                 RuntimeInferenceFailureCode.RESPONSE_INVALID,
@@ -754,8 +763,14 @@ class VideoGenerationExecutionRegistry:
     ) -> VideoGenerationProductResult:
         """Delegate Product output projection to the exact Driver that executed."""
         binding = self._drivers.get(driver_id) if isinstance(driver_id, str) else None
-        if binding is None or not isinstance(generation_profile, Mapping):
+        if binding is None:
             raise RuntimeInferenceError(RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED)
+        if (
+            not isinstance(request, VideoExecutionRequest)
+            or not isinstance(result, VideoExecutionResult)
+            or not isinstance(generation_profile, Mapping)
+        ):
+            raise RuntimeInferenceError(RuntimeInferenceFailureCode.RESPONSE_INVALID)
         descriptor, driver = binding
         if (
             request.runtime_id != descriptor.runtime_id
