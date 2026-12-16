@@ -823,6 +823,13 @@ class WanStableDiffusionCppVideoDriver:
     runtime_id = WAN_RUNTIME_ID
     MAX_PROMPT_CHARS = StableDiffusionCppVideoAdapter.MAX_PROMPT_CHARS
     MAX_TIMEOUT_SECONDS = 6 * 60 * 60
+    # Public Product fields are intentionally distinct from the normalized
+    # low-level execution parameters declared by the Driver descriptor.
+    product_parameter_names = (
+        "profile_version", "resolution_preset", "aspect_ratio",
+        "duration_frames", "fps", "detail_preset", "cfg_scale", "seed",
+        "negative_prompt", "resource_profile", "output_container", "output_codec",
+    )
 
     def __init__(
         self,
