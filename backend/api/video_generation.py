@@ -362,16 +362,21 @@ class GenerateVideoResponse(BaseModel):
     model_loaded: StrictBool
 
 
+def _video_product_service(request: Request) -> VideoGenerationProductService:
+    service = getattr(request.app.state, "video_generation_product_service", None)
+    if not isinstance(service, VideoGenerationProductService):
+        service = VideoGenerationProductService()
+        request.app.state.video_generation_product_service = service
+    return service
+
+
 async def _await_product_task(
     request: Request,
     task: asyncio.Task,
     *,
     poll_interval_seconds: float = 0.5,
 ):
-    service = getattr(request.app.state, "video_generation_product_service", None)
-    if not isinstance(service, VideoGenerationProductService):
-        service = VideoGenerationProductService()
-        request.app.state.video_generation_product_service = service
+    service = _video_product_service(request)
     try:
         return await service.await_request_task(
             task,
@@ -1094,7 +1099,8 @@ async def generate_cogvideox_video(
         "guidance_scale": payload.guidance_scale,
         "seed": payload.seed,
     }
-    task = asyncio.create_task(driver_registry.execute_product_generation(
+    task = asyncio.create_task(_video_product_service(request).execute_generation(
+        driver_registry,
         COGVIDEOX_DRIVER_ID,
         VideoGenerationRequestBuildContext(
             request_id=payload.request_id,
@@ -1640,7 +1646,8 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             "updated_at": time.monotonic(),
         })
 
-    task = asyncio.create_task(driver_registry.execute_product_generation(
+    task = asyncio.create_task(_video_product_service(request).execute_generation(
+        driver_registry,
         WAN_DRIVER_ID,
         VideoGenerationRequestBuildContext(
             request_id=payload.request_id,
