@@ -2879,3 +2879,16 @@ The only warning is the installed AnyIO pytest plugin's deprecation notice that 
 **Accepted correction scope:** Driver-owned public Product parameter names are now separate from low-level execution descriptor parameter names; Wan profile/output fields survive normalization; CogVideoX frame-sequence validation is performed at the Product/API boundary before Provider lookup; manually composed family API test registries bind their exact Product executors; the completed Wan response schema explicitly includes its Driver identity. Regression tests were aligned with these ownership boundaries.
 
 **Result:** PASS for the named focused Backend regression slice and listed static checks at the exact HEAD above. This does not establish real model-backed inference, production Runtime/model/accelerator qualification, external inference-process cancellation or universal model-family compatibility. Batch G / ADR-144 remains PARTIAL pending those broader acceptance gates.
+
+
+### Batch G explicit Product request capabilities — 2026-12-16 (LOCAL VALIDATION PENDING)
+
+**Source scope:** `video_generation_product_orchestration.py`, `api/video_generation.py` and `test_video_generation_product_service.py`.
+
+**Implementation:** Replaced Product context `app_state` access with an explicit execution registry and progress-record mapping; removed module-global default dependencies; made family orchestration require the composed dependency bundle; and bound application-scoped service/asset dependencies in API composition. Added context-contract regressions.
+
+**Static review:** The managed orchestration module contains no `request.app_state` or `context.app_state` escape hatch and no `DEFAULT_VIDEO_GENERATION_PRODUCT_DEPENDENCIES` fallback. Native ComfyUI remains outside this managed lifecycle.
+
+**Validation:** Not run in this GitHub-connected environment. Do not treat GitHub Actions as acceptance evidence. Developer-local pytest, Ruff, targeted compileall and repository-root `git diff --check` are required before recording PASS.
+
+**Status:** SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING. Batch G remains PARTIAL.
