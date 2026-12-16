@@ -7,6 +7,7 @@ import logging
 import os
 import time
 from pathlib import Path
+from types import SimpleNamespace
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
@@ -1882,65 +1883,28 @@ async def generate_registered_video_driver(
             "The selected Provider is bound to a different Driver.",
         )
 
-    common = {
-        "provider_id": payload.provider_id,
-        "model_id": payload.model_id,
-        "prompt": payload.prompt,
-        "request_id": payload.request_id,
-        "conversation_id": payload.conversation_id,
-        "expected_model_fingerprint": payload.expected_model_fingerprint,
-        "expected_runtime_fingerprint": payload.expected_runtime_fingerprint,
-    }
+    try:
+        normalized_parameters = driver_registry.normalize_product_parameters(
+            payload.driver_id, payload.parameters,
+        )
+    except ValueError as exc:
+        raise _error(
+            422, "VIDEO_DRIVER_PARAMETERS_INVALID",
+            "The supplied parameters are not valid for the registered video Driver.",
+        ) from exc
+
+    driver_payload = SimpleNamespace(**common, **normalized_parameters)
     if payload.driver_id == COGVIDEOX_DRIVER_ID:
-        allowed = {
-            "num_frames", "num_inference_steps", "guidance_scale", "fps", "seed",
-        }
-        if set(payload.parameters) - allowed:
-            raise _error(
-                422, "VIDEO_DRIVER_PARAMETERS_INVALID",
-                "The CogVideoX parameter set contains unsupported fields.",
-            )
-        try:
-            driver_payload = GenerateCogVideoXPayload.model_validate({
-                **common, **payload.parameters,
-            })
-        except ValidationError as exc:
-            raise _error(
-                422, "VIDEO_DRIVER_PARAMETERS_INVALID",
-                "The CogVideoX parameter values are outside the Driver contract.",
-            ) from exc
         result = await generate_cogvideox_video(driver_payload, request)
-        result["driver_id"] = payload.driver_id
-        return result
-
-    if payload.driver_id == WAN_DRIVER_ID:
-        allowed = {
-            "profile_version", "resolution_preset", "aspect_ratio",
-            "duration_frames", "fps", "detail_preset", "cfg_scale", "seed",
-            "negative_prompt", "resource_profile", "output_container", "output_codec",
-        }
-        if set(payload.parameters) - allowed:
-            raise _error(
-                422, "VIDEO_DRIVER_PARAMETERS_INVALID",
-                "The Wan parameter set contains unsupported fields.",
-            )
-        try:
-            driver_payload = GenerateVideoPayload.model_validate({
-                **common, **payload.parameters,
-            })
-        except ValidationError as exc:
-            raise _error(
-                422, "VIDEO_DRIVER_PARAMETERS_INVALID",
-                "The Wan parameter values are outside the Driver contract.",
-            ) from exc
+    elif payload.driver_id == WAN_DRIVER_ID:
         result = await generate_video(driver_payload, request)
-        result["driver_id"] = payload.driver_id
-        return result
-
-    raise _error(
-        409, "VIDEO_DRIVER_NOT_REGISTERED",
-        "The requested managed video Driver is not admitted for Chat dispatch.",
-    )
+    else:
+        raise _error(
+            409, "VIDEO_DRIVER_PRODUCT_DISPATCH_UNAVAILABLE",
+            "The registered video Driver has no managed Chat Product execution adapter.",
+        )
+    result["driver_id"] = payload.driver_id
+    return result
 
 
 @router.get("/progress/{request_id}")
