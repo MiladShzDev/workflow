@@ -577,3 +577,8 @@ Wan and CogVideoX now own their strict Product request payload schemas and the f
 Developer-reported local validation at source HEAD `0201172a4c8233c4f33d63d77ad360d6064dcc36`: **124/124** focused Backend tests passed; scoped Ruff passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. See `docs/history/VALIDATION_LOG.md`.
 
 **Boundary:** Existing `generate_video` and `generate_cogvideox_video` orchestration functions remain API-level functions injected into the Drivers. This increment moves strict request schema ownership and the Product adapter entrypoint, not all orchestration. It does not qualify real model-backed inference, production Runtime/model/accelerator combinations, cancellation of actual inference, or universal compatibility. Batch G remains open.
+
+
+## 2026-12-16 — Product executor registration boundary
+
+The application-scoped `VideoGenerationProductService` now owns managed Wan/CogVideoX Product executor registration against the shared `VideoGenerationExecutionRegistry`. It validates exact registered-Driver payload-builder identity and seals Product registration before request serving. `VideoGenerationExecutionComposition` remains the Driver-registration boundary. API-level family orchestration callables and dedicated-route lifecycle responsibilities have not yet been relocated; Batch G remains partial pending that work and developer-local validation. Native ComfyUI remains separate.

@@ -4,11 +4,9 @@ from __future__ import annotations
 import asyncio
 import inspect
 from collections.abc import Awaitable, Callable, Mapping
+from threading import Lock
 from typing import Any
 
-from agent.inference.video_generation_execution_composition import (
-    VideoGenerationExecutionComposition,
-)
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationExecutionRegistry,
     VideoGenerationProductExecution,
@@ -21,44 +19,57 @@ class VideoGenerationClientDisconnected(RuntimeError):
 
 
 class VideoGenerationProductService:
-    """Own request-task observation and cleanup without owning model execution.
+    """Own managed Product executor registration and request-task cleanup.
 
     Cancelling this task cancels MYAGENT's awaited Driver/client coroutine. It does
     not claim that a remote Runtime or external inference process has stopped.
     """
 
+    def __init__(self) -> None:
+        self._registration_lock = Lock()
+        self._sealed = False
+
     def register_product_orchestrator(
         self,
-        composition: VideoGenerationExecutionComposition,
+        registry: VideoGenerationExecutionRegistry,
         driver_id: str,
         payload_builder: Callable[[Mapping[str, Any], Mapping[str, Any]], Any],
         orchestrator: Callable[[Any, Any], Any],
     ) -> None:
-        """Bind a Driver-owned Product payload builder to application orchestration."""
+        """Register a Product adapter through the application lifecycle boundary."""
         if (
-            not isinstance(composition, VideoGenerationExecutionComposition)
+            not isinstance(registry, VideoGenerationExecutionRegistry)
             or not isinstance(driver_id, str)
             or not driver_id.strip()
             or not callable(payload_builder)
             or not callable(orchestrator)
         ):
             raise TypeError("video_product_orchestrator_binding_invalid")
-        registry = composition.registry
-        if not registry.is_registered_driver_method(driver_id, payload_builder):
-            raise ValueError("video_product_payload_builder_driver_mismatch")
+        with self._registration_lock:
+            if self._sealed:
+                raise RuntimeError(
+                    "video_product_orchestrator_registration_after_startup_forbidden"
+                )
+            if not registry.is_registered_driver_method(driver_id, payload_builder):
+                raise ValueError("video_product_payload_builder_driver_mismatch")
 
-        async def execute_product(
-            common: Mapping[str, Any],
-            parameters: Mapping[str, Any],
-            request_context: Any,
-        ) -> Any:
-            product_request = payload_builder(common, parameters)
-            result = orchestrator(product_request, request_context)
-            if not inspect.isawaitable(result):
-                raise TypeError("video_product_orchestrator_must_be_async")
-            return await result
+            async def execute_product(
+                common: Mapping[str, Any],
+                parameters: Mapping[str, Any],
+                request_context: Any,
+            ) -> Any:
+                product_request = payload_builder(common, parameters)
+                result = orchestrator(product_request, request_context)
+                if not inspect.isawaitable(result):
+                    raise TypeError("video_product_orchestrator_must_be_async")
+                return await result
 
-        composition.register_product_executor(driver_id, execute_product)
+            registry.register_product_executor(driver_id, execute_product)
+
+    def seal(self) -> None:
+        """Freeze Product executor registration before request serving."""
+        with self._registration_lock:
+            self._sealed = True
 
     async def execute_generation(
         self,

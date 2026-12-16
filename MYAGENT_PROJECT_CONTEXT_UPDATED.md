@@ -1,3 +1,11 @@
+## 2026-12-16 — Batch G Product executor registration boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Wan and CogVideoX Product executor bindings are now registered through the application-scoped `VideoGenerationProductService` against the shared `VideoGenerationExecutionRegistry`. The service validates exact registered-Driver payload-builder identity, serializes registration, and seals Product registration during application startup. `VideoGenerationExecutionComposition` remains responsible for Driver registration and its own lifecycle seal; Product executor registration no longer depends on that wrapper.
+
+This is a bounded ownership correction, not Batch G completion: the family orchestration callables are still imported from the API module into trusted composition, and dedicated API routes still own preflight/progress/finalization. Existing preflight, progress/disconnect handling, request cancellation, Wan transcoding and transient Chat asset registration are unchanged. Native ComfyUI remains on its independent Product lifecycle.
+
+Developer-local pytest/Ruff/compileall/diff-check have not been run for this increment. No PASS is claimed; Batch G remains PARTIAL pending local validation and the remaining orchestration relocation.
+
 ## 2026-12-16 — CU-J.4 operation target-binding reference hardening
 
 The `operation_binding_v1` target validator now requires a canonical semantic/visual target reference with exactly 64 lowercase hexadecimal digest characters, enforces semantic-reference ↔ `semantic_element` and visual-reference ↔ `visual_point` pairing, and validates the application identifier as a bounded bundle-style identifier. Added negative regressions for short/uppercase digests, mismatched target kinds and invalid application IDs. Source commit: `ae5123b01cf1f154d7e63149c696af29cce4a47c`; test commit: `d2abee5ab4f398783d46014fa8777d82813e75b0`. Local validation is pending. Production remains Launch/Focus only; CU-J.4 remains PARTIAL.

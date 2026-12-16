@@ -35,7 +35,7 @@ class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
             return {"payload": payload, "request_context": request_context}
 
         service.register_product_orchestrator(
-            composition, "test-driver", payload_builder, orchestrator,
+            registry, "test-driver", payload_builder, orchestrator,
         )
         request_context = object()
         result = await registered["executor"](
@@ -56,7 +56,24 @@ class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
 
         with self.assertRaisesRegex(ValueError, "payload_builder_driver_mismatch"):
             service.register_product_orchestrator(
-                composition, "test-driver", lambda common, parameters: {}, orchestrator,
+                composition.registry, "test-driver", lambda common, parameters: {}, orchestrator,
+            )
+
+    async def test_product_registration_is_rejected_after_startup_seal(self):
+        service = VideoGenerationProductService()
+        service.seal()
+        registry = VideoGenerationExecutionRegistry()
+
+        async def orchestrator(_payload, _request_context):
+            return {"status": "completed"}
+
+        with self.assertRaisesRegex(
+            RuntimeError,
+            "video_product_orchestrator_registration_after_startup_forbidden",
+        ):
+            service.register_product_orchestrator(
+                registry, "test-driver", lambda common, parameters: {},
+                orchestrator,
             )
 
     async def test_dispatches_product_generation_through_application_service(self):

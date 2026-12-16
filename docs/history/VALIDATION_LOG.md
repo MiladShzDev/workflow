@@ -2693,3 +2693,20 @@ git rev-parse HEAD
 ```
 
 This confirms the focused local regression and lint gate, including the targeted `TRY004` annotation. It does not close CU-J.4: live macOS/TCC input acceptance and full Desktop↔Backend end-to-end integration remain outstanding. The AnyIO deprecation warning is non-failing and originates in the installed test plugin.
+
+
+## 2026-12-16 — Batch G Product executor registration ownership (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Source base:** `3128957a02ab1ad65611cf3cfb92123ae6b61155`.
+
+**Scope:** Product service, application composition, focused Product-service regression tests, canonical project context, ADR-144 architecture, UVG-01 roadmap and validation history.
+
+Wan/CogVideoX Product executors now register through `VideoGenerationProductService` against the shared registry. The service validates exact registered Driver payload-builder identity and seals Product registration in lifespan. This does not yet relocate API-level orchestration callables. No runtime execution behavior was intentionally changed.
+
+**Developer-local commands (not run by assistant):**
+- `cd backend && python -m pytest tests/test_video_generation_product_service.py tests/test_video_generation_execution_composition.py tests/test_video_generation_execution_contract.py -q`
+- `cd backend && ruff check agent/inference/video_generation_product_service.py main.py tests/test_video_generation_product_service.py`
+- `cd backend && python -m compileall -q agent/inference/video_generation_product_service.py main.py`
+- Repository root: `git diff --check`
+
+**Result:** Pending developer-local evidence. No PASS is claimed. Batch G remains PARTIAL.

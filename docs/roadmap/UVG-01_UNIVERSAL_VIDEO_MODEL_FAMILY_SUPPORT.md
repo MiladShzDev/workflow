@@ -827,3 +827,15 @@ This is a bounded integration increment, not UVG/Batch G completion. The generic
 The managed generic CogVideoX Product regression now uses the application-owned `VideoGenerationProductService.register_product_orchestrator` boundary, consistent with the shared Wan test fixture. Focused developer-local validation at source HEAD `ff1d7174944efecafe41209c073384b894175c41` passed: **106 tests**, **34 subtests**, one non-failing AnyIO deprecation warning; Ruff, targeted compileall and repository-root diff-check passed.
 
 **Roadmap status:** This is a focused integration checkpoint only. Batch G remains open because generic callback inversion / full application-level Product orchestration ownership migration is not complete. It does not qualify real model-backed inference, production Runtime/model/accelerator combinations, external inference cancellation, or universal compatibility.
+
+
+## 2026-12-16 — Product executor registration ownership increment
+
+- [x] Move managed Wan/CogVideoX Product executor registration to application-scoped `VideoGenerationProductService` and the shared registry.
+- [x] Validate exact registered-Driver payload-builder identity and seal Product registration before serving requests.
+- [x] Add regression coverage for post-startup registration rejection.
+- [ ] Developer-local pytest, Ruff, targeted compileall and repository-root `git diff --check`.
+- [ ] Relocate API-level Wan/CogVideoX orchestration functions into the application Product integration boundary while preserving preflight, progress, cancellation, Wan transcoding and transient asset semantics.
+- [ ] Qualify real model-backed outputs and exact Runtime/model/accelerator revisions before compatibility claims.
+
+This increment changes Product executor registration ownership only; it does not complete orchestration relocation. Native ComfyUI remains separate. Batch G remains PARTIAL.

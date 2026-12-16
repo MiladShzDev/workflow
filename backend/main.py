@@ -190,6 +190,7 @@ async def lifespan(_app: FastAPI):
                 type(exc).__name__,
             )
     _app.state.video_generation_execution_composition.seal()
+    _app.state.video_generation_product_service.seal()
     _app.state.video_generation_execution_lifecycle_started = True
     extension_composition_error = None
     if getattr(_app.state, "runtime_extension_state_store", None) is None:
@@ -359,7 +360,7 @@ wan_video_driver = WanStableDiffusionCppVideoDriver(
 )
 app.state.video_generation_execution_composition.register_driver(wan_video_driver)
 app.state.video_generation_product_service.register_product_orchestrator(
-    app.state.video_generation_execution_composition,
+    app.state.video_generation_execution_registry,
     WAN_DRIVER_ID,
     wan_video_driver.build_product_payload,
     orchestrate_wan_product,
@@ -375,7 +376,7 @@ cogvideox_video_driver = CogVideoXDiffusersVideoDriver(
 )
 app.state.video_generation_execution_composition.register_driver(cogvideox_video_driver)
 app.state.video_generation_product_service.register_product_orchestrator(
-    app.state.video_generation_execution_composition,
+    app.state.video_generation_execution_registry,
     COGVIDEOX_DRIVER_ID,
     cogvideox_video_driver.build_product_payload,
     orchestrate_cogvideox_product,

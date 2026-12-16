@@ -8618,3 +8618,11 @@ The API retains preflight identity resolution, progress/disconnect monitoring, W
 - Developer-reported local validation at HEAD `05a98536f13f3b6df1f0634fe56674313ea5ff4b`: the eight scoped Ruff files passed; focused descriptor-builder/admission/execution/native-input pytest suites reported **99 passed, 7 subtests passed**, with one non-failing AnyIO `CallSpec2` deprecation warning.
 - Repository-root `git diff --check` was clean. The targeted `TRY004` suppression for the missing trusted text resolver's configuration error is accepted by Ruff.
 - CU-J.4 remains **PARTIAL**. Live macOS/TCC action acceptance and full Desktop↔Backend end-to-end validation are still required; this focused suite does not establish host-level acceptance.
+
+
+## 2026-12-16 — Batch G Product executor registration ownership
+
+- Moved managed Wan/CogVideoX Product executor registration to application-scoped `VideoGenerationProductService` and the shared registry.
+- Added Product registration startup sealing and a regression for rejecting late registration.
+- Preserved API preflight/progress/finalization behavior and Native ComfyUI separation.
+- Local validation pending; Batch G remains partial.
