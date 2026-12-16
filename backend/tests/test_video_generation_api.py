@@ -20,13 +20,13 @@ from agent.inference.runtime_inference_adapters import (
 from agent.inference.video_generation_execution_composition import (
     VideoGenerationExecutionComposition,
 )
-from agent.inference.video_generation_product_service import (
-    VideoGenerationProductService,
-)
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationDriverDescriptor,
     VideoGenerationExecutionRegistry,
     VideoRuntimeIdentity,
+)
+from agent.inference.video_generation_product_service import (
+    VideoGenerationProductService,
 )
 from agent.inference.video_generation_providers import VideoGenerationProviderStore
 from agent.inference.video_resource_planner import (
