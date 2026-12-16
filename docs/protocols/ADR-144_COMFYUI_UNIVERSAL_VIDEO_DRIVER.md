@@ -1,3 +1,11 @@
+## 2026-12-16 — Registry-owned Product response identity validation PASS
+
+The Product execution registry now owns the response Driver identity boundary: after the registered async executor returns a valid mapping and any supplied Driver ID has passed exact-match validation, the registry binds the response `driver_id` to the registered descriptor. The API no longer writes this field after dispatch. A regression verifies the registry fills the exact ID when an executor omits it. Native ComfyUI remains outside this managed Driver route.
+
+Developer-reported local validation at source HEAD `ee29001dd7f9427c0596f450f0a90e678299dd0c`: **125/125** focused Backend tests passed across execution contract, composition, Product API, Wan, CogVideoX and Runtime resolution; scoped Ruff passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. Negative-path tests logged expected validation exceptions and the suite completed with `OK`.
+
+This validates the registry response identity contract only. Wan/CogVideoX family orchestration remains injected API-level callbacks; real model-backed inference, production Runtime/model/accelerator qualification, actual inference cancellation and universal compatibility remain unproven. Batch G remains open.
+
 ## 2026-12-16 — Generic Driver Product adapter dispatch validation PASS
 
 The managed Product execution registry now owns the Driver-ID-to-Product-executor binding. Registration is allowed only for an already registered Driver and before composition is sealed. At execution, the registry revalidates the exact Driver descriptor/runtime binding, rejects key collisions between trusted common context and normalized user parameters, passes immutable mappings to the registered async executor, and validates the returned mapping and any returned Driver ID. The common `POST /generate/driver` route delegates through this registry and no longer selects Wan/CogVideoX with API-level Driver-ID branches. Wan and CogVideoX remain strict family payload adapters registered in composition; their legacy family orchestration is not yet fully relocated into Driver implementations. Native ComfyUI remains outside this managed Driver route.
