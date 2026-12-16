@@ -186,16 +186,41 @@ class ActionDescriptorCatalogueTests(unittest.TestCase):
             "application_id": "com.example.Editor",
             "target_kind": "visual_point",
         }))
-        self.assertFalse(_valid_operation_binding({
-            "binding_ref": "provider-ref",
-            "application_id": "com.example.Editor",
-            "target_kind": "semantic_element",
-        }))
-        self.assertFalse(_valid_operation_binding({
-            "binding_ref": "semantic-target:v1:" + "a" * 64,
-            "application_id": "com.example.Editor",
-            "target_kind": "arbitrary",
-        }))
+        invalid_bindings = (
+            {
+                "binding_ref": "provider-ref",
+                "application_id": "com.example.Editor",
+                "target_kind": "semantic_element",
+            },
+            {
+                "binding_ref": "semantic-target:v1:short",
+                "application_id": "com.example.Editor",
+                "target_kind": "semantic_element",
+            },
+            {
+                "binding_ref": "semantic-target:v1:" + "A" * 64,
+                "application_id": "com.example.Editor",
+                "target_kind": "semantic_element",
+            },
+            {
+                "binding_ref": "semantic-target:v1:" + "a" * 64,
+                "application_id": "com.example.Editor",
+                "target_kind": "visual_point",
+            },
+            {
+                "binding_ref": "visual-target:v1:" + "b" * 64,
+                "application_id": "com.example.Editor",
+                "target_kind": "semantic_element",
+            },
+            {
+                "binding_ref": "semantic-target:v1:" + "a" * 64,
+                "application_id": "../outside",
+                "target_kind": "semantic_element",
+            },
+        )
+        for invalid in invalid_bindings:
+            with self.subTest(binding=invalid):
+                self.assertFalse(_valid_operation_binding(invalid))
 
     def test_semantic_action_target_strategy_accepts_only_minimal_locator_shape(self):
         valid = {
