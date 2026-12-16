@@ -1,3 +1,7 @@
+## 2026-12-16 — CU-J.4 broader lint cleanup (local revalidation pending)
+
+Developer-reported Ruff at local HEAD `70a376841621e690ddf64c819a1208c8ee182f32` found 41 findings in the builder, admission, execution and execution-test files. Applied focused import/type modernization, UTC alias updates, removal of unused test code and documented fail-closed exception-boundary suppressions. Source commits: `652aa080454222f06c9b9213abe8e423ce2812f3`, `568042141320bc392d1743ce08e63b3a9330c925`, `b668baabd4c7df02d140025b2d51c6ee24c03450`, `c4e8c12f3920bfa301f46d6b3cff4bb645ce4bf1`, `58fbdbcd09f45056aecc7d820693898999ac713c`. Corrected local Ruff/pytest/compileall/diff-check have not yet been reported. Earlier 99-test result applies to the pre-cleanup checkout only. CU-J.4 remains PARTIAL.
+
 ## 2026-12-16 — CU-J.4 broader integration suites
 
 Developer-reported local pytest for the descriptor builder, Operation action admission, Operation action execution and macOS native input suites: **99 passed, 1 non-failing AnyIO deprecation warning, 7 subtests passed** (0.31s). The local checkout SHA was not supplied. This expands test evidence for the integration slice; it does not claim Ruff/compileall/diff-check or live macOS/TCC and full Desktop↔Backend acceptance. CU-J.4 remains PARTIAL.
