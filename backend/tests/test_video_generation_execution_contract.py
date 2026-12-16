@@ -181,6 +181,7 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
     def test_registry_rejects_product_parameters_shadowing_common_envelope(self):
         registry = VideoGenerationExecutionRegistry()
         registry.register(Driver(self.result))
+
         async def executor(_common, _parameters, _request):
             return {"status": "completed"}
         registry.register_product_executor("engine-a-driver", executor)
@@ -206,6 +207,7 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
 
     def test_registry_rejects_duplicate_or_unbound_product_executor(self):
         registry = VideoGenerationExecutionRegistry()
+
         async def executor(_common, _parameters, _request):
             return {"status": "completed"}
 
