@@ -8418,3 +8418,10 @@ Chat no longer treats a null or unrecognized persisted `driver_id` as the legacy
 ## 2026-12-16 — Batch G Driver-owned Product Runtime resolution validation PASS
 
 Wan and CogVideoX Product Drivers now provide the Runtime-resolution hook consumed by the generic execution registry. The registry validates the incoming ready model resolution against the exact Driver descriptor (task, architecture, artifact format, mode and required artifact roles), delegates Runtime resolution to that Driver, and validates returned Driver identity, host target and ready/blocked result shape. The Product API no longer reads the Runtime compatibility resolver directly for these family paths. Developer-local validation at source HEAD `f896da42e8f5402beb711d677f729c16c5e4df2c`: **129/129** focused Backend tests passed; scoped Ruff passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. This is contract/test integration, not real inference or universal compatibility qualification. See Validation Log and ADR-144.
+
+
+## 2026-12-16 — Batch G Registry-owned Product generation lifecycle validation PASS
+
+The managed Wan and CogVideoX API paths now invoke the generic registry lifecycle entry point, which sequences Driver-owned request construction, registered execution and Driver-owned Product finalization, returning a validated execution bundle. Developer-local validation at source HEAD `53791a3ec44bf969c019b057ccfe66d5df91d516`: **129/129** focused Backend tests passed; scoped Ruff passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. Expected negative-path parameter-validation logs did not fail the suite.
+
+The API retains preflight identity resolution, progress/disconnect monitoring, Wan output transcoding and transient asset registration. Native ComfyUI remains isolated from the managed Product route. Real model-backed inference, production Runtime/model/accelerator qualification, universal compatibility and actual inference cancellation remain unqualified; Batch G remains open. See `docs/history/VALIDATION_LOG.md` and ADR-144.
