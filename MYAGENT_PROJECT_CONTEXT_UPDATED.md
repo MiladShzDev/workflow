@@ -770,3 +770,8 @@ Legacy Wan/CogVideoX generation adapters now reject a persisted Provider whose n
 ## 2026-12-16 — Batch G focused Product parameter-boundary validation
 
 Developer-local validation at exact HEAD `e6372833076da3bac39b2f88d07a48a48bce3017` passed: focused Product service/API/execution-contract/Wan/CogVideoX pytest **127 passed, 34 subtests passed**, with one non-failing AnyIO pytest deprecation warning; scoped Ruff reported **All checks passed!**; targeted compileall and repository-root `git diff --check` emitted no diagnostics. This accepts the named regression slice only. Real model-backed inference, production Runtime/model/accelerator qualification, external process cancellation and universal compatibility remain unproven; Batch G remains PARTIAL. See `docs/history/VALIDATION_LOG.md`, ADR-144 and UVG-01.
+
+
+## 2026-12-16 — Developer-local verification follow-up (pytest PASS; Ruff fix pending rerun)
+
+Developer-reported validation at exact HEAD `f285e94106945fcababbd03a55e8864508e8e119`: focused pytest **128 passed, 34 subtests passed**, with one non-failing AnyIO `CallSpec2` deprecation warning; targeted `compileall` and repository-root `git diff --check` completed without diagnostics. Ruff found one `I001` import-order issue in `video_generation_product_orchestration.py`. That import-only correction was committed as `abc23becb8dec23ebe23b215f5f02b3be6c7ceff`. Ruff has not yet been rerun at the corrected HEAD, so lint acceptance remains PENDING. This does not change the scoped pytest result and does not complete Batch G.
