@@ -182,6 +182,40 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             video_generation.VideoGenerationProductDependencies,
         )
 
+    def test_legacy_driver_endpoint_rejects_provider_driver_drift_before_dispatch(self):
+        from agent.inference.cogvideox_video_driver import COGVIDEOX_DRIVER_ID
+
+        provider = video_generation._store(self.storage).add(
+            MODEL_ID, "Wan", driver_id=COGVIDEOX_DRIVER_ID,
+        )
+        payload = video_generation.GenerateVideoPayload(
+            provider_id=provider["provider_id"],
+            model_id=MODEL_ID,
+            prompt="A cinematic landscape",
+            request_id="request",
+            conversation_id="conversation",
+        )
+        request = SimpleNamespace(
+            app=SimpleNamespace(state=self.app.state),
+            is_disconnected=AsyncMock(return_value=False),
+        )
+        with patch.object(
+            self.product_service,
+            "execute_registered_product",
+            new=AsyncMock(),
+        ) as dispatch, self.assertRaises(HTTPException) as raised:
+            asyncio.run(
+                video_generation._execute_registered_product_payload(
+                    WAN_DRIVER_ID, payload, request,
+                )
+            )
+
+        self.assertEqual(raised.exception.status_code, 409)
+        self.assertEqual(
+            raised.exception.detail["code"], "VIDEO_PROVIDER_DRIVER_CHANGED",
+        )
+        dispatch.assert_not_awaited()
+
     def _resolve_wan_model(self, entry):
         from agent.inference.wan_video_driver import resolve_wan_video_model
 
