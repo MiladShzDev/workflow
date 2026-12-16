@@ -2,6 +2,8 @@ import asyncio
 import unittest
 from unittest.mock import AsyncMock
 
+import agent.inference.video_generation_product_orchestration as product_orchestration
+
 from agent.inference.video_generation_execution_composition import (
     VideoGenerationExecutionComposition,
 )
@@ -49,6 +51,8 @@ class VideoGenerationProductContextTests(unittest.TestCase):
         self.assertEqual(error.code, "VIDEO_CAPABILITY_CHANGED")
         self.assertEqual(str(error), "VIDEO_CAPABILITY_CHANGED")
         self.assertEqual(error.message, "Review readiness again.")
+        self.assertNotIn("Request", vars(product_orchestration))
+        self.assertNotIn("HTTPException", vars(product_orchestration))
 
     def test_product_error_rejects_invalid_status_or_code(self):
         with self.assertRaisesRegex(ValueError, "product_error_invalid"):
