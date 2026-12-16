@@ -267,14 +267,24 @@ class CogVideoXDiffusersVideoDriver:
     ) -> Mapping[str, Any]:
         """Run the CogVideoX Product lifecycle through this registered Driver instance."""
         from agent.inference.video_generation_product_orchestration import (
+            VideoGenerationProductError,
+            VideoGenerationProductRequestContext,
             execute_cogvideox_product_generation,
         )
 
-        dependencies = getattr(request_context, "product_dependencies", None)
-        if dependencies is None:
-            return await execute_cogvideox_product_generation(payload, request_context)
+        if (
+            not isinstance(request_context, VideoGenerationProductRequestContext)
+            or request_context.product_dependencies is None
+        ):
+            raise VideoGenerationProductError(
+                503,
+                "VIDEO_PRODUCT_DEPENDENCIES_UNAVAILABLE",
+                "The application-owned video Product dependencies are unavailable.",
+            )
         return await execute_cogvideox_product_generation(
-            payload, request_context, dependencies=dependencies,
+            payload,
+            request_context,
+            dependencies=request_context.product_dependencies,
         )
 
     async def resolve_product_model(self, inventory_model: Mapping[str, Any]):
