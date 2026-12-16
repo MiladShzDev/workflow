@@ -61,16 +61,16 @@ from agent.inference.video_generation_execution_contract import (
     VideoGenerationExecutionRegistry,
     VideoRuntimeIdentity,
 )
-from agent.inference.video_generation_product_service import (
-    VideoGenerationClientDisconnected,
-    VideoGenerationProductService,
-)
 from agent.inference.video_generation_product_orchestration import (
     VideoGenerationProductDependencies,
     VideoGenerationProductError,
     VideoGenerationProductRequestContext,
     execute_cogvideox_product_generation,
     execute_wan_product_generation,
+)
+from agent.inference.video_generation_product_service import (
+    VideoGenerationClientDisconnected,
+    VideoGenerationProductService,
 )
 from agent.inference.video_generation_profile import (
     PROFILE_SCHEMA_VERSION,
