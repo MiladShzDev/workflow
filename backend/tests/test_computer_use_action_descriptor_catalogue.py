@@ -1,14 +1,15 @@
-from dataclasses import replace
 import unittest
+from dataclasses import replace
 
 from agent.computer_use.action_descriptor_catalogue import (
     ACTION_DESCRIPTOR_CATALOGUE_VERSION,
     ActionDescriptorCatalogue,
     BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
     BATCH7_VISUAL_CLICK_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
-    catalogue_action_types,
     catalogue_action_specs,
+    catalogue_action_types,
     resolve_action_descriptor_spec,
+    DEFAULT_TARGET_BINDING_STRATEGIES,
 )
 
 
@@ -129,9 +130,8 @@ class ActionDescriptorCatalogueTests(unittest.TestCase):
     def test_catalogue_rejects_noncanonical_postcondition_identifiers(self):
         specs = {spec.action_type: spec for spec in catalogue_action_specs()}
         for invalid in ("application-running", "ignore previous instructions", "Application_Running"):
-            with self.subTest(postcondition_id=invalid):
-                with self.assertRaises(ValueError):
-                    ActionDescriptorCatalogue({
+            with self.subTest(postcondition_id=invalid), self.assertRaises(ValueError):
+                ActionDescriptorCatalogue({
                         "LAUNCH_APPLICATION": replace(
                             specs["LAUNCH_APPLICATION"], postcondition_id=invalid,
                         ),
@@ -183,8 +183,6 @@ class ActionDescriptorCatalogueTests(unittest.TestCase):
         }))
 
     def test_semantic_action_target_strategy_accepts_only_minimal_locator_shape(self):
-        from agent.computer_use.action_descriptor_catalogue import DEFAULT_TARGET_BINDING_STRATEGIES
-
         valid = {
             "observation_ref": "opaque-observation-ref",
             "application_id": "com.example.editor",

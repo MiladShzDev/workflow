@@ -8,11 +8,10 @@ postcondition contract. Admission and execution still revalidate all of them.
 from __future__ import annotations
 
 import re
-
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import PurePosixPath
 from types import MappingProxyType
-from typing import Mapping
 
 
 ACTION_DESCRIPTOR_CATALOGUE_VERSION = "myagent.computer-use-action-descriptor.v3"
@@ -229,7 +228,7 @@ class TargetBindingStrategyRegistry:
             return False
         try:
             return strategy.validator(target) is True
-        except Exception:
+        except Exception:  # noqa: BLE001 - untrusted strategy callbacks must fail closed
             return False
 
     def scope_identity(self, name: str, target: object):
@@ -238,7 +237,7 @@ class TargetBindingStrategyRegistry:
             return None
         try:
             return strategy.scope_identity(target)
-        except Exception:
+        except Exception:  # noqa: BLE001 - untrusted strategy callbacks must fail closed
             return None
 
 

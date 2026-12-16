@@ -1,28 +1,28 @@
 from __future__ import annotations
 
 import unittest
+from unittest.mock import Mock
 
+from agent.actions.models import ActionRequest, ActionResult
+from agent.computer_use.action_descriptor_builder import _target_binding_ref
 from agent.computer_use.action_descriptor_catalogue import (
+    DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
     ActionDescriptorCatalogue,
     ActionDescriptorSpec,
     TargetBindingStrategy,
     TargetBindingStrategyRegistry,
 )
+from agent.computer_use.models import ComputerUseAction
+from agent.computer_use.operation_action_context import OperationActionTrustedContext
 from agent.computer_use.operation_action_runtime import (
     OperationActionRuntimeBinding,
     OperationActionRuntimeRegistry,
 )
-from agent.computer_use.action_descriptor_builder import _target_binding_ref
-from unittest.mock import Mock
-from agent.actions.models import ActionRequest, ActionResult
-from agent.computer_use.models import ComputerUseAction
-from agent.computer_use.operation_action_context import OperationActionTrustedContext
-from agent.computer_use.action_descriptor_catalogue import DEFAULT_ACTION_DESCRIPTOR_CATALOGUE
 
 
 class OperationActionRuntimeRegistryTests(unittest.TestCase):
     def _binding(self, **changes):
-        values = dict(
+        values = {
             adapter_operation="document.insert",
             verifier_source="document.postcondition.v1",
             adapter_id="trusted.document.adapter",
@@ -34,12 +34,12 @@ class OperationActionRuntimeRegistryTests(unittest.TestCase):
             revalidate_target=lambda *args: True,
             dispatch=lambda request: object(),
             verify=lambda request: object(),
-        )
+        }
         values.update(changes)
         return OperationActionRuntimeBinding(**values)
 
     def _spec(self, **changes):
-        values = dict(
+        values = {
             action_type="INSERT_DOCUMENT",
             effect="document.insert",
             parameter_keys=frozenset({"document"}),
@@ -56,7 +56,7 @@ class OperationActionRuntimeRegistryTests(unittest.TestCase):
             risk_class="medium",
             cancellation_required=True,
             max_timeout_seconds=15,
-        )
+        }
         values.update(changes)
         return ActionDescriptorSpec(**values)
 

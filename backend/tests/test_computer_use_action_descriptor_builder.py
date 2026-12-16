@@ -2,8 +2,8 @@ import unittest
 
 from agent.actions.models import ActionRequest
 from agent.computer_use.action_descriptor_builder import (
-    ActionDescriptorBuildError,
     DEFAULT_ACTION_INTENT_GUARDS,
+    ActionDescriptorBuildError,
     build_trusted_operation_action_descriptor,
 )
 from agent.computer_use.action_descriptor_catalogue import (
