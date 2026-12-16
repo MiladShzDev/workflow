@@ -188,7 +188,7 @@ _PERSIAN_COMPOUND_LAUNCH_FOCUS_INTERACTION = re.compile(
     r"(?:لطفاً\s+)?(?:برنامه\s+)?(.+?)\s+(?:را|رو)\s+(?:باز|اجرا)\s+کن"
     r"\s+و\s+(?:داخل|در)\s+پنجره(?:‌ی|\s+ی)?\s+برنامه\s+"
     r"(?:را\s+)?(?:focus|فوکوس)\s+کن\s+و\s+"
-    r"(?:بنویس|تایپ کن|وارد کن)\s+.+",
+    r"(?:بنویس?|تایپ کن|وارد کن)\s+.+",
     re.IGNORECASE,
 )
 _OBSERVE_ENGLISH = (
@@ -201,7 +201,7 @@ _OBSERVE_PERSIAN = (
 )
 _PERSIAN_COMPOUND_INTERACTION = re.compile(
     r"(?:لطفاً\s+)?(?:برنامه\s+)?(.+?)\s+(?:را|رو)\s+(?:باز|اجرا)\s+کن"
-    r"\s+و\s+(?:داخل آن|در آن|توی آن)\s+(?:بنویس|تایپ کن|وارد کن|کلیک کن|انتخاب کن)\b.+",
+    r"\s+و\s+(?:داخل آن|در آن|توی آن)\s+(?:بنویس?|تایپ کن|وارد کن|کلیک کن|انتخاب کن)\b.+",
 )
 _ENGLISH_COMPOUND_INTERACTION = re.compile(
     r"(?:please\s+)?(?:open|launch|start)\s+(?:the\s+)?(.+?)"

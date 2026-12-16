@@ -72,6 +72,22 @@ class ObservationTargetAuthorizationTests(unittest.TestCase):
         ):
             self.resolver.authorize(self.request_id, "com.apple.Safari")
 
+    def test_required_observation_tool_is_projected_into_v2_scope(self):
+        manifest = build_task_postcondition_manifest(
+            self.task,
+            [{
+                "condition": "application_focused",
+                "application_id": "com.apple.TextEdit",
+                "required_tool": "observe_application",
+            }],
+        )
+        self.assertEqual(manifest["schema_version"], 2)
+        self.assertEqual(manifest["observation_targets"], ["com.apple.TextEdit"])
+        self.assertEqual(
+            manifest["postconditions"][0]["required_tool"],
+            "observe_application",
+        )
+
     def test_v2_observation_target_does_not_claim_task_completion(self):
         manifest = build_task_postcondition_manifest(
             self.task,

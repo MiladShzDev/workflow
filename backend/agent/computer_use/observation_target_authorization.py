@@ -100,6 +100,13 @@ class ObservationTargetAuthorizationResolver:
             targets.update(observation_targets)
 
         if not targets:
+            if (
+                manifest.get("schema_version") == 2
+                and not manifest.get("postconditions")
+            ):
+                raise ObservationTargetAuthorizationError(
+                    "task_target_manifest_not_authorizing"
+                )
             raise ObservationTargetAuthorizationError("task_target_manifest_empty")
         return frozenset(targets)
 

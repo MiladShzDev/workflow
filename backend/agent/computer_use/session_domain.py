@@ -375,6 +375,17 @@ def build_task_postcondition_manifest(
             canonical_item["required_tool"] = required_tool
         canonical_conditions.append(canonical_item)
     canonical_conditions.sort(key=lambda item: (item["application_id"], item["condition"]))
+    # A required AX observation Tool is also an explicit read-only observation
+    # scope in manifest v2. Keep completion and observation authorization
+    # separate while preserving existing declarations.
+    for item in canonical_conditions:
+        if (
+            item.get("required_tool") == "observe_application"
+            and item["application_id"] not in seen_observation_targets
+        ):
+            seen_observation_targets.add(item["application_id"])
+            canonical_observation_targets.append(item["application_id"])
+    canonical_observation_targets.sort()
     manifest = {
         "schema_version": TASK_POSTCONDITION_MANIFEST_VERSION,
         "source": "user_declaration_at_backend_task_admission",
