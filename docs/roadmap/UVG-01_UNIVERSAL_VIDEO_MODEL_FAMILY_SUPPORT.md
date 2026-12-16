@@ -162,6 +162,17 @@ The forward Batch F scope is now a single managed ComfyUI execution engine for c
 
 **Batch A delivery status (2026-12-11):** source inventory, v1 package/capability models, parser, JSON Schema and focused tests are committed on `main`. Developer-reported local validation passed 30 focused tests, Ruff, targeted compileall and repository-root diff-check at `996db5976dea1b5a9b241fd9a7b4a20d67d836ae`; UVG-01/02 source-contract validation is accepted. This does not validate real model inference or production route migration. No production Provider/API/Chat route or additional model family is enabled by Batch A.
 
+
+### Batch G — transport-neutral Product context (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Introduce a FastAPI-independent Product request context carrying application state and a disconnect capability.
+- [x] Replace orchestration-owned HTTP exceptions with a typed Product error; map it to HTTP responses in the API adapter.
+- [x] Bind Wan/CogVideoX dependencies and generic registered-Driver dispatch through the context.
+- [ ] Run focused Product/API pytest, scoped Ruff, targeted compileall and repository-root `git diff --check` on the exact resulting checkout.
+- [ ] Complete remaining family orchestration ownership/transport separation and qualify model-backed execution.
+
+This increment does not claim that cancellation stops an underlying Runtime process or that real model inference is qualified. Native ComfyUI remains on its separate Product lifecycle.
+
 ## Objective
 
 Remove family-specific assumptions from MYAGENT's common video model registration and routing path. Resolve every downloaded model into an exact readiness state and execute it only through a trusted, explicitly registered, qualified family/engine Driver. Keep Runtime provisioning and trust inside existing UMRMP authorities.
