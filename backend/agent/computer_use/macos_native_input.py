@@ -10,20 +10,21 @@ import json
 import platform
 import re
 import time
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, replace
 from datetime import datetime, timedelta
 from pathlib import Path
 from types import MappingProxyType
-from typing import Any, Callable, Mapping
+from typing import Any
 
+from agent.actions.models import ActionExecutionOutcomeUnknown
 from agent.computer_use.observation_snapshot_registry import ObservationTargetBinding
+from agent.computer_use.operation_action_context import OperationActionTrustedContext
 from agent.computer_use.operation_target_resolution import (
     OperationTargetResolver,
     SemanticOperationTarget,
     VisualOperationTarget,
 )
-from agent.computer_use.operation_action_context import OperationActionTrustedContext
-from agent.actions.models import ActionExecutionOutcomeUnknown
 from agent.process_manager import ProcessManager
 
 
@@ -608,7 +609,7 @@ class MacOSNativeInputAdapter:
                     conversation_id=conversation_id,
                     request_id=target.request_id,
                 )
-            except Exception as exc:
+            except Exception as exc:  # noqa: BLE001 — resolver failures must fail closed before dispatch.
                 dispatch_error = NativeInputError("approved_operation_text_binding_unavailable")
                 dispatch_error.__cause__ = exc
                 return False
