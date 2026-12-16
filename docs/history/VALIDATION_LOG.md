@@ -2473,3 +2473,19 @@ cd backend && pytest -q tests/test_video_generation_product_service.py tests/tes
 - Repository-root `git diff --check`: completed without diagnostics.
 
 A minimal test-only correction now applies the existing `# noqa: UP017 — retain Python 3.10 compatibility.` rationale consistently to the remaining timestamp fixture. The test suite has not yet been rerun after this correction; no post-correction Ruff/Pytest PASS is claimed. Live macOS Retina/multi-display acceptance also remains open, so CU-J.3 remains **PARTIAL**.
+
+
+## 2026-12-16 — Batch G Product-service dispatch validation PASS
+
+**Validated source HEAD:** `b6080f83a5679de3f82f259dceb5a75ea5147b1e`.
+
+**Implementation scope:** `VideoGenerationProductService.execute_generation` now owns the application-level dispatch into `VideoGenerationExecutionRegistry.execute_product_generation`. The managed Wan and CogVideoX API paths create their Product tasks through this service; direct API calls to the registry's Product execution method were removed. The service validates the registry, Driver ID, build context and generation-profile binding. Native ComfyUI remains on its independent lifecycle path. API preflight, progress/disconnect handling, Wan transcoding and transient asset registration remain unchanged.
+
+**Developer-reported local validation (run from repository root):**
+```bash
+cd backend && pytest -q tests/test_video_generation_product_service.py tests/test_video_generation_api.py tests/test_video_generation_execution_composition.py tests/test_video_generation_execution_contract.py && ruff check agent/inference/video_generation_product_service.py api/video_generation.py main.py tests/test_video_generation_product_service.py && python -m compileall -q agent/inference/video_generation_product_service.py api/video_generation.py main.py tests/test_video_generation_product_service.py && cd .. && git diff --check
+```
+
+**Result:** **104 passed, 1 warning, 34 subtests passed** in 3.78s; Ruff reported **All checks passed!**; targeted `compileall` and repository-root `git diff --check` completed without diagnostics. The non-failing warning is AnyIO's pytest-plugin deprecation notice for `_pytest.python.CallSpec2`.
+
+**Status:** PASS for this focused Product-service dispatch and lifecycle slice. The generic `POST /generate/driver` composition callback inversion remains open; Batch G / ADR-144 is not complete. This validation does not qualify real model-backed inference, production Runtime/model/accelerator combinations, cancellation of an underlying inference process, or universal compatibility.
