@@ -2430,3 +2430,19 @@ Developer-reported local validation after `git pull --ff-only origin main`, whic
 The run emitted expected negative-path validation logs for deliberately invalid Product parameters and an informational unavailable-inventory diagnostic; the unittest summary was `OK`. The accepted implementation moves the managed Product request-build → registry execute → Driver finalization sequence behind `VideoGenerationExecutionRegistry.execute_product_generation`, consumed by the Wan and CogVideoX API paths. The API continues to own preflight identity resolution, request monitoring/disconnect handling, Wan transcoding and transient-asset registration; Native ComfyUI remains a separate route.
 
 This validates the focused lifecycle contract and regression suites only. It does not establish real model-backed inference, production Runtime/model/accelerator qualification, universal compatibility, or guaranteed cancellation of an underlying inference process. Batch G / ADR-144 remains open.
+
+
+## 2026-12-16 — Batch G Product-service request-task lifecycle validation PASS
+
+**Validated source HEAD:** `e9e9183c27ea4bc9a441aee7a39ec1b21285a115`.
+
+**Implementation scope:** Added the application-owned `VideoGenerationProductService.await_request_task` lifecycle boundary and composed it in `main.py`. The managed Wan/CogVideoX request tasks and Wan transcoding task now use the service's disconnect polling and cancellation/reaping behavior. The API maps client disconnect to the existing HTTP 499 cancellation response. Native ComfyUI continues to use its separate task lifecycle path. Cancellation is limited to MYAGENT's awaited Driver/client coroutine; it does not establish that a remote Runtime or external inference process stopped.
+
+**Developer-reported local validation command (run from repository root):**
+```bash
+cd backend && pytest -q tests/test_video_generation_product_service.py tests/test_video_generation_api.py tests/test_video_generation_execution_composition.py tests/test_video_generation_execution_contract.py && ruff check agent/inference/video_generation_product_service.py api/video_generation.py main.py tests/test_video_generation_product_service.py && python -m compileall -q agent/inference/video_generation_product_service.py api/video_generation.py main.py && cd .. && git diff --check
+```
+
+**Developer-reported result:** **102 passed, 1 warning, 34 subtests passed** in 3.87s; Ruff reported **All checks passed!**; targeted `compileall` completed without diagnostics; repository-root `git diff --check` completed without diagnostics. The single non-failing warning is AnyIO's pytest-plugin deprecation notice for `_pytest.python.CallSpec2`.
+
+**Accepted scope:** The focused Product-service lifecycle, managed Video API, execution composition and execution-contract regression suites plus the listed static checks. This does not close Batch G: the API callback inversion and remaining application-level Product orchestration ownership gap remain open. It does not qualify real model-backed inference, production Runtime/model/accelerator combinations, cancellation of an underlying inference process, or universal compatibility.
