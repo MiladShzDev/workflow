@@ -43,6 +43,27 @@ class VideoGenerationProductService:
             driver_id, context, generation_profile,
         )
 
+    async def execute_registered_product(
+        self,
+        registry: VideoGenerationExecutionRegistry,
+        driver_id: str,
+        common: Mapping[str, Any],
+        parameters: Mapping[str, Any],
+        request_context: Any,
+    ) -> Mapping[str, Any]:
+        """Own dispatch for registered Product adapters on the generic API path."""
+        if (
+            not isinstance(registry, VideoGenerationExecutionRegistry)
+            or not isinstance(driver_id, str)
+            or not driver_id.strip()
+            or not isinstance(common, Mapping)
+            or not isinstance(parameters, Mapping)
+        ):
+            raise TypeError("video_registered_product_binding_invalid")
+        return await registry.execute_product(
+            driver_id, common, parameters, request_context,
+        )
+
     async def await_request_task(
         self,
         task: asyncio.Task[Any],
