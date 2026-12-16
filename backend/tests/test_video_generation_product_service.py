@@ -30,6 +30,32 @@ class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
             "test-driver", context, profile,
         )
 
+    async def test_dispatches_registered_product_through_application_service(self):
+        service = VideoGenerationProductService()
+        registry = VideoGenerationExecutionRegistry()
+        expected = {"status": "completed", "driver_id": "test-driver"}
+        registry.execute_product = AsyncMock(return_value=expected)
+        common = {"model_id": "test-model"}
+        parameters = {"quality": "high"}
+        request_context = object()
+
+        result = await service.execute_registered_product(
+            registry, "test-driver", common, parameters, request_context,
+        )
+
+        self.assertEqual(result, expected)
+        registry.execute_product.assert_awaited_once_with(
+            "test-driver", common, parameters, request_context,
+        )
+
+    async def test_rejects_invalid_registered_product_binding(self):
+        service = VideoGenerationProductService()
+
+        with self.assertRaisesRegex(TypeError, "registered_product_binding_invalid"):
+            await service.execute_registered_product(
+                object(), "test-driver", {}, {}, object(),
+            )
+
     async def test_rejects_invalid_product_generation_binding(self):
         service = VideoGenerationProductService()
 
