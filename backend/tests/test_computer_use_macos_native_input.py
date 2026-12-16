@@ -1,9 +1,9 @@
 from __future__ import annotations
 
 import json
-from dataclasses import replace
 import unittest
-from datetime import datetime, timedelta, timezone
+from dataclasses import replace
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from unittest.mock import patch
 
@@ -17,12 +17,12 @@ from agent.computer_use.observation_snapshot_registry import (
     ObservationSnapshotRegistry,
     ObservationTargetBinding,
 )
+from agent.computer_use.operation_action_context import OperationActionTrustedContext
 from agent.computer_use.operation_target_resolution import (
     OperationTargetResolver,
     SemanticOperationTarget,
     VisualOperationTarget,
 )
-from agent.computer_use.operation_action_context import OperationActionTrustedContext
 from agent.computer_use.visual_evidence_store import VisualEvidenceStore
 from agent.process_manager import ProcessManager, ProcessResult
 
@@ -41,7 +41,7 @@ def _semantic_target() -> SemanticOperationTarget:
         element_id="save-button",
         process_id=4321,
         process_instance_id="4321:1793872800000",
-        observed_at=datetime.now(timezone.utc).isoformat(),
+        observed_at=datetime.now(UTC).isoformat(),
         role="AXButton",
         label="Save",
         ax_identifier="save-button",
@@ -66,7 +66,7 @@ def _visual_target() -> VisualOperationTarget:
         window_frame={"x": 10.0, "y": 20.0, "width": 800.0, "height": 600.0},
         x_pixel=50,
         y_pixel=40,
-        observed_at=datetime.now(timezone.utc).isoformat(),
+        observed_at=datetime.now(.utc).isoformat(),
         expires_at=datetime.now(timezone.utc).isoformat(),
         observation_ref="observation-ref",
         ax_window_id="Document",
@@ -286,7 +286,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             "x_pixel": 50, "y_pixel": 40,
         }
         context = self._operation_action_context("CLICK", {"target": {**locator, "x_pixel": 51}})
-        with patch.object(self.resolver, "resolve_visual_target") as resolve:
+        with patch.object(self.resolver, "resolve_visual_target") as resolve:  # noqa: SIM117
             with self.assertRaisesRegex(NativeInputError, "trusted_operation_action_not_admitted"):
                 self.adapter.click_visual_for_operation(locator, trusted_context=context)
         resolve.assert_not_called()
@@ -325,7 +325,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         }
         wrong = {**locator, "element_id": "different"}
         context = self._operation_action_context("CLICK", {"target": wrong})
-        with patch.object(self.resolver, "resolve_semantic_target") as resolve:
+        with patch.object(self.resolver, "resolve_semantic_target") as resolve:  # noqa: SIM117
             with self.assertRaisesRegex(NativeInputError, "trusted_operation_action_not_admitted"):
                 self.adapter.click_for_operation(locator, trusted_context=context)
         resolve.assert_not_called()
@@ -413,7 +413,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
                 self.success_output.replace("mouse_click_posted", "unicode_text_posted")
             )) as run,
             patch.object(self.resolver, "revalidate_semantic_target",
-                         side_effect=lambda target, **kwargs: kwargs["live_revalidator"](binding)),
+                         side_effect=lambda target, **kwargs: kwargs["live_revalidator"](binding=binding)),
         ):
             receipt = self.adapter.type_text_semantic(
                 _semantic_target(), "سلام 🌱", operation_record=self.operation,
@@ -514,7 +514,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             "element_id": "notes-field",
             "text": "provider supplied alternative",
         }
-        with patch.object(self.resolver, "resolve_semantic_target") as resolve:
+        with patch.object(self.resolver, "resolve_semantic_target") as resolve:  # noqa: SIM117
             with self.assertRaisesRegex(NativeInputError, "semantic_target_locator_invalid"):
                 self.adapter.type_text_for_operation(locator, trusted_context=context)
         resolve.assert_not_called()
@@ -528,7 +528,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             "window_id": "Document",
             "element_id": "notes-field",
         }
-        with patch.object(self.resolver, "resolve_semantic_target") as resolve:
+        with patch.object(self.resolver, "resolve_semantic_target") as resolve:  # noqa: SIM117
             with self.assertRaisesRegex(NativeInputError, "trusted_operation_context_invalid"):
                 self.adapter.type_text_for_operation(locator, trusted_context=context)
         resolve.assert_not_called()
@@ -583,7 +583,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
     def test_semantic_type_text_rejects_secure_or_sensitive_target(self):
         for role, label in (("AXSecureTextField", "Notes"), ("AXTextField", "Password")):
             binding = replace(_binding(), role=role, label=label, focused=True, editable=True)
-            with self.subTest(role=role, label=label):
+            with self.subTest(role=role, label=label):  # noqa: SIM117
                 with (
                     patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
                     patch.object(self.process_manager, "run") as run,
@@ -651,7 +651,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         )
         selector = _approved_visual_selector()
         selector["ax_window_id"] = None
-        with patch.object(self.process_manager, "run") as run:
+        with patch.object(self.process_manager, "run") as run:  # noqa: SIM117
             with self.assertRaisesRegex(NativeInputError, "visual_click_requires_unique_ax_mapping"):
                 self.adapter.click_visual(
                     target, operation_record=self.operation,
@@ -665,7 +665,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             "status": "rejected", "code": "visual_target_ax_mapping_failed",
             "process_id": 0, "event_count": 0,
         })
-        with (
+        with (  # noqa: SIM117
             patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
             patch.object(self.process_manager, "run", return_value=self._managed_success(rejected)) as run,
             self._allow_visual(),
@@ -683,7 +683,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             "status": "dispatched_unverified", "code": "mouse_click_posted",
             "process_id": 4321, "event_count": 2,
         })
-        with (
+        with (  # noqa: SIM117
             patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
             patch.object(self.process_manager, "run", return_value=self._managed_success(malformed_success)),
             self._allow_visual(),
@@ -728,7 +728,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         self.assertEqual(payload["key"], "tab")
 
     def test_semantic_click_rejects_non_checkbox_before_native_dispatch(self):
-        with (
+        with (  # noqa: SIM117
             patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
             patch.object(self.process_manager, "run") as run,
             self._allow_semantic(binding=_binding()),
@@ -743,7 +743,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         run.assert_not_called()
 
     def test_semantic_tab_rejects_unfocused_target_before_native_dispatch(self):
-        with (
+        with (  # noqa: SIM117
             patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
             patch.object(self.process_manager, "run") as run,
             self._allow_semantic(binding=replace(_binding(), focused=False)),
@@ -758,7 +758,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         run.assert_not_called()
 
     def test_semantic_input_rejects_non_tab_keys(self):
-        with patch.object(self.process_manager, "run") as run:
+        with patch.object(self.process_manager, "run") as run:  # noqa: SIM117
             with self.assertRaisesRegex(NativeInputError, "key_not_allowed"):
                 self.adapter.press_key_semantic(
                     _semantic_target(), "return",
@@ -769,7 +769,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         run.assert_not_called()
 
     def test_destructive_or_unknown_key_is_rejected_before_revalidation(self):
-        with patch.object(self.process_manager, "run") as run:
+        with patch.object(self.process_manager, "run") as run:  # noqa: SIM117
             with self.assertRaisesRegex(NativeInputError, "key_not_allowed"):
                 self.adapter.press_key_semantic(
                     _semantic_target(), "return",
@@ -780,7 +780,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         run.assert_not_called()
 
     def test_failed_semantic_revalidation_never_starts_helper(self):
-        with (
+        with (  # noqa: SIM117
             patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
             patch.object(self.process_manager, "run") as run,
             self._allow_semantic(result=False),
@@ -801,7 +801,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             "status": "rejected", "code": "post_event_permission_required",
             "process_id": 0, "event_count": 0,
         })
-        with (
+        with (  # noqa: SIM117
             patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
             patch.object(self.process_manager, "run", return_value=self._managed_success(rejected)),
             self._allow_semantic(),
@@ -817,7 +817,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
                 )
 
     def test_malformed_helper_output_fails_closed(self):
-        with (
+        with (  # noqa: SIM117
             patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
             patch.object(self.process_manager, "run", return_value=self._managed_success("{}")),
             self._allow_semantic(),
@@ -836,7 +836,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         completed_without_receipt = ProcessResult(
             True, "completed", None, "", 0
         )
-        with (
+        with (  # noqa: SIM117
             patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
             patch.object(
                 self.process_manager, "run", return_value=completed_without_receipt
@@ -859,7 +859,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             False, "cancelled", "", "", -15,
             cancelled=True, process_started=True,
         )
-        with (
+        with (  # noqa: SIM117
             patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
             patch.object(self.process_manager, "run", return_value=cancelled),
             self._allow_semantic(),
@@ -878,7 +878,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         cancelled = ProcessResult(
             False, "cancelled", "", "", None, cancelled=True,
         )
-        with (
+        with (  # noqa: SIM117
             patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
             patch.object(self.process_manager, "run", return_value=cancelled),
             self._allow_semantic(),
@@ -898,7 +898,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         expired_operation["created_at"] = (
             datetime.now(timezone.utc) - timedelta(seconds=61)
         ).isoformat()
-        with (
+        with (  # noqa: SIM117
             patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
             patch.object(self.process_manager, "run") as run,
             self._allow_semantic(binding=replace(
@@ -917,7 +917,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         run.assert_not_called()
 
     def test_non_macos_platform_is_rejected(self):
-        with (
+        with (  # noqa: SIM117
             patch("agent.computer_use.macos_native_input.platform.system", return_value="Linux"),
             patch.object(self.process_manager, "run") as run,
             self._allow_semantic(),
@@ -934,7 +934,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         run.assert_not_called()
 
     def test_timeout_and_request_identity_are_bounded(self):
-        with (
+        with (  # noqa: SIM117
             patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
             patch.object(self.process_manager, "run") as run,
             self._allow_semantic(),
@@ -952,7 +952,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         run.assert_not_called()
 
     def test_visual_revalidation_failure_never_starts_helper(self):
-        with (
+        with (  # noqa: SIM117
             patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
             patch.object(self.process_manager, "run") as run,
             self._allow_visual(result=False),
@@ -971,7 +971,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         timed_out = ProcessResult(
             False, "timed out", "", "", -9, timed_out=True
         )
-        with (
+        with (  # noqa: SIM117
             patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
             patch.object(self.process_manager, "run", return_value=timed_out),
             self._allow_semantic(),
