@@ -7,11 +7,11 @@ from __future__ import annotations
 
 import os
 import re
-from collections.abc import Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from pathlib import Path
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 
 from agent.inference.diffusers_video_runtime_adapter import (
     DiffusersVideoGenerationAdapter,
@@ -56,6 +56,40 @@ COGVIDEOX_PARAMETER_SCHEMA = (
     {"name": "fps", "label": "Frames per second", "type": "integer", "default": 8, "minimum": 1, "maximum": 16, "step": 1},
     {"name": "seed", "label": "Seed", "type": "integer", "default": 0, "minimum": 0, "maximum": 2147483647, "step": 1},
 )
+
+class GenerateCogVideoXPayload(BaseModel):
+    """Strict CogVideoX Product request schema owned by its Driver."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    provider_id: StrictStr = Field(min_length=1, max_length=128)
+    model_id: StrictStr = Field(min_length=1, max_length=512)
+    prompt: StrictStr = Field(
+        min_length=1, max_length=DiffusersVideoGenerationAdapter.MAX_PROMPT_CHARS
+    )
+    request_id: StrictStr = Field(min_length=1, max_length=128)
+    conversation_id: StrictStr = Field(min_length=1, max_length=128)
+    expected_model_fingerprint: StrictStr = Field(
+        min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
+    )
+    expected_runtime_fingerprint: StrictStr = Field(
+        min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
+    )
+    num_frames: StrictInt = Field(
+        default=COGVIDEOX_PARAMETER_DEFAULTS["num_frames"], ge=9, le=49
+    )
+    num_inference_steps: StrictInt = Field(
+        default=COGVIDEOX_PARAMETER_DEFAULTS["num_inference_steps"], ge=1, le=50
+    )
+    guidance_scale: float = Field(
+        default=COGVIDEOX_PARAMETER_DEFAULTS["guidance_scale"],
+        ge=1.0, le=10.0, allow_inf_nan=False,
+    )
+    fps: StrictInt = Field(default=COGVIDEOX_PARAMETER_DEFAULTS["fps"], ge=1, le=16)
+    seed: StrictInt = Field(
+        default=COGVIDEOX_PARAMETER_DEFAULTS["seed"], ge=0, le=2**31 - 1
+    )
+
 
 class _CogVideoXProductParameters(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
@@ -182,6 +216,7 @@ class CogVideoXDiffusersVideoDriver:
         runtime_executable_resolver: Callable[[VideoRuntimeIdentity], Path] | None = None,
         model_resolver: Callable[[Mapping[str, Any]], Any] | None = None,
         runtime_resolver_provider: Callable[[], Any] | None = None,
+        product_orchestrator: Callable[[Any, Any], Awaitable[Mapping[str, Any]]] | None = None,
     ) -> None:
         self.descriptor = VideoGenerationDriverDescriptor(
             driver_id=COGVIDEOX_DRIVER_ID,
@@ -213,6 +248,30 @@ class CogVideoXDiffusersVideoDriver:
             raise TypeError("cogvideox_runtime_resolver_provider_invalid")
         self._model_resolver = model_resolver
         self._runtime_resolver_provider = runtime_resolver_provider
+        if product_orchestrator is not None and not callable(product_orchestrator):
+            raise TypeError("cogvideox_product_orchestrator_invalid")
+        self._product_orchestrator = product_orchestrator
+
+    async def execute_product(
+        self,
+        common: Mapping[str, Any],
+        parameters: Mapping[str, Any],
+        request_context: Any,
+    ) -> Mapping[str, Any]:
+        """Build the strict CogVideoX Product request and invoke its composed API lifecycle."""
+        if not callable(self._product_orchestrator):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.TASK_UNSUPPORTED,
+                reason_code="COGVIDEOX_PRODUCT_ORCHESTRATOR_UNAVAILABLE",
+            )
+        payload = GenerateCogVideoXPayload.model_validate({**common, **parameters})
+        result = await self._product_orchestrator(payload, request_context)
+        if not isinstance(result, Mapping):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="COGVIDEOX_PRODUCT_RESPONSE_INVALID",
+            )
+        return result
 
     async def resolve_readiness(
         self, inventory_model: Mapping[str, Any],
