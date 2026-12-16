@@ -352,11 +352,10 @@ wan_video_driver = WanStableDiffusionCppVideoDriver(
     runtime_resolver_provider=lambda: getattr(
         app.state, "video_runtime_compatibility_resolver", None
     ),
-    product_orchestrator=orchestrate_wan_product,
 )
 app.state.video_generation_execution_composition.register_driver(wan_video_driver)
-app.state.video_generation_execution_composition.register_product_executor(
-    WAN_DRIVER_ID, wan_video_driver.execute_product,
+app.state.video_generation_execution_composition.register_product_orchestrator(
+    WAN_DRIVER_ID, wan_video_driver.build_product_payload, orchestrate_wan_product,
 )
 cogvideox_video_driver = CogVideoXDiffusersVideoDriver(
     runtime_executable_resolver=_resolve_cogvideox_runtime_executable,
@@ -366,11 +365,12 @@ cogvideox_video_driver = CogVideoXDiffusersVideoDriver(
     runtime_resolver_provider=lambda: getattr(
         app.state, "video_runtime_compatibility_resolver", None
     ),
-    product_orchestrator=orchestrate_cogvideox_product,
 )
 app.state.video_generation_execution_composition.register_driver(cogvideox_video_driver)
-app.state.video_generation_execution_composition.register_product_executor(
-    COGVIDEOX_DRIVER_ID, cogvideox_video_driver.execute_product,
+app.state.video_generation_execution_composition.register_product_orchestrator(
+    COGVIDEOX_DRIVER_ID,
+    cogvideox_video_driver.build_product_payload,
+    orchestrate_cogvideox_product,
 )
 app.state.video_generation_execution_lifecycle_started = False
 app.state.comfyui_native_workflow_product_service = None
