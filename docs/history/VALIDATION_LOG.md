@@ -2861,3 +2861,21 @@ followed by scoped Ruff, targeted compileall, repository-root git diff --check a
     git rev-parse HEAD
 
 Code review after the first correction pass also found manually composed Wan API test registries that replaced the shared registry without binding their exact Product executor. Added a Wan fixture helper, analogous to the CogVideoX helper, and updated all manually composed Wan/CogVideoX API registry fixtures. This is included in source/test commit 789fada779513fd926c9fc50dec9b37e02569394 and the documentation follow-up commits. The corrective local re-run has not yet been supplied.
+
+
+## 2026-12-16 — Batch G Product parameter-boundary correction: developer-local validation PASS
+
+**Validated local HEAD:** `e6372833076da3bac39b2f88d07a48a48bce3017`.
+
+**Developer-reported commands/results (from `backend/` unless noted):**
+- Focused pytest across Product service, Video API, execution contract, Wan Driver and CogVideoX Driver: **127 passed, 1 warning, 34 subtests passed** in 3.89s.
+- Ruff across the eight listed implementation/API/test files: **All checks passed!**
+- Targeted `python -m compileall` for the execution contract, Wan/CogVideoX Drivers and Video API: no diagnostics.
+- Repository-root `git diff --check`: no diagnostics.
+- `git rev-parse HEAD`: `e6372833076da3bac39b2f88d07a48a48bce3017`.
+
+The only warning is the installed AnyIO pytest plugin's deprecation notice that `_pytest.python.CallSpec2` has been renamed to `CallSpec`; it did not fail the run.
+
+**Accepted correction scope:** Driver-owned public Product parameter names are now separate from low-level execution descriptor parameter names; Wan profile/output fields survive normalization; CogVideoX frame-sequence validation is performed at the Product/API boundary before Provider lookup; manually composed family API test registries bind their exact Product executors; the completed Wan response schema explicitly includes its Driver identity. Regression tests were aligned with these ownership boundaries.
+
+**Result:** PASS for the named focused Backend regression slice and listed static checks at the exact HEAD above. This does not establish real model-backed inference, production Runtime/model/accelerator qualification, external inference-process cancellation or universal model-family compatibility. Batch G / ADR-144 remains PARTIAL pending those broader acceptance gates.
