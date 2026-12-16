@@ -151,6 +151,57 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         self.assertEqual(finalized.data, result.data)
         self.assertEqual(driver.calls, 1)
 
+    def test_registry_dispatches_product_through_exact_registered_executor(self):
+        registry = VideoGenerationExecutionRegistry()
+        driver = Driver(self.result)
+        registry.register(driver)
+        received = {}
+
+        async def executor(common, parameters, request_context):
+            received["common"] = common
+            received["parameters"] = parameters
+            received["request_context"] = request_context
+            return {"status": "completed", "driver_id": "engine-a-driver"}
+
+        registry.register_product_executor("engine-a-driver", executor)
+        request_context = object()
+        result = asyncio.run(registry.execute_product(
+            "engine-a-driver",
+            {"request_id": "product-request"},
+            {"frames": 12},
+            request_context,
+        ))
+        self.assertEqual(result["status"], "completed")
+        self.assertIs(received["request_context"], request_context)
+        with self.assertRaises(TypeError):
+            received["common"]["request_id"] = "mutated"
+        with self.assertRaises(TypeError):
+            received["parameters"]["frames"] = 20
+
+    def test_registry_product_dispatch_fails_closed_without_registered_executor(self):
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(Driver(self.result))
+        with self.assertRaises(RuntimeInferenceError) as error:
+            asyncio.run(registry.execute_product(
+                "engine-a-driver", {}, {}, object(),
+            ))
+        self.assertEqual(
+            error.exception.reason_code,
+            "VIDEO_DRIVER_PRODUCT_DISPATCH_UNAVAILABLE",
+        )
+
+    def test_registry_rejects_duplicate_or_unbound_product_executor(self):
+        registry = VideoGenerationExecutionRegistry()
+        async def executor(_common, _parameters, _request):
+            return {"status": "completed"}
+
+        with self.assertRaisesRegex(ValueError, "registration_invalid"):
+            registry.register_product_executor("missing-driver", executor)
+        registry.register(Driver(self.result))
+        registry.register_product_executor("engine-a-driver", executor)
+        with self.assertRaisesRegex(ValueError, "registration_invalid"):
+            registry.register_product_executor("engine-a-driver", executor)
+
     def test_registry_normalizes_product_parameters_through_registered_driver(self):
         class ProductParameterDriver(Driver):
             def normalize_product_parameters(self, parameters):
