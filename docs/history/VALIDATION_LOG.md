@@ -1,3 +1,11 @@
+## 2026-12-16 — CU-J.4 validation regression and targeted correction (LOCAL RE-RUN REQUIRED)
+
+Developer-reported validation at local HEAD `dcba5d2fc5a6399458add19e1b14fb91013a5dfb` found four Ruff F821/F841 findings in the execution test and two pytest failures: the semantic verifier test had lost its local `locator` fixture, and the approved-text resolver guard raised `TypeError` where the established test/API contract requires `ValueError`. The run otherwise reported **97 passed, 2 failed, 1 warning, 7 subtests passed**. `compileall` and `git diff --check` emitted no diagnostics; the supplied output ended at the expected checkout SHA.
+
+Corrected the test fixture placement (restore the locator in the semantic verifier test; remove only the genuinely unused duplicate from the pre-dispatch test) and restored the resolver guard's `ValueError` contract. Source commits: `2d9c686379253612741c458c3fbda97ca3d97d52`, `912a4aee8ddc98d4ba395b4e8c0ee371bcfed6b9`, `6a3f849db16b4c6d2441761f4eeb600cc826e499`. Corrected-checkout Ruff and pytest have not yet been rerun. CU-J.4 remains **PARTIAL**.
+
+---
+
 ## 2026-12-16 — CU-J.4 broader-scope Ruff failure and source remediation (LOCAL RE-RUN REQUIRED)
 
 Developer-reported Ruff output at local HEAD `70a376841621e690ddf64c819a1208c8ee182f32` found **41 lint findings** across `action_descriptor_builder.py`, `operation_action_admission.py`, `operation_action_execution.py` and `test_computer_use_operation_action_execution.py`. Findings included import ordering, deprecated `typing` imports, `datetime.UTC`, broad exception handling, exception type preference, unused imports and an unused fixture variable. The earlier **99 passed / 7 subtests** pytest result remains evidence for that pre-remediation checkout only; it does not validate the changes below.
