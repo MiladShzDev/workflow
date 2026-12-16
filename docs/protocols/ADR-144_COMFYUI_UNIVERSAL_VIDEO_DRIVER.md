@@ -644,3 +644,8 @@ Added context regressions for explicit registry/progress capabilities, missing o
 ## 2026-12-16 — Developer-local verification follow-up (pytest PASS; Ruff fix pending rerun)
 
 Developer-reported validation at exact HEAD `f285e94106945fcababbd03a55e8864508e8e119`: focused pytest **128 passed, 34 subtests passed**, with one non-failing AnyIO `CallSpec2` deprecation warning; targeted `compileall` and repository-root `git diff --check` completed without diagnostics. Ruff found one `I001` import-order issue in `video_generation_product_orchestration.py`. That import-only correction was committed as `abc23becb8dec23ebe23b215f5f02b3be6c7ceff`. Ruff has not yet been rerun at the corrected HEAD, so lint acceptance remains PENDING. This does not change the scoped pytest result and does not complete Batch G.
+
+
+## 2026-12-16 — Managed Product dependency-boundary lint follow-up
+
+The developer reran scoped Ruff after pulling the latest `main`; all targeted Product orchestration, API adapter and regression-test files passed. The local checkout SHA was not supplied. This is lint evidence only and does not change the separate user-owned ComfyUI boundary or imply model-backed inference/runtime qualification. The explicit managed Product request-capability slice is lint-clean; overall Batch G remains PARTIAL. See `docs/history/VALIDATION_LOG.md`.
