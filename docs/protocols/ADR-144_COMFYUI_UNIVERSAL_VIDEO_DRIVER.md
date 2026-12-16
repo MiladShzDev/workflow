@@ -1,3 +1,10 @@
+## 2026-12-16 — Managed Wan/CogVideoX Product integration validation
+
+The managed Chat generation path now uses the common Driver-aware Product API facade for Wan and CogVideoX, while preserving strict family-specific payload adapters and keeping Native ComfyUI outside the managed Driver route. Developer-reported local validation passed 108 focused Backend tests, scoped Ruff, targeted compileall, 152 Desktop native-inference service tests and repository-root `git diff --check`. The Dart formatter was applied to three target files. Targeted Flutter analysis reported 102 info-level lints and no warning/error diagnostics; it is not a clean analyzer result.
+
+This is focused Product integration/API and service-contract evidence only. It does not qualify real inference, production Runtime/model revisions, or universal compatibility. The family-neutral Driver-owned request-construction/finalization contract remains a Batch G closure requirement. See `docs/history/VALIDATION_LOG.md`.
+
+
 ## 2026-12-15 — Desktop native ComfyUI ambiguous-response recovery (DEVELOPER LOCAL VALIDATION PASS)
 
 Desktop classifies native workflow transport timeouts/socket/client failures and Backend's `DUPLICATE_COMFYUI_NATIVE_WORKFLOW_REQUEST` response as retryable ambiguous outcomes. It retains the exact graph, task, output-node selection, conversation ID and Request ID; the retry action resubmits that immutable envelope. Backend can then accept the request if it was never admitted, report that the same request is still running, or replay the cached completed response without repeating inference or output registration. Non-retryable API failures and explicit cancellation do not expose this retry action. While a retryable envelope is retained, the workflow inputs are locked against accidental mutation.
