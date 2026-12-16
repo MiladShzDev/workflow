@@ -132,7 +132,8 @@ def _reserve_progress_record(
     for old_id, record in list(progress_records.items()):
         if (
             isinstance(record, dict)
-            and record.get("status") in _TERMINAL_PROGRESS_STATUSES
+            and isinstance(record.get("status"), str)
+            and record["status"] in _TERMINAL_PROGRESS_STATUSES
             and type(record.get("updated_at")) in (int, float)
             and now - record["updated_at"] > _PROGRESS_RECORD_RETENTION_SECONDS
         ):
@@ -147,7 +148,8 @@ def _reserve_progress_record(
             )
             for old_id, record in progress_records.items()
             if isinstance(record, dict)
-            and record.get("status") in _TERMINAL_PROGRESS_STATUSES
+            and isinstance(record.get("status"), str)
+            and record["status"] in _TERMINAL_PROGRESS_STATUSES
         ]
         if not evictable:
             raise VideoGenerationProductError(
