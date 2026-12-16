@@ -95,6 +95,17 @@ class CogVideoXDriverTests(unittest.IsolatedAsyncioTestCase):
         values.update(overrides)
         return VideoExecutionRequest(**values)
 
+    async def test_product_execution_requires_application_composed_dependencies(self):
+        from agent.inference.video_generation_product_orchestration import (
+            VideoGenerationProductError,
+        )
+
+        with self.assertRaisesRegex(
+            VideoGenerationProductError,
+            "VIDEO_PRODUCT_DEPENDENCIES_UNAVAILABLE",
+        ):
+            await self.driver.execute_product(None, object())
+
     def test_descriptor_is_narrow_linux_cuda_cogvideox_t2v(self):
         descriptor = self.driver.descriptor
         self.assertEqual(descriptor.driver_id, COGVIDEOX_DRIVER_ID)
