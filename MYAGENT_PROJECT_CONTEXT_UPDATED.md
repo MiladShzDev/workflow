@@ -1,3 +1,9 @@
+## 2026-12-16 — Batch G ComfyUI request-scoped cancellation + quarantine (DEVELOPER LOCAL VALIDATION PASS)
+
+Developer-reported macOS validation at source HEAD `6855299c65b84750eea1266edfa14ef24df3ec56`: the six-module ComfyUI execution/API/Product regression slice passed **88 tests and 16 subtests**. Scoped Ruff reported **All checks passed!**; targeted compileall and repository-root `git diff --check HEAD~3..HEAD` completed without diagnostics; local HEAD matched the expected SHA. One non-failing AnyIO `PytestRemovedIn10Warning` remains for the deprecated `CallSpec2` alias. This validates request-scoped queue cancellation and process-local quarantine at the ComfyUI API boundary only. It does not prove OS child-process or accelerator-kernel termination, and does not close Desktop Chat, real model inference or production Runtime/hardware qualification. Batch G remains **PARTIAL**. See `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-16 — Batch G ComfyUI cancellation quarantine (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 If a submitted ComfyUI job's cancellation or failure cleanup cannot confirm queue removal, the application-composed execution client is quarantined and rejects future submissions. Explicit cancellation reports `COMFYUI_EXECUTION_CANCELLATION_UNCONFIRMED`. This is process-local and does not terminate the user-owned ComfyUI server or guarantee child-process/kernel termination. One focused regression was added; local validation is pending.
