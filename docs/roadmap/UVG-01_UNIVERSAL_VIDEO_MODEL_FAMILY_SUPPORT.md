@@ -883,3 +883,16 @@ The current change removes free-standing callback inversion from trusted composi
 - [ ] Rerun the focused developer-local Product/API/Driver pytest suite, Ruff, targeted compileall and repository-root git diff --check after pulling the corrective commits.
 
 **Validation note:** The supplied run at b71bf8bc1675f438e3bd0d46eab73fed85bd1cfa had 84 passed, 9 failed and 34 subtests passed. The failures exposed the Product/execution parameter-name mismatch and missing Product executor registration in manually composed CogVideoX test registries. Corrections are committed; no post-fix PASS is claimed. Batch G remains PARTIAL.
+
+
+## 2026-12-16 — Batch G Product parameter-boundary correction validation
+
+- [x] Separate Driver-owned public Product parameter names from low-level execution descriptor parameter names.
+- [x] Preserve Wan profile/output-format fields through Product request normalization and payload construction.
+- [x] Keep CogVideoX frame-sequence validation at the Product/API boundary, before Provider lookup, preserving its typed 422 response.
+- [x] Include the registered Driver identity in the managed Product generation response contract.
+- [x] Validate the focused Product-service/API/execution-contract/Wan/CogVideoX regression slice locally: **127 passed, 34 subtests passed**; scoped Ruff, targeted compileall and repository-root `git diff --check` passed at `e6372833076da3bac39b2f88d07a48a48bce3017`.
+- [ ] Qualify representative real model-backed outputs and exact Runtime/model/accelerator revisions before compatibility claims.
+- [ ] Complete remaining Batch G integration and lifecycle acceptance.
+
+**Validation boundary:** the focused local pass does not prove live model inference, production Runtime qualification, external inference-process termination or universal model-family compatibility. Batch G remains PARTIAL.
