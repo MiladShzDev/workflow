@@ -393,6 +393,67 @@ class VideoGenerationDriverDescriptor:
         )
 
 
+@dataclass(frozen=True, slots=True)
+class VideoGenerationRequestBuildContext:
+    """Trusted, already-resolved inputs a Driver uses to build its engine request."""
+    request_id: str
+    prompt: str
+    model: VideoModelIdentity
+    artifacts: tuple[VideoModelArtifact, ...]
+    parameters: Mapping[str, Any]
+    timeout_seconds: int
+    runtime_identity: VideoRuntimeIdentity
+    progress_callback: Callable[[int, str], None] | None = None
+
+    def __post_init__(self) -> None:
+        _token(self.request_id, "request_id")
+        if (
+            not isinstance(self.prompt, str) or not self.prompt.strip()
+            or not isinstance(self.model, VideoModelIdentity)
+            or not isinstance(self.artifacts, tuple) or not self.artifacts
+            or any(not isinstance(item, VideoModelArtifact) for item in self.artifacts)
+            or not isinstance(self.parameters, Mapping)
+            or type(self.timeout_seconds) is not int
+            or not 1 <= self.timeout_seconds <= 6 * 60 * 60
+            or not isinstance(self.runtime_identity, VideoRuntimeIdentity)
+            or (self.progress_callback is not None and not callable(self.progress_callback))
+        ):
+            raise ValueError("video_generation_request_build_context_invalid")
+        object.__setattr__(self, "parameters", MappingProxyType(dict(self.parameters)))
+
+
+@dataclass(frozen=True, slots=True)
+class VideoGenerationProductResult:
+    """Driver-finalized, engine-neutral output projection for Product integration."""
+    data: bytes
+    media_type: str
+    width: int
+    height: int
+    frame_count: int
+    fps: float
+    duration_seconds: float
+    generation_profile: Mapping[str, Any]
+    diagnostics: Mapping[str, Any]
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.data, bytes) or not 16 <= len(self.data) <= _MAX_OUTPUT_BYTES
+            or not isinstance(self.media_type, str) or not _MEDIA_TYPE.fullmatch(self.media_type)
+            or type(self.width) is not int or self.width < 1
+            or type(self.height) is not int or self.height < 1
+            or type(self.frame_count) is not int or self.frame_count < 1
+            or type(self.fps) not in (int, float)
+            or not math.isfinite(float(self.fps)) or not 0 < self.fps <= 240
+            or type(self.duration_seconds) not in (int, float)
+            or not math.isfinite(float(self.duration_seconds)) or self.duration_seconds <= 0
+            or not isinstance(self.generation_profile, Mapping)
+            or not isinstance(self.diagnostics, Mapping)
+        ):
+            raise ValueError("video_generation_product_result_invalid")
+        object.__setattr__(self, "generation_profile", MappingProxyType(dict(self.generation_profile)))
+        object.__setattr__(self, "diagnostics", MappingProxyType(dict(self.diagnostics)))
+
+
 class VideoGenerationDriver(Protocol):
     """Trusted, application-registered engine adapter with a declarative descriptor."""
     descriptor: VideoGenerationDriverDescriptor
@@ -630,6 +691,102 @@ class VideoGenerationExecutionRegistry:
         if supported is not True:
             raise RuntimeInferenceError(RuntimeInferenceFailureCode.TASK_UNSUPPORTED)
         return descriptor, driver
+
+    def build_execution_request(
+        self, driver_id: str, context: VideoGenerationRequestBuildContext,
+    ) -> VideoExecutionRequest:
+        """Delegate engine-neutral request construction to one registered Driver."""
+        binding = self._drivers.get(driver_id) if isinstance(driver_id, str) else None
+        if binding is None:
+            raise RuntimeInferenceError(RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED)
+        descriptor, driver = binding
+        builder = getattr(driver, "build_execution_request", None)
+        if not callable(builder):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.TASK_UNSUPPORTED,
+                reason_code="VIDEO_DRIVER_REQUEST_BUILDER_UNAVAILABLE",
+            )
+        try:
+            request = builder(context)
+            if inspect.isawaitable(request):
+                raise TypeError("video_driver_request_builder_must_be_synchronous")
+        except RuntimeInferenceError:
+            raise
+        except Exception as exc:
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.REQUEST_INVALID,
+                reason_code="VIDEO_DRIVER_REQUEST_BUILD_FAILED",
+            ) from exc
+        if (
+            not isinstance(request, VideoExecutionRequest)
+            or not descriptor.matches(request)
+            or request.runtime_identity != context.runtime_identity
+            or request.model != context.model
+            or request.request_id != context.request_id
+            or request.prompt != context.prompt
+            or request.artifacts != context.artifacts
+            or request.progress_callback is not context.progress_callback
+            or request.timeout_seconds != context.timeout_seconds
+            or driver.supports(request) is not True
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="VIDEO_DRIVER_REQUEST_BUILD_INVALID",
+            )
+        return request
+
+    def finalize_product_result(
+        self, driver_id: str, request: VideoExecutionRequest,
+        result: VideoExecutionResult, generation_profile: Mapping[str, Any],
+    ) -> VideoGenerationProductResult:
+        """Delegate Product output projection to the exact Driver that executed."""
+        binding = self._drivers.get(driver_id) if isinstance(driver_id, str) else None
+        if binding is None or not isinstance(generation_profile, Mapping):
+            raise RuntimeInferenceError(RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED)
+        descriptor, driver = binding
+        if (
+            request.runtime_id != descriptor.runtime_id
+            or not descriptor.matches(request)
+            or not isinstance(result, VideoExecutionResult)
+            or result.driver_id != descriptor.driver_id
+            or result.runtime_id != request.runtime_id
+            or result.model != request.model
+            or result.host_target != request.host_target
+            or result.artifact_fingerprint != request.artifact_fingerprint
+            or result.runtime_identity != request.runtime_identity
+        ):
+            raise RuntimeInferenceError(RuntimeInferenceFailureCode.RESPONSE_INVALID)
+        finalizer = getattr(driver, "finalize_product_result", None)
+        if not callable(finalizer):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.TASK_UNSUPPORTED,
+                reason_code="VIDEO_DRIVER_RESULT_FINALIZER_UNAVAILABLE",
+            )
+        try:
+            finalized = finalizer(request, result, generation_profile)
+            if inspect.isawaitable(finalized):
+                raise TypeError("video_driver_result_finalizer_must_be_synchronous")
+        except RuntimeInferenceError:
+            raise
+        except Exception as exc:
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.EXECUTION_FAILED,
+                reason_code="VIDEO_DRIVER_RESULT_FINALIZATION_FAILED",
+            ) from exc
+        if (
+            not isinstance(finalized, VideoGenerationProductResult)
+            or finalized.data != result.data
+            or finalized.media_type != result.media_type
+            or finalized.width != result.width
+            or finalized.height != result.height
+            or finalized.frame_count != result.frame_count
+            or finalized.fps != result.fps
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="VIDEO_DRIVER_RESULT_FINALIZATION_INVALID",
+            )
+        return finalized
 
     def resolve(self, request: VideoExecutionRequest) -> VideoGenerationDriver:
         """Return the selected Driver while retaining the registration-time descriptor."""
