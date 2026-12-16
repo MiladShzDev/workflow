@@ -68,6 +68,7 @@ from agent.inference.video_generation_execution_contract import (
     VideoExecutionRequest,
     VideoExecutionResult,
     VideoGenerationExecutionRegistry,
+    VideoGenerationRequestBuildContext,
     VideoRuntimeIdentity,
 )
 from agent.inference.video_generation_profile import (
@@ -1112,24 +1113,24 @@ async def generate_cogvideox_video(
             "updated_at": time.monotonic(),
         })
 
-    execution_request = VideoExecutionRequest(
-        request_id=payload.request_id,
-        runtime_id=COGVIDEOX_RUNTIME_ID,
-        host_target=COGVIDEOX_HOST_TARGET,
-        model=model_resolution.model,
-        mode=COGVIDEOX_MODE,
-        prompt=payload.prompt,
-        parameters={
-            "num_frames": payload.num_frames,
-            "num_inference_steps": payload.num_inference_steps,
-            "guidance_scale": payload.guidance_scale,
-            "fps": payload.fps,
-            "seed": payload.seed,
-        },
-        artifacts=model_resolution.execution_artifacts(),
-        timeout_seconds=6 * 60 * 60,
-        runtime_identity=runtime_identity,
-        progress_callback=report_progress,
+    execution_request = driver_registry.build_execution_request(
+        COGVIDEOX_DRIVER_ID,
+        VideoGenerationRequestBuildContext(
+            request_id=payload.request_id,
+            prompt=payload.prompt,
+            model=model_resolution.model,
+            artifacts=model_resolution.execution_artifacts(),
+            parameters={
+                "num_frames": payload.num_frames,
+                "num_inference_steps": payload.num_inference_steps,
+                "guidance_scale": payload.guidance_scale,
+                "fps": payload.fps,
+                "seed": payload.seed,
+            },
+            timeout_seconds=6 * 60 * 60,
+            runtime_identity=runtime_identity,
+            progress_callback=report_progress,
+        ),
     )
     task = asyncio.create_task(driver_registry.execute(execution_request))
     try:
@@ -1140,10 +1141,6 @@ async def generate_cogvideox_video(
                 raise _error(499, "VIDEO_GENERATION_CANCELLED", "Video generation was cancelled.")
             await asyncio.sleep(0.5)
         execution_result = await task
-        report_progress(96, "registering_asset")
-        diagnostics = dict(execution_result.diagnostics or {})
-        output_fps = int(execution_result.fps)
-        duration_seconds = execution_result.frame_count / output_fps
         profile = {
             "schema_version": 1,
             "architecture": "cogvideox_t2v",
@@ -1153,22 +1150,30 @@ async def generate_cogvideox_video(
             "native_height": execution_result.height,
             "fps": int(execution_result.fps),
             "frame_count": execution_result.frame_count,
-            "duration_seconds": duration_seconds,
+            "duration_seconds": execution_result.frame_count / execution_result.fps,
             "num_inference_steps": payload.num_inference_steps,
             "guidance_scale": payload.guidance_scale,
             "seed": payload.seed,
         }
+        finalized = driver_registry.finalize_product_result(
+            COGVIDEOX_DRIVER_ID, execution_request, execution_result, profile,
+        )
+        profile = dict(finalized.generation_profile)
+        diagnostics = dict(finalized.diagnostics)
+        output_fps = int(finalized.fps)
+        duration_seconds = finalized.duration_seconds
+        report_progress(96, "registering_asset")
         asset = _video_assets(request).create_transient(
-            execution_result.data,
-            execution_result.media_type,
+            finalized.data,
+            finalized.media_type,
             request_id=payload.request_id,
             conversation_id=payload.conversation_id,
             model_id=payload.model_id,
             duration_seconds=duration_seconds,
-            width=execution_result.width,
-            height=execution_result.height,
+            width=finalized.width,
+            height=finalized.height,
             fps=output_fps,
-            frame_count=execution_result.frame_count,
+            frame_count=finalized.frame_count,
             generation_profile=profile,
             generation_diagnostics=diagnostics,
         )
@@ -1673,28 +1678,28 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             "updated_at": time.monotonic(),
         })
 
-    execution_request = VideoExecutionRequest(
-        request_id=payload.request_id,
-        runtime_id=WAN_RUNTIME_ID,
-        host_target=WAN_HOST_TARGET,
-        model=model_resolution.model,
-        mode=WAN_MODE,
-        prompt=payload.prompt,
-        parameters={
-            "width": profile["native_width"],
-            "height": profile["native_height"],
-            "num_frames": profile["frame_count"],
-            "steps": profile["steps"],
-            "cfg_scale": profile["cfg_scale"],
-            "fps": profile["fps"],
-            "seed": profile["seed"],
-            "negative_prompt": profile["negative_prompt"],
-            "resource_profile": payload.resource_profile,
-        },
-        artifacts=model_resolution.execution_artifacts(),
-        timeout_seconds=6 * 60 * 60,
-        runtime_identity=runtime_identity,
-        progress_callback=report_progress,
+    execution_request = driver_registry.build_execution_request(
+        WAN_DRIVER_ID,
+        VideoGenerationRequestBuildContext(
+            request_id=payload.request_id,
+            prompt=payload.prompt,
+            model=model_resolution.model,
+            artifacts=model_resolution.execution_artifacts(),
+            parameters={
+                "width": profile["native_width"],
+                "height": profile["native_height"],
+                "num_frames": profile["frame_count"],
+                "steps": profile["steps"],
+                "cfg_scale": profile["cfg_scale"],
+                "fps": profile["fps"],
+                "seed": profile["seed"],
+                "negative_prompt": profile["negative_prompt"],
+                "resource_profile": payload.resource_profile,
+            },
+            timeout_seconds=6 * 60 * 60,
+            runtime_identity=runtime_identity,
+            progress_callback=report_progress,
+        ),
     )
     task = asyncio.create_task(driver_registry.execute(execution_request))
     transcoding_task: asyncio.Task | None = None
@@ -1705,15 +1710,19 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
                 raise _error(499, "VIDEO_GENERATION_CANCELLED", "Video generation was cancelled.")
             await asyncio.sleep(0.5)
         execution_result = await task
+        finalized = driver_registry.finalize_product_result(
+            WAN_DRIVER_ID, execution_request, execution_result, profile,
+        )
+        profile = dict(finalized.generation_profile)
         result = {
-            "bytes": execution_result.data,
-            "media_type": execution_result.media_type,
-            "duration_seconds": execution_result.frame_count / execution_result.fps,
-            "width": execution_result.width,
-            "height": execution_result.height,
-            "fps": execution_result.fps,
-            "frame_count": execution_result.frame_count,
-            "diagnostics": dict(execution_result.diagnostics or {}),
+            "bytes": finalized.data,
+            "media_type": finalized.media_type,
+            "duration_seconds": finalized.duration_seconds,
+            "width": finalized.width,
+            "height": finalized.height,
+            "fps": finalized.fps,
+            "frame_count": finalized.frame_count,
+            "diagnostics": dict(finalized.diagnostics),
         }
         report_progress(96, "output_transcoding")
         transcoding_task = asyncio.create_task(transcode_video_output(
