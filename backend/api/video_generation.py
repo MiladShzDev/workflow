@@ -439,6 +439,24 @@ async def _execute_registered_product_payload(
             "The requested application-owned video Driver is not registered.",
         )
 
+    # The legacy URL selects a Driver explicitly, but it must not override a
+    # Provider that has since been rebound to another registered Driver.
+    provider = next((
+        item for item in _store(_storage()).list()
+        if item["provider_id"] == getattr(payload, "provider_id", None)
+        and item["model_id"] == getattr(payload, "model_id", None)
+        and item["enabled"] is True
+    ), None)
+    if (
+        provider is not None
+        and provider.get("driver_id") is not None
+        and provider.get("driver_id") != driver_id
+    ):
+        raise _error(
+            409, "VIDEO_PROVIDER_DRIVER_CHANGED",
+            "The selected Provider is bound to a different video Driver.",
+        )
+
     values = payload.model_dump()
     parameter_names = set(descriptor.parameter_names)
     common = {
