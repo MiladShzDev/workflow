@@ -7,8 +7,8 @@ digest-verified local package records; filenames alone never qualify artifacts.
 from __future__ import annotations
 
 import asyncio
-import inspect
 import hashlib
+import inspect
 import json
 import os
 import re
