@@ -776,3 +776,8 @@ Developer-reported local validation at HEAD `05a98536f13f3b6df1f0634fe56674313ea
 ## 2026-12-16 — Batch G Product Driver-owned executor binding
 
 Trusted composition now registers Wan and CogVideoX Product executors through methods bound to their exact registered Driver instances. The Product service validates both payload-builder and executor identity and rejects foreign-instance callbacks. The current change removes free-standing family orchestration callback injection from `main.py` and adds focused regression coverage. Local validation is pending because the connected environment could not clone the repository (DNS unavailable); no PASS is claimed. Batch G remains PARTIAL pending local validation and the remaining transport-neutral orchestration boundary. See ADR-144, UVG-01 and the Validation Log.
+
+
+## 2026-12-16 — Batch G Product dependency binding hardening
+
+Wan and CogVideoX registered Product entrypoints now require the typed request context and explicit application-composed Product dependencies. Their hidden module-global fallback is removed; missing composition fails closed with `VIDEO_PRODUCT_DEPENDENCIES_UNAVAILABLE`. Two focused Driver regressions were added. Local validation is pending; Batch G remains partial. See ADR-144, UVG-01 and the Validation Log.
