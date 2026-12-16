@@ -1,3 +1,9 @@
+## 2026-12-16 — ADR-144 ComfyUI request-scoped cancellation validation amendment
+
+Developer-reported local validation at source HEAD `6855299c65b84750eea1266edfa14ef24df3ec56`: six focused ComfyUI execution/API/Product pytest modules passed **88 tests and 16 subtests**; scoped Ruff passed; targeted compileall and repository-root diff-check completed without diagnostics. One non-failing AnyIO `CallSpec2` deprecation warning remains. This validates the request-scoped queue cancellation and process-local quarantine regression scope only, not OS child-process or accelerator-kernel termination. Batch G remains PARTIAL.
+
+---
+
 ## 2026-12-16 — Batch G Product progress admission ownership (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The application-scoped VideoGenerationProductService now owns the bounded progress-record admission policy, including its synchronization lock, 64-record capacity, terminal-only retention/eviction, duplicate Request ID protection and malformed-state fail-closed behavior. It reports a transport-neutral VideoGenerationProgressReservationError; the family orchestration adapter maps that domain failure to VideoGenerationProductError without introducing FastAPI dependencies. Wan and CogVideoX use the same service-owned admission path. Native ComfyUI's independent progress lifecycle is unchanged.
