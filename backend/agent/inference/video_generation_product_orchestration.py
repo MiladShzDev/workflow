@@ -31,7 +31,6 @@ from agent.inference.video_generation_execution_contract import (
     VideoRuntimeIdentity,
 )
 from agent.inference.video_generation_product_service import (
-    VideoGenerationClientDisconnected,
     VideoGenerationProductService,
 )
 from agent.inference.video_generation_profile import (
