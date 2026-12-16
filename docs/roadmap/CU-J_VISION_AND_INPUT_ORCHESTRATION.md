@@ -1,3 +1,9 @@
+## 2026-12-16 — CU-J.3 visual target geometry revalidation hardening
+
+The existing visual-target revalidation boundary now checks nested capture-frame shape, finite/bounded geometry, image dimensions and pixel bounds before computing backing scales or normalized coordinates. It reconstructs the target digest from the validated normalized frame. Regression coverage verifies malformed geometry is rejected before the live-window callback. Source commit: `22c30438daae9621179b322f276afc5e7f517aeb`; test commit: `4d4d50801d2b6bfa3fded2a8398202ac1ff879eb`. Local validation pending. Existing live Retina/multi-display and end-to-end gates remain open.
+
+---
+
 ## 2026-12-16 — CU-J.3 focused local validation PASS; host acceptance remains open
 
 **Developer-reported local source HEAD:** `1bcd74e9ec1804b1eca3a5e160ad7b332cc5d59e`.
