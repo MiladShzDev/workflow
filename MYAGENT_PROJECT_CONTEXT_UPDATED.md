@@ -1,3 +1,9 @@
+## 2026-12-16 — CU-J.4 exact Ruff whitespace correction (LOCAL RE-RUN REQUIRED)
+
+The developer supplied `ruff check --diff` output proving the remaining I001 was caused solely by one excess blank line between the final stdlib import and `ACTION_DESCRIPTOR_CATALOGUE_VERSION`. Removed exactly that blank line in `backend/agent/computer_use/action_descriptor_catalogue.py`; source commit: `02259ab9a8b8f43f32a5ecf9c3928c72d3166398`. This is a source-only lint correction; local Ruff, focused pytest, compileall and diff-check remain pending. CU-J.4 remains PARTIAL.
+
+---
+
 ## 2026-12-16 — CU-J.4 Ruff import-order correction (LOCAL RE-RUN REQUIRED)
 
 The developer rerun at local HEAD `f1b7f8b66e7a1d737cb8f7f15e7faa3a52859c4c` reported 78 focused tests passed (1 warning, 42 subtests), clean targeted `compileall` and `git diff --check`, but two Ruff I001 import-order findings. Corrected the stdlib import grouping and test import order on `main`: `8edb4d35f56f6dad3f4798d2e5e1fb1a2d432f05` and `a2b8c3d03312e00f804b86dfededa84e8e464c12`. The corrected checkout still requires a local Ruff rerun; focused pytest/compileall should also be rerun on the final checkout. CU-J.4 remains PARTIAL and production interactive actions remain gated.
