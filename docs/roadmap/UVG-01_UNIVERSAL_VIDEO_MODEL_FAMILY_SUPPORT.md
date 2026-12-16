@@ -1,3 +1,10 @@
+## 2026-12-16 — Batch G managed video Product integration validation update
+
+The common managed-video Chat path now dispatches Wan and CogVideoX through the Driver-aware Product API facade while preserving strict family adapters and keeping Native ComfyUI separate. Developer-reported focused validation passed **108/108 Backend tests** (Provider API, execution contract, CogVideoX, Wan and Runtime resolution), scoped Ruff and targeted compileall; Desktop native inference service tests passed **152/152**. Dart formatting was applied to the three target Desktop files. Targeted Flutter analysis reported **102 info-level lints** and no warning/error diagnostics; it is not a clean analyzer pass. Repository-root `git diff --check` completed without diagnostics.
+
+This accepts the focused Product integration/API and Desktop service-test slice only. The Driver-owned request-construction/finalization contract and full Batch G closure remain outstanding. No real model-backed inference, production Runtime qualification or universal compatibility is claimed. Exact command and result: `docs/history/VALIDATION_LOG.md`.
+
+
 ## 2026-12-15 — UVG-09 Driver-owned Wan/CogVideoX readiness validated
 
 Wan and CogVideoX now implement the shared Driver-owned readiness projection. The common helper resolves each Driver's exact package through its injected model resolver and the exact signed Runtime/host/compute state through the application-composed compatibility resolver. `main.py` injects those authorities; the Provider readiness endpoint dispatches registered managed Drivers through `VideoGenerationExecutionRegistry.resolve_readiness`. Native user-owned ComfyUI remains a separate Product path, while managed ComfyUI keeps its dedicated resolver.
