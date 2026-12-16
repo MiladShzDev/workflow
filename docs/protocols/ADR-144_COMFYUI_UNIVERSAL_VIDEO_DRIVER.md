@@ -1,3 +1,13 @@
+## 2026-12-16 — Exact Product payload-builder ownership validation PASS
+
+The application composition now verifies that each managed Product payload builder is a bound method of the exact Driver object registered under the requested Driver ID. A builder from a different instance, or an arbitrary free-standing callable, is rejected before the Product executor is registered. This closes a composition-time identity gap while retaining the existing trusted API lifecycle callback boundary. The API still owns model/Runtime preflight, progress/disconnect handling, output transcoding and transient Chat asset registration; Native ComfyUI remains separate.
+
+Developer-reported local validation at source HEAD `b68b8c0bfde5ed3f781ad31af7e8f708c7ffd72c`: **131/131** focused Video Backend tests passed; scoped Ruff passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. The pulled HEAD also contains CU-J changes not covered by this Video validation.
+
+This does not complete Driver-owned lifecycle orchestration and does not qualify real model-backed inference, production Runtime/model/accelerator combinations, actual inference cancellation or universal compatibility. Batch G remains open.
+
+---
+
 ## 2026-12-16 — Composed managed Product adapter boundary validation PASS
 
 The common managed Product route dispatches through the registered execution registry. Wan and CogVideoX supply their own strict Product payload builders; trusted application composition binds those builders to the existing asynchronous API lifecycle callbacks. This makes the boundary explicit and keeps family-specific payload schemas out of the generic route. It does **not** make the API lifecycle Driver-owned: model/runtime preflight, progress/disconnect handling, output transcoding and transient Chat asset registration remain API responsibilities. Native ComfyUI remains separate.
