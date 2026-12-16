@@ -983,24 +983,18 @@ async def generate_cogvideox_video(
             model_resolution.reason_code or "COGVIDEOX_MODEL_PACKAGE_NOT_READY",
             "The exact pinned CogVideoX T2V package is not ready for execution.",
         )
-    runtime_resolver = getattr(
-        request.app.state, "video_runtime_compatibility_resolver", None
-    )
-    if runtime_resolver is None or not callable(getattr(runtime_resolver, "resolve", None)):
-        raise _error(
-            409, "VIDEO_RUNTIME_QUALIFICATION_UNAVAILABLE",
-            "The exact signed Diffusers Runtime/host/compute readiness resolver is not configured.",
-        )
     try:
-        runtime_resolution = runtime_resolver.resolve(
-            model=model_resolution,
-            driver_id=COGVIDEOX_DRIVER_ID,
-            mode=COGVIDEOX_MODE,
-            host_target=COGVIDEOX_PLATFORM_TARGET,
+        runtime_resolution = await driver_registry.resolve_product_runtime(
+            COGVIDEOX_DRIVER_ID, model_resolution
         )
-    except (TypeError, ValueError) as exc:
+    except (RuntimeError, TypeError, ValueError) as exc:
+        code = (
+            getattr(exc, "reason_code", None)
+            or getattr(exc, "code", None)
+            or "VIDEO_RUNTIME_RESOLUTION_FAILED"
+        )
         raise _error(
-            409, "VIDEO_RUNTIME_RESOLUTION_FAILED",
+            409, code,
             "The CogVideoX Runtime readiness contract could not be resolved.",
         ) from exc
     if not getattr(runtime_resolution, "ready", False):
@@ -1558,24 +1552,18 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             model_resolution.reason_code or "WAN_MODEL_PACKAGE_NOT_READY",
             "The selected Wan model package and required components are not ready for execution.",
         )
-    runtime_resolver = getattr(
-        request.app.state, "video_runtime_compatibility_resolver", None
-    )
-    if runtime_resolver is None or not callable(getattr(runtime_resolver, "resolve", None)):
-        raise _error(
-            409, "VIDEO_RUNTIME_QUALIFICATION_UNAVAILABLE",
-            "The exact signed Runtime/host/compute readiness resolver is not configured.",
-        )
     try:
-        runtime_resolution = runtime_resolver.resolve(
-            model=model_resolution,
-            driver_id=WAN_DRIVER_ID,
-            mode=WAN_MODE,
-            host_target=WAN_PLATFORM_TARGET,
+        runtime_resolution = await driver_registry.resolve_product_runtime(
+            WAN_DRIVER_ID, model_resolution
         )
-    except (TypeError, ValueError) as exc:
+    except (RuntimeError, TypeError, ValueError) as exc:
+        code = (
+            getattr(exc, "reason_code", None)
+            or getattr(exc, "code", None)
+            or "VIDEO_RUNTIME_RESOLUTION_FAILED"
+        )
         raise _error(
-            409, "VIDEO_RUNTIME_RESOLUTION_FAILED",
+            409, code,
             "The Wan Runtime readiness contract could not be resolved.",
         ) from exc
     if not getattr(runtime_resolution, "ready", False):
