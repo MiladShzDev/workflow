@@ -179,6 +179,30 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not_registered"):
             registry.normalize_product_parameters("missing-driver", {})
 
+    def test_wan_and_cogvideox_drivers_own_strict_product_parameter_schemas(self):
+        from agent.inference.cogvideox_video_driver import CogVideoXDiffusersVideoDriver
+        from agent.inference.wan_video_driver import WanStableDiffusionCppVideoDriver
+
+        wan = WanStableDiffusionCppVideoDriver()
+        wan_defaults = wan.normalize_product_parameters({})
+        self.assertEqual(wan_defaults["resolution_preset"], "480p")
+        self.assertEqual(wan_defaults["output_codec"], "h264")
+        with self.assertRaises(ValueError):
+            wan.normalize_product_parameters({"untrusted_flag": True})
+        with self.assertRaises(ValueError):
+            wan.normalize_product_parameters({
+                "output_container": "avi", "output_codec": "h264",
+            })
+
+        cogvideox = CogVideoXDiffusersVideoDriver()
+        cog_defaults = cogvideox.normalize_product_parameters({})
+        self.assertEqual(cog_defaults["num_frames"], 49)
+        self.assertEqual(cog_defaults["fps"], 8)
+        with self.assertRaises(ValueError):
+            cogvideox.normalize_product_parameters({"num_frames": 10})
+        with self.assertRaises(ValueError):
+            cogvideox.normalize_product_parameters({"untrusted_flag": True})
+
     def test_request_parameters_are_immutable(self):
         with self.assertRaises(TypeError):
             self.request.parameters["frames"] = 20
