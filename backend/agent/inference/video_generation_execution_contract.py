@@ -457,6 +457,10 @@ class VideoGenerationProductResult:
 class VideoGenerationProductDriver(Protocol):
     """Optional extension for Driver-owned Product request/result adaptation."""
 
+    def normalize_product_parameters(
+        self, parameters: Mapping[str, Any],
+    ) -> Mapping[str, Any]: ...
+
     def build_execution_request(
         self, context: VideoGenerationRequestBuildContext,
     ) -> VideoExecutionRequest: ...
@@ -511,6 +515,49 @@ class VideoGenerationExecutionRegistry:
             return None
         binding = self._drivers.get(driver_id)
         return binding[0] if binding is not None else None
+
+    def normalize_product_parameters(
+        self, driver_id: str, parameters: Mapping[str, Any],
+    ) -> Mapping[str, Any]:
+        """Validate and normalize public Product parameters through the exact Driver."""
+        if (
+            not isinstance(driver_id, str) or not driver_id.strip()
+            or not isinstance(parameters, Mapping) or len(parameters) > 128
+        ):
+            raise ValueError("video_driver_product_parameters_invalid")
+        binding = self._drivers.get(driver_id)
+        if binding is None:
+            raise ValueError("video_driver_not_registered")
+        normalizer = getattr(binding[1], "normalize_product_parameters", None)
+        if not callable(normalizer):
+            raise ValueError("video_driver_product_parameters_unsupported")
+        try:
+            normalized = normalizer(parameters)
+        except (TypeError, ValueError) as exc:
+            raise ValueError("video_driver_product_parameters_invalid") from exc
+        if (
+            not isinstance(normalized, Mapping)
+            or len(normalized) > 128
+            or any(
+                not isinstance(key, str) or not key or key != key.strip()
+                or len(key) > 128
+                or type(value) not in (str, int, float, bool, type(None))
+                or (isinstance(value, str) and len(value) > 4096)
+                or (type(value) is float and not math.isfinite(value))
+                for key, value in normalized.items()
+            )
+        ):
+            raise ValueError("video_driver_product_parameters_invalid")
+        try:
+            encoded = json.dumps(
+                dict(normalized), ensure_ascii=False, allow_nan=False,
+                separators=(",", ":"), sort_keys=True,
+            ).encode("utf-8")
+        except (TypeError, ValueError) as exc:
+            raise ValueError("video_driver_product_parameters_invalid") from exc
+        if len(encoded) > _MAX_PARAMETERS_BYTES:
+            raise ValueError("video_driver_product_parameters_invalid")
+        return MappingProxyType(dict(normalized))
 
     def inventory_candidate_driver_ids(
         self, inventory_model: Mapping[str, Any],
