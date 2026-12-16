@@ -2973,3 +2973,16 @@ Developer-reported local rerun after the Ruff SIM117 correction:
 - One non-failing AnyIO pytest-plugin warning remains: `PytestRemovedIn10Warning` because `_pytest.python.CallSpec2` was renamed to `CallSpec`.
 
 The developer did not include `git rev-parse HEAD` in the supplied output, and the supplied command sequence did not include `git diff --check`. Accordingly, this evidence is recorded without assigning an unverified local checkout SHA and without claiming a diff-check result. The preceding style correction is committed on `main` as `02de0780e71703c75c2f2b4beba1e01fd1e98a8d`; the remote `main` HEAD observed during documentation update is that commit, but it is not asserted as the local test checkout SHA. **Status:** focused pytest, Ruff and compileall PASS as developer-reported; repository diff-check not reported. Batch G / ADR-144 remains **PARTIAL** pending real model-backed inference, production Runtime/hardware qualification, external inference-process cancellation and universal compatibility.
+
+
+## 2026-12-16 — Batch G Product progress admission focused local validation PASS
+
+**Validated revision:** `5c3006ffb9ee509ecc600200336d139d103344f6` (the current `main` HEAD after the Ruff SIM117 correction).
+
+**Developer-reported local commands, run from `backend/`:**
+- Scoped Ruff over `video_generation_product_service.py`, `video_generation_product_orchestration.py` and `test_video_generation_product_service.py`: **All checks passed!**
+- Focused pytest for `tests/test_video_generation_product_service.py` and `tests/test_video_generation_api.py`: **85 passed, 51 subtests passed**, one non-failing AnyIO `PytestRemovedIn10Warning` (`CallSpec2` renamed to `CallSpec`), in 2.74s.
+- Targeted `python -m compileall` for the Product service and orchestration modules: no diagnostics.
+- `git diff --check`: no diagnostics.
+
+**Assessment:** The focused Product progress-admission/service/API regression slice is locally validated at the stated revision. The AnyIO warning is a dependency deprecation warning and did not fail the suite. This does not qualify the entire Batch G architecture, Desktop Chat integration, real model inference, production Runtime/model/accelerator behavior or underlying process cancellation. Batch G remains **PARTIAL**.

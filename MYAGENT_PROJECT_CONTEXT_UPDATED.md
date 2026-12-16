@@ -806,3 +806,8 @@ The managed Product request context now requires an application-composed VideoGe
 ### Latest Batch G local validation — 2026-12-16
 
 Developer-reported focused validation after the Product dependency-bundle Ruff correction: **95 passed, 43 subtests passed** across Product service, Video API, Wan Driver and CogVideoX Driver tests; scoped Ruff reported **All checks passed!**; targeted compileall completed without diagnostics. One non-failing AnyIO deprecation warning remains (`CallSpec2` renamed to `CallSpec`). The supplied output omitted the local `git rev-parse HEAD` and did not report `git diff --check`; do not assign an unverified SHA or claim diff-check success. Remote `main` includes the style correction at `02de0780e71703c75c2f2b4beba1e01fd1e98a8d`. Batch G / ADR-144 remains PARTIAL; real model-backed inference, production Runtime/hardware qualification, external inference-process cancellation and universal compatibility remain open.
+
+
+## 2026-12-16 — Batch G Product progress admission focused local validation PASS
+
+Developer-reported local validation at `main` HEAD `5c3006ffb9ee509ecc600200336d139d103344f6` (after the test-only SIM117 correction): scoped Ruff **passed**; focused Product service/API pytest **85 passed, 51 subtests passed**, with one non-failing AnyIO `CallSpec2` deprecation warning; targeted Product service/orchestration `compileall` emitted no diagnostics; `git diff --check` emitted no diagnostics. This validates the focused progress-admission/service/API slice at this exact revision. It does not qualify full Batch G, Desktop Chat integration, real model inference, production Runtime/model/accelerator behavior or underlying process cancellation. Batch G remains **PARTIAL**.
