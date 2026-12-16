@@ -1,6 +1,6 @@
 ## 2026-12-16 — CU-J.4 lint remediation status
 
-The developer's broader Ruff run on local HEAD `70a376841621e690ddf64c819a1208c8ee182f32` reported 41 findings across the descriptor builder, admission, execution and execution-test files. Focused source/test cleanup is now on `main` (latest source commit `58fbdbcd09f45056aecc7d820693898999ac713c`): import and typing modernization, `datetime.UTC`, exception-type corrections, unused test-code removal and explicit rationale for fail-closed broad catches. Corrected-checkout local validation is pending. The 99-test integration result predates these edits. CU-J.4 remains PARTIAL; live macOS/TCC and full Desktop↔Backend acceptance are still open.
+The developer's broader Ruff run on local HEAD `70a376841621e690ddf64c819a1208c8ee182f32` reported 41 findings across the descriptor builder, admission, execution and execution-test files. Focused source/test cleanup is now on `main` (latest source commit `e93c5b2636e0088b5c7e6516df13f956a558d29f`): import and typing modernization, `datetime.UTC`, exception-type corrections, unused test-code removal and explicit rationale for fail-closed broad catches. Corrected-checkout local validation is pending. The 99-test integration result predates these edits. CU-J.4 remains PARTIAL; live macOS/TCC and full Desktop↔Backend acceptance are still open.
 
 ---
 
