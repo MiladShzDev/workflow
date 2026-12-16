@@ -536,7 +536,7 @@ class VideoGenerationExecutionRegistry:
             raise ValueError("video_driver_registration_changed")
         normalizer = getattr(driver, "normalize_product_parameters", None)
         if not callable(normalizer):
-            raise ValueError("video_driver_product_parameters_unsupported")
+            raise TypeError("video_driver_product_parameters_unsupported")
         try:
             normalized = normalizer(parameters)
         except Exception as exc:
