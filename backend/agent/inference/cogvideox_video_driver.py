@@ -31,6 +31,8 @@ from agent.inference.video_generation_execution_contract import (
     VideoExecutionRequest,
     VideoExecutionResult,
     VideoGenerationDriverDescriptor,
+    VideoGenerationProductResult,
+    VideoGenerationRequestBuildContext,
     VideoRuntimeIdentity,
 )
 
@@ -234,6 +236,39 @@ class CogVideoXDiffusersVideoDriver:
             and "CogVideoXTransformer3DModel" in architectures
             and isinstance(pipeline_tag, str)
             and pipeline_tag in {"text-to-video", "text_to_video"}
+        )
+
+    def build_execution_request(
+        self, context: VideoGenerationRequestBuildContext,
+    ) -> VideoExecutionRequest:
+        if not isinstance(context, VideoGenerationRequestBuildContext):
+            raise TypeError("cogvideox_product_request_context_invalid")
+        return VideoExecutionRequest(
+            request_id=context.request_id,
+            runtime_id=self.descriptor.runtime_id,
+            host_target=self.descriptor.host_targets[0],
+            model=context.model,
+            mode=self.descriptor.modes[0],
+            prompt=context.prompt,
+            parameters=context.parameters,
+            artifacts=context.artifacts,
+            timeout_seconds=context.timeout_seconds,
+            runtime_identity=context.runtime_identity,
+            progress_callback=context.progress_callback,
+        )
+
+    def finalize_product_result(
+        self, request: VideoExecutionRequest, result: VideoExecutionResult,
+        generation_profile: Mapping[str, Any],
+    ) -> VideoGenerationProductResult:
+        if not self.supports(request) or result.driver_id != self.descriptor.driver_id:
+            raise ValueError("cogvideox_product_result_provenance_invalid")
+        return VideoGenerationProductResult(
+            data=result.data, media_type=result.media_type,
+            width=result.width, height=result.height, frame_count=result.frame_count,
+            fps=result.fps, duration_seconds=result.frame_count / result.fps,
+            generation_profile=generation_profile,
+            diagnostics=dict(result.diagnostics or {}),
         )
 
     def supports(self, request: VideoExecutionRequest) -> bool:
