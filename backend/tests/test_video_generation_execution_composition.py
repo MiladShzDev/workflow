@@ -66,6 +66,30 @@ class VideoGenerationExecutionCompositionTests(unittest.TestCase):
         ):
             composition.register_driver(_TrustedDriver())
 
+    def test_product_executor_is_registered_with_driver_before_startup(self):
+        composition = VideoGenerationExecutionComposition()
+        composition.register_driver(_TrustedDriver())
+
+        async def executor(_common, _parameters, _request):
+            return {"status": "completed"}
+
+        composition.register_product_executor("test-driver", executor)
+        self.assertIsNotNone(composition.registry.descriptor("test-driver"))
+
+    def test_product_executor_registration_is_rejected_after_startup(self):
+        composition = VideoGenerationExecutionComposition()
+        composition.register_driver(_TrustedDriver())
+        composition.seal()
+
+        async def executor(_common, _parameters, _request):
+            return {"status": "completed"}
+
+        with self.assertRaisesRegex(
+            RuntimeError,
+            "video_generation_driver_registration_after_startup_forbidden",
+        ):
+            composition.register_product_executor("test-driver", executor)
+
     def test_sealing_is_idempotent(self):
         composition = VideoGenerationExecutionComposition()
 
