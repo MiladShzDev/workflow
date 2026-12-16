@@ -155,7 +155,7 @@ class OperationTargetResolutionTests(unittest.TestCase):
         ))
 
     def test_semantic_target_rejects_stale_observation_even_if_just_registered(self):
-        stale = (datetime.now(timezone.utc) - timedelta(seconds=45)).isoformat()
+        stale = (datetime.now(UTC) - timedelta(seconds=45)).isoformat()
         ref = self.observations.register(
             request_id="request-1", observation=_observation(observed_at=stale)
         )
