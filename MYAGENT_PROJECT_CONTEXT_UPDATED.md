@@ -614,3 +614,9 @@ Developer-reported local validation at HEAD `bab46b258669573fba1ba82820fc864bc18
 - Managed Wan/CogVideoX dedicated paths continue to use `VideoGenerationProductService.execute_generation`. Native ComfyUI remains a separate path.
 - Developer-reported local validation at source HEAD `26ed0eaabdcf2cf0be9a32bc252345fed8e1fe03`: **106 passed, 34 subtests passed**, one non-failing AnyIO deprecation warning; Ruff, targeted compileall and repository-root `git diff --check` passed. Full command and scope are recorded in `docs/history/VALIDATION_LOG.md`.
 - **Still open:** callback inversion in `main.py` / `VideoGenerationExecutionComposition` and full application-level Product orchestration ownership. Batch G is not complete; no real model-backed inference, external inference-process cancellation or universal compatibility is claimed.
+
+## 2026-12-16 — Batch G focused Product registration validation
+
+Developer-local focused validation at source HEAD `ff1d7174944efecafe41209c073384b894175c41` passed: **106 passed, 34 subtests passed, 1 non-failing AnyIO deprecation warning**. Ruff, targeted compileall and repository-root `git diff --check` passed. The generic CogVideoX Product regression now registers its orchestrator through `VideoGenerationProductService`, consistent with the Wan fixture.
+
+Batch G / ADR-144 remains open. Generic callback inversion and full application-level Product orchestration ownership migration remain outstanding. This focused validation does not qualify real model-backed inference, production Runtime/model/accelerator combinations, cancellation of an underlying inference process, or universal compatibility. Native ComfyUI remains separate from the managed Wan/CogVideoX Product path.
