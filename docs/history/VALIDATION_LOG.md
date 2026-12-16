@@ -2507,3 +2507,19 @@ cd backend && pytest -q tests/test_video_generation_product_service.py tests/tes
 - The developer confirmed local HEAD exactly matches this source checkpoint.
 
 **Status:** PASS for the focused CU-J.3 regression/static-validation slice. Live macOS Retina/multi-display coordinate-dispatch and full Desktop↔Backend end-to-end acceptance remain open. CU-J.3 remains **PARTIAL**; no runtime acceptance is claimed.
+
+
+## 2026-12-16 — Batch G generic Product dispatch service validation PASS
+
+**Validated source HEAD:** `26ed0eaabdcf2cf0be9a32bc252345fed8e1fe03`.
+
+**Implementation scope:** `VideoGenerationProductService.execute_registered_product` now owns application-service dispatch for registered Product adapters on the generic `POST /generate/driver` path. The API delegates the generic route to this service; the service validates the registry, Driver ID, common payload, and normalized parameter mappings before delegating to the registry. The managed Wan/CogVideoX dedicated paths continue to use `execute_generation`. Native ComfyUI remains independent.
+
+**Developer-reported local validation (run from repository root):**
+```bash
+cd backend && pytest -q tests/test_video_generation_product_service.py tests/test_video_generation_api.py tests/test_video_generation_execution_composition.py tests/test_video_generation_execution_contract.py && ruff check agent/inference/video_generation_product_service.py api/video_generation.py main.py tests/test_video_generation_product_service.py && python -m compileall -q agent/inference/video_generation_product_service.py api/video_generation.py main.py tests/test_video_generation_product_service.py && cd .. && git diff --check
+```
+
+**Result:** **106 passed, 1 warning, 34 subtests passed** in 3.77s; Ruff reported **All checks passed!**; targeted `compileall` and repository-root `git diff --check` completed without diagnostics. The non-failing warning is AnyIO's pytest-plugin deprecation notice for `_pytest.python.CallSpec2`.
+
+**Status:** PASS for this focused generic Product-dispatch/service slice. The legacy callback inversion in `main.py` / `VideoGenerationExecutionComposition` remains open; Batch G / ADR-144 is not complete. This validation does not qualify real model-backed inference, production Runtime/model/accelerator combinations, cancellation of an underlying inference process, or universal compatibility.
