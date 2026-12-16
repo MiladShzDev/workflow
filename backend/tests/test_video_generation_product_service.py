@@ -19,11 +19,26 @@ from agent.inference.video_generation_product_service import (
 
 
 class VideoGenerationProductContextTests(unittest.TestCase):
+    @staticmethod
+    def _dependencies(**overrides):
+        values = {
+            "storage": lambda: None,
+            "store": lambda _storage: None,
+            "inventory_models": AsyncMock(return_value=[]),
+            "video_assets": lambda _context: None,
+            "product_service": lambda _context: None,
+            "await_task": AsyncMock(),
+            "cancel_task": AsyncMock(),
+        }
+        values.update(overrides)
+        return product_orchestration.VideoGenerationProductDependencies(**values)
+
     def _context(self, **overrides):
         values = {
             "execution_registry": VideoGenerationExecutionRegistry(),
             "progress_records": {},
             "is_disconnected": AsyncMock(return_value=False),
+            "product_dependencies": self._dependencies(),
         }
         values.update(overrides)
         return VideoGenerationProductRequestContext(**values)
@@ -32,16 +47,19 @@ class VideoGenerationProductContextTests(unittest.TestCase):
         registry = VideoGenerationExecutionRegistry()
         progress_records = {}
         disconnect_probe = AsyncMock(return_value=False)
+        dependencies = self._dependencies()
 
         context = VideoGenerationProductRequestContext(
             execution_registry=registry,
             progress_records=progress_records,
             is_disconnected=disconnect_probe,
+            product_dependencies=dependencies,
         )
 
         self.assertIs(context.execution_registry, registry)
         self.assertIs(context.progress_records, progress_records)
         self.assertIs(context.is_disconnected, disconnect_probe)
+        self.assertIs(context.product_dependencies, dependencies)
         self.assertFalse(hasattr(context, "app_state"))
 
     def test_context_rejects_missing_or_untyped_capabilities(self):
@@ -65,9 +83,32 @@ class VideoGenerationProductContextTests(unittest.TestCase):
         context = self._context(product_dependencies=dependencies)
         self.assertIs(context.product_dependencies, dependencies)
 
-    def test_context_rejects_untyped_product_dependencies(self):
-        with self.assertRaisesRegex(TypeError, "request_context_invalid"):
-            self._context(product_dependencies=object())
+    def test_context_rejects_missing_or_untyped_product_dependencies(self):
+        for dependencies in (None, object()):
+            with self.subTest(dependencies=dependencies):
+                with self.assertRaisesRegex(TypeError, "request_context_invalid"):
+                    self._context(product_dependencies=dependencies)
+
+    def test_product_dependencies_reject_non_callable_adapters(self):
+        valid = {
+            "storage": lambda: None,
+            "store": lambda _storage: None,
+            "inventory_models": AsyncMock(return_value=[]),
+            "video_assets": lambda _context: None,
+            "product_service": lambda _context: None,
+            "await_task": AsyncMock(),
+            "cancel_task": AsyncMock(),
+        }
+        for name in valid:
+            invalid = dict(valid)
+            invalid[name] = None
+            with self.subTest(adapter=name):
+                with self.assertRaisesRegex(
+                    TypeError, "video_product_dependencies_invalid",
+                ):
+                    product_orchestration.VideoGenerationProductDependencies(
+                        **invalid,
+                    )
 
     def test_family_orchestration_requires_explicit_dependencies(self):
         for executor in (
