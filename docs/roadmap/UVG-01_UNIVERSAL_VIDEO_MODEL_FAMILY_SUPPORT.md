@@ -763,3 +763,12 @@ Chat no longer treats a null or unrecognized persisted `driver_id` as the legacy
 Implementation commit: `9ea10cbe0bc9551e6e091a534b2a187a1dcf3707`; test-fixture correction: `b380387153a07b6a00abc3e2f39dcc74f934afc9`. Detailed evidence is recorded in `docs/history/VALIDATION_LOG.md`.
 
 **Boundary:** this accepts the registry model-resolution contract and current Wan/CogVideoX test integrations only. It does not establish real inference qualification, universal model-family compatibility, production Runtime qualification or actual inference cancellation. Batch G remains open.
+
+## 2026-12-16 — Product Runtime resolution validation PASS
+
+- [x] Add Driver-owned Product Runtime-resolution hooks for Wan and CogVideoX.
+- [x] Delegate Runtime resolution through the exact registered Driver in `VideoGenerationExecutionRegistry`; validate the incoming model resolution against the Driver descriptor and validate returned Driver identity, host target and Runtime result invariants.
+- [x] Remove direct Runtime compatibility-resolver access from the Product API Wan/CogVideoX generation paths.
+- [x] Developer-reported local validation at source HEAD `f896da42e8f5402beb711d677f729c16c5e4df2c`: **129/129** focused Backend tests passed; scoped Ruff passed; targeted compileall and repository-root `git diff --check` completed without diagnostics.
+
+**Boundary:** this validates the registry Runtime-resolution contract and current Wan/CogVideoX test integrations only. Real model-backed output qualification, production Runtime/model/accelerator revisions, universal compatibility, and remaining Product lifecycle orchestration are still open. See `docs/history/VALIDATION_LOG.md` and ADR-144.
