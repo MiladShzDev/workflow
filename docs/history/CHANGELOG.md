@@ -1,3 +1,12 @@
+## 2026-12-16 — CU-J.4 operation target-binding reference hardening
+
+- `operation_binding_v1` now requires an exact semantic/visual reference prefix and 64 lowercase hexadecimal digest characters.
+- Reference family must match `target_kind`; `application_id` must match the bounded bundle-style identifier grammar.
+- Added regression cases for malformed digest shape/case, mismatched target kinds and invalid application identifiers.
+- Commits: source `ae5123b01cf1f154d7e63149c696af29cce4a47c`; tests `d2abee5ab4f398783d46014fa8777d82813e75b0`.
+- Local validation pending; production catalogue remains Launch/Focus only and CU-J.4 remains PARTIAL.
+
+---
 ## 2026-12-16 — CU-J.4 trusted descriptor registration hardening
 
 - Hardened ActionDescriptorSpec registration: risk classes are restricted to the reviewed enum; target parameters must exist in the declared schema unless `$self` is explicit; empty parameter schemas are rejected.
