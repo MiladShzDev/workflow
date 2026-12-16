@@ -1,3 +1,7 @@
+## 2026-12-16 — Batch G family Product lifecycle split: developer macOS validation PASS
+
+Developer-reported on `main` at `d54110a`: video/ComfyUI Backend slice **561 passed, 216 subtests passed**, 1 non-failing AnyIO warning. The Batch G code items identified in this session are validated. Real model-backed inference and production Runtime/hardware qualification remain open, so Batch G stays **PARTIAL**.
+
 ## 2026-12-16 — Batch G family Product lifecycles split from the shared orchestration
 
 Wan, CogVideoX and Managed ComfyUI lifecycles now live in `wan_video_product.py`, `cogvideox_video_product.py` and `comfyui_video_product.py`, each entered through its registered Driver. `video_generation_product_orchestration.py` holds only the family-neutral context, dependencies, errors and helpers. Code move without intended behaviour change. Cloud Linux: 560 passed, 1 skipped, 213 subtests passed; scoped Ruff clean. No real model inference; Batch G remains **PARTIAL**.
