@@ -20,7 +20,7 @@ Not run here; no PASS claimed. The quarantine is process-local and is not durabl
 
 Source/test scope: `backend/agent/inference/comfyui_execution_api.py` and `backend/tests/test_comfyui_execution_api.py`.
 
-Implementation: exact prompt-ID queue deletion + targeted interruption + bounded queue-state confirmation; no global interrupt; empty HTTP 200 command responses are supported. Five focused cancellation/command regressions were added.
+Implementation: exact prompt-ID queue deletion + targeted interruption + bounded queue-state confirmation; no global interrupt; empty HTTP 200 command responses are supported. Six focused cancellation/command and quarantine regressions are committed.
 
 **Required developer-local commands** (from `backend/`):
 

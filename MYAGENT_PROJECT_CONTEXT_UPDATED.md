@@ -6,7 +6,7 @@ If a submitted ComfyUI job's cancellation or failure cleanup cannot confirm queu
 
 ## 2026-12-16 — Batch G ComfyUI request-scoped cancellation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
-ComfyUI execution cancellation is now scoped to the accepted prompt ID: pending queue deletion, targeted running-prompt interruption, and bounded verification that the exact ID is absent from both queue projections. Global interrupt is no longer used. Empty HTTP 200 command responses are supported. This does not claim child-process or GPU-kernel termination. Five focused regressions were added; developer-local validation is pending. Batch G remains PARTIAL.
+ComfyUI execution cancellation is now scoped to the accepted prompt ID: pending queue deletion, targeted running-prompt interruption, and bounded verification that the exact ID is absent from both queue projections. Global interrupt is no longer used. Empty HTTP 200 command responses are supported. This does not claim child-process or GPU-kernel termination. Six focused cancellation and quarantine regressions are committed; developer-local validation is pending. Batch G remains PARTIAL.
 
 ---
 

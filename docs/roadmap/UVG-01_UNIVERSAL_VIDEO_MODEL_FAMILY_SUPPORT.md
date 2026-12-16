@@ -13,7 +13,7 @@ This is a process-local fail-closed guard, not durable recovery after Backend re
 - [x] Remove global interrupt from request cancellation; queue-delete and interrupt only the exact accepted ComfyUI `prompt_id`.
 - [x] Verify exact prompt absence from both running and pending queue projections under a bounded deadline; reject malformed state and report unconfirmed cancellation.
 - [x] Accept empty HTTP 200 responses from ComfyUI command endpoints.
-- [ ] Developer-local validation of the five new regressions, scoped Ruff, compileall and repository-root diff-check.
+- [ ] Developer-local validation of the six new regressions, scoped Ruff, compileall and repository-root diff-check.
 - [ ] Qualify termination of any external child process or accelerator execution; ComfyUI queue absence is not that evidence.
 - [ ] Complete Desktop Chat acceptance and real model-backed Runtime/hardware qualification.
 
