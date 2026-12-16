@@ -8647,3 +8647,12 @@ The API retains preflight identity resolution, progress/disconnect monitoring, W
 - Hardened legacy Wan/CogVideoX endpoint dispatch against Provider Driver drift: a non-null persisted Driver ID must match the route-selected registered Driver.
 - Added regression coverage confirming the request fails with `VIDEO_PROVIDER_DRIVER_CHANGED` before Product executor dispatch.
 - Preserved explicit legacy null-Driver compatibility. Local validation pending; see `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-16 — Batch G fail-closed Product dependency binding
+
+- Wan and CogVideoX Product Driver entrypoints now require the typed Product request context and non-null application-composed dependency bundle.
+- Removed the implicit module-global dependency fallback from both Driver entrypoints.
+- Missing or untyped composition capabilities fail closed with `VIDEO_PRODUCT_DEPENDENCIES_UNAVAILABLE` before orchestration.
+- Added one focused regression to each Driver test module.
+- Local pytest/Ruff/compileall/diff-check are pending; no validation PASS is claimed. Batch G remains partial.
