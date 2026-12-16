@@ -2358,3 +2358,12 @@ ruff check agent/computer_use/application_intent.py agent/computer_use/session_d
 Developer-reported local validation at source HEAD `f896da42e8f5402beb711d677f729c16c5e4df2c`: **129/129** focused Backend tests passed across the execution contract, composition, Product API, Wan, CogVideoX and Runtime resolution suites. Scoped Ruff reported **All checks passed!**; targeted `compileall` and repository-root `git diff --check` completed without diagnostics. The first Ruff run exposed two unused imports; both were removed in commits `535567041a4a621b9c1f6c6ec66639a71838b550` and `f896da42e8f5402beb711d677f729c16c5e4df2c`, then the full command was rerun successfully.
 
 This validates the Driver-owned Product Runtime-resolution contract and current Wan/CogVideoX test integrations. It does not establish real model-backed inference, production Runtime/model/accelerator qualification, universal compatibility, or inference cancellation. Batch G remains open.
+
+
+## 2026-12-16 — Batch G Registry-owned Product generation lifecycle validation PASS
+
+Developer-reported local validation after `git pull --ff-only origin main`, which fast-forwarded local `main` from `f896da42e` to source HEAD `53791a3ec44bf969c019b057ccfe66d5df91d516`: **129/129** focused Backend tests passed across the execution contract, composition, Product API, Wan, CogVideoX and Runtime-resolution suites. Scoped Ruff reported **All checks passed!**; targeted `compileall` and repository-root `git diff --check` completed without diagnostics.
+
+The run emitted expected negative-path validation logs for deliberately invalid Product parameters and an informational unavailable-inventory diagnostic; the unittest summary was `OK`. The accepted implementation moves the managed Product request-build → registry execute → Driver finalization sequence behind `VideoGenerationExecutionRegistry.execute_product_generation`, consumed by the Wan and CogVideoX API paths. The API continues to own preflight identity resolution, request monitoring/disconnect handling, Wan transcoding and transient-asset registration; Native ComfyUI remains a separate route.
+
+This validates the focused lifecycle contract and regression suites only. It does not establish real model-backed inference, production Runtime/model/accelerator qualification, universal compatibility, or guaranteed cancellation of an underlying inference process. Batch G / ADR-144 remains open.
