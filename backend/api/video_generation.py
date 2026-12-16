@@ -1058,7 +1058,16 @@ async def generate_cogvideox_video(
             "updated_at": time.monotonic(),
         })
 
-    execution_request = driver_registry.build_execution_request(
+    profile = {
+        "schema_version": 1,
+        "architecture": "cogvideox_t2v",
+        "task": "video_generation",
+        "mode": COGVIDEOX_MODE,
+        "num_inference_steps": payload.num_inference_steps,
+        "guidance_scale": payload.guidance_scale,
+        "seed": payload.seed,
+    }
+    task = asyncio.create_task(driver_registry.execute_product_generation(
         COGVIDEOX_DRIVER_ID,
         VideoGenerationRequestBuildContext(
             request_id=payload.request_id,
@@ -1076,8 +1085,8 @@ async def generate_cogvideox_video(
             runtime_identity=runtime_identity,
             progress_callback=report_progress,
         ),
-    )
-    task = asyncio.create_task(driver_registry.execute(execution_request))
+        profile,
+    ))
     try:
         report_progress(5, "execution_started")
         while not task.done():
@@ -1085,24 +1094,8 @@ async def generate_cogvideox_video(
                 await _cancel_video_task(task)
                 raise _error(499, "VIDEO_GENERATION_CANCELLED", "Video generation was cancelled.")
             await asyncio.sleep(0.5)
-        execution_result = await task
-        profile = {
-            "schema_version": 1,
-            "architecture": "cogvideox_t2v",
-            "task": "video_generation",
-            "mode": COGVIDEOX_MODE,
-            "native_width": execution_result.width,
-            "native_height": execution_result.height,
-            "fps": int(execution_result.fps),
-            "frame_count": execution_result.frame_count,
-            "duration_seconds": execution_result.frame_count / execution_result.fps,
-            "num_inference_steps": payload.num_inference_steps,
-            "guidance_scale": payload.guidance_scale,
-            "seed": payload.seed,
-        }
-        finalized = driver_registry.finalize_product_result(
-            COGVIDEOX_DRIVER_ID, execution_request, execution_result, profile,
-        )
+        execution = await task
+        finalized = execution.product_result
         profile = dict(finalized.generation_profile)
         diagnostics = dict(finalized.diagnostics)
         output_fps = int(finalized.fps)
