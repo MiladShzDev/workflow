@@ -1618,7 +1618,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             "updated_at": time.monotonic(),
         })
 
-    execution_request = driver_registry.build_execution_request(
+    task = asyncio.create_task(driver_registry.execute_product_generation(
         WAN_DRIVER_ID,
         VideoGenerationRequestBuildContext(
             request_id=payload.request_id,
@@ -1640,8 +1640,8 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             runtime_identity=runtime_identity,
             progress_callback=report_progress,
         ),
-    )
-    task = asyncio.create_task(driver_registry.execute(execution_request))
+        profile,
+    ))
     transcoding_task: asyncio.Task | None = None
     try:
         while not task.done():
@@ -1649,10 +1649,8 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
                 await _cancel_video_task(task)
                 raise _error(499, "VIDEO_GENERATION_CANCELLED", "Video generation was cancelled.")
             await asyncio.sleep(0.5)
-        execution_result = await task
-        finalized = driver_registry.finalize_product_result(
-            WAN_DRIVER_ID, execution_request, execution_result, profile,
-        )
+        execution = await task
+        finalized = execution.product_result
         profile = dict(finalized.generation_profile)
         result = {
             "bytes": finalized.data,
