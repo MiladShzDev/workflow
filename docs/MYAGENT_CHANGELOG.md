@@ -1,3 +1,11 @@
+## 2026-12-16 — Batch G bounded Product progress reservation
+
+- Prevented the 64-record progress cap from evicting active Wan/CogVideoX requests.
+- Active duplicate IDs are rejected before registry mutation; only terminal records can be pruned or evicted.
+- Full capacity without a terminal eviction candidate now returns stable VIDEO_PROGRESS_CAPACITY_REACHED (429).
+- Added regressions for active-capacity exhaustion, terminal-only eviction and duplicate preservation.
+- Source commits: 11d26c802f64c9dffea2411c238cad1ad32e34fa, 11965961517e3c3a0fd5cb082e36b5d2b3a762c6, 0df018420192d6c92596d38c775d729deb732e32; test commit: 5588a086ad026ba5aec61141b3f00ca4b865a8e8.
+- Local pytest/Ruff/compileall/diff-check are pending; no validation PASS is claimed.
 ## 2026-12-16 — Batch G Driver-owned Product request adapters (VALIDATED)
 
 - Moved the strict Wan `GenerateVideoPayload` and CogVideoX `GenerateCogVideoXPayload` Product request schemas into their respective Driver modules.
