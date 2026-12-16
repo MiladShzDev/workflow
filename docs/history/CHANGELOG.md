@@ -1,3 +1,10 @@
+## 2026-12-16 — Batch G composed managed Product adapter boundary
+
+- Composed the Wan/CogVideoX strict Driver-owned Product payload builders with trusted API lifecycle callbacks through `VideoGenerationExecutionComposition`.
+- Kept the common managed `POST /generate/driver` route registry-dispatched and Native ComfyUI on its separate Product path.
+- Developer-reported local validation at source HEAD `eadddd63d6976cd1ce42c8cafc4d7441fb641afa`: **137 tests passed**, scoped Ruff passed, targeted compileall and root `git diff --check` completed without diagnostics. The composition test module was listed twice in the command.
+- This validates the composition seam, not complete Driver-owned lifecycle orchestration, real model inference, production Runtime qualification or universal compatibility. CU-J files in the same pulled HEAD were not covered by this validation.
+
 ## 2026-12-16 — CU-J.3 explicit coordinate-space binding (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The existing OperationTargetResolver now derives a versioned macOS Quartz global top-left coordinate transform from the exact capture evidence: display origin, independent per-axis backing scale, and pixel-center normalized coordinates. These fields are included in the visual target digest and revalidated before native dispatch. The existing Swift helper requires the complete transform, checks it against the captured frame/image dimensions, projects the normalized point into global display points, then retains its live window identity/topmost-window and unique AX checkbox checks. Negative display origins and independent X/Y scale are covered by a resolver regression. This does not promote arbitrary coordinate-only clicks or change the production Action catalogue.
