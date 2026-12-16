@@ -3003,3 +3003,18 @@ The developer did not include `git rev-parse HEAD` in the supplied output, and t
 - Repository root: `git diff --check`
 
 No local validation has been run for this revision in the connected environment. No PASS is claimed. Batch G remains PARTIAL; remote/external inference-process termination, real model inference, production Runtime/hardware qualification and universal compatibility remain unproven.
+
+
+## 2026-12-16 — Batch G Managed ComfyUI lifecycle integration: developer-local validation PASS
+
+**Validated checkout:** `7a522cc1a9c62ba315c72db50db9c979d563425e` (confirmed by the developer's `git rev-parse HEAD` after fast-forward pull from `origin/main`).
+
+**Developer-reported commands and results (pytest/Ruff/compileall from `backend/`; diff-check from repository root):**
+- `pytest -q tests/test_comfyui_video_api.py tests/test_video_generation_product_service.py tests/test_video_generation_api.py`: **93 passed, 51 subtests passed**, in 3.42s.
+- `ruff check api/video_generation.py tests/test_comfyui_video_api.py agent/inference/video_generation_product_service.py tests/test_video_generation_product_service.py`: **All checks passed!**
+- Targeted `python -m compileall -q` for the API, ComfyUI API tests, Product service and Product-service tests: completed without diagnostics.
+- Repository-root `git diff --check`: completed without diagnostics.
+
+One non-failing AnyIO/PytestRemovedIn10Warning remains: the pytest plugin imports the deprecated `_pytest.python.CallSpec2` alias, renamed to `CallSpec`. No test or lint failure was reported.
+
+**Assessment:** This closes local validation for the Managed ComfyUI Product lifecycle service integration and its focused Product/API regression slice at the exact validated checkout. It does not complete Batch G / ADR-144. Output provenance/finalization ownership, transient asset publication/lifecycle ownership, external inference-process cancellation qualification, Desktop Chat acceptance, real model-backed inference, production Runtime/hardware qualification and universal compatibility remain open. Batch G remains **PARTIAL**.

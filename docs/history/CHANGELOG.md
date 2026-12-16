@@ -8714,3 +8714,11 @@ The API retains preflight identity resolution, progress/disconnect monitoring, W
 - Added API regressions for duplicate active request preservation and 64-active-record capacity exhaustion.
 - Implementation/test commit: `d3c017a907c4cba0f24d3cc17f1f72cd75b5c93c`.
 - Developer-local pytest/Ruff/compileall/diff-check are pending. Native ComfyUI user-owned workflow remains separate; no external inference-process termination or real model inference qualification is claimed. Batch G remains PARTIAL.
+
+
+## 2026-12-16 — Batch G Managed ComfyUI lifecycle integration locally validated
+
+- Developer confirmed local checkout SHA `7a522cc1a9c62ba315c72db50db9c979d563425e` after fast-forward pull of `origin/main`.
+- Focused ComfyUI/Product/API pytest: **93 passed, 51 subtests passed**; one non-failing AnyIO `CallSpec2` deprecation warning.
+- Scoped Ruff: **All checks passed!**; targeted compileall and repository-root `git diff --check` completed without diagnostics.
+- This validates the Managed ComfyUI Product lifecycle service integration only. Batch G remains PARTIAL; remaining output/asset lifecycle ownership, external process cancellation, Desktop Chat, real inference and production Runtime/hardware qualification are not established.

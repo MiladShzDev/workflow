@@ -948,8 +948,20 @@ Managed Product request construction now requires the explicitly composed VideoG
 - [x] Preserve transport mapping for duplicate Request ID (409) and active-capacity exhaustion (429); only terminal records are eligible for pruning/eviction.
 - [x] Route Managed ComfyUI execution-task waiting through `VideoGenerationProductService.await_request_task`; preserve disconnect HTTP 499 behavior.
 - [x] Add API regressions for duplicate active record preservation and no eviction when 64 active records occupy capacity.
-- [ ] Run developer-local focused pytest, scoped Ruff, targeted compileall and repository-root `git diff --check` on the committed revision.
+- [x] Developer-local focused pytest, scoped Ruff, targeted compileall and repository-root `git diff --check` passed at `7a522cc1a9c62ba315c72db50db9c979d563425e` (93 passed, 51 subtests; one non-failing AnyIO deprecation warning).
 - [ ] Continue moving output provenance/finalization and transient asset publication into explicit Product/Driver-owned contracts after this increment is locally validated.
 - [ ] Qualify actual external inference-process cancellation, production Runtime/model/accelerator combinations and universal family compatibility.
 
 **Boundary:** Applies only to the catalogued Managed ComfyUI Driver endpoint. Native ComfyUI remains a separate user-owned workflow path. The shared service cancels/reaps MYAGENT's awaited Driver/client coroutine; it does not prove remote Runtime or external process termination. Commit: `d3c017a907c4cba0f24d3cc17f1f72cd75b5c93c`. Batch G remains PARTIAL pending local validation and remaining lifecycle ownership/qualification.
+
+
+## 2026-12-16 — Batch G Managed ComfyUI lifecycle local validation
+
+- [x] Developer-local focused pytest at `7a522cc1a9c62ba315c72db50db9c979d563425e`: **93 passed, 51 subtests passed** (one non-failing AnyIO deprecation warning).
+- [x] Scoped Ruff: **All checks passed!**
+- [x] Targeted compileall and repository-root `git diff --check`: no diagnostics.
+- [ ] Move output provenance/finalization and transient asset publication/lifecycle into explicit Product/Driver-owned contracts.
+- [ ] Qualify external inference-process cancellation, real model-backed outputs and production Runtime/model/accelerator combinations.
+- [ ] Complete Desktop Chat acceptance and universal family compatibility qualification.
+
+**Validation boundary:** the local pass validates the Managed ComfyUI Product lifecycle service integration and its focused regression slice only. Batch G / ADR-144 remains PARTIAL.
