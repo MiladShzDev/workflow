@@ -30,7 +30,6 @@ from agent.inference.cogvideox_video_driver import (
     COGVIDEOX_MODE,
     COGVIDEOX_PLATFORM_TARGET,
     COGVIDEOX_RUNTIME_ID,
-    CogVideoXDiffusersVideoDriver,
     GenerateCogVideoXPayload,
 )
 from agent.inference.cogvideox_video_model import (
