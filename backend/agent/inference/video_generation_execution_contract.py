@@ -584,7 +584,9 @@ class VideoGenerationExecutionRegistry:
                 RuntimeInferenceFailureCode.RESPONSE_INVALID,
                 reason_code="VIDEO_DRIVER_PRODUCT_RESPONSE_INVALID",
             )
-        return dict(result)
+        response = dict(result)
+        response["driver_id"] = descriptor.driver_id
+        return response
 
     def descriptor(self, driver_id: str) -> VideoGenerationDriverDescriptor | None:
         """Return the immutable registration-time descriptor for one trusted Driver."""
