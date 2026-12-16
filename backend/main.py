@@ -11,6 +11,7 @@ from agent.inference.bundled_runtime_inference_adapters import (
     build_bundled_runtime_inference_adapters,
 )
 from agent.inference.cogvideox_video_driver import (
+    COGVIDEOX_DRIVER_ID,
     CogVideoXDiffusersVideoDriver,
     resolve_cogvideox_runtime_executable,
 )
@@ -56,6 +57,7 @@ from agent.inference.video_generation_execution_composition import (
 )
 from agent.inference.video_generation_execution_contract import VideoGenerationDriver
 from agent.inference.wan_video_driver import (
+    WAN_DRIVER_ID,
     WanStableDiffusionCppVideoDriver,
     resolve_wan_video_model,
 )
@@ -99,6 +101,8 @@ from api.task import (
 )
 from api.video_generation import (
     _safe_runtime_executable,
+    execute_cogvideox_video_product,
+    execute_wan_video_product,
 )
 from api.video_generation import (
     _storage as video_generation_storage,
@@ -347,6 +351,9 @@ app.state.video_generation_execution_composition.register_driver(
         ),
     )
 )
+app.state.video_generation_execution_composition.register_product_executor(
+    WAN_DRIVER_ID, execute_wan_video_product,
+)
 app.state.video_generation_execution_composition.register_driver(
     CogVideoXDiffusersVideoDriver(
         runtime_executable_resolver=_resolve_cogvideox_runtime_executable,
@@ -357,6 +364,9 @@ app.state.video_generation_execution_composition.register_driver(
             app.state, "video_runtime_compatibility_resolver", None
         ),
     )
+)
+app.state.video_generation_execution_composition.register_product_executor(
+    COGVIDEOX_DRIVER_ID, execute_cogvideox_video_product,
 )
 app.state.video_generation_execution_lifecycle_started = False
 app.state.comfyui_native_workflow_product_service = None
