@@ -2915,7 +2915,7 @@ Developer-reported local Ruff rerun after pulling the latest `main` and applying
 - Added regressions for missing/untyped context dependencies and each malformed adapter slot.
 - Wan/CogVideoX orchestration behavior, progress, disconnect/cancellation, model/Runtime resolution, Wan transcoding, transient asset registration and Native ComfyUI are unchanged.
 
-**Source/test commits:** 3df3d6dc7b73b511aa5cf4bde0a1fa456135c4b9, 9ce14f49e0c3656d1383750258982cb897d3eb15, 71d928b86ebe0c2e05165837b70c52da9c2fa787, 58e7fa025f5ce8939bed757198c152de9c29a44a.
+**Source/test commits:** 3df3d6dc7b73b511aa5cf4bde0a1fa456135c4b9, 9ce14f49e0c3656d1383750258982cb897d3eb15, 71d928b86ebe0c2e05165837b70c52da9c2fa787, 58e7fa025f5ce8939bed757198c152de9c29a44a, 691ff8ff8fa82a6c82cea371bb5bf344d9597639.
 
 **Local validation required (run from backend/ after pulling latest main):**
 ```bash
