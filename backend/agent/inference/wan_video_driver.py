@@ -14,8 +14,11 @@ import tempfile
 from collections.abc import Callable, Mapping
 from pathlib import Path, PurePosixPath
 from threading import Lock
-from typing import Any
+from typing import Any, Literal
 
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
+
+from agent.inference.video_generation_profile import PROFILE_SCHEMA_VERSION
 from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceError,
     RuntimeInferenceFailureCode,
@@ -84,6 +87,23 @@ _STAGE_REQUIREMENTS = (
     VideoStageRequirement(VideoPipelineStage.FRAME_DECODE, (VideoComputeBackend.CPU,), None, 512),
     VideoStageRequirement(VideoPipelineStage.VIDEO_ENCODING, (VideoComputeBackend.CPU,), None, 512),
 )
+
+
+class _WanProductParameters(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    profile_version: StrictInt = PROFILE_SCHEMA_VERSION
+    resolution_preset: StrictStr = "480p"
+    aspect_ratio: StrictStr = "9:16"
+    duration_frames: StrictInt = Field(default=33, ge=5, le=121)
+    fps: StrictInt = Field(default=16, ge=1, le=24)
+    detail_preset: StrictStr = "standard"
+    cfg_scale: float = Field(default=6.0, ge=1.0, le=10.0, allow_inf_nan=False)
+    seed: StrictInt = Field(default=42, ge=0, le=2**31 - 1)
+    negative_prompt: StrictStr = Field(default="", max_length=1000)
+    resource_profile: Literal["balanced", "performance", "quiet"] = "balanced"
+    output_container: Literal["mp4", "avi"] = "mp4"
+    output_codec: Literal["h264", "h265_main10", "mjpeg"] = "h264"
 
 
 class WanVideoPackageError(ValueError):
@@ -845,6 +865,22 @@ class WanStableDiffusionCppVideoDriver:
             and isinstance(inventory_model.get("detected_capabilities"), (list, tuple, set))
             and "video-generation" in inventory_model["detected_capabilities"]
         )
+
+    def normalize_product_parameters(
+        self, parameters: Mapping[str, Any],
+    ) -> Mapping[str, Any]:
+        if not isinstance(parameters, Mapping):
+            raise ValueError("wan_product_parameters_invalid")
+        try:
+            validated = _WanProductParameters.model_validate(dict(parameters))
+        except (TypeError, ValueError) as exc:
+            raise ValueError("wan_product_parameters_invalid") from exc
+        if (
+            (validated.output_container == "avi" and validated.output_codec != "mjpeg")
+            or (validated.output_container == "mp4" and validated.output_codec == "mjpeg")
+        ):
+            raise ValueError("wan_product_output_format_codec_mismatch")
+        return validated.model_dump()
 
     def build_execution_request(
         self, context: VideoGenerationRequestBuildContext,
