@@ -1,3 +1,15 @@
+## CU-J.4 broader integration validation checkpoint — 2026-12-16
+
+Developer-reported local Backend pytest command covering:
+- `tests/test_computer_use_action_descriptor_builder.py`
+- `tests/test_computer_use_operation_action_admission.py`
+- `tests/test_computer_use_operation_action_execution.py`
+- `tests/test_computer_use_macos_native_input.py`
+
+Result: **99 passed, 1 AnyIO pytest-plugin deprecation warning, 7 subtests passed** in 0.31s. The local checkout SHA was not included in the report. This validates the four named test suites only; no Ruff, compileall, diff-check, live macOS/TCC or full Desktop↔Backend E2E result is inferred. CU-J.4 remains PARTIAL until the remaining host and end-to-end gates are accepted.
+
+---
+
 ## CU-J.4 focused validation checkpoint — 2026-12-16
 
 Developer-reported validation at `508bdd04bfdb4ee14bbc23e0dfcb4af7055cc444`: Ruff clean across the four focused files; pytest **28 passed, 1 warning, 36 subtests passed**; targeted compileall and diff-check clean. The only warning is the AnyIO plugin's deprecated `CallSpec2` import. The descriptor/catalogue slice is locally validated; CU-J.4 remains PARTIAL until integration and live macOS/TCC / Desktop↔Backend acceptance gates pass.
