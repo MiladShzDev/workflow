@@ -30,11 +30,11 @@ from agent.inference.video_generation_execution_contract import (
 from agent.inference.video_generation_product_service import (
     VideoGenerationProductService,
 )
-from agent.inference.video_generation_providers import VideoGenerationProviderStore
 from agent.inference.video_generation_profile import (
     VideoGenerationProfileError,
     resolve_video_generation_profile,
 )
+from agent.inference.video_generation_providers import VideoGenerationProviderStore
 from agent.inference.video_transcoder import VideoTranscodeError, transcode_video_output
 from agent.inference.wan_video_driver import (
     WAN_DRIVER_ID,
