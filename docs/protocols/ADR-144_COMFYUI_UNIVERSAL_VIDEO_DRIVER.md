@@ -649,3 +649,8 @@ Developer-reported validation at exact HEAD `f285e94106945fcababbd03a55e8864508e
 ## 2026-12-16 — Managed Product dependency-boundary lint follow-up
 
 The developer reran scoped Ruff after pulling the latest `main`; all targeted Product orchestration, API adapter and regression-test files passed. The local checkout SHA was not supplied. This is lint evidence only and does not change the separate user-owned ComfyUI boundary or imply model-backed inference/runtime qualification. The explicit managed Product request-capability slice is lint-clean; overall Batch G remains PARTIAL. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-16 — Product request dependency capability requirement
+
+For managed Wan/CogVideoX Product dispatch, VideoGenerationProductRequestContext.product_dependencies is REQUIRED. The API adapter must compose and supply the VideoGenerationProductDependencies bundle before constructing the request context. The bundle must provide callable adapters for storage, Provider store, inventory lookup, transient video assets, Product service, request-task waiting and task cancellation. Invalid adapters are rejected at construction with video_product_dependencies_invalid; a missing or untyped bundle is rejected as video_product_request_context_invalid. Native ComfyUI remains outside this managed Driver context. Local validation is pending.
