@@ -1,3 +1,7 @@
+## 2026-12-16 — Batch G transient publication: developer macOS validation PASS
+
+Developer-reported run on macOS (Python 3.14) after fast-forwarding `main` to `048b770`: the video-related pytest slice reported **320 passed, 96 subtests passed**, 1 non-failing AnyIO warning. Ruff/compileall/diff-check were not part of this run. Batch G remains **PARTIAL**.
+
 ## 2026-12-16 — Batch G Product-owned transient video publication
 
 `VideoGenerationProductService.publish_transient_video` now owns transient asset publication for the managed Wan, CogVideoX and ComfyUI paths. If the client disconnects (or the delivery check fails/cancels) after registration, the asset is released instead of holding the bounded quota until TTL; the request is reported as 499 `VIDEO_GENERATION_CANCELLED`. Native ComfyUI is unchanged.
