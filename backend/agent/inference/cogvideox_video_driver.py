@@ -263,11 +263,19 @@ class CogVideoXDiffusersVideoDriver:
     ) -> VideoGenerationProductResult:
         if not self.supports(request) or result.driver_id != self.descriptor.driver_id:
             raise ValueError("cogvideox_product_result_provenance_invalid")
+        profile = dict(generation_profile)
+        profile.update({
+            "native_width": result.width,
+            "native_height": result.height,
+            "fps": int(result.fps),
+            "frame_count": result.frame_count,
+            "duration_seconds": result.frame_count / result.fps,
+        })
         return VideoGenerationProductResult(
             data=result.data, media_type=result.media_type,
             width=result.width, height=result.height, frame_count=result.frame_count,
             fps=result.fps, duration_seconds=result.frame_count / result.fps,
-            generation_profile=generation_profile,
+            generation_profile=profile,
             diagnostics=dict(result.diagnostics or {}),
         )
 
