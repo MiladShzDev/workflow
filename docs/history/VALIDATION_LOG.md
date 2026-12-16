@@ -1,3 +1,9 @@
+## 2026-12-16 — CU-J.4 Ruff whitespace diagnostic and correction (RE-RUN PENDING)
+
+Developer-reported `ruff check --diff agent/computer_use/action_descriptor_catalogue.py` isolated the remaining I001 to exactly one excess blank line after `from types import MappingProxyType`; the displayed diff removed one of the two blank lines before `ACTION_DESCRIPTOR_CATALOGUE_VERSION`. Removed that single line in source commit `02259ab9a8b8f43f32a5ecf9c3928c72d3166398`. This output is diagnostic evidence, not a passing Ruff run. Local Ruff, focused pytest, compileall and `git diff --check` on the corrected checkout are still required. Status: PARTIAL / RE-RUN PENDING.
+
+---
+
 ## 2026-12-16 — CU-J.4 latest local validation feedback (PARTIAL; FIXED SOURCE PENDING RERUN)
 
 At local HEAD `f1b7f8b66e7a1d737cb8f7f15e7faa3a52859c4c`, developer-reported focused pytest passed **78 tests, 1 warning, 42 subtests**; targeted `compileall` and `git diff --check` completed without diagnostics. Ruff failed with two I001 import-order findings in `action_descriptor_catalogue.py` and `test_computer_use_action_descriptor_catalogue.py`. Both import blocks were corrected on `main` in commits `8edb4d35f56f6dad3f4798d2e5e1fb1a2d432f05` and `a2b8c3d03312e00f804b86dfededa84e8e464c12`. The corrected checkout has not yet been locally rerun; no post-fix PASS is claimed. CU-J.4 remains PARTIAL and production interactive actions remain gated.
