@@ -151,6 +151,34 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         self.assertEqual(finalized.data, result.data)
         self.assertEqual(driver.calls, 1)
 
+    def test_registry_normalizes_product_parameters_through_registered_driver(self):
+        class ProductParameterDriver(Driver):
+            def normalize_product_parameters(self, parameters):
+                if set(parameters) - {"frames", "seed"}:
+                    raise ValueError("parameters_invalid")
+                return {"frames": parameters.get("frames", 12), "seed": parameters.get("seed", 7)}
+
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(ProductParameterDriver(self.result))
+        normalized = registry.normalize_product_parameters(
+            "engine-a-driver", {"frames": 20}
+        )
+        self.assertEqual(dict(normalized), {"frames": 20, "seed": 7})
+        with self.assertRaises(TypeError):
+            normalized["seed"] = 9
+        with self.assertRaisesRegex(ValueError, "parameters_invalid"):
+            registry.normalize_product_parameters(
+                "engine-a-driver", {"untrusted": "value"}
+            )
+
+    def test_product_parameter_normalization_fails_closed_without_driver_hook(self):
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(Driver(self.result))
+        with self.assertRaisesRegex(ValueError, "unsupported"):
+            registry.normalize_product_parameters("engine-a-driver", {})
+        with self.assertRaisesRegex(ValueError, "not_registered"):
+            registry.normalize_product_parameters("missing-driver", {})
+
     def test_request_parameters_are_immutable(self):
         with self.assertRaises(TypeError):
             self.request.parameters["frames"] = 20
