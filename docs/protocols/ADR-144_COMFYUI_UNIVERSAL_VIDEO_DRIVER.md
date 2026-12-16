@@ -1,3 +1,9 @@
+## 2026-12-16 — ComfyUI request-scoped cancellation and quarantine: local validation PASS
+
+Developer-reported macOS validation at source HEAD `6855299c65b84750eea1266edfa14ef24df3ec56`: the six focused ComfyUI execution/API/Product pytest modules passed **88 tests and 16 subtests**; scoped Ruff passed; targeted compileall and repository-root `git diff --check HEAD~3..HEAD` completed without diagnostics. One non-failing AnyIO `CallSpec2` deprecation warning remains. This validates the request-scoped queue cancellation and process-local quarantine contract at the tested API boundary only. It does not establish OS child-process or accelerator-kernel termination. Batch G remains PARTIAL.
+
+---
+
 ## 2026-12-16 — ComfyUI cancellation-failure quarantine (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
 
 If a submitted ComfyUI job cannot be confirmed absent from the running/pending queue after request cancellation or an error cleanup path, the bound execution client is quarantined. Subsequent requests through that client fail with `COMFYUI_EXECUTION_CLIENT_QUARANTINED`; the execution lease may be released, but the client cannot submit another job while the prior job's terminal state is unknown. Explicit cancellation surfaces `COMFYUI_EXECUTION_CANCELLATION_UNCONFIRMED`. The quarantine is process-local and tied to the application-composed client instance; it is not durable across Backend restart and does not terminate the user-owned ComfyUI server.
