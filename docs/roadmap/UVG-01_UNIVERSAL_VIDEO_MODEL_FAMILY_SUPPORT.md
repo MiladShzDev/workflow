@@ -1,3 +1,15 @@
+## 2026-12-16 — Batch G ComfyUI request-scoped cancellation + quarantine: LOCAL VALIDATION PASS
+
+- [x] Validate the six focused ComfyUI execution/API/Product pytest modules locally: **88 passed, 16 subtests passed** at `6855299c65b84750eea1266edfa14ef24df3ec56`.
+- [x] Scoped Ruff passed; targeted compileall and repository-root `git diff --check HEAD~3..HEAD` completed without diagnostics; HEAD matched the expected revision.
+- [x] Validate the six cancellation/command/quarantine regressions as part of the focused suite.
+- [ ] Qualify process/accelerator termination beyond ComfyUI queue-level state.
+- [ ] Complete Desktop Chat acceptance and real model-backed Runtime/hardware qualification.
+
+The local run emitted one non-failing AnyIO `CallSpec2` deprecation warning. The quarantine remains process-local and is not durable across Backend restart; queue absence is not proof of OS process or accelerator-kernel termination. Batch G remains **PARTIAL**.
+
+---
+
 ## 2026-12-16 — Batch G ComfyUI cancellation quarantine hardening (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
 
 - [x] Quarantine the application-composed ComfyUI execution client if cancellation/cleanup cannot confirm the exact job left the queue; reject subsequent submissions through that client.
