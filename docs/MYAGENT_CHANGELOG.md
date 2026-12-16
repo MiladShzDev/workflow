@@ -151,3 +151,8 @@ Fixed the Desktop workflow importer for the resolved `file_picker 12.1.2` API: u
 ## 2026-12-16 — Batch G explicit Product request capabilities: Ruff follow-up passed
 
 The developer reran the scoped Ruff check after pulling the latest `main`; all three targeted orchestration/API/regression files passed with **All checks passed!** The local checkout SHA was not included in the report. Earlier focused pytest (128 passed, 34 subtests), compileall and diff-check evidence remains tied to its reported pre-import-fix checkout; it is not represented as a fresh full-suite rerun. The lint follow-up is closed; Batch G / ADR-144 remains PARTIAL because model-backed inference, runtime/hardware qualification, external process cancellation and universal compatibility are still open.
+
+
+## 2026-12-16 — Batch G Product dependency bundle validation
+
+Made the application-composed Product dependency bundle mandatory in VideoGenerationProductRequestContext and removed the API context factory's optional dependency default. The dependency bundle now validates all seven adapter slots as callable during construction. Added regressions for missing/untyped dependencies and each invalid adapter slot. This moves malformed composition failures to the boundary before Product orchestration. Existing Wan/CogVideoX execution and Native ComfyUI behavior are unchanged. Source/test commits: 3df3d6dc7b73b511aa5cf4bde0a1fa456135c4b9, 9ce14f49e0c3656d1383750258982cb897d3eb15, 71d928b86ebe0c2e05165837b70c52da9c2fa787, 58e7fa025f5ce8939bed757198c152de9c29a44a. Local validation is pending; Batch G remains PARTIAL.
