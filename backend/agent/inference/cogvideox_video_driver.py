@@ -249,6 +249,7 @@ class CogVideoXDiffusersVideoDriver:
             raise TypeError("cogvideox_runtime_resolver_provider_invalid")
         self._model_resolver = model_resolver
         self._runtime_resolver_provider = runtime_resolver_provider
+
     def build_product_payload(
         self,
         common: Mapping[str, Any],
