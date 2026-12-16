@@ -1,3 +1,12 @@
+## 2026-12-16 — Batch G ComfyUI request-scoped cancellation and quarantine locally validated
+
+- Developer-reported macOS validation at source HEAD `6855299c65b84750eea1266edfa14ef24df3ec56`: six focused ComfyUI execution/API/Product modules passed **88 tests and 16 subtests**.
+- Scoped Ruff passed; targeted compileall and repository-root `git diff --check HEAD~3..HEAD` emitted no diagnostics; local HEAD matched the expected revision.
+- One non-failing AnyIO `CallSpec2` deprecation warning remains.
+- Evidence is limited to the named tests and static checks. It does not prove external child-process/GPU-kernel termination or qualify real inference/production hardware. Batch G remains **PARTIAL**.
+
+---
+
 ## 2026-12-16 — Batch G ComfyUI cancellation quarantine
 
 - If request cancellation or error cleanup cannot confirm queue removal for a submitted prompt, quarantine the bound execution client and reject later submissions through it.
