@@ -723,3 +723,8 @@ Batch G / ADR-144 remains open. Generic callback inversion and full application-
 
 - **Confirmed local result:** at developer-reported HEAD `05a98536f13f3b6df1f0634fe56674313ea5ff4b`, scoped Ruff passed all eight files; focused pytest reported **99 passed, 7 subtests passed**, with one non-failing AnyIO pytest-plugin deprecation warning; `git diff --check` was clean.
 - **Scope boundary:** CU-J.4 remains **PARTIAL** until live macOS/TCC action acceptance and full Desktop↔Backend end-to-end validation are completed. The focused result does not imply host-level acceptance.
+
+
+## 2026-12-16 — Batch G validation follow-up
+
+Developer-reported rerun of the focused Product/API pytest, Ruff, compileall and repository-root diff-check found a syntax error in `video_generation_product_orchestration.py`: an orphaned `try:` in `_default_await_task` after removing a redundant exception handler. Pytest collection did not complete; Ruff and compileall reported the same defect. The orphaned `try:` has now been removed on `main`. This correction is not locally validated yet; rerun the exact focused commands against current HEAD before claiming PASS. See `docs/history/VALIDATION_LOG.md`.
