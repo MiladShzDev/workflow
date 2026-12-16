@@ -72,7 +72,7 @@ class VideoGenerationProductRequestContext:
 
     app_state: Any
     is_disconnected: Callable[[], Awaitable[bool]]
-    product_dependencies: Any = None
+    product_dependencies: VideoGenerationProductDependencies | None = None
 
     def __post_init__(self) -> None:
         if (
