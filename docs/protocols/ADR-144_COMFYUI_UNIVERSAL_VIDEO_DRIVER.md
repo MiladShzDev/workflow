@@ -618,3 +618,8 @@ Wan and CogVideoX Product executors are now registered by `VideoGenerationProduc
 Managed Wan and CogVideoX Product executor registration now binds the strict payload builder and asynchronous Product entrypoint to methods on the exact same registered Driver instance. The application composition no longer imports free-standing family orchestration callbacks. `VideoGenerationProductService.register_product_driver` rejects an executor bound to another Driver instance and rejects unbound callbacks. Wan and CogVideoX expose their Product entrypoint through `execute_product` methods, which delegate to the existing family lifecycle implementation.
 
 This increment removes composition callback inversion while preserving the current dedicated HTTP routes, preflight and signed Runtime fingerprint checks, progress/disconnect monitoring, request-task cancellation semantics, Wan transcoding, transient Chat asset registration and Native ComfyUI separation. The orchestration implementation still imports FastAPI request/error types; removing that remaining transport dependency is a subsequent bounded step. Local validation is pending and no PASS is claimed. Batch G remains open.
+
+
+## 2026-12-16 — Managed Product dependency injection fail-closed
+
+The Wan and CogVideoX registered Product entrypoints require the typed Product request context and explicit application-composed dependency bundle. They no longer fall back to module-global default dependencies when invoked without composition capabilities. The failure is a typed 503 `VIDEO_PRODUCT_DEPENDENCIES_UNAVAILABLE`. Native ComfyUI is unaffected and remains on its independent user-owned Product lifecycle. Two Driver regressions were added; local validation is pending.
