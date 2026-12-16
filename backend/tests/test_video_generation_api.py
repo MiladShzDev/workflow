@@ -17,13 +17,13 @@ from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceError,
     RuntimeInferenceHostTarget,
 )
+from agent.inference.video_generation_execution_composition import (
+    VideoGenerationExecutionComposition,
+)
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationDriverDescriptor,
     VideoGenerationExecutionRegistry,
     VideoRuntimeIdentity,
-)
-from agent.inference.video_generation_execution_composition import (
-    VideoGenerationExecutionComposition,
 )
 from agent.inference.video_generation_providers import VideoGenerationProviderStore
 from agent.inference.video_resource_planner import (
@@ -127,7 +127,9 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.composition.register_product_orchestrator(
             WAN_DRIVER_ID,
             wan_driver.build_product_payload,
-            lambda payload, request: video_generation.generate_video(payload, request),
+            lambda payload, request: video_generation.generate_video(
+                payload, request
+            ),
         )
         self.app.state.video_generation_execution_registry = (
             self.composition.registry
@@ -1836,7 +1838,9 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.composition.register_product_orchestrator(
             COGVIDEOX_DRIVER_ID,
             cogvideox_driver.build_product_payload,
-            lambda payload, request: video_generation.generate_cogvideox_video(payload, request),
+            lambda payload, request: video_generation.generate_cogvideox_video(
+                payload, request
+            ),
         )
         provider = video_generation._store(self.storage).add(
             "org/model@revision", "CogVideoX", driver_id=COGVIDEOX_DRIVER_ID
