@@ -1,3 +1,9 @@
+## 2026-12-16 — CU-J.4 lint remediation status
+
+The developer's broader Ruff run on local HEAD `70a376841621e690ddf64c819a1208c8ee182f32` reported 41 findings across the descriptor builder, admission, execution and execution-test files. Focused source/test cleanup is now on `main` (latest source commit `58fbdbcd09f45056aecc7d820693898999ac713c`): import and typing modernization, `datetime.UTC`, exception-type corrections, unused test-code removal and explicit rationale for fail-closed broad catches. Corrected-checkout local validation is pending. The 99-test integration result predates these edits. CU-J.4 remains PARTIAL; live macOS/TCC and full Desktop↔Backend acceptance are still open.
+
+---
+
 ## 2026-12-16 — CU-J.4 broader integration test update
 
 Developer-reported Backend pytest for the four CU-J.4 integration suites (descriptor builder, action admission, action execution, macOS native input): **99 passed, 1 AnyIO deprecation warning, 7 subtests passed** in 0.31s. Local checkout SHA was not provided. This adds local regression evidence beyond the previously recorded 28-test catalogue slice. Ruff, compileall, diff-check, live macOS/TCC and full Desktop↔Backend acceptance are not established by this run; CU-J.4 remains PARTIAL.
