@@ -120,14 +120,18 @@ def _reserve_progress_record(
 ) -> None:
     """Reserve bounded progress capacity without evicting an active request."""
     existing = progress_records.get(request_id)
-    if isinstance(existing, dict) and existing.get("status") == "running":
-        raise VideoGenerationProductError(
-            409,
-            "DUPLICATE_VIDEO_REQUEST",
-            "This video request is already active.",
-        )
     if request_id in progress_records:
-        progress_records.pop(request_id, None)
+        if not (
+            isinstance(existing, dict)
+            and isinstance(existing.get("status"), str)
+            and existing["status"] in _TERMINAL_PROGRESS_STATUSES
+        ):
+            raise VideoGenerationProductError(
+                409,
+                "DUPLICATE_VIDEO_REQUEST",
+                "This video request ID is already reserved or has an invalid prior state.",
+            )
+        progress_records.pop(request_id)
 
     for old_id, record in list(progress_records.items()):
         if (

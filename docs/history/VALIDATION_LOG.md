@@ -1,3 +1,9 @@
+## 2026-12-16 — Batch G Product progress reservation same-ID fail-closed correction (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+
+Progress reservation now permits reuse of a Request ID only when its existing record has a recognized terminal status. Existing active, queued, unknown or malformed records fail with 409 DUPLICATE_VIDEO_REQUEST and remain untouched; malformed state can no longer be deleted by the same-ID replacement path. Added regression coverage for queued, unknown, null and missing status values. Existing capacity/terminal-eviction behavior is unchanged.
+
+This is a narrow reservation-integrity correction. Local pytest, Ruff, compileall and repository-root git diff --check have not been run in this GitHub-connected environment. No PASS is claimed; Batch G remains PARTIAL.
+
 ## 2026-12-16 — Batch G bounded Product progress reservation (LOCAL VALIDATION PENDING)
 
 **Implementation:** Replaced unconditional oldest-record eviction in the shared Wan/CogVideoX Product orchestration with _reserve_progress_record. It rejects duplicate active request IDs before mutation, prunes only expired terminal records, evicts only terminal records when the 64-record bound is reached, and returns typed 429 VIDEO_PROGRESS_CAPACITY_REACHED when no safe eviction candidate exists. Unknown/malformed status values are retained rather than treated as terminal. Added three focused regressions covering active-capacity exhaustion, terminal-only eviction and duplicate rejection without mutation.

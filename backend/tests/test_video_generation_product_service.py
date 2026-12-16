@@ -211,6 +211,29 @@ class VideoGenerationProductContextTests(unittest.TestCase):
 
         self.assertEqual(set(records), original_ids)
 
+    def test_progress_reservation_preserves_unknown_same_id_records(self):
+        for prior_record in (
+            {"status": "queued"},
+            {"status": "unknown"},
+            {"status": None},
+            {},
+        ):
+            with self.subTest(prior_record=prior_record):
+                records = {"reused-request": prior_record}
+
+                with self.assertRaisesRegex(
+                    VideoGenerationProductError, "DUPLICATE_VIDEO_REQUEST",
+                ):
+                    product_orchestration._reserve_progress_record(
+                        records,
+                        request_id="reused-request",
+                        conversation_id="conversation",
+                        now=100.0,
+                    )
+
+                self.assertIs(records["reused-request"], prior_record)
+                self.assertEqual(len(records), 1)
+
     def test_product_error_preserves_http_mapping_without_http_dependency(self):
         error = VideoGenerationProductError(
             409, "VIDEO_CAPABILITY_CHANGED", "Review readiness again.",
