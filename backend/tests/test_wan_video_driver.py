@@ -301,6 +301,18 @@ class WanVideoDriverTests(unittest.TestCase):
             "detected_capabilities": ["video-generation"],
         }))
 
+    def test_product_execution_requires_application_composed_dependencies(self) -> None:
+        from agent.inference.video_generation_product_orchestration import (
+            VideoGenerationProductError,
+        )
+
+        driver = WanStableDiffusionCppVideoDriver()
+        with self.assertRaisesRegex(
+            VideoGenerationProductError,
+            "VIDEO_PRODUCT_DEPENDENCIES_UNAVAILABLE",
+        ):
+            asyncio.run(driver.execute_product(None, object()))
+
     def test_driver_rejects_other_host_or_mode(self) -> None:
         driver = WanStableDiffusionCppVideoDriver(
             adapter=_FakeAdapter(),
