@@ -1,3 +1,7 @@
+## 2026-12-16 — Batch G fail-closed Product dependency binding (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Wan and CogVideoX Driver Product entrypoints now require a typed `VideoGenerationProductRequestContext` carrying non-null application-composed `VideoGenerationProductDependencies`. The implicit fallback to module-global default dependencies has been removed from both registered Driver entrypoints. Missing or untyped request capabilities fail closed with `VIDEO_PRODUCT_DEPENDENCIES_UNAVAILABLE` before Product orchestration starts. Added one regression to each Driver suite. This closes an implicit dependency-injection bypass only; it does not relocate preflight/progress/transcoding/asset lifecycle ownership or qualify inference. Local pytest, Ruff, compileall and diff-check remain pending; Batch G remains PARTIAL.
+
 ## 2026-12-16 — Batch G Product transport-neutral request boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Managed Wan/CogVideoX Product orchestration now consumes `VideoGenerationProductRequestContext` rather than FastAPI `Request`, and reports failures through `VideoGenerationProductError` rather than raising FastAPI `HTTPException`. The API adapter constructs the context, owns HTTP error translation, and binds application-scoped Product service, transient asset manager and disconnect-aware task waiting. Generic registered-Driver dispatch passes the same context through the Driver-owned Product executor. Native ComfyUI remains independent.
