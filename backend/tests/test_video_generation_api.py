@@ -1742,6 +1742,33 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             driver_payload.expected_model_fingerprint, "a" * 64
         )
 
+    def test_generic_managed_driver_rejects_parameters_outside_driver_schema(self):
+        provider = video_generation._store(self.storage).add(
+            MODEL_ID, "Wan", driver_id=WAN_DRIVER_ID
+        )
+        with patch.object(
+            video_generation, "generate_video", new=AsyncMock()
+        ) as execute:
+            response = self.client.post(
+                "/api/v1/video-generation/generate/driver",
+                json={
+                    "provider_id": provider["provider_id"],
+                    "model_id": MODEL_ID,
+                    "driver_id": WAN_DRIVER_ID,
+                    "prompt": "A cinematic landscape",
+                    "request_id": "request",
+                    "conversation_id": "conversation",
+                    "expected_model_fingerprint": "a" * 64,
+                    "expected_runtime_fingerprint": "b" * 64,
+                    "parameters": {"untrusted_runtime_flag": True},
+                },
+            )
+        self.assertEqual(response.status_code, 422)
+        self.assertEqual(
+            response.json()["detail"]["code"], "VIDEO_DRIVER_PARAMETERS_INVALID"
+        )
+        execute.assert_not_awaited()
+
     def test_generic_managed_driver_dispatch_preserves_wan_profile_and_fingerprints(self):
         generated = {
             "status": "completed",
