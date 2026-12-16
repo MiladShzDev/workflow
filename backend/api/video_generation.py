@@ -6,8 +6,8 @@ import inspect
 import logging
 import os
 import time
-from pathlib import Path
 from collections.abc import Awaitable, Callable
+from pathlib import Path
 from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
@@ -370,12 +370,16 @@ class GenerateVideoResponse(BaseModel):
     model_loaded: StrictBool
 
 
-def _video_product_service(request: Request) -> VideoGenerationProductService:
-    service = getattr(request.app.state, "video_generation_product_service", None)
+def _video_product_service_for_state(app_state: Any) -> VideoGenerationProductService:
+    service = getattr(app_state, "video_generation_product_service", None)
     if not isinstance(service, VideoGenerationProductService):
         service = VideoGenerationProductService()
-        request.app.state.video_generation_product_service = service
+        app_state.video_generation_product_service = service
     return service
+
+
+def _video_product_service(request: Request) -> VideoGenerationProductService:
+    return _video_product_service_for_state(request.app.state)
 
 
 async def _await_product_task(
@@ -384,10 +388,7 @@ async def _await_product_task(
     *,
     poll_interval_seconds: float = 0.5,
 ):
-    service = getattr(context.app_state, "video_generation_product_service", None)
-    if not isinstance(service, VideoGenerationProductService):
-        service = VideoGenerationProductService()
-        context.app_state.video_generation_product_service = service
+    service = _video_product_service_for_state(context.app_state)
     try:
         return await service.await_request_task(
             task,
@@ -409,8 +410,8 @@ def _video_generation_product_dependencies(
         storage=_storage,
         store=_store,
         inventory_models=_inventory_models,
-        video_assets=lambda context: _video_assets(request),
-        product_service=lambda context: _video_product_service(request),
+        video_assets=lambda context: _video_assets_for_state(context.app_state),
+        product_service=lambda context: _video_product_service_for_state(context.app_state),
         await_task=_await_product_task,
         cancel_task=_cancel_video_task,
     )
@@ -860,12 +861,16 @@ async def cancel_model_dependency_download(task_id: str, request: Request):
     return {"download": task, "generation_enabled": False, "model_loaded": False}
 
 
-def _video_assets(request: Request) -> ChatVideoAssetManager:
-    manager = getattr(request.app.state, "chat_video_asset_manager", None)
+def _video_assets_for_state(app_state: Any) -> ChatVideoAssetManager:
+    manager = getattr(app_state, "chat_video_asset_manager", None)
     if not isinstance(manager, ChatVideoAssetManager):
         manager = ChatVideoAssetManager()
-        request.app.state.chat_video_asset_manager = manager
+        app_state.chat_video_asset_manager = manager
     return manager
+
+
+def _video_assets(request: Request) -> ChatVideoAssetManager:
+    return _video_assets_for_state(request.app.state)
 
 
 def _safe_runtime_executable(
