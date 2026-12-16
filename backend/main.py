@@ -355,7 +355,9 @@ wan_video_driver = WanStableDiffusionCppVideoDriver(
 )
 app.state.video_generation_execution_composition.register_driver(wan_video_driver)
 app.state.video_generation_execution_composition.register_product_orchestrator(
-    WAN_DRIVER_ID, wan_video_driver.build_product_payload, orchestrate_wan_product,
+    WAN_DRIVER_ID,
+    wan_video_driver.build_product_payload,
+    orchestrate_wan_product,
 )
 cogvideox_video_driver = CogVideoXDiffusersVideoDriver(
     runtime_executable_resolver=_resolve_cogvideox_runtime_executable,
