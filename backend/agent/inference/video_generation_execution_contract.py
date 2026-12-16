@@ -631,6 +631,13 @@ class VideoGenerationExecutionRegistry:
                 descriptor.artifact_formats != ("*",)
                 and result.model.artifact_format not in descriptor.artifact_formats
             )
+            or (
+                descriptor.artifact_roles != ("*",)
+                and not set(descriptor.artifact_roles).issubset(
+                    {artifact.role for artifact in result.artifacts}
+                )
+                and result.ready
+            )
         ):
             raise RuntimeInferenceError(
                 RuntimeInferenceFailureCode.RESPONSE_INVALID,
