@@ -45,9 +45,19 @@ class VideoGenerationProductRequestContext:
 
     app_state: Any
     is_disconnected: Callable[[], Awaitable[bool]]
+    product_dependencies: Any = None
 
     def __post_init__(self) -> None:
-        if self.app_state is None or not callable(self.is_disconnected):
+        if (
+            self.app_state is None
+            or not callable(self.is_disconnected)
+            or (
+                self.product_dependencies is not None
+                and not isinstance(
+                    self.product_dependencies, VideoGenerationProductDependencies,
+                )
+            )
+        ):
             raise TypeError("video_product_request_context_invalid")
 
 
@@ -112,8 +122,6 @@ async def _default_await_task(
             task, is_disconnected=request.is_disconnected,
             poll_interval_seconds=poll_interval_seconds,
         )
-    except VideoGenerationClientDisconnected:
-        raise
 
 
 async def _default_cancel_task(task: asyncio.Task[Any]) -> None:
