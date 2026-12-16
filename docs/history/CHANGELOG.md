@@ -1,3 +1,7 @@
+## 2026-12-16 — CU-J.4 broader integration suites
+
+Developer-reported local pytest for the descriptor builder, Operation action admission, Operation action execution and macOS native input suites: **99 passed, 1 non-failing AnyIO deprecation warning, 7 subtests passed** (0.31s). The local checkout SHA was not supplied. This expands test evidence for the integration slice; it does not claim Ruff/compileall/diff-check or live macOS/TCC and full Desktop↔Backend acceptance. CU-J.4 remains PARTIAL.
+
 ## 2026-12-16 — CU-J.4 focused descriptor catalogue validation
 
 Developer-reported local validation at `508bdd04bfdb4ee14bbc23e0dfcb4af7055cc444`: Ruff passed on four targeted source/test files; focused pytest **28 passed, 1 warning, 36 subtests passed**; targeted compileall and `git diff --check` clean. The warning is an AnyIO plugin deprecation notice for `CallSpec2`, not a test failure. Full CU-J.4 acceptance remains open.
