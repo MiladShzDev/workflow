@@ -11,7 +11,7 @@ import json
 import math
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from typing import Any
 
 from agent.computer_use.observation_snapshot_registry import (
@@ -633,8 +633,8 @@ class OperationTargetResolver:
     @staticmethod
     def _fresh_observation(value: str) -> bool:
         try:
-            observed = datetime.fromisoformat(value)
-            now = datetime.now(UTC)
+            observed = datetime.fromisoformat(value.replace("Z", "+00:00"))  # noqa: FURB162 — retain Python 3.10 ISO-Z compatibility.
+            now = datetime.now(timezone.utc)  # noqa: UP017 — retain Python 3.10 compatibility.
             return (
                 observed.tzinfo is not None and observed.utcoffset() is not None
                 and observed <= now + timedelta(seconds=2)
