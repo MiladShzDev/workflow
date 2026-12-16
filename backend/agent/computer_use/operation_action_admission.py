@@ -70,7 +70,7 @@ def admit_operation_action(
     def claim() -> dict[str, Any]:
         state = request_manager.get(request_id)
         if not isinstance(state, dict):
-            raise TypeError("request_state_unavailable")
+            raise TypeError("request_not_found")
         if conversation_id_for_request(request_id) != conversation_id:
             raise ValueError("request_conversation_mismatch")
 
