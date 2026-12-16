@@ -1,3 +1,9 @@
+## 2026-12-16 — CU-J.3 visual target geometry revalidation hardening (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The resolver now rejects malformed nested capture geometry and invalid image/pixel dimensions before performing coordinate-scale calculations. Regression coverage includes zero-width, missing-key, NaN-origin and non-numeric-width frames and asserts no live-window callback occurs. Source/test commits: `22c30438daae9621179b322f276afc5e7f517aeb`, `4d4d50801d2b6bfa3fded2a8398202ac1ff879eb`. Local validation pending; CU-J.3 remains PARTIAL pending local checks and live macOS Retina/multi-display acceptance.
+
+---
+
 ## 2026-12-16 — CU-J.3 focused local validation PASS (HOST ACCEPTANCE OPEN)
 
 Developer-reported local validation at source HEAD `1bcd74e9ec1804b1eca3a5e160ad7b332cc5d59e`: focused pytest passed **47 tests / 7 subtests** with one non-failing AnyIO deprecation warning; scoped Ruff passed; targeted Python compileall, Swift type-check and repository-root `git diff --check` completed without diagnostics. This validates the focused source/regression slice only. Live macOS Retina/multi-display acceptance remains open; CU-J.3 remains **PARTIAL**.
