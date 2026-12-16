@@ -20,6 +20,7 @@ from agent.inference.cogvideox_video_driver import (
     COGVIDEOX_MODE,
     COGVIDEOX_RUNTIME_ID,
 )
+from agent.inference.managed_storage import ManagedInferenceStorage
 from agent.inference.runtime_inference_adapters import RuntimeInferenceError
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationExecutionRegistry,
@@ -29,6 +30,7 @@ from agent.inference.video_generation_execution_contract import (
 from agent.inference.video_generation_product_service import (
     VideoGenerationProductService,
 )
+from agent.inference.video_generation_providers import VideoGenerationProviderStore
 from agent.inference.video_generation_profile import (
     VideoGenerationProfileError,
     resolve_video_generation_profile,
