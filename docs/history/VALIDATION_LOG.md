@@ -2939,3 +2939,14 @@ cd .. && git diff --check && git rev-parse HEAD
 ```
 
 **Result:** NOT RUN in this environment. No pytest/Ruff/compileall/diff-check PASS is claimed. This is a fail-fast dependency-contract increment only; Batch G / ADR-144 remains PARTIAL. Real model-backed inference, production Runtime/hardware qualification, external inference-process cancellation and universal compatibility remain unproven.
+
+
+## 2026-12-16 — Batch G Product dependency bundle focused validation PASS (developer-reported; checkout SHA not supplied)
+
+Developer-reported local rerun after the Ruff SIM117 correction:
+- Scoped Ruff over `video_generation_product_orchestration.py`, `api/video_generation.py` and `test_video_generation_product_service.py`: **All checks passed!**
+- Focused pytest across Product service, Video API, Wan Driver and CogVideoX Driver suites: **95 passed, 43 subtests passed**, in 2.76s.
+- Targeted `python -m compileall -q` for the orchestration module, API adapter and Product-service test: completed without diagnostics.
+- One non-failing AnyIO pytest-plugin warning remains: `PytestRemovedIn10Warning` because `_pytest.python.CallSpec2` was renamed to `CallSpec`.
+
+The developer did not include `git rev-parse HEAD` in the supplied output, and the supplied command sequence did not include `git diff --check`. Accordingly, this evidence is recorded without assigning an unverified local checkout SHA and without claiming a diff-check result. The preceding style correction is committed on `main` as `02de0780e71703c75c2f2b4beba1e01fd1e98a8d`; the remote `main` HEAD observed during documentation update is that commit, but it is not asserted as the local test checkout SHA. **Status:** focused pytest, Ruff and compileall PASS as developer-reported; repository diff-check not reported. Batch G / ADR-144 remains **PARTIAL** pending real model-backed inference, production Runtime/hardware qualification, external inference-process cancellation and universal compatibility.
