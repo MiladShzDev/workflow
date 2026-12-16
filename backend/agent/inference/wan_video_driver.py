@@ -870,7 +870,7 @@ class WanStableDiffusionCppVideoDriver:
         self, parameters: Mapping[str, Any],
     ) -> Mapping[str, Any]:
         if not isinstance(parameters, Mapping):
-            raise ValueError("wan_product_parameters_invalid")
+            raise TypeError("wan_product_parameters_invalid")
         try:
             validated = _WanProductParameters.model_validate(dict(parameters))
         except (TypeError, ValueError) as exc:
