@@ -379,8 +379,8 @@ class CogVideoXDiffusersVideoDriver:
             validated = _CogVideoXProductParameters.model_validate(dict(parameters))
         except (TypeError, ValueError) as exc:
             raise ValueError("cogvideox_product_parameters_invalid") from exc
-        if (validated.num_frames - 1) % 4:
-            raise ValueError("cogvideox_frame_count_invalid")
+        # Cross-field frame-sequence validation belongs to Product
+        # orchestration so it can preserve the stable typed HTTP error contract.
         return validated.model_dump()
 
     def build_execution_request(
