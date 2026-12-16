@@ -775,6 +775,16 @@ class VideoGenerationExecutionRegistry:
         binding = self._drivers.get(driver_id)
         return binding[0] if binding is not None else None
 
+    def is_registered_driver_method(self, driver_id: str, method: Any) -> bool:
+        """Check that a callable is bound to the exact registered Driver instance."""
+        if not isinstance(driver_id, str) or not callable(method):
+            return False
+        binding = self._drivers.get(driver_id)
+        return (
+            binding is not None
+            and getattr(method, "__self__", None) is binding[1]
+        )
+
     def normalize_product_parameters(
         self, driver_id: str, parameters: Mapping[str, Any],
     ) -> Mapping[str, Any]:
