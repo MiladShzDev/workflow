@@ -2,6 +2,9 @@ import asyncio
 import unittest
 from unittest.mock import AsyncMock
 
+from agent.inference.video_generation_execution_composition import (
+    VideoGenerationExecutionComposition,
+)
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationExecutionRegistry,
     VideoGenerationRequestBuildContext,
@@ -13,6 +16,49 @@ from agent.inference.video_generation_product_service import (
 
 
 class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
+    async def test_registers_product_adapter_through_application_service(self):
+        service = VideoGenerationProductService()
+        composition = VideoGenerationExecutionComposition()
+        registry = composition.registry
+        registered = {}
+        registry.is_registered_driver_method = lambda driver_id, builder: (
+            driver_id == "test-driver" and builder is payload_builder
+        )
+        registry.register_product_executor = lambda driver_id, executor: registered.update(
+            driver_id=driver_id, executor=executor,
+        )
+
+        def payload_builder(common, parameters):
+            return {**common, **parameters}
+
+        async def orchestrator(payload, request_context):
+            return {"payload": payload, "request_context": request_context}
+
+        service.register_product_orchestrator(
+            composition, "test-driver", payload_builder, orchestrator,
+        )
+        request_context = object()
+        result = await registered["executor"](
+            {"request_id": "request"}, {"frames": 12}, request_context,
+        )
+
+        self.assertEqual(registered["driver_id"], "test-driver")
+        self.assertEqual(result["payload"], {"request_id": "request", "frames": 12})
+        self.assertIs(result["request_context"], request_context)
+
+    async def test_rejects_unbound_product_payload_builder(self):
+        service = VideoGenerationProductService()
+        composition = VideoGenerationExecutionComposition()
+        composition.registry.is_registered_driver_method = lambda _driver_id, _builder: False
+
+        async def orchestrator(_payload, _request_context):
+            return {"status": "completed"}
+
+        with self.assertRaisesRegex(ValueError, "payload_builder_driver_mismatch"):
+            service.register_product_orchestrator(
+                composition, "test-driver", lambda common, parameters: {}, orchestrator,
+            )
+
     async def test_dispatches_product_generation_through_application_service(self):
         service = VideoGenerationProductService()
         registry = VideoGenerationExecutionRegistry()
