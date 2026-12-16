@@ -146,3 +146,8 @@ Added Desktop import and dispatch for user-owned ComfyUI API-format prompt graph
 ### 2026-12-14 — Batch G Desktop file-picker API correction
 
 Fixed the Desktop workflow importer for the resolved `file_picker 12.1.2` API: use `FilePicker.pickFile()`, read selected bytes asynchronously with `PlatformFile.readAsBytes()`, and use `DropdownButtonFormField.initialValue`. Initial local evidence: 8 service tests passed; the screen test and targeted analysis exposed the obsolete picker API; diff-check emitted no diagnostics. Corrective source commit: `c54053eedd4d6695d1a2ab457264f11aba6c7385`. Local rerun remains pending.
+
+
+## 2026-12-16 — Batch G explicit Product request capabilities: Ruff follow-up passed
+
+The developer reran the scoped Ruff check after pulling the latest `main`; all three targeted orchestration/API/regression files passed with **All checks passed!** The local checkout SHA was not included in the report. Earlier focused pytest (128 passed, 34 subtests), compileall and diff-check evidence remains tied to its reported pre-import-fix checkout; it is not represented as a fresh full-suite rerun. The lint follow-up is closed; Batch G / ADR-144 remains PARTIAL because model-backed inference, runtime/hardware qualification, external process cancellation and universal compatibility are still open.
