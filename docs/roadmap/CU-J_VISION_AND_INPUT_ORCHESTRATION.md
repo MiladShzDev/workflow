@@ -1,6 +1,6 @@
 ## CU-J.4 lint remediation checkpoint — 2026-12-16
 
-Developer-reported Ruff at local HEAD `70a376841621e690ddf64c819a1208c8ee182f32` returned 41 findings in four scoped files. The corresponding focused corrections are committed on `main` through `58fbdbcd09f45056aecc7d820693898999ac713c`: imports/types and UTC modernization, corrected exception types, unused test-code removal, and documented fail-closed exception handling. The prior 99-test pytest evidence is from before these changes. Rerun local Ruff, the four integration suites, complete compileall for all four test modules and `git diff --check` on the corrected checkout before recording PASS. CU-J.4 remains PARTIAL; host and Desktop↔Backend E2E gates remain open.
+Developer-reported Ruff at local HEAD `70a376841621e690ddf64c819a1208c8ee182f32` returned 41 findings in four scoped files. The corresponding focused corrections are committed on `main` through `e93c5b2636e0088b5c7e6516df13f956a558d29f`: imports/types and UTC modernization, corrected exception types, unused test-code removal, and documented fail-closed exception handling. The prior 99-test pytest evidence is from before these changes. Rerun local Ruff, the four integration suites, complete compileall for all four test modules and `git diff --check` on the corrected checkout before recording PASS. CU-J.4 remains PARTIAL; host and Desktop↔Backend E2E gates remain open.
 
 ---
 
