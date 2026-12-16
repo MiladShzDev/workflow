@@ -1,4 +1,5 @@
 import asyncio
+import inspect
 import unittest
 from unittest.mock import AsyncMock
 
@@ -67,6 +68,20 @@ class VideoGenerationProductContextTests(unittest.TestCase):
     def test_context_rejects_untyped_product_dependencies(self):
         with self.assertRaisesRegex(TypeError, "request_context_invalid"):
             self._context(product_dependencies=object())
+
+    def test_family_orchestration_requires_explicit_dependencies(self):
+        for executor in (
+            product_orchestration.execute_wan_product_generation,
+            product_orchestration.execute_cogvideox_product_generation,
+        ):
+            parameter = inspect.signature(executor).parameters["dependencies"]
+            self.assertIs(parameter.default, inspect.Parameter.empty)
+        self.assertFalse(
+            hasattr(
+                product_orchestration,
+                "DEFAULT_VIDEO_GENERATION_PRODUCT_DEPENDENCIES",
+            )
+        )
 
     def test_product_error_preserves_http_mapping_without_http_dependency(self):
         error = VideoGenerationProductError(
