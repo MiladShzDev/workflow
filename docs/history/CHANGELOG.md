@@ -8664,3 +8664,12 @@ The API retains preflight identity resolution, progress/disconnect monitoring, W
 - Moved CogVideoX frame-sequence cross-field validation to Product orchestration so its stable typed error is retained.
 - Updated manually composed Wan and CogVideoX API regression fixtures to bind Product executors through VideoGenerationProductService.
 - Added regression coverage for Product parameter-name override/fallback and actual Wan Product field preservation. Developer-local re-run remains pending.
+
+
+## 2026-12-16 — Batch G Product parameter-boundary correction validated
+
+- Added the registry projection for Driver-owned public Product parameter names, distinct from low-level execution descriptor parameters; Wan profile and output-format fields are preserved through the API boundary.
+- Kept CogVideoX frame-sequence validation at the Product/API boundary, preserving the typed invalid-frame response before Provider lookup.
+- Completed the managed Product response schema with the Driver identity and aligned the regression tests with the orchestration ownership boundary.
+- Developer-local focused validation at `e6372833076da3bac39b2f88d07a48a48bce3017`: **127 passed, 34 subtests passed**, one non-failing AnyIO deprecation warning; scoped Ruff passed, targeted compileall and repository-root `git diff --check` emitted no diagnostics.
+- This validates the named focused Backend slice only. Real model-backed inference, production Runtime/model/accelerator qualification, external inference-process cancellation and universal compatibility remain unproven; Batch G remains open.
