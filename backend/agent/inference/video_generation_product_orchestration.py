@@ -106,6 +106,68 @@ class VideoGenerationProductDependencies:
             raise TypeError("video_product_dependencies_invalid")
 
 
+_PROGRESS_RECORD_CAPACITY = 64
+_PROGRESS_RECORD_RETENTION_SECONDS = 6 * 60 * 60
+_TERMINAL_PROGRESS_STATUSES = frozenset({"completed", "failed", "cancelled"})
+
+
+def _reserve_progress_record(
+    progress_records: dict[str, dict[str, Any]],
+    *,
+    request_id: str,
+    conversation_id: str,
+    now: float,
+) -> None:
+    """Reserve bounded progress capacity without evicting an active request."""
+    existing = progress_records.get(request_id)
+    if isinstance(existing, dict) and existing.get("status") == "running":
+        raise VideoGenerationProductError(
+            409,
+            "DUPLICATE_VIDEO_REQUEST",
+            "This video request is already active.",
+        )
+    if existing is not None:
+        progress_records.pop(request_id, None)
+
+    for old_id, record in list(progress_records.items()):
+        if (
+            isinstance(record, dict)
+            and record.get("status") in _TERMINAL_PROGRESS_STATUSES
+            and type(record.get("updated_at")) in (int, float)
+            and now - record["updated_at"] > _PROGRESS_RECORD_RETENTION_SECONDS
+        ):
+            progress_records.pop(old_id, None)
+
+    while len(progress_records) >= _PROGRESS_RECORD_CAPACITY:
+        evictable = [
+            (
+                record.get("updated_at", 0)
+                if type(record.get("updated_at", 0)) in (int, float) else 0,
+                old_id,
+            )
+            for old_id, record in progress_records.items()
+            if isinstance(record, dict)
+            and record.get("status") in _TERMINAL_PROGRESS_STATUSES
+        ]
+        if not evictable:
+            raise VideoGenerationProductError(
+                429,
+                "VIDEO_PROGRESS_CAPACITY_REACHED",
+                "Video progress capacity is occupied by active requests. Retry later.",
+            )
+        _, oldest_id = min(evictable)
+        progress_records.pop(oldest_id, None)
+
+    progress_records[request_id] = {
+        "request_id": request_id,
+        "conversation_id": conversation_id,
+        "progress_percent": 0,
+        "stage": "queued",
+        "status": "running",
+        "updated_at": now,
+    }
+
+
 async def execute_cogvideox_product_generation(payload: Any, request: VideoGenerationProductRequestContext, *, dependencies: VideoGenerationProductDependencies):
     """Execute only the manifest-resolved CogVideoX prompt-to-video contract."""
     if any(
@@ -216,26 +278,12 @@ async def execute_cogvideox_product_generation(payload: Any, request: VideoGener
 
     progress_records = request.progress_records
     now = time.monotonic()
-    for old_id, record in list(progress_records.items()):
-        if now - record.get("updated_at", now) > 6 * 60 * 60:
-            progress_records.pop(old_id, None)
-    while len(progress_records) >= 64:
-        oldest_id = min(
-            progress_records,
-            key=lambda item: progress_records[item].get("updated_at", 0),
-        )
-        progress_records.pop(oldest_id, None)
-    existing = progress_records.get(payload.request_id)
-    if isinstance(existing, dict) and existing.get("status") == "running":
-        raise VideoGenerationProductError(409, "DUPLICATE_VIDEO_REQUEST", "This video request is already active.")
-    progress_records[payload.request_id] = {
-        "request_id": payload.request_id,
-        "conversation_id": payload.conversation_id,
-        "progress_percent": 0,
-        "stage": "queued",
-        "status": "running",
-        "updated_at": now,
-    }
+    _reserve_progress_record(
+        progress_records,
+        request_id=payload.request_id,
+        conversation_id=payload.conversation_id,
+        now=now,
+    )
 
     def report_progress(progress_percent: int, stage: str) -> None:
         record = progress_records.get(payload.request_id)
@@ -501,26 +549,12 @@ async def execute_wan_product_generation(payload: Any, request: VideoGenerationP
         )
     progress_records = request.progress_records
     now = time.monotonic()
-    for old_id, record in list(progress_records.items()):
-        if now - record.get("updated_at", now) > 6 * 60 * 60:
-            progress_records.pop(old_id, None)
-    while len(progress_records) >= 64:
-        oldest_id = min(
-            progress_records,
-            key=lambda item: progress_records[item].get("updated_at", 0),
-        )
-        progress_records.pop(oldest_id, None)
-    existing_progress = progress_records.get(payload.request_id)
-    if isinstance(existing_progress, dict) and existing_progress.get("status") == "running":
-        raise VideoGenerationProductError(409, "DUPLICATE_VIDEO_REQUEST", "This video request is already active.")
-    progress_records[payload.request_id] = {
-        "request_id": payload.request_id,
-        "conversation_id": payload.conversation_id,
-        "progress_percent": 0,
-        "stage": "queued",
-        "status": "running",
-        "updated_at": now,
-    }
+    _reserve_progress_record(
+        progress_records,
+        request_id=payload.request_id,
+        conversation_id=payload.conversation_id,
+        now=now,
+    )
 
     def report_progress(progress_percent: int, stage: str) -> None:
         record = progress_records.get(payload.request_id)
