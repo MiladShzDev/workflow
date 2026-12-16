@@ -1926,7 +1926,8 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             MODEL_ID, "Wan", driver_id=WAN_DRIVER_ID
         )
         with patch.object(
-            video_generation, "generate_video",
+            video_generation_product_orchestration,
+            "execute_wan_product_generation",
             new=AsyncMock(return_value=generated),
         ) as execute:
             response = self.client.post(
