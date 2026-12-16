@@ -13,7 +13,6 @@ from dataclasses import dataclass
 from pathlib import PurePosixPath
 from types import MappingProxyType
 
-
 ACTION_DESCRIPTOR_CATALOGUE_VERSION = "myagent.computer-use-action-descriptor.v3"
 _CONDITION_ID = re.compile(r"^[a-z][a-z0-9_]{0,127}$")
 
