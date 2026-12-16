@@ -810,3 +810,14 @@ Implementation commit: `9ea10cbe0bc9551e6e091a534b2a187a1dcf3707`; test-fixture 
 Managed Wan and CogVideoX generation tasks now enter the registry-owned Product execution contract through `VideoGenerationProductService.execute_generation`; dedicated API handlers no longer call `execute_product_generation` directly. Focused developer-local validation passed at source HEAD `b6080f83a5679de3f82f259dceb5a75ea5147b1e`: 104 tests, 34 subtests, Ruff, compileall and repository-root diff check. One non-failing AnyIO deprecation warning was emitted.
 
 This is a bounded integration increment, not UVG/Batch G completion. The generic `POST /generate/driver` composition callback inversion remains unresolved. Native ComfyUI remains separate, and no real model-backed inference or universal compatibility claim is made.
+
+
+### 2026-12-16 — Generic Product dispatch service increment
+
+- [x] Add `VideoGenerationProductService.execute_registered_product` as the application-service entry point for generic registered Product adapter dispatch.
+- [x] Route generic `POST /generate/driver` through the service and add delegation/invalid-binding regression tests.
+- [x] Developer-reported local validation at source HEAD `26ed0eaabdcf2cf0be9a32bc252345fed8e1fe03`: **106 passed, 1 non-failing AnyIO deprecation warning, 34 subtests passed**; scoped Ruff, targeted compileall and repository-root `git diff --check` passed. Exact command: `docs/history/VALIDATION_LOG.md`.
+- [ ] Remove legacy callback inversion from `main.py` / `VideoGenerationExecutionComposition` and complete application-level ownership of Product orchestration without changing preflight, progress, cancellation, transcoding or transient-asset semantics.
+- [ ] Qualify representative real model-backed outputs and exact Runtime/model/accelerator revisions before making compatibility claims.
+
+**Boundary:** This increment centralizes the generic dispatch call only; it does not yet remove composition callbacks or establish complete Product orchestration ownership. Native ComfyUI remains separate. Batch G remains open.
