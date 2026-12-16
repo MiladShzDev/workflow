@@ -781,3 +781,7 @@ Trusted composition now registers Wan and CogVideoX Product executors through me
 ## 2026-12-16 — Batch G Product dependency binding hardening
 
 Wan and CogVideoX registered Product entrypoints now require the typed request context and explicit application-composed Product dependencies. Their hidden module-global fallback is removed; missing composition fails closed with `VIDEO_PRODUCT_DEPENDENCIES_UNAVAILABLE`. Two focused Driver regressions were added. Local validation is pending; Batch G remains partial. See ADR-144, UVG-01 and the Validation Log.
+
+## 2026-12-16 — Batch G Product parameter-boundary regression correction
+
+The managed Product API now distinguishes Driver-owned public Product payload fields from the low-level execution parameters in the immutable Driver descriptor. Wan declares its Product profile/output-format field names explicitly; other Drivers default to descriptor names. CogVideoX frame-sequence validation remains in Product orchestration so its typed error is preserved. API regression fixtures now register manually composed CogVideoX Product executors through the application Product service. Developer-local rerun is pending; Batch G remains PARTIAL. See ADR-144 and docs/history/VALIDATION_LOG.md.
