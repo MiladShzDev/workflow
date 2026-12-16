@@ -1,3 +1,7 @@
+## 2026-12-16 — CU-J.4 exact Ruff whitespace correction
+
+Removed the single excess blank line identified by the developer's `ruff check --diff` output in `action_descriptor_catalogue.py`. No import order or runtime behavior changed. Source commit: `02259ab9a8b8f43f32a5ecf9c3928c72d3166398`. Local revalidation is pending.
+
 ## 2026-12-16 — CU-J.4 import-order lint correction
 
 Corrected the two developer-reported Ruff I001 findings in the action descriptor catalogue's stdlib import grouping and the corresponding catalogue test import order. Commits: `8edb4d35f56f6dad3f4798d2e5e1fb1a2d432f05`, `a2b8c3d03312e00f804b86dfededa84e8e464c12`. Local revalidation is pending.
