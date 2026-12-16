@@ -121,6 +121,34 @@ class VideoGenerationExecutionCompositionTests(unittest.TestCase):
         })
         self.assertIs(received["request_context"], request_context)
 
+    def test_product_orchestrator_rejects_foreign_or_unbound_payload_builder(self):
+        class ProductDriver(_TrustedDriver):
+            def build_product_payload(self, common, parameters):
+                return {**common, **parameters}
+
+        composition = VideoGenerationExecutionComposition()
+        registered_driver = ProductDriver()
+        foreign_driver = ProductDriver()
+        composition.register_driver(registered_driver)
+
+        async def orchestrator(_payload, _request_context):
+            return {"status": "completed"}
+
+        with self.assertRaisesRegex(
+            ValueError, "video_product_payload_builder_driver_mismatch"
+        ):
+            composition.register_product_orchestrator(
+                "test-driver", foreign_driver.build_product_payload, orchestrator,
+            )
+        with self.assertRaisesRegex(
+            ValueError, "video_product_payload_builder_driver_mismatch"
+        ):
+            composition.register_product_orchestrator(
+                "test-driver",
+                lambda common, parameters: {**common, **parameters},
+                orchestrator,
+            )
+
     def test_sealing_is_idempotent(self):
         composition = VideoGenerationExecutionComposition()
 
