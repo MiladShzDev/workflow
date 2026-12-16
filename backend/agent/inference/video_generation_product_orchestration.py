@@ -577,7 +577,7 @@ async def execute_wan_product_generation(payload: Any, request: VideoGenerationP
             "updated_at": time.monotonic(),
         })
 
-    task = asyncio.create_task(dependencies.product_service().execute_generation(
+    task = asyncio.create_task(dependencies.product_service(request).execute_generation(
         driver_registry,
         WAN_DRIVER_ID,
         VideoGenerationRequestBuildContext(
@@ -691,7 +691,7 @@ async def execute_wan_product_generation(payload: Any, request: VideoGenerationP
         progress_records[payload.request_id].update({"status": "failed", "stage": "internal_error", "updated_at": time.monotonic()})
         raise
     try:
-        asset = dependencies.video_assets().create_transient(
+        asset = dependencies.video_assets(request).create_transient(
             result["bytes"], result["media_type"],
             request_id=payload.request_id, conversation_id=payload.conversation_id,
             model_id=payload.model_id, duration_seconds=result["duration_seconds"],
