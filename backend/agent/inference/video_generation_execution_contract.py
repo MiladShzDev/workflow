@@ -563,27 +563,22 @@ class VideoGenerationExecutionRegistry:
                 RuntimeInferenceFailureCode.TASK_UNSUPPORTED,
                 reason_code="VIDEO_DRIVER_PRODUCT_DISPATCH_UNAVAILABLE",
             )
-        try:
-            result = executor(
-                MappingProxyType(dict(common)),
-                MappingProxyType(dict(parameters)),
-                request_context,
-            )
-            if not inspect.isawaitable(result):
-                raise TypeError("video_product_executor_must_be_async")
-            result = await result
-        except RuntimeInferenceError:
-            raise
-        except Exception:
-            logger.exception(
-                "Video Driver Product execution adapter failed",
-                extra={"driver_id": driver_id},
-            )
-            raise
+        result = executor(
+            MappingProxyType(dict(common)),
+            MappingProxyType(dict(parameters)),
+            request_context,
+        )
+        if not inspect.isawaitable(result):
+            raise TypeError("video_product_executor_must_be_async")
+        result = await result
         if (
             not isinstance(result, Mapping)
             or len(result) > 128
             or any(not isinstance(key, str) or not key for key in result)
+            or (
+                "driver_id" in result
+                and result["driver_id"] != descriptor.driver_id
+            )
         ):
             raise RuntimeInferenceError(
                 RuntimeInferenceFailureCode.RESPONSE_INVALID,
