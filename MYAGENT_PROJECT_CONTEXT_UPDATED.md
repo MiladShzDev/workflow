@@ -1,3 +1,9 @@
+## 2026-12-16 — Batch G managed Product composition validation PASS
+
+At source HEAD `eadddd63d6976cd1ce42c8cafc4d7441fb641afa`, developer-reported local Backend validation passed **137 tests**, scoped Ruff, targeted compileall and repository-root `git diff --check`. The composition test module was run twice because it appeared twice in the command. Wan/CogVideoX strict Product payload builders are bound to trusted API lifecycle callbacks through the application composition; the common managed route remains registry-dispatched and Native ComfyUI remains separate. This does not complete Driver-owned lifecycle orchestration or qualify real model-backed inference, production Runtime/model/accelerator combinations, actual inference cancellation or universal compatibility. CU-J files in the same pulled HEAD were not covered by this validation. Batch G remains open.
+
+---
+
 ## 2026-12-16 — CU-J.3 explicit coordinate-space binding (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The existing OperationTargetResolver now derives a versioned macOS Quartz global top-left coordinate transform from the exact capture evidence: display origin, independent per-axis backing scale, and pixel-center normalized coordinates. These fields are included in the visual target digest and revalidated before native dispatch. The existing Swift helper requires the complete transform, checks it against the captured frame/image dimensions, projects the normalized point into global display points, then retains its live window identity/topmost-window and unique AX checkbox checks. Negative display origins and independent X/Y scale are covered by a resolver regression. This does not promote arbitrary coordinate-only clicks or change the production Action catalogue.
