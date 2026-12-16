@@ -5,7 +5,11 @@ import uuid
 from datetime import datetime, timedelta
 from typing import Any
 
-from agent.computer_use.application_intent import requested_task_postcondition
+from agent.computer_use.application_intent import (
+    application_id_for_name,
+    requested_compound_interaction_application,
+    requested_task_postcondition,
+)
 from agent.computer_use.operation_feedback import (
     validate_approval_rejection_feedback,
     validate_operation_feedback,
@@ -1227,8 +1231,21 @@ class TaskRunner:
                     inferred_postcondition = requested_task_postcondition(task)
                     if inferred_postcondition is not None:
                         effective_postconditions = [inferred_postcondition]
+                observation_targets = None
+                interaction_prompt = (
+                    task if task.lstrip().startswith("User:") else f"User: {task}"
+                )
+                interaction_target = requested_compound_interaction_application(
+                    interaction_prompt
+                )
+                if interaction_target is not None:
+                    application_id = application_id_for_name(interaction_target)
+                    if application_id is not None:
+                        observation_targets = [application_id]
                 task_postcondition_manifest = build_task_postcondition_manifest(
-                    task, effective_postconditions,
+                    task,
+                    effective_postconditions,
+                    observation_targets=observation_targets,
                 )
             except (TypeError, ValueError) as exc:
                 return {

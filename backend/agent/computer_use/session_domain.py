@@ -24,7 +24,8 @@ SESSION_RESOURCE_BUDGET = {
     "max_operations": 20,
 }
 SESSION_POLICY_VERSION = "adr-080-session-domain-v1"
-TASK_POSTCONDITION_MANIFEST_VERSION = 1
+TASK_POSTCONDITION_MANIFEST_VERSION = 2
+LEGACY_TASK_POSTCONDITION_MANIFEST_VERSION = 1
 TASK_POSTCONDITION_VERIFIER_ID = "macos.operation_state.v1"
 TASK_POSTCONDITION_EVIDENCE_SOURCE = "macos.accessibility"
 SUPPORTED_TASK_POSTCONDITIONS = frozenset({"application_running", "application_focused"})
@@ -298,6 +299,7 @@ def build_policy_fingerprint() -> str:
 def build_task_postcondition_manifest(
     task: str,
     postconditions: list[dict[str, Any]] | None = None,
+    observation_targets: list[str] | None = None,
 ) -> dict[str, Any]:
     """Canonicalize user-declared Task postconditions at Backend admission.
 
@@ -312,6 +314,28 @@ def build_task_postcondition_manifest(
         not isinstance(postconditions, list) or not postconditions or len(postconditions) > 8
     ):
         raise ValueError("computer_use_postconditions must be a non-empty bounded list")
+    if observation_targets is not None and (
+        not isinstance(observation_targets, list)
+        or not observation_targets
+        or len(observation_targets) > 8
+    ):
+        raise ValueError("computer_use_observation_targets must be a non-empty bounded list")
+    canonical_observation_targets: list[str] = []
+    seen_observation_targets: set[str] = set()
+    for application_id in observation_targets or []:
+        if (
+            not isinstance(application_id, str)
+            or not application_id.strip()
+            or application_id != application_id.strip()
+            or len(application_id) > 256
+            or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in application_id)
+            or application_id in seen_observation_targets
+        ):
+            raise ValueError("Task observation target is invalid or duplicated")
+        seen_observation_targets.add(application_id)
+        canonical_observation_targets.append(application_id)
+    canonical_observation_targets.sort()
+
     canonical_conditions: list[dict[str, str]] = []
     seen: set[tuple[str, str]] = set()
     for item in postconditions or []:
@@ -356,6 +380,7 @@ def build_task_postcondition_manifest(
         "source": "user_declaration_at_backend_task_admission",
         "task_sha256": hashlib.sha256(task.strip().encode("utf-8")).hexdigest(),
         "postconditions": canonical_conditions,
+        "observation_targets": canonical_observation_targets,
         "verification_status": "ready" if canonical_conditions else "unverifiable",
     }
     manifest["manifest_sha256"] = sha256_fingerprint(manifest)
@@ -367,10 +392,21 @@ def validate_task_postcondition_manifest(manifest: Any, task_sha256: str) -> Non
         char not in "0123456789abcdef" for char in task_sha256
     ):
         raise ValueError("Task digest for postcondition manifest is invalid")
-    if not isinstance(manifest, dict) or set(manifest) != {
+    if not isinstance(manifest, dict):
+        raise ValueError("Task postcondition manifest fields are invalid")
+    schema_version = manifest.get("schema_version")
+    if type(schema_version) is not int or schema_version not in {
+        LEGACY_TASK_POSTCONDITION_MANIFEST_VERSION,
+        TASK_POSTCONDITION_MANIFEST_VERSION,
+    }:
+        raise ValueError("Task postcondition manifest version is unsupported")
+    expected_fields = {
         "schema_version", "source", "task_sha256", "postconditions",
         "verification_status", "manifest_sha256",
-    }:
+    }
+    if schema_version == TASK_POSTCONDITION_MANIFEST_VERSION:
+        expected_fields.add("observation_targets")
+    if set(manifest) != expected_fields:
         raise ValueError("Task postcondition manifest fields are invalid")
     conditions = manifest.get("postconditions")
     if not isinstance(conditions, list) or len(conditions) > 8:
@@ -418,12 +454,33 @@ def validate_task_postcondition_manifest(manifest: Any, task_sha256: str) -> Non
         canonical.append(canonical_item)
     canonical.sort(key=lambda item: (item["application_id"], item["condition"]))
     expected = {
-        "schema_version": TASK_POSTCONDITION_MANIFEST_VERSION,
+        "schema_version": schema_version,
         "source": "user_declaration_at_backend_task_admission",
         "task_sha256": task_sha256,
         "postconditions": canonical,
         "verification_status": "ready" if canonical else "unverifiable",
     }
+    if schema_version == TASK_POSTCONDITION_MANIFEST_VERSION:
+        observation_targets = manifest.get("observation_targets")
+        if type(observation_targets) is not list or len(observation_targets) > 8:
+            raise ValueError("Task observation targets are invalid")
+        canonical_targets: list[str] = []
+        seen_targets: set[str] = set()
+        for application_id in observation_targets:
+            if (
+                type(application_id) is not str
+                or not application_id.strip()
+                or application_id != application_id.strip()
+                or len(application_id) > 256
+                or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in application_id)
+                or application_id in seen_targets
+            ):
+                raise ValueError("Task observation targets are invalid")
+            seen_targets.add(application_id)
+            canonical_targets.append(application_id)
+        if canonical_targets != sorted(canonical_targets):
+            raise ValueError("Task observation targets are not canonical")
+        expected["observation_targets"] = canonical_targets
     expected["manifest_sha256"] = sha256_fingerprint(expected)
     if manifest != expected:
         raise ValueError("Task postcondition manifest digest or canonical form is invalid")

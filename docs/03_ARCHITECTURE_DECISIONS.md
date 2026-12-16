@@ -2540,6 +2540,16 @@ The global `MYAGENT_COMPUTER_USE_EXECUTION_ENABLED` gate remains false. No other
 
 11. **Task completion criteria are declared and frozen at Backend Task Admission:** a versioned, canonical TaskPostconditionManifest is bound to the exact normalized Task text digest. The user may provide only supported structured postconditions; Backend assigns verifier and evidence-source identities from a closed catalogue. Provider output, Operation count, and natural-language completion claims cannot create or satisfy Task postconditions. An absent criteria list is persisted as unverifiable and can never authorize SessionCompleted. The manifest is immutable across RequestState, Session snapshot and event-ledger recovery. This amendment defines the admission contract only; Task-level evidence aggregation, independent verification and durable completion attestation remain required before successful completion. The current SessionCompleted transition is explicitly closed to evidence-reference-only payloads, and legacy Sessions remain recoverable without inheriting completion eligibility.
 
+### ADR-080 amendment — independent read-only observation authorization (2026-12-16)
+
+**Decision:** TaskPostconditionManifest v2 MUST separate the read-only application observation allowlist from Task completion postconditions. The canonical manifest adds `observation_targets`, populated only by the closed Backend parser from the exact user-declared Task and bound by the existing Task digest and manifest digest. `ObservationTargetAuthorizationResolver` may authorize only `observe_application` for an exact listed bundle ID. The list is not completion evidence and MUST NOT be consumed as a Task end-state criterion. A manifest with observation targets and no postconditions remains unverifiable for Task completion.
+
+**Rationale:** Treating an observation prerequisite as an `application_focused` completion postcondition incorrectly couples permission to inspect a target with a claim that the multi-step Task has completed. Separate fields preserve least privilege and prevent a weaker focus condition from standing in for later interaction.
+
+**Consequences:** v1 manifests remain strictly validated with their original required-Tool semantics; v2 observation scope is independent and digest-bound. Observation scope grants no focus/launch Action, typing/click/key input, Operation creation, approval or execution authority. Existing Provider argument equality checks, Request/Session identity, active-state fences, per-Operation approval and Action validation remain mandatory. The Task completion verifier continues to inspect only `postconditions`.
+
+**Status:** Source and regression tests committed in the current implementation batch; developer-local validation pending.
+
 ### ADR-080 amendment — durable Task completion attestation and Session finalization (2026-11-14)
 
 13. **Successful Task completion is a Backend-owned durable transition:** the independent Task verifier's candidate must be persisted in a one-per-Session immutable attestation ledger before Session state can become COMPLETED. The attestation binds Request, Session, Conversation, the Session revision observed at verification, Task digest, Manifest digest, verifier/source identity, verification time and exact postcondition Evidence set. Conflicting replacement is rejected.

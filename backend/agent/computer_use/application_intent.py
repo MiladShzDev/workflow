@@ -184,6 +184,13 @@ _COMPOUND_LAUNCH_FOCUS_PERSIAN = re.compile(
     r"(?:لطفاً\s+)?(?:برنامه\s+)?(.+?)\s+(?:را|رو)\s+(?:باز|اجرا)\s+کن"
     r"\s+و\s+(?:(?:آن|همان)\s+را\s+)?(?:فعال|فوکوس)\s+کن[.!؟]*"
 )
+_PERSIAN_COMPOUND_LAUNCH_FOCUS_INTERACTION = re.compile(
+    r"(?:لطفاً\s+)?(?:برنامه\s+)?(.+?)\s+(?:را|رو)\s+(?:باز|اجرا)\s+کن"
+    r"\s+و\s+(?:داخل|در)\s+پنجره(?:‌ی|\s+ی)?\s+برنامه\s+"
+    r"(?:را\s+)?(?:focus|فوکوس)\s+کن\s+و\s+"
+    r"(?:بنویس|تایپ کن|وارد کن)\s+.+",
+    re.IGNORECASE,
+)
 _OBSERVE_ENGLISH = (
     re.compile(r"(?:please\s+)?(?:read|inspect|observe)\s+(?:the\s+)?(?:(?:currently\s+)?visible\s+)?(?:ui\s+text|text|ui)\s+(?:in|of)\s+(?:the\s+)?(.+?)(?:\s*\(application\s+bundle\s+id:\s*[A-Za-z0-9.-]+\))?(?:\s+(?:app|application))?[.!?]*", re.IGNORECASE),
     re.compile(r"(?:please\s+)?(?:inspect|observe)\s+(?:the\s+)?(.+?)(?:\s+(?:app|application))?\s+ui[.!?]*", re.IGNORECASE),
@@ -339,6 +346,8 @@ def requested_focus_application(request_prompt: str) -> str | None:
     match = _COMPOUND_LAUNCH_FOCUS_ENGLISH.fullmatch(normalized)
     if match is None:
         match = _COMPOUND_LAUNCH_FOCUS_PERSIAN.fullmatch(normalized)
+    if match is None:
+        match = _PERSIAN_COMPOUND_LAUNCH_FOCUS_INTERACTION.fullmatch(normalized)
     return _normalize_name(match.group(1)) if match is not None else None
 
 
@@ -371,6 +380,8 @@ def requested_compound_interaction_application(request_prompt: str) -> str | Non
     match = _ENGLISH_COMPOUND_INTERACTION.fullmatch(normalized)
     if match is None:
         match = _PERSIAN_COMPOUND_INTERACTION.fullmatch(normalized)
+    if match is None:
+        match = _PERSIAN_COMPOUND_LAUNCH_FOCUS_INTERACTION.fullmatch(normalized)
     if match is None:
         match = _ENGLISH_DIRECT_INTERACTION.fullmatch(normalized)
     if match is None:

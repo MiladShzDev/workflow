@@ -1,3 +1,9 @@
+## 2026-12-16 — Task-bound read-only observation scope separated from completion criteria
+
+TaskPostconditionManifest v2 carries a separate canonical `observation_targets` array. TaskRunner derives it only from an exact, explicitly named application in a supported compound interaction directive. The immutable Request-bound resolver authorizes `observe_application` only for those exact bundle IDs. The array is covered by the manifest digest but does not create Task postconditions: a Task with observation targets and no independently verifiable postconditions remains `unverifiable` for completion.
+
+The Persian launch → focus the same named application window → type form is now recognized for exact TextEdit target binding. This permits the read-only AX observation prerequisite and same-target focus intent only. It does not add a TYPE_TEXT Tool/Action, grant typing/click/key authority, create an Operation, or bypass per-Operation approval. Legacy manifest v1 remains accepted under its original required-Tool postcondition rules. Local validation is pending.
+
 ## 2026-12-09 — CU-J Visual Grounding and Input Orchestration architecture amendment
 
 ADR-139 and the CU-J amendment to the canonical Computer Use Session Contract establish the next extension of ADR-080. This is an additive integration plan, not a parallel runtime.
@@ -780,7 +786,7 @@ Regression source: `backend/tests/test_provider_capability_matrix.py`, `backend/
 
 ## 2026-12-03 — CU-C read-only AX Tool and Provider continuation source slice (VALIDATION NOT RUN)
 
-The immutable Provider Tool Registry now includes `observe_application` with one exact `application_id` argument; Provider-selected window IDs, screenshots, visual capture and Actions are not accepted by this Tool. `ObservationTargetAuthorizationResolver` derives its allowlist only from the owning Request's Backend-admitted TaskPostconditionManifest, verifies the manifest digest against the exact Request prompt, and fails closed for missing/unverifiable manifests, inactive Requests or out-of-scope applications.
+The immutable Provider Tool Registry now includes `observe_application` with one exact `application_id` argument; Provider-selected window IDs, screenshots, visual capture and Actions are not accepted by this Tool. `ObservationTargetAuthorizationResolver` derives its allowlist from the owning Request's Backend-admitted, prompt-digest-bound TaskPostconditionManifest: v1 uses its explicit `required_tool=observe_application` postcondition, while v2 uses the separate `observation_targets` array. A v2 observation target does not make Task completion verifiable. The resolver fails closed for missing/invalid manifests, inactive Requests or out-of-scope applications.
 
 `ObservationToolHandler` captures a fresh bounded macOS Accessibility snapshot under the Request's ProcessManager identity, registers the request-owned snapshot and delegates projection to `ObservationToolResultAssembler`. The returned result remains explicitly untrusted and contains no media bytes. AgentContainer composes the handler into the trusted Consumer.
 

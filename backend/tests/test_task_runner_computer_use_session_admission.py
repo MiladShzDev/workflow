@@ -131,6 +131,31 @@ class TaskRunnerComputerUseSessionAdmissionTests(unittest.IsolatedAsyncioTestCas
         if self.runner._background_runs:
             await asyncio.gather(*tuple(self.runner._background_runs), return_exceptions=True)
 
+    async def test_compound_interaction_admission_separates_observation_scope(self):
+        task = "برنامه TextEdit را باز کن و داخل پنجره برنامه focus کن و بنوی سلام"
+        result = await self.runner.run(
+            task,
+            provider_name="provider-local",
+            conversation_id="c" * 32,
+            computer_use_enabled=True,
+            computer_use_provider_id="provider-local",
+            computer_use_model_id="model-local",
+            computer_use_provider_fingerprint="a" * 64,
+        )
+
+        self.assertTrue(result["success"])
+        request = self.request_manager.get(result["id"])
+        session = self.session_store.find_by_request(result["id"])
+        manifest = request["computer_use_task_postcondition_manifest"]
+        self.assertEqual(manifest["observation_targets"], ["com.apple.TextEdit"])
+        self.assertEqual(manifest["postconditions"], [])
+        self.assertEqual(manifest["verification_status"], "unverifiable")
+        self.assertEqual(session["task_postcondition_manifest"], manifest)
+        for background in tuple(self.runner._background_runs):
+            background.cancel()
+        if self.runner._background_runs:
+            await asyncio.gather(*tuple(self.runner._background_runs), return_exceptions=True)
+
     def test_session_admission_rejects_custom_request_mapping_before_field_access(self):
         request_id = "request-session-admission-custom-mapping"
         self.request_manager.create(

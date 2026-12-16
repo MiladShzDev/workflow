@@ -11,6 +11,7 @@ from agent.computer_use.application_intent import (
     proposal_matches_press_key_intent,
     proposal_matches_running_application_discovery_intent,
     requested_application,
+    requested_compound_interaction_application,
     requested_focus_application,
     requested_import_application,
     requested_observation_application,
@@ -120,6 +121,29 @@ class ApplicationIntentBindingTests(unittest.TestCase):
         self.assertTrue(proposal_matches_launch_intent(prompt, "Calculator"))
         self.assertTrue(proposal_matches_focus_intent(prompt, "Calculator"))
         self.assertFalse(proposal_matches_focus_intent(prompt, "TextEdit"))
+
+    def test_persian_launch_focus_and_type_binds_read_only_observation_to_same_app(self):
+        prompt = (
+            "User: برنامه TextEdit را باز کن و داخل پنجره برنامه "
+            "focus کن و بنوی سلام"
+        )
+        self.assertEqual(requested_application(prompt), "textedit")
+        self.assertEqual(requested_focus_application(prompt), "textedit")
+        self.assertEqual(
+            requested_compound_interaction_application(prompt),
+            "textedit",
+        )
+        self.assertTrue(proposal_matches_launch_intent(prompt, "TextEdit"))
+        self.assertTrue(proposal_matches_focus_intent(prompt, "TextEdit"))
+        self.assertTrue(
+            proposal_matches_observation_intent(prompt, "com.apple.TextEdit")
+        )
+        self.assertFalse(
+            proposal_matches_observation_intent(prompt, "com.apple.Safari")
+        )
+        # Observation/focus preconditions must not masquerade as proof that
+        # the multi-step Task (including typing) has completed.
+        self.assertIsNone(requested_task_postcondition(prompt))
 
     def test_focus_rejects_mismatched_and_ambiguous_targets(self):
         self.assertFalse(proposal_matches_focus_intent("User: focus TextEdit", "Calculator"))
@@ -299,6 +323,9 @@ class ApplicationIntentBindingTests(unittest.TestCase):
         )
         self.assertIsNone(requested_task_postcondition("Open Preview"))
         self.assertIsNone(requested_task_postcondition("Open TextEdit and type hello"))
+        self.assertIsNone(requested_task_postcondition(
+            "برنامه TextEdit را باز کن و داخل پنجره برنامه focus کن و بنوی سلام"
+        ))
         self.assertIsNone(requested_task_postcondition("Open TextEdit and open Safari"))
         self.assertIsNone(requested_task_postcondition("Focus TextEdit and open Safari"))
         self.assertIsNone(

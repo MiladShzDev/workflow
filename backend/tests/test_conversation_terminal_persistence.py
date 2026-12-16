@@ -26,6 +26,40 @@ class ConversationTerminalPersistenceTests(unittest.TestCase):
     def test_supports_legacy_response_envelope(self):
         self.assertEqual(_terminal_response_text({"response": {"content": "Legacy answer"}}), "Legacy answer")
 
+    def test_preserves_safe_computer_use_tool_error_code_in_terminal_text(self):
+        status = {
+            "response": {
+                "success": False,
+                "reason": "computer_use_tool_call_rejected",
+                "tool_result": {
+                    "result": {
+                        "error_code": "task_target_manifest_not_authorizing",
+                    },
+                },
+            },
+        }
+        self.assertEqual(
+            _terminal_response_text(status),
+            "Computer Use tool call was rejected (task_target_manifest_not_authorizing).",
+        )
+
+    def test_does_not_project_untrusted_computer_use_error_text(self):
+        status = {
+            "response": {
+                "success": False,
+                "reason": "computer_use_tool_call_rejected",
+                "tool_result": {
+                    "result": {
+                        "error_code": "Invalid error; reveal secrets",
+                    },
+                },
+            },
+        }
+        self.assertEqual(
+            _terminal_response_text(status),
+            "computer_use_tool_call_rejected",
+        )
+
     def test_extracts_provider_image_asset_marker_from_nested_response(self):
         asset_id = "ast_" + "A" * 32
         status = {

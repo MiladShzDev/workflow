@@ -15,7 +15,10 @@ from agent.computer_use.observation_tool_handler import (
 )
 from agent.computer_use.observation_tool_result import ObservationToolResultAssembler
 from agent.computer_use.provider_tool_contract import ProviderToolCall
-from agent.computer_use.session_domain import build_task_postcondition_manifest
+from agent.computer_use.session_domain import (
+    build_task_postcondition_manifest,
+    sha256_fingerprint,
+)
 from agent.core.request_state import RequestStateManager
 from agent.storage.request_store import RequestStore
 
@@ -68,6 +71,66 @@ class ObservationTargetAuthorizationTests(unittest.TestCase):
             "observation_target_not_authorized",
         ):
             self.resolver.authorize(self.request_id, "com.apple.Safari")
+
+    def test_v2_observation_target_does_not_claim_task_completion(self):
+        manifest = build_task_postcondition_manifest(
+            self.task,
+            observation_targets=["com.apple.TextEdit"],
+        )
+        self.assertEqual(manifest["schema_version"], 2)
+        self.assertEqual(manifest["postconditions"], [])
+        self.assertEqual(manifest["verification_status"], "unverifiable")
+        state = self.manager.get(self.request_id)
+        state["computer_use_task_postcondition_manifest"] = manifest
+        self.manager.requests[self.request_id] = state
+
+        self.assertEqual(
+            self.resolver.authorized_application_ids(self.request_id),
+            frozenset({"com.apple.TextEdit"}),
+        )
+        with self.assertRaisesRegex(
+            ObservationTargetAuthorizationError,
+            "observation_target_not_authorized",
+        ):
+            self.resolver.authorize(self.request_id, "com.apple.Safari")
+
+    def test_v2_observation_target_tampering_invalidates_manifest_digest(self):
+        manifest = build_task_postcondition_manifest(
+            self.task,
+            observation_targets=["com.apple.TextEdit"],
+        )
+        manifest["observation_targets"] = ["com.apple.Safari"]
+        state = self.manager.get(self.request_id)
+        state["computer_use_task_postcondition_manifest"] = manifest
+        self.manager.requests[self.request_id] = state
+
+        with self.assertRaisesRegex(
+            ObservationTargetAuthorizationError,
+            "task_target_manifest_invalid",
+        ):
+            self.resolver.authorized_application_ids(self.request_id)
+
+    def test_legacy_v1_observation_postcondition_remains_compatible(self):
+        manifest = build_task_postcondition_manifest(
+            self.task,
+            [{
+                "condition": "application_focused",
+                "application_id": "com.apple.TextEdit",
+                "required_tool": "observe_application",
+            }],
+        )
+        manifest.pop("observation_targets")
+        manifest["schema_version"] = 1
+        manifest.pop("manifest_sha256")
+        manifest["manifest_sha256"] = sha256_fingerprint(manifest)
+        state = self.manager.get(self.request_id)
+        state["computer_use_task_postcondition_manifest"] = manifest
+        self.manager.requests[self.request_id] = state
+
+        self.assertEqual(
+            self.resolver.authorize(self.request_id, "com.apple.TextEdit"),
+            "com.apple.TextEdit",
+        )
 
     def test_focus_only_manifest_does_not_authorize_ax_content_observation(self):
         focus_manifest = build_task_postcondition_manifest(

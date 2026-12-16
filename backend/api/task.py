@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 import uuid
 from collections.abc import Mapping
 
@@ -328,6 +329,22 @@ def _terminal_response_text(request_state: dict) -> str | None:
     response = request_state.get("response")
     if response is None:
         response = request_state.get("data")
+
+    def find_computer_use_tool_error(value) -> str | None:
+        if not isinstance(value, dict):
+            return None
+        if value.get("reason") != "computer_use_tool_call_rejected":
+            return None
+        tool_result = value.get("tool_result")
+        result = tool_result.get("result") if isinstance(tool_result, dict) else None
+        error_code = result.get("error_code") if isinstance(result, dict) else None
+        if isinstance(error_code, str) and re.fullmatch(r"[a-z][a-z0-9_]{0,127}", error_code):
+            return f"Computer Use tool call was rejected ({error_code})."
+        return None
+
+    detailed_tool_error = find_computer_use_tool_error(response)
+    if detailed_tool_error:
+        return detailed_tool_error
 
     def find_text(value, depth: int = 0) -> str | None:
         if depth > 8:

@@ -966,6 +966,20 @@ Session جایگزین Request یا Operation نیست. Request مالک چرخ�
 
 ### 4.1 Immutable Task Postcondition Manifest
 
+#### TaskPostconditionManifest v2 — independent read-only observation scope (2026-12-16)
+
+Schema v2 adds a canonical, digest-bound `observation_targets` array alongside `postconditions`. These fields have different meanings and MUST NOT be conflated:
+
+- `postconditions` define independently verifiable Task end states and remain the only input to Task completion verification and attestation.
+- `observation_targets` define the exact application bundle IDs that the read-only `observe_application` Tool may inspect for this Request. They are derived by the closed Backend intent parser from an explicit application target in the original user Task, canonicalized at Backend admission and covered by `manifest_sha256`.
+- A v2 manifest may therefore contain non-empty `observation_targets`, an empty `postconditions` array and `verification_status=unverifiable`. This authorizes only the matching read-only observation Tool; it does not assert Task completion.
+- Provider-supplied application IDs MUST exactly match a member of the immutable `observation_targets` array. Provider arguments cannot create, widen or substitute targets.
+- Observation scope MUST NOT authorize focus, launch, typing, clicking, key input, Operation creation, approval or Action execution. Those continue through their separate existing intent, approval and Action contracts.
+- Legacy v1 manifests remain valid under their original strict schema and retain their previous `required_tool=observe_application` postcondition interpretation. They are not silently upgraded or granted new targets.
+
+The Backend parser recognizes the bounded Persian compound form that explicitly names an application, opens it, focuses its own window and then requests text entry. It extracts the named application only for read-only observation and focus-intent matching. Because typing is not a Task postcondition and is not authorized by this addition, the multi-step Task remains unverifiable until an independently supported completion contract exists.
+
+
 هر Computer Use Task در Backend Task Admission یک TaskPostconditionManifest نسخه‌دار دریافت می‌کند. Manifest به SHA-256 متن Task نرمال‌شده متصل است و در RequestState، Session snapshot و تمام نسخه‌های event-ledger ثابت می‌ماند.
 
 ورودی اختیاری computer_use_postconditions در POST /api/v1/task فقط آرایه‌ای ساختاریافته از objectهای دقیق {condition, application_id} است. در نسخه فعلی فقط application_running و application_focused مجازند. Backend مقدارهای verifier_id=macos.operation_state.v1 و evidence_source=macos.accessibility را خودش تعیین می‌کند؛ caller نمی‌تواند verifier یا Evidence را انتخاب کند. تعداد، اندازه، uniqueness و کلیدهای ورودی محدود و validate می‌شوند.
@@ -1892,7 +1906,7 @@ The handler performs one fresh, bounded macOS Accessibility observation under th
 
 After a successful `observe_application` Tool Result, RequestWorker closes the exact interaction and iteration, opens a new bounded iteration on the same Session, prepares a fresh Session-bound Tool turn and returns the bounded observation projection to the same bound Provider as data. It does not repeat Task intake, switch Provider/Model, treat the observation as approval, or replay an Action. Any mutation still requires a new `propose_operation` Tool Call, explicit per-Operation user approval, and the existing Action authorization/verification path. CU-F Workspace mutation configuration is unchanged.
 
-The TaskPostconditionManifest remains an explicit user-declared end-state contract, not execution evidence. Its application IDs are used only as the trusted target ceiling for this read-only observation path; the Provider's argument cannot add a target. A Request without a valid manifest containing the exact application ID cannot use `observe_application`.
+The TaskPostconditionManifest remains an explicit Backend-admitted contract, not execution evidence. For v1, only an `application_focused` postcondition with `required_tool=observe_application` authorizes AX observation. For v2, the independent `observation_targets` list is the sole read-only observation ceiling; postconditions remain reserved for Task completion verification. A Request without a valid prompt-bound manifest containing the exact application ID cannot use `observe_application`.
 
 Regression source: `backend/tests/test_computer_use_observation_target_authorization.py`, `backend/tests/test_computer_use_provider_tool_definitions.py` and `backend/tests/test_provider_tool_interaction_lifecycle.py`. Validation NOT RUN on this revision. No macOS AX/TCC or live Provider runtime PASS is claimed.
 

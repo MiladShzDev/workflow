@@ -61,35 +61,43 @@ class ObservationTargetAuthorizationResolver:
                 "task_target_manifest_invalid"
             ) from exc
 
-        if (
-            manifest.get("source") != "user_declaration_at_backend_task_admission"
-            or manifest.get("verification_status") != "ready"
-        ):
+        if manifest.get("source") != "user_declaration_at_backend_task_admission":
             raise ObservationTargetAuthorizationError("task_target_manifest_not_authorizing")
 
-        conditions = manifest.get("postconditions")
-        if type(conditions) is not list or not conditions:
-            raise ObservationTargetAuthorizationError("task_target_manifest_empty")
-
         targets: set[str] = set()
-        for item in conditions:
-            if type(item) is not dict:
+        if manifest.get("schema_version") == 1:
+            # Backward compatibility: v1 encoded observation authority as a
+            # required Tool on a verifiable application_focused postcondition.
+            if manifest.get("verification_status") != "ready":
+                raise ObservationTargetAuthorizationError("task_target_manifest_not_authorizing")
+            conditions = manifest.get("postconditions")
+            if type(conditions) is not list or not conditions:
+                raise ObservationTargetAuthorizationError("task_target_manifest_empty")
+            for item in conditions:
+                if type(item) is not dict:
+                    raise ObservationTargetAuthorizationError("task_target_manifest_invalid")
+                if (
+                    item.get("condition") != "application_focused"
+                    or item.get("required_tool") != "observe_application"
+                ):
+                    continue
+                application_id = item.get("application_id")
+                if (
+                    type(application_id) is not str
+                    or not application_id.strip()
+                    or application_id != application_id.strip()
+                    or len(application_id) > 256
+                    or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in application_id)
+                ):
+                    raise ObservationTargetAuthorizationError("task_target_manifest_invalid")
+                targets.add(application_id)
+        else:
+            # v2 keeps read-only observation scope independent from Task
+            # completion postconditions; it grants no Action or typing authority.
+            observation_targets = manifest.get("observation_targets")
+            if type(observation_targets) is not list:
                 raise ObservationTargetAuthorizationError("task_target_manifest_invalid")
-            if (
-                item.get("condition") != "application_focused"
-                or item.get("required_tool") != "observe_application"
-            ):
-                continue
-            application_id = item.get("application_id")
-            if (
-                type(application_id) is not str
-                or not application_id.strip()
-                or application_id != application_id.strip()
-                or len(application_id) > 256
-                or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in application_id)
-            ):
-                raise ObservationTargetAuthorizationError("task_target_manifest_invalid")
-            targets.add(application_id)
+            targets.update(observation_targets)
 
         if not targets:
             raise ObservationTargetAuthorizationError("task_target_manifest_empty")
