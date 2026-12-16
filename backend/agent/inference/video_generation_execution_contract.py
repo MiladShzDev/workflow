@@ -588,6 +588,56 @@ class VideoGenerationExecutionRegistry:
         response["driver_id"] = descriptor.driver_id
         return response
 
+    async def resolve_product_model(
+        self, driver_id: str, inventory_model: Mapping[str, Any],
+    ):
+        """Resolve a verified model package through the exact registered Driver."""
+        from agent.inference.video_model_resolution import VideoModelResolution
+
+        if (
+            not isinstance(driver_id, str) or not driver_id.strip()
+            or not isinstance(inventory_model, Mapping)
+        ):
+            raise ValueError("video_product_model_request_invalid")
+        binding = self._drivers.get(driver_id)
+        if binding is None:
+            raise RuntimeInferenceError(RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED)
+        descriptor, driver = binding
+        if (
+            getattr(driver, "descriptor", None) != descriptor
+            or getattr(driver, "runtime_id", None) != descriptor.runtime_id
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="VIDEO_DRIVER_REGISTRATION_CHANGED",
+            )
+        resolver = getattr(driver, "resolve_product_model", None)
+        if not callable(resolver):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.MODEL_UNAVAILABLE,
+                reason_code="VIDEO_DRIVER_MODEL_RESOLUTION_UNAVAILABLE",
+            )
+        result = resolver(MappingProxyType(dict(inventory_model)))
+        if inspect.isawaitable(result):
+            result = await result
+        if (
+            not isinstance(result, VideoModelResolution)
+            or result.model.task != "video_generation"
+            or (
+                descriptor.architectures != ("*",)
+                and result.model.architecture not in descriptor.architectures
+            )
+            or (
+                descriptor.artifact_formats != ("*",)
+                and result.model.artifact_format not in descriptor.artifact_formats
+            )
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="VIDEO_DRIVER_MODEL_RESOLUTION_INVALID",
+            )
+        return result
+
     def descriptor(self, driver_id: str) -> VideoGenerationDriverDescriptor | None:
         """Return the immutable registration-time descriptor for one trusted Driver."""
         if not isinstance(driver_id, str):
