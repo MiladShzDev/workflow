@@ -3027,3 +3027,14 @@ The catalogued Managed ComfyUI video Driver now implements the shared synchronou
 The Managed ComfyUI API no longer duplicates those provenance/output checks or constructs the generation profile. It consumes the finalized Product result and retains only request/conversation-scoped transient Chat asset publication and HTTP response mapping. The separate user-owned Native ComfyUI workflow lifecycle is unchanged. This increment does not move transient asset publication into the Driver and does not claim remote Runtime/process cancellation.
 
 Source/test commits: `d4f2c34b2bf9b4ac7ca2fc4c75626639a2b104a0`, `c93cac30fd03b7379b285deebd0714078842148c`. Local pytest, scoped Ruff, targeted compileall and repository-root `git diff --check` are pending developer execution; no validation PASS is claimed. Batch G remains PARTIAL.
+
+
+## 2026-12-16 — Batch G ComfyUI Driver finalization validation failure and test-import correction
+
+**Developer-reported checkout:** c881cb733f971bc59094922049da7c53d06bbf08.
+
+**Observed local results:** The focused pytest suite reported **151 passed, 2 failed, 51 subtests passed**, with one non-failing AnyIO PytestRemovedIn10Warning. Both failures were NameError in the two new test_comfyui_video_driver.py finalization tests because VideoGenerationExecutionRegistry was not imported. Scoped Ruff independently identified undefined names for VideoGenerationExecutionRegistry and VideoGenerationProductResult in the same test module. The failure is isolated to missing test imports; no application-code failure was reported by this run.
+
+**Correction:** Added both existing contract types to the test module's video_generation_execution_contract import list. No production code or runtime behavior changed. Correction commit: pending.
+
+**Required local revalidation after fast-forwarding main:** rerun the same seven-module pytest suite, the same scoped Ruff command, targeted compileall, repository-root git diff --check, and report git rev-parse HEAD. The prior pytest result is a FAIL and must not be reclassified as PASS. The AnyIO warning is non-failing. Batch G remains PARTIAL.

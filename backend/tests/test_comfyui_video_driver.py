@@ -25,6 +25,8 @@ from agent.inference.video_generation_execution_composition import (
 )
 from agent.inference.video_generation_execution_contract import (
     VideoExecutionRequest,
+    VideoGenerationExecutionRegistry,
+    VideoGenerationProductResult,
     VideoModelArtifact,
     VideoModelIdentity,
     VideoRuntimeIdentity,

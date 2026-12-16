@@ -8731,3 +8731,10 @@ The API retains preflight identity resolution, progress/disconnect monitoring, W
 - Removed duplicate ComfyUI output provenance/profile construction from the API route; API still publishes the request-owned transient Chat asset.
 - Added Driver finalization, invalid-output and changed-registration regressions. Native user-owned ComfyUI is unchanged.
 - Source/test commits: `d4f2c34b2bf9b4ac7ca2fc4c75626639a2b104a0`, `c93cac30fd03b7379b285deebd0714078842148c`. Local validation pending; Batch G remains PARTIAL.
+
+
+## 2026-12-16 — Batch G ComfyUI finalization test import correction
+
+- Fixed the two newly added Driver finalization tests by importing VideoGenerationExecutionRegistry and VideoGenerationProductResult from the existing execution contract module.
+- The developer-reported pytest failure and Ruff F821 findings were both limited to these missing test imports; no production implementation change was needed.
+- Corrected-checkout local pytest, Ruff, compileall and repository-root diff-check remain pending. Batch G remains PARTIAL.
