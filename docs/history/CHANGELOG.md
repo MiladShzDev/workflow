@@ -1,3 +1,7 @@
+## 2026-12-16 — CU-J.4 focused descriptor catalogue validation
+
+Developer-reported local validation at `508bdd04bfdb4ee14bbc23e0dfcb4af7055cc444`: Ruff passed on four targeted source/test files; focused pytest **28 passed, 1 warning, 36 subtests passed**; targeted compileall and `git diff --check` clean. The warning is an AnyIO plugin deprecation notice for `CallSpec2`, not a test failure. Full CU-J.4 acceptance remains open.
+
 ## 2026-12-16 — CU-J.4 exact Ruff whitespace correction
 
 Removed the single excess blank line identified by the developer's `ruff check --diff` output in `action_descriptor_catalogue.py`. No import order or runtime behavior changed. Source commit: `02259ab9a8b8f43f32a5ecf9c3928c72d3166398`. Local revalidation is pending.
