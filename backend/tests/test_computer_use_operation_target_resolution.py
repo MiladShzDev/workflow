@@ -1,7 +1,6 @@
 import unittest
 from dataclasses import replace
-from datetime import datetime, timedelta, timezone
-from unittest.mock import patch
+from datetime import UTC, datetime, timedelta
 
 from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
 from agent.computer_use.operation_models import ComputerUseOperation
@@ -19,7 +18,7 @@ def _observation(*, observed_at=None):
         "status": "complete",
         "application_id": "com.example.editor",
         "window_id": "window-1",
-        "observed_at": observed_at or datetime.now(timezone.utc).isoformat(),
+        "observed_at": observed_at or datetime.now(UTC).isoformat(),
         "process_id": 4321,
         "process_instance_id": "4321:1793872800000",
         "elements": [{
