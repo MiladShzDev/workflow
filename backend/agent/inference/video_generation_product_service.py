@@ -6,6 +6,9 @@ import inspect
 from collections.abc import Awaitable, Callable, Mapping
 from typing import Any
 
+from agent.inference.video_generation_execution_composition import (
+    VideoGenerationExecutionComposition,
+)
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationExecutionRegistry,
     VideoGenerationProductExecution,
@@ -26,20 +29,21 @@ class VideoGenerationProductService:
 
     def register_product_orchestrator(
         self,
-        registry: VideoGenerationExecutionRegistry,
+        composition: VideoGenerationExecutionComposition,
         driver_id: str,
         payload_builder: Callable[[Mapping[str, Any], Mapping[str, Any]], Any],
         orchestrator: Callable[[Any, Any], Any],
     ) -> None:
         """Bind a Driver-owned Product payload builder to application orchestration."""
         if (
-            not isinstance(registry, VideoGenerationExecutionRegistry)
+            not isinstance(composition, VideoGenerationExecutionComposition)
             or not isinstance(driver_id, str)
             or not driver_id.strip()
             or not callable(payload_builder)
             or not callable(orchestrator)
         ):
             raise TypeError("video_product_orchestrator_binding_invalid")
+        registry = composition.registry
         if not registry.is_registered_driver_method(driver_id, payload_builder):
             raise ValueError("video_product_payload_builder_driver_mismatch")
 
@@ -54,7 +58,7 @@ class VideoGenerationProductService:
                 raise TypeError("video_product_orchestrator_must_be_async")
             return await result
 
-        registry.register_product_executor(driver_id, execute_product)
+        composition.register_product_executor(driver_id, execute_product)
 
     async def execute_generation(
         self,
