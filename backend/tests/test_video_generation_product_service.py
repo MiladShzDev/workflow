@@ -85,9 +85,10 @@ class VideoGenerationProductContextTests(unittest.TestCase):
 
     def test_context_rejects_missing_or_untyped_product_dependencies(self):
         for dependencies in (None, object()):
-            with self.subTest(dependencies=dependencies):
-                with self.assertRaisesRegex(TypeError, "request_context_invalid"):
-                    self._context(product_dependencies=dependencies)
+            with self.subTest(dependencies=dependencies), self.assertRaisesRegex(
+                TypeError, "request_context_invalid",
+            ):
+                self._context(product_dependencies=dependencies)
 
     def test_product_dependencies_reject_non_callable_adapters(self):
         valid = {
@@ -102,13 +103,12 @@ class VideoGenerationProductContextTests(unittest.TestCase):
         for name in valid:
             invalid = dict(valid)
             invalid[name] = None
-            with self.subTest(adapter=name):
-                with self.assertRaisesRegex(
-                    TypeError, "video_product_dependencies_invalid",
-                ):
-                    product_orchestration.VideoGenerationProductDependencies(
-                        **invalid,
-                    )
+            with self.subTest(adapter=name), self.assertRaisesRegex(
+                TypeError, "video_product_dependencies_invalid",
+            ):
+                product_orchestration.VideoGenerationProductDependencies(
+                    **invalid,
+                )
 
     def test_family_orchestration_requires_explicit_dependencies(self):
         for executor in (
