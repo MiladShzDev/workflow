@@ -454,6 +454,19 @@ class VideoGenerationProductResult:
         object.__setattr__(self, "diagnostics", MappingProxyType(dict(self.diagnostics)))
 
 
+class VideoGenerationProductDriver(Protocol):
+    """Optional extension for Driver-owned Product request/result adaptation."""
+
+    def build_execution_request(
+        self, context: VideoGenerationRequestBuildContext,
+    ) -> VideoExecutionRequest: ...
+
+    def finalize_product_result(
+        self, request: VideoExecutionRequest, result: VideoExecutionResult,
+        generation_profile: Mapping[str, Any],
+    ) -> VideoGenerationProductResult: ...
+
+
 class VideoGenerationDriver(Protocol):
     """Trusted, application-registered engine adapter with a declarative descriptor."""
     descriptor: VideoGenerationDriverDescriptor
@@ -714,7 +727,7 @@ class VideoGenerationExecutionRegistry:
             raise
         except Exception as exc:
             raise RuntimeInferenceError(
-                RuntimeInferenceFailureCode.REQUEST_INVALID,
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
                 reason_code="VIDEO_DRIVER_REQUEST_BUILD_FAILED",
             ) from exc
         if (
