@@ -8414,3 +8414,7 @@ Chat no longer treats a null or unrecognized persisted `driver_id` as the legacy
 
 - Developer-local focused Computer Use regression suite passed **163/163** tests; targeted Ruff passed on the nine listed Backend files.
 - This validates the observation-scope/admission regression slice only. Live TextEdit typing, OCR end-to-end integration and the separate `MODEL_FILE_UNAVAILABLE` inference issue remain unverified/open. See `docs/history/VALIDATION_LOG.md`.
+
+## 2026-12-16 — Batch G Driver-owned Product Runtime resolution validation PASS
+
+Wan and CogVideoX Product Drivers now provide the Runtime-resolution hook consumed by the generic execution registry. The registry validates the incoming ready model resolution against the exact Driver descriptor (task, architecture, artifact format, mode and required artifact roles), delegates Runtime resolution to that Driver, and validates returned Driver identity, host target and ready/blocked result shape. The Product API no longer reads the Runtime compatibility resolver directly for these family paths. Developer-local validation at source HEAD `f896da42e8f5402beb711d677f729c16c5e4df2c`: **129/129** focused Backend tests passed; scoped Ruff passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. This is contract/test integration, not real inference or universal compatibility qualification. See Validation Log and ADR-144.
