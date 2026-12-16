@@ -542,6 +542,7 @@ class VideoGenerationExecutionRegistry:
             or not isinstance(parameters, Mapping)
             or len(common) > 32
             or len(parameters) > 128
+            or bool(set(common).intersection(parameters))
         ):
             raise ValueError("video_product_execution_context_invalid")
         binding = self._drivers.get(driver_id)
@@ -573,7 +574,7 @@ class VideoGenerationExecutionRegistry:
             result = await result
         except RuntimeInferenceError:
             raise
-        except Exception as exc:
+        except Exception:
             logger.exception(
                 "Video Driver Product execution adapter failed",
                 extra={"driver_id": driver_id},
