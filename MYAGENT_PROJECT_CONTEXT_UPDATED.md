@@ -1,3 +1,9 @@
+## 2026-12-16 — CU-J.3 focused local validation PASS (HOST ACCEPTANCE OPEN)
+
+Developer-reported local validation at source HEAD `1bcd74e9ec1804b1eca3a5e160ad7b332cc5d59e`: focused pytest for `test_computer_use_operation_target_resolution.py` and `test_computer_use_macos_native_input.py` passed **47 tests / 7 subtests** (one non-failing AnyIO `PytestRemovedIn10Warning`); scoped Ruff reported **All checks passed**; targeted Python `compileall`, Swift `swiftc -typecheck`, and repository-root `git diff --check` completed without diagnostics. The earlier UP017 Ruff finding was corrected in the pulled revision and the full focused validation rerun is clean. This accepts the source/regression slice only. Live macOS Retina and multi-display coordinate acceptance remains open; CU-J.3 is **PARTIAL**, not complete. See the CU-J roadmap and Validation Log.
+
+---
+
 ## 2026-12-16 — CU-J.3 local validation status
 
 Focused local pytest passed **47 tests / 7 subtests** on source HEAD `b68b8c0...`; targeted compileall and `git diff --check` completed without diagnostics. Scoped Ruff failed with 45 findings on that same HEAD. Follow-up lint cleanup is committed on `main` through `b60caef56a3d2a505bc6d9b4c78a886e777a181a`, preserving Python 3.10 compatibility; post-cleanup Ruff/pytest rerun is pending. CU-J.3 remains partial pending rerun, Swift type-check and live Retina/multi-display acceptance. See the CU-J roadmap and Validation Log.
@@ -197,7 +203,6 @@ The native workflow execute endpoint enforces a bounded streamed HTTP request bo
 
 
 ## 2026-12-14 — ComfyUI video output lazy retrieval
-
 Desktop no longer downloads native ComfyUI video output bytes while constructing the output card. Video retrieval begins only on explicit Export; the card exposes preparing/error/retry states. Image retrieval remains eager for preview. The focused screen widget suite passed 15 tests in developer-reported local validation; formatter and root diff-check were clean, while targeted analysis retained three info-level `curly_braces_in_flow_control_structures` findings and no errors/warnings. This is widget-level evidence only, not live inference or model-family qualification. See `docs/history/VALIDATION_LOG.md`.
 ## 2026-12-14 — Batch G ComfyUI transcript publication recovery (DEVELOPER LOCAL TEST PASS; FORMAT COMMIT PENDING)
 
@@ -398,7 +403,6 @@ Desktop can now import a ComfyUI API-format prompt graph, select image/video exe
 ## 2026-12-14 — Batch G Desktop native ComfyUI workflow validation PASS
 
 Developer-reported local validation against `ede29fdbfdd2b80576d87731297f0ed820a59958`: 8 service tests and 5 screen widget tests passed; targeted Flutter analysis reported no issues; repository-range `git diff --check` completed without diagnostics. The focused Desktop native-workflow import/dispatch validation checkpoint is accepted. Actual model-backed image/video inference, model-family qualification, inline media preview/export and full Chat asset publication remain outstanding. Exact commands and evidence scope are in `docs/history/VALIDATION_LOG.md`.
-
 ## 2026-12-14 — Batch G ComfyUI native workflow asset retrieval and output presentation (SOURCE COMMITTED; VALIDATION PENDING)
 
 Desktop now retrieves image/video outputs through existing authenticated Chat asset APIs, with request/conversation-bound ownership, task-specific opaque-ID and MIME validation, bounded streaming (256 MiB) and timeouts. The workflow screen previews images and provides explicit image/video export; exported videos open in the system player. No output is persisted automatically or published into Chat. Local Flutter validation remains pending. See ADR-144 and `docs/history/VALIDATION_LOG.md`.

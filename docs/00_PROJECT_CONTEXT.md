@@ -1,3 +1,9 @@
+## 2026-12-16 — CU-J.3 focused local validation PASS (HOST ACCEPTANCE OPEN)
+
+Developer-reported local validation at source HEAD `1bcd74e9ec1804b1eca3a5e160ad7b332cc5d59e`: focused pytest passed **47 tests / 7 subtests** with one non-failing AnyIO deprecation warning; scoped Ruff passed; targeted Python `compileall`, Swift `swiftc -typecheck`, and repository-root `git diff --check` completed without diagnostics. This validates the focused source/regression slice only. Live macOS Retina and multi-display acceptance remains open; CU-J.3 remains **PARTIAL**. See the CU-J roadmap and Validation Log.
+
+---
+
 ## 2026-12-16 — CU-J.3 local validation status
 
 Focused local pytest passed **47 tests / 7 subtests** on source HEAD `b68b8c0...`; targeted compileall and `git diff --check` completed without diagnostics. Scoped Ruff failed with 45 findings on that same HEAD. Follow-up lint cleanup is committed on `main` through `b60caef56a3d2a505bc6d9b4c78a886e777a181a`, preserving Python 3.10 compatibility; post-cleanup Ruff/pytest rerun is pending. CU-J.3 remains partial pending rerun, Swift type-check and live Retina/multi-display acceptance. See the CU-J roadmap and Validation Log.
@@ -198,7 +204,6 @@ Developer-reported focused Flutter suite passed 9/9, including the disposal regr
 The fourth local run failed at the five-second request-start wait; analyzer and root diff-check passed. The test already supplied a conversation ID. The actual missing precondition was local backend authentication: `LocalBackendAuth.headers()` throws before MockClient dispatch if the native-host token is uninitialized. Test commit `2c7b955e107ac761905fd6f2327201d4f0492d4b` mocks the MethodChannel token and initializes auth. Local Flutter rerun is pending; disposal behavior is not yet accepted.
 
 ## 2026-12-14 — Desktop ComfyUI disposal regression: real-time wait correction (REVALIDATION PENDING)
-
 The third local widget-test run again timed out after ten minutes; targeted analyzer passed. The five-second future timeout was ineffective under Flutter fake async because its clock was not advanced while awaiting the request-start signal. Test commit `de58577f482512c4b41d437eb629a000cb5c447d` moves that wait into `tester.runAsync` for a real-time bound. Whether the HTTP request starts and whether disposal closes the active client remain unverified; local rerun is required.
 
 ## 2026-12-14 — Desktop ComfyUI disposal regression: second timeout correction (REVALIDATION PENDING)
@@ -399,7 +404,6 @@ The signing helper now retries only those recognized timestamp-service failures 
 
 Developer-reported local validation confirms the config writer and its focused ComfyUI regression suite: 170 tests passed, targeted Ruff passed, and targeted compileall completed without diagnostics. This closes the config-writer validation item only. Process Host lifecycle, real ComfyUI Runtime launch, production model-family template population, image/video model-backed E2E and production Driver registration remain separate pending gates. Normative contract: protocol §11.19; implementation: `backend/agent/inference/comfyui_process_config.py`.
 
-
 ## 2026-12-13 — Batch F native Host launch request contract added (LOCAL VALIDATION PENDING)
 
 The Backend LaunchPlan now has a bounded schema-v2 encoder for the ComfyUI XPC Host. The Swift service DTO validates the same fixed launch-plan fields, loopback endpoint, CLI switches, fingerprints, package IDs and optional generated model-path config. The XPC service still rejects launch after decoding; process lifecycle and Trusted Local execution remain unimplemented and fail-closed. Python and macOS local validation are pending. See protocol §11.20.
@@ -598,7 +602,6 @@ Added a Conversation Timeline widget regression for failure to construct the nat
 ### 2026-12-15 — Inline video fallback regression harness correction (RETEST PENDING)
 
 The first local run reached 32 passing Timeline tests before the new fallback test timed out at `pumpAndSettle`; targeted analysis reported 12 `unnecessary_underscores` infos. Commit `ba50b4f5959b5129d89c3b9035e4a78381b0ed4c` replaces settling with a bounded pump and normalizes unused callback parameters. Fresh local test, formatter and analyzer evidence is pending. The developer also has an unreviewed local formatter diff in `conversation_timeline.dart`; preserve it for review. No PASS is claimed.
-
 
 ## 2026-12-15 — Inline video controller setup-failure regression (TEST CORRECTION COMMITTED; RETEST PENDING)
 
