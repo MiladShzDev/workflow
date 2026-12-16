@@ -2848,3 +2848,16 @@ followed by scoped Ruff, targeted compileall, repository-root git diff --check a
 **Corrective commits:** registry ee38ed4f89e1bf3343ca82d2e6333ac11e2265e5; Wan schema b27738e57e3e0a01ff2ab345a89cb02399ec5e79; API split 7aae7b381aec8df6222f041600b25a0eacac1abd; CogVideoX validation 66c60e14f4075609cf69b3bd00b660be2a67a7d7; API regression fixtures 10f4a5375a7709dcad4a8ae6be5c431aad67b6d3; registry regression b2aa2d6b3e5bc3b4a1b7cbad8fecc8d6e7202a15.
 
 **Result:** The failure is acknowledged; the corrective source and regressions are committed. The same focused pytest suite and lint/compile/diff commands MUST be rerun locally against the new main HEAD. No post-fix PASS is claimed. Batch G remains PARTIAL.
+
+
+**Corrective local re-run scope (after pulling current main):**
+
+    cd backend
+    pytest -q tests/test_video_generation_product_service.py tests/test_video_generation_api.py tests/test_video_generation_execution_contract.py tests/test_wan_video_driver.py tests/test_cogvideox_video_driver.py
+    ruff check agent/inference/video_generation_execution_contract.py agent/inference/wan_video_driver.py agent/inference/cogvideox_video_driver.py api/video_generation.py tests/test_video_generation_execution_contract.py tests/test_video_generation_api.py tests/test_wan_video_driver.py tests/test_cogvideox_video_driver.py
+    python -m compileall agent/inference/video_generation_execution_contract.py agent/inference/wan_video_driver.py agent/inference/cogvideox_video_driver.py api/video_generation.py
+    cd ..
+    git diff --check
+    git rev-parse HEAD
+
+Code review after the first correction pass also found manually composed Wan API test registries that replaced the shared registry without binding their exact Product executor. Added a Wan fixture helper, analogous to the CogVideoX helper, and updated all manually composed Wan/CogVideoX API registry fixtures. This is included in source/test commit 789fada779513fd926c9fc50dec9b37e02569394 and the documentation follow-up commits. The corrective local re-run has not yet been supplied.
