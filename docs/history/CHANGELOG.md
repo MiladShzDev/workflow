@@ -1,3 +1,7 @@
+## 2026-12-16 — Video Product transport boundary
+
+Managed Wan/CogVideoX orchestration now uses a transport-neutral Product request context and domain error. FastAPI request construction, disconnect probing, HTTP status translation, and infrastructure adapter binding remain in the API layer. Generic registered Driver Product execution receives the same context. Source is committed; local validation is pending. No model-backed inference qualification is claimed.
+
 ## 2026-12-16 — CU-J.4 operation target-binding reference hardening
 
 - `operation_binding_v1` now requires an exact semantic/visual reference prefix and 64 lowercase hexadecimal digest characters.
