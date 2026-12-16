@@ -1826,12 +1826,12 @@ async def generate_registered_video_driver(
     payload: GenerateVideoDriverPayload,
     request: Request,
 ):
-    """Single Chat dispatch envelope for registered managed Wan/CogVideoX Drivers.
+    """Single Chat dispatch envelope for registered managed video Drivers.
 
-    The envelope validates exact Provider/Driver binding and translates the
-    bounded parameter map into the existing strict family adapters. Each adapter
-    re-resolves package and signed Runtime state and compares both preflight
-    fingerprints immediately before execution. ComfyUI remains a separate Product path.
+    The selected Driver owns Product parameter normalization. The currently
+    admitted Wan/CogVideoX orchestration adapters still re-resolve package and
+    signed Runtime state and compare both preflight fingerprints before execution.
+    Native/managed ComfyUI remains on its separate Product path.
     """
     storage = _storage()
     provider = next((
@@ -1883,6 +1883,15 @@ async def generate_registered_video_driver(
             "The selected Provider is bound to a different Driver.",
         )
 
+    common = {
+        "provider_id": payload.provider_id,
+        "model_id": payload.model_id,
+        "prompt": payload.prompt,
+        "request_id": payload.request_id,
+        "conversation_id": payload.conversation_id,
+        "expected_model_fingerprint": payload.expected_model_fingerprint,
+        "expected_runtime_fingerprint": payload.expected_runtime_fingerprint,
+    }
     try:
         normalized_parameters = driver_registry.normalize_product_parameters(
             payload.driver_id, payload.parameters,
