@@ -57,6 +57,10 @@ from agent.inference.video_component_sources import (
     VideoComponentSourceError,
     resolve_component_sources,
 )
+from agent.inference.video_generation_product_service import (
+    VideoGenerationClientDisconnected,
+    VideoGenerationProductService,
+)
 from agent.inference.video_generation_execution_contract import (
     VideoExecutionResult,
     VideoGenerationExecutionRegistry,
@@ -356,6 +360,29 @@ class GenerateVideoResponse(BaseModel):
     diagnostics: VideoGenerationDiagnosticsResponse
     generation_enabled: StrictBool
     model_loaded: StrictBool
+
+
+async def _await_product_task(
+    request: Request,
+    task: asyncio.Task,
+    *,
+    poll_interval_seconds: float = 0.5,
+):
+    service = getattr(request.app.state, "video_generation_product_service", None)
+    if not isinstance(service, VideoGenerationProductService):
+        service = VideoGenerationProductService()
+        request.app.state.video_generation_product_service = service
+    try:
+        return await service.await_request_task(
+            task,
+            is_disconnected=request.is_disconnected,
+            poll_interval_seconds=poll_interval_seconds,
+        )
+    except VideoGenerationClientDisconnected as exc:
+        raise _error(
+            499, "VIDEO_GENERATION_CANCELLED",
+            "Video generation was cancelled.",
+        ) from exc
 
 
 async def _cancel_video_task(task: asyncio.Task) -> None:
@@ -1089,12 +1116,7 @@ async def generate_cogvideox_video(
     ))
     try:
         report_progress(5, "execution_started")
-        while not task.done():
-            if await request.is_disconnected():
-                await _cancel_video_task(task)
-                raise _error(499, "VIDEO_GENERATION_CANCELLED", "Video generation was cancelled.")
-            await asyncio.sleep(0.5)
-        execution = await task
+        execution = await _await_product_task(request, task)
         finalized = execution.product_result
         profile = dict(finalized.generation_profile)
         diagnostics = dict(finalized.diagnostics)
@@ -1644,12 +1666,7 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
     ))
     transcoding_task: asyncio.Task | None = None
     try:
-        while not task.done():
-            if await request.is_disconnected():
-                await _cancel_video_task(task)
-                raise _error(499, "VIDEO_GENERATION_CANCELLED", "Video generation was cancelled.")
-            await asyncio.sleep(0.5)
-        execution = await task
+        execution = await _await_product_task(request, task)
         finalized = execution.product_result
         profile = dict(finalized.generation_profile)
         result = {
@@ -1674,12 +1691,9 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             expected_fps=profile["fps"],
             cpu_threads=result["diagnostics"]["effective_settings"].get("cpu_threads", 1),
         ))
-        while not transcoding_task.done():
-            if await request.is_disconnected():
-                await _cancel_video_task(transcoding_task)
-                raise _error(499, "VIDEO_GENERATION_CANCELLED", "Video generation was cancelled.")
-            await asyncio.sleep(0.25)
-        converted = await transcoding_task
+        converted = await _await_product_task(
+            request, transcoding_task, poll_interval_seconds=0.25,
+        )
         diagnostics = dict(result["diagnostics"])
         diagnostics["source_output_inspection"] = diagnostics.get("output_inspection")
         diagnostics["post_processing"] = converted["post_processing"]
