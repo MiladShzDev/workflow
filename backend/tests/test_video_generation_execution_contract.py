@@ -156,7 +156,10 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             def normalize_product_parameters(self, parameters):
                 if set(parameters) - {"frames", "seed"}:
                     raise ValueError("parameters_invalid")
-                return {"frames": parameters.get("frames", 12), "seed": parameters.get("seed", 7)}
+                return {
+                    "frames": parameters.get("frames", 12),
+                    "seed": parameters.get("seed", 7),
+                }
 
         registry = VideoGenerationExecutionRegistry()
         registry.register(ProductParameterDriver(self.result))
@@ -180,8 +183,12 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             registry.normalize_product_parameters("missing-driver", {})
 
     def test_wan_and_cogvideox_drivers_own_strict_product_parameter_schemas(self):
-        from agent.inference.cogvideox_video_driver import CogVideoXDiffusersVideoDriver
-        from agent.inference.wan_video_driver import WanStableDiffusionCppVideoDriver
+        from agent.inference.cogvideox_video_driver import (
+            CogVideoXDiffusersVideoDriver,
+        )
+        from agent.inference.wan_video_driver import (
+            WanStableDiffusionCppVideoDriver,
+        )
 
         wan = WanStableDiffusionCppVideoDriver()
         wan_defaults = wan.normalize_product_parameters({})
