@@ -1869,8 +1869,8 @@ async def generate_registered_video_driver(
         ) from exc
 
     try:
-        result = await driver_registry.execute_product(
-            payload.driver_id, common, normalized_parameters, request,
+        result = await _video_product_service(request).execute_registered_product(
+            driver_registry, payload.driver_id, common, normalized_parameters, request,
         )
     except ValidationError as exc:
         raise _error(
