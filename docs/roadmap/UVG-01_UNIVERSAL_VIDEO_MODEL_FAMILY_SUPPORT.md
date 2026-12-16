@@ -821,3 +821,9 @@ This is a bounded integration increment, not UVG/Batch G completion. The generic
 - [ ] Qualify representative real model-backed outputs and exact Runtime/model/accelerator revisions before making compatibility claims.
 
 **Boundary:** This increment centralizes the generic dispatch call only; it does not yet remove composition callbacks or establish complete Product orchestration ownership. Native ComfyUI remains separate. Batch G remains open.
+
+## 2026-12-16 — Batch G Product-service registration validation checkpoint
+
+The managed generic CogVideoX Product regression now uses the application-owned `VideoGenerationProductService.register_product_orchestrator` boundary, consistent with the shared Wan test fixture. Focused developer-local validation at source HEAD `ff1d7174944efecafe41209c073384b894175c41` passed: **106 tests**, **34 subtests**, one non-failing AnyIO deprecation warning; Ruff, targeted compileall and repository-root diff-check passed.
+
+**Roadmap status:** This is a focused integration checkpoint only. Batch G remains open because generic callback inversion / full application-level Product orchestration ownership migration is not complete. It does not qualify real model-backed inference, production Runtime/model/accelerator combinations, external inference cancellation, or universal compatibility.
