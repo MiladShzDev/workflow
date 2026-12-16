@@ -56,7 +56,6 @@ from agent.inference.video_component_sources import (
     resolve_component_sources,
 )
 from agent.inference.video_generation_execution_contract import (
-    VideoExecutionResult,
     VideoGenerationExecutionRegistry,
     VideoRuntimeIdentity,
 )
@@ -1229,63 +1228,31 @@ async def generate_comfyui_video(
                 499, "VIDEO_GENERATION_CANCELLED",
                 "ComfyUI video generation was cancelled.",
             ) from exc
-        if (
-            not isinstance(execution_result, VideoExecutionResult)
-            or execution_result.driver_id != COMFYUI_VIDEO_DRIVER_ID
-            or execution_result.model != execution_request.model
-            or execution_result.runtime_id != execution_request.runtime_id
-            or execution_result.host_target != execution_request.host_target
-            or execution_result.artifact_fingerprint != execution_request.artifact_fingerprint
-            or execution_result.runtime_identity != execution_request.runtime_identity
-            or execution_result.media_type not in {"video/mp4", "video/x-msvideo"}
-            or execution_result.width > 1280
-            or execution_result.height > 1280
-            or execution_result.frame_count > 121
-            or not 1 <= execution_result.fps <= 24
-            or not float(execution_result.fps).is_integer()
-        ):
-            raise ComfyUIVideoApiError(
-                "COMFYUI_VIDEO_OUTPUT_PROVENANCE_INVALID"
-            )
-
+        finalized = driver_registry.finalize_product_result(
+            COMFYUI_VIDEO_DRIVER_ID,
+            execution_request,
+            execution_result,
+            {},
+        )
         report_progress(96, "registering_asset")
-        diagnostics = dict(execution_result.diagnostics or {})
-        output_fps = int(execution_result.fps)
-        duration_seconds = execution_result.frame_count / output_fps
-        profile = {
-            "schema_version": 1,
-            "architecture": execution_request.model.architecture,
-            "task": execution_request.model.task,
-            "model_fingerprint": execution_request.model.fingerprint,
-            "runtime_id": execution_request.runtime_id,
-            "runtime_fingerprint": execution_request.runtime_identity.candidate_fingerprint,
-            "mode": execution_request.mode,
-            "native_width": execution_result.width,
-            "native_height": execution_result.height,
-            "fps": output_fps,
-            "frame_count": execution_result.frame_count,
-            "duration_seconds": duration_seconds,
-            "parameters": dict(execution_request.parameters),
-            "workflow_id": diagnostics.get("workflow_id"),
-            "workflow_fingerprint": diagnostics.get("workflow_fingerprint"),
-            "catalog_fingerprint": diagnostics.get("catalog_fingerprint"),
-        }
+        diagnostics = dict(finalized.diagnostics)
+        profile = dict(finalized.generation_profile)
         asset = _video_assets(request).create_transient(
-            execution_result.data,
-            execution_result.media_type,
+            finalized.data,
+            finalized.media_type,
             request_id=payload.request_id,
             conversation_id=payload.conversation_id,
             model_id=payload.model_id,
-            duration_seconds=duration_seconds,
-            width=execution_result.width,
-            height=execution_result.height,
-            fps=output_fps,
-            frame_count=execution_result.frame_count,
+            duration_seconds=finalized.duration_seconds,
+            width=finalized.width,
+            height=finalized.height,
+            fps=int(finalized.fps),
+            frame_count=finalized.frame_count,
             generation_profile=profile,
             generation_diagnostics=diagnostics,
         )
     except RuntimeInferenceError as exc:
-        code = exc.reason_code
+        code = exc.reason_code or exc.code
         progress_records[payload.request_id].update({
             "status": "failed", "stage": code, "updated_at": time.monotonic()
         })

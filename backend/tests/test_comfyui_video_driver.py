@@ -165,6 +165,42 @@ class ComfyUIVideoDriverTests(unittest.IsolatedAsyncioTestCase):
             self.request.prompt,
         )
 
+    async def test_comfyui_driver_finalizes_bounded_product_result(self):
+        result = await self.driver.execute(self.request)
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(self.driver)
+
+        finalized = registry.finalize_product_result(
+            self.driver.descriptor.driver_id,
+            self.request,
+            result,
+            {},
+        )
+
+        self.assertIsInstance(finalized, VideoGenerationProductResult)
+        self.assertEqual(finalized.data, result.data)
+        self.assertEqual(finalized.duration_seconds, 1.0)
+        self.assertEqual(finalized.generation_profile["model_fingerprint"], self.model.fingerprint)
+        self.assertEqual(
+            finalized.generation_profile["runtime_fingerprint"],
+            self.runtime_identity.candidate_fingerprint,
+        )
+        self.assertEqual(
+            finalized.generation_profile["workflow_fingerprint"],
+            self.workflow_result.workflow_fingerprint,
+        )
+
+        invalid_result = replace(result, width=1281)
+        with self.assertRaisesRegex(
+            RuntimeError, "COMFYUI_VIDEO_OUTPUT_PROVENANCE_INVALID"
+        ):
+            registry.finalize_product_result(
+                self.driver.descriptor.driver_id,
+                self.request,
+                invalid_result,
+                {},
+            )
+
     async def test_descriptor_accepts_unlisted_model_family_format_mode_and_parameters(self):
         model = replace(
             self.model,

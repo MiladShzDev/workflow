@@ -16,6 +16,7 @@ from agent.inference.video_generation_execution_contract import (
     VideoExecutionResult,
     VideoGenerationDriverDescriptor,
     VideoGenerationExecutionRegistry,
+    VideoGenerationProductResult,
     VideoModelArtifact,
     VideoModelIdentity,
     VideoRuntimeIdentity,
@@ -66,6 +67,40 @@ class _ComfyUIDriver:
                 "catalog_fingerprint": "e" * 64,
             },
             runtime_identity=request.runtime_identity,
+        )
+
+    def finalize_product_result(self, request, result, generation_profile):
+        diagnostics = dict(result.diagnostics or {})
+        duration = result.frame_count / result.fps
+        profile = dict(generation_profile)
+        profile.update({
+            "schema_version": 1,
+            "architecture": request.model.architecture,
+            "task": request.model.task,
+            "model_fingerprint": request.model.fingerprint,
+            "runtime_id": request.runtime_id,
+            "runtime_fingerprint": request.runtime_identity.candidate_fingerprint,
+            "mode": request.mode,
+            "native_width": result.width,
+            "native_height": result.height,
+            "fps": int(result.fps),
+            "frame_count": result.frame_count,
+            "duration_seconds": duration,
+            "parameters": dict(request.parameters),
+            "workflow_id": diagnostics.get("workflow_id"),
+            "workflow_fingerprint": diagnostics.get("workflow_fingerprint"),
+            "catalog_fingerprint": diagnostics.get("catalog_fingerprint"),
+        })
+        return VideoGenerationProductResult(
+            data=result.data,
+            media_type=result.media_type,
+            width=result.width,
+            height=result.height,
+            frame_count=result.frame_count,
+            fps=result.fps,
+            duration_seconds=duration,
+            generation_profile=profile,
+            diagnostics=diagnostics,
         )
 
 

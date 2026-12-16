@@ -17,10 +17,16 @@ from agent.inference.comfyui_workflow_execution import (
     ComfyUIWorkflowExecutionResult,
 )
 from agent.inference.runtime_inference_adapters import RuntimeInferenceHostTarget
+from agent.inference.runtime_inference_adapters import (
+    RuntimeInferenceError,
+    RuntimeInferenceFailureCode,
+    RuntimeInferenceHostTarget,
+)
 from agent.inference.video_generation_execution_contract import (
     VideoExecutionRequest,
     VideoExecutionResult,
     VideoGenerationDriverDescriptor,
+    VideoGenerationProductResult,
 )
 
 _TOKEN = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}\Z")
@@ -217,4 +223,79 @@ class ComfyUIVideoDriver:
                 "frame_decode_status": inspection.frame_decode_status,
             },
             runtime_identity=request.runtime_identity,
+        )
+
+    def finalize_product_result(
+        self,
+        request: VideoExecutionRequest,
+        result: VideoExecutionResult,
+        generation_profile: Mapping[str, Any],
+    ) -> VideoGenerationProductResult:
+        """Validate and project inspected ComfyUI output into the Product contract."""
+        if (
+            not self.supports(request)
+            or not isinstance(result, VideoExecutionResult)
+            or result.driver_id != self.descriptor.driver_id
+            or result.runtime_id != request.runtime_id
+            or result.model != request.model
+            or result.host_target != request.host_target
+            or result.artifact_fingerprint != request.artifact_fingerprint
+            or result.runtime_identity != request.runtime_identity
+            or not isinstance(generation_profile, Mapping)
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="COMFYUI_VIDEO_OUTPUT_PROVENANCE_INVALID",
+            )
+        if (
+            result.media_type not in {"video/mp4", "video/x-msvideo"}
+            or result.width > 1280
+            or result.height > 1280
+            or result.frame_count > 121
+            or not 1 <= result.fps <= 24
+            or not float(result.fps).is_integer()
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="COMFYUI_VIDEO_OUTPUT_PROVENANCE_INVALID",
+            )
+        runtime_identity = request.runtime_identity
+        if runtime_identity is None:
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="COMFYUI_VIDEO_OUTPUT_PROVENANCE_INVALID",
+            )
+
+        diagnostics = dict(result.diagnostics or {})
+        output_fps = int(result.fps)
+        duration_seconds = result.frame_count / output_fps
+        profile = dict(generation_profile)
+        profile.update({
+            "schema_version": 1,
+            "architecture": request.model.architecture,
+            "task": request.model.task,
+            "model_fingerprint": request.model.fingerprint,
+            "runtime_id": request.runtime_id,
+            "runtime_fingerprint": runtime_identity.candidate_fingerprint,
+            "mode": request.mode,
+            "native_width": result.width,
+            "native_height": result.height,
+            "fps": output_fps,
+            "frame_count": result.frame_count,
+            "duration_seconds": duration_seconds,
+            "parameters": dict(request.parameters),
+            "workflow_id": diagnostics.get("workflow_id"),
+            "workflow_fingerprint": diagnostics.get("workflow_fingerprint"),
+            "catalog_fingerprint": diagnostics.get("catalog_fingerprint"),
+        })
+        return VideoGenerationProductResult(
+            data=result.data,
+            media_type=result.media_type,
+            width=result.width,
+            height=result.height,
+            frame_count=result.frame_count,
+            fps=result.fps,
+            duration_seconds=duration_seconds,
+            generation_profile=profile,
+            diagnostics=diagnostics,
         )
