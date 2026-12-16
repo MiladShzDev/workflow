@@ -2371,6 +2371,7 @@ $ocrEvidence''';
     required String expectedModelFingerprint,
     required String expectedRuntimeFingerprint,
     required Map<String, dynamic> parameters,
+    String? mode,
     http.Client? client,
   }) async {
     final parameterBytes = parameters.entries.fold<int>(
@@ -2408,6 +2409,7 @@ $ocrEvidence''';
           'provider_id': providerId,
           'model_id': modelId,
           'driver_id': driverId,
+          if (mode != null) 'mode': mode,
           'prompt': prompt,
           'request_id': requestId,
           'conversation_id': conversationId,

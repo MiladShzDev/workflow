@@ -2489,8 +2489,6 @@ class _AgentShellState extends State<AgentShell> {
     }
     final selected = Map<String, dynamic>.from(selectedCandidate);
     final driverId = selected['driver_id']?.toString();
-    // Managed ComfyUI still has its own Product endpoint.
-    final isComfyUI = driverId == 'comfyui-universal-video';
     final blockedDriverReason =
         VideoGenerationDriverPolicy.blockedReason(driverId);
     if (blockedDriverReason != null) {
@@ -2529,7 +2527,7 @@ class _AgentShellState extends State<AgentShell> {
         return;
       }
       driverReadiness = readiness;
-      if (isComfyUI) selected['comfyui_mode'] = readiness['mode'];
+      selected['driver_mode'] = readiness['mode'];
       selected['expected_model_fingerprint'] = readiness['model_fingerprint'];
       selected['expected_runtime_fingerprint'] = readiness['runtime_fingerprint'];
     }
@@ -2627,31 +2625,19 @@ class _AgentShellState extends State<AgentShell> {
         conversationId: conversationId,
         client: videoClient,
       );
-      final result = isComfyUI
-          ? await NativeInferenceService.generateComfyUIVideo(
-              providerId: selected['provider_id'] as String,
-              modelId: selected['model_id'] as String,
-              prompt: prompt,
-              requestId: requestId,
-              conversationId: conversationId,
-              mode: selected['comfyui_mode'] as String,
-              expectedModelFingerprint: selected['expected_model_fingerprint'] as String,
-              expectedRuntimeFingerprint: selected['expected_runtime_fingerprint'] as String,
-              parameters: configuration,
-              client: videoClient,
-            )
-          : await NativeInferenceService.generateManagedVideoDriver(
-              driverId: driverId!,
-              providerId: selected['provider_id'] as String,
-              modelId: selected['model_id'] as String,
-              prompt: prompt,
-              requestId: requestId,
-              conversationId: conversationId,
-              expectedModelFingerprint: selected['expected_model_fingerprint'] as String,
-              expectedRuntimeFingerprint: selected['expected_runtime_fingerprint'] as String,
-              parameters: configuration,
-              client: videoClient,
-            );
+      final result = await NativeInferenceService.generateManagedVideoDriver(
+        driverId: driverId!,
+        providerId: selected['provider_id'] as String,
+        modelId: selected['model_id'] as String,
+        prompt: prompt,
+        requestId: requestId,
+        conversationId: conversationId,
+        mode: selected['driver_mode'] as String?,
+        expectedModelFingerprint: selected['expected_model_fingerprint'] as String,
+        expectedRuntimeFingerprint: selected['expected_runtime_fingerprint'] as String,
+        parameters: configuration,
+        client: videoClient,
+      );
       if (!mounted || activeRequestId != requestId) return;
       final asset = result['asset'];
       if (asset is! Map || asset['asset_id'] is! String) {

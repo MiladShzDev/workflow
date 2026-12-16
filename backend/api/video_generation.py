@@ -5,8 +5,6 @@ import asyncio
 import inspect
 import logging
 import os
-import time
-from dataclasses import replace
 from pathlib import Path
 from typing import Any, Literal
 
@@ -32,8 +30,7 @@ from agent.inference.cogvideox_video_driver import (
 )
 from agent.inference.comfyui_video_api import (
     COMFYUI_VIDEO_DRIVER_ID,
-    ComfyUIVideoApiError,
-    build_comfyui_video_request,
+    GenerateComfyUIVideoPayload,
 )
 from agent.inference.hugging_face_download_tasks import (
     HuggingFaceDownloadTaskManager,
@@ -64,11 +61,11 @@ from agent.inference.video_generation_product_orchestration import (
     VideoGenerationProductDependencies,
     VideoGenerationProductError,
     VideoGenerationProductRequestContext,
+    execute_comfyui_product_generation,
 )
 from agent.inference.video_generation_product_service import (
     VideoGenerationClientDisconnected,
     VideoGenerationProductService,
-    VideoGenerationProgressReservationError,
 )
 from agent.inference.video_generation_profile import (
     PROFILE_SCHEMA_VERSION,
@@ -124,30 +121,6 @@ class EnableVideoProviderPayload(BaseModel):
 
 
 
-class GenerateComfyUIVideoPayload(BaseModel):
-    """Typed prompt/parameter input; raw ComfyUI workflow JSON is never accepted."""
-
-    model_config = ConfigDict(extra="forbid", strict=True)
-
-    provider_id: StrictStr = Field(min_length=1, max_length=128)
-    model_id: StrictStr = Field(min_length=1, max_length=512)
-    mode: StrictStr = Field(min_length=1, max_length=128)
-    prompt: StrictStr = Field(min_length=1, max_length=12_000)
-    request_id: StrictStr = Field(min_length=1, max_length=128)
-    conversation_id: StrictStr = Field(min_length=1, max_length=128)
-    expected_model_fingerprint: StrictStr = Field(
-        min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
-    )
-    expected_runtime_fingerprint: StrictStr = Field(
-        min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
-    )
-    parameters: dict[
-        StrictStr, StrictStr | StrictInt | StrictFloat | StrictBool | None
-    ] = Field(default_factory=dict)
-
-
-
-
 class GenerateVideoDriverPayload(BaseModel):
     """Family-neutral Chat envelope for registered managed video Drivers."""
 
@@ -156,6 +129,7 @@ class GenerateVideoDriverPayload(BaseModel):
     provider_id: StrictStr = Field(min_length=1, max_length=128)
     model_id: StrictStr = Field(min_length=1, max_length=512)
     driver_id: StrictStr = Field(min_length=1, max_length=128)
+    mode: StrictStr | None = Field(default=None, min_length=1, max_length=128)
     prompt: StrictStr = Field(min_length=1, max_length=12_000)
     request_id: StrictStr = Field(min_length=1, max_length=128)
     conversation_id: StrictStr = Field(min_length=1, max_length=128)
@@ -412,10 +386,14 @@ def _video_generation_product_dependencies(
         storage=_storage,
         store=_store,
         inventory_models=_inventory_models,
-        video_assets=lambda _context: _video_assets_for_state(app_state),
+        video_assets=lambda _context: _video_assets(request),
         product_service=lambda _context: service,
         await_task=await_task,
         cancel_task=_cancel_video_task,
+        comfyui_inventory_models=_comfyui_inventory_models,
+        comfyui_request_factory=getattr(
+            app_state, "comfyui_video_request_factory", None,
+        ),
     )
 
 
@@ -1099,218 +1077,17 @@ async def generate_comfyui_video(
     payload: GenerateComfyUIVideoPayload,
     request: Request,
 ):
-    """Dispatch a catalogued ComfyUI video workflow through the sole Driver registry."""
-    if any(
-        not value.strip() or len(value) > 128
-        for value in (
-            payload.provider_id, payload.model_id,
-            payload.request_id, payload.conversation_id, payload.mode,
-        )
-    ) or not payload.prompt.strip():
-        raise _error(
-            422, "INVALID_VIDEO_GENERATION_REQUEST",
-            "The ComfyUI video generation request is invalid.",
-        )
-    if (
-        len(payload.parameters) > 128
-        or any(
-            not key.strip() or len(key) > 128
-            or (isinstance(value, str) and len(value) > 4096)
-            for key, value in payload.parameters.items()
-        )
-        or sum(len(key) + len(str(value)) for key, value in payload.parameters.items()) > 64 * 1024
-    ):
-        raise _error(
-            422, "COMFYUI_VIDEO_PARAMETERS_INVALID",
-            "The workflow parameter set exceeds the supported bound.",
-        )
-
-    storage = _storage()
-    provider = next((
-        item for item in _store(storage).list()
-        if item["provider_id"] == payload.provider_id
-        and item["model_id"] == payload.model_id
-        and item["enabled"] is True
-        and item.get("driver_id") == COMFYUI_VIDEO_DRIVER_ID
-    ), None)
-    if provider is None:
-        raise _error(
-            409, "COMFYUI_VIDEO_PROVIDER_NOT_ENABLED",
-            "Select an enabled ComfyUI video Provider for this exact model.",
-        )
-
-    model = next((
-        item for item in await _comfyui_inventory_models()
-        if isinstance(item, dict) and item.get("model_id") == payload.model_id
-    ), None)
-    if not isinstance(model, dict):
-        raise _error(
-            409, "VIDEO_MODEL_UNAVAILABLE",
-            "The selected model is not present in the managed model inventory.",
-        )
-
-    driver_registry = getattr(
-        request.app.state, "video_generation_execution_registry", None
-    )
-    if not isinstance(driver_registry, VideoGenerationExecutionRegistry):
-        raise _error(
-            503, "VIDEO_DRIVER_REGISTRY_UNAVAILABLE",
-            "The application-owned video Driver registry is unavailable.",
-        )
-    descriptor = driver_registry.descriptor(COMFYUI_VIDEO_DRIVER_ID)
-    if descriptor is None:
-        raise _error(
-            409, "VIDEO_DRIVER_NOT_REGISTERED",
-            "The universal ComfyUI video Driver is not registered.",
-        )
-    factory = getattr(request.app.state, "comfyui_video_request_factory", None)
-    if not callable(factory):
-        raise _error(
-            409, "COMFYUI_VIDEO_REQUEST_FACTORY_UNAVAILABLE",
-            "The trusted ComfyUI model/Runtime resolver is not configured.",
-        )
-
-    progress_records = _video_progress_records_for_state(request.app.state)
-    product_service = _video_product_service(request)
-    now = time.monotonic()
+    """HTTP adapter over the Managed ComfyUI Product lifecycle."""
     try:
-        product_service.reserve_progress_record(
-            progress_records,
-            request_id=payload.request_id,
-            conversation_id=payload.conversation_id,
-            now=now,
-        )
-    except VideoGenerationProgressReservationError as exc:
-        raise _error(exc.status_code, exc.code, exc.message) from exc
-    progress_records[payload.request_id]["stage"] = "resolving_model_runtime"
-
-    def report_progress(progress_percent: int, stage: str) -> None:
-        record = progress_records.get(payload.request_id)
-        if record is None or record.get("conversation_id") != payload.conversation_id:
-            return
-        record.update({
-            "progress_percent": max(
-                record["progress_percent"], min(98, progress_percent)
+        return await execute_comfyui_product_generation(
+            payload,
+            _video_product_request_context(
+                request, _video_generation_product_dependencies(request),
             ),
-            "stage": stage,
-            "updated_at": time.monotonic(),
-        })
-
-    task: asyncio.Task | None = None
-    try:
-        execution_request = await build_comfyui_video_request(
-            factory,
-            model_record=model,
-            request_id=payload.request_id,
-            mode=payload.mode,
-            prompt=payload.prompt,
-            parameters=payload.parameters,
-            progress_callback=report_progress,
-            expected_model_fingerprint=payload.expected_model_fingerprint,
-            expected_runtime_fingerprint=payload.expected_runtime_fingerprint,
+            dependencies=_video_generation_product_dependencies(request),
         )
-        selected_driver = driver_registry.resolve(execution_request)
-        if (
-            getattr(selected_driver, "descriptor", None) is None
-            or selected_driver.descriptor.driver_id != COMFYUI_VIDEO_DRIVER_ID
-            or selected_driver.runtime_id != descriptor.runtime_id
-        ):
-            raise ComfyUIVideoApiError(
-                "COMFYUI_VIDEO_DRIVER_RESOLUTION_MISMATCH"
-            )
-        task = asyncio.create_task(driver_registry.execute(execution_request))
-        report_progress(5, "execution_started")
-        try:
-            execution_result = await product_service.await_request_task(
-                task, is_disconnected=request.is_disconnected,
-            )
-        except VideoGenerationClientDisconnected as exc:
-            raise _error(
-                499, "VIDEO_GENERATION_CANCELLED",
-                "ComfyUI video generation was cancelled.",
-            ) from exc
-        finalized = driver_registry.finalize_product_result(
-            COMFYUI_VIDEO_DRIVER_ID,
-            execution_request,
-            execution_result,
-            {},
-        )
-        report_progress(96, "registering_asset")
-        diagnostics = dict(finalized.diagnostics)
-        profile = dict(finalized.generation_profile)
-        try:
-            asset = await product_service.publish_transient_video(
-                _video_assets(request),
-                replace(finalized, fps=int(finalized.fps)),
-                request_id=payload.request_id,
-                conversation_id=payload.conversation_id,
-                model_id=payload.model_id,
-                is_disconnected=request.is_disconnected,
-            )
-        except VideoGenerationClientDisconnected as exc:
-            raise _error(
-                499, "VIDEO_GENERATION_CANCELLED",
-                "ComfyUI video generation was cancelled.",
-            ) from exc
-    except RuntimeInferenceError as exc:
-        code = exc.reason_code or exc.code
-        progress_records[payload.request_id].update({
-            "status": "failed", "stage": code, "updated_at": time.monotonic()
-        })
-        status = (
-            429 if code in {"VIDEO_QUEUE_FULL", "VIDEO_QUEUE_TIMEOUT"}
-            else 503 if exc.code == "RESOURCE_EXHAUSTED"
-            else 409 if code.startswith(("VIDEO_RUNTIME_", "COMFYUI_"))
-            else 500
-        )
-        raise _error(
-            status, code,
-            "The catalogued ComfyUI video Driver could not complete the request.",
-        ) from exc
-    except (ComfyUIVideoApiError, ChatVideoAssetError) as exc:
-        code = getattr(exc, "code", str(exc).upper())
-        progress_records[payload.request_id].update({
-            "status": "failed", "stage": code, "updated_at": time.monotonic()
-        })
-        raise _error(
-            409 if isinstance(exc, ComfyUIVideoApiError) else 413,
-            code,
-            "The ComfyUI video request or generated Chat asset was rejected.",
-        ) from exc
-    except asyncio.CancelledError:
-        progress_records[payload.request_id].update({
-            "status": "cancelled", "stage": "cancelled", "updated_at": time.monotonic()
-        })
-        if task is not None:
-            await _cancel_video_task(task)
-        raise
-    except HTTPException as exc:
-        progress_records[payload.request_id].update({
-            "status": "cancelled" if exc.status_code == 499 else "failed",
-            "stage": "cancelled" if exc.status_code == 499 else "request_rejected",
-            "updated_at": time.monotonic(),
-        })
-        raise
-    except Exception:
-        progress_records[payload.request_id].update({
-            "status": "failed", "stage": "internal_error", "updated_at": time.monotonic()
-        })
-        raise
-
-    progress_records[payload.request_id].update({
-        "progress_percent": 100, "stage": "completed",
-        "status": "completed", "updated_at": time.monotonic(),
-    })
-    return {
-        "status": "completed",
-        "asset": asset,
-        "saved": False,
-        "provider_id": payload.provider_id,
-        "model_id": payload.model_id,
-        "generation_profile": profile,
-        "diagnostics": diagnostics,
-        "generation_enabled": True,
-    }
+    except VideoGenerationProductError as exc:
+        raise _error(exc.status_code, exc.code, exc.message) from exc
 
 
 @router.post("/generate", response_model=GenerateVideoResponse)
@@ -1392,6 +1169,16 @@ async def generate_registered_video_driver(
         "expected_model_fingerprint": payload.expected_model_fingerprint,
         "expected_runtime_fingerprint": payload.expected_runtime_fingerprint,
     }
+    if payload.mode is not None:
+        modes = driver_registry.descriptor(payload.driver_id).modes
+        if modes != ("*",) and payload.mode not in modes:
+            raise _error(
+                422, "VIDEO_DRIVER_MODE_UNSUPPORTED",
+                "The registered video Driver does not support this mode.",
+            )
+        # Single-mode Drivers imply their mode; only multi-mode payloads carry it.
+        if modes == ("*",) or len(modes) > 1:
+            common["mode"] = payload.mode
     try:
         normalized_parameters = driver_registry.normalize_product_parameters(
             payload.driver_id, payload.parameters,

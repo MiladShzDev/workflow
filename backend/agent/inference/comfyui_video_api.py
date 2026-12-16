@@ -6,6 +6,16 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
+from pydantic import (
+    BaseModel,
+    ConfigDict,
+    Field,
+    StrictBool,
+    StrictFloat,
+    StrictInt,
+    StrictStr,
+)
+
 from agent.inference.video_generation_execution_contract import VideoExecutionRequest
 
 COMFYUI_VIDEO_DRIVER_ID = "comfyui-universal-video"
@@ -17,6 +27,28 @@ class ComfyUIVideoApiError(ValueError):
     def __init__(self, code: str) -> None:
         self.code = code
         super().__init__(code)
+
+
+class GenerateComfyUIVideoPayload(BaseModel):
+    """Typed prompt/parameter input; raw ComfyUI workflow JSON is never accepted."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    provider_id: StrictStr = Field(min_length=1, max_length=128)
+    model_id: StrictStr = Field(min_length=1, max_length=512)
+    mode: StrictStr = Field(min_length=1, max_length=128)
+    prompt: StrictStr = Field(min_length=1, max_length=12_000)
+    request_id: StrictStr = Field(min_length=1, max_length=128)
+    conversation_id: StrictStr = Field(min_length=1, max_length=128)
+    expected_model_fingerprint: StrictStr = Field(
+        min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
+    )
+    expected_runtime_fingerprint: StrictStr = Field(
+        min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
+    )
+    parameters: dict[
+        StrictStr, StrictStr | StrictInt | StrictFloat | StrictBool | None
+    ] = Field(default_factory=dict)
 
 
 async def build_comfyui_video_request(

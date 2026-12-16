@@ -8,6 +8,7 @@ from unittest.mock import AsyncMock, Mock, patch
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
+from agent.inference.comfyui_video_driver import ComfyUIVideoDriver
 from agent.inference.managed_storage import ManagedInferenceStorage
 from agent.inference.runtime_inference_adapters import RuntimeInferenceHostTarget
 from agent.inference.runtime_packages import PlatformTarget
@@ -20,6 +21,9 @@ from agent.inference.video_generation_execution_contract import (
     VideoModelArtifact,
     VideoModelIdentity,
     VideoRuntimeIdentity,
+)
+from agent.inference.video_generation_product_service import (
+    VideoGenerationProductService,
 )
 from agent.inference.video_generation_providers import VideoGenerationProviderStore
 from api import video_generation
@@ -478,6 +482,48 @@ class ComfyUIVideoGenerationApiTests(unittest.TestCase):
             },
         )
         self.assertEqual(response.status_code, 422)
+
+    def test_common_driver_route_runs_the_comfyui_product_lifecycle(self):
+        registry = VideoGenerationExecutionRegistry()
+        driver = ComfyUIVideoDriver(
+            runtime_id="comfyui-local",
+            host_targets=(self.host,),
+            workflow_execution_service=Mock(),
+            ensure_process_ready=Mock(),
+            artifact_records_factory=Mock(),
+        )
+        fake = _ComfyUIDriver(self.host)
+        driver.execute = fake.execute
+        driver.finalize_product_result = fake.finalize_product_result
+        registry.register(driver)
+        service = VideoGenerationProductService()
+        service.register_product_driver(
+            registry, "comfyui-universal-video",
+            driver.build_product_payload, driver.execute_product,
+        )
+        self.app.state.video_generation_execution_registry = registry
+        self.app.state.video_generation_product_service = service
+        self.providers.add(
+            model_id=MODEL_ID, display_name="Managed video model",
+            driver_id="comfyui-universal-video",
+        )
+        provider = self.providers.list()[0]
+        response = self.client.post("/api/v1/video-generation/generate/driver", json={
+            "provider_id": provider["provider_id"],
+            "model_id": MODEL_ID,
+            "driver_id": "comfyui-universal-video",
+            "mode": "text_to_video",
+            "prompt": "A lake at sunrise.",
+            "request_id": "common-route",
+            "conversation_id": "chat",
+            "expected_model_fingerprint": "d" * 64,
+            "expected_runtime_fingerprint": "e" * 64,
+            "parameters": {"frames": 24},
+        })
+        self.assertEqual(response.status_code, 200, response.text)
+        body = response.json()
+        self.assertEqual(body["driver_id"], "comfyui-universal-video")
+        self.assertEqual(body["asset"]["asset_id"], "asset-1")
 
 
 if __name__ == "__main__":

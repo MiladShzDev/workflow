@@ -102,11 +102,9 @@ from api.task import (
 from api.task import (
     runner as task_runner,
 )
-from api.video_generation import (
-    _safe_runtime_executable,
-    _storage as video_generation_storage,
-    router as video_generation_router,
-)
+from api.video_generation import _safe_runtime_executable
+from api.video_generation import _storage as video_generation_storage
+from api.video_generation import router as video_generation_router
 from api.workspace import router as workspace_router
 from core.agent_container import container
 
@@ -502,6 +500,16 @@ def configure_comfyui_native_workflow_product_service(service):
     return service
 
 
+def _bind_comfyui_product_driver(driver) -> None:
+    """Expose the registered Managed ComfyUI Driver on the common Product route."""
+    app.state.video_generation_product_service.register_product_driver(
+        app.state.video_generation_execution_registry,
+        COMFYUI_VIDEO_DRIVER_ID,
+        driver.build_product_payload,
+        driver.execute_product,
+    )
+
+
 def configure_comfyui_local_video_driver(
     *,
     runtime_identity,
@@ -551,6 +559,7 @@ def configure_comfyui_local_video_driver(
     app.state.video_generation_execution_composition.register_driver(
         composition.driver
     )
+    _bind_comfyui_product_driver(composition.driver)
     app.state.comfyui_video_driver_composition = composition
     app.state.comfyui_video_request_factory = video_request_factory
     app.state.comfyui_video_readiness_resolver = video_readiness_resolver
@@ -611,6 +620,7 @@ def configure_comfyui_video_driver(
     app.state.video_generation_execution_composition.register_driver(
         composition.driver
     )
+    _bind_comfyui_product_driver(composition.driver)
     app.state.comfyui_video_driver_composition = composition
     app.state.comfyui_video_request_factory = video_request_factory
     app.state.comfyui_video_readiness_resolver = video_readiness_resolver

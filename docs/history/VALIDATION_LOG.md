@@ -1,3 +1,7 @@
+## 2026-12-16 — Batch G Managed ComfyUI on the common Driver route (branch `uvg10-comfyui-common-route`; Desktop validation pending)
+
+The Managed ComfyUI Product lifecycle moved from the API into `video_generation_product_orchestration.py`; the Driver now exposes the Product parameter/payload/executor hooks and is bound at composition, so `/generate/driver` (with optional `mode`) and the legacy `/generate/comfyui` share one lifecycle. Desktop Chat now calls only `/generate/driver`. Cloud Linux checks: video/ComfyUI slice 560 passed, 1 skipped, 213 subtests passed; scoped Ruff, compileall and diff-check clean. Flutter checks have **not** run. No real model inference; Batch G remains **PARTIAL**.
+
 ## 2026-12-16 — Batch G / UVG-10 generic Chat Driver flow: developer macOS validation PASS
 
 On `uvg10-generic-chat-driver` (code commit `0bfb74e`): video Backend slice **321 passed, 96 subtests passed**; three focused Flutter test files **163 passed**; targeted `flutter analyze` reported info-level lints only (no errors or warnings). No real model inference. Batch G remains **PARTIAL**.

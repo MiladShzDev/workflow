@@ -12,6 +12,7 @@ from collections.abc import Callable, Mapping
 from typing import Any
 
 from agent.inference.comfyui_artifact_resolver import ComfyUIManagedArtifactRecord
+from agent.inference.comfyui_video_api import GenerateComfyUIVideoPayload
 from agent.inference.comfyui_workflow_execution import (
     ComfyUIVideoOutputInspection,
     ComfyUIWorkflowExecutionResult,
@@ -297,4 +298,47 @@ class ComfyUIVideoDriver:
             duration_seconds=duration_seconds,
             generation_profile=profile,
             diagnostics=diagnostics,
+        )
+
+    def normalize_product_parameters(
+        self, parameters: Mapping[str, Any],
+    ) -> Mapping[str, Any]:
+        """Bound catalog parameters; the selected workflow template validates them."""
+        if (
+            not isinstance(parameters, Mapping)
+            or len(parameters) > 128
+            or any(
+                not isinstance(key, str) or not key.strip() or len(key) > 128
+                or (value is not None and type(value) not in (str, int, float, bool))
+                or (isinstance(value, str) and len(value) > 4096)
+                for key, value in parameters.items()
+            )
+        ):
+            raise ValueError("comfyui_video_product_parameters_invalid")
+        return dict(parameters)
+
+    def build_product_payload(
+        self, common: Mapping[str, Any], parameters: Mapping[str, Any],
+    ) -> GenerateComfyUIVideoPayload:
+        if not isinstance(common, Mapping) or not isinstance(parameters, Mapping):
+            raise TypeError("comfyui_video_product_request_context_invalid")
+        return GenerateComfyUIVideoPayload.model_validate(
+            {**common, "parameters": dict(parameters)}
+        )
+
+    async def execute_product(
+        self, payload: GenerateComfyUIVideoPayload, request_context: Any,
+    ) -> Mapping[str, Any]:
+        """Run the Managed ComfyUI Product lifecycle for this Driver."""
+        from agent.inference.video_generation_product_orchestration import (
+            VideoGenerationProductRequestContext,
+            execute_comfyui_product_generation,
+        )
+
+        if not isinstance(request_context, VideoGenerationProductRequestContext):
+            raise TypeError("comfyui_video_product_request_context_invalid")
+        return await execute_comfyui_product_generation(
+            payload,
+            request_context,
+            dependencies=request_context.product_dependencies,
         )
