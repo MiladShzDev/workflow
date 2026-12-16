@@ -545,7 +545,7 @@ class OperationTargetResolver:
             return False
         try:
             return live_window_revalidator(target.application_id, target.window_id) is True
-        except Exception:
+        except Exception:  # noqa: BLE001 — live window revalidation must fail closed.
             return False
 
     def bind_visual_click_target(
