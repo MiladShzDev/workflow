@@ -8662,5 +8662,5 @@ The API retains preflight identity resolution, progress/disconnect monitoring, W
 - Added a validated registry projection for Driver-owned public Product parameter names, separate from low-level execution descriptor parameter names.
 - Wan now declares profile and output-format Product fields explicitly, restoring the correct request split and preserving profile validation errors.
 - Moved CogVideoX frame-sequence cross-field validation to Product orchestration so its stable typed error is retained.
-- Updated manually composed CogVideoX API regression fixtures to bind Product executors through VideoGenerationProductService.
+- Updated manually composed Wan and CogVideoX API regression fixtures to bind Product executors through VideoGenerationProductService.
 - Added regression coverage for Product parameter-name override/fallback and actual Wan Product field preservation. Developer-local re-run remains pending.
