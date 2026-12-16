@@ -1,6 +1,11 @@
 import asyncio
 import unittest
+from unittest.mock import AsyncMock
 
+from agent.inference.video_generation_execution_contract import (
+    VideoGenerationExecutionRegistry,
+    VideoGenerationRequestBuildContext,
+)
 from agent.inference.video_generation_product_service import (
     VideoGenerationClientDisconnected,
     VideoGenerationProductService,
@@ -8,6 +13,31 @@ from agent.inference.video_generation_product_service import (
 
 
 class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
+    async def test_dispatches_product_generation_through_application_service(self):
+        service = VideoGenerationProductService()
+        registry = VideoGenerationExecutionRegistry()
+        expected = object()
+        registry.execute_product_generation = AsyncMock(return_value=expected)
+        context = object.__new__(VideoGenerationRequestBuildContext)
+        profile = {"architecture": "test-video"}
+
+        result = await service.execute_generation(
+            registry, "test-driver", context, profile,
+        )
+
+        self.assertIs(result, expected)
+        registry.execute_product_generation.assert_awaited_once_with(
+            "test-driver", context, profile,
+        )
+
+    async def test_rejects_invalid_product_generation_binding(self):
+        service = VideoGenerationProductService()
+
+        with self.assertRaisesRegex(TypeError, "generation_binding_invalid"):
+            await service.execute_generation(
+                object(), "test-driver", object(), {},
+            )
+
     async def test_returns_completed_request_task_result(self):
         service = VideoGenerationProductService()
         task = asyncio.create_task(asyncio.sleep(0, result={"status": "completed"}))
