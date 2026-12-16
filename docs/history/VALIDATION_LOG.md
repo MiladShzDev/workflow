@@ -2986,3 +2986,20 @@ The developer did not include `git rev-parse HEAD` in the supplied output, and t
 - `git diff --check`: no diagnostics.
 
 **Assessment:** The focused Product progress-admission/service/API regression slice is locally validated at the stated revision. The AnyIO warning is a dependency deprecation warning and did not fail the suite. This does not qualify the entire Batch G architecture, Desktop Chat integration, real model inference, production Runtime/model/accelerator behavior or underlying process cancellation. Batch G remains **PARTIAL**.
+
+
+## 2026-12-16 — Batch G Managed ComfyUI Product lifecycle service integration (LOCAL VALIDATION PENDING)
+
+**Validated revision target:** `d3c017a907c4cba0f24d3cc17f1f72cd75b5c93c` (source/test commit; developer-local validation has not yet been reported).
+
+**Source scope:** `backend/api/video_generation.py` and `backend/tests/test_comfyui_video_api.py`.
+
+**Implementation:** The catalogued Managed ComfyUI video endpoint now delegates bounded progress reservation to `VideoGenerationProductService.reserve_progress_record` and disconnect-aware execution-task waiting to `await_request_task`. Removed route-local pruning/eviction that could discard active work. Typed duplicate/capacity errors map to HTTP 409/429; disconnect maps to HTTP 499. Added API regressions for duplicate active Request ID preservation and full active-capacity rejection without eviction. Native ComfyUI remains separate; output provenance and transient asset publication remain API-owned.
+
+**Required developer-local validation (from `backend/`):**
+- `pytest -q tests/test_comfyui_video_api.py tests/test_video_generation_product_service.py tests/test_video_generation_api.py`
+- `ruff check api/video_generation.py tests/test_comfyui_video_api.py agent/inference/video_generation_product_service.py tests/test_video_generation_product_service.py`
+- `python -m compileall -q api/video_generation.py tests/test_comfyui_video_api.py agent/inference/video_generation_product_service.py`
+- Repository root: `git diff --check`
+
+No local validation has been run for this revision in the connected environment. No PASS is claimed. Batch G remains PARTIAL; remote/external inference-process termination, real model inference, production Runtime/hardware qualification and universal compatibility remain unproven.

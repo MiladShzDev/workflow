@@ -8704,3 +8704,13 @@ The API retains preflight identity resolution, progress/disconnect monitoring, W
 - Focused Product regression pytest: **128 passed, 34 subtests passed**, one non-failing AnyIO deprecation warning at `f285e94106945fcababbd03a55e8864508e8e119`.
 - Targeted compileall and repository-root `git diff --check`: no diagnostics.
 - Ruff found one `I001` import-order issue; corrected in `abc23becb8dec23ebe23b215f5f02b3be6c7ceff`. Ruff rerun is pending; Batch G remains PARTIAL.
+
+
+## 2026-12-16 — Batch G Managed ComfyUI Product lifecycle service integration
+
+- Managed ComfyUI video API progress admission now uses the shared application Product service instead of route-local pruning/eviction.
+- Duplicate Request IDs and capacity exhaustion fail closed with the existing HTTP 409/429 mapping; active records are never evicted to make room.
+- Managed ComfyUI execution-task waiting now uses the shared disconnect/cancel/reap service and retains HTTP 499 behavior.
+- Added API regressions for duplicate active request preservation and 64-active-record capacity exhaustion.
+- Implementation/test commit: `d3c017a907c4cba0f24d3cc17f1f72cd75b5c93c`.
+- Developer-local pytest/Ruff/compileall/diff-check are pending. Native ComfyUI user-owned workflow remains separate; no external inference-process termination or real model inference qualification is claimed. Batch G remains PARTIAL.
