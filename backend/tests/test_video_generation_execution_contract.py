@@ -471,8 +471,12 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         cog_defaults = cogvideox.normalize_product_parameters({})
         self.assertEqual(cog_defaults["num_frames"], 49)
         self.assertEqual(cog_defaults["fps"], 8)
-        with self.assertRaises(ValueError):
-            cogvideox.normalize_product_parameters({"num_frames": 10})
+        # Cross-field frame-sequence constraints belong to Product orchestration,
+        # not generic field normalization.
+        self.assertEqual(
+            cogvideox.normalize_product_parameters({"num_frames": 10})["num_frames"],
+            10,
+        )
         with self.assertRaises(ValueError):
             cogvideox.normalize_product_parameters({"untrusted_flag": True})
 
