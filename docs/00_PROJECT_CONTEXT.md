@@ -842,3 +842,8 @@ The catalogued Managed ComfyUI video endpoint now delegates bounded progress-rec
 ## 2026-12-16 — Batch G Managed ComfyUI lifecycle validation checkpoint
 
 Developer-confirmed local checkout at `7a522cc1a9c62ba315c72db50db9c979d563425e`: focused Managed ComfyUI/Product/API pytest **93 passed, 51 subtests passed**; scoped Ruff **All checks passed!**; targeted compileall and repository-root `git diff --check` completed without diagnostics. One non-failing AnyIO `CallSpec2` deprecation warning remains. The Managed ComfyUI lifecycle integration is locally validated at this exact revision. Batch G / ADR-144 remains **PARTIAL**: output provenance/finalization and transient asset lifecycle ownership, external inference-process cancellation, Desktop Chat acceptance, real model inference, production Runtime/hardware qualification and universal compatibility remain open. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-16 — Batch G Managed ComfyUI Driver-owned output finalization
+
+The catalogued Managed ComfyUI Driver now owns the bounded Product result projection and output provenance checks through the existing registry finalization contract. The registry revalidates the exact registered Driver identity and request/result provenance. The API consumes the finalized result and still owns request-scoped transient Chat asset publication and HTTP mapping. Source/test commits: `d4f2c34b2bf9b4ac7ca2fc4c75626639a2b104a0`, `c93cac30fd03b7379b285deebd0714078842148c`. Local validation is pending. Batch G remains PARTIAL; transient asset lifecycle ownership, external process cancellation qualification, Desktop Chat acceptance, real model inference and production Runtime/hardware qualification remain open.

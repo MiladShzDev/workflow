@@ -114,3 +114,10 @@ This is a fail-closed response-compatibility correction only. It does not supply
 The registry now rejects contradictory readiness responses: Runtime readiness cannot be true unless package readiness is true, and a response cannot claim `ready=false` while `runtime_ready=true`. The regression is developer-locally validated at source HEAD `bbb5eb7a9f70976f1f4dc70023e845004378847b`: **86/86** focused Backend tests passed, Ruff passed, compileall completed without errors and repository-root `git diff --check` emitted no diagnostics. See `docs/history/VALIDATION_LOG.md`.
 
 This hardens the generic response contract only. Wan/CogVideoX readiness resolution remains API-owned; generic generation dispatch and UVG-09/10 Product integration remain open.
+
+
+## Driver-owned Product result finalization
+
+The registry's `finalize_product_result` is the only supported bridge from a validated `VideoExecutionResult` to the engine-neutral `VideoGenerationProductResult`. Before invoking a Driver finalizer, it revalidates the live Driver's descriptor/runtime against the registration-time snapshot and requires exact request/result Driver, Runtime, model, host target, artifact-manifest fingerprint and typed Runtime-identity equality. A changed registration or provenance mismatch fails closed.
+
+A Driver finalizer is synchronous and may only project the already-produced output into bounded Product metadata; it does not gain asset-store, Chat, Workspace or filesystem mutation authority. The registry verifies that Product bytes and media metadata remain identical to the execution result. The Managed ComfyUI Driver applies its MP4/AVI, dimension, frame-count and frame-rate bounds and derives duration plus model/Runtime/workflow provenance in the Product profile. The API remains responsible for request-owned transient Chat asset publication until a separate Product asset-lifecycle contract is implemented.

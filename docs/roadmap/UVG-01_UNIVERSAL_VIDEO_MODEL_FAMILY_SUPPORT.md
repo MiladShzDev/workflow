@@ -960,8 +960,18 @@ Managed Product request construction now requires the explicitly composed VideoG
 - [x] Developer-local focused pytest at `7a522cc1a9c62ba315c72db50db9c979d563425e`: **93 passed, 51 subtests passed** (one non-failing AnyIO deprecation warning).
 - [x] Scoped Ruff: **All checks passed!**
 - [x] Targeted compileall and repository-root `git diff --check`: no diagnostics.
-- [ ] Move output provenance/finalization and transient asset publication/lifecycle into explicit Product/Driver-owned contracts.
+- [x] Move Managed ComfyUI output provenance/finalization into the registered Driver-owned Product projection (source committed; local validation pending).
+- [ ] Move transient Chat asset publication/lifecycle into an explicit Product-owned contract.
 - [ ] Qualify external inference-process cancellation, real model-backed outputs and production Runtime/model/accelerator combinations.
 - [ ] Complete Desktop Chat acceptance and universal family compatibility qualification.
 
 **Validation boundary:** the local pass validates the Managed ComfyUI Product lifecycle service integration and its focused regression slice only. Batch G / ADR-144 remains PARTIAL.
+
+
+## 2026-12-16 — Batch G Managed ComfyUI Driver-owned output finalization (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The catalogued Managed ComfyUI video Driver now implements the shared synchronous `finalize_product_result` contract. The exact registered Driver owns output provenance revalidation and the bounded Product projection (media type, dimensions, frame count, integer frame rate, duration, model/Runtime fingerprints, mode, parameters and workflow/catalog provenance). `VideoGenerationExecutionRegistry.finalize_product_result` rechecks the registration-time descriptor/runtime binding, request/result Runtime-model-host-artifact provenance and Driver ID before invoking that finalizer, then validates the returned Product result against the execution bytes and media metadata.
+
+The Managed ComfyUI API no longer duplicates those provenance/output checks or constructs the generation profile. It consumes the finalized Product result and retains only request/conversation-scoped transient Chat asset publication and HTTP response mapping. The separate user-owned Native ComfyUI workflow lifecycle is unchanged. This increment does not move transient asset publication into the Driver and does not claim remote Runtime/process cancellation.
+
+Source/test commits: `d4f2c34b2bf9b4ac7ca2fc4c75626639a2b104a0`, `c93cac30fd03b7379b285deebd0714078842148c`. Local pytest, scoped Ruff, targeted compileall and repository-root `git diff --check` are pending developer execution; no validation PASS is claimed. Batch G remains PARTIAL.

@@ -3018,3 +3018,12 @@ No local validation has been run for this revision in the connected environment.
 One non-failing AnyIO/PytestRemovedIn10Warning remains: the pytest plugin imports the deprecated `_pytest.python.CallSpec2` alias, renamed to `CallSpec`. No test or lint failure was reported.
 
 **Assessment:** This closes local validation for the Managed ComfyUI Product lifecycle service integration and its focused Product/API regression slice at the exact validated checkout. It does not complete Batch G / ADR-144. Output provenance/finalization ownership, transient asset publication/lifecycle ownership, external inference-process cancellation qualification, Desktop Chat acceptance, real model-backed inference, production Runtime/hardware qualification and universal compatibility remain open. Batch G remains **PARTIAL**.
+
+
+## 2026-12-16 — Batch G Managed ComfyUI Driver-owned output finalization (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The catalogued Managed ComfyUI video Driver now implements the shared synchronous `finalize_product_result` contract. The exact registered Driver owns output provenance revalidation and the bounded Product projection (media type, dimensions, frame count, integer frame rate, duration, model/Runtime fingerprints, mode, parameters and workflow/catalog provenance). `VideoGenerationExecutionRegistry.finalize_product_result` rechecks the registration-time descriptor/runtime binding, request/result Runtime-model-host-artifact provenance and Driver ID before invoking that finalizer, then validates the returned Product result against the execution bytes and media metadata.
+
+The Managed ComfyUI API no longer duplicates those provenance/output checks or constructs the generation profile. It consumes the finalized Product result and retains only request/conversation-scoped transient Chat asset publication and HTTP response mapping. The separate user-owned Native ComfyUI workflow lifecycle is unchanged. This increment does not move transient asset publication into the Driver and does not claim remote Runtime/process cancellation.
+
+Source/test commits: `d4f2c34b2bf9b4ac7ca2fc4c75626639a2b104a0`, `c93cac30fd03b7379b285deebd0714078842148c`. Local pytest, scoped Ruff, targeted compileall and repository-root `git diff --check` are pending developer execution; no validation PASS is claimed. Batch G remains PARTIAL.

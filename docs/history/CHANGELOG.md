@@ -8722,3 +8722,12 @@ The API retains preflight identity resolution, progress/disconnect monitoring, W
 - Focused ComfyUI/Product/API pytest: **93 passed, 51 subtests passed**; one non-failing AnyIO `CallSpec2` deprecation warning.
 - Scoped Ruff: **All checks passed!**; targeted compileall and repository-root `git diff --check` completed without diagnostics.
 - This validates the Managed ComfyUI Product lifecycle service integration only. Batch G remains PARTIAL; remaining output/asset lifecycle ownership, external process cancellation, Desktop Chat, real inference and production Runtime/hardware qualification are not established.
+
+
+## 2026-12-16 — Batch G Managed ComfyUI output finalization moved to Driver
+
+- Added the ComfyUI Driver's bounded, provenance-aware `VideoGenerationProductResult` finalizer.
+- The execution registry now revalidates the exact registered Driver identity before Product finalization and retains request/result provenance checks.
+- Removed duplicate ComfyUI output provenance/profile construction from the API route; API still publishes the request-owned transient Chat asset.
+- Added Driver finalization, invalid-output and changed-registration regressions. Native user-owned ComfyUI is unchanged.
+- Source/test commits: `d4f2c34b2bf9b4ac7ca2fc4c75626639a2b104a0`, `c93cac30fd03b7379b285deebd0714078842148c`. Local validation pending; Batch G remains PARTIAL.

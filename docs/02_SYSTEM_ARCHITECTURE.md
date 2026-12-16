@@ -1014,3 +1014,8 @@ Final implementation follow-ups: `1dcda16f908bd52bf0859487ad0fd6e30462cc83`, `4e
 ## 2026-12-16 — Managed ComfyUI Product request lifecycle boundary
 
 The catalogued Managed ComfyUI video API now shares the application Product service's progress admission and request-task lifecycle primitives with managed Wan/CogVideoX requests. Reservation is synchronized and bounded, rejects duplicate IDs, prunes/evicts only recognized terminal records and fails closed at capacity. The API adapter maps the service's transport-neutral reservation failure to HTTP and delegates disconnect polling/cancellation/reaping to `await_request_task`, retaining the existing 499 response. The user-owned Native ComfyUI workflow remains on its separate lifecycle. Output provenance checks and transient asset publication are still performed by the API adapter and are candidates for a later bounded ownership increment. No remote process termination is implied.
+
+
+## 2026-12-16 — Batch G Managed ComfyUI Driver-owned output finalization
+
+The catalogued Managed ComfyUI Driver now owns the bounded Product result projection and output provenance checks through the existing registry finalization contract. The registry revalidates the exact registered Driver identity and request/result provenance. The API consumes the finalized result and still owns request-scoped transient Chat asset publication and HTTP mapping. Source/test commits: `d4f2c34b2bf9b4ac7ca2fc4c75626639a2b104a0`, `c93cac30fd03b7379b285deebd0714078842148c`. Local validation is pending. Batch G remains PARTIAL; transient asset lifecycle ownership, external process cancellation qualification, Desktop Chat acceptance, real model inference and production Runtime/hardware qualification remain open.
