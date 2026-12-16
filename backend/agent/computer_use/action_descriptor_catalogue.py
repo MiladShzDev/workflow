@@ -304,6 +304,7 @@ class ActionDescriptorCatalogue:
                 or not spec.required_capabilities
                 or any(not _valid_normalized_text(item, maximum=128) for item in spec.required_capabilities)
                 or len(set(spec.required_capabilities)) != len(spec.required_capabilities)
+                or not _valid_normalized_text(spec.risk_class, maximum=64)
                 or spec.risk_class not in _RISK_CLASSES
                 or type(spec.max_timeout_seconds) is not int
                 or not 1 <= spec.max_timeout_seconds <= 120
