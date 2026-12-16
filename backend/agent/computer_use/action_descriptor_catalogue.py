@@ -123,13 +123,23 @@ def _valid_operation_binding(value: object) -> bool:
         "binding_ref", "application_id", "target_kind"
     }:
         return False
+    binding_ref = value.get("binding_ref")
+    if not _valid_normalized_text(binding_ref, maximum=128):
+        return False
+    match = re.fullmatch(
+        r"(semantic-target|visual-target):v1:[0-9a-f]{64}",
+        binding_ref,
+    )
+    expected_target_kind = (
+        "semantic_element"
+        if match is not None and match.group(1) == "semantic-target"
+        else "visual_point"
+    )
     return (
-        _valid_normalized_text(value.get("binding_ref"), maximum=256)
-        and str(value.get("binding_ref")).startswith(
-            ("semantic-target:v1:", "visual-target:v1:")
-        )
-        and _valid_normalized_text(value.get("application_id"), maximum=256)
-        and value.get("target_kind") in {"semantic_element", "visual_point"}
+        match is not None
+        and _valid_normalized_text(value.get("application_id"), maximum=255)
+        and re.fullmatch(r"[A-Za-z0-9.-]{1,255}", value["application_id"]) is not None
+        and value.get("target_kind") == expected_target_kind
     )
 
 
