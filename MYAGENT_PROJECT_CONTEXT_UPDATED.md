@@ -736,3 +736,12 @@ Developer-reported rerun of the focused Product/API pytest, Ruff, compileall and
 - Targeted compileall and repository-root `git diff --check` completed without diagnostics.
 - Scoped Ruff identified one unused import (`VideoGenerationClientDisconnected`) in Product orchestration. The import has been removed in a follow-up commit; post-fix Ruff rerun is still required.
 - This is not a full validation PASS. Batch G / ADR-144 remains PARTIAL; no live model-backed inference, production Runtime qualification, external inference-process cancellation or universal compatibility is claimed.
+
+
+### Batch G — Product orchestration/API focused validation PASS (2026-12-16)
+
+- Developer-confirmed local HEAD: `69a4aac790288f789974a7ebe85524fc4e48644c`.
+- Focused pytest: **75 passed, 34 subtests passed** in 2.82s.
+- Scoped Ruff: **All checks passed!**; targeted compileall and repository-root `git diff --check` completed without diagnostics.
+- One non-failing AnyIO pytest-plugin deprecation warning remains (`CallSpec2` renamed to `CallSpec`).
+- This closes the focused Product orchestration/API regression gate only. Batch G / ADR-144 remains PARTIAL pending the wider architecture, runtime and integration acceptance; no real model-backed inference, production Runtime/model/accelerator qualification, underlying inference-process cancellation or universal compatibility is claimed.
