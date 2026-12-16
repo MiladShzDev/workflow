@@ -101,9 +101,17 @@ from api.task import (
 )
 from api.video_generation import (
     _safe_runtime_executable,
+)
+from api.video_generation import (
     _storage as video_generation_storage,
+)
+from api.video_generation import (
     generate_cogvideox_video as orchestrate_cogvideox_product,
+)
+from api.video_generation import (
     generate_video as orchestrate_wan_product,
+)
+from api.video_generation import (
     router as video_generation_router,
 )
 from api.workspace import router as workspace_router
