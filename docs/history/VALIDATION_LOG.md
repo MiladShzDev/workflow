@@ -2620,3 +2620,34 @@ cd backend && pytest -q tests/test_video_generation_product_service.py tests/tes
 **Developer-reported result:** **106 passed, 1 warning, 34 subtests passed** in 3.80s; Ruff reported **All checks passed!**; targeted `compileall` and repository-root `git diff --check` completed without diagnostics. The non-failing warning is AnyIO's pytest-plugin deprecation notice for the `_pytest.python.CallSpec2` alias.
 
 **Accepted scope:** The focused Product service, managed Video API, execution composition and execution-contract regression suites plus the listed static checks. This confirms the tested Product-service registration/dispatch integration only. It does not establish real model-backed inference, production Runtime/model/accelerator qualification, cancellation of an underlying inference process, or universal compatibility. The generic callback inversion / remaining application-level orchestration ownership gap remains open; Batch G / ADR-144 is not complete.
+
+
+
+## 2026-12-16 — CU-J.4 focused action-catalogue integration validation
+
+Developer-reported local validation at source HEAD `05a98536f13f3b6df1f0634fe56674313ea5ff4b` passed for the eight scoped Ruff files and the focused descriptor-builder, operation-admission, operation-execution and macOS-native-input suites: **99 passed, 7 subtests passed**, with one non-failing AnyIO pytest-plugin deprecation warning (`CallSpec2` renamed to `CallSpec`). Ruff reported **All checks passed!** and repository-root `git diff --check` completed without diagnostics.
+
+The validation command was:
+
+```bash
+ruff check \
+  agent/computer_use/action_descriptor_builder.py \
+  agent/computer_use/operation_action_admission.py \
+  agent/computer_use/operation_action_execution.py \
+  agent/computer_use/macos_native_input.py \
+  tests/test_computer_use_action_descriptor_builder.py \
+  tests/test_computer_use_operation_action_admission.py \
+  tests/test_computer_use_operation_action_execution.py \
+  tests/test_computer_use_macos_native_input.py
+
+python -m pytest -q \
+  tests/test_computer_use_action_descriptor_builder.py \
+  tests/test_computer_use_operation_action_admission.py \
+  tests/test_computer_use_operation_action_execution.py \
+  tests/test_computer_use_macos_native_input.py
+
+git diff --check
+git rev-parse HEAD
+```
+
+This confirms the focused local regression and lint gate, including the targeted `TRY004` annotation. It does not close CU-J.4: live macOS/TCC input acceptance and full Desktop↔Backend end-to-end integration remain outstanding. The AnyIO deprecation warning is non-failing and originates in the installed test plugin.
