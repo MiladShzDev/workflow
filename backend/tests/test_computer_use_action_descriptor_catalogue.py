@@ -132,6 +132,7 @@ class ActionDescriptorCatalogueTests(unittest.TestCase):
         launch = specs["LAUNCH_APPLICATION"]
         invalid_specs = (
             replace(launch, risk_class="unreviewed"),
+            replace(launch, risk_class=[]),
             replace(launch, target_parameter="missing"),
             replace(launch, precondition_ids=([],)),
             replace(launch, required_prior_action_types=([],)),
