@@ -67,12 +67,12 @@ def _visual_target() -> VisualOperationTarget:
         x_pixel=50,
         y_pixel=40,
         observed_at=datetime.now(.utc).isoformat(),
-        expires_at=datetime.now(timezone.utc).isoformat(),
+        expires_at=datetime.now(UTC).isoformat(),
         observation_ref="observation-ref",
         ax_window_id="Document",
         process_id=4321,
         process_instance_id="4321:1793872800000",
-        ax_observed_at=datetime.now(timezone.utc).isoformat(),
+        ax_observed_at=datetime.now(UTC).isoformat(),
         coordinate_space_version="macos-cg-global-top-left.v1",
         display_origin={"x": 10.0, "y": 20.0},
         backing_scale_x=0.125,
@@ -109,7 +109,7 @@ def _binding() -> ObservationTargetBinding:
         element_id="save-button",
         process_id=4321,
         process_instance_id="4321:1793872800000",
-        observed_at=datetime.now(timezone.utc).isoformat(),
+        observed_at=datetime.now(UTC).isoformat(),
         role="AXButton",
         label="Save",
         ax_identifier="save-button",
@@ -133,7 +133,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         )
         self.operation = {
             "operation_id": "o" * 32,
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
             "envelope": {"scope": {"deadline_seconds": 60}},
         }
         self.request_state = {"request_id": "request-1"}
@@ -176,7 +176,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             "operation_id": operation_id,
             "request_id": "request-1",
             "conversation_id": "c" * 32,
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
             "envelope": {
                 "scope": {
                     "application_targets": ["com.example.editor"],
@@ -433,7 +433,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
             "request_id": "request-1",
             "conversation_id": "c" * 32,
             "status": "executing",
-            "created_at": datetime.now(timezone.utc).isoformat(),
+            "created_at": datetime.now(UTC).isoformat(),
             "envelope": {"scope": {
                 "application_targets": ["com.example.editor"],
                 "deadline_seconds": 60,
@@ -896,7 +896,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
     def test_expired_operation_deadline_rejects_before_helper_start(self):
         expired_operation = dict(self.operation)
         expired_operation["created_at"] = (
-            datetime.now(timezone.utc) - timedelta(seconds=61)
+            datetime.now(UTC) - timedelta(seconds=61)
         ).isoformat()
         with (  # noqa: SIM117
             patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
