@@ -86,3 +86,8 @@ The integration remains opt-in and unavailable without release-owned request/rea
 Desktop Provider management now offers pinned Hugging Face Safetensors video artifacts with a declared video task and architecture as explicit ComfyUI Driver candidates. The user must choose Add Local AI Provider; Desktop sends only the canonical repository:revision identity and Driver ID, never a path. Backend reprojects the canonical managed inventory and still requires configured release-owned request/readiness resolvers. The existing GGUF/Wan component-download flow is unchanged. No model is auto-registered merely because it was downloaded.
 
 This source increment has not been run through Flutter tests/analyzer/format. Production readiness remains blocked until exact Runtime, workflow and node-package catalogs plus a functioning Host are configured.
+
+
+## 2026-12-16 — Batch G explicit Product request capabilities validation follow-up
+
+The scoped Ruff rerun after the import-order correction passed on the developer's post-pull local checkout (`All checks passed!`); the exact local checkout SHA was not supplied. The earlier 128-test focused pytest result, compileall and diff-check evidence remains associated with its explicitly reported pre-correction SHA and is not silently promoted to the corrected checkout. This closes the lint follow-up only. Batch G remains PARTIAL; real model-backed inference, production Runtime/hardware qualification, external process cancellation and universal compatibility remain unproven.
