@@ -772,3 +772,14 @@ Implementation commit: `9ea10cbe0bc9551e6e091a534b2a187a1dcf3707`; test-fixture 
 - [x] Developer-reported local validation at source HEAD `f896da42e8f5402beb711d677f729c16c5e4df2c`: **129/129** focused Backend tests passed; scoped Ruff passed; targeted compileall and repository-root `git diff --check` completed without diagnostics.
 
 **Boundary:** this validates the registry Runtime-resolution contract and current Wan/CogVideoX test integrations only. Real model-backed output qualification, production Runtime/model/accelerator revisions, universal compatibility, and remaining Product lifecycle orchestration are still open. See `docs/history/VALIDATION_LOG.md` and ADR-144.
+
+
+## 2026-12-16 — Registry-owned Product generation lifecycle validation PASS
+
+- [x] Add a registry-owned lifecycle entry point that sequences exact-Driver request construction, registered execution and Driver-owned Product finalization, returning a validated request/execution/Product result bundle.
+- [x] Migrate managed Wan and CogVideoX API paths to the common lifecycle entry point.
+- [x] Developer-reported local validation at source HEAD `53791a3ec44bf969c019b057ccfe66d5df91d516`: **129/129** focused Backend tests passed; scoped Ruff, targeted compileall and repository-root `git diff --check` passed.
+- [ ] Continue moving remaining Product orchestration responsibilities into explicit Driver/registry contracts without changing progress, disconnect/cancellation, output-transcoding or transient-asset semantics.
+- [ ] Qualify representative real model-backed outputs and exact Runtime/model/accelerator revisions before making compatibility claims.
+
+**Boundary:** API preflight identity resolution, progress/disconnect monitoring, Wan transcoding and transient-asset registration remain API responsibilities. Native ComfyUI remains separate. This validation does not establish real inference, production Runtime qualification, universal compatibility or actual underlying inference cancellation. Batch G remains open. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
