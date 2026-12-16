@@ -420,7 +420,7 @@ def _video_generation_product_dependencies(
 
 def _video_product_request_context(
     request: Request,
-    product_dependencies: VideoGenerationProductDependencies | None = None,
+    product_dependencies: VideoGenerationProductDependencies,
 ) -> VideoGenerationProductRequestContext:
     registry = getattr(
         request.app.state, "video_generation_execution_registry", None,
