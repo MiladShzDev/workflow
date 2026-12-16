@@ -7396,3 +7396,15 @@ This increment adds no acquisition, consent persistence, operation, package publ
 **Consequences:** The next increment is a test-only proof harness, not a production launcher. It must prove AF_UNIX local HTTP works under the exact XPC sandbox and that direct AF_INET/AF_INET6 TCP, UDP, DNS and subprocess/grandchild egress fail at the syscall. It must also prove exact Runtime/node/model/temp/output filesystem scope, bookmark behavior, process identity, cancellation and orphan cleanup. No broad App Group, loopback TCP, or fake capability flag is accepted. If any gate fails, retain the fail-closed host or pursue a separately approved stronger isolation substrate.
 
 **Status:** CANDIDATE ONLY — no implementation or capability enablement. Normative protocol: §11.12.
+
+### ADR-144 amendment — Separate Product payload parameters from execution parameters (2026-12-16)
+
+**Decision:** The immutable VideoGenerationDriverDescriptor.parameter_names remains the allowlisted low-level execution parameter set used by supports and VideoExecutionRequest. Product request splitting MUST use a separate Driver-owned product_parameter_names tuple when present; Drivers without a distinct public schema continue to inherit descriptor parameter names. The registry validates this tuple against bounded, unique, non-empty names before the API adapter uses it.
+
+**Context:** Wan's public Product schema is profile-oriented (resolution_preset, duration_frames, output container/codec), while the Driver descriptor describes normalized runtime options (width, height, num_frames, scheduler settings). Reusing the execution names for API splitting silently sent Product fields to the common payload and caused defaulted/overlapping fields or schema failures. CogVideoX's current Product fields happen to match its descriptor names.
+
+**Rationale:** Public Product validation and low-level execution capability are distinct contracts. Keeping them separate preserves descriptor semantics and allows each model-family Driver to own its request schema without weakening execution request validation.
+
+**Consequences:** The Wan Driver declares its public Product field names explicitly; CogVideoX and existing Drivers retain descriptor fallback unless they declare an override. Cross-field CogVideoX frame-sequence validation occurs in Product orchestration, where the stable typed INVALID_COGVIDEOX_FRAME_COUNT error is preserved, rather than being collapsed into generic parameter-normalization failure. Local regression re-run is pending.
+
+**Status:** SOURCE + REGRESSION COMMITTED; DEVELOPER-LOCAL VALIDATION PENDING. Batch G remains PARTIAL.
