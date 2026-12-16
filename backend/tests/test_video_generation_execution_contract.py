@@ -139,16 +139,18 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             timeout_seconds=30,
             runtime_identity=runtime_identity,
         )
-        request = registry.build_execution_request("engine-a-driver", context)
-        result = asyncio.run(registry.execute(request))
-        finalized = registry.finalize_product_result(
-            "engine-a-driver", request, result,
-            {"architecture": "architecture-a"},
+        execution = asyncio.run(registry.execute_product_generation(
+            "engine-a-driver", context, {"architecture": "architecture-a"},
+        ))
+        self.assertEqual(execution.request.runtime_identity, runtime_identity)
+        self.assertEqual(execution.product_result.duration_seconds, 0.5)
+        self.assertEqual(
+            execution.product_result.generation_profile["architecture"],
+            "architecture-a",
         )
-        self.assertEqual(request.runtime_identity, runtime_identity)
-        self.assertEqual(finalized.duration_seconds, 0.5)
-        self.assertEqual(finalized.generation_profile["architecture"], "architecture-a")
-        self.assertEqual(finalized.data, result.data)
+        self.assertEqual(
+            execution.product_result.data, execution.execution_result.data,
+        )
         self.assertEqual(driver.calls, 1)
 
     def test_registry_dispatches_product_through_exact_registered_executor(self):
