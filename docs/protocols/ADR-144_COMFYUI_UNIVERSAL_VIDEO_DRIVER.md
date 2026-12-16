@@ -1,5 +1,8 @@
 ## 2026-12-16 — Exact Product payload-builder ownership validation PASS
 
+> **2026-12-16 Batch G implementation update — Product transport boundary (LOCAL VALIDATION PENDING):** Managed Wan/CogVideoX Product orchestration now consumes `VideoGenerationProductRequestContext` rather than FastAPI's `Request`, and raises `VideoGenerationProductError` rather than `HTTPException`. The API adapter supplies application state and the disconnect probe, owns HTTP error mapping, and binds asset/service/task adapters. The generic registered-Driver route passes the same context through the Driver-owned Product executor. Native ComfyUI remains separate. This is a source-level boundary increment only; local pytest/Ruff/compileall/diff-check have not been run, and no PASS is claimed.
+
+
 The application composition now verifies that each managed Product payload builder is a bound method of the exact Driver object registered under the requested Driver ID. A builder from a different instance, or an arbitrary free-standing callable, is rejected before the Product executor is registered. This closes a composition-time identity gap while retaining the existing trusted API lifecycle callback boundary. The API still owns model/Runtime preflight, progress/disconnect handling, output transcoding and transient Chat asset registration; Native ComfyUI remains separate.
 
 Developer-reported local validation at source HEAD `b68b8c0bfde5ed3f781ad31af7e8f708c7ffd72c`: **131/131** focused Video Backend tests passed; scoped Ruff passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. The pulled HEAD also contains CU-J changes not covered by this Video validation.
