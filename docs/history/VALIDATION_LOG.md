@@ -1,3 +1,9 @@
+## 2026-12-16 — CU-J.4 focused catalogue validation PASS
+
+Developer-reported local validation at exact HEAD `508bdd04bfdb4ee14bbc23e0dfcb4af7055cc444`: Ruff passed all four targeted files (`action_descriptor_catalogue.py`, `operation_models.py`, `test_computer_use_action_descriptor_catalogue.py`, `test_computer_use_operation_action_runtime.py`) with **All checks passed**; focused pytest completed **28 passed, 1 warning, 36 subtests passed** in 0.11s; targeted `compileall` and `git diff --check` completed without diagnostics. The sole warning is the installed AnyIO pytest plugin importing deprecated `_pytest.python.CallSpec2` (renamed to `CallSpec`); it did not fail tests. This validates the focused descriptor/catalogue contract slice only. CU-J.4 remains PARTIAL pending broader integration, live macOS/TCC and full Desktop↔Backend acceptance.
+
+---
+
 ## 2026-12-16 — CU-J.4 Ruff whitespace diagnostic and correction (RE-RUN PENDING)
 
 Developer-reported `ruff check --diff agent/computer_use/action_descriptor_catalogue.py` isolated the remaining I001 to exactly one excess blank line after `from types import MappingProxyType`; the displayed diff removed one of the two blank lines before `ACTION_DESCRIPTOR_CATALOGUE_VERSION`. Removed that single line in source commit `02259ab9a8b8f43f32a5ecf9c3928c72d3166398`. This output is diagnostic evidence, not a passing Ruff run. Local Ruff, focused pytest, compileall and `git diff --check` on the corrected checkout are still required. Status: PARTIAL / RE-RUN PENDING.
