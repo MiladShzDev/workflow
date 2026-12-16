@@ -2795,3 +2795,17 @@ The unused import has been removed in a follow-up source commit. Ruff has **not 
 **Developer-reported result:** Ruff **All checks passed!**; pytest **75 passed, 34 subtests passed** in 2.82s; targeted `compileall` and `git diff --check` completed without diagnostics. One non-failing AnyIO pytest-plugin `PytestRemovedIn10Warning` reports that `_pytest.python.CallSpec2` was renamed to `CallSpec`.
 
 **Status:** PASS for this focused Product orchestration/API regression and static-validation slice at the exact confirmed HEAD above. Batch G / ADR-144 remains PARTIAL overall: this does not establish real model-backed inference, production Runtime/model/accelerator qualification, cancellation of an underlying inference process, or universal model-family compatibility. Native ComfyUI remains a separate execution path.
+
+
+
+## 2026-12-16 — Batch G legacy endpoint Provider/Driver drift guard (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** `backend/api/video_generation.py` and `backend/tests/test_video_generation_api.py`.
+
+**Correction:** The legacy Wan/CogVideoX route adapter now verifies that an enabled exact Provider/model record is not persisted against a different non-null Driver ID than the route-selected Driver. A mismatch fails closed with HTTP 409 / `VIDEO_PROVIDER_DRIVER_CHANGED` before calling `VideoGenerationProductService.execute_registered_product`. Null Driver IDs remain supported on these explicitly family-scoped compatibility endpoints; the generic family-neutral route continues to apply its unique registered inventory-candidate check.
+
+**Regression:** Added a test that rebinds a Provider to CogVideoX, attempts dispatch through the Wan compatibility adapter, and asserts the conflict response plus no Product executor invocation.
+
+**Commits:** API `5fe58d96f5a35febd2e042125a45d2c513159ed6`; test `0a31b9460cad81ac47ea90ede8a37e8225dc2a2c`.
+
+**Validation:** Not run in this GitHub-connected environment. After pulling latest `main`, run the focused API/Product suites, scoped Ruff, targeted compileall and repository-root `git diff --check`. No PASS is claimed. Batch G remains PARTIAL.
