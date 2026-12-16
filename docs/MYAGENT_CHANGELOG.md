@@ -1,3 +1,12 @@
+## 2026-12-16 — Batch G Driver-owned Product request adapters (VALIDATED)
+
+- Moved the strict Wan `GenerateVideoPayload` and CogVideoX `GenerateCogVideoXPayload` Product request schemas into their respective Driver modules.
+- Added Driver-level async `execute_product` adapters that validate family payloads and invoke composition-injected orchestration callbacks.
+- Removed the API-owned family payload model definitions and Wan/CogVideoX Product executor wrapper functions; the generic registry-based Product route remains unchanged.
+- Registered the Driver-bound Product executors during Backend composition. Native ComfyUI remains on its separate path.
+- Local validation at source HEAD `0201172a4c8233c4f33d63d77ad360d6064dcc36`: 124/124 focused Backend tests passed; scoped Ruff reported all checks passed; targeted compileall and repository-root `git diff --check` completed without diagnostics.
+- The underlying Wan/CogVideoX orchestration functions are still API-level callbacks injected into the Drivers. This is not a claim that all family orchestration has moved into Driver classes, nor does it qualify real inference or universal compatibility. Batch G remains open.
+
 ## 2026-12-13 — ADR-147 first Trusted Local user-node increment (ACCEPTED — DEVELOPER LOCAL VALIDATION PASSED)
 
 - Trusted Local launch plans now permit an explicit Custom Node opt-in; the default remains disabled.
