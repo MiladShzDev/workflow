@@ -23,39 +23,39 @@ from agent.computer_use.operation_action_runtime import (
 class OperationActionRuntimeRegistryTests(unittest.TestCase):
     def _binding(self, **changes):
         values = {
-            "adapter_operation":"document.insert",
-            "verifier_source":"document.postcondition.v1",
-            "adapter_id":"trusted.document.adapter",
-            "capabilities":frozenset({"document.write"}),
-            "risk_classes":frozenset({"medium"}),
-            "max_timeout_seconds":20,
-            "supports_cancellation":True,
-            "authorize":lambda *args: True,
-            "revalidate_target":lambda *args: True,
-            "dispatch":lambda request: object(),
-            "verify":lambda request: object(),
+            "adapter_operation": "document.insert",
+            "verifier_source": "document.postcondition.v1",
+            "adapter_id": "trusted.document.adapter",
+            "capabilities": frozenset({"document.write"}),
+            "risk_classes": frozenset({"medium"}),
+            "max_timeout_seconds": 20,
+            "supports_cancellation": True,
+            "authorize": lambda *args: True,
+            "revalidate_target": lambda *args: True,
+            "dispatch": lambda request: object(),
+            "verify": lambda request: object(),
         }
         values.update(changes)
         return OperationActionRuntimeBinding(**values)
 
     def _spec(self, **changes):
         values = {
-            "action_type":"INSERT_DOCUMENT",
-            "effect":"document.insert",
-            "parameter_keys":frozenset({"document"}),
-            "target_kind":"document",
-            "target_parameter":"document",
-            "intent_guard":"document_insert_intent",
-            "postcondition_id":"document_contains_content",
-            "verifier_source":"document.postcondition.v1",
-            "target_binding_strategy":"workspace_path_v1",
-            "target_scope_field":"allowed_paths",
-            "scope_identity_field":"path",
-            "adapter_operation":"document.insert",
-            "required_capabilities":("document.write",),
-            "risk_class":"medium",
-            "cancellation_required":True,
-            "max_timeout_seconds":15,
+            "action_type": "INSERT_DOCUMENT",
+            "effect": "document.insert",
+            "parameter_keys": frozenset({"document"}),
+            "target_kind": "document",
+            "target_parameter": "document",
+            "intent_guard": "document_insert_intent",
+            "postcondition_id": "document_contains_content",
+            "verifier_source": "document.postcondition.v1",
+            "target_binding_strategy": "workspace_path_v1",
+            "target_scope_field": "allowed_paths",
+            "scope_identity_field": "path",
+            "adapter_operation": "document.insert",
+            "required_capabilities": ("document.write",),
+            "risk_class": "medium",
+            "cancellation_required": True,
+            "max_timeout_seconds": 15,
         }
         values.update(changes)
         return ActionDescriptorSpec(**values)
@@ -63,23 +63,23 @@ class OperationActionRuntimeRegistryTests(unittest.TestCase):
     def test_type_text_runtime_dispatch_requires_trusted_operation_context(self):
         self.assertIsNone(DEFAULT_ACTION_DESCRIPTOR_CATALOGUE.get("TYPE_TEXT"))
         spec = self._spec(
-            "action_type":"TYPE_TEXT",
-            "effect":"ui.type_text",
-            "parameter_keys":frozenset({
+            "action_type": "TYPE_TEXT",
+            "effect": "ui.type_text",
+            "parameter_keys": frozenset({
                 "observation_ref", "application_id", "window_id", "element_id",
             }),
-            "target_kind":"semantic_element",
-            "target_parameter":"application_id",
-            "intent_guard":"approved_operation_text",
-            "postcondition_id":"target_contains_approved_text",
-            "verifier_source":"trusted_ax_value_postcondition",
-            "target_binding_strategy":"application_target_v1",
-            "target_scope_field":"application_targets",
-            "scope_identity_field":"application",
-            "adapter_operation":"type_text_semantic",
-            "required_capabilities":("ui.native.input",),
-            "risk_class":"medium",
-            "max_timeout_seconds":15,
+            "target_kind": "semantic_element",
+            "target_parameter": "application_id",
+            "intent_guard": "approved_operation_text",
+            "postcondition_id": "target_contains_approved_text",
+            "verifier_source": "trusted_ax_value_postcondition",
+            "target_binding_strategy": "application_target_v1",
+            "target_scope_field": "application_targets",
+            "scope_identity_field": "application",
+            "adapter_operation": "type_text_semantic",
+            "required_capabilities": ("ui.native.input",),
+            "risk_class": "medium",
+            "max_timeout_seconds": 15,
         )
         catalogue = ActionDescriptorCatalogue({"TYPE_TEXT": spec})
         engine = Mock()
@@ -103,7 +103,7 @@ class OperationActionRuntimeRegistryTests(unittest.TestCase):
         self.assertIsNotNone(binding)
         request = ActionRequest(
             "computer_use",
-            {"action": ComputerUseAction.TYPE_TEXT.value, "parameters": {}},
+            {"action":  ComputerUseAction.TYPE_TEXT.value, "parameters":  {}},
         )
         denied = binding.dispatch(request)
         self.assertFalse(denied.success)
@@ -238,11 +238,11 @@ class OperationActionRuntimeRegistryTests(unittest.TestCase):
             OperationActionRuntimeRegistry((self._binding(), self._binding()))
 
     def test_custom_target_strategy_uses_generic_operation_bound_reference(self):
-        target = {"document_id": "doc-123"}
+        target = {"document_id":  "doc-123"}
         first = _target_binding_ref("a" * 32, "INSERT_DOCUMENT", "document_ref_v1", target)
         second = _target_binding_ref("a" * 32, "INSERT_DOCUMENT", "document_ref_v1", target)
         changed = _target_binding_ref(
-            "a" * 32, "INSERT_DOCUMENT", "document_ref_v1", {"document_id": "doc-456"}
+            "a" * 32, "INSERT_DOCUMENT", "document_ref_v1", {"document_id":  "doc-456"}
         )
         self.assertTrue(first.startswith("operation-target:v1:"))
         self.assertEqual(first, second)
@@ -255,11 +255,11 @@ class OperationActionRuntimeRegistryTests(unittest.TestCase):
                 lambda value: value.get("document_id") if isinstance(value, dict) else None,
             )
         })
-        target = {"document_id": "doc-123"}
+        target = {"document_id":  "doc-123"}
         self.assertTrue(strategies.validate("document_ref_v1", target))
         self.assertEqual(strategies.scope_identity("document_ref_v1", target), "doc-123")
         self.assertFalse(strategies.validate("unknown", target))
 
 
-if __name__ == "__main__":
+if __name__ == "__main__": 
     unittest.main()
