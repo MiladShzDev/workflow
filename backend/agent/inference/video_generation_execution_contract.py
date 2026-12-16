@@ -454,6 +454,30 @@ class VideoGenerationProductResult:
         object.__setattr__(self, "diagnostics", MappingProxyType(dict(self.diagnostics)))
 
 
+@dataclass(frozen=True, slots=True)
+class VideoGenerationProductExecution:
+    """Atomic result of the registry-owned Product execution lifecycle."""
+    request: VideoExecutionRequest
+    execution_result: VideoExecutionResult
+    product_result: VideoGenerationProductResult
+
+    def __post_init__(self) -> None:
+        if (
+            not isinstance(self.request, VideoExecutionRequest)
+            or not isinstance(self.execution_result, VideoExecutionResult)
+            or not isinstance(self.product_result, VideoGenerationProductResult)
+            or self.execution_result.driver_id is None
+            or self.execution_result.runtime_id != self.request.runtime_id
+            or self.execution_result.model != self.request.model
+            or self.execution_result.host_target != self.request.host_target
+            or self.execution_result.artifact_fingerprint != self.request.artifact_fingerprint
+            or self.execution_result.runtime_identity != self.request.runtime_identity
+            or self.product_result.data != self.execution_result.data
+            or self.product_result.media_type != self.execution_result.media_type
+        ):
+            raise ValueError("video_generation_product_execution_invalid")
+
+
 class VideoGenerationProductDriver(Protocol):
     """Optional extension for Driver-owned Product request/result adaptation."""
 
@@ -1107,6 +1131,27 @@ class VideoGenerationExecutionRegistry:
                 reason_code="VIDEO_DRIVER_RESULT_FINALIZATION_INVALID",
             )
         return finalized
+
+    async def execute_product_generation(
+        self,
+        driver_id: str,
+        context: VideoGenerationRequestBuildContext,
+        generation_profile: Mapping[str, Any],
+    ) -> VideoGenerationProductExecution:
+        """Run the complete engine-neutral Product lifecycle through one Driver.
+
+        The API supplies already-resolved model/runtime identities and owns request
+        monitoring/cancellation. The registry owns the invariant-preserving
+        build -> execute -> finalize sequence and returns the bound artifacts.
+        """
+        if not isinstance(generation_profile, Mapping):
+            raise RuntimeInferenceError(RuntimeInferenceFailureCode.RESPONSE_INVALID)
+        request = self.build_execution_request(driver_id, context)
+        result = await self.execute(request)
+        finalized = self.finalize_product_result(
+            driver_id, request, result, generation_profile,
+        )
+        return VideoGenerationProductExecution(request, result, finalized)
 
     def resolve(self, request: VideoExecutionRequest) -> VideoGenerationDriver:
         """Return the selected Driver while retaining the registration-time descriptor."""
