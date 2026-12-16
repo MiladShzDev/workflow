@@ -18,7 +18,6 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr
 
-from agent.inference.video_generation_profile import PROFILE_SCHEMA_VERSION
 from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceError,
     RuntimeInferenceFailureCode,
@@ -38,6 +37,7 @@ from agent.inference.video_generation_execution_contract import (
     VideoGenerationRequestBuildContext,
     VideoRuntimeIdentity,
 )
+from agent.inference.video_generation_profile import PROFILE_SCHEMA_VERSION
 from agent.inference.video_generation_scheduler import (
     VideoGenerationAdmissionError,
     VideoGenerationScheduler,
