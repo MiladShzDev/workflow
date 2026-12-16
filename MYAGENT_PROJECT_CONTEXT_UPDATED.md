@@ -1,3 +1,6 @@
+## 2026-12-16 — CU-J.4 latest implementation checkpoint
+
+A bounded ActionDescriptorSpec registration hardening is now on `main`: known risk-class enforcement, non-empty parameter schemas, declared target-parameter enforcement (except `$self`), and safe validation of tuple members before uniqueness checks. Added regression tests for invalid risk values/types, missing target parameter, and malformed tuple contents. Production Action authorization remains Launch/Focus only; candidate semantic actions remain disabled for production. Source/test commits: `c315133b3c9dbf771cf61ef61e5e58a41d432914`, `a08e760bde8255494109911d03f883938400b221`, `95dceab7f5d14dd838d9964fb67f64250eef08b4`, `1990f7c85c15ea1fcff2972cf6f1db3181e7793a`. Local validation is pending; no pass is claimed. CU-J.4 remains PARTIAL.
 ## 2026-12-16 — CU-J.4 validation checkpoint at `2f5092879f221b7c05a71e43184bd99f3171eadf`
 
 Developer-reported local validation:
