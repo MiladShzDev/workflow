@@ -10,6 +10,7 @@ from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceFailureCode,
     RuntimeInferenceHostTarget,
 )
+from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.video_generation_execution_contract import (
     VideoExecutionRequest,
     VideoExecutionResult,
@@ -21,7 +22,6 @@ from agent.inference.video_generation_execution_contract import (
     VideoModelIdentity,
     VideoRuntimeIdentity,
 )
-from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.video_runtime_observability import BoundedVideoRuntimeEventRecorder
 
 
