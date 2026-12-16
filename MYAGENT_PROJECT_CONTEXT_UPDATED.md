@@ -1,3 +1,12 @@
+## 2026-12-16 — CU-J.4 operation target-binding reference hardening
+
+The `operation_binding_v1` target validator now requires a canonical semantic/visual target reference with exactly 64 lowercase hexadecimal digest characters, enforces semantic-reference ↔ `semantic_element` and visual-reference ↔ `visual_point` pairing, and validates the application identifier as a bounded bundle-style identifier. Added negative regressions for short/uppercase digests, mismatched target kinds and invalid application IDs. Source commit: `ae5123b01cf1f154d7e63149c696af29cce4a47c`; test commit: `d2abee5ab4f398783d46014fa8777d82813e75b0`. Local validation is pending. Production remains Launch/Focus only; CU-J.4 remains PARTIAL.
+
+## 2026-12-16 — CU-J.4 developer-local validation at `e4a60a49424d045471b4b4db97497b7140b2b447`
+
+Developer-reported after fast-forward pull to this revision: scoped Ruff passed; six focused catalogue/builder/admission/runtime/execution/native-input pytest modules passed **128 tests, 49 subtests**, with one non-failing AnyIO `CallSpec2` deprecation warning; targeted compileall completed without diagnostics. `git diff --check` and explicit `git rev-parse HEAD` were not included in the supplied command output. This validates the preceding descriptor-registration hardening, not the later operation-binding-reference change. CU-J.4 remains PARTIAL pending revalidation of the latest commits and live macOS/TCC plus Desktop↔Backend E2E.
+
+---
 ## 2026-12-16 — CU-J.4 latest implementation checkpoint
 
 A bounded ActionDescriptorSpec registration hardening is now on `main`: known risk-class enforcement, non-empty parameter schemas, declared target-parameter enforcement (except `$self`), and safe validation of tuple members before uniqueness checks. Added regression tests for invalid risk values/types, missing target parameter, and malformed tuple contents. Production Action authorization remains Launch/Focus only; candidate semantic actions remain disabled for production. Source/test commits: `c315133b3c9dbf771cf61ef61e5e58a41d432914`, `a08e760bde8255494109911d03f883938400b221`, `95dceab7f5d14dd838d9964fb67f64250eef08b4`, `1990f7c85c15ea1fcff2972cf6f1db3181e7793a`. Local validation is pending; no pass is claimed. CU-J.4 remains PARTIAL.
