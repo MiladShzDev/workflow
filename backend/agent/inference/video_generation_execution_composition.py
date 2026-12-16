@@ -1,8 +1,8 @@
 """Trusted Backend composition for the sole universal video execution registry."""
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
 import inspect
+from collections.abc import Callable, Mapping
 from threading import Lock
 from typing import Any
 
