@@ -95,6 +95,19 @@ class OperationTargetResolutionTests(unittest.TestCase):
         self.visual.clear_request("request-1")
         self.observations.clear_request("request-1")
 
+    def _put_visual(self, image, **kwargs):
+        claimed = self.visual.claim_capture_attempt(
+            operation_id=kwargs["operation_id"],
+            approval_id=kwargs["approval_id"],
+            request_id=kwargs["request_id"],
+            conversation_id=kwargs["conversation_id"],
+            operation_digest=kwargs["operation_digest"],
+            application_id=kwargs["application_id"],
+            retention_seconds=kwargs["retention_seconds"],
+        )
+        self.assertTrue(claimed)
+        return self.visual.put(image, **kwargs)
+
     def test_semantic_target_is_bound_to_operation_and_live_revalidation(self):
         ref = self.observations.register(
             request_id="request-1", observation=_observation()
@@ -176,7 +189,7 @@ class OperationTargetResolutionTests(unittest.TestCase):
             )
 
     def test_visual_target_is_bound_to_exact_evidence_and_pixel_bounds(self):
-        metadata = self.visual.put(
+        metadata = self._put_visual(
             _png(100, 80), operation_id=self.operation["operation_id"],
             approval_id=self.operation["approval_id"], request_id="request-1",
             conversation_id="c" * 32, operation_digest=self.operation["operation_digest"],
@@ -213,7 +226,7 @@ class OperationTargetResolutionTests(unittest.TestCase):
             )
 
     def test_visual_target_binds_explicit_retina_scale_display_origin_and_normalized_point(self):
-        metadata = self.visual.put(
+        metadata = self._put_visual(
             _png(200, 160), operation_id=self.operation["operation_id"],
             approval_id=self.operation["approval_id"], request_id="request-1",
             conversation_id="c" * 32, operation_digest=self.operation["operation_digest"],
@@ -250,7 +263,7 @@ class OperationTargetResolutionTests(unittest.TestCase):
         ))
 
     def test_visual_target_rejects_capture_frame_mutation_before_live_dispatch(self):
-        metadata = self.visual.put(
+        metadata = self._put_visual(
             _png(100, 80), operation_id=self.operation["operation_id"],
             approval_id=self.operation["approval_id"], request_id="request-1",
             conversation_id="c" * 32, operation_digest=self.operation["operation_digest"],
@@ -271,7 +284,7 @@ class OperationTargetResolutionTests(unittest.TestCase):
         ))
 
     def test_visual_target_rejects_foreign_evidence_and_unapproved_visual_scope(self):
-        metadata = self.visual.put(
+        metadata = self._put_visual(
             _png(), operation_id="z" * 32, approval_id="b" * 32,
             request_id="request-1", conversation_id="c" * 32,
             operation_digest="e" * 64, application_id="com.example.editor",
@@ -309,7 +322,7 @@ class OperationTargetResolutionTests(unittest.TestCase):
         observation_ref = self.observations.register(
             request_id="request-1", observation=observation,
         )
-        metadata = self.visual.put(
+        metadata = self._put_visual(
             _png(100, 80), operation_id=self.operation["operation_id"],
             approval_id=self.operation["approval_id"], request_id="request-1",
             conversation_id="c" * 32, operation_digest=self.operation["operation_digest"],
@@ -381,7 +394,7 @@ class OperationTargetResolutionTests(unittest.TestCase):
         observation_ref = self.observations.register(
             request_id="request-1", observation=observation,
         )
-        metadata = self.visual.put(
+        metadata = self._put_visual(
             _png(100, 80), operation_id=self.operation["operation_id"],
             approval_id=self.operation["approval_id"], request_id="request-1",
             conversation_id="c" * 32, operation_digest=self.operation["operation_digest"],
