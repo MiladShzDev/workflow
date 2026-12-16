@@ -8594,3 +8594,11 @@ The API retains preflight identity resolution, progress/disconnect monitoring, W
 - Updated the generic CogVideoX Product API regression to register its Product orchestrator through `VideoGenerationProductService`, matching the current application-service ownership boundary; the shared Wan fixture already uses this service.
 - Confirmed the focused Product-service/API/composition/contract validation: 106 passed, 1 non-failing AnyIO deprecation warning, 34 subtests passed; Ruff, targeted compileall and repository-root diff-check passed.
 - This is a focused integration-validation checkpoint, not Batch G closure. Generic callback inversion and remaining orchestration ownership migration remain open; no real inference or external-process cancellation qualification is implied.
+
+
+
+## 2026-12-16 — CU-J.4 focused validation checkpoint
+
+- Developer-reported local validation at HEAD `05a98536f13f3b6df1f0634fe56674313ea5ff4b`: the eight scoped Ruff files passed; focused descriptor-builder/admission/execution/native-input pytest suites reported **99 passed, 7 subtests passed**, with one non-failing AnyIO `CallSpec2` deprecation warning.
+- Repository-root `git diff --check` was clean. The targeted `TRY004` suppression for the missing trusted text resolver's configuration error is accepted by Ruff.
+- CU-J.4 remains **PARTIAL**. Live macOS/TCC action acceptance and full Desktop↔Backend end-to-end validation are still required; this focused suite does not establish host-level acceptance.
