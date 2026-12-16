@@ -1,3 +1,11 @@
+## 2026-12-16 — Generic Driver Product adapter dispatch validation PASS
+
+The managed Product execution registry now owns the Driver-ID-to-Product-executor binding. Registration is allowed only for an already registered Driver and before composition is sealed. At execution, the registry revalidates the exact Driver descriptor/runtime binding, rejects key collisions between trusted common context and normalized user parameters, passes immutable mappings to the registered async executor, and validates the returned mapping and any returned Driver ID. The common `POST /generate/driver` route delegates through this registry and no longer selects Wan/CogVideoX with API-level Driver-ID branches. Wan and CogVideoX remain strict family payload adapters registered in composition; their legacy family orchestration is not yet fully relocated into Driver implementations. Native ComfyUI remains outside this managed Driver route.
+
+Developer-reported local validation at source HEAD `f4423ed4c7ae12d529b5b8444914e94360f904b1`: **124/124** focused Backend tests passed across the execution contract, composition, Product API, Wan, CogVideoX and Runtime resolution; scoped Ruff passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. A custom future-Driver regression verifies generic route dispatch without a new family branch.
+
+This validates the registry dispatch boundary and current registered adapters only. It does not qualify live model-backed inference, production Runtime/model/accelerator revisions, actual inference cancellation, or universal compatibility. Batch G remains open.
+
 ## 2026-12-16 — Batch G Driver-owned Product parameter normalization validation PASS
 
 The Product execution registry now delegates managed Driver parameter normalization through an optional Driver-owned hook and validates the returned mapping. Wan and CogVideoX implement strict family schemas; CogVideoX additionally enforces its frame-count constraint. The common `POST /generate/driver` facade consumes the normalized parameters before constructing the strict family adapter payload. Missing hooks and malformed/non-mapping normalization results fail closed. Native ComfyUI remains outside this managed Driver path.
