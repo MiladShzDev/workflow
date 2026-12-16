@@ -5,6 +5,7 @@ are declared. Runtime installation and activation remain UMRMP-owned.
 """
 from __future__ import annotations
 
+import asyncio
 import os
 import re
 from collections.abc import Awaitable, Callable, Mapping
@@ -272,6 +273,17 @@ class CogVideoXDiffusersVideoDriver:
                 reason_code="COGVIDEOX_PRODUCT_RESPONSE_INVALID",
             )
         return result
+
+    async def resolve_product_model(self, inventory_model: Mapping[str, Any]):
+        """Resolve this Driver's exact verified package for managed Product execution."""
+        if not isinstance(inventory_model, Mapping):
+            raise TypeError("cogvideox_product_model_inventory_invalid")
+        if not callable(self._model_resolver):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.MODEL_UNAVAILABLE,
+                reason_code="COGVIDEOX_MODEL_RESOLVER_UNAVAILABLE",
+            )
+        return await asyncio.to_thread(self._model_resolver, inventory_model)
 
     async def resolve_readiness(
         self, inventory_model: Mapping[str, Any],
