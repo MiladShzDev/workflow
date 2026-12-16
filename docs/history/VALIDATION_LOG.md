@@ -2773,3 +2773,14 @@ Wan/CogVideoX Product executors now register through `VideoGenerationProductServ
 **Correction committed:** Removed the orphaned `try:` and restored the direct awaited return from `VideoGenerationProductService.await_request_task`. This is a syntax-only correction and does not claim runtime validation.
 
 **Next required developer-local verification:** Re-run the exact commands above against the latest `main` HEAD. No PASS is claimed for the corrected source. Batch G remains PARTIAL.
+
+
+## 2026-12-16 — Batch G Product orchestration/API focused regression rerun (TESTS PASS; RUFF CORRECTION PENDING)
+
+Developer-reported local validation after pulling source HEAD `297b9c002527783cef858faed52d3533d0761835`:
+- Focused pytest: **75 passed, 34 subtests passed**, with one non-failing AnyIO `PytestRemovedIn10Warning` for the `CallSpec2` alias.
+- Targeted `compileall` completed without diagnostics.
+- Repository-root `git diff --check` completed without diagnostics.
+- Scoped Ruff found one remaining `F401`: unused `VideoGenerationClientDisconnected` import in `agent/inference/video_generation_product_orchestration.py`.
+
+The unused import has been removed in a follow-up source commit. Ruff has **not yet been rerun** against that correction; therefore the full validation gate remains pending. The pytest result applies to the immediately preceding source revision, not the post-lint-fix commit. Batch G / ADR-144 remains PARTIAL; this focused suite does not establish real model-backed inference, production Runtime/model/accelerator qualification, external inference-process cancellation, or universal compatibility.
