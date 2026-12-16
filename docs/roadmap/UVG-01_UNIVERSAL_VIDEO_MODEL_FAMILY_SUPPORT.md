@@ -803,3 +803,10 @@ Implementation commit: `9ea10cbe0bc9551e6e091a534b2a187a1dcf3707`; test-fixture 
 - [ ] Qualify representative real model-backed outputs and exact Runtime/model/accelerator revisions before making compatibility claims.
 
 **Boundary:** The service cancels/reaps MYAGENT's awaited Driver/client coroutine; it does not prove that a remote Runtime or external inference process stopped. Native ComfyUI retains its separate lifecycle and user-owned process boundary. Batch G remains open.
+
+
+### 2026-12-16 — Product-service dispatch increment
+
+Managed Wan and CogVideoX generation tasks now enter the registry-owned Product execution contract through `VideoGenerationProductService.execute_generation`; dedicated API handlers no longer call `execute_product_generation` directly. Focused developer-local validation passed at source HEAD `b6080f83a5679de3f82f259dceb5a75ea5147b1e`: 104 tests, 34 subtests, Ruff, compileall and repository-root diff check. One non-failing AnyIO deprecation warning was emitted.
+
+This is a bounded integration increment, not UVG/Batch G completion. The generic `POST /generate/driver` composition callback inversion remains unresolved. Native ComfyUI remains separate, and no real model-backed inference or universal compatibility claim is made.
