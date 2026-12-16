@@ -8681,3 +8681,10 @@ The API retains preflight identity resolution, progress/disconnect monitoring, W
 - Removed module-global fallback Product dependencies; Driver entrypoints require application-composed dependencies.
 - API composition captures service and asset-manager adapters outside the transport-neutral context.
 - Added context contract regressions. Local pytest/Ruff/compileall/diff-check are pending; Batch G remains PARTIAL.
+
+
+## 2026-12-16 — Developer-local verification follow-up
+
+- Focused Product regression pytest: **128 passed, 34 subtests passed**, one non-failing AnyIO deprecation warning at `f285e94106945fcababbd03a55e8864508e8e119`.
+- Targeted compileall and repository-root `git diff --check`: no diagnostics.
+- Ruff found one `I001` import-order issue; corrected in `abc23becb8dec23ebe23b215f5f02b3be6c7ceff`. Ruff rerun is pending; Batch G remains PARTIAL.
