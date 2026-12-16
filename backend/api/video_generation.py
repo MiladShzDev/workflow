@@ -1768,11 +1768,10 @@ async def generate_registered_video_driver(
 ):
     """Single Chat dispatch envelope for registered managed video Drivers.
 
-    The selected registered Product adapter owns strict family payload
-    construction and invokes the existing family orchestration. Those orchestration
-    adapters re-resolve package and signed Runtime state and compare preflight
-    fingerprints before execution. Native/managed ComfyUI remains on its separate
-    Product path.
+    Trusted composition binds each Driver-owned strict payload builder to the
+    existing API lifecycle. The lifecycle re-resolves package and signed Runtime
+    state and compares preflight fingerprints before execution. Native/managed
+    ComfyUI remains on its separate Product path.
     """
     storage = _storage()
     provider = next((
