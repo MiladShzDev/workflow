@@ -1,3 +1,16 @@
+## 2026-12-16 — Batch G Product lifecycle integration reconciliation
+
+The managed Product lifecycle implementation now has explicit family boundaries:
+- Wan: `backend/agent/inference/wan_video_product.py`
+- CogVideoX: `backend/agent/inference/cogvideox_video_product.py`
+- Managed ComfyUI: `backend/agent/inference/comfyui_video_product.py`
+- Family-neutral request/dependency/error contracts and shared adapters: `backend/agent/inference/video_generation_product_orchestration.py`
+- Application-owned Product dispatch, bounded progress admission, disconnect-aware task reaping and transient Chat asset publication/rollback: `backend/agent/inference/video_generation_product_service.py`
+
+This supersedes earlier roadmap notes that still describe transient asset publication as API-owned or family orchestration as a single shared lifecycle body. The separate Native ComfyUI user-owned workflow path remains independent. Developer-reported macOS validation at source commit `d54110a`: **561 passed, 216 subtests passed**, one non-failing AnyIO warning. This does not prove external Runtime/process termination, real model-backed inference, production Runtime/hardware qualification, Desktop Chat acceptance or universal family compatibility. Batch G remains **PARTIAL**.
+
+---
+
 ## 2026-12-16 — Batch G Product progress admission ownership (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The application-scoped VideoGenerationProductService now owns the bounded progress-record admission policy, including its synchronization lock, 64-record capacity, terminal-only retention/eviction, duplicate Request ID protection and malformed-state fail-closed behavior. It reports a transport-neutral VideoGenerationProgressReservationError; the family orchestration adapter maps that domain failure to VideoGenerationProductError without introducing FastAPI dependencies. Wan and CogVideoX use the same service-owned admission path. Native ComfyUI's independent progress lifecycle is unchanged.

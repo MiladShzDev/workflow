@@ -1,3 +1,11 @@
+## 2026-12-16 — Batch G Product lifecycle integration reconciliation (developer macOS validation PASS)
+
+At source commit `d54110a`, managed Wan, CogVideoX and ComfyUI Product lifecycle bodies are separated into their Driver-family modules (`wan_video_product.py`, `cogvideox_video_product.py`, `comfyui_video_product.py`). The shared `video_generation_product_orchestration.py` now contains family-neutral request context, dependency contracts, domain errors and shared progress/publication helpers. Transient Chat video publication and rollback-on-undeliverable-response are owned by the application-scoped `VideoGenerationProductService`.
+
+Developer-reported macOS validation for the video/ComfyUI Backend slice: **561 passed, 216 subtests passed**, with one non-failing AnyIO warning. This evidence is scoped to the reported test slice and source revision; it does not establish real model inference, production Runtime/hardware qualification, external inference-process termination, Desktop Chat acceptance or universal model-family compatibility. Batch G remains **PARTIAL**. See the latest entry in `docs/history/VALIDATION_LOG.md` and the UVG-01 roadmap.
+
+---
+
 ## 2026-12-16 — Batch G ComfyUI Driver finalization focused validation PASS
 
 The developer confirmed local validation on main HEAD 65c5e2954abeca03fbb524c81d884912b135bfdf. The focused seven-module pytest suite passed: 153 passed, 1 non-failing AnyIO/PytestRemovedIn10Warning, 51 subtests passed. Scoped Ruff reported “All checks passed!”. Targeted compileall completed without diagnostics. Repository-root git diff --check completed without diagnostics, and git rev-parse HEAD matched the expected commit. The warning concerns the deprecated pytest CallSpec2 alias in the installed AnyIO plugin and did not fail validation. This PASS applies only to the listed focused scope; Batch G remains PARTIAL. See docs/history/VALIDATION_LOG.md.

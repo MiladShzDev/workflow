@@ -1,3 +1,13 @@
+## 2026-12-16 — Batch G managed Product lifecycle integration
+
+- Split managed Wan, CogVideoX and ComfyUI Product lifecycle implementations into family-specific integration modules; the shared orchestration module now contains only family-neutral request/dependency/error contracts and shared helpers.
+- Centralized bounded Product progress admission, registered Product dispatch/task waiting, and transient Chat asset publication with rollback on disconnect/delivery failure in the application-scoped `VideoGenerationProductService`.
+- Kept Native ComfyUI as a separate user-owned workflow path.
+- Developer-reported macOS validation at source commit `d54110a`: **561 passed, 216 subtests passed**, one non-failing AnyIO warning. This is scoped Backend test evidence, not real inference or production Runtime qualification.
+- Batch G remains **PARTIAL** pending external process cancellation qualification, Desktop Chat acceptance and real model-backed Runtime/hardware evidence.
+
+---
+
 ## 2026-12-16 — Batch G ComfyUI finalization exception import correction
 
 - Imported the existing RuntimeInferenceError type in the ComfyUI Driver finalization test module so the two regression tests can inspect the stable exception reason_code instead of failing with NameError.

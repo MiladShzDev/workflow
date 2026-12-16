@@ -1,3 +1,18 @@
+## 2026-12-16 — Batch G Product lifecycle integration reconciliation (CURRENT STATUS)
+
+- [x] Move managed Wan, CogVideoX and ComfyUI Product lifecycle bodies into their family-specific Driver integration modules.
+- [x] Keep the shared Product orchestration module family-neutral and transport-neutral (request context, dependency bundle, domain errors and shared helpers).
+- [x] Centralize bounded progress admission, registered Product dispatch/task waiting, and transient Chat asset publication with rollback when the asset cannot be delivered in the application-scoped `VideoGenerationProductService`.
+- [x] Preserve the distinct Native ComfyUI user-owned workflow lifecycle.
+- [x] Developer-reported macOS validation at source commit `d54110a`: video/ComfyUI Backend slice **561 passed, 216 subtests passed**, one non-failing AnyIO warning. See `docs/history/VALIDATION_LOG.md`.
+- [ ] Qualify cancellation through the actual Runtime/external inference process; current task cancellation only cancels/reaps MYAGENT's awaited coroutine and is not evidence that a remote process stopped.
+- [ ] Complete Desktop Chat acceptance for the managed Driver path.
+- [ ] Qualify real model-backed outputs and exact Runtime/model/accelerator revisions before making compatibility claims.
+
+**Reconciliation:** Earlier entries below this section are historical checkpoints. Their unchecked API-owned transient-publication and shared-family-orchestration items are superseded by the implementation above; do not interpret those historical checkboxes as current source state. Batch G remains **PARTIAL** until the remaining cancellation, Desktop and real-inference/Runtime acceptance criteria are evidenced.
+
+---
+
 ## 2026-12-16 — Batch G Product progress admission ownership (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The application-scoped VideoGenerationProductService now owns the bounded progress-record admission policy, including its synchronization lock, 64-record capacity, terminal-only retention/eviction, duplicate Request ID protection and malformed-state fail-closed behavior. It reports a transport-neutral VideoGenerationProgressReservationError; the family orchestration adapter maps that domain failure to VideoGenerationProductError without introducing FastAPI dependencies. Wan and CogVideoX use the same service-owned admission path. Native ComfyUI's independent progress lifecycle is unchanged.

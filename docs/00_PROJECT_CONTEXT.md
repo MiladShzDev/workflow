@@ -1,3 +1,9 @@
+## 2026-12-16 — Batch G Product lifecycle integration status
+
+The managed Wan, CogVideoX and ComfyUI Product lifecycle implementations are now split into family-specific Driver integration modules. Shared Product orchestration is transport-neutral and family-neutral; application-scoped `VideoGenerationProductService` owns bounded progress admission, Product dispatch/task waiting and transient Chat asset publication/rollback. Developer-reported macOS Backend validation at source commit `d54110a`: **561 passed, 216 subtests passed**, one non-failing AnyIO warning. Batch G remains **PARTIAL**: external inference-process termination, Desktop Chat acceptance, real model-backed outputs and production Runtime/model/accelerator qualification are not established. Details: ADR-144, UVG-01 roadmap and Validation Log.
+
+---
+
 ## 2026-12-16 — Batch G Product progress admission ownership (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The application-scoped VideoGenerationProductService now owns the bounded progress-record admission policy, including its synchronization lock, 64-record capacity, terminal-only retention/eviction, duplicate Request ID protection and malformed-state fail-closed behavior. It reports a transport-neutral VideoGenerationProgressReservationError; the family orchestration adapter maps that domain failure to VideoGenerationProductError without introducing FastAPI dependencies. Wan and CogVideoX use the same service-owned admission path. Native ComfyUI's independent progress lifecycle is unchanged.
