@@ -600,3 +600,11 @@ The focused visual-target-resolution/native-input regression suite has developer
 ## 2026-12-16 — CU-J.3 geometry-hardening validation checkpoint
 
 Developer-reported local validation at HEAD `bab46b258669573fba1ba82820fc864bc18211bf`: focused resolver/native-input pytest **47 passed, 11 subtests passed** with one non-failing AnyIO/Pytest deprecation warning; scoped Ruff passed; targeted Python compileall, Swift typecheck and repository-root `git diff --check` completed without diagnostics. This confirms the focused local regression/static-validation slice only. Live macOS Retina/multi-display coordinate-dispatch and full Desktop↔Backend acceptance remain unverified; CU-J.3 remains **PARTIAL**.
+
+
+### Current implementation checkpoint — Batch G (2026-12-16, generic Product dispatch)
+
+- Generic `POST /generate/driver` now delegates registered Product dispatch to `VideoGenerationProductService.execute_registered_product`; service-side binding validation and focused regression tests were added.
+- Managed Wan/CogVideoX dedicated paths continue to use `VideoGenerationProductService.execute_generation`. Native ComfyUI remains a separate path.
+- Developer-reported local validation at source HEAD `26ed0eaabdcf2cf0be9a32bc252345fed8e1fe03`: **106 passed, 34 subtests passed**, one non-failing AnyIO deprecation warning; Ruff, targeted compileall and repository-root `git diff --check` passed. Full command and scope are recorded in `docs/history/VALIDATION_LOG.md`.
+- **Still open:** callback inversion in `main.py` / `VideoGenerationExecutionComposition` and full application-level Product orchestration ownership. Batch G is not complete; no real model-backed inference, external inference-process cancellation or universal compatibility is claimed.
