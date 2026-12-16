@@ -2323,3 +2323,32 @@ git pull --ff-only origin main && cd backend && python -m unittest tests.test_vi
 **Result:** **86/86 tests passed** in 3.479s; Ruff reported **All checks passed!**; targeted compileall completed without errors; repository-root `git diff --check` completed without diagnostics. The expected informational log line `Video Provider model inventory unavailable during driver projection` appeared and did not fail the suite.
 
 **Accepted scope:** The focused Provider API, execution-registry readiness contract, CogVideoX and Wan Driver regression suites. The added invariant rejects contradictory generic readiness claims (`runtime_ready=true` when `package_ready=false`, or `ready=false` while `runtime_ready=true`). This does not move production Wan/CogVideoX readiness resolution into their Driver implementations, complete UVG-09/10, add a family-neutral generation endpoint, qualify a production Runtime/model revision, or prove real model-backed inference. Batch G / ADR-144 remains open.
+
+
+## 2026-12-16 — Computer Use observation-scope regression validation (DEVELOPER-REPORTED LOCAL PASS)
+
+The focused Computer Use observation-scope/admission regression suite passed **163/163 tests** in 1.616s. Targeted Ruff reported **All checks passed!** for the nine changed Backend source/test files. The test run emitted the expected admission-failure and recovery-candidate diagnostic log lines; they did not fail the suite.
+
+**Developer-reported test command (run from `backend/`):**
+```bash
+python -m unittest \
+ tests.test_computer_use_application_intent \
+ tests.test_computer_use_observation_target_authorization \
+ tests.test_task_runner_computer_use_session_admission \
+ tests.test_computer_use_trusted_tool_consumer \
+ tests.test_computer_use_session_store \
+ tests.test_task_postcondition_verifier \
+ tests.test_task_postcondition_evidence_capture \
+ tests.test_task_completion_finalizer \
+ tests.test_provider_tool_route_integration \
+ tests.test_conversation_terminal_persistence
+```
+
+**Developer-reported Ruff command:**
+```bash
+ruff check agent/computer_use/application_intent.py agent/computer_use/session_domain.py agent/computer_use/observation_target_authorization.py agent/task_runner.py api/task.py tests/test_computer_use_application_intent.py tests/test_computer_use_observation_target_authorization.py tests/test_task_runner_computer_use_session_admission.py tests/test_conversation_terminal_persistence.py
+```
+
+**Validated source correction commit:** `9f39fc83f4231bddbf5121df13c3cd9db1da7061` (Ruff import-block whitespace correction). The developer did not provide `git rev-parse HEAD`, so the exact local checkout SHA is not independently pinned. Compileall, repository diff-check and end-to-end desktop interaction were not included in this validation.
+
+**Accepted scope:** The ten focused Backend suites and targeted Ruff check only. This does not prove successful live TextEdit interaction/typing, OCR end-to-end integration, or resolve the separate `MODEL_FILE_UNAVAILABLE` inference issue.

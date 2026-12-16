@@ -513,3 +513,8 @@ Developer-local validation at source HEAD `bbb5eb7a9f70976f1f4dc70023e8450043788
 ## 2026-12-15 — UVG-10 Chat Provider Driver admission guard (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Chat no longer treats a null or unrecognized persisted `driver_id` as the legacy Wan Driver. A small policy gate admits only the currently wired Chat execution IDs (Wan, CogVideoX and the separately composed Managed ComfyUI Driver); null/blank IDs return `VIDEO_DRIVER_UNAVAILABLE`, and unknown persisted IDs return `VIDEO_DRIVER_NOT_REGISTERED` before preflight or generation dispatch. The policy has focused unit tests. Source commits: `ea265ce902eb74ffad5ce0fa0556905130c032d6`, `efb3186fe485ab3210d54a3d1434bc6088d12a1e`, `24ca68302da621dd684ce44725805da70249591d`, `9e84d6c77f5a4ffa9792474fd348758d94ba0bbb`. Desktop local test/analyzer validation is pending. This is a fail-closed Chat admission correction, not the family-neutral generation API or full UVG-10 completion.
+
+
+## 2026-12-16 — Computer Use observation-scope regression validation
+
+The Computer Use observation-scope/admission regression slice is developer-locally validated: **163/163** focused Backend tests passed and targeted Ruff reported **All checks passed!**. Exact local checkout SHA was not supplied; source correction commit: `9f39fc83f4231bddbf5121df13c3cd9db1da7061`. This does not validate live TextEdit typing, OCR end-to-end integration or the separate `MODEL_FILE_UNAVAILABLE` inference path. Details: `docs/history/VALIDATION_LOG.md`.

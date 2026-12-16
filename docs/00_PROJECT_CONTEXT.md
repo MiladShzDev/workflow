@@ -595,3 +595,8 @@ The focused Backend native ComfyUI Product API suite passed **33/33** tests; tar
 The Native Product API's Trusted Local process-binding recovery and user-owned detach lifecycle are developer-locally validated. Backend focused API tests passed **33/33**; targeted Ruff, compileall, two-file format check (**2 already formatted**) and repository diff-check passed. Desktop focused service/screen tests passed **37/37**, targeted Flutter analysis reported no issues, formatter check reported **4 files / 0 changed**, and repository diff-check emitted no diagnostics. The initial Desktop screen-test failure and corrected rerun are retained in Validation Log.
 
 Detach closes only MYAGENT's HTTP execution client and clears its binding. The user-owned ComfyUI process remains running; no external inference interruption is claimed. Live model-backed inference and universal model-family compatibility remain open. See ADR-144 Product protocol, Backend/Desktop Testing and Validation Log.
+
+
+## 2026-12-16 — Computer Use observation-scope regression validation
+
+The Computer Use observation-scope/admission regression slice is developer-locally validated: **163/163** focused Backend tests passed and targeted Ruff reported **All checks passed!**. Exact local checkout SHA was not supplied; source correction commit: `9f39fc83f4231bddbf5121df13c3cd9db1da7061`. This does not validate live TextEdit typing, OCR end-to-end integration or the separate `MODEL_FILE_UNAVAILABLE` inference path. Details: `docs/history/VALIDATION_LOG.md`.
