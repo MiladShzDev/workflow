@@ -641,3 +641,10 @@ The Wan and CogVideoX Product Drivers now own the Runtime-resolution hook used b
 The managed Wan and CogVideoX API paths now call the generic registry lifecycle entry point, which sequences Driver-owned request construction, registered execution and Driver-owned Product finalization into a validated execution bundle. Developer-reported validation at source HEAD `53791a3ec44bf969c019b057ccfe66d5df91d516`: **129/129** focused Backend tests passed; scoped Ruff, targeted compileall and repository-root `git diff --check` passed. Expected negative-path parameter-validation logs did not fail the suite.
 
 The API continues to own preflight identity resolution, progress/disconnect monitoring, Wan transcoding and transient-asset registration. Native ComfyUI remains isolated. This does not qualify real model-backed inference, production Runtime/model/accelerator revisions, universal compatibility or actual inference cancellation. Batch G remains open. See ADR-144, UVG-01 and the Validation Log.
+
+
+## 2026-12-16 — Batch G Product request-task lifecycle validation
+
+An application-owned `VideoGenerationProductService` is now composed at Backend startup and handles disconnect polling plus cancellation/reaping for managed Wan/CogVideoX request tasks and Wan transcoding. The API preserves the existing HTTP 499 cancellation response; Native ComfyUI remains on its separate lifecycle path. Developer-reported local validation passed **102 tests and 34 subtests**, with one non-failing AnyIO pytest deprecation warning; targeted Ruff, compileall and repository-root `git diff --check` passed. See `docs/history/VALIDATION_LOG.md`, ADR-144 and UVG-01.
+
+This lifecycle boundary cancels MYAGENT's awaited Driver/client coroutine only; it does not prove remote Runtime or external inference-process termination. Remaining API callback inversion and Product orchestration ownership gaps keep Batch G open. Real model-backed inference and production Runtime/model/accelerator qualification remain unestablished.
