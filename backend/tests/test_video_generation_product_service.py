@@ -281,16 +281,18 @@ class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
             ({}, "request", "", 1.0),
             ({}, "request", "conversation", True),
         ):
-            with self.subTest(records=records, request_id=request_id, now=now):
-                with self.assertRaisesRegex(
+            with (
+                self.subTest(records=records, request_id=request_id, now=now),
+                self.assertRaisesRegex(
                     TypeError, "video_progress_reservation_binding_invalid",
-                ):
-                    service.reserve_progress_record(
-                        records,
-                        request_id=request_id,
-                        conversation_id=conversation_id,
-                        now=now,
-                    )
+                ),
+            ):
+                service.reserve_progress_record(
+                    records,
+                    request_id=request_id,
+                    conversation_id=conversation_id,
+                    now=now,
+                )
 
     async def test_registers_driver_owned_product_adapter_through_application_service(self):
         service = VideoGenerationProductService()
