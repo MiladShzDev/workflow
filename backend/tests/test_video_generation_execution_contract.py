@@ -178,6 +178,20 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             received["parameters"]["frames"] = 20
 
+    def test_registry_rejects_product_parameters_shadowing_common_envelope(self):
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(Driver(self.result))
+        async def executor(_common, _parameters, _request):
+            return {"status": "completed"}
+        registry.register_product_executor("engine-a-driver", executor)
+        with self.assertRaisesRegex(ValueError, "context_invalid"):
+            asyncio.run(registry.execute_product(
+                "engine-a-driver",
+                {"provider_id": "trusted-provider"},
+                {"provider_id": "untrusted-override"},
+                object(),
+            ))
+
     def test_registry_product_dispatch_fails_closed_without_registered_executor(self):
         registry = VideoGenerationExecutionRegistry()
         registry.register(Driver(self.result))
