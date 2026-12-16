@@ -692,6 +692,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         registry = VideoGenerationExecutionRegistry()
         registry.register(CogVideoXDiffusersVideoDriver(
             runtime_executable_resolver=lambda _identity: self.models / "unused-python",
+            model_resolver=self._resolve_cogvideox_model,
         ))
         self.app.state.video_generation_execution_registry = registry
         self.app.state.video_runtime_compatibility_resolver = SimpleNamespace(
