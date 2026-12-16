@@ -201,6 +201,22 @@ class ComfyUIVideoDriverTests(unittest.IsolatedAsyncioTestCase):
                 {},
             )
 
+    async def test_finalization_rejects_changed_registered_driver_identity(self):
+        result = await self.driver.execute(self.request)
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(self.driver)
+        self.driver.descriptor = replace(
+            self.driver.descriptor,
+            runtime_id="different-runtime",
+        )
+
+        with self.assertRaisesRegex(
+            RuntimeError, "VIDEO_DRIVER_REGISTRATION_CHANGED"
+        ):
+            registry.finalize_product_result(
+                "comfyui-universal-video", self.request, result, {},
+            )
+
     async def test_descriptor_accepts_unlisted_model_family_format_mode_and_parameters(self):
         model = replace(
             self.model,

@@ -1139,6 +1139,14 @@ class VideoGenerationExecutionRegistry:
             raise RuntimeInferenceError(RuntimeInferenceFailureCode.RESPONSE_INVALID)
         descriptor, driver = binding
         if (
+            getattr(driver, "descriptor", None) != descriptor
+            or getattr(driver, "runtime_id", None) != descriptor.runtime_id
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="VIDEO_DRIVER_REGISTRATION_CHANGED",
+            )
+        if (
             request.runtime_id != descriptor.runtime_id
             or not descriptor.matches(request)
             or not isinstance(result, VideoExecutionResult)
