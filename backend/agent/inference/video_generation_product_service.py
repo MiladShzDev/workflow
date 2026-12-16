@@ -7,8 +7,8 @@ from typing import Any
 
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationExecutionRegistry,
-    VideoGenerationRequestBuildContext,
     VideoGenerationProductExecution,
+    VideoGenerationRequestBuildContext,
 )
 
 
