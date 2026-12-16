@@ -806,3 +806,8 @@ Developer-reported validation at exact HEAD `f285e94106945fcababbd03a55e8864508e
 ### 2026-12-16 — Latest Batch G validation update
 
 The developer-reported scoped Ruff rerun after pulling the latest `main` passed for the Product orchestration module, API adapter and Product-service regression tests (`All checks passed!`). The rerun did not include a local `git rev-parse HEAD`, so no local SHA is assigned. Earlier pytest (128 passed, 34 subtests), compileall and repository diff-check evidence remains tied to the earlier reported checkout. Batch G / ADR-144 remains PARTIAL; model-backed inference, production Runtime/hardware qualification, external process cancellation and universal compatibility are still outstanding. See `docs/history/VALIDATION_LOG.md`.
+
+
+### 2026-12-16 — Batch G Product dependency bundle hardening
+
+The managed Product request context now requires the application-composed dependency bundle. All seven dependency adapters are validated as callable at construction, and the API adapter no longer exposes an optional dependency argument. Regression tests cover missing/untyped bundles and each malformed adapter. Local validation is pending; Batch G / ADR-144 remains PARTIAL. See the ADR-144 protocol and docs/history/VALIDATION_LOG.md.
