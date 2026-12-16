@@ -35,6 +35,13 @@ class VideoGenerationExecutionComposition:
                 raise RuntimeError("video_generation_driver_registration_after_startup_forbidden")
             self._registry.register(driver)
 
+    def register_product_executor(self, driver_id: str, executor) -> None:
+        """Bind one trusted Product adapter before the application starts serving."""
+        with self._registration_lock:
+            if self._sealed:
+                raise RuntimeError("video_generation_driver_registration_after_startup_forbidden")
+            self._registry.register_product_executor(driver_id, executor)
+
     def seal(self) -> None:
         """Make the Driver allowlist immutable for the running application lifetime."""
         with self._registration_lock:
