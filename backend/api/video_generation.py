@@ -68,6 +68,7 @@ from agent.inference.video_generation_product_orchestration import (
 from agent.inference.video_generation_product_service import (
     VideoGenerationClientDisconnected,
     VideoGenerationProductService,
+    VideoGenerationProgressReservationError,
 )
 from agent.inference.video_generation_profile import (
     PROFILE_SCHEMA_VERSION,
@@ -1169,31 +1170,19 @@ async def generate_comfyui_video(
             "The trusted ComfyUI model/Runtime resolver is not configured.",
         )
 
-    progress_records = getattr(request.app.state, "video_generation_progress", None)
-    if not isinstance(progress_records, dict):
-        progress_records = {}
-        request.app.state.video_generation_progress = progress_records
+    progress_records = _video_progress_records_for_state(request.app.state)
+    product_service = _video_product_service(request)
     now = time.monotonic()
-    for old_id, record in list(progress_records.items()):
-        if now - record.get("updated_at", now) > 6 * 60 * 60:
-            progress_records.pop(old_id, None)
-    while len(progress_records) >= 64:
-        oldest_id = min(
+    try:
+        product_service.reserve_progress_record(
             progress_records,
-            key=lambda item: progress_records[item].get("updated_at", 0),
+            request_id=payload.request_id,
+            conversation_id=payload.conversation_id,
+            now=now,
         )
-        progress_records.pop(oldest_id, None)
-    existing = progress_records.get(payload.request_id)
-    if isinstance(existing, dict) and existing.get("status") == "running":
-        raise _error(409, "DUPLICATE_VIDEO_REQUEST", "This video request is already active.")
-    progress_records[payload.request_id] = {
-        "request_id": payload.request_id,
-        "conversation_id": payload.conversation_id,
-        "progress_percent": 0,
-        "stage": "resolving_model_runtime",
-        "status": "running",
-        "updated_at": now,
-    }
+    except VideoGenerationProgressReservationError as exc:
+        raise _error(exc.status_code, exc.code, exc.message) from exc
+    progress_records[payload.request_id]["stage"] = "resolving_model_runtime"
 
     def report_progress(progress_percent: int, stage: str) -> None:
         record = progress_records.get(payload.request_id)
@@ -1231,15 +1220,15 @@ async def generate_comfyui_video(
             )
         task = asyncio.create_task(driver_registry.execute(execution_request))
         report_progress(5, "execution_started")
-        while not task.done():
-            if await request.is_disconnected():
-                await _cancel_video_task(task)
-                raise _error(
-                    499, "VIDEO_GENERATION_CANCELLED",
-                    "ComfyUI video generation was cancelled.",
-                )
-            await asyncio.sleep(0.5)
-        execution_result = await task
+        try:
+            execution_result = await product_service.await_request_task(
+                task, is_disconnected=request.is_disconnected,
+            )
+        except VideoGenerationClientDisconnected as exc:
+            raise _error(
+                499, "VIDEO_GENERATION_CANCELLED",
+                "ComfyUI video generation was cancelled.",
+            ) from exc
         if (
             not isinstance(execution_result, VideoExecutionResult)
             or execution_result.driver_id != COMFYUI_VIDEO_DRIVER_ID

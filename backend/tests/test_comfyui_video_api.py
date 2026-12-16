@@ -227,6 +227,81 @@ class ComfyUIVideoGenerationApiTests(unittest.TestCase):
         )
         self.asset_manager.create_transient.assert_called_once()
 
+    def test_generation_rejects_duplicate_active_request_id_without_mutation(self):
+        provider = self.providers.add(
+            MODEL_ID, "Managed video model",
+            driver_id="comfyui-universal-video",
+        )
+        active_record = {
+            "request_id": "duplicate-request",
+            "conversation_id": "conversation-1",
+            "status": "running",
+            "updated_at": 1.0,
+        }
+        self.app.state.video_generation_progress = {
+            "duplicate-request": active_record,
+        }
+
+        response = self.client.post(
+            "/api/v1/video-generation/generate/comfyui",
+            json={
+                "provider_id": provider["provider_id"],
+                "model_id": MODEL_ID,
+                "mode": "text_to_video",
+                "prompt": "A moving landscape",
+                "request_id": "duplicate-request",
+                "conversation_id": "conversation-1",
+                "expected_model_fingerprint": "d" * 64,
+                "expected_runtime_fingerprint": "e" * 64,
+                "parameters": {"frames": 24},
+            },
+        )
+
+        self.assertEqual(response.status_code, 409, response.text)
+        self.assertIs(
+            self.app.state.video_generation_progress["duplicate-request"],
+            active_record,
+        )
+        self.assertEqual(len(self.app.state.video_generation_progress), 1)
+
+    def test_generation_capacity_rejects_without_evicting_active_requests(self):
+        provider = self.providers.add(
+            MODEL_ID, "Managed video model",
+            driver_id="comfyui-universal-video",
+        )
+        active_records = {
+            f"active-{index}": {
+                "request_id": f"active-{index}",
+                "conversation_id": "conversation",
+                "status": "running",
+                "updated_at": float(index),
+            }
+            for index in range(64)
+        }
+        self.app.state.video_generation_progress = dict(active_records)
+
+        response = self.client.post(
+            "/api/v1/video-generation/generate/comfyui",
+            json={
+                "provider_id": provider["provider_id"],
+                "model_id": MODEL_ID,
+                "mode": "text_to_video",
+                "prompt": "A moving landscape",
+                "request_id": "new-request",
+                "conversation_id": "conversation-new",
+                "expected_model_fingerprint": "d" * 64,
+                "expected_runtime_fingerprint": "e" * 64,
+                "parameters": {"frames": 24},
+            },
+        )
+
+        self.assertEqual(response.status_code, 429, response.text)
+        self.assertEqual(
+            set(self.app.state.video_generation_progress),
+            set(active_records),
+        )
+        self.assertNotIn("new-request", self.app.state.video_generation_progress)
+
     def test_readiness_accepts_non_t2v_mode_from_wildcard_driver(self):
         provider = self.providers.add(
             MODEL_ID, "Managed video model",
