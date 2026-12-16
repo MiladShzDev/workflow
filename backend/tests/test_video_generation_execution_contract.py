@@ -178,6 +178,77 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             received["parameters"]["frames"] = 20
 
+    def test_registry_resolves_product_model_through_exact_registered_driver(self):
+        from agent.inference.video_model_package import VideoCapabilityDescriptor
+        from agent.inference.video_model_resolution import VideoModelResolution
+
+        resolution = VideoModelResolution(
+            model=self.model,
+            state="ready",
+            manifest_fingerprint="c" * 64,
+            capabilities=VideoCapabilityDescriptor(
+                schema_version=1,
+                state="known",
+                modes=("text_to_video",),
+            ),
+            components=(),
+            artifacts=(self.artifact,),
+        )
+
+        class ProductModelDriver(Driver):
+            async def resolve_product_model(self, inventory_model):
+                self.inventory_model = inventory_model
+                return resolution
+
+        registry = VideoGenerationExecutionRegistry()
+        driver = ProductModelDriver(self.result)
+        registry.register(driver)
+        resolved = asyncio.run(registry.resolve_product_model(
+            "engine-a-driver", {"model_id": "trusted-inventory-entry"},
+        ))
+        self.assertIs(resolved, resolution)
+        self.assertEqual(
+            driver.inventory_model["model_id"], "trusted-inventory-entry"
+        )
+        with self.assertRaises(TypeError):
+            driver.inventory_model["model_id"] = "mutated"
+
+    def test_registry_rejects_product_model_resolution_from_wrong_driver_family(self):
+        from agent.inference.video_model_package import VideoCapabilityDescriptor
+        from agent.inference.video_model_resolution import VideoModelResolution
+
+        wrong_model = VideoModelIdentity(
+            "publisher/model", "revision-1", "other-architecture",
+            "video_generation", "format-a", "a" * 64,
+        )
+        resolution = VideoModelResolution(
+            model=wrong_model,
+            state="ready",
+            manifest_fingerprint="c" * 64,
+            capabilities=VideoCapabilityDescriptor(
+                schema_version=1,
+                state="known",
+                modes=("text_to_video",),
+            ),
+            components=(),
+            artifacts=(self.artifact,),
+        )
+
+        class ProductModelDriver(Driver):
+            async def resolve_product_model(self, _inventory_model):
+                return resolution
+
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(ProductModelDriver(self.result))
+        with self.assertRaises(RuntimeInferenceError) as error:
+            asyncio.run(registry.resolve_product_model(
+                "engine-a-driver", {"model_id": "trusted-inventory-entry"},
+            ))
+        self.assertEqual(
+            error.exception.reason_code,
+            "VIDEO_DRIVER_MODEL_RESOLUTION_INVALID",
+        )
+
     def test_registry_binds_registered_driver_id_to_product_response(self):
         registry = VideoGenerationExecutionRegistry()
         registry.register(Driver(self.result))
