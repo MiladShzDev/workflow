@@ -28,8 +28,6 @@ from agent.inference.chat_video_asset_manager import (
 )
 from agent.inference.cogvideox_video_driver import (
     COGVIDEOX_DRIVER_ID,
-    COGVIDEOX_MODE,
-    COGVIDEOX_RUNTIME_ID,
     GenerateCogVideoXPayload,
 )
 from agent.inference.comfyui_video_api import (
@@ -61,7 +59,6 @@ from agent.inference.video_component_sources import (
 from agent.inference.video_generation_execution_contract import (
     VideoExecutionResult,
     VideoGenerationExecutionRegistry,
-    VideoGenerationRequestBuildContext,
     VideoRuntimeIdentity,
 )
 from agent.inference.video_generation_product_service import (
@@ -77,7 +74,6 @@ from agent.inference.video_generation_product_orchestration import (
 )
 from agent.inference.video_generation_profile import (
     PROFILE_SCHEMA_VERSION,
-    VideoGenerationProfileError,
     resolve_video_generation_profile,
 )
 from agent.inference.video_generation_providers import (
@@ -86,13 +82,11 @@ from agent.inference.video_generation_providers import (
     VideoGenerationProviderStore,
 )
 from agent.inference.video_generation_scheduler import VideoGenerationScheduler
-from agent.inference.video_transcoder import VideoTranscodeError, transcode_video_output
 from agent.inference.wan_video_driver import (
     WAN_DRIVER_ID,
     WAN_PLATFORM_TARGET,
     WAN_RUNTIME_ID,
     GenerateVideoPayload,
-    WanStableDiffusionCppVideoDriver,
     find_verified_wan_component,
     has_exact_wan_component_source,
     record_wan_component_provenance,
@@ -417,10 +411,12 @@ def _video_generation_product_dependencies() -> VideoGenerationProductDependenci
 
 def _video_product_request_context(
     request: Request,
+    product_dependencies: VideoGenerationProductDependencies | None = None,
 ) -> VideoGenerationProductRequestContext:
     return VideoGenerationProductRequestContext(
         app_state=request.app.state,
         is_disconnected=request.is_disconnected,
+        product_dependencies=product_dependencies,
     )
 
 
@@ -1357,7 +1353,10 @@ async def generate_registered_video_driver(
 
     try:
         result = await _video_product_service(request).execute_registered_product(
-            driver_registry, payload.driver_id, common, normalized_parameters, _video_product_request_context(request),
+            driver_registry, payload.driver_id, common, normalized_parameters,
+            _video_product_request_context(
+                request, _video_generation_product_dependencies(),
+            ),
         )
     except VideoGenerationProductError as exc:
         raise _error(exc.status_code, exc.code, exc.message) from exc
