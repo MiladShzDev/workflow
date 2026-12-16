@@ -1,3 +1,9 @@
+## 2026-12-16 — Batch G ComfyUI cancellation quarantine (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+If a submitted ComfyUI job's cancellation or failure cleanup cannot confirm queue removal, the application-composed execution client is quarantined and rejects future submissions. Explicit cancellation reports `COMFYUI_EXECUTION_CANCELLATION_UNCONFIRMED`. This is process-local and does not terminate the user-owned ComfyUI server or guarantee child-process/kernel termination. One focused regression was added; local validation is pending.
+
+---
+
 ## 2026-12-16 — Batch G ComfyUI request-scoped cancellation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 ComfyUI execution cancellation is now scoped to the accepted prompt ID: pending queue deletion, targeted running-prompt interruption, and bounded verification that the exact ID is absent from both queue projections. Global interrupt is no longer used. Empty HTTP 200 command responses are supported. This does not claim child-process or GPU-kernel termination. Five focused regressions were added; developer-local validation is pending. Batch G remains PARTIAL.

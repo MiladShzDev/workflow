@@ -7425,6 +7425,12 @@ This increment adds no acquisition, consent persistence, operation, package publ
 
 ---
 
+## 2026-12-16 — ComfyUI cancellation-failure quarantine amendment
+
+If a submitted ComfyUI job cannot be confirmed absent from the running/pending queue, the application-composed execution client is quarantined. Subsequent requests through that same client fail closed with `COMFYUI_EXECUTION_CLIENT_QUARANTINED`; explicit request cancellation surfaces `COMFYUI_EXECUTION_CANCELLATION_UNCONFIRMED`. This prevents a second submission from reusing the client while the previous job's terminal state is unknown. The quarantine is process-local, not durable across Backend restart, and does not terminate the user-owned ComfyUI server or prove child-process/accelerator termination. A focused regression is committed; local validation is pending.
+
+---
+
 ### ADR-144 amendment — Separate Product payload parameters from execution parameters (2026-12-16)
 
 **Decision:** The immutable VideoGenerationDriverDescriptor.parameter_names remains the allowlisted low-level execution parameter set used by supports and VideoExecutionRequest. Product request splitting MUST use a separate Driver-owned product_parameter_names tuple when present; Drivers without a distinct public schema continue to inherit descriptor parameter names. The registry validates this tuple against bounded, unique, non-empty names before the API adapter uses it.

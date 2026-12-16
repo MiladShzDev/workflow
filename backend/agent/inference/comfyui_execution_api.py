@@ -113,6 +113,7 @@ class ComfyUIExecutionApiClient:
         self._client_id = uuid.uuid4().hex
         self._execution_lock = execution_lease
         self._closed = False
+        self._quarantined = False
 
     @staticmethod
     def _validate_base_url(value: str) -> str:
@@ -144,6 +145,10 @@ class ComfyUIExecutionApiClient:
     def _assert_process_binding(self) -> None:
         if self._closed:
             raise ComfyUIExecutionError("COMFYUI_EXECUTION_CLIENT_CLOSED")
+        if self._quarantined:
+            raise ComfyUIExecutionError(
+                "COMFYUI_EXECUTION_CLIENT_QUARANTINED"
+            )
         try:
             bound = self._process_binding_check()
         except Exception as exc:
@@ -626,23 +631,29 @@ class ComfyUIExecutionApiClient:
                 ) from exc
         except asyncio.CancelledError:
             if submitted:
-                await asyncio.shield(self._interrupt(prompt_id))
+                try:
+                    await asyncio.shield(self._interrupt(prompt_id))
+                except ComfyUIExecutionError as cancel_error:
+                    self._quarantined = True
+                    raise ComfyUIExecutionError(
+                        "COMFYUI_EXECUTION_CANCELLATION_UNCONFIRMED"
+                    ) from cancel_error
             raise
         except ComfyUIExecutionError:
             if submitted:
                 try:
                     await self._interrupt(prompt_id)
                 except ComfyUIExecutionError:
-                    # Preserve the original workflow failure; cancellation remains
-                    # best-effort on non-cancellation error paths.
-                    pass
+                    # Keep the original workflow failure, but block later submissions
+                    # because the previous remote job's terminal state is unknown.
+                    self._quarantined = True
             raise
         except Exception:
             if submitted:
                 try:
                     await self._interrupt(prompt_id)
                 except ComfyUIExecutionError:
-                    pass
+                    self._quarantined = True
             raise
         finally:
             self._execution_lock.release()

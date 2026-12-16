@@ -1,3 +1,9 @@
+## 2026-12-16 — ComfyUI cancellation-failure quarantine amendment
+
+If a submitted ComfyUI job cannot be confirmed absent from the running/pending queue, the application-composed execution client is quarantined. Subsequent requests through that same client fail closed with `COMFYUI_EXECUTION_CLIENT_QUARANTINED`; explicit request cancellation surfaces `COMFYUI_EXECUTION_CANCELLATION_UNCONFIRMED`. This prevents a second submission from reusing the client while the previous job's terminal state is unknown. The quarantine is process-local, not durable across Backend restart, and does not terminate the user-owned ComfyUI server or prove child-process/accelerator termination. A focused regression is committed; local validation is pending.
+
+---
+
 ## 2026-12-16 — Batch G ComfyUI request-scoped cancellation hardening (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The ComfyUI execution API now cancels only the exact accepted prompt: remove its ID from the pending queue, request targeted interruption for the same ID, and confirm absence from running/pending queue state under a bounded deadline. It no longer issues a global interrupt. Empty HTTP 200 command responses are handled correctly. This is ComfyUI queue-level confirmation, not proof of OS child-process or accelerator-kernel termination. Regression tests are committed; developer-local pytest/Ruff/compileall/diff-check are pending. Batch G remains PARTIAL.

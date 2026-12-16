@@ -388,6 +388,52 @@ class ComfyUIExecutionApiTests(unittest.IsolatedAsyncioTestCase):
         )
         await client.close()
 
+    async def test_unconfirmed_cancel_quarantines_client_from_future_submissions(self):
+        class FakeClient(ComfyUIExecutionApiClient):
+            def __init__(self):
+                super().__init__(
+                    "http://127.0.0.1:8188",
+                    process_binding_check=lambda: True,
+                    execution_lease=asyncio.Lock(),
+                )
+                self.submitted = asyncio.Event()
+
+            async def _request_json(self, method, path, *, payload=None):
+                if path == "/prompt":
+                    self.submitted.set()
+                    return {"prompt_id": "job-quarantine", "node_errors": {}}
+                if path.startswith("/history/"):
+                    await asyncio.Event().wait()
+                raise AssertionError((method, path))
+
+            async def _post_command(self, path, *, payload):
+                raise ComfyUIExecutionError("COMFYUI_EXECUTION_API_UNAVAILABLE")
+
+        client = FakeClient()
+        task = asyncio.create_task(client.execute_prompt_graph(
+            {
+                "1": {"class_type": "LoadImage", "inputs": {}},
+                "9": {"class_type": "SaveImage", "inputs": {"images": ["1", 0]}},
+            },
+            task="image",
+            output_node_ids=("9",),
+            timeout_seconds=5,
+            poll_interval_seconds=0.1,
+        ))
+        await asyncio.wait_for(client.submitted.wait(), timeout=1)
+        task.cancel()
+        with self.assertRaisesRegex(
+            ComfyUIExecutionError,
+            "COMFYUI_EXECUTION_CANCELLATION_UNCONFIRMED",
+        ):
+            await task
+        with self.assertRaisesRegex(
+            ComfyUIExecutionError,
+            "COMFYUI_EXECUTION_CLIENT_QUARANTINED",
+        ):
+            client._assert_process_binding()
+        await client.close()
+
     async def test_post_command_accepts_empty_comfyui_success_response(self):
         import httpx
 

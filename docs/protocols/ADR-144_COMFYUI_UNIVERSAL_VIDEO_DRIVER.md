@@ -1,3 +1,11 @@
+## 2026-12-16 — ComfyUI cancellation-failure quarantine (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+
+If a submitted ComfyUI job cannot be confirmed absent from the running/pending queue after request cancellation or an error cleanup path, the bound execution client is quarantined. Subsequent requests through that client fail with `COMFYUI_EXECUTION_CLIENT_QUARANTINED`; the execution lease may be released, but the client cannot submit another job while the prior job's terminal state is unknown. Explicit cancellation surfaces `COMFYUI_EXECUTION_CANCELLATION_UNCONFIRMED`. The quarantine is process-local and tied to the application-composed client instance; it is not durable across Backend restart and does not terminate the user-owned ComfyUI server.
+
+A regression proves that failed cancellation confirmation quarantines the client before any later request can reuse it. Local validation remains pending.
+
+---
+
 ## 2026-12-16 — Managed ComfyUI request-scoped cancellation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 Managed ComfyUI cancellation is bound to the exact ComfyUI `prompt_id`. After a prompt is accepted, cancellation removes that exact ID from the pending queue with `POST /queue {"delete":[prompt_id]}`, requests interruption of that exact running prompt with `POST /interrupt {"prompt_id":prompt_id}`, and polls `GET /queue` until the ID is absent from both running and pending entries. A bounded five-second default confirmation window is used. No global interrupt is issued. Empty HTTP 200 command responses are accepted as command acknowledgements rather than incorrectly parsed as JSON. Each command and queue read revalidates the process binding.

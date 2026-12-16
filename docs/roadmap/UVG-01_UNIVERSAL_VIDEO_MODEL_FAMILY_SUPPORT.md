@@ -1,3 +1,13 @@
+## 2026-12-16 — Batch G ComfyUI cancellation quarantine hardening (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+
+- [x] Quarantine the application-composed ComfyUI execution client if cancellation/cleanup cannot confirm the exact job left the queue; reject subsequent submissions through that client.
+- [ ] Validate cancellation quarantine regression and the full focused ComfyUI execution API suite locally.
+- [ ] Qualify process/accelerator termination beyond ComfyUI queue-level state.
+
+This is a process-local fail-closed guard, not durable recovery after Backend restart and not OS process termination. Batch G remains PARTIAL.
+
+---
+
 ## 2026-12-16 — Batch G ComfyUI request-scoped cancellation implementation (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
 
 - [x] Remove global interrupt from request cancellation; queue-delete and interrupt only the exact accepted ComfyUI `prompt_id`.

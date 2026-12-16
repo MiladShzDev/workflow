@@ -1,3 +1,21 @@
+## 2026-12-16 — Batch G ComfyUI cancellation quarantine (SOURCE + REGRESSION COMMITTED; DEVELOPER LOCAL VALIDATION PENDING)
+
+A cancellation/cleanup failure after prompt submission now quarantines the bound execution client. Further requests through that client fail closed with `COMFYUI_EXECUTION_CLIENT_QUARANTINED` until the application recreates the client. Explicit cancellation surfaces `COMFYUI_EXECUTION_CANCELLATION_UNCONFIRMED`.
+
+Additional required local validation from `backend/`:
+
+```bash
+pytest tests/test_comfyui_execution_api.py -q
+ruff check agent/inference/comfyui_execution_api.py tests/test_comfyui_execution_api.py
+python -m compileall -q agent/inference/comfyui_execution_api.py
+git diff --check
+git rev-parse HEAD
+```
+
+Not run here; no PASS claimed. The quarantine is process-local and is not durable across Backend restart.
+
+---
+
 ## 2026-12-16 — Batch G request-scoped ComfyUI cancellation (SOURCE + REGRESSION COMMITTED; DEVELOPER LOCAL VALIDATION PENDING)
 
 Source/test scope: `backend/agent/inference/comfyui_execution_api.py` and `backend/tests/test_comfyui_execution_api.py`.

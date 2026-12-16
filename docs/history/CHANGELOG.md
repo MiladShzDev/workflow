@@ -1,3 +1,11 @@
+## 2026-12-16 — Batch G ComfyUI cancellation quarantine
+
+- If request cancellation or error cleanup cannot confirm queue removal for a submitted prompt, quarantine the bound execution client and reject later submissions through it.
+- Explicit cancellation reports `COMFYUI_EXECUTION_CANCELLATION_UNCONFIRMED`; no success is claimed when the remote job state is unknown.
+- Added a regression proving that the same client cannot be reused after unconfirmed cancellation. Local validation pending.
+
+---
+
 ## 2026-12-16 — Batch G request-scoped ComfyUI cancellation
 
 - Replaced global ComfyUI interrupt with exact prompt-ID cancellation: pending queue deletion, targeted interruption, and bounded queue-state confirmation.
