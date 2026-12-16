@@ -2373,10 +2373,6 @@ $ocrEvidence''';
     required Map<String, dynamic> parameters,
     http.Client? client,
   }) async {
-    const admittedDrivers = {
-      'wan22-stable-diffusion-cpp',
-      'cogvideox-diffusers',
-    };
     final parameterBytes = parameters.entries.fold<int>(
       0,
       (total, entry) => total + entry.key.length + (entry.value?.toString().length ?? 0),
@@ -2389,7 +2385,7 @@ $ocrEvidence''';
           (value is String && value.length > 4096) ||
           (value is num && !value.isFinite);
     });
-    if (!admittedDrivers.contains(driverId) ||
+    if (driverId.trim().isEmpty || driverId.length > 128 ||
         providerId.trim().isEmpty || providerId.length > 128 ||
         modelId.trim().isEmpty || modelId.length > 512 ||
         prompt.trim().isEmpty || prompt.length > 12000 ||

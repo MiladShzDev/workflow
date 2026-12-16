@@ -7,6 +7,7 @@ import tempfile
 import unittest
 from dataclasses import replace
 from pathlib import Path
+from unittest.mock import AsyncMock, patch
 
 from agent.inference.runtime_inference_adapters import RuntimeInferenceHostTarget
 from agent.inference.runtime_packages import PlatformTarget
@@ -363,6 +364,18 @@ class WanVideoDriverTests(unittest.TestCase):
         self.assertEqual(result.data, b"V" * 32)
         self.assertEqual(result.diagnostics["actual_backend_status"], "unverified")
 
+
+class WanChatPreflightContractTests(unittest.IsolatedAsyncioTestCase):
+    async def test_readiness_declares_versioned_profile_schema(self) -> None:
+        with patch(
+            "agent.inference.wan_video_driver.resolve_video_driver_readiness",
+            new=AsyncMock(return_value={}),
+        ) as resolve:
+            await WanStableDiffusionCppVideoDriver().resolve_readiness({})
+        self.assertEqual(
+            resolve.await_args.kwargs["preflight"]["profile_schema"],
+            "video_generation_profile_v1",
+        )
 
 if __name__ == "__main__":
     unittest.main()

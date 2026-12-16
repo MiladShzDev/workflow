@@ -1,3 +1,7 @@
+## 2026-12-16 — Batch G / UVG-10 generic Chat Driver flow (branch `uvg10-generic-chat-driver`; Desktop validation pending)
+
+Desktop Chat no longer branches on Wan/CogVideoX identity: every persisted Driver goes through Backend readiness, the panel is selected by the preflight descriptor (`profile_schema`), and confirmed parameters are sent unchanged to `/generate/driver`. Unknown Drivers are now rejected by the Backend rather than a Desktop allowlist. Managed ComfyUI still uses its own endpoint. Removed a duplicated `/generate` route decorator. Backend checks ran in a cloud Linux container; Flutter analyze/test have **not** run. Batch G remains **PARTIAL**.
+
 ## 2026-12-16 — Batch G transient publication: developer macOS validation PASS
 
 Developer-reported run on macOS (Python 3.14) after fast-forwarding `main` to `048b770`: the video-related pytest slice reported **320 passed, 96 subtests passed**, 1 non-failing AnyIO warning. Ruff/compileall/diff-check were not part of this run. Batch G remains **PARTIAL**.

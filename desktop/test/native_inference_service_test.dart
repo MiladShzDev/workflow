@@ -5712,14 +5712,14 @@ Return only the text actually captured by the trusted local observation mechanis
       expect(result['driver_id'], 'wan22-stable-diffusion-cpp');
     });
 
-    test('rejects unknown managed Driver before HTTP dispatch', () async {
+    test('rejects blank managed Driver before HTTP dispatch', () async {
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
-        fail('An unknown Driver must not reach the Backend.');
+        fail('A blank Driver must not reach the Backend.');
       });
       await expectLater(
         NativeInferenceService.generateManagedVideoDriver(
-          driverId: 'unknown-driver',
+          driverId: '  ',
           providerId: 'provider',
           modelId: 'model',
           prompt: 'scene',

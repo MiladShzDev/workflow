@@ -2489,9 +2489,8 @@ class _AgentShellState extends State<AgentShell> {
     }
     final selected = Map<String, dynamic>.from(selectedCandidate);
     final driverId = selected['driver_id']?.toString();
-    final isCogVideoX = driverId == 'cogvideox-diffusers';
+    // Managed ComfyUI still has its own Product endpoint.
     final isComfyUI = driverId == 'comfyui-universal-video';
-    final isWan = driverId == 'wan22-stable-diffusion-cpp';
     final blockedDriverReason =
         VideoGenerationDriverPolicy.blockedReason(driverId);
     if (blockedDriverReason != null) {
@@ -2506,7 +2505,7 @@ class _AgentShellState extends State<AgentShell> {
     }
     final configuration = configurationOverride;
     Map<String, dynamic>? driverReadiness;
-    if ((isCogVideoX || isComfyUI || isWan) && configuration == null) {
+    if (configuration == null) {
       Map<String, dynamic> readiness;
       try {
         readiness = await NativeInferenceService.getVideoProviderReadiness(
@@ -2515,9 +2514,8 @@ class _AgentShellState extends State<AgentShell> {
         );
       } catch (error) {
         if (!mounted) return;
-        final driverLabel = isCogVideoX ? 'CogVideoX' : isWan ? 'Wan' : 'ComfyUI';
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Could not verify $driverLabel readiness: $error')),
+          SnackBar(content: Text('Could not verify video Driver readiness: $error')),
         );
         return;
       }
@@ -2525,14 +2523,8 @@ class _AgentShellState extends State<AgentShell> {
       if (readiness['ready'] != true) {
         final reason = readiness['reason_code']?.toString() ??
             'VIDEO_RUNTIME_NOT_QUALIFIED';
-        final driverLabel = isCogVideoX ? 'CogVideoX' : isWan ? 'Wan' : 'ComfyUI';
-        final requirement = isCogVideoX
-            ? 'Requires a verified package and signed Linux x86_64 CUDA Runtime.'
-            : isWan
-                ? 'Requires the verified Wan package and signed macOS arm64 CPU Runtime.'
-                : 'The exact ComfyUI Runtime, model and workflow capability must be ready.';
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('$driverLabel video generation is blocked: $reason. $requirement')),
+          SnackBar(content: Text('Video generation is blocked: $reason.')),
         );
         return;
       }
@@ -2540,26 +2532,16 @@ class _AgentShellState extends State<AgentShell> {
       if (isComfyUI) selected['comfyui_mode'] = readiness['mode'];
       selected['expected_model_fingerprint'] = readiness['model_fingerprint'];
       selected['expected_runtime_fingerprint'] = readiness['runtime_fingerprint'];
-    } else if (!isCogVideoX && !isComfyUI && !isWan && (
-        selected['components_ready'] != true ||
-        selected['runtime_active'] != true)) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text(
-            'The selected Wan Provider is not ready. Check Wan 2.2 components and activate stable-diffusion.cpp in Providers.',
-          ),
-        ),
-      );
-      return;
     }
     final modelLabel = (selected['display_name']?.toString().trim().isNotEmpty ?? false)
         ? selected['display_name'].toString().trim()
         : selected['model_id']?.toString() ?? 'Local video model';
     if (configuration == null) {
-      Map<String, dynamic> capabilities;
-      if (isCogVideoX || isComfyUI) {
-        capabilities = driverReadiness ?? const <String, dynamic>{};
-      } else {
+      Map<String, dynamic> capabilities =
+          driverReadiness ?? const <String, dynamic>{};
+      final preflight = capabilities['driver_preflight'];
+      if (preflight is Map &&
+          preflight['profile_schema'] == 'video_generation_profile_v1') {
         try {
           capabilities = await NativeInferenceService.getVideoGenerationCapabilities();
         } catch (_) {
@@ -2639,11 +2621,7 @@ class _AgentShellState extends State<AgentShell> {
         unawaited(loadConversations());
       }
       if (!mounted || activeRequestId != requestId) return;
-      setState(() => _imageProgressLabel = isComfyUI
-          ? 'Generating ComfyUI video locally…'
-          : isCogVideoX
-              ? 'Generating CogVideoX video locally…'
-              : 'Generating Wan 2.2 video locally…');
+      setState(() => _imageProgressLabel = 'Generating video locally…');
       _startVideoProgressPolling(
         requestId: requestId,
         conversationId: conversationId,
@@ -2671,28 +2649,7 @@ class _AgentShellState extends State<AgentShell> {
               conversationId: conversationId,
               expectedModelFingerprint: selected['expected_model_fingerprint'] as String,
               expectedRuntimeFingerprint: selected['expected_runtime_fingerprint'] as String,
-              parameters: isCogVideoX
-                  ? {
-                      'num_frames': configuration['num_frames'],
-                      'num_inference_steps': configuration['num_inference_steps'],
-                      'guidance_scale': configuration['guidance_scale'],
-                      'fps': configuration['fps'],
-                      'seed': configuration['seed'],
-                    }
-                  : {
-                      'profile_version': configuration['profile_version'],
-                      'resolution_preset': configuration['resolution_preset'],
-                      'aspect_ratio': configuration['aspect_ratio'],
-                      'duration_frames': configuration['duration_frames'],
-                      'fps': configuration['fps'],
-                      'detail_preset': configuration['detail_preset'],
-                      'cfg_scale': configuration['cfg_scale'],
-                      'seed': configuration['seed'],
-                      'negative_prompt': configuration['negative_prompt'],
-                      'resource_profile': configuration['resource_profile'],
-                      'output_container': configuration['output_container'],
-                      'output_codec': configuration['output_codec'],
-                    },
+              parameters: configuration,
               client: videoClient,
             );
       if (!mounted || activeRequestId != requestId) return;
@@ -2750,7 +2707,7 @@ class _AgentShellState extends State<AgentShell> {
             : cancelled
                 ? 'Video generation request cancelled.'
                 : capabilityChanged
-                    ? 'CogVideoX model or signed Runtime changed after preflight. Send the prompt again to review readiness and confirm the updated profile.'
+                    ? 'Video model or signed Runtime changed after preflight. Send the prompt again to review readiness and confirm the updated profile.'
                     : 'Video generation failed: $safeDiagnostic';
         setState(() {
           conversationMessages = [

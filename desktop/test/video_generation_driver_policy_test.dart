@@ -4,11 +4,12 @@ import 'package:desktop/services/video_generation_driver_policy.dart';
 
 void main() {
   group('VideoGenerationDriverPolicy', () {
-    test('admits only the registered Chat execution Driver IDs', () {
+    test('admits any persisted Driver identity', () {
       for (final driverId in [
         'wan22-stable-diffusion-cpp',
         'cogvideox-diffusers',
         'comfyui-universal-video',
+        'future-video-driver',
       ]) {
         expect(VideoGenerationDriverPolicy.blockedReason(driverId), isNull);
       }
@@ -25,11 +26,5 @@ void main() {
       );
     });
 
-    test('blocks unregistered persisted Driver identities', () {
-      expect(
-        VideoGenerationDriverPolicy.blockedReason('future-video-driver'),
-        'VIDEO_DRIVER_NOT_REGISTERED',
-      );
-    });
   });
 }

@@ -969,6 +969,8 @@ class WanStableDiffusionCppVideoDriver:
                     "active signed stable-diffusion.cpp Runtime are required."
                 ),
                 "parameters": [],
+                # Parameters come from the versioned Backend profile schema.
+                "profile_schema": "video_generation_profile_v1",
             },
         )
 

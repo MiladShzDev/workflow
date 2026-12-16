@@ -1314,7 +1314,6 @@ async def generate_comfyui_video(
 
 
 @router.post("/generate", response_model=GenerateVideoResponse)
-@router.post("/generate", response_model=GenerateVideoResponse)
 async def generate_video(payload: GenerateVideoPayload, request: Request):
     """HTTP adapter over the registered Wan Product Driver."""
     return await _execute_registered_product_payload(
