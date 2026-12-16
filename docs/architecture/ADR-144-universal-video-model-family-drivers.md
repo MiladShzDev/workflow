@@ -618,3 +618,8 @@ Added context regressions for explicit registry/progress capabilities, missing o
 ## 2026-12-16 — Developer-local verification follow-up (pytest PASS; Ruff fix pending rerun)
 
 Developer-reported validation at exact HEAD `f285e94106945fcababbd03a55e8864508e8e119`: focused pytest **128 passed, 34 subtests passed**, with one non-failing AnyIO `CallSpec2` deprecation warning; targeted `compileall` and repository-root `git diff --check` completed without diagnostics. Ruff found one `I001` import-order issue in `video_generation_product_orchestration.py`. That import-only correction was committed as `abc23becb8dec23ebe23b215f5f02b3be6c7ceff`. Ruff has not yet been rerun at the corrected HEAD, so lint acceptance remains PENDING. This does not change the scoped pytest result and does not complete Batch G.
+
+
+## 2026-12-16 — Explicit Product request capabilities: targeted lint follow-up
+
+The developer-reported scoped Ruff rerun after pulling the latest `main` passed (`All checks passed!`) for the Product orchestration module, API adapter and Product-service regression tests. The local checkout SHA was not supplied. The earlier focused pytest/compile/diff evidence remains tied to its stated checkout and is not upgraded by this lint-only rerun. This closes the targeted lint follow-up, not the broader ADR acceptance: real model-backed inference, production Runtime/hardware qualification, external process cancellation and universal compatibility remain open. See `docs/history/VALIDATION_LOG.md`.
