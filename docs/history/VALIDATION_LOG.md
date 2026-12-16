@@ -1,3 +1,11 @@
+## 2026-12-16 — Batch G bounded Product progress reservation (LOCAL VALIDATION PENDING)
+
+**Implementation:** Replaced unconditional oldest-record eviction in the shared Wan/CogVideoX Product orchestration with _reserve_progress_record. It rejects duplicate active request IDs before mutation, prunes only expired terminal records, evicts only terminal records when the 64-record bound is reached, and returns typed 429 VIDEO_PROGRESS_CAPACITY_REACHED when no safe eviction candidate exists. Unknown/malformed status values are retained rather than treated as terminal. Added three focused regressions covering active-capacity exhaustion, terminal-only eviction and duplicate rejection without mutation.
+
+**Source commits:** 11d26c802f64c9dffea2411c238cad1ad32e34fa, 11965961517e3c3a0fd5cb082e36b5d2b3a762c6, 0df018420192d6c92596d38c775d729deb732e32.
+**Test commit:** 5588a086ad026ba5aec61141b3f00ca4b865a8e8.
+
+**Validation commands:** pytest, scoped Ruff, targeted python -m compileall, and repository-root git diff --check were NOT RUN in this GitHub-connected environment. Developer-local validation is required after fast-forwarding main. No PASS is claimed. Real model-backed inference, exact production Runtime/host qualification and underlying process cancellation remain outside this slice. Batch G remains PARTIAL.
 ## 2026-12-16 — Batch G local regression feedback and corrective source updates
 
 **Developer-reported validation on the pre-fix checkout:**
