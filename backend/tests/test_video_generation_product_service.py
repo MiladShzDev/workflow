@@ -16,26 +16,30 @@ from agent.inference.video_generation_product_service import (
 
 
 class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
-    async def test_registers_product_adapter_through_application_service(self):
+    async def test_registers_driver_owned_product_adapter_through_application_service(self):
         service = VideoGenerationProductService()
-        composition = VideoGenerationExecutionComposition()
-        registry = composition.registry
+        registry = VideoGenerationExecutionRegistry()
         registered = {}
-        registry.is_registered_driver_method = lambda driver_id, builder: (
-            driver_id == "test-driver" and builder is payload_builder
+
+        class FakeDriver:
+            def build_product_payload(self, common, parameters):
+                return {**common, **parameters}
+
+            async def execute_product(self, payload, request_context):
+                return {"payload": payload, "request_context": request_context}
+
+        driver = FakeDriver()
+        registry.is_registered_driver_method = lambda driver_id, method: (
+            driver_id == "test-driver"
+            and getattr(method, "__self__", None) is driver
         )
         registry.register_product_executor = lambda driver_id, executor: registered.update(
             driver_id=driver_id, executor=executor,
         )
 
-        def payload_builder(common, parameters):
-            return {**common, **parameters}
-
-        async def orchestrator(payload, request_context):
-            return {"payload": payload, "request_context": request_context}
-
-        service.register_product_orchestrator(
-            registry, "test-driver", payload_builder, orchestrator,
+        service.register_product_driver(
+            registry, "test-driver", driver.build_product_payload,
+            driver.execute_product,
         )
         request_context = object()
         result = await registered["executor"](
@@ -48,15 +52,48 @@ class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_rejects_unbound_product_payload_builder(self):
         service = VideoGenerationProductService()
-        composition = VideoGenerationExecutionComposition()
-        composition.registry.is_registered_driver_method = lambda _driver_id, _builder: False
+        registry = VideoGenerationExecutionRegistry()
 
-        async def orchestrator(_payload, _request_context):
-            return {"status": "completed"}
+        class FakeDriver:
+            def build_product_payload(self, common, parameters):
+                return {**common, **parameters}
+
+            async def execute_product(self, payload, request_context):
+                return {"status": "completed"}
+
+        driver = FakeDriver()
+        registry.is_registered_driver_method = lambda _driver_id, method: (
+            getattr(method, "__self__", None) is driver
+        )
 
         with self.assertRaisesRegex(ValueError, "payload_builder_driver_mismatch"):
-            service.register_product_orchestrator(
-                composition.registry, "test-driver", lambda common, parameters: {}, orchestrator,
+            service.register_product_driver(
+                registry, "test-driver",
+                lambda common, parameters: {},
+                driver.execute_product,
+            )
+
+    async def test_rejects_product_executor_from_another_driver_instance(self):
+        service = VideoGenerationProductService()
+        registry = VideoGenerationExecutionRegistry()
+
+        class FakeDriver:
+            def build_product_payload(self, common, parameters):
+                return {**common, **parameters}
+
+            async def execute_product(self, payload, request_context):
+                return {"status": "completed"}
+
+        registered_driver = FakeDriver()
+        foreign_driver = FakeDriver()
+        registry.is_registered_driver_method = lambda _driver_id, method: (
+            getattr(method, "__self__", None) is registered_driver
+        )
+
+        with self.assertRaisesRegex(ValueError, "product_executor_driver_mismatch"):
+            service.register_product_driver(
+                registry, "test-driver", registered_driver.build_product_payload,
+                foreign_driver.execute_product,
             )
 
     async def test_product_registration_is_rejected_after_startup_seal(self):
@@ -64,16 +101,21 @@ class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
         service.seal()
         registry = VideoGenerationExecutionRegistry()
 
-        async def orchestrator(_payload, _request_context):
-            return {"status": "completed"}
+        class FakeDriver:
+            def build_product_payload(self, common, parameters):
+                return {**common, **parameters}
 
+            async def execute_product(self, payload, request_context):
+                return {"status": "completed"}
+
+        driver = FakeDriver()
         with self.assertRaisesRegex(
             RuntimeError,
-            "video_product_orchestrator_registration_after_startup_forbidden",
+            "video_product_driver_registration_after_startup_forbidden",
         ):
-            service.register_product_orchestrator(
-                registry, "test-driver", lambda common, parameters: {},
-                orchestrator,
+            service.register_product_driver(
+                registry, "test-driver", driver.build_product_payload,
+                driver.execute_product,
             )
 
     async def test_dispatches_product_generation_through_application_service(self):

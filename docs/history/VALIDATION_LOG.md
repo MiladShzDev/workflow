@@ -2710,3 +2710,19 @@ Wan/CogVideoX Product executors now register through `VideoGenerationProductServ
 - Repository root: `git diff --check`
 
 **Result:** Pending developer-local evidence. No PASS is claimed. Batch G remains PARTIAL.
+
+
+## 2026-12-16 — Batch G Driver-owned Product executor binding — validation NOT RUN
+
+**Scope:** `VideoGenerationProductService.register_product_driver`, Wan/CogVideoX bound Product entrypoints, startup composition and direct regression coverage.
+
+**Command attempted:**
+- `git clone --depth 1 --branch main https://github.com/MiladShzDev/workflow.git /tmp/workflow`
+
+**Result:** The local clone could not resolve `github.com` (DNS/network unavailable). The following project-local commands were therefore **not run**:
+- `cd backend && python -m pytest tests/test_video_generation_product_service.py tests/test_video_generation_api.py -q`
+- `cd backend && ruff check agent/inference/video_generation_product_service.py agent/inference/video_generation_execution_contract.py agent/inference/wan_video_driver.py agent/inference/cogvideox_video_driver.py main.py tests/test_video_generation_product_service.py tests/test_video_generation_api.py`
+- `cd backend && python -m compileall -q agent/inference/video_generation_product_service.py agent/inference/video_generation_execution_contract.py agent/inference/wan_video_driver.py agent/inference/cogvideox_video_driver.py main.py`
+- `git diff --check`
+
+**Result:** No test, lint, compile or diff-check PASS is claimed. Source changes are committed for developer-local validation only. **Status: NOT RUN / Batch G PARTIAL.**

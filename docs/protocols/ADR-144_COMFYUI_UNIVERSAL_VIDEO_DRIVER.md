@@ -608,3 +608,10 @@ This checkpoint validates the focused Product-service registration/dispatch regr
 ## 2026-12-16 — Product executor registration boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Wan and CogVideoX Product executors are now registered by `VideoGenerationProductService` directly against the shared `VideoGenerationExecutionRegistry`. The service validates exact registered-Driver payload-builder identity and rejects Product registration after its startup seal. The Driver composition still owns Driver admission and its own lifecycle seal. This change does not yet move API-level orchestration functions out of `api/video_generation.py`; preflight, progress, cancellation, Wan transcoding and transient Chat asset behavior are preserved. Native ComfyUI remains independent. No local validation PASS is claimed.
+
+
+## 2026-12-16 — Batch G Driver-owned Product executor binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Managed Wan and CogVideoX Product executor registration now binds the strict payload builder and asynchronous Product entrypoint to methods on the exact same registered Driver instance. The application composition no longer imports free-standing family orchestration callbacks. `VideoGenerationProductService.register_product_driver` rejects an executor bound to another Driver instance and rejects unbound callbacks. Wan and CogVideoX expose their Product entrypoint through `execute_product` methods, which delegate to the existing family lifecycle implementation.
+
+This increment removes composition callback inversion while preserving the current dedicated HTTP routes, preflight and signed Runtime fingerprint checks, progress/disconnect monitoring, request-task cancellation semantics, Wan transcoding, transient Chat asset registration and Native ComfyUI separation. The orchestration implementation still imports FastAPI request/error types; removing that remaining transport dependency is a subsequent bounded step. Local validation is pending and no PASS is claimed. Batch G remains open.

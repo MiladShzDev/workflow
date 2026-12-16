@@ -485,6 +485,14 @@ class VideoGenerationProductDriver(Protocol):
         self, parameters: Mapping[str, Any],
     ) -> Mapping[str, Any]: ...
 
+    def build_product_payload(
+        self, common: Mapping[str, Any], parameters: Mapping[str, Any],
+    ) -> Any: ...
+
+    async def execute_product(
+        self, payload: Any, request_context: Any,
+    ) -> Mapping[str, Any]: ...
+
     def build_execution_request(
         self, context: VideoGenerationRequestBuildContext,
     ) -> VideoExecutionRequest: ...

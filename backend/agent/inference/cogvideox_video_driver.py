@@ -262,6 +262,16 @@ class CogVideoXDiffusersVideoDriver:
             raise ValueError("cogvideox_product_request_context_collision")
         return GenerateCogVideoXPayload.model_validate({**common, **parameters})
 
+    async def execute_product(
+        self, payload: GenerateCogVideoXPayload, request_context: Any,
+    ) -> Mapping[str, Any]:
+        """Run the CogVideoX Product lifecycle through this registered Driver instance."""
+        from agent.inference.video_generation_product_orchestration import (
+            execute_cogvideox_product_generation,
+        )
+
+        return await execute_cogvideox_product_generation(payload, request_context)
+
     async def resolve_product_model(self, inventory_model: Mapping[str, Any]):
         """Resolve this Driver's exact verified package for managed Product execution."""
         if not isinstance(inventory_model, Mapping):

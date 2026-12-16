@@ -29,29 +29,31 @@ class VideoGenerationProductService:
         self._registration_lock = Lock()
         self._sealed = False
 
-    def register_product_orchestrator(
+    def register_product_driver(
         self,
         registry: VideoGenerationExecutionRegistry,
         driver_id: str,
         payload_builder: Callable[[Mapping[str, Any], Mapping[str, Any]], Any],
-        orchestrator: Callable[[Any, Any], Any],
+        product_executor: Callable[[Any, Any], Any],
     ) -> None:
-        """Register a Product adapter through the application lifecycle boundary."""
+        """Register Product execution only through methods of the exact Driver instance."""
         if (
             not isinstance(registry, VideoGenerationExecutionRegistry)
             or not isinstance(driver_id, str)
             or not driver_id.strip()
             or not callable(payload_builder)
-            or not callable(orchestrator)
+            or not callable(product_executor)
         ):
-            raise TypeError("video_product_orchestrator_binding_invalid")
+            raise TypeError("video_product_driver_binding_invalid")
         with self._registration_lock:
             if self._sealed:
                 raise RuntimeError(
-                    "video_product_orchestrator_registration_after_startup_forbidden"
+                    "video_product_driver_registration_after_startup_forbidden"
                 )
             if not registry.is_registered_driver_method(driver_id, payload_builder):
                 raise ValueError("video_product_payload_builder_driver_mismatch")
+            if not registry.is_registered_driver_method(driver_id, product_executor):
+                raise ValueError("video_product_executor_driver_mismatch")
 
             async def execute_product(
                 common: Mapping[str, Any],
@@ -59,9 +61,9 @@ class VideoGenerationProductService:
                 request_context: Any,
             ) -> Any:
                 product_request = payload_builder(common, parameters)
-                result = orchestrator(product_request, request_context)
+                result = product_executor(product_request, request_context)
                 if not inspect.isawaitable(result):
-                    raise TypeError("video_product_orchestrator_must_be_async")
+                    raise TypeError("video_product_executor_must_be_async")
                 return await result
 
             registry.register_product_executor(driver_id, execute_product)

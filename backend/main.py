@@ -102,10 +102,6 @@ from api.task import (
 from api.task import (
     runner as task_runner,
 )
-from agent.inference.video_generation_product_orchestration import (
-    execute_cogvideox_product_generation as orchestrate_cogvideox_product,
-    execute_wan_product_generation as orchestrate_wan_product,
-)
 from api.video_generation import (
     _safe_runtime_executable,
     _storage as video_generation_storage,
@@ -353,11 +349,11 @@ wan_video_driver = WanStableDiffusionCppVideoDriver(
     ),
 )
 app.state.video_generation_execution_composition.register_driver(wan_video_driver)
-app.state.video_generation_product_service.register_product_orchestrator(
+app.state.video_generation_product_service.register_product_driver(
     app.state.video_generation_execution_registry,
     WAN_DRIVER_ID,
     wan_video_driver.build_product_payload,
-    orchestrate_wan_product,
+    wan_video_driver.execute_product,
 )
 cogvideox_video_driver = CogVideoXDiffusersVideoDriver(
     runtime_executable_resolver=_resolve_cogvideox_runtime_executable,
@@ -369,11 +365,11 @@ cogvideox_video_driver = CogVideoXDiffusersVideoDriver(
     ),
 )
 app.state.video_generation_execution_composition.register_driver(cogvideox_video_driver)
-app.state.video_generation_product_service.register_product_orchestrator(
+app.state.video_generation_product_service.register_product_driver(
     app.state.video_generation_execution_registry,
     COGVIDEOX_DRIVER_ID,
     cogvideox_video_driver.build_product_payload,
-    orchestrate_cogvideox_product,
+    cogvideox_video_driver.execute_product,
 )
 app.state.video_generation_execution_lifecycle_started = False
 app.state.comfyui_native_workflow_product_service = None

@@ -879,6 +879,16 @@ class WanStableDiffusionCppVideoDriver:
             raise ValueError("wan_product_request_context_collision")
         return GenerateVideoPayload.model_validate({**common, **parameters})
 
+    async def execute_product(
+        self, payload: GenerateVideoPayload, request_context: Any,
+    ) -> Mapping[str, Any]:
+        """Run the Wan Product lifecycle through this registered Driver instance."""
+        from agent.inference.video_generation_product_orchestration import (
+            execute_wan_product_generation,
+        )
+
+        return await execute_wan_product_generation(payload, request_context)
+
     async def resolve_product_model(self, inventory_model: Mapping[str, Any]):
         """Resolve this Driver's exact verified package for managed Product execution."""
         if not isinstance(inventory_model, Mapping):

@@ -839,3 +839,15 @@ The managed generic CogVideoX Product regression now uses the application-owned 
 - [ ] Qualify real model-backed outputs and exact Runtime/model/accelerator revisions before compatibility claims.
 
 This increment changes Product executor registration ownership only; it does not complete orchestration relocation. Native ComfyUI remains separate. Batch G remains PARTIAL.
+
+
+## 2026-12-16 — Batch G Driver-owned Product executor binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Replace `main.py` free-standing Wan/CogVideoX orchestration callback registration with bound `execute_product` methods on the exact registered Driver instances.
+- [x] Require Product payload builder and async executor to be methods of the same registered Driver instance.
+- [x] Add regressions for foreign-instance executor rejection, unbound payload builder rejection and startup registration sealing.
+- [ ] Run developer-local pytest, Ruff, targeted compileall and repository-root `git diff --check`.
+- [ ] Remove remaining FastAPI `Request` / `HTTPException` dependency from family Product orchestration by introducing an explicit transport-neutral Product context/result boundary.
+- [ ] Qualify representative real model-backed outputs and exact Runtime/model/accelerator revisions before compatibility claims.
+
+The current change removes free-standing callback inversion from trusted composition. The family lifecycle body still delegates to the existing orchestration module, whose transport coupling is intentionally retained until a separately validated HTTP adapter boundary is introduced. Native ComfyUI remains independent. Batch G remains PARTIAL.

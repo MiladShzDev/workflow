@@ -8626,3 +8626,12 @@ The API retains preflight identity resolution, progress/disconnect monitoring, W
 - Added Product registration startup sealing and a regression for rejecting late registration.
 - Preserved API preflight/progress/finalization behavior and Native ComfyUI separation.
 - Local validation pending; Batch G remains partial.
+
+
+## 2026-12-16 — Batch G Product Driver-owned executor binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Replaced free-standing Wan/CogVideoX orchestration callbacks in `main.py` with each exact registered Driver instance's bound `execute_product` method.
+- `VideoGenerationProductService.register_product_driver` now requires both the strict payload builder and async Product executor to be methods bound to the same registered Driver instance; foreign-instance and free-standing executor injection fail closed.
+- Extended the optional Product Driver protocol and added regressions for successful Driver-bound dispatch, unbound payload builders, cross-instance executor injection, and post-startup registration sealing. API composition tests now exercise the Driver-owned entrypoints.
+- The family orchestration module, HTTP preflight/progress/cancellation adapters, Wan transcoding, transient Chat asset registration, and Native ComfyUI path remain behaviorally unchanged. The family methods delegate to the existing orchestration implementation; this increment removes composition callback inversion but does not yet remove FastAPI types from the orchestration module.
+- Local pytest/Ruff/compileall/diff-check could not be run from this GitHub-connected environment; a local clone attempt was blocked by unavailable DNS. No validation PASS is claimed. Batch G remains PARTIAL.

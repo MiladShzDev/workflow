@@ -771,3 +771,8 @@ Batch G remains open: generic callback inversion / full application-level Produc
 ### 2026-12-16 — CU-J.4 focused action-catalogue validation
 
 Developer-reported local validation at HEAD `05a98536f13f3b6df1f0634fe56674313ea5ff4b` passed: Ruff on the eight scoped implementation/test files reported **All checks passed!**; focused pytest reported **99 passed, 7 subtests passed**, with one non-failing AnyIO pytest-plugin deprecation warning; `git diff --check` was clean. CU-J.4 remains **PARTIAL** pending live macOS/TCC action acceptance and full Desktop↔Backend end-to-end validation.
+
+
+## 2026-12-16 — Batch G Product Driver-owned executor binding
+
+Trusted composition now registers Wan and CogVideoX Product executors through methods bound to their exact registered Driver instances. The Product service validates both payload-builder and executor identity and rejects foreign-instance callbacks. The current change removes free-standing family orchestration callback injection from `main.py` and adds focused regression coverage. Local validation is pending because the connected environment could not clone the repository (DNS unavailable); no PASS is claimed. Batch G remains PARTIAL pending local validation and the remaining transport-neutral orchestration boundary. See ADR-144, UVG-01 and the Validation Log.

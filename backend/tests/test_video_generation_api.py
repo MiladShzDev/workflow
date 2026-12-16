@@ -128,13 +128,11 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         )
         self.composition.register_driver(wan_driver)
         self.product_service = VideoGenerationProductService()
-        self.product_service.register_product_orchestrator(
-            self.composition,
+        self.product_service.register_product_driver(
+            self.composition.registry,
             WAN_DRIVER_ID,
             wan_driver.build_product_payload,
-            lambda payload, request: video_generation.generate_video(
-                payload, request
-            ),
+            wan_driver.execute_product,
         )
         self.app.state.video_generation_product_service = self.product_service
         self.app.state.video_generation_execution_registry = (
@@ -1841,19 +1839,20 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         )
         cogvideox_driver = CogVideoXDiffusersVideoDriver()
         self.composition.register_driver(cogvideox_driver)
-        self.product_service.register_product_orchestrator(
-            self.composition,
+        self.product_service.register_product_driver(
+            self.composition.registry,
             COGVIDEOX_DRIVER_ID,
             cogvideox_driver.build_product_payload,
-            lambda payload, request: video_generation.generate_cogvideox_video(
-                payload, request
-            ),
+            cogvideox_driver.execute_product,
         )
         provider = video_generation._store(self.storage).add(
             "org/model@revision", "CogVideoX", driver_id=COGVIDEOX_DRIVER_ID
         )
+        from agent.inference import video_generation_product_orchestration
+
         with patch.object(
-            video_generation, "generate_cogvideox_video",
+            video_generation_product_orchestration,
+            "execute_cogvideox_product_generation",
             new=AsyncMock(return_value=generated),
         ) as execute:
             response = self.client.post(
