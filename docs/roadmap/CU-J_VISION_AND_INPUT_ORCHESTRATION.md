@@ -1,3 +1,9 @@
+## CU-J.4 focused validation checkpoint — 2026-12-16
+
+Developer-reported validation at `508bdd04bfdb4ee14bbc23e0dfcb4af7055cc444`: Ruff clean across the four focused files; pytest **28 passed, 1 warning, 36 subtests passed**; targeted compileall and diff-check clean. The only warning is the AnyIO plugin's deprecated `CallSpec2` import. The descriptor/catalogue slice is locally validated; CU-J.4 remains PARTIAL until integration and live macOS/TCC / Desktop↔Backend acceptance gates pass.
+
+---
+
 ## CU-J.4 latest lint correction — 2026-12-16
 
 `ruff check --diff` isolated the remaining I001 to one extra blank line between the final stdlib import and the module constant. Removed only that whitespace in commit `02259ab9a8b8f43f32a5ecf9c3928c72d3166398`. Local Ruff, focused pytest, compileall and diff-check must be rerun before recording validation. CU-J.4 remains PARTIAL.
