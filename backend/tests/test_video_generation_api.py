@@ -22,6 +22,7 @@ from agent.inference.video_generation_execution_contract import (
     VideoGenerationExecutionRegistry,
     VideoRuntimeIdentity,
 )
+from agent.inference.video_generation_composition import VideoGenerationExecutionComposition
 from agent.inference.video_generation_providers import VideoGenerationProviderStore
 from agent.inference.video_resource_planner import (
     VideoComputeBackend,
@@ -113,19 +114,20 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         app.include_router(video_generation.router)
         app.dependency_overrides[require_local_desktop_client] = lambda: None
         self.app = app
-        registry = VideoGenerationExecutionRegistry()
+        self.composition = VideoGenerationExecutionComposition()
         wan_driver = WanStableDiffusionCppVideoDriver(
             model_resolver=self._resolve_wan_model,
             runtime_resolver_provider=lambda: getattr(
                 self.app.state, "video_runtime_compatibility_resolver", None
             ),
-            product_orchestrator=lambda payload, request: (
-                video_generation.generate_video(payload, request)
-            ),
         )
-        registry.register(wan_driver)
-        registry.register_product_executor(WAN_DRIVER_ID, wan_driver.execute_product)
-        self.app.state.video_generation_execution_registry = registry
+        self.composition.register_driver(wan_driver)
+        self.composition.register_product_orchestrator(
+            WAN_DRIVER_ID,
+            wan_driver.build_product_payload,
+            video_generation.generate_video,
+        )
+        self.app.state.video_generation_execution_registry = self.composition.registry
         self.client = TestClient(app)
         self.url = "/api/v1/video-generation/providers"
 
@@ -1825,14 +1827,12 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         from agent.inference.cogvideox_video_driver import (
             CogVideoXDiffusersVideoDriver,
         )
-        cogvideox_driver = CogVideoXDiffusersVideoDriver(
-            product_orchestrator=lambda payload, request: (
-                video_generation.generate_cogvideox_video(payload, request)
-            ),
-        )
-        self.app.state.video_generation_execution_registry.register(cogvideox_driver)
-        self.app.state.video_generation_execution_registry.register_product_executor(
-            COGVIDEOX_DRIVER_ID, cogvideox_driver.execute_product,
+        cogvideox_driver = CogVideoXDiffusersVideoDriver()
+        self.composition.register_driver(cogvideox_driver)
+        self.composition.register_product_orchestrator(
+            COGVIDEOX_DRIVER_ID,
+            cogvideox_driver.build_product_payload,
+            video_generation.generate_cogvideox_video,
         )
         provider = video_generation._store(self.storage).add(
             "org/model@revision", "CogVideoX", driver_id=COGVIDEOX_DRIVER_ID
