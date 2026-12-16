@@ -745,3 +745,9 @@ Developer-reported rerun of the focused Product/API pytest, Ruff, compileall and
 - Scoped Ruff: **All checks passed!**; targeted compileall and repository-root `git diff --check` completed without diagnostics.
 - One non-failing AnyIO pytest-plugin deprecation warning remains (`CallSpec2` renamed to `CallSpec`).
 - This closes the focused Product orchestration/API regression gate only. Batch G / ADR-144 remains PARTIAL pending the wider architecture, runtime and integration acceptance; no real model-backed inference, production Runtime/model/accelerator qualification, underlying inference-process cancellation or universal compatibility is claimed.
+
+
+
+## 2026-12-16 — Batch G legacy route Driver-binding guard (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Legacy Wan/CogVideoX generation adapters now reject a persisted Provider whose non-null `driver_id` differs from the compatibility route's selected Driver. The check runs before Product executor dispatch and returns `VIDEO_PROVIDER_DRIVER_CHANGED`; legacy null-Driver Providers remain supported on explicitly family-scoped routes. Added a focused API regression proving dispatch is not invoked after Driver drift. Commits: `5fe58d96f5a35febd2e042125a45d2c513159ed6`, `0a31b9460cad81ac47ea90ede8a37e8225dc2a2c`. Local validation is pending; Batch G remains PARTIAL. See ADR-144 and `docs/history/VALIDATION_LOG.md`.
