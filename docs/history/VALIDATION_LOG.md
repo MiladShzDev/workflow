@@ -1,3 +1,18 @@
+## 2026-12-16 — Batch G generic Driver Product dispatch validation PASS
+
+**Validated source HEAD:** `f4423ed4c7ae12d529b5b8444914e94360f904b1`.
+
+**Implementation scope:** The managed Product execution registry now owns Product-executor registration and generic dispatch by registered Driver ID. It validates the Driver binding, rejects untrusted common-envelope/parameter key collisions, passes immutable mappings to the adapter, requires an async executor, and validates the returned mapping and Driver identity. Composition permits executor registration only before sealing. The common `POST /generate/driver` route delegates to the registry instead of branching on Wan/CogVideoX IDs. Wan and CogVideoX remain strict family-specific payload adapters registered at composition time; Native ComfyUI remains outside this managed route. A future-Driver API regression demonstrates dispatch without adding another API family branch.
+
+**Developer-reported local validation (after `git pull --ff-only origin main`):**
+- Focused Backend suites — **124/124 tests passed** across execution contract, execution composition, Product API, Wan, CogVideoX and Runtime resolution.
+- Scoped Ruff across the six implementation/test targets plus `main.py` — **All checks passed**.
+- Targeted `compileall` — completed without diagnostics.
+- Repository-root `git diff --check` — completed without diagnostics.
+- Expected negative-path tests emitted logged ValueError/ValidationError traces; the complete suite ended with `OK`.
+
+**Status:** PASS for generic registry-bound Product dispatch and the listed focused Backend checks. The validation does not qualify real model-backed inference, production Runtime/model/accelerator combinations, cancellation of actual inference, or universal compatibility. Family-specific strict adapters and legacy orchestration remain in place behind registered Product executors; this increment does not claim that all family orchestration has moved into Driver classes. Batch G / ADR-144 remains open pending remaining integration and closure criteria.
+
 ## 2026-12-16 — Batch G Driver-owned Product parameter normalization validation PASS
 
 The Product execution registry now delegates managed Driver parameter normalization through an optional Driver-owned hook and validates the returned mapping. Wan and CogVideoX implement strict family schemas; CogVideoX additionally enforces its frame-count constraint. The common `POST /generate/driver` facade consumes the normalized parameters before constructing the strict family adapter payload. Missing hooks and malformed/non-mapping normalization results fail closed. Native ComfyUI remains outside this managed Driver path.
