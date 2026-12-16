@@ -645,6 +645,81 @@ class VideoGenerationExecutionRegistry:
             )
         return result
 
+    async def resolve_product_runtime(
+        self, driver_id: str, model_resolution: Any,
+    ):
+        """Resolve signed Runtime readiness through the exact registered Driver."""
+        from agent.inference.video_model_resolution import VideoModelResolution
+
+        if (
+            not isinstance(driver_id, str) or not driver_id.strip()
+            or not isinstance(model_resolution, VideoModelResolution)
+            or not model_resolution.ready
+        ):
+            raise ValueError("video_product_runtime_request_invalid")
+        binding = self._drivers.get(driver_id)
+        if binding is None:
+            raise RuntimeInferenceError(RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED)
+        descriptor, driver = binding
+        if (
+            getattr(driver, "descriptor", None) != descriptor
+            or getattr(driver, "runtime_id", None) != descriptor.runtime_id
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="VIDEO_DRIVER_REGISTRATION_CHANGED",
+            )
+        resolver = getattr(driver, "resolve_product_runtime", None)
+        if not callable(resolver):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE,
+                reason_code="VIDEO_RUNTIME_QUALIFICATION_UNAVAILABLE",
+            )
+        result = resolver(model_resolution)
+        if inspect.isawaitable(result):
+            result = await result
+        host_target = getattr(result, "host_target", None)
+        host_matches = any(
+            all(
+                getattr(host_target, field, None) == getattr(target, field)
+                for field in ("os_name", "architecture", "abi", "backend")
+            )
+            for target in descriptor.host_targets
+        )
+        if (
+            type(getattr(result, "ready", None)) is not bool
+            or getattr(result, "driver_id", None) != descriptor.driver_id
+            or not host_matches
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="VIDEO_DRIVER_RUNTIME_RESOLUTION_INVALID",
+            )
+        if result.ready:
+            runtime = getattr(result, "runtime", None)
+            if (
+                not isinstance(runtime, VideoRuntimeIdentity)
+                or runtime.runtime_id != descriptor.runtime_id
+                or any(
+                    getattr(runtime.target, field) != getattr(host_target, field)
+                    for field in ("os_name", "architecture", "abi", "backend")
+                )
+                or getattr(result, "reason_code", None) is not None
+            ):
+                raise RuntimeInferenceError(
+                    RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                    reason_code="VIDEO_DRIVER_RUNTIME_RESOLUTION_INVALID",
+                )
+        elif (
+            not isinstance(getattr(result, "reason_code", None), str)
+            or not result.reason_code
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="VIDEO_DRIVER_RUNTIME_RESOLUTION_INVALID",
+            )
+        return result
+
     def descriptor(self, driver_id: str) -> VideoGenerationDriverDescriptor | None:
         """Return the immutable registration-time descriptor for one trusted Driver."""
         if not isinstance(driver_id, str):
