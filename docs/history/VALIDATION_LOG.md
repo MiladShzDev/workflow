@@ -1,3 +1,16 @@
+## 2026-12-16 — CU-J.4 descriptor-registration validation PASS; latest reference hardening pending
+
+**Validated revision:** `e4a60a49424d045471b4b4db97497b7140b2b447` (the supplied `git pull --ff-only origin main` fast-forward target; no explicit `git rev-parse HEAD` was run).
+
+**Developer-reported commands/results (from `backend/`):**
+- Ruff on `action_descriptor_catalogue.py` and `test_computer_use_action_descriptor_catalogue.py`: **All checks passed!**
+- Pytest across descriptor catalogue, descriptor builder, Operation admission, runtime, execution and macOS native-input suites: **128 passed, 49 subtests passed**, one non-failing AnyIO `PytestRemovedIn10Warning` (`CallSpec2` renamed to `CallSpec`), in 0.39s.
+- Targeted `compileall` for the catalogue and its test: no diagnostics.
+- `git diff --check` was not run in the supplied command.
+
+**Accepted scope:** The descriptor-registration hardening in the validated revision. This evidence predates the subsequent operation-binding reference changes and must not be attributed to them. New reference-shape/kind/application-ID regressions require a fresh local Ruff, pytest, compileall and diff-check run. CU-J.4 remains PARTIAL pending those checks and live macOS/TCC plus full Desktop↔Backend E2E.
+
+---
 ## 2026-12-16 — CU-J.4 ActionDescriptorSpec registration hardening (LOCAL VALIDATION PENDING)
 
 **Source/test commits:** `c315133b3c9dbf771cf61ef61e5e58a41d432914`, `a08e760bde8255494109911d03f883938400b221`, `95dceab7f5d14dd838d9964fb67f64250eef08b4`, `1990f7c85c15ea1fcff2972cf6f1db3181e7793a`.
