@@ -623,3 +623,7 @@ This increment removes composition callback inversion while preserving the curre
 ## 2026-12-16 — Managed Product dependency injection fail-closed
 
 The Wan and CogVideoX registered Product entrypoints require the typed Product request context and explicit application-composed dependency bundle. They no longer fall back to module-global default dependencies when invoked without composition capabilities. The failure is a typed 503 `VIDEO_PRODUCT_DEPENDENCIES_UNAVAILABLE`. Native ComfyUI is unaffected and remains on its independent user-owned Product lifecycle. Two Driver regressions were added; local validation is pending.
+
+## 2026-12-16 — Product payload parameter boundary
+
+The API adapter MUST NOT assume that public Product payload field names equal the low-level execution parameter names in VideoGenerationDriverDescriptor. VideoGenerationExecutionRegistry.product_parameter_names(driver_id) returns the validated Driver-owned Product field tuple when supplied, otherwise the descriptor tuple for backward compatibility. The Wan Product schema explicitly owns its profile and output-format fields; CogVideoX currently inherits its descriptor parameter names. Execution descriptor parameter names remain unchanged and continue to validate normalized VideoExecutionRequest parameters. Cross-field family constraints that require stable public error codes (such as CogVideoX's (num_frames - 1) % 4 == 0) belong to Product orchestration, not generic parameter normalization.
