@@ -969,7 +969,10 @@ async def generate_cogvideox_video(
             COGVIDEOX_DRIVER_ID, model
         )
     except (OSError, RuntimeError, ValueError) as exc:
-        code = getattr(exc, "code", "COGVIDEOX_MODEL_PACKAGE_UNAVAILABLE")
+        code = (
+            getattr(exc, "reason_code", None)
+            or getattr(exc, "code", "COGVIDEOX_MODEL_PACKAGE_UNAVAILABLE")
+        )
         raise _error(
             409, code,
             "The exact pinned CogVideoX T2V package is not verified.",
@@ -1541,7 +1544,10 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             WAN_DRIVER_ID, model
         )
     except (OSError, RuntimeError, ValueError) as exc:
-        code = getattr(exc, "code", "WAN_MODEL_PACKAGE_UNAVAILABLE")
+        code = (
+            getattr(exc, "reason_code", None)
+            or getattr(exc, "code", "WAN_MODEL_PACKAGE_UNAVAILABLE")
+        )
         raise _error(
             409, code,
             "The selected Wan model package or its exact VAE/UMT5 sidecars are not verified.",
