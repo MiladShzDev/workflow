@@ -2,7 +2,7 @@
 
 - Imported the existing RuntimeInferenceError type in the ComfyUI Driver finalization test module so the two regression tests can inspect the stable exception reason_code instead of failing with NameError.
 - Test-only correction; production behavior is unchanged.
-- Developer-local pytest/Ruff/compileall/diff-check are pending on the corrected checkout.
+- Developer-local validation subsequently passed on main HEAD `65c5e2954abeca03fbb524c81d884912b135bfdf`: focused seven-module pytest 153 passed (1 non-failing AnyIO deprecation warning; 51 subtests passed), scoped Ruff passed, targeted compileall and repository-root git diff --check completed without diagnostics. Batch G remains PARTIAL.
 
 ---
 

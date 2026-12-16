@@ -1,8 +1,9 @@
-## 2026-12-16 — Batch G ComfyUI finalization exception import correction (LOCAL REVALIDATION PENDING)
+## 2026-12-16 — Batch G ComfyUI Driver finalization focused validation PASS
 
-The developer reran the focused seven-module pytest suite after the reason-code assertion correction. Result: 151 passed, 2 failed, 51 subtests passed. Both failures were NameError because the test module referenced RuntimeInferenceError without importing it; scoped Ruff had passed, so this was a runtime-only test import omission. Added the missing existing exception type to the test import block. No production code changed. The focused pytest suite, scoped Ruff, targeted compileall and repository-root git diff --check must be rerun on this commit. No PASS is claimed; Batch G remains PARTIAL.
+The developer confirmed local validation on main HEAD 65c5e2954abeca03fbb524c81d884912b135bfdf. The focused seven-module pytest suite passed: 153 passed, 1 non-failing AnyIO/PytestRemovedIn10Warning, 51 subtests passed. Scoped Ruff reported “All checks passed!”. Targeted compileall completed without diagnostics. Repository-root git diff --check completed without diagnostics, and git rev-parse HEAD matched the expected commit. The warning concerns the deprecated pytest CallSpec2 alias in the installed AnyIO plugin and did not fail validation. This PASS applies only to the listed focused scope; Batch G remains PARTIAL. See docs/history/VALIDATION_LOG.md.
 
 ---
+
 
 ## 2026-12-16 — Batch G ComfyUI finalization assertion correction (LOCAL REVALIDATION PENDING)
 

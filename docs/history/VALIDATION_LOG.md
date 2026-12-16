@@ -1,12 +1,18 @@
-## 2026-12-16 — Batch G ComfyUI finalization exception import correction (LOCAL REVALIDATION PENDING)
+## 2026-12-16 — Batch G ComfyUI Driver finalization focused validation PASS
 
-**Developer-reported evidence at the preceding main checkout:** focused seven-module pytest: 151 passed, 2 failed, 51 subtests passed. Both failures were NameError for RuntimeInferenceError in the two finalization regressions. Scoped Ruff reported all checks passed. The test module already imported RuntimeInferenceHostTarget from the same module but omitted RuntimeInferenceError. Added that missing test-only import; no production code changed.
+**Validated checkout:** `65c5e2954abeca03fbb524c81d884912b135bfdf` (developer-reported `git rev-parse HEAD` matched this SHA).
 
-**Required local revalidation from backend/:** rerun the seven-module pytest command, scoped Ruff, and targeted compileall for the ComfyUI Driver, execution contract, API and corresponding tests. From repository root, run git diff --check and record git rev-parse HEAD.
+**Local evidence reported by the developer:**
+- Focused seven-module pytest suite: **153 passed**, 1 warning, 51 subtests passed in 4.47s.
+- Scoped Ruff: **All checks passed!**
+- Targeted `python -m compileall -q`: completed without diagnostics.
+- Repository-root `git diff --check`: completed without diagnostics.
+- The sole warning is `PytestRemovedIn10Warning` from the installed AnyIO pytest plugin using the deprecated `CallSpec2` alias; it is non-failing.
 
-**Result:** pytest FAIL on the preceding checkout; Ruff PASS on the preceding checkout. Post-correction validation NOT RUN. The AnyIO CallSpec2 deprecation warning is non-failing. Batch G remains PARTIAL; no post-fix PASS is claimed.
+**Scope:** this validates the ComfyUI Driver finalization and the seven listed video-generation test modules plus the specified static checks. It does not qualify real model inference, production Runtime/hardware, Desktop Chat acceptance, external process cancellation, or the remaining Batch G lifecycle work. Batch G remains **PARTIAL**.
 
 ---
+
 
 ## 2026-12-16 — Batch G Product progress admission ownership (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
