@@ -912,3 +912,15 @@ Developer-reported validation at exact HEAD `f285e94106945fcababbd03a55e8864508e
 ## 2026-12-16 — Batch G Product dependency bundle validation (LOCAL VALIDATION PENDING)
 
 Managed Product request construction now requires the explicitly composed VideoGenerationProductDependencies capability. The API context factory requires the bundle, and its constructor rejects any non-callable storage/store/inventory/assets/Product-service/await/cancel adapter with a stable video_product_dependencies_invalid error. Focused regression tests cover all seven adapter slots plus missing/untyped context dependencies. This is a fail-fast composition contract improvement only; it does not change Wan/CogVideoX inference lifecycle, Native ComfyUI, or prove model/runtime qualification. Local validation is pending; Batch G remains PARTIAL.
+
+
+## 2026-12-16 — Batch G Product dependency bundle validation checkpoint
+
+- [x] Require the Product request context to receive the application-composed dependency bundle.
+- [x] Reject non-callable storage/store/inventory/assets/Product-service/await/cancel adapters at bundle construction.
+- [x] Developer-reported focused Product/API/Wan/CogVideoX pytest: **95 passed, 43 subtests passed**; scoped Ruff: **All checks passed!**; targeted compileall completed without diagnostics.
+- [ ] Record and verify the exact local checkout SHA and run repository-root `git diff --check` (not present in the supplied validation output).
+- [ ] Qualify representative real model-backed outputs and exact Runtime/model/accelerator revisions.
+- [ ] Complete external inference-process cancellation and universal model-family compatibility acceptance.
+
+**Validation boundary:** local evidence accepts the named regression and static-check slice only. The local checkout SHA was not supplied; do not attribute the result to an unverified SHA. Batch G / ADR-144 remains PARTIAL.
