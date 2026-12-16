@@ -13,7 +13,7 @@ import json
 import os
 import re
 import tempfile
-from collections.abc import Awaitable, Callable, Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path, PurePosixPath
 from threading import Lock
 from typing import Any, Literal
@@ -832,7 +832,6 @@ class WanStableDiffusionCppVideoDriver:
         runtime_executable_resolver: Callable[[VideoRuntimeIdentity], Path] | None = None,
         model_resolver: Callable[[Mapping[str, Any]], Any] | None = None,
         runtime_resolver_provider: Callable[[], Any] | None = None,
-        product_orchestrator: Callable[[Any, Any], Awaitable[Mapping[str, Any]]] | None = None,
     ) -> None:
         self.descriptor = VideoGenerationDriverDescriptor(
             driver_id=WAN_DRIVER_ID,
@@ -867,30 +866,17 @@ class WanStableDiffusionCppVideoDriver:
             raise TypeError("wan_runtime_resolver_provider_invalid")
         self._model_resolver = model_resolver
         self._runtime_resolver_provider = runtime_resolver_provider
-        if product_orchestrator is not None and not callable(product_orchestrator):
-            raise TypeError("wan_product_orchestrator_invalid")
-        self._product_orchestrator = product_orchestrator
-
-    async def execute_product(
+    def build_product_payload(
         self,
         common: Mapping[str, Any],
         parameters: Mapping[str, Any],
-        request_context: Any,
-    ) -> Mapping[str, Any]:
-        """Build the strict Wan Product request and invoke its composed API lifecycle."""
-        if not callable(self._product_orchestrator):
-            raise RuntimeInferenceError(
-                RuntimeInferenceFailureCode.TASK_UNSUPPORTED,
-                reason_code="WAN_PRODUCT_ORCHESTRATOR_UNAVAILABLE",
-            )
-        payload = GenerateVideoPayload.model_validate({**common, **parameters})
-        result = await self._product_orchestrator(payload, request_context)
-        if not isinstance(result, Mapping):
-            raise RuntimeInferenceError(
-                RuntimeInferenceFailureCode.RESPONSE_INVALID,
-                reason_code="WAN_PRODUCT_RESPONSE_INVALID",
-            )
-        return result
+    ) -> GenerateVideoPayload:
+        """Validate and construct the strict Wan Product request owned by this Driver."""
+        if not isinstance(common, Mapping) or not isinstance(parameters, Mapping):
+            raise TypeError("wan_product_request_context_invalid")
+        if set(common).intersection(parameters):
+            raise ValueError("wan_product_request_context_collision")
+        return GenerateVideoPayload.model_validate({**common, **parameters})
 
     async def resolve_product_model(self, inventory_model: Mapping[str, Any]):
         """Resolve this Driver's exact verified package for managed Product execution."""
