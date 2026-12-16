@@ -9,10 +9,50 @@ from agent.inference.video_generation_execution_contract import (
     VideoGenerationExecutionRegistry,
     VideoGenerationRequestBuildContext,
 )
+from agent.inference.video_generation_product_orchestration import (
+    VideoGenerationProductError,
+    VideoGenerationProductRequestContext,
+)
+
 from agent.inference.video_generation_product_service import (
     VideoGenerationClientDisconnected,
     VideoGenerationProductService,
 )
+
+
+class VideoGenerationProductContextTests(unittest.TestCase):
+    def test_context_exposes_only_app_state_and_disconnect_capability(self):
+        app_state = object()
+        disconnect_probe = AsyncMock(return_value=False)
+
+        context = VideoGenerationProductRequestContext(
+            app_state=app_state,
+            is_disconnected=disconnect_probe,
+        )
+
+        self.assertIs(context.app_state, app_state)
+        self.assertIs(context.is_disconnected, disconnect_probe)
+
+    def test_context_rejects_missing_transport_capabilities(self):
+        with self.assertRaisesRegex(TypeError, "request_context_invalid"):
+            VideoGenerationProductRequestContext(
+                app_state=None,
+                is_disconnected=None,
+            )
+
+    def test_product_error_preserves_http_mapping_without_http_dependency(self):
+        error = VideoGenerationProductError(
+            409, "VIDEO_CAPABILITY_CHANGED", "Review readiness again.",
+        )
+
+        self.assertEqual(error.status_code, 409)
+        self.assertEqual(error.code, "VIDEO_CAPABILITY_CHANGED")
+        self.assertEqual(str(error), "VIDEO_CAPABILITY_CHANGED")
+        self.assertEqual(error.message, "Review readiness again.")
+
+    def test_product_error_rejects_invalid_status_or_code(self):
+        with self.assertRaisesRegex(ValueError, "product_error_invalid"):
+            VideoGenerationProductError(200, "INVALID", "message")
 
 
 class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
