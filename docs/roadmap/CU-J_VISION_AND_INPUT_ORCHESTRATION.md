@@ -471,3 +471,9 @@ Source commits: `f85f525bc61728ba0ef810d30e0be19efc914f17`, `c9d4ae1e3d498403e20
 ## 2026-12-16 — CU-J.3 focused validation PASS; host acceptance open
 
 Developer-local validation at source HEAD `bab46b258669573fba1ba82820fc864bc18211bf`: focused resolver/native-input pytest **47 passed, 11 subtests passed** (one non-failing AnyIO/Pytest deprecation warning); scoped Ruff passed; targeted Python compileall and Swift typecheck completed without diagnostics; repository-root `git diff --check` was clean. This closes the local focused regression/static-validation gate only. Live macOS Retina/multi-display coordinate-dispatch and full Desktop↔Backend end-to-end acceptance remain open; CU-J.3 remains **PARTIAL**.
+
+
+
+## 2026-12-16 — CU-J.4 focused validation checkpoint
+
+Developer-reported local validation at HEAD `05a98536f13f3b6df1f0634fe56674313ea5ff4b`: Ruff passed all eight scoped files; focused pytest reported **99 passed, 7 subtests passed**, with one non-failing AnyIO pytest-plugin deprecation warning; `git diff --check` was clean. This closes the focused local regression/lint checkpoint only. CU-J.4 remains **PARTIAL** pending live macOS/TCC action acceptance and full Desktop↔Backend end-to-end validation.
