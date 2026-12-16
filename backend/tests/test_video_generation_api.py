@@ -1690,6 +1690,70 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             self.client.get(self.url)
 
 
+    def test_generic_managed_driver_dispatch_accepts_new_registered_product_adapter(self):
+        driver_id = "future-test-video-driver"
+
+        class FutureVideoDriver:
+            runtime_id = "future-test-runtime"
+            descriptor = VideoGenerationDriverDescriptor(
+                driver_id=driver_id,
+                runtime_id=runtime_id,
+                architectures=("future-architecture",),
+                tasks=("video_generation",),
+                modes=("text_to_video",),
+                artifact_formats=("future-format",),
+                artifact_roles=("primary_model",),
+                host_targets=(RuntimeInferenceHostTarget(
+                    "linux", "x86_64", "generic", "cpu",
+                ),),
+                parameter_names=("quality",),
+            )
+
+            def supports(self, _request):
+                return True
+
+            async def execute(self, _request):
+                raise AssertionError("Product adapter dispatch test must not execute inference")
+
+            def normalize_product_parameters(self, parameters):
+                if set(parameters) - {"quality"}:
+                    raise ValueError("future_parameters_invalid")
+                return {"quality": parameters.get("quality", "standard")}
+
+        received = {}
+        async def execute_product(common, parameters, request_context):
+            received["common"] = dict(common)
+            received["parameters"] = dict(parameters)
+            received["request_context"] = request_context
+            return {"status": "completed", "model_id": common["model_id"]}
+
+        registry = self.app.state.video_generation_execution_registry
+        registry.register(FutureVideoDriver())
+        registry.register_product_executor(driver_id, execute_product)
+        provider = video_generation._store(self.storage).add(
+            MODEL_ID, "Future model", driver_id=driver_id,
+        )
+        response = self.client.post(
+            "/api/v1/video-generation/generate/driver",
+            json={
+                "provider_id": provider["provider_id"],
+                "model_id": MODEL_ID,
+                "driver_id": driver_id,
+                "prompt": "A cinematic landscape",
+                "request_id": "request",
+                "conversation_id": "conversation",
+                "expected_model_fingerprint": "a" * 64,
+                "expected_runtime_fingerprint": "b" * 64,
+                "parameters": {"quality": "high"},
+            },
+        )
+
+        self.assertEqual(response.status_code, 200, response.text)
+        self.assertEqual(response.json()["driver_id"], driver_id)
+        self.assertEqual(received["parameters"], {"quality": "high"})
+        self.assertEqual(received["common"]["provider_id"], provider["provider_id"])
+        self.assertIsNotNone(received["request_context"])
+
     def test_generic_managed_driver_dispatch_uses_exact_envelope_and_cog_adapter(self):
         from agent.inference.cogvideox_video_driver import COGVIDEOX_DRIVER_ID
 
