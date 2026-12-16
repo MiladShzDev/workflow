@@ -1,3 +1,9 @@
+## 2026-12-16 — Batch G Driver-owned Product request adapters validation PASS
+
+Wan and CogVideoX strict Product request payload schemas and async Product adapter entrypoints now reside in their Driver modules. Backend composition injects the existing family orchestration functions into the Drivers; the API no longer owns the family payload schemas or separate executor wrappers. The generic registry-based Product route remains in place and Native ComfyUI remains separate.
+
+Developer-reported local validation at source HEAD `0201172a4c8233c4f33d63d77ad360d6064dcc36`: **124/124** focused Backend tests passed; scoped Ruff passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. The existing family orchestration functions are still API-level callbacks, so this is not complete Driver-owned orchestration. Real model-backed inference, production Runtime/model/accelerator qualification and universal compatibility remain unproven. Batch G / ADR-144 remains open. See `docs/history/VALIDATION_LOG.md`, ADR-144 and UVG-01.
+
 ## 2026-12-16 — Batch G generic Driver Product dispatch validation PASS
 
 The common managed `POST /generate/driver` route now dispatches through Product executors registered against exact Driver IDs in `VideoGenerationExecutionRegistry`; the route no longer has hard-coded Wan/CogVideoX family branches. The registry revalidates Driver registration, rejects common-context/parameter key shadowing, supplies immutable inputs to async executors, and validates Product response binding. Composition rejects executor registration after sealing. Wan and CogVideoX remain strict family payload adapters over existing orchestration; Native ComfyUI remains separate.
