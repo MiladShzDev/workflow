@@ -9,9 +9,10 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
-from typing import Any, Callable, Mapping
+from datetime import UTC, datetime, timedelta
+from typing import Any
 
 from agent.computer_use.observation_snapshot_registry import (
     ObservationSnapshotRegistry,
@@ -262,7 +263,7 @@ class OperationTargetResolver:
             return False
         try:
             return live_revalidator(binding) is True
-        except Exception:
+        except Exception:  # noqa: BLE001 — revalidation callbacks must fail closed.
             return False
 
     def resolve_visual_target(
@@ -632,8 +633,8 @@ class OperationTargetResolver:
     @staticmethod
     def _fresh_observation(value: str) -> bool:
         try:
-            observed = datetime.fromisoformat(value.replace("Z", "+00:00"))
-            now = datetime.now(timezone.utc)
+            observed = datetime.fromisoformat(value)
+            now = datetime.now(UTC)
             return (
                 observed.tzinfo is not None and observed.utcoffset() is not None
                 and observed <= now + timedelta(seconds=2)
