@@ -63,23 +63,23 @@ class OperationActionRuntimeRegistryTests(unittest.TestCase):
     def test_type_text_runtime_dispatch_requires_trusted_operation_context(self):
         self.assertIsNone(DEFAULT_ACTION_DESCRIPTOR_CATALOGUE.get("TYPE_TEXT"))
         spec = self._spec(
-            "action_type": "TYPE_TEXT",
-            "effect": "ui.type_text",
-            "parameter_keys": frozenset({
+            action_type="TYPE_TEXT",
+            effect="ui.type_text",
+            parameter_keys=frozenset({
                 "observation_ref", "application_id", "window_id", "element_id",
             }),
-            "target_kind": "semantic_element",
-            "target_parameter": "application_id",
-            "intent_guard": "approved_operation_text",
-            "postcondition_id": "target_contains_approved_text",
-            "verifier_source": "trusted_ax_value_postcondition",
-            "target_binding_strategy": "application_target_v1",
-            "target_scope_field": "application_targets",
-            "scope_identity_field": "application",
-            "adapter_operation": "type_text_semantic",
-            "required_capabilities": ("ui.native.input",),
-            "risk_class": "medium",
-            "max_timeout_seconds": 15,
+            target_kind="semantic_element",
+            target_parameter="application_id",
+            intent_guard="approved_operation_text",
+            postcondition_id="target_contains_approved_text",
+            verifier_source="trusted_ax_value_postcondition",
+            target_binding_strategy="application_target_v1",
+            target_scope_field="application_targets",
+            scope_identity_field="application",
+            adapter_operation="type_text_semantic",
+            required_capabilities=("ui.native.input",),
+            risk_class="medium",
+            max_timeout_seconds=15,
         )
         catalogue = ActionDescriptorCatalogue({"TYPE_TEXT": spec})
         engine = Mock()
