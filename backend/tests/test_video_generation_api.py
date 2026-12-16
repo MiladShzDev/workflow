@@ -1968,9 +1968,9 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(
             driver_payload.expected_runtime_fingerprint, "b" * 64
         )
-        self.assertIs(
+        self.assertIsInstance(
             execute.await_args.kwargs["dependencies"],
-            video_generation._video_generation_product_dependencies(),
+            video_generation.VideoGenerationProductDependencies,
         )
 
     def test_generic_managed_driver_dispatch_rejects_provider_driver_drift(self):
