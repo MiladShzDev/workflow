@@ -2529,3 +2529,18 @@ cd backend && pytest -q tests/test_video_generation_product_service.py tests/tes
 **Result:** **106 passed, 1 warning, 34 subtests passed** in 3.77s; Ruff reported **All checks passed!**; targeted `compileall` and repository-root `git diff --check` completed without diagnostics. The non-failing warning is AnyIO's pytest-plugin deprecation notice for `_pytest.python.CallSpec2`.
 
 **Status:** PASS for this focused generic Product-dispatch/service slice. The legacy callback inversion in `main.py` / `VideoGenerationExecutionComposition` remains open; Batch G / ADR-144 is not complete. This validation does not qualify real model-backed inference, production Runtime/model/accelerator combinations, cancellation of an underlying inference process, or universal compatibility.
+
+## 2026-12-16 — Batch G generic Product dispatch registration and lifecycle focused validation PASS
+
+**Validated source HEAD:** `ff1d7174944efecafe41209c073384b894175c41` (latest source/test correction on `main` before the developer-reported validation).
+
+**Implementation and regression scope:** The generic managed Product registration path now uses `VideoGenerationProductService.register_product_orchestrator` rather than a removed Composition method. Both the shared Wan test fixture and the generic CogVideoX adapter regression register through the Product service, with Composition remaining responsible for Driver/executor composition. The CogVideoX fixture correction and import-order cleanup are included in the validated source.
+
+**Developer-reported local command (run from repository root):**
+```bash
+cd backend && pytest -q tests/test_video_generation_product_service.py tests/test_video_generation_api.py tests/test_video_generation_execution_composition.py tests/test_video_generation_execution_contract.py && ruff check agent/inference/video_generation_product_service.py api/video_generation.py main.py tests/test_video_generation_product_service.py tests/test_video_generation_api.py && python -m compileall -q agent/inference/video_generation_product_service.py api/video_generation.py main.py tests/test_video_generation_product_service.py tests/test_video_generation_api.py && cd .. && git diff --check
+```
+
+**Developer-reported result:** **106 passed, 1 warning, 34 subtests passed** in 3.80s; Ruff reported **All checks passed!**; targeted `compileall` and repository-root `git diff --check` completed without diagnostics. The non-failing warning is AnyIO's pytest-plugin deprecation notice for the `_pytest.python.CallSpec2` alias.
+
+**Accepted scope:** The focused Product service, managed Video API, execution composition and execution-contract regression suites plus the listed static checks. This confirms the tested Product-service registration/dispatch integration only. It does not establish real model-backed inference, production Runtime/model/accelerator qualification, cancellation of an underlying inference process, or universal compatibility. The generic callback inversion / remaining application-level orchestration ownership gap remains open; Batch G / ADR-144 is not complete.
