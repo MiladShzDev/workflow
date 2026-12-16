@@ -659,3 +659,10 @@ This lifecycle boundary cancels MYAGENT's awaited Driver/client coroutine only; 
 ## 2026-12-16 — CU-J.3 validation status
 
 The focused visual-target-resolution/native-input regression suite has developer-reported **47 passing tests** (7 subtests), and targeted Python compileall, Swift typecheck and repository diff-check completed without diagnostics at local HEAD `9e91cd113114f0d8fe62fa9dd474e1f44b2171a9`. Ruff reported one Python 3.10 compatibility annotation inconsistency (UP017); a test-only consistency fix is committed separately and requires rerun. CU-J.3 remains partial pending post-fix local validation and live macOS Retina/multi-display acceptance. See `docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md` and `docs/history/VALIDATION_LOG.md`.
+
+
+### Batch G status update — 2026-12-16
+
+The managed Wan/CogVideoX dedicated generation paths now dispatch Product execution through the application-owned `VideoGenerationProductService.execute_generation`. The API retains preflight, progress/disconnect handling, Wan transcoding and transient asset registration. Native ComfyUI remains independent. Developer-reported focused validation at source HEAD `b6080f83a5679de3f82f259dceb5a75ea5147b1e` passed: 104 tests, 34 subtests, Ruff, compileall and repository-root diff check; one non-failing AnyIO pytest-plugin deprecation warning.
+
+Batch G remains open: generic `POST /generate/driver` still has legacy callback inversion in composition. This increment does not qualify model-backed inference, external process cancellation or universal model-family compatibility.
