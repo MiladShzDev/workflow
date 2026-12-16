@@ -811,3 +811,8 @@ The developer-reported scoped Ruff rerun after pulling the latest `main` passed 
 ### 2026-12-16 — Batch G Product dependency bundle hardening
 
 The managed Product request context now requires the application-composed dependency bundle. All seven dependency adapters are validated as callable at construction, and the API adapter no longer exposes an optional dependency argument. Regression tests cover missing/untyped bundles and each malformed adapter. Local validation is pending; Batch G / ADR-144 remains PARTIAL. See the ADR-144 protocol and docs/history/VALIDATION_LOG.md.
+
+
+### 2026-12-16 — Latest Batch G Product dependency validation
+
+Developer-reported local validation after the Product dependency-bundle SIM117 cleanup: scoped Ruff returned **All checks passed!**; focused Product service/API/Wan/CogVideoX pytest completed **95 passed, 43 subtests passed**, with one non-failing AnyIO `CallSpec2` deprecation warning; targeted compileall completed without diagnostics. The local checkout SHA and repository-root `git diff --check` result were not supplied. The style correction is committed on `main` as `02de0780e71703c75c2f2b4beba1e01fd1e98a8d`, but that remote commit is not assumed to be the tested local SHA. Batch G / ADR-144 remains PARTIAL pending real model-backed inference, production Runtime/hardware qualification, external inference-process cancellation and universal compatibility. See `docs/history/VALIDATION_LOG.md`.
