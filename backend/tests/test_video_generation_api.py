@@ -149,6 +149,8 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             prompt="A cinematic landscape",
             request_id="request",
             conversation_id="conversation",
+            resolution_preset="720p",
+            output_codec="h265_main10",
         )
         request = SimpleNamespace(
             app=SimpleNamespace(state=self.app.state),
@@ -172,8 +174,10 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(args[1], WAN_DRIVER_ID)
         self.assertEqual(args[2]["provider_id"], "provider")
         self.assertEqual(args[2]["request_id"], "request")
-        self.assertEqual(args[3]["resolution_preset"], "480p")
-        self.assertEqual(args[3]["output_codec"], "h264")
+        self.assertEqual(args[3]["resolution_preset"], "720p")
+        self.assertEqual(args[3]["output_codec"], "h265_main10")
+        self.assertNotIn("resolution_preset", args[2])
+        self.assertNotIn("output_codec", args[2])
         self.assertIsInstance(
             args[4], video_generation.VideoGenerationProductRequestContext,
         )
@@ -225,6 +229,17 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         from agent.inference.cogvideox_video_model import resolve_cogvideox_video_model
 
         return resolve_cogvideox_video_model(entry, self.storage.model_root)
+
+    def _register_cogvideox_driver(self, registry, driver):
+        from agent.inference.cogvideox_video_driver import COGVIDEOX_DRIVER_ID
+
+        registry.register(driver)
+        self.product_service.register_product_driver(
+            registry,
+            COGVIDEOX_DRIVER_ID,
+            driver.build_product_payload,
+            driver.execute_product,
+        )
 
     def _install_cogvideox_package(self):
         package = self.models / "org--cogvideox"
@@ -463,7 +478,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
 
         model = self._install_cogvideox_package()
         registry = VideoGenerationExecutionRegistry()
-        registry.register(CogVideoXDiffusersVideoDriver())
+        self._register_cogvideox_driver(registry, CogVideoXDiffusersVideoDriver())
         self.app.state.video_generation_execution_registry = registry
         with (
             patch.object(
@@ -506,7 +521,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         )
 
         registry = VideoGenerationExecutionRegistry()
-        registry.register(CogVideoXDiffusersVideoDriver(
+        self._register_cogvideox_driver(registry, CogVideoXDiffusersVideoDriver(
             model_resolver=lambda entry: resolve_cogvideox_video_model(
                 entry, self.storage.model_root
             ),
@@ -582,7 +597,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             model["model_id"], "CogVideoX", driver_id=COGVIDEOX_DRIVER_ID
         )
         registry = VideoGenerationExecutionRegistry()
-        registry.register(CogVideoXDiffusersVideoDriver(
+        self._register_cogvideox_driver(registry, CogVideoXDiffusersVideoDriver(
             runtime_executable_resolver=lambda _identity: self.models / "unused-python",
             model_resolver=lambda entry: resolve_cogvideox_video_model(
                 entry, self.storage.model_root
@@ -693,7 +708,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             manifest_sha256="e" * 64,
         )
         registry = VideoGenerationExecutionRegistry()
-        registry.register(CogVideoXDiffusersVideoDriver(
+        self._register_cogvideox_driver(registry, CogVideoXDiffusersVideoDriver(
             runtime_executable_resolver=lambda _identity: self.models / "unused-python",
             model_resolver=lambda entry: resolve_cogvideox_video_model(
                 entry, self.storage.model_root
@@ -750,7 +765,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             manifest_sha256="e" * 64,
         )
         registry = VideoGenerationExecutionRegistry()
-        registry.register(CogVideoXDiffusersVideoDriver(
+        self._register_cogvideox_driver(registry, CogVideoXDiffusersVideoDriver(
             runtime_executable_resolver=lambda _identity: self.models / "unused-python",
             model_resolver=self._resolve_cogvideox_model,
             runtime_resolver_provider=lambda: getattr(
@@ -795,7 +810,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             model["model_id"], "CogVideoX"
         )
         registry = VideoGenerationExecutionRegistry()
-        registry.register(CogVideoXDiffusersVideoDriver(
+        self._register_cogvideox_driver(registry, CogVideoXDiffusersVideoDriver(
             runtime_executable_resolver=lambda _identity: self.models / "unused-python",
             model_resolver=self._resolve_cogvideox_model,
             runtime_resolver_provider=lambda: getattr(
@@ -872,7 +887,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             "inspection": {"inspection_level": "container_and_timing"},
         }
         registry = VideoGenerationExecutionRegistry()
-        registry.register(CogVideoXDiffusersVideoDriver(
+        self._register_cogvideox_driver(registry, CogVideoXDiffusersVideoDriver(
             adapter=adapter,
             runtime_executable_resolver=lambda _identity: executable,
             model_resolver=self._resolve_cogvideox_model,
