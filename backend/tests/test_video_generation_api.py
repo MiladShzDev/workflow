@@ -115,6 +115,9 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.app = app
         registry = VideoGenerationExecutionRegistry()
         registry.register(WanStableDiffusionCppVideoDriver())
+        registry.register_product_executor(
+            WAN_DRIVER_ID, video_generation.execute_wan_video_product,
+        )
         self.app.state.video_generation_execution_registry = registry
         self.client = TestClient(app)
         self.url = "/api/v1/video-generation/providers"
@@ -1704,6 +1707,9 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         )
         self.app.state.video_generation_execution_registry.register(
             CogVideoXDiffusersVideoDriver()
+        )
+        self.app.state.video_generation_execution_registry.register_product_executor(
+            COGVIDEOX_DRIVER_ID, video_generation.execute_cogvideox_video_product,
         )
         provider = video_generation._store(self.storage).add(
             "org/model@revision", "CogVideoX", driver_id=COGVIDEOX_DRIVER_ID
