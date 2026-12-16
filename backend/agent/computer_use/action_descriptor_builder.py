@@ -6,19 +6,20 @@ surface without making Provider metadata authoritative.
 """
 from __future__ import annotations
 
+from collections.abc import Mapping
 import hashlib
 import json
 from copy import deepcopy
 from dataclasses import dataclass
 from types import MappingProxyType
-from typing import Any, Mapping
+from typing import Any
 
 from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
 from agent.computer_use.action_descriptor_catalogue import (
-    ActionDescriptorCatalogue,
     DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
     DEFAULT_TARGET_BINDING_STRATEGIES,
+    ActionDescriptorCatalogue,
     TargetBindingStrategyRegistry,
     resolve_action_descriptor_spec,
 )
@@ -167,7 +168,7 @@ class ActionIntentGuardRegistry:
             return False
         try:
             return guard(prompt, target) is True
-        except Exception:
+        except Exception:  # noqa: BLE001 — injected intent guards must fail closed.
             return False
 
 
