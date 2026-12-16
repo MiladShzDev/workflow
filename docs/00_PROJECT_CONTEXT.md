@@ -785,3 +785,8 @@ Wan and CogVideoX registered Product entrypoints now require the typed request c
 ## 2026-12-16 — Batch G Product parameter-boundary regression correction
 
 The managed Product API now distinguishes Driver-owned public Product payload fields from the low-level execution parameters in the immutable Driver descriptor. Wan declares its Product profile/output-format field names explicitly; other Drivers default to descriptor names. CogVideoX frame-sequence validation remains in Product orchestration so its typed error is preserved. API regression fixtures now register manually composed Wan and CogVideoX Product executors through the application Product service. Developer-local rerun is pending; Batch G remains PARTIAL. See ADR-144 and docs/history/VALIDATION_LOG.md.
+
+
+## 2026-12-16 — Batch G focused Product parameter-boundary validation
+
+Developer-local validation at exact HEAD `e6372833076da3bac39b2f88d07a48a48bce3017` passed: focused Product service/API/execution-contract/Wan/CogVideoX pytest **127 passed, 34 subtests passed**, one non-failing AnyIO pytest deprecation warning; scoped Ruff passed; targeted compileall and repository-root `git diff --check` emitted no diagnostics. This accepts the named regression slice only. Real model-backed inference, production Runtime/model/accelerator qualification, external process cancellation and universal compatibility remain unproven. Batch G remains PARTIAL. See ADR-144, UVG-01 and `docs/history/VALIDATION_LOG.md`.
