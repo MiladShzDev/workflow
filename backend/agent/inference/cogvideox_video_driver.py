@@ -11,6 +11,8 @@ from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
+from pydantic import BaseModel, ConfigDict, Field, StrictInt
+
 from agent.inference.diffusers_video_runtime_adapter import (
     DiffusersVideoGenerationAdapter,
     DiffusersVideoRuntimeError,
@@ -54,6 +56,23 @@ COGVIDEOX_PARAMETER_SCHEMA = (
     {"name": "fps", "label": "Frames per second", "type": "integer", "default": 8, "minimum": 1, "maximum": 16, "step": 1},
     {"name": "seed", "label": "Seed", "type": "integer", "default": 0, "minimum": 0, "maximum": 2147483647, "step": 1},
 )
+class _CogVideoXProductParameters(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    num_frames: StrictInt = Field(default=COGVIDEOX_PARAMETER_DEFAULTS["num_frames"], ge=9, le=49)
+    num_inference_steps: StrictInt = Field(
+        default=COGVIDEOX_PARAMETER_DEFAULTS["num_inference_steps"], ge=1, le=50
+    )
+    guidance_scale: float = Field(
+        default=COGVIDEOX_PARAMETER_DEFAULTS["guidance_scale"],
+        ge=1.0, le=10.0, allow_inf_nan=False,
+    )
+    fps: StrictInt = Field(default=COGVIDEOX_PARAMETER_DEFAULTS["fps"], ge=1, le=16)
+    seed: StrictInt = Field(
+        default=COGVIDEOX_PARAMETER_DEFAULTS["seed"], ge=0, le=2**31 - 1
+    )
+
+
 COGVIDEOX_HOST_TARGET = RuntimeInferenceHostTarget(
     "linux", "x86_64", "generic", "cuda"
 )
@@ -237,6 +256,19 @@ class CogVideoXDiffusersVideoDriver:
             and isinstance(pipeline_tag, str)
             and pipeline_tag in {"text-to-video", "text_to_video"}
         )
+
+    def normalize_product_parameters(
+        self, parameters: Mapping[str, Any],
+    ) -> Mapping[str, Any]:
+        if not isinstance(parameters, Mapping):
+            raise ValueError("cogvideox_product_parameters_invalid")
+        try:
+            validated = _CogVideoXProductParameters.model_validate(dict(parameters))
+        except (TypeError, ValueError) as exc:
+            raise ValueError("cogvideox_product_parameters_invalid") from exc
+        if (validated.num_frames - 1) % 4:
+            raise ValueError("cogvideox_frame_count_invalid")
+        return validated.model_dump()
 
     def build_execution_request(
         self, context: VideoGenerationRequestBuildContext,
