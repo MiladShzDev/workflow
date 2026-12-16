@@ -126,7 +126,7 @@ def _reserve_progress_record(
             "DUPLICATE_VIDEO_REQUEST",
             "This video request is already active.",
         )
-    if existing is not None:
+    if request_id in progress_records:
         progress_records.pop(request_id, None)
 
     for old_id, record in list(progress_records.items()):
