@@ -1,3 +1,11 @@
+## 2026-12-16 — CU-J.4 validation regression and targeted correction (LOCAL RE-RUN REQUIRED)
+
+Developer-reported validation at local HEAD `dcba5d2fc5a6399458add19e1b14fb91013a5dfb` found four Ruff F821/F841 findings in the execution test and two pytest failures: the semantic verifier test had lost its local `locator` fixture, and the approved-text resolver guard raised `TypeError` where the established test/API contract requires `ValueError`. The run otherwise reported **97 passed, 2 failed, 1 warning, 7 subtests passed**. `compileall` and `git diff --check` emitted no diagnostics; the supplied output ended at the expected checkout SHA.
+
+Corrected the test fixture placement (restore the locator in the semantic verifier test; remove only the genuinely unused duplicate from the pre-dispatch test) and restored the resolver guard's `ValueError` contract. Source commits: `2d9c686379253612741c458c3fbda97ca3d97d52`, `912a4aee8ddc98d4ba395b4e8c0ee371bcfed6b9`, `6a3f849db16b4c6d2441761f4eeb600cc826e499`. Corrected-checkout Ruff and pytest have not yet been rerun. CU-J.4 remains **PARTIAL**.
+
+---
+
 ## 2026-12-16 — CU-J.4 broader lint cleanup (local revalidation pending)
 
 Developer-reported Ruff at local HEAD `70a376841621e690ddf64c819a1208c8ee182f32` found 41 findings in the builder, admission, execution and execution-test files. Applied focused import/type modernization, UTC alias updates, removal of unused test code and documented fail-closed exception-boundary suppressions. Source commits: `652aa080454222f06c9b9213abe8e423ce2812f3`, `568042141320bc392d1743ce08e63b3a9330c925`, `b668baabd4c7df02d140025b2d51c6ee24c03450`, `c4e8c12f3920bfa301f46d6b3cff4bb645ce4bf1`, `58fbdbcd09f45056aecc7d820693898999ac713c`, followed by admission reason compatibility correction `e93c5b2636e0088b5c7e6516df13f956a558d29f`. Corrected local Ruff/pytest/compileall/diff-check have not yet been reported. Earlier 99-test result applies to the pre-cleanup checkout only. CU-J.4 remains PARTIAL.
