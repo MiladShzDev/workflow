@@ -59,8 +59,8 @@ class VideoGenerationProductDependencies:
     storage: Callable[[], ManagedInferenceStorage]
     store: Callable[[ManagedInferenceStorage], VideoGenerationProviderStore]
     inventory_models: Callable[[], Awaitable[list[dict[str, Any]]]]
-    video_assets: Callable[[], ChatVideoAssetManager]
-    product_service: Callable[[], VideoGenerationProductService]
+    video_assets: Callable[[VideoGenerationProductRequestContext], ChatVideoAssetManager]
+    product_service: Callable[[VideoGenerationProductRequestContext], VideoGenerationProductService]
     await_task: Callable[..., Awaitable[Any]]
     cancel_task: Callable[[asyncio.Task[Any]], Awaitable[None]]
 
@@ -89,12 +89,20 @@ async def _default_inventory_models() -> list[dict[str, Any]]:
     return list((await list_managed_gguf_models()).get("models", []))
 
 
-def _default_video_assets() -> ChatVideoAssetManager:
-    raise RuntimeError("video_assets_adapter_required")
+def _default_video_assets(context: VideoGenerationProductRequestContext) -> ChatVideoAssetManager:
+    manager = getattr(context.app_state, "chat_video_asset_manager", None)
+    if not isinstance(manager, ChatVideoAssetManager):
+        manager = ChatVideoAssetManager()
+        context.app_state.chat_video_asset_manager = manager
+    return manager
 
 
-def _default_product_service() -> VideoGenerationProductService:
-    raise RuntimeError("video_product_service_adapter_required")
+def _default_product_service(context: VideoGenerationProductRequestContext) -> VideoGenerationProductService:
+    service = getattr(context.app_state, "video_generation_product_service", None)
+    if not isinstance(service, VideoGenerationProductService):
+        service = VideoGenerationProductService()
+        context.app_state.video_generation_product_service = service
+    return service
 
 
 async def _default_await_task(
@@ -284,7 +292,7 @@ async def execute_cogvideox_product_generation(payload: Any, request: VideoGener
         "guidance_scale": payload.guidance_scale,
         "seed": payload.seed,
     }
-    task = asyncio.create_task(dependencies.product_service().execute_generation(
+    task = asyncio.create_task(dependencies.product_service(request).execute_generation(
         driver_registry,
         COGVIDEOX_DRIVER_ID,
         VideoGenerationRequestBuildContext(
@@ -314,7 +322,7 @@ async def execute_cogvideox_product_generation(payload: Any, request: VideoGener
         output_fps = int(finalized.fps)
         duration_seconds = finalized.duration_seconds
         report_progress(96, "registering_asset")
-        asset = dependencies.video_assets().create_transient(
+        asset = dependencies.video_assets(request).create_transient(
             finalized.data,
             finalized.media_type,
             request_id=payload.request_id,
