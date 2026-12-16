@@ -780,3 +780,8 @@ Developer-reported validation at exact HEAD `f285e94106945fcababbd03a55e8864508e
 ### Latest repository checkpoint — 2026-12-16
 
 Batch G's explicit Product request-capability slice has its targeted Ruff follow-up closed: the developer reran the scoped check after pulling `main` and reported `All checks passed!`. The local checkout SHA was not supplied. The earlier 128-test focused pytest result, compileall and diff-check remain recorded against their reported pre-import-correction checkout, not the later lint rerun. Batch G / ADR-144 remains PARTIAL; this does not establish real model-backed inference, production Runtime/hardware qualification, external process cancellation or universal compatibility. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+### Latest Batch G implementation checkpoint — Product dependency bundle fail-fast
+
+The managed Product request context now requires an application-composed VideoGenerationProductDependencies bundle. Its seven infrastructure adapters are validated as callable at construction, and the API request-context factory requires the bundle explicitly. Regression tests cover missing/untyped dependencies and each invalid adapter slot. Source/test commits: 3df3d6dc7b73b511aa5cf4bde0a1fa456135c4b9, 9ce14f49e0c3656d1383750258982cb897d3eb15, 71d928b86ebe0c2e05165837b70c52da9c2fa787, 58e7fa025f5ce8939bed757198c152de9c29a44a. Local pytest/Ruff/compileall/diff-check are pending; no PASS is claimed. Batch G / ADR-144 remains PARTIAL. Native ComfyUI and existing lifecycle semantics are unchanged.
