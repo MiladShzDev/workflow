@@ -588,3 +588,12 @@ The API continues to own family endpoint preflight, progress/disconnect observat
 Focused developer-local validation at source HEAD `b6080f83a5679de3f82f259dceb5a75ea5147b1e` passed: 104 pytest tests and 34 subtests; Ruff, compileall and repository-root diff check passed. One non-failing AnyIO pytest-plugin deprecation warning was reported.
 
 **Open:** The generic `POST /generate/driver` route still has legacy API callback inversion through composition. This service increment therefore does not close Batch G or establish universal model-family compatibility or real model-backed inference qualification.
+
+
+### 2026-12-16 implementation note — generic Product dispatch service
+
+The generic `POST /generate/driver` handler now delegates registered Product execution to `VideoGenerationProductService.execute_registered_product`. The service validates the registry, Driver ID, common request mapping and normalized parameter mapping before calling the registry's generic Product adapter dispatch. The managed Wan/CogVideoX dedicated routes retain their `execute_generation` service path. Native ComfyUI remains outside this managed Product service.
+
+Developer-reported local validation at source HEAD `26ed0eaabdcf2cf0be9a32bc252345fed8e1fe03` passed: **106 pytest tests, 34 subtests**, with one non-failing AnyIO pytest-plugin deprecation warning; scoped Ruff, targeted compileall and repository-root `git diff --check` also passed. The exact command and result are recorded in `docs/history/VALIDATION_LOG.md`.
+
+**Open:** This moves the generic dispatch call behind the application service but does not remove legacy callback inversion in `main.py` / `VideoGenerationExecutionComposition`, nor fully relocate Product orchestration and lifecycle ownership. Preserve API preflight, progress, cancellation, Wan transcoding, transient-asset behavior and the Native ComfyUI process boundary. Batch G remains open; no real model-backed inference, external inference-process cancellation or universal compatibility is established.
