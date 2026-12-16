@@ -728,3 +728,11 @@ Batch G / ADR-144 remains open. Generic callback inversion and full application-
 ## 2026-12-16 — Batch G validation follow-up
 
 Developer-reported rerun of the focused Product/API pytest, Ruff, compileall and repository-root diff-check found a syntax error in `video_generation_product_orchestration.py`: an orphaned `try:` in `_default_await_task` after removing a redundant exception handler. Pytest collection did not complete; Ruff and compileall reported the same defect. The orphaned `try:` has now been removed on `main`. This correction is not locally validated yet; rerun the exact focused commands against current HEAD before claiming PASS. See `docs/history/VALIDATION_LOG.md`.
+
+
+### Batch G validation follow-up — 2026-12-16
+
+- Developer-reported focused Product/API pytest against source HEAD `297b9c002527783cef858faed52d3533d0761835`: **75 passed, 34 subtests passed**, one non-failing AnyIO deprecation warning.
+- Targeted compileall and repository-root `git diff --check` completed without diagnostics.
+- Scoped Ruff identified one unused import (`VideoGenerationClientDisconnected`) in Product orchestration. The import has been removed in a follow-up commit; post-fix Ruff rerun is still required.
+- This is not a full validation PASS. Batch G / ADR-144 remains PARTIAL; no live model-backed inference, production Runtime qualification, external inference-process cancellation or universal compatibility is claimed.
