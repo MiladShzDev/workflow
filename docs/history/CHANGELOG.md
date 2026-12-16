@@ -1,3 +1,10 @@
+## 2026-12-16 — Registry-owned Product response identity
+
+- Moved the final `driver_id` response binding into `VideoGenerationExecutionRegistry.execute_product`; the API now returns the registry result without mutating it.
+- Added a regression proving that the exact registered Driver ID is attached when an executor omits the field. Existing mismatched-identity validation remains fail-closed.
+- Developer-reported focused Backend validation at `ee29001dd7f9427c0596f450f0a90e678299dd0c`: **125/125 tests passed**, scoped Ruff passed, targeted compileall completed, and root `git diff --check` completed without diagnostics.
+- This is registry response-contract evidence only; real inference, production Runtime qualification and universal compatibility remain unqualified. Batch G remains open.
+
 ## 2026-12-16 — Generic managed Driver Product dispatch
 
 - Added registry-bound Product executor registration and generic async dispatch keyed by the registered Driver ID.
