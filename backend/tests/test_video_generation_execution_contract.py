@@ -214,6 +214,95 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             driver.inventory_model["model_id"] = "mutated"
 
+    def test_registry_resolves_product_runtime_through_exact_registered_driver(self):
+        from types import SimpleNamespace
+
+        from agent.inference.runtime_packages import PlatformTarget
+        from agent.inference.video_model_package import VideoCapabilityDescriptor
+        from agent.inference.video_model_resolution import VideoModelResolution
+
+        model_resolution = VideoModelResolution(
+            model=self.model,
+            state="ready",
+            manifest_fingerprint="c" * 64,
+            capabilities=VideoCapabilityDescriptor(
+                schema_version=1,
+                state="known",
+                modes=("text_to_video",),
+                output_formats=("mp4",),
+            ),
+            components=(),
+            artifacts=(self.artifact,),
+        )
+        target = PlatformTarget("linux", "x86_64", "cpu", "generic")
+        runtime = VideoRuntimeIdentity(
+            "engine-a", "1.0.0", target, "c" * 64, "d" * 64, 1, "e" * 64,
+        )
+
+        class ProductRuntimeDriver(Driver):
+            async def resolve_product_runtime(self, received_model):
+                self.received_model = received_model
+                return SimpleNamespace(
+                    ready=True,
+                    driver_id=self.descriptor.driver_id,
+                    host_target=target,
+                    runtime=runtime,
+                    reason_code=None,
+                )
+
+        registry = VideoGenerationExecutionRegistry()
+        driver = ProductRuntimeDriver(self.result)
+        registry.register(driver)
+        resolved = asyncio.run(registry.resolve_product_runtime(
+            "engine-a-driver", model_resolution,
+        ))
+        self.assertTrue(resolved.ready)
+        self.assertIs(driver.received_model, model_resolution)
+        self.assertEqual(resolved.runtime, runtime)
+
+    def test_registry_rejects_product_runtime_resolution_for_wrong_driver(self):
+        from types import SimpleNamespace
+
+        from agent.inference.runtime_packages import PlatformTarget
+        from agent.inference.video_model_package import VideoCapabilityDescriptor
+        from agent.inference.video_model_resolution import VideoModelResolution
+
+        model_resolution = VideoModelResolution(
+            model=self.model,
+            state="ready",
+            manifest_fingerprint="c" * 64,
+            capabilities=VideoCapabilityDescriptor(
+                schema_version=1,
+                state="known",
+                modes=("text_to_video",),
+                output_formats=("mp4",),
+            ),
+            components=(),
+            artifacts=(self.artifact,),
+        )
+        target = PlatformTarget("linux", "x86_64", "cpu", "generic")
+
+        class InvalidRuntimeDriver(Driver):
+            async def resolve_product_runtime(self, _model):
+                return SimpleNamespace(
+                    ready=True,
+                    driver_id="another-driver",
+                    host_target=target,
+                    runtime=None,
+                    reason_code=None,
+                )
+
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(InvalidRuntimeDriver(self.result))
+        with self.assertRaises(RuntimeInferenceError) as error:
+            asyncio.run(registry.resolve_product_runtime(
+                "engine-a-driver", model_resolution,
+            ))
+        self.assertEqual(
+            error.exception.reason_code,
+            "VIDEO_DRIVER_RUNTIME_RESOLUTION_INVALID",
+        )
+
     def test_registry_rejects_product_model_resolution_from_wrong_driver_family(self):
         from agent.inference.video_model_package import VideoCapabilityDescriptor
         from agent.inference.video_model_resolution import VideoModelResolution
