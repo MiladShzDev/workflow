@@ -1,3 +1,12 @@
+## 2026-12-16 — CU-J.4 operation target-binding reference hardening
+
+The `operation_binding_v1` validator now enforces canonical 64-character lowercase SHA-256 reference suffixes, exact semantic/visual target-kind pairing, and bounded bundle-style application identifiers. Negative regressions cover malformed digests, mismatched kinds and invalid application IDs. Source/test commits: `ae5123b01cf1f154d7e63149c696af29cce4a47c`, `d2abee5ab4f398783d46014fa8777d82813e75b0`. Latest local validation is pending; production remains Launch/Focus only. CU-J.4 remains PARTIAL.
+
+## 2026-12-16 — CU-J.4 developer-local validation at `e4a60a49424d045471b4b4db97497b7140b2b447`
+
+Developer-reported: scoped Ruff passed; focused six-module pytest suite **128 passed, 49 subtests passed**, one non-failing AnyIO deprecation warning; targeted compileall had no diagnostics. The supplied command did not run `git diff --check` or print `git rev-parse HEAD`. Evidence applies to the pre-reference-hardening checkout. Live macOS/TCC and full Desktop↔Backend E2E remain open.
+
+---
 ## 2026-12-16 — CU-J.4 latest implementation checkpoint
 
 The ActionDescriptorSpec registration boundary has been hardened and regression cases committed: recognized risk classes only, non-empty exact parameter schemas, target parameter/schema consistency, and fail-closed validation of malformed tuple members before uniqueness checks. Production catalogue remains Launch/Focus only; candidate interactive Actions are not promoted. Source/test commits: `c315133b3c9dbf771cf61ef61e5e58a41d432914`, `a08e760bde8255494109911d03f883938400b221`, `95dceab7f5d14dd838d9964fb67f64250eef08b4`, `1990f7c85c15ea1fcff2972cf6f1db3181e7793a`. Local validation is pending. CU-J.4 remains PARTIAL pending local regression checks and live macOS/TCC plus Desktop↔Backend acceptance.
