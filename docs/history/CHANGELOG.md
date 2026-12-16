@@ -1,3 +1,11 @@
+## 2026-12-16 — Batch G ComfyUI finalization exception import correction
+
+- Imported the existing RuntimeInferenceError type in the ComfyUI Driver finalization test module so the two regression tests can inspect the stable exception reason_code instead of failing with NameError.
+- Test-only correction; production behavior is unchanged.
+- Developer-local pytest/Ruff/compileall/diff-check are pending on the corrected checkout.
+
+---
+
 ## 2026-12-16 — Batch G Product progress admission ownership (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The application-scoped VideoGenerationProductService now owns the bounded progress-record admission policy, including its synchronization lock, 64-record capacity, terminal-only retention/eviction, duplicate Request ID protection and malformed-state fail-closed behavior. It reports a transport-neutral VideoGenerationProgressReservationError; the family orchestration adapter maps that domain failure to VideoGenerationProductError without introducing FastAPI dependencies. Wan and CogVideoX use the same service-owned admission path. Native ComfyUI's independent progress lifecycle is unchanged.

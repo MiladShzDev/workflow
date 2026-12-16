@@ -1,3 +1,9 @@
+## 2026-12-16 — Batch G ComfyUI finalization exception import correction (LOCAL REVALIDATION PENDING)
+
+The developer reran the focused seven-module pytest suite after the reason-code assertion correction. Result: 151 passed, 2 failed, 51 subtests passed. Both failures were NameError because the test module referenced RuntimeInferenceError without importing it; scoped Ruff had passed, so this was a runtime-only test import omission. Added the missing existing exception type to the test import block. No production code changed. The focused pytest suite, scoped Ruff, targeted compileall and repository-root git diff --check must be rerun on this commit. No PASS is claimed; Batch G remains PARTIAL.
+
+---
+
 ## 2026-12-16 — Batch G ComfyUI finalization assertion correction (LOCAL REVALIDATION PENDING)
 
 The developer reran the focused seven-module suite at main HEAD 5ad2719a1d46fc8196e37e0bf59c5a792404e7f2: 151 passed, 2 failed and 51 subtests passed; scoped Ruff passed. Both failures were test assertions matching detailed reason codes against the RuntimeInferenceError string. The stable exception string intentionally remains RESPONSE_INVALID; detailed causes are exposed by the reason_code attribute. Updated both tests to capture RuntimeInferenceError and assert reason_code directly. No production code changed. Post-fix local pytest, Ruff, targeted compileall and repository-root diff-check are pending; no PASS is claimed. Batch G remains PARTIAL. See docs/history/VALIDATION_LOG.md.

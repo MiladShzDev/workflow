@@ -1,3 +1,13 @@
+## 2026-12-16 — Batch G ComfyUI finalization exception import correction (LOCAL REVALIDATION PENDING)
+
+**Developer-reported evidence at the preceding main checkout:** focused seven-module pytest: 151 passed, 2 failed, 51 subtests passed. Both failures were NameError for RuntimeInferenceError in the two finalization regressions. Scoped Ruff reported all checks passed. The test module already imported RuntimeInferenceHostTarget from the same module but omitted RuntimeInferenceError. Added that missing test-only import; no production code changed.
+
+**Required local revalidation from backend/:** rerun the seven-module pytest command, scoped Ruff, and targeted compileall for the ComfyUI Driver, execution contract, API and corresponding tests. From repository root, run git diff --check and record git rev-parse HEAD.
+
+**Result:** pytest FAIL on the preceding checkout; Ruff PASS on the preceding checkout. Post-correction validation NOT RUN. The AnyIO CallSpec2 deprecation warning is non-failing. Batch G remains PARTIAL; no post-fix PASS is claimed.
+
+---
+
 ## 2026-12-16 — Batch G Product progress admission ownership (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The application-scoped VideoGenerationProductService now owns the bounded progress-record admission policy, including its synchronization lock, 64-record capacity, terminal-only retention/eviction, duplicate Request ID protection and malformed-state fail-closed behavior. It reports a transport-neutral VideoGenerationProgressReservationError; the family orchestration adapter maps that domain failure to VideoGenerationProductError without introducing FastAPI dependencies. Wan and CogVideoX use the same service-owned admission path. Native ComfyUI's independent progress lifecycle is unchanged.

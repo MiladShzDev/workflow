@@ -18,7 +18,10 @@ from agent.inference.comfyui_workflow_execution import (
     ComfyUIVideoOutputInspection,
     ComfyUIWorkflowExecutionResult,
 )
-from agent.inference.runtime_inference_adapters import RuntimeInferenceHostTarget
+from agent.inference.runtime_inference_adapters import (
+    RuntimeInferenceError,
+    RuntimeInferenceHostTarget,
+)
 from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.video_generation_execution_composition import (
     VideoGenerationExecutionComposition,
