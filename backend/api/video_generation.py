@@ -57,15 +57,15 @@ from agent.inference.video_component_sources import (
     VideoComponentSourceError,
     resolve_component_sources,
 )
-from agent.inference.video_generation_product_service import (
-    VideoGenerationClientDisconnected,
-    VideoGenerationProductService,
-)
 from agent.inference.video_generation_execution_contract import (
     VideoExecutionResult,
     VideoGenerationExecutionRegistry,
     VideoGenerationRequestBuildContext,
     VideoRuntimeIdentity,
+)
+from agent.inference.video_generation_product_service import (
+    VideoGenerationClientDisconnected,
+    VideoGenerationProductService,
 )
 from agent.inference.video_generation_profile import (
     PROFILE_SCHEMA_VERSION,
