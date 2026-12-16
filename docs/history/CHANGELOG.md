@@ -8514,3 +8514,10 @@ The API retains preflight identity resolution, progress/disconnect monitoring, W
 - Preserved API-owned preflight, progress/disconnect handling, Wan transcoding and transient asset registration; Native ComfyUI remains independent.
 - Developer-reported focused validation: 104 passed, 34 subtests passed; Ruff, compileall and `git diff --check` passed. One non-failing AnyIO pytest-plugin deprecation warning remains.
 - Remaining Batch G gap: legacy callback inversion in generic `POST /generate/driver` composition. This increment does not establish real model-backed inference or external inference-process cancellation.
+
+
+## 2026-12-16 — CU-J.3 geometry-hardening validation checkpoint
+
+- At local HEAD `bab46b258669573fba1ba82820fc864bc18211bf`, focused resolver/native-input pytest passed **47 tests and 11 subtests** (one non-failing AnyIO/Pytest deprecation warning).
+- Scoped Ruff passed; targeted Python compileall, Swift typecheck and repository-root `git diff --check` completed without diagnostics.
+- Live macOS Retina/multi-display coordinate-dispatch and full Desktop↔Backend acceptance remain open; CU-J.3 remains partial.
