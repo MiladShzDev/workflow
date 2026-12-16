@@ -582,3 +582,11 @@ Developer-reported local validation at source HEAD `0201172a4c8233c4f33d63d77ad3
 ## 2026-12-16 — Product executor registration boundary
 
 The application-scoped `VideoGenerationProductService` now owns managed Wan/CogVideoX Product executor registration against the shared `VideoGenerationExecutionRegistry`. It validates exact registered-Driver payload-builder identity and seals Product registration before request serving. `VideoGenerationExecutionComposition` remains the Driver-registration boundary. API-level family orchestration callables and dedicated-route lifecycle responsibilities have not yet been relocated; Batch G remains partial pending that work and developer-local validation. Native ComfyUI remains separate.
+
+
+
+## 2026-12-16 — Legacy endpoint Provider/Driver binding hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The compatibility Wan and CogVideoX generation endpoints now reject a Provider whose persisted non-null `driver_id` differs from the Driver selected by the legacy route. Previously, the route selected its family Driver while Product orchestration validated only the exact enabled Provider/model pair; a Provider rebound to another Driver could therefore still reach the legacy family route. A null Driver ID remains accepted on the explicitly family-scoped legacy endpoint for backward compatibility. The family-neutral `/generate/driver` path retains its stricter registered-candidate resolution for legacy null-Driver Providers.
+
+Added an API regression asserting that Driver drift returns `VIDEO_PROVIDER_DRIVER_CHANGED` before Product executor dispatch. Source commit: `5fe58d96f5a35febd2e042125a45d2c513159ed6`; regression commit: `0a31b9460cad81ac47ea90ede8a37e8225dc2a2c`. Developer-local pytest, Ruff, compileall and repository-root diff-check are pending; no PASS is claimed. This closes only the compatibility-route identity guard. Batch G remains PARTIAL; real model-backed inference, production Runtime/model/accelerator qualification and external inference cancellation remain unproven.
