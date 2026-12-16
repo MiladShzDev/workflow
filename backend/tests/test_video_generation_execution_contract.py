@@ -178,6 +178,19 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         with self.assertRaises(TypeError):
             received["parameters"]["frames"] = 20
 
+    def test_registry_binds_registered_driver_id_to_product_response(self):
+        registry = VideoGenerationExecutionRegistry()
+        registry.register(Driver(self.result))
+
+        async def executor(_common, _parameters, _request):
+            return {"status": "completed"}
+
+        registry.register_product_executor("engine-a-driver", executor)
+        result = asyncio.run(registry.execute_product(
+            "engine-a-driver", {}, {}, object(),
+        ))
+        self.assertEqual(result["driver_id"], "engine-a-driver")
+
     def test_registry_rejects_product_parameters_shadowing_common_envelope(self):
         registry = VideoGenerationExecutionRegistry()
         registry.register(Driver(self.result))
