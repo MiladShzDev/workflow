@@ -1,0 +1,13 @@
+{
+  "request_id": "520a0ce8-f48a-40c9-9dbe-d7f5d89a50d7",
+  "provider": "auto",
+  "prompt": "queued task",
+  "status": "failed",
+  "response": {
+    "success": false,
+    "status": "failed",
+    "reason": "Task could not be queued"
+  },
+  "created_at": "2026-09-19T19:47:35.626985+00:00",
+  "updated_at": "2026-09-19T19:47:35.627186+00:00"
+}

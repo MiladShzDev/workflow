@@ -1,0 +1,296 @@
+{
+  "schema_version": 2,
+  "target": {
+    "os": "macos",
+    "architecture": "arm64",
+    "distribution": "application_bundle",
+    "minimum_macos_version": "15.0",
+    "xcode_sdk": "macOS SDK from pinned Xcode release pipeline",
+    "c_abi": "arm64-apple-darwin",
+    "build_configuration": "Release"
+  },
+  "policy": {
+    "runtime_engine_catalog_enabled": false,
+    "runtime_engine_download_enabled": false,
+    "runtime_ready_requires_smoke_test": true,
+    "source_revisions_must_be_immutable": true,
+    "recursive_submodules_must_match_gitlinks": true,
+    "dependencies_must_be_locked": true,
+    "build_must_run_on_apple_silicon": true,
+    "external_path_executables_accepted": false,
+    "verify_artifact_sha256_before_and_after_copy": true,
+    "verify_arm64_and_linkage": true,
+    "nested_code_must_be_signed_before_outer_app": true,
+    "release_requires_sbom_and_license_notices": true
+  },
+  "engines": [
+    {
+      "id": "llama.cpp",
+      "version": "v0.7.0",
+      "source_revision": "620d2225cc436ab0b001e3200e590e3b286ef9ab",
+      "purpose": "GGUF text and multimodal vision inference",
+      "upstream": "https://github.com/ggml-org/llama.cpp",
+      "license": "MIT",
+      "license_spdx": "MIT",
+      "license_file": "LICENSE",
+      "build": {
+        "host": "Apple Silicon macOS arm64",
+        "toolchain": "Xcode/Apple Clang from pinned release image; CMake and Ninja pinned in build lock",
+        "cmake_definitions": {
+          "CMAKE_BUILD_TYPE": "Release",
+          "CMAKE_OSX_ARCHITECTURES": "arm64",
+          "CMAKE_OSX_DEPLOYMENT_TARGET": "15.0",
+          "GGML_METAL": "ON",
+          "GGML_METAL_EMBED_LIBRARY": "ON",
+          "GGML_NATIVE": "OFF",
+          "LLAMA_BUILD_TESTS": "OFF",
+          "LLAMA_BUILD_EXAMPLES": "ON",
+          "LLAMA_BUILD_SERVER": "ON",
+          "GGML_OPENMP": "OFF",
+          "BUILD_SHARED_LIBS": "OFF"
+        },
+        "dependency_policy": "Use ggml source/submodule revisions recorded by the pinned llama.cpp commit. Build tools are build-only; no Homebrew libraries are runtime dependencies.",
+        "output_paths": [
+          "Contents/Frameworks/InferenceEngines/llama-cli",
+          "Contents/Frameworks/InferenceEngines/llama-server",
+          "Contents/Frameworks/InferenceEngines/llama-gguf",
+          "Contents/Resources/InferenceEngines/candidate-build-metadata.json"
+        ]
+      },
+      "bundle_path": "Contents/Frameworks/InferenceEngines",
+      "acceleration": [
+        "Metal",
+        "CPU"
+      ],
+      "integrity": {
+        "source_revision_required": true,
+        "submodule_revisions": "recursive gitlink SHA values from the pinned source commit; record in release SBOM",
+        "artifact_sha256": null,
+        "artifact_sha256_status": "not_generated_no_artifacts",
+        "architecture_check": "lipo -archs; every Mach-O must contain arm64; reject unexpected x86_64-only binaries",
+        "linkage_check": "otool -L plus recursive dependency closure audit; no unresolved or undeclared non-system libraries",
+        "signature_check": "codesign --verify --strict --verbose=2 on each nested code object, then on outer .app",
+        "runtime_smoke_test_required": true,
+        "status": "not_validated",
+        "expected_macho_paths": [
+          "Contents/Frameworks/InferenceEngines/llama-cli",
+          "Contents/Frameworks/InferenceEngines/llama-server",
+          "Contents/Frameworks/InferenceEngines/llama-gguf"
+        ],
+        "smoke_test": "Load a separately provisioned test GGUF, run a deterministic short prompt, assert non-empty generated tokens and exit status 0; separately load a compatible mmproj and test one local image through llama-server."
+      },
+      "package_status": "not_packaged",
+      "signature_verified": false,
+      "digest_verified": false,
+      "smoke_test_passed": false,
+      "ready": false
+    },
+    {
+      "id": "ONNX Runtime",
+      "version": "v1.31.1",
+      "source_revision": "6af1a932e2286d5c58166085d24c68783033edee",
+      "purpose": "ONNX model inference",
+      "upstream": "https://github.com/microsoft/onnxruntime",
+      "license": "MIT",
+      "license_spdx": "MIT",
+      "license_file": "LICENSE",
+      "build": {
+        "host": "Apple Silicon macOS arm64",
+        "toolchain": "Xcode/Apple Clang from pinned release image; CMake, Ninja, Python and protobuf pinned in build lock",
+        "command": "./build.sh --config Release --build_shared_lib --parallel --use_coreml --compile_no_warning_as_error --skip_submodule_sync",
+        "required_environment": {
+          "CMAKE_OSX_ARCHITECTURES": "arm64",
+          "CMAKE_OSX_DEPLOYMENT_TARGET": "15.0",
+          "onnxruntime_USE_COREML": "ON"
+        },
+        "prohibited_options": [
+          "--skip_submodule_sync without a pre-populated verified source tree",
+          "CPU-only release artifact presented as CoreML-enabled"
+        ],
+        "dependency_policy": "All ONNX Runtime third_party sources/submodules and generated dependency versions must match the pinned source tree and build lock. Link only approved Apple system frameworks and declared bundled libraries.",
+        "output_paths": [
+          "Contents/Frameworks/InferenceEngines/onnxruntime/lib/libonnxruntime.dylib",
+          "Contents/Frameworks/InferenceEngines/onnxruntime/include/",
+          "Contents/Resources/InferenceEngines/onnxruntime/BUILD-METADATA.json"
+        ]
+      },
+      "bundle_path": "Contents/Frameworks/InferenceEngines/onnxruntime",
+      "acceleration": [
+        "CoreML",
+        "CPU"
+      ],
+      "integrity": {
+        "source_revision_required": true,
+        "submodule_revisions": "recursive gitlink SHA values from the pinned source commit; record in release SBOM",
+        "artifact_sha256": null,
+        "artifact_sha256_status": "not_generated_no_artifacts",
+        "architecture_check": "lipo -archs; every Mach-O must contain arm64; reject unexpected x86_64-only binaries",
+        "linkage_check": "otool -L plus recursive dependency closure audit; no unresolved or undeclared non-system libraries",
+        "signature_check": "codesign --verify --strict --verbose=2 on each nested code object, then on outer .app",
+        "runtime_smoke_test_required": true,
+        "status": "not_validated",
+        "expected_macho_paths": [
+          "Contents/Frameworks/InferenceEngines/onnxruntime/lib/libonnxruntime.dylib"
+        ],
+        "provider_check": "Query Ort::GetAvailableProviders / equivalent native API at runtime and assert CoreMLExecutionProvider is listed; execute a representative licensed ONNX fixture with CoreML explicitly selected and verify output.",
+        "smoke_test": "Run a representative ONNX model; test CoreML EP is actually available and selected, and assert finite expected output."
+      },
+      "package_status": "not_packaged",
+      "signature_verified": false,
+      "digest_verified": false,
+      "smoke_test_passed": false,
+      "ready": false
+    },
+    {
+      "id": "MLC LLM",
+      "version": "main@2026-10-06",
+      "source_revision": "8978ea9aec626d64096aaa92fbc89bda2e3ea802",
+      "purpose": "Compiled language model inference",
+      "upstream": "https://github.com/mlc-ai/mlc-llm",
+      "license": "Apache-2.0",
+      "license_spdx": "Apache-2.0",
+      "license_file": "LICENSE",
+      "version_policy": "No stable release tag was available from the upstream releases API at contract preparation time; use this immutable commit, not a floating main branch. Re-review before release.",
+      "build": {
+        "host": "Apple Silicon macOS arm64",
+        "target_triple": "arm64-apple-darwin",
+        "device_backend": "Metal",
+        "toolchain": "Xcode/Apple Clang; CMake, Ninja, Python, LLVM and TVM build dependencies pinned in lock",
+        "required_source_submodules": [
+          "3rdparty/tvm",
+          "3rdparty/tokenizers-cpp",
+          "3rdparty/xgrammar",
+          "3rdparty/stb",
+          "3rdparty/argparse",
+          "3rdparty/googletest"
+        ],
+        "dependency_policy": "Initialize recursively at the exact gitlink revisions recorded by the pinned MLC LLM commit. Build-time compiler/LLVM/Python dependencies are not copied into the app unless a reviewed runtime dependency is explicitly declared.",
+        "runtime_outputs": [
+          "Contents/Frameworks/InferenceEngines/mlc-llm/lib/libmlc_llm.dylib",
+          "Contents/Frameworks/InferenceEngines/mlc-llm/lib/libtvm_runtime.dylib",
+          "Contents/Frameworks/InferenceEngines/mlc-llm/lib/libtvm_runtime_extra.dylib"
+        ],
+        "model_artifacts_are_separate": true
+      },
+      "bundle_path": "Contents/Frameworks/InferenceEngines/mlc-llm",
+      "acceleration": [
+        "Metal"
+      ],
+      "compatibility_contract": {
+        "engine_revision_must_match": true,
+        "target_triple_must_equal": "arm64-apple-darwin",
+        "device_backend_must_equal": "metal",
+        "required_model_fields": [
+          "model_id",
+          "model_revision",
+          "model_weights_sha256",
+          "tokenizer_revision",
+          "tokenizer_sha256",
+          "mlc_chat_config_sha256",
+          "compiled_library_sha256",
+          "model_architecture",
+          "quantization",
+          "context_window",
+          "mlc_llm_source_revision",
+          "tvm_gitlink_revision",
+          "target_triple",
+          "device_backend"
+        ],
+        "compatibility_rule": "The compiled model library and mlc-chat-config.json must be generated from the same model revision/tokenizer/config, MLC LLM source commit, TVM gitlink commit, quantization and target. A library built for x86_64, iOS, Android, WebGPU/Vulkan or a different Metal target is incompatible. Compare all identity fields and SHA-256 digests before loading; then run a real short-generation smoke test. No wildcard/fallback matching.",
+        "current_supported_model_profiles": [],
+        "current_status": "no model profile selected or validated; MLC generation must remain unavailable until a profile is explicitly pinned and built"
+      },
+      "integrity": {
+        "source_revision_required": true,
+        "submodule_revisions": "recursive gitlink SHA values from the pinned source commit; record in release SBOM",
+        "artifact_sha256": null,
+        "artifact_sha256_status": "not_generated_no_artifacts",
+        "architecture_check": "lipo -archs; every Mach-O must contain arm64; reject unexpected x86_64-only binaries",
+        "linkage_check": "otool -L plus recursive dependency closure audit; no unresolved or undeclared non-system libraries",
+        "signature_check": "codesign --verify --strict --verbose=2 on each nested code object, then on outer .app",
+        "runtime_smoke_test_required": true,
+        "status": "not_validated",
+        "expected_macho_paths": [
+          "Contents/Frameworks/InferenceEngines/mlc-llm/lib/libmlc_llm.dylib",
+          "Contents/Frameworks/InferenceEngines/mlc-llm/lib/libtvm_runtime.dylib",
+          "Contents/Frameworks/InferenceEngines/mlc-llm/lib/libtvm_runtime_extra.dylib"
+        ],
+        "smoke_test": "For each explicitly approved model profile, verify metadata/digests/target and run actual generation using its matching compiled library, config, tokenizer and separately provisioned weights."
+      },
+      "package_status": "not_packaged",
+      "signature_verified": false,
+      "digest_verified": false,
+      "smoke_test_passed": false,
+      "ready": false,
+      "note": "The generic runtime alone does not make any arbitrary model executable. No supported model profile is currently selected."
+    },
+    {
+      "id": "whisper.cpp",
+      "version": "v1.9.5",
+      "source_revision": "d1be6fde11ac6e0407606b4e42fe72d34add8037",
+      "purpose": "Local speech transcription",
+      "upstream": "https://github.com/ggml-org/whisper.cpp",
+      "license": "MIT",
+      "license_spdx": "MIT",
+      "license_file": "LICENSE",
+      "build": {
+        "host": "Apple Silicon macOS arm64",
+        "toolchain": "Xcode/Apple Clang from pinned release image; CMake and Ninja pinned in build lock",
+        "cmake_definitions": {
+          "CMAKE_BUILD_TYPE": "Release",
+          "CMAKE_OSX_ARCHITECTURES": "arm64",
+          "CMAKE_OSX_DEPLOYMENT_TARGET": "15.0",
+          "WHISPER_COREML": "ON",
+          "WHISPER_COREML_ALLOW_FALLBACK": "OFF",
+          "WHISPER_CURL": "OFF",
+          "WHISPER_SDL2": "OFF",
+          "WHISPER_BUILD_TESTS": "OFF",
+          "WHISPER_BUILD_EXAMPLES": "ON",
+          "WHISPER_BUILD_SERVER": "OFF",
+          "GGML_METAL": "ON"
+        },
+        "dependency_policy": "Use ggml revisions from the pinned whisper.cpp commit; disable network model download support and SDL. Apple Accelerate/Metal/CoreML are system frameworks, not bundled third-party downloads.",
+        "output_paths": [
+          "Contents/Frameworks/InferenceEngines/whisper.cpp/bin/whisper-cli",
+          "Contents/Resources/InferenceEngines/whisper.cpp/BUILD-METADATA.json"
+        ]
+      },
+      "bundle_path": "Contents/Frameworks/InferenceEngines/whisper.cpp",
+      "acceleration": [
+        "Metal",
+        "Core ML",
+        "CPU"
+      ],
+      "integrity": {
+        "source_revision_required": true,
+        "submodule_revisions": "recursive gitlink SHA values from the pinned source commit; record in release SBOM",
+        "artifact_sha256": null,
+        "artifact_sha256_status": "not_generated_no_artifacts",
+        "architecture_check": "lipo -archs; every Mach-O must contain arm64; reject unexpected x86_64-only binaries",
+        "linkage_check": "otool -L plus recursive dependency closure audit; no unresolved or undeclared non-system libraries",
+        "signature_check": "codesign --verify --strict --verbose=2 on each nested code object, then on outer .app",
+        "runtime_smoke_test_required": true,
+        "status": "not_validated",
+        "expected_macho_paths": [
+          "Contents/Frameworks/InferenceEngines/whisper.cpp/bin/whisper-cli"
+        ],
+        "smoke_test": "Transcribe a checked-in short non-sensitive test audio fixture using a separately provisioned, explicitly licensed Whisper model; assert non-empty transcript and exit status 0."
+      },
+      "package_status": "not_packaged",
+      "signature_verified": false,
+      "digest_verified": false,
+      "smoke_test_passed": false,
+      "ready": false
+    }
+  ],
+  "contract_version": "2026-10-27.1",
+  "release_artifacts": {
+    "build_lock": "desktop/macos/InferenceEngines/build-lock.json",
+    "sbom": "Contents/Resources/InferenceEngines/sbom.cdx.json",
+    "license_notices": "Contents/Resources/InferenceEngines/THIRD_PARTY_NOTICES.txt",
+    "artifact_hashes": "Contents/Resources/InferenceEngines/artifacts.sha256",
+    "model_compatibility_profiles": "Contents/Resources/InferenceEngines/mlc-llm/model-profiles.json",
+    "final_signing_order": "sign nested executables and dynamic libraries; verify them; sign outer .app last; verify outer app and notarization ticket",
+    "source_acquisition": "build/release time only; never at application runtime"
+  }
+}

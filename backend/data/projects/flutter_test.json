@@ -1,0 +1,21 @@
+{
+  "project": {
+    "name": "Flutter AI App"
+  },
+  "tasks": [
+    {
+      "task": "create flutter authentication ui",
+      "time": "2026-09-01T07:35:32.097139"
+    }
+  ],
+  "decisions": [],
+  "files_changed": [],
+  "provider_history": [
+    {
+      "provider": "chatgpt_web",
+      "event": "execution started: create flutter authentication ui",
+      "time": "2026-09-01T07:35:32.097363"
+    }
+  ],
+  "updated_at": "2026-09-01T07:35:32.097365"
+}

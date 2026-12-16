@@ -1,0 +1,13 @@
+{
+  "request_id": "b29e987f-0c28-43bd-adc3-72e5e1ffac62",
+  "provider": "chatgpt_web",
+  "prompt": "must not execute",
+  "status": "failed",
+  "response": {
+    "success": false,
+    "status": "failed",
+    "reason": "Request could not be queued"
+  },
+  "created_at": "2026-09-19T18:58:59.112362+00:00",
+  "updated_at": "2026-09-19T18:58:59.112783+00:00"
+}

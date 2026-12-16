@@ -2,16 +2,12 @@
 
 **Developer-reported local source HEAD:** `1bcd74e9ec1804b1eca3a5e160ad7b332cc5d59e`.
 
-**Commands and results (Backend commands run from `backend/`):**
-- `python -m pytest -q tests/test_computer_use_operation_target_resolution.py tests/test_computer_use_macos_native_input.py`: **47 passed, 1 non-failing AnyIO PytestRemovedIn10Warning, 7 subtests passed** in 0.16s.
-- Scoped Ruff over `operation_target_resolution.py`, `macos_native_input.py`, and their two focused test files: **All checks passed**.
-- Targeted `python -m compileall -q` for the two Python implementation files: completed without diagnostics.
-- `swiftc -typecheck agent/computer_use/macos_native_input.swift`: completed without diagnostics.
-- Repository-root `git diff --check`: completed without diagnostics.
+- Focused pytest for the target resolver and native input suites: **47 passed, 7 subtests passed**, one non-failing AnyIO deprecation warning.
+- Scoped Ruff: **All checks passed**.
+- Targeted Python compileall, Swift `swiftc -typecheck`, and repository-root `git diff --check`: completed without diagnostics.
+- An earlier run on `9e91cd113114f0d8fe62fa9dd474e1f44b2171a9` had one UP017 finding; the developer pulled the test-only correction and reran all focused checks successfully on `1bcd74e9...`.
 
-The preceding run on `9e91cd113114f0d8fe62fa9dd474e1f44b2171a9` had the same 47 passing tests but Ruff reported one UP017 finding in a fixture. The developer pulled the follow-up correction and reran the full focused validation on `1bcd74e9ec1804b1eca3a5e160ad7b332cc5d59e`; pytest, Ruff, compileall, Swift type-check and diff-check are now all clean. The AnyIO deprecation warning is non-failing and external to the changed files.
-
-**Accepted scope:** focused Python resolver/native-adapter regressions, lint, Python compilation, and Swift source type-check. **Not accepted:** live coordinate dispatch on Retina hardware, negative-origin secondary displays, mixed-scale multi-display arrangements, or end-to-end app observation/input. Therefore CU-J.3 remains **PARTIAL** pending live macOS host acceptance.
+Accepted scope is the focused source/regression validation only. Live Retina, negative-origin secondary display, mixed-scale multi-display and full Desktop↔Backend acceptance remain open. CU-J.3 is **PARTIAL**, not complete.
 
 ---
 
@@ -214,6 +210,7 @@ A Task spanning multiple applications uses separate sequential Operations. Each 
 ## 4. CU-J task breakdown
 
 CU-J.0 source reconciliation, contract freeze and focused local validation are complete. CU-J.1 focused local validation is developer-reported PASS (46 tests and 15 subtests; one non-blocking AnyIO warning). CU-J.2 source integration is implemented: distinct local OCR consent, authenticated per-Operation route, same-local-Ollama Desktop projection and OCR prompt-injection hardening are present. Focused Backend and Desktop source-test evidence is recorded above and in docs/history/VALIDATION_LOG.md; Apple Vision SDK/runtime smoke and Desktop/Backend end-to-end acceptance remain pending. CU-J.3–CU-J.8 remain **PLANNED**.
+
 | Task | Name | Scope / deliverable | Depends on |
 |---|---|---|---|
 | CU-J.0 | Source Reconciliation and Contract Freeze | Freeze current code inventory, resolve ADR-073/ADR-080 visual-boundary wording, record compatibility and migration rules | ADR-080 |

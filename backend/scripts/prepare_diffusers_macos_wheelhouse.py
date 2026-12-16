@@ -1,0 +1,463 @@
+"""Resolve and package the pinned Diffusers dependency closure for macOS ARM64.
+
+The builder runs on Apple Silicon macOS with CPython 3.14.6+, uses pip's
+resolver for the host PEP 508 environment, downloads binary wheels only, and
+verifies wheel bytes against pip's PyPI report. It emits the legacy wheelhouse
+audit artifacts plus a v1 transferable release bundle. It never installs or
+imports downloaded packages, signs a manifest, or activates a Runtime.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import platform
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import zlib
+from email.parser import Parser
+from pathlib import Path
+from urllib.parse import urlsplit
+from zipfile import ZIP_STORED, BadZipFile, ZipFile, ZipInfo
+
+from packaging.tags import sys_tags
+from packaging.utils import canonicalize_name, parse_wheel_filename
+
+_BACKEND_ROOT = Path(__file__).resolve().parents[1]
+if str(_BACKEND_ROOT) not in sys.path:
+    sys.path.insert(0, str(_BACKEND_ROOT))
+
+from agent.inference.diffusers_offline_bundle_builder import (
+    DiffusersOfflineBundleBuildError,
+    build_offline_release_bundle,
+)
+
+ROOT_REQUIREMENTS = (
+    "torch==2.15.0",
+    "diffusers==0.43.0",
+    "transformers==5.24.1",
+    "accelerate==1.16.0",
+)
+MAX_WHEELS = 128
+MAX_WHEEL_BYTES = 2 * 1024**3
+MAX_WHEELHOUSE_BYTES = 6 * 1024**3
+MAX_REPORT_BYTES = 32 * 1024**2
+MAX_WHEEL_ENTRIES = 100_000
+MAX_WHEEL_METADATA_BYTES = 1024 * 1024
+_SHA256 = re.compile(r"^[0-9a-f]{64}$")
+
+
+class WheelhouseBuildError(ValueError):
+    """The target-host Diffusers wheelhouse could not be built safely."""
+
+
+def _run(arguments: list[str], *, cwd: Path | None = None) -> str:
+    try:
+        completed = subprocess.run(
+            arguments,
+            cwd=cwd,
+            check=False,
+            capture_output=True,
+            text=True,
+            timeout=1800,
+            env={
+                **{
+                    key: value for key, value in os.environ.items()
+                    if not key.startswith("PIP_")
+                },
+                "PIP_CONFIG_FILE": os.devnull,
+                "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+                "PIP_NO_INPUT": "1",
+                "PYTHONNOUSERSITE": "1",
+            },
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise WheelhouseBuildError("wheelhouse_subprocess_failed") from exc
+    if completed.returncode:
+        # Keep raw pip output out of machine-readable release metadata.
+        raise WheelhouseBuildError("wheelhouse_command_failed")
+    return completed.stdout
+
+
+def validate_target_host() -> dict[str, str]:
+    if (
+        sys.platform != "darwin"
+        or platform.machine().lower() not in {"arm64", "aarch64"}
+        or platform.python_implementation() != "CPython"
+        or sys.version_info[:3] < (3, 14, 6)
+    ):
+        raise WheelhouseBuildError("diffusers_builder_host_mismatch")
+    try:
+        mac_version = tuple(
+            int(part) for part in platform.mac_ver()[0].split(".")[:2]
+        )
+    except (TypeError, ValueError) as exc:
+        raise WheelhouseBuildError("diffusers_macos_version_unavailable") from exc
+    if len(mac_version) != 2 or mac_version < (15, 0):
+        raise WheelhouseBuildError("diffusers_mps_macos_minimum_not_met")
+    return {
+        "os": "darwin",
+        "architecture": "arm64",
+        "backend": "metal",
+        "python_implementation": "cpython",
+        "python_version": f"{sys.version_info.major}.{sys.version_info.minor}",
+        "python_full_version": platform.python_version(),
+        "macos_version": platform.mac_ver()[0],
+    }
+
+
+def _read_report(path: Path) -> list[dict[str, object]]:
+    try:
+        if (
+            path.is_symlink()
+            or not path.is_file()
+            or path.stat().st_size > MAX_REPORT_BYTES
+        ):
+            raise WheelhouseBuildError("diffusers_pip_report_invalid")
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except WheelhouseBuildError:
+        raise
+    except (OSError, UnicodeError, json.JSONDecodeError, RecursionError) as exc:
+        raise WheelhouseBuildError("diffusers_pip_report_invalid") from exc
+    installs = payload.get("install") if isinstance(payload, dict) else None
+    if (
+        not isinstance(payload, dict)
+        or payload.get("version") != "1"
+        or not isinstance(installs, list)
+        or not 1 <= len(installs) <= MAX_WHEELS
+    ):
+        raise WheelhouseBuildError("diffusers_dependency_count_invalid")
+
+    result: list[dict[str, object]] = []
+    seen: set[str] = set()
+    for item in installs:
+        if (
+            not isinstance(item, dict)
+            or item.get("is_direct") is not False
+            or item.get("is_yanked") is not False
+        ):
+            raise WheelhouseBuildError("diffusers_pip_report_invalid")
+        metadata = item.get("metadata")
+        download = item.get("download_info")
+        if not isinstance(metadata, dict) or not isinstance(download, dict):
+            raise WheelhouseBuildError("diffusers_pip_report_invalid")
+        name, version = metadata.get("name"), metadata.get("version")
+        url = download.get("url")
+        archive = download.get("archive_info")
+        hashes = archive.get("hashes") if isinstance(archive, dict) else None
+        parsed = urlsplit(url) if isinstance(url, str) else None
+        digest = hashes.get("sha256") if isinstance(hashes, dict) else None
+        if (
+            not isinstance(name, str)
+            or not name
+            or not isinstance(version, str)
+            or not version
+            or canonicalize_name(name) in seen
+            or parsed is None
+            or parsed.scheme != "https"
+            or parsed.hostname != "files.pythonhosted.org"
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.port not in (None, 443)
+            or parsed.query
+            or parsed.fragment
+            or not parsed.path.lower().endswith(".whl")
+            or not isinstance(digest, str)
+            or not _SHA256.fullmatch(digest)
+        ):
+            raise WheelhouseBuildError("diffusers_pip_report_artifact_invalid")
+        filename = parsed.path.rsplit("/", 1)[-1]
+        try:
+            wheel_name, wheel_version, _build, tags = parse_wheel_filename(filename)
+        except (TypeError, ValueError) as exc:
+            raise WheelhouseBuildError("diffusers_pip_report_wheel_invalid") from exc
+        if (
+            canonicalize_name(str(wheel_name)) != canonicalize_name(name)
+            or str(wheel_version) != version
+            or not tags.intersection(set(sys_tags()))
+        ):
+            raise WheelhouseBuildError("diffusers_pip_report_wheel_incompatible")
+        requires_dist = metadata.get("requires_dist") or []
+        if (
+            not isinstance(requires_dist, list)
+            or len(requires_dist) > 256
+            or any(
+                not isinstance(value, str) or not value or len(value) > 512
+                for value in requires_dist
+            )
+        ):
+            raise WheelhouseBuildError("diffusers_pip_report_metadata_invalid")
+        seen.add(canonicalize_name(name))
+        result.append({
+            "project": canonicalize_name(name),
+            "version": version,
+            "filename": filename,
+            "url": url,
+            "sha256": digest,
+            "requires_python": metadata.get("requires_python"),
+            "requires_dist": requires_dist,
+        })
+    return sorted(result, key=lambda value: str(value["project"]))
+
+
+def _verify_wheel(path: Path, expected: dict[str, object]) -> int:
+    if path.is_symlink() or not path.is_file():
+        raise WheelhouseBuildError("diffusers_downloaded_wheel_missing")
+    size = path.stat().st_size
+    if not 1 <= size <= MAX_WHEEL_BYTES:
+        raise WheelhouseBuildError("diffusers_wheel_size_limit")
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    if digest.hexdigest() != expected["sha256"]:
+        raise WheelhouseBuildError("diffusers_wheel_digest_mismatch")
+    try:
+        wheel_name, wheel_version, _build, tags = parse_wheel_filename(path.name)
+    except (TypeError, ValueError) as exc:
+        raise WheelhouseBuildError("diffusers_downloaded_wheel_invalid") from exc
+    if (
+        canonicalize_name(str(wheel_name)) != expected["project"]
+        or str(wheel_version) != expected["version"]
+        or not tags.intersection(set(sys_tags()))
+    ):
+        raise WheelhouseBuildError("diffusers_downloaded_wheel_identity_mismatch")
+    try:
+        with ZipFile(path) as archive:
+            entries = archive.infolist()
+            # Wheels may bundle vendored distributions with their own nested
+            # dist-info trees (for example setuptools). The wheel's canonical
+            # metadata is the single dist-info/METADATA at archive root.
+            metadata_files = [
+                info for info in entries
+                if (
+                    len(info.filename.split("/")) == 2
+                    and info.filename.split("/")[0].endswith(".dist-info")
+                    and info.filename.split("/")[1] == "METADATA"
+                )
+            ]
+            metadata_sizes = [
+                info.file_size for info in metadata_files[:5]
+            ]
+            if (
+                len(entries) > MAX_WHEEL_ENTRIES
+                or len(metadata_files) != 1
+                or metadata_files[0].file_size > MAX_WHEEL_METADATA_BYTES
+            ):
+                raise WheelhouseBuildError(
+                    "diffusers_wheel_metadata_invalid"
+                    f"[wheel={path.name};entries={len(entries)};"
+                    f"metadata_files={len(metadata_files)};"
+                    f"metadata_sizes={metadata_sizes};"
+                    f"entry_limit={MAX_WHEEL_ENTRIES};"
+                    f"metadata_limit_bytes={MAX_WHEEL_METADATA_BYTES}]"
+                )
+            metadata = Parser().parsestr(
+                archive.read(metadata_files[0]).decode("utf-8", errors="strict")
+            )
+    except (BadZipFile, OSError, UnicodeError, RuntimeError, zlib.error) as exc:
+        raise WheelhouseBuildError("diffusers_wheel_metadata_unreadable") from exc
+    actual_requirements = metadata.get_all("Requires-Dist", [])
+    expected_requirements = expected.get("requires_dist") or []
+    if (
+        canonicalize_name(metadata.get("Name", "")) != expected["project"]
+        or metadata.get("Version") != expected["version"]
+        or metadata.get("Requires-Python") != expected.get("requires_python")
+        or sorted(actual_requirements) != sorted(expected_requirements)
+    ):
+        raise WheelhouseBuildError("diffusers_wheel_metadata_identity_mismatch")
+    return size
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _write_deterministic_archive(wheelhouse: Path, destination: Path) -> None:
+    # Wheels are already ZIP-compressed; avoid a second compression pass and
+    # stream bytes so a multi-gigabyte wheelhouse never enters RAM.
+    with ZipFile(destination, "w", compression=ZIP_STORED, allowZip64=True) as archive:
+        for wheel in sorted(wheelhouse.glob("*.whl"), key=lambda item: item.name):
+            info = ZipInfo(f"wheelhouse/{wheel.name}", date_time=(1980, 1, 1, 0, 0, 0))
+            info.compress_type = ZIP_STORED
+            info.external_attr = 0o100600 << 16
+            with (
+                wheel.open("rb") as source,
+                archive.open(info, "w", force_zip64=True) as target,
+            ):
+                shutil.copyfileobj(source, target, length=1024 * 1024)
+
+
+
+def build(output_dir: Path) -> dict[str, object]:
+    host = validate_target_host()
+    if output_dir.exists() or output_dir.is_symlink():
+        raise WheelhouseBuildError("diffusers_output_directory_must_not_exist")
+    output_dir.parent.mkdir(parents=True, exist_ok=True)
+    staging = Path(
+        tempfile.mkdtemp(
+            prefix=".diffusers-wheelhouse-",
+            dir=output_dir.parent,
+        )
+    )
+    try:
+        wheelhouse = staging / "wheelhouse"
+        wheelhouse.mkdir(mode=0o700)
+        report_path = staging / "pip-resolution-report.json"
+        requirements = list(ROOT_REQUIREMENTS)
+
+        _run([
+            sys.executable, "-m", "pip", "install",
+            "--dry-run", "--ignore-installed", "--only-binary=:all:", "--no-cache-dir",
+            "--report", str(report_path),
+            "--index-url", "https://pypi.org/simple", *requirements,
+        ])
+        packages = _read_report(report_path)
+        by_project = {str(item["project"]): str(item["version"]) for item in packages}
+        for requirement in requirements:
+            root_name, root_version = requirement.split("==", 1)
+            if by_project.get(canonicalize_name(root_name)) != root_version:
+                raise WheelhouseBuildError("diffusers_root_pin_missing_or_mismatched")
+        lock_lines = [
+            f"{item['project']}=={item['version']} --hash=sha256:{item['sha256']}"
+            for item in packages
+        ]
+        lock_path = staging / "requirements.lock.txt"
+        lock_path.write_text("\n".join(lock_lines) + "\n", encoding="utf-8")
+
+        _run([
+            sys.executable, "-m", "pip", "download",
+            "--no-deps", "--only-binary=:all:", "--require-hashes", "--no-cache-dir",
+            "--dest", str(wheelhouse),
+            "--index-url", "https://pypi.org/simple", "-r", str(lock_path),
+        ])
+        actual_names = {item.name for item in wheelhouse.iterdir()}
+        expected_names = {str(item["filename"]) for item in packages}
+        if actual_names != expected_names:
+            raise WheelhouseBuildError("diffusers_wheelhouse_inventory_mismatch")
+
+        total_bytes = 0
+        for item in packages:
+            size = _verify_wheel(wheelhouse / str(item["filename"]), item)
+            item["size_bytes"] = size
+            total_bytes += size
+            if total_bytes > MAX_WHEELHOUSE_BYTES:
+                raise WheelhouseBuildError("diffusers_wheelhouse_size_limit")
+
+        archive_path = staging / "diffusers-macos-arm64-cp314-wheelhouse.zip"
+        _write_deterministic_archive(wheelhouse, archive_path)
+        archive_digest = _sha256_file(archive_path)
+
+        release_archive_path = (
+            staging / "diffusers-macos-arm64-cp314-release-bundle.zip"
+        )
+        release_bundle = build_offline_release_bundle(
+            wheelhouse,
+            lock_path,
+            packages,
+            release_archive_path,
+        )
+        checksum_name = f"{release_archive_path.name}.sha256"
+        (staging / checksum_name).write_text(
+            f"{release_bundle['sha256']}  {release_archive_path.name}\n",
+            encoding="ascii",
+        )
+        report = {
+            "schema": "myagent.diffusers-macos-arm64-cp314-wheelhouse-audit.v1",
+            "runtime_id": "diffusers",
+            "target": host,
+            "root_requirements": requirements,
+            "packages": packages,
+            "package_count": len(packages),
+            "wheelhouse_size_bytes": total_bytes,
+            "installed_validation_size_bytes": None,
+            "archive": {
+                "filename": archive_path.name,
+                "size_bytes": archive_path.stat().st_size,
+                "sha256": archive_digest,
+            },
+            "pip_resolved_dependency_closure_complete": True,
+            "offline_release_bundle": release_bundle,
+            "offline_release_bundle_checksum": checksum_name,
+            "offline_install_smoke": "not_run_builder_does_not_execute_wheels",
+            "cogvideox_pipeline_import_smoke": "not_run",
+            "video_export_smoke": "not_run",
+            "mps_backend_available": None,
+            "video_export_dependency_review": "pending_human_native_and_license_review",
+            "inference_generation_tested": False,
+            "trust_status": "pypi_release_metadata_only",
+            "publisher_identity_verified": False,
+            "signed": False,
+            "security_approved": False,
+            "installable": False,
+            "runtime_activation_eligible": False,
+            "provenance_status": "not_evaluated",
+            "model_weights_included": False,
+            "created_with": {
+                "python": platform.python_version(),
+                "pip": _run([sys.executable, "-m", "pip", "--version"]).strip(),
+            },
+        }
+        (staging / "wheelhouse-audit.json").write_text(
+            json.dumps(report, sort_keys=True, indent=2) + "\n",
+            encoding="utf-8",
+        )
+        shutil.rmtree(wheelhouse)
+        staging.rename(output_dir)
+        return report
+    except (
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        RecursionError,
+        subprocess.SubprocessError,
+    ) as exc:
+        if isinstance(exc, WheelhouseBuildError):
+            raise
+        if isinstance(exc, DiffusersOfflineBundleBuildError):
+            raise WheelhouseBuildError(str(exc)) from exc
+        raise WheelhouseBuildError("diffusers_wheelhouse_build_failed") from exc
+    finally:
+        if staging.exists() and not staging.is_symlink():
+            shutil.rmtree(staging, ignore_errors=True)
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--output-dir", required=True, type=Path)
+    args = parser.parse_args(argv)
+    try:
+        report = build(args.output_dir.expanduser())
+    except WheelhouseBuildError as exc:
+        print(f"Diffusers wheelhouse build rejected: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps({
+        "status": "target_host_wheelhouse_built",
+        "output_dir": str(args.output_dir),
+        "package_count": report["package_count"],
+        "wheelhouse_size_bytes": report["wheelhouse_size_bytes"],
+        "archive": report["archive"],
+        "offline_release_bundle": report["offline_release_bundle"],
+        "offline_release_bundle_checksum": report["offline_release_bundle_checksum"],
+        "trust_status": report["trust_status"],
+        "signed": False,
+        "installable": False,
+        "next_step": (
+            "review provenance, SBOM, licenses and native libraries; "
+            "installation remains a separate gated workflow"
+        ),
+    }, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

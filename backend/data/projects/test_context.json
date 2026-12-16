@@ -1,0 +1,29 @@
+{
+  "project": {},
+  "tasks": [
+    {
+      "task": "create test file",
+      "time": "2026-12-06T09:54:13.366803+00:00",
+      "status": "queued",
+      "message": "",
+      "result": {},
+      "actions": []
+    }
+  ],
+  "decisions": [],
+  "files_changed": [
+    {
+      "file": "test.txt",
+      "action": "create",
+      "time": "2026-12-06T09:54:13.366932+00:00"
+    }
+  ],
+  "provider_history": [
+    {
+      "provider": "local",
+      "event": "completed",
+      "time": "2026-12-06T09:54:13.366878+00:00"
+    }
+  ],
+  "updated_at": "2026-12-06T09:54:13.366933+00:00"
+}

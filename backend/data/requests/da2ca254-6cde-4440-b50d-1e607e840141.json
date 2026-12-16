@@ -1,0 +1,13 @@
+{
+  "request_id": "da2ca254-6cde-4440-b50d-1e607e840141",
+  "provider": "chatgpt_web",
+  "prompt": "queued provider task",
+  "status": "failed",
+  "response": {
+    "success": false,
+    "status": "failed",
+    "reason": "Request could not be queued"
+  },
+  "created_at": "2026-09-19T19:28:01.851253+00:00",
+  "updated_at": "2026-09-19T19:28:01.851596+00:00"
+}

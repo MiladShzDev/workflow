@@ -1,0 +1,47 @@
+{
+  "project": {},
+  "tasks": [
+    {
+      "task": "create provider e2e file",
+      "time": "2026-09-10T04:17:34.072504+00:00",
+      "status": "failed",
+      "message": "provider action execution failed",
+      "result": {
+        "success": false,
+        "provider": "mock_provider",
+        "result": "```json\n{\n  \"action\": \"create_file\",\n  \"path\": \"provider_e2e.txt\",\n  \"content\": \"provider e2e success\"\n}\n```",
+        "actions": [],
+        "metadata": {},
+        "raw": {
+          "result": "```json\n{\n  \"action\": \"create_file\",\n  \"path\": \"provider_e2e.txt\",\n  \"content\": \"provider e2e success\"\n}\n```"
+        },
+        "semantic": {
+          "intent": "file_operation",
+          "requires_execution": true,
+          "operations": [
+            {
+              "name": "create_file",
+              "parameters": {
+                "path": "\"provider_e2e.txt\""
+              }
+            }
+          ],
+          "explanation": "```json\n{\n  \"action\": \"create_file\",\n  \"path\": \"provider_e2e.txt\",\n  \"content\": \"provider e2e success\"\n}\n```",
+          "metadata": {}
+        }
+      },
+      "actions": [],
+      "updated_at": "2026-09-10T04:17:34.073024+00:00"
+    }
+  ],
+  "decisions": [],
+  "files_changed": [],
+  "provider_history": [
+    {
+      "provider": "mock_provider",
+      "event": "execution_started",
+      "time": "2026-09-10T04:17:34.072750+00:00"
+    }
+  ],
+  "updated_at": "2026-09-10T04:17:34.073026+00:00"
+}

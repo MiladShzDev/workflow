@@ -1,0 +1,108 @@
+# Phase 25 Final Acceptance & Closure Audit — 2026-09-29
+
+## Status
+
+**BLOCKED — Phase 25 is not closure-eligible yet.**
+
+This audit is a documentation/evidence audit after the merge of Batch 25.8. It does not claim that previously implemented capabilities are absent; it distinguishes implementation evidence from the canonical Phase 25 acceptance/closure evidence required by the Phase 25 contract.
+
+## Repository State Audited
+
+- Main merge commit containing Batch 25.8: `98db2e8e68e2ab6ba12fc7368806b9c80a9bccf5`.
+- PR #258: merged on 2026-09-29.
+- Batch 25.8 local targeted validation recorded in its PR/history: 53/53 backend + 11/11 Desktop = 64/64 targeted tests PASS.
+- GitHub Actions is not used as acceptance evidence.
+
+## Batch Closure Audit
+
+| Batch | Closure status | Audit finding |
+|---|---|---|
+| 25.1 | NOT PROVEN CLOSED | The current canonical Phase 25 definition/checklist does not contain an independently closed Batch 25.1 evidence record. |
+| 25.2 | NOT PROVEN CLOSED | The current canonical Phase 25 definition/checklist does not contain an independently closed Batch 25.2 evidence record. |
+| 25.3 | NOT PROVEN CLOSED | The current canonical Phase 25 definition/checklist does not contain an independently closed Batch 25.3 evidence record. |
+| 25.4 | NOT PROVEN CLOSED | The current canonical Phase 25 definition/checklist does not contain an independently closed Batch 25.4 evidence record. |
+| 25.5 | NOT PROVEN CLOSED | The current canonical Phase 25 definition/checklist does not contain an independently closed Batch 25.5 evidence record. |
+| 25.6 | NOT PROVEN CLOSED | The current canonical Phase 25 definition/checklist does not contain an independently closed Batch 25.6 evidence record. |
+| 25.7 | NOT PROVEN CLOSED | The current canonical Phase 25 definition/checklist does not contain the required real Desktop E2E evidence record. |
+| 25.8 | CLOSED | PR #258 is merged to main; its bounded Desktop presentation slice has local targeted validation and documentation closure evidence. |
+
+### Important interpretation
+
+The repository may contain production capabilities corresponding to portions of the 25.1–25.7 architectural goals. That is not sufficient to mark those Phase 25 batches CLOSED. The Phase 25 contract explicitly requires bounded batch evidence, local validation, documentation synchronization and, for final phase acceptance, a real unprefixed Desktop PROJECT E2E.
+
+## Blocking Acceptance Gaps
+
+### 1. Batch-level closure evidence for 25.1–25.6
+
+The canonical Phase 25 history currently does not provide independently auditable closure records proving all required acceptance criteria for Batches 25.1–25.6.
+
+Required next action: audit the actual implementation and existing tests against each batch contract and either:
+- recover/record the already-existing evidence when it genuinely satisfies the contract; or
+- define and implement only the missing bounded acceptance slice.
+
+### 2. Real Desktop E2E — Batch 25.7
+
+The canonical Phase 25 acceptance contract requires one real Desktop request with:
+
+`Desktop UI → Generic Intent → Provider Planning → Durable Project → TaskGraph → Routing → Existing ProjectExecutionLoop → Canonical Action → Workspace Artifact → Terminal State → Verification`
+
+The request must contain neither `project:` nor `mission:`.
+
+The current canonical Phase 25 records do not contain the required concrete local run evidence, identity/evidence chain, Workspace artifact proof, terminal-state proof, verification proof, duplicate-execution check and direct-provider-mutation exclusion.
+
+This is the principal final-acceptance blocker.
+
+### 3. Phase documentation is stale after Batch 25.8 merge
+
+The canonical current-state documentation still contains pre-merge statements such as:
+
+- PR #258 open/not merged;
+- Batch 25.8 validated head recorded as `55ba58e9...`;
+- Phase 25 roadmap status `DEFINED — READY TO START`.
+
+These statements must be synchronized with the actual post-merge state, while preserving historical validation-head references where they are explicitly historical evidence.
+
+## Closure Decision
+
+**Phase 25 MUST REMAIN OPEN.**
+
+No claim of final Phase 25 acceptance is made by this audit.
+
+The correct next bounded work is **Phase 25 Final Acceptance Evidence Recovery & Real Desktop E2E**, not Phase 26.
+
+## Required Exit Criteria
+
+Phase 25 may move to CLOSED only after all of the following are evidenced:
+
+1. Batches 25.1–25.8 individually closed.
+2. PROJECT/TASK/CHAT/QUESTION/AMBIGUOUS admission acceptance is proven.
+3. Provider-backed generic planning is proven and domain-independent.
+4. Durable Project materialization/idempotency/conflict behavior is proven.
+5. Capability/modality routing and bounded failover evidence is proven.
+6. Existing ProjectExecutionLoop is proven as the sole execution authority.
+7. Canonical ActionProtocol → ActionValidator → ActionExecutor remains the sole Workspace mutation boundary.
+8. Verification/recovery/revision remain existing authorities.
+9. No duplicate scheduler/executor/verifier/recovery/mutation authority exists.
+10. A real Desktop unprefixed PROJECT request completes the required end-to-end path.
+11. Real Workspace artifact, durable terminal state and verification evidence are recorded.
+12. Duplicate execution is explicitly checked and ruled out for the acceptance run.
+13. Direct Provider Workspace mutation is explicitly checked and ruled out.
+14. Architecture, context, roadmap, checklist, changelog and validation history are synchronized.
+15. Final Phase 25 acceptance record is committed and merged to main.
+
+## Next Bounded Slice
+
+**Phase 25 Final Acceptance Evidence Recovery & Real Desktop E2E**
+
+Boundary:
+
+`Existing Phase 25 implementation → Acceptance Evidence Audit → Missing Evidence / Missing Contract Gap → Local Developer-Machine Acceptance → Documentation Closure`
+
+Non-goals:
+
+- no new scheduler;
+- no new ProjectExecutionLoop;
+- no replacement of existing execution/mutation/verification/revision authorities;
+- no domain-specific classifier;
+- no provider filesystem authority;
+- no Phase 26 definition until Phase 25 closure is actually proven.

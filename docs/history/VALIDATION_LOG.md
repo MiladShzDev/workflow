@@ -1,0 +1,2475 @@
+## 2026-12-16 — CU-J.3 focused local validation PASS (HOST ACCEPTANCE OPEN)
+
+**Developer-reported local source HEAD:** `1bcd74e9ec1804b1eca3a5e160ad7b332cc5d59e`.
+
+- Focused pytest for `test_computer_use_operation_target_resolution.py` and `test_computer_use_macos_native_input.py`: **47 passed, 7 subtests passed**, one non-failing AnyIO PytestRemovedIn10Warning.
+- Scoped Ruff on the two implementation files and two focused test files: **All checks passed**.
+- Targeted Python compileall, Swift `swiftc -typecheck`, and repository-root `git diff --check`: completed without diagnostics.
+- The prior run on `9e91cd113114f0d8fe62fa9dd474e1f44b2171a9` had one Ruff UP017 finding; after pulling the fixture-only correction, the developer reran the complete focused validation successfully at the source HEAD above.
+
+**Status:** PASS for the focused source/regression validation slice. CU-J.3 remains **PARTIAL** pending live macOS Retina/multi-display coordinate-dispatch and full Desktop↔Backend acceptance. No runtime acceptance is claimed.
+
+---
+
+## 2026-12-16 — CU-J.3 focused local validation update (pytest/compile PASS; Ruff FAIL; cleanup committed, rerun pending)
+
+**Developer-reported local source HEAD:** `b68b8c0bfde5ed3f781ad31af7e8f708c7ffd72c`.
+
+- Focused pytest for `test_computer_use_operation_target_resolution.py` and `test_computer_use_macos_native_input.py`: **47 passed, 1 non-failing AnyIO deprecation warning, 7 subtests passed**.
+- Targeted `python -m compileall -q` for `operation_target_resolution.py` and `macos_native_input.py`: completed without diagnostics.
+- Repository `git diff --check`: completed without diagnostics.
+- Scoped Ruff on the two implementation files and two test files: **FAIL**, 45 findings (import ordering, legacy nested context-manager style, broad callback exception handling, datetime compatibility rules and one loop-closure capture).
+
+Follow-up lint cleanup was committed on `main` through `b60caef56a3d2a505bc6d9b4c78a886e777a181a`: imports were normalized, callback failures remain fail-closed with explicit BLE001 rationale, the loop callback now binds its iteration value, and narrow style suppressions were added where the existing nested test contexts were intentionally retained. Python 3.10 compatibility was preserved: `timezone.utc` and ISO-Z parsing were retained with documented UP017/FURB162 suppressions rather than adopting Python 3.11-only `datetime.UTC` or changing parsing behavior.
+
+**Important:** the pytest/compile/diff evidence above is for `b68b8c0...`, not the later cleanup commits. Ruff has **not** been rerun after cleanup. Pull current `main` and rerun the focused pytest, scoped Ruff, compileall and Swift type-check before recording a post-cleanup PASS. Live macOS Retina/multi-display acceptance also remains open; CU-J.3 is still partial.
+
+---
+
+## 2026-12-16 — Batch G exact Product payload-builder ownership validation PASS
+
+**Validated source HEAD:** `b68b8c0bfde5ed3f781ad31af7e8f708c7ffd72c`.
+
+The execution registry now exposes an exact-instance ownership check for Driver-bound methods. `VideoGenerationExecutionComposition.register_product_orchestrator` rejects a payload builder unless it is a bound method of the exact Driver instance registered under the supplied Driver ID. Regression coverage rejects both a builder from a different Driver instance and a free-standing callable.
+
+**Developer-reported local validation after fast-forward pull:**
+- Focused Backend unittest suites — **131 tests passed** (`OK`).
+- Scoped Ruff — **All checks passed**.
+- Targeted `compileall` and repository-root `git diff --check` completed without diagnostics.
+- Expected negative-path parameter-normalization exceptions were logged; the unittest run completed with `OK`.
+
+The pulled HEAD also contains CU-J changes, which were **not** covered by this focused Video validation command. This evidence validates exact Product builder ownership and the focused Video regression suites only. It does not qualify real model-backed inference, production Runtime/model/accelerator combinations, cancellation of underlying inference, or universal compatibility. Batch G / ADR-144 remains open.
+
+---
+
+## 2026-12-16 — CU-J.3 local test feedback correction (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
+
+Developer-local focused pytest on the previous CU-J.3 commit reported 7 failures and 40 passes. Six failures were test-fixture contract drift: the tests uploaded visual evidence without first claiming the required one-shot capture attempt, despite the production VisualEvidenceStore correctly rejecting uploads without that owner-bound claim. The resolver test fixture now performs the exact claim before each intended successful upload. The remaining failure was a stale native-helper payload assertion; it now expects the coordinate-space version, display origin, per-axis backing scales and normalized pixel-center coordinates emitted by the adapter. No production authorization or evidence-store guard was weakened.
+
+The failed run is recorded as **FAIL (developer-local)**. The corrected focused tests have not yet been rerun. Ruff, compileall, Swift type-check and live Retina/multi-display acceptance remain pending; no PASS is claimed.
+
+---
+
+## 2026-12-16 — Batch G composed Product adapter integration validation PASS
+
+**Validated source HEAD:** `eadddd63d6976cd1ce42c8cafc4d7441fb641afa`.
+
+The managed Wan/CogVideoX Product adapters are now composed by `VideoGenerationExecutionComposition.register_product_orchestrator`: each Driver supplies its strict payload builder while the application composition binds the API-owned asynchronous lifecycle callback. The generic `POST /generate/driver` dispatch remains registry-based; Native ComfyUI remains separate. This confirms an explicit composition boundary, not complete migration of generation orchestration into Drivers.
+
+**Developer-reported local validation:**
+- Focused Backend unittest command — **137 tests passed** (`OK`). The command listed `tests.test_video_generation_execution_composition` twice, so that module was executed twice.
+- Scoped Ruff — **All checks passed**.
+- Targeted `compileall` and repository-root `git diff --check` completed without diagnostics (the chained command reached its end).
+- Expected negative-path validation tracebacks appeared; they did not fail the suite.
+
+**Accepted scope:** composed Product payload/lifecycle binding and the focused Backend checks above. This does not qualify real model-backed inference, production Runtime/model/accelerator combinations, cancellation of underlying inference, or universal compatibility. The CU-J files included in the pulled commit were not covered by this command. Batch G / ADR-144 remains open.
+
+---
+
+## 2026-12-16 — CU-J.3 explicit coordinate-space binding (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The existing OperationTargetResolver now derives a versioned macOS Quartz global top-left coordinate transform from the exact capture evidence: display origin, independent per-axis backing scale, and pixel-center normalized coordinates. These fields are included in the visual target digest and revalidated before native dispatch. The existing Swift helper requires the complete transform, checks it against the captured frame/image dimensions, projects the normalized point into global display points, then retains its live window identity/topmost-window and unique AX checkbox checks. Negative display origins and independent X/Y scale are covered by a resolver regression. This does not promote arbitrary coordinate-only clicks or change the production Action catalogue.
+
+Local pytest/Ruff/compile validation and live macOS Retina/multi-display acceptance are pending. No PASS is claimed. CU-J.3 remains partial until developer-local tests and host evidence are supplied.
+
+---
+
+## 2026-12-16 — Batch G registry-owned Product response identity validation PASS
+
+**Validated source HEAD:** `ee29001dd7f9427c0596f450f0a90e678299dd0c`.
+
+**Implementation scope:** `VideoGenerationExecutionRegistry.execute_product` now owns the response `driver_id` binding after validating the registered Driver and executor result. The API no longer mutates the Product response to add this identity. A regression test verifies that the registry supplies the exact registered Driver ID when the executor omits it. The API still rejects mismatched IDs through the registry contract; Native ComfyUI remains outside this managed route.
+
+**Developer-reported local validation (after `git pull --ff-only origin main`):**
+- Focused Backend suites — **125/125 tests passed** across execution contract, execution composition, Product API, Wan, CogVideoX and Runtime resolution.
+- Scoped Ruff — **All checks passed**.
+- Targeted `compileall` completed without errors.
+- Repository-root `git diff --check` completed without diagnostics.
+- Negative-path tests emitted expected logged ValueError/ValidationError traces; unittest completed with `OK`.
+
+**Accepted scope:** Registry-owned Product response identity binding and the listed focused Backend checks only. This does not qualify live model-backed inference, production Runtime/model/accelerator combinations, actual inference cancellation, or universal compatibility. Family orchestration remains injected from API-level functions into Wan/CogVideoX Drivers. Batch G / ADR-144 remains open.
+
+## 2026-12-16 — Batch G Driver-owned Product request adapters validation PASS
+
+**Validated source HEAD:** `0201172a4c8233c4f33d63d77ad360d6064dcc36`.
+
+**Implementation scope:** Wan's `GenerateVideoPayload` and CogVideoX's `GenerateCogVideoXPayload` strict Product request schemas and request construction now live in their respective Driver modules. Each Driver exposes an async `execute_product` adapter and receives its existing API orchestration function as an injected composition callback. The API no longer owns the family-specific payload model definitions or Wan/CogVideoX Product executor wrapper functions; the generic `POST /generate/driver` registry dispatch remains in place. Native ComfyUI remains outside this managed route.
+
+**Developer-reported local validation (after `git pull --ff-only origin main`):**
+- Focused Backend suites — **124/124 tests passed** across execution contract, execution composition, Product API, Wan, CogVideoX and Runtime resolution.
+- Scoped Ruff over the five changed implementation/test paths — **All checks passed**.
+- Targeted `compileall` completed without errors.
+- Repository-root `git diff --check` completed without diagnostics.
+- The test run emitted expected negative-path validation log tracebacks; unittest completed with `OK`.
+
+**Accepted scope:** Driver-owned strict Product payload schemas and request-adapter entrypoints, composition-time executor binding, and removal of API-owned family adapter wrappers. The underlying orchestration functions remain API-level functions injected into each Driver; this increment does **not** claim complete migration of family orchestration into Driver classes. It does not qualify live model-backed inference, production Runtime/model/accelerator combinations, actual inference cancellation, or universal compatibility. Batch G / ADR-144 remains open.
+
+## 2026-12-16 — Batch G generic Driver Product dispatch validation PASS
+
+**Validated source HEAD:** `f4423ed4c7ae12d529b5b8444914e94360f904b1`.
+
+**Implementation scope:** The managed Product execution registry now owns Product-executor registration and generic dispatch by registered Driver ID. It validates the Driver binding, rejects untrusted common-envelope/parameter key collisions, passes immutable mappings to the adapter, requires an async executor, and validates the returned mapping and Driver identity. Composition permits executor registration only before sealing. The common `POST /generate/driver` route delegates to the registry instead of branching on Wan/CogVideoX IDs. Wan and CogVideoX remain strict family-specific payload adapters registered at composition time; Native ComfyUI remains outside this managed route. A future-Driver API regression demonstrates dispatch without adding another API family branch.
+
+**Developer-reported local validation (after `git pull --ff-only origin main`):**
+- Focused Backend suites — **124/124 tests passed** across execution contract, execution composition, Product API, Wan, CogVideoX and Runtime resolution.
+- Scoped Ruff across the six implementation/test targets plus `main.py` — **All checks passed**.
+- Targeted `compileall` — completed without diagnostics.
+- Repository-root `git diff --check` — completed without diagnostics.
+- Expected negative-path tests emitted logged ValueError/ValidationError traces; the complete suite ended with `OK`.
+
+**Status:** PASS for generic registry-bound Product dispatch and the listed focused Backend checks. The validation does not qualify real model-backed inference, production Runtime/model/accelerator combinations, cancellation of actual inference, or universal compatibility. Family-specific strict adapters and legacy orchestration remain in place behind registered Product executors; this increment does not claim that all family orchestration has moved into Driver classes. Batch G / ADR-144 remains open pending remaining integration and closure criteria.
+
+## 2026-12-16 — Batch G Driver-owned Product parameter normalization validation PASS
+
+The Product execution registry now delegates managed Driver parameter normalization through an optional Driver-owned hook and validates the returned mapping. Wan and CogVideoX implement strict family schemas; CogVideoX additionally enforces its frame-count constraint. The common `POST /generate/driver` facade consumes the normalized parameters before constructing the strict family adapter payload. Missing hooks and malformed/non-mapping normalization results fail closed. Native ComfyUI remains outside this managed Driver path.
+
+Implementation/fix commits: CogVideoX input-type correction `f821d533a28aa8adc7ae1a7fc474748ff1d54791`; registry missing-hook contract correction `e5631babe46c5679842639a0e63eb2a6945485cd`; Wan input-type correction `f0eb2659e46efa83a88688373def877d7f076a53`; API import cleanup `957ad3df35bc4526378c9088371b327ccfdeaebc`; regression expectation aligned with fail-closed TypeError contract `6a923270bbd32f02660ed1d80e4a73f8d5cf63d2`.
+
+Developer-reported local validation at source HEAD `6a923270bbd32f02660ed1d80e4a73f8d5cf63d2`: focused Backend suite **113/113 tests passed** across execution contract, Product API, Wan, CogVideoX and Runtime resolution; scoped Ruff reported **All checks passed**; targeted `compileall` completed without diagnostics; repository-root `git diff --check` completed without diagnostics. Negative-path tests intentionally emitted logged ValueError/ValidationError traces and the suite completed with `OK`.
+
+This validates Driver-owned parameter normalization and its current Wan/CogVideoX integrations only. The common facade still performs family-specific payload model construction and dispatches to legacy family orchestration; generic Driver-owned adapter dispatch remains the next Batch G gap. No real model-backed inference, production Runtime qualification or universal compatibility is claimed.
+
+## 2026-12-16 — Batch G Driver-owned Product request/result contract validation PASS
+
+The managed Wan and CogVideoX Drivers now construct their engine-neutral execution requests from the trusted Product build context and finalize execution output into the common Product result projection. The API consumes the finalized result while retaining API-owned Chat asset registration and Wan output transcoding. The execution registry validates Driver/request/result binding and provenance. Source commits: contract `d0c9bae5dbe554dd6ca81d5ef1870928c0fb294f`, Wan `64776026426d6131cff2ff450fc8ac32161009e5`, CogVideoX `b05db0028596670a3b1b85ae9da29822dadb6ad9`, API `8d04ebae`, contract regression `5fbf2c15`; lint/import corrections `5b1b09e79fac88c79fc5b6e9643d1e8977f6e072` and `13295650224a25e394c1f906c9aa658b393d1214`.
+
+Developer-reported local validation at `13295650224a25e394c1f906c9aa658b393d1214`: focused Backend suite **109/109 passed**; scoped Ruff reported `All checks passed!`; targeted `compileall` completed without diagnostics; repository-root `git diff --check` completed without diagnostics. This validates the request-build/finalization contract and its current Wan/CogVideoX integrations only. The common `/generate/driver` facade still contains family-specific payload validation and dispatch to legacy family orchestration; this is the next bounded Batch G integration gap. Native ComfyUI remains outside this managed Driver path. No real model-backed inference, production Runtime qualification or universal compatibility is claimed.
+
+## 2026-12-16 — Batch G managed video Product integration focused validation (DEVELOPER LOCAL VALIDATION PASS)
+
+**Validated source checkpoint:** `e525f2a6e27491b24e2d93b79b948b0e8379ecff` (the developer's preceding `git pull --ff-only origin main` fast-forwarded from `4400ac2bc` to this commit).
+
+**Scope:** Validate the managed Wan/CogVideoX Product integration through the common Desktop Chat path and Backend `POST /generate/driver` API, while preserving strict family adapters and keeping Native ComfyUI separate.
+
+**Developer-reported command (run from repository root):**
+```bash
+cd backend && python -m unittest tests.test_video_generation_api tests.test_video_generation_execution_contract tests.test_cogvideox_video_driver tests.test_wan_video_driver tests.test_video_runtime_resolution && ruff check api/video_generation.py tests/test_video_generation_api.py && python -m compileall -q api/video_generation.py tests/test_video_generation_api.py && cd ../desktop && dart format --output=none --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart && flutter test test/native_inference_service_test.dart && flutter analyze lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart && cd .. && git diff --check
+```
+
+The first formatter dry-run reported that all three Dart targets needed formatting and stopped the chained command before Flutter validation. The developer then ran:
+```bash
+dart format lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart && flutter test test/native_inference_service_test.dart && flutter analyze lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart && cd .. && git diff --check
+```
+
+**Developer-reported results:**
+- Backend focused suites — **108/108 tests passed**.
+- Scoped Ruff — **All checks passed**.
+- Targeted `compileall` — completed without diagnostics.
+- Dart formatter — formatted all **3** target files (3 changed).
+- Desktop focused service suite — **152/152 tests passed**.
+- Targeted `flutter analyze` — **102 info-level diagnostics**, with no warning- or error-level diagnostics shown. These are informational lints; this is not recorded as a clean/no-issues analyzer result.
+- Repository-root `git diff --check` — completed without diagnostics.
+- Subsequent `git status --short` showed only the three Dart targets modified by formatting plus numerous untracked local runtime/model/test artifacts under `backend/artifacts/`, `backend/data/`, `backend/` and `data/`. These artifacts were preserved and not staged or removed.
+
+**Status:** PASS for the focused Backend and Desktop regression suites, scoped Ruff, compileall and whitespace diff check. The Desktop formatter changed three tracked files locally; the developer has not reported committing those formatting deltas. The local runtime artifacts remain outside the change and must be preserved. The analyzer has 102 info-level lints and is not described as clean.
+
+**Limitations:** This validates the focused integration/API and service-test contracts only. It does not establish real model-backed inference, production Runtime qualification, actual inference cancellation, or universal model-family compatibility. Batch G / ADR-144 remains open: the family-neutral Driver-owned request-construction/finalization contract and full integration closure criteria are still outstanding.
+
+## 2026-12-15 — Batch G / Driver-owned Wan and CogVideoX readiness validation (DEVELOPER LOCAL VALIDATION PASS)
+
+**Validated source HEAD:** `5b36909c93d72589ae799344b7e0f25eae1fcfdc` (developer-reported fast-forward from `8e12fb257`).
+
+**Scope:** Move Wan and CogVideoX package/signed-Runtime readiness behind their registered Drivers through the shared `video_driver_readiness` resolver. `main.py` injects the trusted package and Runtime authorities; the Provider readiness API delegates registered managed Drivers to `VideoGenerationExecutionRegistry.resolve_readiness`. Native user-owned ComfyUI remains a separate Product path, and managed ComfyUI retains its dedicated readiness path.
+
+**Developer-reported local Backend validation (from `backend/`, after pulling `main`):**
+- `python -m unittest tests.test_video_generation_api tests.test_video_generation_execution_contract tests.test_cogvideox_video_driver tests.test_wan_video_driver tests.test_video_runtime_resolution` — **105 tests passed**.
+- Scoped `ruff check` across the shared readiness helper, Wan/CogVideoX Drivers, video API, `main.py` and API tests — **All checks passed**.
+- Targeted `python -m compileall -q` across the same implementation/test targets — completed without errors.
+- Repository-root `git diff --check` — command completed with no diagnostics.
+
+The test output included the log line `Video Provider model inventory unavailable during driver projection`; it was non-failing and the suite completed with `OK`.
+
+**Status:** PASS for the Driver-owned Wan/CogVideoX Provider-readiness integration and the listed Backend regression/static checks. This does not complete generic generation API/Chat dispatch (UVG-10), Desktop integration validation for this slice, production model/runtime inference qualification, or universal model-family compatibility. Batch G remains open.
+
+---
+
+## 2026-12-15 — Batch G Desktop video-generation Driver admission guard (DEVELOPER LOCAL VALIDATION PASS)
+
+**Validated source HEAD:** `a75440e13216c650e1297272afc5bc9f5280e693` (developer-reported `git pull --ff-only origin main` fast-forwarded local `main` from `3bc8b1f29`).
+
+**Scope:** Fail-closed Chat admission for video Providers: null/blank Driver IDs are blocked as `VIDEO_DRIVER_UNAVAILABLE`; unrecognized persisted IDs are blocked as `VIDEO_DRIVER_NOT_REGISTERED`; only the explicitly admitted Wan, CogVideoX and managed ComfyUI Driver IDs proceed to preflight. This prevents a null Provider Driver ID from silently falling back to Wan.
+
+**Developer-reported local validation (run from `desktop/`, after the pull):**
+- `flutter test test/video_generation_driver_policy_test.dart` — **3/3 passed**.
+- `flutter analyze lib/main.dart lib/services/video_generation_driver_policy.dart test/video_generation_driver_policy_test.dart` — **No issues found**.
+- From repository root, `git diff --check` — no diagnostics; the chained command completed successfully.
+
+**Status:** PASS for the focused Desktop Driver admission policy test, targeted analyzer and repository diff check. This does not validate end-to-end video generation, Backend Driver-owned readiness/execution integration, live model-backed inference, or universal model-family compatibility. Batch G / ADR-144 remains open.
+
+---
+
+## 2026-12-15 — Generic Driver-owned Provider readiness dispatch (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Correct the Provider readiness API dispatch so registered non-CogVideoX Drivers are resolved through the execution registry's generic `resolve_readiness` contract, rather than falling through to the CogVideoX-specific resolver. The registry supports synchronous or asynchronous Driver readiness hooks and validates/projects the returned readiness fields against the registered descriptor. Existing dedicated Wan and ComfyUI readiness paths remain in place.
+
+**Source correction on `main`:** `3376bad32437609ae6315f50b3e34d8e085c7220` — `fix(video): dispatch generic readiness before CogVideoX fallback`.
+
+**Developer-reported local Backend validation (from repository root, with tests/lint/compile run from `backend/`):**
+- `python -m unittest tests.test_video_generation_api tests.test_video_generation_execution_contract tests.test_cogvideox_video_driver tests.test_wan_video_driver` — **85/85 passed**.
+- Scoped `ruff check` across `api/video_generation.py`, the execution contract and the two corresponding API/contract test modules — **All checks passed**.
+- Targeted `python -m compileall -q` for the API, execution contract and corresponding test modules — completed without errors.
+- Repository-root `git diff --check` — command completed with no diagnostics.
+
+**Status:** PASS for this focused generic readiness dispatch/registry contract and Provider API regression scope. This does not establish that every production Driver implements the optional readiness hook, complete UVG-09/10, live model-backed inference, exact model/runtime/accelerator qualification, or universal model-family compatibility.
+
+---
+
+## 2026-12-15 — UVG-09 Wan Driver-owned Provider projection (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Move Wan inventory candidate recognition into `WanStableDiffusionCppVideoDriver.matches_inventory_model` and route new Provider registration, legacy Provider listing and readiness resolution through the trusted execution registry's Driver-owned inventory projection. Remove residual API-side Wan model-ID fallback. Unknown and unrecognized video models remain blocked; they are not promoted to an execution candidate.
+
+**Source commits on `main`:**
+- `abb2df9ccbbef621b92eace5e89a3a3c8e449add` — Wan Driver inventory matcher.
+- `2eb9408d4bed104c7428b8deebcc2241895f3719` — Provider registration and legacy listing/readiness use registry projection.
+- `bbe58941c3e32d8a2bc994d4ff1957ac7171d83a` — remove residual Wan identity fallback in readiness.
+- `aa3c980045623dcb961d0665b7fe456b4fde697a` — API test composition and legacy Wan Provider migration regression.
+- `5e945e7c8f84f1e194b9269291f5cc617740eb6f` — exact Wan inventory matcher regression tests.
+
+**Developer-reported local Backend validation (from `backend/`):**
+- `python -m unittest tests.test_video_generation_api tests.test_video_generation_execution_contract tests.test_cogvideox_video_driver tests.test_wan_video_driver` — **78/78 passed**.
+- Scoped `ruff check` — **All checks passed**.
+- Targeted `python -m compileall -q` — completed without errors.
+- Repository-root `git diff --check` — no diagnostics.
+
+**Status:** PASS for this focused Wan/CogVideoX Provider projection and Driver matcher regression scope. This does not complete UVG-09 or UVG-10, establish live model-backed inference, qualify any model revision/runtime/accelerator, or prove universal model-family compatibility.
+
+---
+
+## 2026-12-15 — UVG-09 legacy Provider projection regression correction (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Preserve the candidate flag for explicitly persisted, known Driver IDs when Provider inventory retrieval is unavailable, while keeping legacy/unknown model candidate discovery dependent on the trusted registry's Driver-owned inventory matcher. This restores the existing Inventory-503 fallback without broad Safetensors-to-CogVideoX inference.
+
+**Source correction on `main`:** `3dca34e996c09528bc93cc36b616744b90922086`. Related UVG-09 projection increments include `fd6c47ec612fa1ba52126f4f991b0769c94ca355`, `acb1ed4966e340f1da1e5a3af23eb2cbcbc7ba33`, `62f7f5c1834ad163e569e76455ff1b28951c1686` and `83e4909ff79de8d35ee7f51c373df5b74946586f`.
+
+**Developer-reported local Backend validation (from `backend/`):**
+- `python -m unittest tests.test_video_generation_api tests.test_video_generation_execution_contract tests.test_cogvideox_video_driver` — **68/68 passed**.
+- Scoped `ruff check` — **All checks passed**.
+- Targeted `python -m compileall -q` — completed without errors.
+- Repository-root `git diff --check` — no diagnostics.
+
+**Status:** PASS for this focused Provider projection/API/registry/CogVideoX Driver regression scope. This does not complete UVG-09 or UVG-10, establish live model-backed inference, qualify any model revision/runtime/accelerator, or prove universal model-family compatibility.
+
+---
+
+## 2026-12-15 — Batch G native ComfyUI ambiguous-response retry (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Desktop native ComfyUI Product execution recovery when the POST outcome is ambiguous. Service transport timeout/client/socket failures and Backend's duplicate-in-flight response are typed as retryable. The screen retains the immutable graph/task/output-node/request/conversation envelope and offers a retry that reuses the same Request ID. Added service coverage for duplicate-in-flight and transport failures, plus a widget regression proving the same request identity and conversation are reused and successful output is published once.
+
+**Implementation/test commits on `main`:**
+- Service classification: `4e11812ea49a580c04846bfc6cf0534813777281`.
+- Screen request-envelope retention/retry: `dcb58abbfede3ccb4cbed9937bcf112fc296e651`.
+- Service tests: `b99e3cdce902d380199e1f77203aeb4069941696`.
+- Widget retry test: `09101ebd3b1eca85a11384cb221f991d8a36b1ef`.
+- Test fixture correction: `251e83345b040e24d0d9a3422a5781b9cabcc92d`.
+- Test import/layout cleanup: `532c4a96f8208953ba2fcecff26f7e01c8afad73`.
+
+**Developer-reported local validation (from `desktop/`):**
+- `flutter test test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart` — **43/43 passed**.
+- `flutter analyze lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart` — **No issues found**.
+- `git diff --check` — no diagnostics.
+- Formatter was not run, consistent with the developer's instruction.
+
+This validates the focused Desktop service/widget path. It does not prove process-durable idempotency across Backend restart, exactly-once execution across multiple Backend instances, actual ComfyUI inference cancellation, or universal video model-family compatibility.
+
+---
+
+## 2026-12-15 — Batch G Desktop video-generation Driver preflight numeric parameter editing (DEVELOPER LOCAL VALIDATION: FOCUSED TEST PASS; ANALYZER INFOS REMAIN)
+
+**Scope:** Allow numeric Driver preflight descriptors to be edited in the Chat preflight panel, validate integer/number values against descriptor minimum, maximum and step, submit the edited typed values, and disable confirmation when a value is invalid. The regression test explicitly synchronizes the widget frame after text entry before checking the controller value and confirmation state.
+
+**Implementation/test commits on `main`:**
+- Numeric parameter controller implementation: `da404d0651b0a869ef21f791b9e88b31a7e3929d`.
+- Test synchronization and controller-value assertions: `4cc46c3209cf454fae51e1c6ff390aa6120e2455`.
+
+**Developer-reported local validation (from `desktop/`):**
+- `git pull --ff-only origin main` — fast-forward to the test-synchronization revision.
+- `flutter test test/widgets/video_generation_preflight_dialog_test.dart` — **8/8 passed**.
+- `flutter analyze lib/widgets/video_generation_preflight_dialog.dart test/widgets/video_generation_preflight_dialog_test.dart` — reported **11 info-level lints** (3 `prefer_interpolation_to_compose_strings`, 8 `deprecated_member_use` for `DropdownButtonFormField.value`); no error- or warning-level diagnostics appeared. This is not recorded as a clean analyzer pass.
+- `git diff --check` — no diagnostics.
+- No formatter command was run, per the developer's instruction.
+- `git status --short` showed unrelated local generated/runtime files, including `macos/Flutter/GeneratedPluginRegistrant.swift`, `backend/artifacts/`, multiple `backend/data/` entries and `data/`. These were not modified, staged or included in this documentation update.
+
+**Status:** PASS for the focused eight-test Driver preflight widget suite and whitespace diff check. Targeted analyzer reports 11 info-level lints and is not clean. No formatter stability is claimed. The working tree is not clean due to unrelated generated/runtime artifacts. This widget evidence does not establish model-backed ComfyUI inference, universal model-family compatibility or runtime qualification.
+
+---
+
+## 2026-12-15 — Batch G Conversation Timeline inline-video initialization-error fallback (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Detect a native video controller that completes `initialize()` but reports `VideoPlayerValue.hasError`, then use the existing unavailable-preview fallback while preserving explicit Save / Open and releasing the controller and staged temporary directory.
+
+**Commits on `main`:**
+- Source: `13ebdde9ce87a4298470ba152c5ba14261fda7ed`.
+- Regression test: `eb009a10a6a213a4e4fc7df17f78d0ca4dce455a`.
+
+**Developer-reported local validation (from `desktop/`, after `git pull --ff-only` reported Already up to date):**
+- `flutter test test/widgets/conversation_timeline_test.dart` — **36/36 passed**.
+- `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` — **No issues found** (2 items).
+- `git diff --check` — no diagnostics; the chained command completed successfully.
+- No formatter command was run in this validation pass; no formatter-stability claim is made.
+
+**Status: PASS** for the focused Timeline widget suite, targeted analyzer and Desktop working-tree diff check. The regression uses an injected fake controller and validates the reported initialization-error branch, controller disposal, fallback UI, retained Save / Open action and temporary-directory cleanup. It does not establish native host codec playback, live ComfyUI inference or universal model-family compatibility.
+
+---
+
+## 2026-12-15 — Native ComfyUI phase visibility and Desktop polling lifecycle (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Conversation-bound read-only native workflow progress projection and Desktop phase display, including the follow-up correction that cancels the screen-owned polling delay across dispose/cancel/completion.
+
+**Implementation correction on `main`:** `321d3ef857b7c1a50a4400f1b24e87564f68e3cf` owns and cancels the polling Timer/completion pair on screen disposal, execution cancellation, successful completion and execution-finally. The original local failure below is retained as historical evidence.
+
+**Developer-reported local validation:**
+- From `backend/`, `python -m pytest tests/test_comfyui_native_workflow_product_api.py` — **33 passed** in 3.03 s; one non-failing AnyIO `PytestRemovedIn10Warning` about the deprecated `CallSpec2` alias.
+- From `backend/`, `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+- From `backend/`, `ruff format --check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **2 files already formatted**.
+- From `desktop/`, `flutter test test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart` — **40 tests passed**.
+- From `desktop/`, targeted `flutter analyze` across the service, screen and their two test files — **No issues found** (4 items).
+- From `desktop/`, `dart format --set-exit-if-changed` was run on those four files and reported **3 files changed, 1 unchanged**. No subsequent formatter-stability check is claimed.
+- From `desktop/`, `git diff --check` — no diagnostics.
+
+**Status: PASS** for the focused Backend API suite, targeted Ruff lint/format check, focused Desktop service/screen tests, targeted Flutter analysis and whitespace diff check. The initial two-test Timer failure is preserved below; the corrected revision passed the 40-test rerun. This evidence validates the phase projection and Desktop observer lifecycle with test doubles; it does not establish live ComfyUI inference, node-level progress, or universal model-family compatibility.
+
+---
+
+## 2026-12-15 — Native ComfyUI progress polling timer leak (DEVELOPER LOCAL FAILURE; CORRECTION COMMITTED, REVALIDATION PENDING AT TIME OF FAILURE)
+
+**Observed local failure:** `flutter test test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart` failed two screen tests: `closes the active asset download HTTP client when the screen is disposed` and `closes the active workflow HTTP client when the screen is disposed`. Both reported a pending 500 ms Timer created by `_ComfyUIWorkflowsScreenState._pollExecutionProgress` after the widget tree was disposed. The other 37 tests completed without a reported failure; overall result was 38 tests run with 2 failures.
+
+**Correction on `main`:** `321d3ef857b7c1a50a4400f1b24e87564f68e3cf` gives the progress observer an owned cancellable Timer/completion pair and stops it on dispose, execution cancellation, successful completion and execution-finally. The poll loop now checks liveness after an observational request failure before scheduling another delay.
+
+**Historical status:** The failure was superseded by the successful developer-local revalidation recorded in the section above. The initial failure is retained for traceability.
+
+---
+
+## 2026-12-15 — Native ComfyUI execution phase visibility (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** expose a read-only native workflow lifecycle/phase projection to the exact owning Conversation and display it in Desktop while execution remains in flight.
+
+**Implementation and test commits on main:**
+- Backend progress endpoint and serialized state updates: `b305e98dc0ef44b9307a9a997336f455bd0055dc`, `785422445b2cd51cc6dd8273342c229be5260748`, formatting `76dbc18c04942352f5e36712ef51c751ff916b23`, helper formatting `2ba4a23573db336867be2f8c16bf0be032fffaff`.
+- Backend progress ownership/non-disclosure and completed-transition regressions: `c08008688b88cef18d9592b9330554ce510bb109`, `1ef8618ba90a3276b0b442b5c302d0e780c98061`.
+- Desktop progress service: `3d2f5972d10b479de456fc50b5cf3f04bea56ab9`; service regressions: `75ed45ba652b34a43f02e4335d8dd54a46bf09a3`.
+- Desktop screen phase polling/display: `28eb8a7a70871d623162c67b4ccab8bf4dad3504`, shared-client lifecycle correction `cde692dba074c079e8c2b4bf5810ad1551a3bf65`; screen regression: `90f7aa7caf00e1c06fe676b5d2c85efe8e6deee7`; constructor injection correction `d5e83ea88404ae735c3815d4f8a810de28e9d52a`.
+- Polling Timer lifecycle correction: `321d3ef857b7c1a50a4400f1b24e87564f68e3cf`.
+
+**Contract boundary:** the API returns only request ID, conversation ID, task, lifecycle status and coarse phase. Wrong conversation owners and unknown IDs receive the same 404. Desktop polling is observational and shares the screen-owned HTTP client; polling errors do not fail execution. This is not percentage or ComfyUI node-level progress.
+
+**Developer-local validation:** Backend focused API suite **33/33 passed**, targeted Ruff lint passed and Ruff format check reported **2 files already formatted**. Desktop focused service/screen suite **40/40 passed** and targeted Flutter analysis reported **No issues found** across four files. Dart formatter ran and changed three of the four Desktop targets; no subsequent formatter-stability check is claimed. `git diff --check` emitted no diagnostics. One non-failing AnyIO `PytestRemovedIn10Warning` about `CallSpec2` was emitted.
+
+**Status: PASS** for the focused progress API contract and Desktop phase/polling lifecycle regressions. These tests use test doubles where applicable; they do not establish live ComfyUI inference, node-level progress or universal model-family compatibility.
+
+---
+
+## 2026-12-15 — Native ComfyUI workflow API exception and formatting cleanup (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Narrow exception handling in the native Product API and Ruff formatting of the API implementation and focused test file.
+
+**Commits on main:** exception handling `4d31775ce42d2505b8119c51b81691354eaeb4a6`; API formatting `e6c7234ade5f39be2f294bb39af0d1c47789899a`; test formatting `1c6c2e81eaba5852ec064d041c91ed0c0dbc21f9`; final API formatting correction `235a7c534a0d5935c018a234abee92884a3be12d`.
+
+**Developer-reported local validation (from `backend/`):**
+- `ruff check` on the six targeted implementation/test files — **All checks passed**.
+- `ruff format --check agent/inference/chat_asset_manager.py agent/inference/chat_video_asset_manager.py api/comfyui_native_workflow_product.py tests/test_chat_asset_manager.py tests/test_chat_video_asset_manager.py tests/test_comfyui_native_workflow_product_api.py` — **6 files already formatted**.
+- `python -m pytest tests/test_comfyui_native_workflow_product_api.py` — **31 passed**, 1 third-party `PytestRemovedIn10Warning` from AnyIO regarding the `CallSpec2` alias.
+
+**Status:** PASS for the focused API suite, targeted Ruff lint and formatting. The warning is non-failing and originates in the installed AnyIO pytest plugin. No new compileall, wildcard-suite, live ComfyUI inference or repository-root diff-check result is claimed by this entry. These tests use controlled test doubles where applicable and do not establish live inference or universal model-family compatibility.
+
+---
+
+## 2026-12-15 — Batch G Desktop stale ComfyUI binding recovery (VALIDATION PENDING)
+
+**Scope:** Desktop status-contract validation and explicit Trusted Local reattachment after the Backend reports a lost user-owned process binding.
+
+**Commits on main:**
+- Service contract: `5c6e7b04c835f40a7ca5dd7ce70fb0cbad54a265`.
+- Screen behavior: `f1a9bbe113d6306b30b7ac3514c0bdc8e178b9d2`.
+- Service regressions: `d5ddc52764e7dda7b578ecbf1d05cdb0a6b5ff3b`.
+- Screen regressions: `8165e8782f2480e351165696774170cc12916e39`.
+
+**Added behavior/tests:** validate the binding_state enum; distinguish a lost process from an unconfigured Product; clear the previous acknowledgement on verified-to-lost transition; require fresh Trusted Local acknowledgement before reattach.
+
+**Required developer-local validation (from `desktop/`):**
+- `dart format lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+- `dart format --set-exit-if-changed lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+- `flutter test test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+- `flutter analyze lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+
+**Required repository-root validation:** `git diff --check`.
+
+No developer-local command output has been supplied for these commits; status is **PENDING**. GitHub Actions is not a substitute for local validation. The tests do not establish live ComfyUI inference, native process termination or model-family compatibility.
+
+---
+
+## 2026-12-15 — Batch G Trusted Local ComfyUI stale-binding recovery (VALIDATION PENDING)
+
+Scope: status liveness check and safe reattachment for a stale user-owned ComfyUI PID/listener binding.
+
+Commits on main:
+- Source: 2172793cb3f184e1c051f3432a83d0170e0cbbb4.
+- Tests: 188f0253d2418f9fb902e78a6124cbea52afee64, 10111aa724bd6640de409ddc1a50b59b62af8479.
+
+Added regressions: verified/lost status; status does not close the existing execution client; stale binding replacement closes only the prior MYAGENT client; active workflow blocks reattachment.
+
+Required developer-local validation (from backend/):
+- python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py" -v
+- python -m unittest discover -s tests -p "test_comfyui_*.py"
+- ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py
+- python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py
+- ruff format --check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py
+
+Required repository-root validation: git diff --check.
+
+No local command output has been supplied for these commits; status is PENDING. GitHub Actions, if any, is not a substitute for developer-local validation. The fake binding/client tests do not establish live ComfyUI inference, OS sandboxing or termination of the user's process.
+
+---
+
+## 2026-12-15 — Inline video playback controls regression (DEVELOPER LOCAL VALIDATION PASS)
+
+Developer-reported validation after pulling revision `858a7f96996c9b2bb1df25d6898d182dcce6897b`:
+- `dart format lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` — formatted 2 files.
+- `dart format --set-exit-if-changed lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` — 2 files, 0 changed.
+- `flutter test test/widgets/conversation_timeline_test.dart` — **35/35 passed**.
+- `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` — **No issues found**.
+- Root `git diff --check` — no diagnostics appeared in the supplied output.
+
+The regression covers Play/Pause callbacks, a 7500 ms seek from the Slider callback, the updated `00:07 / 00:10` label, long-duration formatting, controller disposal and temporary-directory cleanup. The Slider callback is invoked directly in the test; physical pointer dispatch and native codec playback are not established. The formatter changed both targeted Dart files locally; their final working-tree/commit status is unconfirmed. This does not establish live ComfyUI inference or universal model-family compatibility.
+
+---
+
+## 2026-12-15 — Inline video seek control regression (FAILED; CORRECTION PENDING)
+
+Developer-local validation on 8bd25057bfb91ab699b4fe0de231eec3a6e6866a:
+- dart format lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart — formatted 2 files.
+- dart format --set-exit-if-changed lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart — 2 files, 0 changed.
+- flutter test test/widgets/conversation_timeline_test.dart — **34 passed, 1 failed**. Play/Pause callback assertions passed, but the tap on VideoProgressIndicator did not invoke the fake controller's seekTo; expected 7500 ms, actual call list empty.
+- flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart — **No issues found**.
+- git diff --check — no diagnostics appeared in the supplied output.
+
+Correction replaces the built-in scrubber with a keyed Material Slider, routes its change callback to controller.seekTo, and updates the regression to invoke that callback directly and assert the displayed position. Source commit: 5bbe0402eb6e59f3417e771b70ab891ed1ff5349; test commit: be196609714543592723a20998d7ac5f967035b8. Corrected-revision local test/analyze/format/diff-check are pending. This callback-level test does not validate physical pointer dispatch or native video decoding.
+
+---
+
+## 2026-12-15 — Conversation Timeline inline video controls (SECOND LOCAL VALIDATION FAIL; CALLBACK-LEVEL CORRECTION COMMITTED; REVALIDATION PENDING)
+
+**Developer-reported rerun after pulling `92ce8e8179e6056a077d8d78b7b91f6c80ebc2aa`:**
+- `git stash push` — no local changes to save.
+- `git pull --ff-only origin main` — fast-forward succeeded.
+- `dart format --set-exit-if-changed` — formatted both files (2 changed); therefore the formatter check was not clean.
+- `flutter test test/widgets/conversation_timeline_test.dart` — **FAIL**, Play/Pause test failed because the keyed IconButton was reported non-hit-testable/disabled under the test overlay; expected `playCalls == 1`, actual `0`; remaining tests reported 34 passing.
+- `flutter analyze` — **1 warning**, fake controller `dispose` override did not call `super.dispose()`.
+- `git diff --check` — invoked; no diagnostic included in supplied output.
+
+**Correction:** the test now directly invokes the rendered `IconButton.onPressed` callback (after asserting it is non-null), isolating callback-to-controller behavior from pointer hit testing. The fake controller now calls `super.dispose()`. Commit: `c12023d3a759ca6a8be4dd5b7f2bd679ff3112d0`.
+
+**Status:** **PENDING REVALIDATION**. No PASS is claimed; direct callback testing does not validate pointer dispatch, native codec playback or ComfyUI inference.
+
+---
+
+## 2026-12-15 — Conversation Timeline inline video controls (DEVELOPER LOCAL VALIDATION FAIL; TEST CORRECTION COMMITTED; REVALIDATION PENDING)
+
+**Developer-reported commands/results** after pulling `fd10ffdba89440e6e2aa2d8969dec2a8ccfbd55e`:
+- `dart format` on the source and focused test — **2 files changed**.
+- `dart format --set-exit-if-changed` on the same files — **2 files, 0 changed** (format state stable after applying formatter).
+- `flutter test test/widgets/conversation_timeline_test.dart` — **FAIL**, one regression failed: tooltip-based Play tap was not hit-testable and expected `playCalls == 1`, actual `0`; the remaining tests reported 34 passing.
+- Targeted `flutter analyze` — **1 warning**, `must_call_super` on the fake controller's `dispose` override.
+- `git diff --check` — invoked; no diagnostic was included in the supplied output.
+
+**Correction:** test taps now target the stable `conversation-video-play-pause` key. The fake controller's `dispose` override has a narrowly scoped `must_call_super` suppression because the fake deliberately avoids the plugin's native disposal path. Test correction commit: `24f2d8449f3b4dab1b79264711d2b7c75f425d32`.
+
+**Status:** **PENDING REVALIDATION**. The correction has not yet been validated locally. No PASS is claimed; no native codec or ComfyUI runtime coverage is implied.
+
+---
+
+## 2026-12-15 — Conversation Timeline inline video controls (LOCAL VALIDATION PENDING)
+
+Source commit: `30b982a0ae34cf6486779d74803689b65d9451f1`.
+Test commit: `5552fa8845d070dbf6458d660e71abbe8b503381`.
+
+Added fake-controller widget coverage for Play/Pause, progress-indicator seek, elapsed/total duration rendering, hour formatting and controller/temp-directory cleanup. The implementation uses the existing `video_player` API; the test does not instantiate a native codec or ComfyUI runtime.
+
+Required developer-local evidence (not yet supplied):
+- `flutter test test/widgets/conversation_timeline_test.dart`
+- `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`
+- `dart format --set-exit-if-changed lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`
+- Repository-root `git diff --check`
+
+Status: **PENDING**. No PASS is claimed.
+
+## 2026-12-15 — Inline video staging writer dependency propagation (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Complete the optional test-writer dependency path from `ConversationTimeline` through `_ConversationVideoAssetCard` to `_InlineConversationVideoPlayer`, preserving production's default flushed file-write path.
+
+**Developer-reported local commands/results** (after pulling corrected `main` at `77341a5398992a9da359b38f1d676232ce253dd1`):
+- `dart format --set-exit-if-changed lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` — completed; formatter reported **2 files formatted, 2 changed**. This confirms formatting was applied, not that the formatter dry-run was clean.
+- `flutter test test/widgets/conversation_timeline_test.dart` — **33 tests passed**.
+- `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` — **No issues found**.
+- Root `git diff --check` — command was invoked and the supplied output showed no diagnostics; no explicit exit code was included.
+
+**Prior failure and correction:** The first local run on the preceding revision failed compilation and analyze because `_ConversationVideoAssetCard` did not declare/receive `videoFileWriter`. Source correction commit: `25a9dc310ca84367aa87c5b6c16dbb845e5fb81e`.
+
+**Status:** PASS for the focused widget regression and targeted analyzer on the corrected working tree. Formatting was applied to two files. The developer's output does not establish whether those formatter changes remain uncommitted or were otherwise persisted; working-tree/commit status is pending. No claim is made about live ComfyUI inference or native codec integration.
+
+---
+
+## 2026-12-15 — Inline video staging writer dependency propagation (DEVELOPER LOCAL VALIDATION FAIL; CORRECTION COMMITTED; REVALIDATION PENDING)
+
+**Scope:** Complete the optional test-writer dependency path from `ConversationTimeline` through `_ConversationVideoAssetCard` to `_InlineConversationVideoPlayer`.
+
+**Developer-reported local commands/results** (after pulling `c198fee410befe5098ab7dec0100195be25549f4`, from `desktop/`):
+- `flutter test test/widgets/conversation_timeline_test.dart` — **FAIL at compilation**: `_ConversationVideoAssetCard` has no getter `videoFileWriter` at `conversation_timeline.dart:1274`.
+- `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` — **FAIL**, one `undefined_getter` error at the same reference.
+- Root `git diff --check` was invoked; the supplied output contains no diagnostics, but does not show an explicit exit status.
+
+**Correction:** Commit `25a9dc310ca84367aa87c5b6c16dbb845e5fb81e` forwards `videoFileWriter` through the intermediate asset-card constructor and field. The default production file-write path remains unchanged. The existing widget regression exercises the injected writer and controller-setup failure/cleanup behavior.
+
+**Status:** FAIL for the reported revision; correction is on `main`, but local Flutter test/analyze, Dart formatting and root diff-check on the corrected revision are **PENDING**. No PASS is claimed.
+
+---
+
+## 2026-12-14 — Batch G native ComfyUI multi-output registration rollback — DEVELOPER LOCAL VALIDATION PASS
+
+**Scope:** Rollback of transient Image/Video assets already registered by a native ComfyUI execution when a subsequent output registration fails. Cleanup is restricted to asset IDs created by that request and exact request/conversation ownership; cleanup failures are logged without masking the primary failure.
+
+**Source commits on `main`:**
+- `ec33fb59f0a29c82aa74cef36c9c67bedfc52806` — Product API rollback tracking and cleanup.
+- `ea01683a041f1fb77fc672674dd4ec2fd62ad1d7` — Image/Video partial-registration rollback regressions.
+- `4f95628af50d13ef977b50d8f842103cf55ffdd4` — request-scoped transient image release.
+- `62e0f08fa200b2121b758c17856cc98bfc4dfec6` — request-scoped transient video release.
+- `a230424bb07a626f0e9b862fcbac4cdd51c71e1a` — image release ownership/idempotency tests.
+- `ead8dde3a28267e8dc63aa546b5ca0e013db59a8` — video release ownership/idempotency tests.
+
+**Developer-reported local commands and results** (run from `backend`):
+- `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **28 tests, OK**.
+- `python -m unittest discover -s tests -p "test_chat_asset_manager.py"` — **24 tests, OK**.
+- `python -m unittest discover -s tests -p "test_chat_video_asset_manager.py"` — **13 tests, OK**.
+- `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **251 tests, OK**.
+- Targeted `ruff check` — **All checks passed**.
+- Targeted `python -m compileall -q` — completed with no diagnostics.
+- Targeted `ruff format` — reformatted six files; subsequent `ruff format --check` reported all six already formatted.
+- `git diff --check 4e1a18278299eb265df3c9070de7d790d425a2a4..HEAD` — completed with no diagnostics.
+
+The three focused test suites overlap with the 251-test wildcard suite; test counts are not additive. These are developer-reported local results, not independently executed by the assistant. The six Ruff-only formatting deltas were inspected from the developer's diffs; they do not alter behavior and are not represented as a separate source commit on `main`.
+
+**Status:** PASS for the bounded Python unit/regression and static-check scope. This does not establish live ComfyUI inference, actual process interruption, rollback of ComfyUI-side files, or universal model-family compatibility.
+
+## 2026-12-14 — Batch G bounded native workflow HTTP request parsing (DEVELOPER LOCAL VALIDATION PASS)
+
+Developer-reported local validation after fast-forwarding `34ee45231..cbdf9cd5f` (the fetched `main` HEAD is `cbdf9cd5fab47acab545cc1c042ee1c1c15a23d5`):
+
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **26 tests passed**.
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **249 tests passed**.
+- Targeted `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+- Targeted `python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — completed without diagnostics.
+- Repository-root `git diff --check 4cda1cc1547b3ea8ec0286c0d865db527d3f5a0d..HEAD` — completed without diagnostics.
+
+The request-boundary regression covers declared and streamed oversized bodies, duplicate JSON object keys and non-JSON content types. The endpoint now enforces a bounded streamed body before JSON/Pydantic validation and rejects non-standard JSON constants. **Status: PASS for the developer-reported focused API, ComfyUI regression and listed static-validation scope.** The assistant did not independently execute the local commands. This does not establish live ComfyUI inference or universal Image/Video model-family compatibility.
+
+---
+
+## 2026-12-14 — Transcript publication recovery formatting follow-up (DEVELOPER COMMIT CONFIRMED)
+
+The earlier transcript publication recovery validation entry records the screen formatting delta as pending. This is superseded: the developer later committed and pushed the formatted `desktop/lib/screens/comfyui_workflows_screen.dart` as `0cf6fad5e` (`style(desktop): format ComfyUI transcript recovery`). The earlier reported 15-test PASS, formatter dry-run PASS and root diff-check remain developer-reported evidence; the targeted analyzer retained five info-level control-flow-brace findings and no errors or warnings. This documentation correction does not claim a new test run.
+
+---
+
+## 2026-12-14 — Batch G ComfyUI video asset lazy retrieval (DEVELOPER LOCAL VALIDATION PASS; THREE INFO LINTS)
+
+Developer-reported local validation after `git pull --ff-only origin main` fast-forwarded `0cf6fad5e..34ee45231`:
+
+- From `desktop/`, `dart format lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — **2 files, 0 changed**.
+- From `desktop/`, `flutter test test/comfyui_workflows_screen_test.dart` — **15 tests passed**.
+- From `desktop/`, `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — **three info-level** `curly_braces_in_flow_control_structures` findings at lines 420, 433 and 442; **no errors or warnings**.
+- From `desktop/`, `dart format --output=none --set-exit-if-changed lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — **2 files, 0 changed**.
+- From repository root, `git diff --check` — no diagnostics.
+
+The regression `defers video asset download until export and closes it on screen disposal` verifies that the video asset GET is not issued before explicit export, starts after the export action, and that disposing the screen closes the client. Image preview retrieval remains eager. The developer supplied the command output; the assistant did not independently execute the commands. **Status: PASS for the focused Desktop widget, formatter and diff-check scope; analyzer retains three informational lints.** No live ComfyUI inference or model-family compatibility is established.
+
+---
+
+## 2026-12-14 — Batch G ComfyUI transcript publication recovery (DEVELOPER LOCAL TEST PASS; FIVE INFO LINTS; FORMAT COMMIT PENDING)
+
+Developer-reported local validation after `git pull --ff-only` to `8ebd6eaee1e6eb6c0f02cc5b03c5c77b942f8b6a`:
+
+- `dart format lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — formatted the screen file; test file unchanged.
+- `flutter test test/comfyui_workflows_screen_test.dart` — **15 tests passed**.
+- `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — **zero errors and zero warnings; five info-level** `curly_braces_in_flow_control_structures` lints at screen lines 420, 433, 442, 973 and 1002.
+- `dart format --output=none --set-exit-if-changed lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — **0 changed** after formatting.
+- Repository-root `git diff --check` — no diagnostics.
+
+The developer reports that the initial formatter invocation changed `desktop/lib/screens/comfyui_workflows_screen.dart`. The resulting local formatting delta has not yet been committed/pushed; therefore the source formatting follow-up remains pending even though the formatter dry-run is clean. Stage only that screen file if committing the formatting delta; do not include unrelated working-tree content.
+
+Implementation commits:
+- Initial implementation: `39baee84b23a2f4e4c47d82ceb727113b408c1f4`.
+- Clean source correction: `17acbfcae30381e7d8be49df3c789e2501c30513`.
+- Dart control-flow style follow-up: `7b7647ab613ef8df0fccbb255fdd410828a067bb`.
+- Regression tests: `6f1b22bfda3ab5748d65ef30a048a1fd7ff5a4a6`.
+
+This validates the Desktop widget regressions only. It does not establish live ComfyUI inference, real socket cancellation, or universal Image/Video model-family compatibility.
+
+---
+
+
+
+Repository inspection identified two Desktop lifecycle failure modes: an exception thrown by the transcript publisher escaped into the generic workflow error path, and an exception from the post-publication Conversation refresh was likewise surfaced as a workflow error even though the marker had already been persisted. There was also no explicit in-flight guard around publication retry.
+
+Implementation:
+- Catch publication exceptions and keep the completed execution/request identity available for retry.
+- Reuse the same Request ID across retries; the existing Conversation Store deduplicates by Request ID and role.
+- Serialize publication attempts with a screen-local in-flight flag.
+- Treat a post-publication refresh failure separately and provide a refresh-only retry that cannot append another marker.
+- Add widget regressions for thrown publication recovery and refresh-only recovery.
+
+Initial implementation commit: `39baee84b23a2f4e4c47d82ceb727113b408c1f4`.
+Clean source correction commit: `17acbfcae30381e7d8be49df3c789e2501c30513`.
+Dart control-flow style follow-up: `7b7647ab613ef8df0fccbb255fdd410828a067bb`.
+Regression commit: `6f1b22bfda3ab5748d65ef30a048a1fd7ff5a4a6`.
+
+Required developer-local validation from `desktop/`:
+- `dart format lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart`
+- `flutter test test/comfyui_workflows_screen_test.dart`
+- `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart`
+- `dart format --output=none --set-exit-if-changed lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart`
+
+From repository root:
+- `git diff --check`
+
+**Status: PENDING.** These source and regression changes are committed, but no developer-local validation output has been supplied yet. Do not mark the new tests as passing. This increment does not establish live ComfyUI inference, real socket cancellation, or universal Image/Video model-family compatibility.
+
+---
+
+## 2026-12-14 — Batch G user-owned ComfyUI detach lifecycle (DEVELOPER LOCAL VALIDATION PASS; ANALYZER INFO LINTS)
+
+Developer-reported local validation after pulling source through `dfa8f33dab69331c31b844405e4e1e310632ec9f`, applying Dart formatting, and committing the formatted Desktop files:
+
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **22 tests passed**.
+- From `backend/`, `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+- From `backend/`, `python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — completed without diagnostics.
+- From `desktop/`, `flutter test test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart` — **30 tests passed**.
+- From `desktop/`, `flutter analyze lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart` — five info-level `curly_braces_in_flow_control_structures` lints in `comfyui_workflows_screen.dart`; no Error or Warning was reported. Analyze is therefore not recorded as issue-free.
+- From `desktop/`, `dart format --output=none --set-exit-if-changed lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart` — **4 files, 0 changed** after formatting.
+- From repository root, `git diff --check` — completed without diagnostics.
+- Formatting-only commit pushed to `main`: `6a8edd5d5d2b23b54fc43d4fb22eafd45a8bc010` (`style(desktop): format ComfyUI detach lifecycle`).
+
+**Status: PASS for the developer-reported detach API/service/widget regression and listed static-validation scope.** The 22 Backend tests and 30 Desktop tests validate the detach contract and UI re-consent flow. This does not establish live ComfyUI inference cancellation, process termination (the process intentionally remains user-owned), or universal Image/Video model-family compatibility. The assistant did not independently execute the developer's local commands.
+
+The developer's working tree also contains unrelated modified/generated macOS and untracked backend artifacts/data; they were not staged in the formatting commit and must remain untouched.
+
+---
+
+## 2026-12-14 — Batch G User-owned ComfyUI process detach lifecycle (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added an explicit detach operation for a user-owned Trusted Local ComfyUI binding. The Backend serializes detach with attach/execution admission, rejects detach while any workflow request is running, closes only MYAGENT's execution HTTP client, clears the Backend process binding and reports the service unavailable. The endpoint refuses to detach an injected/non-user-owned service and is idempotent when no user process is attached. It never signals, terminates or restarts the user's ComfyUI process.
+
+Desktop now exposes a detach action only when status identifies `user_owned_trusted_local`; after detaching it resets the previous Trusted Local acknowledgement, refreshes status and returns to the attach flow. The transport validates the complete detach response, including `process_lifecycle=user_owned_not_managed`.
+
+Source files:
+- `backend/api/comfyui_native_workflow_product.py`
+- `backend/tests/test_comfyui_native_workflow_product_api.py`
+- `desktop/lib/services/comfyui_workflow_service.dart`
+- `desktop/lib/screens/comfyui_workflows_screen.dart`
+- `desktop/test/comfyui_workflow_service_test.dart`
+- `desktop/test/comfyui_workflows_screen_test.dart`
+
+Source/test commits: `4510b6cb32110422fa2d3e77d87c74f119e00656`, `ef2ff93c3e80d5812c7d169ed40bac15f3ed7018`, `c61c1a37406bd718b52d25912655a714f782ef4b`, `1b52cd6c2c653e704d2195f6421ec45c412b117a`, `87915375f23488ce0476254ab01058986e6823d3`, `a58b29ef9660aa560b1a1e1e69f690d941d39c8f`, `0c95ab661e685bc150743a04d1846c907ff6a923`, `f809375be1f085523c7ff04279d951de004f09dc`, and `2a37348d338d13804ba8fb4782c5fc1fa4e470f5`.
+
+Developer-local validation is pending. Run the following from the repository root:
+
+Backend:
+- `cd backend && python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"`
+- `cd backend && ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py`
+- `cd backend && python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py`
+
+Desktop:
+- `cd desktop && dart format lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+- `cd desktop && flutter test test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+- `cd desktop && flutter analyze lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+- `cd desktop && dart format --output=none --set-exit-if-changed lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+
+Repository root:
+- `git diff --check`
+
+No PASS is claimed until these developer-local results are reported. This validates only the MYAGENT binding lifecycle contract; it does not stop or cancel a live ComfyUI inference and does not qualify model-family compatibility.
+
+---
+
+## 2026-12-14 — Batch G Desktop native ComfyUI workflow cancellation widget (DEVELOPER LOCAL VALIDATION PASS; ANALYZER INFO LINTS)
+
+Developer-reported local validation after applying Dart formatting to both files:
+- From `desktop/`: `flutter test test/comfyui_workflows_screen_test.dart` — **12 tests passed**.
+- From `desktop/`: `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — **no errors or warnings**; five info-level `curly_braces_in_flow_control_structures` lints remain at screen-file lines 367, 380, 389, 844 and 873.
+- From `desktop/`: `dart format lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — both files formatted; **2 files changed**.
+- Formatter verification: `dart format --output=none --set-exit-if-changed lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — **2 files, 0 changed**.
+- Formatting-only commit pushed to `main`: `ee12999d1` (`style(desktop): format ComfyUI workflow cancellation`).
+
+This supersedes the earlier cancellation-widget entries marked local validation pending. Acceptance is limited to the Desktop widget cancellation/client lifecycle and late-result suppression regression. It does not prove a real ComfyUI inference is interrupted; Backend Uvicorn/ASGI fake-client disconnect evidence is separate. No live model-backed Image/Video inference or model-family compatibility is claimed.
+
+---
+
+## 2026-12-14 — Batch G Desktop cancellation widget regression compile failure and correction (SOURCE CORRECTED; LOCAL VALIDATION PENDING)
+
+Developer-reported local validation of commit `c35db076b3f051c350134542e48f1e312d06ae86`:
+- `flutter test test/comfyui_workflows_screen_test.dart` did not compile.
+- `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` reported one compile-time type error at test line 702: a `Finder` was passed to `find.byKey`, which requires a `Key`.
+- `dart format --output=none --set-exit-if-changed ...` reported both Dart files would change; formatting has not yet been applied.
+
+Correction: the assertion now passes the existing Finder directly to `expect(cancelButton, findsNothing)`. No production screen behavior was changed. The failed test/analyzer evidence is retained. Rerun the focused test, targeted analyzer, and actual `dart format`; no PASS is claimed until those results are reported.
+
+---
+
+## 2026-12-14 — Batch G Desktop native ComfyUI workflow cancellation control (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Desktop now exposes a Cancel workflow action during native ComfyUI execution. The action closes only the active request's HTTP client, allowing the Backend to observe the client disconnect and cancel its request-scoped execution task. A replacement HTTP client is installed for later requests and asset retrieval. The user-owned ComfyUI process is not terminated or managed. Results arriving after cancellation are not published.
+
+Regression added: `desktop/test/comfyui_workflows_screen_test.dart` verifies that cancellation closes the active request client, suppresses transcript publication, and preserves a replacement client until screen disposal.
+
+Required developer-local validation from `desktop/`:
+- `flutter test test/comfyui_workflows_screen_test.dart`
+- `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart`
+- `dart format --output=none --set-exit-if-changed lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart`
+
+Status: PENDING. No local Flutter test, analyzer or formatter result is claimed.
+
+---
+
+## 2026-12-14 — Batch G Desktop task-bound transient media validation after formatting (DEVELOPER LOCAL PASS)
+
+Developer-reported local validation after the Dart formatting changes:
+- From `desktop/`: `flutter test test/comfyui_workflow_service_test.dart` — **15 tests passed**.
+- From `desktop/`: `flutter analyze lib/services/comfyui_workflow_service.dart test/comfyui_workflow_service_test.dart` — **No issues found**.
+- From `desktop/`: `dart format lib/services/comfyui_workflow_service.dart test/comfyui_workflow_service_test.dart` — formatted both files; **2 files changed**.
+- Formatting changes were committed on `main` as `5b71398c3489602a9a2c0e5e2e0891394f7460d6`.
+
+The earlier formatter-pending entry below is retained as historical evidence and is superseded by this post-format run. No post-format `git diff --check` result was supplied, so that check is not claimed here. This validation accepts the focused Desktop response-contract regression only; it does not prove live ComfyUI inference or model-family compatibility.
+
+---
+
+## 2026-12-14 — Batch G Desktop task-bound transient media validation (TEST/ANALYZER PASS; FORMAT CLEANUP PENDING)
+
+Developer-reported local validation:
+- From `desktop/`: `flutter test test/comfyui_workflow_service_test.dart` — **15 tests passed**.
+- From `desktop/`: `flutter analyze lib/services/comfyui_workflow_service.dart test/comfyui_workflow_service_test.dart` — **No issues found**.
+- Formatter check: `dart format --output=none --set-exit-if-changed lib/services/comfyui_workflow_service.dart test/comfyui_workflow_service_test.dart` reported **2 files changed**. Because `--output=none` was used, formatting changes were not applied; formatter-clean status remains pending.
+- From `desktop/`: `git diff --check bc4299f7de87438061c7c12f93b9c79b6f156a5d..HEAD` — no diagnostics.
+
+Implementation: `desktop/lib/services/comfyui_workflow_service.dart` validates returned `media_type` against the requested task before accepting native ComfyUI output metadata. Image accepts only PNG/JPEG/WebP; video accepts only MP4/AVI. Regression tests reject image-task/video-media and video-task/image-media mismatches.
+
+Source commit: `5ca7f976af702601e6fca840d182b18ec5c85997`.
+Regression commit: `c7b022c829018de1bddc3c36100308d24b0eaf92`.
+Protocol update: `e1b921545168ac2ba8a30f82f081102be08c2e24`.
+
+Scope: this validates the Desktop response contract only. It does not prove live ComfyUI inference or model-family compatibility.
+
+---
+
+## 2026-12-14 — Uvicorn TCP disconnect regression: first local run FAILED; race correction committed, rerun pending
+
+Developer-reported results for the initial TCP test revision (source commit `0ee7730f89f36c7d74f465337c7dbcdc1186ea75`):
+- Focused native workflow API suite: **18 tests, 1 failure**.
+- ComfyUI wildcard suite: **241 tests, 1 failure** (same test; the focused suite is included).
+- Failure: `test_tcp_client_disconnect_cancels_execution_and_marks_terminal` observed progress `status="running"` immediately after the fake execution client's `cancelled` event was set.
+- Ruff reported I001 import ordering in the same test file.
+- Targeted compileall completed without diagnostics.
+- Repository-root `git diff --check 00785fdcfba9c9a63df42383e2192970aebae260..HEAD` emitted no diagnostics.
+
+The failure is a test synchronization race, not evidence that the route never reaches its terminal state: the fake child sets its cancellation event inside its cancellation handler, before the parent route resumes and updates the shared progress record after awaiting the child. The regression now waits for the terminal record using a bounded monotonic deadline and then asserts `cancelled` / `client_disconnected`. Import grouping was corrected for Ruff. Production API code is unchanged.
+
+**Correction source commit:** `f4b44445e7e1ff374405069b09626faf0eb2f5f9`. **Corrected local validation:** pending; do not mark PASS until rerun.
+
+
+## 2026-12-14 — Batch G Uvicorn loopback TCP disconnect integration regression (SOURCE COMMITTED; VALIDATION PENDING)
+
+Source commit: `0ee7730f89f36c7d74f465337c7dbcdc1186ea75`.
+
+Added `test_tcp_client_disconnect_cancels_execution_and_marks_terminal` to `backend/tests/test_comfyui_native_workflow_product_api.py`. It starts the actual pinned Uvicorn server on an ephemeral IPv4 loopback port, sends the native workflow HTTP request over a TCP socket, waits for fake execution to begin, closes the client socket, and verifies child-task cancellation plus terminal `client_disconnected` progress.
+
+**Required developer-local validation (pending; no results supplied):**
+- From `backend/`: `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"`
+- From `backend/`: `python -m unittest discover -s tests -p "test_comfyui_*.py"`
+- From `backend/`: `ruff check tests/test_comfyui_native_workflow_product_api.py`
+- From `backend/`: `python -m compileall -q tests/test_comfyui_native_workflow_product_api.py`
+- From repository root: `git diff --check 00785fdcfba9c9a63df42383e2192970aebae260..HEAD`
+
+This test uses a fake execution client and proves only loopback TCP → Uvicorn → ASGI disconnect propagation and cancellation signalling. It does not prove Flutter-originated TCP disconnect, cancellation of a real ComfyUI prompt/inference, or Image/Video model-family runtime compatibility. Do not count this as PASS until the developer-local commands complete successfully.
+
+## 2026-12-14 — ASGI disconnect-event propagation regression (DEVELOPER LOCAL VALIDATION PASS)
+
+Developer-reported local validation after the ASGI harness regression:
+- `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **17 tests, OK**.
+- `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **240 tests, OK**.
+- `ruff check tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+- `python -m compileall -q tests/test_comfyui_native_workflow_product_api.py` — completed without diagnostics.
+- Repository-root `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` — completed without diagnostics.
+
+The ASGI regression `test_asgi_disconnect_event_cancels_execution_and_marks_terminal` invokes the FastAPI application with an ASGI 3 scope and emits `http.disconnect` while the fake ComfyUI execution is blocked. It verifies HTTP 499, child-task cancellation, and terminal `client_disconnected` progress. Source commits: `d7c71d8126291e1786b55bc33bda230be4f45ca6` and import correction `962a8927536cd3bae0e466b3503a1e7e66bbd3b0`. Exact local HEAD SHA was not included in the developer report and is not inferred.
+
+Acceptance is limited to in-process ASGI event propagation and controlled fake execution cancellation. It does not establish a real TCP disconnect from the Flutter HTTP client, production ASGI server behavior under socket closure, or cancellation of a real ComfyUI process/inference. Historical validation failures remain preserved below.
+
+## 2026-12-14 — ASGI disconnect-event propagation regression added (LOCAL VALIDATION PENDING)
+
+After the controlled `Request.is_disconnected()` endpoint test passed, the next boundary gap was the ASGI protocol event itself. Added `test_asgi_disconnect_event_cancels_execution_and_marks_terminal`, which invokes the FastAPI application as an ASGI 3 app, supplies the request body, then emits `http.disconnect` while the fake ComfyUI execution is blocked. It asserts HTTP 499, child-task cancellation, and terminal progress state `client_disconnected`. Commits: `d7c71d8126291e1786b55bc33bda230be4f45ca6` and import correction `962a8927536cd3bae0e466b3503a1e7e66bbd3b0`.
+
+This exercises ASGI receive/disconnect propagation through the actual FastAPI application stack with a deterministic in-process ASGI harness. It is not a live TCP connection from Flutter nor a real ComfyUI process. Local validation is pending:
+- `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"`
+- `python -m unittest discover -s tests -p "test_comfyui_*.py"`
+- `ruff check tests/test_comfyui_native_workflow_product_api.py`
+- `python -m compileall -q tests/test_comfyui_native_workflow_product_api.py`
+- repository-root `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD`
+
+The previous 16/239 test PASS applies to the tree before this new ASGI-level regression and must not be reused as evidence for it.
+
+## 2026-12-14 — Backend client-disconnect cancellation branch (DEVELOPER LOCAL VALIDATION PASS)
+
+Developer-reported local validation:
+- `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **16 tests, OK**.
+- `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **239 tests, OK**.
+- `ruff check tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+- `python -m compileall -q tests/test_comfyui_native_workflow_product_api.py` — completed without diagnostics.
+- Repository-root `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` — completed without diagnostics.
+
+The added route-level regression `test_client_disconnect_cancels_comfyui_execution_and_marks_terminal` directly exercises the `Request.is_disconnected()` branch, asserts cancellation of the blocked execution child task, HTTP 499, and progress state `status="cancelled", stage="client_disconnected"`. Test commit: `813cdf6ad1441cc578dd190fdc8f56a72650caf9`. The exact local HEAD SHA was not included in the developer report and is not inferred.
+
+Acceptance is limited to the endpoint's controlled disconnect-signal branch and the Python ComfyUI regression suite. It is not evidence of an actual TCP disconnect propagating through a live ASGI server from Flutter, nor of stopping a real ComfyUI process/inference. Historical validation failures remain preserved below.
+
+## 2026-12-14 — Direct Backend client-disconnect cancellation regression added (VALIDATED PASS BELOW)
+
+Code inspection found that the existing API cancellation regression cancelled the route task directly and asserted `api_task_cancelled`; it did not drive `Request.is_disconnected()` to true. The production endpoint has a separate polling branch that cancels the execution child task and records `stage="client_disconnected"` before returning HTTP 499. Added a focused route-level regression that flips the disconnect signal while the fake ComfyUI execution is blocked, then asserts child-task cancellation, HTTP 499 and the terminal progress stage. Test commit: `813cdf6ad1441cc578dd190fdc8f56a72650caf9`.
+
+This is a deterministic endpoint-level disconnect-signal regression, not a real TCP/ASGI socket disconnect integration test. Local validation is pending:
+- `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"`
+- `python -m unittest discover -s tests -p "test_comfyui_*.py"`
+- targeted Ruff and compile checks for the changed test
+- repository-root `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD`
+
+The previously reported Desktop 11/11 PASS remains valid for the earlier test tree; it does not include this new Backend test. No end-to-end live socket or real ComfyUI inference cancellation claim is made.
+
+## 2026-12-14 — ComfyUI video asset-disposal regression (DEVELOPER LOCAL VALIDATION PASS)
+
+Developer-reported local validation:
+- `flutter test test/comfyui_workflows_screen_test.dart --reporter expanded` — **11 tests, all passed**, including pending image asset GET, pending video asset GET and pending workflow POST client closure on screen disposal.
+- `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — **PASS**, `No issues found!`.
+- Repository-root `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` — no diagnostics.
+
+The video-route regression was added in `4f111eff33e5ef232a9b4c43ead2cf8bac1ae5cf`. The exact local HEAD SHA was not included in the developer report, so the result is recorded against the supplied working tree without inventing a revision. This closes the previous video asset disposal validation gap at the Desktop widget/client-ownership layer. It does not establish live socket disconnect propagation through Backend/ASGI or cancellation of a real ComfyUI inference. Earlier failed validation attempts and their corrections remain in the historical entries below.
+
+## 2026-12-14 — Add direct ComfyUI video asset-disposal regression (SUPERSEDED BY PASS BELOW)
+
+Added a screen-level regression that selects the Video task, holds the native video asset GET open at `/api/v1/video-generation/assets/{asset_id}`, disposes the ComfyUI Workflows screen and asserts that the screen-owned HTTP client is closed. This complements the existing image asset-disposal test and exercises the video-specific route through the same screen-owned client. Test commit: `4f111eff33e5ef232a9b4c43ead2cf8bac1ae5cf`.
+
+The test has not yet been run locally. Required validation from `desktop/`:
+- `flutter test test/comfyui_workflows_screen_test.dart --reporter expanded`
+- `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart`
+
+From repository root:
+- `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD`
+
+Do not infer a PASS from the preceding 10-test run; this new video regression is a separate, unvalidated test increment. It validates only widget-level client ownership/close invocation, not live Backend/ASGI disconnect propagation or ComfyUI runtime cancellation.
+
+## 2026-12-14 — ComfyUI screen-owned execution and asset HTTP lifecycle (DEVELOPER LOCAL VALIDATION PASS)
+
+Developer-reported local validation from `desktop/` on the current working tree:
+- `flutter test test/comfyui_workflows_screen_test.dart --reporter expanded` — **10 tests, all passed**. Coverage includes active asset-download HTTP client closure on screen disposal and active workflow-execution HTTP client closure on screen disposal.
+- `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — **PASS**, `No issues found!`.
+- From repository root, `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` — completed without diagnostics.
+
+The asset lifecycle implementation commit is `42bf4f79186cc05d6d072cdd20f0050c49beff0f`; the asset-disposal regression commit is `cea72f5f0756b193975e5dec3f5f14d647650936`. The execution-client disposal regression and its earlier auth/test-harness corrections remain in the history below. The exact local HEAD SHA was not included in the developer report; evidence is therefore recorded as developer-reported for the supplied working tree, not attributed to a guessed revision.
+
+Accepted scope: the default native output asset loader reuses the screen-owned HTTP client, and the widget test verifies that disposing the screen closes that client while an asset GET is pending. The same screen-owned client also backs the default workflow POST, whose disposal regression is included in the 10-test run. This does not establish a live socket disconnect through the actual Backend/ASGI stack, ComfyUI child-task cancellation under a real inference, model-backed image/video inference, or model-family compatibility. The asset-disposal widget regression currently exercises the image asset route; video asset disposal remains a candidate for additional direct screen-level regression coverage.
+
+## 2026-12-14 — Bind native ComfyUI asset downloads to the screen-owned HTTP client (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Inspection after accepting screen execution-client disposal found that the default `_OutputAsset` loader called `ComfyUIWorkflowService.getAssetBytes` without a client. That service therefore created an independent HTTP client, which was not closed when the owning screen was disposed. The screen now routes default image/video asset retrieval through its existing screen-owned `_executionClient`; injected asset loaders remain supported for tests/custom composition. Added a widget regression that holds the asset GET response open, disposes the screen and asserts that the same tracked client is closed. Source commit: `42bf4f79186cc05d6d072cdd20f0050c49beff0f`; regression commit: `cea72f5f0756b193975e5dec3f5f14d647650936`. Focused Flutter test, targeted analyze and root diff-check are pending; no PASS is claimed for this increment.
+
+## 2026-12-14 — Desktop ComfyUI screen-disposal regression (LOCAL VALIDATION PASS)
+
+Developer-reported validation on the post-cleanup revision: from `desktop/`, `flutter test test/comfyui_workflows_screen_test.dart --reporter expanded` passed all 9 tests, including `closes the active workflow HTTP client when the screen is disposed`; `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` reported `No issues found`; from repository root, `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` produced no diagnostics. This closes the focused Desktop widget/analyzer validation gate for screen-owned HTTP client disposal. It does not prove a live Backend disconnect-to-ComfyUI cancellation or model-backed inference. Earlier failed reruns remain below as historical evidence.
+
+## 2026-12-14 — Desktop ComfyUI screen-disposal regression (WIDGET PASS; ANALYZER CLEANUP PENDING)
+
+Developer-reported local validation on the pre-cleanup test revision: `flutter test test/comfyui_workflows_screen_test.dart --reporter expanded` passed all 9 tests, including `closes the active workflow HTTP client when the screen is disposed`; `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` produced no diagnostics. Targeted `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` exited with one info-level `unnecessary_import` finding for `dart:typed_data` at test line 3. Removed that redundant import in `e2a059d66ffadff4cb53d339f8a1eae8255ed45e`. Re-run of the focused Flutter test, targeted analyzer and root diff-check on the post-cleanup revision is pending; analyzer cleanliness is not yet claimed. Historical timeout evidence above is retained.
+
+## 2026-12-14 — Batch G Desktop disposal regression: request blocked before MockClient (REVALIDATION PENDING)
+
+Developer's fourth local run:
+- Focused Flutter suite: **FAIL**, eight tests passed and the disposal regression failed with `TimeoutException after 5 seconds` at the request-start wait (test line 417).
+- Targeted `flutter analyze`: **PASS**, no issues.
+- Root `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD`: **PASS**, no diagnostics.
+
+The disposal test already supplied `ensureConversation`; the earlier diagnosis that this callback was missing was incorrect. Inspection of the actual Desktop request path found the real missing precondition: `ComfyUIWorkflowService.executeWorkflow` evaluates `LocalBackendAuth.headers()` before calling `requestClient.post`. That method throws `StateError('Local Desktop authentication is not initialized.')` when the test has not initialized the native-host token. Consequently, the injected MockClient handler is never entered and `started` is never completed.
+
+Test commit `2c7b955e107ac761905fd6f2327201d4f0492d4b` now mocks the backend-supervisor MethodChannel token response and calls `LocalBackendAuth.initialize()` before starting the workflow. This supplies the same authentication prerequisite expected from the desktop host and allows the test to exercise the intended HTTP client lifecycle. This is a test-fixture correction only; Flutter rerun remains pending and no disposal PASS is claimed.
+
+**Status: PENDING local rerun.** Previous timeout failures and the analyzer/diff-check evidence above are retained.
+
+## 2026-12-14 — Batch G Desktop disposal regression: third timeout and ineffective fake-time bound (REVALIDATION PENDING)
+
+Developer's third local rerun:
+- `flutter test test/comfyui_workflows_screen_test.dart` — **FAIL**: the disposal regression again timed out after 10 minutes.
+- `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen.dart` — **PASS**, no issues found.
+
+The prior correction wrapped `started.future` in `Future.timeout(5s)`, but the widget test awaited that future while running under Flutter's fake-async test clock. Because the test did not advance that clock while awaiting, the five-second timer did not provide a real-time bound; the outer ten-minute test watchdog remained the observed timeout. This explains why the intended diagnostic timeout did not fire, but does not yet establish why the mock request-start signal was not completed.
+
+Test commit `de58577f482512c4b41d437eb629a000cb5c447d` moves the bounded wait into `tester.runAsync`, so the five-second diagnostic uses real time rather than the paused fake clock. This is a test-harness correction only. The next local rerun must determine whether the HTTP request actually starts; no disposal assertion PASS or runtime cancellation claim is made.
+
+**Status: PENDING local rerun.** The three timeout failures are retained as historical evidence. Analyzer passed for the latest user-reported run; no new diff-check result was supplied.
+
+## 2026-12-14 — Batch G Desktop disposal regression: second timeout and scroll-target correction (REVALIDATION PENDING)
+
+Developer's second local rerun:
+- `flutter test test/comfyui_workflows_screen_test.dart` — **FAIL**: disposal regression again timed out after 10 minutes.
+- `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — **PASS**, no issues.
+- `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` — completed without diagnostics.
+
+The first synchronization fix removed the indeterminate-animation `pumpAndSettle()` wait from the execution-pending portion, but the next run still blocked waiting for the request-start completer. Inspection found the test scrolled the output-node field into view and then tapped the Execute finder without first bringing that button into the viewport. The pointer could therefore miss the off-screen action; the unbounded `started.future` then waited indefinitely. This is the identified test-harness risk; local rerun is required to confirm the correction.
+
+Test commit `6eccc34047b33b835f653a94662a1ec5cf29a0e7` now explicitly ensures the Execute button is visible, settles the scroll before interaction, asserts the button is enabled, and bounds the request-start wait to five seconds so a missed action fails promptly instead of consuming the ten-minute test timeout.
+
+**Status: PENDING local rerun.** The two previous timeout failures remain historical evidence. Analyzer and diff-check passed on the pre-correction revision only; no Flutter test PASS is claimed.
+
+## 2026-12-14 — Batch G Desktop disposal regression: test synchronization timeout diagnosed and corrected (REVALIDATION PENDING)
+
+Developer rerun after the Dart annotation correction:
+- `flutter test test/comfyui_workflows_screen_test.dart` — **FAIL**: the new disposal regression timed out after 10 minutes.
+- `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart` — **PASS**, no issues.
+- `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` — completed without diagnostics.
+
+Code inspection identified the test deadlock: the regression called the shared `tapVisible()` helper, which invokes `pumpAndSettle()` after tapping Execute. The test deliberately holds the HTTP response open until after screen disposal, while the executing screen displays an indeterminate progress indicator. Therefore the animation never settles and the test never reaches its disposal assertion. This is a test synchronization defect, not evidence that client disposal failed.
+
+Corrected the regression to tap Execute and perform one frame pump, await the request-start completer, dispose the screen, assert the injected client was closed, and only then complete the held response. Test correction commit: `5b390f0eea7ece2961157e74e26a943667c8308c`.
+
+**Status: PENDING local rerun.** The corrected Flutter test has not yet been executed. The previous timeout remains historical failure evidence; no Flutter test PASS is claimed.
+
+## 2026-12-14 — Batch G Desktop disposal regression: malformed annotation found and corrected (REVALIDATION PENDING)
+
+Developer-reported validation on the preceding Desktop source revision failed before test execution. `flutter test test/comfyui_workflows_screen_test.dart` could not compile `desktop/lib/screens/comfyui_workflows_screen.dart`: the source contained the literal malformed token `undefined  @override` at line 95. The compiler consequently treated the widget class as having a non-final field and rejected its const constructor; analyzer reported the same parse/type cascade. The developer-reported `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` completed without diagnostics; this does not validate Dart syntax.
+
+The malformed token was replaced with the intended `@override` annotation in commit `9b0f90ead9c5e7d55eae39982a29cb156356d2af`. The Flutter test and analyzer have **not yet been rerun**; status remains **PENDING**.
+
+## 2026-12-14 — Batch G Desktop ComfyUI request lifecycle on screen disposal (FLUTTER VALIDATION PENDING)
+
+Source commits: `88bc8b2458998ab25a9a4f40e6862366856641f0` (screen-owned execution HTTP client and disposal cleanup), `c2162c8a19275ecc258692e8db844c7cd2d87b42` (widget regression), and `31a6d01a6e8ad10c2efcdd969cb640a12f651140` (import ordering follow-up).
+
+The default Desktop execution path now supplies a screen-owned HTTP client to `ComfyUIWorkflowService.executeWorkflow()`; widget disposal closes the client. The new widget regression injects a tracking client, starts a real service request through the HTTP mock, disposes the screen and asserts the client was closed. This tests client ownership/close invocation, not a live socket disconnect or ComfyUI runtime cancellation.
+
+Required developer-local validation from `desktop/`:
+- `flutter test test/comfyui_workflows_screen_test.dart`
+- `flutter analyze lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart`
+
+From repository root:
+- `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD`
+
+**Status: PENDING.** No Flutter test or analyzer PASS is claimed.
+
+## 2026-12-14 — Batch G native ComfyUI API task cancellation (DEVELOPER LOCAL VALIDATION PASS)
+
+Source commits: `37b08b13c99f3a83f2aa6d4012d9d735583c7e2f`, `25bf46e4beae79b27f4fe185aded5c426745c21b`, `c2066ed9031bf91d17ddcf75ae0e82fd1036c15d`, and corrected regression fixture `6bb5691db92a2e4a9efdcc693b09ba83bff05ecd`.
+
+Developer-reported local validation:
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **15 tests, OK**.
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **238 tests, OK**.
+- `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed!**
+- `python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — completed without diagnostics.
+- From repository root, `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` — completed without diagnostics.
+
+The developer's output is the validation evidence; it was not independently executed by the assistant. The earlier synchronous-test-fixture SyntaxError remains recorded below as historical FAIL evidence; the corrected revision passed the rerun. Accepted scope is API request-task cancellation propagation, child-task cleanup and terminal progress state. This does not qualify live ComfyUI execution, model-backed inference, Image/Video model-family support, or runtime security isolation.
+
+### Historical failure — cancellation regression fixture syntax error (CORRECTED)
+
+The initial regression revision placed `await` inside a synchronous unittest method. Focused and wildcard discovery failed to import that test module; 224 other discovered tests ran, but the wildcard suite failed overall. Ruff reported `PLE1142`, compileall reported the same syntax error, and diff-check was clean. Commit `6bb5691db92a2e4a9efdcc693b09ba83bff05ecd` corrected the fixture by executing its async scenario with `asyncio.run()`. The corrected revision passed the validation listed above.
+
+## 2026-12-13 — ADR-147 Trusted Local Custom Node opt-in (ACCEPTED — DEVELOPER LOCAL VALIDATION PASSED)
+
+Source commits:
+- d77101208c0417953f7ea02c7f59c89877b36d66 — launch plan allows explicit Trusted Local Custom Node loading.
+- 18b92d492724f4dfa2c1c1366637db19d43a4586 — launch identity no longer requires MYAGENT package IDs solely for user-installed Nodes.
+- 785acfbfb312214d8af1e0bcf24afa74292ee913 — Trusted Local host capability and attestation reflect the explicit option.
+- 1b15bb529c1cc9ac04931af2344fb2affec35a13 — local composition builder exposes enable_custom_nodes.
+- fc63cb72600056cf64bab234021189873da2488e — Backend composition hook exposes the option.
+- 12b8c94f0a7324b77e4b71f5947e52fbe450a7a0 — launch-plan regression coverage.
+- 8445ba1fe07b414b5058410f1f94855bed23a7a6 — local-host capability/attestation regression coverage.
+
+Developer-local validation was reported and passed from `backend/`:
+- `python -m unittest discover -s tests -p 'test_comfyui_process_launch_plan.py'` — 6 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_local_process_host.py'` — 8 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_process_supervisor.py'` — 15 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — 201 tests, OK.
+- `ruff check agent/inference/comfyui_process_launch_plan.py agent/inference/comfyui_process_supervisor.py agent/inference/comfyui_local_process_host.py agent/inference/comfyui_local_video_composition.py tests/test_comfyui_process_launch_plan.py tests/test_comfyui_local_process_host.py main.py` — All checks passed.
+- `python -m compileall -q agent/inference/comfyui_process_launch_plan.py agent/inference/comfyui_process_supervisor.py agent/inference/comfyui_local_process_host.py agent/inference/comfyui_local_video_composition.py tests/test_comfyui_process_launch_plan.py tests/test_comfyui_local_process_host.py main.py` — completed without diagnostics.
+- Repository root: `git diff --check a42dacf09e07ed83e96ba59e638ea4d3881158f9..HEAD` — completed without diagnostics.
+
+Total: 230 successful test executions across the four reported unittest commands; the three focused suites are also included in the 201-test wildcard suite, so this is not 230 distinct test cases. Evidence is developer-reported and was not independently executed by the assistant. The local HEAD SHA was not included in the report. The source increment does not provide OS sandboxing, network-egress denial or filesystem confinement. The existing app-owned workflow-template gate and T2V-only Product API remain open migration work.
+
+## 2026-12-13 — Batch G / ADR-144 workflow-catalog ownership gate (ACCEPTED — DEVELOPER LOCAL VALIDATION PASSED)
+
+Source commit: `a63d82196809be689a36815c183c2ab2a0e2c03b` — `feat(comfyui): bind workflow templates to release composition`.
+
+Developer-reported local commands, executed from `backend/`:
+- `python -m unittest discover -s tests -p 'test_main_lifespan.py'` — 9 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — 201 tests, OK.
+- `ruff check main.py tests/test_main_lifespan.py` — All checks passed.
+- `python -m compileall -q main.py tests/test_main_lifespan.py` — completed without diagnostics.
+- Repository-root `git diff --check aca59e8ea438ff2503ed89bdf610b25986de7a9c..HEAD` — completed without diagnostics.
+
+Total: 210 successful test executions across the two reported unittest suites. Runtime Extension state-store and Managed Runtime release-composition warning messages appeared during lifecycle tests; the lifecycle unittest process exited successfully. Evidence is developer-reported and was not independently executed by the assistant. The exact local HEAD SHA was not included in the report.
+
+Accepted scope: the workflow-template catalog is now an explicit application composition dependency, registered once before the execution lifecycle starts. Both ComfyUI composition paths require the exact same registered catalog object; a missing or different catalog fails closed before composition/build. Regression coverage verifies single/pre-start registration and rejection of an unregistered catalog.
+
+This does not establish a populated production Release-owned catalog, actual Runtime activation/registration, managed model/artifact inventory, model-backed inference, or native OS isolation. Those ADR-144 requirements remain open and fail-closed.
+
+## 2026-12-13 — Batch G / ADR-144 workflow-template admission gate (ACCEPTED — DEVELOPER LOCAL VALIDATION PASSED)
+
+Source under validation: `dec3aceeb31bd36918ce275b0c63f45f648b5e2b` (includes the workflow-template catalog gate and its Ruff SIM117 correction).
+
+Developer-reported local commands, executed from `backend/`:
+- `python -m unittest discover -s tests -p 'test_main_lifespan.py'` — 7 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — 201 tests, OK.
+- `ruff check main.py tests/test_main_lifespan.py` — All checks passed.
+- `python -m compileall -q main.py tests/test_main_lifespan.py` — completed without diagnostics.
+- `git diff --check 6ad394953e88c2b06c6d64dbdc36d88606f0fce8..HEAD` — completed without diagnostics.
+
+Total: 208 successful test executions across the two reported unittest suites. Runtime Extension state-store and Managed Runtime release-composition warnings appeared during lifecycle tests; unittest exited successfully. Evidence is developer-reported and was not independently executed by the assistant.
+
+Accepted scope: ComfyUI Product Composition now fails closed unless a valid workflow-template catalog contains a `video` / `text_to_video` template and its required node-package closure resolves. Regression coverage verifies rejection when the workflow-template catalog is empty. This acceptance does not qualify populated production catalogs, real Runtime registration, managed model/artifact inventory, model-backed inference, or native OS isolation; those remain outstanding and fail-closed.
+
+## 2026-12-13 — Batch G / ADR-144 ComfyUI Product Integration (ACCEPTED — DEVELOPER LOCAL VALIDATION PASSED)
+
+Validated by the developer locally from `backend/` on the Batch G source at `9ac492007f2288942e94f4867c324c86200a6a01` (the developer's `git diff --check 22f4fdf34da0b1a1fdd6aef248b77a70941db1a8..HEAD` completed without diagnostics):
+
+- `python -m unittest discover -s tests -p 'test_main_lifespan.py'` — 6 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_video_api.py'` — 3 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — 201 tests, OK.
+- `ruff check main.py tests/test_main_lifespan.py` — All checks passed.
+- `python -m compileall -q main.py tests/test_main_lifespan.py` — completed without diagnostics.
+- `git diff --check 22f4fdf34da0b1a1fdd6aef248b77a70941db1a8..HEAD` — completed without diagnostics.
+
+Total: 210 tests passed across the three reported unittest suites. The startup warning/log messages about Runtime Extension state and Managed Runtime release composition were present, but the relevant unittest process exited successfully. This validation is developer-reported; it was not independently run by the assistant.
+
+Acceptance scope: the Batch G ComfyUI product-composition integrity increment is accepted. This does not claim that the broader ADR-144 product is production-complete: real Runtime configuration/registration, populated model and artifact inventory, versioned workflow/template and node-package catalogs, actual model-backed inference, and native OS isolation remain separate work and must remain fail-closed until implemented and validated.
+## 2026-12-13 — Batch G / ADR-144 ComfyUI Product Integration (ACCEPTED — DEVELOPER LOCAL VALIDATION PASSED)
+
+Source changes:
+- `backend/main.py` requires both the release-owned ComfyUI request factory and readiness resolver in each ComfyUI Driver composition hook.
+- Callback state is published only after the single video registry accepts the Driver.
+- The generic `register_video_generation_driver()` hook rejects the ComfyUI Driver ID, preventing bypass of the complete product composition.
+- `backend/tests/test_main_lifespan.py` adds regressions for missing callback rejection, successful paired registration, and generic-hook bypass rejection.
+
+Required developer-local commands (from `backend/`):
+- `python -m unittest discover -s tests -p 'test_main_lifespan.py'`
+- `python -m unittest discover -s tests -p 'test_comfyui_video_api.py'`
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'`
+- `ruff check main.py tests/test_main_lifespan.py`
+- `python -m compileall -q main.py tests/test_main_lifespan.py`
+- repository-root `git diff --check <previous-main>..HEAD`
+
+No local test, Ruff, compileall or diff-check PASS is claimed. This batch closes only the product-composition integrity gap. Production Runtime/catalog records, actual model-backed inference and Trusted Local OS isolation remain outside this source increment.
+## 2026-12-13 — Batch F CogVideoX endpoint contract correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The dedicated `/generate/cogvideox` route now treats text-to-video as an endpoint-owned contract instead of reading a nonexistent `mode` attribute from `GenerateCogVideoXPayload`. The request schema remains strict and does not accept a caller-supplied mode; frame-sequence validation remains before provider lookup. Added a regression assertion that the dedicated payload has no mode field. Also corrected the identified import-order violations in the API and ComfyUI bridge source.
+
+The canonical ComfyUI inventory revision-projection failure has **not** been changed in this increment: the checked-in normalizer and projection currently appear to preserve the Hugging Face revision, so its reported local mismatch still requires a reproducible local trace before a safe source correction can be made. Do not mark Batch F accepted. Developer-local tests, Ruff, compileall and diff-check remain pending.
+
+## 2026-12-13 — Trusted Local Host repeated developer validation FAIL; fixture correction applied
+
+The developer reran the commands after the earlier fixture correction commit and reported the same two COMFYUI_PROCESS_LAUNCH_SPEC_INVALID errors. Inspection of the exact main test file showed that the previous correction had not changed either executable=Path(sys.executable) fixture, and the test import ordering and nested context managers also remained unchanged. The earlier commit therefore did not fix the reported issues; its claimed fixture/lint correction was ineffective.
+
+Follow-up source commit f5a6befe5edf94ce02a99c8cab18695e3249160b now changes both fixtures to Path(sys.executable).resolve(), sorts the test imports and combines the readiness test context managers. This correction has not yet been developer-validated. The last reported run remains 192 tests with 2 errors, 15 process-supervisor tests passing, and Ruff reporting I001 and SIM117. Do not treat the Host tests, full ComfyUI suite, or local Host execution as passing until the commands are rerun and clean.
+
+## 2026-12-13 — ADR-144 Driver composition developer-local validation PASS
+
+Developer-reported macOS local validation against the composition increment:
+- `test_comfyui_video_driver_composition.py` — **5 tests passed**.
+- `test_comfyui_video_driver.py` — **8 tests passed**.
+- `test_comfyui_process_supervisor.py` — **15 tests passed**.
+- All ComfyUI tests — **187 tests passed**.
+- Targeted Ruff for the composition, supervisor, composition tests and `backend/main.py` — **All checks passed** on the follow-up run after the import-order correction.
+- Targeted `compileall` and repository-root `git diff --check` — completed without reported errors.
+
+This accepts the Backend Driver-composition integration and its reported Python regression/lint checks. The test commands were developer-run; no independent execution by the implementation environment is claimed. Native XPC process launch remains unavailable, production template/node-package catalogs are not populated, and model-backed ComfyUI inference remains unavailable. This PASS does not qualify production ComfyUI generation or OS isolation.
+
+
+
+## 2026-12-13 — ADR-144 ComfyUI video Driver production composition seam (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added the Backend composition object, exact process-supervisor ownership binding, Runtime launch identity checks, loopback endpoint attestation check, opt-in `main.py` registration hook and shutdown cleanup. Added focused composition regressions for successful exact binding, Runtime fingerprint drift, endpoint mismatch cleanup, ownership-check mismatch and missing Trusted Local capability.
+
+Developer-local validation has not yet been run for this increment. Required commands from `backend/`:
+- `python -m unittest discover -s tests -p 'test_comfyui_video_driver_composition.py'`
+- `python -m unittest discover -s tests -p 'test_comfyui_video_driver.py'`
+- `python -m unittest discover -s tests -p 'test_comfyui_process_supervisor.py'`
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'`
+- `ruff check agent/inference/comfyui_video_driver_composition.py agent/inference/comfyui_process_supervisor.py tests/test_comfyui_video_driver_composition.py main.py`
+- `python -m compileall -q agent/inference/comfyui_video_driver_composition.py agent/inference/comfyui_process_supervisor.py tests/test_comfyui_video_driver_composition.py main.py`
+- repository-root `git diff --check c614a905a7406571519b3eb500ae2dcaa0fb789..HEAD`
+
+No local PASS is claimed. The native XPC Host still has no usable process-launch capability, production template/node-package catalogs are not populated, and model-backed ComfyUI inference remains unavailable.
+
+## 2026-12-13 — Batch F ADR-144 universal ComfyUI video Driver local validation PASS
+
+Developer-reported macOS local validation for the ADR-144 universal ComfyUI video Driver source:
+- `python -m unittest discover -s tests -p 'test_comfyui_video_driver.py'` — **8 tests passed**.
+- `python -m unittest discover -s tests -p 'test_video_generation_execution_contract.py'` — **13 tests passed**.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **182 tests passed**.
+- Targeted Ruff for `agent/inference/comfyui_video_driver.py`, `agent/inference/video_generation_execution_contract.py` and `tests/test_comfyui_video_driver.py` — **All checks passed**.
+- Targeted `python -m compileall -q` for the same three files — no diagnostics.
+- Repository-root `git diff --check` — no diagnostics.
+
+The three reported test commands total **203 successful test executions** (the ComfyUI suite includes the focused Driver tests, so this is not 203 distinct test cases). This accepts the Backend universal Driver, wildcard family-neutral descriptor matching and exact Runtime identity binding regression slice under the reported local checks. The shell emitted `zsh: command not found: #` for pasted comment lines; these are command-entry noise, not failures in the listed checks. The report did not include the tested local Git HEAD, so no tested commit SHA is asserted. Production ComfyUI process launch, production Driver registration, populated trusted template/node-package catalogs and model-backed inference remain unqualified.
+
+## 2026-12-13 — Batch F managed data-root process identity (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added the required ComfyUI managed data root to the process launch specification, validated the models/input/output directory namespaces, and included the root path in the filesystem-scope fingerprint. Added supervisor regressions for missing namespaces and data-root fingerprint drift. Developer-local focused tests, Ruff, compileall and root diff-check are pending; no PASS is claimed. No process host or ComfyUI execution is enabled.
+
+## 2026-12-13 — Batch F managed-model error classification correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Developer-local validation exposed a regression where unsupported model_category values were incorrectly reported as COMFYUI_MODEL_CAPABILITY_INVALID. Source correction restores COMFYUI_MODEL_CATEGORY_UNSUPPORTED for model category errors and reserves COMFYUI_MODEL_CAPABILITY_INVALID for malformed/incomplete architecture + artifact-format metadata. Added targeted regression cases. Focused ComfyUI tests, Ruff, compileall and root diff-check are pending; no PASS is claimed.
+
+## 2026-12-13 — Batch F model-inventory-backed workflow dispatch (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source increment adds paired model_architecture/artifact_format fields to managed model artifact records and includes them in the resolved reference fingerprint. The workflow execution service offers execute_compatible(), resolving one exact application-owned template from managed model metadata + task + mode, verifying the primary model reference is embedded in the application-owned template graph, then reusing package verification, node schema, artifact digest, compiler, bounded execution and output inspection. Focused tests cover exact dispatch, missing capability metadata, model/template binding mismatch and non-model metadata rejection. Production model metadata/templates, process host, API/Driver wiring and model-backed inference are not included. Local focused tests, Ruff, compileall and root diff-check are pending.
+
+## 2026-12-13 — Batch F explicit Trusted Local supervisor mode (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The ComfyUI process launch specification and supervisor now distinguish the default strict `sandboxed` mode from opt-in `trusted_local`. The latter requires a separate host capability and its attestation must explicitly report `network_egress_denied=false`, `filesystem_scope_enforced=false`, and `sandbox_profile_id=trusted-local-no-sandbox`; it is not accepted as sandbox evidence. Regression tests cover opt-in and rejection without host capability. No production process host or app wiring is included. Local focused tests, Ruff, compileall and root diff-check are pending.
+
+## 2026-12-13 — Batch F universal ComfyUI template capability resolver (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source-only increment: ComfyUIWorkflowTemplate now carries exact model_architectures, artifact_formats and modes declarations. ComfyUIWorkflowTemplateCatalog.resolve_compatible() resolves a single exact template by task, trusted model architecture, artifact format and mode; no match and ambiguous matches fail closed. Compatibility declarations are covered by the template fingerprint. Focused tests cover exact match, unsupported architecture, ambiguity and fingerprint drift.
+
+No Python tests, Ruff, compileall or repository-root diff-check were run in the implementation environment. Developer-local validation is pending. No production template/package records, ComfyUI Runtime host, API/Driver registration or model-backed image/video inference are claimed.
+
+## 2026-12-12 — Batch F dedicated ComfyUI XPC service scaffold (SOURCE COMMITTED; LOCAL MACOS VALIDATION PENDING)
+
+Source-only increment on main: added a separate ComfyUIHostService XPC target, bounded request/capability protocol, Team-ID + bundle-ID peer signing requirements, fail-closed service implementation, Runner XPC client and four protocol regressions. The service has App Sandbox only and deliberately refuses all lifecycle operations; no process launch or capability is enabled.
+
+No local macOS Xcode build, XCTest, signed Release build or adversarial sandbox/network/filesystem test was run by the implementation environment. Validation status: PENDING. Do not treat GitHub Actions as local acceptance evidence.
+
+## 2026-12-12 — Batch F ComfyUI native-host boundary audit (NO EXECUTION ENABLED)
+
+Inspected the existing macOS Offline Runtime XPC Service/Worker and excluded it from reuse as the ComfyUI process host. Its fixed command allowlist is limited to Python environment creation, verified wheel installation and environment validation; Release/Profile disables Worker command execution; and its current entitlements/staging store do not prove a ComfyUI local server channel or exact Runtime/node/model filesystem scope. Decision: build a separate ComfyUI-specific XPC target and require signed Release plus adversarial macOS evidence for helper identity, inherited child sandbox, network-egress denial, exact filesystem scope, process-incarnation attestation, cancellation and orphan reaping. No native host or Driver implementation is claimed by this audit. No tests were run for this documentation-only increment. Details: docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md §11.7.
+
+## 2026-12-12 — Batch F ComfyUI node package acquisition/publication (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added UMRP-consented node-package acquisition and immutable publication source. Focused validation commands are pending; no PASS is claimed. The code only publishes inert package files and does not import or execute Custom Nodes.
+
+
+undefined
+
+## 2026-12-12 — Batch F ComfyUI package acquisition/UMRP binding local validation checkpoint
+
+Developer-local macOS validation reported for the pre-style-fix source: `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **122 tests passed**; `python -m compileall -q agent/inference/comfyui_package_installer.py agent/inference/comfyui_umrp_binding.py` — no diagnostics. Ruff identified one I001 import-order issue in `tests/test_comfyui_umrp_binding.py`; root `git diff --check` identified two trailing-whitespace lines in the Batch F package-installer history document. Those style-only findings are corrected in the follow-up source commit. The 122-test result predates that formatting-only correction; post-correction Ruff, focused tests and root diff-check are pending developer rerun. Package acquisition remains inert-file-only; no Custom Node execution, Helper/XPC isolation, public API operation integration or production image/video Driver support is claimed.
+
+## 2026-12-12 — Batch F ComfyUI package acquisition local validation PASS
+
+Developer-local macOS validation on source HEAD `56b83a6fe60d67bf57373846543ab105108912b5`: `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **122 tests passed**; targeted Ruff — **All checks passed**; targeted compileall — no diagnostics; root `git diff --check 4f7937ad87af4b5bda56f51f84b63324eebec5cf..HEAD` — no diagnostics. This accepts the focused package acquisition, UMRP binding and associated regression source slice only. It does not enable Custom Node execution, Helper/XPC isolation, public API operation integration or production image/video model-family Drivers.
+
+## 2026-12-12 — Batch F ComfyUI UMRP API/operation integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a strict ComfyUI node-package review route using only Runtime version and app-owned package root IDs. Backend resolves the signed Runtime candidate and recursive node package plan, retains review context server-side, revalidates at decision time, and routes approved publication through the existing one-use Runtime consent store and durable Runtime install operation manager. A trusted catalog registration hook is exposed; no production catalog is populated, so the route fails closed by default. Added service and API regression tests. Run focused ComfyUI tests plus `test_runtime_consent_api.py`, targeted Ruff/compileall and root diff-check on the current HEAD before accepting this increment. No Custom Node execution or production image/video Driver support is enabled.
+
+
+## 2026-12-12 — Batch F ComfyUI process-supervisor boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added the Backend supervisor state machine and fake-host regressions. It requires a verified native host with process sandboxing, denied network egress and exact filesystem-scope enforcement; it binds process incarnation, loopback endpoint and exact Runtime/node-set identities. There is no Backend subprocess fallback. The fake-host tests validate Backend orchestration only, not OS isolation. Native macOS XPC implementation and local validation remain pending.
+
+
+### Follow-up correction — supervisor ownership recovery and lint
+
+The first developer-local validation exposed a fake-host regression: the fixture kept its ownership flag false after a replacement launch, causing the supervisor to correctly fail closed on the new process. The fixture now models a successful new launch by restoring ownership. The supervisor now treats expected native-host transport/runtime errors during ownership checks as loss of ownership, without broad bare exception catches. The filesystem-scope fingerprint also includes the exact executable path. Re-run of the focused tests/Ruff/compileall/diff-check is pending; no PASS is claimed.
+
+
+## 2026-12-12 — Batch F ComfyUI process-supervisor focused validation PASS
+
+Developer-reported macOS validation on source HEAD `2d44c56279bb3eb05c58671dd3c9f235bc207f58`: `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **139 tests passed**; targeted Ruff for `agent/inference/comfyui_process_supervisor.py` and `tests/test_comfyui_process_supervisor.py` — **All checks passed**; targeted compileall — no diagnostics. This accepts the Backend supervisor and its fake-host orchestration regression slice only. The repository-root diff-check was not included in this latest report. Native macOS Helper/XPC isolation, real process ownership attestation, production Runtime qualification, trusted node/template catalogs and production image/video Drivers remain unimplemented; no Custom Node execution or production ComfyUI image/video capability is enabled.
+
+Source commit: `560fddf3c048cf139f3cf15f78ddd91c8b747e48`.
+
+
+## 2026-12-12 — Batch F ComfyUI common video-output inspection integration (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The model-family-neutral `ComfyUIWorkflowExecutionService` now runs every returned video artifact through the existing `inspect_video_output()` contract before returning a successful workflow result. Inspection runs off the asyncio event loop, sequentially to bound CPU/memory pressure, and the total video-artifact batch is capped at 512 MiB. The immutable result carries typed container, codec, dimensions, frame count, FPS, duration and inspection-depth evidence. Unsupported/malformed formats (including WebM, which the common inspector does not support) fail closed; this does not register a Driver or change `VIDEO_DRIVER_NOT_REGISTERED`.
+
+Source commit: `0a90cedf4df8c9cb7b4fd1613fbaddefb4219d1c`. Added focused regressions for valid MP4 inspection and rejection of unsupported WebM. Developer-local ComfyUI tests, Ruff, compileall and root diff-check are pending; no PASS is claimed. This increment does not establish a ComfyUI Runtime, process host, production workflow/template catalog, model-backed video generation or visual-quality acceptance.
+
+
+### Follow-up test-fixture correction — ComfyUI video inspection
+
+Corrected the MP4/WebM test fixture byte escapes in `backend/tests/test_comfyui_workflow_execution.py` so the synthetic media contains actual binary signatures and box payload bytes rather than literal backslash sequences. Test source correction commit: `6886f9c7917cb958e8bc8c701418f5caa54098a4`. This is a fixture-only correction; local test execution remains pending and no validation PASS is claimed.
+
+
+## 2026-12-12 — Batch F ComfyUI video inspection local validation report (PARTIAL; Ruff correction committed)
+
+Developer-reported local validation after updating to source HEAD `3372d122d4f329cb4bdc785632b53e59c6c7fb41`: `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **141 tests passed**; targeted `python -m compileall -q agent/inference/comfyui_workflow_execution.py tests/test_comfyui_workflow_execution.py` — no diagnostics; repository-root `git diff --check bd6999a505437e44beff5b8f5d64d063b5530710..HEAD` — no diagnostics. Targeted Ruff found two `I001` import-formatting findings in the workflow execution module and its test module. Both are corrected in the follow-up source commit. Post-correction Ruff and focused regression rerun remain pending; this is not a full validation PASS. The developer working tree also contains unrelated runtime data/artifacts under `backend/data/`, `backend/artifacts/` and `data/`; these were not modified or included.
+
+
+## 2026-12-12 — Batch F ComfyUI video inspection local validation PASS
+
+Developer-reported local validation after updating to commit e7cfad9fbca423271efc5a7e07a710f21f137fdd:
+- python -m unittest discover -s tests -p 'test_comfyui_*.py' — 141 tests passed.
+- ruff check agent/inference/comfyui_workflow_execution.py tests/test_comfyui_workflow_execution.py — All checks passed.
+- python -m compileall -q agent/inference/comfyui_workflow_execution.py tests/test_comfyui_workflow_execution.py — no diagnostics.
+- git diff --check bd6999a505437e44beff5b8f5d64d063b5530710..HEAD — no diagnostics.
+
+This accepts the workflow-boundary common video inspection integration and its lint correction only. It does not qualify a ComfyUI Runtime/process host, production package/template/model catalog, MP4 decoded-frame inspection, model-backed generation, visual quality or image/video Driver registration. VIDEO_DRIVER_NOT_REGISTERED remains unchanged.
+
+
+## 2026-12-12 — Batch F ComfyUI video-inspection evidence consistency (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source commit: c4731c80aff6f86e9de9246a29f60f1217df9bf7.
+
+Hardened ComfyUIVideoOutputInspection so metadata cannot combine incompatible container/media/extension/codec values or claim decoded frames when the selected parser did not decode them. MP4 is explicitly metadata/timing-only; AVI decoded evidence is restricted to the existing bounded MJPEG/JPEG path. FPS, duration and frame count must be consistent; malformed mappings and invalid codec/numeric values fail closed. Added three focused regression tests. Developer-local focused tests, Ruff, compileall and root diff-check are pending. This does not register a ComfyUI image/video Driver or enable Custom Node execution.
+
+
+## 2026-12-12 — Batch F video-inspection evidence consistency validation PASS
+
+Developer-reported macOS local validation after fast-forward to main commit 7d7bc2b5b5bd8797010919814c563ef8e398c181:
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **144 tests passed**.
+- `ruff check agent/inference/comfyui_workflow_execution.py tests/test_comfyui_workflow_execution.py` — **All checks passed**.
+- `python -m compileall -q agent/inference/comfyui_workflow_execution.py tests/test_comfyui_workflow_execution.py` — no diagnostics.
+- `git diff --check e7cfad9fbca423271efc5a7e07a710f21f137fdd..HEAD` — no diagnostics.
+
+This supersedes the pending-validation note for source commit c4731c80aff6f86e9de9246a29f60f1217df9bf7. The typed MP4/AVI evidence consistency increment and its three regression tests are accepted on the reported focused suite and quality checks. This is not a full production video capability qualification: no MP4 frame decoder, visual-quality gate, production ComfyUI Runtime/host, production catalog/templates or image/video Driver registration is established. UVG-08 remains blocked with `VIDEO_DRIVER_NOT_REGISTERED`.
+
+## 2026-12-12 — Batch F native ComfyUI host network-isolation review (DOCUMENTATION DECISION; NO EXECUTION ENABLED)
+
+Reviewed the current ComfyUI XPC service implementation, its App Sandbox-only entitlement file, Runner XPC client, target signing settings and existing protocol regression coverage. The service continues to return all host capabilities false and rejects launch/cancel/stop. The Xcode target disables injected base entitlements in Debug and Release.
+
+Apple's current entitlement documentation confirms that network client/server permissions enable outgoing/incoming connection initiation; for TCP they do not restrict the subsequent data flow. This does not establish a loopback-only policy or deny direct network access from arbitrary Custom Node Python. The present helper therefore cannot be promoted to a ComfyUI HTTP process host by simply adding those entitlements.
+
+No source code, Xcode project, entitlement or test was changed in this decision increment. No macOS build, XCTest, signed Release build, sandbox probe or adversarial test was run. This entry is a source/documentation review only; it is not validation evidence. Host launch remains disabled, Custom Node execution remains unavailable, and video readiness remains `VIDEO_DRIVER_NOT_REGISTERED`. Re-entry proof requirements: `docs/protocols/COMFYUI_MANAGED_WORKFLOW_AND_NODE_CONTRACT.md` §11.11.
+
+## 2026-12-12 — Batch F macOS network-isolation architecture research (DOCUMENTATION ONLY)
+
+Reviewed Apple's Network Extension deployment and entitlement documentation, App Sandbox inheritance/helper-tool documentation, NEFilterManager deployment restrictions, flow audit-token APIs, and aiohttp UnixSite support. Findings: macOS content filters require a System Extension and product-build NEFilterManager configurations are restricted to supervised devices; App Sandbox supports child inheritance with a constrained helper entitlement set; aiohttp supports Unix-domain HTTP serving. These references make an inherited-sandbox + private AF_UNIX control path a candidate for a test-only proof harness, not a qualified production architecture.
+
+No source, entitlement, Xcode target or test code changed. No local macOS/Xcode build, signed Release test, sandbox syscall probe or ComfyUI Runtime experiment was run. No AF_UNIX permission or TCP/UDP/DNS denial is claimed. Production host launch remains disabled, Custom Node execution remains unavailable and video readiness remains `VIDEO_DRIVER_NOT_REGISTERED`. Re-entry criteria are recorded in protocol §11.12.
+
+
+## 2026-12-12 — ComfyUI isolation proof harness scope review (documentation-only)
+
+Reviewed the current ComfyUI XPC service, versioned protocol/client, service entitlements, Info.plist, Xcode project target wiring and existing RunnerTests. The service has no network/App Group entitlement and all lifecycle operations remain fail-closed; existing XCTest coverage validates protocol/capability values but does not exercise a spawned child under the signed Release service sandbox. Refined the test-only proof-harness boundary and syscall/filesystem/lifecycle acceptance matrix in protocol §11.12.
+
+No source, entitlement, Xcode target, or test code changed. No macOS/Xcode build, signed Release test, sandbox syscall probe, AF_UNIX experiment, filesystem adversarial test or ComfyUI Runtime experiment was run. No isolation capability is qualified; `VIDEO_DRIVER_NOT_REGISTERED` remains. This entry is a design/inspection record only, not a validation PASS.
+
+
+## 2026-12-12 — ComfyUI isolation evidence gate source review (VALIDATION PENDING)
+
+Added test-only evidence evaluator and focused XCTest class in `RunnerTests.swift`. It rejects identity/entitlement drift, missing or duplicate observations, ambiguous network failures and non-Darwin-denial errno values. It only validates a future evidence bundle's shape; it does not run syscalls or inspect the actual signed XPC/child entitlements.
+
+No local Xcode build or XCTest command was run in this environment. No signed Release XPC launch, AF_UNIX experiment, network syscall probe, filesystem/bookmark adversarial test or child-process test was run. Source validation is pending developer execution. No host capability is qualified; `VIDEO_DRIVER_NOT_REGISTERED` remains.
+
+
+## 2026-12-12 — Isolation evidence classifier hardening (VALIDATION PENDING)
+
+The evaluator now rejects EPERM/EACCES unless the evidence also records an independently observed sandbox violation; service/child network client and server entitlement values are checked independently. This prevents ordinary permission errors from being treated as sandbox proof at the model level. No local XCTest/Xcode validation or OS probe was run.
+
+## 2026-12-12 — ComfyUI isolation evidence evaluator XCTest validation PASS (EVIDENCE MODEL ONLY)
+
+Developer-reported local Xcode test run on source HEAD `ee930f4733ec435a57ef491ae7b62d166ae1c230` completed with **TEST SUCCEEDED**. The `RunnerTests` suite passed, including the fail-closed ComfyUI host protocol/capability regressions, and all seven `ComfyUIIsolationEvidenceTests` passed. The latter cover complete candidate evidence shape, sandbox-violation attribution for EPERM/EACCES, missing/duplicate probes, positive-control and descriptor-audit outcomes, Release/identity/entitlement drift, and inconclusive timeout/refusal/unsupported outcomes.
+
+The Xcode build-phase notes about scripts running on every build are informational configuration notices; they did not prevent the test run from succeeding. This validation accepts only compilation and XCTest behavior of the evidence-shape evaluator and existing fail-closed contracts. It does **not** show a signed Release XPC service launch, a child spawned under the actual production sandbox profile, syscall/audit capture, AF_UNIX success, TCP/UDP/DNS denial, filesystem/bookmark confinement, descriptor policy, cancellation or orphan reaping. No isolation capability is qualified; the ComfyUI host remains fail-closed, Custom Node execution remains disabled, and `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
+
+## 2026-12-12 — ComfyUI isolation harness execution-path audit (BLOCKED; DOCUMENTATION ONLY)
+
+Inspected the shared Runner scheme, RunnerTests host configuration, ComfyUIHostService target configurations, service source and XPC protocol on main `69f1c8d2894d13752552e1c3f8b02827ec604f94`. The shared TestAction selects Debug; RunnerTests is hosted by the Runner app; the ComfyUI XPC service has only Debug/Release configurations and no test-only probe entry point. Its production XPC interface exposes only capabilities and fail-closed launch/cancel/stop operations. The existing ComfyUIIsolationEvidenceTests remain a synthetic evidence-shape evaluator in RunnerTests.
+
+This confirms the current test topology cannot execute probes inside the actual signed Release XPC service sandbox. No source, entitlement, Xcode project or test code was changed. No Xcode build, signed Release XPC launch, syscall, network, filesystem/bookmark, child-process or lifecycle probe was run. This is a source/project inspection result, not a validation PASS. The next gate is an auditable test-execution design that preserves the exact production sandbox and does not add a generally callable diagnostic production API or duplicate an unverified profile. Host capabilities remain fail-closed and `VIDEO_DRIVER_NOT_REGISTERED` remains.
+
+
+## 2026-12-12 — Batch F XPC isolation harness execution-path design review (DESIGN ONLY)
+
+Reviewed the existing ComfyUI XPC target, source protocol/service, production entitlement file, Info.plist, RunnerTests hosted-test configuration and shared Xcode scheme. Identified a candidate route that uses the same ComfyUIHostService target and Release configuration with the existing production entitlement file, while compile-gating a fixed test-only probe method out of the production archive. The test XPC service must execute probes; RunnerTests only orchestrates and evaluates evidence. The test service's signed effective entitlements, Team/bundle identity, designated requirement, XPC metadata and relevant build settings must be compared against a separately built production Release archive. The test executable is not byte-identical to production and is never shippable; only sandbox-profile/identity equivalence is claimed.
+
+No source, Xcode project, scheme, build setting or entitlement changed. No Xcode build, signed service launch, sandbox syscall, AF_UNIX/network/filesystem/bookmark/child-process probe or cleanup test was run. This is a proposed execution path, not an implemented harness or validation PASS. The service remains fail-closed; Custom Node execution remains disabled; VIDEO_DRIVER_NOT_REGISTERED remains unchanged.
+
+
+## 2026-12-12 — Batch F same-target Release XPC probe smoke slice (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a `COMFYUI_ISOLATION_PROBE`-gated method to the existing ComfyUIHostService XPC protocol/service and Runner client. The method takes no arguments, reports the service process PID and signed identifier/Team ID from Security.framework, and executes a fixed AF_UNIX socketpair byte round-trip inside the service. Added a dedicated Release test scheme and an orchestration script that builds/runs the test variant, builds a normal production Release archive without the compile condition, compares signed entitlements/designated requirement/Team+Bundle identity/XPC Info.plist fields, and rejects the test selector in the production service executable.
+
+Validation status: **PENDING**. No local Xcode build, XPC service launch, XCTest execution, codesign comparison or macOS syscall was run in this increment. This is a source implementation only. It proves no network egress denial, filesystem/bookmark confinement, sandboxd violation attribution, child inheritance, descriptor policy, cancellation or orphan cleanup. The probe does not satisfy the existing complete isolation evidence evaluator. Production host capabilities remain false, Custom Nodes remain disabled and `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
+
+
+## 2026-12-12 — Release XPC comparison script hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Hardened the isolation-test orchestration script to compare the resolved Release service build settings that govern signing, entitlement path/injection, Team, Info.plist, bundle identity, deployment target and Swift version. Designated-requirement comparison now extracts only the requirement expression rather than path-bearing codesign display output. This is a source-only correction; the script has not been run on macOS and no Xcode/codesign validation is claimed.
+
+
+## 2026-12-12 — AF_UNIX positive-control failure-path hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The test-only socketpair probe now skips the blocking read unless the one-byte write completed successfully, preventing a failed write from turning the smoke probe into an unbounded blocking read. This is source-level failure-path hardening only; no macOS test or syscall execution is claimed.
+
+
+## 2026-12-12 — Production Archive probe-flag exclusion hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The orchestration script now explicitly clears `SWIFT_ACTIVE_COMPILATION_CONDITIONS` for the production Release build-settings snapshot and Archive invocation. This prevents an inherited shell/build setting from accidentally carrying `COMFYUI_ISOLATION_PROBE` into the production archive. The production executable selector check remains a second fail-closed guard. No local Xcode/archive run is claimed.
+
+
+## 2026-12-12 — Shell continuation correction in XPC comparison script (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Corrected shell line continuations for the production build-settings and Archive invocations while preserving explicit clearing of the test compile condition. This correction was identified by source inspection; the script has not yet been executed locally.
+
+
+## 2026-12-12 — First developer-local Release XPC probe run (FAIL; SOURCE CORRECTION COMMITTED)
+
+Developer-provided command: `./desktop/macos/scripts/run_comfyui_isolation_tests.sh`.
+
+Result: **FAIL during Swift compilation** of target `ComfyUIHostService` in Release. The compiler reported `cannot convert value of type 'SecCode' to expected argument type 'SecStaticCode'` at the `SecCodeCopySigningInformation` call. The test session was cancelled because the build failed. The log shows no successful XPC launch, XCTest execution, production Archive comparison or syscall probe; this is a compile failure, not a sandbox-denial result.
+
+Source correction: explicitly convert the `SecCode` returned by `SecCodeCopySelf` to `SecStaticCode` using `SecCodeCopyStaticCode`, check the OSStatus and optional result, then call `SecCodeCopySigningInformation` with that static code. This correction is source-committed but has not yet been rerun locally. Validation status for the Release XPC smoke slice remains **PENDING**; no PASS is claimed.
+
+## 2026-12-13 — Managed CPython packaging cache correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source change: `backend/scripts/package_macos_backend.sh` now keeps the pinned CPython download cache outside the per-build package directory that is deleted at the beginning of each invocation. Reuse remains gated by exact file size and SHA-256. Cache-root symlinks and non-regular cache entries are rejected; cache misses download to a unique temporary file, verify size/digest, and atomically rename the verified archive into place. A failed download or integrity check removes its temporary file.
+
+Validation status: **PENDING**. No macOS Xcode packaging/build or XPC runtime validation has been run for this change. This correction does not establish a successful download, Xcode build, signed XPC bundle, Worker readiness or execution capability.
+
+
+## 2026-12-13 — Release Xcode build and XCTest validation PASS (BOUNDED)
+
+Developer-reported local command: `xcodebuild -project desktop/macos/Runner.xcodeproj -scheme ComfyUIIsolationTests -configuration Release -derivedDataPath "$PWD/build/comfyui-isolation-derived" -destination 'platform=macOS' ENABLE_TESTABILITY=YES test`, with `MYAGENT_ENGINE_CANDIDATE_ROOT` set to the previously preflighted macOS arm64 candidate. Result: **TEST SUCCEEDED**. The Release build completed its candidate-staging and `Package Python Backend` build phases; `ComfyUIIsolationEvidenceTests` (all seven cases) and the reported `RunnerTests` cases passed. The result bundle is `build/comfyui-isolation-derived/Logs/Test/Test-ComfyUIIsolationTests-2026.12.13_02-32-49--0800.xcresult`.
+
+This run did not set `COMFYUI_ISOLATION_PROBE`; therefore the conditionally compiled `testComfyUIIsolationProbeExecutesInReleaseXPCService()` was not part of this run. The dedicated `run_comfyui_isolation_tests.sh` orchestration, live XPC probe, signed production Archive comparison, and adversarial network/filesystem/child-process probes remain unvalidated. This PASS accepts the Release build/package phase and the existing Runner/evidence-model XCTest coverage only. It does not qualify ComfyUI host isolation or enable any capability; launch/cancel/stop remain fail-closed, Custom Node execution remains disabled, and `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged. The local checkout SHA was not included in the developer's output, so this evidence is not attributed to an unverified commit SHA.
+
+## 2026-12-13 — XCTest signing-entitlement isolation in Release XPC comparison (SOURCE CORRECTION COMMITTED; LOCAL VALIDATION PENDING)
+
+Developer-provided `codesign` output showed that the XPC service embedded by the XCTest action carries test-runner-only entitlements absent from the Production Archive: `com.apple.security.temporary-exception.files.absolute-path.read-only = [/]` and testmanagerd Mach lookup names. The target's resolved build settings were otherwise identical and set `CODE_SIGN_INJECT_BASE_ENTITLEMENTS=NO`; this setting snapshot does not describe the final nested service signature produced during the XCTest action.
+
+The orchestration script now performs a separate probe-enabled Release `Runner` build after XCTest and before inspecting the test-side service bundle. This rebuild occurs outside the XCTest signing action, so the subsequent exact entitlement comparison is against the service target's declared signing configuration rather than XCTest's injected test signature. The live XCTest smoke test remains limited to service identity and AF_UNIX socketpair; it is not filesystem-confinement evidence. The broad XCTest read entitlement must not be used to qualify filesystem isolation.
+
+Validation status: **PENDING**. The revised script has not yet been run locally. No XPC isolation, filesystem confinement, network denial, child inheritance or production capability is accepted by this source correction.
+
+
+## 2026-12-13 — Release XPC Info.plist nested-key path correction (SOURCE CORRECTION COMMITTED; LOCAL VALIDATION PENDING)
+
+Developer-reported orchestration output: Release XCTest completed with **TEST SUCCEEDED**, the production archive completed with **ARCHIVE SUCCEEDED**, and strict signature verification plus designated-requirement checks succeeded for both XPC bundles. The script then stopped while reading `:XPCService.ServiceType`. Repository inspection confirms `XPCService` is a nested dictionary in `ComfyUIHostService/Info.plist`; PlistBuddy requires the colon-delimited path `:XPCService:ServiceType`, not a dotted path. The script now preserves the colon-delimited key path and reports a PASS only after all three Info.plist fields compare equal. The entitlement, designated-requirement, identity and Team ID comparisons still require a fresh local run; no XPC isolation qualification is claimed.
+
+
+## 2026-12-13 — Batch F live XPC identity/AF_UNIX smoke and signed Release comparison (BOUNDED PASS)
+
+Command: `./desktop/macos/scripts/run_comfyui_isolation_tests.sh` (developer-reported; `MYAGENT_ENGINE_CANDIDATE_ROOT` pointed at the previously preflighted macOS arm64 candidate).
+
+Result: **TEST SUCCEEDED** and **ARCHIVE SUCCEEDED**. Candidate metadata/artifact digest preflight passed. Both test and production `ComfyUIHostService.xpc` bundles passed strict signature verification and designated-requirement checks. The signed XPC `Info.plist` metadata comparison passed, and the clean probe-enabled Release service matched the production archive's signed entitlements and identity metadata.
+
+Accepted scope: the dedicated Release test invocation included the compile-time XPC probe, which reports the service process identity and executes the fixed AF_UNIX socketpair positive control. The orchestration separately builds the ordinary production Release archive without the probe selector and compares the signed service profile/identity metadata. The local transcript did not include `git rev-parse HEAD`; this evidence is therefore not attributed to an unverified local commit SHA.
+
+Not accepted: this does not prove network-egress denial, filesystem confinement, child/grandchild sandbox inheritance, inherited-descriptor policy, sandbox-violation attribution, process-incarnation/audit-token binding, cancellation or orphan cleanup. The follow-up PID-based Security.framework code-identity cross-check added after this run is source-committed but has not yet been developer-locally validated. No production host capability, Custom Node execution or ComfyUI image/video Driver is enabled; `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
+
+## 2026-12-13 — Release XPC PID identity cross-check PASS (BOUNDED; PRIOR REVISION)
+
+Developer-reported command: `./desktop/macos/scripts/run_comfyui_isolation_tests.sh`. The output reported **TEST SUCCEEDED**, and specifically `RunnerTests.testComfyUIIsolationProbeExecutesInReleaseXPCService()` passed. The candidate artifact digest preflight passed; the Release Archive succeeded; both test and production XPC bundles passed strict signature and designated-requirement verification; signed XPC Info.plist metadata matched; and the clean probe-enabled Release/production XPC signed entitlement and identity metadata comparison passed.
+
+This validates the PID-based Security.framework lookup and dynamic code-requirement check committed before the public NSXPCConnection peer-PID cross-check. The log excerpt did not include a local `git rev-parse HEAD`; the result is not attributed to an unverified local SHA. It does not validate the subsequent peer-PID equality assertion, nor network denial, filesystem confinement, child inheritance or sandbox-attributed denials.
+
+## 2026-12-13 — Public XPC peer PID cross-check (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The test-only client now captures `NSXPCConnection.processIdentifier` from the same connection that returned the probe response and XCTest requires it to match the service-reported PID before independent Security.framework code-signature validation. This uses public Foundation metadata, not an audit token. The previous PASS predates this source increment. Re-run the dedicated Release XPC orchestration; no validation PASS is claimed for this change.
+
+
+## 2026-12-13 — Release XPC peer-PID and signed-profile validation PASS (BOUNDED; DEVELOPER-REPORTED)
+
+Developer-reported run of `./desktop/macos/scripts/run_comfyui_isolation_tests.sh` with the previously preflighted `MYAGENT_ENGINE_CANDIDATE_ROOT`: **TEST SUCCEEDED** and **ARCHIVE SUCCEEDED**. The test log reached the RunnerTests suite; candidate metadata and artifact digest preflight passed; both test and production `ComfyUIHostService.xpc` bundles passed strict signature verification and designated-requirement checks; signed XPC Info.plist metadata matched; and the clean probe-enabled Release service's signed entitlements and identity metadata matched the production archive. The XCTest run validates the current test-only XPC probe revision, including the public `NSXPCConnection.processIdentifier` peer-PID equality assertion and the independent Security.framework code-identity check. The supplied excerpt does not include `git rev-parse HEAD`, so this report is not attributed to an unverified local commit SHA.
+
+Accepted scope: Release test invocation, live XPC service identity/peer-PID checks, AF_UNIX socketpair positive control, signed XPC metadata/entitlement/identity comparison, candidate metadata and digest preflight.
+
+Not accepted: network-egress denial, filesystem confinement, child/grandchild sandbox inheritance, inherited-descriptor policy, sandbox-violation attribution, audit-token/process-incarnation binding, cancellation/orphan cleanup, model-backed inference/transcription, or packaging/signing/notarization readiness. `NSXPCConnection.processIdentifier` is a PID cross-check, not an audit-token binding or PID-reuse-proof process-incarnation assertion. Production ComfyUI host capabilities remain fail-closed; Custom Node execution remains disabled and `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
+
+
+## 2026-12-13 — Clean Release IPv4 TCP sandbox probe (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a compile-time-only probe launcher to the Release Runner app and a fixed IPv4 TCP connect probe inside the existing ComfyUIHostService. The orchestration now starts an unsandboxed loopback listener, proves it accepts a positive-control connection, runs the probe-enabled Release app outside XCTest, verifies the XPC-reported socket/connect errno and peer PID, confirms the service did not reach the listener, and requires a unified-log sandbox network-denial record correlated to the live service PID before proceeding to the production Archive and signature/entitlement comparison.
+
+This source increment has not yet been run on the developer's macOS machine. No build, XCTest, live XPC probe, sandbox denial, archive comparison or network-isolation PASS is claimed. The previous v5 result applies only to the earlier XCTest-hosted probe and signed-archive comparison. Production host capabilities remain fail-closed; Custom Node execution is disabled and VIDEO_DRIVER_NOT_REGISTERED remains unchanged.
+
+
+## 2026-12-13 — Clean Release IPv4 TCP probe v6 (FAIL: sandbox attribution missing)
+
+Developer-reported local run of `run_comfyui_isolation_tests.sh` v6: **TEST SUCCEEDED** and the probe-enabled Release app **BUILD SUCCEEDED**. The clean XPC probe reported service PID `39450` and peer PID `39450`; TCP socket creation returned errno `0` and connect returned errno `1` (`EPERM`). The active external listener did not receive a service connection.
+
+The orchestration then failed because its unified-log query did not find a sandbox `network-outbound` denial correlated to PID `39450`. Therefore the syscall result is inconclusive as to its cause and is **not** accepted as an App Sandbox denial. The run did not reach the production Archive/signature-comparison phase after this failure. Xcode's stale-file removal and always-run build-phase notes were informational and did not cause the failure.
+
+Source correction committed afterward: query the `com.apple.sandbox.reporting` subsystem with info/debug records enabled, correlate the `deny(...) network-outbound` record by the exact XPC PID without assuming a fixed process-name string, and print bounded relevant records on failure. This correction is **not yet locally validated**. No network-isolation capability is qualified; production host capabilities remain fail-closed, Custom Node execution remains disabled, and `VIDEO_DRIVER_NOT_REGISTERED` remains unchanged.
+
+
+## 2026-12-13 — Clean Release IPv4 TCP probe v7 (FAIL: no service-PID sandbox attribution)
+
+Developer-reported v7 run: TEST SUCCEEDED and the probe-enabled Release app BUILD SUCCEEDED. The live XPC service reported PID 41767, matching the public NSXPC peer PID; socket creation returned 0, connect returned 1 (EPERM), and the external listener received no service connection.
+
+The revised sandbox-reporting query returned one record. Its structured JSON metadata identifies the event source as /kernel / Sandbox.kext and reports processID: 0 for the logging event itself. The only process identity appears inside the human-readable eventMessage: Sandbox: myagent-backend(41768) deny(1) file-read-data /opt/homebrew/etc/openssl@3/openssl.cnf. This is a file-read denial for PID 41768, not a network-outbound denial for XPC service PID 41767. A subsequent ps -p 41767,41768 returned no rows because both short-lived processes had exited; it does not establish a parent/child relationship.
+
+Conclusion: the v7 run confirms the previous attribution failure is not merely the old query's process-name filter. The only surfaced sandbox event is unrelated by operation and PID to the XPC TCP probe. The EPERM result remains inconclusive as to App Sandbox enforcement; no network-isolation PASS is accepted. Do not infer a process relationship from adjacent PIDs, and do not accept the backend file-read event as evidence for XPC network denial.
+
+The script remains fail-closed. Next investigation must establish why a myagent-backend process is present during the clean probe and whether the probe launch path initializes any unrelated app/backend process, then obtain independent OS attribution for the XPC service's own fixed network syscall. Do not weaken the exact service-PID plus network-outbound acceptance condition, add network entitlements, or change production capability flags. The run did not proceed to the production Archive comparison after the missing-attribution failure. Production host capabilities remain fail-closed; Custom Node execution remains disabled and VIDEO_DRIVER_NOT_REGISTERED remains unchanged.
+
+
+## 2026-12-13 — Live sandbox-reporting capture added (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+After v7 exposed only a kernel-originated file-read event for myagent-backend PID 41768 while the XPC service PID was 41767, the orchestration was changed to start log stream for the com.apple.sandbox.reporting subsystem before launching the probe-enabled Release app. It then collects both the live stream and the persisted log-show window into one diagnostic file and retains the exact XPC-PID plus network-outbound acceptance check. The stream is terminated by the script's cleanup trap if the probe fails.
+
+This is a diagnostic capture-path improvement only. It does not relax attribution, accept processID 0 as the denied process, infer PID lineage, or treat the backend file-read event as network evidence. The revised script has not yet been run locally; bash syntax, live log-stream availability, and exact sandbox-event capture remain pending. No network-isolation PASS is claimed.
+
+
+## 2026-12-13 — Release CPython/XPC secure-timestamp retry (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Developer-reported v8 packaging failure occurred after PyInstaller completed and while signing managed CPython: codesign reported "The timestamp service is not available" for a nested dylib. A later isolated manual experiment on a copy of the same dylib, using the same Apple Development identity, succeeded both with --timestamp and --timestamp=none; this rules out a permanently unusable signing identity but does not by itself identify the cause of the earlier failure.
+
+Developer-reported v9 completed the Release XCTest action (TEST SUCCEEDED) but failed while the Package Python Backend phase re-sealed OfflineRuntimeService.xpc. All listed CPython Mach-O libraries and the interpreter reached their signing steps; the final XPC bundle signing command reported "A timestamp was expected but was not found." The run did not reach the live ComfyUI probe or production Archive comparison.
+
+The error is consistent with an intermittent Apple secure-timestamp-authority failure. Apple Developer Technical Support has documented this exact error as a timestamp-server incident and recommended network diagnostics when it recurs: https://developer.apple.com/forums/thread/654794 (reviewed 2026-12-13). This is a supported diagnosis, not proof of the specific network failure on this machine.
+
+Source change: sign_managed_cpython_macos.sh now retries only the two recognized secure-timestamp errors, with three total attempts and bounded 2/4-second delays. Release signing continues to require --timestamp; there is no fallback to --timestamp=none, ad-hoc signing, or reduced verification. Other codesign errors fail immediately. Commits: 2983bd2352849e2883ba0de8bdd6badb213429dc and formatting correction 5fd160e5dc1eb05030d94e6d4c0f10e877ff4ab3.
+
+Local bash -n, Release packaging, XPC re-seal, strict signature verification, live sandbox-log capture and probe execution after this change remain pending. No network-isolation PASS is claimed. Production ComfyUI host capabilities remain fail-closed; Custom Node execution remains disabled and VIDEO_DRIVER_NOT_REGISTERED remains unchanged.
+
+## 2026-12-13 — ADR-144 Batch F universal ComfyUI scope clarification (DOCUMENTATION ONLY)
+
+Commit: `943d730003395768943409d96bd166ad45574c97`.
+
+The ADR now explicitly requires one managed ComfyUI execution engine for compatible image and video model families, with model-specific versioned workflow templates and exact package/Runtime/artifact/output declarations. The earlier UVG-08 blocked decision is historical evidence, not the forward product scope. Trusted Local ComfyUI is the MVP execution posture; OS sandbox qualification may be deferred, but UMRP consent, package provenance, bounded execution, artifact integrity and output validation remain required.
+
+Validation: documentation-only change. No Python tests, Ruff, compileall, macOS build, model inference, Runtime launch or image/video end-to-end acceptance was run. No production Driver or ComfyUI capability is claimed by this commit.
+
+
+## 2026-12-13 — ComfyUI managed data-root fixture ordering (FAILURE DIAGNOSIS; SOURCE FIX COMMITTED; LOCAL RERUN PENDING)
+
+Developer-reported focused run executed 159 ComfyUI tests; 15 supervisor tests errored in shared setUp while constructing ComfyUIProcessLaunchSpec. The new launch-spec contract validates that the managed data root and its models/input/output directories already exist during dataclass construction. The fixture created those directories only after constructing the spec, so validation correctly rejected the incomplete fixture before individual tests ran. Ruff passed, compileall completed without diagnostics, and repository diff-check was clean. The test fixture now creates the three managed namespace directories before constructing the launch spec. This is a test-fixture correction, not a relaxation of runtime validation. Local rerun is pending; no PASS is claimed and no production ComfyUI host or Driver is enabled.
+
+
+## 2026-12-13 — Batch F ComfyUI launch-plan compiler (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added a pure compiler and focused tests for the exact executable/Runtime entrypoint, managed base/input/output directories, loopback-only server arguments, bounded port parsing, extra model roots, symlink rejection and fail-closed Custom Node activation. The compiler emits argv values rather than shell text and carries exact Runtime/package/filesystem identity. It does not launch ComfyUI, write the generated extra-model-path config, attest a process, or establish OS isolation. The `--offline` CLI option is not treated as an egress boundary. Developer-local ComfyUI tests, Ruff, compileall and root diff-check are pending; no PASS is claimed.
+
+
+## 2026-12-13 — Developer-reported ComfyUI supervisor validation PASS
+
+The developer reran the focused ComfyUI suite after the managed data-root fixture-order correction: `python -m unittest discover -s tests -p 'test_comfyui_*.py'` reported **159 tests, OK**. Targeted Ruff returned **All checks passed!**, targeted compileall completed without diagnostics, and root `git diff --check` returned no diagnostics. This confirms the supervisor managed-data-root increment and its fixture correction only. The deterministic process launch-plan compiler was committed after this run and remains unvalidated locally; this PASS must not be attributed to the new launch-plan source or to native process launch/model inference.
+
+
+## 2026-12-13 — Atomic ComfyUI model-path config writer (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `comfyui_process_config.py` and focused tests for atomic, directory-relative materialization of the generated extra-model-path config, fixed in-root destination, bounded JSON/YAML-subset payload, mode 0600, symlink/non-regular destination rejection and no-op behavior when no extra roots are configured. The launch plan now carries its managed data root. Developer-local tests, Ruff, compileall and root diff-check for this increment are pending.
+
+The developer separately reported 165 ComfyUI tests passing, Ruff clean, compileall clean and root diff-check clean immediately before this config-writer increment. That run validates the then-current launch-plan compiler/supervisor only; it does not validate this subsequently committed config writer.
+
+
+## 2026-12-13 — Developer-reported ComfyUI config-writer validation and Ruff correction
+
+The developer ran the focused ComfyUI suite after the atomic config writer was added: **170 tests, OK**. Compileall completed without diagnostics and root `git diff --check` returned no diagnostics. Ruff found one `I001` import-order issue in `comfyui_process_config.py`; therefore the full validation is **not yet PASS**. Source correction committed separately by switching the stdlib Path import to the `pathlib` module form. Targeted Ruff and the focused suite must be rerun before recording the increment as fully validated.
+
+
+## 2026-12-13 — Follow-up to config writer Ruff I001
+
+The developer reran the focused suite: **170 tests, OK**; compileall and diff-check remained clean, but Ruff continued to report I001 after the first import-only adjustment. To remove the disputed stdlib import entirely, the config writer now annotates its return type as `os.PathLike[str] | None` and no longer imports `pathlib`. The Ruff rerun on this exact revision remains pending; no PASS is claimed.
+
+## 2026-12-13 — Atomic ComfyUI model-path config writer local validation PASS
+
+Developer-reported local validation on the config-writer revision (after the import-spacing correction on main):
+
+- Command: `ruff check agent/inference/comfyui_process_config.py`
+  - Result: `All checks passed!`
+- Command: `python -m unittest discover -s tests -p 'test_comfyui_*.py'`
+  - Result: `Ran 170 tests ... OK`.
+- Command: `python -m compileall -q agent/inference/comfyui_process_config.py tests/test_comfyui_process_config.py`
+  - Result: completed without diagnostics.
+
+This PASS supersedes the immediately preceding pending Ruff-I001 entries for this config-writer increment. The evidence is limited to the reported focused Python suite, targeted Ruff and compileall commands; no new root `git diff --check`, macOS process launch, ComfyUI Runtime execution, model-backed image/video inference, OS isolation qualification or production Driver acceptance was reported. The writer remains a configuration-materialization component, not a process host.
+
+
+## 2026-12-13 — Batch F versioned ComfyUI Host launch transport (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `encode_comfyui_host_launch_request()` and focused tests for schema-v2 serialization, exact plan binding, generated config base64 round-trip, invalid request IDs and non-plan rejection. Updated the native Swift XPC request DTO to the same snake_case schema, raised the bounded request ceiling to 128 KiB to accommodate the maximum 64 KiB config after base64 encoding, and validates fixed loopback/CLI/path/package/config constraints. The XPC service still returns its fail-closed unavailable response; no process launch or capability advertisement is enabled. Run the focused ComfyUI suite, Ruff, compileall, macOS Xcode build/tests and root diff-check locally. No PASS is claimed.
+
+## 2026-12-13 — Batch F Swift schema-v2 fixture compile correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The developer's macOS test build reached Swift compilation and found that two RunnerTests fixtures still used the removed schema-v1 initializer. Updated the XCTest fixture to supply every required schema-v2 launch-plan field and added a negative assertion for a CLI port that disagrees with the endpoint. The preceding developer-reported 174 Python tests, targeted Ruff, compileall and root diff-check passed; those results do not validate Swift compilation. Rerun the ComfyUIIsolationTests Xcode action locally. No native process launch or Host capability is enabled.
+
+
+## 2026-12-13 — Batch F schema-v2 native XPC contract validation PASS (DEVELOPER-REPORTED)
+
+The developer reran the macOS `ComfyUIIsolationTests` Xcode action on the corrected schema-v2 RunnerTests fixture. Xcode reports **TEST SUCCEEDED**. All listed `RunnerTests` cases passed, including `testComfyUIHostLaunchRequestBindsExactLaunchPlanAndFingerprints`, oversized-payload rejection, and the explicit fail-closed capability/operation-response checks. All seven `ComfyUIIsolationEvidenceTests` also passed, including the requirement that errno without an observed correlated sandbox violation is not accepted as isolation evidence.
+
+This closes the Swift schema-v2 DTO/XCTest compile-and-regression checkpoint only. The test output does not demonstrate an actual ComfyUI child process launch, endpoint readiness, process cancellation/reaping, Trusted Local capability, Custom Node activation, model-backed image/video inference, or production Driver readiness. The native service remains fail-closed. Next implementation slice: explicit Trusted Local process lifecycle and its bounded launch/ready/cancel/stop contract, without claiming OS sandbox enforcement.
+
+
+## 2026-12-13 — Batch F native Host capability posture schema v2 (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The Swift Host capability DTO now separates strict sandboxed launch from Trusted Local support. Schema v2 accepts Trusted Local only with verified helper identity and explicit false sandbox/egress/filesystem-enforcement claims; strict sandboxed launch retains its full evidence gate. XCTest adds a valid Trusted Local DTO case and a contradictory sandboxed Trusted Local rejection. The production XPC service continues to advertise both execution postures unavailable and continues to reject process operations. Source commit: `e26717870a6680f305a676d382c20c96d243f3e0`. Local Xcode validation is pending; no launch capability is enabled.
+
+
+## 2026-12-13 — Batch F fail-closed capability schema correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+User-reported Xcode run failed only `RunnerTests.testComfyUIHostCapabilitiesRemainFailClosedUntilIsolationQualification`. Inspection identified `ComfyUIHostCapabilities.failClosed` still emitting schema v1 while the decoder/client and `isValid` require schema v2. Corrected the fail-closed fixture to schema v2; all capability flags remain false and status remains `isolation_unqualified`. This does not enable Trusted Local or sandboxed launch. Re-run the local Xcode suite before recording validation PASS.
+
+
+## 2026-12-13 — Batch F ComfyUI schema-v2 fail-closed capability XCTest PASS
+
+Developer-reported local macOS Xcode test action on the source revision containing commit `84d6d3e96378e33d37c00cd3a4631f55f8bfc9d9` completed with **TEST SUCCEEDED**. `RunnerTests` passed, including `testComfyUIHostCapabilitiesRemainFailClosedUntilIsolationQualification`, the exact launch-plan DTO/argv binding test, oversized-request rejection and explicit-unavailable operation response. All seven `ComfyUIIsolationEvidenceTests` also passed. This validates the schema-v2 capability DTO and fail-closed contract tests only. The native ComfyUI service still advertises no launch capability and does not spawn a Runtime process; Trusted Local execution, image/video model inference, production workflow catalog qualification and Driver readiness are not established.
+
+## 2026-12-13 — ADR-144 universal ComfyUI video Driver source checkpoint (LOCAL VALIDATION PENDING)
+
+**Source scope:** `ComfyUIVideoDriver`, wildcard Driver descriptor matching, and focused registry/adapter regression tests.
+
+**Validation commands requested from the developer:**
+```bash
+cd backend
+python -m unittest discover -s tests -p 'test_comfyui_video_driver.py'
+python -m unittest discover -s tests -p 'test_video_generation_execution_contract.py'
+python -m unittest discover -s tests -p 'test_comfyui_workflow_execution.py'
+ruff check agent/inference/comfyui_video_driver.py agent/inference/video_generation_execution_contract.py tests/test_comfyui_video_driver.py
+python -m compileall -q agent/inference/comfyui_video_driver.py agent/inference/video_generation_execution_contract.py
+cd ..
+git diff --check
+```
+
+**Result:** not run in the developer's local environment at source-commit time.
+
+**Status:** SOURCE COMMITTED — LOCAL VALIDATION PENDING. Do not interpret source registration contracts or wildcard matching as production Host readiness or model-backed inference acceptance.
+
+
+## 2026-12-13 — ADR-144 Batch F Driver composition local validation PASS (DEVELOPER-REPORTED)
+
+**Source checkpoint:** `dff5e1eda85fe273a3e67fd25a13c6fe8874859b` (current `main` before this evidence-only documentation commit).
+
+**Developer-reported test evidence:**
+- `python -m unittest discover -s tests -p 'test_comfyui_video_driver_composition.py'` — 5 tests OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_video_driver.py'` — 8 tests OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_process_supervisor.py'` — 15 tests OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — 187 tests OK.
+- Targeted Ruff over `comfyui_video_driver_composition.py`, `comfyui_process_supervisor.py`, `test_comfyui_video_driver_composition.py` and `main.py` — initial `I001` import-order finding was corrected; developer rerun reports **All checks passed!**
+- Targeted `compileall` and repository-root `git diff --check` previously reported no diagnostics.
+
+**Status:** PASS for the Backend Driver-composition Python validation slice. This does not qualify the native XPC process lifecycle, enable Trusted Local or sandboxed launch, populate production workflow/package catalogs, or establish model-backed image/video inference. Native Host remains fail-closed.
+
+
+## 2026-12-13 — Trusted Local ComfyUI process host implementation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Added `ComfyUILocalProcessHost` as a direct local-process implementation for the explicit `trusted_local` posture. It starts the configured ComfyUI Python executable with the compiled fixed argv, waits for `/system_stats`, tracks the child process handle and process-incarnation token, and supports terminate/kill/reap. Its capability report explicitly states that no OS sandbox, network-egress restriction, filesystem-scope enforcement, or Custom Node support is provided. It does not enable sandboxed mode or Custom Nodes. This is an ordinary local user process and is not an isolation boundary. The app still needs release configuration to construct the Runtime launch spec, workflow catalog and execution service before the universal Driver can be registered. Developer-local tests and Ruff are pending.
+
+
+## 2026-12-13 — Trusted Local ComfyUI process host local validation PASS (DEVELOPER-REPORTED)
+
+**Validated source revision:** `831e8a743fb32e176bb6ebd895e45592850afc0a` (pulled by the developer with `git pull --ff-only`).
+
+Developer-reported local commands, run from `backend/`:
+
+- `python -m unittest discover -s tests -p 'test_comfyui_local_process_host.py'` — **5 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_process_supervisor.py'` — **15 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **192 tests, OK**.
+- `ruff check agent/inference/comfyui_local_process_host.py tests/test_comfyui_local_process_host.py` — **All checks passed!**
+- `python -m compileall -q agent/inference/comfyui_local_process_host.py tests/test_comfyui_local_process_host.py` — completed without diagnostics.
+
+The earlier two launch-spec fixture errors and Ruff findings are closed for this source revision. This validates the Python local-process-host contract and the complete focused ComfyUI Python regression suite. It does **not** demonstrate a real ComfyUI installation launch, Runtime registration in the application, model/template catalog availability, model-backed image/video inference, native XPC process launch, or OS sandbox/network/filesystem isolation. The Python host is explicitly Trusted Local and provides no OS isolation boundary. Repository-root `git diff --check` was not included in this developer report.
+
+**Status:** PASS — local Python source/regression validation only; end-to-end generation remains open.
+
+
+## 2026-12-13 — ADR-144 fixed-endpoint Trusted Local composition validation PASS (DEVELOPER-REPORTED)
+
+**Validated source revision:** `d04726222229327458891f9846980cdf630ee556` (developer pulled this exact main update before running the commands).
+
+Developer-reported macOS validation from `backend/`:
+- `python -m unittest discover -s tests -p 'test_comfyui_local_process_host.py'` — **8 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **198 tests, OK**.
+- Targeted Ruff over the local process host, Driver composition, local composition builder, their tests and `main.py` — **All checks passed!**
+- Targeted `python -m compileall -q` over the same source/test files and `main.py` — completed without diagnostics.
+
+This supersedes the immediately preceding failed test-fixture/lint checkpoint: the async process mock now exposes an awaitable `wait()`, and both reported Ruff findings are corrected. This accepts the Python fixed-endpoint local-host and composition wiring regression slice only. It does not establish a real installed ComfyUI launch, populated production model/template/node-package catalogs, a generation API/provider path, model-backed video inference or output delivery. Trusted Local remains an ordinary local process with no OS sandbox, network-egress restriction or filesystem isolation. The developer report did not include a new root `git diff --check` run.
+
+**Status:** PASS — developer-local Python tests, targeted Ruff and compileall only; end-to-end video generation remains open.
+
+
+## 2026-12-13 — ADR-144 ComfyUI T2V Provider/API/Chat bridge (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source added:
+- backend/agent/inference/comfyui_video_api.py: trusted request-factory bridge; exact request ID/model ID/revision/architecture/format/path/size, package-root, model fingerprint, Runtime candidate fingerprint and progress callback binding.
+- backend/api/video_generation.py: canonical managed-inventory projection, explicit ComfyUI Driver Provider registration, exact readiness/preflight contract and typed /generate/comfyui route through the sole video Driver registry. No raw workflow JSON or caller-supplied path/Runtime/artifact identity is accepted.
+- backend/main.py: opt-in registration hook accepts application-owned request and readiness resolvers; neither is synthesized.
+- desktop/lib/services/native_inference_service.dart and desktop/lib/main.dart: ComfyUI readiness/preflight and text-to-video dispatch through existing Chat progress and transient asset lifecycle.
+- backend/tests/test_comfyui_video_api.py and Desktop service tests: focused inventory projection, Provider/readiness, generation dispatch and Chat request contract coverage added.
+
+The route intentionally supports text_to_video only, with bounded scalar parameters and the existing Chat asset output bounds. Image-to-video/video-to-video inputs and multi-output contracts remain unavailable.
+
+Validation status: PENDING. No local Backend tests, Ruff, compileall, Dart tests/analyzer/format or root diff-check are claimed for this source increment. The production hook remains opt-in; release-owned resolver callbacks, exact Runtime identity, populated workflow/node-package catalogs and a functioning ComfyUI Host are still required for real inference. Trusted Local is not OS isolation.
+
+
+## 2026-12-13 — Explicit Desktop ComfyUI Provider registration (SOURCE COMMITTED; VALIDATION PENDING)
+
+Desktop Provider management now offers pinned Hugging Face Safetensors video artifacts with a declared video task and architecture as explicit ComfyUI Driver candidates. The user must choose Add Local AI Provider; Desktop sends only the canonical repository:revision identity and Driver ID, never a path. Backend reprojects the canonical managed inventory and still requires configured release-owned request/readiness resolvers. The existing GGUF/Wan component-download flow is unchanged. No model is auto-registered merely because it was downloaded.
+
+This source increment has not been run through Flutter tests/analyzer/format. Production readiness remains blocked until exact Runtime, workflow and node-package catalogs plus a functioning Host are configured.
+
+
+## 2026-12-13 — ADR-144 ComfyUI inventory projection test isolation correction (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The canonical inventory normalizer and the real `_comfyui_inventory_models()` projection were independently exercised with a pinned Hugging Face fixture; the projection returned the expected `repository:revision` identity and source/artifact metadata. Investigation found the regression test itself was invoking the class-level `AsyncMock` installed by `setUp()`, rather than the production projection. The test now explicitly restores the captured production function while patching only the managed-inventory provider. Also corrected the three reported Ruff import-order findings in the ComfyUI bridge, video API and test module. Developer-local unittest, Ruff, compileall and diff-check reruns are pending. No Batch F PASS is claimed.
+
+
+## 2026-12-13 — ADR-144 native user workflow graph transport (LOCAL VALIDATION PASS; DEVELOPER-REPORTED)
+
+**Validated source revision:** `d076f4bb66a8f69610d517a65bffb43d0d991480` (main).
+
+Developer-reported commands, run from `backend/`:
+- `python -m unittest discover -s tests -p 'test_comfyui_execution_api.py'` — **8 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **203 tests, OK**.
+- `ruff check agent/inference/comfyui_execution_api.py tests/test_comfyui_execution_api.py` — **All checks passed!**
+- `python -m compileall -q agent/inference/comfyui_execution_api.py tests/test_comfyui_execution_api.py` — completed without diagnostics.
+- `git diff --check 86a257cded8945ca53d5a4894ddc5df9411232a6..HEAD` — completed without diagnostics.
+
+The increment adds a bounded, catalog-neutral native ComfyUI prompt-graph transport with declared output-node collection and requested task-kind enforcement. This evidence accepts the focused Python ComfyUI regression and static checks only. It does not establish Product API/Driver wiring, arbitrary already-running user ComfyUI endpoint ownership, a populated production Runtime/Host, model-backed image/video inference, or OS sandbox/network/filesystem isolation. The graph transport currently remains behind the existing locally owned process check.
+
+**Status:** PASS — developer-local source/regression validation only; Product API integration and end-to-end image/video execution remain open.
+
+
+## 2026-12-13 — ADR-144 catalog-neutral native workflow Product service (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source added:
+- `backend/agent/inference/comfyui_native_workflow_product.py`: shared image/video Product service for exact user-selected native ComfyUI prompt graphs; graph fingerprinting, declared-output binding, task-kind enforcement, and video output inspection.
+- `backend/tests/test_comfyui_native_workflow_product.py`: coverage for catalog-neutral image execution, video inspection contract, output-node binding, pre-dispatch task validation and lifecycle close delegation.
+
+This service is not yet exposed as a Desktop Product API route and does not create Chat image/video assets. It requires a trusted injected execution client; the current transport remains bound to a verified MYAGENT-owned ComfyUI process. User-owned external endpoint binding, Desktop asset delivery, and model-backed image/video execution remain open.
+
+Validation status: PENDING. No local unittest, Ruff, compileall or diff-check PASS is claimed for this source increment.
+
+
+## 2026-12-13 — ADR-144 catalog-neutral native workflow Product service (DEVELOPER-REPORTED LOCAL VALIDATION PASS)
+
+**Validated source checkpoint:** `bdd677302f468387483051efb63b2cc61bda0ba7` (Batch G2 Product service source).
+
+Developer-reported commands, executed from `backend/`:
+- `python -m unittest discover -s tests -p 'test_comfyui_native_workflow_product.py'` — **5 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **208 tests, OK**.
+- `ruff check agent/inference/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product.py` — **All checks passed!**
+- `python -m compileall -q agent/inference/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product.py` — completed without diagnostics.
+- `git diff --check 86a257cded8945ca53d5a4894ddc5df9411232a6..HEAD` — completed without diagnostics.
+
+The focused 5-test suite is included in the 208-test ComfyUI wildcard suite; these are **208 distinct suite cases, not 213 distinct cases**. Evidence is developer-reported and was not independently executed by the assistant. This PASS accepts the catalog-neutral Product service Python regression and targeted static checks only. It does not establish a public Product API route, Desktop Chat asset lifecycle, arbitrary already-running user ComfyUI endpoint binding, model-backed image/video inference, or OS sandbox/network/filesystem isolation. The service remains bound to the injected execution client and its current MYAGENT process-ownership requirement.
+
+
+## 2026-12-14 — ADR-144 native workflow Product API + transient asset delivery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source commits:
+- `11fddd2e81410511b0e4ecbc7c8e7b19cfe61832` — adds authenticated `POST /api/v1/comfyui-workflows/execute` with strict task/request envelope, native user graph pass-through, declared output-node binding, duplicate-request protection, disconnect cancellation and image/video transient asset registration.
+- `bca627c776f02c0cc6d2200c50f24ce51d8a8166` — registers the router and adds a pre-startup service-injection hook plus shutdown cleanup in `backend/main.py`.
+- `a1a4e515b91e20faa7065790ec34a27a2a244522` — uses the shared Chat image asset store instead of constructing an unconfigured manager.
+- `2f1af112c743ba2bebd685155878e5e23d7330df` — adds API regressions for image asset delivery, duplicate requests and fail-closed service availability.
+- `7373ed505aed5316331f8f19ec2f3e4af8031fcc` — binds video asset metadata to the native workflow fingerprint rather than implying a selected model identity.
+
+The API accepts the user's exact native ComfyUI graph and does not impose a MYAGENT model/template/node catalog. Image outputs use the shared request-owned Chat image asset manager. Video outputs use the transient Chat video asset manager and its existing Chat bounds; the metadata model identifier is an explicit `comfyui-native-workflow:<graph-fingerprint>` workflow token, not a claim about the model selected inside the graph.
+
+**Validation:** PENDING. No Backend unittest, Ruff, compileall or diff-check has yet been reported for these API/router changes. Required commands from `backend/`:
+- `python -m unittest discover -s tests -p 'test_comfyui_native_workflow_product_api.py'`
+- `python -m unittest discover -s tests -p 'test_comfyui_native_workflow_product.py'`
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'`
+- `ruff check api/comfyui_native_workflow_product.py main.py tests/test_comfyui_native_workflow_product_api.py`
+- `python -m compileall -q api/comfyui_native_workflow_product.py main.py tests/test_comfyui_native_workflow_product_api.py`
+- Repository-root `git diff --check <previous-main>..HEAD`.
+
+This is a source-level API/asset-delivery seam. The service must be explicitly injected before startup; the application does not currently construct it from the local ComfyUI composition automatically. Its execution client still enforces MYAGENT-owned process verification. It does not yet implement arbitrary already-running user ComfyUI endpoint binding, Desktop UI dispatch, model-backed generation, or OS sandbox/network/filesystem isolation. Video delivery is additionally constrained by the existing Chat asset contract (MP4/AVI, maximum 1280px, 121 frames and integer 1–24 FPS); unsupported inspected outputs fail closed.
+
+
+Follow-up hardening commit: `7569e69047f7d7a468bc61553e0082498586eeb6` rejects request-capacity exhaustion without evicting active request records and preflights the existing image/video asset byte and entry quotas before creating output assets. This correction is included in the pending local-validation scope above.
+
+
+Router-registration correction: `23b41a835bb33e247d184ec39d6c10a195193a27` corrects the main.py import/include-router source splice; the route import and include statement are now separate valid Python lines. This correction is also part of the pending local-validation scope.
+
+
+Additional source-review corrections included in the same pending validation checkpoint:
+- `217be8e2ebb57dabc9cf831943340b8c04df2b91` and `995bb6cdfcefd0fc2de460b2b7d62eaebdfeed9a` wrap the quota guard and test fixture lines.
+- `4dcd56433c8c0ebe7d7d17c148121656db28208d` and `b93bc21a9f0d311308cef6f14bc369f478a74639` normalize the source line breaks after those formatting edits.
+
+
+## 2026-12-14 — ADR-144 native workflow Product API + transient asset delivery (DEVELOPER-REPORTED LOCAL VALIDATION PASS)
+
+**Validated source checkpoint:** `ba757e3974a1697c72477d41a248575e17fd8d03` (the exact HEAD obtained by the developer's successful `git pull --ff-only`; no later source changes were made before the reported commands).
+
+Developer-reported commands, executed from `backend/`:
+- `python -m unittest discover -s tests -p 'test_comfyui_native_workflow_product_api.py'` — **3 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_native_workflow_product.py'` — **5 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **211 tests, OK**.
+- `ruff check api/comfyui_native_workflow_product.py main.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed!**
+- `python -m compileall -q api/comfyui_native_workflow_product.py main.py tests/test_comfyui_native_workflow_product_api.py` — completed without diagnostics.
+- Repository-root `git diff --check 17aea3846bc5ed60d9c9e949c668cb17747dab1b..HEAD` — completed without diagnostics.
+
+The focused API and Product service suites are included in the 211-test ComfyUI wildcard suite; **211 is the total suite count, not 219 distinct tests**. Evidence is developer-reported, not independently executed by the assistant. This PASS accepts the API route, request controls, transient asset registration and targeted Python regression/static-check scope only. It does not establish Desktop UI dispatch, automatic Product service composition, arbitrary already-running user ComfyUI endpoint binding, model-backed image/video inference, or OS sandbox/network/filesystem isolation. The service still requires trusted pre-startup injection and the execution client still verifies MYAGENT process ownership.
+
+
+
+## 2026-12-14 — ADR-144 user-owned ComfyUI process binding + startup Product composition (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source commits (starting from main checkpoint `91cd6fe0a86ba1e56f5fe7a563879021acf81517`):
+- `f11e52edbb044eea43aa2806ce256c9d652b2a91` — adds `ComfyUIUserProcessBinding` for same-user PID/start-identity and exact IPv4 loopback listener verification, plus bounded ComfyUI API probing.
+- `4d4be170fb42a944878453dd8c1a01bb47f6df25` and `c5e94914cc2e697b8141365f2ae0ff170646ec1a` — generalize the execution-client process binding predicate while preserving the existing MYAGENT-owned process API.
+- `7959819e8bbcc455c850898d3fe9e4f5e44c31cb` — auto-composes the native Product service at Backend startup from explicit user PID/port configuration.
+- `9882ba24429540ff1145c5b5465d52704826848f` — requires explicit Trusted Local acknowledgement.
+- The authenticated Product API now also exposes `GET /api/v1/comfyui-workflows/status` with explicit user-owned Trusted Local Custom Node disclosure (`597241aaf84de3810cedcd545ae1bf5bb53b5f19`, `457477504ea0205969a90c5fcb8cf4abcabb1472`, `999ba3e815ce1821ae10ecb4e9434a8c45e1bbd6`). Process/socket inspection is offloaded from the async event loop (`8b032f79864c8aecac3df666fcc367bf0bed2ab1`). Process-binding callback selection is explicit and rejects ambiguous dual/absent callbacks (`c35ee8517ea43e31ea1f82792468d7c7cde4a237`). Constructor regression for missing or ambiguous callbacks is in `cbf85e2b1dfab1efed7325616c54508ab66ce460`. The status response also normalizes the default `unavailable` startup mode for a manually pre-injected service (`471fdf9b112f970e2dc8f7bb16900411d99a761c`, `41c4afe96d7d0e69e0015cf34ec08fe087334e61`) and has a regression for that case (`279460982f22af926234a36feecf56eac9610f8a`).
+- Regression coverage: `d18642c493c1eff5f4038fe606599a8ce242b0df`, `ab31dc4ac2ca220d88e3d887da008ebe5a0dc24f`, `11cf77e5d3ecef9ae7c6c2dd7249631bb4e28c2f`, `8b673ab53f96fefe74f0ffe425547b579bc8d10b`, `a1110176c476ef32af0583fa3fe1e09cb2fc7278`, `f77ab969dc9374ea218a05a4c1aac9ebf99867d0`, and `457477504ea0205969a90c5fcb8cf4abcabb1472`.
+- Documentation source status: ADR-147, ADR-144, protocol, project context, root context and changelog updated; see their commits in Git history.
+
+**Source-code checkpoint:** `cbf85e2b1dfab1efed7325616c54508ab66ce460` (latest source/test change in this increment; documentation-only sync commits follow).
+
+**Validation status: PENDING.** No local tests, Ruff, compileall or diff-check PASS is claimed for this source increment. Required developer-local commands:
+- From `backend/`: `python -m unittest discover -s tests -p 'test_comfyui_native_workflow_product_api.py'`
+- From `backend/`: `python -m unittest discover -s tests -p 'test_comfyui_user_process_binding.py'`
+- From `backend/`: `python -m unittest discover -s tests -p 'test_comfyui_user_process_composition.py'`
+- From `backend/`: `python -m unittest discover -s tests -p 'test_comfyui_execution_api.py'`
+- From `backend/`: `python -m unittest discover -s tests -p 'test_comfyui_*.py'`
+- From `backend/`: `ruff check api/comfyui_native_workflow_product.py agent/inference/comfyui_user_process_binding.py agent/inference/comfyui_execution_api.py main.py tests/test_comfyui_native_workflow_product_api.py tests/test_comfyui_user_process_binding.py tests/test_comfyui_user_process_composition.py tests/test_comfyui_execution_api.py`
+- From `backend/`: `python -m compileall -q api/comfyui_native_workflow_product.py agent/inference/comfyui_user_process_binding.py agent/inference/comfyui_execution_api.py main.py tests/test_comfyui_native_workflow_product_api.py tests/test_comfyui_user_process_binding.py tests/test_comfyui_user_process_composition.py tests/test_comfyui_execution_api.py`
+- From repository root: `git diff --check 91cd6fe0a86ba1e56f5fe7a563879021acf81517..HEAD`.
+
+The explicit environment contract is `MYAGENT_COMFYUI_USER_PROCESS_ID`, `MYAGENT_COMFYUI_USER_PORT`, and `MYAGENT_COMFYUI_USER_TRUSTED_LOCAL_ACKNOWLEDGED=1`. The binding is macOS/Unix-process-inspection dependent (`ps` and `lsof`) and fails closed if inspection is unavailable. It does not launch or terminate the selected process, accept caller-supplied URLs, or claim OS sandbox/network/filesystem isolation. Desktop settings/UI, model-backed inference and end-to-end image/video acceptance remain open.
+
+
+
+**Process-binding qualification:** the implementation uses best-effort `ps`/`lsof` PID/start-identity and listener observations before HTTP operations. It does not obtain an atomic kernel PID-to-socket capability, so a local TOCTOU race remains possible. This must not be treated as a security boundary or sandbox.
+
+
+## 2026-12-14 — Developer-local validation result and compatibility/lint corrections
+
+**Developer-reported validation against source checkpoint `d4dfbaf7ec1959d91f07cd5402a71a6595f5773e`:**
+- `test_comfyui_native_workflow_product_api.py`: 6 tests OK.
+- `test_comfyui_user_process_binding.py`: 7 tests OK.
+- `test_comfyui_user_process_composition.py`: 4 tests OK.
+- `test_comfyui_execution_api.py`: 11 tests OK.
+- Full `test_comfyui_*.py` discovery: 228 tests run, 1 error. The failing regression was `test_builds_one_trusted_local_driver_with_fixed_loopback_endpoint`; the legacy `ComfyUIVideoDriverComposition` still inspected `_owned_process_check`, while the generalized execution client had retained only `_process_binding_check`.
+- Ruff reported six findings: UP037 in the binding return annotation; BLE001 in `is_bound`; SIM117 in the async API probe and two test context blocks. The reported fixes are now source-committed.
+- `compileall` and `git diff --check` produced no diagnostics in the developer-reported run.
+
+**Corrective source commits after that run:**
+- `7e51fb361f6e326a17e09b03b2c9fbf3088e66ae` — restores the legacy `_owned_process_check` compatibility alias without changing the generic process-binding callback used by native Product execution.
+- `38431fb9d8f583b9cbfeb10dc73442b17122881f` — resolves the three Ruff findings in the process-binding implementation: future-annotation style, bounded exception handling, and a combined async context manager.
+- `4aa759a66ff3dafc41913cea2ff5a4b041fa0882` and `107220f820bf7f837a381e1b1351767b2dc93b33` — resolve the three SIM117 findings in process-binding/composition tests.
+- `42320a1e9a7bf0b7b719ce690adbae489808c6dc` — adds a regression asserting that the managed-process callback remains available under the legacy composition attribute. `27ecaf441329083dd42b7e0a5def41c766cb7d32` keeps that regression Ruff-compatible.
+
+**Superseded status:** the initial 228-test run failed with one compatibility error and six Ruff findings. The corrective commits are listed above. The developer reran the complete validation against `2de76e991e4c0239d5e07885e88d856965dfbddb`; the result is recorded below.
+
+
+## 2026-12-14 — User-owned ComfyUI process binding and Product auto-composition validation PASS
+
+**Developer-reported local validation on source checkpoint `2de76e991e4c0239d5e07885e88d856965dfbddb`:**
+- `python -m unittest discover -s tests -p 'test_comfyui_native_workflow_product_api.py'` — **6 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_user_process_binding.py'` — **7 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_user_process_composition.py'` — **4 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_execution_api.py'` — **12 tests, OK**.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — **229 tests, OK**.
+- Targeted Ruff over the Product API, process binding, execution API, Backend composition and associated tests — **All checks passed**.
+- Targeted `python -m compileall -q` — completed without diagnostics.
+- Repository-root `git diff --check 91cd6fe0a86ba1e56f5fe7a563879021acf81517..HEAD` — completed without diagnostics.
+
+The focused test runs are included in the wildcard discovery and must not be added to the 229 distinct suite count. This PASS accepts the Python regression and static-validation slice for user-owned process attachment, Product startup composition, execution-client compatibility and Product status API. Evidence is developer-reported; the assistant did not independently execute the commands.
+
+**Scope not accepted by this validation:** Desktop process-selection/settings UI and status/disclosure rendering; actual model-backed Image/Video inference on a user's ComfyUI installation; real-world ComfyUI/Custom Node compatibility across model families; end-to-end Desktop asset dispatch; OS sandboxing, network-egress denial, filesystem confinement or atomic PID-to-socket security. The documented best-effort `ps`/`lsof` binding retains a local TOCTOU limitation.
+
+
+## 2026-12-14 — ADR-144 / ADR-147 user-owned ComfyUI Product composition correction (DEVELOPER LOCAL VALIDATION PASSED)
+
+Validated source checkpoint: `2de76e991e4c0239d5e07885e88d856965dfbddb` (fast-forward from `d4dfbaf7ec1959d91f07cd5402a71a6595f5773e`). Developer-reported local commands:
+- `python -m unittest discover -s tests -p 'test_comfyui_native_workflow_product_api.py'` — 6 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_user_process_binding.py'` — 7 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_user_process_composition.py'` — 4 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_execution_api.py'` — 12 tests, OK.
+- `python -m unittest discover -s tests -p 'test_comfyui_*.py'` — 229 tests, OK.
+- Targeted `ruff check` across the native Product API, user-process binding, execution API, main composition and corresponding tests — All checks passed.
+- Targeted `python -m compileall -q` across the same implementation/test files — completed without diagnostics.
+- Repository root: `git diff --check 91cd6fe0a86ba1e56f5fe7a563879021acf81517..HEAD` — completed without diagnostics.
+
+The focused suites overlap with the 229-test wildcard suite; test executions are not additive distinct cases. Evidence is developer-reported and was not independently executed by the assistant. This accepts the Python regression/static validation for the user-owned process binding and native Product API composition correction. It does not validate Desktop UI, live ComfyUI inference, image/video model compatibility, or OS isolation. Trusted Local Custom Nodes remain arbitrary code with the user's local privileges; no sandbox, network-egress denial or filesystem confinement is claimed.
+
+
+## 2026-12-14 — Desktop ComfyUI readiness initial validation (FAILED; corrective source commits applied, rerun pending)
+
+Developer-reported local Flutter validation against the initial readiness implementation:
+- `dart format --output=none --set-exit-if-changed` reported 5 files changed/formatted (the files were not yet formatted).
+- `flutter test test/comfyui_workflow_service_test.dart` — failed: tests reached `LocalBackendAuth.headers()` without native auth initialization. Two service tests failed for this test-isolation issue.
+- `flutter test test/comfyui_workflows_screen_test.dart` — 3 widget tests failed due to vertical RenderFlex overflow at the fixed test viewport height.
+- `flutter analyze` across the five touched Dart files — No issues found.
+- `git diff --check 2de76e991e4c0239d5e07885e88d856965dfbddb..HEAD` — completed without diagnostics.
+
+Corrective commits on main: `2cc0f83d290b91d3ed2306692ce5e18c0add6e18` injects a testable auth-header provider while preserving LocalBackendAuth as the production default; `b79f8c60b30379152ad5d1d30c43c4c3bacd9a29` makes status content vertically scrollable; `705d5467299071e7488d35b8f8a80038a94cda1e` supplies deterministic test-only auth headers. These are source corrections only; Flutter validation remains pending and no PASS is claimed.
+
+
+## 2026-12-14 — Desktop ComfyUI readiness rerun (PARTIAL; one service test and formatting remain open)
+
+Developer-reported local validation after the first readiness corrections, pulled from main at `e52fdec56f88447a1bf2fe9c55a0379efa995329`:
+- `dart format --output=none --set-exit-if-changed` — reported four files requiring formatting; the formatter changed those files in the local working tree. Those local formatting changes were not part of the GitHub source checkpoint.
+- `flutter test test/comfyui_workflow_service_test.dart` — **failed**: 1 of 3 tests failed because the malformed-status test omitted the injected test auth-header provider and called `LocalBackendAuth.headers()` before initialization. The first service test passed; the unavailable-Product test's StateError expectation also passed, but did not isolate auth from the intended error.
+- `flutter test test/comfyui_workflows_screen_test.dart` — **3 tests passed**.
+- `flutter analyze` across the five readiness files — **No issues found**.
+- The command `git diff --check 2de76e991e4c0239d5e07885e88d856965dfbddb..HEAD` was present in the submitted command block, but no output/result was included; it is not recorded as passed.
+
+Corrective source commit `7c466e70989e5b226e94c1f85ae77cc9d934a386` injects the deterministic test-only auth-header provider into both remaining service tests, ensuring the contract-validation test reaches response validation and the unavailable-status test reaches its intended HTTP error path. This correction has not yet been rerun locally. Formatting remains pending because the reported formatter changes were local-only and were not included in the source commit. No Desktop Flutter PASS is claimed.
+
+
+## 2026-12-14 — Desktop ComfyUI readiness Flutter validation (TESTS AND ANALYSIS PASSED; FORMAT CHECK OPEN)
+
+Developer-reported local validation after source correction `7c466e70989e5b226e94c1f85ae77cc9d934a386`, pulled with main at `007c9603d780b51867837645722fe90ad8467490`:
+- `flutter test test/comfyui_workflow_service_test.dart` — **3 tests passed**.
+- `flutter test test/comfyui_workflows_screen_test.dart` — **3 tests passed**.
+- `flutter analyze` across the five readiness files — **No issues found**.
+- `git diff --check 2de76e991e4c0239d5e07885e88d856965dfbddb..HEAD` — command was included in the submitted run and emitted no diagnostics.
+- `dart format --output=none --set-exit-if-changed` — **not clean**: formatter reported four of the five files as needing formatting (`comfyui_workflows_screen.dart`, `settings_hub_screen.dart`, `comfyui_workflow_service_test.dart`, `comfyui_workflows_screen_test.dart`). Because output mode was `none`, this check did not apply those formatting changes to the tracked source.
+
+The earlier service-test defect is resolved: both remaining service cases now inject deterministic test headers, and all six focused Flutter tests pass. Flutter analysis is clean. This is a partial acceptance of the Desktop readiness behavior and static analysis; formatting is still open, so the complete Desktop readiness validation is not marked PASS. Evidence is developer-reported and was not independently executed by the assistant.
+
+
+## 2026-12-14 — Batch G Desktop native ComfyUI workflow import/dispatch (PENDING LOCAL VALIDATION)
+
+**Source checkpoint:** `3a13fd615ab9cf7d344e72f6fd7cfcbb04f34c65` (Desktop source/test commits listed in ADR-144).
+
+**Scope:** Desktop native ComfyUI workflow import and Product dispatch. The implementation adds API-format JSON parsing with a 16 MiB bound, authenticated POST to the fixed local endpoint, image/video task selection, explicit output-node IDs, request/conversation identity, bounded timeout, strict response validation and transient asset-reference display. The selected graph is forwarded unchanged; no app-owned model-family, workflow-template or node admission catalog is introduced.
+
+**Required developer-local commands** (from `desktop/` unless noted):
+- `flutter test test/comfyui_workflow_service_test.dart`
+- `flutter test test/comfyui_workflows_screen_test.dart`
+- `flutter analyze lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+- From repository root: `git diff --check 1e85c755faaee0388a8eb60d5ffdeb13bcd2c13d..HEAD`
+
+**Status: PENDING.** The assistant environment does not have Flutter/Dart installed, and no developer-local command output has been supplied for this checkpoint. No test, analyzer or diff-check PASS is inferred. The focused service tests cover graph parsing, image/video dispatch, request payload and response validation; widget tests cover import, dispatch, unavailable-state blocking and duplicate output IDs.
+
+**Known scope limits:** returned asset metadata is displayed, but inline media preview/export and Desktop publication into an existing Chat transcript are not implemented by this increment. Real model-backed inference across model families remains dependent on the user's actual ComfyUI model/workflow/nodes and is not established by contract tests.
+
+
+## 2026-12-14 — Batch G Desktop native workflow first developer validation (PARTIAL FAILURE; FIX COMMITTED; RERUN PENDING)
+
+Developer-reported results against the initial Desktop import/dispatch source:
+- `flutter test test/comfyui_workflow_service_test.dart` — **8 tests passed**.
+- `flutter test test/comfyui_workflows_screen_test.dart` — **failed to compile**: `FilePicker.platform` is not present in the resolved `file_picker 12.1.2` API.
+- Targeted `flutter analyze` — **1 error and 1 info**: the same removed `FilePicker.platform` getter and deprecated `DropdownButtonFormField.value`.
+- `git diff --check 1e85c755faaee0388a8eb60d5ffdeb13bcd2c13d..HEAD` — completed with no diagnostics.
+
+Corrective commit `c54053eedd4d6695d1a2ab457264f11aba6c7385` changes the picker to the v12 static `FilePicker.pickFile()` API and reads bytes through `PlatformFile.readAsBytes()`; it also changes the dropdown to `initialValue`. This correction is source-committed but has not yet been rerun locally. Therefore the Batch G Desktop slice remains **PENDING**, not accepted. The package-version notices about newer incompatible versions are informational and were not treated as failures.
+
+
+## 2026-12-14 — Batch G Desktop native workflow widget-test follow-up (FAILURE RECORDED; TEST FIX COMMITTED; RERUN PENDING)
+
+Developer-reported local validation against main checkpoint `5e90dcf87e6108e58bec60a7b2045bbd52ade8c8`:
+- From `desktop/`, `flutter test test/comfyui_workflow_service_test.dart` — **8 tests passed**.
+- From `desktop/`, `flutter test test/comfyui_workflows_screen_test.dart` — **failed: 3 widget tests**. The test viewport was 800×600; the import button was located below the visible viewport (reported centers at y=670 and y=710). The tests tapped the off-screen import/execute controls and attempted to interact with an off-screen output-node field. The resulting `No element` and missing-node assertions were downstream effects of those missed interactions.
+- Targeted `flutter analyze` for the workflow service, screen and two test files — **No issues found**.
+- Repository-root `git diff --check 1e85c755faaee0388a8eb60d5ffdeb13bcd2c13d..HEAD` — completed without diagnostics.
+
+The screen intentionally uses a `SingleChildScrollView`; the failing widget tests did not scroll controls into the viewport before tapping or entering text. The test harness is corrected to call `ensureVisible` and settle scrolling before each interaction. This is a test-only correction; no production screen behavior or execution contract is changed. The corrected widget suite has not yet been rerun. **Status remains PENDING; no Desktop widget-test PASS is claimed.** Package notices about newer versions incompatible with the current dependency constraints are informational and are not validation failures.
+
+## 2026-12-14 — Batch G Desktop native ComfyUI workflow validation PASS
+
+Developer-reported local validation against source checkpoint `ede29fdbfdd2b80576d87731297f0ed820a59958`:
+
+- From `desktop/`: `flutter test test/comfyui_workflow_service_test.dart` — **8/8 tests passed**.
+- From `desktop/`: `flutter test test/comfyui_workflows_screen_test.dart` — **5/5 widget tests passed**.
+- From `desktop/`: targeted `flutter analyze lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart` — **No issues found**.
+- From repository root: `git diff --check 5e90dcf87e6108e58bec60a7b2045bbd52ade8c8..HEAD` — completed without diagnostics.
+
+The earlier widget-test failures were caused by interactions targeting controls outside the 800×600 test viewport. Commit `ede29fdbfdd2b80576d87731297f0ed820a59958` updated the tests to scroll controls into view before tapping or entering text. The developer reran the focused suites after fast-forwarding to that commit; all reported checks now pass.
+
+This PASS is limited to the Desktop native-workflow service/screen tests and targeted static analysis. It does not establish real ComfyUI inference across model families, inline media preview/export, or full Desktop-to-Chat asset publication. Dart formatting was not part of the requested validation and is not a blocker.
+
+## 2026-12-14 — Batch G ComfyUI native workflow asset retrieval and Desktop presentation (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Source commits:** `6ba72c220050a792f2c97ffbcb573dcb374dd606`, `6c76dd83b2042b6fdbfd9d37d83552801c9bbd6d`, `c15141230bc740ee11573ad1b8fc3e24e9555fca`.
+
+**Scope implemented:** Desktop now retrieves generated native-workflow image/video bytes through the existing authenticated Chat asset APIs, binding every retrieval to the exact request and conversation IDs. Asset IDs are task-specific and validated before transport. Responses require the expected image/video MIME types, are streamed with a 256 MiB aggregate byte ceiling and 90-second inactivity/operation deadlines. The workflow screen previews image outputs, provides explicit image/video export, and opens exported video with the system player. Outputs remain transient; no implicit persistence or transcript publication is introduced.
+
+**Required developer-local validation (from `desktop/`):**
+- `flutter test test/comfyui_workflow_service_test.dart`
+- `flutter test test/comfyui_workflows_screen_test.dart`
+- `flutter analyze lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+- From repository root: `git diff --check 47c9805e68bfac1efbc523b3a6e269135b443971..HEAD`
+
+**Status: PENDING.** No local Flutter test, analyzer or diff-check result has been supplied for these commits. The assistant did not run Flutter/Dart validation. Do not treat the source commits as a validation PASS.
+
+**Remaining scope:** inline video playback (current UI offers metadata plus explicit export/open in the system player), publication into the ordinary Chat transcript with durable conversation lifecycle, and real model-backed ComfyUI image/video inference across representative user-selected model families remain open. No model-family coverage is inferred from transport tests.
+
+## 2026-12-14 — Batch G ComfyUI native workflow asset retrieval and Desktop presentation (LOCAL VALIDATION PASS)
+
+**Source commits:** `6ba72c220050a792f2c97ffbcb573dcb374dd606`, `6c76dd83b2042b6fdbfd9d37d83552801c9bbd6d`, `c15141230bc740ee11573ad1b8fc3e24e9555fca`.
+
+**Developer-reported local evidence (after fast-forward to `f374031940b3de93bd443c4408a5edbda557ac24)):**
+- From `desktop/`: `flutter test test/comfyui_workflow_service_test.dart` — **11 tests passed**.
+- From `desktop/`: `flutter test test/comfyui_workflows_screen_test.dart` — **6 tests passed**.
+- From `desktop/`: targeted `flutter analyze` across the service, screen and their two test files — **No issues found**.
+- From repository root: `git diff --check 47c9805e68bfac1efbc523b3a6e269135b443971..HEAD` — completed with no diagnostics.
+- Total focused Flutter tests: **17 passed**.
+
+**Status: PASS for this focused Desktop asset retrieval / image preview / explicit export slice.** Evidence is the developer-provided local command output; the assistant did not independently execute Flutter.
+
+**Scope limitations remain:** video is exported and handed to the system player, not played inline; output is not published as a normal Chat transcript message and is not made durable automatically; real model-backed ComfyUI image/video inference and representative model-family qualification remain unvalidated.
+
+## 2026-12-14 — Batch G ComfyUI output publication into Chat transcript (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Source commits:** `e21328d35cc3272158d5dab3494d19edd209f200`, `6c1233040532be08c3dc83a520d98807999c291f`, `4992a6f50bbe33b1c0ad9ec654d27d2ad83743bd`, `c29800248f4df590f7ac70dba4de6f273b20b6c8`.
+
+The ComfyUI workflow screen now obtains the real active Chat conversation ID before dispatch, binds execution and asset retrieval to that conversation, and appends opaque image/video asset markers to the existing transcript API using the exact request ID. The AgentShell refreshes only the still-active conversation after successful publication. Publication failure is surfaced separately and can be retried idempotently without re-executing the workflow. The timeline now renders every video marker in one assistant message, matching its existing multi-image marker behavior. Assets remain transient; no implicit save or Workspace mutation was added.
+
+**Validation commands to run from `desktop/`:**
+- `flutter test test/comfyui_workflow_service_test.dart`
+- `flutter test test/comfyui_workflows_screen_test.dart`
+- `flutter test test/widgets/conversation_timeline_test.dart`
+- `flutter analyze lib/main.dart lib/screens/settings_hub_screen.dart lib/screens/comfyui_workflows_screen.dart lib/widgets/conversation_timeline.dart test/comfyui_workflows_screen_test.dart test/widgets/conversation_timeline_test.dart`
+
+Then from repository root run `git diff --check d526093398d6c84ffbafc9a50ca68e9017127a28..HEAD`. No local Flutter validation has been supplied for this increment; **do not treat source commits or GitHub Actions as a PASS**. Real ComfyUI model-backed inference and representative image/video family qualification remain open.
+
+### Batch G transcript-publication implementation follow-up — source corrected, validation still pending
+
+The final source state also includes these corrective/integration commits: `1dcda16f908bd52bf0859487ad0fd6e30462cc83` and `4e634f19b9207c9f181909b0211bc6eef9dca34c` (complete and newline-delimit marker publication), `0f5f2afb40f49a9432302613ae7852859236ab42` and `9c3905dece8743ae5d66f9701bc8e9780c58dc90` (multi-video timeline restoration and stable card keys), and `c71effc88240116c7b428aee8c362f89dc104070` (final transcript-publication and retry tests). The resulting source diff from base `d526093398d6c84ffbafc9a50ca68e9017127a28` is limited to the six Desktop source/test files plus the seven documentation files listed in the compare result. Local Flutter tests/analyzer have not yet been run.
+
+### Batch G transcript-publication integration — first local validation attempt
+
+User-reported local evidence (macOS, Flutter):
+- `flutter test test/comfyui_workflow_service_test.dart`: **11 tests passed**.
+- `flutter test test/comfyui_workflows_screen_test.dart`: **blocked at Dart compilation** because the newly added `task_service.dart` import lacked a terminating semicolon. This was a source defect, not a test assertion failure.
+- `flutter test test/widgets/conversation_timeline_test.dart`: **31 tests passed**.
+
+Correction committed on `main`: `69b2bac1c324279257222e310ec2eefa005479cd` (`fix(comfyui): terminate task service import`). The screen test and targeted analyzer must be rerun against this correction before this integration can be accepted. Dependency update notices from `flutter pub get` were informational and are not treated as failures.
+
+### Batch G transcript-publication integration — local validation accepted (2026-12-14)
+
+User-reported macOS Flutter validation after pulling correction `69b2bac1c324279257222e310ec2eefa005479cd`:
+- `flutter test test/comfyui_workflow_service_test.dart`: **11 tests passed** (previously reported in the immediately preceding run; no source changes to this service test scope were made for the import correction).
+- `flutter test test/comfyui_workflows_screen_test.dart`: **7 tests passed**.
+- `flutter test test/widgets/conversation_timeline_test.dart`: **31 tests passed** (reported in the preceding run; no changes to that timeline source/test scope followed).
+- Targeted `flutter analyze` over six Desktop source/test files completed with **13 info-level lints only**, zero errors and zero warnings. Findings were `use_null_aware_elements` in `lib/main.dart` and `unnecessary_underscores` in the timeline test; no format gate is required for this batch.
+
+The focused publication integration is accepted based on these local test results. No `git diff --check` result was supplied for this follow-up, so it is not recorded as passed. Real ComfyUI model-backed image/video inference and representative model-family qualification remain open.
+
+## 2026-12-14 — Batch G Conversation Timeline inline video playback (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+**Source commits:** `10b98e8a4a00316d70b10b9bea07dbdd63e89219`, `a6239559b17063e5ecf6f864767bbeadc920ce3d`, `09382cce4bae2f098d09df4bb5d42199289fa5c7`, `7615c38d35a13ce1ccc7692e5aaf35eee3fbaecd`, `608445c6f3ae90ddc1fd238ec761b1692f4f310f`, `547b9c4f0d5b42fbcacc31aa1ae8251d65b45916`.
+
+**Scope:** Add inline playback for generated Chat video assets with play/pause and scrubbing, while retaining explicit Save / Open. The player stages the already-retrieved bytes in an isolated OS temporary directory and deletes that directory when disposed. Playback does not auto-start and does not add persistent asset storage. The existing transcript request/conversation ownership check remains the source of the bytes.
+
+**Required developer-local validation:** from `desktop/`, run `flutter pub get`, `flutter test test/widgets/conversation_timeline_test.dart`, and `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`. Then from repository root run `git diff --check ae92e8a68ca6a17a1733f6228627b155576a7a90..HEAD`.
+
+**Status: PENDING.** The assistant did not run Flutter/Dart validation. Do not treat source commits or GitHub Actions as a PASS. Record the generated `desktop/pubspec.lock` change from `flutter pub get` as part of the developer's local dependency resolution and report any resolver/analyzer/test errors before acceptance.
+
+**Platform boundary:** the repository currently contains a macOS Desktop target. `video_player` provides macOS playback through its endorsed AVFoundation implementation; this batch does not add Linux/Windows targets or claim those platforms are supported. Actual MP4/AVI codec support remains dependent on the host AVFoundation implementation; unsupported formats retain the Save / Open fallback.
+## 2026-12-14 — Batch G inline video playback local Flutter validation
+
+Developer-reported evidence: `flutter test test/widgets/conversation_timeline_test.dart` passed (31 tests). `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart` completed with 13 info-level lint findings and no errors or warnings. `flutter pub get` resolved `video_player 2.14.1` and its platform packages; 27 newer package versions were reported as incompatible with current constraints, informational only. The reported `git diff --check ae92e8a68ca6a17a1733f6228627b155576a7a90..HEAD` found one extra blank line at EOF in each of five documentation files. Those EOF whitespace defects are corrected in this commit; rerun diff-check after pulling before recording it as PASS. The generated local `desktop/pubspec.lock` was not present in the GitHub branch at validation time and still needs to be supplied/committed. No formatter was run or required.
+
+
+## 2026-12-14 — Batch G Desktop-selected ComfyUI process attachment (SOURCE COMMITTED; VALIDATION PENDING)
+
+**Source commits:**
+- `c37fe94809ad4587eebe609604aaf93285dfed79` — authenticated Backend attachment route and shared attachment/execution admission lock.
+- `b14b0f91b72e4c40dea899d9c5a8d820ecb8e0f5` — Backend attachment consent, composition, replacement and active-execution regressions.
+- `89da154c635cd98068d9f6cf113d5a4f06ccb4cc` — Desktop attachment transport client.
+- `b32170596fb48821f18c47a2c8316f8f506841b4` — Desktop PID/port and Trusted Local consent UI.
+- `8c71b34f84ab7f161fbafe2883ae68fc9b71da69` — Desktop attachment UI regression.
+- `25e73b51620e4e865542cc2f1c526e8614718efc` — Desktop attachment transport regression.
+- `d3c6e253c2169688338fc8c368eefa3239dd49ed` — initializes the unavailable Product state in the successful attachment API fixture.
+- `cdf91eba4a0b2606c90f6e8ebc9f482b914935d8` — requires the exact image/video capability pair in the Desktop attach response.
+- `3e2742d09582bf570a0361d6b5b4ef3cc106b138` — keeps the attachment API implementation within project source conventions.
+
+**Required developer-local validation:**
+
+From `backend/`:
+- `python -m unittest tests.test_comfyui_native_workflow_product_api tests.test_comfyui_user_process_binding tests.test_comfyui_user_process_composition`
+- `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py`
+- `python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py`
+
+From `desktop/`:
+- `flutter test test/comfyui_workflow_service_test.dart`
+- `flutter test test/comfyui_workflows_screen_test.dart`
+- `flutter analyze lib/services/comfyui_workflow_service.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`
+
+From repository root:
+- `git diff --check f66911eeb26ddc792817bb59cd25c5d86356ca35..HEAD`
+
+**Status: PENDING.** The assistant did not run Python, Ruff, compileall, Flutter tests/analyze or local Git diff-check. Do not treat source commits or GitHub Actions as a local validation PASS. The prior 31-test Conversation Timeline result remains valid only for the earlier inline-player test scope; it does not validate this new process-attachment UI/API.
+
+**Separate dependency artifact:** `desktop/pubspec.yaml` already declares `video_player: ^2.14.1`, but `desktop/pubspec.lock` on `main` still does not contain the package. The developer reported successful local `flutter pub get`; the exact generated lockfile has not been supplied and must not be reconstructed by guesswork.
+
+## 2026-12-14 — Batch G Desktop ComfyUI process attachment — first local validation (PARTIAL FAILURE; FIX COMMITTED; RERUN PENDING)
+
+Developer-reported macOS validation:
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **233 tests passed**.
+- From `backend/`, targeted `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+- From `backend/`, targeted `python -m compileall -q ...` — completed without diagnostics.
+- From `desktop/`, `flutter test test/comfyui_workflow_service_test.dart` — **13 tests passed**.
+- From `desktop/`, `flutter test test/comfyui_workflows_screen_test.dart` — **3 widget tests failed** with Flutter's ListTile background/ink assertion. The Trusted Local `CheckboxListTile` was inside the decorated _Panel without its own Material ancestor.
+- Targeted `flutter analyze` across the ComfyUI service/screen and test files — **No issues found**.
+- Repository-root `git diff --check f66911eeb26ddc792817bb59cd25c5d86356ca35..HEAD` — completed without diagnostics.
+
+Corrective source commit: `eb4dffe6e2d49189f758d855a33d9db1003fc8e3` wraps the Trusted Local consent tile in a transparent `Material`, preserving the panel decoration while providing the proper ink/material surface. This correction has **not yet been rerun locally**. The process-attachment Desktop slice remains **PENDING**, not accepted. No formatter was run or required.
+
+
+## 2026-12-14 — Batch G Desktop ComfyUI process attachment UI validation accepted
+
+Developer-reported local validation after pulling the Trusted Local consent-tile Material correction:
+- From desktop/, flutter test test/comfyui_workflows_screen_test.dart — **8 tests passed**.
+- From repository root, git diff --check f66911eeb26ddc792817bb59cd25c5d86356ca35..HEAD — completed without diagnostics.
+
+This accepts the focused process-attachment screen regression. The earlier user-reported Backend ComfyUI suite (233 tests), Desktop workflow service suite (13 tests), targeted Ruff, compileall and Flutter analyze remain the evidence for their respective source scopes. No new local validation is inferred for later commits.
+
+## 2026-12-14 — Batch G ComfyUI native video metadata envelope alignment (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source commits:
+- 80fdc2c378ad8b62b4afc9f7867d6bdcf0abf6d6 — aligns transient Chat video metadata limits with the common ComfyUI output-inspection envelope.
+- 2e0d9248626a4d3c6b8a31a78926b1a675e193eb — removes legacy 1280px / 24 FPS / 121-frame restrictions from user-owned native ComfyUI video publication and preserves fractional frame rates.
+- 2707c031824ff1cd5b6adcebfdf6b4dec0e9f1a1 — covers high-resolution and fractional-rate asset metadata.
+- e6adbed067982b4d89e2e48cea78e544da28a592 — covers native ComfyUI video API publication at 3840×2160, 23.976 FPS and 240 frames.
+
+The user-owned ComfyUI graph path now accepts video metadata within the already-enforced common inspector envelope: dimensions up to 16,384, frame rates up to 240 FPS, up to 1,000,000 frames and duration up to six hours. Fractional FPS is retained instead of truncated. Existing request/conversation ownership, supported AVI/MP4 signatures, 256 MiB per-asset and 512 MiB aggregate storage limits remain in force. This does not broaden the separate managed Wan/CogVideoX generation profiles or claim new container/codec support.
+
+Required developer-local validation from backend/:
+- python -m unittest discover -s tests -p test_chat_video_asset_manager.py
+- python -m unittest discover -s tests -p test_comfyui_native_workflow_product_api.py
+- python -m unittest discover -s tests -p test_comfyui_*.py
+- ruff check agent/inference/chat_video_asset_manager.py api/comfyui_native_workflow_product.py tests/test_chat_video_asset_manager.py tests/test_comfyui_native_workflow_product_api.py
+- python -m compileall -q agent/inference/chat_video_asset_manager.py api/comfyui_native_workflow_product.py tests/test_chat_video_asset_manager.py tests/test_comfyui_native_workflow_product_api.py
+
+From repository root:
+- git diff --check f44f5408b8a6d6ef80ce8440be159a824a5e613f..HEAD
+
+Status: PENDING. Source and regression tests are committed, but these commands have not been run in the developer's local environment. No PASS or model-backed inference qualification is claimed.
+
+
+Follow-up test-fixture correction: commit d3e0bbfe3678b8db4a099a06cc361f8b74fffdb6 uses an actual MP4 ftyp byte signature in the API regression fixture and wraps the long assertion. The validation status remains PENDING; the required local commands above are unchanged.
+
+
+Numeric-input hardening follow-up: commits 1885bca4a0031320d91abf6aadeb3bd36009bd37, ab8099040b391d56755a6330af7de208f35a18b3 and df47da539b54fd7bb3eef30cd5bb3b3c17fc78b add overflow-safe finite-number validation for transient video metadata and a regression for extremely large integer FPS. The focused local validation status remains PENDING; run the commands in the Batch G metadata-envelope section against the latest main.
+
+
+## 2026-12-14 — Batch G native ComfyUI video envelope: developer validation results
+
+Developer-reported local results against the native video metadata envelope implementation:
+- `python -m unittest discover -s tests -p "test_chat_video_asset_manager.py"` — **12 tests passed**.
+- `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **11 tests passed**.
+- `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **234 tests passed**.
+- Targeted `python -m compileall -q ...` — completed without diagnostics.
+- `git diff --check f44f5408b8a6d6ef80ce8440be159a824a5e613f..HEAD` — completed without diagnostics.
+- Targeted Ruff initially reported one `PYI041` finding on the `fps: int | float` annotation. Source correction commit `3118f3f12a56eefc2373805b28152003b7265b32` changes the annotation to `float` while runtime validation continues to accept exact integers and floats.
+
+**Status:** Unit/API tests, compileall and diff-check are accepted based on developer output. Ruff is **PENDING RE-RUN** after commit `3118f3f12a56eefc2373805b28152003b7265b32`; do not mark it passed until a clean rerun is reported.
+
+Ruff follow-up result (developer-reported, after commit 24c7e19987ca1dc325a1c227b8d4fa002a1600db):
+- From `backend/`, `ruff check agent/inference/chat_video_asset_manager.py api/comfyui_native_workflow_product.py tests/test_chat_video_asset_manager.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+
+**Status:** The metadata-envelope source increment's reported focused validation is now complete: 12 asset-manager tests, 11 native API tests, 234 ComfyUI wildcard tests, targeted Ruff, compileall and repository-root diff-check all passed. The 12 + 11 focused tests are included within the 234-test wildcard suite and must not be summed as distinct tests. Evidence is developer-reported; the assistant did not independently execute these commands. This does not establish real model-backed inference or qualification across representative user-selected ComfyUI model families.
+
+## 2026-12-14 — Batch G native ComfyUI execution idempotency (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Source commits:
+- `50dde4488ce93a1d00d0cb97452a3f613f276d3c` — bind request IDs to a deterministic request fingerprint, replay successful exact retries, and reject conflicting or terminal request-ID reuse.
+- `e725076df633117833ed885a42f04fce3adc177c` — add API regressions for cached response replay without duplicate execution/asset creation and conflicting payload reuse.
+- `d003a07215f2f7ae79fc8bc0872c9efd865ef0af` — align successful response replay expiry with the shortest transient Chat asset retention.
+- `de283a2f8a5b89d0dfb756cb75eb64ef3ece5b12` — add regression coverage that expired replay never returns stale asset references or reruns inference.
+- `6df7a57afe995a998dc4b0eff5dd6dc1a4e9cc50` — start the replay TTL before asset registration so every cached reference expires no later than the earliest transient asset, and harden ledger expiry pruning against malformed timestamps.
+- `c59653707ce55f8872a14acd3b89ea3ce81d64d9` — make the six-hour tombstone expiry comparison safe for very large integer timestamps.
+- `863074dc24770cdbf9d6d6f605350c4ad9f3c2c4` — reject non-finite cached-response expiry timestamps.
+- `9f726273e9e7174839890a78e54885f71513ebe8` — compare persisted fingerprints without assuming internal ledger values are hashable.
+- `2c56492b5a492d2c466801ea25000fa706812305` — Desktop accepts HTTP 200 exact-replay responses as well as initial HTTP 201 responses.
+- `f703df1846a0df0f28c8f96ae2a0ec05d27b9ad1` — add a Desktop service regression for the HTTP 200 replay contract.
+
+The request fingerprint covers task, graph content, ordered output-node IDs, conversation ID and timeout. The process-local ledger is bounded to 64 entries; request-ID tombstones are retained up to six hours, while cached successful responses expire at the minimum transient Chat asset TTL (currently 15 minutes). After response expiry, the ID is rejected instead of replaying stale asset references or executing the graph again. This does not claim durable or distributed exactly-once execution; Backend restart clears the ledger.
+
+Required developer-local validation from `backend/`:
+- `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"`
+- `python -m unittest discover -s tests -p "test_comfyui_*.py"`
+- `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py`
+- `python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py`
+
+From `desktop/`:
+- `flutter test test/comfyui_workflow_service_test.dart`
+- `flutter analyze lib/services/comfyui_workflow_service.dart test/comfyui_workflow_service_test.dart`
+
+From repository root:
+- `git diff --check 02604a5d0401dee3e282de26f733d74f93134931..HEAD`
+
+**Developer-reported local results (2026-12-14):**
+- Backend focused API suite: `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **14 tests passed**.
+- Backend ComfyUI suite: `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **237 tests passed**.
+- Backend Ruff: `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+- Backend compileall: `python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — completed without diagnostics.
+- Desktop service tests: `flutter test test/comfyui_workflow_service_test.dart` — **14 tests passed**.
+- Desktop analyze: `flutter analyze lib/services/comfyui_workflow_service.dart test/comfyui_workflow_service_test.dart` — **No issues found**.
+- Repository-root diff-check: `git diff --check 02604a5d0401dee3e282de26f733d74f93134931..HEAD` — no diagnostics.
+
+**Status: PASS for the recorded local validation scope.** These results were supplied by the developer; the assistant did not independently execute them. The 14 focused Backend tests are included in the 237-test ComfyUI suite and must not be added as separate tests. This validates the request-idempotency and Desktop HTTP 200 replay contract; it does not establish durable/distributed exactly-once behavior or real model-backed inference across ComfyUI video model families. GitHub Actions is not local acceptance evidence.
+
+
+## 2026-12-14 — Batch G native ComfyUI API task cancellation: developer-local validation PASS
+
+Developer-reported local results against main HEAD `674111e6a3eaee3dfe0d5a2bec3949c1df692d12`:
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **15 tests passed**.
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **238 tests passed**. The 15 focused API tests are included in this wildcard suite and are not additive.
+- From `backend/`, `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+- From `backend/`, `python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — completed without diagnostics.
+- From repository root, `git diff --check e34d55665d3bfa69d83e066f1f5333d66c104d09..HEAD` — completed without diagnostics.
+
+**Status: PASS for the local API cancellation regression and targeted static-validation scope.** Results were supplied by the developer; the assistant did not independently execute the commands. The earlier regression fixture SyntaxError and failed validation remain historical evidence; the corrected fixture is covered by this successful rerun. This validates API request-task cancellation cleanup and test/static checks only. It does not establish live ComfyUI runtime behavior, model-backed inference, or qualification across Image/Video model families.
+
+
+## 2026-12-14 — Batch G Uvicorn TCP disconnect regression: developer-local rerun
+
+Developer-reported results against the pre-style-fix TCP regression source on main (`f220918a7eeb4252f184fa264134e5111c65ec59`):
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **18 tests passed**.
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **241 tests passed**. The 18 focused API tests are included in this wildcard suite and are not additive.
+- Targeted `python -m compileall -q tests/test_comfyui_native_workflow_product_api.py` — completed without diagnostics.
+- Repository-root `git diff --check 00785fdcfba9c9a63df42383e2192970aebae260..HEAD` — completed without diagnostics.
+- Ruff `ruff check tests/test_comfyui_native_workflow_product_api.py` — **failed with one I001 import-order finding**.
+
+Source-only style correction commit: `2cf048c697556244a03b83821f77cfe80cacc357` separates the standard-library and third-party import groups. No production code or test behavior changed.
+
+**Status:** TCP regression tests, compileall and diff-check are accepted as developer-reported PASS for the tested source revision. Ruff is **PENDING RE-RUN** after the style correction. The TCP test uses Uvicorn over loopback with a fake execution client; it does not prove Flutter-originated disconnect, live ComfyUI process cancellation, real inference, or model-family compatibility. The assistant did not independently execute the developer's local commands.
+
+
+## 2026-12-14 — Batch G Uvicorn TCP disconnect regression: second Ruff rerun and correction
+
+Developer-reported rerun after commit `2cf048c697556244a03b83821f77cfe80cacc357`:
+- `git pull --ff-only origin main` fast-forwarded the local checkout to `306987f0c53a59923cde42b346fe9bb91be78b16`.
+- `ruff check tests/test_comfyui_native_workflow_product_api.py` still failed with I001. The previous edit had left a blank line between `import uvicorn` and `from fastapi`; Ruff expects these third-party imports in one contiguous group.
+- Repository-root `git diff --check 00785fdcfba9c9a63df42383e2192970aebae260..HEAD` emitted no diagnostics.
+
+Corrected the third-party import grouping in source commit `6079ed9c0ab9ee373382578973d9707bb5e687c4`: the standard-library group remains separated, while `import uvicorn` and the FastAPI imports are contiguous. This is a test-file style-only change; production behavior and test logic are unchanged.
+
+**Status:** Ruff is **PENDING RE-RUN** against commit `6079ed9c0ab9ee373382578973d9707bb5e687c4`. Do not infer a pass from the source edit. Previously reported 18 focused API tests and 241 ComfyUI tests passed on the pre-style-fix source; no new test execution is reported here. TCP test scope remains Uvicorn loopback transport with a fake execution client, not real ComfyUI inference or Flutter-originated disconnect.
+
+
+## 2026-12-14 — Batch G Uvicorn TCP disconnect regression: post-import-fix local validation
+
+Developer-reported local results after source correction `6079ed9c0ab9ee373382578973d9707bb5e687c4`:
+- From `backend/`, `ruff check tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+- From repository root, `git diff --check 00785fdcfba9c9a63df42383e2192970aebae260..HEAD` — completed with no diagnostics.
+- The developer did not provide the exact local HEAD SHA.
+
+The 18 focused API tests and 241 ComfyUI wildcard tests were reported passing on the pre-style-fix TCP regression source; the final source change only corrected third-party import grouping, so those test results are recorded against that earlier revision, not represented as a fresh rerun. The earlier compileall result was also from the pre-final-style-fix revision. **Status: PASS for the newly reported Ruff and diff-check scope; TCP regression test rerun after the import-only correction is not reported.** The Uvicorn loopback test uses a fake execution client and does not prove Flutter-originated disconnect, live ComfyUI process cancellation, real inference, or model-family compatibility. Results are developer-reported; the assistant did not independently execute local commands.
+
+
+## 2026-12-14 — Batch G Uvicorn TCP disconnect regression: post-import-fix test rerun
+
+Developer-reported local results after the final third-party import-grouping correction in source commit `6079ed9c0ab9ee373382578973d9707bb5e687c4`:
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **18 tests passed**.
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **241 tests passed**. The 18 focused API tests are included in this wildcard total and are not additive.
+- Earlier post-correction checks: `ruff check tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**; repository-root `git diff --check 00785fdcfba9c9a63df42383e2192970aebae260..HEAD` — no diagnostics.
+- The developer did not provide the exact local HEAD SHA.
+
+**Status: PASS for the developer-reported focused API and ComfyUI suites, targeted Ruff and repository diff-check.** The 18-test API suite includes the Uvicorn loopback TCP disconnect regression; the 241-test wildcard suite also includes those focused tests. The test runs Uvicorn on loopback with a fake execution client and verifies disconnect propagation/cancellation signalling and terminal progress. It does not prove Flutter-originated TCP disconnect, cancellation of a live ComfyUI process/inference, or model-family compatibility. The assistant did not independently execute the local commands. Historical failures and corrections above remain preserved.
+
+
+## 2026-12-14 — Batch G inline video staging cancellation hardening (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Conversation Timeline now checks widget liveness after temporary-directory creation and after writing the staged video bytes. If the player is disposed during either asynchronous staging boundary, it deletes the temporary directory and returns before constructing a native `VideoPlayerController`. Injectable temporary-directory and controller factories make this race deterministic in the widget regression. This is lifecycle/resource cleanup only; it does not change asset ownership, playback platform support, codec support or model-family claims.
+
+Source commit: `e0b039fe209a91fdadbc9f05f418384fb3250b20`. Regression commit: `c75aecd975013d4aa5e63952980b3175e7563881`.
+
+Required developer-local validation from `desktop/`:
+- `flutter test test/widgets/conversation_timeline_test.dart`
+- `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`
+
+From repository root:
+- `git diff --check 2e47d0d1241e2fd7db5969d5eb6f08edc88c6177..HEAD`
+
+**Status: PENDING.** The assistant did not run Flutter tests, analyzer or local diff-check. Existing 31-test Conversation Timeline evidence predates this new disposal-race regression and is not post-change validation. `desktop/pubspec.lock` exists on `main` but does not contain `video_player`, despite `desktop/pubspec.yaml` declaring `video_player: ^2.14.1`; dependency lock resolution remains outstanding and must come from an actual `flutter pub get`, not a guessed lockfile edit.
+
+
+Implementation follow-up: source formatting commit `55afe67ea49e8d8965acf62af464aebabb107dac` and stronger test synchronization commit `c3f221ca7cab94402405e3085f55abd86bc00413` are also on `main`. The regression now asserts the delayed directory factory was actually entered before disposing the player, preventing a false-positive test that could otherwise skip the staging path.
+
+
+## 2026-12-14 — Batch G inline video staging regression: first developer-local validation (FAILED; correction committed, rerun pending)
+
+Developer-reported `flutter pub get` completed successfully. `flutter test test/widgets/conversation_timeline_test.dart` reached the new `removes staged video directory when player is disposed before setup` regression but failed at the final filesystem assertion: the temporary directory still existed. The targeted `flutter analyze` completed with 12 info-level `unnecessary_underscores` lints and no reported errors/warnings; `git diff --check 2e47d0d1241e2fd7db5969d5eb6f08edc88c6177..HEAD` emitted no diagnostics. The test failure is retained as evidence. The test now explicitly pumps the fake-async continuation after completing the delayed directory future before waiting for real filesystem cleanup (test commit `5be52c5ff11aa65d7090484c117119e18490490d`). This is a test synchronization correction, not yet validated. Re-run the focused widget suite and analyzer. `flutter pub get` output alone does not establish that the generated `desktop/pubspec.lock` has been committed to `main`; confirm with `git status --short` and `git diff -- desktop/pubspec.lock`, then commit the actual generated lockfile if changed.
+
+
+## 2026-12-14 — Batch G inline video staging cleanup regression: deterministic cleanup seam (LOCAL VALIDATION PENDING)
+
+The second developer-local run again failed the final temporary-directory existence assertion after all 31 preceding Conversation Timeline tests passed. The previous pump-only correction did not resolve the fake-async/filesystem timing issue. The cleanup path now accepts an injectable `ConversationVideoTemporaryDirectoryCleanup`; production continues to use asynchronous `Directory.exists`/`Directory.delete`, while the widget regression injects synchronous deletion and asserts that the post-dispose cleanup branch was invoked exactly once, no controller was constructed, and the directory no longer exists. Source commit `851a6f6c10b656b5bbcb6566fc87dff927e9edcd`; regression commit `83f107c5458f0456fccf236cb112148e99545d4c`. This correction has not yet been run locally. The two failed runs remain recorded and are not overwritten. Developer-reported analyzer output contained 12 info-level `unnecessary_underscores` lints and no errors; diff-check emitted no diagnostics. `flutter pub get` changed the local `desktop/pubspec.lock`, but the developer's output does not include its diff/content, and the GitHub `main` lockfile still lacks `video_player`; do not commit an inferred lockfile. The working tree also contains numerous unrelated backend data/artifacts and generated macOS files; preserve them and stage only explicitly reviewed files.
+
+
+## 2026-12-14 — Batch G Conversation Timeline inline video staging cleanup regression (DEVELOPER LOCAL VALIDATION PASS)
+
+Developer-reported local validation on the pulled `main` checkpoint:
+- Command: `cd desktop && flutter test test/widgets/conversation_timeline_test.dart --reporter expanded`
+- Result: **32 tests passed**, including `removes staged video directory when player is disposed before setup`.
+- Command: `cd desktop && flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`
+- Result: completed with 12 info-level `unnecessary_underscores` lints; no errors or warnings were reported.
+- Command: `git diff --check 2e47d0d1241e2fd7db5969d5eb6f08edc88c6177..HEAD`
+- Result: no diagnostics.
+- Lockfile check: `git diff --numstat -- desktop/pubspec.lock` and `git diff -- desktop/pubspec.lock` produced no output; no lockfile change was reported in this validation.
+
+This accepts the deterministic post-dispose temporary-directory cleanup regression at the Flutter widget-test level. The analyzer findings are informational and were not treated as blockers. The developer did not provide the exact local HEAD SHA or `git status --short`; neither is inferred. This does not establish native video playback across platforms, live ComfyUI inference, or Image/Video model-family qualification. The prior failed cleanup runs remain historical evidence.
+
+
+## 2026-12-14 — Desktop video_player dependency resolution (DEVELOPER-REPORTED PASS)
+
+Developer ran `flutter pub get` from `desktop/`; output ended with `Got dependencies!`. The generated lockfile diff added the direct `video_player 2.14.1` dependency and its Android, AVFoundation, platform-interface and web packages, with the exact package hashes/versions emitted by Pub. The same generated diff updated the Dart SDK constraint to `>=3.13.0 <4.0.0` and Flutter SDK constraint to `>=3.47.0`. The output reported 27 packages with newer versions incompatible with current dependency constraints; no dependency upgrade was requested or inferred from that notice. The exact generated lockfile delta was committed as `f4d8d7d5fdf19381904ca3fa2ec2e05f3dcee087`.
+
+This accepts dependency resolution and lockfile synchronization for the declared `video_player` dependency. It is not evidence of cross-platform native playback or runtime ComfyUI inference. No additional Flutter tests or analyzer run were included in this dependency-resolution report.
+
+
+## 2026-12-14 — Batch G Desktop native output-node membership regression (DEVELOPER-REPORTED LOCAL PASS)
+
+Commands executed by the developer from the repository root:
+
+- `cd desktop && dart format --set-exit-if-changed lib/services/comfyui_workflow_service.dart test/comfyui_workflow_service_test.dart lib/screens/comfyui_workflows_screen.dart`
+  - Result: **3 files, 0 changed**.
+- `cd desktop && flutter test test/comfyui_workflow_service_test.dart`
+  - Result: **18 tests passed**.
+- `cd desktop && flutter test test/comfyui_workflows_screen_test.dart`
+  - Result: **15 tests passed**.
+- `cd desktop && flutter analyze lib/services/comfyui_workflow_service.dart test/comfyui_workflow_service_test.dart lib/screens/comfyui_workflows_screen.dart test/comfyui_workflows_screen_test.dart`
+  - Result: **No issues found** (four analyzed items).
+- `git diff --check 87e9fce54de182e0b779baeb89ecd5567612e3a2..HEAD`
+  - Result: no diagnostics.
+
+The service regression verifies that a selected output-node ID absent from the imported graph is rejected with `ArgumentError` before any HTTP request is dispatched. The screen changes only add braces around existing `mounted`-guarded error updates to satisfy the analyzer. The developer supplied command output, not an independently executed run; no exact local HEAD SHA or working-tree status was supplied. This evidence validates the focused Desktop contract and tests only; it does not establish live ComfyUI inference, actual ComfyUI process cancellation, or universal model-family compatibility.
+
+
+## 2026-12-15 — Batch G Desktop native output asset-reference uniqueness — DEVELOPER LOCAL VALIDATION PASS
+
+**Scope:** Reject duplicate transient asset_id references in a single native ComfyUI execution response. Multiple distinct output assets remain supported. The check is limited to Desktop response validation and does not introduce model-family or node allowlists.
+
+**Source commits on main:**
+- 91b25e982a799a2d0f3c991b5011d5dfe86895ea — reject repeated native output asset references and add the regression.
+- 308da287a8961cc5bb7f9d5cf48f606ac6b56417 — remove the unnecessary cast reported by the first analyzer run.
+
+**Developer-reported local commands and results** (run from desktop/):
+- dart format --set-exit-if-changed lib/services/comfyui_workflow_service.dart test/comfyui_workflow_service_test.dart — **2 files, 0 changed**.
+- flutter test test/comfyui_workflow_service_test.dart — **19 tests passed**.
+- flutter test test/comfyui_workflows_screen_test.dart — **15 tests passed**.
+- Targeted flutter analyze across the service, service test, screen and screen test — **No issues found**.
+
+The first analyzer run reported one unnecessary cast; it was removed in the follow-up source commit and the developer reran formatter, both test suites and analyzer successfully. The latest command sequence did not include a post-fix repository git diff --check; no such result is claimed here. These are developer-reported local results, not independently executed by the assistant. The tests validate duplicate-reference rejection only and do not establish live ComfyUI inference, actual ComfyUI inference cancellation or universal model-family compatibility.
+
+## 2026-12-15 — Batch G native ComfyUI TCP disconnect cancellation — DEVELOPER LOCAL VALIDATION PASS
+
+**Scope:** Real loopback TCP client disconnect against Uvicorn during a native ComfyUI workflow request. The regression observes fake execution-client cancellation and terminal progress state `cancelled` / `client_disconnected`; a bounded monotonic deadline accounts for scheduling between child-task cancellation and parent API progress publication.
+
+**Source commits on `main`:**
+- `0ee7730f89f36c7d74f465337c7dbcdc1186ea75` — add TCP/Uvicorn disconnect regression.
+- `f4b44445e7e1ff374405069b09626faf0eb2f5f9` — wait for terminal progress publication and correct third-party import grouping.
+
+**Developer-reported local commands and results:**
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_native_workflow_product_api.py"` — **28 tests, OK**.
+- From `backend/`, `python -m unittest discover -s tests -p "test_comfyui_*.py"` — **251 tests, OK**.
+- Targeted `ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **All checks passed**.
+- Targeted `python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — completed without diagnostics.
+- Targeted `ruff format --check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py` — **2 files already formatted**.
+- From repository root, `git diff --check 7ad0b3109bece2cafbb42ef2f5aad8918761be64..HEAD` — completed without diagnostics.
+
+The focused API suite overlaps the wildcard suite; counts are not additive. These are developer-reported local results, not independently executed by the assistant. The test uses a fake execution client and proves Backend HTTP disconnect propagation/task cancellation only. It does not prove cancellation of a real ComfyUI process or inference, and does not qualify universal model-family compatibility.
+
+
+## 2026-12-15 — Batch G inline video controller failure fallback regression — VALIDATION PENDING
+
+**Scope:** Conversation Timeline video card when the injected native video-controller factory fails after video bytes have been staged. The regression expects an inline-preview-unavailable state, continued explicit Save / Open availability, exactly one cleanup invocation and removal of the temporary directory.
+
+**Commit:** `526f0e2f7194b2e82f56d565848c1592545c7045` — add the widget regression.
+
+**Required developer-local validation (from `desktop/`):**
+- `dart format --set-exit-if-changed test/widgets/conversation_timeline_test.dart`
+- `flutter test test/widgets/conversation_timeline_test.dart`
+- `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`
+
+**Required repository-root validation:**
+- `git diff --check <previous-main-sha>..HEAD`
+
+No local output has been supplied yet; status remains **PENDING**. The test uses an injected controller failure and does not establish real native codec playback, live ComfyUI inference or universal model-family compatibility.
+
+
+### Follow-up attempt — inline video fallback regression (FAILURE OBSERVED; FIX COMMITTED; RETEST PENDING)
+
+**Developer-reported first run:** `dart format --set-exit-if-changed` formatted `conversation_timeline.dart` and `conversation_timeline_test.dart` (2 files changed). The focused `conversation_timeline_test.dart` run reached **32 passing tests**, then the new fallback regression failed because `pumpAndSettle` timed out. Targeted `flutter analyze` reported **12 info diagnostics**, all `unnecessary_underscores` in multi-underscore callback parameter names in the test file. `git diff --check` emitted no diagnostics.
+
+**Fix on `main`:** commit `ba50b4f5959b5129d89c3b9035e4a78381b0ed4c` replaces `pumpAndSettle` with a bounded 100 ms pump because the Timeline has continuously animated widgets, and changes unused multi-underscore callback parameters to `_` wildcards. This is a test synchronization/lint fix, not a production player behavior change.
+
+**Status:** focused test suite, format check and analyzer must be rerun against the fix. No PASS is claimed until fresh output is supplied. The source widget file was also formatted in the developer working tree; that local formatting diff has not been supplied or committed to `main` and must be preserved rather than discarded.
+
+
+## 2026-12-15 — Conversation Timeline inline video controller setup-failure regression (FAILED; deterministic synchronization correction committed, RETEST PENDING)
+
+Developer-reported local evidence:
+- `flutter test test/widgets/conversation_timeline_test.dart`: **FAIL**; 32 tests passed before the new regression failed because `conversation-video-inline-unavailable` was not found.
+- `flutter analyze lib/widgets/conversation_timeline.dart test/widgets/conversation_timeline_test.dart`: **PASS**, `No issues found!`.
+- `git diff -- desktop/lib/widgets/conversation_timeline.dart`: empty; no local source-formatting delta remained.
+
+The failure shows that the test's fixed 100 ms delay did not establish completion of the asynchronous staging/controller-factory/cleanup path. Test-only correction commit `83647f5d8290ca1a9920a5937da555d14902ef9f` now waits for explicit controller-factory and cleanup Completers and asserts one factory invocation. This correction has not yet been validated locally. No widget-test PASS is claimed for this failure path.
+
+
+## 2026-12-15 — Conversation Timeline inline video controller setup-failure regression (SECOND TEST SYNCHRONIZATION FAILURE; WRITER SEAM COMMITTED, RETEST PENDING)
+
+Developer-reported local evidence for the Completer-based test revision:
+- Focused widget suite: **FAIL**; 32 tests passed, then both five-second Completer waits timed out and `controllerFactoryCalls` remained zero.
+- Targeted `flutter analyze`: **PASS**, `No issues found!`.
+
+The observed zero factory calls placed the stall before controller construction. The production setup path awaited `File.writeAsBytes` from the widget test's fake-async zone; the Completer wait did not drive that filesystem IO boundary. A testability seam was added: optional `ConversationVideoFileWriter`; production default remains the existing flushed asynchronous write, while the regression injects a synchronous write to a real temporary file. The test uses bounded `pump()` calls and still asserts factory invocation, fallback UI, Save / Open retention and exactly-once cleanup. Source commit `eb0b29199abd637eb22883a361d2f31f43a25600`; test commit `addc4f947842d626b80ad89ea94fbbb8c8570892`. These commits have not yet been validated locally. No PASS is claimed.
+
+
+## 2026-12-15 — Batch G Desktop Trusted Local stale-binding recovery (DEVELOPER LOCAL VALIDATION PASS)
+
+Developer-reported final local evidence after synchronizing the four target Desktop files from `origin/main`:
+- `flutter test test/comfyui_workflow_service_test.dart test/comfyui_workflows_screen_test.dart`: **37/37 passed**.
+- Targeted `flutter analyze` across `comfyui_workflow_service.dart`, `comfyui_workflows_screen.dart`, and their two test files: **No issues found**.
+- `dart format --set-exit-if-changed` across the same four files: **4 files / 0 changed**.
+- Repository-root `git diff --check`: no diagnostics.
+
+Historical first-run failure: the screen test `lost process binding requires fresh Trusted Local consent before reattach` failed with `StateError: Bad state: No element` at test line 236. The developer restored only `desktop/test/comfyui_workflows_screen_test.dart` from `origin/main`; the subsequent focused rerun passed 37/37. The final format and diff checks were run after that restoration. Targeted analyzer was also clean on the initial run.
+
+Accepted scope: Desktop binding-state handling and the explicit fresh-consent reattach UI regression. This does not prove live ComfyUI inference, atomic PID-to-socket binding, OS sandboxing, network-egress denial, filesystem confinement, or termination/cancellation of the user-owned ComfyUI process. Backend runtime validation remains a separate pending item.
+
+## 2026-12-15 — Batch G native ComfyUI Product API regression validation (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Validate the native ComfyUI Product API request/execution lifecycle regression suite, including Trusted Local process-binding recovery and API-owned disconnect handling covered by the focused Product API tests.
+
+**Developer-reported local command (run from `backend/`):**
+```bash
+python -m pytest tests/test_comfyui_native_workflow_product_api.py && ruff check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py && python -m compileall -q api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py && ruff format --check api/comfyui_native_workflow_product.py tests/test_comfyui_native_workflow_product_api.py && git diff --check
+```
+
+**Result:** **33/33 tests passed** in 2.66s; Ruff reported **All checks passed**; compileall completed without diagnostics; Ruff format reported **2 files already formatted**; `git diff --check` completed without diagnostics (the chained command reached its final prompt). Pytest emitted one `PytestRemovedIn10Warning` from the installed AnyIO pytest plugin concerning the deprecated `_pytest.python.CallSpec2` alias. This warning did not fail the run.
+
+**Status:** PASS for the focused Backend Product API regression and the listed static checks, based on developer-reported local output. This does not establish live ComfyUI inference, termination/cancellation of the external ComfyUI process, or universal model-family compatibility. The focused API suite must not be added to wildcard-suite counts unless a separate wildcard run is reported.
+
+
+
+## 2026-12-15 — Batch G Trusted Local process-binding recovery and user-owned detach (LATEST DEVELOPER LOCAL VALIDATION PASS)
+
+The latest focused Backend Product API run passed **33/33** tests. The current suite includes regressions for verified/lost binding status, stale PID/listener reattachment, rejection while a workflow is active, user-owned detach, idempotent detach, refusal to detach injected/non-user-owned services, and preservation of the user-owned ComfyUI process. Targeted Ruff passed, compileall completed without diagnostics, Ruff format check reported **2 files already formatted**, and repository-root `git diff --check` completed without diagnostics. Pytest emitted one non-failing AnyIO plugin warning for the deprecated `_pytest.python.CallSpec2` alias.
+
+The latest developer-reported Desktop service/screen validation passed **37/37** tests, including stale-binding UI recovery, renewed Trusted Local acknowledgement and detach/return-to-attach behavior. Targeted Flutter analysis reported no issues; Dart formatter check reported **4 files / 0 changed**; repository-root `git diff --check` emitted no diagnostics. The first screen-test attempt failed with `StateError: Bad state: No element`; the affected test was restored from `origin/main` and the subsequent 37-test rerun passed.
+
+**Status:** PASS for the tested Backend binding/detach API behavior and Desktop service/widget/consent lifecycle. Detach closes only MYAGENT's HTTP execution client; it does not stop or cancel an external ComfyUI process or prove interruption of an in-progress inference. No live model-backed inference or universal model-family compatibility is established.
+
+## 2026-12-15 — Batch G / UVG-09 Backend Provider registration and readiness regression validation (DEVELOPER LOCAL VALIDATION PASS)
+
+**Validated source HEAD:** `371ffd38b87324485ec1cc5d3b3cdddd3b3eaabd`.
+
+**Developer-reported command (run from repository root):**
+```bash
+git pull --ff-only origin main && cd backend && python -m unittest tests.test_video_generation_api && ruff check api/video_generation.py tests/test_video_generation_api.py && python -m compileall -q api/video_generation.py tests/test_video_generation_api.py && cd .. && git diff --check
+```
+
+**Result:** `git pull --ff-only` fast-forwarded to the validated source HEAD; **46/46** `tests.test_video_generation_api` tests passed; targeted Ruff reported **All checks passed!**; targeted compileall completed without diagnostics; repository-root `git diff --check` completed without diagnostics (the chained command reached the final prompt).
+
+The test output included the expected log line `Video Provider model inventory unavailable during driver projection`; it did not fail the suite.
+
+**Accepted scope:** Backend API regressions for Provider registration/listing/readiness and the existing Wan, CogVideoX and unknown-model paths, plus the listed static checks. This validates the tested Backend slice only. It does not complete UVG-09 dynamic family-neutral Driver registration, UVG-10 unified generation API/Chat selection, Desktop validation, production Runtime qualification, or real model-backed inference. Batch G remains open.
+
+## 2026-12-15 — Batch G / UVG-09 Driver-owned Provider candidate projection (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Validate the read-only, trusted-Driver-owned inventory candidate projection, CogVideoX pinned-metadata recognition, Provider registration without package-readiness resolution, unknown video-model blocked registration, and ambiguous-candidate handling.
+
+**Developer-reported command (run from `backend/`):**
+```bash
+python -m unittest tests.test_video_generation_api tests.test_video_generation_execution_contract tests.test_cogvideox_video_driver && ruff check api/video_generation.py agent/inference/video_generation_execution_contract.py agent/inference/cogvideox_video_driver.py tests/test_video_generation_api.py tests/test_video_generation_execution_contract.py && python -m compileall -q api/video_generation.py agent/inference/video_generation_execution_contract.py agent/inference/cogvideox_video_driver.py tests/test_video_generation_api.py tests/test_video_generation_execution_contract.py && cd .. && git diff --check
+```
+
+**Result:** **67/67 tests passed** in 3.246s; Ruff reported **All checks passed!**; targeted compileall completed without diagnostics; repository-root `git diff --check` completed without diagnostics (the chained command reached the repository-root prompt). The test output included the informational log line `Video Provider model inventory unavailable during driver projection`; it did not fail the suite. A preceding validation run had exposed two Ruff diagnostics for broad exception handling in the candidate projection; the matcher handler was narrowed to explicit exception types and now logs the excluded Driver candidate. This PASS is for the subsequent run after that correction.
+
+**Validated source checkpoint:** the matcher error-handling correction was committed on `main` as `90d23913b120651df0f8e38b6b54c04c4e105bdc`. The developer did not provide the exact local `git rev-parse HEAD` or working-tree status, so the exact local source HEAD is not independently established.
+
+**Accepted scope:** The focused Backend candidate-projection and Provider-registration regression slice plus the listed static checks. This does not complete UVG-09 family-neutral Provider migration, UVG-10 unified generation API/Chat selection, Desktop integration, signed production Runtime qualification, model-backed inference, or universal compatibility. Batch G / ADR-144 remains open.
+
+## 2026-12-15 — UVG-09 legacy Provider readiness fallback correction (DEVELOPER LOCAL VALIDATION PASS)
+
+**Scope:** Preserve the null Driver identity for an unknown Provider when its inventory model is no longer available. The readiness response now reports `driver_id: null` with `VIDEO_MODEL_UNAVAILABLE`, rather than inferring CogVideoX. Added a regression test for the missing-inventory case.
+
+**Source commits on `main`:**
+- API correction: `7a7006643f80e924a3a836a52447357d48883ace`.
+- Regression test: `f6a3174cdbfdffacc9a46727b0ecab7290b0bd66`.
+
+**Developer-reported command (run from repository root):**
+```bash
+git pull --ff-only origin main && cd backend && python -m unittest tests.test_video_generation_api && ruff check api/video_generation.py tests/test_video_generation_api.py && python -m compileall -q api/video_generation.py tests/test_video_generation_api.py && cd .. && git diff --check
+```
+
+**Result:** **50/50 tests passed** in 2.208s; Ruff reported **All checks passed!**; targeted compileall completed without errors; repository-root `git diff --check` completed without diagnostics. The test output included the expected informational inventory-unavailable log line; it did not fail the suite. The pull fast-forwarded local `main` from `751193aa5` to `f6a3174cd`.
+
+**Accepted scope:** The focused Provider API regression and the listed static checks. This does not complete UVG-09/10, qualify a production Runtime or model revision, establish real model-backed inference, or prove universal model-family compatibility. Batch G / ADR-144 remains open.
+
+
+## 2026-12-15 — UVG-09 persisted Driver readiness fallback validation (DEVELOPER LOCAL VALIDATION PASS)
+
+**Validated source HEAD:** `f062e3c6f3957f67423f82ce241ee9e107da422d` (the developer's `git pull --ff-only origin main` fast-forwarded local `main` to this revision).
+
+**Developer-reported command (run from repository root):**
+```bash
+git pull --ff-only origin main && cd backend && python -m unittest tests.test_video_generation_api tests.test_video_generation_execution_contract tests.test_cogvideox_video_driver tests.test_wan_video_driver && ruff check api/video_generation.py tests/test_video_generation_api.py && python -m compileall -q api/video_generation.py tests/test_video_generation_api.py && cd .. && git diff --check
+```
+
+**Result:** **80/80 tests passed** in 3.304s; targeted Ruff reported **All checks passed!**; targeted compileall completed without diagnostics; repository-root `git diff --check` completed without diagnostics. The test output included the expected informational log line `Video Provider model inventory unavailable during driver projection`; it did not fail the suite. The pull fast-forwarded local `main` from `f6a3174cd` to `f062e3c6f`.
+
+**Accepted scope:** The four focused Backend suites covering Provider readiness, execution-registry candidate projection, CogVideoX and Wan Driver regressions, including structured fail-closed readiness for an unregistered persisted Driver. This does not implement a generic Driver-owned readiness hook, complete UVG-09/10, qualify a production Runtime/model revision, establish real model-backed inference, or prove universal model-family compatibility. Batch G / ADR-144 remains open.
+
+## 2026-12-15 — UVG-09 generic Driver readiness response hardening (DEVELOPER LOCAL VALIDATION PASS)
+
+**Validated source HEAD:** `bbb5eb7a9f70976f1f4dc70023e845004378847b` (developer-reported `git pull --ff-only origin main` fast-forwarded local `main` from `3376bad32` to this revision).
+
+**Developer-reported command (run from repository root):**
+```bash
+git pull --ff-only origin main && cd backend && python -m unittest tests.test_video_generation_api tests.test_video_generation_execution_contract tests.test_cogvideox_video_driver tests.test_wan_video_driver && ruff check agent/inference/video_generation_execution_contract.py tests/test_video_generation_execution_contract.py api/video_generation.py tests/test_video_generation_api.py && python -m compileall -q agent/inference/video_generation_execution_contract.py tests/test_video_generation_execution_contract.py api/video_generation.py tests/test_video_generation_api.py && cd .. && git diff --check
+```
+
+**Result:** **86/86 tests passed** in 3.479s; Ruff reported **All checks passed!**; targeted compileall completed without errors; repository-root `git diff --check` completed without diagnostics. The expected informational log line `Video Provider model inventory unavailable during driver projection` appeared and did not fail the suite.
+
+**Accepted scope:** The focused Provider API, execution-registry readiness contract, CogVideoX and Wan Driver regression suites. The added invariant rejects contradictory generic readiness claims (`runtime_ready=true` when `package_ready=false`, or `ready=false` while `runtime_ready=true`). This does not move production Wan/CogVideoX readiness resolution into their Driver implementations, complete UVG-09/10, add a family-neutral generation endpoint, qualify a production Runtime/model revision, or prove real model-backed inference. Batch G / ADR-144 remains open.
+
+
+## 2026-12-16 — Computer Use observation-scope regression validation (DEVELOPER-REPORTED LOCAL PASS)
+
+The focused Computer Use observation-scope/admission regression suite passed **163/163 tests** in 1.616s. Targeted Ruff reported **All checks passed!** for the nine changed Backend source/test files. The test run emitted the expected admission-failure and recovery-candidate diagnostic log lines; they did not fail the suite.
+
+**Developer-reported test command (run from `backend/`):**
+```bash
+python -m unittest \
+ tests.test_computer_use_application_intent \
+ tests.test_computer_use_observation_target_authorization \
+ tests.test_task_runner_computer_use_session_admission \
+ tests.test_computer_use_trusted_tool_consumer \
+ tests.test_computer_use_session_store \
+ tests.test_task_postcondition_verifier \
+ tests.test_task_postcondition_evidence_capture \
+ tests.test_task_completion_finalizer \
+ tests.test_provider_tool_route_integration \
+ tests.test_conversation_terminal_persistence
+```
+
+**Developer-reported Ruff command:**
+```bash
+ruff check agent/computer_use/application_intent.py agent/computer_use/session_domain.py agent/computer_use/observation_target_authorization.py agent/task_runner.py api/task.py tests/test_computer_use_application_intent.py tests/test_computer_use_observation_target_authorization.py tests/test_task_runner_computer_use_session_admission.py tests/test_conversation_terminal_persistence.py
+```
+
+**Validated source correction commit:** `9f39fc83f4231bddbf5121df13c3cd9db1da7061` (Ruff import-block whitespace correction). The developer did not provide `git rev-parse HEAD`, so the exact local checkout SHA is not independently pinned. Compileall, repository diff-check and end-to-end desktop interaction were not included in this validation.
+
+**Accepted scope:** The ten focused Backend suites and targeted Ruff check only. This does not prove successful live TextEdit interaction/typing, OCR end-to-end integration, or resolve the separate `MODEL_FILE_UNAVAILABLE` inference issue.
+
+## 2026-12-16 — Batch G Driver-owned Product Runtime resolution validation PASS
+
+Developer-reported local validation at source HEAD `f896da42e8f5402beb711d677f729c16c5e4df2c`: **129/129** focused Backend tests passed across the execution contract, composition, Product API, Wan, CogVideoX and Runtime resolution suites. Scoped Ruff reported **All checks passed!**; targeted `compileall` and repository-root `git diff --check` completed without diagnostics. The first Ruff run exposed two unused imports; both were removed in commits `535567041a4a621b9c1f6c6ec66639a71838b550` and `f896da42e8f5402beb711d677f729c16c5e4df2c`, then the full command was rerun successfully.
+
+This validates the Driver-owned Product Runtime-resolution contract and current Wan/CogVideoX test integrations. It does not establish real model-backed inference, production Runtime/model/accelerator qualification, universal compatibility, or inference cancellation. Batch G remains open.
+
+
+## 2026-12-16 — Batch G Registry-owned Product generation lifecycle validation PASS
+
+Developer-reported local validation after `git pull --ff-only origin main`, which fast-forwarded local `main` from `f896da42e` to source HEAD `53791a3ec44bf969c019b057ccfe66d5df91d516`: **129/129** focused Backend tests passed across the execution contract, composition, Product API, Wan, CogVideoX and Runtime-resolution suites. Scoped Ruff reported **All checks passed!**; targeted `compileall` and repository-root `git diff --check` completed without diagnostics.
+
+The run emitted expected negative-path validation logs for deliberately invalid Product parameters and an informational unavailable-inventory diagnostic; the unittest summary was `OK`. The accepted implementation moves the managed Product request-build → registry execute → Driver finalization sequence behind `VideoGenerationExecutionRegistry.execute_product_generation`, consumed by the Wan and CogVideoX API paths. The API continues to own preflight identity resolution, request monitoring/disconnect handling, Wan transcoding and transient-asset registration; Native ComfyUI remains a separate route.
+
+This validates the focused lifecycle contract and regression suites only. It does not establish real model-backed inference, production Runtime/model/accelerator qualification, universal compatibility, or guaranteed cancellation of an underlying inference process. Batch G / ADR-144 remains open.
+
+
+## 2026-12-16 — Batch G Product-service request-task lifecycle validation PASS
+
+**Validated source HEAD:** `e9e9183c27ea4bc9a441aee7a39ec1b21285a115`.
+
+**Implementation scope:** Added the application-owned `VideoGenerationProductService.await_request_task` lifecycle boundary and composed it in `main.py`. The managed Wan/CogVideoX request tasks and Wan transcoding task now use the service's disconnect polling and cancellation/reaping behavior. The API maps client disconnect to the existing HTTP 499 cancellation response. Native ComfyUI continues to use its separate task lifecycle path. Cancellation is limited to MYAGENT's awaited Driver/client coroutine; it does not establish that a remote Runtime or external inference process stopped.
+
+**Developer-reported local validation command (run from repository root):**
+```bash
+cd backend && pytest -q tests/test_video_generation_product_service.py tests/test_video_generation_api.py tests/test_video_generation_execution_composition.py tests/test_video_generation_execution_contract.py && ruff check agent/inference/video_generation_product_service.py api/video_generation.py main.py tests/test_video_generation_product_service.py && python -m compileall -q agent/inference/video_generation_product_service.py api/video_generation.py main.py && cd .. && git diff --check
+```
+
+**Developer-reported result:** **102 passed, 1 warning, 34 subtests passed** in 3.87s; Ruff reported **All checks passed!**; targeted `compileall` completed without diagnostics; repository-root `git diff --check` completed without diagnostics. The single non-failing warning is AnyIO's pytest-plugin deprecation notice for `_pytest.python.CallSpec2`.
+
+**Accepted scope:** The focused Product-service lifecycle, managed Video API, execution composition and execution-contract regression suites plus the listed static checks. This does not close Batch G: the API callback inversion and remaining application-level Product orchestration ownership gap remain open. It does not qualify real model-backed inference, production Runtime/model/accelerator combinations, cancellation of an underlying inference process, or universal compatibility.
+
+
+## 2026-12-16 — CU-J.3 focused local validation after fixture correction (TEST PASS; RUFF FOLLOW-UP PENDING)
+
+**Developer-reported local source HEAD:** `9e91cd113114f0d8fe62fa9dd474e1f44b2171a9`.
+
+**Commands and results (Backend commands run from `backend/`):**
+- Focused pytest for `tests/test_computer_use_operation_target_resolution.py` and `tests/test_computer_use_macos_native_input.py`: **47 passed, 1 non-failing AnyIO PytestRemovedIn10Warning, 7 subtests passed** in 0.16s.
+- Scoped Ruff for the two implementation files and two test files: **FAIL**, one `UP017` finding at the test fixture's `datetime.now(timezone.utc)` expression. The adjacent fixtures intentionally retain `timezone.utc` with the same Python 3.10 compatibility suppression.
+- Targeted `python -m compileall -q agent/computer_use/operation_target_resolution.py agent/computer_use/macos_native_input.py`: completed without diagnostics.
+- `swiftc -typecheck agent/computer_use/macos_native_input.swift`: completed without diagnostics.
+- Repository-root `git diff --check`: completed without diagnostics.
+
+A minimal test-only correction now applies the existing `# noqa: UP017 — retain Python 3.10 compatibility.` rationale consistently to the remaining timestamp fixture. The test suite has not yet been rerun after this correction; no post-correction Ruff/Pytest PASS is claimed. Live macOS Retina/multi-display acceptance also remains open, so CU-J.3 remains **PARTIAL**.

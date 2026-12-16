@@ -1,0 +1,10 @@
+# Flutter-related
+**/Flutter/ephemeral/
+**/Pods/
+
+# Xcode-related
+**/dgph
+**/xcuserdata/
+
+# Per-developer Apple code-signing settings (Team ID is not committed)
+/Runner/Configs/LocalSigning.xcconfig

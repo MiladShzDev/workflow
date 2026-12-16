@@ -1,0 +1,21 @@
+// Application-level settings for the Runner target.
+//
+// This may be replaced with something auto-generated from metadata (e.g., pubspec.yaml) in the
+// future. If not, the values below would default to using the project name when this becomes a
+// 'flutter create' template.
+
+// The application's name. By default this is also the title of the Flutter window.
+PRODUCT_NAME = desktop
+
+// The application's bundle identifier
+PRODUCT_BUNDLE_IDENTIFIER = dev.miladshz.myagent
+
+// Default to ad-hoc signing for local development and TCC continuity.
+// Developers using the Team-bound App Group/XPC runtime must provide their own ignored
+// LocalSigning.xcconfig (see LocalSigning.xcconfig.example).
+MYAGENT_MACOS_SIGNING_IDENTITY = -
+MYAGENT_DEVELOPMENT_TEAM =
+#include? "LocalSigning.xcconfig"
+
+// The copyright displayed in application information
+PRODUCT_COPYRIGHT = Copyright © 2026 MyAgent. All rights reserved.
