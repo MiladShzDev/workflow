@@ -8,7 +8,6 @@ import re
 from agent.computer_use.session_domain import validate_task_postcondition_manifest
 from agent.core.request_state import RequestStateManager
 
-
 _REQUEST_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,256}$")
 
 
