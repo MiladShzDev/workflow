@@ -753,3 +753,9 @@ The legacy callback inversion in `main.py` / `VideoGenerationExecutionCompositio
 Developer-local validation at source HEAD `ff1d7174944efecafe41209c073384b894175c41` passed for the focused Product-service, Video API, execution-composition and execution-contract suites: **106 passed, 34 subtests passed, 1 non-failing AnyIO deprecation warning**. Ruff, targeted compileall and repository-root `git diff --check` also passed. The CogVideoX generic Product regression now registers through `VideoGenerationProductService`, matching the Wan fixture.
 
 Batch G remains open: generic callback inversion / full application-level Product orchestration ownership migration remains outstanding. This validation is not evidence of real model inference, production Runtime qualification, external inference cancellation, or universal compatibility. Native ComfyUI remains a separate execution boundary.
+
+
+
+### 2026-12-16 — CU-J.4 focused action-catalogue validation
+
+Developer-reported local validation at HEAD `05a98536f13f3b6df1f0634fe56674313ea5ff4b` passed: Ruff on the eight scoped implementation/test files reported **All checks passed!**; focused pytest reported **99 passed, 7 subtests passed**, with one non-failing AnyIO pytest-plugin deprecation warning; `git diff --check` was clean. CU-J.4 remains **PARTIAL** pending live macOS/TCC action acceptance and full Desktop↔Backend end-to-end validation.
