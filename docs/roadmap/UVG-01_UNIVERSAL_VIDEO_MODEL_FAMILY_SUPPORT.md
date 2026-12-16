@@ -1,3 +1,7 @@
+## 2026-12-16 — Batch G composed Product adapter validation PASS
+
+The generic managed Product API now uses the application composition seam to bind each registered Driver's strict Product payload builder to its asynchronous Product lifecycle callback. The focused local Backend validation at `eadddd63d6976cd1ce42c8cafc4d7441fb641afa` passed **137 tests**, scoped Ruff, targeted compileall and repository-root `git diff --check`. The composition test module was included twice in the test command. This is composition-boundary evidence only: the API still owns model/Runtime preflight, progress/disconnect handling, Wan transcoding and transient asset registration. Native ComfyUI remains separate. Batch G remains open; real model-backed inference, production Runtime qualification, actual inference cancellation and universal compatibility are not established.
+
 ## 2026-12-16 — Batch G registry-owned Product response identity validation PASS
 
 `VideoGenerationExecutionRegistry.execute_product` now attaches the exact registered Driver ID to every validated Product response. Any Driver ID supplied by an executor must still match the registered descriptor; omitted identity is supplied by the registry. The API no longer mutates the result after dispatch. A regression covers the omitted-ID case. Native ComfyUI remains a separate integration path.
