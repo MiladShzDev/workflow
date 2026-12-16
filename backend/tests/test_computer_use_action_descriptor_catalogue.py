@@ -3,10 +3,10 @@ from dataclasses import replace
 
 from agent.computer_use.action_descriptor_catalogue import (
     ACTION_DESCRIPTOR_CATALOGUE_VERSION,
-    ActionDescriptorCatalogue,
     BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
     BATCH7_VISUAL_CLICK_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
     DEFAULT_TARGET_BINDING_STRATEGIES,
+    ActionDescriptorCatalogue,
     catalogue_action_specs,
     catalogue_action_types,
     resolve_action_descriptor_spec,
