@@ -528,12 +528,22 @@ class VideoGenerationExecutionRegistry:
         binding = self._drivers.get(driver_id)
         if binding is None:
             raise ValueError("video_driver_not_registered")
-        normalizer = getattr(binding[1], "normalize_product_parameters", None)
+        descriptor, driver = binding
+        if (
+            getattr(driver, "descriptor", None) != descriptor
+            or getattr(driver, "runtime_id", None) != descriptor.runtime_id
+        ):
+            raise ValueError("video_driver_registration_changed")
+        normalizer = getattr(driver, "normalize_product_parameters", None)
         if not callable(normalizer):
             raise ValueError("video_driver_product_parameters_unsupported")
         try:
             normalized = normalizer(parameters)
-        except (TypeError, ValueError) as exc:
+        except Exception as exc:
+            logger.exception(
+                "Video Driver Product parameter normalization failed",
+                extra={"driver_id": driver_id},
+            )
             raise ValueError("video_driver_product_parameters_invalid") from exc
         if (
             not isinstance(normalized, Mapping)
