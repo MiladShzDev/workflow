@@ -230,6 +230,17 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
 
         return resolve_cogvideox_video_model(entry, self.storage.model_root)
 
+    def _register_wan_driver(self, registry, driver):
+        from agent.inference.wan_video_driver import WAN_DRIVER_ID
+
+        registry.register(driver)
+        self.product_service.register_product_driver(
+            registry,
+            WAN_DRIVER_ID,
+            driver.build_product_payload,
+            driver.execute_product,
+        )
+
     def _register_cogvideox_driver(self, registry, driver):
         from agent.inference.cogvideox_video_driver import COGVIDEOX_DRIVER_ID
 
@@ -653,7 +664,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             manifest_sha256="e" * 64,
         )
         registry = VideoGenerationExecutionRegistry()
-        registry.register(WanStableDiffusionCppVideoDriver(
+        self._register_wan_driver(registry, WanStableDiffusionCppVideoDriver(
             runtime_executable_resolver=lambda _identity: self.models / "unused-sd-cli",
             model_resolver=lambda _entry: model_resolution,
             runtime_resolver_provider=lambda: runtime_resolver,
@@ -1472,7 +1483,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         model = self._install_wan_package()
         provider = video_generation._store(self.storage).add(MODEL_ID, "Wan 2.2 TI2V")
         registry = VideoGenerationExecutionRegistry()
-        registry.register(WanStableDiffusionCppVideoDriver(
+        self._register_wan_driver(registry, WanStableDiffusionCppVideoDriver(
             model_resolver=self._resolve_wan_model,
             runtime_resolver_provider=lambda: getattr(
                 self.app.state, "video_runtime_compatibility_resolver", None
@@ -1520,7 +1531,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
                 return await operation(3 * 60 * 60, "low", 1, stage_plan)
 
         registry = VideoGenerationExecutionRegistry()
-        registry.register(WanStableDiffusionCppVideoDriver(
+        self._register_wan_driver(registry, WanStableDiffusionCppVideoDriver(
             adapter=SimpleNamespace(generate_video=generation),
             scheduler=_Scheduler(),
             runtime_executable_resolver=lambda _identity: executable,
