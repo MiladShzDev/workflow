@@ -348,17 +348,24 @@ class TaskRunner:
             if (
                 type(task_postcondition_manifest) is not dict
                 or any(type(key) is not str for key in task_postcondition_manifest)
-                or set(task_postcondition_manifest) != {
-                    "schema_version",
-                    "source",
-                    "task_sha256",
-                    "postconditions",
-                    "verification_status",
-                    "manifest_sha256",
-                }
             ):
                 raise RuntimeError("Computer Use Task postcondition manifest is invalid")
-            if type(task_postcondition_manifest.get("schema_version")) is not int:
+            schema_version = task_postcondition_manifest.get("schema_version")
+            expected_manifest_fields = {
+                "schema_version",
+                "source",
+                "task_sha256",
+                "postconditions",
+                "verification_status",
+                "manifest_sha256",
+            }
+            if schema_version == 2:
+                expected_manifest_fields.add("observation_targets")
+            if (
+                type(schema_version) is not int
+                or schema_version not in {1, 2}
+                or set(task_postcondition_manifest) != expected_manifest_fields
+            ):
                 raise RuntimeError("Computer Use Task postcondition manifest is invalid")
             for key in ("source", "task_sha256", "verification_status", "manifest_sha256"):
                 if type(task_postcondition_manifest.get(key)) is not str:
@@ -366,6 +373,19 @@ class TaskRunner:
             conditions = task_postcondition_manifest.get("postconditions")
             if type(conditions) is not list:
                 raise RuntimeError("Computer Use Task postcondition manifest is invalid")
+            if schema_version == 2:
+                observation_targets = task_postcondition_manifest.get("observation_targets")
+                if type(observation_targets) is not list or len(observation_targets) > 8:
+                    raise RuntimeError("Computer Use Task postcondition manifest is invalid")
+                if any(
+                    type(application_id) is not str
+                    or not application_id.strip()
+                    or application_id != application_id.strip()
+                    or len(application_id) > 256
+                    or any(ord(char) < 32 or 127 <= ord(char) <= 159 for char in application_id)
+                    for application_id in observation_targets
+                ):
+                    raise RuntimeError("Computer Use Task postcondition manifest is invalid")
             for item in conditions:
                 if (
                     type(item) is not dict
