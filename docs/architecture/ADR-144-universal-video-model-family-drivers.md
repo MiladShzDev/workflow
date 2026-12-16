@@ -568,3 +568,12 @@ The API still owns the production Wan/CogVideoX readiness branches. The family-n
 ## 2026-12-15 — UVG-10 Chat Provider Driver admission guard (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Chat no longer treats a null or unrecognized persisted `driver_id` as the legacy Wan Driver. A small policy gate admits only the currently wired Chat execution IDs (Wan, CogVideoX and the separately composed Managed ComfyUI Driver); null/blank IDs return `VIDEO_DRIVER_UNAVAILABLE`, and unknown persisted IDs return `VIDEO_DRIVER_NOT_REGISTERED` before preflight or generation dispatch. The policy has focused unit tests. Source commits: `ea265ce902eb74ffad5ce0fa0556905130c032d6`, `efb3186fe485ab3210d54a3d1434bc6088d12a1e`, `24ca68302da621dd684ce44725805da70249591d`, `9e84d6c77f5a4ffa9792474fd348758d94ba0bbb`. Desktop local test/analyzer validation is pending. This is a fail-closed Chat admission correction, not the family-neutral generation API or full UVG-10 completion.
+
+
+## 2026-12-16 — Batch G Driver-owned Product request adapters validated
+
+Wan and CogVideoX now own their strict Product request payload schemas and the family-specific request-adapter entrypoint. Their `execute_product` methods validate the family payload and invoke an orchestration callback injected by trusted Backend composition. The generic Product executor registry continues to dispatch by exact registered Driver ID, and the API no longer defines the family payload models or separate Wan/CogVideoX executor wrappers. Native ComfyUI remains outside this managed Driver route.
+
+Developer-reported local validation at source HEAD `0201172a4c8233c4f33d63d77ad360d6064dcc36`: **124/124** focused Backend tests passed; scoped Ruff passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. See `docs/history/VALIDATION_LOG.md`.
+
+**Boundary:** Existing `generate_video` and `generate_cogvideox_video` orchestration functions remain API-level functions injected into the Drivers. This increment moves strict request schema ownership and the Product adapter entrypoint, not all orchestration. It does not qualify real model-backed inference, production Runtime/model/accelerator combinations, cancellation of actual inference, or universal compatibility. Batch G remains open.
