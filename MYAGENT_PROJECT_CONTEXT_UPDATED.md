@@ -1,3 +1,9 @@
+## 2026-12-16 — Batch G Product transport-neutral request boundary (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Managed Wan/CogVideoX Product orchestration now consumes `VideoGenerationProductRequestContext` rather than FastAPI `Request`, and reports failures through `VideoGenerationProductError` rather than raising FastAPI `HTTPException`. The API adapter constructs the context, owns HTTP error translation, and binds application-scoped Product service, transient asset manager and disconnect-aware task waiting. Generic registered-Driver dispatch passes the same context through the Driver-owned Product executor. Native ComfyUI remains independent.
+
+No local pytest, Ruff, compileall or diff-check was run for this increment. No PASS is claimed. Batch G remains PARTIAL.
+
 ## 2026-12-16 — Batch G Product Driver-owned executor binding (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Replaced free-standing Wan/CogVideoX orchestration callbacks in `main.py` with each exact registered Driver instance's bound `execute_product` method.
