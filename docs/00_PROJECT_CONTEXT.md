@@ -1,3 +1,9 @@
+## CU-J.4 focused validation update — 2026-12-16
+
+At local HEAD `508bdd04bfdb4ee14bbc23e0dfcb4af7055cc444`, developer-reported Ruff passed all four targeted files; focused pytest passed **28 tests, 1 AnyIO deprecation warning, 36 subtests**; targeted compileall and `git diff --check` were clean. This closes the immediate Ruff/style correction loop for the focused catalogue contract tests, but does not complete CU-J.4. Broader integration and live macOS/TCC plus Desktop↔Backend acceptance remain required.
+
+---
+
 ## CU-J.4 exact Ruff whitespace correction — 2026-12-16
 
 The remaining developer-reported Ruff I001 was traced to one excess blank line after the final stdlib import, not import ordering. Removed exactly that line in `02259ab9a8b8f43f32a5ecf9c3928c72d3166398`. Local revalidation is pending; CU-J.4 remains PARTIAL.
