@@ -495,6 +495,9 @@ class VideoGenerationExecutionRegistry:
             str, tuple[VideoGenerationDriverDescriptor, VideoGenerationDriver]
         ] = {}
         self._observer = observer
+        self._product_executors: dict[
+            str, Callable[[Mapping[str, Any], Mapping[str, Any], Any], Any]
+        ] = {}
 
     def register(self, driver: VideoGenerationDriver) -> None:
         descriptor = getattr(driver, "descriptor", None)
@@ -508,6 +511,84 @@ class VideoGenerationExecutionRegistry:
         ):
             raise ValueError("video_execution_driver_registration_invalid")
         self._drivers[descriptor.driver_id] = (descriptor, driver)
+
+    def register_product_executor(
+        self,
+        driver_id: str,
+        executor: Callable[[Mapping[str, Any], Mapping[str, Any], Any], Any],
+    ) -> None:
+        """Bind one trusted Product adapter to an already registered Driver."""
+        if (
+            not isinstance(driver_id, str)
+            or not driver_id.strip()
+            or driver_id not in self._drivers
+            or not callable(executor)
+            or driver_id in self._product_executors
+        ):
+            raise ValueError("video_product_executor_registration_invalid")
+        self._product_executors[driver_id] = executor
+
+    async def execute_product(
+        self,
+        driver_id: str,
+        common: Mapping[str, Any],
+        parameters: Mapping[str, Any],
+        request_context: Any,
+    ) -> Mapping[str, Any]:
+        """Dispatch a normalized Product request through its exact registered adapter."""
+        if (
+            not isinstance(driver_id, str)
+            or not isinstance(common, Mapping)
+            or not isinstance(parameters, Mapping)
+            or len(common) > 32
+            or len(parameters) > 128
+        ):
+            raise ValueError("video_product_execution_context_invalid")
+        binding = self._drivers.get(driver_id)
+        if binding is None:
+            raise RuntimeInferenceError(RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED)
+        descriptor, driver = binding
+        if (
+            getattr(driver, "descriptor", None) != descriptor
+            or getattr(driver, "runtime_id", None) != descriptor.runtime_id
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="VIDEO_DRIVER_REGISTRATION_CHANGED",
+            )
+        executor = self._product_executors.get(driver_id)
+        if executor is None:
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.TASK_UNSUPPORTED,
+                reason_code="VIDEO_DRIVER_PRODUCT_DISPATCH_UNAVAILABLE",
+            )
+        try:
+            result = executor(
+                MappingProxyType(dict(common)),
+                MappingProxyType(dict(parameters)),
+                request_context,
+            )
+            if not inspect.isawaitable(result):
+                raise TypeError("video_product_executor_must_be_async")
+            result = await result
+        except RuntimeInferenceError:
+            raise
+        except Exception as exc:
+            logger.exception(
+                "Video Driver Product execution adapter failed",
+                extra={"driver_id": driver_id},
+            )
+            raise
+        if (
+            not isinstance(result, Mapping)
+            or len(result) > 128
+            or any(not isinstance(key, str) or not key for key in result)
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="VIDEO_DRIVER_PRODUCT_RESPONSE_INVALID",
+            )
+        return dict(result)
 
     def descriptor(self, driver_id: str) -> VideoGenerationDriverDescriptor | None:
         """Return the immutable registration-time descriptor for one trusted Driver."""
