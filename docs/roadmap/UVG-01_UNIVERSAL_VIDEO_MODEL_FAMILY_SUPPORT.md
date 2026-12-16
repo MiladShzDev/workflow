@@ -1,3 +1,11 @@
+## 2026-12-16 — Batch G generic Driver Product dispatch validation PASS
+
+The common managed `POST /generate/driver` facade now dispatches through the Product executor registered against the exact Driver ID in `VideoGenerationExecutionRegistry`. The registry validates registration identity, immutable common/parameter inputs, async executor behavior, and response binding; composition rejects executor registration after sealing. Wan and CogVideoX strict payload adapters are bound during composition. A custom future-Driver API regression proves that a new registered Driver can use the route without a new family-specific API branch. Native ComfyUI remains a separate integration path.
+
+Developer-reported local validation at source HEAD `f4423ed4c7ae12d529b5b8444914e94360f904b1`: **124/124** focused Backend tests passed; scoped Ruff, targeted compileall and repository-root `git diff --check` completed successfully.
+
+This closes the API-level hard-coded Wan/CogVideoX dispatch gap for the current managed Product route. It does not yet move all strict family payload/orchestration logic into Driver classes and does not qualify live inference, production Runtime/model/accelerator combinations or universal compatibility. Batch G remains open pending the remaining Driver/Product lifecycle integration and closure evidence.
+
 ## 2026-12-16 — Batch G Driver-owned Product parameter normalization validation PASS
 
 The Product execution registry now delegates managed Driver parameter normalization through an optional Driver-owned hook and validates the returned mapping. Wan and CogVideoX implement strict family schemas; CogVideoX additionally enforces its frame-count constraint. The common `POST /generate/driver` facade consumes the normalized parameters before constructing the strict family adapter payload. Missing hooks and malformed/non-mapping normalization results fail closed. Native ComfyUI remains outside this managed Driver path.
