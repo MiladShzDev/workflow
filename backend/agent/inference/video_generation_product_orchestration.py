@@ -66,7 +66,7 @@ class VideoGenerationProductRequestContext:
     execution_registry: VideoGenerationExecutionRegistry
     progress_records: dict[str, dict[str, Any]]
     is_disconnected: Callable[[], Awaitable[bool]]
-    product_dependencies: VideoGenerationProductDependencies | None = None
+    product_dependencies: VideoGenerationProductDependencies
 
     def __post_init__(self) -> None:
         if (
