@@ -1,3 +1,21 @@
+## 2026-12-16 — Batch G Product progress admission ownership (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The application-scoped VideoGenerationProductService now owns the bounded progress-record admission policy, including its synchronization lock, 64-record capacity, terminal-only retention/eviction, duplicate Request ID protection and malformed-state fail-closed behavior. It reports a transport-neutral VideoGenerationProgressReservationError; the family orchestration adapter maps that domain failure to VideoGenerationProductError without introducing FastAPI dependencies. Wan and CogVideoX use the same service-owned admission path. Native ComfyUI's independent progress lifecycle is unchanged.
+
+Added service-level regressions for invalid reservation bindings and retained active/unknown records, plus a mapping regression proving the typed service failure is translated without mutating the prior record. Existing capacity and terminal-eviction cases now exercise the application service directly.
+
+This is an ownership/lifecycle boundary increment, not a claim that the full family orchestration has moved into Driver implementations. Local pytest, Ruff, targeted compileall and repository-root git diff --check have not been run in this GitHub-connected environment. No validation PASS is claimed; Batch G remains PARTIAL.
+
+## 2026-12-16 — ADR-144 Product progress admission ownership
+
+**Decision:** The application-scoped `VideoGenerationProductService` owns admission into the bounded managed-Product progress ledger. Family orchestration may request a reservation through this service but must not implement an independent reservation policy.
+
+**Context:** Wan and CogVideoX share a process-local progress mapping and identical duplicate/capacity/retention invariants. Keeping the policy in family orchestration duplicated application lifecycle responsibility and made it harder to enforce one admission lock and one stable domain failure contract.
+
+**Rationale:** Centralizing the mutation behind the application service gives both Drivers one serialized reservation boundary, keeps the request context transport-neutral, and prevents API/Driver implementations from diverging on capacity and terminal-state semantics. The service raises a typed transport-neutral reservation error; orchestration maps it to the existing Product error contract. FastAPI status translation remains in the API adapter.
+
+**Consequences:** The service now owns progress admission and its synchronization. Progress updates, disconnect-aware waiting, execution cancellation, Wan transcoding and transient Chat asset publication remain as currently composed; this decision does not claim that all Product lifecycle orchestration has moved into Driver classes. Native ComfyUI remains on its independent lifecycle. Local validation is pending.
+
 ## ADR-147 — User-owned ComfyUI environment, models and workflows (2026-12-13)
 
 **Status:** APPROVED. This decision supersedes the application-owned model/workflow/node catalog admission assumptions in ADR-146 and the corresponding ComfyUI catalog gates previously added under ADR-144. It does not remove independent MYAGENT security, request-size, process-lifecycle, output-integrity or data-boundary controls.

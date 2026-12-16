@@ -18,6 +18,21 @@ class VideoGenerationClientDisconnected(RuntimeError):
     """Raised when the requesting HTTP client disconnects before task completion."""
 
 
+class VideoGenerationProgressReservationError(RuntimeError):
+    """Stable Product progress admission failure with HTTP-neutral metadata."""
+
+    def __init__(self, status_code: int, code: str, message: str) -> None:
+        super().__init__(code)
+        self.status_code = status_code
+        self.code = code
+        self.message = message
+
+
+_PROGRESS_RECORD_CAPACITY = 64
+_PROGRESS_RECORD_RETENTION_SECONDS = 6 * 60 * 60
+_TERMINAL_PROGRESS_STATUSES = frozenset({"completed", "failed", "cancelled"})
+
+
 class VideoGenerationProductService:
     """Own managed Product executor registration and request-task cleanup.
 
@@ -27,6 +42,7 @@ class VideoGenerationProductService:
 
     def __init__(self) -> None:
         self._registration_lock = Lock()
+        self._progress_lock = Lock()
         self._sealed = False
 
     def register_product_driver(
@@ -67,6 +83,84 @@ class VideoGenerationProductService:
                 return await result
 
             registry.register_product_executor(driver_id, execute_product)
+
+    def reserve_progress_record(
+        self,
+        progress_records: dict[str, dict[str, Any]],
+        *,
+        request_id: str,
+        conversation_id: str,
+        now: float,
+    ) -> None:
+        """Reserve bounded Product progress capacity without evicting live work.
+
+        Only recognized terminal records are eligible for retention pruning or
+        capacity eviction. Unknown/malformed states fail closed when their
+        Request ID is reused and are never silently discarded.
+        """
+        if (
+            not isinstance(progress_records, dict)
+            or not isinstance(request_id, str) or not request_id.strip()
+            or not isinstance(conversation_id, str) or not conversation_id.strip()
+            or type(now) not in (int, float)
+        ):
+            raise TypeError("video_progress_reservation_binding_invalid")
+
+        with self._progress_lock:
+            existing = progress_records.get(request_id)
+            if request_id in progress_records:
+                if not (
+                    isinstance(existing, dict)
+                    and isinstance(existing.get("status"), str)
+                    and existing["status"] in _TERMINAL_PROGRESS_STATUSES
+                ):
+                    raise VideoGenerationProgressReservationError(
+                        409,
+                        "DUPLICATE_VIDEO_REQUEST",
+                        "This video request ID is already reserved or has an invalid prior state.",
+                    )
+                progress_records.pop(request_id)
+
+            for old_id, record in list(progress_records.items()):
+                if (
+                    isinstance(record, dict)
+                    and isinstance(record.get("status"), str)
+                    and record["status"] in _TERMINAL_PROGRESS_STATUSES
+                    and type(record.get("updated_at")) in (int, float)
+                    and now - record["updated_at"] > _PROGRESS_RECORD_RETENTION_SECONDS
+                ):
+                    progress_records.pop(old_id, None)
+
+            while len(progress_records) >= _PROGRESS_RECORD_CAPACITY:
+                evictable = [
+                    (
+                        record.get("updated_at", 0)
+                        if type(record.get("updated_at", 0)) in (int, float)
+                        else 0,
+                        old_id,
+                    )
+                    for old_id, record in progress_records.items()
+                    if isinstance(record, dict)
+                    and isinstance(record.get("status"), str)
+                    and record["status"] in _TERMINAL_PROGRESS_STATUSES
+                ]
+                if not evictable:
+                    raise VideoGenerationProgressReservationError(
+                        429,
+                        "VIDEO_PROGRESS_CAPACITY_REACHED",
+                        "Video progress capacity is occupied by active requests. Retry later.",
+                    )
+                _, oldest_id = min(evictable)
+                progress_records.pop(oldest_id, None)
+
+            progress_records[request_id] = {
+                "request_id": request_id,
+                "conversation_id": conversation_id,
+                "progress_percent": 0,
+                "stage": "queued",
+                "status": "running",
+                "updated_at": now,
+            }
 
     def seal(self) -> None:
         """Freeze Product executor registration before request serving."""

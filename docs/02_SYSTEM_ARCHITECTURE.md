@@ -1,3 +1,15 @@
+## 2026-12-16 — Batch G Product progress admission ownership (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The application-scoped VideoGenerationProductService now owns the bounded progress-record admission policy, including its synchronization lock, 64-record capacity, terminal-only retention/eviction, duplicate Request ID protection and malformed-state fail-closed behavior. It reports a transport-neutral VideoGenerationProgressReservationError; the family orchestration adapter maps that domain failure to VideoGenerationProductError without introducing FastAPI dependencies. Wan and CogVideoX use the same service-owned admission path. Native ComfyUI's independent progress lifecycle is unchanged.
+
+Added service-level regressions for invalid reservation bindings and retained active/unknown records, plus a mapping regression proving the typed service failure is translated without mutating the prior record. Existing capacity and terminal-eviction cases now exercise the application service directly.
+
+This is an ownership/lifecycle boundary increment, not a claim that the full family orchestration has moved into Driver implementations. Local pytest, Ruff, targeted compileall and repository-root git diff --check have not been run in this GitHub-connected environment. No validation PASS is claimed; Batch G remains PARTIAL.
+
+## 2026-12-16 — Managed video Product progress admission boundary
+
+The application-scoped VideoGenerationProductService owns synchronized reservation of managed Wan/CogVideoX progress records. Family orchestration calls the service and translates its transport-neutral admission failure into the Product domain error; the FastAPI adapter remains responsible for HTTP translation. Native ComfyUI progress remains on its separate lifecycle. This is a bounded lifecycle ownership improvement; the remaining family orchestration and Chat integration work is still tracked by ADR-144 / UVG-01.
+
 ## 2026-12-12 — ADR-146 ComfyUI node and workflow catalog foundations (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Added immutable application-owned domain models for reviewed node-package manifests and versioned workflow templates. Node package identity binds immutable source revision, license/provenance, exact file inventory, pinned dependency fingerprints, declared capabilities and reviewed class socket schemas. The node catalog resolves only the exact package/dependency fingerprint set required by a template and compares every selected class against the live read-only ComfyUI schema. The template catalog binds exact versioned graph structure and required parameters; template fingerprints now participate in canonical compiled graph fingerprints. A composed workflow catalog binds both node-admission and template-catalog revisions, including review/revocation state, into each resolved workflow spec. Resolution requires exact installed package IDs, versions and fingerprints for the complete declared dependency closure. The new catalog suite contains 19 focused regressions (expected total focused ComfyUI suite: 68 tests); local validation is pending.

@@ -15,6 +15,7 @@ from agent.inference.video_generation_product_orchestration import (
 from agent.inference.video_generation_product_service import (
     VideoGenerationClientDisconnected,
     VideoGenerationProductService,
+    VideoGenerationProgressReservationError,
 )
 
 
@@ -136,9 +137,9 @@ class VideoGenerationProductContextTests(unittest.TestCase):
         }
 
         with self.assertRaisesRegex(
-            VideoGenerationProductError, "VIDEO_PROGRESS_CAPACITY_REACHED",
+            VideoGenerationProgressReservationError, "VIDEO_PROGRESS_CAPACITY_REACHED",
         ) as raised:
-            product_orchestration._reserve_progress_record(
+            VideoGenerationProductService().reserve_progress_record(
                 records,
                 request_id="new-request",
                 conversation_id="conversation",
@@ -167,7 +168,7 @@ class VideoGenerationProductContextTests(unittest.TestCase):
             "updated_at": 1.0,
         }
 
-        product_orchestration._reserve_progress_record(
+        VideoGenerationProductService().reserve_progress_record(
             records,
             request_id="new-request",
             conversation_id="conversation",
@@ -200,9 +201,9 @@ class VideoGenerationProductContextTests(unittest.TestCase):
         original_ids = set(records)
 
         with self.assertRaisesRegex(
-            VideoGenerationProductError, "DUPLICATE_VIDEO_REQUEST",
+            VideoGenerationProgressReservationError, "DUPLICATE_VIDEO_REQUEST",
         ):
-            product_orchestration._reserve_progress_record(
+            VideoGenerationProductService().reserve_progress_record(
                 records,
                 request_id="active-request",
                 conversation_id="conversation",
@@ -222,9 +223,9 @@ class VideoGenerationProductContextTests(unittest.TestCase):
                 records = {"reused-request": prior_record}
 
                 with self.assertRaisesRegex(
-                    VideoGenerationProductError, "DUPLICATE_VIDEO_REQUEST",
+                    VideoGenerationProgressReservationError, "DUPLICATE_VIDEO_REQUEST",
                 ):
-                    product_orchestration._reserve_progress_record(
+                    VideoGenerationProductService().reserve_progress_record(
                         records,
                         request_id="reused-request",
                         conversation_id="conversation",
@@ -233,6 +234,26 @@ class VideoGenerationProductContextTests(unittest.TestCase):
 
                 self.assertIs(records["reused-request"], prior_record)
                 self.assertEqual(len(records), 1)
+
+    def test_progress_reservation_errors_map_to_transport_neutral_product_errors(self):
+        service = VideoGenerationProductService()
+        dependencies = self._dependencies(product_service=lambda _context: service)
+        context = self._context(product_dependencies=dependencies)
+        prior_record = {"status": "running"}
+        context.progress_records["duplicate"] = prior_record
+
+        with self.assertRaisesRegex(
+            VideoGenerationProductError, "DUPLICATE_VIDEO_REQUEST",
+        ) as raised:
+            product_orchestration._reserve_product_progress(
+                context, dependencies,
+                request_id="duplicate",
+                conversation_id="conversation",
+                now=100.0,
+            )
+
+        self.assertEqual(raised.exception.status_code, 409)
+        self.assertIs(context.progress_records["duplicate"], prior_record)
 
     def test_product_error_preserves_http_mapping_without_http_dependency(self):
         error = VideoGenerationProductError(
@@ -252,6 +273,25 @@ class VideoGenerationProductContextTests(unittest.TestCase):
 
 
 class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
+    def test_progress_reservation_rejects_invalid_bindings(self):
+        service = VideoGenerationProductService()
+        for records, request_id, conversation_id, now in (
+            (None, "request", "conversation", 1.0),
+            ({}, "", "conversation", 1.0),
+            ({}, "request", "", 1.0),
+            ({}, "request", "conversation", True),
+        ):
+            with self.subTest(records=records, request_id=request_id, now=now):
+                with self.assertRaisesRegex(
+                    TypeError, "video_progress_reservation_binding_invalid",
+                ):
+                    service.reserve_progress_record(
+                        records,
+                        request_id=request_id,
+                        conversation_id=conversation_id,
+                        now=now,
+                    )
+
     async def test_registers_driver_owned_product_adapter_through_application_service(self):
         service = VideoGenerationProductService()
         registry = VideoGenerationExecutionRegistry()
