@@ -91,3 +91,8 @@ This source increment has not been run through Flutter tests/analyzer/format. Pr
 ## 2026-12-16 — Batch G explicit Product request capabilities validation follow-up
 
 The scoped Ruff rerun after the import-order correction passed on the developer's post-pull local checkout (`All checks passed!`); the exact local checkout SHA was not supplied. The earlier 128-test focused pytest result, compileall and diff-check evidence remains associated with its explicitly reported pre-correction SHA and is not silently promoted to the corrected checkout. This closes the lint follow-up only. Batch G remains PARTIAL; real model-backed inference, production Runtime/hardware qualification, external process cancellation and universal compatibility remain unproven.
+
+
+## 2026-12-16 — Batch G Product dependency bundle fail-fast validation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The Product request context now requires the application-composed dependency bundle, and the API context factory no longer accepts an omitted dependency argument. The dependency bundle validates all seven adapter slots as callable during construction, before generation orchestration can begin. Regression tests cover missing/untyped bundles and each invalid adapter. This is a narrow dependency-contract hardening; lifecycle behavior and Native ComfyUI remain unchanged. Local pytest, Ruff, compileall and diff-check are pending. Batch G remains PARTIAL.
