@@ -64,8 +64,8 @@ class VideoGenerationProductDependencies:
     cancel_task: Callable[[asyncio.Task[Any]], Awaitable[None]]
 
 
-def _default_error(status: int, code: str, message: str) -> None:
-    raise VideoGenerationProductError(status, code, message)
+def _default_error(status: int, code: str, message: str) -> VideoGenerationProductError:
+    return VideoGenerationProductError(status, code, message)
 
 
 def _default_storage() -> ManagedInferenceStorage:
