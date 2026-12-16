@@ -458,7 +458,7 @@ async def _execute_registered_product_payload(
         )
 
     values = payload.model_dump()
-    parameter_names = set(descriptor.parameter_names)
+    parameter_names = set(registry.product_parameter_names(driver_id))
     common = {
         key: value for key, value in values.items()
         if key not in parameter_names
