@@ -7,10 +7,10 @@ postcondition contract. Admission and execution still revalidate all of them.
 """
 from __future__ import annotations
 
-import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import PurePosixPath
+import re
 from types import MappingProxyType
 
 
