@@ -623,3 +623,8 @@ Developer-reported validation at exact HEAD `f285e94106945fcababbd03a55e8864508e
 ## 2026-12-16 — Explicit Product request capabilities: targeted lint follow-up
 
 The developer-reported scoped Ruff rerun after pulling the latest `main` passed (`All checks passed!`) for the Product orchestration module, API adapter and Product-service regression tests. The local checkout SHA was not supplied. The earlier focused pytest/compile/diff evidence remains tied to its stated checkout and is not upgraded by this lint-only rerun. This closes the targeted lint follow-up, not the broader ADR acceptance: real model-backed inference, production Runtime/hardware qualification, external process cancellation and universal compatibility remain open. See `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-16 — Product dependency capability contract hardening
+
+The application-composed VideoGenerationProductDependencies bundle is now a mandatory member of the transport-neutral Product request context. Construction validates that all seven infrastructure adapters are callable; an incomplete bundle fails immediately with video_product_dependencies_invalid. The API context factory requires the bundle explicitly, preventing accidental construction of a request context without its application capabilities. This strengthens the dependency-direction and fail-fast guarantees without changing the Wan/CogVideoX execution lifecycle or Native ComfyUI boundary. Regression validation is pending; this does not close Batch G or qualify live inference/runtime compatibility.
