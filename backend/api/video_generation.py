@@ -374,35 +374,46 @@ def _video_product_service(request: Request) -> VideoGenerationProductService:
     return _video_product_service_for_state(request.app.state)
 
 
-async def _await_product_task(
-    context: VideoGenerationProductRequestContext,
-    task: asyncio.Task,
-    *,
-    poll_interval_seconds: float = 0.5,
-):
-    service = _video_product_service_for_state(context.app_state)
-    try:
-        return await service.await_request_task(
-            task,
-            is_disconnected=context.is_disconnected,
-            poll_interval_seconds=poll_interval_seconds,
-        )
-    except VideoGenerationClientDisconnected as exc:
-        raise VideoGenerationProductError(
-            499, "VIDEO_GENERATION_CANCELLED",
-            "Video generation was cancelled.",
-        ) from exc
+def _video_progress_records_for_state(app_state: Any) -> dict[str, dict[str, Any]]:
+    records = getattr(app_state, "video_generation_progress", None)
+    if not isinstance(records, dict):
+        records = {}
+        app_state.video_generation_progress = records
+    return records
 
 
-def _video_generation_product_dependencies() -> VideoGenerationProductDependencies:
-    """Bind HTTP-owned infrastructure adapters to a transport-neutral Product context."""
+def _video_generation_product_dependencies(
+    request: Request,
+) -> VideoGenerationProductDependencies:
+    """Bind application infrastructure without exposing FastAPI state to orchestration."""
+    app_state = request.app.state
+    service = _video_product_service_for_state(app_state)
+
+    async def await_task(
+        context: VideoGenerationProductRequestContext,
+        task: asyncio.Task,
+        *,
+        poll_interval_seconds: float = 0.5,
+    ):
+        try:
+            return await service.await_request_task(
+                task,
+                is_disconnected=context.is_disconnected,
+                poll_interval_seconds=poll_interval_seconds,
+            )
+        except VideoGenerationClientDisconnected as exc:
+            raise VideoGenerationProductError(
+                499, "VIDEO_GENERATION_CANCELLED",
+                "Video generation was cancelled.",
+            ) from exc
+
     return VideoGenerationProductDependencies(
         storage=_storage,
         store=_store,
         inventory_models=_inventory_models,
-        video_assets=lambda context: _video_assets_for_state(context.app_state),
-        product_service=lambda context: _video_product_service_for_state(context.app_state),
-        await_task=_await_product_task,
+        video_assets=lambda _context: _video_assets_for_state(app_state),
+        product_service=lambda _context: service,
+        await_task=await_task,
         cancel_task=_cancel_video_task,
     )
 
@@ -411,8 +422,13 @@ def _video_product_request_context(
     request: Request,
     product_dependencies: VideoGenerationProductDependencies | None = None,
 ) -> VideoGenerationProductRequestContext:
+    registry = getattr(
+        request.app.state, "video_generation_execution_registry", None,
+    )
+    progress_records = _video_progress_records_for_state(request.app.state)
     return VideoGenerationProductRequestContext(
-        app_state=request.app.state,
+        execution_registry=registry,
+        progress_records=progress_records,
         is_disconnected=request.is_disconnected,
         product_dependencies=product_dependencies,
     )
@@ -487,7 +503,7 @@ async def _execute_registered_product_payload(
             common,
             normalized_parameters,
             _video_product_request_context(
-                request, _video_generation_product_dependencies(),
+                request, _video_generation_product_dependencies(request),
             ),
         )
     except VideoGenerationProductError as exc:
