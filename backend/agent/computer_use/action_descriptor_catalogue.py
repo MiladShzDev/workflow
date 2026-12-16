@@ -15,6 +15,7 @@ from types import MappingProxyType
 
 ACTION_DESCRIPTOR_CATALOGUE_VERSION = "myagent.computer-use-action-descriptor.v3"
 _CONDITION_ID = re.compile(r"^[a-z][a-z0-9_]{0,127}$")
+_RISK_CLASSES = frozenset({"low", "medium", "high", "critical"})
 
 
 @dataclass(frozen=True, slots=True)
@@ -281,23 +282,29 @@ class ActionDescriptorCatalogue:
                 or not _valid_normalized_text(spec.target_scope_field, maximum=64)
                 or not _valid_normalized_text(spec.scope_identity_field, maximum=64)
                 or type(spec.cancellation_required) is not bool
+                or not spec.parameter_keys
+                or (
+                    spec.target_parameter != "$self"
+                    and spec.target_parameter not in spec.parameter_keys
+                )
                 or not isinstance(spec.precondition_ids, tuple)
-                or len(set(spec.precondition_ids)) != len(spec.precondition_ids)
+                or not spec.precondition_ids
                 or any(not _valid_normalized_text(item, maximum=128) for item in spec.precondition_ids)
+                or len(set(spec.precondition_ids)) != len(spec.precondition_ids)
                 or not isinstance(spec.required_prior_action_types, tuple)
-                or not _valid_fixed_parameter_values(spec.fixed_parameter_values, spec.parameter_keys)
                 or any(
                     not _valid_normalized_text(item, maximum=64) or item == name
                     for item in spec.required_prior_action_types
                 )
                 or len(set(spec.required_prior_action_types)) != len(spec.required_prior_action_types)
+                or not _valid_fixed_parameter_values(spec.fixed_parameter_values, spec.parameter_keys)
                 or not _valid_normalized_text(spec.adapter_operation, maximum=64)
                 or not _valid_normalized_text(spec.verifier_source, maximum=128)
                 or not isinstance(spec.required_capabilities, tuple)
                 or not spec.required_capabilities
-                or len(set(spec.required_capabilities)) != len(spec.required_capabilities)
                 or any(not _valid_normalized_text(item, maximum=128) for item in spec.required_capabilities)
-                or not _valid_normalized_text(spec.risk_class, maximum=64)
+                or len(set(spec.required_capabilities)) != len(spec.required_capabilities)
+                or spec.risk_class not in _RISK_CLASSES
                 or type(spec.max_timeout_seconds) is not int
                 or not 1 <= spec.max_timeout_seconds <= 120
             ):
