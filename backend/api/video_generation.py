@@ -1455,7 +1455,7 @@ async def generate_registered_video_driver(
         result = await _video_product_service(request).execute_registered_product(
             driver_registry, payload.driver_id, common, normalized_parameters,
             _video_product_request_context(
-                request, _video_generation_product_dependencies(),
+                request, _video_generation_product_dependencies(request),
             ),
         )
     except VideoGenerationProductError as exc:
