@@ -1,3 +1,8 @@
+## 2026-12-16 — CU-J.4 operation target-binding reference integrity (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Tightened the `operation_binding_v1` target contract: backend-issued semantic/visual references must carry exactly 64 lowercase hexadecimal digest characters; reference family must match `target_kind`; application identity must match the bounded bundle-style grammar. Regression coverage rejects truncated/uppercase digests, semantic/visual kind swaps and invalid application IDs. Commits: `ae5123b01cf1f154d7e63149c696af29cce4a47c`, `d2abee5ab4f398783d46014fa8777d82813e75b0`. Production Action authorization remains Launch/Focus only. Latest local validation pending; CU-J.4 remains PARTIAL.
+
+---
 ## 2026-12-16 — CU-J.4 ActionDescriptorSpec registration hardening (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 A bounded catalogue-contract increment now validates the ActionDescriptorSpec risk enum, requires target_parameter to be declared (except $self), rejects empty parameter schemas, and validates tuple members before duplicate detection so malformed/unhashable values fail closed with ValueError. Regression cases cover invalid risk values/types, missing target parameters, and malformed precondition/prerequisite/capability tuples. Production authorization is unchanged (Launch/Focus only); candidate semantic CLICK, Tab-only PRESS_KEY and approved TYPE_TEXT remain gated. Source/test commits: c315133b3c9dbf771cf61ef61e5e58a41d432914, a08e760bde8255494109911d03f883938400b221, 95dceab7f5d14dd838d9964fb67f64250eef08b4, 1990f7c85c15ea1fcff2972cf6f1db3181e7793a. Local validation remains pending; CU-J.4 remains PARTIAL.
