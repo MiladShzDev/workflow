@@ -522,3 +522,10 @@ The Computer Use observation-scope/admission regression slice is developer-local
 ## 2026-12-16 — Batch G Driver-owned Product Runtime resolution validation
 
 Wan and CogVideoX Product Drivers now own the Runtime-resolution hook consumed by the generic execution registry. The registry validates model-resolution compatibility against the exact Driver descriptor, delegates Runtime resolution to that Driver, and validates returned Driver identity, host target and Runtime-result invariants. The Product API no longer reads the Runtime compatibility resolver directly on these family paths. Developer-local validation at source HEAD `f896da42e8f5402beb711d677f729c16c5e4df2c`: **129/129** focused Backend tests passed; scoped Ruff passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. This does not establish real model-backed inference, production Runtime/model/accelerator qualification, universal compatibility or actual inference cancellation. Remaining Product lifecycle orchestration keeps Batch G open. Details: `docs/history/VALIDATION_LOG.md`, ADR-144 and UVG-01.
+
+
+## 2026-12-16 — Batch G Registry-owned Product generation lifecycle validation
+
+The managed Wan and CogVideoX paths now use the generic registry lifecycle entry point to sequence Driver-owned request construction, registered execution and Driver-owned Product finalization. Developer-reported local validation at source HEAD `53791a3ec44bf969c019b057ccfe66d5df91d516`: **129/129** focused Backend tests passed; scoped Ruff, targeted compileall and repository-root `git diff --check` passed. Expected negative-path validation logs did not fail the suite.
+
+API preflight identity resolution, progress/disconnect monitoring, Wan transcoding and transient-asset registration remain API responsibilities; Native ComfyUI remains separate. This is not real model-backed inference or production Runtime/model/accelerator qualification, and does not establish universal compatibility or underlying inference cancellation. Batch G remains open. Details: ADR-144, UVG-01 and `docs/history/VALIDATION_LOG.md`.
