@@ -1,3 +1,9 @@
+## 2026-12-16 — Batch G exact Product builder ownership validation PASS
+
+At source HEAD `b68b8c0bfde5ed3f781ad31af7e8f708c7ffd72c`, developer-reported focused Video Backend validation passed **131 tests**, scoped Ruff, targeted compileall and repository-root `git diff --check`. Product composition now rejects payload builders that are not bound to the exact registered Driver instance; regression tests cover foreign-instance and free-standing callables. The pulled HEAD also contains CU-J changes that were not covered by this focused Video validation. This tightens the composition identity boundary but does not complete Driver-owned lifecycle orchestration or qualify real model-backed inference, production Runtime/model/accelerator combinations, actual inference cancellation or universal compatibility. Batch G remains open.
+
+---
+
 ## 2026-12-16 — CU-J.3 local test feedback correction (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 Developer-local focused pytest on the previous CU-J.3 commit reported 7 failures and 40 passes. Six failures were test-fixture contract drift: the tests uploaded visual evidence without first claiming the required one-shot capture attempt, despite the production VisualEvidenceStore correctly rejecting uploads without that owner-bound claim. The resolver test fixture now performs the exact claim before each intended successful upload. The remaining failure was a stale native-helper payload assertion; it now expects the coordinate-space version, display origin, per-axis backing scales and normalized pixel-center coordinates emitted by the adapter. No production authorization or evidence-store guard was weakened.
