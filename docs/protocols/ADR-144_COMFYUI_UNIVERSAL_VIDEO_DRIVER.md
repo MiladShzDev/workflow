@@ -525,3 +525,11 @@ The earlier 2026-12-14 entry marking Chat transcript publication/refresh recover
 Native workflow phase projection and the Desktop observer are also locally validated: Backend Product API tests **33/33** and Desktop service/screen tests **40/40** passed; targeted Ruff and Flutter analysis passed. Polling remains observational, conversation-bound and phase-level only.
 
 These validations accept the covered local API/widget contracts. They do not prove live ComfyUI inference, node-level progress, native codec playback or interruption of an external ComfyUI process.
+
+## 2026-12-16 — Batch G Driver-owned Product model resolution validation PASS
+
+Wan and CogVideoX Product Drivers now expose the model-resolution hook consumed by the generic execution registry. The registry delegates resolution to the exact registered Driver, passes an immutable inventory-model mapping, and validates the returned resolution against the Driver descriptor, video-generation task, architecture, artifact format and required artifact roles. The Product API no longer calls the family model resolvers directly; it consumes the registry result and fails closed when resolution is not ready. Runtime qualification, progress/cancellation orchestration, transcoding and transient asset registration remain outside this moved boundary.
+
+Implementation commit: `9ea10cbe0bc9551e6e091a534b2a187a1dcf3707`; capability-fixture correction: `b380387153a07b6a00abc3e2f39dcc74f934afc9`. Developer-reported local validation at source HEAD `af52ec26c7cb09f645fc5e6c4a87b56c859cb149`: **127/127** focused Backend tests passed across the execution contract, composition, Product API, Wan, CogVideoX and Runtime resolution; scoped Ruff reported **All checks passed**; targeted compileall and repository-root `git diff --check` completed without diagnostics. Negative-path tests emitted expected logged validation exceptions and the suite completed with `OK`.
+
+This validates the registry model-resolution contract and current Wan/CogVideoX integrations only. It does not qualify real model-backed inference, production Runtime/model/accelerator revisions, actual inference cancellation, or universal compatibility. Batch G remains open.
