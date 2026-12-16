@@ -1,3 +1,10 @@
+## 2026-12-16 — Batch G bounded Product progress reservation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Wan and CogVideoX now share a bounded progress-record reservation helper. Duplicate active request IDs are rejected before any eviction; expired terminal records are pruned; capacity pressure evicts only terminal records. If all 64 slots are occupied by active or non-terminal records, the request fails closed with HTTP-mappable 429 VIDEO_PROGRESS_CAPACITY_REACHED. Malformed status values are never treated as evictable terminal state. Added regressions for full-active capacity, terminal-only eviction and duplicate preservation.
+
+Source commits: 11d26c802f64c9dffea2411c238cad1ad32e34fa, 11965961517e3c3a0fd5cb082e36b5d2b3a762c6, 0df018420192d6c92596d38c775d729deb732e32. Test commit: 5588a086ad026ba5aec61141b3f00ca4b865a8e8.
+
+This is source/static-review evidence only. Local pytest, Ruff, compileall and git diff --check have not been run for these commits. No validation PASS or real inference/runtime qualification is claimed; Batch G remains PARTIAL.
 ## 2026-12-16 — Exact Product payload-builder ownership validation PASS
 
 > **2026-12-16 Batch G implementation update — Product transport boundary (LOCAL VALIDATION PENDING):** Managed Wan/CogVideoX Product orchestration now consumes `VideoGenerationProductRequestContext` rather than FastAPI's `Request`, and raises `VideoGenerationProductError` rather than `HTTPException`. The API adapter supplies application state and the disconnect probe, owns HTTP error mapping, and binds asset/service/task adapters. The generic registered-Driver route passes the same context through the Driver-owned Product executor. Native ComfyUI remains separate. This is a source-level boundary increment only; local pytest/Ruff/compileall/diff-check have not been run, and no PASS is claimed.
