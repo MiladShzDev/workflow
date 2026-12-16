@@ -5,8 +5,8 @@ from __future__ import annotations
 import hashlib
 import re
 
-from agent.computer_use.session_domain import validate_task_postcondition_manifest
 from agent.core.request_state import RequestStateManager
+from agent.computer_use.session_domain import validate_task_postcondition_manifest
 
 
 _REQUEST_ID = re.compile(r"^[A-Za-z0-9_.:-]{1,256}$")
@@ -35,7 +35,7 @@ class ObservationTargetAuthorizationResolver:
 
         try:
             state = self._requests.get(request_id)
-        except Exception as exc:  # noqa: BLE001 - authorization lookup fails closed.
+        except Exception as exc:
             raise ObservationTargetAuthorizationError(
                 "request_authorization_state_unavailable"
             ) from exc

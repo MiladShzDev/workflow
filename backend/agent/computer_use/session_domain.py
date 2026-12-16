@@ -404,7 +404,7 @@ def validate_task_postcondition_manifest(manifest: Any, task_sha256: str) -> Non
     ):
         raise ValueError("Task digest for postcondition manifest is invalid")
     if not isinstance(manifest, dict):
-        raise ValueError("Task postcondition manifest fields are invalid")
+        raise TypeError("Task postcondition manifest must be a dictionary")
     schema_version = manifest.get("schema_version")
     if type(schema_version) is not int or schema_version not in {
         LEGACY_TASK_POSTCONDITION_MANIFEST_VERSION,
