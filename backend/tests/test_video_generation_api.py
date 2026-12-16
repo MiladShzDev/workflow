@@ -116,6 +116,10 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         registry = VideoGenerationExecutionRegistry()
         wan_driver = WanStableDiffusionCppVideoDriver(
             model_resolver=self._resolve_wan_model,
+            runtime_resolver_provider=lambda: self.app.state.video_runtime_compatibility_resolver,
+            runtime_resolver_provider=lambda: getattr(
+                self.app.state, "video_runtime_compatibility_resolver", None
+            ),
             product_orchestrator=lambda payload, request: (
                 video_generation.generate_video(payload, request)
             ),
@@ -368,6 +372,8 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
 
     def test_cogvideox_provider_registration_does_not_require_package_readiness(self):
         from agent.inference.cogvideox_video_driver import (
+            COGVIDEOX_DRIVER_ID,
+            COGVIDEOX_PLATFORM_TARGET,
             CogVideoXDiffusersVideoDriver,
         )
 
@@ -406,6 +412,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
     def test_legacy_provider_uses_registered_driver_inventory_projection(self):
         from agent.inference.cogvideox_video_driver import (
             COGVIDEOX_DRIVER_ID,
+            COGVIDEOX_PLATFORM_TARGET,
             CogVideoXDiffusersVideoDriver,
         )
         from agent.inference.cogvideox_video_model import resolve_cogvideox_video_model
@@ -501,7 +508,9 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.app.state.video_generation_execution_registry = registry
         self.app.state.video_runtime_compatibility_resolver = SimpleNamespace(
             resolve=lambda **_kwargs: SimpleNamespace(
-                ready=False, reason_code="COGVIDEOX_RUNTIME_NOT_ACTIVE",
+                ready=False, driver_id=COGVIDEOX_DRIVER_ID,
+                host_target=COGVIDEOX_PLATFORM_TARGET,
+                reason_code="COGVIDEOX_RUNTIME_NOT_ACTIVE",
             ),
         )
         with patch.object(
@@ -550,7 +559,8 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         ))
         self.app.state.video_generation_execution_registry = registry
         runtime_resolver = SimpleNamespace(resolve=lambda **_kwargs: SimpleNamespace(
-            ready=True, runtime=runtime_identity, reason_code=None,
+            ready=True, driver_id=WAN_DRIVER_ID, host_target=WAN_PLATFORM_TARGET,
+            runtime=runtime_identity, reason_code=None,
         ))
         self.app.state.video_runtime_compatibility_resolver = runtime_resolver
 
@@ -607,7 +617,8 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.app.state.video_generation_execution_registry = registry
         self.app.state.video_runtime_compatibility_resolver = SimpleNamespace(
             resolve=lambda **_kwargs: SimpleNamespace(
-                ready=True, runtime=runtime_identity,
+                ready=True, driver_id=COGVIDEOX_DRIVER_ID,
+                host_target=COGVIDEOX_PLATFORM_TARGET, runtime=runtime_identity,
             ),
         )
         with patch.object(
@@ -654,11 +665,13 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         registry.register(CogVideoXDiffusersVideoDriver(
             runtime_executable_resolver=lambda _identity: self.models / "unused-python",
             model_resolver=self._resolve_cogvideox_model,
+            runtime_resolver_provider=lambda: self.app.state.video_runtime_compatibility_resolver,
         ))
         self.app.state.video_generation_execution_registry = registry
         self.app.state.video_runtime_compatibility_resolver = SimpleNamespace(
             resolve=lambda **_kwargs: SimpleNamespace(
-                ready=True, runtime=runtime_identity,
+                ready=True, driver_id=COGVIDEOX_DRIVER_ID,
+                host_target=COGVIDEOX_PLATFORM_TARGET, runtime=runtime_identity,
             ),
         )
         with patch.object(
@@ -693,11 +706,14 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         registry.register(CogVideoXDiffusersVideoDriver(
             runtime_executable_resolver=lambda _identity: self.models / "unused-python",
             model_resolver=self._resolve_cogvideox_model,
+            runtime_resolver_provider=lambda: self.app.state.video_runtime_compatibility_resolver,
         ))
         self.app.state.video_generation_execution_registry = registry
         self.app.state.video_runtime_compatibility_resolver = SimpleNamespace(
             resolve=lambda **_kwargs: SimpleNamespace(
-                ready=False, reason_code="COGVIDEOX_RUNTIME_NOT_ACTIVE",
+                ready=False, driver_id=COGVIDEOX_DRIVER_ID,
+                host_target=COGVIDEOX_PLATFORM_TARGET,
+                reason_code="COGVIDEOX_RUNTIME_NOT_ACTIVE",
             ),
         )
         with patch.object(
@@ -766,11 +782,13 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             adapter=adapter,
             runtime_executable_resolver=lambda _identity: executable,
             model_resolver=self._resolve_cogvideox_model,
+            runtime_resolver_provider=lambda: self.app.state.video_runtime_compatibility_resolver,
         ))
         self.app.state.video_generation_execution_registry = registry
         self.app.state.video_runtime_compatibility_resolver = SimpleNamespace(
             resolve=lambda **_kwargs: SimpleNamespace(
-                ready=True, runtime=runtime_identity,
+                ready=True, driver_id=COGVIDEOX_DRIVER_ID,
+                host_target=COGVIDEOX_PLATFORM_TARGET, runtime=runtime_identity,
             ),
         )
 
@@ -1345,6 +1363,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         registry = VideoGenerationExecutionRegistry()
         registry.register(WanStableDiffusionCppVideoDriver(
             model_resolver=self._resolve_wan_model,
+            runtime_resolver_provider=lambda: self.app.state.video_runtime_compatibility_resolver,
         ))
         self.app.state.video_generation_execution_registry = registry
         with patch.object(
@@ -1393,6 +1412,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             scheduler=_Scheduler(),
             runtime_executable_resolver=lambda _identity: executable,
             model_resolver=self._resolve_wan_model,
+            runtime_resolver_provider=lambda: self.app.state.video_runtime_compatibility_resolver,
         ))
         self.app.state.video_generation_execution_registry = registry
         runtime_identity = VideoRuntimeIdentity(
@@ -1408,7 +1428,9 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         class _RuntimeResolver:
             def resolve(self, **kwargs):
                 return SimpleNamespace(
-                    ready=True, runtime=runtime_identity, reason_code=None
+                    ready=True, driver_id=WAN_DRIVER_ID,
+                    host_target=video_generation.WAN_PLATFORM_TARGET,
+                    runtime=runtime_identity, reason_code=None
                 )
 
         self.app.state.video_runtime_compatibility_resolver = _RuntimeResolver()
