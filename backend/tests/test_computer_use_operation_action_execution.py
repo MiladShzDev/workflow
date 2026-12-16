@@ -366,6 +366,17 @@ class OperationActionExecutionTests(unittest.TestCase):
         manager.update_status("request-1", "running")
         manager.update_status("request-1", "awaiting_computer_use")
 
+        locator = {
+            "observation_ref": "o" * 43,
+            "application_id": "com.example.editor",
+            "window_id": "Document",
+            "element_id": "consent-checkbox",
+            "process_id": 4321,
+            "process_instance_id": "4321:1793872800000",
+            "role": "AXCheckBox",
+            "label": "Enable feature",
+            "ax_identifier": "consent-checkbox",
+        }
         target = {
             "observation_ref": "o" * 43,
             "application_id": "com.example.editor",
@@ -555,17 +566,6 @@ class OperationActionExecutionTests(unittest.TestCase):
         manager.update_status("request-1", "running")
         manager.update_status("request-1", "awaiting_computer_use")
 
-        locator = {
-            "observation_ref": "o" * 43,
-            "application_id": "com.example.editor",
-            "window_id": "Document",
-            "element_id": "consent-checkbox",
-            "process_id": 4321,
-            "process_instance_id": "4321:1793872800000",
-            "role": "AXCheckBox",
-            "label": "Enable feature",
-            "ax_identifier": "consent-checkbox",
-        }
         target = {
             "observation_ref": "o" * 43,
             "application_id": "com.example.editor",
