@@ -266,10 +266,12 @@ class CogVideoXDiffusersVideoDriver:
         self, payload: GenerateCogVideoXPayload, request_context: Any,
     ) -> Mapping[str, Any]:
         """Run the CogVideoX Product lifecycle through this registered Driver instance."""
+        from agent.inference.cogvideox_video_product import (
+            execute_cogvideox_product_generation,
+        )
         from agent.inference.video_generation_product_orchestration import (
             VideoGenerationProductError,
             VideoGenerationProductRequestContext,
-            execute_cogvideox_product_generation,
         )
 
         if (

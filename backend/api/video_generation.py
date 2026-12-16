@@ -32,6 +32,9 @@ from agent.inference.comfyui_video_api import (
     COMFYUI_VIDEO_DRIVER_ID,
     GenerateComfyUIVideoPayload,
 )
+from agent.inference.comfyui_video_product import (
+    execute_comfyui_product_generation,
+)
 from agent.inference.hugging_face_download_tasks import (
     HuggingFaceDownloadTaskManager,
 )
@@ -61,7 +64,6 @@ from agent.inference.video_generation_product_orchestration import (
     VideoGenerationProductDependencies,
     VideoGenerationProductError,
     VideoGenerationProductRequestContext,
-    execute_comfyui_product_generation,
 )
 from agent.inference.video_generation_product_service import (
     VideoGenerationClientDisconnected,

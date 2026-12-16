@@ -1,3 +1,11 @@
+## 2026-12-16 — Batch G family Product lifecycles split from the shared orchestration
+
+Wan, CogVideoX and Managed ComfyUI lifecycles now live in `wan_video_product.py`, `cogvideox_video_product.py` and `comfyui_video_product.py`, each entered through its registered Driver. `video_generation_product_orchestration.py` holds only the family-neutral context, dependencies, errors and helpers. Code move without intended behaviour change. Cloud Linux: 560 passed, 1 skipped, 213 subtests passed; scoped Ruff clean. No real model inference; Batch G remains **PARTIAL**.
+
+## 2026-12-16 — Batch G generic Chat flow and ComfyUI common route: developer macOS validation PASS
+
+Developer-reported on `main` at `e4cf5a2`: video/ComfyUI Backend slice **561 passed, 216 subtests passed**; three focused Flutter test files **163 passed**; targeted `flutter analyze` reported info-level lints only.
+
 ## 2026-12-16 — Batch G Managed ComfyUI on the common Driver route (branch `uvg10-comfyui-common-route`; Desktop validation pending)
 
 The Managed ComfyUI Product lifecycle moved from the API into `video_generation_product_orchestration.py`; the Driver now exposes the Product parameter/payload/executor hooks and is bound at composition, so `/generate/driver` (with optional `mode`) and the legacy `/generate/comfyui` share one lifecycle. Desktop Chat now calls only `/generate/driver`. Cloud Linux checks: video/ComfyUI slice 560 passed, 1 skipped, 213 subtests passed; scoped Ruff, compileall and diff-check clean. Flutter checks have **not** run. No real model inference; Batch G remains **PARTIAL**.

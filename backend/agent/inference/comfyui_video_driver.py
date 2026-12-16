@@ -330,9 +330,11 @@ class ComfyUIVideoDriver:
         self, payload: GenerateComfyUIVideoPayload, request_context: Any,
     ) -> Mapping[str, Any]:
         """Run the Managed ComfyUI Product lifecycle for this Driver."""
+        from agent.inference.comfyui_video_product import (
+            execute_comfyui_product_generation,
+        )
         from agent.inference.video_generation_product_orchestration import (
             VideoGenerationProductRequestContext,
-            execute_comfyui_product_generation,
         )
 
         if not isinstance(request_context, VideoGenerationProductRequestContext):

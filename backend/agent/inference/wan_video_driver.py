@@ -893,6 +893,8 @@ class WanStableDiffusionCppVideoDriver:
         from agent.inference.video_generation_product_orchestration import (
             VideoGenerationProductError,
             VideoGenerationProductRequestContext,
+        )
+        from agent.inference.wan_video_product import (
             execute_wan_product_generation,
         )
 

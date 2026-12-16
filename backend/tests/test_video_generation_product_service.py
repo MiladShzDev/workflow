@@ -4,6 +4,7 @@ import unittest
 from unittest.mock import AsyncMock
 
 import agent.inference.video_generation_product_orchestration as product_orchestration
+from agent.inference import cogvideox_video_product, wan_video_product
 from agent.inference.chat_video_asset_manager import ChatVideoAssetManager
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationExecutionRegistry,
@@ -115,8 +116,8 @@ class VideoGenerationProductContextTests(unittest.TestCase):
 
     def test_family_orchestration_requires_explicit_dependencies(self):
         for executor in (
-            product_orchestration.execute_wan_product_generation,
-            product_orchestration.execute_cogvideox_product_generation,
+            wan_video_product.execute_wan_product_generation,
+            cogvideox_video_product.execute_cogvideox_product_generation,
         ):
             parameter = inspect.signature(executor).parameters["dependencies"]
             self.assertIs(parameter.default, inspect.Parameter.empty)

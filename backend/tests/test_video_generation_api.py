@@ -10,7 +10,7 @@ from unittest.mock import AsyncMock, patch
 from fastapi import FastAPI, HTTPException
 from fastapi.testclient import TestClient
 
-from agent.inference import video_generation_product_orchestration
+from agent.inference import cogvideox_video_product, wan_video_product
 from agent.inference.chat_video_asset_manager import ChatVideoAssetManager
 from agent.inference.managed_storage import ManagedInferenceStorage
 from agent.inference.model_dependency_resolver import ModelDependencyResolutionError
@@ -1588,7 +1588,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             video_generation, "_inventory_models",
             AsyncMock(return_value=[model]),
         ), patch.object(
-            video_generation_product_orchestration,
+            wan_video_product,
             "transcode_video_output", new=transcoding,
         ), patch.object(
             video_generation.SystemProfiler, "_memory_bytes",
@@ -1952,7 +1952,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             "org/model@revision", "CogVideoX", driver_id=COGVIDEOX_DRIVER_ID
         )
         with patch.object(
-            video_generation_product_orchestration,
+            cogvideox_video_product,
             "execute_cogvideox_product_generation",
             new=AsyncMock(return_value=generated),
         ) as execute:
@@ -2027,7 +2027,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             MODEL_ID, "Wan", driver_id=WAN_DRIVER_ID
         )
         with patch.object(
-            video_generation_product_orchestration,
+            wan_video_product,
             "execute_wan_product_generation",
             new=AsyncMock(return_value=generated),
         ) as execute:
