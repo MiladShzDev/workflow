@@ -600,3 +600,7 @@ Detach closes only MYAGENT's HTTP execution client and clears its binding. The u
 ## 2026-12-16 — Computer Use observation-scope regression validation
 
 The Computer Use observation-scope/admission regression slice is developer-locally validated: **163/163** focused Backend tests passed and targeted Ruff reported **All checks passed!**. Exact local checkout SHA was not supplied; source correction commit: `9f39fc83f4231bddbf5121df13c3cd9db1da7061`. This does not validate live TextEdit typing, OCR end-to-end integration or the separate `MODEL_FILE_UNAVAILABLE` inference path. Details: `docs/history/VALIDATION_LOG.md`.
+
+## 2026-12-16 — Batch G Driver-owned Product Runtime resolution validation
+
+The Wan and CogVideoX Product Drivers now own the Runtime-resolution hook used by the generic execution registry. The registry checks the ready model resolution against the exact Driver descriptor, delegates Runtime resolution to that Driver, and validates returned Driver identity, host target and Runtime-result invariants. The Product API no longer accesses the Runtime compatibility resolver directly on these family generation paths. Developer-local validation at source HEAD `f896da42e8f5402beb711d677f729c16c5e4df2c`: **129/129** focused Backend tests passed; scoped Ruff, targeted compileall and repository-root `git diff --check` passed. This does not qualify real model-backed inference, production Runtime/model/accelerator revisions or universal compatibility. Remaining Product lifecycle orchestration is still open. See ADR-144, UVG-01 and Validation Log.
