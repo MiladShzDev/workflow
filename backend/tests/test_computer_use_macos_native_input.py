@@ -413,7 +413,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
                 self.success_output.replace("mouse_click_posted", "unicode_text_posted")
             )) as run,
             patch.object(self.resolver, "revalidate_semantic_target",
-                         side_effect=lambda target, **kwargs: kwargs["live_revalidator"](binding=binding)),
+                         side_effect=lambda target, **kwargs: kwargs["live_revalidator"](binding)),
         ):
             receipt = self.adapter.type_text_semantic(
                 _semantic_target(), "سلام 🌱", operation_record=self.operation,
@@ -588,7 +588,7 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
                     patch("agent.computer_use.macos_native_input.platform.system", return_value="Darwin"),
                     patch.object(self.process_manager, "run") as run,
                     patch.object(self.resolver, "revalidate_semantic_target",
-                                  side_effect=lambda target, **kwargs: kwargs["live_revalidator"](binding)),
+                                  side_effect=lambda target, binding=binding, **kwargs: kwargs["live_revalidator"](binding)),
                 ):
                     with self.assertRaisesRegex(NativeInputError, "text_target_is_sensitive_or_ambiguous"):
                         self.adapter.type_text_semantic(
