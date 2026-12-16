@@ -2826,3 +2826,25 @@ The unused import has been removed in a follow-up source commit. Ruff has **not 
 - Repository root: `git diff --check`
 
 **Result:** NOT RUN in this environment. No PASS is claimed. Batch G remains PARTIAL.
+
+## 2026-12-16 — Developer-reported Batch G validation failure and corrective source increment
+
+**Developer-local command:** From repository root, cd backend, then the focused pytest suite:
+
+    pytest -q tests/test_video_generation_product_service.py tests/test_video_generation_api.py tests/test_wan_video_driver.py tests/test_cogvideox_video_driver.py
+
+followed by scoped Ruff, targeted compileall, repository-root git diff --check and git rev-parse HEAD.
+
+**Observed source HEAD:** b71bf8bc1675f438e3bd0d46eab73fed85bd1cfa.
+
+**Developer-reported result:** **84 passed, 9 failed, 34 subtests passed**, one non-failing AnyIO CallSpec2 deprecation warning. Ruff reported All checks passed!. Targeted compileall emitted no diagnostics; git diff --check emitted no diagnostics; git rev-parse HEAD returned the observed HEAD above.
+
+**Failure analysis and correction committed:**
+- Wan Product fields were split using low-level descriptor parameter names. Added VideoGenerationExecutionRegistry.product_parameter_names with validated Driver override and descriptor fallback; Wan now explicitly declares its public profile/output-format fields. This restores profile validation and successful Product payload construction without changing low-level execution descriptor semantics.
+- CogVideoX's cross-field frame-sequence constraint was raised during generic normalization and collapsed into VIDEO_DRIVER_PARAMETERS_INVALID. Moved that check to Product orchestration so INVALID_COGVIDEOX_FRAME_COUNT is preserved.
+- Three CogVideoX generation API fixtures replaced the registry without registering its Product executor. Added a fixture helper that registers the exact bound Driver payload builder/executor through VideoGenerationProductService; applied it to manually composed CogVideoX registries.
+- Added regression coverage for Product parameter-name fallback/override validation and actual Wan Product field preservation.
+
+**Corrective commits:** registry ee38ed4f89e1bf3343ca82d2e6333ac11e2265e5; Wan schema b27738e57e3e0a01ff2ab345a89cb02399ec5e79; API split 7aae7b381aec8df6222f041600b25a0eacac1abd; CogVideoX validation 66c60e14f4075609cf69b3bd00b660be2a67a7d7; API regression fixtures 10f4a5375a7709dcad4a8ae6be5c431aad67b6d3; registry regression b2aa2d6b3e5bc3b4a1b7cbad8fecc8d6e7202a15.
+
+**Result:** The failure is acknowledged; the corrective source and regressions are committed. The same focused pytest suite and lint/compile/diff commands MUST be rerun locally against the new main HEAD. No post-fix PASS is claimed. Batch G remains PARTIAL.
