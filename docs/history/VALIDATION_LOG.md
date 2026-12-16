@@ -2446,3 +2446,17 @@ cd backend && pytest -q tests/test_video_generation_product_service.py tests/tes
 **Developer-reported result:** **102 passed, 1 warning, 34 subtests passed** in 3.87s; Ruff reported **All checks passed!**; targeted `compileall` completed without diagnostics; repository-root `git diff --check` completed without diagnostics. The single non-failing warning is AnyIO's pytest-plugin deprecation notice for `_pytest.python.CallSpec2`.
 
 **Accepted scope:** The focused Product-service lifecycle, managed Video API, execution composition and execution-contract regression suites plus the listed static checks. This does not close Batch G: the API callback inversion and remaining application-level Product orchestration ownership gap remain open. It does not qualify real model-backed inference, production Runtime/model/accelerator combinations, cancellation of an underlying inference process, or universal compatibility.
+
+
+## 2026-12-16 — CU-J.3 focused local validation after fixture correction (TEST PASS; RUFF FOLLOW-UP PENDING)
+
+**Developer-reported local source HEAD:** `9e91cd113114f0d8fe62fa9dd474e1f44b2171a9`.
+
+**Commands and results (Backend commands run from `backend/`):**
+- Focused pytest for `tests/test_computer_use_operation_target_resolution.py` and `tests/test_computer_use_macos_native_input.py`: **47 passed, 1 non-failing AnyIO PytestRemovedIn10Warning, 7 subtests passed** in 0.16s.
+- Scoped Ruff for the two implementation files and two test files: **FAIL**, one `UP017` finding at the test fixture's `datetime.now(timezone.utc)` expression. The adjacent fixtures intentionally retain `timezone.utc` with the same Python 3.10 compatibility suppression.
+- Targeted `python -m compileall -q agent/computer_use/operation_target_resolution.py agent/computer_use/macos_native_input.py`: completed without diagnostics.
+- `swiftc -typecheck agent/computer_use/macos_native_input.swift`: completed without diagnostics.
+- Repository-root `git diff --check`: completed without diagnostics.
+
+A minimal test-only correction now applies the existing `# noqa: UP017 — retain Python 3.10 compatibility.` rationale consistently to the remaining timestamp fixture. The test suite has not yet been rerun after this correction; no post-correction Ruff/Pytest PASS is claimed. Live macOS Retina/multi-display acceptance also remains open, so CU-J.3 remains **PARTIAL**.

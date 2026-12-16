@@ -66,7 +66,7 @@ def _visual_target() -> VisualOperationTarget:
         window_frame={"x": 10.0, "y": 20.0, "width": 800.0, "height": 600.0},
         x_pixel=50,
         y_pixel=40,
-        observed_at=datetime.now(timezone.utc).isoformat(),
+        observed_at=datetime.now(timezone.utc).isoformat(),  # noqa: UP017 — retain Python 3.10 compatibility.
         expires_at=datetime.now(timezone.utc).isoformat(),  # noqa: UP017 — retain Python 3.10 compatibility.
         observation_ref="observation-ref",
         ax_window_id="Document",

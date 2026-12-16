@@ -1,3 +1,17 @@
+
+
+## 2026-12-16 — CU-J.3 focused local validation after fixture correction (TEST PASS; RUFF FOLLOW-UP PENDING)
+
+**Developer-reported local source HEAD:** `9e91cd113114f0d8fe62fa9dd474e1f44b2171a9`.
+
+**Commands and results (Backend commands run from `backend/`):**
+- Focused pytest for `tests/test_computer_use_operation_target_resolution.py` and `tests/test_computer_use_macos_native_input.py`: **47 passed, 1 non-failing AnyIO PytestRemovedIn10Warning, 7 subtests passed** in 0.16s.
+- Scoped Ruff for the two implementation files and two test files: **FAIL**, one `UP017` finding at the test fixture's `datetime.now(timezone.utc)` expression. The adjacent fixtures intentionally retain `timezone.utc` with the same Python 3.10 compatibility suppression.
+- Targeted `python -m compileall -q agent/computer_use/operation_target_resolution.py agent/computer_use/macos_native_input.py`: completed without diagnostics.
+- `swiftc -typecheck agent/computer_use/macos_native_input.swift`: completed without diagnostics.
+- Repository-root `git diff --check`: completed without diagnostics.
+
+A minimal test-only correction now applies the existing `# noqa: UP017 — retain Python 3.10 compatibility.` rationale consistently to the remaining timestamp fixture. The test suite has not yet been rerun after this correction; no post-correction Ruff/Pytest PASS is claimed. Live macOS Retina/multi-display acceptance also remains open, so CU-J.3 remains **PARTIAL**.
 ## 2026-12-16 — CU-J.3 focused local validation update (pytest/compile PASS; Ruff FAIL; cleanup committed, rerun pending)
 
 **Developer-reported local source HEAD:** `b68b8c0bfde5ed3f781ad31af7e8f708c7ffd72c`.

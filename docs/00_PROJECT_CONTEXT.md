@@ -648,3 +648,8 @@ The API continues to own preflight identity resolution, progress/disconnect moni
 An application-owned `VideoGenerationProductService` is now composed at Backend startup and handles disconnect polling plus cancellation/reaping for managed Wan/CogVideoX request tasks and Wan transcoding. The API preserves the existing HTTP 499 cancellation response; Native ComfyUI remains on its separate lifecycle path. Developer-reported local validation passed **102 tests and 34 subtests**, with one non-failing AnyIO pytest deprecation warning; targeted Ruff, compileall and repository-root `git diff --check` passed. See `docs/history/VALIDATION_LOG.md`, ADR-144 and UVG-01.
 
 This lifecycle boundary cancels MYAGENT's awaited Driver/client coroutine only; it does not prove remote Runtime or external inference-process termination. Remaining API callback inversion and Product orchestration ownership gaps keep Batch G open. Real model-backed inference and production Runtime/model/accelerator qualification remain unestablished.
+
+
+## 2026-12-16 — CU-J.3 validation status
+
+The focused visual-target-resolution/native-input regression suite has developer-reported **47 passing tests** (7 subtests), and targeted Python compileall, Swift typecheck and repository diff-check completed without diagnostics at local HEAD `9e91cd113114f0d8fe62fa9dd474e1f44b2171a9`. Ruff reported one Python 3.10 compatibility annotation inconsistency (UP017); a test-only consistency fix is committed separately and requires rerun. CU-J.3 remains partial pending post-fix local validation and live macOS Retina/multi-display acceptance. See `docs/roadmap/CU-J_VISION_AND_INPUT_ORCHESTRATION.md` and `docs/history/VALIDATION_LOG.md`.
