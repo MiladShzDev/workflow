@@ -10,27 +10,26 @@ from __future__ import annotations
 import copy
 import hashlib
 import json
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from enum import Enum
-from typing import Any, Callable, Mapping
+from typing import Any
 
 from agent.actions.models import ActionRequest, ActionResult
 from agent.computer_use.action_descriptor_builder import (
+    DEFAULT_ACTION_INTENT_GUARDS,
     ActionDescriptorBuildError,
     ActionIntentGuardRegistry,
-    DEFAULT_ACTION_INTENT_GUARDS,
     build_trusted_operation_action_descriptor,
 )
 from agent.computer_use.action_descriptor_catalogue import (
-    ActionDescriptorCatalogue,
     DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
     DEFAULT_TARGET_BINDING_STRATEGIES,
+    ActionDescriptorCatalogue,
     TargetBindingStrategyRegistry,
     resolve_action_descriptor_spec,
 )
-from agent.computer_use.operation_action_runtime import OperationActionRuntimeRegistry
-from agent.computer_use.operation_action_context import OperationActionTrustedContext
 from agent.computer_use.approval_store import (
     ApprovalConflict,
     ApprovalNotFound,
@@ -38,13 +37,18 @@ from agent.computer_use.approval_store import (
 )
 from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
 from agent.computer_use.models import ComputerUseAction
-from agent.computer_use.operation_evidence_store import OperationEvidenceConflict, OperationEvidenceStore
+from agent.computer_use.operation_action_context import OperationActionTrustedContext
+from agent.computer_use.operation_action_runtime import OperationActionRuntimeRegistry
+from agent.computer_use.operation_evidence_store import (
+    OperationEvidenceConflict,
+    OperationEvidenceStore,
+)
 from agent.computer_use.outcome_verification import (
-    semantic_target_verification_id,
     ActionOutcomeAttestation,
     ActionOutcomeVerificationRequest,
     ActionOutcomeVerificationService,
     ActionOutcomeVerificationStatus,
+    semantic_target_verification_id,
 )
 
 
@@ -180,7 +184,7 @@ class OperationActionExecutionUseCase:
             try:
                 if self._conversation_id_for_request(request.request_id) != request.conversation_id:
                     return self._result(request, OperationActionExecutionStatus.CONFLICT, "request_conversation_mismatch")
-            except Exception:
+            except Exception:  # noqa: BLE001 — injected request-identity callback may fail; convert to a closed conflict result.
                 return self._result(request, OperationActionExecutionStatus.CONFLICT, "request_conversation_unavailable")
 
             ledger = operation.get("action_ledger")
@@ -208,7 +212,7 @@ class OperationActionExecutionUseCase:
 
             try:
                 request_state = self._request_state_getter(request.request_id)
-            except Exception:
+            except Exception:  # noqa: BLE001 — injected request-state reader may fail; admission must fail closed.
                 return self._result(request, OperationActionExecutionStatus.CONFLICT, "request_state_unavailable")
             if not isinstance(request_state, dict):
                 return self._result(request, OperationActionExecutionStatus.NOT_FOUND, "request_not_found")
@@ -225,7 +229,7 @@ class OperationActionExecutionUseCase:
                 operation_deadline = self._operation_deadline(operation)
             except (KeyError, TypeError, ValueError):
                 return self._finish_unknown(request, entry, "operation_deadline_metadata_invalid")
-            remaining_seconds = int((operation_deadline - datetime.now(timezone.utc)).total_seconds())
+            remaining_seconds = int((operation_deadline - datetime.now(UTC)).total_seconds())
             if remaining_seconds < 1:
                 return self._expire_before_dispatch(request, entry)
 
@@ -306,7 +310,7 @@ class OperationActionExecutionUseCase:
                 latest_operation = self._approval_store.get_operation(request.operation_id)
                 latest_state = self._request_state_getter(request.request_id)
                 latest_conversation = self._conversation_id_for_request(request.request_id)
-            except Exception:
+            except Exception:  # noqa: BLE001 — live revalidation callbacks may fail; never dispatch without fresh trusted context.
                 return self._finish_unknown(request, entry, "operation_target_revalidation_context_unavailable")
             if (
                 not isinstance(latest_operation, dict)
@@ -356,9 +360,9 @@ class OperationActionExecutionUseCase:
                 if runtime.authorize(spec, latest_operation, latest_state, latest_descriptor) is not True:
                     return self._finish_unknown(request, entry, "effective_action_policy_or_capability_denied")
                 operation_deadline = self._operation_deadline(latest_operation)
-            except Exception:
+            except Exception:  # noqa: BLE001 — injected policy/runtime callbacks may fail; keep the operation fenced as unknown.
                 return self._finish_unknown(request, entry, "operation_runtime_preflight_failed")
-            remaining_seconds = int((operation_deadline - datetime.now(timezone.utc)).total_seconds())
+            remaining_seconds = int((operation_deadline - datetime.now(UTC)).total_seconds())
             if remaining_seconds < 1:
                 return self._expire_before_dispatch(request, entry)
             action_request.parameters["timeout_seconds"] = min(
@@ -367,7 +371,7 @@ class OperationActionExecutionUseCase:
             try:
                 if runtime.revalidate_target(spec, latest_operation, latest_state, latest_descriptor) is not True:
                     return self._finish_unknown(request, entry, "operation_target_revalidation_failed")
-            except Exception:
+            except Exception:  # noqa: BLE001 — native target revalidation may fail; do not dispatch on an uncertain target.
                 return self._finish_unknown(request, entry, "operation_target_revalidation_failed")
 
             if action_type.name in {"CLICK", "PRESS_KEY"}:
@@ -379,7 +383,7 @@ class OperationActionExecutionUseCase:
                     action_request.trusted_context = self._build_approved_text_context(
                         request=request, operation=latest_operation, request_state=latest_state,
                     )
-                except Exception:
+                except Exception:  # noqa: BLE001 — approved-text resolver is a trust boundary; preserve fail-closed behavior.
                     return self._finish_unknown(
                         request, entry, "approved_operation_text_context_unavailable"
                     )
@@ -391,7 +395,7 @@ class OperationActionExecutionUseCase:
                 final_operation = self._approval_store.get_operation(request.operation_id)
                 final_state = self._request_state_getter(request.request_id)
                 final_conversation = self._conversation_id_for_request(request.request_id)
-            except Exception:
+            except Exception:  # noqa: BLE001 — final identity readers may fail; retain the fence when dispatch context is uncertain.
                 return self._finish_unknown(
                     request, entry, "operation_final_dispatch_context_unavailable",
                     release_fence=False,
@@ -437,7 +441,7 @@ class OperationActionExecutionUseCase:
                     release_fence=False,
                 )
             final_remaining_seconds = int(
-                (final_deadline - datetime.now(timezone.utc)).total_seconds()
+                (final_deadline - datetime.now(UTC)).total_seconds()
             )
             if final_remaining_seconds < 1:
                 return self._expire_before_dispatch(request, entry)
@@ -474,7 +478,7 @@ class OperationActionExecutionUseCase:
                 )
             try:
                 action_result = runtime.dispatch(action_request)
-            except Exception:
+            except Exception:  # noqa: BLE001 — executor exceptions leave native side-effect status uncertain; retain the fence.
                 # An unexpected executor unwind does not prove the OS helper stopped.
                 # Persist UNKNOWN but retain the cancellation fence for recovery.
                 return self._finish_unknown(
@@ -553,7 +557,7 @@ class OperationActionExecutionUseCase:
                     **verification_fields,
                 )
                 verification = runtime.verify(verification_request)
-            except Exception:
+            except Exception:  # noqa: BLE001 — independent verifier exceptions cannot establish a postcondition.
                 verification = None
 
             if verification is None or verification.status is ActionOutcomeVerificationStatus.UNVERIFIED:
@@ -603,7 +607,7 @@ class OperationActionExecutionUseCase:
                     dispatched_at=dispatched_at,
                     content=evidence_content,
                 )
-            except Exception:
+            except Exception:  # noqa: BLE001 — evidence persistence failures must not be interpreted as verified completion.
                 return self._finish_unknown(
                     request, entry, "action_evidence_persistence_failed",
                     release_fence=not native_action,
@@ -715,7 +719,7 @@ class OperationActionExecutionUseCase:
                     parameters_sha256=parameters_sha256,
                 )
                 verification = runtime.verify(verification_request)
-            except Exception:
+            except Exception:  # noqa: BLE001 — reconciliation verifier exceptions leave the durable outcome unknown.
                 verification = None
             if (
                 verification is None
@@ -815,7 +819,7 @@ class OperationActionExecutionUseCase:
     ) -> OperationActionTrustedContext:
         """Resolve exact approved text only after durable admission and live revalidation."""
         if not callable(self._approved_text_resolver):
-            raise ValueError("approved_operation_text_resolver_unavailable")
+            raise TypeError("approved_operation_text_resolver_unavailable")
         text = self._approved_text_resolver(
             operation_record=operation,
             request_state=request_state,
@@ -914,13 +918,13 @@ class OperationActionExecutionUseCase:
             return self._request_fence_release(
                 request.request_id, request.operation_id, request.action_id
             ) is True
-        except Exception:
+        except Exception:  # noqa: BLE001 — fence-release callback failures must preserve a restrictive failure result.
             return False
 
     def _release_terminal_scope(self, request: OperationActionExecutionRequest) -> None:
         try:
             self._request_scope_release(request.request_id, request.operation_id)
-        except Exception:
+        except Exception:  # noqa: BLE001, S110 — scope-release callback is best-effort after terminal persistence; stale scope is restrictive.
             # The operation is already durably terminal. A stale request binding
             # is restrictive and can be cleaned up by the request lifecycle.
             pass
