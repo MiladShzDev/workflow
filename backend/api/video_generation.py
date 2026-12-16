@@ -1879,7 +1879,6 @@ async def generate_registered_video_driver(
             status, exc.reason_code,
             "The registered video Driver Product adapter could not execute this request.",
         ) from exc
-    result["driver_id"] = payload.driver_id
     return result
 
 
