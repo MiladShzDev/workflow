@@ -156,3 +156,8 @@ The developer reran the scoped Ruff check after pulling the latest `main`; all t
 ## 2026-12-16 — Batch G Product dependency bundle validation
 
 Made the application-composed Product dependency bundle mandatory in VideoGenerationProductRequestContext and removed the API context factory's optional dependency default. The dependency bundle now validates all seven adapter slots as callable during construction. Added regressions for missing/untyped dependencies and each invalid adapter slot. This moves malformed composition failures to the boundary before Product orchestration. Existing Wan/CogVideoX execution and Native ComfyUI behavior are unchanged. Source/test commits: 3df3d6dc7b73b511aa5cf4bde0a1fa456135c4b9, 9ce14f49e0c3656d1383750258982cb897d3eb15, 71d928b86ebe0c2e05165837b70c52da9c2fa787, 58e7fa025f5ce8939bed757198c152de9c29a44a. Local validation is pending; Batch G remains PARTIAL.
+
+
+## 2026-12-16 — Batch G Product dependency bundle focused validation
+
+Developer-reported focused validation after the SIM117 test cleanup: **95 passed, 43 subtests passed** across Product service, Video API, Wan Driver and CogVideoX Driver tests; scoped Ruff reported **All checks passed!**; targeted compileall completed without diagnostics. One non-failing AnyIO/PytestRemovedIn10Warning remains (`CallSpec2` renamed to `CallSpec`). The local checkout SHA and repository-root `git diff --check` result were not included in the report, so neither is asserted. Ruff cleanup commit: `02de0780e71703c75c2f2b4beba1e01fd1e98a8d`. This accepts the focused regression/static-validation slice only; Batch G / ADR-144 remains PARTIAL pending runtime, real inference, external process cancellation and universal compatibility gates.
