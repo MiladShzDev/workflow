@@ -11,7 +11,7 @@ import json
 import os
 import re
 import tempfile
-from collections.abc import Callable, Mapping
+from collections.abc import Awaitable, Callable, Mapping
 from pathlib import Path, PurePosixPath
 from threading import Lock
 from typing import Any, Literal
@@ -87,6 +87,38 @@ _STAGE_REQUIREMENTS = (
     VideoStageRequirement(VideoPipelineStage.FRAME_DECODE, (VideoComputeBackend.CPU,), None, 512),
     VideoStageRequirement(VideoPipelineStage.VIDEO_ENCODING, (VideoComputeBackend.CPU,), None, 512),
 )
+
+
+class GenerateVideoPayload(BaseModel):
+    """Strict Wan Product request schema owned by the Wan Driver."""
+
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    provider_id: StrictStr = Field(min_length=1, max_length=128)
+    model_id: StrictStr = Field(min_length=1, max_length=512)
+    prompt: StrictStr = Field(
+        min_length=1, max_length=StableDiffusionCppVideoAdapter.MAX_PROMPT_CHARS
+    )
+    request_id: StrictStr = Field(min_length=1, max_length=128)
+    conversation_id: StrictStr = Field(min_length=1, max_length=128)
+    expected_model_fingerprint: StrictStr | None = Field(
+        default=None, min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
+    )
+    expected_runtime_fingerprint: StrictStr | None = Field(
+        default=None, min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
+    )
+    profile_version: StrictInt = PROFILE_SCHEMA_VERSION
+    resolution_preset: StrictStr = "480p"
+    aspect_ratio: StrictStr = "9:16"
+    duration_frames: StrictInt = Field(default=33, ge=5, le=121)
+    fps: StrictInt = Field(default=16, ge=1, le=24)
+    detail_preset: StrictStr = "standard"
+    cfg_scale: float = Field(default=6.0, ge=1.0, le=10.0, allow_inf_nan=False)
+    seed: StrictInt = Field(default=42, ge=0, le=2**31 - 1)
+    negative_prompt: StrictStr = Field(default="", max_length=1000)
+    resource_profile: Literal["balanced", "performance", "quiet"] = "balanced"
+    output_container: Literal["mp4", "avi"] = "mp4"
+    output_codec: Literal["h264", "h265_main10", "mjpeg"] = "h264"
 
 
 class _WanProductParameters(BaseModel):
@@ -798,6 +830,7 @@ class WanStableDiffusionCppVideoDriver:
         runtime_executable_resolver: Callable[[VideoRuntimeIdentity], Path] | None = None,
         model_resolver: Callable[[Mapping[str, Any]], Any] | None = None,
         runtime_resolver_provider: Callable[[], Any] | None = None,
+        product_orchestrator: Callable[[Any, Any], Awaitable[Mapping[str, Any]]] | None = None,
     ) -> None:
         self.descriptor = VideoGenerationDriverDescriptor(
             driver_id=WAN_DRIVER_ID,
@@ -832,6 +865,30 @@ class WanStableDiffusionCppVideoDriver:
             raise TypeError("wan_runtime_resolver_provider_invalid")
         self._model_resolver = model_resolver
         self._runtime_resolver_provider = runtime_resolver_provider
+        if product_orchestrator is not None and not callable(product_orchestrator):
+            raise TypeError("wan_product_orchestrator_invalid")
+        self._product_orchestrator = product_orchestrator
+
+    async def execute_product(
+        self,
+        common: Mapping[str, Any],
+        parameters: Mapping[str, Any],
+        request_context: Any,
+    ) -> Mapping[str, Any]:
+        """Build the strict Wan Product request and invoke its composed API lifecycle."""
+        if not callable(self._product_orchestrator):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.TASK_UNSUPPORTED,
+                reason_code="WAN_PRODUCT_ORCHESTRATOR_UNAVAILABLE",
+            )
+        payload = GenerateVideoPayload.model_validate({**common, **parameters})
+        result = await self._product_orchestrator(payload, request_context)
+        if not isinstance(result, Mapping):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="WAN_PRODUCT_RESPONSE_INVALID",
+            )
+        return result
 
     async def resolve_readiness(
         self, inventory_model: Mapping[str, Any],
