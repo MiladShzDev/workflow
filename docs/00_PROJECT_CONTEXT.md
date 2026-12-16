@@ -1,3 +1,9 @@
+## 2026-12-16 — CU-J.3 local validation status
+
+Focused local pytest passed **47 tests / 7 subtests** on source HEAD `b68b8c0...`; targeted compileall and `git diff --check` completed without diagnostics. Scoped Ruff failed with 45 findings on that same HEAD. Follow-up lint cleanup is committed on `main` through `b60caef56a3d2a505bc6d9b4c78a886e777a181a`, preserving Python 3.10 compatibility; post-cleanup Ruff/pytest rerun is pending. CU-J.3 remains partial pending rerun, Swift type-check and live Retina/multi-display acceptance. See the CU-J roadmap and Validation Log.
+
+---
+
 ## 2026-12-16 — Batch G exact Product builder ownership validation PASS
 
 At source HEAD `b68b8c0bfde5ed3f781ad31af7e8f708c7ffd72c`, developer-reported focused Video Backend validation passed **131 tests**, scoped Ruff, targeted compileall and repository-root `git diff --check`. Product composition now rejects a payload builder unless it is bound to the exact registered Driver instance; regressions cover foreign-instance and free-standing callables. CU-J changes in the same pulled HEAD were not covered by this Video validation. The change tightens composition identity but does not complete Driver-owned lifecycle orchestration or qualify real model inference, production Runtime/model/accelerator combinations, underlying inference cancellation or universal compatibility. Batch G remains open; see ADR-144, UVG-01 and Validation Log.
