@@ -749,3 +749,17 @@ This is a contract-hardening increment, not completion of UVG-09. Production Wan
 ## 2026-12-15 — UVG-10 Chat Provider Driver admission guard (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Chat no longer treats a null or unrecognized persisted `driver_id` as the legacy Wan Driver. A small policy gate admits only the currently wired Chat execution IDs (Wan, CogVideoX and the separately composed Managed ComfyUI Driver); null/blank IDs return `VIDEO_DRIVER_UNAVAILABLE`, and unknown persisted IDs return `VIDEO_DRIVER_NOT_REGISTERED` before preflight or generation dispatch. The policy has focused unit tests. Source commits: `ea265ce902eb74ffad5ce0fa0556905130c032d6`, `efb3186fe485ab3210d54a3d1434bc6088d12a1e`, `24ca68302da621dd684ce44725805da70249591d`, `9e84d6c77f5a4ffa9792474fd348758d94ba0bbb`. Desktop local test/analyzer validation is pending. This is a fail-closed Chat admission correction, not the family-neutral generation API or full UVG-10 completion.
+
+## 2026-12-16 — Batch G Driver-owned Product model resolution validation PASS
+
+- [x] Add an optional async model-resolution hook to the registered managed Product Driver contract for Wan and CogVideoX.
+- [x] Delegate Product model resolution through the exact registered Driver in `VideoGenerationExecutionRegistry`, passing an immutable inventory-model mapping.
+- [x] Validate the returned resolution against the registered Driver descriptor, `video_generation` task, architecture, artifact format and required artifact roles; reject wrong-family resolution.
+- [x] Remove direct Wan/CogVideoX model-resolver calls from the Product API generation path; consume the registry result and fail closed for non-ready resolutions.
+- [x] Developer-reported local validation at source HEAD `af52ec26c7cb09f645fc5e6c4a87b56c859cb149`: **127/127** focused Backend tests passed; scoped Ruff passed; targeted compileall and repository-root `git diff --check` completed without diagnostics.
+- [ ] Move remaining Runtime qualification and Product lifecycle orchestration into bounded Driver-owned contracts without changing progress, cancellation, transcoding or transient-asset semantics.
+- [ ] Qualify representative real model-backed outputs and exact Runtime/model/accelerator revisions before making any compatibility claims.
+
+Implementation commit: `9ea10cbe0bc9551e6e091a534b2a187a1dcf3707`; test-fixture correction: `b380387153a07b6a00abc3e2f39dcc74f934afc9`. Detailed evidence is recorded in `docs/history/VALIDATION_LOG.md`.
+
+**Boundary:** this accepts the registry model-resolution contract and current Wan/CogVideoX test integrations only. It does not establish real inference qualification, universal model-family compatibility, production Runtime qualification or actual inference cancellation. Batch G remains open.
