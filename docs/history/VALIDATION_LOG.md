@@ -2902,3 +2902,40 @@ Developer-reported validation at exact HEAD `f285e94106945fcababbd03a55e8864508e
 ## 2026-12-16 — Batch G explicit Product request capabilities: Ruff revalidation PASS
 
 Developer-reported local Ruff rerun after pulling the latest `main` and applying the import-order correction: the scoped command covering `agent/inference/video_generation_product_orchestration.py`, `api/video_generation.py` and `tests/test_video_generation_product_service.py` returned **`All checks passed!`**. The developer did not include `git rev-parse HEAD`, so this lint evidence is recorded without assigning an unverified local checkout SHA. The related focused pytest result (**128 passed, 34 subtests passed**, one non-failing AnyIO deprecation warning), targeted `compileall`, and repository-root `git diff --check` were reported earlier at `f285e94106945fcababbd03a55e8864508e8e119`; they are not re-attributed to this Ruff rerun. The import-only correction is committed as `abc23becb8dec23ebe23b215f5f02b3be6c7ceff`; documentation checkpoint HEAD before this record was `50c0ca6cd46efddad17282f94802941d6baead37`. **Status:** focused pytest/compile/diff evidence applies to the earlier checkout; Ruff now passes on the developer's post-pull checkout, exact SHA unreported. This closes the targeted lint follow-up only. Batch G / ADR-144 remains **PARTIAL** pending real model-backed inference, runtime/hardware qualification, external process cancellation and universal compatibility.
+
+
+## 2026-12-16 — Batch G Product dependency bundle eager validation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+**Scope:** Strengthen the explicit application-to-Product dependency boundary without changing generation lifecycle behavior.
+
+**Implementation:**
+- VideoGenerationProductRequestContext.product_dependencies is now a required capability rather than an optional field.
+- _video_product_request_context requires the composed dependency bundle; API call sites already provide it explicitly.
+- VideoGenerationProductDependencies.__post_init__ rejects any bundle whose seven adapters (storage, store, inventory_models, video_assets, product_service, await_task, cancel_task) are not callable, failing at composition/request-context construction instead of later in orchestration.
+- Added regressions for missing/untyped context dependencies and each malformed adapter slot.
+- Wan/CogVideoX orchestration behavior, progress, disconnect/cancellation, model/Runtime resolution, Wan transcoding, transient asset registration and Native ComfyUI are unchanged.
+
+**Source/test commits:** 3df3d6dc7b73b511aa5cf4bde0a1fa456135c4b9, 9ce14f49e0c3656d1383750258982cb897d3eb15, 71d928b86ebe0c2e05165837b70c52da9c2fa787, 58e7fa025f5ce8939bed757198c152de9c29a44a.
+
+**Local validation required (run from backend/ after pulling latest main):**
+```bash
+python -m pytest -q \
+  tests/test_video_generation_product_service.py \
+  tests/test_video_generation_api.py \
+  tests/test_wan_video_driver.py \
+  tests/test_cogvideox_video_driver.py
+
+ruff check \
+  agent/inference/video_generation_product_orchestration.py \
+  api/video_generation.py \
+  tests/test_video_generation_product_service.py
+
+python -m compileall -q \
+  agent/inference/video_generation_product_orchestration.py \
+  api/video_generation.py \
+  tests/test_video_generation_product_service.py
+
+cd .. && git diff --check && git rev-parse HEAD
+```
+
+**Result:** NOT RUN in this environment. No pytest/Ruff/compileall/diff-check PASS is claimed. This is a fail-fast dependency-contract increment only; Batch G / ADR-144 remains PARTIAL. Real model-backed inference, production Runtime/hardware qualification, external inference-process cancellation and universal compatibility remain unproven.
