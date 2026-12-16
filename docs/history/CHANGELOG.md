@@ -8673,3 +8673,11 @@ The API retains preflight identity resolution, progress/disconnect monitoring, W
 - Completed the managed Product response schema with the Driver identity and aligned the regression tests with the orchestration ownership boundary.
 - Developer-local focused validation at `e6372833076da3bac39b2f88d07a48a48bce3017`: **127 passed, 34 subtests passed**, one non-failing AnyIO deprecation warning; scoped Ruff passed, targeted compileall and repository-root `git diff --check` emitted no diagnostics.
 - This validates the named focused Backend slice only. Real model-backed inference, production Runtime/model/accelerator qualification, external inference-process cancellation and universal compatibility remain unproven; Batch G remains open.
+
+
+## 2026-12-16 — Batch G explicit Product request capability boundary
+
+- Replaced implicit application-state access in managed Wan/CogVideoX Product orchestration with explicit execution-registry and progress-store capabilities on `VideoGenerationProductRequestContext`.
+- Removed module-global fallback Product dependencies; Driver entrypoints require application-composed dependencies.
+- API composition captures service and asset-manager adapters outside the transport-neutral context.
+- Added context contract regressions. Local pytest/Ruff/compileall/diff-check are pending; Batch G remains PARTIAL.
