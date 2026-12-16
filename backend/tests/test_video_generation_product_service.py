@@ -18,41 +18,55 @@ from agent.inference.video_generation_product_service import (
 
 
 class VideoGenerationProductContextTests(unittest.TestCase):
-    def test_context_exposes_only_app_state_and_disconnect_capability(self):
-        app_state = object()
+    def _context(self, **overrides):
+        values = {
+            "execution_registry": VideoGenerationExecutionRegistry(),
+            "progress_records": {},
+            "is_disconnected": AsyncMock(return_value=False),
+        }
+        values.update(overrides)
+        return VideoGenerationProductRequestContext(**values)
+
+    def test_context_exposes_only_explicit_registry_progress_and_disconnect_capabilities(self):
+        registry = VideoGenerationExecutionRegistry()
+        progress_records = {}
         disconnect_probe = AsyncMock(return_value=False)
 
         context = VideoGenerationProductRequestContext(
-            app_state=app_state,
+            execution_registry=registry,
+            progress_records=progress_records,
             is_disconnected=disconnect_probe,
         )
 
-        self.assertIs(context.app_state, app_state)
+        self.assertIs(context.execution_registry, registry)
+        self.assertIs(context.progress_records, progress_records)
         self.assertIs(context.is_disconnected, disconnect_probe)
+        self.assertFalse(hasattr(context, "app_state"))
 
-    def test_context_rejects_missing_transport_capabilities(self):
+    def test_context_rejects_missing_or_untyped_capabilities(self):
         with self.assertRaisesRegex(TypeError, "request_context_invalid"):
-            VideoGenerationProductRequestContext(
-                app_state=None,
-                is_disconnected=None,
-            )
+            self._context(execution_registry=None)
+        with self.assertRaisesRegex(TypeError, "request_context_invalid"):
+            self._context(progress_records=None)
+        with self.assertRaisesRegex(TypeError, "request_context_invalid"):
+            self._context(is_disconnected=None)
 
     def test_context_accepts_explicit_product_dependencies(self):
-        dependencies = product_orchestration.DEFAULT_VIDEO_GENERATION_PRODUCT_DEPENDENCIES
-        context = VideoGenerationProductRequestContext(
-            app_state=object(),
-            is_disconnected=AsyncMock(return_value=False),
-            product_dependencies=dependencies,
+        dependencies = product_orchestration.VideoGenerationProductDependencies(
+            storage=lambda: None,
+            store=lambda _storage: None,
+            inventory_models=AsyncMock(return_value=[]),
+            video_assets=lambda _context: None,
+            product_service=lambda _context: None,
+            await_task=AsyncMock(),
+            cancel_task=AsyncMock(),
         )
+        context = self._context(product_dependencies=dependencies)
         self.assertIs(context.product_dependencies, dependencies)
 
     def test_context_rejects_untyped_product_dependencies(self):
         with self.assertRaisesRegex(TypeError, "request_context_invalid"):
-            VideoGenerationProductRequestContext(
-                app_state=object(),
-                is_disconnected=AsyncMock(return_value=False),
-                product_dependencies=object(),
-            )
+            self._context(product_dependencies=object())
 
     def test_product_error_preserves_http_mapping_without_http_dependency(self):
         error = VideoGenerationProductError(
