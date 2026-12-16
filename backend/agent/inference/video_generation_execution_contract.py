@@ -654,7 +654,6 @@ class VideoGenerationExecutionRegistry:
         if (
             not isinstance(driver_id, str) or not driver_id.strip()
             or not isinstance(model_resolution, VideoModelResolution)
-            or not model_resolution.ready
         ):
             raise ValueError("video_product_runtime_request_invalid")
         binding = self._drivers.get(driver_id)
@@ -668,6 +667,31 @@ class VideoGenerationExecutionRegistry:
             raise RuntimeInferenceError(
                 RuntimeInferenceFailureCode.RESPONSE_INVALID,
                 reason_code="VIDEO_DRIVER_REGISTRATION_CHANGED",
+            )
+        capabilities = model_resolution.capabilities
+        if (
+            not model_resolution.ready
+            or model_resolution.model.task not in descriptor.tasks
+            or (
+                descriptor.architectures != ("*",)
+                and model_resolution.model.architecture not in descriptor.architectures
+            )
+            or (
+                descriptor.artifact_formats != ("*",)
+                and model_resolution.model.artifact_format not in descriptor.artifact_formats
+            )
+            or capabilities is None
+            or descriptor.modes[0] not in capabilities.modes
+            or (
+                descriptor.artifact_roles != ("*",)
+                and not set(descriptor.artifact_roles).issubset(
+                    {artifact.role for artifact in model_resolution.artifacts}
+                )
+            )
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.MODEL_UNAVAILABLE,
+                reason_code="VIDEO_DRIVER_MODEL_RESOLUTION_INVALID",
             )
         resolver = getattr(driver, "resolve_product_runtime", None)
         if not callable(resolver):
