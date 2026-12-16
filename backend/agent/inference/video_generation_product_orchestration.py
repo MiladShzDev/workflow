@@ -144,11 +144,10 @@ def _default_product_service(context: VideoGenerationProductRequestContext) -> V
 async def _default_await_task(
     request: VideoGenerationProductRequestContext, task: asyncio.Task[Any], *, poll_interval_seconds: float = 0.5,
 ) -> Any:
-    try:
-        return await _default_product_service(request).await_request_task(
-            task, is_disconnected=request.is_disconnected,
-            poll_interval_seconds=poll_interval_seconds,
-        )
+    return await _default_product_service(request).await_request_task(
+        task, is_disconnected=request.is_disconnected,
+        poll_interval_seconds=poll_interval_seconds,
+    )
 
 
 async def _default_cancel_task(task: asyncio.Task[Any]) -> None:
