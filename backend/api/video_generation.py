@@ -7,7 +7,6 @@ import logging
 import os
 import time
 from pathlib import Path
-from types import SimpleNamespace
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
@@ -19,6 +18,7 @@ from pydantic import (
     StrictFloat,
     StrictInt,
     StrictStr,
+    ValidationError,
 )
 
 from agent.inference.chat_video_asset_manager import (
@@ -1820,6 +1820,26 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
     }
 
 
+async def execute_wan_video_product(
+    common: Mapping[str, Any],
+    parameters: Mapping[str, Any],
+    request: Request,
+) -> dict:
+    """Strict Wan Product adapter registered against the Wan Driver."""
+    payload = GenerateVideoPayload.model_validate({**common, **parameters})
+    return await generate_video(payload, request)
+
+
+async def execute_cogvideox_video_product(
+    common: Mapping[str, Any],
+    parameters: Mapping[str, Any],
+    request: Request,
+) -> dict:
+    """Strict CogVideoX Product adapter registered against its Driver."""
+    payload = GenerateCogVideoXPayload.model_validate({**common, **parameters})
+    return await generate_cogvideox_video(payload, request)
+
+
 @router.post("/generate/driver")
 async def generate_registered_video_driver(
     payload: GenerateVideoDriverPayload,
@@ -1827,10 +1847,11 @@ async def generate_registered_video_driver(
 ):
     """Single Chat dispatch envelope for registered managed video Drivers.
 
-    The selected Driver owns Product parameter normalization. The currently
-    admitted Wan/CogVideoX orchestration adapters still re-resolve package and
-    signed Runtime state and compare both preflight fingerprints before execution.
-    Native/managed ComfyUI remains on its separate Product path.
+    The selected registered Product adapter owns strict family payload
+    construction and invokes the existing family orchestration. Those orchestration
+    adapters re-resolve package and signed Runtime state and compare preflight
+    fingerprints before execution. Native/managed ComfyUI remains on its separate
+    Product path.
     """
     storage = _storage()
     provider = next((
@@ -1901,16 +1922,25 @@ async def generate_registered_video_driver(
             "The supplied parameters are not valid for the registered video Driver.",
         ) from exc
 
-    driver_payload = SimpleNamespace(**common, **normalized_parameters)
-    if payload.driver_id == COGVIDEOX_DRIVER_ID:
-        result = await generate_cogvideox_video(driver_payload, request)
-    elif payload.driver_id == WAN_DRIVER_ID:
-        result = await generate_video(driver_payload, request)
-    else:
-        raise _error(
-            409, "VIDEO_DRIVER_PRODUCT_DISPATCH_UNAVAILABLE",
-            "The registered video Driver has no managed Chat Product execution adapter.",
+    try:
+        result = await driver_registry.execute_product(
+            payload.driver_id, common, normalized_parameters, request,
         )
+    except ValidationError as exc:
+        raise _error(
+            422, "VIDEO_DRIVER_PARAMETERS_INVALID",
+            "The registered Driver Product adapter rejected the normalized request.",
+        ) from exc
+    except RuntimeInferenceError as exc:
+        status = (
+            409 if exc.reason_code == "VIDEO_DRIVER_PRODUCT_DISPATCH_UNAVAILABLE"
+            else 503 if exc.code == "ADAPTER_NOT_REGISTERED"
+            else 500
+        )
+        raise _error(
+            status, exc.reason_code,
+            "The registered video Driver Product adapter could not execute this request.",
+        ) from exc
     result["driver_id"] = payload.driver_id
     return result
 
