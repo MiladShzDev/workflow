@@ -604,3 +604,10 @@ The Computer Use observation-scope/admission regression slice is developer-local
 ## 2026-12-16 — Batch G Driver-owned Product Runtime resolution validation
 
 The Wan and CogVideoX Product Drivers now own the Runtime-resolution hook used by the generic execution registry. The registry checks the ready model resolution against the exact Driver descriptor, delegates Runtime resolution to that Driver, and validates returned Driver identity, host target and Runtime-result invariants. The Product API no longer accesses the Runtime compatibility resolver directly on these family generation paths. Developer-local validation at source HEAD `f896da42e8f5402beb711d677f729c16c5e4df2c`: **129/129** focused Backend tests passed; scoped Ruff, targeted compileall and repository-root `git diff --check` passed. This does not qualify real model-backed inference, production Runtime/model/accelerator revisions or universal compatibility. Remaining Product lifecycle orchestration is still open. See ADR-144, UVG-01 and Validation Log.
+
+
+## 2026-12-16 — Batch G Registry-owned Product generation lifecycle validation
+
+The managed Wan and CogVideoX API paths now call the generic registry lifecycle entry point, which sequences Driver-owned request construction, registered execution and Driver-owned Product finalization into a validated execution bundle. Developer-reported validation at source HEAD `53791a3ec44bf969c019b057ccfe66d5df91d516`: **129/129** focused Backend tests passed; scoped Ruff, targeted compileall and repository-root `git diff --check` passed. Expected negative-path parameter-validation logs did not fail the suite.
+
+The API continues to own preflight identity resolution, progress/disconnect monitoring, Wan transcoding and transient-asset registration. Native ComfyUI remains isolated. This does not qualify real model-backed inference, production Runtime/model/accelerator revisions, universal compatibility or actual inference cancellation. Batch G remains open. See ADR-144, UVG-01 and the Validation Log.
