@@ -791,3 +791,15 @@ Implementation commit: `9ea10cbe0bc9551e6e091a534b2a187a1dcf3707`; test-fixture 
 - [ ] Qualify representative real model-backed outputs and exact Runtime/model/accelerator revisions before making compatibility claims.
 
 **Boundary:** API preflight identity resolution, progress/disconnect monitoring, Wan transcoding and transient-asset registration remain API responsibilities. Native ComfyUI remains separate. This validation does not establish real inference, production Runtime qualification, universal compatibility or actual underlying inference cancellation. Batch G remains open. Detailed evidence: `docs/history/VALIDATION_LOG.md`.
+
+
+## 2026-12-16 — Product request-task lifecycle service validation PASS
+
+- [x] Add an application-owned Product request-task lifecycle service and compose it in Backend application startup.
+- [x] Route managed Wan/CogVideoX request tasks and Wan transcoding through shared disconnect polling and cancellation/reaping; preserve the existing HTTP 499 cancellation response.
+- [x] Add focused asynchronous regression coverage for completed tasks, client disconnect, caller cancellation and invalid polling intervals.
+- [x] Developer-reported local validation: **102 passed, 1 non-failing AnyIO deprecation warning, 34 subtests passed**; scoped Ruff, targeted compileall and repository-root `git diff --check` passed. Exact command and source checkpoint: `docs/history/VALIDATION_LOG.md`.
+- [ ] Remove the remaining API callback inversion and complete application-level ownership of managed Product orchestration while preserving preflight, progress, cancellation, Wan transcoding and transient-asset semantics.
+- [ ] Qualify representative real model-backed outputs and exact Runtime/model/accelerator revisions before making compatibility claims.
+
+**Boundary:** The service cancels/reaps MYAGENT's awaited Driver/client coroutine; it does not prove that a remote Runtime or external inference process stopped. Native ComfyUI retains its separate lifecycle and user-owned process boundary. Batch G remains open.
