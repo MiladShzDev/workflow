@@ -1,3 +1,17 @@
+## 2026-12-16 — Batch G transport-neutral Product request boundary (LOCAL VALIDATION NOT RUN)
+
+**Source scope:** `video_generation_product_orchestration.py`, `api/video_generation.py`, Product-service boundary regressions, ADR-144, UVG-01 roadmap and project context.
+
+**Implementation:** Added the transport-neutral `VideoGenerationProductRequestContext` (application state plus disconnect capability) and `VideoGenerationProductError` (status/code/message projection). Removed FastAPI imports and HTTPException construction from the Wan/CogVideoX orchestration module. The API adapter now constructs the context, binds Product service/asset/task dependencies, and translates Product errors to HTTP responses. Generic registered-Driver dispatch also receives the context. Added focused context/error contract tests.
+
+**Validation:** Not run in this environment. The following must be run from the developer checkout after pulling the resulting `main` HEAD:
+- `cd backend && pytest -q tests/test_video_generation_product_service.py tests/test_video_generation_api.py`
+- `cd backend && ruff check agent/inference/video_generation_product_orchestration.py api/video_generation.py tests/test_video_generation_product_service.py`
+- `cd backend && python -m compileall -q agent/inference/video_generation_product_orchestration.py api/video_generation.py tests/test_video_generation_product_service.py`
+- Repository root: `git diff --check`
+
+No test/lint/compile/diff-check PASS is claimed. Batch G remains PARTIAL. Real model-backed inference, production Runtime/model/accelerator qualification and underlying process cancellation remain unproven.
+
 ## 2026-12-16 — CU-J.4 descriptor-registration validation PASS; latest reference hardening pending
 
 **Validated revision:** `e4a60a49424d045471b4b4db97497b7140b2b447` (the supplied `git pull --ff-only origin main` fast-forward target; no explicit `git rev-parse HEAD` was run).
