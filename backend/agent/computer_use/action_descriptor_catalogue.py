@@ -15,7 +15,7 @@ from types import MappingProxyType
 from typing import Mapping
 
 
-ACTION_DESCRIPTOR_CATALOGUE_VERSION = "myagent.computer-use-action-descriptor.v2"
+ACTION_DESCRIPTOR_CATALOGUE_VERSION = "myagent.computer-use-action-descriptor.v3"
 _CONDITION_ID = re.compile(r"^[a-z][a-z0-9_]{0,127}$")
 
 
@@ -45,6 +45,7 @@ class ActionDescriptorSpec:
         "target_revalidated_before_dispatch",
     )
     required_prior_action_types: tuple[str, ...] = ()
+    fixed_parameter_values: tuple[tuple[str, str], ...] = ()
 
 
 _CATALOGUE = MappingProxyType({
@@ -87,6 +88,25 @@ _DENIED_ACTIONS = frozenset({
     "CLOSE_APPLICATION",
     "READ_SCREEN",
 })
+
+
+def _valid_fixed_parameter_values(value: object, parameter_keys: frozenset[str]) -> bool:
+    if not isinstance(value, tuple):
+        return False
+    seen: set[str] = set()
+    for item in value:
+        if not isinstance(item, tuple) or len(item) != 2:
+            return False
+        key, expected = item
+        if (
+            not _valid_normalized_text(key, maximum=64)
+            or key not in parameter_keys
+            or key in seen
+            or not _valid_normalized_text(expected, maximum=128)
+        ):
+            return False
+        seen.add(key)
+    return True
 
 
 def _valid_normalized_text(value: object, *, maximum: int = 256) -> bool:
@@ -267,6 +287,7 @@ class ActionDescriptorCatalogue:
                 or len(set(spec.precondition_ids)) != len(spec.precondition_ids)
                 or any(not _valid_normalized_text(item, maximum=128) for item in spec.precondition_ids)
                 or not isinstance(spec.required_prior_action_types, tuple)
+                or not _valid_fixed_parameter_values(spec.fixed_parameter_values, spec.parameter_keys)
                 or any(
                     not _valid_normalized_text(item, maximum=64) or item == name
                     for item in spec.required_prior_action_types
@@ -319,6 +340,8 @@ class ActionDescriptorCatalogue:
         spec = self._specs.get(action_type)
         if spec is None or set(parameters) != spec.parameter_keys:
             return None
+        if any(parameters.get(key) != expected for key, expected in spec.fixed_parameter_values):
+            return None
         target = parameters if spec.target_parameter == "$self" else parameters.get(spec.target_parameter)
         return spec if strategies.validate(spec.target_binding_strategy, target) else None
 
@@ -353,6 +376,7 @@ BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE = ActionDescriptorCatalogue({
         required_capabilities=("ui.application.control", "ui.native.input"),
         risk_class="medium", max_timeout_seconds=15,
         precondition_ids=("request_active", "effective_policy_allows_action", "target_revalidated_before_dispatch"),
+        fixed_parameter_values=(("key", "tab"),),
     ),
     "TYPE_TEXT": ActionDescriptorSpec(
         action_type="TYPE_TEXT", effect="ui.type_text",

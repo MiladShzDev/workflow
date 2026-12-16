@@ -104,6 +104,21 @@ class ComputerUseOperationContractTests(unittest.TestCase):
             expected_digest=operation.operation_digest,
         ))
 
+    def test_semantic_click_plan_rejects_button_until_a_matching_verifier_exists(self):
+        value = proposal()
+        value["scope"]["allowed_action_types"] = ["CLICK"]
+        value["scope"]["allowed_effects"] = ["ui.checkbox.toggle"]
+        value["intent"]["success_conditions"] = ["checkbox_state_toggled"]
+        value["action_plan"] = [{
+            "action_type": "CLICK",
+            "target": {
+                "kind": "semantic_element", "role": "AXButton",
+                "label": "Save", "identifier": "save-button",
+            },
+        }]
+        with self.assertRaisesRegex(OperationValidationError, "selector is unsupported"):
+            build(value)
+
     def test_visual_click_plan_binds_coordinates_window_geometry_and_checkbox_identity(self):
         value = proposal()
         value["scope"]["allowed_action_types"] = ["CLICK"]

@@ -16,7 +16,7 @@ class ActionDescriptorCatalogueTests(unittest.TestCase):
     def test_production_catalogue_keeps_unaccepted_input_actions_gated(self):
         self.assertEqual(
             ACTION_DESCRIPTOR_CATALOGUE_VERSION,
-            "myagent.computer-use-action-descriptor.v2",
+            "myagent.computer-use-action-descriptor.v3",
         )
         self.assertEqual(
             catalogue_action_types(),
@@ -32,6 +32,11 @@ class ActionDescriptorCatalogueTests(unittest.TestCase):
         text = resolve_action_descriptor_spec("TYPE_TEXT", locator, catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)
         self.assertEqual((click.effect, click.postcondition_id), ("ui.checkbox.toggle", "checkbox_state_toggled"))
         self.assertEqual((tab.effect, tab.postcondition_id), ("ui.press_key.tab", "focus_moved_to_other_control"))
+        self.assertEqual(tab.fixed_parameter_values, (("key", "tab"),))
+        self.assertIsNone(resolve_action_descriptor_spec(
+            "PRESS_KEY", {"target": locator, "key": "return"},
+            catalogue=BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE,
+        ))
         self.assertEqual((text.effect, text.postcondition_id), ("ui.type_text", "target_contains_approved_text"))
         self.assertEqual(text.target_parameter, "$self")
         for spec in (click, tab, text):
@@ -105,6 +110,21 @@ class ActionDescriptorCatalogueTests(unittest.TestCase):
         specs = {spec.action_type: spec for spec in catalogue_action_specs()}
         self.assertEqual(specs["LAUNCH_APPLICATION"].required_prior_action_types, ())
         self.assertEqual(specs["FOCUS_APPLICATION"].required_prior_action_types, ("LAUNCH_APPLICATION",))
+
+    def test_catalogue_rejects_fixed_parameters_outside_the_action_schema(self):
+        specs = {spec.action_type: spec for spec in catalogue_action_specs(BATCH7_CANDIDATE_ACTION_DESCRIPTOR_CATALOGUE)}
+        with self.assertRaises(ValueError):
+            ActionDescriptorCatalogue({
+                "PRESS_KEY": replace(
+                    specs["PRESS_KEY"], fixed_parameter_values=(("missing", "tab"),)
+                ),
+            })
+        with self.assertRaises(ValueError):
+            ActionDescriptorCatalogue({
+                "PRESS_KEY": replace(
+                    specs["PRESS_KEY"], fixed_parameter_values=(("key", "tab"), ("key", "return"))
+                ),
+            })
 
     def test_catalogue_rejects_noncanonical_postcondition_identifiers(self):
         specs = {spec.action_type: spec for spec in catalogue_action_specs()}
