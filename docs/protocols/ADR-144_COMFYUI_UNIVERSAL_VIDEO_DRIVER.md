@@ -577,3 +577,14 @@ The application composition now provides `VideoGenerationProductService` as the 
 Developer-reported local validation: **102 passed, 1 non-failing AnyIO pytest deprecation warning, 34 subtests passed**; scoped Ruff, targeted compileall and repository-root `git diff --check` passed. The exact command and source checkpoint are recorded in `docs/history/VALIDATION_LOG.md`.
 
 **Boundary and remaining work:** This service cancels MYAGENT's awaited Driver/client coroutine only; it does not assert that a remote Runtime or external inference process stopped. The API callback inversion and remaining Product orchestration ownership gap are not resolved by this increment. Preserve existing preflight, progress, Wan transcoding, transient-asset behavior and the Native ComfyUI process boundary. Batch G / ADR-144 remains open; real model-backed inference and production Runtime/model/accelerator qualification are not established.
+
+
+### 2026-12-16 implementation note — Product dispatch service
+
+The application-level `VideoGenerationProductService.execute_generation` now owns dispatch from the managed Wan/CogVideoX API paths into `VideoGenerationExecutionRegistry.execute_product_generation`. The API no longer invokes that registry method directly for these dedicated family paths. The service validates the registry, Driver ID, request-build context and generation profile before dispatch.
+
+The API continues to own family endpoint preflight, progress/disconnect observation, Wan transcoding and transient asset registration. Native ComfyUI remains outside this managed Product service and retains its separate process/task lifecycle. Cancellation still applies to MYAGENT's awaited Driver/client coroutine and does not prove that a remote Runtime or external inference process has stopped.
+
+Focused developer-local validation at source HEAD `b6080f83a5679de3f82f259dceb5a75ea5147b1e` passed: 104 pytest tests and 34 subtests; Ruff, compileall and repository-root diff check passed. One non-failing AnyIO pytest-plugin deprecation warning was reported.
+
+**Open:** The generic `POST /generate/driver` route still has legacy API callback inversion through composition. This service increment therefore does not close Batch G or establish universal model-family compatibility or real model-backed inference qualification.
