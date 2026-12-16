@@ -114,10 +114,13 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         app.dependency_overrides[require_local_desktop_client] = lambda: None
         self.app = app
         registry = VideoGenerationExecutionRegistry()
-        registry.register(WanStableDiffusionCppVideoDriver())
-        registry.register_product_executor(
-            WAN_DRIVER_ID, video_generation.execute_wan_video_product,
+        wan_driver = WanStableDiffusionCppVideoDriver(
+            product_orchestrator=lambda payload, request: (
+                video_generation.generate_video(payload, request)
+            ),
         )
+        registry.register(wan_driver)
+        registry.register_product_executor(WAN_DRIVER_ID, wan_driver.execute_product)
         self.app.state.video_generation_execution_registry = registry
         self.client = TestClient(app)
         self.url = "/api/v1/video-generation/providers"
@@ -1769,11 +1772,14 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         from agent.inference.cogvideox_video_driver import (
             CogVideoXDiffusersVideoDriver,
         )
-        self.app.state.video_generation_execution_registry.register(
-            CogVideoXDiffusersVideoDriver()
+        cogvideox_driver = CogVideoXDiffusersVideoDriver(
+            product_orchestrator=lambda payload, request: (
+                video_generation.generate_cogvideox_video(payload, request)
+            ),
         )
+        self.app.state.video_generation_execution_registry.register(cogvideox_driver)
         self.app.state.video_generation_execution_registry.register_product_executor(
-            COGVIDEOX_DRIVER_ID, video_generation.execute_cogvideox_video_product,
+            COGVIDEOX_DRIVER_ID, cogvideox_driver.execute_product,
         )
         provider = video_generation._store(self.storage).add(
             "org/model@revision", "CogVideoX", driver_id=COGVIDEOX_DRIVER_ID
