@@ -1,3 +1,18 @@
+## 2026-12-16 — CU-J.3 focused local validation update (pytest/compile PASS; Ruff FAIL; cleanup committed, rerun pending)
+
+**Developer-reported local source HEAD:** `b68b8c0bfde5ed3f781ad31af7e8f708c7ffd72c`.
+
+- Focused pytest for `test_computer_use_operation_target_resolution.py` and `test_computer_use_macos_native_input.py`: **47 passed, 1 non-failing AnyIO deprecation warning, 7 subtests passed**.
+- Targeted `python -m compileall -q` for `operation_target_resolution.py` and `macos_native_input.py`: completed without diagnostics.
+- Repository `git diff --check`: completed without diagnostics.
+- Scoped Ruff on the two implementation files and two test files: **FAIL**, 45 findings (import ordering, legacy nested context-manager style, broad callback exception handling, datetime compatibility rules and one loop-closure capture).
+
+Follow-up lint cleanup was committed on `main` through `b60caef56a3d2a505bc6d9b4c78a886e777a181a`: imports were normalized, callback failures remain fail-closed with explicit BLE001 rationale, the loop callback now binds its iteration value, and narrow style suppressions were added where the existing nested test contexts were intentionally retained. Python 3.10 compatibility was preserved: `timezone.utc` and ISO-Z parsing were retained with documented UP017/FURB162 suppressions rather than adopting Python 3.11-only `datetime.UTC` or changing parsing behavior.
+
+**Important:** the pytest/compile/diff evidence above is for `b68b8c0...`, not the later cleanup commits. Ruff has **not** been rerun after cleanup. Pull current `main` and rerun the focused pytest, scoped Ruff, compileall and Swift type-check before recording a post-cleanup PASS. Live macOS Retina/multi-display acceptance also remains open; CU-J.3 is still partial.
+
+---
+
 ## 2026-12-16 — Batch G exact Product payload-builder ownership validation PASS
 
 **Validated source HEAD:** `b68b8c0bfde5ed3f781ad31af7e8f708c7ffd72c`.
