@@ -1,3 +1,9 @@
+## 2026-12-16 — CU-J.4 broader integration test update
+
+Developer-reported Backend pytest for the four CU-J.4 integration suites (descriptor builder, action admission, action execution, macOS native input): **99 passed, 1 AnyIO deprecation warning, 7 subtests passed** in 0.31s. Local checkout SHA was not provided. This adds local regression evidence beyond the previously recorded 28-test catalogue slice. Ruff, compileall, diff-check, live macOS/TCC and full Desktop↔Backend acceptance are not established by this run; CU-J.4 remains PARTIAL.
+
+---
+
 ## CU-J.4 focused validation update — 2026-12-16
 
 At local HEAD `508bdd04bfdb4ee14bbc23e0dfcb4af7055cc444`, developer-reported Ruff passed all four targeted files; focused pytest passed **28 tests, 1 AnyIO deprecation warning, 36 subtests**; targeted compileall and `git diff --check` were clean. This closes the immediate Ruff/style correction loop for the focused catalogue contract tests, but does not complete CU-J.4. Broader integration and live macOS/TCC plus Desktop↔Backend acceptance remain required.
