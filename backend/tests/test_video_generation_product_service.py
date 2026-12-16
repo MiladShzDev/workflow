@@ -43,7 +43,7 @@ class VideoGenerationProductContextTests(unittest.TestCase):
         values.update(overrides)
         return VideoGenerationProductRequestContext(**values)
 
-    def test_context_exposes_only_explicit_registry_progress_and_disconnect_capabilities(self):
+    def test_context_exposes_explicit_application_and_request_capabilities(self):
         registry = VideoGenerationExecutionRegistry()
         progress_records = {}
         disconnect_probe = AsyncMock(return_value=False)
