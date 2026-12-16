@@ -1,3 +1,9 @@
+## CU-J.4 latest lint correction — 2026-12-16
+
+`ruff check --diff` isolated the remaining I001 to one extra blank line between the final stdlib import and the module constant. Removed only that whitespace in commit `02259ab9a8b8f43f32a5ecf9c3928c72d3166398`. Local Ruff, focused pytest, compileall and diff-check must be rerun before recording validation. CU-J.4 remains PARTIAL.
+
+---
+
 ## CU-J.4 latest validation gate — 2026-12-16
 
 The developer's rerun at `f1b7f8b66e7a1d737cb8f7f15e7faa3a52859c4c` passed the 78-test focused suite (1 warning, 42 subtests) and targeted compileall/diff-check, but Ruff reported two I001 import-order findings. The import-order corrections are committed on `main` as `8edb4d35f56f6dad3f4798d2e5e1fb1a2d432f05` and `a2b8c3d03312e00f804b86dfededa84e8e464c12`. Re-run local pytest, Ruff, compileall and diff-check on the updated `main` before marking the source slice validated. CU-J.4 remains PARTIAL; live macOS/TCC and full Desktop↔Backend acceptance remain required.
