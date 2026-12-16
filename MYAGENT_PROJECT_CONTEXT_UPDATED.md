@@ -1,3 +1,9 @@
+## 2026-12-16 — CU-J.3 visual target geometry revalidation hardening (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+`OperationTargetResolver.revalidate_visual_target` now validates the nested capture frame, finite/bounded origin and dimensions, image dimensions and pixel bounds before scale arithmetic. It uses a normalized local frame for subsequent transform verification and digest reconstruction. Added regression cases for zero width, missing frame member, NaN origin and non-numeric width; each must fail closed before the live-window callback. Source commit: `22c30438daae9621179b322f276afc5e7f517aeb`; regression commit: `4d4d50801d2b6bfa3fded2a8398202ac1ff879eb`. Local validation is pending. Live Retina/multi-display acceptance remains open; CU-J.3 remains PARTIAL.
+
+---
+
 ## 2026-12-16 — CU-J.3 focused local validation PASS (HOST ACCEPTANCE OPEN)
 
 Developer-reported local validation at source HEAD `1bcd74e9ec1804b1eca3a5e160ad7b332cc5d59e`: focused pytest passed **47 tests / 7 subtests** (one non-failing AnyIO deprecation warning); scoped Ruff reported **All checks passed**; targeted Python compileall, Swift type-check and repository-root `git diff --check` completed without diagnostics. The earlier UP017 finding was fixed in the pulled test fixture and the complete focused validation rerun is clean. This accepts the source/regression slice only. Live macOS Retina and multi-display coordinate acceptance remains open; CU-J.3 remains **PARTIAL**.
