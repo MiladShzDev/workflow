@@ -392,3 +392,8 @@ Added Desktop regressions for newline/JSON-like prompt-injection text being JSON
 Source commits: `f85f525bc61728ba0ef810d30e0be19efc914f17`, `c9d4ae1e3d498403e20fc7f7e2f98a45dbb0ec6a`, `6fea7b459b53e113ef753e1c3cee278b81bdb6ad`, `b13104c76cd950a731c48d41766f11bfeda42202`. Regression/style commits: `07848d70c6b7eef54453401f63f0863e34e322fe`, `9b9297ee76ffb4ab05b9dea6c56ae5d35aac28eb`.
 
 **Validation:** pending developer-local Dart format, focused Flutter tests, full Flutter tests and analyzer. No PASS is claimed for this batch. macOS Apple Vision runtime smoke and end-to-end Desktop/Backend integration acceptance also remain open; CU-J.2 remains partial.
+
+
+## 2026-12-16 — CU-J.3 focused validation PASS; host acceptance open
+
+Developer-local validation at source HEAD `bab46b258669573fba1ba82820fc864bc18211bf`: focused resolver/native-input pytest **47 passed, 11 subtests passed** (one non-failing AnyIO/Pytest deprecation warning); scoped Ruff passed; targeted Python compileall and Swift typecheck completed without diagnostics; repository-root `git diff --check` was clean. This closes the local focused regression/static-validation gate only. Live macOS Retina/multi-display coordinate-dispatch and full Desktop↔Backend end-to-end acceptance remain open; CU-J.3 remains **PARTIAL**.
