@@ -1,7 +1,9 @@
 """Trusted Backend composition for the sole universal video execution registry."""
 from __future__ import annotations
 
+from collections.abc import Callable, Mapping
 from threading import Lock
+from typing import Any
 
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationDriver,
@@ -35,7 +37,11 @@ class VideoGenerationExecutionComposition:
                 raise RuntimeError("video_generation_driver_registration_after_startup_forbidden")
             self._registry.register(driver)
 
-    def register_product_executor(self, driver_id: str, executor) -> None:
+    def register_product_executor(
+        self,
+        driver_id: str,
+        executor: Callable[[Mapping[str, Any], Mapping[str, Any], Any], Any],
+    ) -> None:
         """Bind one trusted Product adapter before the application starts serving."""
         with self._registration_lock:
             if self._sealed:
