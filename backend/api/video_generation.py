@@ -65,8 +65,6 @@ from agent.inference.video_generation_product_orchestration import (
     VideoGenerationProductDependencies,
     VideoGenerationProductError,
     VideoGenerationProductRequestContext,
-    execute_cogvideox_product_generation,
-    execute_wan_product_generation,
 )
 from agent.inference.video_generation_product_service import (
     VideoGenerationClientDisconnected,
@@ -420,19 +418,77 @@ def _video_product_request_context(
     )
 
 
-async def _execute_product_generation(
-    executor: Callable[..., Awaitable[Any]],
-    payload: Any,
+async def _execute_registered_product_payload(
+    driver_id: str,
+    payload: BaseModel,
     request: Request,
 ) -> Any:
+    """Route legacy family endpoints through the same registered Driver boundary."""
+    registry = getattr(
+        request.app.state, "video_generation_execution_registry", None
+    )
+    if not isinstance(registry, VideoGenerationExecutionRegistry):
+        raise _error(
+            503, "VIDEO_DRIVER_REGISTRY_UNAVAILABLE",
+            "The application-owned video Driver registry is unavailable.",
+        )
+    descriptor = registry.descriptor(driver_id)
+    if descriptor is None:
+        raise _error(
+            409, "VIDEO_DRIVER_NOT_REGISTERED",
+            "The requested application-owned video Driver is not registered.",
+        )
+
+    values = payload.model_dump()
+    parameter_names = set(descriptor.parameter_names)
+    common = {
+        key: value for key, value in values.items()
+        if key not in parameter_names
+    }
+    parameters = {
+        key: value for key, value in values.items()
+        if key in parameter_names
+    }
     try:
-        return await executor(
-            payload,
-            _video_product_request_context(request),
-            dependencies=_video_generation_product_dependencies(),
+        normalized_parameters = registry.normalize_product_parameters(
+            driver_id, parameters,
+        )
+        return await _video_product_service(request).execute_registered_product(
+            registry,
+            driver_id,
+            common,
+            normalized_parameters,
+            _video_product_request_context(
+                request, _video_generation_product_dependencies(),
+            ),
         )
     except VideoGenerationProductError as exc:
         raise _error(exc.status_code, exc.code, exc.message) from exc
+    except ValidationError as exc:
+        raise _error(
+            422, "VIDEO_DRIVER_PARAMETERS_INVALID",
+            "The registered Driver Product adapter rejected the request.",
+        ) from exc
+    except TypeError as exc:
+        raise _error(
+            409, "VIDEO_DRIVER_PRODUCT_ADAPTER_UNAVAILABLE",
+            "The registered video Driver does not expose a valid Product contract.",
+        ) from exc
+    except ValueError as exc:
+        raise _error(
+            422, "VIDEO_DRIVER_PARAMETERS_INVALID",
+            "The supplied parameters are not valid for the registered video Driver.",
+        ) from exc
+    except RuntimeInferenceError as exc:
+        status = (
+            409 if exc.reason_code == "VIDEO_DRIVER_PRODUCT_DISPATCH_UNAVAILABLE"
+            else 503 if exc.code == "ADAPTER_NOT_REGISTERED"
+            else 500
+        )
+        raise _error(
+            status, exc.reason_code,
+            "The registered video Driver Product adapter could not execute this request.",
+        ) from exc
 
 
 async def _cancel_video_task(task: asyncio.Task) -> None:
@@ -987,9 +1043,9 @@ async def generate_cogvideox_video(
     payload: GenerateCogVideoXPayload,
     request: Request,
 ):
-    """HTTP adapter for the Product-owned CogVideoX generation lifecycle."""
-    return await _execute_product_generation(
-        execute_cogvideox_product_generation, payload, request,
+    """HTTP adapter over the registered CogVideoX Product Driver."""
+    return await _execute_registered_product_payload(
+        COGVIDEOX_DRIVER_ID, payload, request,
     )
 
 
@@ -1259,9 +1315,9 @@ async def generate_comfyui_video(
 @router.post("/generate", response_model=GenerateVideoResponse)
 @router.post("/generate", response_model=GenerateVideoResponse)
 async def generate_video(payload: GenerateVideoPayload, request: Request):
-    """HTTP adapter for the Product-owned Wan generation lifecycle."""
-    return await _execute_product_generation(
-        execute_wan_product_generation, payload, request,
+    """HTTP adapter over the registered Wan Product Driver."""
+    return await _execute_registered_product_payload(
+        WAN_DRIVER_ID, payload, request,
     )
 
 
