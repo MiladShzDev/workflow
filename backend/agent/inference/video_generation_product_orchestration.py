@@ -11,7 +11,6 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any
 
-
 from agent.inference.chat_video_asset_manager import ChatVideoAssetError, ChatVideoAssetManager
 from agent.inference.cogvideox_video_driver import COGVIDEOX_DRIVER_ID, COGVIDEOX_MODE, COGVIDEOX_RUNTIME_ID
 from agent.inference.managed_storage import ManagedInferenceStorage, ManagedInferenceStorageError
