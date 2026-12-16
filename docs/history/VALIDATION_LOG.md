@@ -1,3 +1,18 @@
+## 2026-12-16 — Batch G registry-owned Product response identity validation PASS
+
+**Validated source HEAD:** `ee29001dd7f9427c0596f450f0a90e678299dd0c`.
+
+**Implementation scope:** `VideoGenerationExecutionRegistry.execute_product` now owns the response `driver_id` binding after validating the registered Driver and executor result. The API no longer mutates the Product response to add this identity. A regression test verifies that the registry supplies the exact registered Driver ID when the executor omits it. The API still rejects mismatched IDs through the registry contract; Native ComfyUI remains outside this managed route.
+
+**Developer-reported local validation (after `git pull --ff-only origin main`):**
+- Focused Backend suites — **125/125 tests passed** across execution contract, execution composition, Product API, Wan, CogVideoX and Runtime resolution.
+- Scoped Ruff — **All checks passed**.
+- Targeted `compileall` completed without errors.
+- Repository-root `git diff --check` completed without diagnostics.
+- Negative-path tests emitted expected logged ValueError/ValidationError traces; unittest completed with `OK`.
+
+**Accepted scope:** Registry-owned Product response identity binding and the listed focused Backend checks only. This does not qualify live model-backed inference, production Runtime/model/accelerator combinations, actual inference cancellation, or universal compatibility. Family orchestration remains injected from API-level functions into Wan/CogVideoX Drivers. Batch G / ADR-144 remains open.
+
 ## 2026-12-16 — Batch G Driver-owned Product request adapters validation PASS
 
 **Validated source HEAD:** `0201172a4c8233c4f33d63d77ad360d6064dcc36`.
