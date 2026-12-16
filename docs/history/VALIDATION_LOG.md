@@ -1,3 +1,19 @@
+## 2026-12-16 — CU-J.4 broader integration validation PASS (developer-reported; checkout SHA not supplied)
+
+Developer-reported local command, run from `backend/`:
+
+```bash
+python -m pytest -q \
+  tests/test_computer_use_action_descriptor_builder.py \
+  tests/test_computer_use_operation_action_admission.py \
+  tests/test_computer_use_operation_action_execution.py \
+  tests/test_computer_use_macos_native_input.py
+```
+
+Result: **99 passed, 1 warning, 7 subtests passed** in 0.31s. The only warning is the installed AnyIO pytest plugin's deprecation notice for `_pytest.python.CallSpec2` (renamed to `CallSpec`); the test run completed successfully. The developer did not include the local `git rev-parse HEAD`, so this evidence is recorded without assigning an unverified source SHA. This validates the four named integration/regression suites only; it does not establish Ruff, compileall, diff-check, live macOS/TCC behavior or full Desktop↔Backend E2E. CU-J.4 remains **PARTIAL** pending those remaining acceptance gates.
+
+---
+
 ## 2026-12-16 — CU-J.4 focused catalogue validation PASS
 
 Developer-reported local validation at exact HEAD `508bdd04bfdb4ee14bbc23e0dfcb4af7055cc444`: Ruff passed all four targeted files (`action_descriptor_catalogue.py`, `operation_models.py`, `test_computer_use_action_descriptor_catalogue.py`, `test_computer_use_operation_action_runtime.py`) with **All checks passed**; focused pytest completed **28 passed, 1 warning, 36 subtests passed** in 0.11s; targeted `compileall` and `git diff --check` completed without diagnostics. The sole warning is the installed AnyIO pytest plugin importing deprecated `_pytest.python.CallSpec2` (renamed to `CallSpec`); it did not fail tests. This validates the focused descriptor/catalogue contract slice only. CU-J.4 remains PARTIAL pending broader integration, live macOS/TCC and full Desktop↔Backend acceptance.
