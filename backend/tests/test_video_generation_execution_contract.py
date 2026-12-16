@@ -177,7 +177,7 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
     def test_product_parameter_normalization_fails_closed_without_driver_hook(self):
         registry = VideoGenerationExecutionRegistry()
         registry.register(Driver(self.result))
-        with self.assertRaisesRegex(ValueError, "unsupported"):
+        with self.assertRaisesRegex(TypeError, "unsupported"):
             registry.normalize_product_parameters("engine-a-driver", {})
         with self.assertRaisesRegex(ValueError, "not_registered"):
             registry.normalize_product_parameters("missing-driver", {})
