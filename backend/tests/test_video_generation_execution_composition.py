@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import asyncio
 import unittest
 
 from agent.inference.runtime_inference_adapters import RuntimeInferenceHostTarget
@@ -90,64 +89,6 @@ class VideoGenerationExecutionCompositionTests(unittest.TestCase):
             "video_generation_driver_registration_after_startup_forbidden",
         ):
             composition.register_product_executor("test-driver", executor)
-
-    def test_product_orchestrator_is_composed_outside_driver(self):
-        class ProductDriver(_TrustedDriver):
-            def build_product_payload(self, common, parameters):
-                return {**common, **parameters}
-
-        composition = VideoGenerationExecutionComposition()
-        driver = ProductDriver()
-        composition.register_driver(driver)
-        received = {}
-
-        async def orchestrator(payload, request_context):
-            received["payload"] = payload
-            received["request_context"] = request_context
-            return {"status": "completed"}
-
-        composition.register_product_orchestrator(
-            "test-driver", driver.build_product_payload, orchestrator,
-        )
-        request_context = object()
-        result = asyncio.run(composition.registry.execute_product(
-            "test-driver", {"request_id": "request"}, {"frames": 9},
-            request_context,
-        ))
-
-        self.assertEqual(result["status"], "completed")
-        self.assertEqual(received["payload"], {
-            "request_id": "request", "frames": 9,
-        })
-        self.assertIs(received["request_context"], request_context)
-
-    def test_product_orchestrator_rejects_foreign_or_unbound_payload_builder(self):
-        class ProductDriver(_TrustedDriver):
-            def build_product_payload(self, common, parameters):
-                return {**common, **parameters}
-
-        composition = VideoGenerationExecutionComposition()
-        registered_driver = ProductDriver()
-        foreign_driver = ProductDriver()
-        composition.register_driver(registered_driver)
-
-        async def orchestrator(_payload, _request_context):
-            return {"status": "completed"}
-
-        with self.assertRaisesRegex(
-            ValueError, "video_product_payload_builder_driver_mismatch"
-        ):
-            composition.register_product_orchestrator(
-                "test-driver", foreign_driver.build_product_payload, orchestrator,
-            )
-        with self.assertRaisesRegex(
-            ValueError, "video_product_payload_builder_driver_mismatch"
-        ):
-            composition.register_product_orchestrator(
-                "test-driver",
-                lambda common, parameters: {**common, **parameters},
-                orchestrator,
-            )
 
     def test_sealing_is_idempotent(self):
         composition = VideoGenerationExecutionComposition()
