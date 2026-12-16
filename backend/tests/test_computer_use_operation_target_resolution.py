@@ -260,6 +260,20 @@ class OperationTargetResolutionTests(unittest.TestCase):
             conversation_id="c" * 32,
             live_window_revalidator=lambda app, win: self.fail("dispatch must not occur"),
         ))
+        malformed_frames = (
+            {"x": -1440.0, "y": 24.0, "width": 0.0, "height": 640.0},
+            {"x": -1440.0, "y": 24.0, "width": 800.0},
+            {"x": float("nan"), "y": 24.0, "width": 800.0, "height": 640.0},
+            {"x": -1440.0, "y": 24.0, "width": "800", "height": 640.0},
+        )
+        for malformed_frame in malformed_frames:
+            with self.subTest(window_frame=malformed_frame):
+                self.assertFalse(self.resolver.revalidate_visual_target(
+                    replace(target, window_frame=malformed_frame),
+                    operation_record=self.operation, request_state=self.state,
+                    conversation_id="c" * 32,
+                    live_window_revalidator=lambda app, win: self.fail("dispatch must not occur"),
+                ))
 
     def test_visual_target_rejects_capture_frame_mutation_before_live_dispatch(self):
         metadata = self._put_visual(
