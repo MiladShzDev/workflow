@@ -11,7 +11,6 @@ from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from typing import Any
 
-from fastapi import HTTPException, Request
 
 from agent.inference.chat_video_asset_manager import ChatVideoAssetError, ChatVideoAssetManager
 from agent.inference.cogvideox_video_driver import COGVIDEOX_DRIVER_ID, COGVIDEOX_MODE, COGVIDEOX_RUNTIME_ID
@@ -25,22 +24,49 @@ from agent.inference.video_transcoder import VideoTranscodeError, transcode_vide
 from agent.inference.wan_video_driver import WAN_DRIVER_ID, WAN_RUNTIME_ID, WanStableDiffusionCppVideoDriver
 
 
+class VideoGenerationProductError(RuntimeError):
+    """Transport-neutral failure raised by managed Product orchestration."""
+
+    def __init__(self, status_code: int, code: str, message: str) -> None:
+        if (
+            type(status_code) is not int or not 400 <= status_code <= 599
+            or not isinstance(code, str) or not code.strip()
+            or not isinstance(message, str) or not message.strip()
+        ):
+            raise ValueError("video_product_error_invalid")
+        super().__init__(code)
+        self.status_code = status_code
+        self.code = code
+        self.message = message
+
+
+@dataclass(frozen=True, slots=True)
+class VideoGenerationProductRequestContext:
+    """Transport-neutral request capabilities supplied by the API adapter."""
+
+    app_state: Any
+    is_disconnected: Callable[[], Awaitable[bool]]
+
+    def __post_init__(self) -> None:
+        if self.app_state is None or not callable(self.is_disconnected):
+            raise TypeError("video_product_request_context_invalid")
+
+
 @dataclass(frozen=True, slots=True)
 class VideoGenerationProductDependencies:
-    """Explicit HTTP/runtime adapters consumed by Product orchestration."""
+    """Explicit infrastructure adapters consumed by Product orchestration."""
 
     storage: Callable[[], ManagedInferenceStorage]
     store: Callable[[ManagedInferenceStorage], VideoGenerationProviderStore]
     inventory_models: Callable[[], Awaitable[list[dict[str, Any]]]]
-    video_assets: Callable[[Request], ChatVideoAssetManager]
-    product_service: Callable[[Request], VideoGenerationProductService]
-    error: Callable[[int, str, str], HTTPException]
+    video_assets: Callable[[], ChatVideoAssetManager]
+    product_service: Callable[[], VideoGenerationProductService]
     await_task: Callable[..., Awaitable[Any]]
     cancel_task: Callable[[asyncio.Task[Any]], Awaitable[None]]
 
 
-def _default_error(status: int, code: str, message: str) -> HTTPException:
-    return HTTPException(status_code=status, detail={"code": code, "message": message})
+def _default_error(status: int, code: str, message: str) -> None:
+    raise VideoGenerationProductError(status, code, message)
 
 
 def _default_storage() -> ManagedInferenceStorage:
@@ -63,32 +89,24 @@ async def _default_inventory_models() -> list[dict[str, Any]]:
     return list((await list_managed_gguf_models()).get("models", []))
 
 
-def _default_video_assets(request: Request) -> ChatVideoAssetManager:
-    manager = getattr(request.app.state, "chat_video_asset_manager", None)
-    if not isinstance(manager, ChatVideoAssetManager):
-        manager = ChatVideoAssetManager()
-        request.app.state.chat_video_asset_manager = manager
-    return manager
+def _default_video_assets() -> ChatVideoAssetManager:
+    raise RuntimeError("video_assets_adapter_required")
 
 
-def _default_product_service(request: Request) -> VideoGenerationProductService:
-    service = getattr(request.app.state, "video_generation_product_service", None)
-    if not isinstance(service, VideoGenerationProductService):
-        service = VideoGenerationProductService()
-        request.app.state.video_generation_product_service = service
-    return service
+def _default_product_service() -> VideoGenerationProductService:
+    raise RuntimeError("video_product_service_adapter_required")
 
 
 async def _default_await_task(
-    request: Request, task: asyncio.Task[Any], *, poll_interval_seconds: float = 0.5,
+    request: VideoGenerationProductRequestContext, task: asyncio.Task[Any], *, poll_interval_seconds: float = 0.5,
 ) -> Any:
     try:
         return await _default_product_service(request).await_request_task(
             task, is_disconnected=request.is_disconnected,
             poll_interval_seconds=poll_interval_seconds,
         )
-    except VideoGenerationClientDisconnected as exc:
-        raise _default_error(499, "VIDEO_GENERATION_CANCELLED", "Video generation was cancelled.") from exc
+    except VideoGenerationClientDisconnected:
+        raise
 
 
 async def _default_cancel_task(task: asyncio.Task[Any]) -> None:
@@ -100,12 +118,11 @@ async def _default_cancel_task(task: asyncio.Task[Any]) -> None:
 DEFAULT_VIDEO_GENERATION_PRODUCT_DEPENDENCIES = VideoGenerationProductDependencies(
     storage=_default_storage, store=_default_store,
     inventory_models=_default_inventory_models, video_assets=_default_video_assets,
-    product_service=_default_product_service, error=_default_error,
-    await_task=_default_await_task, cancel_task=_default_cancel_task,
+    product_service=_default_product_service, await_task=_default_await_task, cancel_task=_default_cancel_task,
 )
 
 
-async def execute_cogvideox_product_generation(payload: Any, request: Request, *, dependencies: VideoGenerationProductDependencies = DEFAULT_VIDEO_GENERATION_PRODUCT_DEPENDENCIES):
+async def execute_cogvideox_product_generation(payload: Any, request: VideoGenerationProductRequestContext, *, dependencies: VideoGenerationProductDependencies = DEFAULT_VIDEO_GENERATION_PRODUCT_DEPENDENCIES):
     """Execute only the manifest-resolved CogVideoX prompt-to-video contract."""
     if any(
         not value.strip() or len(value) > 128
@@ -114,14 +131,14 @@ async def execute_cogvideox_product_generation(payload: Any, request: Request, *
             payload.request_id, payload.conversation_id,
         )
     ):
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             422, "INVALID_VIDEO_GENERATION_REQUEST",
             "The video generation request is invalid.",
         )
     if not payload.prompt.strip():
-        raise dependencies.error(422, "INVALID_VIDEO_GENERATION_PROMPT", "The prompt is empty or invalid.")
+        raise VideoGenerationProductError(422, "INVALID_VIDEO_GENERATION_PROMPT", "The prompt is empty or invalid.")
     if (payload.num_frames - 1) % 4:
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             422, "INVALID_COGVIDEOX_FRAME_COUNT",
             "CogVideoX frame count must be 9..49 and satisfy (frames - 1) % 4 == 0.",
         )
@@ -134,7 +151,7 @@ async def execute_cogvideox_product_generation(payload: Any, request: Request, *
         and item["enabled"] is True
     ), None)
     if provider is None:
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             409, "VIDEO_PROVIDER_NOT_ENABLED",
             "Select an enabled exact CogVideoX Provider in Chat.",
         )
@@ -144,21 +161,21 @@ async def execute_cogvideox_product_generation(payload: Any, request: Request, *
         if item.get("model_id") == payload.model_id
     ), None)
     if not isinstance(model, dict):
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             409, "VIDEO_MODEL_UNAVAILABLE",
             "The selected local model package is not in the managed inventory.",
         )
     driver_registry = getattr(
-        request.app.state, "video_generation_execution_registry", None
+        request.app_state, "video_generation_execution_registry", None
     )
     if not isinstance(driver_registry, VideoGenerationExecutionRegistry):
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             503, "VIDEO_DRIVER_REGISTRY_UNAVAILABLE",
             "The application-owned video Driver registry is unavailable.",
         )
     descriptor = driver_registry.descriptor(COGVIDEOX_DRIVER_ID)
     if descriptor is None:
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             409, "VIDEO_DRIVER_NOT_REGISTERED",
             "The CogVideoX Driver is not registered in this application build.",
         )
@@ -171,12 +188,12 @@ async def execute_cogvideox_product_generation(payload: Any, request: Request, *
             getattr(exc, "reason_code", None)
             or getattr(exc, "code", "COGVIDEOX_MODEL_PACKAGE_UNAVAILABLE")
         )
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             409, code,
             "The exact pinned CogVideoX T2V package is not verified.",
         ) from exc
     if not model_resolution.ready:
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             409,
             model_resolution.reason_code or "COGVIDEOX_MODEL_PACKAGE_NOT_READY",
             "The exact pinned CogVideoX T2V package is not ready for execution.",
@@ -191,13 +208,13 @@ async def execute_cogvideox_product_generation(payload: Any, request: Request, *
             or getattr(exc, "code", None)
             or "VIDEO_RUNTIME_RESOLUTION_FAILED"
         )
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             409, code,
             "The CogVideoX Runtime readiness contract could not be resolved.",
         ) from exc
     if not getattr(runtime_resolution, "ready", False):
         reason = getattr(runtime_resolution, "reason_code", None) or "VIDEO_RUNTIME_NOT_QUALIFIED"
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             409, reason,
             "The exact CogVideoX model, Driver, signed Runtime, Linux CUDA host "
             "and probe evidence are not qualified.",
@@ -207,7 +224,7 @@ async def execute_cogvideox_product_generation(payload: Any, request: Request, *
         not isinstance(runtime_identity, VideoRuntimeIdentity)
         or runtime_identity.runtime_id != COGVIDEOX_RUNTIME_ID
     ):
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             409, "VIDEO_RUNTIME_IDENTITY_UNAVAILABLE",
             "The qualified Diffusers Runtime identity is unavailable.",
         )
@@ -215,15 +232,15 @@ async def execute_cogvideox_product_generation(payload: Any, request: Request, *
         model_resolution.manifest_fingerprint != payload.expected_model_fingerprint
         or runtime_identity.candidate_fingerprint != payload.expected_runtime_fingerprint
     ):
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             409, "VIDEO_CAPABILITY_CHANGED",
             "The exact CogVideoX package or signed Runtime changed after Chat preflight. Review readiness again.",
         )
 
-    progress_records = getattr(request.app.state, "video_generation_progress", None)
+    progress_records = getattr(request.app_state, "video_generation_progress", None)
     if not isinstance(progress_records, dict):
         progress_records = {}
-        request.app.state.video_generation_progress = progress_records
+        request.app_state.video_generation_progress = progress_records
     now = time.monotonic()
     for old_id, record in list(progress_records.items()):
         if now - record.get("updated_at", now) > 6 * 60 * 60:
@@ -236,7 +253,7 @@ async def execute_cogvideox_product_generation(payload: Any, request: Request, *
         progress_records.pop(oldest_id, None)
     existing = progress_records.get(payload.request_id)
     if isinstance(existing, dict) and existing.get("status") == "running":
-        raise dependencies.error(409, "DUPLICATE_VIDEO_REQUEST", "This video request is already active.")
+        raise VideoGenerationProductError(409, "DUPLICATE_VIDEO_REQUEST", "This video request is already active.")
     progress_records[payload.request_id] = {
         "request_id": payload.request_id,
         "conversation_id": payload.conversation_id,
@@ -267,7 +284,7 @@ async def execute_cogvideox_product_generation(payload: Any, request: Request, *
         "guidance_scale": payload.guidance_scale,
         "seed": payload.seed,
     }
-    task = asyncio.create_task(dependencies.product_service(request).execute_generation(
+    task = asyncio.create_task(dependencies.product_service().execute_generation(
         driver_registry,
         COGVIDEOX_DRIVER_ID,
         VideoGenerationRequestBuildContext(
@@ -297,7 +314,7 @@ async def execute_cogvideox_product_generation(payload: Any, request: Request, *
         output_fps = int(finalized.fps)
         duration_seconds = finalized.duration_seconds
         report_progress(96, "registering_asset")
-        asset = dependencies.video_assets(request).create_transient(
+        asset = dependencies.video_assets().create_transient(
             finalized.data,
             finalized.media_type,
             request_id=payload.request_id,
@@ -326,7 +343,7 @@ async def execute_cogvideox_product_generation(payload: Any, request: Request, *
             }
             else 500
         )
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             status, code,
             "The qualified CogVideoX Driver could not complete this generation request.",
         ) from exc
@@ -335,7 +352,7 @@ async def execute_cogvideox_product_generation(payload: Any, request: Request, *
             "status": "failed", "stage": "asset_registration_failed",
             "updated_at": time.monotonic(),
         })
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             413, str(exc).upper(),
             "The generated video could not be retained in Chat.",
         ) from exc
@@ -345,7 +362,7 @@ async def execute_cogvideox_product_generation(payload: Any, request: Request, *
         })
         await dependencies.cancel_task(task)
         raise
-    except HTTPException as exc:
+    except VideoGenerationProductError as exc:
         if exc.status_code == 499:
             progress_records[payload.request_id].update({
                 "status": "cancelled", "stage": "cancelled", "updated_at": time.monotonic()
@@ -380,19 +397,19 @@ async def execute_cogvideox_product_generation(payload: Any, request: Request, *
 
 
 
-async def execute_wan_product_generation(payload: Any, request: Request, *, dependencies: VideoGenerationProductDependencies = DEFAULT_VIDEO_GENERATION_PRODUCT_DEPENDENCIES):
+async def execute_wan_product_generation(payload: Any, request: VideoGenerationProductRequestContext, *, dependencies: VideoGenerationProductDependencies = DEFAULT_VIDEO_GENERATION_PRODUCT_DEPENDENCIES):
     if any(
         not value.strip() or len(value) > 128
         for value in (payload.provider_id, payload.model_id, payload.request_id, payload.conversation_id)
     ):
-        raise dependencies.error(422, "INVALID_VIDEO_GENERATION_REQUEST", "The video generation request is invalid.")
+        raise VideoGenerationProductError(422, "INVALID_VIDEO_GENERATION_REQUEST", "The video generation request is invalid.")
     if not payload.prompt.strip() or len(payload.prompt) > WanStableDiffusionCppVideoDriver.MAX_PROMPT_CHARS:
-        raise dependencies.error(422, "INVALID_VIDEO_GENERATION_PROMPT", "The prompt is empty or too long.")
+        raise VideoGenerationProductError(422, "INVALID_VIDEO_GENERATION_PROMPT", "The prompt is empty or too long.")
     if (
         (payload.expected_model_fingerprint is None)
         != (payload.expected_runtime_fingerprint is None)
     ):
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             422, "VIDEO_PREFLIGHT_FINGERPRINTS_REQUIRED",
             "Both model and Runtime fingerprints must be supplied together.",
         )
@@ -400,7 +417,7 @@ async def execute_wan_product_generation(payload: Any, request: Request, *, depe
         (payload.output_container == "avi" and payload.output_codec != "mjpeg")
         or (payload.output_container == "mp4" and payload.output_codec == "mjpeg")
     ):
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             422, "VIDEO_OUTPUT_FORMAT_CODEC_MISMATCH",
             "AVI supports MJPEG only; MP4 supports H.264 or H.265 Main10.",
         )
@@ -417,14 +434,14 @@ async def execute_wan_product_generation(payload: Any, request: Request, *, depe
             negative_prompt=payload.negative_prompt,
         )
     except VideoGenerationProfileError as exc:
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             422,
             "INVALID_VIDEO_GENERATION_PROFILE",
             "The video generation profile is invalid or unsupported.",
         ) from exc
     profile["resource_profile"] = payload.resource_profile
     if not profile["supported"]:
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             422,
             "VIDEO_PROFILE_REQUIRES_UNAVAILABLE_POSTPROCESSING",
             "The selected output resolution requires a resize/upscale stage that is not available in this Runtime.",
@@ -436,25 +453,25 @@ async def execute_wan_product_generation(payload: Any, request: Request, *, depe
         and item["enabled"] is True
     ), None)
     if provider is None:
-        raise dependencies.error(409, "VIDEO_PROVIDER_NOT_ENABLED", "Select an enabled exact Video Provider in Chat.")
+        raise VideoGenerationProductError(409, "VIDEO_PROVIDER_NOT_ENABLED", "Select an enabled exact Video Provider in Chat.")
     model = next((
         item for item in await dependencies.inventory_models()
         if item.get("model_id") == payload.model_id
     ), None)
     if not isinstance(model, dict):
-        raise dependencies.error(409, "VIDEO_MODEL_UNAVAILABLE", "The selected local video model is not in the managed inventory.")
+        raise VideoGenerationProductError(409, "VIDEO_MODEL_UNAVAILABLE", "The selected local video model is not in the managed inventory.")
 
     driver_registry = getattr(
-        request.app.state, "video_generation_execution_registry", None
+        request.app_state, "video_generation_execution_registry", None
     )
     if not isinstance(driver_registry, VideoGenerationExecutionRegistry):
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             503, "VIDEO_DRIVER_REGISTRY_UNAVAILABLE",
             "The application-owned video Driver registry is unavailable.",
         )
     driver_descriptor = driver_registry.descriptor(WAN_DRIVER_ID)
     if driver_descriptor is None:
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             409, "VIDEO_DRIVER_NOT_REGISTERED",
             "The Wan video Driver is not registered in this application build.",
         )
@@ -467,12 +484,12 @@ async def execute_wan_product_generation(payload: Any, request: Request, *, depe
             getattr(exc, "reason_code", None)
             or getattr(exc, "code", "WAN_MODEL_PACKAGE_UNAVAILABLE")
         )
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             409, code,
             "The selected Wan model package or its exact VAE/UMT5 sidecars are not verified.",
         ) from exc
     if not model_resolution.ready:
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             409,
             model_resolution.reason_code or "WAN_MODEL_PACKAGE_NOT_READY",
             "The selected Wan model package and required components are not ready for execution.",
@@ -487,19 +504,19 @@ async def execute_wan_product_generation(payload: Any, request: Request, *, depe
             or getattr(exc, "code", None)
             or "VIDEO_RUNTIME_RESOLUTION_FAILED"
         )
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             409, code,
             "The Wan Runtime readiness contract could not be resolved.",
         ) from exc
     if not getattr(runtime_resolution, "ready", False):
         reason = getattr(runtime_resolution, "reason_code", None) or "VIDEO_RUNTIME_NOT_QUALIFIED"
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             409, reason,
             "The exact Wan model, Driver, Runtime, host and CPU capability set is not qualified.",
         )
     runtime_identity = getattr(runtime_resolution, "runtime", None)
     if runtime_identity is None or runtime_identity.runtime_id != WAN_RUNTIME_ID:
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             409, "VIDEO_RUNTIME_IDENTITY_UNAVAILABLE",
             "The qualified Wan Runtime identity is unavailable.",
         )
@@ -511,14 +528,14 @@ async def execute_wan_product_generation(payload: Any, request: Request, *, depe
             != payload.expected_runtime_fingerprint
         )
     ):
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             409, "VIDEO_CAPABILITY_CHANGED",
             "The exact Wan package or signed Runtime changed after Chat preflight. Review readiness again.",
         )
-    progress_records = getattr(request.app.state, "video_generation_progress", None)
+    progress_records = getattr(request.app_state, "video_generation_progress", None)
     if not isinstance(progress_records, dict):
         progress_records = {}
-        request.app.state.video_generation_progress = progress_records
+        request.app_state.video_generation_progress = progress_records
     now = time.monotonic()
     for old_id, record in list(progress_records.items()):
         if now - record.get("updated_at", now) > 6 * 60 * 60:
@@ -531,7 +548,7 @@ async def execute_wan_product_generation(payload: Any, request: Request, *, depe
         progress_records.pop(oldest_id, None)
     existing_progress = progress_records.get(payload.request_id)
     if isinstance(existing_progress, dict) and existing_progress.get("status") == "running":
-        raise dependencies.error(409, "DUPLICATE_VIDEO_REQUEST", "This video request is already active.")
+        raise VideoGenerationProductError(409, "DUPLICATE_VIDEO_REQUEST", "This video request is already active.")
     progress_records[payload.request_id] = {
         "request_id": payload.request_id,
         "conversation_id": payload.conversation_id,
@@ -552,7 +569,7 @@ async def execute_wan_product_generation(payload: Any, request: Request, *, depe
             "updated_at": time.monotonic(),
         })
 
-    task = asyncio.create_task(dependencies.product_service(request).execute_generation(
+    task = asyncio.create_task(dependencies.product_service().execute_generation(
         driver_registry,
         WAN_DRIVER_ID,
         VideoGenerationRequestBuildContext(
@@ -643,20 +660,20 @@ async def execute_wan_product_generation(payload: Any, request: Request, *, depe
             )
             else 500
         )
-        raise dependencies.error(
+        raise VideoGenerationProductError(
             status, code,
             "The qualified Wan Driver could not complete this generation request.",
         ) from exc
     except VideoTranscodeError as exc:
         progress_records[payload.request_id].update({"status": "failed", "stage": exc.code, "updated_at": time.monotonic()})
-        raise dependencies.error(500, exc.code, "The requested video format could not be produced and verified.") from exc
+        raise VideoGenerationProductError(500, exc.code, "The requested video format could not be produced and verified.") from exc
     except asyncio.CancelledError:
         progress_records[payload.request_id].update({"status": "cancelled", "stage": "cancelled", "updated_at": time.monotonic()})
         if transcoding_task is not None:
             await dependencies.cancel_task(transcoding_task)
         await dependencies.cancel_task(task)
         raise
-    except HTTPException as exc:
+    except VideoGenerationProductError as exc:
         if exc.status_code == 499:
             progress_records[payload.request_id].update({"status": "cancelled", "stage": "cancelled", "updated_at": time.monotonic()})
         else:
@@ -666,7 +683,7 @@ async def execute_wan_product_generation(payload: Any, request: Request, *, depe
         progress_records[payload.request_id].update({"status": "failed", "stage": "internal_error", "updated_at": time.monotonic()})
         raise
     try:
-        asset = dependencies.video_assets(request).create_transient(
+        asset = dependencies.video_assets().create_transient(
             result["bytes"], result["media_type"],
             request_id=payload.request_id, conversation_id=payload.conversation_id,
             model_id=payload.model_id, duration_seconds=result["duration_seconds"],
@@ -677,7 +694,7 @@ async def execute_wan_product_generation(payload: Any, request: Request, *, depe
         )
     except ChatVideoAssetError as exc:
         progress_records[payload.request_id].update({"status": "failed", "stage": "asset_registration_failed", "updated_at": time.monotonic()})
-        raise dependencies.error(413, str(exc).upper(), "The generated video could not be retained in Chat.") from exc
+        raise VideoGenerationProductError(413, str(exc).upper(), "The generated video could not be retained in Chat.") from exc
     progress_records[payload.request_id].update({"progress_percent": 100, "stage": "completed", "status": "completed", "updated_at": time.monotonic()})
     return {
         "status": "completed", "asset": asset, "saved": False,
