@@ -402,9 +402,7 @@ async def _await_product_task(
         ) from exc
 
 
-def _video_generation_product_dependencies(
-    request: Request,
-) -> VideoGenerationProductDependencies:
+def _video_generation_product_dependencies() -> VideoGenerationProductDependencies:
     """Bind HTTP-owned infrastructure adapters to a transport-neutral Product context."""
     return VideoGenerationProductDependencies(
         storage=_storage,
@@ -435,7 +433,7 @@ async def _execute_product_generation(
         return await executor(
             payload,
             _video_product_request_context(request),
-            dependencies=_video_generation_product_dependencies(request),
+            dependencies=_video_generation_product_dependencies(),
         )
     except VideoGenerationProductError as exc:
         raise _error(exc.status_code, exc.code, exc.message) from exc
