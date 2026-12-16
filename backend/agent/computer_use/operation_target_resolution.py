@@ -461,22 +461,40 @@ class OperationTargetResolver:
         )
         if not isinstance(metadata, dict):
             return False
+        frame = target.window_frame
+        if (
+            not isinstance(frame, Mapping)
+            or set(frame) != {"x", "y", "width", "height"}
+            or any(type(frame.get(key)) not in {int, float} for key in ("x", "y", "width", "height"))
+            or any(not math.isfinite(float(frame[key])) for key in ("x", "y", "width", "height"))
+            or abs(float(frame["x"])) > 100_000
+            or abs(float(frame["y"])) > 100_000
+            or not 0 < float(frame["width"]) <= 100_000
+            or not 0 < float(frame["height"]) <= 100_000
+            or type(target.image_width) is not int
+            or type(target.image_height) is not int
+            or not 1 <= target.image_width <= 4096
+            or not 1 <= target.image_height <= 4096
+            or target.image_width * target.image_height > 4_194_304
+            or type(target.x_pixel) is not int or type(target.y_pixel) is not int
+            or not 0 <= target.x_pixel < target.image_width
+            or not 0 <= target.y_pixel < target.image_height
+        ):
+            return False
+        normalized_frame = {key: float(frame[key]) for key in ("x", "y", "width", "height")}
         if (
             metadata.get("sha256") != target.evidence_sha256
             or metadata.get("application_id") != target.application_id
             or metadata.get("window_id") != target.window_id
             or metadata.get("width") != target.image_width
             or metadata.get("height") != target.image_height
-            or metadata.get("window_frame") != dict(target.window_frame)
+            or metadata.get("window_frame") != normalized_frame
             or metadata.get("observed_at") != target.observed_at
-            or type(target.x_pixel) is not int or type(target.y_pixel) is not int
-            or not 0 <= target.x_pixel < target.image_width
-            or not 0 <= target.y_pixel < target.image_height
         ):
             return False
-        expected_scale_x = target.image_width / target.window_frame["width"]
-        expected_scale_y = target.image_height / target.window_frame["height"]
-        expected_origin = {"x": target.window_frame["x"], "y": target.window_frame["y"]}
+        expected_scale_x = target.image_width / normalized_frame["width"]
+        expected_scale_y = target.image_height / normalized_frame["height"]
+        expected_origin = {"x": normalized_frame["x"], "y": normalized_frame["y"]}
         expected_normalized_x = (target.x_pixel + 0.5) / target.image_width
         expected_normalized_y = (target.y_pixel + 0.5) / target.image_height
         if (
@@ -524,7 +542,7 @@ class OperationTargetResolver:
             "window_id": target.window_id,
             "width": target.image_width,
             "height": target.image_height,
-            "window_frame": dict(target.window_frame),
+            "window_frame": normalized_frame,
             "coordinate_space_version": target.coordinate_space_version,
             "display_origin": dict(target.display_origin),
             "backing_scale_x": target.backing_scale_x,
