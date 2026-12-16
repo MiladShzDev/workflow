@@ -568,3 +568,12 @@ The managed Product lifecycle now has a registry-level orchestration entry point
 Developer-reported local validation at source HEAD `53791a3ec44bf969c019b057ccfe66d5df91d516` passed **129/129** focused Backend tests; targeted Ruff, compileall and repository-root `git diff --check` also passed. Expected invalid-parameter negative-path logs did not fail the suite.
 
 The API still owns model/Runtime preflight identity resolution, progress and disconnect monitoring, Wan transcoding and transient-asset registration. Native ComfyUI remains on its separate route. This increment does not prove real model-backed inference, production Runtime/model/accelerator qualification, universal compatibility, or cancellation of underlying inference. Batch G remains open.
+
+
+## 2026-12-16 — Product request-task lifecycle service validation PASS
+
+The application composition now provides `VideoGenerationProductService` as the owner of the managed Product request-task lifecycle. Wan and CogVideoX execution tasks, together with Wan's output-transcoding task, use the service to poll request disconnection and cancel/reap MYAGENT's pending coroutine. The API maps the service's disconnect signal to the existing HTTP 499 cancellation contract. Native ComfyUI continues to use its independent lifecycle handling.
+
+Developer-reported local validation: **102 passed, 1 non-failing AnyIO pytest deprecation warning, 34 subtests passed**; scoped Ruff, targeted compileall and repository-root `git diff --check` passed. The exact command and source checkpoint are recorded in `docs/history/VALIDATION_LOG.md`.
+
+**Boundary and remaining work:** This service cancels MYAGENT's awaited Driver/client coroutine only; it does not assert that a remote Runtime or external inference process stopped. The API callback inversion and remaining Product orchestration ownership gap are not resolved by this increment. Preserve existing preflight, progress, Wan transcoding, transient-asset behavior and the Native ComfyUI process boundary. Batch G / ADR-144 remains open; real model-backed inference and production Runtime/model/accelerator qualification are not established.
