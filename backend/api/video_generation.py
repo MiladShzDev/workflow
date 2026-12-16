@@ -32,10 +32,6 @@ from agent.inference.cogvideox_video_driver import (
     COGVIDEOX_RUNTIME_ID,
     GenerateCogVideoXPayload,
 )
-from agent.inference.cogvideox_video_model import (
-    CogVideoXModelPackageError,
-    resolve_cogvideox_video_model,
-)
 from agent.inference.comfyui_video_api import (
     COMFYUI_VIDEO_DRIVER_ID,
     ComfyUIVideoApiError,
@@ -90,7 +86,6 @@ from agent.inference.wan_video_driver import (
     find_verified_wan_component,
     has_exact_wan_component_source,
     record_wan_component_provenance,
-    resolve_wan_video_model,
 )
 from api.local_client_auth import require_local_desktop_client
 
@@ -955,17 +950,6 @@ async def generate_cogvideox_video(
             409, "VIDEO_MODEL_UNAVAILABLE",
             "The selected local model package is not in the managed inventory.",
         )
-    try:
-        model_resolution = await asyncio.to_thread(
-            resolve_cogvideox_video_model, model, storage.model_root
-        )
-    except (CogVideoXModelPackageError, OSError, RuntimeError, ValueError) as exc:
-        code = getattr(exc, "code", "COGVIDEOX_MODEL_PACKAGE_UNAVAILABLE")
-        raise _error(
-            409, code,
-            "The exact pinned CogVideoX T2V package is not verified.",
-        ) from exc
-
     driver_registry = getattr(
         request.app.state, "video_generation_execution_registry", None
     )
@@ -980,6 +964,16 @@ async def generate_cogvideox_video(
             409, "VIDEO_DRIVER_NOT_REGISTERED",
             "The CogVideoX Driver is not registered in this application build.",
         )
+    try:
+        model_resolution = await driver_registry.resolve_product_model(
+            COGVIDEOX_DRIVER_ID, model
+        )
+    except (OSError, RuntimeError, ValueError) as exc:
+        code = getattr(exc, "code", "COGVIDEOX_MODEL_PACKAGE_UNAVAILABLE")
+        raise _error(
+            409, code,
+            "The exact pinned CogVideoX T2V package is not verified.",
+        ) from exc
     runtime_resolver = getattr(
         request.app.state, "video_runtime_compatibility_resolver", None
     )
@@ -1515,23 +1509,12 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
     ), None)
     if provider is None:
         raise _error(409, "VIDEO_PROVIDER_NOT_ENABLED", "Select an enabled exact Video Provider in Chat.")
-    storage = _storage()
     model = next((
         item for item in await _inventory_models()
         if item.get("model_id") == payload.model_id
     ), None)
     if not isinstance(model, dict):
         raise _error(409, "VIDEO_MODEL_UNAVAILABLE", "The selected local video model is not in the managed inventory.")
-    try:
-        model_resolution = await asyncio.to_thread(
-            resolve_wan_video_model, model, storage.model_root
-        )
-    except (OSError, RuntimeError, ValueError) as exc:
-        code = getattr(exc, "code", "WAN_MODEL_PACKAGE_UNAVAILABLE")
-        raise _error(
-            409, code,
-            "The selected Wan model package or its exact VAE/UMT5 sidecars are not verified.",
-        ) from exc
 
     driver_registry = getattr(
         request.app.state, "video_generation_execution_registry", None
@@ -1547,6 +1530,16 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             409, "VIDEO_DRIVER_NOT_REGISTERED",
             "The Wan video Driver is not registered in this application build.",
         )
+    try:
+        model_resolution = await driver_registry.resolve_product_model(
+            WAN_DRIVER_ID, model
+        )
+    except (OSError, RuntimeError, ValueError) as exc:
+        code = getattr(exc, "code", "WAN_MODEL_PACKAGE_UNAVAILABLE")
+        raise _error(
+            409, code,
+            "The selected Wan model package or its exact VAE/UMT5 sidecars are not verified.",
+        ) from exc
     runtime_resolver = getattr(
         request.app.state, "video_runtime_compatibility_resolver", None
     )
