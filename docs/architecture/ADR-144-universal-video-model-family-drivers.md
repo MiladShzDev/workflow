@@ -1,3 +1,9 @@
+## 2026-12-16 — ComfyUI cancellation and quarantine local validation amendment
+
+Developer-reported macOS validation at source HEAD `6855299c65b84750eea1266edfa14ef24df3ec56`: six focused ComfyUI execution/API/Product pytest modules passed **88 tests and 16 subtests**; scoped Ruff passed; targeted compileall and repository-root diff-check completed without diagnostics. One non-failing AnyIO `CallSpec2` deprecation warning remains. This confirms the tested queue-level request cancellation and process-local quarantine regressions only; it does not prove external child-process or accelerator termination. Batch G remains PARTIAL.
+
+---
+
 ## 2026-12-16 — ComfyUI cancellation-failure quarantine amendment
 
 If a submitted ComfyUI job cannot be confirmed absent from the running/pending queue, the application-composed execution client is quarantined. Subsequent requests through that same client fail closed with `COMFYUI_EXECUTION_CLIENT_QUARANTINED`; explicit request cancellation surfaces `COMFYUI_EXECUTION_CANCELLATION_UNCONFIRMED`. This prevents a second submission from reusing the client while the previous job's terminal state is unknown. The quarantine is process-local, not durable across Backend restart, and does not terminate the user-owned ComfyUI server or prove child-process/accelerator termination. A focused regression is committed; local validation is pending.
