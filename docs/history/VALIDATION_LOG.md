@@ -1,3 +1,19 @@
+## 2026-12-16 — Batch G exact Product payload-builder ownership validation PASS
+
+**Validated source HEAD:** `b68b8c0bfde5ed3f781ad31af7e8f708c7ffd72c`.
+
+The execution registry now exposes an exact-instance ownership check for Driver-bound methods. `VideoGenerationExecutionComposition.register_product_orchestrator` rejects a payload builder unless it is a bound method of the exact Driver instance registered under the supplied Driver ID. Regression coverage rejects both a builder from a different Driver instance and a free-standing callable.
+
+**Developer-reported local validation after fast-forward pull:**
+- Focused Backend unittest suites — **131 tests passed** (`OK`).
+- Scoped Ruff — **All checks passed**.
+- Targeted `compileall` and repository-root `git diff --check` completed without diagnostics.
+- Expected negative-path parameter-normalization exceptions were logged; the unittest run completed with `OK`.
+
+The pulled HEAD also contains CU-J changes, which were **not** covered by this focused Video validation command. This evidence validates exact Product builder ownership and the focused Video regression suites only. It does not qualify real model-backed inference, production Runtime/model/accelerator combinations, cancellation of underlying inference, or universal compatibility. Batch G / ADR-144 remains open.
+
+---
+
 ## 2026-12-16 — CU-J.3 local test feedback correction (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 Developer-local focused pytest on the previous CU-J.3 commit reported 7 failures and 40 passes. Six failures were test-fixture contract drift: the tests uploaded visual evidence without first claiming the required one-shot capture attempt, despite the production VisualEvidenceStore correctly rejecting uploads without that owner-bound claim. The resolver test fixture now performs the exact claim before each intended successful upload. The remaining failure was a stale native-helper payload assertion; it now expects the coordinate-space version, display origin, per-axis backing scales and normalized pixel-center coordinates emitted by the adapter. No production authorization or evidence-store guard was weakened.
