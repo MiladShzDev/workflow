@@ -8536,3 +8536,9 @@ The API retains preflight identity resolution, progress/disconnect monitoring, W
 - Added regression coverage for successful service delegation and invalid dispatch bindings.
 - Developer-reported focused local validation: **106 passed, 1 non-failing AnyIO deprecation warning, 34 subtests passed**; Ruff, targeted compileall and repository-root `git diff --check` passed. Exact command and source HEAD are recorded in `docs/history/VALIDATION_LOG.md`.
 - Remaining Batch G gap: legacy callback inversion through `main.py` and `VideoGenerationExecutionComposition`. This increment does not establish real model-backed inference or external inference-process cancellation.
+
+## 2026-12-16 — Batch G managed Video Product dispatch integration
+
+- Updated the generic CogVideoX Product API regression to register its Product orchestrator through `VideoGenerationProductService`, matching the current application-service ownership boundary; the shared Wan fixture already uses this service.
+- Confirmed the focused Product-service/API/composition/contract validation: 106 passed, 1 non-failing AnyIO deprecation warning, 34 subtests passed; Ruff, targeted compileall and repository-root diff-check passed.
+- This is a focused integration-validation checkpoint, not Batch G closure. Generic callback inversion and remaining orchestration ownership migration remain open; no real inference or external-process cancellation qualification is implied.
