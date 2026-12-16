@@ -801,3 +801,8 @@ Developer-local validation at exact HEAD `e6372833076da3bac39b2f88d07a48a48bce30
 ## 2026-12-16 — Developer-local verification follow-up (pytest PASS; Ruff fix pending rerun)
 
 Developer-reported validation at exact HEAD `f285e94106945fcababbd03a55e8864508e8e119`: focused pytest **128 passed, 34 subtests passed**, with one non-failing AnyIO `CallSpec2` deprecation warning; targeted `compileall` and repository-root `git diff --check` completed without diagnostics. Ruff found one `I001` import-order issue in `video_generation_product_orchestration.py`. That import-only correction was committed as `abc23becb8dec23ebe23b215f5f02b3be6c7ceff`. Ruff has not yet been rerun at the corrected HEAD, so lint acceptance remains PENDING. This does not change the scoped pytest result and does not complete Batch G.
+
+
+### 2026-12-16 — Latest Batch G validation update
+
+The developer-reported scoped Ruff rerun after pulling the latest `main` passed for the Product orchestration module, API adapter and Product-service regression tests (`All checks passed!`). The rerun did not include a local `git rev-parse HEAD`, so no local SHA is assigned. Earlier pytest (128 passed, 34 subtests), compileall and repository diff-check evidence remains tied to the earlier reported checkout. Batch G / ADR-144 remains PARTIAL; model-backed inference, production Runtime/hardware qualification, external process cancellation and universal compatibility are still outstanding. See `docs/history/VALIDATION_LOG.md`.
