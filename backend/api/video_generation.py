@@ -974,6 +974,12 @@ async def generate_cogvideox_video(
             409, code,
             "The exact pinned CogVideoX T2V package is not verified.",
         ) from exc
+    if not model_resolution.ready:
+        raise _error(
+            409,
+            model_resolution.reason_code or "COGVIDEOX_MODEL_PACKAGE_NOT_READY",
+            "The exact pinned CogVideoX T2V package is not ready for execution.",
+        )
     runtime_resolver = getattr(
         request.app.state, "video_runtime_compatibility_resolver", None
     )
@@ -1540,6 +1546,12 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
             409, code,
             "The selected Wan model package or its exact VAE/UMT5 sidecars are not verified.",
         ) from exc
+    if not model_resolution.ready:
+        raise _error(
+            409,
+            model_resolution.reason_code or "WAN_MODEL_PACKAGE_NOT_READY",
+            "The selected Wan model package and required components are not ready for execution.",
+        )
     runtime_resolver = getattr(
         request.app.state, "video_runtime_compatibility_resolver", None
     )
