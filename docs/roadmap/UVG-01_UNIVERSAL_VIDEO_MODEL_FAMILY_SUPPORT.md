@@ -907,3 +907,8 @@ The current change removes free-standing callback inversion from trusted composi
 ## 2026-12-16 — Developer-local verification follow-up (pytest PASS; Ruff fix pending rerun)
 
 Developer-reported validation at exact HEAD `f285e94106945fcababbd03a55e8864508e8e119`: focused pytest **128 passed, 34 subtests passed**, with one non-failing AnyIO `CallSpec2` deprecation warning; targeted `compileall` and repository-root `git diff --check` completed without diagnostics. Ruff found one `I001` import-order issue in `video_generation_product_orchestration.py`. That import-only correction was committed as `abc23becb8dec23ebe23b215f5f02b3be6c7ceff`. Ruff has not yet been rerun at the corrected HEAD, so lint acceptance remains PENDING. This does not change the scoped pytest result and does not complete Batch G.
+
+
+## 2026-12-16 — Batch G Product dependency bundle validation (LOCAL VALIDATION PENDING)
+
+Managed Product request construction now requires the explicitly composed VideoGenerationProductDependencies capability. The API context factory requires the bundle, and its constructor rejects any non-callable storage/store/inventory/assets/Product-service/await/cancel adapter with a stable video_product_dependencies_invalid error. Focused regression tests cover all seven adapter slots plus missing/untyped context dependencies. This is a fail-fast composition contract improvement only; it does not change Wan/CogVideoX inference lifecycle, Native ComfyUI, or prove model/runtime qualification. Local validation is pending; Batch G remains PARTIAL.
