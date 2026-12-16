@@ -37,6 +37,23 @@ class VideoGenerationProductContextTests(unittest.TestCase):
                 is_disconnected=None,
             )
 
+    def test_context_accepts_explicit_product_dependencies(self):
+        dependencies = product_orchestration.DEFAULT_VIDEO_GENERATION_PRODUCT_DEPENDENCIES
+        context = VideoGenerationProductRequestContext(
+            app_state=object(),
+            is_disconnected=AsyncMock(return_value=False),
+            product_dependencies=dependencies,
+        )
+        self.assertIs(context.product_dependencies, dependencies)
+
+    def test_context_rejects_untyped_product_dependencies(self):
+        with self.assertRaisesRegex(TypeError, "request_context_invalid"):
+            VideoGenerationProductRequestContext(
+                app_state=object(),
+                is_disconnected=AsyncMock(return_value=False),
+                product_dependencies=object(),
+            )
+
     def test_product_error_preserves_http_mapping_without_http_dependency(self):
         error = VideoGenerationProductError(
             409, "VIDEO_CAPABILITY_CHANGED", "Review readiness again.",
