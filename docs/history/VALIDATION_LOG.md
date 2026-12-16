@@ -3035,6 +3035,6 @@ Source/test commits: `d4f2c34b2bf9b4ac7ca2fc4c75626639a2b104a0`, `c93cac30fd03b7
 
 **Observed local results:** The focused pytest suite reported **151 passed, 2 failed, 51 subtests passed**, with one non-failing AnyIO PytestRemovedIn10Warning. Both failures were NameError in the two new test_comfyui_video_driver.py finalization tests because VideoGenerationExecutionRegistry was not imported. Scoped Ruff independently identified undefined names for VideoGenerationExecutionRegistry and VideoGenerationProductResult in the same test module. The failure is isolated to missing test imports; no application-code failure was reported by this run.
 
-**Correction:** Added both existing contract types to the test module's video_generation_execution_contract import list. No production code or runtime behavior changed. Correction commit: pending.
+**Correction:** Added both existing contract types to the test module's video_generation_execution_contract import list. No production code or runtime behavior changed. Correction commit: ba54ac8ba531ac5a79ce989dd6bb23b9b4421cf2.
 
 **Required local revalidation after fast-forwarding main:** rerun the same seven-module pytest suite, the same scoped Ruff command, targeted compileall, repository-root git diff --check, and report git rev-parse HEAD. The prior pytest result is a FAIL and must not be reclassified as PASS. The AnyIO warning is non-failing. Batch G remains PARTIAL.
