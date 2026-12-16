@@ -2,8 +2,14 @@
 from __future__ import annotations
 
 import asyncio
-from collections.abc import Awaitable, Callable
+from collections.abc import Awaitable, Callable, Mapping
 from typing import Any
+
+from agent.inference.video_generation_execution_contract import (
+    VideoGenerationExecutionRegistry,
+    VideoGenerationRequestBuildContext,
+    VideoGenerationProductExecution,
+)
 
 
 class VideoGenerationClientDisconnected(RuntimeError):
@@ -16,6 +22,26 @@ class VideoGenerationProductService:
     Cancelling this task cancels MYAGENT's awaited Driver/client coroutine. It does
     not claim that a remote Runtime or external inference process has stopped.
     """
+
+    async def execute_generation(
+        self,
+        registry: VideoGenerationExecutionRegistry,
+        driver_id: str,
+        context: VideoGenerationRequestBuildContext,
+        generation_profile: Mapping[str, Any],
+    ) -> VideoGenerationProductExecution:
+        """Own the application-level Product dispatch into the execution contract."""
+        if (
+            not isinstance(registry, VideoGenerationExecutionRegistry)
+            or not isinstance(driver_id, str)
+            or not driver_id.strip()
+            or not isinstance(context, VideoGenerationRequestBuildContext)
+            or not isinstance(generation_profile, Mapping)
+        ):
+            raise TypeError("video_product_generation_binding_invalid")
+        return await registry.execute_product_generation(
+            driver_id, context, generation_profile,
+        )
 
     async def await_request_task(
         self,
