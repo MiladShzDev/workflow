@@ -56,10 +56,14 @@ COGVIDEOX_PARAMETER_SCHEMA = (
     {"name": "fps", "label": "Frames per second", "type": "integer", "default": 8, "minimum": 1, "maximum": 16, "step": 1},
     {"name": "seed", "label": "Seed", "type": "integer", "default": 0, "minimum": 0, "maximum": 2147483647, "step": 1},
 )
+
+
 class _CogVideoXProductParameters(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
-    num_frames: StrictInt = Field(default=COGVIDEOX_PARAMETER_DEFAULTS["num_frames"], ge=9, le=49)
+    num_frames: StrictInt = Field(
+        default=COGVIDEOX_PARAMETER_DEFAULTS["num_frames"], ge=9, le=49
+    )
     num_inference_steps: StrictInt = Field(
         default=COGVIDEOX_PARAMETER_DEFAULTS["num_inference_steps"], ge=1, le=50
     )
