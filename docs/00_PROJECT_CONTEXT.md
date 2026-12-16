@@ -672,3 +672,10 @@ The focused visual-target-resolution/native-input regression suite has developer
 The managed Wan/CogVideoX dedicated generation paths now dispatch Product execution through the application-owned `VideoGenerationProductService.execute_generation`. The API retains preflight, progress/disconnect handling, Wan transcoding and transient asset registration. Native ComfyUI remains independent. Developer-reported focused validation at source HEAD `b6080f83a5679de3f82f259dceb5a75ea5147b1e` passed: 104 tests, 34 subtests, Ruff, compileall and repository-root diff check; one non-failing AnyIO pytest-plugin deprecation warning.
 
 Batch G remains open: generic `POST /generate/driver` still has legacy callback inversion in composition. This increment does not qualify model-backed inference, external process cancellation or universal model-family compatibility.
+
+
+### Batch G status update — 2026-12-16 (generic Product dispatch)
+
+The generic `POST /generate/driver` API handler now delegates registered Product dispatch through `VideoGenerationProductService.execute_registered_product`; service-side binding validation and regression coverage were added. The dedicated managed Wan/CogVideoX routes continue to dispatch through `execute_generation`. Developer-reported focused local validation at source HEAD `26ed0eaabdcf2cf0be9a32bc252345fed8e1fe03` passed: **106 tests, 34 subtests**, scoped Ruff, targeted compileall and repository-root diff check; one non-failing AnyIO pytest-plugin deprecation warning.
+
+The legacy callback inversion in `main.py` / `VideoGenerationExecutionComposition` remains unresolved, so Product orchestration ownership is not yet fully centralized and Batch G remains open. Preserve API preflight, progress/disconnect handling, cancellation, Wan transcoding and transient asset registration; Native ComfyUI remains independent. No real model-backed inference, external inference-process cancellation or universal compatibility is claimed. See ADR-144, UVG-01 and `docs/history/VALIDATION_LOG.md`.
