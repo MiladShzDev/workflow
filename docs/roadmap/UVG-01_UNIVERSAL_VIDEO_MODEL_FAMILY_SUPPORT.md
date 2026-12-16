@@ -1,3 +1,9 @@
+## 2026-12-16 — Batch G registry-owned Product response identity validation PASS
+
+`VideoGenerationExecutionRegistry.execute_product` now attaches the exact registered Driver ID to every validated Product response. Any Driver ID supplied by an executor must still match the registered descriptor; omitted identity is supplied by the registry. The API no longer mutates the result after dispatch. A regression covers the omitted-ID case. Native ComfyUI remains a separate integration path.
+
+Developer-reported validation at `ee29001dd7f9427c0596f450f0a90e678299dd0c`: **125/125** focused Backend tests passed; scoped Ruff, targeted compileall and repository-root `git diff --check` passed. This closes the Product response identity ownership gap only. Existing API-level orchestration callbacks, live model/runtime qualification and universal compatibility remain open; Batch G remains open.
+
 ## 2026-12-16 — Batch G Driver-owned Product request adapters validation PASS
 
 Wan and CogVideoX strict Product request payload schemas now reside in their Driver modules. Their async Product adapter methods validate the family payload and call orchestration callbacks injected during trusted Backend composition. The API no longer owns these family-specific payload model definitions or the separate family executor wrapper functions; the common Product route continues to dispatch through the execution registry. Native ComfyUI remains a separate integration path.
