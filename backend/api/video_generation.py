@@ -1917,6 +1917,11 @@ async def generate_registered_video_driver(
         normalized_parameters = driver_registry.normalize_product_parameters(
             payload.driver_id, payload.parameters,
         )
+    except TypeError as exc:
+        raise _error(
+            409, "VIDEO_DRIVER_PRODUCT_ADAPTER_UNAVAILABLE",
+            "The registered video Driver does not expose a Product parameter contract.",
+        ) from exc
     except ValueError as exc:
         raise _error(
             422, "VIDEO_DRIVER_PARAMETERS_INVALID",
