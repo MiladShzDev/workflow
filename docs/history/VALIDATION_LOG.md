@@ -1,3 +1,9 @@
+## 2026-12-16 — CU-J.3 visual target geometry revalidation hardening (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Source commit `22c30438daae9621179b322f276afc5e7f517aeb` hardens `revalidate_visual_target` against malformed nested capture geometry and invalid image/pixel dimensions before coordinate arithmetic. Test commit `4d4d50801d2b6bfa3fded2a8398202ac1ff879eb` adds four malformed-frame regressions (zero width, missing key, NaN origin, non-numeric width) and asserts no live-window callback. Local pytest/Ruff/compile validation has not yet been reported; no PASS is claimed. CU-J.3 remains PARTIAL.
+
+---
+
 ## 2026-12-16 — CU-J.3 focused local validation PASS (HOST ACCEPTANCE OPEN)
 
 **Developer-reported local source HEAD:** `1bcd74e9ec1804b1eca3a5e160ad7b332cc5d59e`.
