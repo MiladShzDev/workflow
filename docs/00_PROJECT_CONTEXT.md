@@ -1,3 +1,11 @@
+## 2026-12-16 — CU-J.3 explicit coordinate-space binding (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The existing OperationTargetResolver now derives a versioned macOS Quartz global top-left coordinate transform from the exact capture evidence: display origin, independent per-axis backing scale, and pixel-center normalized coordinates. These fields are included in the visual target digest and revalidated before native dispatch. The existing Swift helper requires the complete transform, checks it against the captured frame/image dimensions, projects the normalized point into global display points, then retains its live window identity/topmost-window and unique AX checkbox checks. Negative display origins and independent X/Y scale are covered by a resolver regression. This does not promote arbitrary coordinate-only clicks or change the production Action catalogue.
+
+Local pytest/Ruff/compile validation and live macOS Retina/multi-display acceptance are pending. No PASS is claimed. CU-J.3 remains partial until developer-local tests and host evidence are supplied.
+
+---
+
 ## 2026-12-16 — Batch G registry-owned Product response identity validated
 
 The managed Product execution registry now owns response `driver_id` binding: it validates any executor-supplied identity and attaches the exact registered Driver ID before returning. The API no longer mutates Product responses. A regression verifies identity binding when an executor omits the field. Developer-reported local validation at source HEAD `ee29001dd7f9427c0596f450f0a90e678299dd0c`: **125/125** focused Backend tests passed, scoped Ruff passed, targeted compileall completed, and repository-root `git diff --check` completed without diagnostics. This is response-contract validation only; API-level Wan/CogVideoX orchestration callbacks remain, and real inference/universal compatibility are not qualified. Batch G remains open.

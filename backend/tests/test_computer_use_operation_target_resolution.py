@@ -212,6 +212,43 @@ class OperationTargetResolutionTests(unittest.TestCase):
                 application_id="com.example.editor", window_id=42, x_pixel=100, y_pixel=79,
             )
 
+    def test_visual_target_binds_explicit_retina_scale_display_origin_and_normalized_point(self):
+        metadata = self.visual.put(
+            _png(200, 160), operation_id=self.operation["operation_id"],
+            approval_id=self.operation["approval_id"], request_id="request-1",
+            conversation_id="c" * 32, operation_digest=self.operation["operation_digest"],
+            application_id="com.example.editor", window_id=42,
+            window_frame={"x": -1440.0, "y": 24.0, "width": 800.0, "height": 640.0},
+            retention_seconds=30,
+        )
+        target = self.resolver.resolve_visual_target(
+            operation_record=self.operation, request_state=self.state,
+            conversation_id="c" * 32, evidence_ref=metadata["reference"],
+            application_id="com.example.editor", window_id=42, x_pixel=99, y_pixel=79,
+        )
+        self.assertEqual(target.coordinate_space_version, "macos-cg-global-top-left.v1")
+        self.assertEqual(target.display_origin, {"x": -1440.0, "y": 24.0})
+        self.assertEqual(target.backing_scale_x, 0.25)
+        self.assertEqual(target.backing_scale_y, 0.25)
+        self.assertEqual(target.normalized_x, 99.5 / 200)
+        self.assertEqual(target.normalized_y, 79.5 / 160)
+        self.assertTrue(self.resolver.revalidate_visual_target(
+            target, operation_record=self.operation, request_state=self.state,
+            conversation_id="c" * 32, live_window_revalidator=lambda app, win: True,
+        ))
+        self.assertFalse(self.resolver.revalidate_visual_target(
+            replace(target, display_origin={"x": 0.0, "y": 24.0}),
+            operation_record=self.operation, request_state=self.state,
+            conversation_id="c" * 32,
+            live_window_revalidator=lambda app, win: self.fail("dispatch must not occur"),
+        ))
+        self.assertFalse(self.resolver.revalidate_visual_target(
+            replace(target, backing_scale_x=2.0),
+            operation_record=self.operation, request_state=self.state,
+            conversation_id="c" * 32,
+            live_window_revalidator=lambda app, win: self.fail("dispatch must not occur"),
+        ))
+
     def test_visual_target_rejects_capture_frame_mutation_before_live_dispatch(self):
         metadata = self.visual.put(
             _png(100, 80), operation_id=self.operation["operation_id"],

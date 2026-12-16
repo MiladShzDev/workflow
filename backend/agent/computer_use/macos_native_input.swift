@@ -252,12 +252,31 @@ func resolveVisualTarget(_ object: [String: Any]) -> (pid_t, CGPoint)? {
           captureWidth > 0, captureHeight > 0,
           abs(captureX) <= 100_000, abs(captureY) <= 100_000,
           captureWidth <= 100_000, captureHeight <= 100_000,
+          object["coordinate_space_version"] as? String == "macos-cg-global-top-left.v1",
+          let rawDisplayOrigin = object["display_origin"] as? [String: Any],
+          Set(rawDisplayOrigin.keys) == Set(["x", "y"]),
+          let displayOriginX = finiteNumber(rawDisplayOrigin["x"]),
+          let displayOriginY = finiteNumber(rawDisplayOrigin["y"]),
+          abs(displayOriginX - captureX) <= 0.000001,
+          abs(displayOriginY - captureY) <= 0.000001,
+          let backingScaleX = finiteNumber(object["backing_scale_x"]),
+          let backingScaleY = finiteNumber(object["backing_scale_y"]),
+          backingScaleX >= 0.05, backingScaleX <= 16,
+          backingScaleY >= 0.05, backingScaleY <= 16,
+          abs(backingScaleX - Double(imageWidth) / captureWidth) <= 0.001,
+          abs(backingScaleY - Double(imageHeight) / captureHeight) <= 0.001,
+          let normalizedX = finiteNumber(object["normalized_x"]),
+          let normalizedY = finiteNumber(object["normalized_y"]),
+          normalizedX > 0, normalizedX < 1,
+          normalizedY > 0, normalizedY < 1,
           (1...4096).contains(imageWidth), (1...4096).contains(imageHeight),
           imageWidth * imageHeight <= 4_194_304,
           let xPixel = strictInt(object["x_pixel"]),
           let yPixel = strictInt(object["y_pixel"]),
           xPixel >= 0, yPixel >= 0,
-          xPixel < imageWidth, yPixel < imageHeight else { return nil }
+          xPixel < imageWidth, yPixel < imageHeight,
+          abs(normalizedX - (Double(xPixel) + 0.5) / Double(imageWidth)) <= 0.000000001,
+          abs(normalizedY - (Double(yPixel) + 0.5) / Double(imageHeight)) <= 0.000000001 else { return nil }
 
     guard let entries = CGWindowListCopyWindowInfo(.optionOnScreenOnly, kCGNullWindowID) as? [[String: Any]] else {
         return nil
@@ -285,9 +304,12 @@ func resolveVisualTarget(_ object: [String: Any]) -> (pid_t, CGPoint)? {
           NSWorkspace.shared.frontmostApplication?.processIdentifier == pid else { return nil }
 
     let captureFrame = CGRect(x: captureX, y: captureY, width: captureWidth, height: captureHeight)
+    // Capture frame and display origin use Quartz global top-left points.
+    // Normalize pixel centers first, then project through the captured origin/frame.
+    // The live frame and topmost-window checks below reject geometry drift.
     let point = CGPoint(
-        x: captureFrame.minX + (CGFloat(xPixel) + 0.5) * captureFrame.width / CGFloat(imageWidth),
-        y: captureFrame.minY + (CGFloat(yPixel) + 0.5) * captureFrame.height / CGFloat(imageHeight)
+        x: CGFloat(displayOriginX) + CGFloat(normalizedX) * captureFrame.width,
+        y: CGFloat(displayOriginY) + CGFloat(normalizedY) * captureFrame.height
     )
     guard point.x.isFinite, point.y.isFinite, captureFrame.contains(point),
           topmostWindowNumber(at: point) == CGWindowID(windowID) else { return nil }
@@ -519,7 +541,9 @@ case "semantic_click", "semantic_key", "semantic_type_text":
     }
 case "visual_click":
     let expectedKeys: Set<String> = [
-        "mode", "application_id", "window_id", "image_width", "image_height", "window_frame", "x_pixel", "y_pixel",
+        "mode", "application_id", "window_id", "image_width", "image_height", "window_frame",
+        "coordinate_space_version", "display_origin", "backing_scale_x", "backing_scale_y",
+        "normalized_x", "normalized_y", "x_pixel", "y_pixel",
         "ax_window_id", "process_id", "process_instance_id", "expected_ax_identifier",
         "expected_ax_label", "expected_ax_role", "operation_deadline_epoch"
     ]

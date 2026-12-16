@@ -73,6 +73,12 @@ def _visual_target() -> VisualOperationTarget:
         process_id=4321,
         process_instance_id="4321:1793872800000",
         ax_observed_at=datetime.now(timezone.utc).isoformat(),
+        coordinate_space_version="macos-cg-global-top-left.v1",
+        display_origin={"x": 10.0, "y": 20.0},
+        backing_scale_x=0.125,
+        backing_scale_y=80 / 600,
+        normalized_x=0.505,
+        normalized_y=40.5 / 80,
     )
 
 
@@ -1015,6 +1021,12 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         self.assertEqual(payload["window_frame"], {
             "x": 10.0, "y": 20.0, "width": 800.0, "height": 600.0,
         })
+        self.assertEqual(payload["coordinate_space_version"], "macos-cg-global-top-left.v1")
+        self.assertEqual(payload["display_origin"], {"x": 10.0, "y": 20.0})
+        self.assertAlmostEqual(payload["backing_scale_x"], 0.125)
+        self.assertAlmostEqual(payload["backing_scale_y"], 80 / 600)
+        self.assertAlmostEqual(payload["normalized_x"], 0.505)
+        self.assertAlmostEqual(payload["normalized_y"], 40.5 / 80)
 
     def test_helper_source_does_not_reintroduce_legacy_text_or_apple_script(self):
         source = Path(__file__).parents[1] / "agent" / "computer_use" / "macos_native_input.swift"
@@ -1028,6 +1040,10 @@ class MacOSNativeInputAdapterTests(unittest.TestCase):
         self.assertIn("kAXFocusedWindowAttribute", content)
         self.assertIn("visualCheckboxAXTarget", content)
         self.assertIn('object["window_frame"]', content)
+        self.assertIn("macos-cg-global-top-left.v1", content)
+        self.assertIn('object["display_origin"]', content)
+        self.assertIn('object["backing_scale_x"]', content)
+        self.assertIn('object["normalized_x"]', content)
         self.assertIn("captureFrame", content)
         self.assertIn("approximatelyEqual(", content)
         self.assertIn("identifierCount == 1", content)

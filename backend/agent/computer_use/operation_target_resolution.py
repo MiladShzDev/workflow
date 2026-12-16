@@ -70,6 +70,12 @@ class VisualOperationTarget:
     process_id: int | None = None
     process_instance_id: str | None = None
     ax_observed_at: str | None = None
+    coordinate_space_version: str | None = None
+    display_origin: Mapping[str, float] | None = None
+    backing_scale_x: float | None = None
+    backing_scale_y: float | None = None
+    normalized_x: float | None = None
+    normalized_y: float | None = None
 
 
 class OperationTargetResolver:
@@ -338,6 +344,19 @@ class OperationTargetResolver:
             or not 0 <= x_pixel < width or not 0 <= y_pixel < height
         ):
             raise OperationTargetResolutionError("visual_target_coordinates_out_of_bounds")
+        backing_scale_x = width / normalized_frame["width"]
+        backing_scale_y = height / normalized_frame["height"]
+        normalized_x = (x_pixel + 0.5) / width
+        normalized_y = (y_pixel + 0.5) / height
+        if (
+            not math.isfinite(backing_scale_x) or not math.isfinite(backing_scale_y)
+            or not 0.05 <= backing_scale_x <= 16
+            or not 0.05 <= backing_scale_y <= 16
+            or not 0 < normalized_x < 1 or not 0 < normalized_y < 1
+        ):
+            raise OperationTargetResolutionError("visual_target_coordinate_transform_invalid")
+        coordinate_space_version = "macos-cg-global-top-left.v1"
+        display_origin = {"x": normalized_frame["x"], "y": normalized_frame["y"]}
         payload = {
             "version": "myagent.operation-visual-target.v1",
             "operation_id": operation_id,
@@ -352,6 +371,12 @@ class OperationTargetResolver:
             "width": width,
             "height": height,
             "window_frame": normalized_frame,
+            "coordinate_space_version": coordinate_space_version,
+            "display_origin": display_origin,
+            "backing_scale_x": backing_scale_x,
+            "backing_scale_y": backing_scale_y,
+            "normalized_x": normalized_x,
+            "normalized_y": normalized_y,
             "x_pixel": x_pixel,
             "y_pixel": y_pixel,
             "observed_at": metadata["observed_at"],
@@ -378,6 +403,12 @@ class OperationTargetResolver:
             window_frame=normalized_frame,
             x_pixel=x_pixel,
             y_pixel=y_pixel,
+            coordinate_space_version=coordinate_space_version,
+            display_origin=display_origin,
+            backing_scale_x=backing_scale_x,
+            backing_scale_y=backing_scale_y,
+            normalized_x=normalized_x,
+            normalized_y=normalized_y,
             observed_at=metadata["observed_at"],
             expires_at=metadata["expires_at"],
             observation_ref=observation_ref,
@@ -442,6 +473,23 @@ class OperationTargetResolver:
             or not 0 <= target.y_pixel < target.image_height
         ):
             return False
+        expected_scale_x = target.image_width / target.window_frame["width"]
+        expected_scale_y = target.image_height / target.window_frame["height"]
+        expected_origin = {"x": target.window_frame["x"], "y": target.window_frame["y"]}
+        expected_normalized_x = (target.x_pixel + 0.5) / target.image_width
+        expected_normalized_y = (target.y_pixel + 0.5) / target.image_height
+        if (
+            target.coordinate_space_version != "macos-cg-global-top-left.v1"
+            or not isinstance(target.display_origin, Mapping)
+            or dict(target.display_origin) != expected_origin
+            or target.backing_scale_x != expected_scale_x
+            or target.backing_scale_y != expected_scale_y
+            or target.normalized_x != expected_normalized_x
+            or target.normalized_y != expected_normalized_y
+            or not 0.05 <= expected_scale_x <= 16
+            or not 0.05 <= expected_scale_y <= 16
+        ):
+            return False
         if target.observation_ref is not None:
             if (
                 not isinstance(target.ax_window_id, str)
@@ -476,6 +524,12 @@ class OperationTargetResolver:
             "width": target.image_width,
             "height": target.image_height,
             "window_frame": dict(target.window_frame),
+            "coordinate_space_version": target.coordinate_space_version,
+            "display_origin": dict(target.display_origin),
+            "backing_scale_x": target.backing_scale_x,
+            "backing_scale_y": target.backing_scale_y,
+            "normalized_x": target.normalized_x,
+            "normalized_y": target.normalized_y,
             "x_pixel": target.x_pixel,
             "y_pixel": target.y_pixel,
             "observed_at": metadata["observed_at"],

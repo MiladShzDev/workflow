@@ -1,3 +1,11 @@
+## 2026-12-16 — CU-J.3 explicit coordinate-space binding (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The existing OperationTargetResolver now derives a versioned macOS Quartz global top-left coordinate transform from the exact capture evidence: display origin, independent per-axis backing scale, and pixel-center normalized coordinates. These fields are included in the visual target digest and revalidated before native dispatch. The existing Swift helper requires the complete transform, checks it against the captured frame/image dimensions, projects the normalized point into global display points, then retains its live window identity/topmost-window and unique AX checkbox checks. Negative display origins and independent X/Y scale are covered by a resolver regression. This does not promote arbitrary coordinate-only clicks or change the production Action catalogue.
+
+Local pytest/Ruff/compile validation and live macOS Retina/multi-display acceptance are pending. No PASS is claimed. CU-J.3 remains partial until developer-local tests and host evidence are supplied.
+
+---
+
 ## 2026-12-11 — CU-J.2 source slice consolidated (BACKEND + DESKTOP SOURCE VALIDATION RECORDED; macOS RUNTIME / E2E OPEN)
 
 The local OCR consent and authenticated per-Operation route, same-local-Ollama Desktop projection, OCR prompt-injection boundary, UTF-8 byte budgets, one-shot evidence claim, ProcessManager output-truncation handling and private helper working-directory isolation are implemented on main. Developer-reported local source validation includes the focused Backend suite (118 passed, 25 subtests passed), Ruff, targeted compileall and repository-root diff-check; Desktop evidence includes 138 focused native-inference tests and 870 full Flutter tests on the reported pulled revision, with a separate prompt-hardening regression run of 50 tests and 869 full-suite tests on its recorded revision. These are revision-scoped reports, not a claim that validation ran against the current GitHub-connected HEAD. Apple Vision SDK/runtime type-check, non-sensitive macOS OCR smoke and Desktop/Backend end-to-end acceptance remain open. CU-J.2 remains PARTIAL.
