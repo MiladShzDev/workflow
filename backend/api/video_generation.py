@@ -409,8 +409,8 @@ def _video_generation_product_dependencies(
         storage=_storage,
         store=_store,
         inventory_models=_inventory_models,
-        video_assets=lambda: _video_assets(request),
-        product_service=lambda: _video_product_service(request),
+        video_assets=lambda context: _video_assets(request),
+        product_service=lambda context: _video_product_service(request),
         await_task=_await_product_task,
         cancel_task=_cancel_video_task,
     )
@@ -1356,6 +1356,8 @@ async def generate_registered_video_driver(
         result = await _video_product_service(request).execute_registered_product(
             driver_registry, payload.driver_id, common, normalized_parameters, _video_product_request_context(request),
         )
+    except VideoGenerationProductError as exc:
+        raise _error(exc.status_code, exc.code, exc.message) from exc
     except ValidationError as exc:
         raise _error(
             422, "VIDEO_DRIVER_PARAMETERS_INVALID",
