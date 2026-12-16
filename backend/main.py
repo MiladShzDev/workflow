@@ -56,6 +56,9 @@ from agent.inference.video_generation_execution_composition import (
     VideoGenerationExecutionComposition,
 )
 from agent.inference.video_generation_execution_contract import VideoGenerationDriver
+from agent.inference.video_generation_product_service import (
+    VideoGenerationProductService,
+)
 from agent.inference.wan_video_driver import (
     WAN_DRIVER_ID,
     WanStableDiffusionCppVideoDriver,
@@ -341,6 +344,7 @@ app = FastAPI(
 
 # The sole video Driver registry is composed from trusted Backend code before startup.
 app.state.video_generation_execution_composition = VideoGenerationExecutionComposition()
+app.state.video_generation_product_service = VideoGenerationProductService()
 app.state.video_generation_execution_registry = (
     app.state.video_generation_execution_composition.registry
 )
