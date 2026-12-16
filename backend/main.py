@@ -108,11 +108,9 @@ from api.video_generation import (
 from api.video_generation import (
     _storage as video_generation_storage,
 )
-from api.video_generation import (
-    generate_cogvideox_video as orchestrate_cogvideox_product,
-)
-from api.video_generation import (
-    generate_video as orchestrate_wan_product,
+from agent.inference.video_generation_product_orchestration import (
+    execute_cogvideox_product_generation as orchestrate_cogvideox_product,
+    execute_wan_product_generation as orchestrate_wan_product,
 )
 from api.video_generation import (
     router as video_generation_router,
