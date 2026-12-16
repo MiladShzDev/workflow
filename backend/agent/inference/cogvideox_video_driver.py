@@ -264,7 +264,7 @@ class CogVideoXDiffusersVideoDriver:
         self, parameters: Mapping[str, Any],
     ) -> Mapping[str, Any]:
         if not isinstance(parameters, Mapping):
-            raise ValueError("cogvideox_product_parameters_invalid")
+            raise TypeError("cogvideox_product_parameters_invalid")
         try:
             validated = _CogVideoXProductParameters.model_validate(dict(parameters))
         except (TypeError, ValueError) as exc:
