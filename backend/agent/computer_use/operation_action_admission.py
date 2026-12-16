@@ -6,8 +6,9 @@ The caller must retain the fence until a trusted terminal outcome is recorded.
 """
 from __future__ import annotations
 
+from collections.abc import Callable
 from dataclasses import dataclass
-from typing import Any, Callable
+from typing import Any
 
 from agent.actions.models import ActionRequest
 from agent.actions.protocol import ActionProtocol
@@ -16,8 +17,8 @@ from agent.computer_use.action_descriptor_builder import (
     build_trusted_operation_action_descriptor,
 )
 from agent.computer_use.action_descriptor_catalogue import (
-    ActionDescriptorCatalogue,
     DEFAULT_ACTION_DESCRIPTOR_CATALOGUE,
+    ActionDescriptorCatalogue,
 )
 from agent.computer_use.approval_store import (
     ApprovalConflict,
@@ -69,7 +70,7 @@ def admit_operation_action(
     def claim() -> dict[str, Any]:
         state = request_manager.get(request_id)
         if not isinstance(state, dict):
-            raise ValueError("request_not_found")
+            raise TypeError("request_state_unavailable")
         if conversation_id_for_request(request_id) != conversation_id:
             raise ValueError("request_conversation_mismatch")
 
