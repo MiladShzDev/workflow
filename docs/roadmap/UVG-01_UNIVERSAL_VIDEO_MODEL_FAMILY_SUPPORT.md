@@ -873,3 +873,13 @@ The current change removes free-standing callback inversion from trusted composi
 - [ ] Continue moving preflight/progress/cancellation/transcoding/transient-asset ownership into explicit Product/Driver contracts without changing existing behavior.
 
 **Boundary:** this prevents Product execution from silently bypassing application composition. It does not complete Batch G, qualify model-backed inference, or establish universal model-family compatibility.
+
+## 2026-12-16 — Batch G Product parameter boundary correction
+
+- [x] Separate Driver-owned public Product payload parameter names from low-level execution descriptor parameter names.
+- [x] Preserve Wan profile/output-format fields through Product request normalization and payload construction.
+- [x] Keep CogVideoX cross-field frame-sequence validation in Product orchestration so typed API errors remain stable.
+- [x] Update manually composed CogVideoX API test registries to register the exact bound Product executor through VideoGenerationProductService.
+- [ ] Rerun the focused developer-local Product/API/Driver pytest suite, Ruff, targeted compileall and repository-root git diff --check after pulling the corrective commits.
+
+**Validation note:** The supplied run at b71bf8bc1675f438e3bd0d46eab73fed85bd1cfa had 84 passed, 9 failed and 34 subtests passed. The failures exposed the Product/execution parameter-name mismatch and missing Product executor registration in manually composed CogVideoX test registries. Corrections are committed; no post-fix PASS is claimed. Batch G remains PARTIAL.
