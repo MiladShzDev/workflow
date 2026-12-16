@@ -1,3 +1,9 @@
+## 2026-12-16 — CU-J.4 focused validation PASS (scope-limited)
+
+Developer-reported local checkout at `508bdd04bfdb4ee14bbc23e0dfcb4af7055cc444`: Ruff passed all four targeted files; focused pytest **28 passed, 1 warning, 36 subtests passed**; targeted compileall and `git diff --check` were clean. The warning is an AnyIO pytest-plugin deprecation notice for `CallSpec2`, not a failure. The immediate catalogue/style correction is validated. CU-J.4 overall remains PARTIAL pending broader integration and live macOS/TCC plus full Desktop↔Backend acceptance.
+
+---
+
 ## 2026-12-16 — CU-J.4 exact Ruff whitespace correction (LOCAL RE-RUN REQUIRED)
 
 The developer supplied `ruff check --diff` output proving the remaining I001 was caused solely by one excess blank line between the final stdlib import and `ACTION_DESCRIPTOR_CATALOGUE_VERSION`. Removed exactly that blank line in `backend/agent/computer_use/action_descriptor_catalogue.py`; source commit: `02259ab9a8b8f43f32a5ecf9c3928c72d3166398`. This is a source-only lint correction; local Ruff, focused pytest, compileall and diff-check remain pending. CU-J.4 remains PARTIAL.
