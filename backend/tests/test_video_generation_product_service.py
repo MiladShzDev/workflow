@@ -3,9 +3,6 @@ import unittest
 from unittest.mock import AsyncMock
 
 import agent.inference.video_generation_product_orchestration as product_orchestration
-from agent.inference.video_generation_execution_composition import (
-    VideoGenerationExecutionComposition,
-)
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationExecutionRegistry,
     VideoGenerationRequestBuildContext,
