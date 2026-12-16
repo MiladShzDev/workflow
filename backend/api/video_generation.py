@@ -77,7 +77,6 @@ from agent.inference.video_generation_scheduler import VideoGenerationScheduler
 from agent.inference.video_transcoder import VideoTranscodeError, transcode_video_output
 from agent.inference.wan_video_driver import (
     WAN_DRIVER_ID,
-    WAN_MODE,
     WAN_PLATFORM_TARGET,
     WAN_RUNTIME_ID,
     GenerateVideoPayload,
