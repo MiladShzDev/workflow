@@ -8495,3 +8495,13 @@ The API retains preflight identity resolution, progress/disconnect monitoring, W
 - Applied the existing Python 3.10 compatibility rationale to the remaining `timezone.utc` test timestamp flagged by Ruff UP017; no production behavior changed.
 - Developer-local evidence on the preceding source HEAD: **47/47 focused tests passed**, 7 subtests passed, compileall and Swift typecheck completed without diagnostics, and repository diff-check was clean. Ruff found one UP017 finding; rerun after the fixture-only correction is pending.
 - CU-J.3 remains partial pending rerun and live macOS Retina/multi-display acceptance. See `docs/history/VALIDATION_LOG.md` and the CU-J roadmap.
+
+
+## 2026-12-16 — Batch G Product-service dispatch
+
+- Added application-service ownership of managed Product dispatch through `VideoGenerationProductService.execute_generation`.
+- Routed the managed Wan and CogVideoX generation tasks through the application service instead of invoking the execution registry directly from the API.
+- Added service dispatch and invalid-binding regression coverage.
+- Preserved API-owned preflight, progress/disconnect handling, Wan transcoding and transient asset registration; Native ComfyUI remains independent.
+- Developer-reported focused validation: 104 passed, 34 subtests passed; Ruff, compileall and `git diff --check` passed. One non-failing AnyIO pytest-plugin deprecation warning remains.
+- Remaining Batch G gap: legacy callback inversion in generic `POST /generate/driver` composition. This increment does not establish real model-backed inference or external inference-process cancellation.
