@@ -1,3 +1,9 @@
+## 2026-12-16 — CU-J.4 latest local validation feedback (PARTIAL; FIXED SOURCE PENDING RERUN)
+
+At local HEAD `f1b7f8b66e7a1d737cb8f7f15e7faa3a52859c4c`, developer-reported focused pytest passed **78 tests, 1 warning, 42 subtests**; targeted `compileall` and `git diff --check` completed without diagnostics. Ruff failed with two I001 import-order findings in `action_descriptor_catalogue.py` and `test_computer_use_action_descriptor_catalogue.py`. Both import blocks were corrected on `main` in commits `8edb4d35f56f6dad3f4798d2e5e1fb1a2d432f05` and `a2b8c3d03312e00f804b86dfededa84e8e464c12`. The corrected checkout has not yet been locally rerun; no post-fix PASS is claimed. CU-J.4 remains PARTIAL and production interactive actions remain gated.
+
+---
+
 ## 2026-12-16 — CU-J.4 validation follow-up correction (LOCAL RE-RUN REQUIRED)
 
 User reran Ruff after pulling `8939a7e`. It exposed two remaining import-order findings and a syntax regression in `test_computer_use_operation_action_runtime.py`: a prior automated formatting edit converted keyword arguments in a `_spec(...)` call into dictionary-style string keys. Corrected by restoring ordinary keyword argument syntax and fixing import grouping/order. Correction commit: `2e8c6558499ae032cbcb88933a298bdb40f6c3dc`. Previous 78 pytest passes remain valid for the pre-style-fix source only; the corrected checkout must rerun pytest, Ruff, and compileall before a pass can be recorded. CU-J.4 remains PARTIAL; interactive production actions remain gated.
