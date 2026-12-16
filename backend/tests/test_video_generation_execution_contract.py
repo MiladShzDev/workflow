@@ -15,9 +15,13 @@ from agent.inference.video_generation_execution_contract import (
     VideoExecutionResult,
     VideoGenerationDriverDescriptor,
     VideoGenerationExecutionRegistry,
+    VideoGenerationProductResult,
+    VideoGenerationRequestBuildContext,
     VideoModelArtifact,
     VideoModelIdentity,
+    VideoRuntimeIdentity,
 )
+from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.video_runtime_observability import BoundedVideoRuntimeEventRecorder
 
 
@@ -78,6 +82,74 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    def test_registry_delegates_product_request_build_and_result_finalization(self):
+        class ProductDriver(Driver):
+            def build_execution_request(self, context):
+                return VideoExecutionRequest(
+                    request_id=context.request_id,
+                    runtime_id=self.runtime_id,
+                    host_target=self.descriptor.host_targets[0],
+                    model=context.model,
+                    mode=self.descriptor.modes[0],
+                    prompt=context.prompt,
+                    parameters=context.parameters,
+                    artifacts=context.artifacts,
+                    timeout_seconds=context.timeout_seconds,
+                    runtime_identity=context.runtime_identity,
+                    progress_callback=context.progress_callback,
+                )
+
+            async def execute(self, request):
+                self.calls += 1
+                return VideoExecutionResult(
+                    self.runtime_id, request.model, "video/mp4", b"0" * 16,
+                    640, 360, 12, 24.0, self.descriptor.driver_id,
+                    request.host_target, request.artifact_fingerprint,
+                    runtime_identity=request.runtime_identity,
+                )
+
+            def finalize_product_result(self, request, result, generation_profile):
+                return VideoGenerationProductResult(
+                    data=result.data,
+                    media_type=result.media_type,
+                    width=result.width,
+                    height=result.height,
+                    frame_count=result.frame_count,
+                    fps=result.fps,
+                    duration_seconds=result.frame_count / result.fps,
+                    generation_profile=generation_profile,
+                    diagnostics=dict(result.diagnostics or {}),
+                )
+
+        runtime_identity = VideoRuntimeIdentity(
+            "engine-a", "1.0.0",
+            PlatformTarget("linux", "x86_64", "cpu", "generic"),
+            "c" * 64, "d" * 64, 1, "e" * 64,
+        )
+        registry = VideoGenerationExecutionRegistry()
+        driver = ProductDriver(self.result)
+        registry.register(driver)
+        context = VideoGenerationRequestBuildContext(
+            request_id="product-request",
+            prompt="A moving landscape",
+            model=self.model,
+            artifacts=(self.artifact,),
+            parameters={"frames": 12, "seed": 7},
+            timeout_seconds=30,
+            runtime_identity=runtime_identity,
+        )
+        request = registry.build_execution_request("engine-a-driver", context)
+        result = asyncio.run(registry.execute(request))
+        finalized = registry.finalize_product_result(
+            "engine-a-driver", request, result,
+            {"architecture": "architecture-a"},
+        )
+        self.assertEqual(request.runtime_identity, runtime_identity)
+        self.assertEqual(finalized.duration_seconds, 0.5)
+        self.assertEqual(finalized.generation_profile["architecture"], "architecture-a")
+        self.assertEqual(finalized.data, result.data)
+        self.assertEqual(driver.calls, 1)
 
     def test_request_parameters_are_immutable(self):
         with self.assertRaises(TypeError):
