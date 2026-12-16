@@ -793,6 +793,38 @@ class VideoGenerationExecutionRegistry:
             and getattr(method, "__self__", None) is binding[1]
         )
 
+    def product_parameter_names(self, driver_id: str) -> tuple[str, ...]:
+        """Return the public Product payload parameter boundary for one Driver.
+
+        Product request fields may differ from the lower-level execution
+        parameter names in the immutable Driver descriptor. Drivers that do
+        not expose a separate Product schema retain the descriptor defaults.
+        """
+        if not isinstance(driver_id, str) or not driver_id.strip():
+            raise ValueError("video_driver_product_id_invalid")
+        binding = self._drivers.get(driver_id)
+        if binding is None:
+            raise ValueError("video_driver_not_registered")
+        descriptor, driver = binding
+        if (
+            getattr(driver, "descriptor", None) != descriptor
+            or getattr(driver, "runtime_id", None) != descriptor.runtime_id
+        ):
+            raise ValueError("video_driver_registration_changed")
+        names = getattr(driver, "product_parameter_names", descriptor.parameter_names)
+        if (
+            not isinstance(names, tuple)
+            or len(names) > 128
+            or any(
+                not isinstance(name, str) or not name or name != name.strip()
+                or len(name) > 128
+                for name in names
+            )
+            or len(set(names)) != len(names)
+        ):
+            raise ValueError("video_driver_product_parameter_names_invalid")
+        return names
+
     def normalize_product_parameters(
         self, driver_id: str, parameters: Mapping[str, Any],
     ) -> Mapping[str, Any]:
