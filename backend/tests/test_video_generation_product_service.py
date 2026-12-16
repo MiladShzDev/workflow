@@ -124,6 +124,93 @@ class VideoGenerationProductContextTests(unittest.TestCase):
             )
         )
 
+    def test_progress_reservation_never_evicts_running_requests(self):
+        records = {
+            f"active-{index}": {
+                "request_id": f"active-{index}",
+                "conversation_id": "conversation",
+                "status": "running",
+                "updated_at": float(index),
+            }
+            for index in range(64)
+        }
+
+        with self.assertRaisesRegex(
+            VideoGenerationProductError, "VIDEO_PROGRESS_CAPACITY_REACHED",
+        ) as raised:
+            product_orchestration._reserve_progress_record(
+                records,
+                request_id="new-request",
+                conversation_id="conversation",
+                now=100.0,
+            )
+
+        self.assertEqual(raised.exception.status_code, 429)
+        self.assertEqual(len(records), 64)
+        self.assertIn("active-0", records)
+        self.assertNotIn("new-request", records)
+
+    def test_progress_reservation_evicts_terminal_before_active_requests(self):
+        records = {
+            f"active-{index}": {
+                "request_id": f"active-{index}",
+                "conversation_id": "conversation",
+                "status": "running",
+                "updated_at": float(index),
+            }
+            for index in range(63)
+        }
+        records["completed-oldest"] = {
+            "request_id": "completed-oldest",
+            "conversation_id": "conversation",
+            "status": "completed",
+            "updated_at": 1.0,
+        }
+
+        product_orchestration._reserve_progress_record(
+            records,
+            request_id="new-request",
+            conversation_id="conversation",
+            now=100.0,
+        )
+
+        self.assertEqual(len(records), 64)
+        self.assertNotIn("completed-oldest", records)
+        self.assertIn("active-0", records)
+        self.assertEqual(records["new-request"]["status"], "running")
+
+    def test_progress_reservation_rejects_duplicate_before_capacity_eviction(self):
+        records = {
+            "active-request": {
+                "request_id": "active-request",
+                "conversation_id": "conversation",
+                "status": "running",
+                "updated_at": 1.0,
+            },
+            **{
+                f"completed-{index}": {
+                    "request_id": f"completed-{index}",
+                    "conversation_id": "conversation",
+                    "status": "completed",
+                    "updated_at": float(index + 2),
+                }
+                for index in range(63)
+            },
+        }
+        original_ids = set(records)
+
+        with self.assertRaisesRegex(
+            VideoGenerationProductError, "DUPLICATE_VIDEO_REQUEST",
+        ):
+            product_orchestration._reserve_progress_record(
+                records,
+                request_id="active-request",
+                conversation_id="conversation",
+                now=100.0,
+            )
+
+        self.assertEqual(set(records), original_ids)
+
     def test_product_error_preserves_http_mapping_without_http_dependency(self):
         error = VideoGenerationProductError(
             409, "VIDEO_CAPABILITY_CHANGED", "Review readiness again.",
