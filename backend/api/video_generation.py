@@ -29,7 +29,6 @@ from agent.inference.chat_video_asset_manager import (
 from agent.inference.cogvideox_video_driver import (
     COGVIDEOX_DRIVER_ID,
     COGVIDEOX_MODE,
-    COGVIDEOX_PARAMETER_DEFAULTS,
     COGVIDEOX_PLATFORM_TARGET,
     COGVIDEOX_RUNTIME_ID,
     CogVideoXDiffusersVideoDriver,
