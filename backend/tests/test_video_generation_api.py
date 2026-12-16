@@ -488,6 +488,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
     def test_cogvideox_readiness_reports_exact_signed_runtime_block_reason(self):
         from agent.inference.cogvideox_video_driver import (
             COGVIDEOX_DRIVER_ID,
+            COGVIDEOX_PLATFORM_TARGET,
             CogVideoXDiffusersVideoDriver,
         )
         from agent.inference.cogvideox_video_model import resolve_cogvideox_video_model
@@ -700,6 +701,8 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
 
     def test_cogvideox_generation_fails_closed_when_signed_runtime_is_not_ready(self):
         from agent.inference.cogvideox_video_driver import (
+            COGVIDEOX_DRIVER_ID,
+            COGVIDEOX_PLATFORM_TARGET,
             CogVideoXDiffusersVideoDriver,
         )
 
