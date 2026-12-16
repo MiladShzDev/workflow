@@ -1,3 +1,9 @@
+## 2026-12-16 — Batch G ComfyUI request-scoped cancellation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+ComfyUI execution cancellation is now scoped to the accepted prompt ID: pending queue deletion, targeted running-prompt interruption, and bounded verification that the exact ID is absent from both queue projections. Global interrupt is no longer used. Empty HTTP 200 command responses are supported. This does not claim child-process or GPU-kernel termination. Five focused regressions were added; developer-local validation is pending. Batch G remains PARTIAL.
+
+---
+
 ## 2026-12-16 — Batch G Product lifecycle integration reconciliation (developer macOS validation PASS)
 
 At source commit `d54110a`, managed Wan, CogVideoX and ComfyUI Product lifecycle bodies are separated into their Driver-family modules (`wan_video_product.py`, `cogvideox_video_product.py`, `comfyui_video_product.py`). The shared `video_generation_product_orchestration.py` now contains family-neutral request context, dependency contracts, domain errors and shared progress/publication helpers. Transient Chat video publication and rollback-on-undeliverable-response are owned by the application-scoped `VideoGenerationProductService`.

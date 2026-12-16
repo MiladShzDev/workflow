@@ -1,3 +1,16 @@
+## 2026-12-16 — Batch G ComfyUI request-scoped cancellation implementation (SOURCE + REGRESSION; LOCAL VALIDATION PENDING)
+
+- [x] Remove global interrupt from request cancellation; queue-delete and interrupt only the exact accepted ComfyUI `prompt_id`.
+- [x] Verify exact prompt absence from both running and pending queue projections under a bounded deadline; reject malformed state and report unconfirmed cancellation.
+- [x] Accept empty HTTP 200 responses from ComfyUI command endpoints.
+- [ ] Developer-local validation of the five new regressions, scoped Ruff, compileall and repository-root diff-check.
+- [ ] Qualify termination of any external child process or accelerator execution; ComfyUI queue absence is not that evidence.
+- [ ] Complete Desktop Chat acceptance and real model-backed Runtime/hardware qualification.
+
+Batch G remains PARTIAL. The earlier broad external-cancellation checkbox is narrowed by this source increment but is not marked complete until the local tests and runtime-specific process evidence exist.
+
+---
+
 ## 2026-12-16 — Batch G Product lifecycle integration reconciliation (CURRENT STATUS)
 
 - [x] Move managed Wan, CogVideoX and ComfyUI Product lifecycle bodies into their family-specific Driver integration modules.

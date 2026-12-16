@@ -1,3 +1,12 @@
+## 2026-12-16 — Batch G request-scoped ComfyUI cancellation
+
+- Replaced global ComfyUI interrupt with exact prompt-ID cancellation: pending queue deletion, targeted interruption, and bounded queue-state confirmation.
+- Added a command transport for ComfyUI's empty HTTP 200 responses and allowed bounded queue reads through the existing process-bound client.
+- Added regressions for exact job targeting, malformed/unconfirmed queue state, task cancellation propagation and empty command responses.
+- No claim is made for Custom Node child-process or accelerator-kernel termination. Local validation is pending; Batch G remains PARTIAL.
+
+---
+
 ## 2026-12-16 — Batch G managed Product lifecycle integration
 
 - Split managed Wan, CogVideoX and ComfyUI Product lifecycle implementations into family-specific integration modules; the shared orchestration module now contains only family-neutral request/dependency/error contracts and shared helpers.

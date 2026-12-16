@@ -7415,6 +7415,16 @@ This increment adds no acquisition, consent persistence, operation, package publ
 
 **Status:** CANDIDATE ONLY — no implementation or capability enablement. Normative protocol: §11.12.
 
+## 2026-12-16 — Managed ComfyUI request-scoped cancellation amendment
+
+**Decision:** A ComfyUI execution cancellation MUST be scoped to the exact accepted `prompt_id`. The client MUST delete that ID from the pending queue, request targeted interruption for the same ID, and verify that the ID is absent from both running and pending queue projections within a bounded deadline. Global interruption is prohibited for request-scoped cancellation.
+
+**Rationale:** A global interrupt can affect unrelated ComfyUI work. The queue and interrupt endpoints return empty successful responses in supported ComfyUI implementations, so command transport must validate HTTP success without requiring a JSON response body. Queue removal is the strongest evidence available through this API boundary.
+
+**Consequence / evidence boundary:** The contract reports confirmation only when the exact job disappears from ComfyUI's running/pending queue. This is not a claim that arbitrary node-spawned child processes or accelerator kernels have terminated, and it does not permit terminating a user-owned ComfyUI server. Wan/CogVideoX continue to terminate and reap their owned subprocess process groups. Local validation is pending; Batch G remains PARTIAL.
+
+---
+
 ### ADR-144 amendment — Separate Product payload parameters from execution parameters (2026-12-16)
 
 **Decision:** The immutable VideoGenerationDriverDescriptor.parameter_names remains the allowlisted low-level execution parameter set used by supports and VideoExecutionRequest. Product request splitting MUST use a separate Driver-owned product_parameter_names tuple when present; Drivers without a distinct public schema continue to inherit descriptor parameter names. The registry validates this tuple against bounded, unique, non-empty names before the API adapter uses it.

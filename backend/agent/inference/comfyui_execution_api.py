@@ -177,9 +177,12 @@ class ComfyUIExecutionApiClient:
             and path.startswith("/history/")
             and self._TOKEN.fullmatch(path.removeprefix("/history/")) is not None
         )
-        if not history_path and (method, path) not in {
-            ("POST", "/prompt"), ("POST", "/interrupt"),
-        }:
+        queue_path = method == "GET" and path == "/queue"
+        if (
+            not history_path
+            and not queue_path
+            and (method, path) != ("POST", "/prompt")
+        ):
             raise ComfyUIExecutionError("COMFYUI_EXECUTION_API_PATH_REJECTED")
         await asyncio.to_thread(self._assert_process_binding)
         try:
@@ -213,6 +216,133 @@ class ComfyUIExecutionApiClient:
         if not isinstance(result, dict):
             raise ComfyUIExecutionError("COMFYUI_EXECUTION_RESPONSE_INVALID")
         return result
+
+    async def _post_command(
+        self,
+        path: str,
+        *,
+        payload: dict[str, Any],
+    ) -> None:
+        """Send a bounded ComfyUI command whose success response may be empty."""
+        if (
+            path not in {"/queue", "/interrupt"}
+            or not isinstance(payload, dict)
+            or len(payload) > 4
+        ):
+            raise ComfyUIExecutionError("COMFYUI_EXECUTION_API_PATH_REJECTED")
+        await asyncio.to_thread(self._assert_process_binding)
+        try:
+            async with self._client.stream(
+                "POST",
+                self.base_url + path,
+                json=payload,
+                headers={"Accept": "application/json"},
+            ) as response:
+                if response.is_redirect:
+                    raise ComfyUIExecutionError(
+                        "COMFYUI_EXECUTION_REDIRECT_REJECTED"
+                    )
+                if response.status_code != 200:
+                    raise ComfyUIExecutionError("COMFYUI_EXECUTION_API_FAILED")
+                total = 0
+                async for chunk in response.aiter_bytes():
+                    total += len(chunk)
+                    if total > 64 * 1024:
+                        raise ComfyUIExecutionError(
+                            "COMFYUI_EXECUTION_RESPONSE_TOO_LARGE"
+                        )
+        except ComfyUIExecutionError:
+            raise
+        except (httpx.HTTPError, OSError, TimeoutError) as exc:
+            raise ComfyUIExecutionError(
+                "COMFYUI_EXECUTION_API_UNAVAILABLE"
+            ) from exc
+
+    @classmethod
+    def _queue_contains_prompt(
+        cls,
+        queue: Mapping[str, Any],
+        prompt_id: str,
+    ) -> bool:
+        if (
+            not isinstance(queue, Mapping)
+            or set(queue) - {"queue_running", "queue_pending"}
+        ):
+            raise ComfyUIExecutionError(
+                "COMFYUI_EXECUTION_CANCELLATION_STATE_INVALID"
+            )
+        for field in ("queue_running", "queue_pending"):
+            entries = queue.get(field)
+            if not isinstance(entries, list) or len(entries) > 256:
+                raise ComfyUIExecutionError(
+                    "COMFYUI_EXECUTION_CANCELLATION_STATE_INVALID"
+                )
+            for entry in entries:
+                if (
+                    not isinstance(entry, list)
+                    or len(entry) < 2
+                    or not isinstance(entry[1], str)
+                    or cls._TOKEN.fullmatch(entry[1]) is None
+                ):
+                    raise ComfyUIExecutionError(
+                        "COMFYUI_EXECUTION_CANCELLATION_STATE_INVALID"
+                    )
+                if entry[1] == prompt_id:
+                    return True
+        return False
+
+    async def cancel_prompt(
+        self,
+        prompt_id: str,
+        *,
+        timeout_seconds: float = 5.0,
+        poll_interval_seconds: float = 0.1,
+    ) -> bool:
+        """Cancel one exact ComfyUI job and confirm it left the active/pending queue.
+
+        Queue deletion handles a not-yet-started job; targeted interruption handles
+        a running job. A successful return proves queue absence, not OS-process or
+        asynchronous accelerator-kernel termination.
+        """
+        if (
+            not isinstance(prompt_id, str)
+            or self._TOKEN.fullmatch(prompt_id) is None
+            or isinstance(timeout_seconds, bool)
+            or not isinstance(timeout_seconds, (int, float))
+            or not 0.1 <= timeout_seconds <= 30
+            or isinstance(poll_interval_seconds, bool)
+            or not isinstance(poll_interval_seconds, (int, float))
+            or not 0.05 <= poll_interval_seconds <= 1
+        ):
+            raise ComfyUIExecutionError(
+                "COMFYUI_EXECUTION_CANCELLATION_INPUT_INVALID"
+            )
+
+        loop = asyncio.get_running_loop()
+        deadline = loop.time() + float(timeout_seconds)
+
+        async def bounded(awaitable):
+            remaining = deadline - loop.time()
+            if remaining <= 0:
+                raise TimeoutError
+            return await asyncio.wait_for(awaitable, timeout=remaining)
+
+        try:
+            await bounded(self._post_command(
+                "/queue", payload={"delete": [prompt_id]},
+            ))
+            await bounded(self._post_command(
+                "/interrupt", payload={"prompt_id": prompt_id},
+            ))
+            while True:
+                queue = await bounded(self._request_json("GET", "/queue"))
+                if not self._queue_contains_prompt(queue, prompt_id):
+                    return True
+                await bounded(asyncio.sleep(float(poll_interval_seconds)))
+        except TimeoutError as exc:
+            raise ComfyUIExecutionError(
+                "COMFYUI_EXECUTION_CANCELLATION_UNCONFIRMED"
+            ) from exc
 
     async def _download_output(
         self, *, filename: str, subfolder: str, expected_kind: str
@@ -339,12 +469,9 @@ class ComfyUIExecutionApiClient:
             raise ComfyUIExecutionError("COMFYUI_EXECUTION_OUTPUT_MISSING")
         return tuple(references)
 
-    async def _interrupt(self) -> None:
-        try:
-            await self._request_json("POST", "/interrupt", payload={})
-        except ComfyUIExecutionError:
-            # Cancellation/timeout is already the primary outcome.
-            return
+    async def _interrupt(self, prompt_id: str) -> bool:
+        """Compatibility name for the exact-request cancellation boundary."""
+        return await self.cancel_prompt(prompt_id)
 
     @classmethod
     def _validate_prompt_graph(
@@ -499,15 +626,23 @@ class ComfyUIExecutionApiClient:
                 ) from exc
         except asyncio.CancelledError:
             if submitted:
-                await asyncio.shield(self._interrupt())
+                await asyncio.shield(self._interrupt(prompt_id))
             raise
         except ComfyUIExecutionError:
             if submitted:
-                await self._interrupt()
+                try:
+                    await self._interrupt(prompt_id)
+                except ComfyUIExecutionError:
+                    # Preserve the original workflow failure; cancellation remains
+                    # best-effort on non-cancellation error paths.
+                    pass
             raise
         except Exception:
             if submitted:
-                await self._interrupt()
+                try:
+                    await self._interrupt(prompt_id)
+                except ComfyUIExecutionError:
+                    pass
             raise
         finally:
             self._execution_lock.release()

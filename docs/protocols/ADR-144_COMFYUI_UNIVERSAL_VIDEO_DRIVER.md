@@ -1,3 +1,15 @@
+## 2026-12-16 — Managed ComfyUI request-scoped cancellation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Managed ComfyUI cancellation is bound to the exact ComfyUI `prompt_id`. After a prompt is accepted, cancellation removes that exact ID from the pending queue with `POST /queue {"delete":[prompt_id]}`, requests interruption of that exact running prompt with `POST /interrupt {"prompt_id":prompt_id}`, and polls `GET /queue` until the ID is absent from both running and pending entries. A bounded five-second default confirmation window is used. No global interrupt is issued. Empty HTTP 200 command responses are accepted as command acknowledgements rather than incorrectly parsed as JSON. Each command and queue read revalidates the process binding.
+
+Malformed queue entries and unconfirmed cancellation fail closed. For an explicit task cancellation, inability to confirm queue removal surfaces `COMFYUI_EXECUTION_CANCELLATION_UNCONFIRMED` instead of silently reporting cancellation as clean. On non-cancellation workflow failures, cancellation remains best-effort so cleanup does not replace the original failure.
+
+**Evidence boundary:** queue absence proves only that the exact job is no longer listed as running or pending by the ComfyUI API. It does not prove termination of arbitrary Custom Node child processes, asynchronous accelerator kernels, or the ComfyUI server process. Wan and CogVideoX use their existing local subprocess process-group termination/reaping paths. The user-owned Native ComfyUI server is never terminated as part of request cancellation.
+
+Regression coverage: exact pending deletion and running interruption, malformed queue rejection, bounded unconfirmed timeout, cancellation propagation with exact prompt identity, and empty successful command responses. Developer-local pytest, Ruff, compileall and root diff-check are pending; no PASS is claimed. Batch G remains PARTIAL.
+
+---
+
 ## 2026-12-16 — Batch G Product progress admission ownership (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The application-scoped VideoGenerationProductService now owns the bounded progress-record admission policy, including its synchronization lock, 64-record capacity, terminal-only retention/eviction, duplicate Request ID protection and malformed-state fail-closed behavior. It reports a transport-neutral VideoGenerationProgressReservationError; the family orchestration adapter maps that domain failure to VideoGenerationProductError without introducing FastAPI dependencies. Wan and CogVideoX use the same service-owned admission path. Native ComfyUI's independent progress lifecycle is unchanged.

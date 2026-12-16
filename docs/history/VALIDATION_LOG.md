@@ -1,3 +1,23 @@
+## 2026-12-16 — Batch G request-scoped ComfyUI cancellation (SOURCE + REGRESSION COMMITTED; DEVELOPER LOCAL VALIDATION PENDING)
+
+Source/test scope: `backend/agent/inference/comfyui_execution_api.py` and `backend/tests/test_comfyui_execution_api.py`.
+
+Implementation: exact prompt-ID queue deletion + targeted interruption + bounded queue-state confirmation; no global interrupt; empty HTTP 200 command responses are supported. Five focused cancellation/command regressions were added.
+
+**Required developer-local commands** (from `backend/`):
+
+```bash
+pytest tests/test_comfyui_execution_api.py -q
+ruff check agent/inference/comfyui_execution_api.py tests/test_comfyui_execution_api.py
+python -m compileall -q agent/inference/comfyui_execution_api.py
+git diff --check
+git rev-parse HEAD
+```
+
+These commands have **not** been run in the developer's local environment for this increment. No validation PASS is claimed. Queue removal is not proof of OS child-process or accelerator-kernel termination. Batch G remains PARTIAL.
+
+---
+
 ## 2026-12-16 — Batch G family Product lifecycle split: developer macOS validation PASS
 
 Developer-reported on `main` at `d54110a`: video/ComfyUI Backend slice **561 passed, 216 subtests passed**, 1 non-failing AnyIO warning. The Batch G code items identified in this session are validated. Real model-backed inference and production Runtime/hardware qualification remain open, so Batch G stays **PARTIAL**.

@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import json
 import unittest
 
 from agent.inference.comfyui_execution_api import (
@@ -242,6 +243,179 @@ class ComfyUIExecutionApiTests(unittest.IsolatedAsyncioTestCase):
                 "image/png",
                 "video",
             )
+
+    async def test_cancel_prompt_deletes_pending_and_interrupts_exact_job(self):
+        class FakeClient(ComfyUIExecutionApiClient):
+            def __init__(self):
+                super().__init__(
+                    "http://127.0.0.1:8188",
+                    process_binding_check=lambda: True,
+                    execution_lease=asyncio.Lock(),
+                )
+                self.commands = []
+                self.queue_reads = 0
+
+            async def _post_command(self, path, *, payload):
+                self.commands.append((path, payload))
+
+            async def _request_json(self, method, path, *, payload=None):
+                self.queue_reads += 1
+                if self.queue_reads == 1:
+                    return {
+                        "queue_running": [],
+                        "queue_pending": [[1, "job-123", {}, {}, []]],
+                    }
+                return {"queue_running": [], "queue_pending": []}
+
+        client = FakeClient()
+        self.assertTrue(await client.cancel_prompt("job-123"))
+        self.assertEqual(
+            client.commands,
+            [
+                ("/queue", {"delete": ["job-123"]}),
+                ("/interrupt", {"prompt_id": "job-123"}),
+            ],
+        )
+        self.assertEqual(client.queue_reads, 2)
+        await client.close()
+
+    async def test_cancel_prompt_fails_closed_for_malformed_queue_state(self):
+        class FakeClient(ComfyUIExecutionApiClient):
+            def __init__(self):
+                super().__init__(
+                    "http://127.0.0.1:8188",
+                    process_binding_check=lambda: True,
+                    execution_lease=asyncio.Lock(),
+                )
+
+            async def _post_command(self, path, *, payload):
+                return None
+
+            async def _request_json(self, method, path, *, payload=None):
+                return {"queue_running": [["malformed"]], "queue_pending": []}
+
+        client = FakeClient()
+        with self.assertRaisesRegex(
+            ComfyUIExecutionError,
+            "COMFYUI_EXECUTION_CANCELLATION_STATE_INVALID",
+        ):
+            await client.cancel_prompt("job-123")
+        await client.close()
+
+    async def test_cancel_prompt_times_out_while_job_remains_queued(self):
+        class FakeClient(ComfyUIExecutionApiClient):
+            def __init__(self):
+                super().__init__(
+                    "http://127.0.0.1:8188",
+                    process_binding_check=lambda: True,
+                    execution_lease=asyncio.Lock(),
+                )
+                self.commands = []
+
+            async def _post_command(self, path, *, payload):
+                self.commands.append((path, payload))
+
+            async def _request_json(self, method, path, *, payload=None):
+                return {
+                    "queue_running": [],
+                    "queue_pending": [[1, "job-still-running", {}, {}, []]],
+                }
+
+        client = FakeClient()
+        with self.assertRaisesRegex(
+            ComfyUIExecutionError,
+            "COMFYUI_EXECUTION_CANCELLATION_UNCONFIRMED",
+        ):
+            await client.cancel_prompt(
+                "job-still-running",
+                timeout_seconds=0.1,
+                poll_interval_seconds=0.05,
+            )
+        self.assertEqual(
+            client.commands,
+            [
+                ("/queue", {"delete": ["job-still-running"]}),
+                ("/interrupt", {"prompt_id": "job-still-running"}),
+            ],
+        )
+        await client.close()
+
+    async def test_cancelled_execution_targets_only_its_submitted_prompt(self):
+        class FakeClient(ComfyUIExecutionApiClient):
+            def __init__(self):
+                super().__init__(
+                    "http://127.0.0.1:8188",
+                    process_binding_check=lambda: True,
+                    execution_lease=asyncio.Lock(),
+                )
+                self.submitted = asyncio.Event()
+                self.commands = []
+
+            async def _request_json(self, method, path, *, payload=None):
+                if path == "/prompt":
+                    self.submitted.set()
+                    return {"prompt_id": "job-456", "node_errors": {}}
+                if path.startswith("/history/"):
+                    await asyncio.Event().wait()
+                if path == "/queue":
+                    return {"queue_running": [], "queue_pending": []}
+                raise AssertionError((method, path))
+
+            async def _post_command(self, path, *, payload):
+                self.commands.append((path, payload))
+
+        client = FakeClient()
+        task = asyncio.create_task(client.execute_prompt_graph(
+            {
+                "1": {"class_type": "LoadImage", "inputs": {}},
+                "9": {"class_type": "SaveImage", "inputs": {"images": ["1", 0]}},
+            },
+            task="image",
+            output_node_ids=("9",),
+            timeout_seconds=5,
+            poll_interval_seconds=0.1,
+        ))
+        await asyncio.wait_for(client.submitted.wait(), timeout=1)
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+        self.assertEqual(
+            client.commands,
+            [
+                ("/queue", {"delete": ["job-456"]}),
+                ("/interrupt", {"prompt_id": "job-456"}),
+            ],
+        )
+        await client.close()
+
+    async def test_post_command_accepts_empty_comfyui_success_response(self):
+        import httpx
+
+        requests = []
+
+        async def handler(request):
+            requests.append(request)
+            return httpx.Response(200, content=b"")
+
+        transport = httpx.MockTransport(handler)
+        async with httpx.AsyncClient(transport=transport) as http_client:
+            client = ComfyUIExecutionApiClient(
+                "http://127.0.0.1:8188",
+                process_binding_check=lambda: True,
+                execution_lease=asyncio.Lock(),
+                client=http_client,
+            )
+            await client._post_command(
+                "/interrupt", payload={"prompt_id": "job-789"},
+            )
+            self.assertEqual(len(requests), 1)
+            self.assertEqual(requests[0].method, "POST")
+            self.assertEqual(requests[0].url.path, "/interrupt")
+            self.assertEqual(
+                json.loads(requests[0].content),
+                {"prompt_id": "job-789"},
+            )
+            await client.close()
 
     async def test_execute_submits_only_compiled_prompt_and_fetches_output(self):
         class FakeClient(ComfyUIExecutionApiClient):

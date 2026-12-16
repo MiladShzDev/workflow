@@ -1,3 +1,19 @@
+## 2026-12-16 — Batch G ComfyUI request-scoped cancellation hardening (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The ComfyUI execution API now cancels only the exact accepted prompt: remove its ID from the pending queue, request targeted interruption for the same ID, and confirm absence from running/pending queue state under a bounded deadline. It no longer issues a global interrupt. Empty HTTP 200 command responses are handled correctly. This is ComfyUI queue-level confirmation, not proof of OS child-process or accelerator-kernel termination. Regression tests are committed; developer-local pytest/Ruff/compileall/diff-check are pending. Batch G remains PARTIAL.
+
+---
+
+## 2026-12-16 — Managed ComfyUI request-scoped cancellation amendment
+
+**Decision:** A ComfyUI execution cancellation MUST be scoped to the exact accepted `prompt_id`. The client MUST delete that ID from the pending queue, request targeted interruption for the same ID, and verify that the ID is absent from both running and pending queue projections within a bounded deadline. Global interruption is prohibited for request-scoped cancellation.
+
+**Rationale:** A global interrupt can affect unrelated ComfyUI work. The queue and interrupt endpoints return empty successful responses in supported ComfyUI implementations, so command transport must validate HTTP success without requiring a JSON response body. Queue removal is the strongest evidence available through this API boundary.
+
+**Consequence / evidence boundary:** The contract reports confirmation only when the exact job disappears from ComfyUI's running/pending queue. This is not a claim that arbitrary node-spawned child processes or accelerator kernels have terminated, and it does not permit terminating a user-owned ComfyUI server. Wan/CogVideoX continue to terminate and reap their owned subprocess process groups. Local validation is pending; Batch G remains PARTIAL.
+
+---
+
 ## 2026-12-16 — Batch G Product lifecycle integration reconciliation
 
 The managed Product lifecycle implementation now has explicit family boundaries:
