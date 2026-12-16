@@ -3,30 +3,32 @@ from __future__ import annotations
 import hashlib
 import tempfile
 import unittest
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import patch
 
 from agent.actions.models import ActionRequest, ActionResult
-from agent.computer_use.approval_store import ApprovalConflict, ComputerUseApprovalStore
-from agent.computer_use.action_descriptor_builder import build_trusted_operation_action_descriptor
-from agent.computer_use.operation_models import ComputerUseOperation
-from agent.computer_use.operation_evidence_store import (
-    OperationEvidenceConflict,
-    OperationEvidenceStore,
+from agent.computer_use.action_descriptor_builder import (
+    build_trusted_operation_action_descriptor,
 )
+from agent.computer_use.approval_store import ApprovalConflict, ComputerUseApprovalStore
+from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
 from agent.computer_use.operation_action_execution import (
     OperationActionExecutionRequest,
     OperationActionExecutionStatus,
     OperationActionExecutionUseCase,
     OperationActionTrustedContext,
 )
+from agent.computer_use.operation_evidence_store import (
+    OperationEvidenceConflict,
+    OperationEvidenceStore,
+)
+from agent.computer_use.operation_models import ComputerUseOperation
 from agent.computer_use.outcome_verification import (
     ActionOutcomeAttestation,
     ActionOutcomeVerificationService,
     ActionOutcomeVerificationStatus,
 )
-from agent.computer_use.execution_coordinator import ComputerUseExecutionCoordinator
 from agent.core.request_state import RequestStateManager
 from agent.storage.request_store import RequestStore
 
@@ -93,7 +95,7 @@ class _EvidenceVerifier:
 
     def verify(self, request):
         self.requests.append(request)
-        observed = datetime.now(timezone.utc).isoformat()
+        observed = datetime.now(UTC).isoformat()
         content = b'{"application":"Calculator","running":true}'
         return ActionOutcomeAttestation(
             request_id=request.request_id,
@@ -228,7 +230,7 @@ class OperationActionExecutionTests(unittest.TestCase):
         service = ActionOutcomeVerificationService(
             verifier,
             self.evidence_registry,
-            clock=lambda: datetime.now(timezone.utc),
+            clock=lambda: datetime.now(UTC),
         )
         self.verifier = verifier
         self.action_executor = action_executor or _ActionExecutor()
@@ -273,7 +275,7 @@ class OperationActionExecutionTests(unittest.TestCase):
             request_scope_release=self.manager.release_operation_scope,
             outcome_verification_service=ActionOutcomeVerificationService(
                 _EvidenceVerifier(), _EvidenceRegistry(b"evidence"),
-                clock=lambda: datetime.now(timezone.utc),
+                clock=lambda: datetime.now(UTC),
             ),
             operation_evidence_store=self.evidence_store,
             evidence_reader=lambda **kwargs: b"evidence",
@@ -340,11 +342,16 @@ class OperationActionExecutionTests(unittest.TestCase):
 
 
     def test_semantic_input_receipt_locator_is_forwarded_to_independent_verifier(self):
-        from agent.computer_use.action_descriptor_builder import ActionIntentGuardRegistry
-        from agent.computer_use.action_descriptor_catalogue import (
-            ActionDescriptorCatalogue, ActionDescriptorSpec,
+        from agent.computer_use.action_descriptor_builder import (
+            ActionIntentGuardRegistry,
         )
-        from agent.computer_use.outcome_verification import semantic_target_verification_id
+        from agent.computer_use.action_descriptor_catalogue import (
+            ActionDescriptorCatalogue,
+            ActionDescriptorSpec,
+        )
+        from agent.computer_use.outcome_verification import (
+            semantic_target_verification_id,
+        )
 
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -359,17 +366,6 @@ class OperationActionExecutionTests(unittest.TestCase):
         manager.update_status("request-1", "running")
         manager.update_status("request-1", "awaiting_computer_use")
 
-        locator = {
-            "observation_ref": "o" * 43,
-            "application_id": "com.example.editor",
-            "window_id": "Document",
-            "element_id": "consent-checkbox",
-            "process_id": 4321,
-            "process_instance_id": "4321:1793872800000",
-            "role": "AXCheckBox",
-            "label": "Enable feature",
-            "ax_identifier": "consent-checkbox",
-        }
         target = {
             "observation_ref": "o" * 43,
             "application_id": "com.example.editor",
@@ -494,7 +490,7 @@ class OperationActionExecutionTests(unittest.TestCase):
         verifier = _EvidenceVerifier(matched=True)
         evidence_registry = _EvidenceRegistry(content)
         service = ActionOutcomeVerificationService(
-            verifier, evidence_registry, clock=lambda: datetime.now(timezone.utc)
+            verifier, evidence_registry, clock=lambda: datetime.now(UTC)
         )
         executor = _ActionExecutor(ActionResult(
             True, "native click dispatched",
@@ -538,11 +534,13 @@ class OperationActionExecutionTests(unittest.TestCase):
         self.assertIsNone(trusted_context.approved_text)
 
     def test_semantic_click_pre_dispatch_rejection_releases_fence_without_verification(self):
-        from agent.computer_use.action_descriptor_builder import ActionIntentGuardRegistry
-        from agent.computer_use.action_descriptor_catalogue import (
-            ActionDescriptorCatalogue, ActionDescriptorSpec,
+        from agent.computer_use.action_descriptor_builder import (
+            ActionIntentGuardRegistry,
         )
-        from agent.computer_use.outcome_verification import semantic_target_verification_id
+        from agent.computer_use.action_descriptor_catalogue import (
+            ActionDescriptorCatalogue,
+            ActionDescriptorSpec,
+        )
 
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -692,7 +690,7 @@ class OperationActionExecutionTests(unittest.TestCase):
         verifier = _EvidenceVerifier(matched=True)
         evidence_registry = _EvidenceRegistry(content)
         service = ActionOutcomeVerificationService(
-            verifier, evidence_registry, clock=lambda: datetime.now(timezone.utc)
+            verifier, evidence_registry, clock=lambda: datetime.now(UTC)
         )
         executor = _ActionExecutor(ActionResult(
             False, "native input rejected before dispatch",
@@ -733,11 +731,13 @@ class OperationActionExecutionTests(unittest.TestCase):
         self.assertIsNone(state["computer_use_operation_action_id"])
 
     def test_semantic_click_unverified_readback_retains_operation_fence(self):
-        from agent.computer_use.action_descriptor_builder import ActionIntentGuardRegistry
-        from agent.computer_use.action_descriptor_catalogue import (
-            ActionDescriptorCatalogue, ActionDescriptorSpec,
+        from agent.computer_use.action_descriptor_builder import (
+            ActionIntentGuardRegistry,
         )
-        from agent.computer_use.outcome_verification import semantic_target_verification_id
+        from agent.computer_use.action_descriptor_catalogue import (
+            ActionDescriptorCatalogue,
+            ActionDescriptorSpec,
+        )
 
         temporary = tempfile.TemporaryDirectory()
         self.addCleanup(temporary.cleanup)
@@ -891,7 +891,7 @@ class OperationActionExecutionTests(unittest.TestCase):
         verifier = UnavailableVerifier()
         evidence_registry = _EvidenceRegistry(content)
         service = ActionOutcomeVerificationService(
-            verifier, evidence_registry, clock=lambda: datetime.now(timezone.utc)
+            verifier, evidence_registry, clock=lambda: datetime.now(UTC)
         )
         executor = _ActionExecutor(ActionResult(
             True, "native click dispatched",
@@ -934,7 +934,7 @@ class OperationActionExecutionTests(unittest.TestCase):
     def test_expired_operation_deadline_prevents_native_dispatch(self):
         operation = self.store._read_operation(self.record["operation_id"])
         operation["created_at"] = (
-            datetime.now(timezone.utc) - timedelta(seconds=121)
+            datetime.now(UTC) - timedelta(seconds=121)
         ).isoformat()
         self.store._write_operation(operation)
 
@@ -1098,7 +1098,7 @@ class OperationActionExecutionTests(unittest.TestCase):
         def expire_during_revalidation(*args):
             operation = self.store._read_operation(self.record["operation_id"])
             operation["created_at"] = (
-                datetime.now(timezone.utc) - timedelta(seconds=121)
+                datetime.now(UTC) - timedelta(seconds=121)
             ).isoformat()
             self.store._write_operation(operation)
             return True
