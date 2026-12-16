@@ -1,3 +1,9 @@
+## 2026-12-16 — CU-J.4 Ruff import-order correction (LOCAL RE-RUN REQUIRED)
+
+The developer rerun at local HEAD `f1b7f8b66e7a1d737cb8f7f15e7faa3a52859c4c` reported 78 focused tests passed (1 warning, 42 subtests), clean targeted `compileall` and `git diff --check`, but two Ruff I001 import-order findings. Corrected the stdlib import grouping and test import order on `main`: `8edb4d35f56f6dad3f4798d2e5e1fb1a2d432f05` and `a2b8c3d03312e00f804b86dfededa84e8e464c12`. The corrected checkout still requires a local Ruff rerun; focused pytest/compileall should also be rerun on the final checkout. CU-J.4 remains PARTIAL and production interactive actions remain gated.
+
+---
+
 ## 2026-12-16 — CU-J.4 validation follow-up correction (LOCAL RE-RUN REQUIRED)
 
 User reran Ruff after pulling `8939a7e`. It exposed two remaining import-order findings and a syntax regression in `test_computer_use_operation_action_runtime.py`: a prior automated formatting edit converted keyword arguments in a `_spec(...)` call into dictionary-style string keys. Corrected by restoring ordinary keyword argument syntax and fixing import grouping/order. Correction commit: `2e8c6558499ae032cbcb88933a298bdb40f6c3dc`. Previous 78 pytest passes remain valid for the pre-style-fix source only; the corrected checkout must rerun pytest, Ruff, and compileall before a pass can be recorded. CU-J.4 remains PARTIAL; interactive production actions remain gated.
