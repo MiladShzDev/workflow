@@ -1,3 +1,6 @@
+## 2026-12-16 — CU-J.4 latest implementation checkpoint
+
+The ActionDescriptorSpec registration boundary has been hardened and regression cases committed: recognized risk classes only, non-empty exact parameter schemas, target parameter/schema consistency, and fail-closed validation of malformed tuple members before uniqueness checks. Production catalogue remains Launch/Focus only; candidate interactive Actions are not promoted. Source/test commits: `c315133b3c9dbf771cf61ef61e5e58a41d432914`, `a08e760bde8255494109911d03f883938400b221`, `95dceab7f5d14dd838d9964fb67f64250eef08b4`, `1990f7c85c15ea1fcff2972cf6f1db3181e7793a`. Local validation is pending. CU-J.4 remains PARTIAL pending local regression checks and live macOS/TCC plus Desktop↔Backend acceptance.
 ## 2026-12-16 — CU-J.4 validation checkpoint at `2f5092879f221b7c05a71e43184bd99f3171eadf`
 
 Developer-reported local validation:
