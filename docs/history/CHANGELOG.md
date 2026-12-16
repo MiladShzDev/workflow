@@ -1,3 +1,10 @@
+## 2026-12-16 — CU-J.4 trusted descriptor registration hardening
+
+- Hardened ActionDescriptorSpec registration: risk classes are restricted to the reviewed enum; target parameters must exist in the declared schema unless `$self` is explicit; empty parameter schemas are rejected.
+- Malformed/unhashable tuple members in preconditions, prerequisites and capabilities now fail closed with `ValueError` before duplicate detection.
+- Added catalogue regression coverage. Production Action allowlist remains Launch/Focus only; semantic input descriptors remain candidate-only.
+- Source/test commits: `c315133b3c9dbf771cf61ef61e5e58a41d432914`, `a08e760bde8255494109911d03f883938400b221`, `95dceab7f5d14dd838d9964fb67f64250eef08b4`, `1990f7c85c15ea1fcff2972cf6f1db3181e7793a`.
+- Local validation pending; CU-J.4 remains PARTIAL.
 ## 2026-12-16 — CU-J.4 validation checkpoint at `2f5092879f221b7c05a71e43184bd99f3171eadf`
 
 Developer-reported local validation:
