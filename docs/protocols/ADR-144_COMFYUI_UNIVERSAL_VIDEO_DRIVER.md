@@ -1,3 +1,13 @@
+## 2026-12-16 — Composed managed Product adapter boundary validation PASS
+
+The common managed Product route dispatches through the registered execution registry. Wan and CogVideoX supply their own strict Product payload builders; trusted application composition binds those builders to the existing asynchronous API lifecycle callbacks. This makes the boundary explicit and keeps family-specific payload schemas out of the generic route. It does **not** make the API lifecycle Driver-owned: model/runtime preflight, progress/disconnect handling, output transcoding and transient Chat asset registration remain API responsibilities. Native ComfyUI remains separate.
+
+Developer-reported local validation at source HEAD `eadddd63d6976cd1ce42c8cafc4d7441fb641afa`: **137 tests passed**, scoped Ruff passed, targeted compileall and repository-root `git diff --check` completed without diagnostics. The composition test module appeared twice in the command. CU-J files in the same commit were not covered.
+
+The remaining Batch G work includes consolidating the managed Product lifecycle without losing exact Driver/model/runtime binding, progress, client cancellation semantics, Wan output transcoding, transient asset behavior and the separate ComfyUI boundary. No real model-backed inference, production Runtime qualification, actual inference cancellation or universal compatibility is claimed.
+
+---
+
 ## 2026-12-16 — Registry-owned Product response identity validation PASS
 
 The Product execution registry now owns the response Driver identity boundary: after the registered async executor returns a valid mapping and any supplied Driver ID has passed exact-match validation, the registry binds the response `driver_id` to the registered descriptor. The API no longer writes this field after dispatch. A regression verifies the registry fills the exact ID when an executor omits it. Native ComfyUI remains outside this managed Driver route.
