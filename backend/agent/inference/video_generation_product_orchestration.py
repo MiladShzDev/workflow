@@ -73,11 +73,8 @@ class VideoGenerationProductRequestContext:
             not isinstance(self.execution_registry, VideoGenerationExecutionRegistry)
             or not isinstance(self.progress_records, dict)
             or not callable(self.is_disconnected)
-            or (
-                self.product_dependencies is not None
-                and not isinstance(
-                    self.product_dependencies, VideoGenerationProductDependencies,
-                )
+            or not isinstance(
+                self.product_dependencies, VideoGenerationProductDependencies,
             )
         ):
             raise TypeError("video_product_request_context_invalid")
@@ -94,6 +91,19 @@ class VideoGenerationProductDependencies:
     product_service: Callable[[VideoGenerationProductRequestContext], VideoGenerationProductService]
     await_task: Callable[..., Awaitable[Any]]
     cancel_task: Callable[[asyncio.Task[Any]], Awaitable[None]]
+
+    def __post_init__(self) -> None:
+        adapters = (
+            self.storage,
+            self.store,
+            self.inventory_models,
+            self.video_assets,
+            self.product_service,
+            self.await_task,
+            self.cancel_task,
+        )
+        if not all(callable(adapter) for adapter in adapters):
+            raise TypeError("video_product_dependencies_invalid")
 
 
 async def execute_cogvideox_product_generation(payload: Any, request: VideoGenerationProductRequestContext, *, dependencies: VideoGenerationProductDependencies):
