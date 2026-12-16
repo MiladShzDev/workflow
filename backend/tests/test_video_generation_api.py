@@ -371,7 +371,6 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
 
     def test_cogvideox_provider_registration_does_not_require_package_readiness(self):
         from agent.inference.cogvideox_video_driver import (
-            COGVIDEOX_DRIVER_ID,
             CogVideoXDiffusersVideoDriver,
         )
 
