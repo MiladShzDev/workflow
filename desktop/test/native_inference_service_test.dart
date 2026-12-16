@@ -5546,7 +5546,6 @@ Return only the text actually captured by the trusted local observation mechanis
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
         fail('Invalid CogVideoX request must not reach HTTP.');
-        return http.Response('', 500);
       });
       await expectLater(
         NativeInferenceService.generateCogVideoX(
@@ -5717,7 +5716,6 @@ Return only the text actually captured by the trusted local observation mechanis
       await _initializeLocalBackendAuthForTest();
       final client = MockClient((request) async {
         fail('An unknown Driver must not reach the Backend.');
-        return http.Response('', 500);
       });
       await expectLater(
         NativeInferenceService.generateManagedVideoDriver(
