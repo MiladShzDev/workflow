@@ -1607,6 +1607,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             })
         self.assertEqual(response.status_code, 200, response.text)
         body = response.json()
+        self.assertEqual(body["driver_id"], WAN_DRIVER_ID)
         self.assertEqual(body["generation_profile"]["schema_version"], 1)
         self.assertEqual(body["generation_profile"]["native_width"], 480)
         self.assertEqual(body["asset"]["generation_profile"]["frame_count"], 33)
