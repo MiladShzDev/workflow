@@ -1,3 +1,9 @@
+## 2026-12-16 — Batch G Product-owned transient video publication
+
+`VideoGenerationProductService.publish_transient_video` now owns transient asset publication for the managed Wan, CogVideoX and ComfyUI paths. If the client disconnects (or the delivery check fails/cancels) after registration, the asset is released instead of holding the bounded quota until TTL; the request is reported as 499 `VIDEO_GENERATION_CANCELLED`. Native ComfyUI is unchanged.
+
+Validation (cloud Linux container, Python 3.13, not the developer macOS): video-related pytest slice **319 passed, 1 skipped, 93 subtests passed**; scoped Ruff, compileall of `agent`/`api` and `git diff --check` clean. No real model inference or production Runtime/hardware qualification; Batch G remains **PARTIAL**.
+
 ## 2026-12-16 — Batch G ComfyUI Driver finalization focused validation PASS
 
 **Validated checkout:** `65c5e2954abeca03fbb524c81d884912b135bfdf` (developer-reported `git rev-parse HEAD` matched this SHA).

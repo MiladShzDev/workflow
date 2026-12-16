@@ -4,8 +4,10 @@ import unittest
 from unittest.mock import AsyncMock
 
 import agent.inference.video_generation_product_orchestration as product_orchestration
+from agent.inference.chat_video_asset_manager import ChatVideoAssetManager
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationExecutionRegistry,
+    VideoGenerationProductResult,
     VideoGenerationRequestBuildContext,
 )
 from agent.inference.video_generation_product_orchestration import (
@@ -528,6 +530,66 @@ class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
             )
 
         await task
+
+
+class VideoGenerationProductPublicationTests(unittest.IsolatedAsyncioTestCase):
+    @staticmethod
+    def _result() -> VideoGenerationProductResult:
+        return VideoGenerationProductResult(
+            data=b"\x00\x00\x00\x18ftypisom" + b"\x00" * 16,
+            media_type="video/mp4",
+            width=64,
+            height=64,
+            frame_count=8,
+            fps=8,
+            duration_seconds=1.0,
+            generation_profile={
+                "schema_version": 1,
+                "native_width": 64,
+                "native_height": 64,
+                "fps": 8,
+                "frame_count": 8,
+                "duration_seconds": 1.0,
+            },
+            diagnostics={},
+        )
+
+    async def _publish(self, assets, is_disconnected):
+        return await VideoGenerationProductService().publish_transient_video(
+            assets, self._result(), request_id="req", conversation_id="chat",
+            model_id="model", is_disconnected=is_disconnected,
+        )
+
+    async def test_connected_client_keeps_published_asset(self) -> None:
+        assets = ChatVideoAssetManager()
+
+        async def connected() -> bool:
+            return False
+
+        asset = await self._publish(assets, connected)
+        data, media_type = assets.get_bytes(
+            asset["asset_id"], request_id="req", conversation_id="chat",
+        )
+        self.assertEqual(media_type, "video/mp4")
+        self.assertEqual(data, self._result().data)
+
+    async def test_undeliverable_asset_is_released(self) -> None:
+        for failure, expected in (
+            (None, VideoGenerationClientDisconnected),
+            (asyncio.CancelledError(), asyncio.CancelledError),
+        ):
+            assets = ChatVideoAssetManager()
+
+            async def disconnected(failure=failure) -> bool:
+                if failure is not None:
+                    raise failure
+                return True
+
+            with self.subTest(expected=expected.__name__):
+                with self.assertRaises(expected):
+                    await self._publish(assets, disconnected)
+                self.assertEqual(assets.release_request("req", "chat"), 0)
+
 
 
 if __name__ == "__main__":

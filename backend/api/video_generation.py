@@ -6,6 +6,7 @@ import inspect
 import logging
 import os
 import time
+from dataclasses import replace
 from pathlib import Path
 from typing import Any, Literal
 
@@ -1237,20 +1238,20 @@ async def generate_comfyui_video(
         report_progress(96, "registering_asset")
         diagnostics = dict(finalized.diagnostics)
         profile = dict(finalized.generation_profile)
-        asset = _video_assets(request).create_transient(
-            finalized.data,
-            finalized.media_type,
-            request_id=payload.request_id,
-            conversation_id=payload.conversation_id,
-            model_id=payload.model_id,
-            duration_seconds=finalized.duration_seconds,
-            width=finalized.width,
-            height=finalized.height,
-            fps=int(finalized.fps),
-            frame_count=finalized.frame_count,
-            generation_profile=profile,
-            generation_diagnostics=diagnostics,
-        )
+        try:
+            asset = await product_service.publish_transient_video(
+                _video_assets(request),
+                replace(finalized, fps=int(finalized.fps)),
+                request_id=payload.request_id,
+                conversation_id=payload.conversation_id,
+                model_id=payload.model_id,
+                is_disconnected=request.is_disconnected,
+            )
+        except VideoGenerationClientDisconnected as exc:
+            raise _error(
+                499, "VIDEO_GENERATION_CANCELLED",
+                "ComfyUI video generation was cancelled.",
+            ) from exc
     except RuntimeInferenceError as exc:
         code = exc.reason_code or exc.code
         progress_records[payload.request_id].update({

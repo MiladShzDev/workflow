@@ -7,9 +7,11 @@ from collections.abc import Awaitable, Callable, Mapping
 from threading import Lock
 from typing import Any
 
+from agent.inference.chat_video_asset_manager import ChatVideoAssetManager
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationExecutionRegistry,
     VideoGenerationProductExecution,
+    VideoGenerationProductResult,
     VideoGenerationRequestBuildContext,
 )
 
@@ -207,6 +209,56 @@ class VideoGenerationProductService:
         return await registry.execute_product(
             driver_id, common, parameters, request_context,
         )
+
+    async def publish_transient_video(
+        self,
+        assets: ChatVideoAssetManager,
+        product_result: VideoGenerationProductResult,
+        *,
+        request_id: str,
+        conversation_id: str,
+        model_id: str,
+        is_disconnected: Callable[[], Awaitable[bool]],
+    ) -> dict[str, Any]:
+        """Publish a finalized result and release it if it cannot be delivered.
+
+        An asset whose ID never reaches the client would otherwise occupy the
+        bounded transient quota until its TTL expires.
+        """
+        if (
+            not callable(getattr(assets, "create_transient", None))
+            or not callable(getattr(assets, "delete_transient", None))
+            or not isinstance(product_result, VideoGenerationProductResult)
+            or not callable(is_disconnected)
+        ):
+            raise TypeError("video_product_publication_binding_invalid")
+        asset = assets.create_transient(
+            product_result.data,
+            product_result.media_type,
+            request_id=request_id,
+            conversation_id=conversation_id,
+            model_id=model_id,
+            duration_seconds=product_result.duration_seconds,
+            width=product_result.width,
+            height=product_result.height,
+            fps=product_result.fps,
+            frame_count=product_result.frame_count,
+            generation_profile=dict(product_result.generation_profile),
+            generation_diagnostics=dict(product_result.diagnostics),
+        )
+        try:
+            if await is_disconnected():
+                raise VideoGenerationClientDisconnected(
+                    "video_generation_client_disconnected"
+                )
+        except BaseException:
+            assets.delete_transient(
+                asset["asset_id"],
+                request_id=request_id,
+                conversation_id=conversation_id,
+            )
+            raise
+        return asset
 
     async def await_request_task(
         self,

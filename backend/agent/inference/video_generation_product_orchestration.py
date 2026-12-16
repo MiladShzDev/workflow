@@ -8,7 +8,7 @@ from __future__ import annotations
 import asyncio
 import time
 from collections.abc import Awaitable, Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Any
 
 from agent.inference.chat_video_asset_manager import (
@@ -24,10 +24,12 @@ from agent.inference.managed_storage import ManagedInferenceStorage
 from agent.inference.runtime_inference_adapters import RuntimeInferenceError
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationExecutionRegistry,
+    VideoGenerationProductResult,
     VideoGenerationRequestBuildContext,
     VideoRuntimeIdentity,
 )
 from agent.inference.video_generation_product_service import (
+    VideoGenerationClientDisconnected,
     VideoGenerationProductService,
     VideoGenerationProgressReservationError,
 )
@@ -127,6 +129,26 @@ def _reserve_product_progress(
         raise VideoGenerationProductError(
             exc.status_code, exc.code, exc.message,
         ) from exc
+
+
+async def _publish_product_video(
+    request_context: VideoGenerationProductRequestContext,
+    dependencies: VideoGenerationProductDependencies,
+    product_result: VideoGenerationProductResult,
+    *,
+    request_id: str,
+    conversation_id: str,
+    model_id: str,
+) -> dict[str, Any]:
+    """Delegate transient asset publication to the application Product service."""
+    return await dependencies.product_service(request_context).publish_transient_video(
+        dependencies.video_assets(request_context),
+        product_result,
+        request_id=request_id,
+        conversation_id=conversation_id,
+        model_id=model_id,
+        is_disconnected=request_context.is_disconnected,
+    )
 
 
 async def execute_cogvideox_product_generation(payload: Any, request: VideoGenerationProductRequestContext, *, dependencies: VideoGenerationProductDependencies):
@@ -295,21 +317,12 @@ async def execute_cogvideox_product_generation(payload: Any, request: VideoGener
         profile = dict(finalized.generation_profile)
         diagnostics = dict(finalized.diagnostics)
         output_fps = int(finalized.fps)
-        duration_seconds = finalized.duration_seconds
         report_progress(96, "registering_asset")
-        asset = dependencies.video_assets(request).create_transient(
-            finalized.data,
-            finalized.media_type,
+        asset = await _publish_product_video(
+            request, dependencies, replace(finalized, fps=output_fps),
             request_id=payload.request_id,
             conversation_id=payload.conversation_id,
             model_id=payload.model_id,
-            duration_seconds=duration_seconds,
-            width=finalized.width,
-            height=finalized.height,
-            fps=output_fps,
-            frame_count=finalized.frame_count,
-            generation_profile=profile,
-            generation_diagnostics=diagnostics,
         )
     except RuntimeInferenceError as exc:
         code = exc.reason_code
@@ -338,6 +351,13 @@ async def execute_cogvideox_product_generation(payload: Any, request: VideoGener
         raise VideoGenerationProductError(
             413, str(exc).upper(),
             "The generated video could not be retained in Chat.",
+        ) from exc
+    except VideoGenerationClientDisconnected as exc:
+        progress_records[payload.request_id].update({
+            "status": "cancelled", "stage": "cancelled", "updated_at": time.monotonic()
+        })
+        raise VideoGenerationProductError(
+            499, "VIDEO_GENERATION_CANCELLED", "Video generation was cancelled.",
         ) from exc
     except asyncio.CancelledError:
         progress_records[payload.request_id].update({
@@ -642,15 +662,24 @@ async def execute_wan_product_generation(payload: Any, request: VideoGenerationP
         progress_records[payload.request_id].update({"status": "failed", "stage": "internal_error", "updated_at": time.monotonic()})
         raise
     try:
-        asset = dependencies.video_assets(request).create_transient(
-            result["bytes"], result["media_type"],
-            request_id=payload.request_id, conversation_id=payload.conversation_id,
-            model_id=payload.model_id, duration_seconds=result["duration_seconds"],
-            width=result["width"], height=result["height"], fps=result["fps"],
-            frame_count=result["frame_count"],
-            generation_profile=profile,
-            generation_diagnostics=result["diagnostics"],
+        asset = await _publish_product_video(
+            request, dependencies,
+            replace(
+                finalized,
+                data=result["bytes"],
+                media_type=result["media_type"],
+                diagnostics=result["diagnostics"],
+            ),
+            request_id=payload.request_id,
+            conversation_id=payload.conversation_id,
+            model_id=payload.model_id,
         )
+    except VideoGenerationClientDisconnected as exc:
+        progress_records[payload.request_id].update({"status": "cancelled", "stage": "cancelled", "updated_at": time.monotonic()})
+        raise VideoGenerationProductError(499, "VIDEO_GENERATION_CANCELLED", "Video generation was cancelled.") from exc
+    except asyncio.CancelledError:
+        progress_records[payload.request_id].update({"status": "cancelled", "stage": "cancelled", "updated_at": time.monotonic()})
+        raise
     except ChatVideoAssetError as exc:
         progress_records[payload.request_id].update({"status": "failed", "stage": "asset_registration_failed", "updated_at": time.monotonic()})
         raise VideoGenerationProductError(413, str(exc).upper(), "The generated video could not be retained in Chat.") from exc

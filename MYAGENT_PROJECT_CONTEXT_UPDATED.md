@@ -847,3 +847,10 @@ Developer-confirmed local checkout at `7a522cc1a9c62ba315c72db50db9c979d563425e`
 ## 2026-12-16 — Batch G Managed ComfyUI Driver-owned output finalization
 
 The catalogued Managed ComfyUI Driver now owns the bounded Product result projection and output provenance checks through the existing registry finalization contract. The registry revalidates the exact registered Driver identity and request/result provenance. The API consumes the finalized result and still owns request-scoped transient Chat asset publication and HTTP mapping. Source/test commits: `d4f2c34b2bf9b4ac7ca2fc4c75626639a2b104a0`, `c93cac30fd03b7379b285deebd0714078842148c`. Local validation is pending. Batch G remains PARTIAL; transient asset lifecycle ownership, external process cancellation qualification, Desktop Chat acceptance, real model inference and production Runtime/hardware qualification remain open.
+
+
+## 2026-12-16 — Batch G Product-owned transient video publication
+
+`VideoGenerationProductService.publish_transient_video` now owns transient asset publication for the managed Wan, CogVideoX and ComfyUI paths. If the client disconnects (or the delivery check fails/cancels) after registration, the asset is released instead of holding the bounded quota until TTL; the request is reported as 499 `VIDEO_GENERATION_CANCELLED`. Native ComfyUI is unchanged.
+
+Validation (cloud Linux container, Python 3.13, not the developer macOS): video-related pytest slice **319 passed, 1 skipped, 93 subtests passed**; scoped Ruff, compileall of `agent`/`api` and `git diff --check` clean. No real model inference or production Runtime/hardware qualification; Batch G remains **PARTIAL**.
