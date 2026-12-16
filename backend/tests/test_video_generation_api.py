@@ -20,6 +20,9 @@ from agent.inference.runtime_inference_adapters import (
 from agent.inference.video_generation_execution_composition import (
     VideoGenerationExecutionComposition,
 )
+from agent.inference.video_generation_product_service import (
+    VideoGenerationProductService,
+)
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationDriverDescriptor,
     VideoGenerationExecutionRegistry,
@@ -124,13 +127,16 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             ),
         )
         self.composition.register_driver(wan_driver)
-        self.composition.register_product_orchestrator(
+        self.product_service = VideoGenerationProductService()
+        self.product_service.register_product_orchestrator(
+            self.composition,
             WAN_DRIVER_ID,
             wan_driver.build_product_payload,
             lambda payload, request: video_generation.generate_video(
                 payload, request
             ),
         )
+        self.app.state.video_generation_product_service = self.product_service
         self.app.state.video_generation_execution_registry = (
             self.composition.registry
         )
