@@ -2495,3 +2495,15 @@ cd backend && pytest -q tests/test_video_generation_product_service.py tests/tes
 **Result:** **104 passed, 1 warning, 34 subtests passed** in 3.78s; Ruff reported **All checks passed!**; targeted `compileall` and repository-root `git diff --check` completed without diagnostics. The non-failing warning is AnyIO's pytest-plugin deprecation notice for `_pytest.python.CallSpec2`.
 
 **Status:** PASS for this focused Product-service dispatch and lifecycle slice. The generic `POST /generate/driver` composition callback inversion remains open; Batch G / ADR-144 is not complete. This validation does not qualify real model-backed inference, production Runtime/model/accelerator combinations, cancellation of an underlying inference process, or universal compatibility.
+
+
+## 2026-12-16 — CU-J.3 focused local validation at geometry-hardening checkpoint
+
+**Developer-reported local source HEAD:** `bab46b258669573fba1ba82820fc864bc18211bf`.
+
+- Focused resolver/native-input pytest: **47 passed, 11 subtests passed**, with one non-failing AnyIO `PytestRemovedIn10Warning` concerning the `CallSpec2` alias.
+- Scoped Ruff over the two implementation files and two focused test files: **All checks passed**.
+- Targeted Python `compileall`, Swift `swiftc -typecheck`, and repository-root `git diff --check` completed without diagnostics.
+- The developer confirmed local HEAD exactly matches this source checkpoint.
+
+**Status:** PASS for the focused CU-J.3 regression/static-validation slice. Live macOS Retina/multi-display coordinate-dispatch and full Desktop↔Backend end-to-end acceptance remain open. CU-J.3 remains **PARTIAL**; no runtime acceptance is claimed.
