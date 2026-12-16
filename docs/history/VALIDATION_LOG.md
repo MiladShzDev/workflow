@@ -2809,3 +2809,20 @@ The unused import has been removed in a follow-up source commit. Ruff has **not 
 **Commits:** API `5fe58d96f5a35febd2e042125a45d2c513159ed6`; test `0a31b9460cad81ac47ea90ede8a37e8225dc2a2c`.
 
 **Validation:** Not run in this GitHub-connected environment. After pulling latest `main`, run the focused API/Product suites, scoped Ruff, targeted compileall and repository-root `git diff --check`. No PASS is claimed. Batch G remains PARTIAL.
+
+
+## 2026-12-16 — Batch G fail-closed Product dependency binding (LOCAL VALIDATION PENDING)
+
+**Source scope:** `wan_video_driver.py`, `cogvideox_video_driver.py`, `test_wan_video_driver.py`, `test_cogvideox_video_driver.py`, ADR-144, UVG-01 roadmap and project context.
+
+**Implementation:** Both registered Driver Product entrypoints now require a typed `VideoGenerationProductRequestContext` with non-null application-composed `VideoGenerationProductDependencies`. The previous implicit fallback to module-global default dependencies was removed. Invalid or missing composition returns typed 503 `VIDEO_PRODUCT_DEPENDENCIES_UNAVAILABLE` before family orchestration. Added a negative regression for each Driver.
+
+**Commits:** Wan source `8a98bac0a5929a74a19e2dbbcd3ac927424ec728`; CogVideoX source `9d9cb96d5d78aa3dd0834c33fa566e1a5fcefa0f`; Driver regressions `e69af68e3185df9f0a41bf06eb2da528bb1ef2a0` and `46443ab7ac5ee6483cd95c94303977211972dc94`.
+
+**Developer-local validation required (not run here):**
+- `cd backend && pytest -q tests/test_video_generation_product_service.py tests/test_video_generation_api.py tests/test_wan_video_driver.py tests/test_cogvideox_video_driver.py`
+- `cd backend && ruff check agent/inference/wan_video_driver.py agent/inference/cogvideox_video_driver.py tests/test_wan_video_driver.py tests/test_cogvideox_video_driver.py`
+- `cd backend && python -m compileall agent/inference/wan_video_driver.py agent/inference/cogvideox_video_driver.py`
+- Repository root: `git diff --check`
+
+**Result:** NOT RUN in this environment. No PASS is claimed. Batch G remains PARTIAL.
