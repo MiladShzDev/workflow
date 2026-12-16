@@ -7,7 +7,8 @@ import logging
 import os
 import time
 from pathlib import Path
-from typing import Literal
+from collections.abc import Awaitable, Callable
+from typing import Any, Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from pydantic import (
@@ -69,6 +70,8 @@ from agent.inference.video_generation_product_service import (
 )
 from agent.inference.video_generation_product_orchestration import (
     VideoGenerationProductDependencies,
+    VideoGenerationProductError,
+    VideoGenerationProductRequestContext,
     execute_cogvideox_product_generation,
     execute_wan_product_generation,
 )
@@ -376,37 +379,65 @@ def _video_product_service(request: Request) -> VideoGenerationProductService:
 
 
 async def _await_product_task(
-    request: Request,
+    context: VideoGenerationProductRequestContext,
     task: asyncio.Task,
     *,
     poll_interval_seconds: float = 0.5,
 ):
-    service = _video_product_service(request)
+    service = getattr(context.app_state, "video_generation_product_service", None)
+    if not isinstance(service, VideoGenerationProductService):
+        service = VideoGenerationProductService()
+        context.app_state.video_generation_product_service = service
     try:
         return await service.await_request_task(
             task,
-            is_disconnected=request.is_disconnected,
+            is_disconnected=context.is_disconnected,
             poll_interval_seconds=poll_interval_seconds,
         )
     except VideoGenerationClientDisconnected as exc:
-        raise _error(
+        raise VideoGenerationProductError(
             499, "VIDEO_GENERATION_CANCELLED",
             "Video generation was cancelled.",
         ) from exc
 
 
-def _video_generation_product_dependencies() -> VideoGenerationProductDependencies:
-    """Bind the API's existing storage/auth/error adapters into Product orchestration."""
+def _video_generation_product_dependencies(
+    request: Request,
+) -> VideoGenerationProductDependencies:
+    """Bind HTTP-owned infrastructure adapters to a transport-neutral Product context."""
     return VideoGenerationProductDependencies(
         storage=_storage,
         store=_store,
         inventory_models=_inventory_models,
-        video_assets=_video_assets,
-        product_service=_video_product_service,
-        error=_error,
+        video_assets=lambda: _video_assets(request),
+        product_service=lambda: _video_product_service(request),
         await_task=_await_product_task,
         cancel_task=_cancel_video_task,
     )
+
+
+def _video_product_request_context(
+    request: Request,
+) -> VideoGenerationProductRequestContext:
+    return VideoGenerationProductRequestContext(
+        app_state=request.app.state,
+        is_disconnected=request.is_disconnected,
+    )
+
+
+async def _execute_product_generation(
+    executor: Callable[..., Awaitable[Any]],
+    payload: Any,
+    request: Request,
+) -> Any:
+    try:
+        return await executor(
+            payload,
+            _video_product_request_context(request),
+            dependencies=_video_generation_product_dependencies(request),
+        )
+    except VideoGenerationProductError as exc:
+        raise _error(exc.status_code, exc.code, exc.message) from exc
 
 
 async def _cancel_video_task(task: asyncio.Task) -> None:
@@ -958,8 +989,8 @@ async def generate_cogvideox_video(
     request: Request,
 ):
     """HTTP adapter for the Product-owned CogVideoX generation lifecycle."""
-    return await execute_cogvideox_product_generation(
-        payload, request, dependencies=_video_generation_product_dependencies(),
+    return await _execute_product_generation(
+        execute_cogvideox_product_generation, payload, request,
     )
 
 
@@ -1230,8 +1261,8 @@ async def generate_comfyui_video(
 @router.post("/generate", response_model=GenerateVideoResponse)
 async def generate_video(payload: GenerateVideoPayload, request: Request):
     """HTTP adapter for the Product-owned Wan generation lifecycle."""
-    return await execute_wan_product_generation(
-        payload, request, dependencies=_video_generation_product_dependencies(),
+    return await _execute_product_generation(
+        execute_wan_product_generation, payload, request,
     )
 
 
@@ -1323,7 +1354,7 @@ async def generate_registered_video_driver(
 
     try:
         result = await _video_product_service(request).execute_registered_product(
-            driver_registry, payload.driver_id, common, normalized_parameters, request,
+            driver_registry, payload.driver_id, common, normalized_parameters, _video_product_request_context(request),
         )
     except ValidationError as exc:
         raise _error(
