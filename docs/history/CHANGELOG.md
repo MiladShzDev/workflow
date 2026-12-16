@@ -1,3 +1,11 @@
+## 2026-12-16 — Batch G exact Product payload-builder ownership
+
+- Added a registry check that confirms a Product payload builder is a bound method of the exact Driver instance registered for the requested Driver ID.
+- Composition now fails closed for builders borrowed from another Driver instance or supplied as a free-standing callable.
+- Added regression coverage for both invalid bindings.
+- Developer-reported local validation at `b68b8c0bfde5ed3f781ad31af7e8f708c7ffd72c`: **131 tests passed**, scoped Ruff passed, targeted compileall and root `git diff --check` completed without diagnostics.
+- The same pulled HEAD contains CU-J changes not covered by this focused Video validation. This is ownership-boundary evidence only; real model inference, production Runtime qualification and universal compatibility remain unqualified.
+
 ## 2026-12-16 — CU-J.3 local test feedback correction (SOURCE + TESTS COMMITTED; LOCAL VALIDATION PENDING)
 
 Developer-local focused pytest on the previous CU-J.3 commit reported 7 failures and 40 passes. Six failures were test-fixture contract drift: the tests uploaded visual evidence without first claiming the required one-shot capture attempt, despite the production VisualEvidenceStore correctly rejecting uploads without that owner-bound claim. The resolver test fixture now performs the exact claim before each intended successful upload. The remaining failure was a stale native-helper payload assertion; it now expects the coordinate-space version, display origin, per-axis backing scales and normalized pixel-center coordinates emitted by the adapter. No production authorization or evidence-store guard was weakened.
