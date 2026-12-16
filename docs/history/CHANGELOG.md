@@ -8521,3 +8521,12 @@ The API retains preflight identity resolution, progress/disconnect monitoring, W
 - At local HEAD `bab46b258669573fba1ba82820fc864bc18211bf`, focused resolver/native-input pytest passed **47 tests and 11 subtests** (one non-failing AnyIO/Pytest deprecation warning).
 - Scoped Ruff passed; targeted Python compileall, Swift typecheck and repository-root `git diff --check` completed without diagnostics.
 - Live macOS Retina/multi-display coordinate-dispatch and full Desktop↔Backend acceptance remain open; CU-J.3 remains partial.
+
+
+## 2026-12-16 — Batch G generic Product dispatch service
+
+- Added `VideoGenerationProductService.execute_registered_product` as the application-service boundary for generic registered Product dispatch.
+- Routed generic `POST /generate/driver` through the Product service rather than calling the registry's generic Product dispatch directly from the API handler.
+- Added regression coverage for successful service delegation and invalid dispatch bindings.
+- Developer-reported focused local validation: **106 passed, 1 non-failing AnyIO deprecation warning, 34 subtests passed**; Ruff, targeted compileall and repository-root `git diff --check` passed. Exact command and source HEAD are recorded in `docs/history/VALIDATION_LOG.md`.
+- Remaining Batch G gap: legacy callback inversion through `main.py` and `VideoGenerationExecutionComposition`. This increment does not establish real model-backed inference or external inference-process cancellation.
