@@ -1,3 +1,15 @@
+## 2026-12-16 — Batch G managed video Product integration focused validation
+
+- Backend managed-video Provider/Driver integration and execution-contract suites passed **108/108** tests; scoped Ruff and targeted compileall passed.
+- Desktop native inference service suite passed **152/152** tests.
+- Dart formatter applied to `main.dart`, `native_inference_service.dart` and `native_inference_service_test.dart`.
+- Targeted Flutter analysis reported **102 info-level lints**, with no warning/error diagnostics shown; this is not a clean analyzer result.
+- Repository-root `git diff --check` completed without diagnostics.
+- The formatter changes remain local. Runtime/model/test artifacts shown as untracked remain user data and were not staged or removed.
+- This validates focused integration contracts only; real model-backed inference, production Runtime qualification and universal compatibility remain unqualified. Batch G remains open pending the Driver-owned request-construction/finalization contract and closure criteria.
+- Detailed command and evidence: `docs/history/VALIDATION_LOG.md`.
+
+
 ## 2026-12-15 — Batch G Driver-owned Wan and CogVideoX readiness integration
 
 - Added a shared fail-closed readiness resolver and moved Wan/CogVideoX package plus signed-Runtime readiness behind their registered Drivers.
