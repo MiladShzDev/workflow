@@ -27,7 +27,6 @@ from agent.inference.chat_video_asset_manager import (
 )
 from agent.inference.cogvideox_video_driver import (
     COGVIDEOX_DRIVER_ID,
-    COGVIDEOX_HOST_TARGET,
     COGVIDEOX_MODE,
     COGVIDEOX_PARAMETER_DEFAULTS,
     COGVIDEOX_PLATFORM_TARGET,
@@ -65,7 +64,6 @@ from agent.inference.video_component_sources import (
     resolve_component_sources,
 )
 from agent.inference.video_generation_execution_contract import (
-    VideoExecutionRequest,
     VideoExecutionResult,
     VideoGenerationExecutionRegistry,
     VideoGenerationRequestBuildContext,
@@ -85,7 +83,6 @@ from agent.inference.video_generation_scheduler import VideoGenerationScheduler
 from agent.inference.video_transcoder import VideoTranscodeError, transcode_video_output
 from agent.inference.wan_video_driver import (
     WAN_DRIVER_ID,
-    WAN_HOST_TARGET,
     WAN_MODE,
     WAN_PLATFORM_TARGET,
     WAN_RUNTIME_ID,
