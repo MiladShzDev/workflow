@@ -63,6 +63,8 @@ class VideoGenerationExecutionComposition:
         """
         if not callable(payload_builder) or not callable(orchestrator):
             raise TypeError("video_product_orchestrator_binding_invalid")
+        if not self._registry.is_registered_driver_method(driver_id, payload_builder):
+            raise ValueError("video_product_payload_builder_driver_mismatch")
 
         async def execute_product(
             common: Mapping[str, Any],
