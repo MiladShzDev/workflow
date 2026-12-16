@@ -953,7 +953,6 @@ async def get_video_generation_capabilities():
 
 
 @router.post("/generate/cogvideox")
-@router.post("/generate/cogvideox")
 async def generate_cogvideox_video(
     payload: GenerateCogVideoXPayload,
     request: Request,
