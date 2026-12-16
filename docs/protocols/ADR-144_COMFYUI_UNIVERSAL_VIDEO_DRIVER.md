@@ -627,3 +627,8 @@ The Wan and CogVideoX registered Product entrypoints require the typed Product r
 ## 2026-12-16 — Product payload parameter boundary
 
 The API adapter MUST NOT assume that public Product payload field names equal the low-level execution parameter names in VideoGenerationDriverDescriptor. VideoGenerationExecutionRegistry.product_parameter_names(driver_id) returns the validated Driver-owned Product field tuple when supplied, otherwise the descriptor tuple for backward compatibility. The Wan Product schema explicitly owns its profile and output-format fields; CogVideoX currently inherits its descriptor parameter names. Execution descriptor parameter names remain unchanged and continue to validate normalized VideoExecutionRequest parameters. Cross-field family constraints that require stable public error codes (such as CogVideoX's (num_frames - 1) % 4 == 0) belong to Product orchestration, not generic parameter normalization.
+
+
+### Managed Product API parameter and response contract — 2026-12-16
+
+The managed Wan/CogVideoX Product API separates Driver-owned public Product payload names from low-level execution descriptor parameter names. Driver-declared names control Product payload splitting; descriptor names are only the validated fallback. Cross-field CogVideoX frame-sequence constraints are checked at the Product/API boundary before Provider lookup and retain the typed invalid-frame response. A completed managed generation response exposes the selected registered `driver_id`. Developer-local focused Backend validation at `e6372833076da3bac39b2f88d07a48a48bce3017` passed (127 tests, 34 subtests; Ruff, compileall and repository diff-check clean). This does not assert live inference or universal model-family compatibility.
