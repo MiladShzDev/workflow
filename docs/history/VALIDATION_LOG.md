@@ -2758,3 +2758,18 @@ Wan/CogVideoX Product executors now register through `VideoGenerationProductServ
 - `git diff --check`
 
 **Result:** No test, lint, compile or diff-check PASS is claimed. Source changes are committed for developer-local validation only. **Status: NOT RUN / Batch G PARTIAL.**
+
+
+## 2026-12-16 — Batch G developer-reported regression run and syntax correction
+
+**Developer-reported command scope:**
+- `pytest -q tests/test_video_generation_product_service.py tests/test_video_generation_api.py`
+- Scoped Ruff over Product orchestration, Video Generation API and Product-service tests.
+- Targeted `compileall` over the same modules.
+- Repository-root `git diff --check`.
+
+**Observed result before correction:** Pytest collection stopped with two import errors caused by a malformed `_default_await_task` function: an orphaned `try:` remained after its redundant exception handler was removed. Ruff and compileall reported the same syntax defect. The prior run's 71 passed / 2 failed result is superseded for this source state; the subsequent run did not execute tests because collection failed.
+
+**Correction committed:** Removed the orphaned `try:` and restored the direct awaited return from `VideoGenerationProductService.await_request_task`. This is a syntax-only correction and does not claim runtime validation.
+
+**Next required developer-local verification:** Re-run the exact commands above against the latest `main` HEAD. No PASS is claimed for the corrected source. Batch G remains PARTIAL.
