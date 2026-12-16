@@ -20,10 +20,6 @@ from agent.inference.cogvideox_video_driver import (
     COGVIDEOX_MODE,
     COGVIDEOX_RUNTIME_ID,
 )
-from agent.inference.managed_storage import (
-    ManagedInferenceStorage,
-    ManagedInferenceStorageError,
-)
 from agent.inference.runtime_inference_adapters import RuntimeInferenceError
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationExecutionRegistry,
@@ -36,10 +32,6 @@ from agent.inference.video_generation_product_service import (
 from agent.inference.video_generation_profile import (
     VideoGenerationProfileError,
     resolve_video_generation_profile,
-)
-from agent.inference.video_generation_providers import (
-    VideoGenerationProviderError,
-    VideoGenerationProviderStore,
 )
 from agent.inference.video_transcoder import VideoTranscodeError, transcode_video_output
 from agent.inference.wan_video_driver import (
@@ -69,13 +61,15 @@ class VideoGenerationProductError(RuntimeError):
 class VideoGenerationProductRequestContext:
     """Transport-neutral request capabilities supplied by the API adapter."""
 
-    app_state: Any
+    execution_registry: VideoGenerationExecutionRegistry
+    progress_records: dict[str, dict[str, Any]]
     is_disconnected: Callable[[], Awaitable[bool]]
     product_dependencies: VideoGenerationProductDependencies | None = None
 
     def __post_init__(self) -> None:
         if (
-            self.app_state is None
+            not isinstance(self.execution_registry, VideoGenerationExecutionRegistry)
+            or not isinstance(self.progress_records, dict)
             or not callable(self.is_disconnected)
             or (
                 self.product_dependencies is not None
@@ -100,69 +94,7 @@ class VideoGenerationProductDependencies:
     cancel_task: Callable[[asyncio.Task[Any]], Awaitable[None]]
 
 
-def _default_error(status: int, code: str, message: str) -> VideoGenerationProductError:
-    return VideoGenerationProductError(status, code, message)
-
-
-def _default_storage() -> ManagedInferenceStorage:
-    try:
-        return ManagedInferenceStorage.from_environment()
-    except ManagedInferenceStorageError as exc:
-        raise _default_error(503, str(exc).upper(), "Local AI storage is not available.") from exc
-
-
-def _default_store(storage: ManagedInferenceStorage) -> VideoGenerationProviderStore:
-    try:
-        return VideoGenerationProviderStore(storage.app_state_root)
-    except VideoGenerationProviderError as exc:
-        raise _default_error(503, str(exc).upper(), "Video Provider registry is not available.") from exc
-
-
-async def _default_inventory_models() -> list[dict[str, Any]]:
-    from api.native_inference import list_managed_gguf_models
-
-    return list((await list_managed_gguf_models()).get("models", []))
-
-
-def _default_video_assets(context: VideoGenerationProductRequestContext) -> ChatVideoAssetManager:
-    manager = getattr(context.app_state, "chat_video_asset_manager", None)
-    if not isinstance(manager, ChatVideoAssetManager):
-        manager = ChatVideoAssetManager()
-        context.app_state.chat_video_asset_manager = manager
-    return manager
-
-
-def _default_product_service(context: VideoGenerationProductRequestContext) -> VideoGenerationProductService:
-    service = getattr(context.app_state, "video_generation_product_service", None)
-    if not isinstance(service, VideoGenerationProductService):
-        service = VideoGenerationProductService()
-        context.app_state.video_generation_product_service = service
-    return service
-
-
-async def _default_await_task(
-    request: VideoGenerationProductRequestContext, task: asyncio.Task[Any], *, poll_interval_seconds: float = 0.5,
-) -> Any:
-    return await _default_product_service(request).await_request_task(
-        task, is_disconnected=request.is_disconnected,
-        poll_interval_seconds=poll_interval_seconds,
-    )
-
-
-async def _default_cancel_task(task: asyncio.Task[Any]) -> None:
-    if not task.done():
-        task.cancel()
-    await asyncio.gather(task, return_exceptions=True)
-
-
-DEFAULT_VIDEO_GENERATION_PRODUCT_DEPENDENCIES = VideoGenerationProductDependencies(
-    storage=_default_storage, store=_default_store,
-    inventory_models=_default_inventory_models, video_assets=_default_video_assets,
-    product_service=_default_product_service, await_task=_default_await_task, cancel_task=_default_cancel_task,
-)
-
-
-async def execute_cogvideox_product_generation(payload: Any, request: VideoGenerationProductRequestContext, *, dependencies: VideoGenerationProductDependencies = DEFAULT_VIDEO_GENERATION_PRODUCT_DEPENDENCIES):
+async def execute_cogvideox_product_generation(payload: Any, request: VideoGenerationProductRequestContext, *, dependencies: VideoGenerationProductDependencies):
     """Execute only the manifest-resolved CogVideoX prompt-to-video contract."""
     if any(
         not value.strip() or len(value) > 128
@@ -205,14 +137,7 @@ async def execute_cogvideox_product_generation(payload: Any, request: VideoGener
             409, "VIDEO_MODEL_UNAVAILABLE",
             "The selected local model package is not in the managed inventory.",
         )
-    driver_registry = getattr(
-        request.app_state, "video_generation_execution_registry", None
-    )
-    if not isinstance(driver_registry, VideoGenerationExecutionRegistry):
-        raise VideoGenerationProductError(
-            503, "VIDEO_DRIVER_REGISTRY_UNAVAILABLE",
-            "The application-owned video Driver registry is unavailable.",
-        )
+    driver_registry = request.execution_registry
     descriptor = driver_registry.descriptor(COGVIDEOX_DRIVER_ID)
     if descriptor is None:
         raise VideoGenerationProductError(
@@ -277,10 +202,7 @@ async def execute_cogvideox_product_generation(payload: Any, request: VideoGener
             "The exact CogVideoX package or signed Runtime changed after Chat preflight. Review readiness again.",
         )
 
-    progress_records = getattr(request.app_state, "video_generation_progress", None)
-    if not isinstance(progress_records, dict):
-        progress_records = {}
-        request.app_state.video_generation_progress = progress_records
+    progress_records = request.progress_records
     now = time.monotonic()
     for old_id, record in list(progress_records.items()):
         if now - record.get("updated_at", now) > 6 * 60 * 60:
@@ -437,7 +359,7 @@ async def execute_cogvideox_product_generation(payload: Any, request: VideoGener
 
 
 
-async def execute_wan_product_generation(payload: Any, request: VideoGenerationProductRequestContext, *, dependencies: VideoGenerationProductDependencies = DEFAULT_VIDEO_GENERATION_PRODUCT_DEPENDENCIES):
+async def execute_wan_product_generation(payload: Any, request: VideoGenerationProductRequestContext, *, dependencies: VideoGenerationProductDependencies):
     if any(
         not value.strip() or len(value) > 128
         for value in (payload.provider_id, payload.model_id, payload.request_id, payload.conversation_id)
@@ -501,14 +423,7 @@ async def execute_wan_product_generation(payload: Any, request: VideoGenerationP
     if not isinstance(model, dict):
         raise VideoGenerationProductError(409, "VIDEO_MODEL_UNAVAILABLE", "The selected local video model is not in the managed inventory.")
 
-    driver_registry = getattr(
-        request.app_state, "video_generation_execution_registry", None
-    )
-    if not isinstance(driver_registry, VideoGenerationExecutionRegistry):
-        raise VideoGenerationProductError(
-            503, "VIDEO_DRIVER_REGISTRY_UNAVAILABLE",
-            "The application-owned video Driver registry is unavailable.",
-        )
+    driver_registry = request.execution_registry
     driver_descriptor = driver_registry.descriptor(WAN_DRIVER_ID)
     if driver_descriptor is None:
         raise VideoGenerationProductError(
@@ -572,10 +487,7 @@ async def execute_wan_product_generation(payload: Any, request: VideoGenerationP
             409, "VIDEO_CAPABILITY_CHANGED",
             "The exact Wan package or signed Runtime changed after Chat preflight. Review readiness again.",
         )
-    progress_records = getattr(request.app_state, "video_generation_progress", None)
-    if not isinstance(progress_records, dict):
-        progress_records = {}
-        request.app_state.video_generation_progress = progress_records
+    progress_records = request.progress_records
     now = time.monotonic()
     for old_id, record in list(progress_records.items()):
         if now - record.get("updated_at", now) > 6 * 60 * 60:
