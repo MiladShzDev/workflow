@@ -1,3 +1,33 @@
+## 2026-12-16 — Batch G managed video Product integration focused validation (DEVELOPER LOCAL VALIDATION PASS)
+
+**Validated source checkpoint:** `e525f2a6e27491b24e2d93b79b948b0e8379ecff` (the developer's preceding `git pull --ff-only origin main` fast-forwarded from `4400ac2bc` to this commit).
+
+**Scope:** Validate the managed Wan/CogVideoX Product integration through the common Desktop Chat path and Backend `POST /generate/driver` API, while preserving strict family adapters and keeping Native ComfyUI separate.
+
+**Developer-reported command (run from repository root):**
+```bash
+cd backend && python -m unittest tests.test_video_generation_api tests.test_video_generation_execution_contract tests.test_cogvideox_video_driver tests.test_wan_video_driver tests.test_video_runtime_resolution && ruff check api/video_generation.py tests/test_video_generation_api.py && python -m compileall -q api/video_generation.py tests/test_video_generation_api.py && cd ../desktop && dart format --output=none --set-exit-if-changed lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart && flutter test test/native_inference_service_test.dart && flutter analyze lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart && cd .. && git diff --check
+```
+
+The first formatter dry-run reported that all three Dart targets needed formatting and stopped the chained command before Flutter validation. The developer then ran:
+```bash
+dart format lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart && flutter test test/native_inference_service_test.dart && flutter analyze lib/main.dart lib/services/native_inference_service.dart test/native_inference_service_test.dart && cd .. && git diff --check
+```
+
+**Developer-reported results:**
+- Backend focused suites — **108/108 tests passed**.
+- Scoped Ruff — **All checks passed**.
+- Targeted `compileall` — completed without diagnostics.
+- Dart formatter — formatted all **3** target files (3 changed).
+- Desktop focused service suite — **152/152 tests passed**.
+- Targeted `flutter analyze` — **102 info-level diagnostics**, with no warning- or error-level diagnostics shown. These are informational lints; this is not recorded as a clean/no-issues analyzer result.
+- Repository-root `git diff --check` — completed without diagnostics.
+- Subsequent `git status --short` showed only the three Dart targets modified by formatting plus numerous untracked local runtime/model/test artifacts under `backend/artifacts/`, `backend/data/`, `backend/` and `data/`. These artifacts were preserved and not staged or removed.
+
+**Status:** PASS for the focused Backend and Desktop regression suites, scoped Ruff, compileall and whitespace diff check. The Desktop formatter changed three tracked files locally; the developer has not reported committing those formatting deltas. The local runtime artifacts remain outside the change and must be preserved. The analyzer has 102 info-level lints and is not described as clean.
+
+**Limitations:** This validates the focused integration/API and service-test contracts only. It does not establish real model-backed inference, production Runtime qualification, actual inference cancellation, or universal model-family compatibility. Batch G / ADR-144 remains open: the family-neutral Driver-owned request-construction/finalization contract and full integration closure criteria are still outstanding.
+
 ## 2026-12-15 — Batch G / Driver-owned Wan and CogVideoX readiness validation (DEVELOPER LOCAL VALIDATION PASS)
 
 **Validated source HEAD:** `5b36909c93d72589ae799344b7e0f25eae1fcfdc` (developer-reported fast-forward from `8e12fb257`).
