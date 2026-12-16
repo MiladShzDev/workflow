@@ -1841,7 +1841,8 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         )
         cogvideox_driver = CogVideoXDiffusersVideoDriver()
         self.composition.register_driver(cogvideox_driver)
-        self.composition.register_product_orchestrator(
+        self.product_service.register_product_orchestrator(
+            self.composition,
             COGVIDEOX_DRIVER_ID,
             cogvideox_driver.build_product_payload,
             lambda payload, request: video_generation.generate_cogvideox_video(
