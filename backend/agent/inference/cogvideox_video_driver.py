@@ -57,7 +57,6 @@ COGVIDEOX_PARAMETER_SCHEMA = (
     {"name": "seed", "label": "Seed", "type": "integer", "default": 0, "minimum": 0, "maximum": 2147483647, "step": 1},
 )
 
-
 class _CogVideoXProductParameters(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
