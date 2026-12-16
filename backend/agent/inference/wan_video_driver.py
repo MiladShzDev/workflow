@@ -887,7 +887,12 @@ class WanStableDiffusionCppVideoDriver:
             execute_wan_product_generation,
         )
 
-        return await execute_wan_product_generation(payload, request_context)
+        dependencies = getattr(request_context, "product_dependencies", None)
+        if dependencies is None:
+            return await execute_wan_product_generation(payload, request_context)
+        return await execute_wan_product_generation(
+            payload, request_context, dependencies=dependencies,
+        )
 
     async def resolve_product_model(self, inventory_model: Mapping[str, Any]):
         """Resolve this Driver's exact verified package for managed Product execution."""
