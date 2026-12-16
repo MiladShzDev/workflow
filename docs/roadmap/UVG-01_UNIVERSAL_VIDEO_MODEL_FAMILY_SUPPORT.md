@@ -862,3 +862,14 @@ This increment changes Product executor registration ownership only; it does not
 - [ ] Qualify representative real model-backed outputs and exact Runtime/model/accelerator revisions before compatibility claims.
 
 The current change removes free-standing callback inversion from trusted composition. The family lifecycle body still delegates to the existing orchestration module, whose transport coupling is intentionally retained until a separately validated HTTP adapter boundary is introduced. Native ComfyUI remains independent. Batch G remains PARTIAL.
+
+
+## 2026-12-16 — Batch G Product dependency binding guard (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Require Wan and CogVideoX `execute_product` entrypoints to receive a typed Product request context with explicit application-composed dependencies.
+- [x] Remove implicit module-global dependency fallback from both registered Driver entrypoints.
+- [x] Add fail-closed regression coverage for missing/untyped composition capabilities in both Driver suites.
+- [ ] Run developer-local focused pytest, Ruff, targeted compileall and repository-root `git diff --check`.
+- [ ] Continue moving preflight/progress/cancellation/transcoding/transient-asset ownership into explicit Product/Driver contracts without changing existing behavior.
+
+**Boundary:** this prevents Product execution from silently bypassing application composition. It does not complete Batch G, qualify model-backed inference, or establish universal model-family compatibility.
