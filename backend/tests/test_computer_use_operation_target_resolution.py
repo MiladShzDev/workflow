@@ -1,6 +1,6 @@
 import unittest
 from dataclasses import replace
-from datetime import UTC, datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from agent.computer_use.observation_snapshot_registry import ObservationSnapshotRegistry
 from agent.computer_use.operation_models import ComputerUseOperation
@@ -18,7 +18,7 @@ def _observation(*, observed_at=None):
         "status": "complete",
         "application_id": "com.example.editor",
         "window_id": "window-1",
-        "observed_at": observed_at or datetime.now(UTC).isoformat(),
+        "observed_at": observed_at or datetime.now(timezone.utc).isoformat(),  # noqa: UP017 — retain Python 3.10 compatibility.
         "process_id": 4321,
         "process_instance_id": "4321:1793872800000",
         "elements": [{
@@ -155,7 +155,7 @@ class OperationTargetResolutionTests(unittest.TestCase):
         ))
 
     def test_semantic_target_rejects_stale_observation_even_if_just_registered(self):
-        stale = (datetime.now(UTC) - timedelta(seconds=45)).isoformat()
+        stale = (datetime.now(timezone.utc) - timedelta(seconds=45)).isoformat()  # noqa: UP017 — retain Python 3.10 compatibility.
         ref = self.observations.register(
             request_id="request-1", observation=_observation(observed_at=stale)
         )
