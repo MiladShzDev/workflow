@@ -1,3 +1,9 @@
+## CU-J.4 exact Ruff whitespace correction — 2026-12-16
+
+The remaining developer-reported Ruff I001 was traced to one excess blank line after the final stdlib import, not import ordering. Removed exactly that line in `02259ab9a8b8f43f32a5ecf9c3928c72d3166398`. Local revalidation is pending; CU-J.4 remains PARTIAL.
+
+---
+
 ## CU-J.4 latest source correction — 2026-12-16
 
 Two Ruff I001 findings reported by the developer were corrected on `main` in `8edb4d35f56f6dad3f4798d2e5e1fb1a2d432f05` and `a2b8c3d03312e00f804b86dfededa84e8e464c12`. The prior local run at `f1b7f8b66e7a1d737cb8f7f15e7faa3a52859c4c` had 78 focused tests passing, but Ruff failed on those two findings. Local validation of the corrected commits is pending; CU-J.4 remains PARTIAL.
