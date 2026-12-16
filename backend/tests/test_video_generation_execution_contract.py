@@ -153,6 +153,28 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         )
         self.assertEqual(driver.calls, 1)
 
+    def test_product_parameter_names_separate_public_product_fields_from_driver_defaults(self):
+        registry = VideoGenerationExecutionRegistry()
+        driver = Driver(self.result)
+        registry.register(driver)
+
+        self.assertEqual(
+            registry.product_parameter_names("engine-a-driver"),
+            driver.descriptor.parameter_names,
+        )
+
+        driver.product_parameter_names = ("profile_version", "resolution_preset")
+        self.assertEqual(
+            registry.product_parameter_names("engine-a-driver"),
+            ("profile_version", "resolution_preset"),
+        )
+
+        driver.product_parameter_names = ("duplicate", "duplicate")
+        with self.assertRaisesRegex(
+            ValueError, "video_driver_product_parameter_names_invalid"
+        ):
+            registry.product_parameter_names("engine-a-driver")
+
     def test_registry_dispatches_product_through_exact_registered_executor(self):
         registry = VideoGenerationExecutionRegistry()
         driver = Driver(self.result)
