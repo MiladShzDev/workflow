@@ -142,6 +142,46 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.client = TestClient(app)
         self.url = "/api/v1/video-generation/providers"
 
+    def test_legacy_wan_endpoint_adapter_uses_registered_driver_product_dispatch(self):
+        payload = video_generation.GenerateVideoPayload(
+            provider_id="provider",
+            model_id=MODEL_ID,
+            prompt="A cinematic landscape",
+            request_id="request",
+            conversation_id="conversation",
+        )
+        request = SimpleNamespace(
+            app=SimpleNamespace(state=self.app.state),
+            is_disconnected=AsyncMock(return_value=False),
+        )
+        expected = {"status": "completed", "driver_id": WAN_DRIVER_ID}
+        with patch.object(
+            self.product_service,
+            "execute_registered_product",
+            new=AsyncMock(return_value=expected),
+        ) as dispatch:
+            result = asyncio.run(
+                video_generation._execute_registered_product_payload(
+                    WAN_DRIVER_ID, payload, request,
+                )
+            )
+
+        self.assertEqual(result, expected)
+        args = dispatch.await_args.args
+        self.assertIs(args[0], self.composition.registry)
+        self.assertEqual(args[1], WAN_DRIVER_ID)
+        self.assertEqual(args[2]["provider_id"], "provider")
+        self.assertEqual(args[2]["request_id"], "request")
+        self.assertEqual(args[3]["resolution_preset"], "480p")
+        self.assertEqual(args[3]["output_codec"], "h264")
+        self.assertIsInstance(
+            args[4], video_generation.VideoGenerationProductRequestContext,
+        )
+        self.assertIsInstance(
+            args[4].product_dependencies,
+            video_generation.VideoGenerationProductDependencies,
+        )
+
     def _resolve_wan_model(self, entry):
         from agent.inference.wan_video_driver import resolve_wan_video_model
 
