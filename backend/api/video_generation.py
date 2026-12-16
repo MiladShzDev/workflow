@@ -33,6 +33,7 @@ from agent.inference.cogvideox_video_driver import (
     COGVIDEOX_PLATFORM_TARGET,
     COGVIDEOX_RUNTIME_ID,
     CogVideoXDiffusersVideoDriver,
+    GenerateCogVideoXPayload,
 )
 from agent.inference.cogvideox_video_model import (
     CogVideoXModelPackageError,
@@ -88,6 +89,7 @@ from agent.inference.wan_video_driver import (
     WAN_PLATFORM_TARGET,
     WAN_RUNTIME_ID,
     WanStableDiffusionCppVideoDriver,
+    GenerateVideoPayload,
     find_verified_wan_component,
     has_exact_wan_component_source,
     record_wan_component_provenance,
@@ -126,32 +128,6 @@ class EnableVideoProviderPayload(BaseModel):
     enabled: StrictBool
 
 
-class GenerateVideoPayload(BaseModel):
-    model_config = ConfigDict(extra="forbid", strict=True)
-
-    provider_id: StrictStr = Field(min_length=1, max_length=128)
-    model_id: StrictStr = Field(min_length=1, max_length=512)
-    prompt: StrictStr = Field(min_length=1, max_length=WanStableDiffusionCppVideoDriver.MAX_PROMPT_CHARS)
-    request_id: StrictStr = Field(min_length=1, max_length=128)
-    conversation_id: StrictStr = Field(min_length=1, max_length=128)
-    expected_model_fingerprint: StrictStr | None = Field(
-        default=None, min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
-    )
-    expected_runtime_fingerprint: StrictStr | None = Field(
-        default=None, min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
-    )
-    profile_version: StrictInt = PROFILE_SCHEMA_VERSION
-    resolution_preset: StrictStr = "480p"
-    aspect_ratio: StrictStr = "9:16"
-    duration_frames: StrictInt = Field(default=33, ge=5, le=121)
-    fps: StrictInt = Field(default=16, ge=1, le=24)
-    detail_preset: StrictStr = "standard"
-    cfg_scale: float = Field(default=6.0, ge=1.0, le=10.0, allow_inf_nan=False)
-    seed: StrictInt = Field(default=42, ge=0, le=2**31 - 1)
-    negative_prompt: StrictStr = Field(default="", max_length=1000)
-    resource_profile: Literal["balanced", "performance", "quiet"] = "balanced"
-    output_container: Literal["mp4", "avi"] = "mp4"
-    output_codec: Literal["h264", "h265_main10", "mjpeg"] = "h264"
 
 
 class GenerateComfyUIVideoPayload(BaseModel):
@@ -176,27 +152,6 @@ class GenerateComfyUIVideoPayload(BaseModel):
     ] = Field(default_factory=dict)
 
 
-class GenerateCogVideoXPayload(BaseModel):
-    """Strict prompt-only request profile for the CogVideoX T2V Driver."""
-
-    model_config = ConfigDict(extra="forbid", strict=True)
-
-    provider_id: StrictStr = Field(min_length=1, max_length=128)
-    model_id: StrictStr = Field(min_length=1, max_length=512)
-    prompt: StrictStr = Field(min_length=1, max_length=CogVideoXDiffusersVideoDriver.MAX_PROMPT_CHARS)
-    request_id: StrictStr = Field(min_length=1, max_length=128)
-    conversation_id: StrictStr = Field(min_length=1, max_length=128)
-    expected_model_fingerprint: StrictStr = Field(
-        min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
-    )
-    expected_runtime_fingerprint: StrictStr = Field(
-        min_length=64, max_length=64, pattern=r"^[0-9a-f]{64}$"
-    )
-    num_frames: StrictInt = Field(default=COGVIDEOX_PARAMETER_DEFAULTS["num_frames"], ge=9, le=49)
-    num_inference_steps: StrictInt = Field(default=COGVIDEOX_PARAMETER_DEFAULTS["num_inference_steps"], ge=1, le=50)
-    guidance_scale: float = Field(default=COGVIDEOX_PARAMETER_DEFAULTS["guidance_scale"], ge=1.0, le=10.0, allow_inf_nan=False)
-    fps: StrictInt = Field(default=COGVIDEOX_PARAMETER_DEFAULTS["fps"], ge=1, le=16)
-    seed: StrictInt = Field(default=COGVIDEOX_PARAMETER_DEFAULTS["seed"], ge=0, le=2**31 - 1)
 
 
 class GenerateVideoDriverPayload(BaseModel):
@@ -1819,26 +1774,6 @@ async def generate_video(payload: GenerateVideoPayload, request: Request):
         "diagnostics": result["diagnostics"],
         "generation_enabled": True, "model_loaded": False,
     }
-
-
-async def execute_wan_video_product(
-    common: Mapping[str, Any],
-    parameters: Mapping[str, Any],
-    request: Request,
-) -> dict:
-    """Strict Wan Product adapter registered against the Wan Driver."""
-    payload = GenerateVideoPayload.model_validate({**common, **parameters})
-    return await generate_video(payload, request)
-
-
-async def execute_cogvideox_video_product(
-    common: Mapping[str, Any],
-    parameters: Mapping[str, Any],
-    request: Request,
-) -> dict:
-    """Strict CogVideoX Product adapter registered against its Driver."""
-    payload = GenerateCogVideoXPayload.model_validate({**common, **parameters})
-    return await generate_cogvideox_video(payload, request)
 
 
 @router.post("/generate/driver")
