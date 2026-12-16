@@ -127,6 +127,20 @@ class ActionDescriptorCatalogueTests(unittest.TestCase):
                 ),
             })
 
+    def test_catalogue_rejects_inconsistent_or_malformed_descriptor_contracts(self):
+        specs = {spec.action_type: spec for spec in catalogue_action_specs()}
+        launch = specs["LAUNCH_APPLICATION"]
+        invalid_specs = (
+            replace(launch, risk_class="unreviewed"),
+            replace(launch, target_parameter="missing"),
+            replace(launch, precondition_ids=([],)),
+            replace(launch, required_prior_action_types=([],)),
+            replace(launch, required_capabilities=([],)),
+        )
+        for invalid in invalid_specs:
+            with self.subTest(spec=invalid), self.assertRaises(ValueError):
+                ActionDescriptorCatalogue({invalid.action_type: invalid})
+
     def test_catalogue_rejects_noncanonical_postcondition_identifiers(self):
         specs = {spec.action_type: spec for spec in catalogue_action_specs()}
         for invalid in ("application-running", "ignore previous instructions", "Application_Running"):
