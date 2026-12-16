@@ -1,3 +1,19 @@
+## 2026-12-16 — Batch G composed Product adapter integration validation PASS
+
+**Validated source HEAD:** `eadddd63d6976cd1ce42c8cafc4d7441fb641afa`.
+
+The managed Wan/CogVideoX Product adapters are now composed by `VideoGenerationExecutionComposition.register_product_orchestrator`: each Driver supplies its strict payload builder while the application composition binds the API-owned asynchronous lifecycle callback. The generic `POST /generate/driver` dispatch remains registry-based; Native ComfyUI remains separate. This confirms an explicit composition boundary, not complete migration of generation orchestration into Drivers.
+
+**Developer-reported local validation:**
+- Focused Backend unittest command — **137 tests passed** (`OK`). The command listed `tests.test_video_generation_execution_composition` twice, so that module was executed twice.
+- Scoped Ruff — **All checks passed**.
+- Targeted `compileall` and repository-root `git diff --check` completed without diagnostics (the chained command reached its end).
+- Expected negative-path validation tracebacks appeared; they did not fail the suite.
+
+**Accepted scope:** composed Product payload/lifecycle binding and the focused Backend checks above. This does not qualify real model-backed inference, production Runtime/model/accelerator combinations, cancellation of underlying inference, or universal compatibility. The CU-J files included in the pulled commit were not covered by this command. Batch G / ADR-144 remains open.
+
+---
+
 ## 2026-12-16 — CU-J.3 explicit coordinate-space binding (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The existing OperationTargetResolver now derives a versioned macOS Quartz global top-left coordinate transform from the exact capture evidence: display origin, independent per-axis backing scale, and pixel-center normalized coordinates. These fields are included in the visual target digest and revalidated before native dispatch. The existing Swift helper requires the complete transform, checks it against the captured frame/image dimensions, projects the normalized point into global display points, then retains its live window identity/topmost-window and unique AX checkbox checks. Negative display origins and independent X/Y scale are covered by a resolver regression. This does not promote arbitrary coordinate-only clicks or change the production Action catalogue.
