@@ -682,3 +682,10 @@ Developer-reported local validation at HEAD `bab46b258669573fba1ba82820fc864bc18
 Developer-local focused validation at source HEAD `ff1d7174944efecafe41209c073384b894175c41` passed: **106 passed, 34 subtests passed, 1 non-failing AnyIO deprecation warning**. Ruff, targeted compileall and repository-root `git diff --check` passed. The generic CogVideoX Product regression now registers its orchestrator through `VideoGenerationProductService`, consistent with the Wan fixture.
 
 Batch G / ADR-144 remains open. Generic callback inversion and full application-level Product orchestration ownership migration remain outstanding. This focused validation does not qualify real model-backed inference, production Runtime/model/accelerator combinations, cancellation of an underlying inference process, or universal compatibility. Native ComfyUI remains separate from the managed Wan/CogVideoX Product path.
+
+
+
+## 2026-12-16 — CU-J.4 focused validation checkpoint
+
+- **Confirmed local result:** at developer-reported HEAD `05a98536f13f3b6df1f0634fe56674313ea5ff4b`, scoped Ruff passed all eight files; focused pytest reported **99 passed, 7 subtests passed**, with one non-failing AnyIO pytest-plugin deprecation warning; `git diff --check` was clean.
+- **Scope boundary:** CU-J.4 remains **PARTIAL** until live macOS/TCC action acceptance and full Desktop↔Backend end-to-end validation are completed. The focused result does not imply host-level acceptance.
