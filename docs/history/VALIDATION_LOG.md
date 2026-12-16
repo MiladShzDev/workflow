@@ -1,3 +1,32 @@
+## 2026-12-16 — CU-J.4 ActionDescriptorSpec registration hardening (LOCAL VALIDATION PENDING)
+
+**Source/test commits:** `c315133b3c9dbf771cf61ef61e5e58a41d432914`, `a08e760bde8255494109911d03f883938400b221`, `95dceab7f5d14dd838d9964fb67f64250eef08b4`, `1990f7c85c15ea1fcff2972cf6f1db3181e7793a`.
+
+**Scope:** Strengthened trusted catalogue registration to require a recognized risk class, a non-empty parameter schema, and a declared target parameter (or explicit `$self`). Validation of precondition IDs, prerequisite Action types and capability tuple members now precedes uniqueness checks, ensuring malformed/unhashable members are rejected through the stable `ValueError` registration contract. Added regressions for these cases. No production Action was enabled; production remains Launch/Focus only.
+
+**Local validation required (run from `backend/`):**
+
+```bash
+ruff check agent/computer_use/action_descriptor_catalogue.py tests/test_computer_use_action_descriptor_catalogue.py
+
+python -m pytest -q \
+  tests/test_computer_use_action_descriptor_catalogue.py \
+  tests/test_computer_use_action_descriptor_builder.py \
+  tests/test_computer_use_operation_action_admission.py \
+  tests/test_computer_use_operation_action_runtime.py \
+  tests/test_computer_use_operation_action_execution.py \
+  tests/test_computer_use_macos_native_input.py
+
+python -m compileall -q \
+  agent/computer_use/action_descriptor_catalogue.py \
+  tests/test_computer_use_action_descriptor_catalogue.py
+
+cd .. && git diff --check && git rev-parse HEAD
+```
+
+**Result:** NOT RUN in this environment. No PASS is claimed. CU-J.4 remains PARTIAL pending developer-local regression validation, live macOS/TCC acceptance and full Desktop↔Backend E2E.
+
+---
 ## 2026-12-16 — CU-J.4 validation checkpoint at `2f5092879f221b7c05a71e43184bd99f3171eadf`
 
 Developer-reported local validation:
