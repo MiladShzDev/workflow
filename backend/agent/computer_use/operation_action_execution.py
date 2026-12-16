@@ -819,7 +819,7 @@ class OperationActionExecutionUseCase:
     ) -> OperationActionTrustedContext:
         """Resolve exact approved text only after durable admission and live revalidation."""
         if not callable(self._approved_text_resolver):
-            raise TypeError("approved_operation_text_resolver_unavailable")
+            raise ValueError("approved_operation_text_resolver_unavailable")
         text = self._approved_text_resolver(
             operation_record=operation,
             request_state=request_state,
