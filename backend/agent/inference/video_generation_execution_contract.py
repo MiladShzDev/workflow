@@ -1270,7 +1270,10 @@ class VideoGenerationExecutionRegistry:
 
             def observe_progress(progress_percent: int, stage: str) -> None:
                 progress_callback(progress_percent, stage)
-                if type(progress_percent) is not int or not 0 <= progress_percent <= 100:
+                if (
+                    type(progress_percent) is not int
+                    or not 0 <= progress_percent <= 100
+                ):
                     return
                 emit_video_runtime_event(
                     self._observer,
