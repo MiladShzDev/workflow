@@ -18,13 +18,13 @@ from agent.inference.comfyui_process_config import materialize_extra_model_paths
 from agent.inference.comfyui_process_launch_plan import (
     build_comfyui_process_launch_plan,
 )
-from agent.inference.video_process_group import terminate_process_group
 from agent.inference.comfyui_process_supervisor import (
     ComfyUIProcessAttestation,
     ComfyUIProcessError,
     ComfyUIProcessHostCapabilities,
     ComfyUIProcessLaunchSpec,
 )
+from agent.inference.video_process_group import terminate_process_group
 
 
 @dataclass(slots=True)
