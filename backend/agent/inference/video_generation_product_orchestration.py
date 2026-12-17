@@ -121,6 +121,8 @@ async def _publish_product_video(
     request_id: str,
     conversation_id: str,
     model_id: str,
+    runtime_id: str,
+    driver_id: str,
 ) -> dict[str, Any]:
     """Delegate transient asset publication to the application Product service."""
     return await dependencies.product_service(request_context).publish_transient_video(
@@ -129,5 +131,7 @@ async def _publish_product_video(
         request_id=request_id,
         conversation_id=conversation_id,
         model_id=model_id,
+        runtime_id=runtime_id,
+        driver_id=driver_id,
         is_disconnected=request_context.is_disconnected,
     )
