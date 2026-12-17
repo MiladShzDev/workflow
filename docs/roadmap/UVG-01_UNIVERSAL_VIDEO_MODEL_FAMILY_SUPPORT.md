@@ -1,3 +1,18 @@
+## 2026-12-17 — Batch H strict Runtime observability event-schema validation PASS
+
+- [x] Enforce `driver_output_finalized` component/outcome invariants.
+- [x] Require complete bounded output metadata for successful finalization events: output bytes >= 16, positive integer frame count/dimensions, finite FPS in (0, 240].
+- [x] Require stable failure reason and empty attributes for failed finalization events.
+- [x] Require `video_asset_publication_failed` to include asset-manager/failed classification, stable reason code and output bytes >= 16.
+- [x] Add valid/invalid event-schema regression coverage.
+- [x] Developer-local focused pytest: **100 passed, 19 subtests passed**, one non-failing AnyIO deprecation warning.
+- [x] Scoped Ruff check passed; targeted compileall and diff-check completed without diagnostics.
+- [x] Final scoped Ruff format check: **2 files already formatted** at `0c3fc97a696e9047b6f3fa97a787393b3cc36a3b`.
+
+The pytest and other static checks were run at `0c165db6fd8fa2751b2296b7c76e5641666b8724`; the later source change was formatting-only and received a separate successful format/diff check. This accepts the strict event-schema increment only. Batch H remains PARTIAL pending the remaining reliability and real model/family qualification gates.
+
+---
+
 ## 2026-12-17 — Batch H inspection and transient asset lifecycle observability (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 - [x] Observe accepted Driver output inspection with explicit decoded-frame versus metadata-only semantics.
