@@ -83,7 +83,10 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
                 event_name="driver_progress",
                 outcome="progress",
                 component="driver",
-                attributes={"progress_percent": 101, "progress_stage": "sampling"},
+                attributes={
+                    "progress_percent": 101,
+                    "progress_stage": "sampling",
+                },
             )
 
     def test_invalid_identity_and_capacity_fail_closed(self):
