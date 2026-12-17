@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H Driver model/Runtime resolution event-schema validation checkpoint
+
+The strict `driver_model_resolved` and `driver_runtime_resolved` projections are developer-locally validated: 23 focused tests and 17 subtests passed; scoped Ruff and the two-file format check passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. One non-failing AnyIO `CallSpec2` deprecation warning remains. The exact local checkout SHA was not supplied, so no local SHA is asserted. This accepts the event-schema admission slice only; Batch H / ADR-144 remains PARTIAL and no Runtime readiness, real model inference, external process cancellation or universal family qualification is implied.
+
+---
+
 ## 2026-12-17 — Batch H Driver output-inspection contract checkpoint
 
 The observability schema now requires an exact, Driver-correlated inspection event projection. Decoded-frame events carry a positive exact-integer frame count; metadata-only events explicitly report decoder unavailability and cannot claim decoded frames. Local validation is pending. Source/test commits: 2efb12b9d3c68d53b0d74aa19b23d28578850fce, d5d78c50cc4611f0d03512b643f00b29e11eb321. Batch H remains PARTIAL.
