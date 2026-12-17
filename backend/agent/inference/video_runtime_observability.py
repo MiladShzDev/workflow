@@ -1,4 +1,5 @@
 """Bounded, privacy-preserving event contract for video Runtime observability."""
+
 from __future__ import annotations
 
 import json

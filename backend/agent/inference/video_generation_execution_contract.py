@@ -352,36 +352,40 @@ class VideoGenerationDriverDescriptor:
         _token(self.driver_id, "driver_id")
         _token(self.runtime_id, "driver_runtime_id")
         for field_name in (
-            "architectures", "tasks", "modes", "artifact_formats",
-            "artifact_roles", "parameter_names",
+            "architectures",
+            "tasks",
+            "modes",
+            "artifact_formats",
+            "artifact_roles",
+            "parameter_names",
         ):
             values = getattr(self, field_name)
             wildcard_fields = {
-                "architectures", "modes", "artifact_formats",
-                "artifact_roles", "parameter_names",
+                "architectures",
+                "modes",
+                "artifact_formats",
+                "artifact_roles",
+                "parameter_names",
             }
-            has_wildcard = (
-                isinstance(values, tuple) and "*" in values
-            )
+            has_wildcard = isinstance(values, tuple) and "*" in values
             if (
                 not isinstance(values, tuple)
                 or (field_name != "parameter_names" and not values)
                 or any(
                     not isinstance(item, str)
-                    or (
-                        item != "*"
-                        and not _TOKEN.fullmatch(item)
-                    )
+                    or (item != "*" and not _TOKEN.fullmatch(item))
                     for item in values
                 )
-                or (has_wildcard and (
-                    field_name not in wildcard_fields or values != ("*",)
-                ))
+                or (
+                    has_wildcard
+                    and (field_name not in wildcard_fields or values != ("*",))
+                )
                 or len(set(values)) != len(values)
             ):
                 raise ValueError(f"video_execution_driver_{field_name}_invalid")
         if (
-            not isinstance(self.host_targets, tuple) or not self.host_targets
+            not isinstance(self.host_targets, tuple)
+            or not self.host_targets
             or any(
                 not isinstance(item, RuntimeInferenceHostTarget)
                 for item in self.host_targets
@@ -439,6 +443,7 @@ class VideoGenerationDriverDescriptor:
 @dataclass(frozen=True, slots=True)
 class VideoGenerationRequestBuildContext:
     """Trusted, already-resolved inputs a Driver uses to build its engine request."""
+
     request_id: str
     prompt: str
     model: VideoModelIdentity
@@ -451,9 +456,11 @@ class VideoGenerationRequestBuildContext:
     def __post_init__(self) -> None:
         _token(self.request_id, "request_id")
         if (
-            not isinstance(self.prompt, str) or not self.prompt.strip()
+            not isinstance(self.prompt, str)
+            or not self.prompt.strip()
             or not isinstance(self.model, VideoModelIdentity)
-            or not isinstance(self.artifacts, tuple) or not self.artifacts
+            or not isinstance(self.artifacts, tuple)
+            or not self.artifacts
             or any(not isinstance(item, VideoModelArtifact) for item in self.artifacts)
             or not isinstance(self.parameters, Mapping)
             or type(self.timeout_seconds) is not int
@@ -564,13 +571,16 @@ class VideoGenerationProductDriver(Protocol):
     ) -> VideoExecutionRequest: ...
 
     def finalize_product_result(
-        self, request: VideoExecutionRequest, result: VideoExecutionResult,
+        self,
+        request: VideoExecutionRequest,
+        result: VideoExecutionResult,
         generation_profile: Mapping[str, Any],
     ) -> VideoGenerationProductResult: ...
 
 
 class VideoGenerationDriver(Protocol):
     """Trusted, application-registered engine adapter with a declarative descriptor."""
+
     descriptor: VideoGenerationDriverDescriptor
     runtime_id: str
     def supports(self, request: VideoExecutionRequest) -> bool: ...
@@ -581,7 +591,8 @@ class VideoGenerationReadinessDriver(Protocol):
     """Optional Driver-owned, side-effect-free Provider readiness projection."""
 
     async def resolve_readiness(
-        self, inventory_model: Mapping[str, Any],
+        self,
+        inventory_model: Mapping[str, Any],
     ) -> Mapping[str, Any]: ...
 
 
@@ -675,10 +686,7 @@ class VideoGenerationExecutionRegistry:
             not isinstance(result, Mapping)
             or len(result) > 128
             or any(not isinstance(key, str) or not key for key in result)
-            or (
-                "driver_id" in result
-                and result["driver_id"] != descriptor.driver_id
-            )
+            or ("driver_id" in result and result["driver_id"] != descriptor.driver_id)
         ):
             raise RuntimeInferenceError(
                 RuntimeInferenceFailureCode.RESPONSE_INVALID,
@@ -689,7 +697,9 @@ class VideoGenerationExecutionRegistry:
         return response
 
     async def resolve_product_model(
-        self, driver_id: str, inventory_model: Mapping[str, Any],
+        self,
+        driver_id: str,
+        inventory_model: Mapping[str, Any],
     ):
         """Resolve a verified model package through the exact registered Driver."""
         from agent.inference.video_model_resolution import VideoModelResolution
@@ -748,7 +758,9 @@ class VideoGenerationExecutionRegistry:
         return result
 
     async def resolve_product_runtime(
-        self, driver_id: str, model_resolution: Any,
+        self,
+        driver_id: str,
+        model_resolution: Any,
     ):
         """Resolve signed Runtime readiness through the exact registered Driver."""
         from agent.inference.video_model_resolution import VideoModelResolution
@@ -861,10 +873,7 @@ class VideoGenerationExecutionRegistry:
         if not isinstance(driver_id, str) or not callable(method):
             return False
         binding = self._drivers.get(driver_id)
-        return (
-            binding is not None
-            and getattr(method, "__self__", None) is binding[1]
-        )
+        return binding is not None and getattr(method, "__self__", None) is binding[1]
 
     def product_parameter_names(self, driver_id: str) -> tuple[str, ...]:
         """Return the public Product payload parameter boundary for one Driver.
@@ -889,7 +898,9 @@ class VideoGenerationExecutionRegistry:
             not isinstance(names, tuple)
             or len(names) > 128
             or any(
-                not isinstance(name, str) or not name or name != name.strip()
+                not isinstance(name, str)
+                or not name
+                or name != name.strip()
                 or len(name) > 128
                 for name in names
             )
@@ -899,12 +910,16 @@ class VideoGenerationExecutionRegistry:
         return names
 
     def normalize_product_parameters(
-        self, driver_id: str, parameters: Mapping[str, Any],
+        self,
+        driver_id: str,
+        parameters: Mapping[str, Any],
     ) -> Mapping[str, Any]:
         """Validate and normalize public Product parameters through the exact Driver."""
         if (
-            not isinstance(driver_id, str) or not driver_id.strip()
-            or not isinstance(parameters, Mapping) or len(parameters) > 128
+            not isinstance(driver_id, str)
+            or not driver_id.strip()
+            or not isinstance(parameters, Mapping)
+            or len(parameters) > 128
         ):
             raise ValueError("video_driver_product_parameters_invalid")
         binding = self._drivers.get(driver_id)
@@ -931,7 +946,9 @@ class VideoGenerationExecutionRegistry:
             not isinstance(normalized, Mapping)
             or len(normalized) > 128
             or any(
-                not isinstance(key, str) or not key or key != key.strip()
+                not isinstance(key, str)
+                or not key
+                or key != key.strip()
                 or len(key) > 128
                 or type(value) not in (str, int, float, bool, type(None))
                 or (isinstance(value, str) and len(value) > 4096)
@@ -942,8 +959,11 @@ class VideoGenerationExecutionRegistry:
             raise ValueError("video_driver_product_parameters_invalid")
         try:
             encoded = json.dumps(
-                dict(normalized), ensure_ascii=False, allow_nan=False,
-                separators=(",", ":"), sort_keys=True,
+                dict(normalized),
+                ensure_ascii=False,
+                allow_nan=False,
+                separators=(",", ":"),
+                sort_keys=True,
             ).encode("utf-8")
         except (TypeError, ValueError) as exc:
             raise ValueError("video_driver_product_parameters_invalid") from exc
@@ -952,7 +972,8 @@ class VideoGenerationExecutionRegistry:
         return MappingProxyType(dict(normalized))
 
     def inventory_candidate_driver_ids(
-        self, inventory_model: Mapping[str, Any],
+        self,
+        inventory_model: Mapping[str, Any],
     ) -> tuple[str, ...]:
         """Return trusted Drivers that recognize this inventory metadata as a candidate.
 
@@ -979,7 +1000,9 @@ class VideoGenerationExecutionRegistry:
         return tuple(sorted(matches))
 
     async def resolve_readiness(
-        self, driver_id: str, inventory_model: Mapping[str, Any],
+        self,
+        driver_id: str,
+        inventory_model: Mapping[str, Any],
     ) -> dict[str, Any]:
         """Resolve one registered Driver's model-specific readiness without dispatch."""
         blocked = {
@@ -988,8 +1011,10 @@ class VideoGenerationExecutionRegistry:
             "package_ready": False,
             "runtime_ready": False,
         }
-        if not isinstance(driver_id, str) or not driver_id.strip() or not isinstance(
-            inventory_model, Mapping
+        if (
+            not isinstance(driver_id, str)
+            or not driver_id.strip()
+            or not isinstance(inventory_model, Mapping)
         ):
             return {**blocked, "reason_code": "VIDEO_DRIVER_READINESS_REQUEST_INVALID"}
         binding = self._drivers.get(driver_id)
@@ -1011,9 +1036,18 @@ class VideoGenerationExecutionRegistry:
             return {**blocked, "reason_code": "VIDEO_DRIVER_READINESS_FAILED"}
 
         allowed = {
-            "ready", "driver_id", "architecture", "mode", "modes",
-            "package_ready", "runtime_ready", "runtime_id", "runtime_version",
-            "model_fingerprint", "runtime_fingerprint", "driver_preflight",
+            "ready",
+            "driver_id",
+            "architecture",
+            "mode",
+            "modes",
+            "package_ready",
+            "runtime_ready",
+            "runtime_id",
+            "runtime_version",
+            "model_fingerprint",
+            "runtime_fingerprint",
+            "driver_preflight",
             "reason_code",
         }
         if (
@@ -1027,10 +1061,7 @@ class VideoGenerationExecutionRegistry:
                 result.get("runtime_ready") is True
                 and result.get("package_ready") is not True
             )
-            or (
-                result.get("ready") is False
-                and result.get("runtime_ready") is True
-            )
+            or (result.get("ready") is False and result.get("runtime_ready") is True)
             or (
                 result.get("reason_code") is not None
                 and (
@@ -1059,24 +1090,23 @@ class VideoGenerationExecutionRegistry:
         parameters = (
             preflight.get("parameters") if isinstance(preflight, Mapping) else None
         )
-        parameter_names = [
-            item.get("name") for item in parameters if isinstance(item, Mapping)
-        ] if isinstance(parameters, list) else []
+        parameter_names = (
+            [item.get("name") for item in parameters if isinstance(item, Mapping)]
+            if isinstance(parameters, list)
+            else []
+        )
         modes = result.get("modes")
-        modes_valid = (
-            modes is None
-            or (
-                isinstance(modes, list)
-                and 1 <= len(modes) <= 32
-                and all(
-                    isinstance(item, str)
-                    and item == item.strip()
-                    and bool(item)
-                    and (descriptor.modes == ("*",) or item in descriptor.modes)
-                    for item in modes
-                )
-                and mode in modes
+        modes_valid = modes is None or (
+            isinstance(modes, list)
+            and 1 <= len(modes) <= 32
+            and all(
+                isinstance(item, str)
+                and item == item.strip()
+                and bool(item)
+                and (descriptor.modes == ("*",) or item in descriptor.modes)
+                for item in modes
             )
+            and mode in modes
         )
         preflight_valid = (
             isinstance(preflight, Mapping)
@@ -1123,17 +1153,18 @@ class VideoGenerationExecutionRegistry:
         return {key: value for key, value in result.items() if key in allowed}
 
     def _resolve_binding(
-        self, request: VideoExecutionRequest,
+        self,
+        request: VideoExecutionRequest,
     ) -> tuple[VideoGenerationDriverDescriptor, VideoGenerationDriver]:
         if not isinstance(request, VideoExecutionRequest):
             raise RuntimeInferenceError(RuntimeInferenceFailureCode.RESPONSE_INVALID)
         runtime_drivers = [
-            binding for binding in self._drivers.values()
+            binding
+            for binding in self._drivers.values()
             if binding[0].runtime_id == request.runtime_id
         ]
         candidates = [
-            binding for binding in runtime_drivers
-            if binding[0].matches(request)
+            binding for binding in runtime_drivers if binding[0].matches(request)
         ]
         if not candidates:
             code = (
@@ -1156,7 +1187,9 @@ class VideoGenerationExecutionRegistry:
         return descriptor, driver
 
     def build_execution_request(
-        self, driver_id: str, context: VideoGenerationRequestBuildContext,
+        self,
+        driver_id: str,
+        context: VideoGenerationRequestBuildContext,
     ) -> VideoExecutionRequest:
         """Delegate engine-neutral request construction to one registered Driver."""
         if not isinstance(context, VideoGenerationRequestBuildContext):
@@ -1182,7 +1215,8 @@ class VideoGenerationExecutionRegistry:
                 raise TypeError("video_driver_request_builder_must_be_synchronous")
             supported = (
                 driver.supports(request)
-                if isinstance(request, VideoExecutionRequest) else False
+                if isinstance(request, VideoExecutionRequest)
+                else False
             )
         except RuntimeInferenceError:
             raise
@@ -1483,7 +1517,9 @@ class VideoGenerationExecutionRegistry:
             ) from exc
         except RuntimeInferenceError as exc:
             emit_video_runtime_event(
-                self._observer, **context, event_name="driver_failed",
+                self._observer,
+                **context,
+                event_name="driver_failed",
                 outcome="failed",
                 reason_code=exc.code,
                 duration_ms=(time.monotonic() - started) * 1000,
@@ -1491,7 +1527,9 @@ class VideoGenerationExecutionRegistry:
             raise
         except Exception as exc:
             emit_video_runtime_event(
-                self._observer, **context, event_name="driver_failed",
+                self._observer,
+                **context,
+                event_name="driver_failed",
                 outcome="failed",
                 reason_code=RuntimeInferenceFailureCode.EXECUTION_FAILED.value,
                 duration_ms=(time.monotonic() - started) * 1000,
@@ -1509,7 +1547,9 @@ class VideoGenerationExecutionRegistry:
             or result.runtime_identity != request.runtime_identity
         ):
             emit_video_runtime_event(
-                self._observer, **context, event_name="driver_failed",
+                self._observer,
+                **context,
+                event_name="driver_failed",
                 outcome="failed",
                 reason_code=RuntimeInferenceFailureCode.RESPONSE_INVALID.value,
                 duration_ms=(time.monotonic() - started) * 1000,
