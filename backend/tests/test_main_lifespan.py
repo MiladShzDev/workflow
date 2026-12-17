@@ -9,6 +9,18 @@ from agent.inference.runtime_packages import PlatformTarget
 
 
 class ApplicationLifespanTests(unittest.TestCase):
+    def test_main_composes_one_bounded_video_runtime_event_recorder(self):
+        from main import app
+
+        from agent.inference.video_runtime_observability import BoundedVideoRuntimeEventRecorder
+
+        recorder = app.state.video_runtime_event_recorder
+        self.assertIsInstance(recorder, BoundedVideoRuntimeEventRecorder)
+        self.assertIs(
+            app.state.video_generation_execution_registry._observer,
+            recorder,
+        )
+
     def test_release_configuration_is_composed_before_startup_recovery(self):
         from main import app
 
