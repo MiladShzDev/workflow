@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H Driver Product-finalization observability checkpoint
+
+The sole execution registry now records bounded, request-correlated Driver Product-finalization success/failure events. Success events include measured finalization duration and allowlisted output metadata; failure events contain stable reason categories only. The event records Product projection, not decoded-frame quality inspection. Source and regressions are committed; developer-local validation is pending. Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H measured progress observability checkpoint
 
 The execution registry records bounded progress events from existing Driver callback values without changing the original callback. Only measured integer percentages in 0..100 are emitted; stage labels are allowlisted and unknown labels are normalized to `other`. Regression source is committed and developer-local validation is pending. Resolve/readiness, output-inspection and transient asset lifecycle events remain outside this increment. Batch H remains PARTIAL. See ADR-144, UVG-01 and docs/protocols/VIDEO_RUNTIME_OBSERVABILITY_CONTRACT.md.

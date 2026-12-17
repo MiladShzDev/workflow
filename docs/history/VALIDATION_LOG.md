@@ -3285,3 +3285,10 @@ Source/test commits: `d4f2c34b2bf9b4ac7ca2fc4c75626639a2b104a0`, `c93cac30fd03b7
 **Observed local results:** From the `backend` directory, `python -m pytest -q tests/test_video_generation_execution_contract.py` reported **35 passed, 1 non-failing AnyIO PytestRemovedIn10Warning**. After the final formatting-only correction to this test module, `ruff format --check tests/test_video_generation_execution_contract.py` reported **1 file already formatted**. The pytest result predates only that formatting-only correction; no test logic changed in the correction.
 
 This evidence is limited to the execution-contract test module and its formatting. It does not establish the remaining Batch H Ruff, pytest, compileall or diff-check gates. Batch H remains PARTIAL.
+
+
+## 2026-12-17 — Batch H Driver Product-finalization telemetry (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Added the `driver_output_finalized` event at the execution registry's exact registered-Driver Product finalization boundary. Successful events record measured finalization duration and allowlisted output metadata; failed events record stable failure categories. Telemetry remains best-effort and does not change finalization outcomes. Added success and missing-finalizer failure regressions.
+
+Source and test commit: `8302aac60e39c5a90df8aad3710bd3e4b27dad74`. Developer-local pytest, scoped Ruff, Ruff format check, targeted compileall and repository-root `git diff --check` are pending. No validation PASS is claimed. This does not establish decoded-frame quality inspection, transient asset lifecycle coverage, real model inference or universal family qualification. Batch H remains PARTIAL.
