@@ -1428,6 +1428,27 @@ class VideoGenerationExecutionRegistry:
                 "fps": float(finalized.fps),
             },
         )
+        inspection = result.diagnostics.get("output_inspection")
+        if not isinstance(inspection, Mapping):
+            inspection = result.diagnostics
+        inspection_level = inspection.get("inspection_level")
+        frame_decode_status = inspection.get("frame_decode_status")
+        decoded_frame_count = inspection.get("decoded_frame_count")
+        inspection_attributes = {
+            "inspection_level": inspection_level,
+            "frame_decode_status": frame_decode_status,
+        }
+        if type(decoded_frame_count) is int:
+            inspection_attributes["decoded_frame_count"] = decoded_frame_count
+        emit_video_runtime_event(
+            self._observer,
+            **context,
+            component="driver",
+            event_name="driver_output_inspected",
+            outcome="succeeded",
+            duration_ms=(time.monotonic() - started) * 1000,
+            attributes=inspection_attributes,
+        )
         return finalized
 
     async def execute_product_generation(
