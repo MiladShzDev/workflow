@@ -895,3 +895,8 @@ Developer-confirmed local checkout at `7a522cc1a9c62ba315c72db50db9c979d563425e`
 ## 2026-12-16 — Batch G Managed ComfyUI Driver-owned output finalization
 
 The catalogued Managed ComfyUI Driver now owns the bounded Product result projection and output provenance checks through the existing registry finalization contract. The registry revalidates the exact registered Driver identity and request/result provenance. The API consumes the finalized result and still owns request-scoped transient Chat asset publication and HTTP mapping. Source/test commits: `d4f2c34b2bf9b4ac7ca2fc4c75626639a2b104a0`, `c93cac30fd03b7379b285deebd0714078842148c`. Local validation is pending. Batch G remains PARTIAL; transient asset lifecycle ownership, external process cancellation qualification, Desktop Chat acceptance, real model inference and production Runtime/hardware qualification remain open.
+
+## 2026-12-17 — Batch H focused observability/finalization validation PASS
+
+Developer-local validation of the bounded runtime observer composition, measured Driver progress telemetry and Driver Product-finalization events passed: 62 focused Backend tests; scoped Ruff check; final three-file Ruff format check; targeted compileall; and repository-root `git diff --check`. Final reported checkout: `df6488b39cee8a38e594fc4e8fbb990c252c4e0d`. This is a focused slice PASS only; Batch H remains PARTIAL pending decoded-frame inspection, transient asset lifecycle, external process cancellation and real model/family qualification.
+
