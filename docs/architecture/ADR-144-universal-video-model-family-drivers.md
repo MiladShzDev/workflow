@@ -1,3 +1,22 @@
+## 2026-12-17 — Batch H Reliability: complete asset lifecycle event schema (DEVELOPER-LOCAL VALIDATION PASS)
+
+The three transient asset lifecycle event types now share a strict projection: `asset_manager` component, mandatory Driver identity, and exactly one attribute (`output_bytes`, exact integer >= 16). Published events require succeeded/no-reason; rollback events require cancelled-or-failed plus a stable reason; publication-failure events require failed plus a stable reason. The publication-failure event retains its dedicated schema error code. Regression coverage exercises valid publication/rollback and rejects extra attributes/reasons, missing Driver identity, missing reason and invalid outcome combinations.
+
+## 2026-12-17 — Batch H strict Runtime observability and asset lifecycle schema validation PASS
+
+Developer-local macOS validation was completed after fast-forwarding `main` to `0c33502a6cfd78642b5f4f932f02fcd6cba2efa8`.
+
+- Focused Backend pytest modules: **101 passed, 1 non-failing warning, 19 subtests passed** in 3.23s.
+- `ruff check` on `agent/inference/video_runtime_observability.py` and its focused test: **All checks passed**.
+- `ruff format --check` on those two files: **2 files already formatted**.
+- Targeted `python -m compileall -q agent/inference/video_runtime_observability.py` completed without diagnostics.
+- `git diff --check` completed without diagnostics.
+- Final local HEAD: `0c33502a6cfd78642b5f4f932f02fcd6cba2efa8`.
+
+The sole warning is AnyIO's pytest deprecation notice that `_pytest.python.CallSpec2` was renamed to `CallSpec`; it did not fail the run. This run includes the regression for the asset-publication-failure-specific schema error classification. It validates the focused observability/schema slice only; Batch H / ADR-144 remains PARTIAL. It does not establish external inference-process termination, real model-backed inference, production Runtime/hardware qualification or universal model-family compatibility.
+
+---
+
 ## 2026-12-17 — Batch H Reliability: strict finalization and asset-publication failure event contracts (FOCUSED LOCAL VALIDATION PASS)
 
 The bounded event schema now fails closed for `driver_output_finalized`: successful events require a complete, bounded output projection (minimum byte count, positive dimensions/frame count and finite FPS within the supported range) and no failure reason; failed events require a stable reason code and no attributes. `video_asset_publication_failed` requires the asset-manager component, failed outcome, stable reason code and a valid output byte count. Regression tests cover accepted and rejected payloads. Event delivery remains best-effort and cannot affect inference or publication outcomes.
