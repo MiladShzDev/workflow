@@ -76,6 +76,16 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
         ))
         self.assertEqual(recorder.snapshot(), ())
 
+    def test_progress_events_reject_unmeasured_or_unbounded_percentages(self):
+        with self.assertRaisesRegex(ValueError, "progress_invalid"):
+            replace(
+                event(),
+                event_name="driver_progress",
+                outcome="progress",
+                component="driver",
+                attributes={"progress_percent": 101, "progress_stage": "sampling"},
+            )
+
     def test_invalid_identity_and_capacity_fail_closed(self):
         with self.assertRaisesRegex(ValueError, "identity_invalid"):
             replace(event(), event_id="")
