@@ -152,6 +152,13 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
                     self.descriptor.driver_id,
                     request.host_target,
                     request.artifact_fingerprint,
+                    diagnostics={
+                        "output_inspection": {
+                            "inspection_level": "decoded_frames",
+                            "frame_decode_status": "complete",
+                            "decoded_frame_count": 12,
+                        }
+                    },
                     runtime_identity=request.runtime_identity,
                 )
 
@@ -208,6 +215,20 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             execution.execution_result.data,
         )
         self.assertEqual(driver.calls, 1)
+        inspection_events = tuple(
+            event
+            for event in recorder.snapshot(request_id="product-request")
+            if event.event_name == "driver_output_inspected"
+        )
+        self.assertEqual(len(inspection_events), 1)
+        self.assertEqual(
+            dict(inspection_events[0].attributes),
+            {
+                "inspection_level": "decoded_frames",
+                "frame_decode_status": "complete",
+                "decoded_frame_count": 12,
+            },
+        )
         finalization_events = tuple(
             event
             for event in recorder.snapshot(request_id="product-request")
