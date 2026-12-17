@@ -1,3 +1,7 @@
+## 2026-12-17 — Batch H Driver model and Runtime resolution observability
+
+Added best-effort `driver_model_resolved` and `driver_runtime_resolved` events after the registered Driver resolution hooks return valid projections. Events capture measured resolver duration, exact Driver/model/Runtime correlation and bounded ready/blocked status. Added event-contract and registry success-path regressions. Local validation is pending; blocked resolution is not reported as readiness success.
+
 ## 2026-12-17 — Batch H Driver Product-finalization observability
 
 Added best-effort `driver_output_finalized` telemetry around the registered Driver's Product finalizer. Events correlate validated request/Runtime/model/Driver identities, record measured duration and bounded output metadata on success, and stable failure categories on failure. Added success and fail-closed regressions. Local validation is pending; this does not replace decoded-frame quality inspection.
