@@ -1443,7 +1443,6 @@ class VideoGenerationExecutionRegistry:
         emit_video_runtime_event(
             self._observer,
             **context,
-            driver_id=descriptor.driver_id,
             component="driver",
             event_name="driver_output_inspected",
             outcome="succeeded",
