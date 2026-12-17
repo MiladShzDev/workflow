@@ -66,6 +66,16 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
             model_id="publisher/model", event_name="driver_failed", outcome="failed",
         ))
 
+    def test_invalid_event_payload_is_dropped_without_escaping(self):
+        recorder = BoundedVideoRuntimeEventRecorder()
+
+        self.assertFalse(emit_video_runtime_event(
+            recorder, request_id="request-1", runtime_id="engine-a",
+            model_id="publisher/model", event_name="driver_failed", outcome="failed",
+            attributes={"prompt": "must never be recorded"},
+        ))
+        self.assertEqual(recorder.snapshot(), ())
+
     def test_invalid_identity_and_capacity_fail_closed(self):
         with self.assertRaisesRegex(ValueError, "identity_invalid"):
             replace(event(), event_id="")
