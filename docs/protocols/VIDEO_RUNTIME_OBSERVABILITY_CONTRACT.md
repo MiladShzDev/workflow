@@ -16,11 +16,19 @@ Progress stages are normalized to a fixed vocabulary: `queued`, `execution_start
 
 Every event carries event_id, occurred_at (UTC ISO-8601), request_id, exact runtime_id and model_id, component, event_name and outcome. Optional fields are stable reason_code, measured duration_ms and bounded scalar attributes.
 
-Event names: driver_dispatched, driver_progress, driver_completed, driver_failed, driver_cancelled, driver_model_resolved, driver_runtime_resolved and driver_output_finalized. Outcomes: started, progress, succeeded, failed and cancelled.
+Event names: driver_dispatched, driver_progress, driver_completed, driver_failed, driver_cancelled, driver_model_resolved, driver_runtime_resolved, driver_output_inspected and driver_output_finalized. Asset lifecycle events are video_asset_published, video_asset_publication_rolled_back and video_asset_publication_failed. Outcomes: started, progress, succeeded, failed and cancelled.
 
 ## Driver model and Runtime resolution events
 
 The registry emits `driver_model_resolved` and `driver_runtime_resolved` after the exact registered Driver resolver returns a valid projection. Events carry Driver, Runtime and model identities, measured resolver duration, and a bounded `ready`/`blocked` status. A blocked projection is an observed resolver result, not a readiness pass. Because the current resolver API does not receive a generation Request ID, the envelope's `request_id` uses a synthetic model-scoped correlation key for these two events; it is not a generation request identifier. Invalid/unavailable model identity suppresses correlation; event construction and delivery remain best-effort.
+
+## Driver output inspection events
+
+After a registered Driver has returned a valid execution result and its Product finalizer accepts the same output projection, the registry emits `driver_output_inspected` only when the Driver diagnostics contain an allowlisted inspection result. The event records `inspection_level`, `frame_decode_status` and, only for a complete decoded-frame inspection, `decoded_frame_count`. AVI/MJPEG decoded-frame inspection requires `decoded_frames` + `complete` + a positive decoded frame count. MP4 metadata-only inspection requires `container_and_timing` + `unavailable_no_approved_video_decoder`; it MUST NOT report decoded frames or pixel metrics. This event confirms that the inspector's declared contract was accepted; it does not assert perceptual quality.
+
+## Product transient asset lifecycle events
+
+The application-scoped Product service emits `video_asset_published` after transient registration and the client-delivery check both succeed. If delivery is unavailable after registration, successful deletion emits `video_asset_publication_rolled_back`; registration or rollback failures emit `video_asset_publication_failed` with stable reason codes. Events include measured lifecycle duration and bounded output byte count, and correlate the actual Request, Runtime, model and Driver identities. Asset IDs, Conversation IDs, file paths and media bytes are never included. Event delivery remains best-effort and does not change registration, delivery or rollback outcomes.
 
 ## Driver Product-finalization events
 
