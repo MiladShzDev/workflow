@@ -6,13 +6,14 @@ from unittest.mock import AsyncMock, patch
 from fastapi.testclient import TestClient
 
 from agent.inference.runtime_packages import PlatformTarget
+from agent.inference.video_runtime_observability import (
+    BoundedVideoRuntimeEventRecorder,
+)
 
 
 class ApplicationLifespanTests(unittest.TestCase):
     def test_main_composes_one_bounded_video_runtime_event_recorder(self):
         from main import app
-
-        from agent.inference.video_runtime_observability import BoundedVideoRuntimeEventRecorder
 
         recorder = app.state.video_runtime_event_recorder
         self.assertIsInstance(recorder, BoundedVideoRuntimeEventRecorder)
