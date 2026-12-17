@@ -376,6 +376,22 @@ class VideoGenerationProductService:
         )
         return asset
 
+    @staticmethod
+    async def _cancel_and_reap_task(task: asyncio.Task[Any]) -> None:
+        """Finish request-task cancellation even if this waiter is cancelled again."""
+        if not task.done():
+            task.cancel()
+        cleanup = asyncio.gather(task, return_exceptions=True)
+        cancellation_received = False
+        while not cleanup.done():
+            try:
+                await asyncio.shield(cleanup)
+            except asyncio.CancelledError:
+                cancellation_received = True
+        cleanup.result()
+        if cancellation_received:
+            raise asyncio.CancelledError
+
     async def await_request_task(
         self,
         task: asyncio.Task[Any],
@@ -400,7 +416,5 @@ class VideoGenerationProductService:
                 await asyncio.sleep(poll_interval_seconds)
             return await task
         except BaseException:
-            if not task.done():
-                task.cancel()
-            await asyncio.gather(task, return_exceptions=True)
+            await self._cancel_and_reap_task(task)
             raise

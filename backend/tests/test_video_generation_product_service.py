@@ -572,6 +572,43 @@ class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(task.done())
         self.assertTrue(cancelled.is_set())
 
+    async def test_repeated_caller_cancellation_does_not_interrupt_task_reaping(self):
+        service = VideoGenerationProductService()
+        started = asyncio.Event()
+        cancellation_started = asyncio.Event()
+        allow_exit = asyncio.Event()
+
+        async def execute():
+            started.set()
+            try:
+                await asyncio.Event().wait()
+            except asyncio.CancelledError:
+                cancellation_started.set()
+                await allow_exit.wait()
+
+        task = asyncio.create_task(execute())
+        observer = asyncio.create_task(
+            service.await_request_task(
+                task,
+                is_disconnected=lambda: asyncio.sleep(0, result=False),
+                poll_interval_seconds=0.01,
+            )
+        )
+        await started.wait()
+        observer.cancel()
+        await cancellation_started.wait()
+        observer.cancel()
+        await asyncio.sleep(0)
+        self.assertFalse(observer.done())
+        self.assertFalse(task.done())
+
+        allow_exit.set()
+        with self.assertRaises(asyncio.CancelledError):
+            await observer
+
+        self.assertTrue(task.done())
+        self.assertTrue(observer.done())
+
     async def test_rejects_unbounded_poll_interval(self):
         service = VideoGenerationProductService()
         task = asyncio.create_task(asyncio.sleep(0))
