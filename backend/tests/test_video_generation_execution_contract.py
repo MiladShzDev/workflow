@@ -183,7 +183,8 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             async def execute(self, request):
                 self.calls += 1
                 request.progress_callback(37, "sampling")
-                request.progress_callback(101, "prompt:must-not-be-recorded")
+                request.progress_callback(42, "prompt:must-not-be-recorded")
+                request.progress_callback(101, "sampling")
                 return VideoExecutionResult(
                     self.result.runtime_id,
                     request.model,
@@ -212,10 +213,14 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
 
         self.assertEqual(
             callback_values,
-            [(37, "sampling"), (101, "prompt:must-not-be-recorded")],
+            [
+                (37, "sampling"),
+                (42, "prompt:must-not-be-recorded"),
+                (101, "sampling"),
+            ],
         )
         events = recorder.snapshot(request_id="request-1")
-        self.assertEqual(len(events), 1)
+        self.assertEqual(len(events), 2)
         self.assertEqual(events[0].event_name, "driver_progress")
         self.assertEqual(events[0].component, "driver")
         self.assertEqual(events[0].outcome, "progress")
@@ -223,6 +228,11 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             dict(events[0].attributes),
             {"progress_percent": 37, "progress_stage": "sampling"},
         )
+        self.assertEqual(
+            dict(events[1].attributes),
+            {"progress_percent": 42, "progress_stage": "other"},
+        )
+        self.assertNotIn("prompt:must-not-be-recorded", repr(events))
 
     def test_registry_dispatches_product_through_exact_registered_executor(self):
         registry = VideoGenerationExecutionRegistry()
