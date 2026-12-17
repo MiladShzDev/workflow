@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H output inspection and asset lifecycle checkpoint
+
+The execution registry observes accepted Driver inspection metadata while keeping AVI decoded-frame evidence distinct from MP4 container/timing-only inspection. The application-scoped Product service records transient asset registration, rollback and failure outcomes using request/runtime/model/Driver correlation. Source and regressions are committed; developer-local validation is pending. No perceptual-quality or full MP4 decode claim is made. Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H Reliability checkpoint
 
 The sole VideoGenerationExecutionRegistry now emits bounded model-package and Runtime resolution events after valid projections from the exact registered Driver hooks. Events carry measured duration and explicit ready/blocked status. The event request_id field uses a synthetic model-scoped correlation key, not a generation Request ID. Focused regressions are committed; developer-local validation is pending. Output inspection and transient asset lifecycle remain open. Batch H remains PARTIAL.
