@@ -10,7 +10,7 @@ import math
 import re
 import time
 from collections.abc import Callable, Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from types import MappingProxyType
 from typing import Any, Protocol
@@ -24,6 +24,7 @@ from agent.inference.runtime_packages import PlatformTarget
 from agent.inference.video_runtime_observability import (
     VideoRuntimeEventObserver,
     emit_video_runtime_event,
+    normalize_video_progress_stage,
 )
 
 logger = logging.getLogger(__name__)
@@ -1264,6 +1265,26 @@ class VideoGenerationExecutionRegistry:
                 "execution_mode": request.mode,
             },
         )
+        if request.progress_callback is not None:
+            progress_callback = request.progress_callback
+
+            def observe_progress(progress_percent: int, stage: str) -> None:
+                progress_callback(progress_percent, stage)
+                if type(progress_percent) is not int or not 0 <= progress_percent <= 100:
+                    return
+                emit_video_runtime_event(
+                    self._observer,
+                    **context,
+                    component="driver",
+                    event_name="driver_progress",
+                    outcome="progress",
+                    attributes={
+                        "progress_percent": progress_percent,
+                        "progress_stage": normalize_video_progress_stage(stage),
+                    },
+                )
+
+            request = replace(request, progress_callback=observe_progress)
         try:
             result = await asyncio.wait_for(
                 driver.execute(request), timeout=request.timeout_seconds
