@@ -175,6 +175,48 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         ):
             registry.product_parameter_names("engine-a-driver")
 
+    def test_registry_records_only_bounded_measured_driver_progress(self):
+        recorder = BoundedVideoRuntimeEventRecorder()
+        callback_values = []
+
+        class ProgressDriver(Driver):
+            async def execute(self, request):
+                self.calls += 1
+                request.progress_callback(37, "sampling")
+                request.progress_callback(101, "prompt:must-not-be-recorded")
+                return VideoExecutionResult(
+                    self.result.runtime_id, request.model, self.result.media_type,
+                    self.result.data, self.result.width, self.result.height,
+                    self.result.frame_count, self.result.fps, self.descriptor.driver_id,
+                    request.host_target, request.artifact_fingerprint,
+                )
+
+        registry = VideoGenerationExecutionRegistry(observer=recorder)
+        driver = ProgressDriver(self.result)
+        registry.register(driver)
+        request = replace(
+            self.request,
+            progress_callback=lambda percent, stage: callback_values.append(
+                (percent, stage)
+            ),
+        )
+
+        asyncio.run(registry.execute(request))
+
+        self.assertEqual(
+            callback_values,
+            [(37, "sampling"), (101, "prompt:must-not-be-recorded")],
+        )
+        events = recorder.snapshot(request_id="request-1")
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0].event_name, "driver_progress")
+        self.assertEqual(events[0].component, "driver")
+        self.assertEqual(events[0].outcome, "progress")
+        self.assertEqual(
+            dict(events[0].attributes),
+            {"progress_percent": 37, "progress_stage": "sampling"},
+        )
+
     def test_registry_dispatches_product_through_exact_registered_executor(self):
         registry = VideoGenerationExecutionRegistry()
         driver = Driver(self.result)
