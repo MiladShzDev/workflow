@@ -1,3 +1,7 @@
+## 2026-12-17 — Batch H measured Driver progress observability
+
+The execution registry now records bounded progress events from the exact registered Driver callback while preserving the original callback invocation and values. Only Driver-supplied integer percentages from 0 through 100 are recorded; stage labels are allowlisted and unknown labels are reduced to `other`. Regression coverage is committed; developer-local validation remains pending. Resolve/readiness, output-inspection and transient-asset event coverage are not included.
+
 ## 2026-12-17 — Batch H focused local validation checkpoint
 
 Developer-reported macOS focused pytest: **59 passed**; scoped Ruff lint: **All checks passed!** One non-failing AnyIO `CallSpec2` deprecation warning was emitted. Earlier supplied targeted compileall and repository-root diff-check completed without diagnostics. The previous `ruff format --check` reported six files requiring formatting and has not yet been shown passing. Exact local HEAD was not supplied. Batch H remains PARTIAL; this checkpoint does not claim full ADR-144 acceptance.
