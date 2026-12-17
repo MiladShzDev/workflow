@@ -1,3 +1,15 @@
+## 2026-12-17 — Batch H Reliability: Driver model and Runtime resolution events (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Observe model-package resolution at the exact registered Driver boundary.
+- [x] Observe Runtime resolution at the exact registered Driver boundary.
+- [x] Record measured resolver duration, Driver/model/Runtime correlation and bounded ready/blocked status.
+- [x] Add event-schema and successful-resolution regressions.
+- [ ] Developer-local focused pytest, scoped Ruff, Ruff format check, targeted compileall and repository-root `git diff --check`.
+
+A blocked resolution is an observed resolver result, not a readiness pass. Output inspection, transient asset lifecycle, real model inference and universal family qualification remain open. Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H Reliability: Driver Product-finalization events (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 - [x] Emit a correlated `driver_output_finalized` event from the exact registered Driver Product-finalization boundary.
