@@ -1135,3 +1135,16 @@ The catalogued Managed ComfyUI video Driver now implements the shared synchronou
 The Managed ComfyUI API no longer duplicates those provenance/output checks or constructs the generation profile. It consumes the finalized Product result and retains only request/conversation-scoped transient Chat asset publication and HTTP response mapping. The separate user-owned Native ComfyUI workflow lifecycle is unchanged. This increment does not move transient asset publication into the Driver and does not claim remote Runtime/process cancellation.
 
 Source/test commits: `d4f2c34b2bf9b4ac7ca2fc4c75626639a2b104a0`, `c93cac30fd03b7379b285deebd0714078842148c`. Local pytest, scoped Ruff, targeted compileall and repository-root `git diff --check` are pending developer execution; no validation PASS is claimed. Batch G remains PARTIAL.
+
+## 2026-12-17 — Batch H focused Runtime Observability / Product-finalization validation PASS
+
+- [x] Application-composed bounded in-memory observer is wired to the sole execution registry.
+- [x] Preserve original Driver progress callback behavior; emit only measured integer percentages in 0..100 and normalize stage names through the allowlist.
+- [x] Emit best-effort Driver Product-finalization success/failure events with bounded operational metadata and stable failure codes.
+- [x] Focused developer-local Backend pytest: **62 passed** (one non-failing AnyIO deprecation warning).
+- [x] Scoped Ruff check passed; final Ruff format check: **3 files already formatted**.
+- [x] Targeted compileall and repository-root `git diff --check` completed without diagnostics.
+- [x] Final developer-reported checkout: `df6488b39cee8a38e594fc4e8fbb990c252c4e0d`.
+
+**Acceptance boundary:** The focused observer/progress/finalization increment is locally validated. Batch H remains PARTIAL: decoded-frame inspection/quality triage, transient asset publication and lifecycle ownership, external inference-process cancellation, real model-backed output evidence and universal model-family qualification are not accepted by this validation.
+
