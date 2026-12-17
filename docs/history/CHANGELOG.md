@@ -1,3 +1,13 @@
+## 2026-12-17 — Batch G coding closure: Provider verification binding and Driver-owned rules (BACKEND VALIDATED; DESKTOP VALIDATION PENDING)
+
+Provider records now bind the exact model and Runtime fingerprints of a completed generation (registry schema v3, written only once a record has them; v1/v2 records still load). Provider listing and readiness expose `generation_verified`. The CogVideoX frame rule is owned by its request model, ComfyUI readiness validation moved out of the common API, Driver candidacy no longer lists families, preflight descriptors declare output formats, and Desktop restores the video Provider per conversation (in memory only).
+
+Retained by design: the Wan preflight panel is selected by its `profile_schema` value, not by family name; the legacy family endpoints remain for compatibility.
+
+Claude ran the video/ComfyUI Backend slice on Linux (Python 3.13): **593 passed, 1 skipped, 233 subtests passed**; scoped Ruff, compileall and `git diff --check` passed. No Dart toolchain was available, so `flutter analyze` and `flutter test` are pending. Batch G source work is complete; Batch G acceptance stays **PARTIAL** until Desktop validation, Desktop Chat acceptance, real Runtime cancellation and model-backed qualification are evidenced.
+
+---
+
 ## 2026-12-17 — Batch G Provider registration: macOS Desktop validation PASS
 
 Developer-reported macOS validation after fast-forwarding `main` to `301102c`: `flutter analyze` reported no errors, with the same total of 179 issues as the previous run (including the `unused_local_variable` warning in `lib/screens/native_inference_screen.dart:5211`); the Provider panel, Chat model router, native inference service, Driver policy and preflight dialog test files passed (**184 tests, All tests passed**). This supersedes the earlier "Desktop validation pending" status. It is not an end-to-end Chat generation run. Desktop Chat acceptance, cancellation in the real Runtime/accelerator and real model-backed qualification remain open. Batch G remains **PARTIAL**.

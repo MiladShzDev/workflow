@@ -172,6 +172,8 @@ class _AgentShellState extends State<AgentShell> {
   String? _selectedImageModelId;
   List<Map<String, dynamic>> _videoProviders = const [];
   String? _selectedVideoProviderId;
+  // In-memory only: restores the video choice when returning to a conversation.
+  final Map<String, String> _videoProviderByConversation = <String, String>{};
   String? _pendingVideoPrompt;
   String? _pendingVideoModelLabel;
   Map<String, dynamic>? _pendingVideoCapabilities;
@@ -1086,7 +1088,9 @@ class _AgentShellState extends State<AgentShell> {
     final generation = ++_conversationLoadGeneration;
     final keepSelection = preserveModelSelection && activeConversationId == id;
     final preservedImageModelId = keepSelection ? _selectedImageModelId : null;
-    final preservedVideoProviderId = keepSelection ? _selectedVideoProviderId : null;
+    final preservedVideoProviderId = keepSelection
+        ? _selectedVideoProviderId
+        : _videoProviderByConversation[id];
     setState(() {
       activeConversationId = id;
       workspaceOperations = const [];
@@ -2577,6 +2581,8 @@ class _AgentShellState extends State<AgentShell> {
       );
       return;
     }
+    _videoProviderByConversation[conversationId] =
+        selected['provider_id'] as String;
     final requestId = 'local-video-${DateTime.now().microsecondsSinceEpoch}';
     final abortTrigger = Completer<void>();
     final videoClient = http.Client();
@@ -3917,6 +3923,14 @@ class _AgentShellState extends State<AgentShell> {
                         if (taskRunning) return;
                         setState(() {
                           _selectedVideoProviderId = id;
+                          final conversationId = activeConversationId;
+                          if (conversationId != null) {
+                            if (id == null) {
+                              _videoProviderByConversation.remove(conversationId);
+                            } else {
+                              _videoProviderByConversation[conversationId] = id;
+                            }
+                          }
                           if (id != null) {
                             _selectedImageSourceAssetId = null;
                             _selectedImageSourceLabel = null;

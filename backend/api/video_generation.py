@@ -35,6 +35,7 @@ from agent.inference.comfyui_video_api import (
 from agent.inference.comfyui_video_product import (
     execute_comfyui_product_generation,
 )
+from agent.inference.comfyui_video_readiness import validate_comfyui_video_readiness
 from agent.inference.hugging_face_download_tasks import (
     HuggingFaceDownloadTaskManager,
 )
@@ -421,15 +422,10 @@ async def _execute_registered_product_payload(
     request: Request,
 ) -> Any:
     """Route legacy family endpoints through the same registered Driver boundary."""
-    if (
-        driver_id == COGVIDEOX_DRIVER_ID
-        and isinstance(payload, GenerateCogVideoXPayload)
-        and (payload.num_frames - 1) % 4
-    ):
-        raise _error(
-            422, "INVALID_COGVIDEOX_FRAME_COUNT",
-            "CogVideoX frame count must be 9..49 and satisfy (frames - 1) % 4 == 0.",
-        )
+    contract_violation = getattr(payload, "contract_violation", None)
+    violation = contract_violation() if callable(contract_violation) else None
+    if violation is not None:
+        raise _error(422, *violation)
 
     registry = getattr(
         request.app.state, "video_generation_execution_registry", None
@@ -1220,6 +1216,10 @@ async def generate_registered_video_driver(
             status, exc.reason_code,
             "The registered video Driver Product adapter could not execute this request.",
         ) from exc
+    _record_generation_verification(
+        payload.provider_id, payload.driver_id,
+        payload.expected_model_fingerprint, payload.expected_runtime_fingerprint,
+    )
     return result
 
 
@@ -1277,6 +1277,45 @@ def get_video_asset(
     )
 
 
+def _record_generation_verification(
+    provider_id: object,
+    driver_id: str,
+    model_fingerprint: object,
+    runtime_fingerprint: object,
+) -> None:
+    """Best effort: a bookkeeping failure must not discard a finished video."""
+    if not all(
+        isinstance(value, str)
+        for value in (provider_id, model_fingerprint, runtime_fingerprint)
+    ):
+        return
+    try:
+        _store(_storage()).record_verification(
+            provider_id, driver_id=driver_id,
+            model_fingerprint=model_fingerprint,
+            runtime_fingerprint=runtime_fingerprint,
+        )
+    except (VideoGenerationProviderError, OSError):
+        logger.warning("Could not record video Provider verification", exc_info=True)
+
+
+def _with_verification(
+    provider: dict[str, Any], readiness: dict[str, Any],
+) -> dict[str, Any]:
+    if "verified_model_fingerprint" not in provider:
+        return readiness
+    return {
+        **readiness,
+        "generation_verified": (
+            readiness.get("ready") is True
+            and readiness.get("model_fingerprint")
+            == provider["verified_model_fingerprint"]
+            and readiness.get("runtime_fingerprint")
+            == provider["verified_runtime_fingerprint"]
+        ),
+    }
+
+
 def _provider_setup_action(driver_id: str | None, components_ready: bool) -> dict:
     """Name the user-initiated setup step a Provider still needs, if any.
 
@@ -1326,20 +1365,9 @@ async def list_video_providers(request: Request):
                 if len(candidates) == 1:
                     driver_id = candidates[0]
         is_wan = driver_id == WAN_DRIVER_ID
-        # Persisted application-owned identities stay candidates; readiness
-        # still fails closed when the Driver is not registered.
-        driver_candidate = (
-            driver_id in {
-                WAN_DRIVER_ID,
-                COGVIDEOX_DRIVER_ID,
-                COMFYUI_VIDEO_DRIVER_ID,
-            }
-            or (
-                isinstance(driver_registry, VideoGenerationExecutionRegistry)
-                and driver_registry.descriptor(driver_id) is not None
-                if driver_id is not None else False
-            )
-        )
+        # A persisted identity stays a candidate; readiness still fails closed
+        # when its Driver is not registered.
+        driver_candidate = driver_id is not None
         enriched.append({
             **item,
             "driver_id": driver_id,
@@ -1349,6 +1377,7 @@ async def list_video_providers(request: Request):
             "components_ready": wan_components_ready if is_wan else False,
             "runtime_active": wan_runtime_active if is_wan else False,
             **_provider_setup_action(driver_id, wan_components_ready),
+            "generation_verified": "verified_model_fingerprint" in item,
         })
     return {"providers": enriched}
 
@@ -1434,114 +1463,10 @@ async def get_video_provider_readiness(provider_id: str, request: Request):
         except Exception:
             logger.exception("ComfyUI video readiness resolution failed")
             readiness = None
-        ready_claim_valid = (
-            isinstance(readiness, dict)
-            and readiness.get("ready") is True
-            and readiness.get("package_ready") is True
-            and readiness.get("runtime_ready") is True
-            and readiness.get("runtime_id") == descriptor.runtime_id
-            and readiness.get("architecture") == model.get("architecture")
-            and isinstance(readiness.get("model_fingerprint"), str)
-            and len(readiness["model_fingerprint"]) == 64
-            and all(char in "0123456789abcdef" for char in readiness["model_fingerprint"])
-            and isinstance(readiness.get("runtime_fingerprint"), str)
-            and len(readiness["runtime_fingerprint"]) == 64
-            and all(char in "0123456789abcdef" for char in readiness["runtime_fingerprint"])
+        return _with_verification(
+            provider,
+            validate_comfyui_video_readiness(readiness, descriptor, model),
         )
-        selected_mode = readiness.get("mode") if isinstance(readiness, dict) else None
-        mode_supported = (
-            isinstance(selected_mode, str)
-            and bool(selected_mode)
-            and selected_mode == selected_mode.strip()
-            and (
-                "*" in descriptor.modes
-                or selected_mode in descriptor.modes
-            )
-        )
-        preflight = (
-            readiness.get("driver_preflight")
-            if isinstance(readiness, dict) else None
-        )
-        parameter_descriptors = (
-            preflight.get("parameters") if isinstance(preflight, dict) else None
-        )
-        parameter_names = [
-            item.get("name")
-            for item in parameter_descriptors
-            if isinstance(item, dict)
-        ] if isinstance(parameter_descriptors, list) else []
-        parameter_descriptors_valid = (
-            isinstance(parameter_descriptors, list)
-            and len(parameter_descriptors) <= 128
-            and len(parameter_names) == len(parameter_descriptors)
-            and all(
-                isinstance(name, str)
-                and bool(name)
-                and name == name.strip()
-                and len(name) <= 128
-                for name in parameter_names
-            )
-            and len(set(parameter_names)) == len(parameter_names)
-            and (
-                descriptor.parameter_names == ("*",)
-                or set(parameter_names).issubset(descriptor.parameter_names)
-            )
-        )
-        advertised_modes = (
-            readiness.get("modes") if isinstance(readiness, dict) else None
-        )
-        advertised_modes_valid = (
-            "modes" not in readiness
-            if isinstance(readiness, dict)
-            else False
-        ) or (
-            isinstance(advertised_modes, list)
-            and 1 <= len(advertised_modes) <= 32
-            and all(
-                isinstance(mode, str)
-                and bool(mode)
-                and mode == mode.strip()
-                and ("*" in descriptor.modes or mode in descriptor.modes)
-                for mode in advertised_modes
-            )
-            and selected_mode in advertised_modes
-        )
-        if (
-            not isinstance(readiness, dict)
-            or type(readiness.get("ready")) is not bool
-            or readiness.get("driver_id") != COMFYUI_VIDEO_DRIVER_ID
-            or (
-                readiness.get("ready") is True
-                and (
-                    not mode_supported
-                    or not isinstance(preflight, dict)
-                    or not isinstance(preflight.get("title"), str)
-                    or not preflight["title"].strip()
-                    or preflight.get("mode") != selected_mode
-                    or not isinstance(preflight.get("summary"), str)
-                    or not preflight["summary"].strip()
-                    or not parameter_descriptors_valid
-                    or not advertised_modes_valid
-                )
-            )
-            or (
-                readiness.get("reason_code") is not None
-                and not isinstance(readiness.get("reason_code"), str)
-            )
-            or (readiness.get("ready") is True and not ready_claim_valid)
-        ):
-            return {
-                "ready": False, "driver_id": COMFYUI_VIDEO_DRIVER_ID,
-                "package_ready": False, "runtime_ready": False,
-                "reason_code": "COMFYUI_VIDEO_READINESS_RESPONSE_INVALID",
-            }
-        allowed = {
-            "ready", "driver_id", "architecture", "mode", "modes",
-            "package_ready", "runtime_ready", "runtime_id", "runtime_version",
-            "model_fingerprint", "runtime_fingerprint", "driver_preflight",
-            "reason_code",
-        }
-        return {key: value for key, value in readiness.items() if key in allowed}
     if driver_id is None:
         return {
             "ready": False, "driver_id": None,
@@ -1557,7 +1482,9 @@ async def get_video_provider_readiness(provider_id: str, request: Request):
             "package_ready": False, "runtime_ready": False,
             "reason_code": "VIDEO_DRIVER_REGISTRY_UNAVAILABLE",
         }
-    return await driver_registry.resolve_readiness(driver_id, model)
+    return _with_verification(
+        provider, await driver_registry.resolve_readiness(driver_id, model),
+    )
 
 
 

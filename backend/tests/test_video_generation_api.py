@@ -1162,6 +1162,28 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         provider = VideoGenerationProviderStore(self.state).list()[0]
         self.assertIsNone(provider["driver_id"])
 
+    def test_provider_store_binds_and_reloads_verified_identities(self):
+        store = VideoGenerationProviderStore(self.state)
+        added = store.add("org/model", "Model", driver_id="future-video-driver")
+        path = self.state / VideoGenerationProviderStore.FILE_NAME
+        self.assertEqual(json.loads(path.read_text())["schema_version"], 2)
+
+        self.assertFalse(store.record_verification(
+            added["provider_id"], driver_id="other-driver",
+            model_fingerprint="a" * 64, runtime_fingerprint="b" * 64,
+        ))
+        self.assertTrue(store.record_verification(
+            added["provider_id"], driver_id="future-video-driver",
+            model_fingerprint="a" * 64, runtime_fingerprint="b" * 64,
+        ))
+
+        self.assertEqual(json.loads(path.read_text())["schema_version"], 3)
+        reloaded = VideoGenerationProviderStore(self.state).list()[0]
+        self.assertEqual(reloaded["verified_model_fingerprint"], "a" * 64)
+        self.assertEqual(reloaded["verified_runtime_fingerprint"], "b" * 64)
+        listed = self.client.get(self.url).json()["providers"]
+        self.assertTrue(listed[0]["generation_verified"])
+
     def test_add_disable_and_remove(self):
         folder = self.models / "video-components"
         folder.mkdir()
@@ -1935,6 +1957,9 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         self.assertEqual(received["parameters"], {"quality": "high"})
         self.assertEqual(received["common"]["provider_id"], provider["provider_id"])
         self.assertIsNotNone(received["request_context"])
+        stored = video_generation._store(self.storage).list()[0]
+        self.assertEqual(stored["verified_model_fingerprint"], "a" * 64)
+        self.assertEqual(stored["verified_runtime_fingerprint"], "b" * 64)
 
     def test_generic_managed_driver_dispatch_uses_exact_envelope_and_cog_adapter(self):
         from agent.inference.cogvideox_video_driver import COGVIDEOX_DRIVER_ID

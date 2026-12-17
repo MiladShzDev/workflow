@@ -27,6 +27,10 @@ def provider_id_for(model_id: str) -> str:
     return "video-provider-" + hashlib.sha256(model_id.encode("utf-8")).hexdigest()[:24]
 
 
+_FINGERPRINT = re.compile(r"^[0-9a-f]{64}$")
+_VERIFICATION_KEYS = ("verified_model_fingerprint", "verified_runtime_fingerprint")
+
+
 class VideoGenerationProviderStore:
     FILE_NAME = "video-generation-providers.json"
 
@@ -42,9 +46,14 @@ class VideoGenerationProviderStore:
     def _validate(record: Any) -> dict[str, Any]:
         legacy_keys = {"provider_id", "model_id", "display_name", "enabled"}
         current_keys = legacy_keys | {"driver_id"}
+        verified_keys = current_keys | set(_VERIFICATION_KEYS)
         if (
             not isinstance(record, dict)
-            or set(record) not in (legacy_keys, current_keys)
+            or set(record) not in (legacy_keys, current_keys, verified_keys)
+            or any(
+                not isinstance(record[key], str) or not _FINGERPRINT.fullmatch(record[key])
+                for key in _VERIFICATION_KEYS if key in record
+            )
             or type(record["enabled"]) is not bool
             or any(
                 not isinstance(record[key], str)
@@ -70,6 +79,7 @@ class VideoGenerationProviderStore:
             "display_name": record["display_name"],
             "enabled": record["enabled"],
             "driver_id": record.get("driver_id"),
+            **{key: record[key] for key in _VERIFICATION_KEYS if key in record},
         }
 
     def list(self) -> list[dict[str, Any]]:
@@ -86,16 +96,21 @@ class VideoGenerationProviderStore:
                 raise VideoGenerationProviderError("invalid_video_provider_registry") from exc
             if (
                 type(schema_version) is not int
-                or schema_version not in {1, 2}
+                or schema_version not in {1, 2, 3}
                 or not isinstance(providers, list)
             ):
                 raise VideoGenerationProviderError("invalid_video_provider_registry")
-            expected_keys = (
-                {"provider_id", "model_id", "display_name", "enabled"}
-                if schema_version == 1
-                else {"provider_id", "model_id", "display_name", "enabled", "driver_id"}
-            )
-            if any(not isinstance(item, dict) or set(item) != expected_keys for item in providers):
+            base_keys = {"provider_id", "model_id", "display_name", "enabled"}
+            current_keys = base_keys | {"driver_id"}
+            allowed_keys = {
+                1: (base_keys,),
+                2: (current_keys,),
+                3: (current_keys, current_keys | set(_VERIFICATION_KEYS)),
+            }[schema_version]
+            if any(
+                not isinstance(item, dict) or set(item) not in allowed_keys
+                for item in providers
+            ):
                 raise VideoGenerationProviderError("invalid_video_provider_registry")
             return [self._validate(item) for item in providers]
 
@@ -103,7 +118,11 @@ class VideoGenerationProviderStore:
         descriptor, temporary = tempfile.mkstemp(prefix=".video-providers-", dir=self._root)
         try:
             with os.fdopen(descriptor, "w", encoding="utf-8") as stream:
-                json.dump({"schema_version": 2, "providers": providers}, stream)
+                # Stay on v2 until a record needs v3, so older builds keep working.
+                version = 3 if any(
+                    key in item for item in providers for key in _VERIFICATION_KEYS
+                ) else 2
+                json.dump({"schema_version": version, "providers": providers}, stream)
                 stream.flush()
                 os.fsync(stream.fileno())
             os.replace(temporary, self._path)
@@ -129,6 +148,32 @@ class VideoGenerationProviderStore:
             others = [p for p in self.list() if p["provider_id"] != record["provider_id"]]
             self._save([*others, record])
         return record
+
+    def record_verification(
+        self,
+        provider_id: str,
+        *,
+        driver_id: str,
+        model_fingerprint: str,
+        runtime_fingerprint: str,
+    ) -> bool:
+        """Bind the exact identities that completed a generation for this Provider."""
+        with self._lock:
+            providers = self.list()
+            for index, provider in enumerate(providers):
+                if provider["provider_id"] != provider_id:
+                    continue
+                if provider["driver_id"] not in (None, driver_id):
+                    return False
+                providers[index] = self._validate({
+                    **provider,
+                    "driver_id": driver_id,
+                    "verified_model_fingerprint": model_fingerprint,
+                    "verified_runtime_fingerprint": runtime_fingerprint,
+                })
+                self._save(providers)
+                return True
+        return False
 
     def set_enabled(self, provider_id: str, enabled: bool) -> dict[str, Any] | None:
         with self._lock:

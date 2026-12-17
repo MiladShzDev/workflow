@@ -973,6 +973,7 @@ class WanStableDiffusionCppVideoDriver:
                 "parameters": [],
                 # Parameters come from the versioned Backend profile schema.
                 "profile_schema": "video_generation_profile_v1",
+                "output_formats": ["mp4", "avi"],
             },
         )
 

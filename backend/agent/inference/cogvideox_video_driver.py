@@ -92,6 +92,15 @@ class GenerateCogVideoXPayload(BaseModel):
         default=COGVIDEOX_PARAMETER_DEFAULTS["seed"], ge=0, le=2**31 - 1
     )
 
+    def contract_violation(self) -> tuple[str, str] | None:
+        """Cross-field rule that field bounds cannot express."""
+        if (self.num_frames - 1) % 4:
+            return (
+                "INVALID_COGVIDEOX_FRAME_COUNT",
+                "CogVideoX frame count must be 9..49 and satisfy (frames - 1) % 4 == 0.",
+            )
+        return None
+
 
 class _CogVideoXProductParameters(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
@@ -347,6 +356,7 @@ class CogVideoXDiffusersVideoDriver:
                     "active signed Diffusers Runtime are required. Output is MP4."
                 ),
                 "parameters": list(COGVIDEOX_PARAMETER_SCHEMA),
+                "output_formats": ["mp4"],
             },
         )
 
