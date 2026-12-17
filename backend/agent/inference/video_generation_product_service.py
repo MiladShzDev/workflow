@@ -14,6 +14,10 @@ from agent.inference.video_generation_execution_contract import (
     VideoGenerationProductResult,
     VideoGenerationRequestBuildContext,
 )
+from agent.inference.video_runtime_observability import (
+    VideoRuntimeEventObserver,
+    emit_video_runtime_event,
+)
 
 
 class VideoGenerationClientDisconnected(RuntimeError):
@@ -42,9 +46,10 @@ class VideoGenerationProductService:
     not claim that a remote Runtime or external inference process has stopped.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, *, observer: VideoRuntimeEventObserver | None = None) -> None:
         self._registration_lock = Lock()
         self._progress_lock = Lock()
+        self._observer = observer
         self._sealed = False
 
     def register_product_driver(
@@ -210,6 +215,36 @@ class VideoGenerationProductService:
             driver_id, common, parameters, request_context,
         )
 
+    def _record_asset_event(
+        self,
+        *,
+        request_id: str,
+        runtime_id: str,
+        model_id: str,
+        driver_id: str,
+        event_name: str,
+        outcome: str,
+        started_at: float,
+        reason_code: str | None = None,
+        output_bytes: int | None = None,
+    ) -> None:
+        attributes = (
+            {"output_bytes": output_bytes} if type(output_bytes) is int else None
+        )
+        emit_video_runtime_event(
+            self._observer,
+            request_id=request_id,
+            runtime_id=runtime_id,
+            model_id=model_id,
+            driver_id=driver_id,
+            component="asset_manager",
+            event_name=event_name,
+            outcome=outcome,
+            reason_code=reason_code,
+            duration_ms=(time.monotonic() - started_at) * 1000,
+            attributes=attributes,
+        )
+
     async def publish_transient_video(
         self,
         assets: ChatVideoAssetManager,
@@ -218,46 +253,99 @@ class VideoGenerationProductService:
         request_id: str,
         conversation_id: str,
         model_id: str,
+        runtime_id: str,
+        driver_id: str,
         is_disconnected: Callable[[], Awaitable[bool]],
     ) -> dict[str, Any]:
-        """Publish a finalized result and release it if it cannot be delivered.
-
-        An asset whose ID never reaches the client would otherwise occupy the
-        bounded transient quota until its TTL expires.
-        """
+        """Publish an inspected result and release it if it cannot be delivered."""
         if (
             not callable(getattr(assets, "create_transient", None))
             or not callable(getattr(assets, "delete_transient", None))
             or not isinstance(product_result, VideoGenerationProductResult)
             or not callable(is_disconnected)
+            or not isinstance(request_id, str) or not request_id.strip()
+            or not isinstance(conversation_id, str) or not conversation_id.strip()
+            or not isinstance(model_id, str) or not model_id.strip()
+            or not isinstance(runtime_id, str) or not runtime_id.strip()
+            or not isinstance(driver_id, str) or not driver_id.strip()
         ):
             raise TypeError("video_product_publication_binding_invalid")
-        asset = assets.create_transient(
-            product_result.data,
-            product_result.media_type,
-            request_id=request_id,
-            conversation_id=conversation_id,
-            model_id=model_id,
-            duration_seconds=product_result.duration_seconds,
-            width=product_result.width,
-            height=product_result.height,
-            fps=product_result.fps,
-            frame_count=product_result.frame_count,
-            generation_profile=dict(product_result.generation_profile),
-            generation_diagnostics=dict(product_result.diagnostics),
-        )
+        started_at = time.monotonic()
+        try:
+            asset = assets.create_transient(
+                product_result.data,
+                product_result.media_type,
+                request_id=request_id,
+                conversation_id=conversation_id,
+                model_id=model_id,
+                duration_seconds=product_result.duration_seconds,
+                width=product_result.width,
+                height=product_result.height,
+                fps=product_result.fps,
+                frame_count=product_result.frame_count,
+                generation_profile=dict(product_result.generation_profile),
+                generation_diagnostics=dict(product_result.diagnostics),
+            )
+        except Exception:
+            self._record_asset_event(
+                request_id=request_id,
+                runtime_id=runtime_id,
+                model_id=model_id,
+                driver_id=driver_id,
+                event_name="video_asset_publication_failed",
+                outcome="failed",
+                started_at=started_at,
+                reason_code="ASSET_REGISTRATION_FAILED",
+                output_bytes=len(product_result.data),
+            )
+            raise
         try:
             if await is_disconnected():
                 raise VideoGenerationClientDisconnected(
                     "video_generation_client_disconnected"
                 )
         except BaseException:
-            assets.delete_transient(
-                asset["asset_id"],
+            try:
+                assets.delete_transient(
+                    asset["asset_id"],
+                    request_id=request_id,
+                    conversation_id=conversation_id,
+                )
+            except Exception:
+                self._record_asset_event(
+                    request_id=request_id,
+                    runtime_id=runtime_id,
+                    model_id=model_id,
+                    driver_id=driver_id,
+                    event_name="video_asset_publication_failed",
+                    outcome="failed",
+                    started_at=started_at,
+                    reason_code="ASSET_ROLLBACK_FAILED",
+                    output_bytes=len(product_result.data),
+                )
+                raise
+            self._record_asset_event(
                 request_id=request_id,
-                conversation_id=conversation_id,
+                runtime_id=runtime_id,
+                model_id=model_id,
+                driver_id=driver_id,
+                event_name="video_asset_publication_rolled_back",
+                outcome="cancelled",
+                started_at=started_at,
+                reason_code="CLIENT_DELIVERY_UNAVAILABLE",
+                output_bytes=len(product_result.data),
             )
             raise
+        self._record_asset_event(
+            request_id=request_id,
+            runtime_id=runtime_id,
+            model_id=model_id,
+            driver_id=driver_id,
+            event_name="video_asset_published",
+            outcome="succeeded",
+            started_at=started_at,
+            output_bytes=len(product_result.data),
+        )
         return asset
 
     async def await_request_task(
