@@ -1,3 +1,13 @@
+## Batch H — Driver readiness observability contract (2026-12-17)
+
+The registered Driver readiness boundary emits `driver_readiness_resolved` through the existing bounded Video Runtime observer. The event distinguishes the readiness result (`readiness_status=ready|blocked`) from the resolver operation outcome: ready requires `succeeded` with no reason code; blocked permits `succeeded` for a completed negative/unavailable projection or `failed` for resolver/projection failure and requires a stable reason code. It carries the exact registered Driver ID, descriptor Runtime ID, inventory model ID and measured resolution duration.
+
+The correlation key is synthetic (`readiness:{model_id}`) because the readiness API is model-scoped rather than generation-request-scoped. The event is emitted only when a registered binding and valid model identity exist. Exception text, prompt content, paths and other private diagnostics are not included. Telemetry remains bounded and best-effort; readiness inspection does not dispatch inference and is not evidence of real model inference or universal compatibility.
+
+Implementation: `aa01029ac20370bfe13c8c412b392ab922741419`; regression refinement: `de140cc4f13f634d80a4bc1e73b58e453e0facd1`; formatter-only test commit: `dd6d418370be25771295bab8ed0f6d6418259cd4`. Focused developer-local validation (65 passed, 17 subtests) was run at `de140cc`; the later formatter-only commit was not fully rerun at its own SHA. Batch H remains PARTIAL.
+
+---
+
 ## Driver output-inspection event schema
 
 The driver_output_inspected event MUST use component driver, outcome succeeded, include driver_id, omit reason_code and omit duration_ms because this event does not currently measure an inspection duration. For decoded_frames, the exact attributes are inspection_level, frame_decode_status=complete and a positive exact-integer decoded_frame_count. For container_and_timing, the exact attributes are inspection_level and frame_decode_status=unavailable_no_approved_video_decoder; decoded-frame counts are prohibited. Missing/extra attributes and contradictory projections are rejected before recording. Source and regression commits: 2efb12b9d3c68d53b0d74aa19b23d28578850fce, d5d78c50cc4611f0d03512b643f00b29e11eb321. Local validation is pending; Batch H remains PARTIAL.
