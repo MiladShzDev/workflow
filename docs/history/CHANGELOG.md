@@ -1,3 +1,7 @@
+## 2026-12-17 — Batch H output inspection and transient asset lifecycle observability
+
+Added bounded Driver output-inspection events that preserve decoded AVI/MJPEG versus metadata-only MP4 semantics. Added Product transient asset publication, rollback and failure events with measured duration, bounded output byte count and exact Request/Runtime/model/Driver correlation. Registration and rollback failures use stable reason codes; no asset IDs, conversation IDs, paths or media bytes are retained. Local validation is pending.
+
 ## 2026-12-17 — Batch H Driver model and Runtime resolution observability
 
 Added best-effort `driver_model_resolved` and `driver_runtime_resolved` events after the registered Driver resolution hooks return valid projections. Events capture measured resolver duration, exact Driver/model/Runtime correlation and bounded ready/blocked status. Added event-contract and registry success-path regressions. Local validation is pending; blocked resolution is not reported as readiness success.
