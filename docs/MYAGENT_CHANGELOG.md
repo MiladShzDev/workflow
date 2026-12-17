@@ -1,3 +1,11 @@
+## 2026-12-17 — Batch H strict Runtime observability event-schema reliability
+
+- Enforced success/failure payload invariants for `driver_output_finalized`.
+- Enforced stable failure reason and output-size requirements for `video_asset_publication_failed`.
+- Added accepted/rejected event-schema regressions.
+- Developer-local focused pytest: 100 passed, 19 subtests; Ruff check, targeted compileall, final Ruff format check and diff-check passed.
+- Test/static evidence is at `0c165db6fd8fa2751b2296b7c76e5641666b8724`; formatting-only correction format-checked at `0c3fc97a696e9047b6f3fa97a787393b3cc36a3b`. Batch H remains PARTIAL.
+
 ## 2026-12-17 — Batch H Driver inspection and transient asset lifecycle telemetry
 
 - Added bounded `driver_output_inspected` events for accepted decoded-frame AVI/MJPEG and metadata-only MP4 inspection evidence.
