@@ -150,6 +150,59 @@ class VideoRuntimeEvent:
         ).encode()
         if len(encoded) > 4096:
             raise ValueError("video_observability_attributes_too_large")
+        if self.event_name == "driver_dispatched" and (
+            self.component != "execution_registry"
+            or self.outcome != "started"
+            or self.reason_code is not None
+            or self.driver_id is None
+            or set(attributes)
+            != {"timeout_seconds", "artifact_count", "execution_mode"}
+            or type(attributes.get("timeout_seconds")) is not int
+            or not 1 <= attributes["timeout_seconds"] <= 6 * 60 * 60
+            or type(attributes.get("artifact_count")) is not int
+            or attributes["artifact_count"] < 1
+            or not isinstance(attributes.get("execution_mode"), str)
+            or not attributes["execution_mode"]
+        ):
+            raise ValueError("video_observability_dispatch_invalid")
+        if self.event_name == "driver_completed" and (
+            self.component != "execution_registry"
+            or self.outcome != "succeeded"
+            or self.reason_code is not None
+            or self.driver_id is None
+            or self.duration_ms is None
+            or set(attributes)
+            != {"output_bytes", "frame_count", "width", "height", "fps"}
+            or type(attributes.get("output_bytes")) is not int
+            or attributes["output_bytes"] < 16
+            or type(attributes.get("frame_count")) is not int
+            or attributes["frame_count"] < 1
+            or type(attributes.get("width")) is not int
+            or attributes["width"] < 1
+            or type(attributes.get("height")) is not int
+            or attributes["height"] < 1
+            or type(attributes.get("fps")) not in (int, float)
+            or not math.isfinite(float(attributes["fps"]))
+            or not 0 < attributes["fps"] <= 240
+        ):
+            raise ValueError("video_observability_completion_invalid")
+        if self.event_name == "driver_failed" and (
+            self.component != "execution_registry"
+            or self.outcome != "failed"
+            or self.reason_code is None
+            or self.duration_ms is None
+            or bool(attributes)
+        ):
+            raise ValueError("video_observability_failure_invalid")
+        if self.event_name == "driver_cancelled" and (
+            self.component != "execution_registry"
+            or self.outcome != "cancelled"
+            or self.reason_code is not None
+            or self.driver_id is None
+            or self.duration_ms is None
+            or bool(attributes)
+        ):
+            raise ValueError("video_observability_cancellation_invalid")
         if self.event_name == "driver_progress" and (
             self.component != "driver"
             or self.outcome != "progress"
