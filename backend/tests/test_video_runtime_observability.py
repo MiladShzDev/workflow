@@ -30,6 +30,31 @@ def event(request_id="request-1", event_id="event-1"):
 
 
 class VideoRuntimeObservabilityTests(unittest.TestCase):
+    def test_readiness_event_requires_bounded_ready_or_blocked_projection(self):
+        ready = replace(
+            event(),
+            component="driver",
+            event_name="driver_readiness_resolved",
+            outcome="succeeded",
+            duration_ms=1.5,
+            attributes={"readiness_status": "ready"},
+        )
+        self.assertEqual(ready.attributes["readiness_status"], "ready")
+        blocked = replace(
+            ready,
+            outcome="failed",
+            reason_code="VIDEO_DRIVER_READINESS_FAILED",
+            attributes={"readiness_status": "blocked"},
+        )
+        self.assertEqual(blocked.attributes["readiness_status"], "blocked")
+        with self.assertRaisesRegex(ValueError, "readiness_invalid"):
+            replace(ready, reason_code="UNEXPECTED_REASON")
+        with self.assertRaisesRegex(ValueError, "readiness_invalid"):
+            replace(ready, attributes={"readiness_status": "unknown"})
+        with self.assertRaisesRegex(ValueError, "readiness_invalid"):
+            replace(blocked, reason_code=None)
+        with self.assertRaisesRegex(ValueError, "readiness_invalid"):
+            replace(ready, duration_ms=None)
     def test_recorder_is_bounded_and_counts_evictions(self):
         recorder = BoundedVideoRuntimeEventRecorder(capacity=2)
         recorder.record(event(event_id="one"))

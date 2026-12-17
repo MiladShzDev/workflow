@@ -24,6 +24,7 @@ _EVENT_NAMES = frozenset(
         "driver_output_finalized",
         "driver_model_resolved",
         "driver_runtime_resolved",
+        "driver_readiness_resolved",
         "driver_output_inspected",
         "video_asset_published",
         "video_asset_publication_rolled_back",
@@ -54,6 +55,7 @@ _ATTRIBUTE_KEYS = frozenset(
         "progress_percent",
         "progress_stage",
         "resolution_status",
+        "readiness_status",
         "inspection_level",
         "frame_decode_status",
         "decoded_frame_count",
@@ -229,6 +231,25 @@ class VideoRuntimeEvent:
             )
         ):
             raise ValueError("video_observability_resolution_invalid")
+        if self.event_name == "driver_readiness_resolved" and (
+            self.component != "driver"
+            or self.driver_id is None
+            or self.duration_ms is None
+            or set(attributes) != {"readiness_status"}
+            or attributes.get("readiness_status") not in {"ready", "blocked"}
+            or (
+                attributes["readiness_status"] == "ready"
+                and (self.outcome != "succeeded" or self.reason_code is not None)
+            )
+            or (
+                attributes["readiness_status"] == "blocked"
+                and (
+                    self.outcome not in {"succeeded", "failed"}
+                    or self.reason_code is None
+                )
+            )
+        ):
+            raise ValueError("video_observability_readiness_invalid")
         if self.event_name == "driver_output_inspected" and (
             self.component != "driver"
             or self.outcome != "succeeded"

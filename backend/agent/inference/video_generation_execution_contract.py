@@ -1051,6 +1051,53 @@ class VideoGenerationExecutionRegistry:
         driver_id: str,
         inventory_model: Mapping[str, Any],
     ) -> dict[str, Any]:
+        """Resolve and observe one registered Driver readiness projection."""
+        started_at = time.monotonic()
+        result = await self._resolve_readiness(driver_id, inventory_model)
+        binding = self._drivers.get(driver_id) if isinstance(driver_id, str) else None
+        model_id = inventory_model.get("model_id") if isinstance(inventory_model, Mapping) else None
+        if (
+            binding is not None
+            and isinstance(model_id, str)
+            and model_id == model_id.strip()
+            and 1 <= len(model_id) <= 247
+        ):
+            descriptor, _driver = binding
+            reason_code = result.get("reason_code")
+            if not isinstance(reason_code, str) or not reason_code:
+                reason_code = None
+            elif (
+                not reason_code.isascii()
+                or len(reason_code) > 128
+                or not reason_code.replace("_", "").isalnum()
+            ):
+                reason_code = "VIDEO_DRIVER_READINESS_BLOCKED"
+            failed = reason_code in {
+                "VIDEO_DRIVER_READINESS_FAILED",
+                "VIDEO_DRIVER_READINESS_RESPONSE_INVALID",
+            }
+            emit_video_runtime_event(
+                self._observer,
+                request_id=f"readiness:{model_id}",
+                runtime_id=descriptor.runtime_id,
+                model_id=model_id,
+                driver_id=descriptor.driver_id,
+                component="driver",
+                event_name="driver_readiness_resolved",
+                outcome="failed" if failed else "succeeded",
+                reason_code=reason_code,
+                duration_ms=(time.monotonic() - started_at) * 1000,
+                attributes={
+                    "readiness_status": "ready" if result.get("ready") is True else "blocked"
+                },
+            )
+        return result
+
+    async def _resolve_readiness(
+        self,
+        driver_id: str,
+        inventory_model: Mapping[str, Any],
+    ) -> dict[str, Any]:
         """Resolve one registered Driver's model-specific readiness without dispatch."""
         blocked = {
             "ready": False,
