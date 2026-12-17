@@ -1,3 +1,16 @@
+## 2026-12-17 — Batch H inspection and transient asset lifecycle observability (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Observe accepted Driver output inspection with explicit decoded-frame versus metadata-only semantics.
+- [x] Record transient asset publication success after client-delivery confirmation.
+- [x] Record successful rollback after undeliverable publication.
+- [x] Record stable registration and rollback failure categories.
+- [x] Correlate lifecycle events with the actual Request, Runtime, model and Driver identities.
+- [ ] Developer-local focused pytest, scoped Ruff, Ruff format check, targeted compileall and repository-root `git diff --check`.
+
+These events do not assert perceptual video quality or full MP4 frame decoding. Real model inference, output quality acceptance and universal family qualification remain open. Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H Reliability: Driver model and Runtime resolution events (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 - [x] Observe model-package resolution at the exact registered Driver boundary.
