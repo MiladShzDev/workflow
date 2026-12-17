@@ -56,9 +56,11 @@ from agent.inference.video_generation_execution_composition import (
     VideoGenerationExecutionComposition,
 )
 from agent.inference.video_generation_execution_contract import VideoGenerationDriver
-from agent.inference.video_runtime_observability import BoundedVideoRuntimeEventRecorder
 from agent.inference.video_generation_product_service import (
     VideoGenerationProductService,
+)
+from agent.inference.video_runtime_observability import (
+    BoundedVideoRuntimeEventRecorder,
 )
 from agent.inference.wan_video_driver import (
     WAN_DRIVER_ID,
