@@ -245,3 +245,8 @@ Developer-reported focused validation after the SIM117 test cleanup: **95 passed
 - Repository-root `git diff --check`: completed without diagnostics.
 - The shell was already in `backend/`; the attempted nested `cd backend` therefore returned “No such file or directory”. The pytest and scoped Python/Ruff commands nevertheless ran from the correct `backend/` directory, and the final `cd ..` returned to repository root for `git diff --check`.
 - Acceptance: request-task cleanup regression, including repeated cancellation of the waiter while the child task is handling cancellation, is **locally validated PASS**. Cancellation still only guarantees cancellation/reaping of the awaited Python task; it does not prove remote Runtime, external process, or accelerator-kernel termination. Batch H / ADR-144 remains **PARTIAL**.
+
+
+## 2026-12-17 — Batch H strict Driver output-finalization telemetry schema
+
+Hardened `driver_output_finalized` validation: both outcomes require Driver identity and measured duration; success requires the exact bounded output metadata projection, while failure requires a stable reason and no attributes. Added regression coverage for missing correlation/duration and malformed success/failure payloads. Source/test commits: `5f9d2708e591258795336a8fd0d60696fc62ff13`, `35ba2b5b9be66888932b782a7ce6371b7b7ee0a1`; formatter-only commit: `037e5e54f03a7db7aaa9b76c10cfd943dc92cfb5`. Developer-local focused validation after formatting: 65 passed, 23 subtests passed; Ruff format/lint, targeted compileall and root diff-check passed, with one non-failing AnyIO deprecation warning. Exact local HEAD at validation time was not captured. Batch H remains PARTIAL; no real model inference or universal family qualification is implied.
