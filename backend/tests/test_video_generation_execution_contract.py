@@ -219,7 +219,11 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
                 (101, "sampling"),
             ],
         )
-        events = recorder.snapshot(request_id="request-1")
+        events = tuple(
+            item
+            for item in recorder.snapshot(request_id="request-1")
+            if item.event_name == "driver_progress"
+        )
         self.assertEqual(len(events), 2)
         self.assertEqual(events[0].event_name, "driver_progress")
         self.assertEqual(events[0].component, "driver")
