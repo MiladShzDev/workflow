@@ -1,6 +1,8 @@
 ## 2026-12-17 — Batch H Reliability recorder composition (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
-Implementation adds the production application-scoped BoundedVideoRuntimeEventRecorder wiring and two regressions covering app composition and registry observer identity. The recorder remains bounded, in-memory and best-effort; no persistent telemetry or public event endpoint is introduced.
+Implementation adds production application-scoped BoundedVideoRuntimeEventRecorder wiring, app/registry identity regressions, and a regression proving invalid event payloads are dropped without escaping into inference. Event construction and sink delivery are both inside the best-effort failure boundary. The recorder remains bounded, in-memory and non-persistent; no public event endpoint is introduced.
+
+Source commits: 81f111476a361d286eac8021d56a10a2cf7105c7, 5d74f411642ed61ca65f0bba6a417b298c186b66, bed5b8ad8edf53c4a30f89e94b70fd23e9ed6dba. Regression commits: 5564e5359a9024bb3a972187a3cabcabc7b640dc, f1984970b551a29b6657cf3a487cc1bee00f511b, d296a09949ebd44e8ecb48efb28d775ba38fd2b0, cf826937def771c5dfabbfbe941810929cdca574. Current main HEAD at this checkpoint: 251cae95e1e7fbd58716c11266b36b1bfb675fff.
 
 Required developer-local validation:
 - Focused pytest: pending.
