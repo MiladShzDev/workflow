@@ -339,7 +339,9 @@ app.state.video_runtime_event_recorder = BoundedVideoRuntimeEventRecorder()
 app.state.video_generation_execution_composition = VideoGenerationExecutionComposition(
     observer=app.state.video_runtime_event_recorder,
 )
-app.state.video_generation_product_service = VideoGenerationProductService()
+app.state.video_generation_product_service = VideoGenerationProductService(
+    observer=app.state.video_runtime_event_recorder,
+)
 app.state.video_generation_execution_registry = (
     app.state.video_generation_execution_composition.registry
 )
