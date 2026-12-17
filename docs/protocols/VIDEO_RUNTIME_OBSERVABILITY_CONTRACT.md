@@ -16,7 +16,11 @@ Progress stages are normalized to a fixed vocabulary: `queued`, `execution_start
 
 Every event carries event_id, occurred_at (UTC ISO-8601), request_id, exact runtime_id and model_id, component, event_name and outcome. Optional fields are stable reason_code, measured duration_ms and bounded scalar attributes.
 
-Event names: driver_dispatched, driver_progress, driver_completed, driver_failed, driver_cancelled and driver_output_finalized. Outcomes: started, progress, succeeded, failed and cancelled.
+Event names: driver_dispatched, driver_progress, driver_completed, driver_failed, driver_cancelled, driver_model_resolved, driver_runtime_resolved and driver_output_finalized. Outcomes: started, progress, succeeded, failed and cancelled.
+
+## Driver model and Runtime resolution events
+
+The registry emits `driver_model_resolved` and `driver_runtime_resolved` after the exact registered Driver resolver returns a valid projection. Events carry Driver, Runtime and model identities, measured resolver duration, and a bounded `ready`/`blocked` status. A blocked projection is an observed resolver result, not a readiness pass. Invalid/unavailable request identity suppresses correlation; event construction and delivery remain best-effort.
 
 ## Driver Product-finalization events
 
