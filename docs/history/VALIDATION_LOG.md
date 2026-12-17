@@ -1,5 +1,28 @@
 ## 2026-12-17 — Batch H execution lifecycle event-schema validation PASS
 
+**Validation commands (run from `backend/`):**
+
+```bash
+python -m pytest -q \
+  tests/test_video_runtime_observability.py \
+  tests/test_video_generation_execution_contract.py \
+  tests/test_video_generation_product_service.py \
+  tests/test_video_generation_execution_composition.py \
+  tests/test_main_lifespan.py
+
+ruff check \
+  agent/inference/video_runtime_observability.py \
+  tests/test_video_runtime_observability.py
+
+ruff format --check \
+  agent/inference/video_runtime_observability.py \
+  tests/test_video_runtime_observability.py
+
+python -m compileall -q agent/inference/video_runtime_observability.py
+git diff --check
+git rev-parse HEAD
+```
+
 Developer-local macOS validation was completed after fast-forwarding `main` to `a76fb457b6cbd56be0b463468c7bd14c95a91363`.
 
 - Focused Backend pytest modules: **105 passed, 19 subtests passed** in 3.10s.
