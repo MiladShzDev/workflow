@@ -337,7 +337,7 @@ app = FastAPI(
 # The sole video Driver registry is composed from trusted Backend code before startup.
 app.state.video_runtime_event_recorder = BoundedVideoRuntimeEventRecorder()
 app.state.video_generation_execution_composition = VideoGenerationExecutionComposition(
-    observer=app.state.video_runtime_event_recorder
+    observer=app.state.video_runtime_event_recorder,
 )
 app.state.video_generation_product_service = VideoGenerationProductService()
 app.state.video_generation_execution_registry = (
