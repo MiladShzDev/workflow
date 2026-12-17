@@ -303,7 +303,9 @@ class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
                     now=now,
                 )
 
-    async def test_registers_driver_owned_product_adapter_through_application_service(self):
+    async def test_registers_driver_owned_product_adapter_through_application_service(
+        self,
+    ):
         service = VideoGenerationProductService()
         registry = VideoGenerationExecutionRegistry()
         registered = {}
@@ -320,8 +322,8 @@ class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
             driver_id == "test-driver"
             and getattr(method, "__self__", None) is driver
         )
-        registry.register_product_executor = lambda driver_id, executor: registered.update(
-            driver_id=driver_id, executor=executor,
+        registry.register_product_executor = lambda driver_id, executor: (
+            registered.update(driver_id=driver_id, executor=executor)
         )
 
         service.register_product_driver(
@@ -613,6 +615,7 @@ class VideoGenerationProductPublicationTests(unittest.IsolatedAsyncioTestCase):
             raise ChatVideoAssetError("video_asset_entry_quota_exceeded")
 
         assets.create_transient = fail_registration
+
         async def connected() -> bool:
             return False
 
@@ -633,6 +636,7 @@ class VideoGenerationProductPublicationTests(unittest.IsolatedAsyncioTestCase):
             raise RuntimeError("cleanup failed")
 
         assets.delete_transient = fail_rollback
+
         async def disconnected() -> bool:
             return True
 
