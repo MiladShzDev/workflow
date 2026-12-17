@@ -282,12 +282,17 @@ class ApplicationLifespanTests(unittest.TestCase):
         main.register_comfyui_workflow_template_catalog(template_catalog)
         request_factory = lambda *_args, **_kwargs: object()
         readiness_resolver = lambda _model: {"ready": False}
-        driver = SimpleNamespace(
-            descriptor=SimpleNamespace(driver_id="comfyui-universal-video"),
-            build_product_payload=lambda common, parameters: (common, parameters),
-            execute_product=AsyncMock(),
-        )
+        class DriverProductMethods:
+            def build_product_payload(self, common, parameters):
+                return common, parameters
+
+            async def execute_product(self, product_request, request_context):
+                return {"request": product_request, "context": request_context}
+
+        driver = DriverProductMethods()
+        driver.descriptor = SimpleNamespace(driver_id="comfyui-universal-video")
         composition = SimpleNamespace(driver=driver)
+        registry = app.state.video_generation_execution_registry
 
         with (
             patch(
@@ -303,6 +308,10 @@ class ApplicationLifespanTests(unittest.TestCase):
                 app.state.video_generation_execution_composition,
                 "register_driver",
             ) as register,
+            patch.object(
+                registry, "is_registered_driver_method", return_value=True,
+            ) as registered_method,
+            patch.object(registry, "register_product_executor") as register_product,
         ):
             result = main.configure_comfyui_local_video_driver(
                 runtime_identity=object(), runtime_root=object(), executable=object(),
@@ -317,6 +326,10 @@ class ApplicationLifespanTests(unittest.TestCase):
 
         self.assertIs(result, driver)
         register.assert_called_once_with(driver)
+        self.assertEqual(registered_method.call_count, 2)
+        registered_method.assert_any_call("comfyui-universal-video", driver.build_product_payload)
+        registered_method.assert_any_call("comfyui-universal-video", driver.execute_product)
+        register_product.assert_called_once()
         self.assertIs(app.state.comfyui_video_request_factory, request_factory)
         self.assertIs(app.state.comfyui_video_readiness_resolver, readiness_resolver)
         self.assertIs(app.state.comfyui_video_driver_composition, composition)
