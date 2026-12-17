@@ -1,3 +1,15 @@
+## 2026-12-17 — Batch H Product request-task repeated-cancellation cleanup validation
+
+- Developer-local checkout: `d321d2baa6826b3e55715684a52a5bdce22bc824`.
+- Focused suite `python -m pytest -q tests/test_video_generation_product_service.py`: **32 passed, 19 subtests passed**, one non-failing AnyIO `PytestRemovedIn10Warning` concerning the `CallSpec2` alias.
+- Scoped `ruff check agent/inference/video_generation_product_service.py tests/test_video_generation_product_service.py`: **All checks passed**.
+- Scoped `ruff format --check agent/inference/video_generation_product_service.py tests/test_video_generation_product_service.py`: **2 files already formatted**.
+- `python -m compileall -q agent/inference/video_generation_product_service.py`: completed without diagnostics.
+- Repository-root `git diff --check`: completed without diagnostics.
+- The shell was already in `backend/`; the attempted nested `cd backend` therefore returned “No such file or directory”. The pytest and scoped Python/Ruff commands nevertheless ran from the correct `backend/` directory, and the final `cd ..` returned to repository root for `git diff --check`.
+- Acceptance: request-task cleanup regression, including repeated cancellation of the waiter while the child task is handling cancellation, is **locally validated PASS**. Cancellation still only guarantees cancellation/reaping of the awaited Python task; it does not prove remote Runtime, external process, or accelerator-kernel termination. Batch H / ADR-144 remains **PARTIAL**.
+
+
 ## 2026-12-17 — Batch H strict output-inspection schema validation
 
 - Local checkout fast-forwarded to `2d7072317f66eef95cf1eb7fe3941dd8a158192c`.
