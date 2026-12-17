@@ -6,9 +6,11 @@ from agent.inference.runtime_inference_adapters import RuntimeInferenceHostTarge
 from agent.inference.video_generation_execution_composition import (
     VideoGenerationExecutionComposition,
 )
-from agent.inference.video_runtime_observability import BoundedVideoRuntimeEventRecorder
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationDriverDescriptor,
+)
+from agent.inference.video_runtime_observability import (
+    BoundedVideoRuntimeEventRecorder,
 )
 
 
