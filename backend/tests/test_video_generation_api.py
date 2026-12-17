@@ -2141,9 +2141,6 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         execute.assert_not_awaited()
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 class VideoGenerationApiCancellationTests(unittest.IsolatedAsyncioTestCase):
     async def test_api_cancel_adapter_survives_repeated_waiter_cancellation(self):
         started = asyncio.Event()
@@ -2174,3 +2171,8 @@ class VideoGenerationApiCancellationTests(unittest.IsolatedAsyncioTestCase):
 
         self.assertTrue(task.done())
         self.assertTrue(cleanup.done())
+
+
+
+if __name__ == "__main__":
+    unittest.main()
