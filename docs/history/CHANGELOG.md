@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H Driver readiness event contract alignment
+
+Synchronized `VIDEO_RUNTIME_OBSERVABILITY_CONTRACT.md` and ADR-144 with the existing strict `driver_readiness_resolved` event. Documented the exact Driver/model/Runtime correlation, synthetic model-scoped request key, measured duration, ready/blocked semantics, stable reason requirements and privacy boundary. Documentation-only; no production code changed. The underlying implementation/regressions were locally validated at `de140cc` (65 passed, 17 subtests; Ruff, format, targeted compileall and diff-check passed). The formatter-only commit `dd6d418` was subsequently pushed and was not fully rerun at that exact SHA. Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H Driver readiness telemetry
 
 Added strict `driver_readiness_resolved` telemetry to the registered Driver readiness boundary. Events carry Driver/model/runtime correlation, measured duration and a bounded ready/blocked projection with stable reason classification; readiness inspection does not dispatch inference and does not expose private exception details. Regression coverage includes ready, blocked/no-hook and resolver-failure paths. Developer-local focused validation after formatting: **65 passed, 17 subtests passed**; Ruff format/lint, targeted compileall and `git diff --check HEAD~2..HEAD` passed. The validation run was at `de140cc4f13f634d80a4bc1e73b58e453e0facd1`; formatting-only commit `dd6d418370be25771295bab8ed0f6d6418259cd4` was subsequently pushed without a full rerun at that SHA. One non-failing AnyIO deprecation warning remains. Batch H / ADR-144 remains PARTIAL; no real inference, external process/accelerator termination or universal model-family qualification is claimed.
