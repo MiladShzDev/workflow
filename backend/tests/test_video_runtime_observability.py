@@ -20,7 +20,12 @@ def event(request_id="request-1", event_id="event-1"):
         "execution_registry",
         "driver_dispatched",
         "started",
-        attributes={"artifact_count": 3, "execution_mode": "local"},
+        attributes={
+            "timeout_seconds": 300,
+            "artifact_count": 3,
+            "execution_mode": "local",
+        },
+        driver_id="engine-a-driver",
     )
 
 
@@ -62,6 +67,11 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
                 event_name="driver_dispatched",
                 outcome="started",
                 driver_id="wan-family-driver",
+                attributes={
+                    "timeout_seconds": 300,
+                    "artifact_count": 2,
+                    "execution_mode": "local",
+                },
             )
         )
         self.assertEqual(recorder.snapshot()[0].driver_id, "wan-family-driver")
@@ -82,6 +92,7 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
                 event_name="driver_failed",
                 outcome="failed",
                 reason_code="EXECUTION_FAILED",
+                duration_ms=1.0,
             )
         )
         self.assertFalse(
@@ -293,6 +304,107 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
             attributes={"output_bytes": 16},
         )
         self.assertEqual(accepted.reason_code, "ASSET_REGISTRATION_FAILED")
+
+    def test_execution_lifecycle_events_require_exact_dispatch_projection(self):
+        dispatched = event()
+        self.assertEqual(dispatched.driver_id, "engine-a-driver")
+        with self.assertRaisesRegex(ValueError, "dispatch_invalid"):
+            replace(dispatched, component="driver")
+        with self.assertRaisesRegex(ValueError, "dispatch_invalid"):
+            replace(dispatched, outcome="succeeded")
+        with self.assertRaisesRegex(ValueError, "dispatch_invalid"):
+            replace(dispatched, reason_code="UNEXPECTED_REASON")
+        with self.assertRaisesRegex(ValueError, "dispatch_invalid"):
+            replace(dispatched, driver_id=None)
+        with self.assertRaisesRegex(ValueError, "dispatch_invalid"):
+            replace(
+                dispatched,
+                attributes={
+                    "timeout_seconds": 300,
+                    "artifact_count": 3,
+                    "execution_mode": "local",
+                    "output_bytes": 64,
+                },
+            )
+        with self.assertRaisesRegex(ValueError, "dispatch_invalid"):
+            replace(
+                dispatched,
+                attributes={
+                    "timeout_seconds": True,
+                    "artifact_count": 3,
+                    "execution_mode": "local",
+                },
+            )
+
+    def test_execution_completion_requires_complete_bounded_output_projection(self):
+        completed = replace(
+            event(),
+            event_name="driver_completed",
+            outcome="succeeded",
+            duration_ms=125.5,
+            attributes={
+                "output_bytes": 128,
+                "frame_count": 24,
+                "width": 640,
+                "height": 360,
+                "fps": 24.0,
+            },
+        )
+        self.assertEqual(completed.outcome, "succeeded")
+        with self.assertRaisesRegex(ValueError, "completion_invalid"):
+            replace(completed, component="driver")
+        with self.assertRaisesRegex(ValueError, "completion_invalid"):
+            replace(completed, reason_code="UNEXPECTED_REASON")
+        with self.assertRaisesRegex(ValueError, "completion_invalid"):
+            replace(completed, driver_id=None)
+        with self.assertRaisesRegex(ValueError, "completion_invalid"):
+            replace(completed, attributes={"output_bytes": 128})
+        with self.assertRaisesRegex(ValueError, "completion_invalid"):
+            replace(
+                completed,
+                attributes={
+                    "output_bytes": 128,
+                    "frame_count": 24,
+                    "width": 640,
+                    "height": 360,
+                    "fps": float("nan"),
+                },
+            )
+
+    def test_execution_failure_requires_stable_reason_and_empty_projection(self):
+        failed = replace(
+            event(),
+            event_name="driver_failed",
+            outcome="failed",
+            reason_code="EXECUTION_FAILED",
+            duration_ms=42.0,
+            attributes={},
+            driver_id=None,
+        )
+        self.assertEqual(failed.reason_code, "EXECUTION_FAILED")
+        self.assertIsNone(failed.driver_id)
+        with self.assertRaisesRegex(ValueError, "failure_invalid"):
+            replace(failed, reason_code=None)
+        with self.assertRaisesRegex(ValueError, "failure_invalid"):
+            replace(failed, attributes={"failure_code": "EXECUTION_FAILED"})
+        with self.assertRaisesRegex(ValueError, "failure_invalid"):
+            replace(failed, outcome="cancelled")
+
+    def test_execution_cancellation_requires_driver_identity_and_empty_projection(self):
+        cancelled = replace(
+            event(),
+            event_name="driver_cancelled",
+            outcome="cancelled",
+            duration_ms=12.0,
+            attributes={},
+        )
+        self.assertEqual(cancelled.outcome, "cancelled")
+        with self.assertRaisesRegex(ValueError, "cancellation_invalid"):
+            replace(cancelled, reason_code="CANCELLED")
+        with self.assertRaisesRegex(ValueError, "cancellation_invalid"):
+            replace(cancelled, driver_id=None)
+        with self.assertRaisesRegex(ValueError, "cancellation_invalid"):
+            replace(cancelled, attributes={"duration_ms": 12})
 
     def test_progress_events_reject_unmeasured_or_unbounded_percentages(self):
         with self.assertRaisesRegex(ValueError, "progress_invalid"):
