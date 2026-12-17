@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H asset lifecycle schema validation checkpoint
+
+The three transient asset lifecycle event types now enforce a complete, exact projection: asset-manager component, mandatory Driver identity, only an exact integer output byte count (>=16), and event-specific outcome/reason-code combinations. The publication-failure event preserves its dedicated schema error classification. Developer-local focused validation at `0c33502a6cfd78642b5f4f932f02fcd6cba2efa8`: 101 tests passed, 19 subtests passed, one non-failing AnyIO deprecation warning; scoped Ruff, two-file Ruff format check, targeted compileall and diff-check passed. Batch H remains PARTIAL; this is not evidence of real model inference or universal family qualification.
+
+---
+
 ## 2026-12-17 — Batch H strict observability event-schema validation checkpoint
 
 The runtime event schema now rejects incomplete or contradictory `driver_output_finalized` projections and requires stable failure-only payloads. Failed asset-publication events require a stable reason code and valid output byte count. Developer-local focused validation passed: 100 tests, 19 subtests; scoped Ruff, targeted compileall, final Ruff format check and diff-check passed. The test/static run preceded a formatting-only correction; the final format check was performed at `0c3fc97a696e9047b6f3fa97a787393b3cc36a3b`. Batch H remains PARTIAL; this does not establish process termination, real model inference or universal family qualification.
