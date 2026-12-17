@@ -760,7 +760,9 @@ class VideoGenerationExecutionRegistry:
             raise ValueError("video_product_runtime_request_invalid")
         binding = self._drivers.get(driver_id)
         if binding is None:
-            raise RuntimeInferenceError(RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED)
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED
+            )
         descriptor, driver = binding
         if (
             getattr(driver, "descriptor", None) != descriptor
@@ -1164,7 +1166,9 @@ class VideoGenerationExecutionRegistry:
             )
         binding = self._drivers.get(driver_id) if isinstance(driver_id, str) else None
         if binding is None:
-            raise RuntimeInferenceError(RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED)
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED
+            )
         descriptor, driver = binding
         builder = getattr(driver, "build_execution_request", None)
         if not callable(builder):
@@ -1249,7 +1253,9 @@ class VideoGenerationExecutionRegistry:
                 "failed",
                 reason_code=RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED.value,
             )
-            raise RuntimeInferenceError(RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED)
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED
+            )
         if (
             not isinstance(request, VideoExecutionRequest)
             or not isinstance(result, VideoExecutionResult)
