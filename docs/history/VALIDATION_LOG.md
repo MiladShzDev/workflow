@@ -1,3 +1,7 @@
+## 2026-12-17 — Batch H scoped Ruff format check (FAIL / remediation pending)
+
+Developer-reported `ruff format --check` for the eight scoped files reports **7 files would be reformatted, 1 file already formatted**. The attached formatter diff is incomplete at its beginning (the first file header and preceding hunk context are absent), so it is not sufficient to safely reconstruct every required edit or identify all seven affected paths. No formatter PASS is claimed. The supplied output does not include results for `ruff check`, `compileall`, or `git diff --check`; those remain unverified. Focused pytest remains **61 passed** as recorded above. Batch H remains PARTIAL.
+
 ## 2026-12-17 — Batch H progress regression focused pytest (PASS)
 
 Developer-reported macOS focused pytest from `backend/`, against the corrected progress regression test: **61 passed** in 3.14s. One non-failing AnyIO `PytestRemovedIn10Warning` remains for the deprecated `CallSpec2` alias. This confirms the focused observability, execution-contract, composition and application-lifespan regression suite. The local checkout SHA was not included, so the result is not attributed to an exact local commit. Scoped Ruff lint, Ruff format check, compileall and repository-root diff-check for the corrected increment remain to be confirmed. Batch H remains PARTIAL.
