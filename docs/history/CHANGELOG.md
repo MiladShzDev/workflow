@@ -1,3 +1,7 @@
+## 2026-12-17 — Batch H strict asset lifecycle event-schema reliability (LOCALLY VALIDATED)
+
+Hardened all three transient asset lifecycle event projections: asset-manager component, mandatory Driver identity, exactly one bounded output-bytes attribute, and event-specific outcome/reason-code invariants. Added valid/invalid lifecycle regressions and preserved the dedicated publication-failure schema error classification. Developer-local validation at `0c33502a6cfd78642b5f4f932f02fcd6cba2efa8`: 101 focused tests and 19 subtests passed; scoped Ruff, two-file format check, targeted compileall and diff-check passed. One non-failing AnyIO deprecation warning remains. Batch H remains PARTIAL.
+
 ## 2026-12-17 — Batch H strict Runtime observability event contracts
 
 Hardened event admission for Driver Product finalization and failed transient asset publication. Successful finalization events require complete bounded output metadata; failed finalization events require a stable reason code and no attributes. Failed asset publication requires stable failure classification and output size. Added valid/invalid schema regressions. Developer-local focused validation: 100 passed, 19 subtests; Ruff, compileall and final formatting checks passed. This is a focused increment; Batch H remains PARTIAL.
