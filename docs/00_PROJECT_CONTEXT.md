@@ -1,3 +1,11 @@
+### Batch H Reliability checkpoint — Driver readiness telemetry (2026-12-17)
+
+- Added strict `driver_readiness_resolved` telemetry at the registered Driver readiness boundary, including Driver/model/runtime correlation, measured duration and bounded ready/blocked status.
+- Readiness inspection does not dispatch inference; private exception details are not emitted.
+- Developer-local focused validation after formatting: **65 passed, 17 subtests passed**; Ruff format/lint, targeted compileall and root `git diff --check HEAD~2..HEAD` passed at local HEAD `de140cc4f13f634d80a4bc1e73b58e453e0facd1`.
+- Formatter-only commit `dd6d418370be25771295bab8ed0f6d6418259cd4` was pushed afterwards; no full rerun at that exact SHA is claimed. One non-failing AnyIO deprecation warning remains.
+- Batch H / ADR-144 remains PARTIAL; model-backed inference, production Runtime/hardware qualification, external process/accelerator termination and universal model-family qualification remain unaccepted.
+
 ### Batch H Reliability checkpoint — Observer exception isolation (2026-12-17)
 
 - Added focused execution-registry regressions for a telemetry Observer that raises during both successful and failing Driver executions.
