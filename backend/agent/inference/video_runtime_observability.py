@@ -13,8 +13,10 @@ from datetime import UTC, datetime
 from types import MappingProxyType
 from typing import Protocol
 
-_EVENT_NAMES = frozenset({"driver_dispatched", "driver_completed", "driver_failed", "driver_cancelled"})
-_OUTCOMES = frozenset({"started", "succeeded", "failed", "cancelled"})
+_EVENT_NAMES = frozenset({
+    "driver_dispatched", "driver_progress", "driver_completed", "driver_failed", "driver_cancelled",
+})
+_OUTCOMES = frozenset({"started", "progress", "succeeded", "failed", "cancelled"})
 _COMPONENTS = frozenset({"execution_registry", "scheduler", "driver", "asset_manager"})
 _DRIVER_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/+-]{0,255}")
 _ATTRIBUTE_KEYS = frozenset({
@@ -22,7 +24,12 @@ _ATTRIBUTE_KEYS = frozenset({
     "frame_count", "width", "height", "fps", "resource_profile",
     "queue_wait_ms", "queue_depth", "planned_backend",
     "actual_backend_status", "device_selection_status", "execution_mode",
-    "failure_code",
+    "failure_code", "progress_percent", "progress_stage",
+})
+_PROGRESS_STAGES = frozenset({
+    "queued", "execution_started", "loading_model", "loading_components",
+    "sampling", "denoising", "decoding", "encoding", "output_transcoding",
+    "inspecting_output", "registering_asset", "completed", "failed", "cancelled", "other",
 })
 
 
@@ -78,6 +85,14 @@ class VideoRuntimeEvent:
         encoded = json.dumps(attributes, allow_nan=False, separators=(",", ":"), sort_keys=True).encode()
         if len(encoded) > 4096:
             raise ValueError("video_observability_attributes_too_large")
+        if self.event_name == "driver_progress" and (
+            self.component != "driver"
+            or self.outcome != "progress"
+            or type(attributes.get("progress_percent")) is not int
+            or not 0 <= attributes["progress_percent"] <= 100
+            or attributes.get("progress_stage") not in _PROGRESS_STAGES
+        ):
+            raise ValueError("video_observability_progress_invalid")
         object.__setattr__(self, "attributes", MappingProxyType(attributes))
 
 
@@ -119,12 +134,17 @@ class BoundedVideoRuntimeEventRecorder:
             return self._dropped
 
 
+def normalize_video_progress_stage(stage: object) -> str:
+    """Map Driver stage labels to a bounded, privacy-safe vocabulary."""
+    return stage if isinstance(stage, str) and stage in _PROGRESS_STAGES else "other"
+
+
 def emit_video_runtime_event(
     observer: VideoRuntimeEventObserver | None, *, request_id: str, runtime_id: str,
     model_id: str, event_name: str, outcome: str, reason_code: str | None = None,
     duration_ms: float | None = None,
     attributes: Mapping[str, str | int | float | bool | None] | None = None,
-    driver_id: str | None = None,
+    driver_id: str | None = None, component: str = "execution_registry",
 ) -> bool:
     """Best-effort event delivery; telemetry failure never changes inference outcome."""
     if observer is None:
@@ -134,7 +154,7 @@ def emit_video_runtime_event(
             event_id=uuid.uuid4().hex,
             occurred_at=datetime.now(UTC).isoformat(timespec="milliseconds"),
             request_id=request_id, runtime_id=runtime_id, model_id=model_id,
-            component="execution_registry", event_name=event_name, outcome=outcome,
+            component=component, event_name=event_name, outcome=outcome,
             reason_code=reason_code, duration_ms=duration_ms, attributes=attributes,
             driver_id=driver_id,
         )
