@@ -208,6 +208,10 @@ class VideoRuntimeEvent:
         if self.event_name == "driver_progress" and (
             self.component != "driver"
             or self.outcome != "progress"
+            or self.driver_id is None
+            or self.reason_code is not None
+            or self.duration_ms is not None
+            or set(attributes) != {"progress_percent", "progress_stage"}
             or type(attributes.get("progress_percent")) is not int
             or not 0 <= attributes["progress_percent"] <= 100
             or not isinstance(attributes.get("progress_stage"), str)
