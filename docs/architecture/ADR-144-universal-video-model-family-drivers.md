@@ -1,3 +1,11 @@
+## 2026-12-17 — Batch H Reliability: Driver Product-finalization events (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The execution registry now emits bounded `driver_output_finalized` events around the exact registered Driver's synchronous Product result finalizer. Successful events carry measured finalization duration and only bounded output metadata (bytes, dimensions, frame count and FPS); failure events carry stable failure categories. Event correlation uses the validated request, Runtime, model and Driver identities. Telemetry remains best-effort and cannot alter Product finalization behavior. This observes the Product projection boundary only; decoded-frame inspection and quality triage remain governed by VG-02.6.
+
+Added success and fail-closed finalization telemetry regressions. Developer-local pytest, Ruff, Ruff format check, targeted compileall and repository-root diff-check are pending. Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H Reliability: bounded Driver progress events (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The execution registry now wraps the request's existing Driver progress callback without replacing its behavior: it calls the original callback with the exact values first, then attempts best-effort telemetry. Only exact integer percentages in the inclusive 0–100 range are recorded. Stage labels are normalized to the observability contract's fixed vocabulary; unknown values become `other`, and raw stage text is not retained. The progress event is correlated with the exact request, Runtime, model and registered Driver identities.

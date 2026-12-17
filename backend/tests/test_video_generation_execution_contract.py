@@ -177,7 +177,8 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             1,
             "e" * 64,
         )
-        registry = VideoGenerationExecutionRegistry()
+        recorder = BoundedVideoRuntimeEventRecorder()
+        registry = VideoGenerationExecutionRegistry(observer=recorder)
         driver = ProductDriver(self.result)
         registry.register(driver)
         context = VideoGenerationRequestBuildContext(
@@ -207,6 +208,47 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             execution.execution_result.data,
         )
         self.assertEqual(driver.calls, 1)
+        finalization_events = tuple(
+            event
+            for event in recorder.snapshot(request_id="product-request")
+            if event.event_name == "driver_output_finalized"
+        )
+        self.assertEqual(len(finalization_events), 1)
+        self.assertEqual(finalization_events[0].component, "driver")
+        self.assertEqual(finalization_events[0].outcome, "succeeded")
+        self.assertEqual(
+            dict(finalization_events[0].attributes),
+            {
+                "output_bytes": len(execution.product_result.data),
+                "frame_count": 12,
+                "width": 640,
+                "height": 360,
+                "fps": 24.0,
+            },
+        )
+
+    def test_product_finalization_failure_emits_bounded_failure_event(self):
+        recorder = BoundedVideoRuntimeEventRecorder()
+        registry = VideoGenerationExecutionRegistry(observer=recorder)
+        registry.register(Driver(self.result))
+
+        with self.assertRaises(RuntimeInferenceError):
+            registry.finalize_product_result(
+                "engine-a-driver", self.request, self.result, {},
+            )
+
+        events = tuple(
+            event
+            for event in recorder.snapshot(request_id="request-1")
+            if event.event_name == "driver_output_finalized"
+        )
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0].component, "driver")
+        self.assertEqual(events[0].outcome, "failed")
+        self.assertEqual(
+            events[0].reason_code,
+            RuntimeInferenceFailureCode.TASK_UNSUPPORTED.value,
+        )
 
     def test_product_parameter_names_separate_public_product_fields_from_driver_defaults(
         self,

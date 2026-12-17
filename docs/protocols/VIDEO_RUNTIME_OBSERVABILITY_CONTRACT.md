@@ -1,6 +1,6 @@
 # VG-02.B — Unified Runtime Observability Contract
 
-**Status:** Application-composed bounded recorder and execution-registry dispatch/progress instrumentation source-implemented; developer-local validation pending.
+**Status:** Application-composed bounded recorder and execution-registry dispatch/progress plus Driver Product-finalization instrumentation source-implemented; developer-local validation pending.
 
 ## Purpose
 
@@ -16,7 +16,11 @@ Progress stages are normalized to a fixed vocabulary: `queued`, `execution_start
 
 Every event carries event_id, occurred_at (UTC ISO-8601), request_id, exact runtime_id and model_id, component, event_name and outcome. Optional fields are stable reason_code, measured duration_ms and bounded scalar attributes.
 
-Event names: driver_dispatched, driver_progress, driver_completed, driver_failed and driver_cancelled. Outcomes: started, progress, succeeded, failed and cancelled.
+Event names: driver_dispatched, driver_progress, driver_completed, driver_failed, driver_cancelled and driver_output_finalized. Outcomes: started, progress, succeeded, failed and cancelled.
+
+## Driver Product-finalization events
+
+The registry emits `driver_output_finalized` from the exact registered Driver finalization boundary. A successful event records measured finalization duration and bounded output metadata (byte count, dimensions, frame count and FPS). A failed event records only a stable failure category. The event is correlated to the validated request, Runtime, model and Driver identities when a valid request is available. If request identity is invalid or unavailable, no correlated event is emitted. This event records Product projection/finalization; it does not replace decoded-frame inspection or quality-triage evidence owned by VG-02.6.
 
 ## Privacy and cardinality
 

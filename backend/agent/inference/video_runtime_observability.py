@@ -20,6 +20,7 @@ _EVENT_NAMES = frozenset(
         "driver_completed",
         "driver_failed",
         "driver_cancelled",
+        "driver_output_finalized",
     }
 )
 _OUTCOMES = frozenset({"started", "progress", "succeeded", "failed", "cancelled"})
