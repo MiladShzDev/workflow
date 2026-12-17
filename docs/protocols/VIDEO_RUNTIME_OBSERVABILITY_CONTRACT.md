@@ -1,3 +1,28 @@
+## Execution lifecycle event schema
+
+The four execution-registry lifecycle events have strict, event-specific projections. All four MUST use component `execution_registry`.
+
+- `driver_dispatched`: outcome `started`; no reason code; `driver_id` required; exact attributes are `timeout_seconds`, `artifact_count`, and `execution_mode`. Timeout is an exact integer from 1 through 21600 seconds; artifact count is an exact integer >= 1; execution mode is a non-empty string.
+- `driver_completed`: outcome `succeeded`; no reason code; `driver_id` and duration required; exact attributes are `output_bytes`, `frame_count`, `width`, `height`, and `fps`. Output bytes is an exact integer >= 16; frame count, width and height are exact positive integers; FPS is finite and > 0 and <= 240.
+- `driver_failed`: outcome `failed`; stable reason code and duration required; attributes MUST be empty. Driver identity may be absent when failure occurs before driver binding.
+- `driver_cancelled`: outcome `cancelled`; `driver_id` and duration required; reason code MUST be absent; attributes MUST be empty.
+
+The schema rejects missing, extra, contradictory or incorrectly typed fields before recording. Exact-integer validation rejects booleans; non-finite numeric telemetry is rejected by the shared attribute validator. Recording remains bounded, app-scoped, in-memory and best-effort: observer failures do not affect inference.
+
+## 2026-12-17 — Batch H execution lifecycle event-schema validation PASS
+
+Developer-local macOS validation was completed after fast-forwarding `main` to `a76fb457b6cbd56be0b463468c7bd14c95a91363`.
+
+- Focused Backend pytest modules: **105 passed, 19 subtests passed** in 3.10s.
+- One non-failing dependency warning: AnyIO's pytest plugin imports the deprecated `_pytest.python.CallSpec2` alias (renamed to `CallSpec`); no test failed.
+- Scoped `ruff check` on `agent/inference/video_runtime_observability.py` and `tests/test_video_runtime_observability.py`: **All checks passed**.
+- Scoped `ruff format --check` on those two files: **2 files already formatted**.
+- `python -m compileall -q agent/inference/video_runtime_observability.py` completed without diagnostics.
+- `git diff --check` completed without diagnostics.
+- Final developer-reported local HEAD: `a76fb457b6cbd56be0b463468c7bd14c95a91363`.
+
+The validated increment hardens the four execution lifecycle event projections (`driver_dispatched`, `driver_completed`, `driver_failed`, `driver_cancelled`) and their accepted/rejected regression cases. A test expectation was corrected so non-finite `fps` is classified by the shared attributes validator as `video_observability_attributes_invalid`; production behavior was not changed by that assertion correction. This is a focused schema/observability PASS only. Batch H / ADR-144 remains PARTIAL; real model-backed inference, universal model-family qualification and the other outstanding reliability gates are not accepted by this validation.
+
 **Asset lifecycle schema invariants:** All three asset lifecycle events MUST use the `asset_manager` component, include a `driver_id`, and contain exactly one attribute, `output_bytes`, represented as an exact integer >= 16. `video_asset_published` requires outcome `succeeded` and no reason code. `video_asset_publication_rolled_back` requires outcome `cancelled` or `failed` and a stable reason code. `video_asset_publication_failed` requires outcome `failed` and a stable reason code. The publication-failure path retains its dedicated `video_observability_asset_failure_invalid` schema error classification. These constraints reject incomplete and contradictory lifecycle projections before recording; delivery remains best-effort.
 
 ## Focused asset lifecycle schema validation — 2026-12-17
