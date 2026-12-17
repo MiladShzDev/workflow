@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H execution lifecycle schema validation checkpoint
+
+The four execution-registry lifecycle events now enforce strict projections for dispatch, completion, failure and cancellation, including exact attribute allowlists, bounded numeric values, event-specific outcomes/reason codes and Driver identity rules. The regression suite also confirms exact-integer semantics (booleans are not integers for this contract) and shared rejection of non-finite telemetry. Developer-local focused validation at `a76fb457b6cbd56be0b463468c7bd14c95a91363`: 105 tests passed, 19 subtests passed; one non-failing AnyIO deprecation warning; scoped Ruff, two-file format check, targeted compileall and diff-check passed. This is a focused observability/schema checkpoint; Batch H remains PARTIAL and no real model inference or universal family qualification is implied.
+
+---
+
 ## 2026-12-17 — Batch H asset lifecycle schema validation checkpoint
 
 The three transient asset lifecycle event types now enforce a complete, exact projection: asset-manager component, mandatory Driver identity, only an exact integer output byte count (>=16), and event-specific outcome/reason-code combinations. The publication-failure event preserves its dedicated schema error classification. Developer-local focused validation at `0c33502a6cfd78642b5f4f932f02fcd6cba2efa8`: 101 tests passed, 19 subtests passed, one non-failing AnyIO deprecation warning; scoped Ruff, two-file Ruff format check, targeted compileall and diff-check passed. Batch H remains PARTIAL; this is not evidence of real model inference or universal family qualification.
