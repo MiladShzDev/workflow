@@ -1,3 +1,18 @@
+## 2026-12-17 — Batch H strict asset lifecycle event-schema validation PASS
+
+- [x] Require all asset lifecycle events to use the `asset_manager` component and include `driver_id`.
+- [x] Require the exact attribute projection `output_bytes` with an exact integer value >= 16.
+- [x] Enforce published = succeeded/no reason; rollback = cancelled-or-failed/stable reason; publication failure = failed/stable reason.
+- [x] Preserve the dedicated publication-failure schema error classification.
+- [x] Add accepted/rejected lifecycle event regressions.
+- [x] Developer-local focused pytest: **101 passed, 19 subtests passed**, one non-failing AnyIO deprecation warning.
+- [x] Scoped Ruff, two-file format check, targeted compileall and diff-check passed.
+- [x] Final developer-reported local HEAD: `0c33502a6cfd78642b5f4f932f02fcd6cba2efa8`.
+
+This supersedes the earlier focused 100-test schema checkpoint with validation of the corrective error-classification commit and the full focused suite. Batch H remains PARTIAL; real model/family qualification and the remaining reliability gates are not accepted by this increment.
+
+---
+
 ## 2026-12-17 — Batch H strict Runtime observability event-schema validation PASS
 
 - [x] Enforce `driver_output_finalized` component/outcome invariants.
