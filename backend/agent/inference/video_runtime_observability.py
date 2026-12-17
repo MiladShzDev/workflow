@@ -240,10 +240,7 @@ class VideoRuntimeEvent:
             )
             or (
                 self.outcome == "failed"
-                and (
-                    self.reason_code is None
-                    or bool(attributes)
-                )
+                and (self.reason_code is None or bool(attributes))
             )
         ):
             raise ValueError("video_observability_finalization_invalid")
