@@ -13,24 +13,59 @@ from datetime import UTC, datetime
 from types import MappingProxyType
 from typing import Protocol
 
-_EVENT_NAMES = frozenset({
-    "driver_dispatched", "driver_progress", "driver_completed", "driver_failed", "driver_cancelled",
-})
+_EVENT_NAMES = frozenset(
+    {
+        "driver_dispatched",
+        "driver_progress",
+        "driver_completed",
+        "driver_failed",
+        "driver_cancelled",
+    }
+)
 _OUTCOMES = frozenset({"started", "progress", "succeeded", "failed", "cancelled"})
 _COMPONENTS = frozenset({"execution_registry", "scheduler", "driver", "asset_manager"})
 _DRIVER_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/+-]{0,255}")
-_ATTRIBUTE_KEYS = frozenset({
-    "duration_ms", "timeout_seconds", "artifact_count", "output_bytes",
-    "frame_count", "width", "height", "fps", "resource_profile",
-    "queue_wait_ms", "queue_depth", "planned_backend",
-    "actual_backend_status", "device_selection_status", "execution_mode",
-    "failure_code", "progress_percent", "progress_stage",
-})
-_PROGRESS_STAGES = frozenset({
-    "queued", "execution_started", "loading_model", "loading_components",
-    "sampling", "denoising", "decoding", "encoding", "output_transcoding",
-    "inspecting_output", "registering_asset", "completed", "failed", "cancelled", "other",
-})
+_ATTRIBUTE_KEYS = frozenset(
+    {
+        "duration_ms",
+        "timeout_seconds",
+        "artifact_count",
+        "output_bytes",
+        "frame_count",
+        "width",
+        "height",
+        "fps",
+        "resource_profile",
+        "queue_wait_ms",
+        "queue_depth",
+        "planned_backend",
+        "actual_backend_status",
+        "device_selection_status",
+        "execution_mode",
+        "failure_code",
+        "progress_percent",
+        "progress_stage",
+    }
+)
+_PROGRESS_STAGES = frozenset(
+    {
+        "queued",
+        "execution_started",
+        "loading_model",
+        "loading_components",
+        "sampling",
+        "denoising",
+        "decoding",
+        "encoding",
+        "output_transcoding",
+        "inspecting_output",
+        "registering_asset",
+        "completed",
+        "failed",
+        "cancelled",
+        "other",
+    }
+)
 
 
 @dataclass(frozen=True, slots=True)
