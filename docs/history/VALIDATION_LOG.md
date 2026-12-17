@@ -1,3 +1,19 @@
+## 2026-12-17 — Batch H Driver readiness telemetry validation checkpoint
+
+- Source implementation commit: `aa01029ac20370bfe13c8c412b392ab922741419`; regression-test refinement commit: `de140cc4f13f634d80a4bc1e73b58e453e0facd1`; formatter-only test commit: `dd6d418370be25771295bab8ed0f6d6418259cd4` (now pushed to `origin/main`).
+- The readiness resolver now emits the bounded `driver_readiness_resolved` event for a valid registered Driver/model binding. The strict projection requires Driver identity, measured duration and exactly `readiness_status=ready|blocked`; ready/blocked outcome and stable reason-code consistency are enforced. No inference dispatch is performed during readiness inspection, and private exception details are not emitted.
+- Developer-reported macOS validation was run after formatting the regression test file, while local HEAD was `de140cc4f13f634d80a4bc1e73b58e453e0facd1`:
+  - Ruff format: **4 files already formatted**.
+  - Ruff lint: **All checks passed**.
+  - Focused pytest (`tests/test_video_generation_execution_contract.py` and `tests/test_video_runtime_observability.py`): **65 passed, 17 subtests passed** in 1.24s.
+  - Targeted compileall completed without diagnostics.
+  - `git diff --check HEAD~2..HEAD` completed without diagnostics.
+  - One non-failing AnyIO `PytestRemovedIn10Warning` remains for the deprecated `_pytest.python.CallSpec2` alias.
+- The formatter-only changes were then committed as `dd6d418370be25771295bab8ed0f6d6418259cd4` and pushed. The complete validation sequence was **not rerun at that final formatting-only commit SHA**; do not attribute the test run to `dd6d418`.
+- Acceptance: Driver readiness telemetry and its focused regression slice are developer-locally validated at `de140cc`; the subsequent formatting-only commit is present on remote `main`. This does not establish real model inference, production Runtime/hardware qualification, external process/accelerator termination, or universal model-family compatibility. Batch H / ADR-144 remains **PARTIAL**.
+
+---
+
 ## 2026-12-17 — Batch H Observer failure-isolation regression validation PASS
 
 - Source/test commit: `3ec3fe4d54a19e69bdd026b6bee946ef8e983a5d`; developer-reported local HEAD exactly matches this SHA (`git rev-parse HEAD`).
