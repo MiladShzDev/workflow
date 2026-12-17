@@ -82,7 +82,7 @@ The registry emits `driver_model_resolved` and `driver_runtime_resolved` after t
 
 ### Resolution event schema invariants
 
-Both `driver_model_resolved` and `driver_runtime_resolved` MUST use component `driver`, outcome `succeeded`, a non-empty registered `driver_id`, a measured non-negative finite `duration_ms`, and exactly one attribute: `resolution_status` with value `ready` or `blocked`. A `ready` projection MUST NOT carry a reason code; a `blocked` projection MUST carry a stable reason code. Extra attributes and incomplete or contradictory identity/timing/status projections are rejected before recording. Event delivery remains best-effort.
+Both `driver_model_resolved` and `driver_runtime_resolved` MUST use component `driver`, outcome `succeeded`, a non-empty `driver_id` supplied by the exact registered Driver boundary, a measured non-negative finite `duration_ms`, and exactly one attribute: `resolution_status` with value `ready` or `blocked`. A `ready` projection MUST NOT carry a reason code; a `blocked` projection MUST carry a stable reason code. Extra attributes and incomplete or contradictory identity/timing/status projections are rejected before recording. Event delivery remains best-effort.
 
 Implementation and regression commit: `1fdef0b8daa325d99b068b458a8a778b5f77ac0e`. Developer-local pytest, Ruff, Ruff format check, targeted compileall and repository-root `git diff --check` remain pending. This is a schema-admission hardening increment, not a Runtime readiness pass or model-family qualification.
 

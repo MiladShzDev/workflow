@@ -1,6 +1,6 @@
 ## 2026-12-17 — Batch H strict Driver model/Runtime resolution event schema (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
-- [x] Require exact registered Driver identity and measured finite resolver duration.
+- [x] Require the Driver identity field from the exact registered Driver boundary and measured finite resolver duration.
 - [x] Require exactly the bounded `resolution_status` attribute.
 - [x] Enforce ready/no-reason and blocked/stable-reason consistency for both model and Runtime resolution events.
 - [x] Add accepted and rejected regression cases for both resolution event types.
