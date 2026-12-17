@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H measured progress observability checkpoint
+
+The execution registry records bounded progress events from existing Driver callback values without changing the original callback. Only measured integer percentages in 0..100 are emitted; stage labels are allowlisted and unknown labels are normalized to `other`. Regression source is committed and developer-local validation is pending. Resolve/readiness, output-inspection and transient asset lifecycle events remain outside this increment. Batch H remains PARTIAL. See ADR-144, UVG-01 and docs/protocols/VIDEO_RUNTIME_OBSERVABILITY_CONTRACT.md.
+
+---
+
 ## 2026-12-17 — Batch H Reliability implementation checkpoint
 
 The production FastAPI composition now wires one bounded in-memory Video Runtime event recorder into the existing sole Driver execution registry. Dispatch/completion/failure/cancellation events are therefore collected in-process without adding persistence or a public telemetry API. Composition regressions and invalid-event-payload failure-isolation coverage are added. Invalid telemetry is dropped without changing inference outcomes. Developer-local validation is pending; Batch H remains PARTIAL. See ADR-144, docs/protocols/VIDEO_RUNTIME_OBSERVABILITY_CONTRACT.md, UVG-01 and docs/history/VALIDATION_LOG.md.
