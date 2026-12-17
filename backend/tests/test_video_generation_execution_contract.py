@@ -786,9 +786,7 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             )
         )
         self.assertFalse(readiness["ready"])
-        self.assertEqual(
-            readiness["reason_code"], "VIDEO_DRIVER_READINESS_UNAVAILABLE"
-        )
+        self.assertEqual(readiness["reason_code"], "VIDEO_DRIVER_READINESS_UNAVAILABLE")
 
     def test_generic_readiness_emits_correlated_blocked_event_without_dispatch(self):
         recorder = BoundedVideoRuntimeEventRecorder()
@@ -799,9 +797,7 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             "model_id": "publisher/model",
             "candidate_architecture": "architecture-a",
         }
-        readiness = asyncio.run(
-            registry.resolve_readiness("engine-a-driver", model)
-        )
+        readiness = asyncio.run(registry.resolve_readiness("engine-a-driver", model))
         self.assertFalse(readiness["ready"])
         self.assertEqual(readiness["reason_code"], "VIDEO_DRIVER_READINESS_UNAVAILABLE")
         events = recorder.snapshot(request_id="readiness:publisher/model")
@@ -811,9 +807,7 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         self.assertEqual(events[0].driver_id, "engine-a-driver")
         self.assertEqual(events[0].outcome, "succeeded")
         self.assertEqual(events[0].reason_code, "VIDEO_DRIVER_READINESS_UNAVAILABLE")
-        self.assertEqual(
-            dict(events[0].attributes), {"readiness_status": "blocked"}
-        )
+        self.assertEqual(dict(events[0].attributes), {"readiness_status": "blocked"})
         self.assertGreaterEqual(events[0].duration_ms, 0)
 
     def test_generic_readiness_resolver_failure_emits_failed_event(self):
@@ -830,9 +824,7 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             )
         )
         self.assertFalse(readiness["ready"])
-        self.assertEqual(
-            readiness["reason_code"], "VIDEO_DRIVER_READINESS_FAILED"
-        )
+        self.assertEqual(readiness["reason_code"], "VIDEO_DRIVER_READINESS_FAILED")
         events = recorder.snapshot(request_id="readiness:publisher/model")
         self.assertEqual(len(events), 1)
         self.assertEqual(events[0].outcome, "failed")
