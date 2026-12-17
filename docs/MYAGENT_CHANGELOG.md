@@ -1,3 +1,11 @@
+## 2026-12-17 — Batch H Driver inspection and transient asset lifecycle telemetry
+
+- Added bounded `driver_output_inspected` events for accepted decoded-frame AVI/MJPEG and metadata-only MP4 inspection evidence.
+- Added request-correlated transient asset publication, rollback and failure events from the application-scoped Product service.
+- Events retain measured lifecycle duration, output byte count and stable failure codes only; no asset IDs, conversation IDs, paths, prompts or media bytes are recorded.
+- Added regression coverage and injected the same bounded recorder into the Product service and execution registry.
+- Local pytest, Ruff, format, compileall and diff-check remain pending; Batch H remains PARTIAL.
+
 ## 2026-12-16 — Batch G bounded Product progress reservation
 
 - Prevented the 64-record progress cap from evicting active Wan/CogVideoX requests.
