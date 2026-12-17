@@ -203,6 +203,8 @@ async def execute_cogvideox_product_generation(payload: Any, request: VideoGener
             request_id=payload.request_id,
             conversation_id=payload.conversation_id,
             model_id=payload.model_id,
+            runtime_id=runtime_identity.runtime_id,
+            driver_id=COGVIDEOX_DRIVER_ID,
         )
     except RuntimeInferenceError as exc:
         code = exc.reason_code
