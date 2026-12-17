@@ -46,18 +46,27 @@ class ApplicationLifespanTests(unittest.TestCase):
                 "activation_target",
                 return_value=target,
             ),
-            patch("main.configure_release_runtime_activation", side_effect=configure) as compose,
+            patch(
+                "main.configure_release_runtime_activation", side_effect=configure
+            ) as compose,
             patch("main.reconcile_terminal_conversation_turns"),
             patch("main.approval_store.recover_interrupted_executions", return_value=0),
-            patch("main.workspace_operation_store.recover_interrupted_executions", return_value=0),
+            patch(
+                "main.workspace_operation_store.recover_interrupted_executions",
+                return_value=0,
+            ),
             patch("main.approval_store.recover_interrupted_operations", return_value=0),
             patch("main.container.computer_use_session_store.recover_interrupted"),
             patch("main.container.request_manager.recover_interrupted_requests"),
-            patch("main.container.computer_use_disclosure_store.recover_interrupted_releases"),
+            patch(
+                "main.container.computer_use_disclosure_store.recover_interrupted_releases"
+            ),
             patch("main.container.cleanup_expired_computer_use_payloads"),
             patch("main.container.start_computer_use_payload_resources"),
             patch("main.container.close"),
-            patch("main.recover_runtime_installations_at_startup", new_callable=AsyncMock),
+            patch(
+                "main.recover_runtime_installations_at_startup", new_callable=AsyncMock
+            ),
             TestClient(app),
         ):
             self.assertIs(app.state.runtime_activation_controller, controller)
@@ -88,15 +97,22 @@ class ApplicationLifespanTests(unittest.TestCase):
             ),
             patch("main.reconcile_terminal_conversation_turns"),
             patch("main.approval_store.recover_interrupted_executions", return_value=0),
-            patch("main.workspace_operation_store.recover_interrupted_executions", return_value=0),
+            patch(
+                "main.workspace_operation_store.recover_interrupted_executions",
+                return_value=0,
+            ),
             patch("main.approval_store.recover_interrupted_operations", return_value=0),
             patch("main.container.computer_use_session_store.recover_interrupted"),
             patch("main.container.request_manager.recover_interrupted_requests"),
-            patch("main.container.computer_use_disclosure_store.recover_interrupted_releases"),
+            patch(
+                "main.container.computer_use_disclosure_store.recover_interrupted_releases"
+            ),
             patch("main.container.cleanup_expired_computer_use_payloads"),
             patch("main.container.start_computer_use_payload_resources"),
             patch("main.container.close"),
-            patch("main.recover_runtime_installations_at_startup", new_callable=AsyncMock),
+            patch(
+                "main.recover_runtime_installations_at_startup", new_callable=AsyncMock
+            ),
             TestClient(app),
         ):
             self.assertIsNone(app.state.runtime_activation_controller)
@@ -124,9 +140,9 @@ class ApplicationLifespanTests(unittest.TestCase):
         }
 
         def restore():
-            app.state.video_generation_execution_lifecycle_started = (
-                previous["lifecycle"]
-            )
+            app.state.video_generation_execution_lifecycle_started = previous[
+                "lifecycle"
+            ]
             app.state.comfyui_node_admission_catalog = previous["catalog"]
             app.state.comfyui_workflow_template_catalog = previous["template_catalog"]
             app.state.comfyui_video_driver_composition = previous["composition"]
@@ -191,6 +207,7 @@ class ApplicationLifespanTests(unittest.TestCase):
             app.state.comfyui_workflow_template_catalog,
             app.state.comfyui_video_driver_composition,
         )
+
         def restore():
             app.state.video_generation_execution_lifecycle_started = previous[0]
             app.state.comfyui_node_admission_catalog = previous[1]
@@ -204,9 +221,7 @@ class ApplicationLifespanTests(unittest.TestCase):
         )
         app.state.comfyui_video_driver_composition = None
         app.state.comfyui_workflow_template_catalog = None
-        empty_catalog = ComfyUIWorkflowTemplateCatalog(
-            "release-workflows", "1.0.0", ()
-        )
+        empty_catalog = ComfyUIWorkflowTemplateCatalog("release-workflows", "1.0.0", ())
         main.register_comfyui_workflow_template_catalog(empty_catalog)
         with (
             patch.object(
@@ -220,9 +235,13 @@ class ApplicationLifespanTests(unittest.TestCase):
             ),
         ):
             main.configure_comfyui_local_video_driver(
-                runtime_identity=object(), runtime_root=object(), executable=object(),
-                package_store_root=object(), comfyui_data_root=object(),
-                model_roots=(), template_catalog=empty_catalog,
+                runtime_identity=object(),
+                runtime_root=object(),
+                executable=object(),
+                package_store_root=object(),
+                comfyui_data_root=object(),
+                model_roots=(),
+                template_catalog=empty_catalog,
                 artifact_records_factory=lambda _request: (),
                 video_request_factory=lambda *_args, **_kwargs: object(),
                 video_readiness_resolver=lambda _model: {"ready": False},
@@ -268,16 +287,22 @@ class ApplicationLifespanTests(unittest.TestCase):
             task="video",
             required_node_package_ids=("reviewed-core",),
             parameters=(),
-            nodes=(ComfyUIWorkflowTemplateNode(
-                node_id="video-output", class_type="VideoOutput", inputs={},
-            ),),
+            nodes=(
+                ComfyUIWorkflowTemplateNode(
+                    node_id="video-output",
+                    class_type="VideoOutput",
+                    inputs={},
+                ),
+            ),
             output_node_ids=("video-output",),
             model_architectures=("example-video-architecture",),
             artifact_formats=("safetensors",),
             modes=("text_to_video",),
         )
         template_catalog = ComfyUIWorkflowTemplateCatalog(
-            "release-workflows", "1.0.0", (template,),
+            "release-workflows",
+            "1.0.0",
+            (template,),
         )
         main.register_comfyui_workflow_template_catalog(template_catalog)
         request_factory = lambda *_args, **_kwargs: object()
@@ -310,12 +335,16 @@ class ApplicationLifespanTests(unittest.TestCase):
                 "register_driver",
             ) as register,
             patch.object(
-                registry, "is_registered_driver_method", return_value=True,
+                registry,
+                "is_registered_driver_method",
+                return_value=True,
             ) as registered_method,
             patch.object(registry, "register_product_executor") as register_product,
         ):
             result = main.configure_comfyui_local_video_driver(
-                runtime_identity=object(), runtime_root=object(), executable=object(),
+                runtime_identity=object(),
+                runtime_root=object(),
+                executable=object(),
                 package_store_root=object(),
                 comfyui_data_root=object(),
                 model_roots=(),
@@ -349,7 +378,9 @@ class ApplicationLifespanTests(unittest.TestCase):
             app.state.comfyui_workflow_template_catalog,
         )
         self.addCleanup(
-            setattr, app.state, "video_generation_execution_lifecycle_started",
+            setattr,
+            app.state,
+            "video_generation_execution_lifecycle_started",
             previous[0],
         )
         self.addCleanup(
@@ -412,7 +443,9 @@ class ApplicationLifespanTests(unittest.TestCase):
             ),
         ):
             main.configure_comfyui_local_video_driver(
-                runtime_identity=object(), runtime_root=object(), executable=object(),
+                runtime_identity=object(),
+                runtime_root=object(),
+                executable=object(),
                 package_store_root=object(), comfyui_data_root=object(),
                 model_roots=(), template_catalog=unregistered_catalog,
                 artifact_records_factory=lambda _request: (),
@@ -428,10 +461,7 @@ class ApplicationLifespanTests(unittest.TestCase):
         previous = app.state.video_generation_execution_lifecycle_started
         app.state.video_generation_execution_lifecycle_started = False
         self.addCleanup(
-            setattr,
-            app.state,
-            "video_generation_execution_lifecycle_started",
-            previous
+            setattr, app.state, "video_generation_execution_lifecycle_started", previous
         )
         driver = SimpleNamespace(
             descriptor=SimpleNamespace(driver_id="comfyui-universal-video")
@@ -449,8 +479,13 @@ class ApplicationLifespanTests(unittest.TestCase):
             patch(
                 "main.approval_store.recover_interrupted_executions", return_value=0
             ) as recover,
-            patch("main.workspace_operation_store.recover_interrupted_executions", return_value=0),
-            patch("main.recover_runtime_installations_at_startup", new_callable=AsyncMock),
+            patch(
+                "main.workspace_operation_store.recover_interrupted_executions",
+                return_value=0,
+            ),
+            patch(
+                "main.recover_runtime_installations_at_startup", new_callable=AsyncMock
+            ),
             TestClient(app),
         ):
             pass
