@@ -1446,7 +1446,6 @@ class VideoGenerationExecutionRegistry:
             component="driver",
             event_name="driver_output_inspected",
             outcome="succeeded",
-            duration_ms=(time.monotonic() - started) * 1000,
             attributes=inspection_attributes,
         )
         return finalized
