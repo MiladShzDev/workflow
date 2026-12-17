@@ -1,3 +1,15 @@
+## 2026-12-17 — Batch H strict Driver model/Runtime resolution event schema (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Require exact registered Driver identity and measured finite resolver duration.
+- [x] Require exactly the bounded `resolution_status` attribute.
+- [x] Enforce ready/no-reason and blocked/stable-reason consistency for both model and Runtime resolution events.
+- [x] Add accepted and rejected regression cases for both resolution event types.
+- [ ] Developer-local focused pytest, scoped Ruff, Ruff format check, targeted compileall and repository-root `git diff --check`.
+
+Implementation/test commit: `1fdef0b8daa325d99b068b458a8a778b5f77ac0e`. No local validation PASS is claimed. This validates only strict telemetry projection admission; it does not prove Runtime readiness, model inference, external process cancellation or universal family compatibility. Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H Product request-task repeated-cancellation cleanup validation
 
 - Developer-local checkout: `d321d2baa6826b3e55715684a52a5bdce22bc824`.

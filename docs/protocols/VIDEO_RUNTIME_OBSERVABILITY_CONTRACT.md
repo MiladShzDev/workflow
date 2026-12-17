@@ -80,6 +80,12 @@ Event names: driver_dispatched, driver_progress, driver_completed, driver_failed
 
 The registry emits `driver_model_resolved` and `driver_runtime_resolved` after the exact registered Driver resolver returns a valid projection. Events carry Driver, Runtime and model identities, measured resolver duration, and a bounded `ready`/`blocked` status. A blocked projection is an observed resolver result, not a readiness pass. Because the current resolver API does not receive a generation Request ID, the envelope's `request_id` uses a synthetic model-scoped correlation key for these two events; it is not a generation request identifier. Invalid/unavailable model identity suppresses correlation; event construction and delivery remain best-effort.
 
+### Resolution event schema invariants
+
+Both `driver_model_resolved` and `driver_runtime_resolved` MUST use component `driver`, outcome `succeeded`, a non-empty registered `driver_id`, a measured non-negative finite `duration_ms`, and exactly one attribute: `resolution_status` with value `ready` or `blocked`. A `ready` projection MUST NOT carry a reason code; a `blocked` projection MUST carry a stable reason code. Extra attributes and incomplete or contradictory identity/timing/status projections are rejected before recording. Event delivery remains best-effort.
+
+Implementation and regression commit: `1fdef0b8daa325d99b068b458a8a778b5f77ac0e`. Developer-local pytest, Ruff, Ruff format check, targeted compileall and repository-root `git diff --check` remain pending. This is a schema-admission hardening increment, not a Runtime readiness pass or model-family qualification.
+
 ## Driver output inspection events
 
 After a registered Driver has returned a valid execution result and its Product finalizer accepts the same output projection, the registry emits `driver_output_inspected` only when the Driver diagnostics contain an allowlisted inspection result. The event records `inspection_level`, `frame_decode_status` and, only for a complete decoded-frame inspection, `decoded_frame_count`. AVI/MJPEG decoded-frame inspection requires `decoded_frames` + `complete` + a positive decoded frame count. MP4 metadata-only inspection requires `container_and_timing` + `unavailable_no_approved_video_decoder`; it MUST NOT report decoded frames or pixel metrics. This event confirms that the inspector's declared contract was accepted; it does not assert perceptual quality.
