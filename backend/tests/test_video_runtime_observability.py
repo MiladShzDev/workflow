@@ -509,18 +509,43 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "cancellation_invalid"):
             replace(cancelled, attributes={"duration_ms": 12})
 
-    def test_progress_events_reject_unmeasured_or_unbounded_percentages(self):
-        with self.assertRaisesRegex(ValueError, "progress_invalid"):
-            replace(
-                event(),
-                event_name="driver_progress",
-                outcome="progress",
-                component="driver",
-                attributes={
+    def test_progress_events_require_exact_driver_projection(self):
+        progress = replace(
+            event(),
+            event_name="driver_progress",
+            outcome="progress",
+            component="driver",
+            attributes={
+                "progress_percent": 50,
+                "progress_stage": "sampling",
+            },
+        )
+        self.assertEqual(progress.attributes["progress_percent"], 50)
+
+        invalid_changes = (
+            {"driver_id": None},
+            {"reason_code": "UNEXPECTED_REASON"},
+            {"duration_ms": 1.0},
+            {
+                "attributes": {
+                    **progress.attributes,
+                    "queue_depth": 1,
+                }
+            },
+            {"attributes": {"progress_percent": 50}},
+            {
+                "attributes": {
                     "progress_percent": 101,
                     "progress_stage": "sampling",
-                },
-            )
+                }
+            },
+        )
+        for changes in invalid_changes:
+            with (
+                self.subTest(changes=changes),
+                self.assertRaisesRegex(ValueError, "progress_invalid"),
+            ):
+                replace(progress, **changes)
 
     def test_invalid_identity_and_capacity_fail_closed(self):
         with self.assertRaisesRegex(ValueError, "identity_invalid"):
