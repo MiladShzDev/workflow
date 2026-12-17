@@ -1,3 +1,11 @@
+## 2026-12-17 — Batch H strict asset lifecycle event schema (DEVELOPER-LOCAL VALIDATION PASS)
+
+- Enforced exact asset lifecycle event projections: asset_manager component, mandatory driver_id, and only output_bytes (exact integer >= 16).
+- Enforced event-specific outcome and stable reason-code rules for published, rolled-back and failed publication events.
+- Preserved the dedicated publication-failure schema error classification and added accepted/rejected regressions.
+- Developer-local focused validation at `0c33502a6cfd78642b5f4f932f02fcd6cba2efa8`: 101 tests, 19 subtests; scoped Ruff, two-file format check, targeted compileall and diff-check passed. One non-failing AnyIO CallSpec2 deprecation warning remains.
+- Batch H remains PARTIAL.
+
 ## 2026-12-17 — Batch H strict Runtime observability event-schema reliability
 
 - Enforced success/failure payload invariants for `driver_output_finalized`.
