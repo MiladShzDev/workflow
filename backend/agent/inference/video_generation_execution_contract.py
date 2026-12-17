@@ -1,4 +1,5 @@
 """Model-agnostic, fail-closed execution contract for local video runtimes."""
+
 from __future__ import annotations
 
 import asyncio
@@ -583,6 +584,7 @@ class VideoGenerationDriver(Protocol):
 
     descriptor: VideoGenerationDriverDescriptor
     runtime_id: str
+
     def supports(self, request: VideoExecutionRequest) -> bool: ...
     async def execute(self, request: VideoExecutionRequest) -> VideoExecutionResult: ...
 
@@ -705,7 +707,8 @@ class VideoGenerationExecutionRegistry:
         from agent.inference.video_model_resolution import VideoModelResolution
 
         if (
-            not isinstance(driver_id, str) or not driver_id.strip()
+            not isinstance(driver_id, str)
+            or not driver_id.strip()
             or not isinstance(inventory_model, Mapping)
         ):
             raise ValueError("video_product_model_request_invalid")
@@ -766,7 +769,8 @@ class VideoGenerationExecutionRegistry:
         from agent.inference.video_model_resolution import VideoModelResolution
 
         if (
-            not isinstance(driver_id, str) or not driver_id.strip()
+            not isinstance(driver_id, str)
+            or not driver_id.strip()
             or not isinstance(model_resolution, VideoModelResolution)
         ):
             raise ValueError("video_product_runtime_request_invalid")
