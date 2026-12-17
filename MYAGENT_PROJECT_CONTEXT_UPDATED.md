@@ -1,6 +1,6 @@
 ## 2026-12-17 — Batch H Reliability implementation checkpoint
 
-One application-scoped BoundedVideoRuntimeEventRecorder is now composed in backend/main.py and injected into the existing sole Video Driver execution registry. The recorder is retained at app.state.video_runtime_event_recorder for trusted in-process diagnostics. The implementation is bounded, best-effort and non-persistent; no unauthenticated telemetry endpoint was added. Focused composition regressions are committed. Developer-local validation is pending; no PASS is claimed. See ADR-144, UVG-01 and docs/protocols/VIDEO_RUNTIME_OBSERVABILITY_CONTRACT.md.
+One application-scoped BoundedVideoRuntimeEventRecorder is now composed in backend/main.py and injected into the existing sole Video Driver execution registry. The recorder is retained at app.state.video_runtime_event_recorder for trusted in-process diagnostics. The implementation is bounded, best-effort and non-persistent; no unauthenticated telemetry endpoint was added. Composition regressions and invalid-event-payload failure-isolation coverage are committed. Developer-local validation is pending; no PASS is claimed. See ADR-144, UVG-01 and docs/protocols/VIDEO_RUNTIME_OBSERVABILITY_CONTRACT.md.
 
 ---
 
