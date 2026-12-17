@@ -1,3 +1,11 @@
+## 2026-12-17 — Batch H Reliability: strict finalization and asset-publication failure event contracts (FOCUSED LOCAL VALIDATION PASS)
+
+The bounded event schema now fails closed for `driver_output_finalized`: successful events require a complete, bounded output projection (minimum byte count, positive dimensions/frame count and finite FPS within the supported range) and no failure reason; failed events require a stable reason code and no attributes. `video_asset_publication_failed` requires the asset-manager component, failed outcome, stable reason code and a valid output byte count. Regression tests cover accepted and rejected payloads. Event delivery remains best-effort and cannot affect inference or publication outcomes.
+
+Developer-local validation: **100 passed, 19 subtests passed**, one non-failing AnyIO `CallSpec2` deprecation warning; scoped Ruff check passed; targeted compileall and diff-check completed without diagnostics; final scoped Ruff format check passed with both files already formatted. Tests and Ruff/compileall ran at `0c165db6fd8fa2751b2296b7c76e5641666b8724`; the final formatting-only correction was separately format-checked at `0c3fc97a696e9047b6f3fa97a787393b3cc36a3b`. Batch H remains PARTIAL; this does not establish external process cancellation, real model-backed inference or universal family qualification.
+
+---
+
 ## 2026-12-17 — Batch H Reliability: decoded output inspection and transient asset lifecycle events (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The execution registry now emits a bounded `driver_output_inspected` event only when accepted Driver diagnostics contain the supported AVI decoded-frame or MP4 metadata-only inspection profile. The event preserves the distinction between decoded frames and explicitly unavailable MP4 pixel decoding. The application-scoped Product service emits request-correlated transient asset publication, rollback and failure events using the actual Runtime/model/Driver identities. No asset ID, Conversation ID, path or media bytes are recorded. Event delivery remains best-effort.
