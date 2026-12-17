@@ -1047,6 +1047,43 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         )
         self.assertEqual(driver.calls, 1)
 
+    def test_observer_failure_does_not_change_successful_driver_execution(self):
+        class BrokenObserver:
+            def record(self, event):
+                raise RuntimeError("telemetry sink unavailable")
+
+        registry = VideoGenerationExecutionRegistry(observer=BrokenObserver())
+        driver = Driver(self.result)
+        registry.register(driver)
+
+        result = asyncio.run(registry.execute(self.request))
+
+        self.assertEqual(result.data, self.result.data)
+        self.assertEqual(result.driver_id, "engine-a-driver")
+        self.assertEqual(driver.calls, 1)
+
+    def test_observer_failure_does_not_mask_driver_execution_failure(self):
+        class BrokenObserver:
+            def record(self, event):
+                raise RuntimeError("telemetry sink unavailable")
+
+        class FailingDriver(Driver):
+            async def execute(self, request):
+                self.calls += 1
+                raise RuntimeError("driver execution failed")
+
+        registry = VideoGenerationExecutionRegistry(observer=BrokenObserver())
+        driver = FailingDriver(self.result)
+        registry.register(driver)
+
+        with self.assertRaises(RuntimeInferenceError) as error:
+            asyncio.run(registry.execute(self.request))
+
+        self.assertEqual(
+            error.exception.code, RuntimeInferenceFailureCode.EXECUTION_FAILED.value
+        )
+        self.assertEqual(driver.calls, 1)
+
     def test_timeout_dispatches_once_without_retry(self):
         class SlowDriver(Driver):
             async def execute(self, request):
