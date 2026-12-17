@@ -1,3 +1,14 @@
+## 2026-12-17 — Batch G process-group termination: macOS focused validation PASS
+
+Developer-reported macOS validation (Python 3.14.6, pytest 9.2.0) after fast-forwarding `main` to `f17bd63`: the process-group, Diffusers adapter, stable-diffusion.cpp adapter and transcoder test modules passed **29/29**, with one non-failing AnyIO `CallSpec2` deprecation warning. Source commit `fb9dfb7`. This supersedes the earlier "macOS pending" status.
+
+- Command from `backend/`: `python -m pytest tests/test_video_process_group.py tests/test_diffusers_video_runtime_adapter.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_video_transcoder.py`
+- Ruff, compileall and `git diff --check` were not part of this macOS run; their Linux results are recorded below.
+
+Accelerator-kernel release, descendants that create their own session, Desktop Chat acceptance and real model-backed qualification remain unproven. Batch G remains **PARTIAL**.
+
+---
+
 ## 2026-12-17 — Batch G managed Wan/CogVideoX process-group termination: CLOUD LINUX VALIDATION (macOS PENDING)
 
 Source commit `fb9dfb7a0ccdfa3b8d8629857db9cc7772560932`. Run by Claude in a Linux container with Python 3.13; this is **not** developer-local macOS acceptance evidence.
