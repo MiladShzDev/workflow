@@ -7,6 +7,7 @@ chooses local execution. It does not claim network or filesystem isolation.
 from __future__ import annotations
 
 import asyncio
+import os
 import socket
 import uuid
 from dataclasses import dataclass
@@ -17,6 +18,7 @@ from agent.inference.comfyui_process_config import materialize_extra_model_paths
 from agent.inference.comfyui_process_launch_plan import (
     build_comfyui_process_launch_plan,
 )
+from agent.inference.video_process_group import terminate_process_group
 from agent.inference.comfyui_process_supervisor import (
     ComfyUIProcessAttestation,
     ComfyUIProcessError,
@@ -100,6 +102,7 @@ class ComfyUILocalProcessHost:
                 stdin=asyncio.subprocess.DEVNULL,
                 stdout=asyncio.subprocess.DEVNULL,
                 stderr=asyncio.subprocess.DEVNULL,
+                **({"start_new_session": True} if os.name == "posix" else {}),
             )
             if process.pid is None:
                 raise ComfyUIProcessError("COMFYUI_LOCAL_HOST_START_FAILED")
@@ -122,14 +125,31 @@ class ComfyUILocalProcessHost:
             self._processes[process_identity] = _LocalProcess(process, attestation)
             return attestation
         except BaseException:
-            if process is not None and process.returncode is None:
-                process.terminate()
-                try:
-                    await asyncio.wait_for(process.wait(), timeout=5)
-                except (TimeoutError, ProcessLookupError):
-                    process.kill()
-                    await process.wait()
+            if process is not None:
+                await self._terminate_process(process, timeout_seconds=5.0)
             raise
+
+    @staticmethod
+    async def _terminate_process(
+        process: asyncio.subprocess.Process, *, timeout_seconds: float
+    ) -> None:
+        """Reap the request-owned process tree where the platform supports groups."""
+        if os.name == "posix":
+            await terminate_process_group(
+                process,
+                grace_seconds=max(0.1, min(float(timeout_seconds) / 2, 5.0)),
+            )
+            return
+
+        # Windows currently has no Job Object host in this trusted-local adapter.
+        # Preserve bounded leader cleanup without claiming descendant termination.
+        if process.returncode is None:
+            process.terminate()
+            try:
+                await asyncio.wait_for(process.wait(), timeout=timeout_seconds)
+            except TimeoutError:
+                process.kill()
+                await asyncio.wait_for(process.wait(), timeout=timeout_seconds)
 
     async def _wait_until_ready(
         self, process: asyncio.subprocess.Process, endpoint: str
@@ -171,11 +191,5 @@ class ComfyUILocalProcessHost:
         if current is None or current.attestation != attestation:
             return
         process = current.process
-        if process.returncode is None:
-            process.terminate()
-            try:
-                await asyncio.wait_for(process.wait(), timeout=timeout_seconds)
-            except TimeoutError:
-                process.kill()
-                await asyncio.wait_for(process.wait(), timeout=timeout_seconds)
+        await self._terminate_process(process, timeout_seconds=timeout_seconds)
         self._processes.pop(attestation.process_start_identity, None)
