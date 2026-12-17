@@ -1,3 +1,11 @@
+## 2026-12-17 — Batch H Reliability: Driver model and Runtime resolution events (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The execution registry now emits bounded `driver_model_resolved` and `driver_runtime_resolved` events after the exact registered Driver model-package and Runtime resolver hooks return valid projections. Events carry measured resolver duration, exact Driver/model/Runtime correlation and explicit ready/blocked status. A blocked projection is not represented as readiness success. Telemetry remains best-effort.
+
+Added event-schema and successful model/Runtime resolution regressions. Developer-local pytest, Ruff, Ruff format check, targeted compileall and repository-root diff-check are pending. Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H Reliability: Driver Product-finalization events (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The execution registry now emits bounded `driver_output_finalized` events around the exact registered Driver's synchronous Product result finalizer. Successful events carry measured finalization duration and only bounded output metadata (bytes, dimensions, frame count and FPS); failure events carry stable failure categories. Event correlation uses the validated request, Runtime, model and Driver identities. Telemetry remains best-effort and cannot alter Product finalization behavior. This observes the Product projection boundary only; decoded-frame inspection and quality triage remain governed by VG-02.6.
