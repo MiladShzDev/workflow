@@ -3,11 +3,15 @@
 - [x] Reuse the existing bounded, privacy-preserving BoundedVideoRuntimeEventRecorder; do not add a second telemetry store or external dependency.
 - [x] Compose exactly one recorder in backend/main.py and inject the same instance into the sole VideoGenerationExecutionComposition / VideoGenerationExecutionRegistry.
 - [x] Retain the recorder on app.state.video_runtime_event_recorder for trusted in-process diagnostics; do not expose an unauthenticated event API.
-- [x] Add composition-root and registry-composition regression tests proving the recorder identity is shared.
+- [x] Add composition-root and registry-composition regressions proving the recorder identity is shared.
+- [x] Drop invalid/unrepresentable event payloads without allowing telemetry validation to escape into inference execution.
 - [ ] Developer-local focused pytest, Ruff, targeted compileall and repository-root git diff --check.
 - [ ] Review the local test output before recording Validation PASS.
 
 Reliability boundary: this increment activates existing dispatch/completion/failure/cancellation events for the production application composition. The recorder remains in-memory, bounded (default 1,024 events), best-effort and non-durable. It does not add progress-stage or transient-asset events, persistent telemetry, remote export, real model inference, external Runtime cancellation proof or universal family qualification. Batch H remains PARTIAL pending local validation and the remaining ADR-144 reliability acceptance.
+
+---
+
 ## 2026-12-17 — Batch G coding closure: macOS Desktop validation PASS
 
 Developer-reported macOS validation after fast-forwarding `main` to `69cf3cf`: `flutter analyze` reported no errors (179 issues in total, the same count as before, including one `unused_local_variable` warning); the full `flutter test` run passed (**942 tests, All tests passed**). This supersedes the earlier "Desktop validation pending" status. Batch G source work is complete and its automated validation passed. Desktop Chat acceptance, real Runtime/accelerator cancellation and model-backed qualification remain open, so Batch G acceptance stays **PARTIAL**.
