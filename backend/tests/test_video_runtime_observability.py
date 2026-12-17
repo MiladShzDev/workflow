@@ -193,32 +193,30 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
         )
         self.assertEqual(decoded.attributes["decoded_frame_count"], 12)
 
-        invalid_events = (
-            replace(decoded, driver_id=None),
-            replace(decoded, reason_code="INSPECTION_FAILED"),
-            replace(decoded, duration_ms=1.0),
-            replace(
-                decoded,
-                attributes={
+        invalid_changes = (
+            {"driver_id": None},
+            {"reason_code": "INSPECTION_FAILED"},
+            {"duration_ms": 1.0},
+            {
+                "attributes": {
                     **decoded.attributes,
                     "output_bytes": 1024,
-                },
-            ),
-            replace(
-                decoded,
-                attributes={
+                }
+            },
+            {
+                "attributes": {
                     "inspection_level": "decoded_frames",
                     "frame_decode_status": "complete",
                     "decoded_frame_count": True,
-                },
-            ),
+                }
+            },
         )
-        for invalid in invalid_events:
-            with self.subTest(invalid=invalid):
+        for changes in invalid_changes:
+            with self.subTest(changes=changes):
                 with self.assertRaisesRegex(
                     ValueError, "inspection_invalid"
                 ):
-                    replace(invalid)
+                    replace(decoded, **changes)
 
     def test_metadata_only_inspection_rejects_decoded_frame_claims(self):
         metadata_only = replace(
