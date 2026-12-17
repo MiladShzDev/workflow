@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H execution lifecycle event-schema checkpoint
+
+Strict event projections now cover `driver_dispatched`, `driver_completed`, `driver_failed` and `driver_cancelled`: component/outcome/reason rules, Driver identity requirements, exact attribute allowlists and bounded value validation. Exact-integer checks reject booleans; the common attribute validator rejects non-finite telemetry. Developer-local focused validation at `a76fb457b6cbd56be0b463468c7bd14c95a91363`: 105 passed, 19 subtests; one non-failing AnyIO deprecation warning; Ruff, two-file format check, compileall and diff-check passed. Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H strict asset lifecycle schema checkpoint
 
 All asset lifecycle events now require asset-manager classification, Driver identity and the exact bounded `output_bytes` attribute; published, rolled-back and failed publication events enforce distinct outcome/reason invariants. The publication-failure event retains its dedicated schema error. Developer-local focused validation at `0c33502a6cfd78642b5f4f932f02fcd6cba2efa8`: 101 passed, 19 subtests; Ruff, format check, compileall and diff-check passed, with one non-failing AnyIO deprecation warning. Batch H remains PARTIAL.
