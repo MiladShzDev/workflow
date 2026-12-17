@@ -177,6 +177,85 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
                 component="driver",
             )
 
+    def test_driver_output_finalization_success_requires_complete_projection(self):
+        recorder = BoundedVideoRuntimeEventRecorder()
+        valid_attributes = {
+            "output_bytes": 16,
+            "frame_count": 12,
+            "width": 640,
+            "height": 360,
+            "fps": 24.0,
+        }
+        self.assertTrue(
+            emit_video_runtime_event(
+                recorder,
+                request_id="request-1",
+                runtime_id="engine-a",
+                model_id="publisher/model",
+                driver_id="engine-a-driver",
+                component="driver",
+                event_name="driver_output_finalized",
+                outcome="succeeded",
+                attributes=valid_attributes,
+            )
+        )
+        with self.assertRaisesRegex(ValueError, "finalization_invalid"):
+            replace(
+                event(),
+                event_name="driver_output_finalized",
+                outcome="succeeded",
+                component="driver",
+                driver_id="engine-a-driver",
+                attributes={"output_bytes": 16},
+            )
+
+    def test_driver_output_finalization_failure_requires_stable_reason_only(self):
+        failed = replace(
+            event(),
+            event_name="driver_output_finalized",
+            outcome="failed",
+            component="driver",
+            driver_id="engine-a-driver",
+            reason_code="EXECUTION_FAILED",
+            attributes={},
+        )
+        self.assertEqual(failed.outcome, "failed")
+        with self.assertRaisesRegex(ValueError, "finalization_invalid"):
+            replace(failed, reason_code=None)
+        with self.assertRaisesRegex(ValueError, "finalization_invalid"):
+            replace(failed, attributes={"output_bytes": 16})
+
+    def test_asset_publication_failure_requires_reason_and_output_size(self):
+        with self.assertRaisesRegex(ValueError, "asset_failure_invalid"):
+            replace(
+                event(),
+                event_name="video_asset_publication_failed",
+                outcome="failed",
+                component="asset_manager",
+                driver_id="engine-a-driver",
+                attributes={"output_bytes": 16},
+            )
+        with self.assertRaisesRegex(ValueError, "asset_failure_invalid"):
+            replace(
+                event(),
+                event_name="video_asset_publication_failed",
+                outcome="failed",
+                component="asset_manager",
+                driver_id="engine-a-driver",
+                reason_code="ASSET_REGISTRATION_FAILED",
+                attributes={},
+            )
+        accepted = replace(
+            event(),
+            event_name="video_asset_publication_failed",
+            outcome="failed",
+            component="asset_manager",
+            driver_id="engine-a-driver",
+            reason_code="ASSET_REGISTRATION_FAILED",
+            attributes={"output_bytes": 16},
+        )
+        self.assertEqual(accepted.reason_code, "ASSET_REGISTRATION_FAILED")
+
     def test_progress_events_reject_unmeasured_or_unbounded_percentages(self):
         with self.assertRaisesRegex(ValueError, "progress_invalid"):
             replace(
