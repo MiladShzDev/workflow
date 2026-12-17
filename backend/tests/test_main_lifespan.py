@@ -283,7 +283,9 @@ class ApplicationLifespanTests(unittest.TestCase):
         request_factory = lambda *_args, **_kwargs: object()
         readiness_resolver = lambda _model: {"ready": False}
         driver = SimpleNamespace(
-            descriptor=SimpleNamespace(driver_id="comfyui-universal-video")
+            descriptor=SimpleNamespace(driver_id="comfyui-universal-video"),
+            build_product_payload=lambda common, parameters: (common, parameters),
+            execute_product=AsyncMock(),
         )
         composition = SimpleNamespace(driver=driver)
 
