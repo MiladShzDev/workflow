@@ -212,8 +212,9 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
             },
         )
         for changes in invalid_changes:
-            with self.subTest(changes=changes), self.assertRaisesRegex(
-                ValueError, "inspection_invalid"
+            with (
+                self.subTest(changes=changes),
+                self.assertRaisesRegex(ValueError, "inspection_invalid"),
             ):
                 replace(decoded, **changes)
 
