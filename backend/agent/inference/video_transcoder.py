@@ -11,7 +11,6 @@ import logging
 import os
 import platform
 import re
-import signal
 import stat
 import tempfile
 from importlib.resources import as_file, files
@@ -26,6 +25,7 @@ from agent.inference.video_output_inspector import (
     VideoOutputInspectionError,
     inspect_video_output,
 )
+from agent.inference.video_process_group import terminate_process_group
 
 FFMPEG_PACKAGE_VERSION = "0.8.1"
 FFMPEG_BINARY_VERSION = "9.0"
@@ -106,26 +106,6 @@ async def _read_limited(stream: asyncio.StreamReader, limit: int) -> bytes:
     return b"".join(chunks)
 
 
-async def _terminate(process: asyncio.subprocess.Process) -> None:
-    if process.returncode is not None:
-        return
-    try:
-        os.killpg(process.pid, signal.SIGTERM)
-    except ProcessLookupError:
-        await process.wait()
-        return
-    try:
-        await asyncio.wait_for(process.wait(), timeout=5)
-        return
-    except TimeoutError:
-        pass
-    try:
-        os.killpg(process.pid, signal.SIGKILL)
-    except ProcessLookupError:
-        pass
-    await process.wait()
-
-
 async def _run(
     executable: Path,
     arguments: tuple[str, ...],
@@ -156,13 +136,13 @@ async def _run(
         )
         return returncode, stdout, stderr
     except asyncio.CancelledError:
-        await _terminate(process)
+        await terminate_process_group(process)
         raise
     except TimeoutError as exc:
-        await _terminate(process)
+        await terminate_process_group(process)
         raise VideoTranscodeError("VIDEO_FFMPEG_TIMEOUT") from exc
     except BaseException:
-        await _terminate(process)
+        await terminate_process_group(process)
         raise
 
 

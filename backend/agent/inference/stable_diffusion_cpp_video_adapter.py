@@ -10,7 +10,6 @@ import asyncio
 import logging
 import os
 import re
-import signal
 import stat
 import tempfile
 import time
@@ -27,6 +26,7 @@ from agent.inference.video_output_inspector import (
     VideoOutputInspectionError,
     inspect_video_output,
 )
+from agent.inference.video_process_group import terminate_process_group
 from agent.inference.video_resource_planner import (
     VideoComputeBackend,
     VideoPipelineStage,
@@ -194,20 +194,6 @@ class StableDiffusionCppVideoAdapter:
     async def generate(self, **_: Any) -> dict[str, Any]:
         """Video-only driver: the generic text interface fails closed."""
         raise _fail(RuntimeInferenceFailureCode.TASK_UNSUPPORTED)
-
-    @staticmethod
-    async def _stop(process: asyncio.subprocess.Process) -> None:
-        for signum in (signal.SIGTERM, signal.SIGKILL):
-            try:
-                os.killpg(process.pid, signum)
-            except ProcessLookupError:
-                break
-            try:
-                await asyncio.wait_for(process.wait(), timeout=5)
-                return
-            except TimeoutError:
-                continue
-        await process.wait()
 
     def _read_video_sync(
         self, output: Path, request: dict[str, Any]
@@ -442,12 +428,12 @@ class StableDiffusionCppVideoAdapter:
                 try:
                     await asyncio.wait_for(process.wait(), timeout=timeout_seconds)
                 except TimeoutError as exc:
-                    await self._stop(process)
+                    await terminate_process_group(process)
                     await asyncio.gather(*stream_tasks, return_exceptions=True)
                     logger.warning("Wan video generation exceeded its %ss deadline", timeout_seconds)
                     raise _fail(RuntimeInferenceFailureCode.DEADLINE_EXCEEDED) from exc
                 except asyncio.CancelledError:
-                    await self._stop(process)
+                    await terminate_process_group(process)
                     await asyncio.gather(*stream_tasks, return_exceptions=True)
                     raise
                 stdout_data, stderr_data = await asyncio.gather(*stream_tasks)

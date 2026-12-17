@@ -9,7 +9,6 @@ from __future__ import annotations
 import asyncio
 import json
 import os
-import signal
 import stat
 import tempfile
 from pathlib import Path
@@ -21,6 +20,7 @@ from agent.inference.runtime_inference_adapters import (
     RuntimeInferenceHostTarget,
 )
 from agent.inference.video_output_inspector import inspect_video_output
+from agent.inference.video_process_group import terminate_process_group
 
 
 class DiffusersVideoRuntimeError(RuntimeInferenceError):
@@ -219,18 +219,7 @@ export_to_video(frames, str(output_path), fps=request["fps"])
                         process.communicate(), timeout=timeout_seconds
                     )
                 except (TimeoutError, asyncio.CancelledError):
-                    try:
-                        os.killpg(process.pid, signal.SIGTERM)
-                    except ProcessLookupError:
-                        pass
-                    try:
-                        await asyncio.wait_for(process.wait(), timeout=5)
-                    except TimeoutError:
-                        try:
-                            os.killpg(process.pid, signal.SIGKILL)
-                        except ProcessLookupError:
-                            pass
-                        await process.wait()
+                    await terminate_process_group(process)
                     raise
                 if process.returncode != 0:
                     raise DiffusersVideoRuntimeError(

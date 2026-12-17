@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import asyncio
+import os
 import struct
 import tempfile
 import unittest
@@ -96,6 +97,30 @@ class DiffusersVideoAdapterTests(unittest.IsolatedAsyncioTestCase):
             await self._run(_mp4(frame_count=13))
         self.assertEqual(raised.exception.code, "RESPONSE_INVALID")
 
+    @unittest.skipUnless(os.name == "posix", "process groups require POSIX")
+    async def test_cancellation_stops_the_inference_process(self):
+        marker = self.root / "active.pid"
+        self.executable.write_text(
+            f"#!/bin/sh\necho $$ > '{marker}'\nexec sleep 30\n", encoding="utf-8"
+        )
+        task = asyncio.create_task(self.adapter.generate_video(
+            executable=self.executable,
+            model_path=self.model,
+            prompt="A small boat on a lake",
+            options={"num_frames": 9, "fps": 8},
+            timeout_seconds=10,
+        ))
+        for _ in range(500):
+            if marker.exists() and marker.read_text().strip():
+                break
+            await asyncio.sleep(0.01)
+        process_id = int(marker.read_text())
+
+        task.cancel()
+        with self.assertRaises(asyncio.CancelledError):
+            await task
+        with self.assertRaises(ProcessLookupError):
+            os.kill(process_id, 0)
 
 if __name__ == "__main__":
     unittest.main()
