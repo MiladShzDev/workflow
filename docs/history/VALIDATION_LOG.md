@@ -3576,3 +3576,19 @@ Corrective recovery commit: `64a9449c15deced6d2c64eeb54a11fc994e5c8ee` restored 
 **Observed local results:** After fast-forward pull from `13d8739f7` to `fa192fd07`, the command `ruff format --check agent/inference/video_generation_product_service.py tests/test_video_generation_product_service.py` reported **2 files already formatted**. `git diff --check` returned no diagnostics. The reported HEAD was `fa192fd07ed000cb7053fdc4fa0ae7eedf912529`.
 
 This closes the previously pending Ruff-format check for these two Product-service files only. It does not replace the broader Batch H scoped Ruff, pytest, compileall, or diff-check evidence, nor establish real model inference or universal model-family qualification. Batch H remains PARTIAL.
+
+
+## 2026-12-17 — Batch H Driver output-finalization telemetry schema validation
+
+**Source/test commits:** `5f9d2708e591258795336a8fd0d60696fc62ff13`, `35ba2b5b9be66888932b782a7ce6371b7b7ee0a1`.
+
+**Formatter-only commit:** `037e5e54f03a7db7aaa9b76c10cfd943dc92cfb5` (test-file formatting only; 11 insertions, 3 deletions).
+
+**Developer-reported local validation after formatting:**
+- `python -m pytest -q tests/test_video_runtime_observability.py tests/test_video_generation_execution_contract.py`: **65 passed, 23 subtests passed**, one non-failing AnyIO `PytestRemovedIn10Warning` concerning the `_pytest.python.CallSpec2` alias.
+- `ruff format --check` on the two scoped files: **2 files already formatted**.
+- `ruff check` on the two scoped files: **All checks passed**.
+- Targeted `python -m compileall -q`: completed without diagnostics.
+- Repository-root `git diff --check`: completed without diagnostics.
+
+The local validation output supplied in the conversation did not include `git rev-parse HEAD`; therefore the exact checkout SHA at validation time is not asserted. The subsequent commit `037e5e54...` is formatting-only, and the developer pushed it to `main`. This evidence accepts the focused strict output-finalization telemetry schema slice only. It does not establish decoded-frame quality inspection, transient asset lifecycle completeness, external inference-process cancellation, real model-backed output or universal model-family qualification. Batch H / ADR-144 remains **PARTIAL**.
