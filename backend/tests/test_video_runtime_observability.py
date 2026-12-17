@@ -359,7 +359,7 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
             replace(completed, driver_id=None)
         with self.assertRaisesRegex(ValueError, "completion_invalid"):
             replace(completed, attributes={"output_bytes": 128})
-        with self.assertRaisesRegex(ValueError, "completion_invalid"):
+        with self.assertRaisesRegex(ValueError, "attributes_invalid"):
             replace(
                 completed,
                 attributes={
