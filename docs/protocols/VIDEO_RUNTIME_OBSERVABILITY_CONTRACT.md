@@ -1,6 +1,6 @@
 # VG-02.B — Unified Runtime Observability Contract
 
-**Status:** Source contract and execution-registry instrumentation committed; developer-local validation pending.
+**Status:** Application-composed bounded recorder and execution-registry instrumentation source-implemented; developer-local validation pending.
 
 ## Purpose
 
@@ -28,6 +28,8 @@ Prompts, negative prompts, model artifact paths, filesystem paths, command argum
 - Consumers must not infer device/backend execution from host capability or planned placement. Preserve explicit unverified states.
 
 ## Integration boundary
+
+The production FastAPI composition root (backend/main.py) MUST create exactly one BoundedVideoRuntimeEventRecorder and inject that same instance into the sole VideoGenerationExecutionComposition / VideoGenerationExecutionRegistry. The recorder is also retained as app.state.video_runtime_event_recorder for trusted in-process diagnostics and tests; no unauthenticated HTTP read endpoint is added. Its default 1,024-event capacity and oldest-first eviction remain in force. It is process-local, resets on restart and is not a durable audit log.
 
 The model-agnostic VideoGenerationExecutionRegistry emits dispatch, completion, failure and cancellation events through an optional observer. The existing Wan/stable-diffusion.cpp Chat path remains engine-specific and continues to publish VG-02.6 diagnostics; it is not silently migrated to the VG-02.A registry by this batch.
 
