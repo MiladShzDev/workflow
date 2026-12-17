@@ -9,6 +9,8 @@ The four execution-registry lifecycle events have strict, event-specific project
 
 The schema rejects missing, extra, contradictory or incorrectly typed fields before recording. Exact-integer validation rejects booleans; non-finite numeric telemetry is rejected by the shared attribute validator. Recording remains bounded, app-scoped, in-memory and best-effort: observer failures do not affect inference.
 
+Implementation provenance: production event-schema hardening is in `34120eeca1ec2a163c33102ace91739cc6884376`; accepted/rejected regression coverage is in `7a5cd63acb1ed24f7d7413948fc37683c65eb35c`; the locally validated assertion-classification correction is in `a76fb457b6cbd56be0b463468c7bd14c95a91363`. The correction changes the test expectation only; shared rejection of non-finite attributes remains the production behavior.
+
 ## 2026-12-17 — Batch H execution lifecycle event-schema validation PASS
 
 Developer-local macOS validation was completed after fast-forwarding `main` to `a76fb457b6cbd56be0b463468c7bd14c95a91363`.
