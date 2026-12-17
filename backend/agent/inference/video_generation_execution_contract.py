@@ -382,7 +382,10 @@ class VideoGenerationDriverDescriptor:
                 raise ValueError(f"video_execution_driver_{field_name}_invalid")
         if (
             not isinstance(self.host_targets, tuple) or not self.host_targets
-            or any(not isinstance(item, RuntimeInferenceHostTarget) for item in self.host_targets)
+            or any(
+                not isinstance(item, RuntimeInferenceHostTarget)
+                for item in self.host_targets
+            )
             or len(set(self.host_targets)) != len(self.host_targets)
         ):
             raise ValueError("video_execution_driver_host_targets_invalid")
@@ -410,10 +413,16 @@ class VideoGenerationDriverDescriptor:
     def matches(self, request: VideoExecutionRequest) -> bool:
         return (
             request.runtime_id == self.runtime_id
-            and ("*" in self.architectures or request.model.architecture in self.architectures)
+            and (
+                "*" in self.architectures
+                or request.model.architecture in self.architectures
+            )
             and request.model.task in self.tasks
             and ("*" in self.modes or request.mode in self.modes)
-            and ("*" in self.artifact_formats or request.model.artifact_format in self.artifact_formats)
+            and (
+                "*" in self.artifact_formats
+                or request.model.artifact_format in self.artifact_formats
+            )
             and (
                 self.artifact_roles == ("*",)
                 or tuple(sorted(item.role for item in request.artifacts))
@@ -450,7 +459,10 @@ class VideoGenerationRequestBuildContext:
             or type(self.timeout_seconds) is not int
             or not 1 <= self.timeout_seconds <= 6 * 60 * 60
             or not isinstance(self.runtime_identity, VideoRuntimeIdentity)
-            or (self.progress_callback is not None and not callable(self.progress_callback))
+            or (
+                self.progress_callback is not None
+                and not callable(self.progress_callback)
+            )
         ):
             raise ValueError("video_generation_request_build_context_invalid")
         object.__setattr__(self, "parameters", MappingProxyType(dict(self.parameters)))
@@ -689,7 +701,9 @@ class VideoGenerationExecutionRegistry:
             raise ValueError("video_product_model_request_invalid")
         binding = self._drivers.get(driver_id)
         if binding is None:
-            raise RuntimeInferenceError(RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED)
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED
+            )
         descriptor, driver = binding
         if (
             getattr(driver, "descriptor", None) != descriptor
@@ -766,7 +780,8 @@ class VideoGenerationExecutionRegistry:
             )
             or (
                 descriptor.artifact_formats != ("*",)
-                and model_resolution.model.artifact_format not in descriptor.artifact_formats
+                and model_resolution.model.artifact_format
+                not in descriptor.artifact_formats
             )
             or capabilities is None
             or descriptor.modes[0] not in capabilities.modes
@@ -1028,7 +1043,10 @@ class VideoGenerationExecutionRegistry:
 
         if result["ready"] is False:
             if not isinstance(result.get("reason_code"), str):
-                return {**blocked, "reason_code": "VIDEO_DRIVER_READINESS_RESPONSE_INVALID"}
+                return {
+                    **blocked,
+                    "reason_code": "VIDEO_DRIVER_READINESS_RESPONSE_INVALID",
+                }
             return {key: value for key, value in result.items() if key in allowed}
 
         architecture = result.get("architecture")
@@ -1036,7 +1054,9 @@ class VideoGenerationExecutionRegistry:
         model_fingerprint = result.get("model_fingerprint")
         runtime_fingerprint = result.get("runtime_fingerprint")
         preflight = result.get("driver_preflight")
-        parameters = preflight.get("parameters") if isinstance(preflight, Mapping) else None
+        parameters = (
+            preflight.get("parameters") if isinstance(preflight, Mapping) else None
+        )
         parameter_names = [
             item.get("name") for item in parameters if isinstance(item, Mapping)
         ] if isinstance(parameters, list) else []
@@ -1084,7 +1104,10 @@ class VideoGenerationExecutionRegistry:
             or result["runtime_ready"] is not True
             or result.get("runtime_id") != descriptor.runtime_id
             or not isinstance(architecture, str)
-            or (descriptor.architectures != ("*",) and architecture not in descriptor.architectures)
+            or (
+                descriptor.architectures != ("*",)
+                and architecture not in descriptor.architectures
+            )
             or not isinstance(mode, str)
             or (descriptor.modes != ("*",) and mode not in descriptor.modes)
             or not isinstance(model_fingerprint, str)
@@ -1113,7 +1136,8 @@ class VideoGenerationExecutionRegistry:
         if not candidates:
             code = (
                 RuntimeInferenceFailureCode.TASK_UNSUPPORTED
-                if runtime_drivers else RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED
+                if runtime_drivers
+                else RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED
             )
             raise RuntimeInferenceError(code)
         if len(candidates) != 1:
@@ -1466,7 +1490,9 @@ class VideoGenerationExecutionRegistry:
                 reason_code=RuntimeInferenceFailureCode.EXECUTION_FAILED.value,
                 duration_ms=(time.monotonic() - started) * 1000,
             )
-            raise RuntimeInferenceError(RuntimeInferenceFailureCode.EXECUTION_FAILED) from exc
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.EXECUTION_FAILED
+            ) from exc
         if (
             not isinstance(result, VideoExecutionResult)
             or result.runtime_id != request.runtime_id
