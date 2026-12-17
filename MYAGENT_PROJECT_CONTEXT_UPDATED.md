@@ -8,7 +8,7 @@
 - [x] Scoped Ruff check and two-file Ruff format check passed.
 - [x] Targeted compileall and repository-root `git diff --check` completed without diagnostics.
 
-The exact local checkout SHA was not included in the supplied terminal output and is therefore not asserted. Source/test commit: `1fdef0b8daa325d99b068b458a8a778b5f77ac0e`. This validates only strict telemetry projection admission; it does not prove Runtime readiness, model inference, external process cancellation or universal family compatibility. Batch H remains PARTIAL.
+The exact local checkout SHA was not included in the supplied terminal output and is therefore not asserted. Source/test commit: `1fdef0b8daa325d99b068b458a8a778b5f77ac0e`; formatter-only test commit: `4594c7a0fb4e93000844cfaf6aa9baa8756c8d84`. This validates only strict telemetry projection admission; it does not prove Runtime readiness, model inference, external process cancellation or universal family compatibility. Batch H remains PARTIAL.
 
 ---
 

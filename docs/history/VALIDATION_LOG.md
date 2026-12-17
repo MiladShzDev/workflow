@@ -7,7 +7,7 @@
   - `python -m pytest -q tests/test_video_runtime_observability.py`: **23 passed, 17 subtests passed** in 0.09s.
   - `python -m compileall -q agent/inference/video_runtime_observability.py`: completed without diagnostics.
   - Repository-root `git diff --check`: completed without diagnostics.
-- The initial format check found only a formatting difference in `tests/test_video_runtime_observability.py`; `ruff format tests/test_video_runtime_observability.py` reformatted that file. The complete format, lint, pytest, compileall and diff-check sequence was then rerun successfully.
+- The initial format check found only a formatting difference in `tests/test_video_runtime_observability.py`; `ruff format tests/test_video_runtime_observability.py` reformatted that file. The formatter-only test correction was committed as `4594c7a0fb4e93000844cfaf6aa9baa8756c8d84`. The complete format, lint, pytest, compileall and diff-check sequence was then rerun successfully.
 - One non-failing AnyIO `PytestRemovedIn10Warning` remains: the pytest plugin imports the deprecated `_pytest.python.CallSpec2` alias, renamed to `CallSpec`.
 - Acceptance: the strict `driver_model_resolved` and `driver_runtime_resolved` event-schema increment and its focused regression suite are **developer-locally validated PASS**. This confirms schema projection admission only; it does not prove Runtime readiness, real model inference, external process/accelerator cancellation or universal model-family qualification. Batch H / ADR-144 remains **PARTIAL**.
 
