@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H Reliability: strict Driver progress telemetry schema validated
+
+The bounded Video Runtime observability contract now enforces an exact `driver_progress` projection: Driver component and identity, progress outcome, no reason code or duration, and exactly `progress_percent` plus normalized `progress_stage`. Percentages must be exact integers in 0–100; stages must be allowlisted. The original Driver callback remains unchanged, and invalid percentages are omitted from telemetry only. Source commit: `134c17c0e5d363fa266b9dcdb5f62eede67d3bc6`; regression commit: `a99f0b6d6ef4a25dd55c821416df1b36e143ab7f`. Developer-local validation at exact HEAD `a99f0b6d6ef4a25dd55c821416df1b36e143ab7f`: 65 tests and 23 subtests passed; Ruff, targeted compileall and repository-root diff-check passed. One non-failing AnyIO `CallSpec2` deprecation warning remains. This is a focused schema-validation PASS; Batch H / ADR-144 remains PARTIAL.
+
+---
+
 ### Batch H Reliability checkpoint — readiness event contract alignment (2026-12-17)
 
 - Synchronized the normative Video Runtime Observability Contract and ADR-144 with the existing strict `driver_readiness_resolved` schema.
