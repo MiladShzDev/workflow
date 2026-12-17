@@ -1,10 +1,16 @@
 # VG-02.B — Unified Runtime Observability Contract
 
-**Status:** Application-composed bounded recorder and execution-registry instrumentation source-implemented; developer-local validation pending.
+**Status:** Application-composed bounded recorder and execution-registry dispatch/progress instrumentation source-implemented; developer-local validation pending.
 
 ## Purpose
 
 Provide one bounded, engine-neutral event vocabulary for correlating video Runtime execution outcomes without duplicating output-quality diagnostics already defined by VG-02.6.
+
+## Progress events
+
+The registry may emit `driver_progress` only when a registered Driver invokes the request's existing progress callback. The original callback is invoked unchanged before telemetry is attempted. The event records only an exact integer percentage in the inclusive range 0–100 supplied by that callback; the registry MUST NOT synthesize, interpolate or infer percentages.
+
+Progress stages are normalized to a fixed vocabulary: `queued`, `execution_started`, `loading_model`, `loading_components`, `sampling`, `denoising`, `decoding`, `encoding`, `output_transcoding`, `inspecting_output`, `registering_asset`, `completed`, `failed`, `cancelled`, or `other`. Unknown stage strings map to `other`; raw stage text is never retained. Invalid percentage values are passed to the original callback as before but are not emitted as telemetry. Event construction and delivery remain best-effort.
 
 ## Event envelope
 
