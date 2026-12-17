@@ -1055,7 +1055,11 @@ class VideoGenerationExecutionRegistry:
         started_at = time.monotonic()
         result = await self._resolve_readiness(driver_id, inventory_model)
         binding = self._drivers.get(driver_id) if isinstance(driver_id, str) else None
-        model_id = inventory_model.get("model_id") if isinstance(inventory_model, Mapping) else None
+        model_id = (
+            inventory_model.get("model_id")
+            if isinstance(inventory_model, Mapping)
+            else None
+        )
         if (
             binding is not None
             and isinstance(model_id, str)
@@ -1088,7 +1092,9 @@ class VideoGenerationExecutionRegistry:
                 reason_code=reason_code,
                 duration_ms=(time.monotonic() - started_at) * 1000,
                 attributes={
-                    "readiness_status": "ready" if result.get("ready") is True else "blocked"
+                    "readiness_status": (
+                        "ready" if result.get("ready") is True else "blocked"
+                    )
                 },
             )
         return result

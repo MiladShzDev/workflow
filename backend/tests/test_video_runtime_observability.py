@@ -55,6 +55,7 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
             replace(blocked, reason_code=None)
         with self.assertRaisesRegex(ValueError, "readiness_invalid"):
             replace(ready, duration_ms=None)
+
     def test_recorder_is_bounded_and_counts_evictions(self):
         recorder = BoundedVideoRuntimeEventRecorder(capacity=2)
         recorder.record(event(event_id="one"))
