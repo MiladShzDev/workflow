@@ -1,3 +1,18 @@
+## 2026-12-17 — Batch H strict Runtime observability and asset lifecycle schema validation PASS
+
+Developer-local macOS validation was completed after fast-forwarding `main` to `0c33502a6cfd78642b5f4f932f02fcd6cba2efa8`.
+
+- Focused Backend pytest modules: **101 passed, 1 non-failing warning, 19 subtests passed** in 3.23s.
+- `ruff check` on `agent/inference/video_runtime_observability.py` and its focused test: **All checks passed**.
+- `ruff format --check` on those two files: **2 files already formatted**.
+- Targeted `python -m compileall -q agent/inference/video_runtime_observability.py` completed without diagnostics.
+- `git diff --check` completed without diagnostics.
+- Final local HEAD: `0c33502a6cfd78642b5f4f932f02fcd6cba2efa8`.
+
+The sole warning is AnyIO's pytest deprecation notice that `_pytest.python.CallSpec2` was renamed to `CallSpec`; it did not fail the run. This run includes the regression for the asset-publication-failure-specific schema error classification. It validates the focused observability/schema slice only; Batch H / ADR-144 remains PARTIAL. It does not establish external inference-process termination, real model-backed inference, production Runtime/hardware qualification or universal model-family compatibility.
+
+---
+
 ## 2026-12-17 — Batch H strict Runtime observability event-schema validation PASS
 
 **Developer-reported final checkout:** `0c3fc97a696e9047b6f3fa97a787393b3cc36a3b`.
