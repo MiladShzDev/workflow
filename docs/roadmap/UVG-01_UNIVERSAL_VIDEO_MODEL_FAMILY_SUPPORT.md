@@ -1,3 +1,15 @@
+## 2026-12-17 — Batch H Reliability: measured Driver progress telemetry (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- [x] Observe the existing registered-Driver progress callback at the execution-registry boundary without changing the callback's values or invocation.
+- [x] Emit `driver_progress` only for exact integer percentages from 0 through 100 supplied by the Driver; do not synthesize progress.
+- [x] Normalize stage labels to a fixed allowlist and map unknown values to `other`; never retain raw stage strings.
+- [x] Add regressions for callback preservation, bounded progress events and rejection of invalid percentages.
+- [ ] Developer-local focused pytest, scoped Ruff, Ruff format check, targeted compileall and repository-root `git diff --check`.
+
+This increment extends the application-composed recorder with measured Driver progress only. Resolve/readiness events, output-inspection and transient-asset lifecycle events, common output pipeline completion, real model inference and universal family qualification remain open. Batch H / ADR-144 remains PARTIAL pending local validation and remaining UVG-11/ADR-144 acceptance.
+
+---
+
 ## 2026-12-17 — Batch H focused local validation checkpoint (PARTIAL)
 
 - [x] Developer-reported macOS focused pytest for the four observability/execution/composition/lifespan modules: **59 passed** (3.15s).
