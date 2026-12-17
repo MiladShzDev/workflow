@@ -1,3 +1,18 @@
+## 2026-12-17 — Batch H Driver output-inspection identity propagation validation PASS
+
+- Developer-reported macOS validation after fast-forwarding main to source commit 27f2a02cc1882602041da5be186e7404919537ee. The terminal output did not include git rev-parse HEAD; the result is associated with the pulled source commit, but the exact local checkout SHA is not independently asserted.
+- Commands run from backend/:
+  - ruff format --check agent/inference/video_generation_execution_contract.py tests/test_video_generation_execution_contract.py: **2 files already formatted**.
+  - ruff check agent/inference/video_generation_execution_contract.py tests/test_video_generation_execution_contract.py: **All checks passed!**
+  - python -m pytest -q tests/test_video_generation_execution_contract.py tests/test_video_runtime_observability.py: **59 passed, 17 subtests passed** in 1.20s.
+  - python -m compileall -q agent/inference/video_generation_execution_contract.py: completed without diagnostics.
+  - Repository-root git diff --check: completed without diagnostics.
+- The first validation attempt exposed a duplicate driver_id keyword because the event context already carried that field. The redundant explicit keyword was removed in commit 27f2a02cc1882602041da5be186e7404919537ee; the complete focused validation sequence was rerun successfully after fast-forwarding.
+- One non-failing AnyIO PytestRemovedIn10Warning remains: the pytest plugin imports deprecated _pytest.python.CallSpec2, renamed to CallSpec.
+- Acceptance: Driver identity propagation into driver_output_inspected and its Product-generation integration regression are **developer-locally validated PASS**. This confirms bounded telemetry correlation only; it does not prove perceptual quality, MP4 pixel decoding, real model inference, external process/accelerator termination or universal model-family qualification. Batch H / ADR-144 remains **PARTIAL**.
+
+---
+
 ## 2026-12-17 — Batch H cancellation-safe API task reaping validation PASS
 
 - Developer-local macOS validation at `e80854388283cab69082c345bb49971e17a0ca6f` (fast-forward from `3a1fdf283`), covering `69e192bfd3316f84563e536f013f9b77572a5622` and the test-placement correction `e808543`.

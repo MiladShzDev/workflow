@@ -1,3 +1,13 @@
+## 2026-12-17 — Batch H Driver output-inspection identity propagation validation PASS
+
+The registry now relies on the Driver identity already present in the request-correlated event context when emitting driver_output_inspected; a redundant explicit keyword that caused a duplicate-argument TypeError was removed. The integration regression verifies that the event retains engine-a-driver.
+
+Source correction commit: 27f2a02cc1882602041da5be186e7404919537ee. Developer-local macOS validation after fast-forward: focused pytest **59 passed, 17 subtests passed**; scoped Ruff passed; both files were already formatted; targeted compileall and repository-root git diff --check completed without diagnostics. One non-failing AnyIO CallSpec2 deprecation warning remains. The terminal output omitted git rev-parse HEAD, so no exact local checkout SHA is asserted.
+
+This validates telemetry identity propagation only; it does not prove perceptual quality, MP4 pixel decoding, real model inference or universal family qualification. Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H Driver output-inspection event identity propagation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The execution registry now supplies the exact registered `descriptor.driver_id` when emitting `driver_output_inspected`. The previous call omitted this mandatory field, causing the strict event schema to reject and silently drop inspection telemetry. The Product-generation integration regression now asserts that the recorded inspection event retains `engine-a-driver`.

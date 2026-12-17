@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H Driver output-inspection identity propagation validation checkpoint
+
+The registry now emits the strict driver_output_inspected event using the Driver ID already present in its request-correlated context; the redundant keyword that caused a duplicate-argument TypeError was removed. The Product-generation integration regression asserts the retained ID is engine-a-driver. Developer-local macOS validation after fast-forward to source commit 27f2a02cc1882602041da5be186e7404919537ee: 59 tests passed, 17 subtests passed; scoped Ruff passed; two files already formatted; targeted compileall and root diff-check completed without diagnostics. One non-failing AnyIO deprecation warning remains. Exact local checkout SHA was not printed. This is telemetry correlation validation only; Batch H / ADR-144 remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H Driver output-inspection identity propagation checkpoint
 
 The registry now passes the exact registered Driver ID into the strict `driver_output_inspected` event. A focused Product-generation regression asserts that identity is retained. Source/test commit: `00afcd050107b0522fcd20d5e5ad61064f443093`. Developer-local validation is pending; this is telemetry correlation repair only, not video-quality or model-family qualification. Batch H / ADR-144 remains PARTIAL.
