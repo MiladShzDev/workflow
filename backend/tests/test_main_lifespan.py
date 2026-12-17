@@ -282,6 +282,7 @@ class ApplicationLifespanTests(unittest.TestCase):
         main.register_comfyui_workflow_template_catalog(template_catalog)
         request_factory = lambda *_args, **_kwargs: object()
         readiness_resolver = lambda _model: {"ready": False}
+
         class DriverProductMethods:
             def build_product_payload(self, common, parameters):
                 return common, parameters
@@ -327,8 +328,12 @@ class ApplicationLifespanTests(unittest.TestCase):
         self.assertIs(result, driver)
         register.assert_called_once_with(driver)
         self.assertEqual(registered_method.call_count, 2)
-        registered_method.assert_any_call("comfyui-universal-video", driver.build_product_payload)
-        registered_method.assert_any_call("comfyui-universal-video", driver.execute_product)
+        registered_method.assert_any_call(
+            "comfyui-universal-video", driver.build_product_payload
+        )
+        registered_method.assert_any_call(
+            "comfyui-universal-video", driver.execute_product
+        )
         register_product.assert_called_once()
         self.assertIs(app.state.comfyui_video_request_factory, request_factory)
         self.assertIs(app.state.comfyui_video_readiness_resolver, readiness_resolver)
