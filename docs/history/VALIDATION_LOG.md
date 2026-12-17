@@ -1,3 +1,16 @@
+## 2026-12-17 — Batch H focused developer-local validation (PYTEST + RUFF CHECK PASS; FORMAT CHECK OPEN)
+
+Developer-reported macOS validation from `backend/`:
+
+- Focused pytest across `test_video_runtime_observability.py`, `test_video_generation_execution_composition.py`, `test_main_lifespan.py` and `test_video_generation_execution_contract.py`: **59 passed** in 3.15s.
+- Scoped `ruff check` across `main.py`, the three video execution/observability modules and the three corresponding test modules: **All checks passed!**
+- The run emitted one non-failing AnyIO `PytestRemovedIn10Warning` for the deprecated `CallSpec2` alias.
+- In the immediately preceding supplied validation output, targeted `compileall` and repository-root `git diff --check e31416fa8de7b54e72a11fdbf2c528cf2d8e7e0..HEAD` completed without diagnostics.
+- The earlier `ruff format --check` output reported **6 files would be reformatted**; no subsequent format-check PASS or formatter correction has been evidenced.
+- The local `git rev-parse HEAD` was not included, so this result is recorded as developer-reported local evidence without attributing it to an exact source SHA.
+
+This accepts the focused pytest and Ruff lint slice only. Formatting acceptance remains open, and the broader ADR-144 / Batch H reliability acceptance is not established. Batch H remains **PARTIAL**.
+
 ## 2026-12-17 — Batch H ComfyUI Product binding test isolation correction
 
 - Follow-up local pytest at `2773d3ef30d0c26f9885ece8087d05af7fd7330b`: **58 passed, 1 failed**. The first fixture correction exposed that this composition test deliberately mocks registry Driver registration, so the real Product service correctly rejected the unregistered callback owner. The fixture also needs bound methods (not lambdas/AsyncMock) to reflect the Product Driver contract.
