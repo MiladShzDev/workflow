@@ -1,3 +1,20 @@
+## 2026-12-17 — Batch H strict Driver progress telemetry schema validation PASS
+
+- Source implementation commit: `134c17c0e5d363fa266b9dcdb5f62eede67d3bc6`.
+- Regression-test commit: `a99f0b6d6ef4a25dd55c821416df1b36e143ab7f`.
+- Developer-reported macOS checkout: exact local HEAD `a99f0b6d6ef4a25dd55c821416df1b36e143ab7f`, confirmed both immediately after `git pull --ff-only origin main` and after validation.
+- Commands were run from `backend/` unless noted:
+  - `ruff format --check agent/inference/video_runtime_observability.py tests/test_video_runtime_observability.py`: **2 files already formatted**.
+  - `ruff check agent/inference/video_runtime_observability.py tests/test_video_runtime_observability.py`: **All checks passed**.
+  - `python -m pytest -q tests/test_video_runtime_observability.py tests/test_video_generation_execution_contract.py`: **65 passed, 23 subtests passed** in 1.29s.
+  - `python -m compileall -q agent/inference/video_runtime_observability.py tests/test_video_runtime_observability.py`: completed without diagnostics.
+  - From repository root, `git diff --check`: completed without diagnostics.
+- The sole warning was a non-failing AnyIO `PytestRemovedIn10Warning`: its pytest plugin imports deprecated `_pytest.python.CallSpec2`, renamed to `CallSpec`.
+- `git status --short` showed numerous untracked runtime-generated artifacts under `backend/artifacts/`, `backend/data/`, plus generated Gemma inventory/sample files and root `data/`. These were not staged, modified or deleted.
+- Acceptance: strict `driver_progress` schema and accepted/rejected regression cases are **developer-locally validated PASS**. This confirms bounded telemetry admission only. It does not establish real model-backed inference, production Runtime/hardware qualification, external process/accelerator termination or universal model-family compatibility. Batch H / ADR-144 remains **PARTIAL**.
+
+---
+
 ## 2026-12-17 — Batch H Driver readiness telemetry validation checkpoint
 
 - Source implementation commit: `aa01029ac20370bfe13c8c412b392ab922741419`; regression-test refinement commit: `de140cc4f13f634d80a4bc1e73b58e453e0facd1`; formatter-only test commit: `dd6d418370be25771295bab8ed0f6d6418259cd4` (now pushed to `origin/main`).
