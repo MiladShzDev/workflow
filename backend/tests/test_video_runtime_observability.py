@@ -76,6 +76,18 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
         ))
         self.assertEqual(recorder.snapshot(), ())
 
+    def test_resolution_events_require_a_bounded_driver_projection(self):
+        recorder = BoundedVideoRuntimeEventRecorder()
+        self.assertTrue(emit_video_runtime_event(
+            recorder, request_id="resolve:publisher/model", runtime_id="engine-a",
+            model_id="publisher/model", driver_id="engine-a-driver", component="driver",
+            event_name="driver_model_resolved", outcome="succeeded",
+            attributes={"resolution_status": "ready"},
+        ))
+        with self.assertRaisesRegex(ValueError, "resolution_invalid"):
+            replace(event(), event_name="driver_runtime_resolved", outcome="succeeded",
+                    component="driver", attributes={})
+
     def test_progress_events_reject_unmeasured_or_unbounded_percentages(self):
         with self.assertRaisesRegex(ValueError, "progress_invalid"):
             replace(

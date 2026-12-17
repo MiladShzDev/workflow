@@ -610,7 +610,32 @@ class VideoGenerationExecutionRegistry:
             str, Callable[[Mapping[str, Any], Mapping[str, Any], Any], Any]
         ] = {}
 
-    def register(self, driver: VideoGenerationDriver) -> None:
+    def _record_driver_resolution(
+        self,
+        descriptor: VideoGenerationDriverDescriptor,
+        model_id: str,
+        event_name: str,
+        started_at: float,
+        resolution_status: str,
+        reason_code: str | None = None,
+    ) -> None:
+        if not isinstance(model_id, str) or not model_id or len(model_id) > 256:
+            return
+        emit_video_runtime_event(
+            self._observer,
+            request_id=f"resolve:{model_id}",
+            runtime_id=descriptor.runtime_id,
+            model_id=model_id,
+            driver_id=descriptor.driver_id,
+            component="driver",
+            event_name=event_name,
+            outcome="succeeded",
+            reason_code=reason_code,
+            duration_ms=(time.monotonic() - started_at) * 1000,
+            attributes={"resolution_status": resolution_status},
+        )
+
+    def register(self, driver: VideoGenerationDriver) -> None
         descriptor = getattr(driver, "descriptor", None)
         runtime_id = getattr(driver, "runtime_id", None)
         if (
@@ -732,6 +757,7 @@ class VideoGenerationExecutionRegistry:
                 RuntimeInferenceFailureCode.MODEL_UNAVAILABLE,
                 reason_code="VIDEO_DRIVER_MODEL_RESOLUTION_UNAVAILABLE",
             )
+        started_at = time.monotonic()
         result = resolver(MappingProxyType(dict(inventory_model)))
         if inspect.isawaitable(result):
             result = await result
@@ -758,6 +784,14 @@ class VideoGenerationExecutionRegistry:
                 RuntimeInferenceFailureCode.RESPONSE_INVALID,
                 reason_code="VIDEO_DRIVER_MODEL_RESOLUTION_INVALID",
             )
+        self._record_driver_resolution(
+            descriptor,
+            result.model.model_id,
+            "driver_model_resolved",
+            started_at,
+            "ready" if result.ready else "blocked",
+            getattr(result, "reason_code", None),
+        )
         return result
 
     async def resolve_product_runtime(
@@ -820,6 +854,7 @@ class VideoGenerationExecutionRegistry:
                 RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE,
                 reason_code="VIDEO_RUNTIME_QUALIFICATION_UNAVAILABLE",
             )
+        started_at = time.monotonic()
         result = resolver(model_resolution)
         if inspect.isawaitable(result):
             result = await result
@@ -863,6 +898,14 @@ class VideoGenerationExecutionRegistry:
                 RuntimeInferenceFailureCode.RESPONSE_INVALID,
                 reason_code="VIDEO_DRIVER_RUNTIME_RESOLUTION_INVALID",
             )
+        self._record_driver_resolution(
+            descriptor,
+            model_resolution.model.model_id,
+            "driver_runtime_resolved",
+            started_at,
+            "ready" if result.ready else "blocked",
+            getattr(result, "reason_code", None),
+        )
         return result
 
     def descriptor(self, driver_id: str) -> VideoGenerationDriverDescriptor | None:

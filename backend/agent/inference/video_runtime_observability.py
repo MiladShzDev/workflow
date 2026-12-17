@@ -22,6 +22,8 @@ _EVENT_NAMES = frozenset(
         "driver_failed",
         "driver_cancelled",
         "driver_output_finalized",
+        "driver_model_resolved",
+        "driver_runtime_resolved",
     }
 )
 _OUTCOMES = frozenset({"started", "progress", "succeeded", "failed", "cancelled"})
@@ -47,6 +49,7 @@ _ATTRIBUTE_KEYS = frozenset(
         "failure_code",
         "progress_percent",
         "progress_stage",
+        "resolution_status",
     }
 )
 _PROGRESS_STAGES = frozenset(
@@ -149,6 +152,12 @@ class VideoRuntimeEvent:
             or attributes["progress_stage"] not in _PROGRESS_STAGES
         ):
             raise ValueError("video_observability_progress_invalid")
+        if self.event_name in {"driver_model_resolved", "driver_runtime_resolved"} and (
+            self.component != "driver"
+            or self.outcome != "succeeded"
+            or attributes.get("resolution_status") not in {"ready", "blocked"}
+        ):
+            raise ValueError("video_observability_resolution_invalid")
         object.__setattr__(self, "attributes", MappingProxyType(attributes))
 
 

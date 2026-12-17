@@ -392,7 +392,8 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
                 self.inventory_model = inventory_model
                 return resolution
 
-        registry = VideoGenerationExecutionRegistry()
+        recorder = BoundedVideoRuntimeEventRecorder()
+        registry = VideoGenerationExecutionRegistry(observer=recorder)
         driver = ProductModelDriver(self.result)
         registry.register(driver)
         resolved = asyncio.run(
@@ -403,6 +404,10 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         )
         self.assertIs(resolved, resolution)
         self.assertEqual(driver.inventory_model["model_id"], "trusted-inventory-entry")
+        model_events = recorder.snapshot(request_id="resolve:publisher/model")
+        self.assertEqual(len(model_events), 1)
+        self.assertEqual(model_events[0].event_name, "driver_model_resolved")
+        self.assertEqual(model_events[0].attributes["resolution_status"], "ready")
         with self.assertRaises(TypeError):
             driver.inventory_model["model_id"] = "mutated"
 
@@ -448,7 +453,8 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
                     reason_code=None,
                 )
 
-        registry = VideoGenerationExecutionRegistry()
+        recorder = BoundedVideoRuntimeEventRecorder()
+        registry = VideoGenerationExecutionRegistry(observer=recorder)
         driver = ProductRuntimeDriver(self.result)
         registry.register(driver)
         resolved = asyncio.run(
@@ -460,6 +466,10 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         self.assertTrue(resolved.ready)
         self.assertIs(driver.received_model, model_resolution)
         self.assertEqual(resolved.runtime, runtime)
+        runtime_events = recorder.snapshot(request_id="resolve:publisher/model")
+        self.assertEqual(len(runtime_events), 1)
+        self.assertEqual(runtime_events[0].event_name, "driver_runtime_resolved")
+        self.assertEqual(runtime_events[0].attributes["resolution_status"], "ready")
 
     def test_registry_rejects_product_runtime_resolution_for_wrong_driver(self):
         from types import SimpleNamespace
