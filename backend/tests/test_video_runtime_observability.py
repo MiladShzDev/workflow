@@ -146,7 +146,10 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
                     {"driver_id": None},
                     {"duration_ms": None},
                     {"reason_code": "VIDEO_RUNTIME_NOT_READY"},
-                    {"reason_code": None, "attributes": {"resolution_status": "blocked"}},
+                    {
+                        "reason_code": None,
+                        "attributes": {"resolution_status": "blocked"},
+                    },
                     {
                         "attributes": {
                             "resolution_status": "ready",
@@ -157,9 +160,7 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
                 for changes in invalid_changes:
                     with (
                         self.subTest(changes=changes),
-                        self.assertRaisesRegex(
-                            ValueError, "resolution_invalid"
-                        ),
+                        self.assertRaisesRegex(ValueError, "resolution_invalid"),
                     ):
                         replace(ready, **changes)
 
