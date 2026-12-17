@@ -1,3 +1,11 @@
+## 2026-12-17 — Batch H Reliability: decoded output inspection and transient asset lifecycle events (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The execution registry now emits a bounded `driver_output_inspected` event only when accepted Driver diagnostics contain the supported AVI decoded-frame or MP4 metadata-only inspection profile. The event preserves the distinction between decoded frames and explicitly unavailable MP4 pixel decoding. The application-scoped Product service emits request-correlated transient asset publication, rollback and failure events using the actual Runtime/model/Driver identities. No asset ID, Conversation ID, path or media bytes are recorded. Event delivery remains best-effort.
+
+Regression coverage exercises the inspection schema, successful publication, registration failure, successful rollback and rollback failure. Developer-local pytest, Ruff, Ruff format check, compileall and root diff-check are pending. Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H Reliability: Driver model and Runtime resolution events (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 The execution registry now emits bounded `driver_model_resolved` and `driver_runtime_resolved` events after the exact registered Driver model-package and Runtime resolver hooks return valid projections. Events carry measured resolver duration, exact Driver/model/Runtime correlation and explicit ready/blocked status. A blocked projection is not represented as readiness success. Telemetry remains best-effort.
