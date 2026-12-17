@@ -1,6 +1,6 @@
 ## 2026-12-17 — Batch G managed Wan/CogVideoX process-group termination: CLOUD LINUX VALIDATION (macOS PENDING)
 
-Source commit `b2dbaa9e085825e65f80d4581613dd92d847715e`. Run by Claude in a Linux container with Python 3.13; this is **not** developer-local macOS acceptance evidence.
+Source commit `fb9dfb7a0ccdfa3b8d8629857db9cc7772560932`. Run by Claude in a Linux container with Python 3.13; this is **not** developer-local macOS acceptance evidence.
 
 - Reproduction against the previous transcoder terminator: leader exited `-15`, its SIGTERM-ignoring child was still running.
 - `pytest tests/test_video_process_group.py tests/test_diffusers_video_runtime_adapter.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_video_transcoder.py` — **28 passed, 1 skipped, 24 subtests passed**.
