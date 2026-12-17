@@ -212,11 +212,10 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
             },
         )
         for changes in invalid_changes:
-            with self.subTest(changes=changes):
-                with self.assertRaisesRegex(
-                    ValueError, "inspection_invalid"
-                ):
-                    replace(decoded, **changes)
+            with self.subTest(changes=changes), self.assertRaisesRegex(
+                ValueError, "inspection_invalid"
+            ):
+                replace(decoded, **changes)
 
     def test_metadata_only_inspection_rejects_decoded_frame_claims(self):
         metadata_only = replace(
