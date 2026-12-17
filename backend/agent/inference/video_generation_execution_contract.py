@@ -619,7 +619,7 @@ class VideoGenerationExecutionRegistry:
         resolution_status: str,
         reason_code: str | None = None,
     ) -> None:
-        if not isinstance(model_id, str) or not model_id or len(model_id) > 256:
+        if not isinstance(model_id, str) or not model_id or len(model_id) > 247:
             return
         emit_video_runtime_event(
             self._observer,
