@@ -1,3 +1,7 @@
+## 2026-12-17 — Batch H strict Runtime observability event contracts
+
+Hardened event admission for Driver Product finalization and failed transient asset publication. Successful finalization events require complete bounded output metadata; failed finalization events require a stable reason code and no attributes. Failed asset publication requires stable failure classification and output size. Added valid/invalid schema regressions. Developer-local focused validation: 100 passed, 19 subtests; Ruff, compileall and final formatting checks passed. This is a focused increment; Batch H remains PARTIAL.
+
 ## 2026-12-17 — Batch H output inspection and transient asset lifecycle observability
 
 Added bounded Driver output-inspection events that preserve decoded AVI/MJPEG versus metadata-only MP4 semantics. Added Product transient asset publication, rollback and failure events with measured duration, bounded output byte count and exact Request/Runtime/model/Driver correlation. Registration and rollback failures use stable reason codes; no asset IDs, conversation IDs, paths or media bytes are retained. Local validation is pending.
