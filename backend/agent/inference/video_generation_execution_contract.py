@@ -499,8 +499,637 @@ class VideoGenerationProductDriver(Protocol):
     ) -> VideoExecutionRequest: ...
 
     def finalize_product_result(
-        self, driver_id: str, request: VideoExecutionRequest,
-        result: VideoExecutionResult, generation_profile: Mapping[str, Any],
+        self, request: VideoExecutionRequest, result: VideoExecutionResult,
+        generation_profile: Mapping[str, Any],
+    ) -> VideoGenerationProductResult: ...
+
+
+class VideoGenerationDriver(Protocol):
+    """Trusted, application-registered engine adapter with a declarative descriptor."""
+    descriptor: VideoGenerationDriverDescriptor
+    runtime_id: str
+    def supports(self, request: VideoExecutionRequest) -> bool: ...
+    async def execute(self, request: VideoExecutionRequest) -> VideoExecutionResult: ...
+
+
+class VideoGenerationReadinessDriver(Protocol):
+    """Optional Driver-owned, side-effect-free Provider readiness projection."""
+
+    async def resolve_readiness(
+        self, inventory_model: Mapping[str, Any],
+    ) -> Mapping[str, Any]: ...
+
+
+class VideoGenerationExecutionRegistry:
+    """Single explicit allowlist; descriptors are code-owned, never model supplied."""
+
+    def __init__(self, *, observer: VideoRuntimeEventObserver | None = None) -> None:
+        self._drivers: dict[
+            str, tuple[VideoGenerationDriverDescriptor, VideoGenerationDriver]
+        ] = {}
+        self._observer = observer
+        self._product_executors: dict[
+            str, Callable[[Mapping[str, Any], Mapping[str, Any], Any], Any]
+        ] = {}
+
+    def register(self, driver: VideoGenerationDriver) -> None:
+        descriptor = getattr(driver, "descriptor", None)
+        runtime_id = getattr(driver, "runtime_id", None)
+        if (
+            not isinstance(descriptor, VideoGenerationDriverDescriptor)
+            or runtime_id != descriptor.runtime_id
+            or not callable(getattr(driver, "supports", None))
+            or not callable(getattr(driver, "execute", None))
+            or descriptor.driver_id in self._drivers
+        ):
+            raise ValueError("video_execution_driver_registration_invalid")
+        self._drivers[descriptor.driver_id] = (descriptor, driver)
+
+    def register_product_executor(
+        self,
+        driver_id: str,
+        executor: Callable[[Mapping[str, Any], Mapping[str, Any], Any], Any],
+    ) -> None:
+        """Bind one trusted Product adapter to an already registered Driver."""
+        if (
+            not isinstance(driver_id, str)
+            or not driver_id.strip()
+            or driver_id not in self._drivers
+            or not callable(executor)
+            or driver_id in self._product_executors
+        ):
+            raise ValueError("video_product_executor_registration_invalid")
+        self._product_executors[driver_id] = executor
+
+    async def execute_product(
+        self,
+        driver_id: str,
+        common: Mapping[str, Any],
+        parameters: Mapping[str, Any],
+        request_context: Any,
+    ) -> Mapping[str, Any]:
+        """Dispatch a normalized Product request through its exact registered adapter."""
+        if (
+            not isinstance(driver_id, str)
+            or not isinstance(common, Mapping)
+            or not isinstance(parameters, Mapping)
+            or len(common) > 32
+            or len(parameters) > 128
+            or bool(set(common).intersection(parameters))
+        ):
+            raise ValueError("video_product_execution_context_invalid")
+        binding = self._drivers.get(driver_id)
+        if binding is None:
+            raise RuntimeInferenceError(RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED)
+        descriptor, driver = binding
+        if (
+            getattr(driver, "descriptor", None) != descriptor
+            or getattr(driver, "runtime_id", None) != descriptor.runtime_id
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="VIDEO_DRIVER_REGISTRATION_CHANGED",
+            )
+        executor = self._product_executors.get(driver_id)
+        if executor is None:
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.TASK_UNSUPPORTED,
+                reason_code="VIDEO_DRIVER_PRODUCT_DISPATCH_UNAVAILABLE",
+            )
+        result = executor(
+            MappingProxyType(dict(common)),
+            MappingProxyType(dict(parameters)),
+            request_context,
+        )
+        if not inspect.isawaitable(result):
+            raise TypeError("video_product_executor_must_be_async")
+        result = await result
+        if (
+            not isinstance(result, Mapping)
+            or len(result) > 128
+            or any(not isinstance(key, str) or not key for key in result)
+            or (
+                "driver_id" in result
+                and result["driver_id"] != descriptor.driver_id
+            )
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="VIDEO_DRIVER_PRODUCT_RESPONSE_INVALID",
+            )
+        response = dict(result)
+        response["driver_id"] = descriptor.driver_id
+        return response
+
+    async def resolve_product_model(
+        self, driver_id: str, inventory_model: Mapping[str, Any],
+    ):
+        """Resolve a verified model package through the exact registered Driver."""
+        from agent.inference.video_model_resolution import VideoModelResolution
+
+        if (
+            not isinstance(driver_id, str) or not driver_id.strip()
+            or not isinstance(inventory_model, Mapping)
+        ):
+            raise ValueError("video_product_model_request_invalid")
+        binding = self._drivers.get(driver_id)
+        if binding is None:
+            raise RuntimeInferenceError(RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED)
+        descriptor, driver = binding
+        if (
+            getattr(driver, "descriptor", None) != descriptor
+            or getattr(driver, "runtime_id", None) != descriptor.runtime_id
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="VIDEO_DRIVER_REGISTRATION_CHANGED",
+            )
+        resolver = getattr(driver, "resolve_product_model", None)
+        if not callable(resolver):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.MODEL_UNAVAILABLE,
+                reason_code="VIDEO_DRIVER_MODEL_RESOLUTION_UNAVAILABLE",
+            )
+        result = resolver(MappingProxyType(dict(inventory_model)))
+        if inspect.isawaitable(result):
+            result = await result
+        if (
+            not isinstance(result, VideoModelResolution)
+            or result.model.task != "video_generation"
+            or (
+                descriptor.architectures != ("*",)
+                and result.model.architecture not in descriptor.architectures
+            )
+            or (
+                descriptor.artifact_formats != ("*",)
+                and result.model.artifact_format not in descriptor.artifact_formats
+            )
+            or (
+                descriptor.artifact_roles != ("*",)
+                and not set(descriptor.artifact_roles).issubset(
+                    {artifact.role for artifact in result.artifacts}
+                )
+                and result.ready
+            )
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="VIDEO_DRIVER_MODEL_RESOLUTION_INVALID",
+            )
+        return result
+
+    async def resolve_product_runtime(
+        self, driver_id: str, model_resolution: Any,
+    ):
+        """Resolve signed Runtime readiness through the exact registered Driver."""
+        from agent.inference.video_model_resolution import VideoModelResolution
+
+        if (
+            not isinstance(driver_id, str) or not driver_id.strip()
+            or not isinstance(model_resolution, VideoModelResolution)
+        ):
+            raise ValueError("video_product_runtime_request_invalid")
+        binding = self._drivers.get(driver_id)
+        if binding is None:
+            raise RuntimeInferenceError(RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED)
+        descriptor, driver = binding
+        if (
+            getattr(driver, "descriptor", None) != descriptor
+            or getattr(driver, "runtime_id", None) != descriptor.runtime_id
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="VIDEO_DRIVER_REGISTRATION_CHANGED",
+            )
+        capabilities = model_resolution.capabilities
+        if (
+            not model_resolution.ready
+            or model_resolution.model.task not in descriptor.tasks
+            or (
+                descriptor.architectures != ("*",)
+                and model_resolution.model.architecture not in descriptor.architectures
+            )
+            or (
+                descriptor.artifact_formats != ("*",)
+                and model_resolution.model.artifact_format not in descriptor.artifact_formats
+            )
+            or capabilities is None
+            or descriptor.modes[0] not in capabilities.modes
+            or (
+                descriptor.artifact_roles != ("*",)
+                and not set(descriptor.artifact_roles).issubset(
+                    {artifact.role for artifact in model_resolution.artifacts}
+                )
+            )
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.MODEL_UNAVAILABLE,
+                reason_code="VIDEO_DRIVER_MODEL_RESOLUTION_INVALID",
+            )
+        resolver = getattr(driver, "resolve_product_runtime", None)
+        if not callable(resolver):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RUNTIME_UNAVAILABLE,
+                reason_code="VIDEO_RUNTIME_QUALIFICATION_UNAVAILABLE",
+            )
+        result = resolver(model_resolution)
+        if inspect.isawaitable(result):
+            result = await result
+        host_target = getattr(result, "host_target", None)
+        host_matches = any(
+            all(
+                getattr(host_target, field, None) == getattr(target, field)
+                for field in ("os_name", "architecture", "abi", "backend")
+            )
+            for target in descriptor.host_targets
+        )
+        if (
+            type(getattr(result, "ready", None)) is not bool
+            or getattr(result, "driver_id", None) != descriptor.driver_id
+            or not host_matches
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="VIDEO_DRIVER_RUNTIME_RESOLUTION_INVALID",
+            )
+        if result.ready:
+            runtime = getattr(result, "runtime", None)
+            if (
+                not isinstance(runtime, VideoRuntimeIdentity)
+                or runtime.runtime_id != descriptor.runtime_id
+                or any(
+                    getattr(runtime.target, field) != getattr(host_target, field)
+                    for field in ("os_name", "architecture", "abi", "backend")
+                )
+                or getattr(result, "reason_code", None) is not None
+            ):
+                raise RuntimeInferenceError(
+                    RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                    reason_code="VIDEO_DRIVER_RUNTIME_RESOLUTION_INVALID",
+                )
+        elif (
+            not isinstance(getattr(result, "reason_code", None), str)
+            or not result.reason_code
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="VIDEO_DRIVER_RUNTIME_RESOLUTION_INVALID",
+            )
+        return result
+
+    def descriptor(self, driver_id: str) -> VideoGenerationDriverDescriptor | None:
+        """Return the immutable registration-time descriptor for one trusted Driver."""
+        if not isinstance(driver_id, str):
+            return None
+        binding = self._drivers.get(driver_id)
+        return binding[0] if binding is not None else None
+
+    def is_registered_driver_method(self, driver_id: str, method: Any) -> bool:
+        """Check that a callable is bound to the exact registered Driver instance."""
+        if not isinstance(driver_id, str) or not callable(method):
+            return False
+        binding = self._drivers.get(driver_id)
+        return (
+            binding is not None
+            and getattr(method, "__self__", None) is binding[1]
+        )
+
+    def product_parameter_names(self, driver_id: str) -> tuple[str, ...]:
+        """Return the public Product payload parameter boundary for one Driver.
+
+        Product request fields may differ from the lower-level execution
+        parameter names in the immutable Driver descriptor. Drivers that do
+        not expose a separate Product schema retain the descriptor defaults.
+        """
+        if not isinstance(driver_id, str) or not driver_id.strip():
+            raise ValueError("video_driver_product_id_invalid")
+        binding = self._drivers.get(driver_id)
+        if binding is None:
+            raise ValueError("video_driver_not_registered")
+        descriptor, driver = binding
+        if (
+            getattr(driver, "descriptor", None) != descriptor
+            or getattr(driver, "runtime_id", None) != descriptor.runtime_id
+        ):
+            raise ValueError("video_driver_registration_changed")
+        names = getattr(driver, "product_parameter_names", descriptor.parameter_names)
+        if (
+            not isinstance(names, tuple)
+            or len(names) > 128
+            or any(
+                not isinstance(name, str) or not name or name != name.strip()
+                or len(name) > 128
+                for name in names
+            )
+            or len(set(names)) != len(names)
+        ):
+            raise ValueError("video_driver_product_parameter_names_invalid")
+        return names
+
+    def normalize_product_parameters(
+        self, driver_id: str, parameters: Mapping[str, Any],
+    ) -> Mapping[str, Any]:
+        """Validate and normalize public Product parameters through the exact Driver."""
+        if (
+            not isinstance(driver_id, str) or not driver_id.strip()
+            or not isinstance(parameters, Mapping) or len(parameters) > 128
+        ):
+            raise ValueError("video_driver_product_parameters_invalid")
+        binding = self._drivers.get(driver_id)
+        if binding is None:
+            raise ValueError("video_driver_not_registered")
+        descriptor, driver = binding
+        if (
+            getattr(driver, "descriptor", None) != descriptor
+            or getattr(driver, "runtime_id", None) != descriptor.runtime_id
+        ):
+            raise ValueError("video_driver_registration_changed")
+        normalizer = getattr(driver, "normalize_product_parameters", None)
+        if not callable(normalizer):
+            raise TypeError("video_driver_product_parameters_unsupported")
+        try:
+            normalized = normalizer(parameters)
+        except Exception as exc:
+            logger.exception(
+                "Video Driver Product parameter normalization failed",
+                extra={"driver_id": driver_id},
+            )
+            raise ValueError("video_driver_product_parameters_invalid") from exc
+        if (
+            not isinstance(normalized, Mapping)
+            or len(normalized) > 128
+            or any(
+                not isinstance(key, str) or not key or key != key.strip()
+                or len(key) > 128
+                or type(value) not in (str, int, float, bool, type(None))
+                or (isinstance(value, str) and len(value) > 4096)
+                or (type(value) is float and not math.isfinite(value))
+                for key, value in normalized.items()
+            )
+        ):
+            raise ValueError("video_driver_product_parameters_invalid")
+        try:
+            encoded = json.dumps(
+                dict(normalized), ensure_ascii=False, allow_nan=False,
+                separators=(",", ":"), sort_keys=True,
+            ).encode("utf-8")
+        except (TypeError, ValueError) as exc:
+            raise ValueError("video_driver_product_parameters_invalid") from exc
+        if len(encoded) > _MAX_PARAMETERS_BYTES:
+            raise ValueError("video_driver_product_parameters_invalid")
+        return MappingProxyType(dict(normalized))
+
+    def inventory_candidate_driver_ids(
+        self, inventory_model: Mapping[str, Any],
+    ) -> tuple[str, ...]:
+        """Return trusted Drivers that recognize this inventory metadata as a candidate.
+
+        Candidate recognition is a side-effect-free, Driver-owned metadata check.
+        It does not resolve package completeness, Runtime readiness, or execution
+        support. Drivers without this optional projection hook are not candidates.
+        """
+        if not isinstance(inventory_model, Mapping):
+            return ()
+        matches = []
+        for driver_id, (_descriptor, driver) in self._drivers.items():
+            matcher = getattr(driver, "matches_inventory_model", None)
+            if not callable(matcher):
+                continue
+            try:
+                if matcher(inventory_model) is True:
+                    matches.append(driver_id)
+            except (AttributeError, KeyError, RuntimeError, TypeError, ValueError):
+                logger.warning(
+                    "Video Driver inventory matcher failed; excluding candidate",
+                    exc_info=True,
+                    extra={"driver_id": driver_id},
+                )
+        return tuple(sorted(matches))
+
+    async def resolve_readiness(
+        self, driver_id: str, inventory_model: Mapping[str, Any],
+    ) -> dict[str, Any]:
+        """Resolve one registered Driver's model-specific readiness without dispatch."""
+        blocked = {
+            "ready": False,
+            "driver_id": driver_id if isinstance(driver_id, str) else None,
+            "package_ready": False,
+            "runtime_ready": False,
+        }
+        if not isinstance(driver_id, str) or not driver_id.strip() or not isinstance(
+            inventory_model, Mapping
+        ):
+            return {**blocked, "reason_code": "VIDEO_DRIVER_READINESS_REQUEST_INVALID"}
+        binding = self._drivers.get(driver_id)
+        if binding is None:
+            return {**blocked, "reason_code": "VIDEO_DRIVER_NOT_REGISTERED"}
+        descriptor, driver = binding
+        resolver = getattr(driver, "resolve_readiness", None)
+        if not callable(resolver):
+            return {**blocked, "reason_code": "VIDEO_DRIVER_READINESS_UNAVAILABLE"}
+        try:
+            result = resolver(inventory_model)
+            if inspect.isawaitable(result):
+                result = await result
+        except Exception:
+            logger.exception(
+                "Video Driver readiness resolver failed",
+                extra={"driver_id": driver_id},
+            )
+            return {**blocked, "reason_code": "VIDEO_DRIVER_READINESS_FAILED"}
+
+        allowed = {
+            "ready", "driver_id", "architecture", "mode", "modes",
+            "package_ready", "runtime_ready", "runtime_id", "runtime_version",
+            "model_fingerprint", "runtime_fingerprint", "driver_preflight",
+            "reason_code",
+        }
+        if (
+            not isinstance(result, Mapping)
+            or set(result) - allowed
+            or type(result.get("ready")) is not bool
+            or result.get("driver_id") != driver_id
+            or type(result.get("package_ready")) is not bool
+            or type(result.get("runtime_ready")) is not bool
+            or (
+                result.get("runtime_ready") is True
+                and result.get("package_ready") is not True
+            )
+            or (
+                result.get("ready") is False
+                and result.get("runtime_ready") is True
+            )
+            or (
+                result.get("reason_code") is not None
+                and (
+                    not isinstance(result.get("reason_code"), str)
+                    or not result["reason_code"]
+                    or result["reason_code"] != result["reason_code"].strip()
+                    or len(result["reason_code"]) > 128
+                )
+            )
+        ):
+            return {**blocked, "reason_code": "VIDEO_DRIVER_READINESS_RESPONSE_INVALID"}
+
+        if result["ready"] is False:
+            if not isinstance(result.get("reason_code"), str):
+                return {**blocked, "reason_code": "VIDEO_DRIVER_READINESS_RESPONSE_INVALID"}
+            return {key: value for key, value in result.items() if key in allowed}
+
+        architecture = result.get("architecture")
+        mode = result.get("mode")
+        model_fingerprint = result.get("model_fingerprint")
+        runtime_fingerprint = result.get("runtime_fingerprint")
+        preflight = result.get("driver_preflight")
+        parameters = preflight.get("parameters") if isinstance(preflight, Mapping) else None
+        parameter_names = [
+            item.get("name") for item in parameters if isinstance(item, Mapping)
+        ] if isinstance(parameters, list) else []
+        modes = result.get("modes")
+        modes_valid = (
+            modes is None
+            or (
+                isinstance(modes, list)
+                and 1 <= len(modes) <= 32
+                and all(
+                    isinstance(item, str)
+                    and item == item.strip()
+                    and bool(item)
+                    and (descriptor.modes == ("*",) or item in descriptor.modes)
+                    for item in modes
+                )
+                and mode in modes
+            )
+        )
+        preflight_valid = (
+            isinstance(preflight, Mapping)
+            and isinstance(preflight.get("title"), str)
+            and bool(preflight["title"].strip())
+            and isinstance(preflight.get("summary"), str)
+            and bool(preflight["summary"].strip())
+            and preflight.get("mode") == mode
+            and isinstance(parameters, list)
+            and len(parameters) <= 128
+            and len(parameter_names) == len(parameters)
+            and all(
+                isinstance(name, str)
+                and bool(name)
+                and name == name.strip()
+                and len(name) <= 128
+                for name in parameter_names
+            )
+            and len(set(parameter_names)) == len(parameter_names)
+            and (
+                descriptor.parameter_names == ("*",)
+                or set(parameter_names).issubset(descriptor.parameter_names)
+            )
+        )
+        if (
+            result["package_ready"] is not True
+            or result["runtime_ready"] is not True
+            or result.get("runtime_id") != descriptor.runtime_id
+            or not isinstance(architecture, str)
+            or (descriptor.architectures != ("*",) and architecture not in descriptor.architectures)
+            or not isinstance(mode, str)
+            or (descriptor.modes != ("*",) and mode not in descriptor.modes)
+            or not isinstance(model_fingerprint, str)
+            or not _SHA256.fullmatch(model_fingerprint)
+            or not isinstance(runtime_fingerprint, str)
+            or not _SHA256.fullmatch(runtime_fingerprint)
+            or not preflight_valid
+            or not modes_valid
+        ):
+            return {**blocked, "reason_code": "VIDEO_DRIVER_READINESS_RESPONSE_INVALID"}
+        return {key: value for key, value in result.items() if key in allowed}
+
+    def _resolve_binding(
+        self, request: VideoExecutionRequest,
+    ) -> tuple[VideoGenerationDriverDescriptor, VideoGenerationDriver]:
+        if not isinstance(request, VideoExecutionRequest):
+            raise RuntimeInferenceError(RuntimeInferenceFailureCode.RESPONSE_INVALID)
+        runtime_drivers = [
+            binding for binding in self._drivers.values()
+            if binding[0].runtime_id == request.runtime_id
+        ]
+        candidates = [
+            binding for binding in runtime_drivers
+            if binding[0].matches(request)
+        ]
+        if not candidates:
+            code = (
+                RuntimeInferenceFailureCode.TASK_UNSUPPORTED
+                if runtime_drivers else RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED
+            )
+            raise RuntimeInferenceError(code)
+        if len(candidates) != 1:
+            raise RuntimeInferenceError(RuntimeInferenceFailureCode.DRIVER_AMBIGUOUS)
+        descriptor, driver = candidates[0]
+        try:
+            supported = driver.supports(request)
+        except Exception as exc:
+            raise RuntimeInferenceError(RuntimeInferenceFailureCode.EXECUTION_FAILED) from exc
+        if supported is not True:
+            raise RuntimeInferenceError(RuntimeInferenceFailureCode.TASK_UNSUPPORTED)
+        return descriptor, driver
+
+    def build_execution_request(
+        self, driver_id: str, context: VideoGenerationRequestBuildContext,
+    ) -> VideoExecutionRequest:
+        """Delegate engine-neutral request construction to one registered Driver."""
+        if not isinstance(context, VideoGenerationRequestBuildContext):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="VIDEO_DRIVER_REQUEST_CONTEXT_INVALID",
+            )
+        binding = self._drivers.get(driver_id) if isinstance(driver_id, str) else None
+        if binding is None:
+            raise RuntimeInferenceError(RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED)
+        descriptor, driver = binding
+        builder = getattr(driver, "build_execution_request", None)
+        if not callable(builder):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.TASK_UNSUPPORTED,
+                reason_code="VIDEO_DRIVER_REQUEST_BUILDER_UNAVAILABLE",
+            )
+        try:
+            request = builder(context)
+            if inspect.isawaitable(request):
+                raise TypeError("video_driver_request_builder_must_be_synchronous")
+            supported = (
+                driver.supports(request)
+                if isinstance(request, VideoExecutionRequest) else False
+            )
+        except RuntimeInferenceError:
+            raise
+        except Exception as exc:
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="VIDEO_DRIVER_REQUEST_BUILD_FAILED",
+            ) from exc
+        if (
+            not isinstance(request, VideoExecutionRequest)
+            or not descriptor.matches(request)
+            or request.runtime_identity != context.runtime_identity
+            or request.model != context.model
+            or request.request_id != context.request_id
+            or request.prompt != context.prompt
+            or request.artifacts != context.artifacts
+            or request.progress_callback is not context.progress_callback
+            or request.timeout_seconds != context.timeout_seconds
+            or supported is not True
+        ):
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.RESPONSE_INVALID,
+                reason_code="VIDEO_DRIVER_REQUEST_BUILD_INVALID",
+            )
+        return request
+
+    def finalize_product_result(
+        self,
+        driver_id: str,
+        request: VideoExecutionRequest,
+        result: VideoExecutionResult,
+        generation_profile: Mapping[str, Any],
     ) -> VideoGenerationProductResult:
         """Delegate and observe Product output projection at the Driver boundary."""
         started = time.monotonic()

@@ -3292,3 +3292,8 @@ This evidence is limited to the execution-contract test module and its formattin
 Added the `driver_output_finalized` event at the execution registry's exact registered-Driver Product finalization boundary. Successful events record measured finalization duration and allowlisted output metadata; failed events record stable failure categories. Telemetry remains best-effort and does not change finalization outcomes. Added success and missing-finalizer failure regressions.
 
 Source and test commit: `8302aac60e39c5a90df8aad3710bd3e4b27dad74`. Developer-local pytest, scoped Ruff, Ruff format check, targeted compileall and repository-root `git diff --check` are pending. No validation PASS is claimed. This does not establish decoded-frame quality inspection, transient asset lifecycle coverage, real model inference or universal family qualification. Batch H remains PARTIAL.
+
+
+## 2026-12-17 — Batch H corrective recovery after failed local validation
+
+Developer-local validation exposed that commit `8302aac60e39c5a90df8aad3710bd3e4b27dad74` accidentally replaced the Protocol declaration rather than the concrete Registry implementation, removing public contract types and causing test collection ImportErrors. Ruff additionally reported an unused observer import and test import ordering. The contract module is being restored from the known-good pre-regression revision, with instrumentation applied only to the concrete Registry method. Validation remains FAIL/PENDING until the developer reruns the focused checks against the corrective commit. The earlier claimed Product-finalization implementation must not be treated as validated.
