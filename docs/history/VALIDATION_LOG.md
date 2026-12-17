@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H ComfyUI composition test-double contract correction
+
+- Developer-local focused pytest at source HEAD `075ff70d82fd08e861f9898a0183de8962929cf9`: **58 passed, 1 failed**. The sole failure exposed a stale ComfyUI composition test double that omitted the two Product Driver methods now required by the application composition boundary (`build_product_payload` and `execute_product`).
+- Corrected the test double to expose both callable capabilities; production Product API binding remains intact. This is a test-fixture alignment, not a production behavior change.
+- Re-run of focused pytest, Ruff, format check, compileall and repository-root diff-check is pending. No PASS is claimed; Batch H remains PARTIAL.
+
 ## 2026-12-17 — Batch H Reliability recorder composition (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 Implementation adds production application-scoped BoundedVideoRuntimeEventRecorder wiring, app/registry identity regressions, and a regression proving invalid event payloads are dropped without escaping into inference. Event construction and sink delivery are both inside the best-effort failure boundary. The recorder remains bounded, in-memory and non-persistent; no public event endpoint is introduced.
