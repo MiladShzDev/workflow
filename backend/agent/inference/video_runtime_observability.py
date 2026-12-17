@@ -216,7 +216,11 @@ class VideoRuntimeEvent:
                 and (self.outcome != "failed" or self.reason_code is None)
             )
         ):
-            raise ValueError("video_observability_asset_lifecycle_invalid")
+            raise ValueError(
+                "video_observability_asset_failure_invalid"
+                if self.event_name == "video_asset_publication_failed"
+                else "video_observability_asset_lifecycle_invalid"
+            )
         if self.event_name == "driver_output_finalized" and (
             self.component != "driver"
             or self.outcome not in {"succeeded", "failed"}
