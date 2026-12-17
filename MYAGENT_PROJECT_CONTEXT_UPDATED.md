@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H strict Runtime observability event-schema checkpoint
+
+The bounded event contract now enforces complete success projections and stable failure-only payloads for Driver Product finalization, and stable failure classification plus output size for failed transient asset publication. Focused developer-local validation: 100 passed, 19 subtests; scoped Ruff, compileall and final format/diff checks passed. The test/static run preceded a formatting-only correction, whose final Ruff format check passed at `0c3fc97a696e9047b6f3fa97a787393b3cc36a3b`. Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H output inspection and transient asset lifecycle observability checkpoint
 
 The execution registry emits bounded `driver_output_inspected` events for accepted inspection profiles, distinguishing fully decoded AVI/MJPEG frames from MP4 metadata-only inspection. The application-scoped Product service records transient asset publication, rollback and failure with measured duration and exact Request/Runtime/model/Driver correlation. No asset ID, Conversation ID, path or media bytes are logged. Source and regression commits are on main; developer-local validation is pending. Batch H remains PARTIAL.
