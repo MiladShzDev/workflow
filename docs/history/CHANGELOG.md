@@ -1,3 +1,11 @@
+## 2026-12-17 — Batch G managed Wan/CogVideoX process-group termination
+
+- Cancellation or timeout of Wan (stable-diffusion.cpp), CogVideoX (Diffusers) and output transcoding now terminates the whole request-owned POSIX process group through `agent/inference/video_process_group.py`: SIGTERM, a bounded wait for every member (not only the leader), SIGKILL escalation, and leader reaping that a repeated cancellation cannot interrupt.
+- Added regressions for a SIGTERM-ignoring child, repeated cancellation and CogVideoX cancellation.
+- Source commit `b2dbaa9e085825e65f80d4581613dd92d847715e`. Focused tests passed on Linux; macOS validation is pending. A descendant that creates its own session escapes the group. Release of accelerator kernels, ComfyUI-side execution, Desktop Chat acceptance and real model-backed qualification are not established. Batch G remains **PARTIAL**.
+
+---
+
 ## 2026-12-16 — Batch G ComfyUI request-scoped cancellation and quarantine locally validated
 
 - Developer-reported macOS validation at source HEAD `6855299c65b84750eea1266edfa14ef24df3ec56`: six focused ComfyUI execution/API/Product modules passed **88 tests and 16 subtests**.

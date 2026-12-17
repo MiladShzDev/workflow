@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch G managed Wan/CogVideoX process-group termination
+
+Cancellation or timeout of Wan (stable-diffusion.cpp), CogVideoX (Diffusers) and output transcoding now terminates the whole request-owned POSIX process group through `agent/inference/video_process_group.py`: SIGTERM, a bounded wait for every member (not only the leader), SIGKILL escalation, and leader reaping that a repeated cancellation cannot interrupt. Source commit `b2dbaa9e085825e65f80d4581613dd92d847715e`; focused tests passed on Linux, macOS validation is pending (see `docs/history/VALIDATION_LOG.md`). A descendant that creates its own session escapes the group. Release of accelerator kernels, ComfyUI-side execution, Desktop Chat acceptance and real model-backed qualification are not established. Batch G remains **PARTIAL**.
+
+---
+
 ## 2026-12-16 — Batch G Product lifecycle integration status
 
 The managed Wan, CogVideoX and ComfyUI Product lifecycle implementations are now split into family-specific Driver integration modules. Shared Product orchestration is transport-neutral and family-neutral; application-scoped `VideoGenerationProductService` owns bounded progress admission, Product dispatch/task waiting and transient Chat asset publication/rollback. Developer-reported macOS Backend validation at source commit `d54110a`: **561 passed, 216 subtests passed**, one non-failing AnyIO warning. Batch G remains **PARTIAL**: external inference-process termination, Desktop Chat acceptance, real model-backed outputs and production Runtime/model/accelerator qualification are not established. Details: ADR-144, UVG-01 roadmap and Validation Log.

@@ -1,3 +1,16 @@
+## 2026-12-17 — Batch G managed Wan/CogVideoX process-group termination: CLOUD LINUX VALIDATION (macOS PENDING)
+
+Source commit `b2dbaa9e085825e65f80d4581613dd92d847715e`. Run by Claude in a Linux container with Python 3.13; this is **not** developer-local macOS acceptance evidence.
+
+- Reproduction against the previous transcoder terminator: leader exited `-15`, its SIGTERM-ignoring child was still running.
+- `pytest tests/test_video_process_group.py tests/test_diffusers_video_runtime_adapter.py tests/test_stable_diffusion_cpp_video_adapter.py tests/test_video_transcoder.py` — **28 passed, 1 skipped, 24 subtests passed**.
+- Full `pytest tests`, before and after the change: **46 failed, 5733 passed** and **46 failed, 5736 passed** (33 skipped each). The failing test IDs are identical, so the change adds no failure; the full suite is **not green** on this Linux host.
+- Scoped Ruff passed; targeted compileall and `git diff --check` emitted no diagnostics.
+
+Status: focused PASS on Linux; full suite not PASS; macOS validation pending. A descendant that creates its own session escapes the group. Release of accelerator kernels, ComfyUI-side execution, Desktop Chat acceptance and real model-backed qualification are not established. Batch G remains **PARTIAL**.
+
+---
+
 ## 2026-12-16 — Batch G ComfyUI request-scoped cancellation and quarantine: DEVELOPER LOCAL VALIDATION PASS
 
 Developer-reported macOS validation at source HEAD `6855299c65b84750eea1266edfa14ef24df3ec56`:

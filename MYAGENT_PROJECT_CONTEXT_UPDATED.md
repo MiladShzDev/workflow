@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch G managed Wan/CogVideoX process-group termination
+
+Cancellation or timeout of Wan (stable-diffusion.cpp), CogVideoX (Diffusers) and output transcoding now terminates the whole request-owned POSIX process group through `agent/inference/video_process_group.py`: SIGTERM, a bounded wait for every member (not only the leader), SIGKILL escalation, and leader reaping that a repeated cancellation cannot interrupt. Source commit `b2dbaa9e085825e65f80d4581613dd92d847715e`; focused tests passed on Linux, macOS validation is pending (see `docs/history/VALIDATION_LOG.md`). A descendant that creates its own session escapes the group. Release of accelerator kernels, ComfyUI-side execution, Desktop Chat acceptance and real model-backed qualification are not established. Batch G remains **PARTIAL**.
+
+---
+
 ## 2026-12-16 — Batch G ComfyUI request-scoped cancellation + quarantine (DEVELOPER LOCAL VALIDATION PASS)
 
 Developer-reported macOS validation at source HEAD `6855299c65b84750eea1266edfa14ef24df3ec56`: the six-module ComfyUI execution/API/Product regression slice passed **88 tests and 16 subtests**. Scoped Ruff reported **All checks passed!**; targeted compileall and repository-root `git diff --check HEAD~3..HEAD` completed without diagnostics; local HEAD matched the expected SHA. One non-failing AnyIO `PytestRemovedIn10Warning` remains for the deprecated `CallSpec2` alias. This validates request-scoped queue cancellation and process-local quarantine at the ComfyUI API boundary only. It does not prove OS child-process or accelerator-kernel termination, and does not close Desktop Chat, real model inference or production Runtime/hardware qualification. Batch G remains **PARTIAL**. See `docs/history/VALIDATION_LOG.md`.
