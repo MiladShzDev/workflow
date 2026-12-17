@@ -1,3 +1,11 @@
+## 2026-12-17 — Batch H local regression evidence and Ruff formatting correction
+
+- Developer-local focused validation was run at source HEAD `c7a0505bcd2b3a31930b08d707227d83ef69299e`.
+- Scoped `ruff check`: PASS (`All checks passed!`).
+- Focused pytest suite: PASS — `177 passed, 1 warning, 53 subtests passed in 6.82s`. The warning is the existing AnyIO/pytest `CallSpec2` deprecation warning.
+- Targeted `compileall` and `git diff --check` completed without reported errors.
+- `ruff format --check`: initially FAIL only for `video_generation_product_service.py` and `test_video_generation_product_service.py`. Formatting-only corrections were committed to `main`; a local format recheck is pending. No format PASS is claimed yet.
+
 ## 2026-12-17 — Batch H Driver inspection and transient asset lifecycle telemetry (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 - Source adds `driver_output_inspected` only from accepted Driver output inspection evidence. Decoded AVI/MJPEG requires a positive decoded frame count; MP4 remains container/timing-only and reports no decoded-frame count.
