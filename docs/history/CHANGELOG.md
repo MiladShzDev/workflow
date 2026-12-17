@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H Driver readiness telemetry
+
+Added strict `driver_readiness_resolved` telemetry to the registered Driver readiness boundary. Events carry Driver/model/runtime correlation, measured duration and a bounded ready/blocked projection with stable reason classification; readiness inspection does not dispatch inference and does not expose private exception details. Regression coverage includes ready, blocked/no-hook and resolver-failure paths. Developer-local focused validation after formatting: **65 passed, 17 subtests passed**; Ruff format/lint, targeted compileall and `git diff --check HEAD~2..HEAD` passed. The validation run was at `de140cc4f13f634d80a4bc1e73b58e453e0facd1`; formatting-only commit `dd6d418370be25771295bab8ed0f6d6418259cd4` was subsequently pushed without a full rerun at that SHA. One non-failing AnyIO deprecation warning remains. Batch H / ADR-144 remains PARTIAL; no real inference, external process/accelerator termination or universal model-family qualification is claimed.
+
+---
+
 ## 2026-12-17 — Batch H Observer failure isolation
 
 Added integration regressions proving telemetry Observer exceptions cannot change successful Driver execution or mask the Driver's typed execution failure. Developer-local validation: 62 passed, 17 subtests; scoped Ruff and format checks passed; targeted compileall and repository-root diff-check clean. Exact local HEAD: `3ec3fe4d54a19e69bdd026b6bee946ef8e983a5d`. A non-failing AnyIO pytest deprecation warning remains. Synchronous Observer blocking/latency is not addressed; Batch H / ADR-144 remains PARTIAL.
