@@ -1,3 +1,18 @@
+## 2026-12-17 — Batch H Reliability: Driver cancellation/timeout terminal telemetry regression (LOCALLY VALIDATED PASS)
+
+- [x] Assert timeout emits `driver_dispatched` followed by `driver_failed` with `DEADLINE_EXCEEDED`.
+- [x] Assert external cancellation emits `driver_dispatched` followed by `driver_cancelled`, preserving exact Driver identity and cancelled outcome without retry.
+- [x] Developer-local focused pytest: **60 passed, 17 subtests passed**.
+- [x] Scoped Ruff lint passed; two target files already formatted.
+- [x] Targeted compileall completed without diagnostics.
+- [ ] Repository-root `git diff --check` was not present in the supplied terminal output; not claimed.
+- Source/test commit: `fa3fc7db0f6e7fabfd3e4c3fbaf8c7c8be1c504d`. Exact local checkout SHA was not printed.
+- One non-failing AnyIO `CallSpec2` deprecation warning remains.
+
+Acceptance is limited to timeout/cancellation terminal event classification and no-retry regression coverage. It does not establish remote Runtime, OS process, child-process or accelerator-kernel termination, real inference, output quality or universal model-family qualification. Batch H / ADR-144 remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H Driver output-inspection identity propagation (LOCALLY VALIDATED PASS)
 
 The execution registry emits driver_output_inspected using the exact Driver identity already present in its request-correlated context. A redundant keyword argument was removed after the first local run exposed a duplicate-argument TypeError. The Product-generation integration regression asserts that the recorded inspection event retains engine-a-driver.

@@ -1,3 +1,18 @@
+## 2026-12-17 — Batch H Driver cancellation/timeout terminal telemetry regression validation PASS
+
+- Source/test commit: `fa3fc7db0f6e7fabfd4e3c3fbaf8c7c8be1c504d`. Current GitHub `main` was verified at this commit after the change. The developer terminal output did not include `git rev-parse HEAD`; the exact local checkout SHA is therefore not independently asserted.
+- Developer-reported macOS validation, commands run from `backend/`:
+  - `ruff format --check agent/inference/video_generation_execution_contract.py tests/test_video_generation_execution_contract.py`: **2 files already formatted**.
+  - `ruff check agent/inference/video_generation_execution_contract.py tests/test_video_generation_execution_contract.py`: **All checks passed!**
+  - `python -m pytest -q tests/test_video_generation_execution_contract.py tests/test_video_runtime_observability.py`: **60 passed, 17 subtests passed** in 1.25s.
+  - `python -m compileall -q agent/inference/video_generation_execution_contract.py tests/test_video_generation_execution_contract.py`: completed without diagnostics.
+- The focused regression now asserts timeout terminal telemetry (`driver_dispatched` then `driver_failed`, with `DEADLINE_EXCEEDED`) and external cancellation terminal telemetry (`driver_dispatched` then `driver_cancelled`, exact Driver identity, cancelled outcome, no reason code, and one dispatch only).
+- One non-failing AnyIO `PytestRemovedIn10Warning` remains because the installed pytest plugin imports deprecated `_pytest.python.CallSpec2`, renamed to `CallSpec`.
+- Repository-root `git diff --check` was not included in the developer-supplied command output and is not claimed. Exact local checkout SHA was not printed.
+- Acceptance: focused Ruff, pytest and compileall validation for this regression is **developer-locally validated PASS**. This verifies Python task cancellation/timeout classification and bounded terminal telemetry only; it does not prove remote Runtime, external process or accelerator-kernel termination, real inference, output quality or universal model-family qualification. Batch H / ADR-144 remains **PARTIAL**.
+
+---
+
 ## 2026-12-17 — Batch H Driver output-inspection identity propagation validation PASS
 
 - Developer-reported macOS validation after fast-forwarding main to source commit 27f2a02cc1882602041da5be186e7404919537ee. The terminal output did not include git rev-parse HEAD; the result is associated with the pulled source commit, but the exact local checkout SHA is not independently asserted.

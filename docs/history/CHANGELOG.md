@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H cancellation/timeout terminal telemetry regression validation PASS
+
+The execution-contract regressions now assert that timeout emits exactly the dispatch/failure terminal sequence with `DEADLINE_EXCEEDED`, and external task cancellation emits exactly dispatch/cancelled with the registered Driver ID, cancelled outcome and no retry. Developer-local macOS validation: **60 passed, 17 subtests passed**; scoped Ruff lint passed; both target files were already formatted; targeted compileall completed without diagnostics. One non-failing AnyIO `CallSpec2` deprecation warning remains. The supplied terminal output did not include `git rev-parse HEAD` or repository-root `git diff --check`, so neither is claimed. Source/test commit: `fa3fc7db0f6e7fabfd4e3c3fbaf8c7c8be1c504d`. This validates Python task terminal classification and telemetry only, not remote Runtime/process/accelerator termination or universal model-family support. Batch H / ADR-144 remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H Driver output-inspection identity propagation validation PASS
 
 The registry now relies on the Driver identity already present in the request-correlated event context when emitting driver_output_inspected; a redundant explicit keyword that caused a duplicate-argument TypeError was removed. The integration regression verifies that the event retains engine-a-driver.

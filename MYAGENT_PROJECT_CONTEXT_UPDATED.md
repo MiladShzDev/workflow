@@ -1,3 +1,7 @@
+## 2026-12-17 — Batch H Reliability checkpoint: cancellation/timeout telemetry regression
+
+The latest execution-contract test increment is committed on `main` as `fa3fc7db0f6e7fabfd3e4c3fbaf8c7c8be1c504d`. Developer-reported local validation passed: 60 tests and 17 subtests; scoped Ruff lint passed; two files already formatted; targeted compileall completed without diagnostics. One non-failing AnyIO `CallSpec2` deprecation warning remains. The terminal output did not include exact local HEAD or repository-root diff-check evidence, so neither is claimed. The regression proves terminal event ordering and no-retry behavior at the Python execution-registry boundary only. Batch H / ADR-144 remains PARTIAL.
+
 ## 2026-12-17 — Batch H Driver output-inspection identity propagation validation checkpoint
 
 The registry now emits the strict driver_output_inspected event using the Driver ID already present in its request-correlated context; the redundant keyword that caused a duplicate-argument TypeError was removed. The Product-generation integration regression asserts the retained ID is engine-a-driver. Developer-local macOS validation after fast-forward to source commit 27f2a02cc1882602041da5be186e7404919537ee: 59 tests passed, 17 subtests passed; scoped Ruff passed; two files already formatted; targeted compileall and root diff-check completed without diagnostics. One non-failing AnyIO deprecation warning remains. Exact local checkout SHA was not printed. This is telemetry correlation validation only; Batch H / ADR-144 remains PARTIAL.
