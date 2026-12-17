@@ -1,3 +1,9 @@
+### Batch H Reliability — Driver readiness telemetry (2026-12-17)
+
+The execution registry now emits strict `driver_readiness_resolved` events from registered Driver readiness resolution when a valid model binding exists. Events carry bounded ready/blocked status, measured duration and Driver/model/runtime correlation; the schema enforces outcome/reason consistency. Readiness inspection does not dispatch inference, and private exception details are not recorded.
+
+Developer-local focused validation after formatting: **65 passed, 17 subtests passed**; Ruff format/lint, targeted compileall and repository-root `git diff --check HEAD~2..HEAD` passed at local HEAD `de140cc4f13f634d80a4bc1e73b58e453e0facd1`. Formatter-only commit `dd6d418370be25771295bab8ed0f6d6418259cd4` was subsequently pushed to `main`; the full suite was not rerun at that exact SHA. One non-failing AnyIO deprecation warning remains. Batch H / ADR-144 remains PARTIAL.
+
 ### Batch H Reliability — Observer exception isolation (2026-12-17)
 
 The execution-registry test suite now covers telemetry Observer exceptions on both successful and failing Driver paths. Exact developer-local HEAD `3ec3fe4d54a19e69bdd026b6bee946ef8e983a5d`; focused validation: 62 passed, 17 subtests; Ruff, format, targeted compileall and repository-root diff-check passed. The Observer remains synchronous, so latency/blocking isolation is still open. Batch H remains PARTIAL.
