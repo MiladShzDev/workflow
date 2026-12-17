@@ -196,25 +196,24 @@ class VideoRuntimeEvent:
             "video_asset_publication_failed",
         } and (
             self.component != "asset_manager"
+            or self.driver_id is None
+            or set(attributes) != {"output_bytes"}
+            or type(attributes.get("output_bytes")) is not int
+            or attributes["output_bytes"] < 16
             or (
                 self.event_name == "video_asset_published"
-                and (
-                    self.outcome != "succeeded"
-                    or type(attributes.get("output_bytes")) is not int
-                    or attributes["output_bytes"] < 16
-                )
+                and (self.outcome != "succeeded" or self.reason_code is not None)
             )
             or (
                 self.event_name == "video_asset_publication_rolled_back"
                 and (
                     self.outcome not in {"cancelled", "failed"}
-                    or type(attributes.get("output_bytes")) is not int
-                    or attributes["output_bytes"] < 16
+                    or self.reason_code is None
                 )
             )
             or (
                 self.event_name == "video_asset_publication_failed"
-                and self.outcome != "failed"
+                and (self.outcome != "failed" or self.reason_code is None)
             )
         ):
             raise ValueError("video_observability_asset_lifecycle_invalid")
