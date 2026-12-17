@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H ComfyUI Product binding test isolation correction
+
+- Follow-up local pytest at `2773d3ef30d0c26f9885ece8087d05af7fd7330b`: **58 passed, 1 failed**. The first fixture correction exposed that this composition test deliberately mocks registry Driver registration, so the real Product service correctly rejected the unregistered callback owner. The fixture also needs bound methods (not lambdas/AsyncMock) to reflect the Product Driver contract.
+- Updated the test to use methods bound to one fixture Driver and explicitly mock the registry membership check/product-executor sink alongside the already mocked composition registration. Product service's strict exact-instance validation remains covered by its dedicated tests; production code is unchanged.
+- Local rerun of pytest, Ruff, format check, compileall and diff-check is pending. No PASS is claimed; Batch H remains PARTIAL.
+
 ## 2026-12-17 — Batch H ComfyUI composition test-double contract correction
 
 - Developer-local focused pytest at source HEAD `075ff70d82fd08e861f9898a0183de8962929cf9`: **58 passed, 1 failed**. The sole failure exposed a stale ComfyUI composition test double that omitted the two Product Driver methods now required by the application composition boundary (`build_product_payload` and `execute_product`).
