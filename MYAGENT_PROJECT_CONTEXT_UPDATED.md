@@ -922,3 +922,8 @@ The catalogued Managed ComfyUI Driver now owns the bounded Product result projec
 `VideoGenerationProductService.publish_transient_video` now owns transient asset publication for the managed Wan, CogVideoX and ComfyUI paths. If the client disconnects (or the delivery check fails/cancels) after registration, the asset is released instead of holding the bounded quota until TTL; the request is reported as 499 `VIDEO_GENERATION_CANCELLED`. Native ComfyUI is unchanged.
 
 Validation (cloud Linux container, Python 3.13, not the developer macOS): video-related pytest slice **319 passed, 1 skipped, 93 subtests passed**; scoped Ruff, compileall of `agent`/`api` and `git diff --check` clean. No real model inference or production Runtime/hardware qualification; Batch G remains **PARTIAL**.
+
+## 2026-12-17 — Batch H focused observability/finalization validation PASS
+
+The bounded observer composition, measured Driver progress and Driver Product-finalization telemetry passed focused developer-local validation: 62 tests passed; scoped Ruff check passed; final format check reports three files already formatted; targeted compileall and repository-root diff-check completed without diagnostics. Final reported local HEAD: `df6488b39cee8a38e594fc4e8fbb990c252c4e0d`. This does not close Batch H; decoded-frame inspection, transient asset lifecycle, external process cancellation and model/family qualification remain open.
+
