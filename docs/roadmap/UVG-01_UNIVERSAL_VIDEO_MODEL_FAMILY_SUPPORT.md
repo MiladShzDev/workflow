@@ -8,7 +8,7 @@ Acceptance is limited to telemetry identity propagation and its focused regressi
 
 ---
 
-## 2026-12-17 — Batch H Driver output-inspection event identity propagation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-17 — Batch H Driver output-inspection identity propagation (LOCALLY VALIDATED PASS)
 
 The execution registry now supplies the exact registered `descriptor.driver_id` when emitting `driver_output_inspected`. The previous call omitted this mandatory field, causing the strict event schema to reject and silently drop inspection telemetry. The Product-generation integration regression now asserts that the recorded inspection event retains `engine-a-driver`.
 
@@ -36,9 +36,10 @@ The exact local checkout SHA was not included in the supplied terminal output an
 - [x] Reject reason codes and unmeasured duration on inspection events.
 - [x] Enforce exact decoded-frame and metadata-only attribute projections; reject extra/missing fields and boolean frame counts.
 - [x] Add accepted/rejected regression cases for both inspection profiles.
-- [ ] Developer-local focused pytest, scoped Ruff, Ruff format check, targeted compileall and root git diff --check.
+- [x] Developer-local focused pytest: 59 passed, 17 subtests passed; one non-failing AnyIO deprecation warning.
+- [x] Scoped Ruff and two-file Ruff format check passed; targeted compileall and repository-root git diff --check completed without diagnostics.
 
-Implementation/test commits: 2efb12b9d3c68d53b0d74aa19b23d28578850fce, d5d78c50cc4611f0d03512b643f00b29e11eb321. This schema validates the inspector's declared projection only; it does not establish perceptual quality or MP4 pixel decoding. Batch H remains PARTIAL.
+Source/test commit: 00afcd050107b0522fcd20d5e5ad61064f443093; duplicate-keyword correction: 27f2a02cc1882602041da5be186e7404919537ee. This schema validates the inspector's declared projection only; it does not establish perceptual quality or MP4 pixel decoding. Batch H remains PARTIAL.
 
 ---
 

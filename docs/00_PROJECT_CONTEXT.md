@@ -6,7 +6,7 @@ The registry now emits the strict driver_output_inspected event using the Driver
 
 ## 2026-12-17 — Batch H Driver output-inspection identity propagation checkpoint
 
-The registry now passes the exact registered Driver ID into the strict `driver_output_inspected` event. A focused Product-generation regression asserts that identity is retained. Source/test commit: `00afcd050107b0522fcd20d5e5ad61064f443093`. Developer-local validation is pending; this is telemetry correlation repair only, not video-quality or model-family qualification. Batch H / ADR-144 remains PARTIAL.
+The registry now passes the exact registered Driver ID into the strict `driver_output_inspected` event. A focused Product-generation regression asserts that identity is retained. Source/test commit: `00afcd050107b0522fcd20d5e5ad61064f443093`; duplicate-keyword correction: `27f2a02cc1882602041da5be186e7404919537ee`. Developer-local focused validation passed: 59 tests and 17 subtests; scoped Ruff and format checks passed; targeted compileall and root diff-check completed without diagnostics. One non-failing AnyIO deprecation warning remains. This is telemetry correlation repair only, not video-quality or model-family qualification. Batch H / ADR-144 remains PARTIAL.
 
 ---
 

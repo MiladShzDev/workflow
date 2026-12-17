@@ -8,9 +8,9 @@ The registry now emits the strict driver_output_inspected event using the Driver
 
 - [x] Pass the exact registered `descriptor.driver_id` into `driver_output_inspected` telemetry.
 - [x] Add an integration assertion that the recorded inspection event preserves the registered Driver ID.
-- [ ] Developer-local focused pytest, scoped Ruff, Ruff format check, targeted compileall and repository-root `git diff --check`.
+- [x] Developer-local focused pytest: 59 passed, 17 subtests passed; scoped Ruff and format checks passed; targeted compileall and repository-root `git diff --check` completed without diagnostics.
 
-Implementation and regression commit: `00afcd050107b0522fcd20d5e5ad61064f443093`. This repairs event identity propagation only; it does not prove perceptual quality, MP4 frame decoding, real model inference or universal family qualification. Batch H remains PARTIAL.
+Source/test commit: `00afcd050107b0522fcd20d5e5ad61064f443093`; duplicate-keyword correction: `27f2a02cc1882602041da5be186e7404919537ee`. Developer-local validation passed with 59 tests and 17 subtests; one non-failing AnyIO deprecation warning remains. This repairs event identity propagation only; it does not prove perceptual quality, MP4 frame decoding, real model inference or universal family qualification. Batch H remains PARTIAL.
 
 ---
 
