@@ -1,3 +1,7 @@
+## 2026-12-17 — Batch H progress regression rerun: test-fixture import correction (LOCAL RERUN PENDING)
+
+Developer-local focused pytest reported **60 passed, 1 failed**. The sole failure was a `NameError: replace is not defined` in the newly added `test_registry_records_only_bounded_measured_driver_progress` test; the test used `dataclasses.replace` without importing it. No production-code failure was indicated by this traceback. Added the missing `from dataclasses import replace` import in commit `e5bd6d9a24eaa64bb948a6c57b24e4728eef4bf8`. The focused pytest suite and scoped Ruff/format/compile/diff checks must be rerun against the corrected HEAD before acceptance. Batch H remains PARTIAL; no new PASS is claimed.
+
 ## 2026-12-17 — Batch H Driver progress observability (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 Source changes add a registry-level wrapper around the existing Driver progress callback. The original callback receives the original values unchanged. Telemetry records only exact integer percentages in 0..100 and maps stage labels through a fixed allowlist (unknown labels become `other`). Invalid percentages are omitted from telemetry, not rewritten or suppressed from the original callback. Added focused regressions for callback preservation, measured/bounded progress recording and invalid percentage rejection. Implementation/test commits include `9e6608c`, `3b8752e`, `fedc14a`, `42a14e6`, `84b1239`, `96a075c`, `2a7209a`, `960c2be` and `c9d1b48`.
