@@ -1,3 +1,6 @@
+## 2026-12-17 — Batch H Reliability: wire bounded Runtime event recorder into app composition
+
+The FastAPI application now creates one BoundedVideoRuntimeEventRecorder and injects that exact instance into the sole Video Driver execution composition. The recorder is available through trusted app.state.video_runtime_event_recorder; no public telemetry endpoint or persistence was added. Added composition-root and registry-wiring regressions. Local pytest, Ruff, compileall and repository-root diff-check are pending; no validation PASS is claimed.
 ## 2026-12-17 — Batch G coding closure: macOS Desktop validation PASS
 
 Developer-reported macOS validation after fast-forwarding `main` to `69cf3cf`: `flutter analyze` reported no errors (179 issues in total, the same count as before, including one `unused_local_variable` warning); the full `flutter test` run passed (**942 tests, All tests passed**). This supersedes the earlier "Desktop validation pending" status. Batch G source work is complete and its automated validation passed. Desktop Chat acceptance, real Runtime/accelerator cancellation and model-backed qualification remain open, so Batch G acceptance stays **PARTIAL**.
