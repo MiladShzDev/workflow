@@ -305,7 +305,7 @@ class VideoGenerationProductService:
                 raise VideoGenerationClientDisconnected(
                     "video_generation_client_disconnected"
                 )
-        except BaseException:
+        except BaseException as publication_error:
             try:
                 assets.delete_transient(
                     asset["asset_id"],
@@ -331,9 +331,23 @@ class VideoGenerationProductService:
                 model_id=model_id,
                 driver_id=driver_id,
                 event_name="video_asset_publication_rolled_back",
-                outcome="cancelled",
+                outcome=(
+                    "cancelled"
+                    if isinstance(
+                        publication_error,
+                        (VideoGenerationClientDisconnected, asyncio.CancelledError),
+                    )
+                    else "failed"
+                ),
                 started_at=started_at,
-                reason_code="CLIENT_DELIVERY_UNAVAILABLE",
+                reason_code=(
+                    "CLIENT_DELIVERY_UNAVAILABLE"
+                    if isinstance(
+                        publication_error,
+                        (VideoGenerationClientDisconnected, asyncio.CancelledError),
+                    )
+                    else "DELIVERY_CHECK_FAILED"
+                ),
                 output_bytes=len(product_result.data),
             )
             raise
