@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H Driver output-inspection identity propagation checkpoint
+
+The registry now passes the exact registered Driver ID into the strict `driver_output_inspected` event. A focused Product-generation regression asserts that identity is retained. Source/test commit: `00afcd050107b0522fcd20d5e5ad61064f443093`. Developer-local validation is pending; this is telemetry correlation repair only, not video-quality or model-family qualification. Batch H / ADR-144 remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H Driver model/Runtime resolution event-schema validation checkpoint
 
 The strict `driver_model_resolved` and `driver_runtime_resolved` projections are developer-locally validated: 23 focused tests and 17 subtests passed; scoped Ruff and the two-file format check passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. One non-failing AnyIO `CallSpec2` deprecation warning remains. The exact local checkout SHA was not supplied, so no local SHA is asserted. This accepts the event-schema admission slice only; Batch H / ADR-144 remains PARTIAL and no Runtime readiness, real model inference, external process cancellation or universal family qualification is implied.

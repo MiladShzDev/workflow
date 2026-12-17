@@ -1,3 +1,11 @@
+## 2026-12-17 — Batch H Driver output-inspection event identity propagation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The execution registry now supplies the exact registered `descriptor.driver_id` when emitting `driver_output_inspected`. The previous call omitted this mandatory field, causing the strict event schema to reject and silently drop inspection telemetry. The Product-generation integration regression now asserts that the recorded inspection event retains `engine-a-driver`.
+
+Implementation and regression commit: `00afcd050107b0522fcd20d5e5ad61064f443093`. Developer-local focused pytest, Ruff, Ruff format check, targeted compileall and repository-root `git diff --check` are pending. This repairs event identity propagation only; it does not prove perceptual quality, MP4 frame decoding, real model inference or universal family qualification. Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H strict Driver model/Runtime resolution event schema (LOCALLY VALIDATED PASS)
 
 - [x] Require the Driver identity field supplied by the exact registered Driver boundary and measured finite resolver duration.
