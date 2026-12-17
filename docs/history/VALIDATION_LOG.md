@@ -3276,3 +3276,12 @@ Source/test commits: `d4f2c34b2bf9b4ac7ca2fc4c75626639a2b104a0`, `c93cac30fd03b7
 **Correction:** Updated both regressions to capture `RuntimeInferenceError` and assert the exact `reason_code` attribute (`COMFYUI_VIDEO_OUTPUT_PROVENANCE_INVALID` and `VIDEO_DRIVER_REGISTRATION_CHANGED`). Production behavior and exception taxonomy are unchanged. Test-only correction commit: pending.
 
 **Required local revalidation:** Repeat the same seven-module pytest command, scoped Ruff, targeted compileall and repository-root `git diff --check`; include `git rev-parse HEAD`. No post-correction PASS is claimed. Batch G remains PARTIAL.
+
+
+## 2026-12-17 — Batch H execution-contract progress telemetry regression validation
+
+**Developer-reported checkout:** 081fce44f392057560ec79e594dcafb5d57a846a.
+
+**Observed local results:** From the `backend` directory, `python -m pytest -q tests/test_video_generation_execution_contract.py` reported **35 passed, 1 non-failing AnyIO PytestRemovedIn10Warning**. After the final formatting-only correction to this test module, `ruff format --check tests/test_video_generation_execution_contract.py` reported **1 file already formatted**. The pytest result predates only that formatting-only correction; no test logic changed in the correction.
+
+This evidence is limited to the execution-contract test module and its formatting. It does not establish the remaining Batch H Ruff, pytest, compileall or diff-check gates. Batch H remains PARTIAL.
