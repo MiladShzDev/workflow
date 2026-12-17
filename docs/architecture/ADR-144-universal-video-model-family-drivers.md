@@ -1,3 +1,11 @@
+## 2026-12-17 — Batch H Reliability: bounded Driver progress events (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The execution registry now wraps the request's existing Driver progress callback without replacing its behavior: it calls the original callback with the exact values first, then attempts best-effort telemetry. Only exact integer percentages in the inclusive 0–100 range are recorded. Stage labels are normalized to the observability contract's fixed vocabulary; unknown values become `other`, and raw stage text is not retained. The progress event is correlated with the exact request, Runtime, model and registered Driver identities.
+
+This does not synthesize or interpolate progress, infer completion percentages, or claim resolve/readiness/output-inspection/asset-publication event coverage. It does not change progress API state, Driver scheduling, inference output, cancellation or asset lifecycle. Local pytest, Ruff, formatting, compileall and diff-check for this increment remain pending.
+
+---
+
 ## 2026-12-17 — Batch H Reliability observability composition
 
 The production composition root MUST instantiate one bounded BoundedVideoRuntimeEventRecorder and inject it into the existing single VideoGenerationExecutionComposition. The exact recorder instance is retained in application state for trusted in-process diagnostics and regression tests. This activates the registry's existing dispatch/completion/failure/cancellation event stream in the production process without introducing a second registry, persistence layer, telemetry endpoint or external dependency.
