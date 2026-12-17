@@ -1,3 +1,7 @@
+### Batch H Reliability — readiness event contract alignment (2026-12-17)
+
+The normative Video Runtime Observability Contract and ADR-144 now explicitly document the existing `driver_readiness_resolved` event and its strict ready/blocked projection, resolver outcome semantics, Driver/model/Runtime identity, synthetic model-scoped correlation, duration and privacy constraints. This is documentation reconciliation only; no production behavior changed. The underlying code/tests were validated at `de140cc4f13f634d80a4bc1e73b58e453e0facd1` (65 passed, 17 subtests, Ruff/format/compileall/diff-check passed); the later formatter-only commit was not fully rerun at its exact SHA. Batch H remains PARTIAL.
+
 ### Batch H Reliability — Driver readiness telemetry (2026-12-17)
 
 The execution registry now emits strict `driver_readiness_resolved` events from registered Driver readiness resolution when a valid model binding exists. Events carry bounded ready/blocked status, measured duration and Driver/model/runtime correlation; the schema enforces outcome/reason consistency. Readiness inspection does not dispatch inference, and private exception details are not recorded.
