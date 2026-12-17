@@ -1,4 +1,5 @@
 """Application-owned lifecycle primitives for managed video Product execution."""
+
 from __future__ import annotations
 
 import asyncio
@@ -108,8 +109,10 @@ class VideoGenerationProductService:
         """
         if (
             not isinstance(progress_records, dict)
-            or not isinstance(request_id, str) or not request_id.strip()
-            or not isinstance(conversation_id, str) or not conversation_id.strip()
+            or not isinstance(request_id, str)
+            or not request_id.strip()
+            or not isinstance(conversation_id, str)
+            or not conversation_id.strip()
             or type(now) not in (int, float)
         ):
             raise TypeError("video_progress_reservation_binding_invalid")
@@ -192,7 +195,9 @@ class VideoGenerationProductService:
         ):
             raise TypeError("video_product_generation_binding_invalid")
         return await registry.execute_product_generation(
-            driver_id, context, generation_profile,
+            driver_id,
+            context,
+            generation_profile,
         )
 
     async def execute_registered_product(
@@ -213,7 +218,10 @@ class VideoGenerationProductService:
         ):
             raise TypeError("video_registered_product_binding_invalid")
         return await registry.execute_product(
-            driver_id, common, parameters, request_context,
+            driver_id,
+            common,
+            parameters,
+            request_context,
         )
 
     def _record_asset_event(
@@ -266,9 +274,12 @@ class VideoGenerationProductService:
             or not callable(is_disconnected)
             or not isinstance(request_id, str) or not request_id.strip()
             or not isinstance(conversation_id, str) or not conversation_id.strip()
-            or not isinstance(model_id, str) or not model_id.strip()
-            or not isinstance(runtime_id, str) or not runtime_id.strip()
-            or not isinstance(driver_id, str) or not driver_id.strip()
+            or not isinstance(model_id, str)
+            or not model_id.strip()
+            or not isinstance(runtime_id, str)
+            or not runtime_id.strip()
+            or not isinstance(driver_id, str)
+            or not driver_id.strip()
         ):
             raise TypeError("video_product_publication_binding_invalid")
         started_at = time.monotonic()
