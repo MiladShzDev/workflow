@@ -218,6 +218,41 @@ class VideoRuntimeEvent:
             )
         ):
             raise ValueError("video_observability_asset_lifecycle_invalid")
+        if self.event_name == "driver_output_finalized" and (
+            self.component != "driver"
+            or self.outcome not in {"succeeded", "failed"}
+            or (
+                self.outcome == "succeeded"
+                and (
+                    self.reason_code is not None
+                    or type(attributes.get("output_bytes")) is not int
+                    or attributes["output_bytes"] < 16
+                    or type(attributes.get("frame_count")) is not int
+                    or attributes["frame_count"] < 1
+                    or type(attributes.get("width")) is not int
+                    or attributes["width"] < 1
+                    or type(attributes.get("height")) is not int
+                    or attributes["height"] < 1
+                    or type(attributes.get("fps")) not in (int, float)
+                    or not math.isfinite(float(attributes["fps"]))
+                    or not 0 < attributes["fps"] <= 240
+                )
+            )
+            or (
+                self.outcome == "failed"
+                and (
+                    self.reason_code is None
+                    or bool(attributes)
+                )
+            )
+        ):
+            raise ValueError("video_observability_finalization_invalid")
+        if self.event_name == "video_asset_publication_failed" and (
+            self.reason_code is None
+            or type(attributes.get("output_bytes")) is not int
+            or attributes["output_bytes"] < 16
+        ):
+            raise ValueError("video_observability_asset_failure_invalid")
         object.__setattr__(self, "attributes", MappingProxyType(attributes))
 
 
