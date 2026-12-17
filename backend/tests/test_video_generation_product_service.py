@@ -18,13 +18,13 @@ from agent.inference.video_generation_product_orchestration import (
     VideoGenerationProductError,
     VideoGenerationProductRequestContext,
 )
-from agent.inference.video_runtime_observability import (
-    BoundedVideoRuntimeEventRecorder,
-)
 from agent.inference.video_generation_product_service import (
     VideoGenerationClientDisconnected,
     VideoGenerationProductService,
     VideoGenerationProgressReservationError,
+)
+from agent.inference.video_runtime_observability import (
+    BoundedVideoRuntimeEventRecorder,
 )
 
 
@@ -622,7 +622,9 @@ class VideoGenerationProductPublicationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(event.event_name, "video_asset_publication_failed")
         self.assertEqual(event.reason_code, "ASSET_REGISTRATION_FAILED")
 
-    async def test_rollback_failure_is_observed_without_leaking_asset_identity(self) -> None:
+    async def test_rollback_failure_is_observed_without_leaking_asset_identity(
+        self,
+    ) -> None:
         recorder = BoundedVideoRuntimeEventRecorder()
         service = VideoGenerationProductService(observer=recorder)
         assets = ChatVideoAssetManager()
