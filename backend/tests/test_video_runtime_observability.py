@@ -179,6 +179,67 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
         )
         self.assertIsNone(recorder.snapshot()[0].attributes.get("decoded_frame_count"))
 
+    def test_inspection_event_requires_exact_driver_projection(self):
+        decoded = replace(
+            event(),
+            event_name="driver_output_inspected",
+            outcome="succeeded",
+            component="driver",
+            attributes={
+                "inspection_level": "decoded_frames",
+                "frame_decode_status": "complete",
+                "decoded_frame_count": 12,
+            },
+        )
+        self.assertEqual(decoded.attributes["decoded_frame_count"], 12)
+
+        invalid_events = (
+            replace(decoded, driver_id=None),
+            replace(decoded, reason_code="INSPECTION_FAILED"),
+            replace(decoded, duration_ms=1.0),
+            replace(
+                decoded,
+                attributes={
+                    **decoded.attributes,
+                    "output_bytes": 1024,
+                },
+            ),
+            replace(
+                decoded,
+                attributes={
+                    "inspection_level": "decoded_frames",
+                    "frame_decode_status": "complete",
+                    "decoded_frame_count": True,
+                },
+            ),
+        )
+        for invalid in invalid_events:
+            with self.subTest(invalid=invalid):
+                with self.assertRaisesRegex(
+                    ValueError, "inspection_invalid"
+                ):
+                    replace(invalid)
+
+    def test_metadata_only_inspection_rejects_decoded_frame_claims(self):
+        metadata_only = replace(
+            event(),
+            event_name="driver_output_inspected",
+            outcome="succeeded",
+            component="driver",
+            attributes={
+                "inspection_level": "container_and_timing",
+                "frame_decode_status": "unavailable_no_approved_video_decoder",
+            },
+        )
+        with self.assertRaisesRegex(ValueError, "inspection_invalid"):
+            replace(
+                metadata_only,
+                attributes={
+                    **metadata_only.attributes,
+                    "decoded_frame_count": 1,
+                },
+            )
+
     def test_asset_lifecycle_events_require_asset_manager_component(self):
         with self.assertRaisesRegex(ValueError, "asset_lifecycle_invalid"):
             replace(

@@ -221,6 +221,9 @@ class VideoRuntimeEvent:
         if self.event_name == "driver_output_inspected" and (
             self.component != "driver"
             or self.outcome != "succeeded"
+            or self.driver_id is None
+            or self.reason_code is not None
+            or self.duration_ms is not None
             or attributes.get("inspection_level")
             not in {"decoded_frames", "container_and_timing"}
             or attributes.get("frame_decode_status")
@@ -228,7 +231,13 @@ class VideoRuntimeEvent:
             or (
                 attributes["inspection_level"] == "decoded_frames"
                 and (
-                    attributes["frame_decode_status"] != "complete"
+                    set(attributes)
+                    != {
+                        "inspection_level",
+                        "frame_decode_status",
+                        "decoded_frame_count",
+                    }
+                    or attributes["frame_decode_status"] != "complete"
                     or type(attributes.get("decoded_frame_count")) is not int
                     or attributes["decoded_frame_count"] < 1
                 )
@@ -236,9 +245,9 @@ class VideoRuntimeEvent:
             or (
                 attributes["inspection_level"] == "container_and_timing"
                 and (
-                    attributes["frame_decode_status"]
+                    set(attributes) != {"inspection_level", "frame_decode_status"}
+                    or attributes["frame_decode_status"]
                     != "unavailable_no_approved_video_decoder"
-                    or attributes.get("decoded_frame_count") is not None
                 )
             )
         ):
