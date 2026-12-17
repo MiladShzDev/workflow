@@ -1,6 +1,6 @@
 # VG-02.B — Unified Runtime Observability Contract
 
-**Status:** Application-composed bounded recorder, Driver progress/resolution/finalization/inspection events and Product transient asset publication/rollback events source-implemented; developer-local validation pending.
+**Status:** Application-composed bounded recorder, Driver progress/resolution/finalization/inspection events and Product transient asset lifecycle events are source-implemented. The strict finalization and publication-failure event-schema increment has focused developer-local validation; broader Batch H acceptance remains partial.
 
 ## Purpose
 
@@ -33,6 +33,16 @@ The application-scoped Product service emits `video_asset_published` after trans
 ## Driver Product-finalization events
 
 The registry emits `driver_output_finalized` from the exact registered Driver finalization boundary. A successful event records measured finalization duration and bounded output metadata (byte count, dimensions, frame count and FPS). A failed event records only a stable failure category. The event is correlated to the validated request, Runtime, model and Driver identities when a valid request is available. If request identity is invalid or unavailable, no correlated event is emitted. This event records Product projection/finalization; it does not replace decoded-frame inspection or quality-triage evidence owned by VG-02.6.
+
+## Event-specific finalization and publication-failure invariants
+
+The event schema validates `driver_output_finalized` as a Driver event with outcome `succeeded` or `failed`. A successful event MUST omit `reason_code` and include an exact integer `output_bytes` of at least 16, positive exact-integer `frame_count`, `width` and `height`, and a finite FPS value greater than 0 and no greater than 240. A failed event MUST include a stable `reason_code` and MUST NOT include attributes. These constraints prevent incomplete or contradictory Product-finalization projections from entering the recorder.
+
+A `video_asset_publication_failed` event MUST use the `asset_manager` component and `failed` outcome, include a stable `reason_code`, and include an exact integer `output_bytes` of at least 16. The generic asset lifecycle constraints continue to apply. These are schema-admission rules; event delivery remains best-effort and telemetry rejection MUST NOT change the underlying generation or asset-publication outcome.
+
+## Focused schema validation — 2026-12-17
+
+Developer-local validation covered the strict finalization and publication-failure invariants: 100 focused Backend tests passed (19 subtests), scoped Ruff check passed, targeted compileall and `git diff --check` completed without diagnostics, and the final Ruff format check reported both scoped files already formatted at `0c3fc97a696e9047b6f3fa97a787393b3cc36a3b`. The pytest/static-check run preceded the final formatting-only source change and was executed at `0c165db6fd8fa2751b2296b7c76e5641666b8724`; no test logic changed in the formatting correction. This validates the focused event-schema slice, not all Batch H requirements.
 
 ## Privacy and cardinality
 
