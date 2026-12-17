@@ -1,3 +1,14 @@
+## 2026-12-17 — Batch H Reliability recorder composition (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+Implementation adds the production application-scoped BoundedVideoRuntimeEventRecorder wiring and two regressions covering app composition and registry observer identity. The recorder remains bounded, in-memory and best-effort; no persistent telemetry or public event endpoint is introduced.
+
+Required developer-local validation:
+- Focused pytest: pending.
+- Scoped Ruff: pending.
+- Targeted compileall: pending.
+- Repository-root git diff --check: pending.
+
+No local test result is asserted here. Batch H remains PARTIAL until the developer returns the exact local command output and any failures are corrected.
 ## 2026-12-17 — Batch G coding closure: macOS Desktop validation PASS
 
 Developer-reported macOS validation after fast-forwarding `main` to `69cf3cf`: `flutter analyze` reported no errors (179 issues in total, the same count as before, including one `unused_local_variable` warning); the full `flutter test` run passed (**942 tests, All tests passed**). This supersedes the earlier "Desktop validation pending" status. Batch G source work is complete and its automated validation passed. Desktop Chat acceptance, real Runtime/accelerator cancellation and model-backed qualification remain open, so Batch G acceptance stays **PARTIAL**.
