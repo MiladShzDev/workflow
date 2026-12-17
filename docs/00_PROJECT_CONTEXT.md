@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H Reliability checkpoint
+
+The sole VideoGenerationExecutionRegistry now emits bounded model-package and Runtime resolution events after valid projections from the exact registered Driver hooks. Events carry measured duration and explicit ready/blocked status. The event request_id field uses a synthetic model-scoped correlation key, not a generation Request ID. Focused regressions are committed; developer-local validation is pending. Output inspection and transient asset lifecycle remain open. Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H Driver Product-finalization observability checkpoint
 
 The sole execution registry now records bounded, request-correlated Driver Product-finalization success/failure events. Success events include measured finalization duration and allowlisted output metadata; failure events contain stable reason categories only. The event records Product projection, not decoded-frame quality inspection. Source and regressions are committed; developer-local validation is pending. Batch H remains PARTIAL.
