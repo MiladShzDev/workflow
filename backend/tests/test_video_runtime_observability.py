@@ -123,28 +123,45 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
         self.assertEqual(recorder.snapshot(), ())
 
     def test_resolution_events_require_a_bounded_driver_projection(self):
-        recorder = BoundedVideoRuntimeEventRecorder()
-        self.assertTrue(
-            emit_video_runtime_event(
-                recorder,
-                request_id="resolve:publisher/model",
-                runtime_id="engine-a",
-                model_id="publisher/model",
-                driver_id="engine-a-driver",
-                component="driver",
-                event_name="driver_model_resolved",
-                outcome="succeeded",
-                attributes={"resolution_status": "ready"},
-            )
-        )
-        with self.assertRaisesRegex(ValueError, "resolution_invalid"):
-            replace(
-                event(),
-                event_name="driver_runtime_resolved",
-                outcome="succeeded",
-                component="driver",
-                attributes={},
-            )
+        for event_name in ("driver_model_resolved", "driver_runtime_resolved"):
+            with self.subTest(event_name=event_name):
+                ready = replace(
+                    event(),
+                    event_name=event_name,
+                    outcome="succeeded",
+                    component="driver",
+                    duration_ms=1.5,
+                    attributes={"resolution_status": "ready"},
+                )
+                self.assertEqual(ready.driver_id, "engine-a-driver")
+
+                blocked = replace(
+                    ready,
+                    reason_code="VIDEO_RUNTIME_NOT_READY",
+                    attributes={"resolution_status": "blocked"},
+                )
+                self.assertEqual(blocked.reason_code, "VIDEO_RUNTIME_NOT_READY")
+
+                invalid_changes = (
+                    {"driver_id": None},
+                    {"duration_ms": None},
+                    {"reason_code": "VIDEO_RUNTIME_NOT_READY"},
+                    {"reason_code": None, "attributes": {"resolution_status": "blocked"}},
+                    {
+                        "attributes": {
+                            "resolution_status": "ready",
+                            "queue_depth": 1,
+                        }
+                    },
+                )
+                for changes in invalid_changes:
+                    with (
+                        self.subTest(changes=changes),
+                        self.assertRaisesRegex(
+                            ValueError, "resolution_invalid"
+                        ),
+                    ):
+                        replace(ready, **changes)
 
     def test_inspection_event_rejects_claimed_decode_without_frame_evidence(self):
         with self.assertRaisesRegex(ValueError, "inspection_invalid"):

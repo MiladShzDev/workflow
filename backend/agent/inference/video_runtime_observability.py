@@ -215,7 +215,18 @@ class VideoRuntimeEvent:
         if self.event_name in {"driver_model_resolved", "driver_runtime_resolved"} and (
             self.component != "driver"
             or self.outcome != "succeeded"
+            or self.driver_id is None
+            or self.duration_ms is None
+            or set(attributes) != {"resolution_status"}
             or attributes.get("resolution_status") not in {"ready", "blocked"}
+            or (
+                attributes["resolution_status"] == "ready"
+                and self.reason_code is not None
+            )
+            or (
+                attributes["resolution_status"] == "blocked"
+                and self.reason_code is None
+            )
         ):
             raise ValueError("video_observability_resolution_invalid")
         if self.event_name == "driver_output_inspected" and (
