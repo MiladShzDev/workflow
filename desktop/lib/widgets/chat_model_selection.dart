@@ -871,7 +871,7 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
             padding: const EdgeInsets.only(left: 25, bottom: 4),
             child: Text(
               query.isEmpty
-                  ? 'No enabled local Video Provider. Add Wan 2.2 in Settings → Providers first.'
+                  ? 'No enabled local Video Provider. Add a video model in Settings → Providers first.'
                   : 'No video models match this search.',
               key: const ValueKey<String>('chat-video-models-empty'),
               style: TextStyle(
@@ -899,11 +899,9 @@ class _ChatModelSelectionDialogState extends State<ChatModelSelectionDialog> {
     final selectable = id.isNotEmpty && _isVideoProviderSelectable(model);
     final status = driverCandidate
         ? 'Registered Driver candidate · exact package and signed Runtime are checked before generation.'
-        : !componentsReady
-            ? 'Required Wan 2.2 VAE/UMT5 components are missing.'
-            : !runtimeActive
-                ? 'Activate the compatible stable-diffusion.cpp Runtime first.'
-                : 'Local Video Provider · Ready for Chat selection';
+        : componentsReady && runtimeActive
+            ? 'Local Video Provider · Ready for Chat selection'
+            : 'No registered video Driver supports this model yet.';
 
     return Opacity(
       opacity: selectable ? 1 : 0.55,

@@ -403,7 +403,6 @@ class _ProviderPanelState extends State<ProviderPanel> {
           declaredArchitecture is String &&
           declaredArchitecture.trim().isNotEmpty;
       if (generationCapabilities.isNotEmpty || videoTask) {
-        final isWanVideo = video && modelFormat == 'gguf';
         final capabilities = <String>{
           ...generationCapabilities,
           if (video) 'video-generation',
@@ -421,13 +420,13 @@ class _ProviderPanelState extends State<ProviderPanel> {
           'display_name': modelId,
           'subtitle': isComfyUIVideo
               ? 'Safetensors · ComfyUI universal Driver · readiness required'
-              : isWanVideo
-                  ? 'GGUF · downloaded · stable-diffusion.cpp'
+              : video
+                  ? 'Downloaded video model · Driver and readiness checked by the app'
                   : 'Downloaded · runtime not verified · inventory only',
           'configuration': {
             'model_kind': isComfyUIVideo
                 ? 'comfyui_video_generation'
-                : isWanVideo
+                : video
                     ? 'video_generation'
                     : 'inventory_only',
             'model_id': comfyModelId,
@@ -437,7 +436,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
           },
           'capabilities': capabilities,
           'projectors': const <Map<String, dynamic>>[],
-          'selectable': isWanVideo || isComfyUIVideo,
+          'selectable': video || isComfyUIVideo,
         });
         continue;
       }
@@ -1079,9 +1078,21 @@ class _ProviderPanelState extends State<ProviderPanel> {
     final config = Map<String, dynamic>.from(choice['configuration'] as Map);
     if (config['model_kind'] == 'comfyui_video_generation') {
       try {
-        final added = await NativeInferenceService.addComfyUIVideoGenerationProvider(
-          modelId: config['model_id'] as String,
-        );
+        Map<String, dynamic> added;
+        try {
+          added = await NativeInferenceService.addComfyUIVideoGenerationProvider(
+            modelId: config['model_id'] as String,
+          );
+        } on StateError catch (error) {
+          if (!error.message.contains('COMFYUI_VIDEO_MODEL_NOT_ADMITTED')) {
+            rethrow;
+          }
+          // ComfyUI did not admit this model: let the Backend choose a Driver
+          // or record it as a blocked Provider.
+          added = await NativeInferenceService.addVideoGenerationProvider(
+            modelId: choice['display_name'] as String,
+          );
+        }
         if (!mounted) return;
         await loadProviders();
         final created = _definition(added['provider_id'].toString());
@@ -1108,20 +1119,18 @@ class _ProviderPanelState extends State<ProviderPanel> {
     }
     if (config['model_kind'] == 'video_generation') {
       try {
-        final components = await NativeInferenceService.videoComponents('GET');
-        if ((components['missing'] as List? ?? const []).isNotEmpty) {
-          if (!mounted) return;
-          final downloaded = await showDialog<bool>(
-            context: context,
-            barrierDismissible: false,
-            builder: (_) => const VideoComponentsDialog(),
-          );
-          if (downloaded != true) return;
-        }
         final added = await NativeInferenceService.addVideoGenerationProvider(
           modelId: choice['display_name'] as String,
         );
         if (!mounted) return;
+        if (added['setup_action'] == 'video_components') {
+          await showDialog<bool>(
+            context: context,
+            barrierDismissible: false,
+            builder: (_) => const VideoComponentsDialog(),
+          );
+          if (!mounted) return;
+        }
         await loadProviders();
         final created = _definition(added['provider_id'].toString());
         if (created != null) await selectProvider(created);
@@ -2040,8 +2049,7 @@ class _ProviderPanelState extends State<ProviderPanel> {
           padding: const EdgeInsets.all(24),
           child: Text(
             '${provider['display_name']}\n\n'
-            '${configuration['components_ready'] == true ? 'Model components found.' : 'Model components or engine are missing.'}\n'
-            'Video generation from Chat is not available yet.',
+            '${configuration['driver_id'] == null ? 'No registered video Driver supports this model yet.' : 'Select it in Chat under Add Model → Video. Package and Runtime readiness are checked before generation.'}',
             textAlign: TextAlign.center,
           ),
         ),

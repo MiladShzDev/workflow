@@ -1186,11 +1186,22 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
         provider_url = f"{self.url}/{created.json()['provider_id']}"
         listed = self.client.get(self.url).json()["providers"]
         self.assertTrue(listed[0]["enabled"] and listed[0]["components_ready"])
+        self.assertNotIn("setup_action", created.json())
+        self.assertNotIn("setup_action", listed[0])
 
         disabled = self.client.patch(provider_url, json={"enabled": False})
         self.assertFalse(disabled.json()["enabled"])
         self.assertEqual(self.client.delete(provider_url).status_code, 204)
         self.assertEqual(self.client.get(self.url).json(), {"providers": []})
+
+    def test_wan_registration_reports_missing_components_without_installing(self):
+        created = self.client.post(self.url, json={"model_id": MODEL_ID})
+
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(created.json()["setup_action"], "video_components")
+        listed = self.client.get(self.url).json()["providers"]
+        self.assertEqual(listed[0]["setup_action"], "video_components")
+        self.assertFalse((self.models / "video-components").exists())
 
     def test_vae_downloaded_with_the_model_package_is_reused(self):
         package = self.models / "owner--repo"

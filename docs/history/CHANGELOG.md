@@ -1,3 +1,11 @@
+## 2026-12-17 — Batch G Provider registration follows Backend Driver selection (BACKEND VALIDATED; DESKTOP VALIDATION PENDING)
+
+Desktop Provider registration no longer treats GGUF video as Wan-only: every downloaded video model can be registered and the Backend selects the Driver or records a blocked Provider. Registration no longer requires a component download first; the Backend returns `setup_action: "video_components"` and Desktop then offers the download. A model that ComfyUI does not admit falls back to generic registration. Stale Wan-only Chat and Provider texts were removed.
+
+Claude ran the video/ComfyUI Backend slice on Linux (Python 3.13): **592 passed, 1 skipped, 233 subtests passed**; scoped Ruff, targeted compileall and `git diff --check` passed. No Dart toolchain was available, so `flutter analyze` and `flutter test` are pending. Desktop Chat acceptance, cancellation in the real Runtime/accelerator and real model-backed qualification remain open. Batch G remains **PARTIAL**.
+
+---
+
 ## 2026-12-17 — Batch G Desktop Provider panel source repair: macOS validation PASS
 
 Developer-reported macOS validation after fast-forwarding `main` to `b453740` (source repair `cbbacf7`): `flutter analyze` reported **no errors**, 179 issues in total including one `unused_local_variable` warning (`lib/screens/native_inference_screen.dart:5211`), so the analyzer is not clean. The Provider panel, Driver policy, native inference service, preflight dialog and Conversation Timeline test files passed (**211 tests, All tests passed**). This supersedes the earlier "local validation pending" status. It is not an end-to-end Chat generation run; Desktop Chat acceptance and real model-backed qualification remain open. Batch G remains **PARTIAL**.

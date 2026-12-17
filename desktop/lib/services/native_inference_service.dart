@@ -2104,7 +2104,13 @@ $ocrEvidence''';
       if (response.statusCode >= 300 || decoded is! Map<String, dynamic>) {
         final detail = decoded is Map ? decoded['detail'] : null;
         final message = detail is Map ? detail['message'] : null;
-        final reasonCode = detail is Map ? detail['reason_code'] : null;
+        // Provider registration branches on this one code, so keep it visible.
+        final reasonCode = detail is Map
+            ? detail['reason_code'] ??
+                (detail['code'] == 'COMFYUI_VIDEO_MODEL_NOT_ADMITTED'
+                    ? detail['code']
+                    : null)
+            : null;
         throw StateError(
           message is String
               ? (reasonCode is String && reasonCode.isNotEmpty

@@ -1277,6 +1277,16 @@ def get_video_asset(
     )
 
 
+def _provider_setup_action(driver_id: str | None, components_ready: bool) -> dict:
+    """Name the user-initiated setup step a Provider still needs, if any.
+
+    Desktop follows this value instead of branching on a model family.
+    """
+    if driver_id == WAN_DRIVER_ID and not components_ready:
+        return {"setup_action": "video_components"}
+    return {}
+
+
 @router.get("/providers")
 async def list_video_providers(request: Request):
     storage = _storage()
@@ -1316,6 +1326,8 @@ async def list_video_providers(request: Request):
                 if len(candidates) == 1:
                     driver_id = candidates[0]
         is_wan = driver_id == WAN_DRIVER_ID
+        # Persisted application-owned identities stay candidates; readiness
+        # still fails closed when the Driver is not registered.
         driver_candidate = (
             driver_id in {
                 WAN_DRIVER_ID,
@@ -1336,6 +1348,7 @@ async def list_video_providers(request: Request):
             # expose exact package/Runtime state through the readiness endpoint.
             "components_ready": wan_components_ready if is_wan else False,
             "runtime_active": wan_runtime_active if is_wan else False,
+            **_provider_setup_action(driver_id, wan_components_ready),
         })
     return {"providers": enriched}
 
@@ -1631,11 +1644,18 @@ async def add_video_provider(payload: AddVideoProviderPayload, request: Request)
             )
 
     try:
-        return _store(storage).add(
+        record = _store(storage).add(
             payload.model_id, display_name, driver_id=driver_id
         )
     except VideoGenerationProviderError as exc:
         raise _error(503, str(exc).upper(), "Could not save the video Provider.") from exc
+    # Registration never installs anything; it only reports what is still needed.
+    return {
+        **record,
+        **_provider_setup_action(
+            driver_id, driver_id != WAN_DRIVER_ID or not _missing(storage)
+        ),
+    }
 
 
 @router.patch("/providers/{provider_id}")
