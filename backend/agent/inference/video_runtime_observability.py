@@ -24,6 +24,10 @@ _EVENT_NAMES = frozenset(
         "driver_output_finalized",
         "driver_model_resolved",
         "driver_runtime_resolved",
+        "driver_output_inspected",
+        "video_asset_published",
+        "video_asset_publication_rolled_back",
+        "video_asset_publication_failed",
     }
 )
 _OUTCOMES = frozenset({"started", "progress", "succeeded", "failed", "cancelled"})
@@ -50,6 +54,9 @@ _ATTRIBUTE_KEYS = frozenset(
         "progress_percent",
         "progress_stage",
         "resolution_status",
+        "inspection_level",
+        "frame_decode_status",
+        "decoded_frame_count",
     }
 )
 _PROGRESS_STAGES = frozenset(
@@ -158,6 +165,37 @@ class VideoRuntimeEvent:
             or attributes.get("resolution_status") not in {"ready", "blocked"}
         ):
             raise ValueError("video_observability_resolution_invalid")
+        if self.event_name == "driver_output_inspected" and (
+            self.component != "driver"
+            or self.outcome != "succeeded"
+            or attributes.get("inspection_level")
+            not in {"decoded_frames", "container_and_timing"}
+            or attributes.get("frame_decode_status")
+            not in {"complete", "unavailable_no_approved_video_decoder"}
+            or (
+                attributes["inspection_level"] == "decoded_frames"
+                and (
+                    attributes["frame_decode_status"] != "complete"
+                    or type(attributes.get("decoded_frame_count")) is not int
+                    or attributes["decoded_frame_count"] < 1
+                )
+            )
+            or (
+                attributes["inspection_level"] == "container_and_timing"
+                and (
+                    attributes["frame_decode_status"]
+                    != "unavailable_no_approved_video_decoder"
+                    or attributes.get("decoded_frame_count") is not None
+                )
+            )
+        ):
+            raise ValueError("video_observability_inspection_invalid")
+        if self.event_name in {
+            "video_asset_published",
+            "video_asset_publication_rolled_back",
+            "video_asset_publication_failed",
+        } and self.component != "asset_manager":
+            raise ValueError("video_observability_asset_lifecycle_invalid")
         object.__setattr__(self, "attributes", MappingProxyType(attributes))
 
 
