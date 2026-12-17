@@ -1,3 +1,15 @@
+## 2026-12-17 — Batch H Reliability: strict Driver progress event schema (LOCALLY VALIDATED PASS)
+
+- [x] Require `driver_progress` to use the Driver component, progress outcome and exact registered `driver_id`.
+- [x] Require the exact attribute projection `progress_percent` + normalized `progress_stage`; reject reason codes, duration and additional/missing attributes.
+- [x] Enforce exact-integer percentage semantics in the inclusive range 0–100 and the fixed stage allowlist.
+- [x] Preserve the original Driver callback unchanged; omit invalid percentages from telemetry only.
+- [x] Developer-local validation at exact HEAD `a99f0b6d6ef4a25dd55c821416df1b36e143ab7f`: **65 passed, 23 subtests passed**; Ruff lint/format, targeted compileall and repository-root diff-check passed. One non-failing AnyIO `CallSpec2` deprecation warning remains.
+
+Implementation commit: `134c17c0e5d363fa266b9dcdb5f62eede67d3bc6`; regression-test commit: `a99f0b6d6ef4a25dd55c821416df1b36e143ab7f`. This is a focused observability-schema PASS only. It does not establish real model-backed inference, external process/accelerator termination or universal model-family qualification. Batch H / ADR-144 remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H Reliability: Driver readiness event contract aligned
 
 The normative Video Runtime Observability Contract and ADR-144 now explicitly include the already-implemented `driver_readiness_resolved` event. Its strict projection distinguishes readiness status from resolver outcome, requires registered Driver identity and measured duration, uses a synthetic model-scoped correlation key, and excludes private exception detail. This is contract/documentation reconciliation only; no runtime behavior changed.
