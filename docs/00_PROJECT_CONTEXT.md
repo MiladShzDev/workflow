@@ -1,3 +1,10 @@
+### Batch H Reliability checkpoint — readiness event contract alignment (2026-12-17)
+
+- Synchronized the normative Video Runtime Observability Contract and ADR-144 with the existing strict `driver_readiness_resolved` schema.
+- The contract now records the ready/blocked status, resolver outcome distinction, exact Driver/model/Runtime correlation, synthetic model-scoped request key, duration and privacy rules.
+- Documentation-only correction; no production code or readiness behavior changed. Existing implementation validation: 65 passed, 17 subtests at `de140cc4f13f634d80a4bc1e73b58e453e0facd1`; the later formatter-only commit was not fully rerun at its own SHA.
+- Batch H / ADR-144 remains PARTIAL.
+
 ### Batch H Reliability checkpoint — Driver readiness telemetry (2026-12-17)
 
 - Added strict `driver_readiness_resolved` telemetry at the registered Driver readiness boundary, including Driver/model/runtime correlation, measured duration and bounded ready/blocked status.
