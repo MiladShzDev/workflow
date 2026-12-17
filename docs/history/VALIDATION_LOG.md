@@ -1,3 +1,11 @@
+## 2026-12-17 — Batch H output inspection and transient asset lifecycle telemetry (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+- Added `driver_output_inspected` at the validated registry finalization boundary. Decoded-frame inspection requires a positive decoded frame count; MP4 metadata-only inspection remains explicitly unavailable for pixel decode.
+- Added Product asset publication, rollback and failure events, correlated to the real Request, Runtime, model and Driver. Events contain measured duration, bounded output byte count and stable reason codes only; no asset identifiers or conversation metadata.
+- Added regressions for accepted inspection events, invalid inspection claims, successful asset publication, registration failure, successful rollback and rollback failure. Application composition now injects the same bounded recorder into the Product service and execution registry.
+- Source/test commits currently on main through `5b4023c14f66cf1b8cf5262def1b1889483e709f`; documentation sync follows this entry.
+- Developer-local pytest, scoped Ruff, Ruff format check, targeted compileall and repository-root `git diff --check` have not yet been run. No PASS is claimed; Batch H remains PARTIAL.
+
 ## 2026-12-17 — Batch H model and Runtime resolution telemetry local validation (PARTIAL PASS; FORMAT FAIL)
 
 Developer-reported focused pytest: **63 passed, 1 warning in 3.23s**. `ruff check` passed and targeted `compileall` and `git diff --check` returned no errors. `ruff format --check` reports only `tests/test_video_runtime_observability.py` would be reformatted; the other three scoped files are already formatted. Formatting remediation is pending. Local HEAD: `af5cacb0e76b8a374e7ccc66a73e7f0c8bd6b92f`. Batch H remains PARTIAL.
