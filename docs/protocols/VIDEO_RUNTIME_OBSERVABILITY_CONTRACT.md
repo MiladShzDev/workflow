@@ -97,7 +97,7 @@ Progress stages are normalized to a fixed vocabulary: `queued`, `execution_start
 
 Every event carries event_id, occurred_at (UTC ISO-8601), request_id, exact runtime_id and model_id, component, event_name and outcome. Optional fields are stable reason_code, measured duration_ms and bounded scalar attributes.
 
-Event names: driver_dispatched, driver_progress, driver_completed, driver_failed, driver_cancelled, driver_model_resolved, driver_runtime_resolved, driver_output_inspected and driver_output_finalized. Asset lifecycle events are video_asset_published, video_asset_publication_rolled_back and video_asset_publication_failed. Outcomes: started, progress, succeeded, failed and cancelled.
+Event names: driver_dispatched, driver_progress, driver_completed, driver_failed, driver_cancelled, driver_model_resolved, driver_runtime_resolved, driver_readiness_resolved, driver_output_inspected and driver_output_finalized. Asset lifecycle events are video_asset_published, video_asset_publication_rolled_back and video_asset_publication_failed. Outcomes: started, progress, succeeded, failed and cancelled.
 
 ## Driver model and Runtime resolution events
 
