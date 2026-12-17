@@ -1,3 +1,11 @@
+## 2026-12-17 — Batch H execution lifecycle event schema (DEVELOPER-LOCAL VALIDATION PASS)
+
+- Added strict schema rules for dispatch, completion, failure and cancellation lifecycle events.
+- Enforced exact attribute projections, event-specific outcomes/reasons, Driver identity constraints and bounded typed telemetry.
+- Added accepted/rejected regressions, including boolean rejection for exact integers and non-finite numeric rejection.
+- Developer-local focused validation at `a76fb457b6cbd56be0b463468c7bd14c95a91363`: 105 tests and 19 subtests passed; one non-failing AnyIO deprecation warning; scoped Ruff, format, compileall and diff-check passed.
+- Batch H remains PARTIAL.
+
 ## 2026-12-17 — Batch H strict asset lifecycle event schema (DEVELOPER-LOCAL VALIDATION PASS)
 
 - Enforced exact asset lifecycle event projections: asset_manager component, mandatory driver_id, and only output_bytes (exact integer >= 16).
