@@ -308,6 +308,8 @@ async def execute_wan_product_generation(payload: Any, request: VideoGenerationP
             request_id=payload.request_id,
             conversation_id=payload.conversation_id,
             model_id=payload.model_id,
+            runtime_id=runtime_identity.runtime_id,
+            driver_id=WAN_DRIVER_ID,
         )
     except VideoGenerationClientDisconnected as exc:
         progress_records[payload.request_id].update({"status": "cancelled", "stage": "cancelled", "updated_at": time.monotonic()})
