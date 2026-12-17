@@ -1,3 +1,13 @@
+## 2026-12-17 — Batch H Reliability: Driver readiness telemetry (LOCALLY VALIDATED PASS)
+
+The execution registry now emits the strict `driver_readiness_resolved` event from the registered Driver readiness boundary when a valid model binding is available. The event records measured duration and a bounded ready/blocked status; schema validation enforces Driver identity and outcome/reason consistency. Readiness inspection does not dispatch inference, and exception details are not projected into telemetry.
+
+Developer-local focused validation after formatting: **65 passed, 17 subtests passed**; Ruff format (4 files), Ruff lint, targeted compileall and repository-root `git diff --check HEAD~2..HEAD` passed. The test/static validation was performed at local HEAD `de140cc4f13f634d80a4bc1e73b58e453e0facd1`. Formatter-only commit `dd6d418370be25771295bab8ed0f6d6418259cd4` was subsequently pushed to `main`; the full suite was not rerun at that final SHA. One non-failing AnyIO `PytestRemovedIn10Warning` remains.
+
+Acceptance is limited to readiness telemetry projection and focused regression behavior. It does not prove real model-backed inference, production Runtime/hardware compatibility, process/accelerator termination, or universal family support. Batch H / ADR-144 remains **PARTIAL**.
+
+---
+
 ## 2026-12-17 — Batch H Reliability: Observer exception isolation
 
 The execution-registry regression suite now verifies that Observer.record() raising an exception does not alter a successful Driver result and does not mask the typed error from a failing Driver. Developer-local validation passed at exact local HEAD `3ec3fe4d54a19e69bdd026b6bee946ef8e983a5d`: 62 tests, 17 subtests; Ruff, format check, targeted compileall and repository-root diff-check passed. Observer delivery remains synchronous and best-effort; slow/blocking observer behavior and latency isolation remain unqualified. Batch H remains PARTIAL.
