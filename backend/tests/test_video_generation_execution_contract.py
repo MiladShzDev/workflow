@@ -221,6 +221,7 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             if event.event_name == "driver_output_inspected"
         )
         self.assertEqual(len(inspection_events), 1)
+        self.assertEqual(inspection_events[0].driver_id, "engine-a-driver")
         self.assertEqual(
             dict(inspection_events[0].attributes),
             {
