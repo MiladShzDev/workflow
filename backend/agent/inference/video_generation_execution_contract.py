@@ -635,7 +635,7 @@ class VideoGenerationExecutionRegistry:
             attributes={"resolution_status": resolution_status},
         )
 
-    def register(self, driver: VideoGenerationDriver) -> None
+    def register(self, driver: VideoGenerationDriver) -> None:
         descriptor = getattr(driver, "descriptor", None)
         runtime_id = getattr(driver, "runtime_id", None)
         if (
