@@ -148,6 +148,26 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
                 },
             )
 
+    def test_metadata_only_mp4_inspection_is_explicitly_not_decoded(self):
+        recorder = BoundedVideoRuntimeEventRecorder()
+        self.assertTrue(
+            emit_video_runtime_event(
+                recorder,
+                request_id="request-1",
+                runtime_id="engine-a",
+                model_id="publisher/model",
+                driver_id="engine-a-driver",
+                component="driver",
+                event_name="driver_output_inspected",
+                outcome="succeeded",
+                attributes={
+                    "inspection_level": "container_and_timing",
+                    "frame_decode_status": "unavailable_no_approved_video_decoder",
+                },
+            )
+        )
+        self.assertIsNone(recorder.snapshot()[0].attributes.get("decoded_frame_count"))
+
     def test_asset_lifecycle_events_require_asset_manager_component(self):
         with self.assertRaisesRegex(ValueError, "asset_lifecycle_invalid"):
             replace(
