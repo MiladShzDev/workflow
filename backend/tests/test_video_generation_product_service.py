@@ -95,8 +95,12 @@ class VideoGenerationProductContextTests(unittest.TestCase):
 
     def test_context_rejects_missing_or_untyped_product_dependencies(self):
         for dependencies in (None, object()):
-            with self.subTest(dependencies=dependencies), self.assertRaisesRegex(
-                TypeError, "request_context_invalid",
+            with (
+                self.subTest(dependencies=dependencies),
+                self.assertRaisesRegex(
+                    TypeError,
+                    "request_context_invalid",
+                ),
             ):
                 self._context(product_dependencies=dependencies)
 
@@ -113,8 +117,12 @@ class VideoGenerationProductContextTests(unittest.TestCase):
         for name in valid:
             invalid = dict(valid)
             invalid[name] = None
-            with self.subTest(adapter=name), self.assertRaisesRegex(
-                TypeError, "video_product_dependencies_invalid",
+            with (
+                self.subTest(adapter=name),
+                self.assertRaisesRegex(
+                    TypeError,
+                    "video_product_dependencies_invalid",
+                ),
             ):
                 product_orchestration.VideoGenerationProductDependencies(
                     **invalid,
@@ -146,7 +154,8 @@ class VideoGenerationProductContextTests(unittest.TestCase):
         }
 
         with self.assertRaisesRegex(
-            VideoGenerationProgressReservationError, "VIDEO_PROGRESS_CAPACITY_REACHED",
+            VideoGenerationProgressReservationError,
+            "VIDEO_PROGRESS_CAPACITY_REACHED",
         ) as raised:
             VideoGenerationProductService().reserve_progress_record(
                 records,
@@ -210,7 +219,8 @@ class VideoGenerationProductContextTests(unittest.TestCase):
         original_ids = set(records)
 
         with self.assertRaisesRegex(
-            VideoGenerationProgressReservationError, "DUPLICATE_VIDEO_REQUEST",
+            VideoGenerationProgressReservationError,
+            "DUPLICATE_VIDEO_REQUEST",
         ):
             VideoGenerationProductService().reserve_progress_record(
                 records,
@@ -232,7 +242,8 @@ class VideoGenerationProductContextTests(unittest.TestCase):
                 records = {"reused-request": prior_record}
 
                 with self.assertRaisesRegex(
-                    VideoGenerationProgressReservationError, "DUPLICATE_VIDEO_REQUEST",
+                    VideoGenerationProgressReservationError,
+                    "DUPLICATE_VIDEO_REQUEST",
                 ):
                     VideoGenerationProductService().reserve_progress_record(
                         records,
@@ -252,10 +263,12 @@ class VideoGenerationProductContextTests(unittest.TestCase):
         context.progress_records["duplicate"] = prior_record
 
         with self.assertRaisesRegex(
-            VideoGenerationProductError, "DUPLICATE_VIDEO_REQUEST",
+            VideoGenerationProductError,
+            "DUPLICATE_VIDEO_REQUEST",
         ) as raised:
             product_orchestration._reserve_product_progress(
-                context, dependencies,
+                context,
+                dependencies,
                 request_id="duplicate",
                 conversation_id="conversation",
                 now=100.0,
@@ -266,7 +279,9 @@ class VideoGenerationProductContextTests(unittest.TestCase):
 
     def test_product_error_preserves_http_mapping_without_http_dependency(self):
         error = VideoGenerationProductError(
-            409, "VIDEO_CAPABILITY_CHANGED", "Review readiness again.",
+            409,
+            "VIDEO_CAPABILITY_CHANGED",
+            "Review readiness again.",
         )
 
         self.assertEqual(error.status_code, 409)
@@ -293,7 +308,8 @@ class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
             with (
                 self.subTest(records=records, request_id=request_id, now=now),
                 self.assertRaisesRegex(
-                    TypeError, "video_progress_reservation_binding_invalid",
+                    TypeError,
+                    "video_progress_reservation_binding_invalid",
                 ),
             ):
                 service.reserve_progress_record(
@@ -319,20 +335,23 @@ class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
 
         driver = FakeDriver()
         registry.is_registered_driver_method = lambda driver_id, method: (
-            driver_id == "test-driver"
-            and getattr(method, "__self__", None) is driver
+            driver_id == "test-driver" and getattr(method, "__self__", None) is driver
         )
         registry.register_product_executor = lambda driver_id, executor: (
             registered.update(driver_id=driver_id, executor=executor)
         )
 
         service.register_product_driver(
-            registry, "test-driver", driver.build_product_payload,
+            registry,
+            "test-driver",
+            driver.build_product_payload,
             driver.execute_product,
         )
         request_context = object()
         result = await registered["executor"](
-            {"request_id": "request"}, {"frames": 12}, request_context,
+            {"request_id": "request"},
+            {"frames": 12},
+            request_context,
         )
 
         self.assertEqual(registered["driver_id"], "test-driver")
@@ -357,7 +376,8 @@ class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
 
         with self.assertRaisesRegex(ValueError, "payload_builder_driver_mismatch"):
             service.register_product_driver(
-                registry, "test-driver",
+                registry,
+                "test-driver",
                 lambda common, parameters: {},
                 driver.execute_product,
             )
@@ -381,7 +401,9 @@ class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
 
         with self.assertRaisesRegex(ValueError, "product_executor_driver_mismatch"):
             service.register_product_driver(
-                registry, "test-driver", registered_driver.build_product_payload,
+                registry,
+                "test-driver",
+                registered_driver.build_product_payload,
                 foreign_driver.execute_product,
             )
 
@@ -403,7 +425,9 @@ class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
             "video_product_driver_registration_after_startup_forbidden",
         ):
             service.register_product_driver(
-                registry, "test-driver", driver.build_product_payload,
+                registry,
+                "test-driver",
+                driver.build_product_payload,
                 driver.execute_product,
             )
 
@@ -416,12 +440,17 @@ class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
         profile = {"architecture": "test-video"}
 
         result = await service.execute_generation(
-            registry, "test-driver", context, profile,
+            registry,
+            "test-driver",
+            context,
+            profile,
         )
 
         self.assertIs(result, expected)
         registry.execute_product_generation.assert_awaited_once_with(
-            "test-driver", context, profile,
+            "test-driver",
+            context,
+            profile,
         )
 
     async def test_dispatches_registered_product_through_application_service(self):
@@ -434,12 +463,19 @@ class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
         request_context = object()
 
         result = await service.execute_registered_product(
-            registry, "test-driver", common, parameters, request_context,
+            registry,
+            "test-driver",
+            common,
+            parameters,
+            request_context,
         )
 
         self.assertEqual(result, expected)
         registry.execute_product.assert_awaited_once_with(
-            "test-driver", common, parameters, request_context,
+            "test-driver",
+            common,
+            parameters,
+            request_context,
         )
 
     async def test_rejects_invalid_registered_product_binding(self):
@@ -447,7 +483,11 @@ class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
 
         with self.assertRaisesRegex(TypeError, "registered_product_binding_invalid"):
             await service.execute_registered_product(
-                object(), "test-driver", {}, {}, object(),
+                object(),
+                "test-driver",
+                {},
+                {},
+                object(),
             )
 
     async def test_rejects_invalid_product_generation_binding(self):
@@ -455,7 +495,10 @@ class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
 
         with self.assertRaisesRegex(TypeError, "generation_binding_invalid"):
             await service.execute_generation(
-                object(), "test-driver", object(), {},
+                object(),
+                "test-driver",
+                object(),
+                {},
             )
 
     async def test_returns_completed_request_task_result(self):
@@ -513,11 +556,13 @@ class VideoGenerationProductServiceTests(unittest.IsolatedAsyncioTestCase):
                 raise
 
         task = asyncio.create_task(execute())
-        observer = asyncio.create_task(service.await_request_task(
-            task,
-            is_disconnected=lambda: asyncio.sleep(0, result=False),
-            poll_interval_seconds=0.01,
-        ))
+        observer = asyncio.create_task(
+            service.await_request_task(
+                task,
+                is_disconnected=lambda: asyncio.sleep(0, result=False),
+                poll_interval_seconds=0.01,
+            )
+        )
         await started.wait()
         observer.cancel()
 
@@ -584,7 +629,9 @@ class VideoGenerationProductPublicationTests(unittest.IsolatedAsyncioTestCase):
 
         asset = await self._publish(assets, connected)
         data, media_type = assets.get_bytes(
-            asset["asset_id"], request_id="req", conversation_id="chat",
+            asset["asset_id"],
+            request_id="req",
+            conversation_id="chat",
         )
         self.assertEqual(media_type, "video/mp4")
         self.assertEqual(data, self._result().data)
@@ -670,7 +717,6 @@ class VideoGenerationProductPublicationTests(unittest.IsolatedAsyncioTestCase):
                     event.event_name, "video_asset_publication_rolled_back"
                 )
                 self.assertEqual(event.outcome, "cancelled")
-
 
 
 if __name__ == "__main__":
