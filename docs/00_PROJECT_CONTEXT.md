@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H Reliability implementation checkpoint
+
+The production FastAPI composition now wires one bounded in-memory Video Runtime event recorder into the existing sole Driver execution registry. Dispatch/completion/failure/cancellation events are therefore collected in-process without adding persistence or a public telemetry API. Composition regressions are added. Developer-local validation is pending; Batch H remains PARTIAL. See ADR-144, docs/protocols/VIDEO_RUNTIME_OBSERVABILITY_CONTRACT.md, UVG-01 and docs/history/VALIDATION_LOG.md.
+
+---
+
 ## 2026-12-17 — Batch G Desktop Provider panel source repair: macOS validation PASS
 
 Developer-reported macOS validation after fast-forwarding `main` to `b453740` (source repair `cbbacf7`): `flutter analyze` reported **no errors**, 179 issues in total including one `unused_local_variable` warning (`lib/screens/native_inference_screen.dart:5211`), so the analyzer is not clean. The Provider panel, Driver policy, native inference service, preflight dialog and Conversation Timeline test files passed (**211 tests, All tests passed**). This supersedes the earlier "local validation pending" status. It is not an end-to-end Chat generation run; Desktop Chat acceptance and real model-backed qualification remain open. Batch G remains **PARTIAL**.
