@@ -321,11 +321,15 @@ class VideoRuntimeEvent:
             )
         if self.event_name == "driver_output_finalized" and (
             self.component != "driver"
+            or self.driver_id is None
+            or self.duration_ms is None
             or self.outcome not in {"succeeded", "failed"}
             or (
                 self.outcome == "succeeded"
                 and (
                     self.reason_code is not None
+                    or set(attributes)
+                    != {"output_bytes", "frame_count", "width", "height", "fps"}
                     or type(attributes.get("output_bytes")) is not int
                     or attributes["output_bytes"] < 16
                     or type(attributes.get("frame_count")) is not int
