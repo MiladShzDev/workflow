@@ -1,3 +1,17 @@
+## 2026-12-17 — Batch H Driver output-inspection schema (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Source commits: 2efb12b9d3c68d53b0d74aa19b23d28578850fce (strict schema), d5d78c50cc4611f0d03512b643f00b29e11eb321 (regression test correction).
+
+Changed files: backend/agent/inference/video_runtime_observability.py; backend/tests/test_video_runtime_observability.py.
+
+Contract: Require Driver identity, driver/succeeded classification, no reason or unmeasured duration, and exact attributes per decoded-frame versus metadata-only profile. Regressions reject missing identity, contradictory envelope fields, extra attributes, bool frame counts and decoded-frame claims in metadata-only events.
+
+Developer-local validation: PENDING. Do not record PASS until the exact local HEAD and pytest/Ruff/format/compileall/diff-check output are supplied.
+
+Evidence boundary: Schema admission only; no perceptual quality, approved MP4 decoder, real inference or universal family qualification is established. Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H ComfyUI local process-host format revalidation PASS
 
 **Developer-reported checkout:** `8c2fab762bee915285440b2d993acdfc709783eb` (after fast-forward pull from `3dc273d51a3d898b8eea6cfa15040953a596df7b`).

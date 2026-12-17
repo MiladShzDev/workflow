@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H Driver output-inspection contract checkpoint
+
+The observability schema now requires an exact, Driver-correlated inspection event projection. Decoded-frame events carry a positive exact-integer frame count; metadata-only events explicitly report decoder unavailability and cannot claim decoded frames. Local validation is pending. Source/test commits: 2efb12b9d3c68d53b0d74aa19b23d28578850fce, d5d78c50cc4611f0d03512b643f00b29e11eb321. Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H ComfyUI process-host formatting checkpoint
 
 The ComfyUI local process-host formatting correction is now present at `8c2fab762bee915285440b2d993acdfc709783eb`. Developer-local checks on the two process-host files passed: Ruff format (2 files already formatted), scoped Ruff (all checks passed) and `git diff --check` (no diagnostics). This checkpoint records static validation only; pytest and compileall were not rerun in this increment. Batch H remains PARTIAL.

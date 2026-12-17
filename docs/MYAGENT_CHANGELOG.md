@@ -1,3 +1,11 @@
+## 2026-12-17 — Batch H strict Driver output-inspection event projection (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The driver_output_inspected event now fails closed unless it carries the exact Driver identity, driver component, succeeded outcome, no reason code and no unmeasured duration. Decoded-frame inspection requires exactly inspection_level, frame_decode_status and a positive exact-integer decoded_frame_count; metadata-only inspection requires exactly the first two fields and explicitly reports unavailable_no_approved_video_decoder. Extra attributes, boolean frame counts, missing Driver identity, contradictory reason/duration fields and decoded-frame claims in metadata-only events are rejected. Event delivery remains best-effort.
+
+Implementation commit: 2efb12b9d3c68d53b0d74aa19b23d28578850fce; regression correction commit: d5d78c50cc4611f0d03512b643f00b29e11eb321. Developer-local focused pytest, Ruff, Ruff format check, targeted compileall and repository-root git diff --check are pending. This accepts neither perceptual quality nor MP4 pixel decoding; Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H ComfyUI process-host formatting correction (DEVELOPER-LOCAL STATIC CHECK PASS)
 
 - Added the missing module-docstring separator line in `comfyui_local_process_host.py` (format-only commit `8c2fab762bee915285440b2d993acdfc709783eb`).

@@ -1,3 +1,17 @@
+## Strict Driver output-inspection event schema
+
+The driver_output_inspected event MUST use component driver, outcome succeeded, a non-empty registered Driver identity, no reason code and no duration (inspection timing is not currently measured). The exact decoded-frame projection is inspection_level=decoded_frames, frame_decode_status=complete, and positive exact-integer decoded_frame_count; no additional attributes are permitted. The metadata-only projection is exactly inspection_level=container_and_timing plus frame_decode_status=unavailable_no_approved_video_decoder; it MUST NOT include a decoded-frame count. Schema rejection is best-effort and cannot affect inference. Source/regression commits: 2efb12b9d3c68d53b0d74aa19b23d28578850fce, d5d78c50cc4611f0d03512b643f00b29e11eb321.
+
+---
+
+## 2026-12-17 — Batch H strict Driver output-inspection event projection (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+The driver_output_inspected event now fails closed unless it carries the exact Driver identity, driver component, succeeded outcome, no reason code and no unmeasured duration. Decoded-frame inspection requires exactly inspection_level, frame_decode_status and a positive exact-integer decoded_frame_count; metadata-only inspection requires exactly the first two fields and explicitly reports unavailable_no_approved_video_decoder. Extra attributes, boolean frame counts, missing Driver identity, contradictory reason/duration fields and decoded-frame claims in metadata-only events are rejected. Event delivery remains best-effort.
+
+Implementation commit: 2efb12b9d3c68d53b0d74aa19b23d28578850fce; regression correction commit: d5d78c50cc4611f0d03512b643f00b29e11eb321. Developer-local focused pytest, Ruff, Ruff format check, targeted compileall and repository-root git diff --check are pending. This accepts neither perceptual quality nor MP4 pixel decoding; Batch H remains PARTIAL.
+
+---
+
 ## Execution lifecycle event schema
 
 The four execution-registry lifecycle events have strict, event-specific projections. All four MUST use component `execution_registry`.
