@@ -16,11 +16,11 @@ Progress stages are normalized to a fixed vocabulary: `queued`, `execution_start
 
 Every event carries event_id, occurred_at (UTC ISO-8601), request_id, exact runtime_id and model_id, component, event_name and outcome. Optional fields are stable reason_code, measured duration_ms and bounded scalar attributes.
 
-Initial event names: driver_dispatched, driver_completed, driver_failed and driver_cancelled. Outcomes: started, succeeded, failed and cancelled.
+Event names: driver_dispatched, driver_progress, driver_completed, driver_failed and driver_cancelled. Outcomes: started, progress, succeeded, failed and cancelled.
 
 ## Privacy and cardinality
 
-The event schema is allowlist-based. Attributes are limited to known operational fields such as artifact count, timeout, duration, output dimensions/size, frame count, resource profile, queue depth and backend-verification status. Unknown keys are rejected.
+The event schema is allowlist-based. Attributes are limited to known operational fields such as artifact count, timeout, duration, output dimensions/size, frame count, resource profile, queue depth, measured progress percentage/stage and backend-verification status. Unknown keys are rejected.
 
 Prompts, negative prompts, model artifact paths, filesystem paths, command arguments, raw stdout/stderr, secrets, access tokens and media bytes MUST NOT be recorded. Exception messages MUST NOT be used as reason codes; use stable machine-readable codes only.
 
