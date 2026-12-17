@@ -3300,3 +3300,29 @@ Developer-local validation exposed that commit `8302aac60e39c5a90df8aad3710bd3e4
 
 
 Corrective recovery commit: `64a9449c15deced6d2c64eeb54a11fc994e5c8ee` restored the complete execution contract module from the known-good pre-regression revision and applied finalization telemetry only to the concrete Registry implementation. Follow-up formatting commits: `b83eba30298ddea1de12fce62354a91b2a13f04d`, `6231692bb57c9a64b5b92fe8f1874123fcf32fb1`, `2603c186a9d166c5ef66422e3c0491609fa74bd3`, and `5136c0a28b5df5490f0c6d428985266caefb9c58`. The corrective source has both `VideoGenerationDriver` and `VideoGenerationExecutionRegistry` declarations restored. Developer-local pytest and Ruff validation have not yet been rerun after recovery; no PASS is claimed.
+
+## 2026-12-17 — Batch H Runtime observability and Driver Product-finalization focused local validation PASS
+
+**Developer-reported local checkout:** `df6488b39cee8a38e594fc4e8fbb990c252c4e0d` (`main`).
+
+**Focused pytest:** From `backend/`, the command
+
+```bash
+python -m pytest -q \
+  tests/test_video_runtime_observability.py \
+  tests/test_video_generation_execution_contract.py \
+  tests/test_video_generation_execution_composition.py \
+  tests/test_main_lifespan.py
+```
+
+reported **62 passed, 1 warning in 3.00s**. The sole warning is AnyIO's non-failing `PytestRemovedIn10Warning` for the deprecated `_pytest.python.CallSpec2` alias.
+
+**Static validation:** Scoped `ruff check` reported `All checks passed!`. `ruff format --check` initially exposed formatting-only differences; after the formatting commits and final newline correction, the developer reran it at the exact checkout above and it reported **3 files already formatted**:
+- `agent/inference/video_runtime_observability.py`
+- `agent/inference/video_generation_execution_contract.py`
+- `tests/test_video_generation_execution_contract.py`
+
+Targeted `python -m compileall -q` for the two implementation modules completed without diagnostics. Repository-root `git diff --check` completed without diagnostics. The pytest/Ruff-check/compileall/diff-check run was performed immediately before the final newline-only commit `df6488b39cee8a38e594fc4e8fbb990c252c4e0d`; the final post-commit check confirmed the exact HEAD and formatting status. No executable logic changed in that final commit.
+
+**Status:** PASS for this focused Runtime Observability + Driver Product-finalization slice. **Batch H / ADR-144 remains PARTIAL**: this evidence does not establish decoded-frame inspection/quality triage, transient asset publication/lifecycle ownership, external inference-process cancellation, real model-backed inference, or universal model-family/Runtime qualification. Continue only against the remaining ADR-144 acceptance items.
+
