@@ -1,3 +1,8 @@
+## 2026-12-17 — Batch H ComfyUI composition regression fixture alignment
+
+- Updated the ComfyUI composition test double to satisfy the current Product Driver interface, including payload construction and Product execution callbacks. No production behavior was changed.
+- Developer-local rerun is pending; Batch H remains PARTIAL.
+
 ## 2026-12-17 — Batch H Reliability: wire bounded Runtime event recorder into app composition
 
 The FastAPI application now creates one BoundedVideoRuntimeEventRecorder and injects that exact instance into the sole Video Driver execution composition. The recorder is available through trusted app.state.video_runtime_event_recorder; no public telemetry endpoint or persistence was added. Added composition-root, registry-wiring and invalid-event-payload regressions. Invalid telemetry payloads are dropped before they can affect generation. Local pytest, Ruff, compileall and repository-root diff-check are pending; no validation PASS is claimed.
