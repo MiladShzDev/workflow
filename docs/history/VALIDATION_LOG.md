@@ -1,3 +1,19 @@
+## 2026-12-17 — Batch H strict Runtime observability event-schema validation PASS
+
+**Developer-reported final checkout:** `0c3fc97a696e9047b6f3fa97a787393b3cc36a3b`.
+
+- Fast-forward pull from `0c165db6fd8fa2751b2296b7c76e5641666b8724` succeeded.
+- Focused Backend pytest at `0c165db6fd8fa2751b2296b7c76e5641666b8724`: **100 passed, 19 subtests passed** in 3.22s. One non-failing AnyIO `PytestRemovedIn10Warning` reports the `CallSpec2` alias rename.
+- Scoped `ruff check`: **All checks passed!**
+- Initial scoped `ruff format --check` found one formatting-only difference in `video_runtime_observability.py`. The source was corrected in commit `0c3fc97a696e9047b6f3fa97a787393b3cc36a3b`.
+- Post-correction scoped `ruff format --check`: **2 files already formatted**.
+- Targeted `compileall` completed without diagnostics before the formatting-only correction; final `git diff --check` completed without diagnostics after the correction.
+- No test logic or runtime behavior changed in the formatting-only correction; pytest was not rerun after that formatting-only commit.
+
+**Acceptance boundary:** This validates strict event-schema handling for successful/failed `driver_output_finalized` and `video_asset_publication_failed` events. It does not close Batch H or establish external inference-process cancellation, real model-backed output, production Runtime/hardware qualification or universal family compatibility.
+
+---
+
 ## 2026-12-17 — Batch H local regression evidence and Ruff formatting correction
 
 - Developer-local focused validation was run at source HEAD `c7a0505bcd2b3a31930b08d707227d83ef69299e`.
