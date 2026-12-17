@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import os
 import sys
 import tempfile
 import unittest
@@ -72,6 +73,7 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
                 working_directory=runtime,
                 endpoint="http://127.0.0.1:8188",
             )
+            spawn = AsyncMock(return_value=process)
             with (
                 patch(
                     "agent.inference.comfyui_local_process_host.build_comfyui_process_launch_plan",
@@ -82,19 +84,31 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
                 ),
                 patch(
                     "agent.inference.comfyui_local_process_host.asyncio.create_subprocess_exec",
-                    new=AsyncMock(return_value=process),
+                    new=spawn,
                 ),
                 patch.object(host, "_wait_until_ready", new=AsyncMock()),
             ):
                 attestation = await host.launch(spec)
 
             build_plan.assert_called_once_with(spec, port=8188)
+            spawn.assert_awaited_once()
+            if os.name == "posix":
+                self.assertIs(spawn.await_args.kwargs.get("start_new_session"), True)
+            else:
+                self.assertNotIn("start_new_session", spawn.await_args.kwargs)
             self.assertEqual(attestation.endpoint, "http://127.0.0.1:8188")
             self.assertTrue(attestation.custom_nodes_enabled)
             self.assertFalse(attestation.network_egress_denied)
             self.assertFalse(attestation.filesystem_scope_enforced)
             self.assertTrue(host.verify_ownership(attestation))
-            await host.terminate(attestation, timeout_seconds=1)
+            with patch(
+                "agent.inference.comfyui_local_process_host.terminate_process_group",
+                new=AsyncMock(),
+            ) as terminate_group:
+                await host.terminate(attestation, timeout_seconds=1)
+            if os.name == "posix":
+                terminate_group.assert_awaited_once()
+            self.assertFalse(host.verify_ownership(attestation))
 
     async def test_launch_rejects_non_launch_spec(self):
         host = ComfyUILocalProcessHost()
@@ -171,6 +185,9 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
                     "agent.inference.comfyui_local_process_host.asyncio.create_subprocess_exec",
                     new=AsyncMock(return_value=process),
                 ),
+                patch.object(
+                    host, "_terminate_process", new=AsyncMock()
+                ) as terminate_process,
                 patch.object(host, "_allocate_port", return_value=8188),
                 self.assertRaisesRegex(
                     ComfyUIProcessError,
@@ -178,8 +195,9 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
                 ),
             ):
                 await host.launch(spec)
-            process.terminate.assert_called_once()
-            process.wait.assert_awaited_once()
+            terminate_process.assert_awaited_once_with(
+                process, timeout_seconds=5.0
+            )
             self.assertEqual(host._processes, {})
 
 
