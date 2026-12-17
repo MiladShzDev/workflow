@@ -1,3 +1,7 @@
+## 2026-12-17 — Batch H progress regression focused pytest (PASS)
+
+Developer-reported macOS focused pytest from `backend/`, against the corrected progress regression test: **61 passed** in 3.14s. One non-failing AnyIO `PytestRemovedIn10Warning` remains for the deprecated `CallSpec2` alias. This confirms the focused observability, execution-contract, composition and application-lifespan regression suite. The local checkout SHA was not included, so the result is not attributed to an exact local commit. Scoped Ruff lint, Ruff format check, compileall and repository-root diff-check for the corrected increment remain to be confirmed. Batch H remains PARTIAL.
+
 ## 2026-12-17 — Batch H progress regression rerun: test-fixture import correction (LOCAL RERUN PENDING)
 
 Developer-local focused pytest reported **60 passed, 1 failed**. The sole failure was a `NameError: replace is not defined` in the newly added `test_registry_records_only_bounded_measured_driver_progress` test; the test used `dataclasses.replace` without importing it. No production-code failure was indicated by this traceback. Added the missing `from dataclasses import replace` import in commit `e5bd6d9a24eaa64bb948a6c57b24e4728eef4bf8`. The focused pytest suite and scoped Ruff/format/compile/diff checks must be rerun against the corrected HEAD before acceptance. Batch H remains PARTIAL; no new PASS is claimed.
