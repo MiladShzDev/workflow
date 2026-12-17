@@ -169,3 +169,11 @@ Made the application-composed Product dependency bundle mandatory in VideoGenera
 ## 2026-12-16 — Batch G Product dependency bundle focused validation
 
 Developer-reported focused validation after the SIM117 test cleanup: **95 passed, 43 subtests passed** across Product service, Video API, Wan Driver and CogVideoX Driver tests; scoped Ruff reported **All checks passed!**; targeted compileall completed without diagnostics. One non-failing AnyIO/PytestRemovedIn10Warning remains (`CallSpec2` renamed to `CallSpec`). The local checkout SHA and repository-root `git diff --check` result were not included in the report, so neither is asserted. Ruff cleanup commit: `02de0780e71703c75c2f2b4beba1e01fd1e98a8d`. This accepts the focused regression/static-validation slice only; Batch G / ADR-144 remains PARTIAL pending runtime, real inference, external process cancellation and universal compatibility gates.
+
+## 2026-12-17 — Batch H focused Runtime Observability validation PASS
+
+- Completed the application-scoped bounded runtime recorder, measured Driver progress telemetry and best-effort Driver Product-finalization events, including success/failure regression coverage.
+- Developer-local focused Backend suite: **62 passed** with one non-failing AnyIO `CallSpec2` deprecation warning. Scoped Ruff check passed; final Ruff format check reports three files already formatted; targeted compileall and repository-root `git diff --check` completed without diagnostics.
+- Final developer-reported checkout: `df6488b39cee8a38e594fc4e8fbb990c252c4e0d`. The final commit only adds the missing terminal newline after the preceding test/static validation.
+- Acceptance boundary: this focused observability/finalization slice is PASS. Batch H / ADR-144 remains PARTIAL pending decoded-frame inspection, transient asset lifecycle ownership, external process cancellation evidence, real model-backed inference and universal family qualification.
+
