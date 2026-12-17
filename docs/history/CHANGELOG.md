@@ -1,3 +1,7 @@
+## 2026-12-17 — Batch H ComfyUI Product binding test isolation
+
+- Aligned the composition test with its mocked registry-registration boundary: callbacks are bound to the fixture Driver and registry membership/executor registration are isolated explicitly. Production validation behavior is unchanged; local rerun pending.
+
 ## 2026-12-17 — Batch H ComfyUI composition regression fixture alignment
 
 - Updated the ComfyUI composition test double to satisfy the current Product Driver interface, including payload construction and Product execution callbacks. No production behavior was changed.
