@@ -136,3 +136,8 @@ The bounded recorder composition, measured Driver progress events and best-effor
 ## 2026-12-17 — Strict output-inspection schema validation
 
 The `driver_output_inspected` schema regression slice passed focused pytest at `a81edc7400598f62196bfd537455aec2642f9f60`: 23 tests and 5 subtests passed, with one non-failing AnyIO deprecation warning. The two subsequent commits only reformatted test context-manager layout. At final local HEAD `2d7072317f66eef95cf1eb7fe3941dd8a158192c`, scoped Ruff check passed and Ruff format check reported both files already formatted. Compileall and root diff-check had completed without diagnostics at the parent implementation commit. This is a focused schema-validation PASS only; it does not qualify real model inference or universal model-family support.
+
+
+## 2026-12-17 — Product request-task cleanup: repeated cancellation
+
+The Product service shields the cancellation/reaping wait from repeated cancellation of its waiter and continues observing the request task until it is done, then re-propagates cancellation. A regression test holds the request task inside its cancellation handler, cancels the waiter again, and verifies cleanup is not abandoned. Developer-local validation at `d321d2baa6826b3e55715684a52a5bdce22bc824`: focused pytest **32 passed, 19 subtests passed** (one non-failing AnyIO `CallSpec2` deprecation warning); scoped Ruff check passed; both files already formatted; targeted compileall and root diff-check completed without diagnostics. This guarantee concerns the awaited Python task only, not remote Runtime, external process, or accelerator termination. Batch H remains PARTIAL.
