@@ -30,12 +30,20 @@ class Driver:
     runtime_id = "engine-a"
 
     def __init__(
-        self, result, supported=True, driver_id="engine-a-driver",
+        self,
+        result,
+        supported=True,
+        driver_id="engine-a-driver",
         architecture="architecture-a",
     ):
         self.descriptor = VideoGenerationDriverDescriptor(
-            driver_id, "engine-a", (architecture,), ("video_generation",),
-            ("text_to_video",), ("format-a",), ("primary_model",),
+            driver_id,
+            "engine-a",
+            (architecture,),
+            ("video_generation",),
+            ("text_to_video",),
+            ("format-a",),
+            ("primary_model",),
             (RuntimeInferenceHostTarget("linux", "x86_64", "generic", "cpu"),),
             ("frames", "seed"),
         )
@@ -52,9 +60,17 @@ class Driver:
     async def execute(self, request):
         self.calls += 1
         return VideoExecutionResult(
-            self.result.runtime_id, request.model, self.result.media_type, self.result.data,
-            self.result.width, self.result.height, self.result.frame_count, self.result.fps,
-            self.descriptor.driver_id, request.host_target, request.artifact_fingerprint,
+            self.result.runtime_id,
+            request.model,
+            self.result.media_type,
+            self.result.data,
+            self.result.width,
+            self.result.height,
+            self.result.frame_count,
+            self.result.fps,
+            self.descriptor.driver_id,
+            request.host_target,
+            request.artifact_fingerprint,
         )
 
 
@@ -64,21 +80,42 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         path = Path(self.temp.name) / "model.bin"
         path.write_bytes(b"model artifact payload")
         self.model = VideoModelIdentity(
-            "publisher/model", "revision-1", "architecture-a", "video_generation",
-            "format-a", "a" * 64,
+            "publisher/model",
+            "revision-1",
+            "architecture-a",
+            "video_generation",
+            "format-a",
+            "a" * 64,
         )
         self.artifact = VideoModelArtifact(
-            "primary_model", path, path.stat().st_size, "b" * 64,
+            "primary_model",
+            path,
+            path.stat().st_size,
+            "b" * 64,
         )
         self.request = VideoExecutionRequest(
-            "request-1", "engine-a",
+            "request-1",
+            "engine-a",
             RuntimeInferenceHostTarget("linux", "x86_64", "generic", "cpu"),
-            self.model, "text_to_video", "A moving landscape",
-            {"frames": 12, "seed": 7}, (self.artifact,), 30,
+            self.model,
+            "text_to_video",
+            "A moving landscape",
+            {"frames": 12, "seed": 7},
+            (self.artifact,),
+            30,
         )
         self.result = VideoExecutionResult(
-            "engine-a", self.model, "video/mp4", b"0" * 16, 640, 360, 12, 24.0,
-            "engine-a-driver", self.request.host_target, self.request.artifact_fingerprint,
+            "engine-a",
+            self.model,
+            "video/mp4",
+            b"0" * 16,
+            640,
+            360,
+            12,
+            24.0,
+            "engine-a-driver",
+            self.request.host_target,
+            self.request.artifact_fingerprint,
         )
 
     def tearDown(self):
@@ -104,9 +141,17 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             async def execute(self, request):
                 self.calls += 1
                 return VideoExecutionResult(
-                    self.runtime_id, request.model, "video/mp4", b"0" * 16,
-                    640, 360, 12, 24.0, self.descriptor.driver_id,
-                    request.host_target, request.artifact_fingerprint,
+                    self.runtime_id,
+                    request.model,
+                    "video/mp4",
+                    b"0" * 16,
+                    640,
+                    360,
+                    12,
+                    24.0,
+                    self.descriptor.driver_id,
+                    request.host_target,
+                    request.artifact_fingerprint,
                     runtime_identity=request.runtime_identity,
                 )
 
@@ -124,9 +169,13 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
                 )
 
         runtime_identity = VideoRuntimeIdentity(
-            "engine-a", "1.0.0",
+            "engine-a",
+            "1.0.0",
             PlatformTarget("linux", "x86_64", "cpu", "generic"),
-            "c" * 64, "d" * 64, 1, "e" * 64,
+            "c" * 64,
+            "d" * 64,
+            1,
+            "e" * 64,
         )
         registry = VideoGenerationExecutionRegistry()
         driver = ProductDriver(self.result)
@@ -140,9 +189,13 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             timeout_seconds=30,
             runtime_identity=runtime_identity,
         )
-        execution = asyncio.run(registry.execute_product_generation(
-            "engine-a-driver", context, {"architecture": "architecture-a"},
-        ))
+        execution = asyncio.run(
+            registry.execute_product_generation(
+                "engine-a-driver",
+                context,
+                {"architecture": "architecture-a"},
+            )
+        )
         self.assertEqual(execution.request.runtime_identity, runtime_identity)
         self.assertEqual(execution.product_result.duration_seconds, 0.5)
         self.assertEqual(
@@ -150,11 +203,14 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             "architecture-a",
         )
         self.assertEqual(
-            execution.product_result.data, execution.execution_result.data,
+            execution.product_result.data,
+            execution.execution_result.data,
         )
         self.assertEqual(driver.calls, 1)
 
-    def test_product_parameter_names_separate_public_product_fields_from_driver_defaults(self):
+    def test_product_parameter_names_separate_public_product_fields_from_driver_defaults(
+        self,
+    ):
         registry = VideoGenerationExecutionRegistry()
         driver = Driver(self.result)
         registry.register(driver)
@@ -253,12 +309,14 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
 
         registry.register_product_executor("engine-a-driver", executor)
         request_context = object()
-        result = asyncio.run(registry.execute_product(
-            "engine-a-driver",
-            {"request_id": "product-request"},
-            {"frames": 12},
-            request_context,
-        ))
+        result = asyncio.run(
+            registry.execute_product(
+                "engine-a-driver",
+                {"request_id": "product-request"},
+                {"frames": 12},
+                request_context,
+            )
+        )
         self.assertEqual(result["status"], "completed")
         self.assertIs(received["request_context"], request_context)
         with self.assertRaises(TypeError):
@@ -292,13 +350,14 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         registry = VideoGenerationExecutionRegistry()
         driver = ProductModelDriver(self.result)
         registry.register(driver)
-        resolved = asyncio.run(registry.resolve_product_model(
-            "engine-a-driver", {"model_id": "trusted-inventory-entry"},
-        ))
-        self.assertIs(resolved, resolution)
-        self.assertEqual(
-            driver.inventory_model["model_id"], "trusted-inventory-entry"
+        resolved = asyncio.run(
+            registry.resolve_product_model(
+                "engine-a-driver",
+                {"model_id": "trusted-inventory-entry"},
+            )
         )
+        self.assertIs(resolved, resolution)
+        self.assertEqual(driver.inventory_model["model_id"], "trusted-inventory-entry")
         with self.assertRaises(TypeError):
             driver.inventory_model["model_id"] = "mutated"
 
@@ -324,7 +383,13 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         )
         target = PlatformTarget("linux", "x86_64", "cpu", "generic")
         runtime = VideoRuntimeIdentity(
-            "engine-a", "1.0.0", target, "c" * 64, "d" * 64, 1, "e" * 64,
+            "engine-a",
+            "1.0.0",
+            target,
+            "c" * 64,
+            "d" * 64,
+            1,
+            "e" * 64,
         )
 
         class ProductRuntimeDriver(Driver):
@@ -341,9 +406,12 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         registry = VideoGenerationExecutionRegistry()
         driver = ProductRuntimeDriver(self.result)
         registry.register(driver)
-        resolved = asyncio.run(registry.resolve_product_runtime(
-            "engine-a-driver", model_resolution,
-        ))
+        resolved = asyncio.run(
+            registry.resolve_product_runtime(
+                "engine-a-driver",
+                model_resolution,
+            )
+        )
         self.assertTrue(resolved.ready)
         self.assertIs(driver.received_model, model_resolution)
         self.assertEqual(resolved.runtime, runtime)
@@ -383,9 +451,12 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         registry = VideoGenerationExecutionRegistry()
         registry.register(InvalidRuntimeDriver(self.result))
         with self.assertRaises(RuntimeInferenceError) as error:
-            asyncio.run(registry.resolve_product_runtime(
-                "engine-a-driver", model_resolution,
-            ))
+            asyncio.run(
+                registry.resolve_product_runtime(
+                    "engine-a-driver",
+                    model_resolution,
+                )
+            )
         self.assertEqual(
             error.exception.reason_code,
             "VIDEO_DRIVER_RUNTIME_RESOLUTION_INVALID",
@@ -396,8 +467,12 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         from agent.inference.video_model_resolution import VideoModelResolution
 
         wrong_model = VideoModelIdentity(
-            "publisher/model", "revision-1", "other-architecture",
-            "video_generation", "format-a", "a" * 64,
+            "publisher/model",
+            "revision-1",
+            "other-architecture",
+            "video_generation",
+            "format-a",
+            "a" * 64,
         )
         resolution = VideoModelResolution(
             model=wrong_model,
@@ -420,9 +495,12 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         registry = VideoGenerationExecutionRegistry()
         registry.register(ProductModelDriver(self.result))
         with self.assertRaises(RuntimeInferenceError) as error:
-            asyncio.run(registry.resolve_product_model(
-                "engine-a-driver", {"model_id": "trusted-inventory-entry"},
-            ))
+            asyncio.run(
+                registry.resolve_product_model(
+                    "engine-a-driver",
+                    {"model_id": "trusted-inventory-entry"},
+                )
+            )
         self.assertEqual(
             error.exception.reason_code,
             "VIDEO_DRIVER_MODEL_RESOLUTION_INVALID",
@@ -436,9 +514,14 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             return {"status": "completed"}
 
         registry.register_product_executor("engine-a-driver", executor)
-        result = asyncio.run(registry.execute_product(
-            "engine-a-driver", {}, {}, object(),
-        ))
+        result = asyncio.run(
+            registry.execute_product(
+                "engine-a-driver",
+                {},
+                {},
+                object(),
+            )
+        )
         self.assertEqual(result["driver_id"], "engine-a-driver")
 
     def test_registry_rejects_product_parameters_shadowing_common_envelope(self):
@@ -447,22 +530,30 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
 
         async def executor(_common, _parameters, _request):
             return {"status": "completed"}
+
         registry.register_product_executor("engine-a-driver", executor)
         with self.assertRaisesRegex(ValueError, "context_invalid"):
-            asyncio.run(registry.execute_product(
-                "engine-a-driver",
-                {"provider_id": "trusted-provider"},
-                {"provider_id": "untrusted-override"},
-                object(),
-            ))
+            asyncio.run(
+                registry.execute_product(
+                    "engine-a-driver",
+                    {"provider_id": "trusted-provider"},
+                    {"provider_id": "untrusted-override"},
+                    object(),
+                )
+            )
 
     def test_registry_product_dispatch_fails_closed_without_registered_executor(self):
         registry = VideoGenerationExecutionRegistry()
         registry.register(Driver(self.result))
         with self.assertRaises(RuntimeInferenceError) as error:
-            asyncio.run(registry.execute_product(
-                "engine-a-driver", {}, {}, object(),
-            ))
+            asyncio.run(
+                registry.execute_product(
+                    "engine-a-driver",
+                    {},
+                    {},
+                    object(),
+                )
+            )
         self.assertEqual(
             error.exception.reason_code,
             "VIDEO_DRIVER_PRODUCT_DISPATCH_UNAVAILABLE",
@@ -527,9 +618,12 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             wan.normalize_product_parameters({"untrusted_flag": True})
         with self.assertRaises(ValueError):
-            wan.normalize_product_parameters({
-                "output_container": "avi", "output_codec": "h264",
-            })
+            wan.normalize_product_parameters(
+                {
+                    "output_container": "avi",
+                    "output_codec": "h264",
+                }
+            )
 
         cogvideox = CogVideoXDiffusersVideoDriver()
         cog_defaults = cogvideox.normalize_product_parameters({})
@@ -550,19 +644,33 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
 
     def test_request_rejects_non_video_task(self):
         model = VideoModelIdentity(
-            "publisher/model", "revision-1", "architecture-a", "text_generation",
-            "format-a", "a" * 64,
+            "publisher/model",
+            "revision-1",
+            "architecture-a",
+            "text_generation",
+            "format-a",
+            "a" * 64,
         )
         with self.assertRaisesRegex(ValueError, "task_unsupported"):
             VideoExecutionRequest(
-                "request-1", "engine-a", self.request.host_target, model,
-                "text_to_video", "scene", {}, (self.artifact,), 30,
+                "request-1",
+                "engine-a",
+                self.request.host_target,
+                model,
+                "text_to_video",
+                "scene",
+                {},
+                (self.artifact,),
+                30,
             )
 
     def test_registry_requires_explicit_driver_registration(self):
         with self.assertRaises(RuntimeInferenceError) as error:
             VideoGenerationExecutionRegistry().resolve(self.request)
-        self.assertEqual(error.exception.code, RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED.value)
+        self.assertEqual(
+            error.exception.code,
+            RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED.value,
+        )
 
     def test_inventory_candidate_projection_is_driver_owned_and_fail_closed(self):
         registry = VideoGenerationExecutionRegistry()
@@ -595,9 +703,11 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
     def test_generic_readiness_fails_closed_without_driver_hook(self):
         registry = VideoGenerationExecutionRegistry()
         registry.register(Driver(self.result))
-        readiness = asyncio.run(registry.resolve_readiness(
-            "engine-a-driver", {"candidate_architecture": "architecture-a"}
-        ))
+        readiness = asyncio.run(
+            registry.resolve_readiness(
+                "engine-a-driver", {"candidate_architecture": "architecture-a"}
+            )
+        )
         self.assertFalse(readiness["ready"])
         self.assertEqual(
             readiness["reason_code"], "VIDEO_DRIVER_READINESS_UNAVAILABLE"
@@ -632,9 +742,7 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         driver = ReadinessDriver(self.result)
         registry.register(driver)
         model = {"candidate_architecture": "architecture-a"}
-        readiness = asyncio.run(
-            registry.resolve_readiness("engine-a-driver", model)
-        )
+        readiness = asyncio.run(registry.resolve_readiness("engine-a-driver", model))
         self.assertTrue(readiness["ready"])
         self.assertIs(driver.received_model, model)
         self.assertEqual(readiness["runtime_id"], "engine-a")
@@ -729,19 +837,32 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         registry.register(driver)
         with self.assertRaises(RuntimeInferenceError) as error:
             asyncio.run(registry.execute(self.request))
-        self.assertEqual(error.exception.code, RuntimeInferenceFailureCode.TASK_UNSUPPORTED.value)
+        self.assertEqual(
+            error.exception.code, RuntimeInferenceFailureCode.TASK_UNSUPPORTED.value
+        )
         self.assertEqual(driver.calls, 0)
 
     def test_result_must_match_exact_runtime_and_model(self):
         registry = VideoGenerationExecutionRegistry()
         mismatch = VideoExecutionResult(
-            "engine-b", self.model, "video/mp4", b"0" * 16, 640, 360, 12, 24.0,
-            "engine-a-driver", self.request.host_target, self.request.artifact_fingerprint,
+            "engine-b",
+            self.model,
+            "video/mp4",
+            b"0" * 16,
+            640,
+            360,
+            12,
+            24.0,
+            "engine-a-driver",
+            self.request.host_target,
+            self.request.artifact_fingerprint,
         )
         registry.register(Driver(mismatch))
         with self.assertRaises(RuntimeInferenceError) as error:
             asyncio.run(registry.execute(self.request))
-        self.assertEqual(error.exception.code, RuntimeInferenceFailureCode.RESPONSE_INVALID.value)
+        self.assertEqual(
+            error.exception.code, RuntimeInferenceFailureCode.RESPONSE_INVALID.value
+        )
 
     def test_duplicate_driver_id_is_rejected(self):
         registry = VideoGenerationExecutionRegistry()
@@ -753,9 +874,13 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         registry = VideoGenerationExecutionRegistry()
         selected = Driver(self.result)
         registry.register(selected)
-        registry.register(Driver(
-            self.result, driver_id="engine-a-arch-b", architecture="architecture-b",
-        ))
+        registry.register(
+            Driver(
+                self.result,
+                driver_id="engine-a-arch-b",
+                architecture="architecture-b",
+            )
+        )
         self.assertIs(registry.resolve(self.request), selected)
 
     def test_registry_uses_registration_time_descriptor_snapshot(self):
@@ -763,13 +888,21 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         driver = Driver(self.result)
         registry.register(driver)
         driver.descriptor = VideoGenerationDriverDescriptor(
-            "swapped-driver", "engine-a", ("architecture-b",), ("video_generation",),
-            ("text_to_video",), ("format-a",), ("primary_model",),
-            (self.request.host_target,), ("frames", "seed"),
+            "swapped-driver",
+            "engine-a",
+            ("architecture-b",),
+            ("video_generation",),
+            ("text_to_video",),
+            ("format-a",),
+            ("primary_model",),
+            (self.request.host_target,),
+            ("frames", "seed"),
         )
         with self.assertRaises(RuntimeInferenceError) as error:
             asyncio.run(registry.execute(self.request))
-        self.assertEqual(error.exception.code, RuntimeInferenceFailureCode.RESPONSE_INVALID.value)
+        self.assertEqual(
+            error.exception.code, RuntimeInferenceFailureCode.RESPONSE_INVALID.value
+        )
 
     def test_ambiguous_matching_drivers_fail_closed(self):
         registry = VideoGenerationExecutionRegistry()
@@ -777,24 +910,36 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         registry.register(Driver(self.result, driver_id="engine-a-two"))
         with self.assertRaises(RuntimeInferenceError) as error:
             registry.resolve(self.request)
-        self.assertEqual(error.exception.code, RuntimeInferenceFailureCode.DRIVER_AMBIGUOUS.value)
+        self.assertEqual(
+            error.exception.code, RuntimeInferenceFailureCode.DRIVER_AMBIGUOUS.value
+        )
 
     def test_descriptor_rejects_wrong_host_and_unlisted_parameter(self):
         registry = VideoGenerationExecutionRegistry()
         registry.register(Driver(self.result))
         wrong_host = VideoExecutionRequest(
-            "request-host", "engine-a",
+            "request-host",
+            "engine-a",
             RuntimeInferenceHostTarget("linux", "x86_64", "generic", "cuda"),
-            self.model, "text_to_video", "scene", {"frames": 12, "seed": 7},
-            (self.artifact,), 30,
+            self.model,
+            "text_to_video",
+            "scene",
+            {"frames": 12, "seed": 7},
+            (self.artifact,),
+            30,
         )
         with self.assertRaises(RuntimeInferenceError):
             registry.resolve(wrong_host)
         wrong_parameter = VideoExecutionRequest(
-            "request-param", "engine-a", self.request.host_target,
-            self.model, "text_to_video", "scene",
+            "request-param",
+            "engine-a",
+            self.request.host_target,
+            self.model,
+            "text_to_video",
+            "scene",
             {"frames": 12, "seed": 7, "native_flag": "--unsafe"},
-            (self.artifact,), 30,
+            (self.artifact,),
+            30,
         )
         with self.assertRaises(RuntimeInferenceError):
             registry.resolve(wrong_parameter)
@@ -804,9 +949,17 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             async def execute(self, request):
                 self.calls += 1
                 return VideoExecutionResult(
-                    self.runtime_id, request.model, "video/mp4", b"0" * 16,
-                    640, 360, 12, 24.0, self.descriptor.driver_id,
-                    request.host_target, "f" * 64,
+                    self.runtime_id,
+                    request.model,
+                    "video/mp4",
+                    b"0" * 16,
+                    640,
+                    360,
+                    12,
+                    24.0,
+                    self.descriptor.driver_id,
+                    request.host_target,
+                    "f" * 64,
                 )
 
         registry = VideoGenerationExecutionRegistry()
@@ -814,7 +967,9 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         registry.register(driver)
         with self.assertRaises(RuntimeInferenceError) as error:
             asyncio.run(registry.execute(self.request))
-        self.assertEqual(error.exception.code, RuntimeInferenceFailureCode.RESPONSE_INVALID.value)
+        self.assertEqual(
+            error.exception.code, RuntimeInferenceFailureCode.RESPONSE_INVALID.value
+        )
         self.assertEqual(driver.calls, 1)
 
     def test_timeout_dispatches_once_without_retry(self):
@@ -828,12 +983,21 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
         driver = SlowDriver(self.result)
         registry.register(driver)
         short = VideoExecutionRequest(
-            "request-2", "engine-a", self.request.host_target, self.model,
-            "text_to_video", "scene", {}, (self.artifact,), 1,
+            "request-2",
+            "engine-a",
+            self.request.host_target,
+            self.model,
+            "text_to_video",
+            "scene",
+            {},
+            (self.artifact,),
+            1,
         )
         with self.assertRaises(RuntimeInferenceError) as error:
             asyncio.run(registry.execute(short))
-        self.assertEqual(error.exception.code, RuntimeInferenceFailureCode.DEADLINE_EXCEEDED.value)
+        self.assertEqual(
+            error.exception.code, RuntimeInferenceFailureCode.DEADLINE_EXCEEDED.value
+        )
         self.assertEqual(driver.calls, 1)
 
 
