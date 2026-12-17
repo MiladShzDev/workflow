@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H strict observability event-schema validation checkpoint
+
+The runtime event schema now rejects incomplete or contradictory `driver_output_finalized` projections and requires stable failure-only payloads. Failed asset-publication events require a stable reason code and valid output byte count. Developer-local focused validation passed: 100 tests, 19 subtests; scoped Ruff, targeted compileall, final Ruff format check and diff-check passed. The test/static run preceded a formatting-only correction; the final format check was performed at `0c3fc97a696e9047b6f3fa97a787393b3cc36a3b`. Batch H remains PARTIAL; this does not establish process termination, real model inference or universal family qualification.
+
+---
+
 ## 2026-12-17 — Batch H output inspection and asset lifecycle checkpoint
 
 The execution registry observes accepted Driver inspection metadata while keeping AVI decoded-frame evidence distinct from MP4 container/timing-only inspection. The application-scoped Product service records transient asset registration, rollback and failure outcomes using request/runtime/model/Driver correlation. Source and regressions are committed; developer-local validation is pending. No perceptual-quality or full MP4 decode claim is made. Batch H remains PARTIAL.
