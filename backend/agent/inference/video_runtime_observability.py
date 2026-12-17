@@ -194,7 +194,29 @@ class VideoRuntimeEvent:
             "video_asset_published",
             "video_asset_publication_rolled_back",
             "video_asset_publication_failed",
-        } and self.component != "asset_manager":
+        } and (
+            self.component != "asset_manager"
+            or (
+                self.event_name == "video_asset_published"
+                and (
+                    self.outcome != "succeeded"
+                    or type(attributes.get("output_bytes")) is not int
+                    or attributes["output_bytes"] < 16
+                )
+            )
+            or (
+                self.event_name == "video_asset_publication_rolled_back"
+                and (
+                    self.outcome not in {"cancelled", "failed"}
+                    or type(attributes.get("output_bytes")) is not int
+                    or attributes["output_bytes"] < 16
+                )
+            )
+            or (
+                self.event_name == "video_asset_publication_failed"
+                and self.outcome != "failed"
+            )
+        ):
             raise ValueError("video_observability_asset_lifecycle_invalid")
         object.__setattr__(self, "attributes", MappingProxyType(attributes))
 
