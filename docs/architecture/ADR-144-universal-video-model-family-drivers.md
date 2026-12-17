@@ -2,7 +2,10 @@
 
 The production composition root MUST instantiate one bounded BoundedVideoRuntimeEventRecorder and inject it into the existing single VideoGenerationExecutionComposition. The exact recorder instance is retained in application state for trusted in-process diagnostics and regression tests. This activates the registry's existing dispatch/completion/failure/cancellation event stream in the production process without introducing a second registry, persistence layer, telemetry endpoint or external dependency.
 
-The event recorder is process-local and best-effort; observer failures must not alter generation outcomes. This integration does not imply progress-stage/asset lifecycle telemetry, durable audit retention, external process termination, real model-backed inference or universal compatibility. Developer-local validation is pending.
+The event recorder is process-local and best-effort; observer failures must not alter generation outcomes. This integration does not imply progress-stage/asset lifecycle telemetry, durable audit retention, external process termination, real model-backed inference or universal compatibility. Invalid event construction and observer delivery failures are both isolated as best-effort telemetry drops. Developer-local validation is pending.
+
+---
+
 ## 2026-12-17 — Batch G process-group termination: macOS focused validation PASS
 
 Developer-reported macOS validation (Python 3.14.6, pytest 9.2.0) after fast-forwarding `main` to `f17bd63`: the process-group, Diffusers adapter, stable-diffusion.cpp adapter and transcoder test modules passed **29/29**, with one non-failing AnyIO `CallSpec2` deprecation warning. Source commit `fb9dfb7`. This supersedes the earlier "macOS pending" status. Accelerator-kernel release, descendants that create their own session, Desktop Chat acceptance and real model-backed qualification remain unproven. Batch G remains **PARTIAL**.
