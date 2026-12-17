@@ -1,3 +1,14 @@
+## 2026-12-17 — Batch H strict Driver progress telemetry schema validated
+
+- Tightened `driver_progress` admission to require the exact registered Driver identity, Driver component, progress outcome, no reason code/duration and exactly the bounded percentage/stage attributes.
+- Percentages must be exact integers in the inclusive 0–100 range; stage values must use the normalized allowlist. The original Driver callback remains unchanged.
+- Added accepted/rejected regression coverage for missing identity, extra/missing fields, contradictory fields and invalid percentage values.
+- Source/test commits: `134c17c0e5d363fa266b9dcdb5f62eede67d3bc6`, `a99f0b6d6ef4a25dd55c821416df1b36e143ab7f`.
+- Developer-local validation at exact HEAD `a99f0b6d6ef4a25dd55c821416df1b36e143ab7f`: **65 passed, 23 subtests passed**; Ruff lint/format, targeted compileall and repository-root diff-check passed. One non-failing AnyIO `CallSpec2` deprecation warning remains.
+- Focused telemetry-schema validation only; Batch H / ADR-144 remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H Driver readiness event contract alignment
 
 Synchronized `VIDEO_RUNTIME_OBSERVABILITY_CONTRACT.md` and ADR-144 with the existing strict `driver_readiness_resolved` event. Documented the exact Driver/model/Runtime correlation, synthetic model-scoped request key, measured duration, ready/blocked semantics, stable reason requirements and privacy boundary. Documentation-only; no production code changed. The underlying implementation/regressions were locally validated at `de140cc` (65 passed, 17 subtests; Ruff, format, targeted compileall and diff-check passed). The formatter-only commit `dd6d418` was subsequently pushed and was not fully rerun at that exact SHA. Batch H remains PARTIAL.
