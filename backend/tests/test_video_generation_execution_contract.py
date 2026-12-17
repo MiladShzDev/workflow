@@ -234,7 +234,10 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
 
         with self.assertRaises(RuntimeInferenceError):
             registry.finalize_product_result(
-                "engine-a-driver", self.request, self.result, {},
+                "engine-a-driver",
+                self.request,
+                self.result,
+                {},
             )
 
         events = tuple(

@@ -72,6 +72,7 @@ _PROGRESS_STAGES = frozenset(
 @dataclass(frozen=True, slots=True)
 class VideoRuntimeEvent:
     """Immutable lifecycle event; prompts, paths and media are excluded."""
+
     event_id: str
     occurred_at: str
     request_id: str
@@ -86,12 +87,24 @@ class VideoRuntimeEvent:
     driver_id: str | None = None
 
     def __post_init__(self) -> None:
-        tokens = (self.event_id, self.occurred_at, self.request_id, self.runtime_id,
-                  self.model_id, self.component, self.event_name, self.outcome)
-        if any(not isinstance(value, str) or not value or len(value) > 256 for value in tokens):
+        tokens = (
+            self.event_id,
+            self.occurred_at,
+            self.request_id,
+            self.runtime_id,
+            self.model_id,
+            self.component,
+            self.event_name,
+            self.outcome,
+        )
+        if any(
+            not isinstance(value, str) or not value or len(value) > 256
+            for value in tokens
+        ):
             raise ValueError("video_observability_identity_invalid")
         if self.driver_id is not None and (
-            not isinstance(self.driver_id, str) or not _DRIVER_ID.fullmatch(self.driver_id)
+            not isinstance(self.driver_id, str)
+            or not _DRIVER_ID.fullmatch(self.driver_id)
         ):
             raise ValueError("video_observability_driver_id_invalid")
         if self.component not in _COMPONENTS or self.event_name not in _EVENT_NAMES:
@@ -99,14 +112,17 @@ class VideoRuntimeEvent:
         if self.outcome not in _OUTCOMES:
             raise ValueError("video_observability_outcome_invalid")
         if self.reason_code is not None and (
-            not isinstance(self.reason_code, str) or not self.reason_code.isascii()
+            not isinstance(self.reason_code, str)
+            or not self.reason_code.isascii()
             or len(self.reason_code) > 128
             or not self.reason_code.replace("_", "").isalnum()
         ):
             raise ValueError("video_observability_reason_invalid")
         if self.duration_ms is not None and (
-            isinstance(self.duration_ms, bool) or not isinstance(self.duration_ms, (int, float))
-            or not math.isfinite(float(self.duration_ms)) or self.duration_ms < 0
+            isinstance(self.duration_ms, bool)
+            or not isinstance(self.duration_ms, (int, float))
+            or not math.isfinite(float(self.duration_ms))
+            or self.duration_ms < 0
         ):
             raise ValueError("video_observability_duration_invalid")
         attributes = dict(self.attributes or {})
@@ -118,7 +134,9 @@ class VideoRuntimeEvent:
             for key, value in attributes.items()
         ):
             raise ValueError("video_observability_attributes_invalid")
-        encoded = json.dumps(attributes, allow_nan=False, separators=(",", ":"), sort_keys=True).encode()
+        encoded = json.dumps(
+            attributes, allow_nan=False, separators=(",", ":"), sort_keys=True
+        ).encode()
         if len(encoded) > 4096:
             raise ValueError("video_observability_attributes_too_large")
         if self.event_name == "driver_progress" and (
@@ -135,11 +153,13 @@ class VideoRuntimeEvent:
 
 class VideoRuntimeEventObserver(Protocol):
     """Synchronous sink; implementations must not block inference execution."""
+
     def record(self, event: VideoRuntimeEvent) -> None: ...
 
 
 class BoundedVideoRuntimeEventRecorder:
     """Thread-safe in-memory ring buffer; events are intentionally not persisted."""
+
     def __init__(self, capacity: int = 1024) -> None:
         if type(capacity) is not int or not 1 <= capacity <= 10_000:
             raise ValueError("video_observability_capacity_invalid")
@@ -177,11 +197,18 @@ def normalize_video_progress_stage(stage: object) -> str:
 
 
 def emit_video_runtime_event(
-    observer: VideoRuntimeEventObserver | None, *, request_id: str, runtime_id: str,
-    model_id: str, event_name: str, outcome: str, reason_code: str | None = None,
+    observer: VideoRuntimeEventObserver | None,
+    *,
+    request_id: str,
+    runtime_id: str,
+    model_id: str,
+    event_name: str,
+    outcome: str,
+    reason_code: str | None = None,
     duration_ms: float | None = None,
     attributes: Mapping[str, str | int | float | bool | None] | None = None,
-    driver_id: str | None = None, component: str = "execution_registry",
+    driver_id: str | None = None,
+    component: str = "execution_registry",
 ) -> bool:
     """Best-effort event delivery; telemetry failure never changes inference outcome."""
     if observer is None:
@@ -190,9 +217,15 @@ def emit_video_runtime_event(
         event = VideoRuntimeEvent(
             event_id=uuid.uuid4().hex,
             occurred_at=datetime.now(UTC).isoformat(timespec="milliseconds"),
-            request_id=request_id, runtime_id=runtime_id, model_id=model_id,
-            component=component, event_name=event_name, outcome=outcome,
-            reason_code=reason_code, duration_ms=duration_ms, attributes=attributes,
+            request_id=request_id,
+            runtime_id=runtime_id,
+            model_id=model_id,
+            component=component,
+            event_name=event_name,
+            outcome=outcome,
+            reason_code=reason_code,
+            duration_ms=duration_ms,
+            attributes=attributes,
             driver_id=driver_id,
         )
         observer.record(event)
