@@ -12,7 +12,7 @@ Acceptance is limited to telemetry identity propagation and its focused regressi
 
 The execution registry now supplies the exact registered `descriptor.driver_id` when emitting `driver_output_inspected`. The previous call omitted this mandatory field, causing the strict event schema to reject and silently drop inspection telemetry. The Product-generation integration regression now asserts that the recorded inspection event retains `engine-a-driver`.
 
-Implementation and regression commit: `00afcd050107b0522fcd20d5e5ad61064f443093`. Developer-local focused pytest, Ruff, Ruff format check, targeted compileall and repository-root `git diff --check` are pending. This repairs event identity propagation only; it does not prove perceptual quality, MP4 frame decoding, real model inference or universal family qualification. Batch H remains PARTIAL.
+Source/test commit: `00afcd050107b0522fcd20d5e5ad61064f443093`; duplicate-keyword correction: `27f2a02cc1882602041da5be186e7404919537ee`. Developer-local focused validation passed: 59 tests and 17 subtests; scoped Ruff and format checks passed; targeted compileall and repository-root git diff-check completed without diagnostics. One non-failing AnyIO deprecation warning remains. Exact local checkout SHA was not printed. This repairs event identity propagation only; it does not prove perceptual quality, MP4 frame decoding, real model inference or universal family qualification. Batch H remains PARTIAL.
 
 ---
 

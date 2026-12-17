@@ -4,7 +4,7 @@ The registry now emits the strict driver_output_inspected event using the Driver
 
 ---
 
-## 2026-12-17 — Batch H Driver output-inspection event identity propagation (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+## 2026-12-17 — Batch H Driver output-inspection identity propagation (LOCALLY VALIDATED PASS)
 
 - [x] Pass the exact registered `descriptor.driver_id` into `driver_output_inspected` telemetry.
 - [x] Add an integration assertion that the recorded inspection event preserves the registered Driver ID.
