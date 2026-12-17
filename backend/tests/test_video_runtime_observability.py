@@ -135,6 +135,28 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
                 attributes={},
             )
 
+    def test_inspection_event_rejects_claimed_decode_without_frame_evidence(self):
+        with self.assertRaisesRegex(ValueError, "inspection_invalid"):
+            replace(
+                event(),
+                event_name="driver_output_inspected",
+                outcome="succeeded",
+                component="driver",
+                attributes={
+                    "inspection_level": "decoded_frames",
+                    "frame_decode_status": "complete",
+                },
+            )
+
+    def test_asset_lifecycle_events_require_asset_manager_component(self):
+        with self.assertRaisesRegex(ValueError, "asset_lifecycle_invalid"):
+            replace(
+                event(),
+                event_name="video_asset_published",
+                outcome="succeeded",
+                component="driver",
+            )
+
     def test_progress_events_reject_unmeasured_or_unbounded_percentages(self):
         with self.assertRaisesRegex(ValueError, "progress_invalid"):
             replace(
