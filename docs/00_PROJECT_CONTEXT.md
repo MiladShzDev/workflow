@@ -1,6 +1,6 @@
 ## 2026-12-17 — Batch H Reliability implementation checkpoint
 
-The production FastAPI composition now wires one bounded in-memory Video Runtime event recorder into the existing sole Driver execution registry. Dispatch/completion/failure/cancellation events are therefore collected in-process without adding persistence or a public telemetry API. Composition regressions are added. Developer-local validation is pending; Batch H remains PARTIAL. See ADR-144, docs/protocols/VIDEO_RUNTIME_OBSERVABILITY_CONTRACT.md, UVG-01 and docs/history/VALIDATION_LOG.md.
+The production FastAPI composition now wires one bounded in-memory Video Runtime event recorder into the existing sole Driver execution registry. Dispatch/completion/failure/cancellation events are therefore collected in-process without adding persistence or a public telemetry API. Composition regressions and invalid-event-payload failure-isolation coverage are added. Invalid telemetry is dropped without changing inference outcomes. Developer-local validation is pending; Batch H remains PARTIAL. See ADR-144, docs/protocols/VIDEO_RUNTIME_OBSERVABILITY_CONTRACT.md, UVG-01 and docs/history/VALIDATION_LOG.md.
 
 ---
 
