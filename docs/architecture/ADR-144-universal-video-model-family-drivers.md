@@ -743,3 +743,10 @@ The catalogued Managed ComfyUI video Driver now implements the shared synchronou
 The Managed ComfyUI API no longer duplicates those provenance/output checks or constructs the generation profile. It consumes the finalized Product result and retains only request/conversation-scoped transient Chat asset publication and HTTP response mapping. The separate user-owned Native ComfyUI workflow lifecycle is unchanged. This increment does not move transient asset publication into the Driver and does not claim remote Runtime/process cancellation.
 
 Source/test commits: `d4f2c34b2bf9b4ac7ca2fc4c75626639a2b104a0`, `c93cac30fd03b7379b285deebd0714078842148c`. Local pytest, scoped Ruff, targeted compileall and repository-root `git diff --check` are pending developer execution; no validation PASS is claimed. Batch G remains PARTIAL.
+
+## 2026-12-17 — Batch H focused observability/finalization local validation
+
+The application-composed bounded runtime observer, measured Driver progress instrumentation and Driver Product-finalization telemetry now have focused developer-local regression evidence. The four-module Backend suite reported 62 passed with one non-failing AnyIO deprecation warning; scoped Ruff check passed, the final format check reports all three scoped files already formatted, and targeted compileall plus repository-root diff-check completed without diagnostics. Final reported local HEAD: `df6488b39cee8a38e594fc4e8fbb990c252c4e0d`.
+
+This accepts only the focused observability/progress/finalization increment. It does not close Batch H or ADR-144. Decoded-frame inspection/quality triage, transient asset lifecycle ownership, external inference-process cancellation, real model-backed output and universal model-family qualification remain open.
+
