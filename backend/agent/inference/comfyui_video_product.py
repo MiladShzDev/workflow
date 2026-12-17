@@ -158,6 +158,8 @@ async def execute_comfyui_product_generation(payload: Any, request: VideoGenerat
                 request_id=payload.request_id,
                 conversation_id=payload.conversation_id,
                 model_id=payload.model_id,
+                runtime_id=descriptor.runtime_id,
+                driver_id=COMFYUI_VIDEO_DRIVER_ID,
                 is_disconnected=request.is_disconnected,
             )
         except VideoGenerationClientDisconnected as exc:
