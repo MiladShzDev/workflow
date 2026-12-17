@@ -1,3 +1,7 @@
+## 2026-12-17 — Batch H execution lifecycle event-schema reliability (LOCALLY VALIDATED)
+
+Hardened the four execution-registry lifecycle event projections for dispatch, completion, failure and cancellation, including exact attributes, event-specific outcomes/reasons, Driver identity constraints and bounded typed values. Added accepted/rejected regression coverage. Developer-local validation at `a76fb457b6cbd56be0b463468c7bd14c95a91363`: 105 focused tests and 19 subtests passed; one non-failing AnyIO deprecation warning; scoped Ruff, two-file format check, targeted compileall and diff-check passed. Batch H remains PARTIAL.
+
 ## 2026-12-17 — Batch H strict asset lifecycle event-schema reliability (LOCALLY VALIDATED)
 
 Hardened all three transient asset lifecycle event projections: asset-manager component, mandatory Driver identity, exactly one bounded output-bytes attribute, and event-specific outcome/reason-code invariants. Added valid/invalid lifecycle regressions and preserved the dedicated publication-failure schema error classification. Developer-local validation at `0c33502a6cfd78642b5f4f932f02fcd6cba2efa8`: 101 focused tests and 19 subtests passed; scoped Ruff, two-file format check, targeted compileall and diff-check passed. One non-failing AnyIO deprecation warning remains. Batch H remains PARTIAL.
