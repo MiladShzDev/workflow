@@ -93,6 +93,12 @@ The registry may emit `driver_progress` only when a registered Driver invokes th
 
 Progress stages are normalized to a fixed vocabulary: `queued`, `execution_started`, `loading_model`, `loading_components`, `sampling`, `denoising`, `decoding`, `encoding`, `output_transcoding`, `inspecting_output`, `registering_asset`, `completed`, `failed`, `cancelled`, or `other`. Unknown stage strings map to `other`; raw stage text is never retained. Invalid percentage values are passed to the original callback as before but are not emitted as telemetry. Event construction and delivery remain best-effort.
 
+### Strict Driver progress event schema invariants
+
+A `driver_progress` event MUST use component `driver`, outcome `progress`, and a non-empty `driver_id` from the exact registered Driver. It MUST omit `reason_code` and `duration_ms`; progress callbacks do not supply a measured event duration. Its attributes MUST contain exactly `progress_percent` and `progress_stage`. The percentage MUST be an exact integer (booleans are not accepted) in the inclusive range 0–100, and the stage MUST be one of the normalized allowlisted values documented above. Missing or extra attributes, missing Driver identity, reason/duration fields, invalid percentage types/ranges, and unknown stages are rejected by the event schema. The registry continues to invoke the original callback unchanged; invalid percentages are omitted from telemetry rather than rewritten or suppressed from the callback. Event delivery remains best-effort.
+
+Implementation commit: `134c17c0e5d363fa266b9dcdb5f62eede67d3bc6`; regression-test commit: `a99f0b6d6ef4a25dd55c821416df1b36e143ab7f`. Developer-local validation at exact HEAD `a99f0b6d6ef4a25dd55c821416df1b36e143ab7f`: **65 passed, 23 subtests passed**; scoped Ruff lint and format checks passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. One non-failing AnyIO `PytestRemovedIn10Warning` remains for the deprecated `_pytest.python.CallSpec2` alias. This is a focused progress-event schema validation only; Batch H / ADR-144 remains PARTIAL.
+
 ## Event envelope
 
 Every event carries event_id, occurred_at (UTC ISO-8601), request_id, exact runtime_id and model_id, component, event_name and outcome. Optional fields are stable reason_code, measured duration_ms and bounded scalar attributes.
