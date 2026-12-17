@@ -177,6 +177,44 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
                 component="driver",
             )
 
+    def test_asset_lifecycle_events_require_complete_projection(self):
+        published = replace(
+            event(),
+            event_name="video_asset_published",
+            outcome="succeeded",
+            component="asset_manager",
+            driver_id="engine-a-driver",
+            attributes={"output_bytes": 16},
+        )
+        self.assertEqual(published.attributes["output_bytes"], 16)
+
+        with self.assertRaisesRegex(ValueError, "asset_lifecycle_invalid"):
+            replace(published, reason_code="UNEXPECTED_REASON")
+        with self.assertRaisesRegex(ValueError, "asset_lifecycle_invalid"):
+            replace(
+                published,
+                attributes={"output_bytes": 16, "artifact_count": 1},
+            )
+        with self.assertRaisesRegex(ValueError, "asset_lifecycle_invalid"):
+            replace(published, driver_id=None)
+
+        rolled_back = replace(
+            event(),
+            event_name="video_asset_publication_rolled_back",
+            outcome="cancelled",
+            component="asset_manager",
+            driver_id="engine-a-driver",
+            reason_code="CLIENT_DELIVERY_UNAVAILABLE",
+            attributes={"output_bytes": 16},
+        )
+        self.assertEqual(rolled_back.reason_code, "CLIENT_DELIVERY_UNAVAILABLE")
+        with self.assertRaisesRegex(ValueError, "asset_lifecycle_invalid"):
+            replace(rolled_back, reason_code=None)
+        with self.assertRaisesRegex(ValueError, "asset_lifecycle_invalid"):
+            replace(rolled_back, attributes={"output_bytes": 16, "width": 640})
+        with self.assertRaisesRegex(ValueError, "asset_lifecycle_invalid"):
+            replace(rolled_back, outcome="succeeded")
+
     def test_driver_output_finalization_success_requires_complete_projection(self):
         recorder = BoundedVideoRuntimeEventRecorder()
         valid_attributes = {
