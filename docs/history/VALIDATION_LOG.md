@@ -3328,3 +3328,12 @@ Developer-local validation exposed that commit `8302aac60e39c5a90df8aad3710bd3e4
 
 
 Corrective recovery commit: `64a9449c15deced6d2c64eeb54a11fc994e5c8ee` restored the complete execution contract module from the known-good pre-regression revision and applied finalization telemetry only to the concrete Registry implementation. Follow-up formatting commits: `b83eba30298ddea1de12fce62354a91b2a13f04d`, `6231692bb57c9a64b5b92fe8f1874123fcf32fb1`, `2603c186a9d166c5ef66422e3c0491609fa74bd3`, and `5136c0a28b5df5490f0c6d428985266caefb9c58`. The corrective source has both `VideoGenerationDriver` and `VideoGenerationExecutionRegistry` declarations restored. Developer-local pytest and Ruff validation have not yet been rerun after recovery; no PASS is claimed.
+
+
+## 2026-12-17 — Batch H Product service Ruff-format revalidation
+
+**Developer-reported checkout:** `fa192fd07ed000cb7053fdc4fa0ae7eedf912529`.
+
+**Observed local results:** After fast-forward pull from `13d8739f7` to `fa192fd07`, the command `ruff format --check agent/inference/video_generation_product_service.py tests/test_video_generation_product_service.py` reported **2 files already formatted**. `git diff --check` returned no diagnostics. The reported HEAD was `fa192fd07ed000cb7053fdc4fa0ae7eedf912529`.
+
+This closes the previously pending Ruff-format check for these two Product-service files only. It does not replace the broader Batch H scoped Ruff, pytest, compileall, or diff-check evidence, nor establish real model inference or universal model-family qualification. Batch H remains PARTIAL.
