@@ -1,3 +1,26 @@
+## 2026-12-17 — Batch H: Driver readiness event contract reconciliation
+
+The existing `driver_readiness_resolved` implementation is now explicitly included in this normative event contract. This is a documentation-alignment change; it does not alter readiness decisions or Driver dispatch behavior.
+
+### Driver readiness event
+
+The registry emits `driver_readiness_resolved` after resolving readiness for an exact registered Driver, only when the inventory projection contains a valid model ID suitable for bounded correlation. The event uses component `driver`, the registered Driver ID, its descriptor Runtime ID, the inventory model ID, measured total readiness-resolution duration, and exactly one attribute: `readiness_status` with value `ready` or `blocked`.
+
+- `ready` requires outcome `succeeded` and no reason code.
+- `blocked` requires outcome `succeeded` or `failed` and a stable reason code.
+- Resolver exceptions and invalid readiness projections are classified as failed outcomes with stable codes; private exception messages are never projected.
+- A missing optional readiness hook or another non-exception blocked result is a blocked readiness status, not a telemetry-delivery failure.
+- The envelope `request_id` is the synthetic model-scoped key `readiness:{model_id}`; it is not a generation Request ID. No event is emitted when the registered Driver binding or valid model identity is unavailable.
+- Event construction and delivery remain bounded and best-effort. The event records a readiness observation only; it does not dispatch inference or qualify real model-backed execution.
+
+### Strict readiness event schema invariants
+
+`driver_readiness_resolved` MUST use component `driver`, a non-empty registered `driver_id`, a measured non-negative finite `duration_ms`, and exactly the `readiness_status` attribute. The ready/blocked outcome and reason-code rules above are enforced before recording. Extra attributes, missing Driver identity or duration, unknown status, and contradictory outcome/reason combinations are rejected.
+
+Implementation: `aa01029ac20370bfe13c8c412b392ab922741419`; regression refinement: `de140cc4f13f634d80a4bc1e73b58e453e0facd1`; formatter-only test commit: `dd6d418370be25771295bab8ed0f6d6418259cd4`. Developer-local focused validation (65 passed, 17 subtests; Ruff, format, targeted compileall and diff-check passed) was run at `de140cc`; the formatter-only commit was pushed afterwards and the full suite was not rerun at that exact SHA.
+
+---
+
 ## Strict Driver output-inspection event schema
 
 The driver_output_inspected event MUST use component driver, outcome succeeded, a non-empty registered Driver identity, no reason code and no duration (inspection timing is not currently measured). The exact decoded-frame projection is inspection_level=decoded_frames, frame_decode_status=complete, and positive exact-integer decoded_frame_count; no additional attributes are permitted. The metadata-only projection is exactly inspection_level=container_and_timing plus frame_decode_status=unavailable_no_approved_video_decoder; it MUST NOT include a decoded-frame count. Schema rejection is best-effort and cannot affect inference. Source/regression commits: 2efb12b9d3c68d53b0d74aa19b23d28578850fce, d5d78c50cc4611f0d03512b643f00b29e11eb321.
