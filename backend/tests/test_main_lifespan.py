@@ -21,6 +21,7 @@ class ApplicationLifespanTests(unittest.TestCase):
             app.state.video_generation_execution_registry._observer,
             recorder,
         )
+        self.assertIs(app.state.video_generation_product_service._observer, recorder)
 
     def test_release_configuration_is_composed_before_startup_recovery(self):
         from main import app
