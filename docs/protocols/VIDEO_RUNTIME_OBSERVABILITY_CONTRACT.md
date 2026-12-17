@@ -1,6 +1,6 @@
 # VG-02.B — Unified Runtime Observability Contract
 
-**Status:** Application-composed bounded recorder and execution-registry dispatch/progress, model/Runtime resolution and Driver Product-finalization instrumentation source-implemented; developer-local validation pending.
+**Status:** Application-composed bounded recorder, Driver progress/resolution/finalization/inspection events and Product transient asset publication/rollback events source-implemented; developer-local validation pending.
 
 ## Purpose
 
