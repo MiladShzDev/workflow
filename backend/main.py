@@ -56,6 +56,7 @@ from agent.inference.video_generation_execution_composition import (
     VideoGenerationExecutionComposition,
 )
 from agent.inference.video_generation_execution_contract import VideoGenerationDriver
+from agent.inference.video_runtime_observability import BoundedVideoRuntimeEventRecorder
 from agent.inference.video_generation_product_service import (
     VideoGenerationProductService,
 )
@@ -332,7 +333,10 @@ app = FastAPI(
 )
 
 # The sole video Driver registry is composed from trusted Backend code before startup.
-app.state.video_generation_execution_composition = VideoGenerationExecutionComposition()
+app.state.video_runtime_event_recorder = BoundedVideoRuntimeEventRecorder()
+app.state.video_generation_execution_composition = VideoGenerationExecutionComposition(
+    observer=app.state.video_runtime_event_recorder
+)
 app.state.video_generation_product_service = VideoGenerationProductService()
 app.state.video_generation_execution_registry = (
     app.state.video_generation_execution_composition.registry
