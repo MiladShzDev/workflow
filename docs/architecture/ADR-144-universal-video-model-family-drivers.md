@@ -1,3 +1,11 @@
+## Batch H — Strict Driver progress telemetry schema (2026-12-17)
+
+The `driver_progress` event now has a fail-closed, event-specific schema. It requires component `driver`, outcome `progress`, the exact registered Driver identity, no reason code, no duration field, and exactly two attributes: `progress_percent` and normalized `progress_stage`. The percentage is an exact integer from 0 through 100 (booleans are rejected); the stage must belong to the fixed allowlist. Extra/missing attributes, missing Driver identity, contradictory reason/duration fields, invalid percentages and unknown stages are rejected before recording. The registry still invokes the original Driver callback unchanged, and invalid percentages are omitted only from telemetry.
+
+Implementation commit: `134c17c0e5d363fa266b9dcdb5f62eede67d3bc6`; regression-test commit: `a99f0b6d6ef4a25dd55c821416df1b36e143ab7f`. Developer-local focused validation at exact local HEAD `a99f0b6d6ef4a25dd55c821416df1b36e143ab7f`: 65 tests and 23 subtests passed; scoped Ruff lint/format, targeted compileall and repository-root diff-check passed. One non-failing AnyIO `CallSpec2` deprecation warning remains. This validates the strict progress-event schema slice only. Batch H / ADR-144 remains PARTIAL; real model inference, universal model-family qualification and other outstanding reliability gates are not accepted by this increment.
+
+---
+
 ## Batch H — Driver readiness observability contract (2026-12-17)
 
 The registered Driver readiness boundary emits `driver_readiness_resolved` through the existing bounded Video Runtime observer. The event distinguishes the readiness result (`readiness_status=ready|blocked`) from the resolver operation outcome: ready requires `succeeded` with no reason code; blocked permits `succeeded` for a completed negative/unavailable projection or `failed` for resolver/projection failure and requires a stable reason code. It carries the exact registered Driver ID, descriptor Runtime ID, inventory model ID and measured resolution duration.
