@@ -6,6 +6,7 @@ from agent.inference.runtime_inference_adapters import RuntimeInferenceHostTarge
 from agent.inference.video_generation_execution_composition import (
     VideoGenerationExecutionComposition,
 )
+from agent.inference.video_runtime_observability import BoundedVideoRuntimeEventRecorder
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationDriverDescriptor,
 )
@@ -40,6 +41,12 @@ class _TrustedDriver:
 
 
 class VideoGenerationExecutionCompositionTests(unittest.TestCase):
+    def test_observer_is_forwarded_to_the_single_registry(self):
+        recorder = BoundedVideoRuntimeEventRecorder(capacity=8)
+        composition = VideoGenerationExecutionComposition(observer=recorder)
+
+        self.assertIs(composition.registry._observer, recorder)
+
     def test_registry_is_application_scoped_and_stable(self):
         composition = VideoGenerationExecutionComposition()
 
