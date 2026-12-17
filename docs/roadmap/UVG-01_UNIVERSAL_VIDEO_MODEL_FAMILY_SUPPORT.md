@@ -1,3 +1,13 @@
+## 2026-12-17 — Batch H focused local validation checkpoint (PARTIAL)
+
+- [x] Developer-reported macOS focused pytest for the four observability/execution/composition/lifespan modules: **59 passed** (3.15s).
+- [x] Scoped Ruff lint for the application composition, observability/execution modules and related tests: **All checks passed!**
+- [x] Earlier supplied targeted `compileall` and repository-root `git diff --check`: no diagnostics.
+- [ ] Resolve and rerun `ruff format --check`; the previous supplied result reported six files would be reformatted.
+- [ ] Record the exact local checkout SHA and continue remaining ADR-144 reliability / universal-family acceptance.
+
+One non-failing AnyIO `CallSpec2` deprecation warning was emitted. The focused pass validates only the named regression slice and lint command; it does not prove real model inference, external Runtime cancellation, persistent/remote telemetry, or universal model-family qualification. Batch H remains **PARTIAL**.
+
 ## 2026-12-17 — Batch H Reliability: application-composed Runtime observability (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
 
 - [x] Reuse the existing bounded, privacy-preserving BoundedVideoRuntimeEventRecorder; do not add a second telemetry store or external dependency.
