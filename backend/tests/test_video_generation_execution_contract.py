@@ -709,9 +709,7 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             )
         )
         self.assertFalse(readiness["ready"])
-        self.assertEqual(
-            readiness["reason_code"], "VIDEO_DRIVER_READINESS_UNAVAILABLE"
-        )
+        self.assertEqual(readiness["reason_code"], "VIDEO_DRIVER_READINESS_UNAVAILABLE")
 
     def test_generic_readiness_delegates_to_registered_driver_and_validates_claim(self):
         class ReadinessDriver(Driver):
