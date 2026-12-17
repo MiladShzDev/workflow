@@ -1,3 +1,17 @@
+## 2026-12-17 — Batch H execution lifecycle event-schema validation PASS
+
+- [x] Enforce `execution_registry` component and event-specific outcome/reason/identity rules for all four Driver execution lifecycle events.
+- [x] Enforce exact dispatched/completed attribute allowlists and bounded typed values.
+- [x] Require failed/cancelled events to carry no attributes; require stable failure reason and allow pre-binding failures without Driver identity.
+- [x] Add accepted/rejected schema regression coverage, including exact-integer and non-finite telemetry rejection.
+- [x] Developer-local focused pytest: **105 passed, 19 subtests passed**, one non-failing AnyIO deprecation warning.
+- [x] Scoped Ruff check passed; two-file Ruff format check passed; targeted compileall and diff-check completed without diagnostics.
+- [x] Final developer-reported local HEAD: `a76fb457b6cbd56be0b463468c7bd14c95a91363`.
+
+This accepts the execution lifecycle event-schema increment only. Batch H remains PARTIAL; model-backed inference, universal family qualification and outstanding runtime reliability gates remain open.
+
+---
+
 ## 2026-12-17 — Batch H strict asset lifecycle event-schema validation PASS
 
 - [x] Require all asset lifecycle events to use the `asset_manager` component and include `driver_id`.
