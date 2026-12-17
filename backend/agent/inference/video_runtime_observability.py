@@ -90,7 +90,8 @@ class VideoRuntimeEvent:
             or self.outcome != "progress"
             or type(attributes.get("progress_percent")) is not int
             or not 0 <= attributes["progress_percent"] <= 100
-            or attributes.get("progress_stage") not in _PROGRESS_STAGES
+            or not isinstance(attributes.get("progress_stage"), str)
+            or attributes["progress_stage"] not in _PROGRESS_STAGES
         ):
             raise ValueError("video_observability_progress_invalid")
         object.__setattr__(self, "attributes", MappingProxyType(attributes))
