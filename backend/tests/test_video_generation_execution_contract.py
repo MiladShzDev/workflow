@@ -185,10 +185,17 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
                 request.progress_callback(37, "sampling")
                 request.progress_callback(101, "prompt:must-not-be-recorded")
                 return VideoExecutionResult(
-                    self.result.runtime_id, request.model, self.result.media_type,
-                    self.result.data, self.result.width, self.result.height,
-                    self.result.frame_count, self.result.fps, self.descriptor.driver_id,
-                    request.host_target, request.artifact_fingerprint,
+                    self.result.runtime_id,
+                    request.model,
+                    self.result.media_type,
+                    self.result.data,
+                    self.result.width,
+                    self.result.height,
+                    self.result.frame_count,
+                    self.result.fps,
+                    self.descriptor.driver_id,
+                    request.host_target,
+                    request.artifact_fingerprint,
                 )
 
         registry = VideoGenerationExecutionRegistry(observer=recorder)
