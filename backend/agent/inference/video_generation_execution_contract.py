@@ -38,13 +38,18 @@ _MAX_OUTPUT_BYTES = 512 * 1024 * 1024
 
 
 def _token(value: object, field: str) -> None:
-    if not isinstance(value, str) or value != value.strip() or not _TOKEN.fullmatch(value):
+    if (
+        not isinstance(value, str)
+        or value != value.strip()
+        or not _TOKEN.fullmatch(value)
+    ):
         raise ValueError(f"video_execution_{field}_invalid")
 
 
 @dataclass(frozen=True, slots=True)
 class VideoModelIdentity:
     """Canonical model identity resolved by trusted application inventory."""
+
     model_id: str
     revision: str
     architecture: str
@@ -55,7 +60,9 @@ class VideoModelIdentity:
     def __post_init__(self) -> None:
         for name in ("model_id", "revision", "architecture", "task", "artifact_format"):
             _token(getattr(self, name), name)
-        if not isinstance(self.fingerprint, str) or not _SHA256.fullmatch(self.fingerprint):
+        if not isinstance(self.fingerprint, str) or not _SHA256.fullmatch(
+            self.fingerprint
+        ):
             raise ValueError("video_execution_model_fingerprint_invalid")
 
 
@@ -94,6 +101,7 @@ class VideoRuntimeIdentity:
 @dataclass(frozen=True, slots=True)
 class VideoModelArtifact:
     """Verified local artifact reference, optionally bound to its approved package root."""
+
     role: str
     path: Path
     size_bytes: int
@@ -103,9 +111,12 @@ class VideoModelArtifact:
     def __post_init__(self) -> None:
         _token(self.role, "artifact_role")
         if (
-            not isinstance(self.path, Path) or not self.path.is_absolute()
-            or self.path.is_symlink() or type(self.size_bytes) is not int
-            or self.size_bytes <= 0 or not isinstance(self.sha256, str)
+            not isinstance(self.path, Path)
+            or not self.path.is_absolute()
+            or self.path.is_symlink()
+            or type(self.size_bytes) is not int
+            or self.size_bytes <= 0
+            or not isinstance(self.sha256, str)
             or not _SHA256.fullmatch(self.sha256)
         ):
             raise ValueError("video_execution_artifact_invalid")
@@ -136,6 +147,7 @@ class VideoModelArtifact:
 @dataclass(frozen=True, slots=True)
 class VideoExecutionRequest:
     """Engine-neutral request after trusted model/runtime/host resolution."""
+
     request_id: str
     runtime_id: str
     host_target: RuntimeInferenceHostTarget
@@ -159,17 +171,24 @@ class VideoExecutionRequest:
         if self.model.task != "video_generation":
             raise ValueError("video_execution_task_unsupported")
         if (
-            not isinstance(self.prompt, str) or not self.prompt.strip()
-            or "\x00" in self.prompt or len(self.prompt) > 12_000
+            not isinstance(self.prompt, str)
+            or not self.prompt.strip()
+            or "\x00" in self.prompt
+            or len(self.prompt) > 12_000
             or type(self.timeout_seconds) is not int
             or not 1 <= self.timeout_seconds <= 6 * 60 * 60
-            or not isinstance(self.artifacts, tuple) or not self.artifacts
+            or not isinstance(self.artifacts, tuple)
+            or not self.artifacts
             or any(not isinstance(item, VideoModelArtifact) for item in self.artifacts)
             or len({item.role for item in self.artifacts}) != len(self.artifacts)
-            or len({
-                item.package_root for item in self.artifacts
-                if item.package_root is not None
-            }) > 1
+            or len(
+                {
+                    item.package_root
+                    for item in self.artifacts
+                    if item.package_root is not None
+                }
+            )
+            > 1
             or (
                 any(item.package_root is not None for item in self.artifacts)
                 and any(item.package_root is None for item in self.artifacts)
@@ -181,7 +200,8 @@ class VideoExecutionRequest:
                     not isinstance(self.runtime_identity, VideoRuntimeIdentity)
                     or self.runtime_identity.runtime_id != self.runtime_id
                     or self.runtime_identity.target.os_name != self.host_target.os_name
-                    or self.runtime_identity.target.architecture != self.host_target.architecture
+                    or self.runtime_identity.target.architecture
+                    != self.host_target.architecture
                     or self.runtime_identity.target.abi != self.host_target.abi
                     or self.runtime_identity.target.backend != self.host_target.backend
                 )
@@ -194,15 +214,19 @@ class VideoExecutionRequest:
             raise ValueError("video_execution_request_invalid")
         parameters = dict(self.parameters)
         if any(
-            not isinstance(key, str) or not _TOKEN.fullmatch(key)
+            not isinstance(key, str)
+            or not _TOKEN.fullmatch(key)
             or type(value) not in (str, int, float, bool, type(None))
             for key, value in parameters.items()
         ):
             raise ValueError("video_execution_parameters_invalid")
         try:
             encoded = json.dumps(
-                parameters, ensure_ascii=False, allow_nan=False,
-                separators=(",", ":"), sort_keys=True,
+                parameters,
+                ensure_ascii=False,
+                allow_nan=False,
+                separators=(",", ":"),
+                sort_keys=True,
             ).encode("utf-8")
         except (TypeError, ValueError) as exc:
             raise ValueError("video_execution_parameters_invalid") from exc
@@ -216,13 +240,16 @@ class VideoExecutionRequest:
             {"role": item.role, "size_bytes": item.size_bytes, "sha256": item.sha256}
             for item in sorted(self.artifacts, key=lambda artifact: artifact.role)
         ]
-        encoded = json.dumps(canonical, separators=(",", ":"), sort_keys=True).encode("utf-8")
+        encoded = json.dumps(canonical, separators=(",", ":"), sort_keys=True).encode(
+            "utf-8"
+        )
         return hashlib.sha256(encoded).hexdigest()
 
 
 @dataclass(frozen=True, slots=True)
 class VideoExecutionResult:
     """Bounded media payload with exact Runtime/model provenance."""
+
     runtime_id: str
     model: VideoModelIdentity
     media_type: str
@@ -250,7 +277,8 @@ class VideoExecutionResult:
             or self.runtime_identity.runtime_id != self.runtime_id
             or self.host_target is None
             or self.runtime_identity.target.os_name != self.host_target.os_name
-            or self.runtime_identity.target.architecture != self.host_target.architecture
+            or self.runtime_identity.target.architecture
+            != self.host_target.architecture
             or self.runtime_identity.target.abi != self.host_target.abi
             or self.runtime_identity.target.backend != self.host_target.backend
         ):
@@ -263,14 +291,19 @@ class VideoExecutionResult:
         if not isinstance(self.model, VideoModelIdentity):
             raise TypeError("video_execution_result_model_invalid")
         if (
-            not isinstance(self.media_type, str) or not _MEDIA_TYPE.fullmatch(self.media_type)
+            not isinstance(self.media_type, str)
+            or not _MEDIA_TYPE.fullmatch(self.media_type)
             or not isinstance(self.data, bytes)
             or not 16 <= len(self.data) <= _MAX_OUTPUT_BYTES
-            or type(self.width) is not int or not 1 <= self.width <= 16_384
-            or type(self.height) is not int or not 1 <= self.height <= 16_384
-            or type(self.frame_count) is not int or not 1 <= self.frame_count <= 1_000_000
+            or type(self.width) is not int
+            or not 1 <= self.width <= 16_384
+            or type(self.height) is not int
+            or not 1 <= self.height <= 16_384
+            or type(self.frame_count) is not int
+            or not 1 <= self.frame_count <= 1_000_000
             or type(self.fps) not in (int, float)
-            or not math.isfinite(float(self.fps)) or not 0 < self.fps <= 240
+            or not math.isfinite(float(self.fps))
+            or not 0 < self.fps <= 240
             or (
                 self.diagnostics is not None
                 and not isinstance(self.diagnostics, Mapping)
@@ -426,6 +459,7 @@ class VideoGenerationRequestBuildContext:
 @dataclass(frozen=True, slots=True)
 class VideoGenerationProductResult:
     """Driver-finalized, engine-neutral output projection for Product integration."""
+
     data: bytes
     media_type: str
     width: int
@@ -438,26 +472,38 @@ class VideoGenerationProductResult:
 
     def __post_init__(self) -> None:
         if (
-            not isinstance(self.data, bytes) or not 16 <= len(self.data) <= _MAX_OUTPUT_BYTES
-            or not isinstance(self.media_type, str) or not _MEDIA_TYPE.fullmatch(self.media_type)
-            or type(self.width) is not int or self.width < 1
-            or type(self.height) is not int or self.height < 1
-            or type(self.frame_count) is not int or self.frame_count < 1
+            not isinstance(self.data, bytes)
+            or not 16 <= len(self.data) <= _MAX_OUTPUT_BYTES
+            or not isinstance(self.media_type, str)
+            or not _MEDIA_TYPE.fullmatch(self.media_type)
+            or type(self.width) is not int
+            or self.width < 1
+            or type(self.height) is not int
+            or self.height < 1
+            or type(self.frame_count) is not int
+            or self.frame_count < 1
             or type(self.fps) not in (int, float)
-            or not math.isfinite(float(self.fps)) or not 0 < self.fps <= 240
+            or not math.isfinite(float(self.fps))
+            or not 0 < self.fps <= 240
             or type(self.duration_seconds) not in (int, float)
-            or not math.isfinite(float(self.duration_seconds)) or self.duration_seconds <= 0
+            or not math.isfinite(float(self.duration_seconds))
+            or self.duration_seconds <= 0
             or not isinstance(self.generation_profile, Mapping)
             or not isinstance(self.diagnostics, Mapping)
         ):
             raise ValueError("video_generation_product_result_invalid")
-        object.__setattr__(self, "generation_profile", MappingProxyType(dict(self.generation_profile)))
-        object.__setattr__(self, "diagnostics", MappingProxyType(dict(self.diagnostics)))
+        object.__setattr__(
+            self, "generation_profile", MappingProxyType(dict(self.generation_profile))
+        )
+        object.__setattr__(
+            self, "diagnostics", MappingProxyType(dict(self.diagnostics))
+        )
 
 
 @dataclass(frozen=True, slots=True)
 class VideoGenerationProductExecution:
     """Atomic result of the registry-owned Product execution lifecycle."""
+
     request: VideoExecutionRequest
     execution_result: VideoExecutionResult
     product_result: VideoGenerationProductResult
@@ -471,7 +517,8 @@ class VideoGenerationProductExecution:
             or self.execution_result.runtime_id != self.request.runtime_id
             or self.execution_result.model != self.request.model
             or self.execution_result.host_target != self.request.host_target
-            or self.execution_result.artifact_fingerprint != self.request.artifact_fingerprint
+            or self.execution_result.artifact_fingerprint
+            != self.request.artifact_fingerprint
             or self.execution_result.runtime_identity != self.request.runtime_identity
             or self.product_result.data != self.execution_result.data
             or self.product_result.media_type != self.execution_result.media_type
@@ -483,19 +530,25 @@ class VideoGenerationProductDriver(Protocol):
     """Optional extension for Driver-owned Product request/result adaptation."""
 
     def normalize_product_parameters(
-        self, parameters: Mapping[str, Any],
+        self,
+        parameters: Mapping[str, Any],
     ) -> Mapping[str, Any]: ...
 
     def build_product_payload(
-        self, common: Mapping[str, Any], parameters: Mapping[str, Any],
+        self,
+        common: Mapping[str, Any],
+        parameters: Mapping[str, Any],
     ) -> Any: ...
 
     async def execute_product(
-        self, payload: Any, request_context: Any,
+        self,
+        payload: Any,
+        request_context: Any,
     ) -> Mapping[str, Any]: ...
 
     def build_execution_request(
-        self, context: VideoGenerationRequestBuildContext,
+        self,
+        context: VideoGenerationRequestBuildContext,
     ) -> VideoExecutionRequest: ...
 
     def finalize_product_result(
@@ -580,7 +633,9 @@ class VideoGenerationExecutionRegistry:
             raise ValueError("video_product_execution_context_invalid")
         binding = self._drivers.get(driver_id)
         if binding is None:
-            raise RuntimeInferenceError(RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED)
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.ADAPTER_NOT_REGISTERED
+            )
         descriptor, driver = binding
         if (
             getattr(driver, "descriptor", None) != descriptor
@@ -1067,7 +1122,9 @@ class VideoGenerationExecutionRegistry:
         try:
             supported = driver.supports(request)
         except Exception as exc:
-            raise RuntimeInferenceError(RuntimeInferenceFailureCode.EXECUTION_FAILED) from exc
+            raise RuntimeInferenceError(
+                RuntimeInferenceFailureCode.EXECUTION_FAILED
+            ) from exc
         if supported is not True:
             raise RuntimeInferenceError(RuntimeInferenceFailureCode.TASK_UNSUPPORTED)
         return descriptor, driver
@@ -1279,7 +1336,10 @@ class VideoGenerationExecutionRegistry:
         request = self.build_execution_request(driver_id, context)
         result = await self.execute(request)
         finalized = self.finalize_product_result(
-            driver_id, request, result, generation_profile,
+            driver_id,
+            request,
+            result,
+            generation_profile,
         )
         return VideoGenerationProductExecution(request, result, finalized)
 
@@ -1311,14 +1371,19 @@ class VideoGenerationExecutionRegistry:
             descriptor, driver = self._resolve_binding(request)
         except RuntimeInferenceError as exc:
             emit_video_runtime_event(
-                self._observer, **context, event_name="driver_failed",
-                outcome="failed", reason_code=exc.code,
+                self._observer,
+                **context,
+                event_name="driver_failed",
+                outcome="failed",
+                reason_code=exc.code,
                 duration_ms=(time.monotonic() - started) * 1000,
             )
             raise
         except VideoModelPackageError as exc:
             emit_video_runtime_event(
-                self._observer, **context, event_name="driver_failed",
+                self._observer,
+                **context,
+                event_name="driver_failed",
                 outcome="failed",
                 reason_code=RuntimeInferenceFailureCode.RESPONSE_INVALID.value,
                 duration_ms=(time.monotonic() - started) * 1000,
@@ -1328,7 +1393,9 @@ class VideoGenerationExecutionRegistry:
             ) from exc
         context["driver_id"] = descriptor.driver_id
         emit_video_runtime_event(
-            self._observer, **context, event_name="driver_dispatched",
+            self._observer,
+            **context,
+            event_name="driver_dispatched",
             outcome="started",
             attributes={
                 "timeout_seconds": request.timeout_seconds,
@@ -1365,13 +1432,18 @@ class VideoGenerationExecutionRegistry:
             )
         except asyncio.CancelledError:
             emit_video_runtime_event(
-                self._observer, **context, event_name="driver_cancelled",
-                outcome="cancelled", duration_ms=(time.monotonic() - started) * 1000,
+                self._observer,
+                **context,
+                event_name="driver_cancelled",
+                outcome="cancelled",
+                duration_ms=(time.monotonic() - started) * 1000,
             )
             raise
         except TimeoutError as exc:
             emit_video_runtime_event(
-                self._observer, **context, event_name="driver_failed",
+                self._observer,
+                **context,
+                event_name="driver_failed",
                 outcome="failed",
                 reason_code=RuntimeInferenceFailureCode.DEADLINE_EXCEEDED.value,
                 duration_ms=(time.monotonic() - started) * 1000,
@@ -1382,7 +1454,8 @@ class VideoGenerationExecutionRegistry:
         except RuntimeInferenceError as exc:
             emit_video_runtime_event(
                 self._observer, **context, event_name="driver_failed",
-                outcome="failed", reason_code=exc.code,
+                outcome="failed",
+                reason_code=exc.code,
                 duration_ms=(time.monotonic() - started) * 1000,
             )
             raise
@@ -1411,11 +1484,17 @@ class VideoGenerationExecutionRegistry:
             )
             raise RuntimeInferenceError(RuntimeInferenceFailureCode.RESPONSE_INVALID)
         emit_video_runtime_event(
-            self._observer, **context, event_name="driver_completed",
-            outcome="succeeded", duration_ms=(time.monotonic() - started) * 1000,
+            self._observer,
+            **context,
+            event_name="driver_completed",
+            outcome="succeeded",
+            duration_ms=(time.monotonic() - started) * 1000,
             attributes={
-                "output_bytes": len(result.data), "frame_count": result.frame_count,
-                "width": result.width, "height": result.height, "fps": float(result.fps),
+                "output_bytes": len(result.data),
+                "frame_count": result.frame_count,
+                "width": result.width,
+                "height": result.height,
+                "fps": float(result.fps),
             },
         )
         return result
