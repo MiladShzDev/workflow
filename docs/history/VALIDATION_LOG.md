@@ -1,3 +1,14 @@
+## 2026-12-17 — Batch H cancellation-safe API task reaping validation PASS
+
+- Developer-local macOS validation at `e80854388283cab69082c345bb49971e17a0ca6f` (fast-forward from `3a1fdf283`), covering `69e192bfd3316f84563e536f013f9b77572a5622` and the test-placement correction `e808543`.
+- `python -m pytest -q tests/test_video_generation_api.py tests/test_video_generation_product_service.py tests/test_video_runtime_observability.py`: **117 passed, 70 subtests passed**, one non-failing AnyIO `CallSpec2` deprecation warning.
+- `ruff check` on the API and Product-service modules and their two test files: **All checks passed**.
+- `ruff format --check` on the Product-service module and its test file only: **2 files already formatted**. `api/video_generation.py` and `tests/test_video_generation_api.py` have pre-existing formatting drift and are not claimed as format-clean.
+- Targeted `compileall` and repository-root `git diff --check` completed without diagnostics.
+- Local formatting-only edits (AST-identical) were stashed before the fast-forward.
+- Acceptance: this slice only. Python task cancellation/reaping does not prove remote Runtime, external process or accelerator termination. Batch H / ADR-144 remains **PARTIAL**.
+
+
 ## 2026-12-17 — Batch H strict Driver model/Runtime resolution event-schema validation PASS
 
 - Developer-reported macOS validation; exact local checkout SHA was not included in the supplied terminal output, so this result is not attributed to an unverified SHA.
