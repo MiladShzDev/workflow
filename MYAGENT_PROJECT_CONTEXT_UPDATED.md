@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H ComfyUI process-host formatting checkpoint
+
+The ComfyUI local process-host formatting correction is now present at `8c2fab762bee915285440b2d993acdfc709783eb`. Developer-local checks on the two process-host files passed: Ruff format (2 files already formatted), scoped Ruff (all checks passed) and `git diff --check` (no diagnostics). This checkpoint records static validation only; pytest and compileall were not rerun in this increment. Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H execution lifecycle event-schema checkpoint
 
 Strict event projections now cover `driver_dispatched`, `driver_completed`, `driver_failed` and `driver_cancelled`: component/outcome/reason rules, Driver identity requirements, exact attribute allowlists and bounded value validation. Exact-integer checks reject booleans; the common attribute validator rejects non-finite telemetry. Developer-local focused validation at `a76fb457b6cbd56be0b463468c7bd14c95a91363`: 105 passed, 19 subtests; one non-failing AnyIO deprecation warning; Ruff, two-file format check, compileall and diff-check passed. Batch H remains PARTIAL.

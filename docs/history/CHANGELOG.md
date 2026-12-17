@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H ComfyUI process-host formatting correction (DEVELOPER-LOCAL STATIC CHECK PASS)
+
+- Added the missing module-docstring separator line in `comfyui_local_process_host.py` (format-only commit `8c2fab762bee915285440b2d993acdfc709783eb`).
+- Developer-local scoped validation: Ruff format reports both process-host files already formatted; scoped Ruff reports all checks passed; `git diff --check` is clean.
+- This is not a pytest or compileall result and does not close Batch H.
+
 ## 2026-12-17 — Batch H execution lifecycle event-schema reliability (LOCALLY VALIDATED)
 
 Hardened the four execution-registry lifecycle event projections for dispatch, completion, failure and cancellation, including exact attributes, event-specific outcomes/reasons, Driver identity constraints and bounded typed values. Added accepted/rejected regression coverage. Developer-local validation at `a76fb457b6cbd56be0b463468c7bd14c95a91363`: 105 focused tests and 19 subtests passed; one non-failing AnyIO deprecation warning; scoped Ruff, two-file format check, targeted compileall and diff-check passed. Batch H remains PARTIAL.

@@ -1,3 +1,34 @@
+## 2026-12-17 — Batch H ComfyUI local process-host format revalidation PASS
+
+**Developer-reported checkout:** `8c2fab762bee915285440b2d993acdfc709783eb` (after fast-forward pull from `3dc273d51a3d898b8eea6cfa15040953a596df7b`).
+
+**Commands (run from `backend/`):**
+
+```bash
+ruff format --check \
+  agent/inference/comfyui_local_process_host.py \
+  tests/test_comfyui_local_process_host.py
+
+ruff check \
+  agent/inference/comfyui_local_process_host.py \
+  tests/test_comfyui_local_process_host.py
+
+git diff --check
+git rev-parse HEAD
+```
+
+**Observed developer-local results:**
+- The first format check at `3dc273d51a3d898b8eea6cfa15040953a596df7b` found one missing blank line after the module docstring in `comfyui_local_process_host.py`; the test file was already formatted.
+- A subsequent fast-forward pull received format-only commit `8c2fab762bee915285440b2d993acdfc709783eb`, adding that blank line.
+- Final `ruff format --check`: **2 files already formatted**.
+- Scoped `ruff check`: **All checks passed**.
+- `git diff --check`: no diagnostics.
+- Final reported local HEAD: `8c2fab762bee915285440b2d993acdfc709783eb`.
+
+**Acceptance boundary:** This is a local formatting/lint/diff-check PASS for the two named ComfyUI process-host files only. Pytest, compileall and broader Batch H validation were not part of this reported run and are not newly claimed. Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H execution lifecycle event-schema validation PASS
 
 **Validation commands (run from `backend/`):**
