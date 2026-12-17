@@ -1,3 +1,17 @@
+## 2026-12-17 — Batch H execution lifecycle event-schema validation PASS
+
+Developer-local macOS validation was completed after fast-forwarding `main` to `a76fb457b6cbd56be0b463468c7bd14c95a91363`.
+
+- Focused Backend pytest modules: **105 passed, 19 subtests passed** in 3.10s.
+- One non-failing dependency warning: AnyIO's pytest plugin imports the deprecated `_pytest.python.CallSpec2` alias (renamed to `CallSpec`); no test failed.
+- Scoped `ruff check` on `agent/inference/video_runtime_observability.py` and `tests/test_video_runtime_observability.py`: **All checks passed**.
+- Scoped `ruff format --check` on those two files: **2 files already formatted**.
+- `python -m compileall -q agent/inference/video_runtime_observability.py` completed without diagnostics.
+- `git diff --check` completed without diagnostics.
+- Final developer-reported local HEAD: `a76fb457b6cbd56be0b463468c7bd14c95a91363`.
+
+The validated increment hardens the four execution lifecycle event projections (`driver_dispatched`, `driver_completed`, `driver_failed`, `driver_cancelled`) and their accepted/rejected regression cases. A test expectation was corrected so non-finite `fps` is classified by the shared attributes validator as `video_observability_attributes_invalid`; production behavior was not changed by that assertion correction. This is a focused schema/observability PASS only. Batch H / ADR-144 remains PARTIAL; real model-backed inference, universal model-family qualification and the other outstanding reliability gates are not accepted by this validation.
+
 ## 2026-12-17 — Batch H strict Runtime observability and asset lifecycle schema validation PASS
 
 Developer-local macOS validation was completed after fast-forwarding `main` to `0c33502a6cfd78642b5f4f932f02fcd6cba2efa8`.
