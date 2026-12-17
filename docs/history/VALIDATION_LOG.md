@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H Driver progress observability (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+Source changes add a registry-level wrapper around the existing Driver progress callback. The original callback receives the original values unchanged. Telemetry records only exact integer percentages in 0..100 and maps stage labels through a fixed allowlist (unknown labels become `other`). Invalid percentages are omitted from telemetry, not rewritten or suppressed from the original callback. Added focused regressions for callback preservation, measured/bounded progress recording and invalid percentage rejection.
+
+Local validation has not yet been supplied for these commits. Required from `backend/`: focused pytest for `test_video_runtime_observability.py` and `test_video_generation_execution_contract.py`; scoped Ruff check and format check for changed Python files; targeted compileall; repository-root `git diff --check`. The previous formatting report still showed six files requiring Ruff formatting; this increment has not resolved or revalidated that separate finding. No PASS is claimed. Batch H remains PARTIAL.
+
 ## 2026-12-17 — Batch H focused developer-local validation (PYTEST + RUFF CHECK PASS; FORMAT CHECK OPEN)
 
 Developer-reported macOS validation from `backend/`:
