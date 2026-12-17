@@ -32,9 +32,12 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
 
     def test_fixed_port_rejects_invalid_values(self):
         for port in (True, 1023, 65536, "8188"):
-            with self.subTest(port=port), self.assertRaisesRegex(
-                ComfyUIProcessError,
-                "COMFYUI_LOCAL_HOST_CONFIGURATION_INVALID",
+            with (
+                self.subTest(port=port),
+                self.assertRaisesRegex(
+                    ComfyUIProcessError,
+                    "COMFYUI_LOCAL_HOST_CONFIGURATION_INVALID",
+                ),
             ):
                 ComfyUILocalProcessHost(port=port)
 
@@ -45,8 +48,12 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
             package_store = root / "packages"
             data = root / "data"
             for path in (
-                runtime, package_store, data,
-                data / "models", data / "input", data / "output",
+                runtime,
+                package_store,
+                data,
+                data / "models",
+                data / "input",
+                data / "output",
             ):
                 path.mkdir(parents=True, exist_ok=True)
             spec = ComfyUIProcessLaunchSpec(
@@ -112,7 +119,9 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
 
     async def test_launch_rejects_non_launch_spec(self):
         host = ComfyUILocalProcessHost()
-        with self.assertRaisesRegex(ComfyUIProcessError, "COMFYUI_PROCESS_LAUNCH_SPEC_INVALID"):
+        with self.assertRaisesRegex(
+            ComfyUIProcessError, "COMFYUI_PROCESS_LAUNCH_SPEC_INVALID"
+        ):
             await host.launch(Mock())
 
     async def test_terminate_is_idempotent_for_unknown_process(self):
@@ -127,7 +136,14 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
             runtime = root / "runtime"
             package_store = root / "packages"
             data = root / "data"
-            for path in (runtime, package_store, data, data / "models", data / "input", data / "output"):
+            for path in (
+                runtime,
+                package_store,
+                data,
+                data / "models",
+                data / "input",
+                data / "output",
+            ):
                 path.mkdir(parents=True, exist_ok=True)
             (runtime / "main.py").write_text("# ComfyUI entrypoint", encoding="utf-8")
             spec = ComfyUIProcessLaunchSpec(
@@ -142,7 +158,9 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
                 package_ids=(),
                 execution_mode="sandboxed",
             )
-            with self.assertRaisesRegex(ComfyUIProcessError, "COMFYUI_LOCAL_HOST_MODE_UNSUPPORTED"):
+            with self.assertRaisesRegex(
+                ComfyUIProcessError, "COMFYUI_LOCAL_HOST_MODE_UNSUPPORTED"
+            ):
                 await ComfyUILocalProcessHost().launch(spec)
 
     async def test_readiness_failure_reaps_child_and_does_not_register_it(self):
@@ -151,7 +169,14 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
             runtime = root / "runtime"
             package_store = root / "packages"
             data = root / "data"
-            for path in (runtime, package_store, data, data / "models", data / "input", data / "output"):
+            for path in (
+                runtime,
+                package_store,
+                data,
+                data / "models",
+                data / "input",
+                data / "output",
+            ):
                 path.mkdir(parents=True, exist_ok=True)
             (runtime / "main.py").write_text("# ComfyUI entrypoint", encoding="utf-8")
             spec = ComfyUIProcessLaunchSpec(
@@ -195,9 +220,7 @@ class ComfyUILocalProcessHostTests(unittest.IsolatedAsyncioTestCase):
                 ),
             ):
                 await host.launch(spec)
-            terminate_process.assert_awaited_once_with(
-                process, timeout_seconds=5.0
-            )
+            terminate_process.assert_awaited_once_with(process, timeout_seconds=5.0)
             self.assertEqual(host._processes, {})
 
 

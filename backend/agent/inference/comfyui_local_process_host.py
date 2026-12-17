@@ -43,13 +43,10 @@ class ComfyUILocalProcessHost:
         startup_timeout_seconds: float = 180.0,
         readiness_interval_seconds: float = 0.5,
     ) -> None:
-        if (
-            port is not None
-            and (
-                isinstance(port, bool)
-                or not isinstance(port, int)
-                or not 1024 <= port <= 65535
-            )
+        if port is not None and (
+            isinstance(port, bool)
+            or not isinstance(port, int)
+            or not 1024 <= port <= 65535
         ):
             raise ComfyUIProcessError("COMFYUI_LOCAL_HOST_CONFIGURATION_INVALID")
         if not 1 <= startup_timeout_seconds <= 600:
@@ -82,9 +79,7 @@ class ComfyUILocalProcessHost:
             listener.bind(("127.0.0.1", 0))
             return int(listener.getsockname()[1])
 
-    async def launch(
-        self, spec: ComfyUIProcessLaunchSpec
-    ) -> ComfyUIProcessAttestation:
+    async def launch(self, spec: ComfyUIProcessLaunchSpec) -> ComfyUIProcessAttestation:
         if not isinstance(spec, ComfyUIProcessLaunchSpec):
             raise ComfyUIProcessError("COMFYUI_PROCESS_LAUNCH_SPEC_INVALID")
         if spec.execution_mode != "trusted_local":
