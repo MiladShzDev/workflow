@@ -5,7 +5,10 @@ from unittest.mock import AsyncMock
 
 import agent.inference.video_generation_product_orchestration as product_orchestration
 from agent.inference import cogvideox_video_product, wan_video_product
-from agent.inference.chat_video_asset_manager import ChatVideoAssetManager
+from agent.inference.chat_video_asset_manager import (
+    ChatVideoAssetError,
+    ChatVideoAssetManager,
+)
 from agent.inference.video_generation_execution_contract import (
     VideoGenerationExecutionRegistry,
     VideoGenerationProductResult,
@@ -14,6 +17,9 @@ from agent.inference.video_generation_execution_contract import (
 from agent.inference.video_generation_product_orchestration import (
     VideoGenerationProductError,
     VideoGenerationProductRequestContext,
+)
+from agent.inference.video_runtime_observability import (
+    BoundedVideoRuntimeEventRecorder,
 )
 from agent.inference.video_generation_product_service import (
     VideoGenerationClientDisconnected,
@@ -555,10 +561,17 @@ class VideoGenerationProductPublicationTests(unittest.IsolatedAsyncioTestCase):
             diagnostics={},
         )
 
-    async def _publish(self, assets, is_disconnected):
-        return await VideoGenerationProductService().publish_transient_video(
-            assets, self._result(), request_id="req", conversation_id="chat",
-            model_id="model", is_disconnected=is_disconnected,
+    async def _publish(self, assets, is_disconnected, service=None):
+        service = service or VideoGenerationProductService()
+        return await service.publish_transient_video(
+            assets,
+            self._result(),
+            request_id="req",
+            conversation_id="chat",
+            model_id="model",
+            runtime_id="engine-a",
+            driver_id="engine-a-driver",
+            is_disconnected=is_disconnected,
         )
 
     async def test_connected_client_keeps_published_asset(self) -> None:
@@ -574,6 +587,60 @@ class VideoGenerationProductPublicationTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(media_type, "video/mp4")
         self.assertEqual(data, self._result().data)
 
+    async def test_successful_publication_emits_bounded_asset_event(self) -> None:
+        recorder = BoundedVideoRuntimeEventRecorder()
+        service = VideoGenerationProductService(observer=recorder)
+        assets = ChatVideoAssetManager()
+
+        async def connected() -> bool:
+            return False
+
+        await self._publish(assets, connected, service)
+        events = recorder.snapshot(request_id="req")
+        self.assertEqual(len(events), 1)
+        self.assertEqual(events[0].event_name, "video_asset_published")
+        self.assertEqual(events[0].component, "asset_manager")
+        self.assertEqual(events[0].runtime_id, "engine-a")
+        self.assertEqual(events[0].driver_id, "engine-a-driver")
+        self.assertEqual(events[0].attributes["output_bytes"], len(self._result().data))
+
+    async def test_registration_failure_emits_stable_failure_event(self) -> None:
+        recorder = BoundedVideoRuntimeEventRecorder()
+        service = VideoGenerationProductService(observer=recorder)
+        assets = ChatVideoAssetManager()
+
+        def fail_registration(*args, **kwargs):
+            raise ChatVideoAssetError("video_asset_entry_quota_exceeded")
+
+        assets.create_transient = fail_registration
+        async def connected() -> bool:
+            return False
+
+        with self.assertRaisesRegex(ChatVideoAssetError, "quota_exceeded"):
+            await self._publish(assets, connected, service)
+        event = recorder.snapshot(request_id="req")[0]
+        self.assertEqual(event.event_name, "video_asset_publication_failed")
+        self.assertEqual(event.reason_code, "ASSET_REGISTRATION_FAILED")
+
+    async def test_rollback_failure_is_observed_without_leaking_asset_identity(self) -> None:
+        recorder = BoundedVideoRuntimeEventRecorder()
+        service = VideoGenerationProductService(observer=recorder)
+        assets = ChatVideoAssetManager()
+
+        def fail_rollback(*args, **kwargs):
+            raise RuntimeError("cleanup failed")
+
+        assets.delete_transient = fail_rollback
+        async def disconnected() -> bool:
+            return True
+
+        with self.assertRaisesRegex(RuntimeError, "cleanup failed"):
+            await self._publish(assets, disconnected, service)
+        event = recorder.snapshot(request_id="req")[0]
+        self.assertEqual(event.event_name, "video_asset_publication_failed")
+        self.assertEqual(event.reason_code, "ASSET_ROLLBACK_FAILED")
+        self.assertNotIn("asset_id", event.attributes)
+
     async def test_undeliverable_asset_is_released(self) -> None:
         for failure, expected in (
             (None, VideoGenerationClientDisconnected),
@@ -586,10 +653,17 @@ class VideoGenerationProductPublicationTests(unittest.IsolatedAsyncioTestCase):
                     raise failure
                 return True
 
+            recorder = BoundedVideoRuntimeEventRecorder()
+            service = VideoGenerationProductService(observer=recorder)
             with self.subTest(expected=expected.__name__):
                 with self.assertRaises(expected):
-                    await self._publish(assets, disconnected)
+                    await self._publish(assets, disconnected, service)
                 self.assertEqual(assets.release_request("req", "chat"), 0)
+                event = recorder.snapshot(request_id="req")[0]
+                self.assertEqual(
+                    event.event_name, "video_asset_publication_rolled_back"
+                )
+                self.assertEqual(event.outcome, "cancelled")
 
 
 
