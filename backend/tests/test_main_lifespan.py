@@ -268,12 +268,15 @@ class ApplicationLifespanTests(unittest.TestCase):
         }
 
         def restore():
-            app.state.video_generation_execution_lifecycle_started = previous["lifecycle"]
+            app.state.video_generation_execution_lifecycle_started = previous[
+                "lifecycle"
+            ]
             app.state.comfyui_node_admission_catalog = previous["catalog"]
             app.state.comfyui_workflow_template_catalog = previous["template_catalog"]
             app.state.comfyui_video_driver_composition = previous["composition"]
             app.state.comfyui_video_request_factory = previous["request_factory"]
             app.state.comfyui_video_readiness_resolver = previous["readiness_resolver"]
+
         self.addCleanup(restore)
         app.state.video_generation_execution_lifecycle_started = False
         app.state.comfyui_node_admission_catalog = ComfyUINodeAdmissionCatalog(
@@ -446,8 +449,10 @@ class ApplicationLifespanTests(unittest.TestCase):
                 runtime_identity=object(),
                 runtime_root=object(),
                 executable=object(),
-                package_store_root=object(), comfyui_data_root=object(),
-                model_roots=(), template_catalog=unregistered_catalog,
+                package_store_root=object(),
+                comfyui_data_root=object(),
+                model_roots=(),
+                template_catalog=unregistered_catalog,
                 artifact_records_factory=lambda _request: (),
                 video_request_factory=lambda *_args, **_kwargs: object(),
                 video_readiness_resolver=lambda _model: {"ready": False},
