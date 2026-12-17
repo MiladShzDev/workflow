@@ -20,7 +20,7 @@ Prompts, negative prompts, model artifact paths, filesystem paths, command argum
 
 ## Delivery and retention
 
-- Event delivery is synchronous and best-effort; observer failures MUST NOT alter inference success, failure, timeout or cancellation.
+- Event delivery is synchronous and best-effort; observer failures and invalid/unrepresentable event payloads MUST be dropped and MUST NOT alter inference success, failure, timeout or cancellation.
 - The in-memory recorder is thread-safe and capacity-bounded (default 1,024 events, hard maximum 10,000).
 - Oldest events are evicted first and counted in dropped_count.
 - Events are not persisted to disk and are not a durable audit log.
