@@ -12,8 +12,14 @@ from agent.inference.video_runtime_observability import (
 
 def event(request_id="request-1", event_id="event-1"):
     return VideoRuntimeEvent(
-        event_id, "2026-12-10T12:00:00.000Z", request_id, "engine-a",
-        "publisher/model", "execution_registry", "driver_dispatched", "started",
+        event_id,
+        "2026-12-10T12:00:00.000Z",
+        request_id,
+        "engine-a",
+        "publisher/model",
+        "execution_registry",
+        "driver_dispatched",
+        "started",
         attributes={"artifact_count": 3, "execution_mode": "local"},
     )
 
@@ -24,14 +30,18 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
         recorder.record(event(event_id="one"))
         recorder.record(event(event_id="two"))
         recorder.record(event(event_id="three"))
-        self.assertEqual([item.event_id for item in recorder.snapshot()], ["two", "three"])
+        self.assertEqual(
+            [item.event_id for item in recorder.snapshot()], ["two", "three"]
+        )
         self.assertEqual(recorder.dropped_count, 1)
 
     def test_snapshot_filters_by_request_id(self):
         recorder = BoundedVideoRuntimeEventRecorder()
         recorder.record(event("request-1", "one"))
         recorder.record(event("request-2", "two"))
-        self.assertEqual([item.event_id for item in recorder.snapshot("request-1")], ["one"])
+        self.assertEqual(
+            [item.event_id for item in recorder.snapshot("request-1")], ["one"]
+        )
 
     def test_sensitive_or_unregistered_attributes_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "attributes_invalid"):
@@ -43,11 +53,17 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
 
     def test_driver_identity_is_preserved_as_a_bounded_event_field(self):
         recorder = BoundedVideoRuntimeEventRecorder()
-        self.assertTrue(emit_video_runtime_event(
-            recorder, request_id="request-1", runtime_id="engine-a",
-            model_id="publisher/model", event_name="driver_dispatched",
-            outcome="started", driver_id="wan-family-driver",
-        ))
+        self.assertTrue(
+            emit_video_runtime_event(
+                recorder,
+                request_id="request-1",
+                runtime_id="engine-a",
+                model_id="publisher/model",
+                event_name="driver_dispatched",
+                outcome="started",
+                driver_id="wan-family-driver",
+            )
+        )
         self.assertEqual(recorder.snapshot()[0].driver_id, "wan-family-driver")
         with self.assertRaisesRegex(ValueError, "driver_id_invalid"):
             replace(event(), driver_id="invalid driver id")
@@ -56,37 +72,68 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
         class BrokenSink:
             def record(self, item):
                 raise RuntimeError("sink unavailable")
-        self.assertFalse(emit_video_runtime_event(
-            BrokenSink(), request_id="request-1", runtime_id="engine-a",
-            model_id="publisher/model", event_name="driver_failed", outcome="failed",
-            reason_code="EXECUTION_FAILED",
-        ))
-        self.assertFalse(emit_video_runtime_event(
-            None, request_id="request-1", runtime_id="engine-a",
-            model_id="publisher/model", event_name="driver_failed", outcome="failed",
-        ))
+
+        self.assertFalse(
+            emit_video_runtime_event(
+                BrokenSink(),
+                request_id="request-1",
+                runtime_id="engine-a",
+                model_id="publisher/model",
+                event_name="driver_failed",
+                outcome="failed",
+                reason_code="EXECUTION_FAILED",
+            )
+        )
+        self.assertFalse(
+            emit_video_runtime_event(
+                None,
+                request_id="request-1",
+                runtime_id="engine-a",
+                model_id="publisher/model",
+                event_name="driver_failed",
+                outcome="failed",
+            )
+        )
 
     def test_invalid_event_payload_is_dropped_without_escaping(self):
         recorder = BoundedVideoRuntimeEventRecorder()
 
-        self.assertFalse(emit_video_runtime_event(
-            recorder, request_id="request-1", runtime_id="engine-a",
-            model_id="publisher/model", event_name="driver_failed", outcome="failed",
-            attributes={"prompt": "must never be recorded"},
-        ))
+        self.assertFalse(
+            emit_video_runtime_event(
+                recorder,
+                request_id="request-1",
+                runtime_id="engine-a",
+                model_id="publisher/model",
+                event_name="driver_failed",
+                outcome="failed",
+                attributes={"prompt": "must never be recorded"},
+            )
+        )
         self.assertEqual(recorder.snapshot(), ())
 
     def test_resolution_events_require_a_bounded_driver_projection(self):
         recorder = BoundedVideoRuntimeEventRecorder()
-        self.assertTrue(emit_video_runtime_event(
-            recorder, request_id="resolve:publisher/model", runtime_id="engine-a",
-            model_id="publisher/model", driver_id="engine-a-driver", component="driver",
-            event_name="driver_model_resolved", outcome="succeeded",
-            attributes={"resolution_status": "ready"},
-        ))
+        self.assertTrue(
+            emit_video_runtime_event(
+                recorder,
+                request_id="resolve:publisher/model",
+                runtime_id="engine-a",
+                model_id="publisher/model",
+                driver_id="engine-a-driver",
+                component="driver",
+                event_name="driver_model_resolved",
+                outcome="succeeded",
+                attributes={"resolution_status": "ready"},
+            )
+        )
         with self.assertRaisesRegex(ValueError, "resolution_invalid"):
-            replace(event(), event_name="driver_runtime_resolved", outcome="succeeded",
-                    component="driver", attributes={})
+            replace(
+                event(),
+                event_name="driver_runtime_resolved",
+                outcome="succeeded",
+                component="driver",
+                attributes={},
+            )
 
     def test_progress_events_reject_unmeasured_or_unbounded_percentages(self):
         with self.assertRaisesRegex(ValueError, "progress_invalid"):
