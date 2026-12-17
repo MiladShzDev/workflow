@@ -4,6 +4,7 @@ This host intentionally runs ComfyUI as the current user without an OS sandbox.
 It is intended for developer/local deployments where the user explicitly
 chooses local execution. It does not claim network or filesystem isolation.
 """
+
 from __future__ import annotations
 
 import asyncio
