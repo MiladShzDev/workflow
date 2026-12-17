@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H output inspection and transient asset lifecycle observability checkpoint
+
+The execution registry emits bounded `driver_output_inspected` events for accepted inspection profiles, distinguishing fully decoded AVI/MJPEG frames from MP4 metadata-only inspection. The application-scoped Product service records transient asset publication, rollback and failure with measured duration and exact Request/Runtime/model/Driver correlation. No asset ID, Conversation ID, path or media bytes are logged. Source and regression commits are on main; developer-local validation is pending. Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H Driver model and Runtime resolution observability checkpoint
 
 The sole execution registry now records bounded, request-correlated model-package and Runtime resolution events from the exact registered Driver hooks. Events include measured resolver duration and explicit ready/blocked status. This does not claim output inspection or transient asset lifecycle. Source and regressions are committed; developer-local validation is pending. Batch H remains PARTIAL.
