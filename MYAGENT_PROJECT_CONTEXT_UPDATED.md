@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H strict asset lifecycle schema checkpoint
+
+All asset lifecycle events now require asset-manager classification, Driver identity and the exact bounded `output_bytes` attribute; published, rolled-back and failed publication events enforce distinct outcome/reason invariants. The publication-failure event retains its dedicated schema error. Developer-local focused validation at `0c33502a6cfd78642b5f4f932f02fcd6cba2efa8`: 101 passed, 19 subtests; Ruff, format check, compileall and diff-check passed, with one non-failing AnyIO deprecation warning. Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H strict Runtime observability event-schema checkpoint
 
 The bounded event contract now enforces complete success projections and stable failure-only payloads for Driver Product finalization, and stable failure classification plus output size for failed transient asset publication. Focused developer-local validation: 100 passed, 19 subtests; scoped Ruff, compileall and final format/diff checks passed. The test/static run preceded a formatting-only correction, whose final Ruff format check passed at `0c3fc97a696e9047b6f3fa97a787393b3cc36a3b`. Batch H remains PARTIAL.
