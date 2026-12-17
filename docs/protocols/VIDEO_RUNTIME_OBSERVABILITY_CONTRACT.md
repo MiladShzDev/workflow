@@ -131,3 +131,8 @@ No persistent telemetry, remote export, OpenTelemetry dependency, metrics backen
 
 The bounded recorder composition, measured Driver progress events and best-effort Driver Product-finalization events have focused developer-local validation: 62 Backend tests passed; scoped Ruff check passed; the final scoped Ruff format check reports three files already formatted; targeted compileall and repository-root `git diff --check` completed without diagnostics. The final reported checkout is `df6488b39cee8a38e594fc4e8fbb990c252c4e0d`. This validates only the named observer/progress/finalization behavior; it does not qualify decoded-frame inspection, transient asset lifecycle, external process cancellation or model-family inference.
 
+
+
+## 2026-12-17 — Strict output-inspection schema validation
+
+The `driver_output_inspected` schema regression slice passed focused pytest at `a81edc7400598f62196bfd537455aec2642f9f60`: 23 tests and 5 subtests passed, with one non-failing AnyIO deprecation warning. The two subsequent commits only reformatted test context-manager layout. At final local HEAD `2d7072317f66eef95cf1eb7fe3941dd8a158192c`, scoped Ruff check passed and Ruff format check reported both files already formatted. Compileall and root diff-check had completed without diagnostics at the parent implementation commit. This is a focused schema-validation PASS only; it does not qualify real model inference or universal model-family support.
