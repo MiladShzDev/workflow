@@ -329,7 +329,7 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "asset_lifecycle_invalid"):
             replace(rolled_back, outcome="succeeded")
 
-    def test_driver_output_finalization_success_requires_complete_projection(self):
+    def test_driver_output_finalization_success_requires_exact_correlated_projection(self):
         recorder = BoundedVideoRuntimeEventRecorder()
         valid_attributes = {
             "output_bytes": 16,
@@ -348,9 +348,32 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
                 component="driver",
                 event_name="driver_output_finalized",
                 outcome="succeeded",
+                duration_ms=2.5,
                 attributes=valid_attributes,
             )
         )
+        accepted = replace(
+            event(),
+            component="driver",
+            event_name="driver_output_finalized",
+            outcome="succeeded",
+            duration_ms=2.5,
+            attributes=valid_attributes,
+        )
+        self.assertEqual(accepted.driver_id, "engine-a-driver")
+        with self.assertRaisesRegex(ValueError, "finalization_invalid"):
+            replace(accepted, driver_id=None)
+        with self.assertRaisesRegex(ValueError, "finalization_invalid"):
+            replace(accepted, duration_ms=None)
+        with self.assertRaisesRegex(ValueError, "finalization_invalid"):
+            replace(accepted, reason_code="UNEXPECTED_REASON")
+        with self.assertRaisesRegex(ValueError, "finalization_invalid"):
+            replace(accepted, attributes={**valid_attributes, "queue_depth": 1})
+        with self.assertRaisesRegex(ValueError, "finalization_invalid"):
+            replace(
+                accepted,
+                attributes={key: value for key, value in valid_attributes.items() if key != "fps"},
+            )
         with self.assertRaisesRegex(ValueError, "finalization_invalid"):
             replace(
                 event(),
@@ -358,16 +381,18 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
                 outcome="succeeded",
                 component="driver",
                 driver_id="engine-a-driver",
+                duration_ms=2.5,
                 attributes={"output_bytes": 16},
             )
 
-    def test_driver_output_finalization_failure_requires_stable_reason_only(self):
+    def test_driver_output_finalization_failure_requires_correlated_stable_reason_only(self):
         failed = replace(
             event(),
             event_name="driver_output_finalized",
             outcome="failed",
             component="driver",
             driver_id="engine-a-driver",
+            duration_ms=1.0,
             reason_code="EXECUTION_FAILED",
             attributes={},
         )
@@ -376,6 +401,10 @@ class VideoRuntimeObservabilityTests(unittest.TestCase):
             replace(failed, reason_code=None)
         with self.assertRaisesRegex(ValueError, "finalization_invalid"):
             replace(failed, attributes={"output_bytes": 16})
+        with self.assertRaisesRegex(ValueError, "finalization_invalid"):
+            replace(failed, driver_id=None)
+        with self.assertRaisesRegex(ValueError, "finalization_invalid"):
+            replace(failed, duration_ms=None)
 
     def test_asset_publication_failure_requires_reason_and_output_size(self):
         with self.assertRaisesRegex(ValueError, "asset_failure_invalid"):
