@@ -1,3 +1,22 @@
+**Asset lifecycle schema invariants:** All three asset lifecycle events MUST use the `asset_manager` component, include a `driver_id`, and contain exactly one attribute, `output_bytes`, represented as an exact integer >= 16. `video_asset_published` requires outcome `succeeded` and no reason code. `video_asset_publication_rolled_back` requires outcome `cancelled` or `failed` and a stable reason code. `video_asset_publication_failed` requires outcome `failed` and a stable reason code. The publication-failure path retains its dedicated `video_observability_asset_failure_invalid` schema error classification. These constraints reject incomplete and contradictory lifecycle projections before recording; delivery remains best-effort.
+
+## Focused asset lifecycle schema validation — 2026-12-17
+
+## 2026-12-17 — Batch H strict Runtime observability and asset lifecycle schema validation PASS
+
+Developer-local macOS validation was completed after fast-forwarding `main` to `0c33502a6cfd78642b5f4f932f02fcd6cba2efa8`.
+
+- Focused Backend pytest modules: **101 passed, 1 non-failing warning, 19 subtests passed** in 3.23s.
+- `ruff check` on `agent/inference/video_runtime_observability.py` and its focused test: **All checks passed**.
+- `ruff format --check` on those two files: **2 files already formatted**.
+- Targeted `python -m compileall -q agent/inference/video_runtime_observability.py` completed without diagnostics.
+- `git diff --check` completed without diagnostics.
+- Final local HEAD: `0c33502a6cfd78642b5f4f932f02fcd6cba2efa8`.
+
+The sole warning is AnyIO's pytest deprecation notice that `_pytest.python.CallSpec2` was renamed to `CallSpec`; it did not fail the run. This run includes the regression for the asset-publication-failure-specific schema error classification. It validates the focused observability/schema slice only; Batch H / ADR-144 remains PARTIAL. It does not establish external inference-process termination, real model-backed inference, production Runtime/hardware qualification or universal model-family compatibility.
+
+---
+
 # VG-02.B — Unified Runtime Observability Contract
 
 **Status:** Application-composed bounded recorder, Driver progress/resolution/finalization/inspection events and Product transient asset lifecycle events are source-implemented. The strict finalization and publication-failure event-schema increment has focused developer-local validation; broader Batch H acceptance remains partial.
