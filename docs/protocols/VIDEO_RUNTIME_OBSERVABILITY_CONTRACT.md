@@ -1,6 +1,6 @@
 # VG-02.B — Unified Runtime Observability Contract
 
-**Status:** Application-composed bounded recorder and execution-registry dispatch/progress plus Driver Product-finalization instrumentation source-implemented; developer-local validation pending.
+**Status:** Application-composed bounded recorder and execution-registry dispatch/progress, model/Runtime resolution and Driver Product-finalization instrumentation source-implemented; developer-local validation pending.
 
 ## Purpose
 
@@ -20,7 +20,7 @@ Event names: driver_dispatched, driver_progress, driver_completed, driver_failed
 
 ## Driver model and Runtime resolution events
 
-The registry emits `driver_model_resolved` and `driver_runtime_resolved` after the exact registered Driver resolver returns a valid projection. Events carry Driver, Runtime and model identities, measured resolver duration, and a bounded `ready`/`blocked` status. A blocked projection is an observed resolver result, not a readiness pass. Invalid/unavailable request identity suppresses correlation; event construction and delivery remain best-effort.
+The registry emits `driver_model_resolved` and `driver_runtime_resolved` after the exact registered Driver resolver returns a valid projection. Events carry Driver, Runtime and model identities, measured resolver duration, and a bounded `ready`/`blocked` status. A blocked projection is an observed resolver result, not a readiness pass. Because the current resolver API does not receive a generation Request ID, the envelope's `request_id` uses a synthetic model-scoped correlation key for these two events; it is not a generation request identifier. Invalid/unavailable model identity suppresses correlation; event construction and delivery remain best-effort.
 
 ## Driver Product-finalization events
 
