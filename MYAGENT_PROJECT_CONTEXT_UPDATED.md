@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H measured progress observability checkpoint
+
+The sole VideoGenerationExecutionRegistry now emits bounded `driver_progress` events from the existing Driver callback. The original callback remains unchanged; only Driver-supplied integer percentages in 0..100 are recorded, and stage labels are normalized through a fixed allowlist. Regression source is committed; developer-local validation is pending. This does not yet cover resolve/readiness, output inspection or transient asset lifecycle events. See ADR-144, UVG-01, the Video Runtime Observability Contract and Validation Log.
+
+---
+
 ## 2026-12-17 — Batch H Reliability implementation checkpoint
 
 One application-scoped BoundedVideoRuntimeEventRecorder is now composed in backend/main.py and injected into the existing sole Video Driver execution registry. The recorder is retained at app.state.video_runtime_event_recorder for trusted in-process diagnostics. The implementation is bounded, best-effort and non-persistent; no unauthenticated telemetry endpoint was added. Composition regressions and invalid-event-payload failure-isolation coverage are committed. Developer-local validation is pending; no PASS is claimed. See ADR-144, UVG-01 and docs/protocols/VIDEO_RUNTIME_OBSERVABILITY_CONTRACT.md.
