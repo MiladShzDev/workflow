@@ -1,3 +1,18 @@
+## 2026-12-17 — Batch H Observer failure-isolation regression validation PASS
+
+- Source/test commit: `3ec3fe4d54a19e69bdd026b6bee946ef8e983a5d`; developer-reported local HEAD exactly matches this SHA (`git rev-parse HEAD`).
+- Developer-local macOS validation, commands run from `backend/`:
+  - `ruff format --check tests/test_video_generation_execution_contract.py`: **1 file already formatted**.
+  - `ruff check tests/test_video_generation_execution_contract.py`: **All checks passed!**
+  - Focused pytest modules `tests/test_video_generation_execution_contract.py` and `tests/test_video_runtime_observability.py`: **62 passed, 17 subtests passed** in 1.24s.
+  - Targeted `python -m compileall -q agent/inference/video_generation_execution_contract.py tests/test_video_generation_execution_contract.py`: completed without diagnostics.
+  - Repository-root `git diff --check`: completed without diagnostics.
+- New integration regressions prove a raising telemetry Observer does not change successful Driver output/dispatch count and does not mask the typed execution failure from a failing Driver.
+- One non-failing AnyIO `PytestRemovedIn10Warning` remains: the installed pytest plugin imports deprecated `_pytest.python.CallSpec2`, renamed to `CallSpec`.
+- Acceptance: this focused Observer failure-isolation regression is **developer-locally validated PASS**. It confirms exception isolation only; the synchronous Observer contract can still block the caller if an implementation is slow. It does not establish asynchronous delivery, latency bounds, external inference-process/accelerator termination, real model inference or universal model-family qualification. Batch H / ADR-144 remains **PARTIAL**.
+
+---
+
 ## 2026-12-17 — Batch H Driver cancellation/timeout terminal telemetry regression validation PASS
 
 - Source/test commit: `fa3fc7db0f6e7fabfd4e3c3fbaf8c7c8be1c504d`. Current GitHub `main` was verified at this commit after the change. The developer terminal output did not include `git rev-parse HEAD`; the exact local checkout SHA is therefore not independently asserted.

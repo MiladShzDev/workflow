@@ -1,3 +1,6 @@
+### Batch H Reliability — Observer exception isolation (2026-12-17)
+
+The execution-registry test suite now covers telemetry Observer exceptions on both successful and failing Driver paths. Exact developer-local HEAD `3ec3fe4d54a19e69bdd026b6bee946ef8e983a5d`; focused validation: 62 passed, 17 subtests; Ruff, format, targeted compileall and repository-root diff-check passed. The Observer remains synchronous, so latency/blocking isolation is still open. Batch H remains PARTIAL.
 ## 2026-12-17 — Batch H Reliability checkpoint: cancellation/timeout telemetry regression
 
 The latest execution-contract test increment is committed on `main` as `fa3fc7db0f6e7fabfd3e4c3fbaf8c7c8be1c504d`. Developer-reported local validation passed: 60 tests and 17 subtests; scoped Ruff lint passed; two files already formatted; targeted compileall completed without diagnostics. One non-failing AnyIO `CallSpec2` deprecation warning remains. The terminal output did not include exact local HEAD or repository-root diff-check evidence, so neither is claimed. The regression proves terminal event ordering and no-retry behavior at the Python execution-registry boundary only. Batch H / ADR-144 remains PARTIAL.

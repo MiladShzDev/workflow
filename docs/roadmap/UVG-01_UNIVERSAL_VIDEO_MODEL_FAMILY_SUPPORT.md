@@ -1,3 +1,6 @@
+## 2026-12-17 — Batch H Reliability: Observer exception isolation
+
+The execution-registry regression suite now verifies that Observer.record() raising an exception does not alter a successful Driver result and does not mask the typed error from a failing Driver. Developer-local validation passed at exact local HEAD `3ec3fe4d54a19e69bdd026b6bee946ef8e983a5d`: 62 tests, 17 subtests; Ruff, format check, targeted compileall and repository-root diff-check passed. Observer delivery remains synchronous and best-effort; slow/blocking observer behavior and latency isolation remain unqualified. Batch H remains PARTIAL.
 ## 2026-12-17 — Batch H Reliability: Driver cancellation/timeout terminal telemetry regression (LOCALLY VALIDATED PASS)
 
 - [x] Assert timeout emits `driver_dispatched` followed by `driver_failed` with `DEADLINE_EXCEEDED`.

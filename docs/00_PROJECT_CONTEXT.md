@@ -1,3 +1,9 @@
+### Batch H Reliability checkpoint — Observer exception isolation (2026-12-17)
+
+- Added focused execution-registry regressions for a telemetry Observer that raises during both successful and failing Driver executions.
+- Developer-local validation at exact HEAD `3ec3fe4d54a19e69bdd026b6bee946ef8e983a5d`: 62 passed, 17 subtests; scoped Ruff/format, targeted compileall and repository-root `git diff --check` passed.
+- The Observer contract is still synchronous. Exception isolation does not guarantee latency isolation or protect inference from a slow/blocking Observer.
+- Batch H / ADR-144 remains PARTIAL; real model-backed inference, external process/accelerator termination and universal model-family qualification remain unaccepted.
 ## 2026-12-17 — Batch H Reliability validation checkpoint
 
 Latest increment: timeout and external cancellation terminal telemetry regressions in the Video Generation execution registry. Source/test commit: `fa3fc7db0f6e7fabfd3e4c3fbaf8c7c8be1c504d`. Developer-local focused validation: **60 passed, 17 subtests passed**; scoped Ruff lint passed; two target files already formatted; targeted compileall completed without diagnostics. One non-failing AnyIO `CallSpec2` deprecation warning remains. The supplied terminal output omitted both the exact local HEAD and repository-root `git diff --check`; neither is asserted. Acceptance is limited to Python timeout/cancellation classification and bounded telemetry. Batch H / ADR-144 remains PARTIAL.
