@@ -1,3 +1,11 @@
+## 2026-12-17 — Batch H Driver inspection and transient asset lifecycle telemetry (SOURCE + REGRESSION COMMITTED; LOCAL VALIDATION PENDING)
+
+- Source adds `driver_output_inspected` only from accepted Driver output inspection evidence. Decoded AVI/MJPEG requires a positive decoded frame count; MP4 remains container/timing-only and reports no decoded-frame count.
+- The application-scoped Product service now emits `video_asset_published`, `video_asset_publication_rolled_back` and `video_asset_publication_failed` with actual Request/Runtime/model/Driver correlation, measured lifecycle duration, bounded output byte count and stable reason codes. Asset identifiers, conversation IDs, paths and media bytes are excluded.
+- Same bounded recorder is injected into the execution registry and Product service. Regression coverage includes decoded-frame and metadata-only inspection schemas, successful asset publication, registration failure, successful rollback and rollback failure.
+- Current source, regression and documentation state was committed directly to `main` through `c50eebc3c792cbd9fa3a5b4adb0e8e1734e16905`.
+- Developer-local focused pytest, scoped Ruff, Ruff format check, targeted compileall and repository-root `git diff --check` are pending. No PASS is claimed; Batch H remains PARTIAL.
+
 ## 2026-12-17 — Batch H output inspection and transient asset lifecycle telemetry (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
 
 - Added `driver_output_inspected` at the validated registry finalization boundary. Decoded-frame inspection requires a positive decoded frame count; MP4 metadata-only inspection remains explicitly unavailable for pixel decode.
