@@ -129,16 +129,16 @@ def emit_video_runtime_event(
     """Best-effort event delivery; telemetry failure never changes inference outcome."""
     if observer is None:
         return False
-    event = VideoRuntimeEvent(
-        event_id=uuid.uuid4().hex,
-        occurred_at=datetime.now(UTC).isoformat(timespec="milliseconds"),
-        request_id=request_id, runtime_id=runtime_id, model_id=model_id,
-        component="execution_registry", event_name=event_name, outcome=outcome,
-        reason_code=reason_code, duration_ms=duration_ms, attributes=attributes,
-        driver_id=driver_id,
-    )
     try:
+        event = VideoRuntimeEvent(
+            event_id=uuid.uuid4().hex,
+            occurred_at=datetime.now(UTC).isoformat(timespec="milliseconds"),
+            request_id=request_id, runtime_id=runtime_id, model_id=model_id,
+            component="execution_registry", event_name=event_name, outcome=outcome,
+            reason_code=reason_code, duration_ms=duration_ms, attributes=attributes,
+            driver_id=driver_id,
+        )
         observer.record(event)
-    except Exception:  # noqa: BLE001 - observer failures must never affect inference
+    except Exception:  # noqa: BLE001 - telemetry failures must never affect inference
         return False
     return True
