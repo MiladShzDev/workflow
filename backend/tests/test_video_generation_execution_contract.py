@@ -1054,7 +1054,8 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
                 await asyncio.sleep(1.1)
                 return self.result
 
-        registry = VideoGenerationExecutionRegistry()
+        recorder = BoundedVideoRuntimeEventRecorder()
+        registry = VideoGenerationExecutionRegistry(observer=recorder)
         driver = SlowDriver(self.result)
         registry.register(driver)
         short = VideoExecutionRequest(
@@ -1074,6 +1075,49 @@ class VideoGenerationExecutionContractTests(unittest.TestCase):
             error.exception.code, RuntimeInferenceFailureCode.DEADLINE_EXCEEDED.value
         )
         self.assertEqual(driver.calls, 1)
+        events = recorder.snapshot("request-2")
+        self.assertEqual(
+            [event.event_name for event in events],
+            ["driver_dispatched", "driver_failed"],
+        )
+        self.assertEqual(
+            events[-1].reason_code,
+            RuntimeInferenceFailureCode.DEADLINE_EXCEEDED.value,
+        )
+
+    def test_external_cancellation_emits_one_terminal_event_without_retry(self):
+        class WaitingDriver(Driver):
+            def __init__(self, result):
+                super().__init__(result)
+                self.started = asyncio.Event()
+
+            async def execute(self, request):
+                self.calls += 1
+                self.started.set()
+                await asyncio.Event().wait()
+                return self.result
+
+        async def run():
+            recorder = BoundedVideoRuntimeEventRecorder()
+            registry = VideoGenerationExecutionRegistry(observer=recorder)
+            driver = WaitingDriver(self.result)
+            registry.register(driver)
+            task = asyncio.create_task(registry.execute(self.request))
+            await driver.started.wait()
+            task.cancel()
+            with self.assertRaises(asyncio.CancelledError):
+                await task
+            events = recorder.snapshot(self.request.request_id)
+            self.assertEqual(
+                [event.event_name for event in events],
+                ["driver_dispatched", "driver_cancelled"],
+            )
+            self.assertEqual(events[-1].driver_id, "engine-a-driver")
+            self.assertEqual(events[-1].outcome, "cancelled")
+            self.assertIsNone(events[-1].reason_code)
+            self.assertEqual(driver.calls, 1)
+
+        asyncio.run(run())
 
 
 if __name__ == "__main__":
