@@ -1,3 +1,9 @@
+## 2026-12-17 — Batch H Driver model and Runtime resolution observability checkpoint
+
+The sole execution registry now records bounded, request-correlated model-package and Runtime resolution events from the exact registered Driver hooks. Events include measured resolver duration and explicit ready/blocked status. This does not claim output inspection or transient asset lifecycle. Source and regressions are committed; developer-local validation is pending. Batch H remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H Driver Product-finalization observability checkpoint
 
 The sole execution registry now records bounded, request-correlated Driver Product-finalization success/failure events. Success events include measured finalization duration and allowlisted output metadata; failure events contain stable reason categories only. The event records Product projection, not decoded-frame quality inspection. Source and regressions are committed; developer-local validation is pending. Batch H remains PARTIAL.
