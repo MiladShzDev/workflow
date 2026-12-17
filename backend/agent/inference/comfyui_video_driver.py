@@ -221,6 +221,11 @@ class ComfyUIVideoDriver:
                 "video_codec": inspection.codec,
                 "inspection_level": inspection.inspection_level,
                 "frame_decode_status": inspection.frame_decode_status,
+                "decoded_frame_count": (
+                    inspection.frame_count
+                    if inspection.inspection_level == "decoded_frames"
+                    else None
+                ),
             },
             runtime_identity=request.runtime_identity,
         )
