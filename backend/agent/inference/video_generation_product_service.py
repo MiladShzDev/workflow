@@ -377,7 +377,7 @@ class VideoGenerationProductService:
         return asset
 
     @staticmethod
-    async def _cancel_and_reap_task(task: asyncio.Task[Any]) -> None:
+    async def cancel_and_reap_task(task: asyncio.Task[Any]) -> None:
         """Finish request-task cancellation even if this waiter is cancelled again."""
         if not task.done():
             task.cancel()
@@ -416,5 +416,5 @@ class VideoGenerationProductService:
                 await asyncio.sleep(poll_interval_seconds)
             return await task
         except BaseException:
-            await self._cancel_and_reap_task(task)
+            await self.cancel_and_reap_task(task)
             raise

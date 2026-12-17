@@ -2143,3 +2143,34 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class VideoGenerationApiCancellationTests(unittest.IsolatedAsyncioTestCase):
+    async def test_api_cancel_adapter_survives_repeated_waiter_cancellation(self):
+        started = asyncio.Event()
+        cancellation_started = asyncio.Event()
+        allow_exit = asyncio.Event()
+
+        async def request_work():
+            started.set()
+            try:
+                await asyncio.Event().wait()
+            except asyncio.CancelledError:
+                cancellation_started.set()
+                await allow_exit.wait()
+
+        task = asyncio.create_task(request_work())
+        cleanup = asyncio.create_task(video_generation._cancel_video_task(task))
+        await started.wait()
+        cleanup.cancel()
+        await cancellation_started.wait()
+        cleanup.cancel()
+        await asyncio.sleep(0)
+        self.assertFalse(cleanup.done())
+        self.assertFalse(task.done())
+
+        allow_exit.set()
+        with self.assertRaises(asyncio.CancelledError):
+            await cleanup
+
+        self.assertTrue(task.done())
+        self.assertTrue(cleanup.done())

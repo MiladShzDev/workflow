@@ -513,10 +513,8 @@ async def _execute_registered_product_payload(
 
 
 async def _cancel_video_task(task: asyncio.Task) -> None:
-    """Cancel and reap the request-owned task, consuming its terminal result."""
-    if not task.done():
-        task.cancel()
-    await asyncio.gather(task, return_exceptions=True)
+    """Use the shared cancellation-safe request-task reaper."""
+    await VideoGenerationProductService.cancel_and_reap_task(task)
 
 
 def _error(status: int, code: str, message: str) -> HTTPException:
