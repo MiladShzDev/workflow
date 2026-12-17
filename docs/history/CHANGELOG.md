@@ -1,3 +1,7 @@
+## 2026-12-17 — Batch H focused local validation checkpoint
+
+Developer-reported macOS focused pytest: **59 passed**; scoped Ruff lint: **All checks passed!** One non-failing AnyIO `CallSpec2` deprecation warning was emitted. Earlier supplied targeted compileall and repository-root diff-check completed without diagnostics. The previous `ruff format --check` reported six files requiring formatting and has not yet been shown passing. Exact local HEAD was not supplied. Batch H remains PARTIAL; this checkpoint does not claim full ADR-144 acceptance.
+
 ## 2026-12-17 — Batch H ComfyUI Product binding test isolation
 
 - Aligned the composition test with its mocked registry-registration boundary: callbacks are bound to the fixture Driver and registry membership/executor registration are isolated explicitly. Production validation behavior is unchanged; local rerun pending.
