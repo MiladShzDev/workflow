@@ -1,3 +1,11 @@
+## 2026-12-17 — Batch H Reliability: Driver readiness event contract aligned
+
+The normative Video Runtime Observability Contract and ADR-144 now explicitly include the already-implemented `driver_readiness_resolved` event. Its strict projection distinguishes readiness status from resolver outcome, requires registered Driver identity and measured duration, uses a synthetic model-scoped correlation key, and excludes private exception detail. This is contract/documentation reconciliation only; no runtime behavior changed.
+
+The underlying implementation and focused regressions were developer-locally validated at `de140cc4f13f634d80a4bc1e73b58e453e0facd1` (65 tests, 17 subtests; Ruff, format, targeted compileall and diff-check passed). Formatter-only commit `dd6d418370be25771295bab8ed0f6d6418259cd4` was subsequently pushed; no full rerun at that exact SHA is claimed. Batch H / ADR-144 remains PARTIAL.
+
+---
+
 ## 2026-12-17 — Batch H Reliability: Driver readiness telemetry (LOCALLY VALIDATED PASS)
 
 The execution registry now emits the strict `driver_readiness_resolved` event from the registered Driver readiness boundary when a valid model binding is available. The event records measured duration and a bounded ready/blocked status; schema validation enforces Driver identity and outcome/reason consistency. Readiness inspection does not dispatch inference, and exception details are not projected into telemetry.
