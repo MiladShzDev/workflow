@@ -418,3 +418,41 @@ Regressionهای widget در `desktop/test/bundled_inference_engines_section_tes
 حتی پس از تأمین config واقعی و بازبینی‌شده، provider فقط checkpoint موجود را با `RuntimeManifestReplayStateOwner.open_existing()` باز می‌کند. این owner صریحاً state را هنگام startup یا review provision نمی‌کند، و در مسیر packaged app ممیزی‌شده فراخوانی productionای برای `provision()` پیدا نشد؛ provisioning فعلی در acceptance/debug tooling است. بنابراین trust root/endpoint و first-run replay-state provisioning باید هر دو در مسیر release-controlled حل شوند. هیچ‌یک نباید با کلید آزمایشی، endpoint حدسی یا auto-initialize در review دور زده شود.
 
 نتیجهٔ فعلی: signed catalog review در packaged app fail-closed است و candidate نصب‌پذیر/قابل‌دریافت ارائه نمی‌کند. این finding به شکاف portable offline bundle (section 27) اضافه می‌شود؛ CUI-1 همچنان **PARTIAL** و CUI-104 **BLOCKED** است.
+
+## 29. تصمیم معماری — Offline Bundle بدون امضای MYAGENT (2026-12-18)
+
+این بخش بندهای قدیمی قرارداد را که برای ComfyUI امضای Runtime Manifest v2 را الزام می‌کردند، برای مسیر portable offline bundle جایگزین می‌کند. این تغییر فقط به ComfyUI و همین source kind محدود است؛ قرارداد trust برای سایر Runtimeها تغییر نمی‌کند.
+
+### 29.1 مدل اعتماد
+
+- بسته ComfyUI می‌تواند بدون Ed25519 signature یا Signed Release متعلق به MYAGENT بررسی و نصب شود.
+- `manifest.json` یک سند محلی و **غیرقابل اعتماد** است. هیچ‌یک از فیلدهای آن به‌تنهایی publisher authentication، اصالت upstream، سلامت کد یا بی‌خطر بودن بسته را اثبات نمی‌کند.
+- SHA-256 و اندازه هر artifact و خود archive باید قبل از مصرف و دوباره پیش از نصب بررسی شوند. این کنترل‌ها integrity نسبت به manifest انتخاب‌شده را اثبات می‌کنند، نه اصالت manifest یا ناشر را.
+- UI و API باید صریحاً `publisher_identity_verified=false` و `signed_candidate_bound=false` را اعلام کنند و هیچ badge یا wording معادل Verified Publisher نمایش ندهند.
+- نصب نیازمند review نسخه، commit، target، Python ABI، تعداد/حجم artifactها، fingerprint و هشدار عدم تأیید ناشر، سپس Consent یک‌باره و candidate-bound کاربر است.
+- این مسیر هیچ‌گاه به‌طور ضمنی به signed-manifest mode یا online resolver fallback نمی‌کند.
+
+### 29.2 Bundle schema و verifier
+
+- archive فقط شامل `manifest.json` و artifactهای دقیقاً فهرست‌شده زیر `artifacts/` است؛ `manifest-envelope.json` برای این source kind الزامی نیست و در صورت وجود نیز باید رد شود تا دو مدل اعتماد مبهم نشوند.
+- Manifest باید schema version، runtime ID، upstream repository/version/commit، target، CPython ABI، entrypoint، source inventory، wheel inventory، package versions، exact member paths، sizes و SHA-256ها را bind کند.
+- JSON با duplicate-key rejection، UTF-8 strict، محدودیت اندازه و schema exact parse می‌شود.
+- ZIP با allowlist دقیق memberها، منع absolute/traversal/backslash/duplicate/directory/symlink/special/encrypted members، محدودیت تعداد/اندازه/expanded bytes و کنترل نسبت فشرده‌سازی بررسی می‌شود.
+- هیچ member پیش از پایان کامل verification استخراج یا اجرا نمی‌شود. پس از verification نیز استخراج فقط در staging خصوصی با no-follow/exclusive writes انجام می‌شود.
+- fingerprint قطعی از canonical manifest bytes، inventory مرتب‌شده و archive digest ساخته می‌شود؛ fingerprint هویت بسته است، نه امضای ناشر.
+
+### 29.3 Managed Runtime integration
+
+- source kind اختصاصی `comfyui_offline_bundle` به‌کار می‌رود تا محدودیت‌های فعلی `offline_bundle` مخصوص Diffusers تغییر معنایی پیدا نکنند.
+- Registry record باید bundle fingerprint/SHA/size، ComfyUI source commit، Python version و package-set fingerprint را ذخیره کند؛ هیچ manifest sequence یا manifest SHA امضاشده‌ای جعل نمی‌شود.
+- Candidate و Consent identity باید دقیقاً runtime/version/target/source kind/bundle fingerprint/archive SHA را bind کنند. هر تغییر در bundle، candidate تازه و consent تازه می‌خواهد.
+- Installer فقط از artifactهای verify‌شده داخل همان archive استفاده می‌کند؛ هیچ PyPI/GitHub/Hugging Face access، pip index، dynamic resolver یا shell آزاد در فاز نصب مجاز نیست.
+- Runtime تا عبور از dependency closure، ABI، license/SBOM، offline install و probeهای target-specific به‌صورت `installable=false` باقی می‌ماند. تغییر trust model به‌تنهایی این gateها را نمی‌بندد.
+
+### 29.4 مرز امنیت و محصول
+
+این مدل برای کاربری است که آگاهانه یک bundle محلی را وارد می‌کند و به منبع آن اعتماد می‌کند. چون ناشر از طریق ریشه اعتماد مستقل احراز نمی‌شود، محصول نباید این مسیر را در برابر bundle مخرب هم‌سطح release امضاشده معرفی کند. Consent صریح جایگزین sandbox، malware scanning یا publisher authentication نیست. Custom Nodeها، workflowها و مدل‌های کاربر همچنان خارج از Base Runtime و تابع ADR-147 هستند.
+
+### 29.5 وضعیت اجرا
+
+این تصمیم معماری تأیید شده است؛ implementation verifier، candidate/consent، registry، installer، API و Desktop wiring باید در batchهای جداگانه انجام و با تست محلی توسعه‌دهنده اعتبارسنجی شوند. تا آن زمان مسیر ComfyUI همچنان غیرقابل نصب است و هیچ PASS یا installability جدیدی ادعا نمی‌شود.
