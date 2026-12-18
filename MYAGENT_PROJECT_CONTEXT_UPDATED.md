@@ -1,3 +1,7 @@
+## 2026-12-18 — ComfyUI unsigned bundle persistence/candidate slice (PENDING VALIDATION)
+
+Added `backend/agent/inference/comfyui_unsigned_offline_bundle_store.py` and `comfyui_unsigned_offline_bundle_candidate.py`. The store imports archives into private SHA-256-addressed storage, rejects unsafe source/store files, bounds capacity, and re-verifies stored archives. Candidate derivation re-verifies the archive and binds upstream version/commit, target, Python ABI, artifact inventory, bundle fingerprint and archive digest. Publisher identity and signed-candidate binding remain false; candidate installability remains false. This is not end-to-end ComfyUI installation: RuntimeConsentIdentity/provider/API, offline installer and Desktop integration remain outstanding. No local tests, Ruff, compileall or diff-check were run; CUI-104 remains BLOCKED.
+
 ## 2026-12-18 — ComfyUI unsigned verifier ZIP hardening (PENDING VALIDATION)
 
 The dedicated unsigned ComfyUI verifier source was repaired and its regression suite expanded to nine cases, including ZIP symlink and encrypted-member rejection. A test-fixture ZIP signature literal was corrected. No local tests or static checks have been executed. This work does not implement the durable bundle store, Candidate/Consent integration, offline installer, API or Desktop flow. ComfyUI remains non-installable and CUI-104 remains BLOCKED.
