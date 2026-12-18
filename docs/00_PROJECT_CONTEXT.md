@@ -1134,3 +1134,8 @@ Physical macOS ARM64 runs completed successfully for CPython 3.13.18 and 3.12.16
 ### تکمیل target binding ممیزی ComfyUI
 
 ممیزی dependency closure اکنون SOABI دقیق و نسخه packaging را نیز کنترل می‌کند و برای resolver section خراب یا ABI جایگزین fail-closed است. تست‌های جدید هنوز اجرا نشده‌اند؛ CUI-104 همچنان BLOCKED است.
+
+
+## 2026-12-18 — ComfyUI CUI-104 fixture validation correction
+
+اجرای اولیه تست ممیزی توسط توسعه‌دهنده با Python 3.14.6 برابر ۵ شکست و ۷ موفقیت بود؛ fixture برای همه rootهای pinned نسخه 1.0 ساخته بود و با pinها/حداقل نسخه‌های واقعی سازگار نبود. fixture اکنون نسخه مطابق Requirement را تولید می‌کند و import/formatting نیز اصلاح شده‌اند. اجرای پس از اصلاح هنوز گزارش نشده است؛ بنابراین PASS ثبت نمی‌شود و CUI-104 همچنان BLOCKED است. جزئیات در بخش ۲۳ گزارش ممیزی و بخش ۱۶ قرارداد آمده است.
