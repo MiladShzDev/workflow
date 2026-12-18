@@ -213,6 +213,15 @@ class ComfyUIResolutionAuditTests(unittest.TestCase):
         ):
             self._audit(_seal(evidence))
 
+    def test_rejects_malformed_resolver_section(self):
+        evidence = _evidence()
+        evidence["resolver"] = []
+        with self.assertRaisesRegex(
+            audit.ComfyUIResolutionAuditError,
+            "COMFYUI_RESOLUTION_POLICY_INVALID",
+        ):
+            self._audit(_seal(evidence))
+
     def test_rejects_non_pypi_artifact_host(self):
         evidence = _evidence()
         evidence["packages"][0]["url"] = (
