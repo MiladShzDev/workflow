@@ -4,6 +4,7 @@ This is an acquisition/quarantine step only. It never extracts, imports,
 installs, or executes downloaded package content. A PyPI hash match is not
 publisher authentication or a trust decision.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -52,7 +53,11 @@ def _validate_evidence(
     evidence_path: Path, audit_path: Path
 ) -> tuple[dict[str, object], dict[str, object], list[dict[str, object]]]:
     for path in (evidence_path, audit_path):
-        if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_METADATA_BYTES:
+        if (
+            path.is_symlink()
+            or not path.is_file()
+            or path.stat().st_size > MAX_METADATA_BYTES
+        ):
             raise ComfyUIWheelhouseAcquisitionError("COMFYUI_INPUT_FILE_INVALID")
     try:
         evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
@@ -69,24 +74,31 @@ def _validate_evidence(
         canonical = json.dumps(
             supplied_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True
         ).encode("utf-8")
-        fingerprint_matches = (
-            isinstance(supplied_fingerprint, str)
-            and hmac.compare_digest(
-                hashlib.sha256(canonical).hexdigest(), supplied_fingerprint
-            )
+        fingerprint_matches = isinstance(
+            supplied_fingerprint, str
+        ) and hmac.compare_digest(
+            hashlib.sha256(canonical).hexdigest(), supplied_fingerprint
         )
     except (ValueError, TypeError, KeyError, RecursionError) as exc:
-        raise ComfyUIWheelhouseAcquisitionError("COMFYUI_METADATA_CLOSURE_AUDIT_FAILED") from exc
+        raise ComfyUIWheelhouseAcquisitionError(
+            "COMFYUI_METADATA_CLOSURE_AUDIT_FAILED"
+        ) from exc
     audit_fields = (
-        "schema", "input_evidence_sha256", "package_count", "root_packages",
-        "dependency_edges", "dependency_closure_complete",
-        "wheel_bytes_downloaded_and_verified", "runtime_installable",
+        "schema",
+        "input_evidence_sha256",
+        "package_count",
+        "root_packages",
+        "dependency_edges",
+        "dependency_closure_complete",
+        "wheel_bytes_downloaded_and_verified",
+        "runtime_installable",
     )
     if (
         not fingerprint_matches
         or any(supplied_audit.get(key) != actual_audit.get(key) for key in audit_fields)
         or supplied_audit.get("schema") != "myagent.comfyui-resolution-closure-audit.v1"
-        or supplied_audit.get("input_evidence_sha256") != evidence.get("evidence_sha256")
+        or supplied_audit.get("input_evidence_sha256")
+        != evidence.get("evidence_sha256")
         or supplied_audit.get("dependency_closure_complete") is not True
         or supplied_audit.get("runtime_installable") is not False
     ):
@@ -120,7 +132,8 @@ def _validate_evidence(
         "macos_version": macos,
     }
     if (
-        len(minimum) != 2 or minimum < (15, 0)
+        len(minimum) != 2
+        or minimum < (15, 0)
         or any(target.get(key) != value for key, value in actual_host.items())
     ):
         raise ComfyUIWheelhouseAcquisitionError("COMFYUI_TARGET_HOST_MISMATCH")
@@ -134,19 +147,29 @@ def _validate_evidence(
         )
         parsed = urlsplit(url) if isinstance(url, str) else None
         if (
-            not isinstance(name, str) or not name or name in seen
-            or not isinstance(version, str) or not version
-            or not isinstance(filename, str) or not filename.endswith(".whl")
-            or len(filename) > 255 or "/" in filename or "\\" in filename
-            or not isinstance(digest, str) or len(digest) != 64
+            not isinstance(name, str)
+            or not name
+            or name in seen
+            or not isinstance(version, str)
+            or not version
+            or not isinstance(filename, str)
+            or not filename.endswith(".whl")
+            or len(filename) > 255
+            or "/" in filename
+            or "\\" in filename
+            or not isinstance(digest, str)
+            or len(digest) != 64
             or any(char not in "0123456789abcdef" for char in digest)
-            or parsed is None or parsed.scheme != "https"
+            or parsed is None
+            or parsed.scheme != "https"
             or parsed.hostname != "files.pythonhosted.org"
-            or parsed.username is not None or parsed.password is not None
+            or parsed.username is not None
+            or parsed.password is not None
             or parsed.port not in (None, 443)
             or not parsed.path.startswith("/packages/")
             or parsed.path.rsplit("/", 1)[-1] != filename
-            or parsed.query or parsed.fragment
+            or parsed.query
+            or parsed.fragment
             or item.get("is_direct") is not False
         ):
             raise ComfyUIWheelhouseAcquisitionError("COMFYUI_PACKAGE_INVENTORY_INVALID")
@@ -160,7 +183,11 @@ class ComfyUIWheelhouseAcquirer:
     def __init__(
         self, *, client: httpx.AsyncClient | None = None, timeout_seconds: float = 45.0
     ) -> None:
-        if isinstance(timeout_seconds, bool) or not isinstance(timeout_seconds, (int, float)) or not 0 < timeout_seconds <= 120:
+        if (
+            isinstance(timeout_seconds, bool)
+            or not isinstance(timeout_seconds, (int, float))
+            or not 0 < timeout_seconds <= 120
+        ):
             raise ValueError("COMFYUI_ACQUISITION_TIMEOUT_INVALID")
         self._client = client
         self._timeout = float(timeout_seconds)
@@ -188,11 +215,15 @@ class ComfyUIWheelhouseAcquirer:
             if root.is_symlink() or not root.is_dir():
                 raise ComfyUIWheelhouseAcquisitionError("COMFYUI_STORAGE_PATH_UNSAFE")
             if os.name != "nt" and root.stat().st_mode & 0o077:
-                raise ComfyUIWheelhouseAcquisitionError("COMFYUI_STORAGE_PERMISSIONS_INVALID")
+                raise ComfyUIWheelhouseAcquisitionError(
+                    "COMFYUI_STORAGE_PERMISSIONS_INVALID"
+                )
         except ComfyUIWheelhouseAcquisitionError:
             raise
         except OSError as exc:
-            raise ComfyUIWheelhouseAcquisitionError("COMFYUI_STORAGE_UNAVAILABLE") from exc
+            raise ComfyUIWheelhouseAcquisitionError(
+                "COMFYUI_STORAGE_UNAVAILABLE"
+            ) from exc
 
         staging = Path(tempfile.mkdtemp(prefix=".comfyui-wheelhouse-", dir=root))
         if os.name != "nt":
@@ -204,7 +235,10 @@ class ComfyUIWheelhouseAcquirer:
             timeout=httpx.Timeout(self._timeout),
             follow_redirects=False,
             trust_env=False,
-            headers={"User-Agent": "MYAGENT-ComfyUI-Wheelhouse", "Accept-Encoding": "identity"},
+            headers={
+                "User-Agent": "MYAGENT-ComfyUI-Wheelhouse",
+                "Accept-Encoding": "identity",
+            },
         )
         acquired: list[dict[str, object]] = []
         total_expected = 0
@@ -213,31 +247,51 @@ class ComfyUIWheelhouseAcquirer:
             async with asyncio.timeout(MAX_ACQUISITION_SECONDS):
                 for index, package in enumerate(packages, start=1):
                     if cancelled is not None and cancelled():
-                        raise ComfyUIWheelhouseAcquisitionError("COMFYUI_ACQUISITION_CANCELLED")
+                        raise ComfyUIWheelhouseAcquisitionError(
+                            "COMFYUI_ACQUISITION_CANCELLED"
+                        )
                     project, version = str(package["project"]), str(package["version"])
-                    metadata_url = f"https://pypi.org/pypi/{quote(project, safe='')}/{quote(version, safe='')}/json"
+                    metadata_url = (
+                        f"https://pypi.org/pypi/{quote(project, safe='')}/"
+                        f"{quote(version, safe='')}/json"
+                    )
                     async with client.stream("GET", metadata_url) as metadata_response:
                         if (
                             metadata_response.status_code != 200
                             or str(metadata_response.url) != metadata_url
                             or metadata_response.history
-                            or metadata_response.headers.get("Content-Encoding", "identity").lower() != "identity"
+                            or metadata_response.headers.get(
+                                "Content-Encoding", "identity"
+                            ).lower()
+                            != "identity"
                         ):
-                            raise ComfyUIWheelhouseAcquisitionError("COMFYUI_PYPI_METADATA_REJECTED")
-                        raw_metadata = await _read_bounded(metadata_response, MAX_METADATA_BYTES)
+                            raise ComfyUIWheelhouseAcquisitionError(
+                                "COMFYUI_PYPI_METADATA_REJECTED"
+                            )
+                        raw_metadata = await _read_bounded(
+                            metadata_response, MAX_METADATA_BYTES
+                        )
                     try:
                         release = json.loads(raw_metadata)
                     except (UnicodeError, json.JSONDecodeError, RecursionError) as exc:
-                        raise ComfyUIWheelhouseAcquisitionError("COMFYUI_PYPI_METADATA_INVALID") from exc
+                        raise ComfyUIWheelhouseAcquisitionError(
+                            "COMFYUI_PYPI_METADATA_INVALID"
+                        ) from exc
                     urls = release.get("urls") if isinstance(release, dict) else None
                     if not isinstance(urls, list):
-                        raise ComfyUIWheelhouseAcquisitionError("COMFYUI_PYPI_METADATA_INVALID")
+                        raise ComfyUIWheelhouseAcquisitionError(
+                            "COMFYUI_PYPI_METADATA_INVALID"
+                        )
                     matches = [
-                        record for record in urls
-                        if isinstance(record, dict) and record.get("filename") == package["filename"]
+                        record
+                        for record in urls
+                        if isinstance(record, dict)
+                        and record.get("filename") == package["filename"]
                     ]
                     if len(matches) != 1:
-                        raise ComfyUIWheelhouseAcquisitionError("COMFYUI_PYPI_RELEASE_FILE_MISMATCH")
+                        raise ComfyUIWheelhouseAcquisitionError(
+                            "COMFYUI_PYPI_RELEASE_FILE_MISMATCH"
+                        )
                     record = matches[0]
                     digests = record.get("digests")
                     size = record.get("size")
@@ -247,18 +301,25 @@ class ComfyUIWheelhouseAcquirer:
                         or record.get("url") != package["url"]
                         or not isinstance(digests, dict)
                         or digests.get("sha256") != package["sha256"]
-                        or isinstance(size, bool) or not isinstance(size, int)
+                        or isinstance(size, bool)
+                        or not isinstance(size, int)
                         or not 1 <= size <= MAX_WHEEL_BYTES
                     ):
                         raise ComfyUIWheelhouseAcquisitionError("COMFYUI_PYPI_RELEASE_FILE_MISMATCH")
                     total_expected += size
                     if total_expected > MAX_WHEELHOUSE_BYTES:
-                        raise ComfyUIWheelhouseAcquisitionError("COMFYUI_WHEELHOUSE_SIZE_LIMIT")
+                        raise ComfyUIWheelhouseAcquisitionError(
+                            "COMFYUI_WHEELHOUSE_SIZE_LIMIT"
+                        )
                     if progress_callback is not None:
-                        progress_callback({
-                            "stage": "metadata_verified", "current_project": project,
-                            "completed_packages": index - 1, "total_packages": len(packages),
-                        })
+                        progress_callback(
+                            {
+                                "stage": "metadata_verified",
+                                "current_project": project,
+                                "completed_packages": index - 1,
+                                "total_packages": len(packages),
+                            }
+                        )
                     destination = wheel_dir / str(package["filename"])
                     digest = hashlib.sha256()
                     received = 0
@@ -267,20 +328,35 @@ class ComfyUIWheelhouseAcquirer:
                             download.status_code != 200
                             or str(download.url) != package["url"]
                             or download.history
-                            or download.headers.get("Content-Encoding", "identity").lower() != "identity"
+                            or download.headers.get(
+                                "Content-Encoding", "identity"
+                            ).lower()
+                            != "identity"
                         ):
-                            raise ComfyUIWheelhouseAcquisitionError("COMFYUI_WHEEL_DOWNLOAD_REJECTED")
+                            raise ComfyUIWheelhouseAcquisitionError(
+                                "COMFYUI_WHEEL_DOWNLOAD_REJECTED"
+                            )
                         length = download.headers.get("Content-Length")
-                        if length is not None and (not length.isdigit() or int(length) != size):
-                            raise ComfyUIWheelhouseAcquisitionError("COMFYUI_WHEEL_SIZE_MISMATCH")
-                        descriptor = os.open(destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+                        if length is not None and (
+                            not length.isdigit() or int(length) != size
+                        ):
+                            raise ComfyUIWheelhouseAcquisitionError(
+                                "COMFYUI_WHEEL_SIZE_MISMATCH"
+                            )
+                        descriptor = os.open(
+                            destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600
+                        )
                         with os.fdopen(descriptor, "wb") as stream:
                             async for chunk in download.aiter_raw(1024 * 1024):
                                 if cancelled is not None and cancelled():
-                                    raise ComfyUIWheelhouseAcquisitionError("COMFYUI_ACQUISITION_CANCELLED")
+                                    raise ComfyUIWheelhouseAcquisitionError(
+                                        "COMFYUI_ACQUISITION_CANCELLED"
+                                    )
                                 received += len(chunk)
                                 if received > size:
-                                    raise ComfyUIWheelhouseAcquisitionError("COMFYUI_WHEEL_SIZE_LIMIT")
+                                    raise ComfyUIWheelhouseAcquisitionError(
+                                        "COMFYUI_WHEEL_SIZE_LIMIT"
+                                    )
                                 digest.update(chunk)
                                 stream.write(chunk)
                             stream.flush()
@@ -289,20 +365,33 @@ class ComfyUIWheelhouseAcquirer:
                     if received != size:
                         raise ComfyUIWheelhouseAcquisitionError("COMFYUI_WHEEL_SIZE_MISMATCH")
                     if not hmac.compare_digest(actual_digest, str(package["sha256"])):
-                        raise ComfyUIWheelhouseAcquisitionError("COMFYUI_WHEEL_DIGEST_MISMATCH")
-                    acquired.append({
-                        "project": project, "version": version,
-                        "filename": package["filename"], "size_bytes": received,
-                        "expected_sha256": package["sha256"],
-                        "actual_sha256": actual_digest, "digest_match": True,
-                        "digest_source": "pypi_release_metadata_cross_checked",
-                    })
+                        raise ComfyUIWheelhouseAcquisitionError(
+                            "COMFYUI_WHEEL_DIGEST_MISMATCH"
+                        )
+                    acquired.append(
+                        {
+                            "project": project,
+                            "version": version,
+                            "filename": package["filename"],
+                            "size_bytes": received,
+                            "expected_sha256": package["sha256"],
+                            "actual_sha256": actual_digest,
+                            "digest_match": True,
+                            "digest_source": "pypi_release_metadata_cross_checked",
+                        }
+                    )
                     if progress_callback is not None:
-                        progress_callback({
-                            "stage": "wheel_verified", "current_project": project,
-                            "completed_packages": index, "total_packages": len(packages),
-                            "downloaded_bytes": sum(int(item["size_bytes"]) for item in acquired),
-                        })
+                        progress_callback(
+                            {
+                                "stage": "wheel_verified",
+                                "current_project": project,
+                                "completed_packages": index,
+                                "total_packages": len(packages),
+                                "downloaded_bytes": sum(
+                                    int(item["size_bytes"]) for item in acquired
+                                ),
+                            }
+                        )
             result: dict[str, object] = {
                 "schema": "myagent.comfyui-wheelhouse-acquisition.v1",
                 "runtime_id": "comfyui",
@@ -341,15 +430,25 @@ class ComfyUIWheelhouseAcquirer:
             wheelhouse_id = str(result["wheelhouse_fingerprint"])
             destination = root / wheelhouse_id
             if destination.exists() or destination.is_symlink():
-                raise ComfyUIWheelhouseAcquisitionError("COMFYUI_WHEELHOUSE_ALREADY_EXISTS")
+                raise ComfyUIWheelhouseAcquisitionError(
+                    "COMFYUI_WHEELHOUSE_ALREADY_EXISTS"
+                )
             os.rename(staging, destination)
-            return {**result, "wheelhouse_id": wheelhouse_id, "wheelhouse_path": str(destination)}
+            return {
+                **result,
+                "wheelhouse_id": wheelhouse_id,
+                "wheelhouse_path": str(destination),
+            }
         except TimeoutError as exc:
-            raise ComfyUIWheelhouseAcquisitionError("COMFYUI_ACQUISITION_TIMEOUT") from exc
+            raise ComfyUIWheelhouseAcquisitionError(
+                "COMFYUI_ACQUISITION_TIMEOUT"
+            ) from exc
         except ComfyUIWheelhouseAcquisitionError:
             raise
         except (httpx.HTTPError, OSError, TypeError, ValueError, KeyError) as exc:
-            raise ComfyUIWheelhouseAcquisitionError("COMFYUI_ACQUISITION_FAILED") from exc
+            raise ComfyUIWheelhouseAcquisitionError(
+                "COMFYUI_ACQUISITION_FAILED"
+            ) from exc
         finally:
             if owns_client:
                 await client.aclose()
@@ -387,17 +486,22 @@ def main(argv: list[str] | None = None) -> int:
     except ComfyUIWheelhouseAcquisitionError as exc:
         print(f"ComfyUI wheel acquisition rejected: {exc}", file=sys.stderr)
         return 2
-    print(json.dumps({
-        "status": "wheelhouse_bytes_verified",
-        "wheelhouse_id": result["wheelhouse_id"],
-        "wheelhouse_path": result["wheelhouse_path"],
-        "package_count": result["package_count"],
-        "total_size_bytes": result["total_size_bytes"],
-        "byte_verification_status": result["byte_verification_status"],
-        "trust_status": result["trust_status"],
-        "publisher_identity_verified": False,
-        "installable": False,
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "status": "wheelhouse_bytes_verified",
+                "wheelhouse_id": result["wheelhouse_id"],
+                "wheelhouse_path": result["wheelhouse_path"],
+                "package_count": result["package_count"],
+                "total_size_bytes": result["total_size_bytes"],
+                "byte_verification_status": result["byte_verification_status"],
+                "trust_status": result["trust_status"],
+                "publisher_identity_verified": False,
+                "installable": False,
+            },
+            indent=2,
+        )
+    )
     return 0
 
 
