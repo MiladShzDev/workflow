@@ -1,0 +1,186 @@
+# قرارداد و برنامه اجرایی نصب آفلاین ComfyUI در Bundled Inference Engines
+
+**Contract ID:** `myagent.comfyui-bundled-runtime-installation.v1`  
+**Status:** APPROVED FOR IMPLEMENTATION — contract/task registration only  
+**Target UI:** Local AI Setup → System & Inference Engines → Bundled Inference Engines  
+**Implementation branch:** `main`  
+**Current baseline:** `1ec3524cd9900b480585a6ca90a2529df0f53b0d`  
+**Related decisions:** ADR-147 (user-owned ComfyUI environment, models and workflows)  
+**Related contracts:** Runtime Package Installation, Runtime Registry, Runtime Install Consent API, Diffusers Offline Release Bundle, ComfyUI Managed Workflow and Node
+
+## 1. هدف و دامنه
+
+این قرارداد تکمیل قابلیت نصب ComfyUI به‌عنوان یک **Bundled Inference Engine قابل مدیریت توسط MYAGENT** را تعریف می‌کند. کاربر باید بتواند از کارت ComfyUI در صفحه Local AI Setup، بسته انتشار معتبر را دریافت کند و سپس نصب Runtime را بدون دسترسی شبکه و صرفاً از روی بسته محلی انجام دهد.
+
+این قابلیت باید از نظر تجربه کاربری با مسیر نصب موتورهای Bundled موجود هم‌تراز باشد؛ اما نباید فرض کند سازوکار داخلی Diffusers یا stable-diffusion.cpp بدون بررسی برای ComfyUI مناسب است.
+
+این قرارداد فقط درباره Runtime اصلی ComfyUI و وابستگی‌های اجرایی لازم برای اجرای آن است. وزن‌های مدل، workflowهای کاربر، Custom Nodeها و وابستگی‌های اختصاصی آن‌ها جزو بسته پایه نیستند، مگر آنکه یک قابلیت جداگانه و صریحاً اختیاری تعریف و تصویب شود.
+
+## 2. مرزبندی معماری و تصمیم‌های الزام‌آور
+
+1. **یکپارچگی با Managed Runtime:** ComfyUI باید از همان مرزهای معتبر Candidate، Consent، Installer، Registry و عملیات نصب موجود استفاده کند؛ پیاده‌سازی یک Registry یا نصب‌کننده موازی مجاز نیست.
+2. **بسته آفلاین واقعی:** پس از دریافت کامل بسته، مرحله نصب نباید به PyPI، GitHub، Hugging Face یا هیچ منبع شبکه‌ای متکی باشد. نصب باید از inventory و artifactهای داخل بسته محلی انجام شود.
+3. **منبع ثابت و قابل ممیزی:** نسخه ComfyUI، commit منبع، نسخه Python/ABI، target سیستم‌عامل/معماری و تمام وابستگی‌ها باید pin شوند. دریافت Source فعلی با inventory و SHA-256 موجود حفظ می‌شود، اما به‌تنهایی بسته آفلاین یا اثبات provenance انتشار محسوب نمی‌شود.
+4. **صحت artifact:** اندازه و SHA-256 تمام اعضا، fingerprint مانیفست و در صورت وجود امضای انتشار باید پیش از نصب بررسی شوند. SHA-256 خوداظهاری‌شده بدون ریشه اعتماد مستقل، اصالت ناشر را اثبات نمی‌کند.
+5. **نصب امن و اتمیک:** استخراج در staging خصوصی، جلوگیری از path traversal و symlink escape، محدودیت اندازه/تعداد فایل، کنترل cancellation و انتشار اتمیک در Registry الزامی است. شکست نباید Runtime ناقص یا فعال‌شده باقی بگذارد.
+6. **Fail-closed:** نبود bundle معتبر، manifest/کلید اعتماد، wheelhouse کامل، target سازگار یا capability لازم باید Install را غیرقابل تأیید کند؛ fallback به نصب آنلاین، pip resolver یا اجرای shell آزاد ممنوع است.
+7. **عدم اجرای کد هنگام دریافت:** Source و archive هنگام دانلود فقط داده غیرقابل اعتمادند. هیچ کد دانلودشده‌ای در مرحله acquisition اجرا نمی‌شود.
+8. **تفکیک Runtime از مدل:** نصب موفق ComfyUI به معنی وجود مدل، workflow، Custom Node، readiness یا موفقیت تولید تصویر/ویدیو نیست. این وضعیت‌ها باید مستقل نمایش داده شوند.
+9. **حفظ ADR-147:** MYAGENT نباید نصب پایه را به فهرست مدل‌ها، workflow templateها یا Custom Nodeهای تحت مالکیت برنامه محدود کند. مدل‌ها و workflowها همچنان تحت مالکیت و انتخاب کاربر باقی می‌مانند. Trusted Local و disclosure اجرای Custom Nodeهای ثالث طبق ADR-147 مستقل و اجباری است.
+10. **عدم ادعای sandbox:** Runtime نصب‌شده و Custom Nodeهای کاربر نباید ایزوله یا sandboxشده معرفی شوند، مگر آنکه یک مرز امنیتی مستقل واقعاً پیاده‌سازی و اعتبارسنجی شده باشد.
+
+## 3. قرارداد بسته آفلاین
+
+ساختار نهایی archive باید deterministic و دارای allowlist دقیق باشد. طرح اولیه پیشنهادی:
+
+```text
+manifest.json
+comfyui-source/
+  <pinned ComfyUI source inventory>
+wheelhouse/
+  <exact target-compatible wheels>
+runtime-lock.json
+provenance/
+  <release audit metadata, if applicable>
+```
+
+قواعد قطعی:
+
+- مانیفست دارای schema/version مستقل، Runtime ID برابر `comfyui`، نسخه و commit دقیق upstream، target و Python ABI دقیق، inventory مرتب‌شده فایل‌ها و wheelها، اندازه و SHA-256 هر عضو، lock identity و fingerprint است.
+- archive فقط اعضای اعلام‌شده را می‌پذیرد؛ فایل اضافه، عضو تکراری، مسیر مبهم، absolute path، `..`، symlink و فایل ویژه رد می‌شود.
+- محدودیت اندازه کل دانلود/استخراج، اندازه هر عضو، تعداد فایل و نسبت فشرده‌سازی باید مشخص و تست شود.
+- وابستگی‌ها باید closure کامل و قابل نصب از wheelhouse داشته باشند؛ نصب با `pip --no-index --find-links` یا معادل دقیق و محدود آن و با نسخه Python pin‌شده انجام شود. Resolver شبکه‌ای ممنوع است.
+- نسخه‌های Python و wheel tagها باید با target واقعی Desktop/Backend سازگار باشند. پشتیبانی از macOS arm64، Linux یا Windows بدون evidence از build و dependency closure اعلام نمی‌شود.
+- کلید/امضای انتشار، endpoint و host allowlist فقط از تنظیمات release-owned و بازبینی‌شده تأمین می‌شود؛ هیچ کلید یا digest ساختگی/آزمایشی به trust root محصول تبدیل نمی‌شود.
+- مدل‌های ML، cacheهای کاربر، workflowهای شخصی، Custom Nodeها و وزن‌ها در بسته پایه قرار نمی‌گیرند.
+- archive محلی پس از دانلود باید قابل انتقال و نصب روی همان target سازگار، بدون شبکه، باشد.
+
+**تصمیم باز پیش از ساخت artifact انتشار:** targetهای رسمی، نسخه CPython، روش امضای انتشار، منبع artifact و ریشه اعتماد باید با شواهد build/dependency audit تعیین شوند. تا آن زمان candidate نصب‌پذیر نباید منتشر شود.
+
+## 4. قرارداد جریان کاربر و وضعیت‌ها
+
+جریان مورد انتظار:
+
+1. Desktop وضعیت ComfyUI و target میزبان را از Backend دریافت می‌کند.
+2. اگر bundle محلی موجود نیست، کاربر می‌تواند Release review را باز کند و نسخه، target، اندازه، منبع، provenance و محدودیت اعتماد را ببیند.
+3. فقط پس از تأیید صریح کاربر، دانلود bundle آغاز می‌شود؛ دانلود قابل مشاهده، قابل لغو و قابل بازیابی/ادامه طبق قابلیت‌های موجود خواهد بود.
+4. پس از دانلود، صحت archive و manifest بررسی می‌شود و bundle به‌عنوان candidate محلی معتبر ثبت می‌شود.
+5. نصب فقط از candidate بررسی‌شده و با Consent یک‌باره و candidate-bound شروع می‌شود.
+6. Installer به‌صورت آفلاین staging، نصب وابستگی‌ها، probeهای لازم و انتشار اتمیک را انجام می‌دهد.
+7. UI وضعیت نصب‌شده/نسخه/target/خطا را از Registry معتبر نمایش می‌دهد.
+8. readiness و اتصال به ComfyUI API مرحله‌ای مستقل هستند؛ نصب به‌تنهایی readiness را فعال نمی‌کند.
+
+وضعیت‌های حداقلی باید معادل قراردادهای موجود باشند و معنای جدید ناسازگار نسازند: `not_available`, `review_required`, `download_pending`, `downloading`, `bundle_verified`, `consent_required`, `installing`, `installed_inactive`, `ready`, `failed`, `cancelled`. نگاشت نهایی باید از وضعیت‌های واقعی Runtime operation و Registry استخراج شود؛ رشته‌های جدید فقط در صورت نیاز و با قرارداد API/Dart هماهنگ اضافه شوند.
+
+## 5. مرزهای Backend و Desktop
+
+### Backend
+
+- انتشار و trust config، manifest و candidate resolver
+- دریافت و اعتبارسنجی bundle و نگهداری در محل خصوصی مدیریت‌شده
+- عملیات durable نصب، progress، cancellation و recovery
+- نصب آفلاین wheelhouse و ComfyUI source در Runtime immutable
+- smoke/probe محدود و بدون بارگذاری وزن مدل
+- انتشار/ثبت Runtime در Registry
+- APIهای review، download، status، install، cancel و recovery بر اساس الگوی موجود
+
+### Desktop
+
+- نمایش کارت ComfyUI در Bundled Inference Engines
+- نمایش target، نسخه، حجم، منبع و trust disclosure
+- کنترل صریح Review/Download/Cancel/Install و نمایش progress
+- نمایش نسخه نصب‌شده، وضعیت Registry، خطاهای پایدار و اقدام retry
+- جلوگیری از ادعای مدل آماده یا تولید فعال صرفاً بر اساس نصب Runtime
+- استفاده از API client/service و widget state موجود؛ عدم ایجاد منطق نصب مستقل در UI
+
+## 6. برنامه Taskها و معیار پذیرش
+
+### Batch CUI-1 — Repository audit و target/dependency closure
+
+- [ ] CUI-101: ممیزی کامل Source acquisition فعلی، inventory generator، API، Installer، Registry، consent، durable operations و Desktop card.
+- [ ] CUI-102: مقایسه دقیق مسیرهای Diffusers و stable-diffusion.cpp و انتخاب نقاط reuse بدون کپی‌کردن policy نامرتبط.
+- [ ] CUI-103: تعیین targetهای رسمی ComfyUI، CPython/ABI، حداقل OS و منابع سخت‌افزاری با evidence.
+- [ ] CUI-104: تولید dependency closure کامل و reproducible برای هر target؛ تعیین wheelهای قابل توزیع و محدودیت‌های مجوز.
+- [ ] CUI-105: تعیین روش انتشار، امضا، trust root و endpoint release-owned؛ تا تأیید این موارد نصب‌پذیری باید fail-closed بماند.
+
+**خروجی:** audit و target matrix مستند، بدون ادعای پشتیبانی target فاقد artifact واقعی.
+
+### Batch CUI-2 — Offline bundle contract و builder
+
+- [ ] CUI-201: نهایی‌سازی schema مانیفست، fingerprint، archive layout و سقف‌های منابع.
+- [ ] CUI-202: توسعه bundle builder تکرارپذیر برای Source pin‌شده و wheelhouse کامل.
+- [ ] CUI-203: تولید provenance/audit report و artifact digest؛ جداسازی integrity از publisher authentication.
+- [ ] CUI-204: پیاده‌سازی verifier سخت‌گیر archive، inventory، digest، signature و target.
+- [ ] CUI-205: تست archiveهای مخرب/نامعتبر، فایل اضافه/تکراری، path traversal، symlink، size bomb، hash mismatch و manifest ambiguity.
+
+**خروجی:** bundle قابل انتقال و قابل اعتبارسنجی، همراه regression tests و مستندات ساخت.
+
+### Batch CUI-3 — Backend acquisition، consent و offline installer
+
+- [ ] CUI-301: مدل Candidate/Runtime مخصوص ComfyUI با اتصال به Trusted Runtime Catalog و قراردادهای موجود.
+- [ ] CUI-302: API review و download با user consent، عملیات durable، progress، cancellation و recovery.
+- [ ] CUI-303: ذخیره‌سازی خصوصی و مدیریت lifecycle بسته دانلودشده؛ جلوگیری از overwrite و race با lockهای موجود.
+- [ ] CUI-304: نصب کاملاً آفلاین wheelhouse در محیط Python مدیریت‌شده و دریافت Source از archive محلی.
+- [ ] CUI-305: اجرای validation/probeهای محدود، shell-free و target-specific؛ عدم اجرای مدل یا workflow کاربر در smoke test نصب.
+- [ ] CUI-306: انتشار اتمیک Runtime و Registry record؛ شکست/لغو باید staging را پاک‌سازی یا recovery کند.
+- [ ] CUI-307: تست consent replay، candidate substitution، archive tampering، cancellation، timeout، crash recovery، concurrent install و no-network guarantee.
+
+**خروجی:** Backend install lifecycle کامل با نصب واقعی از bundle محلی و بدون network access در فاز نصب.
+
+### Batch CUI-4 — Desktop Local AI Setup integration
+
+- [ ] CUI-401: افزودن ComfyUI به مدل داده و نمایش Bundled Inference Engines بر اساس قراردادهای فعلی.
+- [ ] CUI-402: اتصال Review/Download/Cancel/Install به APIهای ComfyUI و عملیات durable.
+- [ ] CUI-403: نمایش دقیق نسخه، target، progress، trust/provenance disclosure و وضعیت نصب.
+- [ ] CUI-404: مدیریت خطا، retry، refresh و وضعیت‌های stale بدون نمایش موفقیت کاذب.
+- [ ] CUI-405: regression tests برای widget/service/state و جلوگیری از coupling با انتخاب مدل/Provider.
+
+**خروجی:** تجربه نصب هم‌سطح سایر موتورهای Bundled، با تفکیک نصب Runtime از مدل و readiness.
+
+### Batch CUI-5 — Integration، hardening و acceptance
+
+- [ ] CUI-501: تست API↔Installer↔Registry و Desktop↔Backend end-to-end.
+- [ ] CUI-502: آزمون نصب روی targetهای رسمی از archive از پیش دانلودشده در حالت شبکه قطع.
+- [ ] CUI-503: آزمون نصب مجدد، نسخه جدید، rollback/recovery و باقی‌ماندن Runtime قبلی سالم.
+- [ ] CUI-504: بررسی privacy، logging، storage quota، permission، symlink و process lifecycle.
+- [ ] CUI-505: به‌روزرسانی ADR/contractهای مرتبط فقط در صورت تغییر تصمیم یا مرز معماری.
+- [ ] CUI-506: ثبت validation واقعی توسعه‌دهنده در Validation Log و به‌روزرسانی Changelog، Project Context و root context.
+
+**خروجی:** پذیرش محدود به targetهایی که نصب آفلاین و آزمون‌های محلی واقعی را گذرانده‌اند.
+
+## 7. قوانین اجرای پروژه و تقسیم مسئولیت
+
+این بند، روش اجرایی مورد توافق توسعه‌دهنده و دستیار برای این کار است:
+
+1. تمام بررسی Repository، طراحی، ویرایش، پیاده‌سازی کد، تست‌نویسی، اصلاح کد و همگام‌سازی مستندات را دستیار مستقیماً روی شاخه `main` انجام می‌دهد.
+2. هیچ پیاده‌سازی یا اصلاح کد به کاربر واگذار نمی‌شود. کاربر مسئول اجرای تست‌ها و validationهای محلی روی سیستم خودش است.
+3. دستیار پس از هر Batch، commitهای موضوعی را روی `main` ثبت می‌کند و SHA، فایل‌های تغییرکرده و دستورهای دقیق تست را اعلام می‌کند.
+4. دستیار نباید PASS محلی ادعا کند، مگر اینکه خروجی اجرای واقعی همان تست‌ها از کاربر دریافت و با SHA همان commit تطبیق داده شده باشد.
+5. کاربر فقط commandهای ارائه‌شده را روی checkout محلی خود اجرا می‌کند و خروجی کامل، exit code و SHA محلی را به دستیار بازمی‌گرداند.
+6. دستیار بر اساس evidence دریافتی، شکست را تحلیل می‌کند، اصلاحات لازم را مستقیماً روی `main` انجام می‌دهد و commandهای rerun را ارائه می‌کند.
+7. GitHub Actions یا CI جایگزین validation محلی توسعه‌دهنده نیست. CI در صورت وجود فقط اطلاعات جانبی است.
+8. پیش از هر commit، HEAD شاخه `main` دوباره بررسی می‌شود؛ تغییرات هم‌زمان یا جابه‌جایی HEAD نباید overwrite شوند. از force push/reset استفاده نمی‌شود.
+9. هر Batch فقط پس از دریافت evidence محلی و پذیرش محدوده خودش بسته می‌شود؛ سپس مستندات validation/changelog/context با SHA واقعی به‌روزرسانی می‌شوند.
+10. تغییرات مستنداتی این قرارداد، به‌تنهایی به معنی شروع یا پذیرش implementation و نیز به معنی تأیید نصب‌پذیری release نیست.
+
+## 8. دستورهای validation و نحوه ارائه آن‌ها
+
+دستورهای دقیق هر Batch پس از مشاهده فایل‌های تغییرکرده و test suiteهای واقعی در همان commit تعیین می‌شوند؛ هیچ مسیر تستی از پیش حدس زده نمی‌شود.
+
+حداقل validation هر Batch حسب تغییرات شامل موارد لازم از این فهرست خواهد بود:
+
+- Backend: pytest/unittest هدفمند، Ruff lint/format و `python -m compileall` برای فایل‌های تغییرکرده.
+- Desktop: `dart format`, Flutter widget/service tests و `flutter analyze` با scope مشخص.
+- Security/archive: تست‌های منفی archive/manifest و محدودیت منابع.
+- Repository: `git diff --check` و تأیید `git rev-parse HEAD`.
+- Integration: نصب از bundle محلی در target پشتیبانی‌شده با شبکه غیرفعال.
+
+پس از هر Batch دستیار یک handoff شامل SHA دقیق، commandهای copy/paste، دایرکتوری اجرای هر command و خروجی مورد انتظار ارائه می‌کند. توسعه‌دهنده نتیجه واقعی را بازمی‌گرداند؛ فقط همان evidence مبنای PASS است.
+
+## 9. وضعیت فعلی و ترتیب شروع
+
+- قرارداد و taskها ثبت شده‌اند؛ implementation هنوز آغاز نشده است.
+- Source pin و hash-verified acquisition موجود در `backend/agent/inference/comfyui_runtime_source.py` و inventory آن یک زیرساخت اولیه است، نه نصب‌کننده و نه offline release bundle کامل.
+- ComfyUI user-owned workflow execution و Trusted Local مطابق ADR-147 دامنه‌ای مستقل از نصب Bundled Runtime هستند.
+- گام بعدی CUI-1 است؛ هیچ bundle، target یا trust configuration تا تکمیل audit نباید installable اعلام شود.
+- هیچ local validation برای این ثبت مستنداتی ادعا نمی‌شود.
