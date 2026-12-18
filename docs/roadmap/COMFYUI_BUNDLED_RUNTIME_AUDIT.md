@@ -619,3 +619,12 @@ Fixture اکنون نسخه Wheelهای ریشه را از Requirement متنا�
 همان اجرای محلی Ruff یک import-order failure و دو فایل unformatted گزارش کرد؛ اصلاحات متناظر نیز روی `main` ثبت شده‌اند. با این حال **هیچ اجرای پس از اصلاحات هنوز گزارش نشده است**. بنابراین نتیجه جدید PASS نیست و وضعیت validation همچنان PENDING است. هشدار Pytest مربوط به deprecation در AnyIO نیز در اجرای اولیه دیده شد.
 
 این تغییر، CUI-104 را از BLOCKED خارج نمی‌کند: ابتدا باید تست‌ها، Ruff و compileall پس از اصلاحات مجدداً اجرا شوند؛ سپس auditor روی evidence واقعی هر دو ABI اجرا و خروجی‌ها بررسی شوند. Artifact acquisition/hash verification، lock/wheelhouse، SBOM/license، نصب آفلاین و startup/MPS همچنان باز هستند.
+
+
+## 24. CUI-104 — اصلاح معنای فیلدهای pip report در تشخیص direct roots (2026-12-18)
+
+ممیزی محلی توسعه‌دهنده روی هر دو evidence قبلی CPython 3.12 و 3.13 با `COMFYUI_DIRECT_ROOT_SET_MISMATCH` رد شد و فایل خروجی تولید نشد. بررسی کد نشان داد Auditor فیلد `is_direct` گزارش pip را به‌اشتباه معادل direct root تفسیر می‌کرد. طبق مشخصات رسمی pip، `is_direct` فقط مشخص می‌کند requirement از Direct URL آمده است؛ فیلد `requested` مشخص می‌کند بسته مستقیماً در ورودی کاربر/requirements file درخواست شده یا به‌صورت dependency وارد شده است.
+
+Resolver اکنون هر دو فیلد را از pip report اعتبارسنجی و در evidence حفظ می‌کند و Direct URL requirement را رد می‌کند. Auditor مجموعه ریشه‌ها را از `requested=true` استخراج و با همان 28 root پین‌شده مقایسه می‌کند؛ وجود artifact با `is_direct=true` نیز fail-closed رد می‌شود. Fixtureها و regressionها برای معنای واقعی این دو فیلد اصلاح شده‌اند.
+
+این اصلاح هنوز validation محلی نشده است. Evidence قبلی فاقد فیلد `requested` در projection بسته‌هاست و نباید دوباره به Auditor جدید داده شود. پس از اجرای تست‌ها و static checks، Resolver باید برای هر دو ABI مجدداً اجرا شود و evidence تازه با مسیرهای خروجی جدید تولید کند؛ سپس Auditor روی همان evidenceهای تازه اجرا شود. این خطا به‌تنهایی هیچ نتیجه‌ای درباره کامل بودن dependency closure نمی‌دهد و CUI-104 همچنان BLOCKED است.
