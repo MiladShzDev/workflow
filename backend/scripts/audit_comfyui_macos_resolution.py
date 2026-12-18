@@ -13,6 +13,7 @@ import json
 import platform
 import re
 import sys
+import sysconfig
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
@@ -116,7 +117,7 @@ def _actual_host() -> dict[str, str]:
         "python_implementation": "cpython",
         "python_version": f"{sys.version_info.major}.{sys.version_info.minor}",
         "python_full_version": platform.python_version(),
-        "python_soabi": __import__("sysconfig").get_config_var("SOABI") or "",
+        "python_soabi": sysconfig.get_config_var("SOABI") or "",
         "macos_version": macos,
     }
 
