@@ -9171,3 +9171,11 @@ Developer-local validation at `0b18374875203026778ee1670321867a34a86025`: scoped
 - Confirmed 16 ABI-specific wheel filename/hash differences; no package-set or version differences.
 - Retained CPython 3.13 as primary candidate and 3.12 as fallback/comparison, not as a final ABI lock.
 - No wheel bytes, offline wheelhouse, independent closure audit, SBOM, offline installation, ComfyUI startup or MPS qualification is claimed. PyTorch stable-vs-nightly source approval remains open; CUI-104 remains BLOCKED / IN PROGRESS.
+
+
+## 2026-12-18 — ComfyUI CUI-104 dual-ABI target resolution checkpoint
+
+- Recorded successful stable-PyPI dry-run resolver runs on physical macOS ARM64 for CPython 3.12.16 and 3.13.18; both returned exit code 0 and 87 resolved distributions.
+- Developer comparison found identical package names, versions and Requires-Dist metadata, with 16 ABI-specific wheel filename/hash differences.
+- Retained CPython 3.13 as primary candidate and CPython 3.12 as comparison/fallback; no final ABI lock was made.
+- Resolution evidence is not a lock or verified wheelhouse. PyTorch stable-vs-nightly provenance, wheel-byte verification, complete closure, SBOM/license audit, offline installation, startup/API and MPS remain open. CUI-104 remains BLOCKED / IN PROGRESS and CUI-1 remains PARTIAL.
