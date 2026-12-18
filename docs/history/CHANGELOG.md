@@ -9231,3 +9231,10 @@ Developer-local validation at `0b18374875203026778ee1670321867a34a86025`: scoped
 - Confirmed all three typing-extensions requirements are guarded by python_version < "3.13": active on CPython 3.12.16 and inactive on CPython 3.13.18.
 - The three edges present only in the CPython 3.12 metadata graph are expected PEP 508 marker behavior; the previous unresolved explanation is closed.
 - No change to CUI-104 acceptance: wheel-byte verification, lock/wheelhouse, SBOM/license, offline install, startup/API, MPS, PyTorch source decision and publisher trust remain open. CUI-104 remains BLOCKED.
+
+
+## 2026-12-18 — ComfyUI target wheel acquisition implementation
+
+- Added a consent-gated target-host wheel acquirer that revalidates the exact closure audit, cross-checks PyPI release metadata against resolver artifact identity, downloads inert wheel bytes, verifies actual sizes/SHA-256, and atomically publishes private quarantine storage.
+- Added focused regression tests for successful verification, tampered bytes, cleanup, consent and evidence/audit binding.
+- Local validation is pending. No PASS, wheelhouse artifact, publisher authentication, installability or offline installation is claimed.
