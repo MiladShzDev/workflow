@@ -6,6 +6,7 @@ Only the explicitly selected stable PyPI profile is enabled; the ComfyUI
 upstream Apple-Silicon nightly profile remains blocked pending an approved
 macOS index and immutable artifact provenance.
 """
+
 from __future__ import annotations
 
 import argparse
