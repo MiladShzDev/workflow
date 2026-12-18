@@ -310,3 +310,22 @@ The metadata audit is a successful sub-gate only. It does not authorize a runtim
 ### تفسیر markerهای وابستگی اختصاصی Python 3.12
 
 Diagnostic توسعه‌دهنده تأیید کرد که سه edge اختصاصی گراف CPython 3.12 از marker صریح python_version < "3.13" در metadata بسته‌های aiohttp==3.14.5، aiosignal==1.4.0 و httpx2==2.18.1 ناشی می‌شوند. هر سه شرط برای Python 3.12.16 فعال و برای Python 3.13.18 غیرفعال است. پس تفاوت 94 در برابر 91 edge با marker environment دو ABI سازگار است و نقص closure محسوب نمی‌شود. این توضیح صرفاً metadata sub-gate را تکمیل می‌کند؛ هیچ‌یک از شروط artifact، نصب آفلاین یا Runtime qualification را حذف نمی‌کند.
+
+
+## 20. CUI-104 — Wheel acquisition و quarantine
+
+ComfyUIWheelhouseAcquirer در backend/agent/inference/comfyui_wheelhouse_acquisition.py یک مرحلهٔ acquisition مستقل از installation است. ورودی آن resolution evidence و closure audit همان evidence است. قبل از network access، closure auditor دوباره اجرا می‌شود و خروجی audit ارائه‌شده باید از نظر fingerprint و فیلدهای معنایی با نتیجهٔ ممیزی تازه منطبق باشد. اجرای acquisition به target-host دقیق evidence محدود است.
+
+برای هر توزیع، endpoint رسمی PyPI برای نام و نسخهٔ دقیق query می‌شود. فقط یک فایل wheel با filename، URL و SHA-256 منطبق با pip report پذیرفته می‌شود؛ size از release metadata گرفته می‌شود. سقف هر Wheel دو GiB و سقف aggregate دوازده GiB است. دانلودها بدون redirect، با محیط proxy غیرفعال، در staging خصوصی انجام می‌شوند؛ طول واقعی و SHA-256 محاسبه‌شده باید با metadata منطبق باشند. staging فقط پس از تکمیل همهٔ فایل‌ها و ثبت verification manifest به‌صورت atomic منتشر می‌شود. consent صریح، timeout کلی، cancellation hook و cleanup شکست الزامی‌اند.
+
+این مرحله فقط Wheelها را به‌عنوان داده نگه می‌دارد؛ archive را extract نمی‌کند، package را import یا اجرا نمی‌کند، pip را فراخوانی نمی‌کند و Runtime Registry را تغییر نمی‌دهد. تطبیق SHA-256 با PyPI metadata صرفاً byte integrity نسبت به همان metadata است و publisher authentication یا provenance نیست. lockfile canonical، release bundle، signature/trust، SBOM/license، offline installation و Runtime activation مراحل مستقل بعدی هستند.
+
+فرمان اجرایی:
+
+    python -m agent.inference.comfyui_wheelhouse_acquisition \
+      --evidence <resolution-evidence.json> \
+      --audit <closure-audit.json> \
+      --destination-root <private-wheelhouse-root> \
+      --consent
+
+تست‌های واحد اضافه شده‌اند اما تا validation محلی توسعه‌دهنده، وضعیت implementation و tests برابر PENDING VALIDATION است. موفقیت این مرحله به‌تنهایی Runtime را installable نمی‌کند.
