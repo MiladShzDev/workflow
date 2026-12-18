@@ -753,6 +753,6 @@ Builder یک مرحله آفلاین و بدون اجرای کد artifact است
 
 Lock شامل source/target/profile، root requirements، dependency edges، package/version/filename/URL/size/SHA-256 و fingerprintهای ورودی است. این یک integrity lock است، نه اثبات publisher identity یا provenance. فیلدهای publisher identity، license review، SBOM، offline installation و Runtime installability عمداً false باقی می‌مانند. Builder هیچ شبکه، pip resolver، extraction، import، install یا Registry write انجام نمی‌دهد.
 
-تست‌ها چهار حالت را پوشش می‌دهند: lock موفق، wheel byte tampering، wheel inventory اضافه و manifest متصل به audit دیگر. Commitهای implementation/test: `37afeec7e0807adf01a6f127c43544c7476561cb`, `904ab4ad8d5835fa5c287b28c63d38bf4c8491b9`, `5b8ae0c2e12cecc0a1d8cf1880e6606dc5156552`, `bb53e3d22982c05dd22948acf851805fa07066bc`.
+تست‌ها چهار حالت را پوشش می‌دهند: lock موفق، wheel byte tampering، wheel inventory اضافه و manifest متصل به audit دیگر. Commitهای implementation/test: `37afeec7e0807adf01a6f127c43544c7476561cb`, `904ab4ad8d5835fa5c287b28c63d38bf4c8491b9`, `5b8ae0c2e12cecc0a1d8cf1880e6606dc5156552`, `bb53e3d22982c05dd22948acf851805fa07066bc`, `e1f584e120df4bce1a9ceaaf382e13ac79841c7d`.
 
 **وضعیت:** implementation روی main ثبت شده؛ Ruff، pytest و compileall برای این SHA هنوز از سوی توسعه‌دهنده اجرا نشده‌اند. CUI-104 همچنان BLOCKED، CUI-1 PARTIAL و `runtime_installable=false` است. حتی PASS تست‌های محلی نیز acquisition واقعی 80 Wheel، canonical lock تولیدشده از artifact واقعی، SBOM/license، publisher trust، نصب network-disabled و MPS را جایگزین نمی‌کند.
