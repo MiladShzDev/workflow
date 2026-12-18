@@ -339,3 +339,53 @@ PyTorch 2.15.0 دارای wheel برای CPython 3.13/3.12 روی macOS ARM64 ا
 - PyTorch 2.15 release/MPS requirements: https://pytorch.org/blog/pytorch-2-15-release-blog/
 - PyTorch 2.15 virtualized macOS GPU qualification issue: https://github.com/pytorch/pytorch/issues/202529
 
+
+
+## 14. CUI-104 — تثبیت دامنه root requirements از Source پین‌شده (2026-12-18)
+
+**Source:** `Comfy-Org/ComfyUI`، نسخه `0.46.4`، commit `4fcb66254e833ef1f22a81f8bcdd033b57579618`، فایل `requirements.txt`.  
+**هدف این بازبینی:** تفکیک ورودی‌های مستقیم Core Runtime از dependencyهای صریحاً non-essential و اجزای خارج از Base Runtime؛ این مرحله resolver یا closure تولید نمی‌کند.
+
+### 14.1 فهرست مستقیم Core Runtime در Source
+
+پیش از comment مربوط به `#non essential dependencies:`، Source پین‌شده 28 requirement مستقیم دارد:
+
+| گروه | Requirementهای مستقیم همان Source |
+|---|---|
+| ComfyUI release components | `comfyui-frontend-package==1.59.6`، `comfyui-workflow-templates==0.11.121`، `comfyui-embedded-docs==0.5.17` |
+| ML / tensor stack | `torch`، `torchsde`، `torchvision`، `numpy>=1.25.0`، `einops`، `transformers>=4.50.3`، `tokenizers>=0.13.3`، `sentencepiece`، `safetensors>=0.4.2`، `scipy` |
+| Network / serialization / utility | `aiohttp>=3.11.8`، `yarl>=1.18.0`، `pyyaml`، `Pillow>=10.1.0`، `tqdm`، `psutil`، `alembic`، `SQLAlchemy>=2.0.0`، `filelock`، `requests`، `simpleeval>=1.0.0`، `blake3` |
+| Media / ComfyUI native-adjacent packages | `av>=17.0.0`، `comfy-aimdo==0.6.0`، `comfy-kitchen==0.2.41` |
+
+این‌ها **direct roots** هستند، نه dependency closure. نسخه‌های بدون pin یا rangeدار باید توسط resolver target-host به نسخه دقیق تبدیل شوند؛ نسخه transitive، wheel tag، marker، native library و digest از این فهرست قابل استنتاج نیست.
+
+### 14.2 گروه non-essential در Source
+
+پس از comment صریح `#non essential dependencies:` پنج requirement دیگر آمده‌اند:
+
+- `kornia>=0.7.1`
+- `spandrel`
+- `pydantic~=2.0`
+- `pydantic-settings~=2.0`
+- `PyOpenGL>=3.1.8`
+- `comfy-angle`
+
+**تصمیم scope ممیزی:** این گروه در Base Runtime minimum bundle به‌صورت پیش‌فرض وارد نمی‌شود. هر capability یا workflow داخلی که به یکی از این موارد نیاز دارد باید در feature/capability profile جداگانه بررسی شود؛ افزودن آن به Base Runtime نیازمند evidence از import/runtime pathهای pinned source و تصمیم صریح درباره bundle scope است. این تصمیم مانع از آن نیست که ComfyUI یا یک Custom Node در آینده به آن‌ها نیاز پیدا کند؛ چنین نیازهایی نباید با نصب پایه یا readiness عمومی پنهان شوند.
+
+### 14.3 موارد خارج از Core Runtime bundle
+
+- `manager_requirements.txt` و `comfyui_manager==4.2.2` خارج از Core roots باقی می‌مانند؛ Manager و extension lifecycle باید مستقل و user-consented بمانند.
+- مدل‌ها، workflowهای کاربر، Custom Nodeها و dependencyهای اختصاصی آن‌ها طبق ADR-147 خارج از Base Runtime هستند.
+- فهرست non-essential upstream خودبه‌خود مجوز حذف/عدم پشتیبانی تمام قابلیت‌های مرتبط را نمی‌دهد؛ capability-specific dependency admission باید جداگانه ثبت شود.
+
+### 14.4 پیامد برای resolver و release evidence
+
+1. Resolver مستقل ComfyUI باید همین 28 direct roots را از Source pin‌شده بخواند یا ورودی معادل canonical و hash-bound تولید کند؛ hardcode کردن rootهای Diffusers ممنوع است.
+2. `torch` و `torchvision` عمداً در Source بدون pin هستند. README همان commit برای Apple Silicon، PyTorch nightly را توصیه می‌کند؛ بنابراین resolver باید stable و nightly را به‌عنوان دو گزینه مجزا بررسی کند و انتخاب را با version/build identity، index/source، exact wheel URL، SHA-256 و provenance ثبت کند. `latest` شناور یا index snapshot بدون artifact immutability برای bundle قابل قبول نیست.
+3. برای هر root و dependency فعال، lock باید project/version/filename/tags/Requires-Python/Requires-Dist/URL/size/SHA-256/license و provenance review status را ثبت کند. تمام dependencyهای فعال باید reachable از rootهای مصوب باشند و artifact اضافه رد شود.
+4. هر sdist، build محلی، wheel ناسازگار، dependency بدون digest یا نیاز به network در install-time باید gate را fail کند؛ نصب باید فقط از wheelhouse محلی انجام شود.
+5. این فهرست به‌تنهایی اثبات نمی‌کند تمام 28 root روی CPython 3.13 یا 3.12 wheel سازگار دارند. resolver واقعی باید روی هر دو interpreter در macOS 15+ ARM64 اجرا شود؛ MPS و startup qualification همچنان به دستگاه فیزیکی نیاز دارند.
+
+**نتیجه CUI-104:** دامنه direct roots و مرز non-essential روشن‌تر شد، اما dependency closure، ABI نهایی، PyTorch build انتخاب‌شده، wheelhouse، lock، SBOM، license/provenance approval، offline install و MPS smoke هنوز تولید/اجرا نشده‌اند. CUI-104 همچنان **BLOCKED / IN PROGRESS** و CUI-1 همچنان **PARTIAL** است.
+
+منبع immutable: https://raw.githubusercontent.com/Comfy-Org/ComfyUI/4fcb66254e833ef1f22a81f8bcdd033b57579618/requirements.txt
