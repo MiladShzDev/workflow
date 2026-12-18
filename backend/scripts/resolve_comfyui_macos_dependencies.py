@@ -52,16 +52,16 @@ def _sha256_file(path: Path) -> str:
 
 def _run(arguments: list[str], *, timeout: int = 1800) -> str:
     environment = {
-        key: value
-        for key, value in os.environ.items()
-        if not key.startswith("PIP_")
+        key: value for key, value in os.environ.items() if not key.startswith("PIP_")
     }
-    environment.update({
-        "PIP_CONFIG_FILE": os.devnull,
-        "PIP_DISABLE_PIP_VERSION_CHECK": "1",
-        "PIP_NO_INPUT": "1",
-        "PYTHONNOUSERSITE": "1",
-    })
+    environment.update(
+        {
+            "PIP_CONFIG_FILE": os.devnull,
+            "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+            "PIP_NO_INPUT": "1",
+            "PYTHONNOUSERSITE": "1",
+        }
+    )
     try:
         completed = subprocess.run(
             arguments,
@@ -82,8 +82,7 @@ def _run(arguments: list[str], *, timeout: int = 1800) -> str:
         )
         if diagnostic.strip():
             print(
-                "ComfyUI resolver subprocess diagnostics (redacted): "
-                + diagnostic,
+                "ComfyUI resolver subprocess diagnostics (redacted): " + diagnostic,
                 file=sys.stderr,
             )
         raise ComfyUIResolutionError("COMFYUI_PIP_RESOLUTION_FAILED")
@@ -100,9 +99,7 @@ def validate_host() -> dict[str, str]:
     ):
         raise ComfyUIResolutionError("COMFYUI_RESOLVER_HOST_MISMATCH")
     try:
-        mac_version = tuple(
-            int(part) for part in platform.mac_ver()[0].split(".")[:2]
-        )
+        mac_version = tuple(int(part) for part in platform.mac_ver()[0].split(".")[:2])
     except (TypeError, ValueError) as exc:
         raise ComfyUIResolutionError("COMFYUI_MACOS_VERSION_UNAVAILABLE") from exc
     if len(mac_version) != 2 or mac_version < (15, 0):
@@ -171,7 +168,11 @@ def load_roots(source_checkout: Path) -> tuple[list[str], str]:
 
 
 def validate_report(path: Path) -> list[dict[str, object]]:
-    if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_REPORT_BYTES:
+    if (
+        path.is_symlink()
+        or not path.is_file()
+        or path.stat().st_size > MAX_REPORT_BYTES
+    ):
         raise ComfyUIResolutionError("COMFYUI_PIP_REPORT_INVALID")
     try:
         payload = json.loads(path.read_text(encoding="utf-8"))
@@ -195,21 +196,32 @@ def validate_report(path: Path) -> list[dict[str, object]]:
         download = item.get("download_info")
         if not isinstance(metadata, dict) or not isinstance(download, dict):
             raise ComfyUIResolutionError("COMFYUI_PIP_REPORT_ENTRY_INVALID")
-        name, version, url = metadata.get("name"), metadata.get("version"), download.get("url")
+        name, version, url = (
+            metadata.get("name"),
+            metadata.get("version"),
+            download.get("url"),
+        )
         archive = download.get("archive_info")
         hashes = archive.get("hashes") if isinstance(archive, dict) else None
         digest = hashes.get("sha256") if isinstance(hashes, dict) else None
         parsed = urlsplit(url) if isinstance(url, str) else None
         if (
-            not isinstance(name, str) or not name
-            or not isinstance(version, str) or not version
+            not isinstance(name, str)
+            or not name
+            or not isinstance(version, str)
+            or not version
             or canonicalize_name(name) in seen
-            or parsed is None or parsed.scheme != "https"
+            or parsed is None
+            or parsed.scheme != "https"
             or parsed.hostname != "files.pythonhosted.org"
-            or parsed.username is not None or parsed.password is not None
-            or parsed.port not in (None, 443) or parsed.query or parsed.fragment
+            or parsed.username is not None
+            or parsed.password is not None
+            or parsed.port not in (None, 443)
+            or parsed.query
+            or parsed.fragment
             or not parsed.path.lower().endswith(".whl")
-            or not isinstance(digest, str) or len(digest) != _SHA256_LENGTH
+            or not isinstance(digest, str)
+            or len(digest) != _SHA256_LENGTH
             or any(char not in "0123456789abcdef" for char in digest)
             or item.get("is_yanked") is True
         ):
@@ -232,16 +244,18 @@ def validate_report(path: Path) -> list[dict[str, object]]:
             raise ComfyUIResolutionError("COMFYUI_PIP_METADATA_INVALID")
         project = canonicalize_name(name)
         seen.add(project)
-        packages.append({
-            "project": project,
-            "version": version,
-            "filename": filename,
-            "url": url,
-            "sha256": digest,
-            "is_direct": item["is_direct"],
-            "requires_python": metadata.get("requires_python"),
-            "requires_dist": sorted(requires_dist),
-        })
+        packages.append(
+            {
+                "project": project,
+                "version": version,
+                "filename": filename,
+                "url": url,
+                "sha256": digest,
+                "is_direct": item["is_direct"],
+                "requires_python": metadata.get("requires_python"),
+                "requires_dist": sorted(requires_dist),
+            }
+        )
     return sorted(packages, key=lambda value: str(value["project"]))
 
 
@@ -257,22 +271,32 @@ def resolve(source_checkout: Path, output_dir: Path, profile: str) -> dict[str, 
     source_path = source_path.resolve()
     roots, roots_digest = load_roots(source_path)
     output_dir.parent.mkdir(parents=True, exist_ok=True)
-    staging = Path(tempfile.mkdtemp(prefix=".comfyui-resolution-", dir=output_dir.parent))
+    staging = Path(
+        tempfile.mkdtemp(prefix=".comfyui-resolution-", dir=output_dir.parent)
+    )
     try:
         report_path = staging / "pip-installation-report.json"
         arguments = [
-            sys.executable, "-m", "pip", "install",
-            "--dry-run", "--ignore-installed", "--only-binary=:all:",
-            "--no-cache-dir", "--disable-pip-version-check", "--no-input",
-            "--report", str(report_path),
-            "--index-url", PYPI_INDEX,
-            "-r", str(source_path / SOURCE_REQUIREMENTS),
+            sys.executable,
+            "-m",
+            "pip",
+            "install",
+            "--dry-run",
+            "--ignore-installed",
+            "--only-binary=:all:",
+            "--no-cache-dir",
+            "--disable-pip-version-check",
+            "--no-input",
+            "--report",
+            str(report_path),
+            "--index-url",
+            PYPI_INDEX,
+            "-r",
+            str(source_path / SOURCE_REQUIREMENTS),
         ]
         _run(arguments)
         packages = validate_report(report_path)
-        root_names = {
-            canonicalize_name(Requirement(value).name) for value in roots
-        }
+        root_names = {canonicalize_name(Requirement(value).name) for value in roots}
         resolved_names = {str(item["project"]) for item in packages}
         if not root_names.issubset(resolved_names):
             raise ComfyUIResolutionError("COMFYUI_ROOT_RESOLUTION_INCOMPLETE")
@@ -301,10 +325,10 @@ def resolve(source_checkout: Path, output_dir: Path, profile: str) -> dict[str, 
             },
             "network_environment": {
                 "proxy_variable_names_present": sorted(
-                    key for key in os.environ
-                    if key.lower() in {
-                        "http_proxy", "https_proxy", "all_proxy", "no_proxy"
-                    }
+                    key
+                    for key in os.environ
+                    if key.lower()
+                    in {"http_proxy", "https_proxy", "all_proxy", "no_proxy"}
                 ),
                 "proxy_values_recorded": False,
             },
@@ -342,7 +366,11 @@ def resolve(source_checkout: Path, output_dir: Path, profile: str) -> dict[str, 
         staging.rename(output_dir)
         return evidence
     except (
-        OSError, ValueError, KeyError, TypeError, RecursionError,
+        OSError,
+        ValueError,
+        KeyError,
+        TypeError,
+        RecursionError,
         subprocess.SubprocessError,
     ) as exc:
         if isinstance(exc, ComfyUIResolutionError):
@@ -364,19 +392,24 @@ def main(argv: list[str] | None = None) -> int:
     except ComfyUIResolutionError as exc:
         print(f"ComfyUI dependency resolution rejected: {exc}", file=sys.stderr)
         return 2
-    print(json.dumps({
-        "status": "resolution_evidence_collected",
-        "output_dir": str(args.output_dir),
-        "python_version": evidence["target"]["python_full_version"],
-        "profile": evidence["profile"],
-        "package_count": evidence["package_count"],
-        "evidence_sha256": evidence["evidence_sha256"],
-        "dependency_closure_independently_audited": False,
-        "wheel_bytes_downloaded_and_verified": False,
-        "offline_install_tested": False,
-        "mps_tested": False,
-        "runtime_installable": False,
-    }, indent=2))
+    print(
+        json.dumps(
+            {
+                "status": "resolution_evidence_collected",
+                "output_dir": str(args.output_dir),
+                "python_version": evidence["target"]["python_full_version"],
+                "profile": evidence["profile"],
+                "package_count": evidence["package_count"],
+                "evidence_sha256": evidence["evidence_sha256"],
+                "dependency_closure_independently_audited": False,
+                "wheel_bytes_downloaded_and_verified": False,
+                "offline_install_tested": False,
+                "mps_tested": False,
+                "runtime_installable": False,
+            },
+            indent=2,
+        )
+    )
     return 0
 
 
