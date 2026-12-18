@@ -3919,3 +3919,15 @@ Developer-provided macOS validation was run after fast-forwarding to exact HEAD 
 - Final local HEAD remained `094d09d42df12f28f0644dca954c2c78347930e8`.
 
 The developer reported 215 untracked paths in the working tree, primarily under runtime-generated `backend/data/`, `backend/artifacts/`, plus local generated files. They were not staged, modified, or deleted as part of this validation. This validation is limited to the acquisition implementation's focused unit/static-check slice; it does not demonstrate a complete 80-wheel acquisition, canonical lock/bundle, SBOM/license closure, offline installation, ComfyUI startup/API, MPS qualification, PyTorch source approval or publisher authentication. CUI-104 remains **BLOCKED** and CUI-1 remains **PARTIAL**.
+
+
+## 2026-12-18 — ComfyUI canonical lock focused validation and formatting follow-up
+
+Developer-provided validation at exact HEAD `f5a3db129f8395de1f197bd32940ada9033c9bda`:
+- Ruff check on canonical lock, wheelhouse acquisition and tests: **PASS**.
+- Ruff format check: **FAIL**, two formatting-only findings in `comfyui_canonical_lock.py`.
+- Focused CUI-104 suite (canonical lock, acquisition, resolver, auditor): **35 passed, 5 subtests passed**; one non-failing AnyIO deprecation warning.
+- Targeted compileall: **PASS**.
+- `git diff --check 786574eae4946055ba9c7788efec2871f3f89f2e..HEAD`: **PASS**.
+
+The two formatter findings were corrected in commit `200a6050d5f5bbc449debf39963c0adfe7a5ee2b`. Developer then fast-forwarded to that exact SHA and reported Ruff format check on all four scoped files, Ruff check and diff-check all **PASS**. Pytest and compileall were not rerun at the final formatting-only SHA; their PASS results above belong to parent SHA `f5a3db1...`. No full wheelhouse acquisition, real-artifact canonical lock, SBOM/license approval, publisher authentication, offline install, ComfyUI startup/API or physical MPS qualification is established. CUI-104 remains **BLOCKED**; CUI-1 remains **PARTIAL**.
