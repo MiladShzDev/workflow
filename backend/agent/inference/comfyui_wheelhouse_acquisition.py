@@ -22,11 +22,6 @@ from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import quote, urlsplit
 
-try:
-    import fcntl
-except ImportError:  # pragma: no cover - non-POSIX host
-    fcntl = None
-
 import httpx
 
 from scripts.audit_comfyui_macos_resolution import audit_evidence
@@ -282,10 +277,12 @@ class ComfyUIWheelhouseAcquirer:
         staging = root / f".comfyui-wheelhouse-{checkpoint_id}.partial"
         wheel_dir = staging / "wheels"
         lock_path = root / f".comfyui-wheelhouse-{checkpoint_id}.lock"
-        if fcntl is None:
+        try:
+            import fcntl
+        except ImportError as exc:  # pragma: no cover - non-POSIX host
             raise ComfyUIWheelhouseAcquisitionError(
                 "COMFYUI_ACQUISITION_LOCK_UNSUPPORTED"
-            )
+            ) from exc
         try:
             lock_flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
             lock_fd = os.open(lock_path, lock_flags, 0o600)
