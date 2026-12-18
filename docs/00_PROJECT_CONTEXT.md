@@ -1105,3 +1105,7 @@ Latest CUI-104 resolver check: developer validation at `3b6a5914fdee2a578d6397a3
 
 
 CUI-104 resolver: the latest developer run at `d48f439893c4ddafa0bc4f8da5e39436258ea59e` had 10 tests passing, format/compileall/diff-check clean, and one Ruff `I001`. Standard-library import grouping was adjusted in `afed948126efd7d3b27fc7074632b634c4e72cde`; revalidation is pending. CUI-104 remains BLOCKED / IN PROGRESS.
+
+### CUI-104 resolver lint checkpoint (2026-12-18)
+
+The developer supplied Ruff's exact I001 diff; its single surplus blank line was removed in commit `16a4f5f11f3208299565132a6745371a9214a3d4`. Ruff rerun on the corrected HEAD is pending. CUI-104 remains BLOCKED / IN PROGRESS.
