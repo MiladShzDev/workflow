@@ -72,6 +72,13 @@ class RuntimeOfflineDiffusersBundleReviewPayload(BaseModel):
     archive_sha256: StrictStr = Field(pattern=r"^[0-9a-f]{64}$")
 
 
+class RuntimeOfflineComfyUIBundleReviewPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    archive_path: StrictStr = Field(min_length=1, max_length=4096)
+    archive_sha256: StrictStr = Field(pattern=r"^[0-9a-f]{64}$")
+
+
 class ComfyUINodePackageReviewPayload(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -479,6 +486,45 @@ async def review_runtime_candidates(
         "model_compatibility": compatibility,
         "source_identity": source_identity,
         "consent_required": True,
+        "download_started": False,
+        "install_started": False,
+    }
+
+
+@router.post("/comfyui-unsigned-offline-bundle-review")
+async def review_comfyui_unsigned_offline_bundle(
+    payload: RuntimeOfflineComfyUIBundleReviewPayload,
+    request: Request,
+):
+    """Import and verify one unsigned ComfyUI archive, then create a non-installable review."""
+    provider = _candidate_provider(request)
+    review_method = getattr(provider, "review_comfyui_unsigned_offline_bundle", None)
+    if not callable(review_method):
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "COMFYUI_UNSIGNED_BUNDLE_REVIEW_UNAVAILABLE"},
+        )
+    try:
+        review = await review_method(payload.archive_path, payload.archive_sha256)
+        if not isinstance(review, RuntimeConsentReview):
+            raise RuntimeConsentWorkflowError("trusted_runtime_review_required")
+        candidates = _session_manager(request).create((review,))
+    except HTTPException:
+        raise
+    except Exception as exc:
+        code = str(exc).strip().lower()
+        if not re.fullmatch(r"[a-z0-9_]{1,96}", code):
+            code = "comfyui_unsigned_bundle_review_unavailable"
+        raise HTTPException(
+            status_code=503,
+            detail={"code": code.upper()},
+        ) from exc
+    return {
+        "candidates": candidates,
+        "consent_required": True,
+        "publisher_identity_verified": False,
+        "signed_candidate_bound": False,
+        "installable": False,
         "download_started": False,
         "install_started": False,
     }
