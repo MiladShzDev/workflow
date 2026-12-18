@@ -1,4 +1,20 @@
 
+## 2026-12-18 — ComfyUI CUI-104 dual-ABI metadata closure validation
+
+Developer-provided validation against code SHA `115c2e291aa63d792201d139414d0a83c439608d`:
+- Ruff check: **PASS**.
+- Ruff format check: **PASS** (4 files already formatted).
+- Focused pytest: **24 passed**, one AnyIO `PytestRemovedIn10Warning`.
+- CPython 3.12.16 resolver: 80 packages; evidence file SHA-256 `5f250f2840e0e0dee15bcf6954083014124dac9d47962468362cc637c6f49f78`; internal evidence digest `716a5bd80579e9fe0e83475afcb7a7c9191fd7e2b78c726952f03c042f99babd`.
+- CPython 3.13.18 resolver: 80 packages; evidence file SHA-256 `e21528295d9349cf6a60ce984a51da6a1d27e4ba9d589b0e84eb365a8b6eecc4`; internal evidence digest `95d5f0e3997d03a813a2defaeddd63dea474718872a8f11cad5f6e25e831a30a`.
+- CPython 3.12 closure audit: complete, 94 edges; output SHA-256 `b2963336e0233fd7940c838c5ef6940ec0dd1002c5b9a4fc20fd04c2756900fa`.
+- CPython 3.13 closure audit: complete, 91 edges; output SHA-256 `280cc9013db27a4dfd5d80153fc21d8d6fa940233110d972ddc6cc23551c89d6`.
+- Edge comparison: 91 common; three 3.12-only edges (`aiohttp -> typing-extensions`, `aiosignal -> typing-extensions`, `httpx2 -> typing-extensions`); no 3.13-only edges. Marker expressions have not yet been supplied, so the precise cause is open.
+
+This is a PASS for the metadata-closure sub-gate only. Wheel bytes/hashes, canonical lockfile, wheelhouse, license/SBOM, offline install, ComfyUI startup/API, MPS, PyTorch nightly provenance and publisher authentication remain unverified. CUI-104 remains BLOCKED and `runtime_installable=false`.
+
+---
+
 ## 2026-12-18 — ComfyUI CUI-104 core/non-essential resolver scope correction (LOCAL VALIDATION PENDING)
 
 - Developer diagnostics on both fresh ABI evidence files showed all 28 pinned Core Runtime roots present in `requested=true`, plus exactly six extra requested packages: `kornia`, `spandrel`, `pydantic`, `pydantic-settings`, `PyOpenGL`, and `comfy-angle`.
