@@ -11,7 +11,6 @@ from unittest.mock import patch
 
 from scripts import resolve_comfyui_macos_dependencies as resolver
 
-
 PINNED_REQUIREMENTS = """comfyui-frontend-package==1.59.6
 comfyui-workflow-templates==0.11.121
 comfyui-embedded-docs==0.5.17
