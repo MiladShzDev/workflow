@@ -549,9 +549,8 @@ class ComfyUIWheelhouseAcquirer:
                         )
             expected_files = {str(item["filename"]) for item in packages}
             actual_files = list(wheel_dir.iterdir())
-            if (
-                {item.name for item in actual_files} != expected_files
-                or any(item.is_symlink() or not item.is_file() for item in actual_files)
+            if {item.name for item in actual_files} != expected_files or any(
+                item.is_symlink() or not item.is_file() for item in actual_files
             ):
                 raise ComfyUIWheelhouseAcquisitionError(
                     "COMFYUI_CHECKPOINT_INVENTORY_MISMATCH"
