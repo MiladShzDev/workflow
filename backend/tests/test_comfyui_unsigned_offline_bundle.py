@@ -129,8 +129,8 @@ class ComfyUIUnsignedOfflineBundleTests(unittest.TestCase):
             archive.writestr("artifacts/example.whl", b"wheel bytes")
         raw = bytearray(path.read_bytes())
         # Set the traditional encryption flag in the local and central headers.
-        local = raw.find(b"PK\\x03\\x04")
-        central = raw.find(b"PK\\x01\\x02")
+        local = raw.find(b"PK\x03\x04")
+        central = raw.find(b"PK\x01\x02")
         self.assertGreaterEqual(local, 0)
         self.assertGreaterEqual(central, 0)
         raw[local + 6] |= 1
