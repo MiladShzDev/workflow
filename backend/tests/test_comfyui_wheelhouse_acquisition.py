@@ -4,6 +4,7 @@ import hashlib
 import json
 import tempfile
 import unittest
+from collections import namedtuple
 from pathlib import Path
 from unittest.mock import patch
 
@@ -72,11 +73,14 @@ def _fixtures(payload: bytes = b"wheel-bytes"):
     return evidence, audit, payload, filename, wheel_url, digest
 
 
+VersionInfo = namedtuple("VersionInfo", "major minor micro releaselevel serial")
+
+
 class ComfyUIWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
     def _host_patches(self):
         return (
             patch("agent.inference.comfyui_wheelhouse_acquisition.sys.platform", "darwin"),
-            patch("agent.inference.comfyui_wheelhouse_acquisition.sys.version_info", (3, 13, 1)),
+            patch("agent.inference.comfyui_wheelhouse_acquisition.sys.version_info", VersionInfo(3, 13, 1, "final", 0)),
             patch("agent.inference.comfyui_wheelhouse_acquisition.platform.machine", return_value="arm64"),
             patch("agent.inference.comfyui_wheelhouse_acquisition.platform.mac_ver", return_value=("15.0", ("", "", ""), "")),
             patch("agent.inference.comfyui_wheelhouse_acquisition.platform.python_implementation", return_value="CPython"),
