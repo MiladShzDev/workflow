@@ -293,3 +293,49 @@ PyTorch 2.15.0 دارای wheel برای CPython 3.13/3.12 روی macOS ARM64 ا
 برای ادامه CUI-104 باید ابزار target-host مخصوص ComfyUI روی macOS 15+ / ARM64 و CPython 3.13 اجرا شود و نتیجه با CPython 3.12 مقایسه گردد. ورودی‌های root باید از Source pinشده ComfyUI و feature set پایه استخراج شوند؛ ComfyUI Manager و non-essential dependencies نباید بدون تصمیم محصولی وارد closure شوند. خروجی باید dependency graph کامل، wheel filename/tag، URL، size، SHA-256، Requires-Python/Requires-Dist، license/provenance و target interpreter/build دقیق را ثبت کند. سپس audit مستقل SBOM/native libraries، نصب آفلاین، pip check، bounded ComfyUI startup/API probe و MPS smoke لازم است.
 
 این بررسی صرفاً ممیزی source مخزن بود. هیچ resolver مربوط به ComfyUI اجرا نشد، هیچ wheel دانلود یا نصب نشد، هیچ lock/wheelhouse/SBOM ساخته نشد و هیچ تست محلی اجرا نشد. در نتیجه **CUI-104 همچنان BLOCKED / IN PROGRESS** و CUI-1 همچنان PARTIAL است.
+
+
+## 13. CUI-104 — تطبیق Python و PyTorch با Source پین‌شده و محدودیت MPS qualification (2026-12-18)
+
+**HEAD مبنای بازبینی:** `d1372daeec090a6cca73d0439d8a722c9bd0a4e4`  
+**ComfyUI Source:** `0.46.4` / `4fcb66254e833ef1f22a81f8bcdd033b57579618`  
+**فایل‌های immutable بررسی‌شده:** `README.md`، `pyproject.toml` و `requirements.txt` در همان commit.
+
+### 13.1 تعیین مجدد جایگاه Python candidateها
+
+- در `README.md` همان commit پین‌شده، بخش Manual install صریحاً Python 3.13 را «very well supported» می‌داند و در صورت مشکل dependencyهای Custom Node، Python 3.12 را fallback معرفی می‌کند. بنابراین ترتیب candidate فعلی حفظ می‌شود: CPython 3.13 (GIL-enabled) نخست، CPython 3.12 دوم؛ هیچ‌کدام هنوز ABI نهایی نیستند.
+- همان Source فقط `requires-python >=3.10` را در `pyproject.toml` اعلام می‌کند؛ این metadata حداقل نسخه است، نه تضمین ABI یا تست تمام ترکیب‌های Python/OS.
+- مستندات جاری ComfyUI در صفحه System Requirements، Python 3.12 را Recommended و 3.13 را Supported با هشدار احتمال ناسازگاری برخی Custom Nodeها معرفی می‌کند. صفحه Manual Installation در Repository جاری، در مقابل، 3.13 را بسیار خوب پشتیبانی‌شده و 3.12 را fallback می‌خواند. صفحه System Requirements خودش هشدار می‌دهد ممکن است به‌روزرسانی آن با تغییرات مکرر ComfyUI همگام نباشد. برای pin نسخه 0.46.4، README همان commit شاهد version-adjacent قوی‌تری است؛ اختلاف اسناد جاری همچنان یک ریسک اکوسیستم و Custom Node محسوب می‌شود.
+- Custom Nodeها در Base Runtime Bundle نصب یا مالکیت‌پذیر نیستند، اما چون محیط نصب‌شده می‌تواند بعداً میزبان Nodeهای user-owned باشد، سازگاری Python 3.13 با Nodeهای کاربر باید در readiness/admission جداگانه بماند و نباید با ادعای سازگاری Base Runtime یکی گرفته شود.
+
+### 13.2 PyTorch روی Apple Silicon: wheel availability با توصیه upstream یکسان نیست
+
+- README همان Source پین‌شده در بخش Apple Mac silicon، نصب PyTorch nightly و سپس نصب ComfyUI dependencies را توصیه می‌کند. این دستور با انتخاب `torch==2.15.0` از PyPI به‌عنوان یک stable release pin‌شده، معادل نیست.
+- wheelهای PyPI برای `torch 2.15.0` روی macOS ARM64 و CPython 3.13/3.12 فقط امکان دریافت artifact مطابق tag را نشان می‌دهند. آن‌ها ثابت نمی‌کنند که این stable build همان build توصیه‌شده توسط دستور Apple Silicon در Source پین‌شده است، یا startup و operatorهای موردنیاز ComfyUI را بدون regression اجرا می‌کند.
+- بنابراین `torch 2.15.0` و `torchvision 0.29.2` فقط نمونه‌های قابل بررسی برای resolver/compatibility matrix هستند؛ این جفت نباید به‌عنوان نسخه تأییدشده یا candidate منتخب ComfyUI در manifest/runtime catalog ثبت شود تا زمانی که انتخاب stable در برابر nightly با معیارهای محصولی، provenance، MPS و startup واقعی مقایسه شود.
+- PyTorch 2.15 اعلام کرده MPS به macOS 15+ نیاز دارد؛ این با حداقل OS محصول هم‌راستاست، اما به‌تنهایی حداقل مدل Apple Silicon، کف RAM، پایداری operatorها یا کارکرد تمام مدل‌ها را اثبات نمی‌کند.
+
+### 13.3 محدودیت شواهد MPS روی محیط مجازی
+
+- گزارش upstream PyTorch برای نسخه 2.15، موردی را ثبت کرده که Apple paravirtual GPU در macOS GitHub-hosted runners توسط MPS شناسایی نمی‌شود، درحالی‌که GPU سخت‌افزاری واقعی Apple Silicon موضوع متفاوتی است. در نتیجه CI macOS یا VM/runner مجازی نمی‌تواند جایگزین MPS smoke روی دستگاه فیزیکی Apple Silicon شود.
+- MPS acceptance باید روی دستگاه فیزیکی و Target مصوب انجام شود و حداقل شامل `torch.backends.mps.is_built()`، `torch.backends.mps.is_available()`، allocation و چند operation محدود و مرتبط با stack انتخابی باشد. سپس ComfyUI startup/API health probe و آزمون‌های محدود operator موردنیاز باید اجرا شوند. هیچ‌یک نباید مدل یا workflow کاربر را اجرا کند.
+- گزارش‌های CI/VM می‌توانند برای lint، resolver و archive audit مفید باشند، اما برای MPS qualification evidence کافی نیستند.
+
+### 13.4 اصلاح gate اجرایی CUI-104
+
+1. CPython 3.13 همچنان ABI candidate اول و 3.12 candidate مقایسه‌ای است؛ resolver باید هر دو را روی macOS 15+ ARM64 واقعی اجرا کند و نتیجه را با markerها و wheel tags همان interpreter ثبت کند.
+2. برای Apple Silicon، stable PyTorch و nightly باید به‌عنوان گزینه‌های مستقل با نسخه/build دقیق، index URL، artifact provenance و hash بررسی شوند. انتخاب نهایی نباید صرفاً از روی بزرگ‌تر بودن شماره نسخه یا وجود wheel انجام شود.
+3. Torch/TorchVision باید با Source pinشده ComfyUI و feature set پایه در یک venv تمیز نصب شوند؛ import، startup، API health و MPS smoke روی دستگاه فیزیکی اجرا شوند. اگر nightly انتخاب شود، تاریخ/build identity و artifact immutability نیز باید در lock ثبت شود؛ floating/latest nightly قابل قبول نیست.
+4. Python 3.13 user-owned Custom Node compatibility را نباید ضمنی تضمین کند. در صورت انتخاب 3.13، عدم سازگاری Nodeها باید خارج از Base Runtime installer و در admission/readiness مناسب منعکس شود؛ Python 3.12 fallback تنها با closure و تست مستقل قابل انتخاب است.
+5. wheelhouse نهایی باید همه artifactهای دقیق را از قبل داشته باشد؛ هیچ دانلود nightly یا resolver در زمان نصب مجاز نیست.
+
+**نتیجه:** ABI candidate ordering فعلی حفظ می‌شود، اما شواهد Torch 2.15.0 از «candidate pair هم‌راستا» به «artifact availability فقط برای مقایسه» محدود می‌شود. انتخاب stable/nightly PyTorch و MPS qualification هنوز باز است. CUI-104 همچنان **BLOCKED / IN PROGRESS**؛ هیچ dependency closure، lock، wheelhouse، SBOM یا تست روی دستگاه فیزیکی در این بازبینی تولید/اجرا نشده است.
+
+منابع upstream:
+- Pinned ComfyUI README: https://github.com/Comfy-Org/ComfyUI/blob/4fcb66254e833ef1f22a81f8bcdd033b57579618/README.md
+- Pinned ComfyUI pyproject: https://github.com/Comfy-Org/ComfyUI/blob/4fcb66254e833ef1f22a81f8bcdd033b57579618/pyproject.toml
+- Current ComfyUI System Requirements: https://docs.comfy.org/installation/system_requirements
+- Current ComfyUI Manual Installation: https://github.com/Comfy-Org/ComfyUI/blob/master/docs/installation.md
+- PyTorch 2.15 release/MPS requirements: https://pytorch.org/blog/pytorch-2-15-release-blog/
+- PyTorch 2.15 virtualized macOS GPU qualification issue: https://github.com/pytorch/pytorch/issues/202529
+
