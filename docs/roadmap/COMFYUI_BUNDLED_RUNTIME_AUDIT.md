@@ -520,3 +520,7 @@ The developer reran the focused resolver checks at `3b6a5914fdee2a578d6397a38257
 ### Resolver lint remediation checkpoint — 2026-12-18
 
 The developer reran checks at `d48f439893c4ddafa0bc4f8da5e39436258ea59e`: 10 tests passed, Ruff format passed, compileall and diff-check emitted no diagnostics, while Ruff still reported `I001`. The standard-library import group was made contiguous in `afed948126efd7d3b27fc7074632b634c4e72cde`; revalidation is pending. No lint PASS is claimed.
+
+## 18. CUI-104 resolver test lint follow-up
+
+The developer's rerun at `6124479603b179a674e95820a34c0662116f8c4a` confirmed 10 focused tests passed, Ruff format passed and diff-check was clean, but Ruff still emitted one `I001`. The exact patch produced by `ruff check --select I001 --fix --diff` was applied: one extra blank line between the test module's resolver import and the `PINNED_REQUIREMENTS` constant was removed. The correction is committed on main as `16a4f5f11f3208299565132a6745371a9214a3d4`. Re-run Ruff on that HEAD is pending; this is a style-only correction and does not change the CUI-104 dependency-closure blocker.
