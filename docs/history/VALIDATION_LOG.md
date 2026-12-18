@@ -3800,3 +3800,10 @@ Developer-reported physical macOS ARM64 resolution:
 - This is implementation evidence only. The new tests and auditor have **not** been executed locally; no PASS is claimed.
 - The auditor consumes pip report metadata and does not fetch or inspect wheel bytes. It explicitly does not create a canonical lock, wheelhouse or SBOM and does not prove publisher identity, offline installation, ComfyUI startup/API or MPS.
 - CUI-104 remains BLOCKED / IN PROGRESS; CUI-1 remains PARTIAL pending developer-local validation and subsequent artifact-level qualification.
+
+
+### CUI-104 auditor hardening follow-up (2026-12-18)
+
+- Tightened target binding to the exact CPython SOABI and packaging version in addition to the full Python version, marker environment and wheel tags.
+- Added regression coverage for malformed resolver evidence and SOABI substitution.
+- Tests remain unexecuted locally; no PASS is claimed.
