@@ -3629,3 +3629,12 @@ This closes the previously pending Ruff-format check for these two Product-servi
 - Repository-root `git diff --check`: completed without diagnostics.
 
 The local validation output supplied in the conversation did not include `git rev-parse HEAD`; therefore the exact checkout SHA at validation time is not asserted. The subsequent commit `037e5e54...` is formatting-only, and the developer pushed it to `main`. This evidence accepts the focused strict output-finalization telemetry schema slice only. It does not establish decoded-frame quality inspection, transient asset lifecycle completeness, external inference-process cancellation, real model-backed output or universal model-family qualification. Batch H / ADR-144 remains **PARTIAL**.
+
+
+## 2026-12-18 — CUI-1 Diffusers wheelhouse reuse audit (documentation-only)
+
+**Repository baseline:** `6604535e81f1f70d6534f82af5f7dba59e1341f7` on `main`.
+
+**Inspection performed:** Read the existing Diffusers macOS wheelhouse builder, Diffusers wheelhouse contract, and Diffusers supply-chain audit implementation. Confirmed these are pinned to Diffusers-specific root requirements and CPython 3.14.6+/cp314 schemas; they are not directly reusable for the ComfyUI CPython 3.13 ABI candidate.
+
+**Validation:** Documentation/source inspection only. No local command, pytest, Ruff, compileall, ComfyUI resolver, wheel download, SBOM generation, or target-host installation was run. No PASS is claimed. CUI-104 remains BLOCKED / IN PROGRESS and CUI-1 remains PARTIAL.
