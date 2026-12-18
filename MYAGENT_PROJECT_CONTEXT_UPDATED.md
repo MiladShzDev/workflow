@@ -1163,3 +1163,8 @@ Added a ComfyUI-specific post-resolution auditor and regression tests. The audit
 ### ComfyUI CUI-104 audit target-binding hardening
 
 The metadata closure auditor now binds exact CPython SOABI and packaging version and rejects malformed resolver sections or ABI substitution. Added regressions remain unexecuted locally; CUI-104 remains BLOCKED.
+
+
+## 2026-12-18 — ComfyUI CUI-104 local validation correction
+
+Developer's initial Python 3.14.6 run reported 5 failed / 7 passed because synthetic root fixtures used version 1.0 despite exact/minimum pinned requirements. Fixtures now derive compliant versions; Ruff import ordering and formatting were also corrected. No post-fix run has been supplied, so no PASS is claimed. CUI-104 remains BLOCKED. See audit section 23 and contract section 16.
