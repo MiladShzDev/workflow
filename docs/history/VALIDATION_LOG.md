@@ -3752,3 +3752,11 @@ Developer-local validation at `3b6a5914fdee2a578d6397a38257806f9610f6e5`: focuse
 
 
 2026-12-18 CUI-104 Ruff follow-up: developer validation at `d48f439893c4ddafa0bc4f8da5e39436258ea59e` reported 10 focused tests passed, Ruff format passed, compileall and root diff-check without diagnostics, but one `I001` remained. The import block was changed to keep all standard-library `import` and `from` statements in one contiguous group, with the first-party `scripts` import in its own group. Code commit: `afed948126efd7d3b27fc7074632b634c4e72cde`. Local rerun on this commit is pending; Ruff acceptance is not claimed. CUI-104 remains BLOCKED / IN PROGRESS.
+
+## 2026-12-18 — CUI-104 resolver test Ruff I001 follow-up
+
+- Developer-reported checkout: `6124479603b179a674e95820a34c0662116f8c4a`.
+- Focused resolver tests: **10 passed**, with one non-failing AnyIO `PytestRemovedIn10Warning`.
+- `ruff format --check`: both files already formatted. `git diff --check`: no diagnostics.
+- `ruff check` still reported one `I001`. The developer supplied the exact `ruff check --select I001 --fix --diff` patch: remove one surplus blank line after the resolver import and before `PINNED_REQUIREMENTS`. Applied that exact patch on main in `16a4f5f11f3208299565132a6745371a9214a3d4`.
+- Ruff has not yet been rerun on the corrected HEAD; lint acceptance remains pending. CUI-104 remains BLOCKED / IN PROGRESS; no target dependency closure, wheelhouse, offline install or MPS qualification is claimed.
