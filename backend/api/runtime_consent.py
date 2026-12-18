@@ -152,6 +152,17 @@ class RuntimeConsentSessionManager:
                         "signed_candidate_bound": False,
                         "installation_status": "not_installed",
                     }
+                elif identity.source_kind == "comfyui_offline_bundle":
+                    trust_metadata = {
+                        "trust_status": "unsigned_bundle_integrity_only",
+                        "publisher_identity_verified": False,
+                        "signed_candidate_bound": False,
+                        "security_review_status": "not_approved",
+                        "dependency_closure_status": "not_proven",
+                        "license_sbom_status": "not_reviewed",
+                        "execution_isolation_status": "not_validated",
+                        "installation_status": "not_installed",
+                    }
                 elif identity.source_kind == "offline_bundle":
                     trust_metadata = {
                         "trust_status": "bundle_integrity_verified_only",
