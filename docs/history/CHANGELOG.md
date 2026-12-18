@@ -1,3 +1,12 @@
+## 2026-12-18 — ComfyUI CUI-104 Diffusers reuse boundary and context synchronization
+
+- Confirmed that the Diffusers wheelhouse builder, contract and supply-chain audit tool are not directly reusable for ComfyUI because they encode Diffusers root dependencies and CPython 3.14.6+/cp314 assumptions.
+- Confirmed the Runtime Manifest v2 dependency-closure helper is a trusted-manifest planner, not a package-index resolver or wheelhouse builder.
+- Synchronized the project context index and high-level project context: ComfyUI target remains macOS 15+ / Apple Silicon; CPython 3.13 is the first ABI candidate and 3.12 the comparison/fallback candidate.
+- CUI-104 remains BLOCKED. No ComfyUI resolver, wheelhouse, lockfile, SBOM, offline install or local validation was performed. See the CUI-104 audit report and Validation Log.
+
+---
+
 ## 2026-12-18 — ComfyUI CUI-104 dependency audit refinement (still BLOCKED)
 
 - Corrected Python guidance: current ComfyUI docs describe CPython 3.13 as very well supported and 3.12 as fallback. CPython 3.13 is now the first ABI candidate; 3.12 remains comparison/fallback only.
