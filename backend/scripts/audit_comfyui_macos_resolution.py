@@ -5,6 +5,7 @@ checks root identity, target binding, wheel metadata, PEP 508 markers, versions,
 dependency reachability and evidence fingerprint. It does not download or
 inspect wheel bytes, authenticate publishers, create a lockfile, or install.
 """
+
 from __future__ import annotations
 
 import argparse
