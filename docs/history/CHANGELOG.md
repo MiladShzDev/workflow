@@ -9246,3 +9246,10 @@ Developer-local validation at `0b18374875203026778ee1670321867a34a86025`: scoped
 - Added regression coverage for accepted and rejected timeout values.
 - Recorded the developer's independent `av==19.1.0` transfer/hash diagnostic (20,143,144 bytes, exact SHA-256, 55.7 seconds). The diagnostic did not persist a wheelhouse.
 - Local validation of the code/test commits is pending. No acquisition-complete or installability claim is made; CUI-104 remains BLOCKED.
+
+## 2026-12-18 — ComfyUI wheel acquisition focused validation
+
+- Developer-local validation at exact HEAD `094d09d42df12f28f0644dca954c2c78347930e8`: Ruff check/format, focused pytest (6 passed, 5 subtests), compileall and diff-check all passed.
+- One non-failing AnyIO pytest deprecation warning remains.
+- 215 local untracked runtime/generated paths were left untouched.
+- This validates only the focused code/test slice. Full wheelhouse acquisition, offline installation, SBOM/license, startup/API, MPS and publisher trust remain outstanding; CUI-104 remains BLOCKED.
