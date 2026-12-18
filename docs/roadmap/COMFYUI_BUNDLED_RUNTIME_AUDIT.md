@@ -694,6 +694,26 @@ Acquirer ابتدا evidence و خروجی closure audit را می‌خواند 
       --evidence /path/to/resolution-evidence.json \
       --audit /path/to/closure-audit.json \
       --destination-root /path/to/private-comfyui-wheelhouses \
-      --consent
+      --consent \
+      --timeout-seconds 300
 
 خروجی موفقیت، فقط byte verification نسبت به metadata رسمی PyPI را اعلام می‌کند؛ publisher identity، signature، provenance، malware safety، license approval، lockfile، bundle، offline install و Runtime installability را تأیید نمی‌کند. installable=false باقی می‌ماند. این پیاده‌سازی و تست‌های جدید هنوز توسط توسعه‌دهنده اجرا نشده‌اند؛ بنابراین هیچ PASS یا wheel acquisition واقعی ثبت نمی‌شود و CUI-104 همچنان BLOCKED است.
+
+
+## 24. CUI-104 — انتقال تشخیصی Wheel و اصلاح timeout acquisition (2026-12-18)
+
+توسعه‌دهنده یک انتقال مستقل برای artifact زیر روی میزبان macOS ARM64 و CPython 3.13.18 اجرا کرد:
+
+- Distribution: `av==19.1.0`
+- Wheel: `av-19.1.0-cp312-abi3-macosx_14_0_arm64.whl`
+- HTTP status: `200`
+- Content-Length و بایت‌های دریافت‌شده: `20,143,144`
+- SHA-256 مورد انتظار و واقعی: `13cc54108dbbc010a15d94692319dd4184ec21cba46616f0517bf589dbdf8143`
+- زمان انتقال مشاهده‌شده: `55.7s`
+- نتیجه تشخیصی: `AV_WHEEL_VERIFICATION_PASSED`
+
+این Wheel از ABI نوع `abi3` استفاده می‌کند و نام فایل آن حداقل macOS 14 را در tag نشان می‌دهد؛ محصول همچنان target اولیه را macOS 15+ نگه می‌دارد. تست مستقل، بایت‌ها را فقط stream و hash کرد و آن‌ها را در wheelhouse پایدار ذخیره نکرد. بنابراین این شاهد نه acquisition کامل 80 package است، نه canonical lock، نه SBOM/license approval و نه نصب‌پذیری Runtime.
+
+مقدار پیش‌فرض timeout هر درخواست در `ComfyUIWheelhouseAcquirer` از 45 به 300 ثانیه افزایش یافت و بازه مجاز به حداکثر 600 ثانیه توسعه پیدا کرد. CLI گزینه `--timeout-seconds` دارد. این تغییر بر اساس انتقال مشاهده‌شده 55.7 ثانیه‌ای، مانع از رد شدن یک درخواست سالم صرفاً به‌خاطر timeout پیش‌فرض قبلی می‌شود؛ timeout کل acquisition همچنان 3,600 ثانیه است. سقف اندازه، redirect policy، تطبیق metadata و SHA-256 بدون تغییر باقی مانده‌اند.
+
+Regression test برای timeout پیش‌فرض/قابل تنظیم و مقادیر نامعتبر اضافه شده است. این کد و تست‌ها در commitهای `c9b9a69fffa3c9c81340bd2522cff3dd3212dadc` و `11e8a674e192c5605f728aeddcba5445bdbf74fb` ثبت شده‌اند؛ validation محلی روی HEAD جدید هنوز گزارش نشده است. در نتیجه هیچ PASS جدیدی ادعا نمی‌شود. CUI-104 همچنان **BLOCKED** و CUI-1 همچنان **PARTIAL** باقی می‌ماند.
