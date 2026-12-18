@@ -1112,3 +1112,7 @@ The exact pinned ComfyUI 0.46.4 README (commit `4fcb66254e833ef1f22a81f8bcdd033b
 ## 2026-12-18 — CUI-104 target-host resolver implementation checkpoint
 
 A ComfyUI-specific target-host resolution evidence collector is now present at `backend/scripts/resolve_comfyui_macos_dependencies.py`, with focused tests at `backend/tests/test_resolve_comfyui_macos_dependencies.py`. It validates macOS 15+ ARM64 and CPython 3.12/3.13, the pinned ComfyUI source commit and requirements SHA-256, resolves only the 28 Core roots using an explicit stable-PyPI dry-run/binary-only profile, and rejects nightly pending approved macOS source/provenance. This is exploratory resolution evidence only: no wheel bytes, independent closure audit, lock, SBOM, offline install, MPS probe, signing, or Runtime readiness is established. Local validation and actual target-host execution are pending. See `docs/roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md` section 17 and `docs/history/VALIDATION_LOG.md`.
+
+## 2026-12-18 — Developer validation feedback
+
+The developer ran the focused ComfyUI resolver tests at the initial implementation SHA: 10 passed (one third-party anyio deprecation warning). Ruff check found five lint issues and Ruff format reported both files unformatted; the issues were corrected directly on main through commits fe53a916beda4aed31ca77e467b02484a9612611, 6e2f4c4256b53968fa59caad5c37ed7b51c6f8a9, 8829e4568741d5e0990c02faebd219f9c980d31c, and bde54c8be13e5a1bfdcfdbc13f467dd2159e4c1e. Developer rerun is pending; only the 10-test result at the old SHA is confirmed.
