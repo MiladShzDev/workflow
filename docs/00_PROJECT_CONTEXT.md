@@ -1,4 +1,10 @@
 
+## 2026-12-18 — ComfyUI CUI-104 dual-ABI metadata closure checkpoint
+
+توسعه‌دهنده روی commit `115c2e291aa63d792201d139414d0a83c439608d`، Ruff check/format و ۲۴ تست متمرکز را با موفقیت اجرا کرد (یک هشدار deprecation از AnyIO). Resolver روی CPython 3.12.16 و 3.13.18 برای هرکدام ۸۰ بسته گزارش کرد؛ Auditor در هر دو ABI گراف metadata را کامل تشخیص داد: ۹۴ یال برای 3.12 و ۹۱ یال برای 3.13. ۹۱ یال مشترک‌اند و سه یال فقط در 3.12 دیده شدند (`aiohttp`, `aiosignal`, `httpx2` به `typing-extensions`). markerهای دقیق هنوز بررسی نشده‌اند. این PASS فقط مربوط به metadata closure است؛ wheel bytes/hash، lockfile، wheelhouse، نصب آفلاین، startup/API، MPS و trust همچنان باز هستند و CUI-104 BLOCKED باقی می‌ماند.
+
+---
+
 ## 2026-12-18 — ComfyUI CUI-104 تفکیک Core و non-essential requirements
 
 Diagnostic نشان داد هر 28 ریشه Core در evidence هر دو ABI موجودند، اما pip شش مورد پس از مرز `#non essential dependencies:` را نیز `requested` می‌دانست. Resolver فایل کامل را به pip می‌داد، با اینکه قرارداد Core فقط 28 مورد پیش از آن مرز را می‌خواهد. Resolver اکنون پس از verify hash فایل کامل upstream، فقط 28 requirement اصلی را به pip می‌دهد. تست صریح برای حذف شش optional افزوده و Ruff formatting اصلاح شده است. اجرای محلی و تولید evidence تازه هنوز pending است؛ evidence قبلی را دوباره ممیزی نکن. CUI-104 همچنان BLOCKED است.
