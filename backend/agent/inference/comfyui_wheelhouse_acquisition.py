@@ -279,7 +279,12 @@ class ComfyUIWheelhouseAcquirer:
         wheel_dir = staging / "wheels"
         lock_path = root / f".comfyui-wheelhouse-{checkpoint_id}.lock"
         try:
-            lock_fd = os.open(lock_path, os.O_RDWR | os.O_CREAT, 0o600)
+            lock_flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
+            lock_fd = os.open(lock_path, lock_flags, 0o600)
+            if not stat.S_ISREG(os.fstat(lock_fd).st_mode):
+                raise ComfyUIWheelhouseAcquisitionError(
+                    "COMFYUI_ACQUISITION_LOCK_UNSAFE"
+                )
             fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError as exc:
             if "lock_fd" in locals():
@@ -287,7 +292,13 @@ class ComfyUIWheelhouseAcquirer:
             raise ComfyUIWheelhouseAcquisitionError(
                 "COMFYUI_ACQUISITION_ALREADY_RUNNING"
             ) from exc
+        except ComfyUIWheelhouseAcquisitionError:
+            if "lock_fd" in locals():
+                os.close(lock_fd)
+            raise
         except OSError as exc:
+            if "lock_fd" in locals():
+                os.close(lock_fd)
             raise ComfyUIWheelhouseAcquisitionError(
                 "COMFYUI_ACQUISITION_LOCK_UNAVAILABLE"
             ) from exc
