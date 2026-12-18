@@ -320,6 +320,18 @@ async def execute_wan_product_generation(payload: Any, request: VideoGenerationP
     except ChatVideoAssetError as exc:
         progress_records[payload.request_id].update({"status": "failed", "stage": "asset_registration_failed", "updated_at": time.monotonic()})
         raise VideoGenerationProductError(413, str(exc).upper(), "The generated video could not be retained in Chat.") from exc
+    except VideoGenerationProductError as exc:
+        progress_records[payload.request_id].update({
+            "status": "cancelled" if exc.status_code == 499 else "failed",
+            "stage": "cancelled" if exc.status_code == 499 else "request_rejected",
+            "updated_at": time.monotonic(),
+        })
+        raise
+    except Exception:
+        # An unrecognised publication failure must still release the bounded
+        # progress slot and the Request ID; only terminal records are evictable.
+        progress_records[payload.request_id].update({"status": "failed", "stage": "internal_error", "updated_at": time.monotonic()})
+        raise
     progress_records[payload.request_id].update({"progress_percent": 100, "stage": "completed", "status": "completed", "updated_at": time.monotonic()})
     return {
         "status": "completed", "asset": asset, "saved": False,

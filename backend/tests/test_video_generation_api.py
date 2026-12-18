@@ -3,6 +3,7 @@ import hashlib
 import json
 import tempfile
 import unittest
+from contextlib import ExitStack
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, patch
@@ -1538,7 +1539,8 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             "VIDEO_RUNTIME_QUALIFICATION_UNAVAILABLE",
         )
 
-    def test_generation_returns_typed_effective_profile_and_asset_metadata(self):
+    def _post_wan_generation(self, request_id="request-1", extra_patches=()):
+        """Run the Wan Product path with fully faked Runtime and return the response."""
         model = self._install_wan_package()
         provider = video_generation._store(self.storage).add(MODEL_ID, "Wan 2.2 TI2V")
         generated = {
@@ -1617,7 +1619,7 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             "post_processing": "transcoded",
         }
         transcoding = AsyncMock(return_value=converted)
-        with patch.dict("os.environ", {"MYAGENT_VIDEO_RESERVED_CPU_CORES": "1"}), patch.object(
+        with ExitStack() as extra, patch.dict("os.environ", {"MYAGENT_VIDEO_RESERVED_CPU_CORES": "1"}), patch.object(
             video_generation, "_inventory_models",
             AsyncMock(return_value=[model]),
         ), patch.object(
@@ -1633,11 +1635,17 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             video_generation.SystemProfiler, "_physical_cpu_count",
             return_value=2,
         ):
+            for extra_patch in extra_patches:
+                extra.enter_context(extra_patch)
             response = self.client.post("/api/v1/video-generation/generate", json={
                 "provider_id": provider["provider_id"], "model_id": MODEL_ID,
-                "prompt": "A quiet mountain lake", "request_id": "request-1",
+                "prompt": "A quiet mountain lake", "request_id": request_id,
                 "conversation_id": "conversation-1", "resource_profile": "quiet",
             })
+        return response, generation, transcoding
+
+    def test_generation_returns_typed_effective_profile_and_asset_metadata(self):
+        response, generation, transcoding = self._post_wan_generation()
         self.assertEqual(response.status_code, 200, response.text)
         body = response.json()
         self.assertEqual(body["driver_id"], WAN_DRIVER_ID)
@@ -1684,6 +1692,25 @@ class VideoGenerationProviderApiTests(unittest.TestCase):
             for item in stage_plan
         ))
         self.assertEqual(generation.await_args.kwargs["timeout_seconds"], 3 * 60 * 60)
+
+    def test_unexpected_asset_publication_error_leaves_terminal_progress_record(self):
+        class _Unexpected(Exception):
+            pass
+
+        with self.assertRaises(_Unexpected):
+            self._post_wan_generation(
+                "request-publish-failure",
+                extra_patches=(
+                    patch.object(
+                        wan_video_product,
+                        "_publish_product_video",
+                        AsyncMock(side_effect=_Unexpected("private detail")),
+                    ),
+                ),
+            )
+        record = self.app.state.video_generation_progress["request-publish-failure"]
+        self.assertEqual(record["status"], "failed")
+        self.assertEqual(record["stage"], "internal_error")
 
     def test_generation_payload_enforces_numeric_schema_bounds(self):
         base = {
