@@ -305,3 +305,8 @@ Evidence تولیدشده با اجرای pip روی فایل کامل requireme
 Developer evidence against code commit `115c2e291aa63d792201d139414d0a83c439608d` reports metadata dependency closure complete for both target candidates: CPython 3.12.16 (80 packages, 94 edges) and CPython 3.13.18 (80 packages, 91 edges). The two graphs share 91 edges; three edges occur only in the 3.12 graph (`aiohttp`, `aiosignal`, and `httpx2` each to `typing-extensions`). The marker expressions responsible for this target-specific difference have not yet been inspected, so their cause must remain unasserted until `Requires-Dist` evidence is reviewed.
 
 The metadata audit is a successful sub-gate only. It does not authorize a runtime bundle or final ABI selection: wheel bytes and hashes, immutable/canonical lock, complete wheelhouse, license/SBOM, offline install, runtime startup/API, MPS qualification, PyTorch stable-versus-nightly decision and publisher trust remain outstanding. The runtime must continue to be reported non-installable until those gates pass.
+
+
+### تفسیر markerهای وابستگی اختصاصی Python 3.12
+
+Diagnostic توسعه‌دهنده تأیید کرد که سه edge اختصاصی گراف CPython 3.12 از marker صریح python_version < "3.13" در metadata بسته‌های aiohttp==3.14.5، aiosignal==1.4.0 و httpx2==2.18.1 ناشی می‌شوند. هر سه شرط برای Python 3.12.16 فعال و برای Python 3.13.18 غیرفعال است. پس تفاوت 94 در برابر 91 edge با marker environment دو ABI سازگار است و نقص closure محسوب نمی‌شود. این توضیح صرفاً metadata sub-gate را تکمیل می‌کند؛ هیچ‌یک از شروط artifact، نصب آفلاین یا Runtime qualification را حذف نمی‌کند.
