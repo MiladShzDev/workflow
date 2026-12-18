@@ -153,9 +153,7 @@ def _parse_packages(evidence: dict, supported_tags: set[str]) -> dict[str, dict]
         direct = item.get("is_direct")
         requested = item.get("requested")
         if direct is True:
-            raise ComfyUIResolutionAuditError(
-                "COMFYUI_DIRECT_URL_ARTIFACT_REJECTED"
-            )
+            raise ComfyUIResolutionAuditError("COMFYUI_DIRECT_URL_ARTIFACT_REJECTED")
         if (
             not isinstance(name, str)
             or not name
