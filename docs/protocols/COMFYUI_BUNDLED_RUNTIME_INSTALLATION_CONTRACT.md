@@ -101,6 +101,8 @@ provenance/
 - [x] CUI-102: مقایسه دقیق مسیرهای Diffusers و stable-diffusion.cpp و انتخاب نقاط reuse بدون کپی‌کردن policy نامرتبط؛ نتیجه در audit ثبت شد.
 - [x] CUI-103: ممیزی targetهای رسمی ComfyUI، CPython/ABI، حداقل OS و منابع سخت‌افزاری انجام شد؛ نتیجه فعلی صفر target تأییدشده است و macOS arm64/macOS 15 صرفاً نامزد بررسی است، نه target پشتیبانی‌شده.
 - [ ] CUI-104: تولید dependency closure کامل و reproducible برای هر target؛ تعیین wheelهای قابل توزیع و محدودیت‌های مجوز.
+
+**Gate فعلی CUI-104:** بازبینی تکمیلی روی HEAD `98f5a37ee0c43d6da1b027936531f0f5a1b5fca0` و Source pin ثابت انجام شد. `requires-python >=3.10` فقط حداقل Python را مشخص می‌کند؛ `py-version=3.12` در تنظیم Pylint معیار Runtime support نیست. `requirements.txt` ترکیبی از pin، range و dependencyهای بدون نسخه است و lock/transitive wheel closure محسوب نمی‌شود. به‌علت نبود Target/OS/architecture/backend و CPython ABI تأییدشده، انتخاب wheelهای Torch/Torchvision و accelerator stack ممکن نیست. CUI-104 تا تعیین صریح Target اولیه و سپس build/lock/hash/SBOM و نصب آفلاین قابل‌بازتولید روی همان Target باز و BLOCKED می‌ماند. جزئیات در `docs/roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md` بخش 9 ثبت شده است.
 - [x] CUI-105: ممیزی روش انتشار، امضا، trust root و endpoint انجام شد؛ معماری موجود Runtime Manifest v2/Ed25519 انتخاب می‌شود، اما تا تأمین مواد trust و endpoint تولیدی، نصب‌پذیری fail-closed می‌ماند.
 
 **خروجی:** audit و target matrix مستند، بدون ادعای پشتیبانی target فاقد artifact واقعی.
