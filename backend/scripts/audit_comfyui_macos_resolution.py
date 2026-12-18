@@ -69,12 +69,18 @@ class ComfyUIResolutionAuditError(ValueError):
 
 
 def _json_file(path: Path) -> dict:
-    if path.is_symlink() or not path.is_file() or path.stat().st_size > MAX_EVIDENCE_BYTES:
+    if (
+        path.is_symlink()
+        or not path.is_file()
+        or path.stat().st_size > MAX_EVIDENCE_BYTES
+    ):
         raise ComfyUIResolutionAuditError("COMFYUI_RESOLUTION_EVIDENCE_INVALID")
     try:
         value = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError, RecursionError) as exc:
-        raise ComfyUIResolutionAuditError("COMFYUI_RESOLUTION_EVIDENCE_INVALID") from exc
+        raise ComfyUIResolutionAuditError(
+            "COMFYUI_RESOLUTION_EVIDENCE_INVALID"
+        ) from exc
     if not isinstance(value, dict):
         raise ComfyUIResolutionAuditError("COMFYUI_RESOLUTION_EVIDENCE_INVALID")
     return value
@@ -136,20 +142,34 @@ def _parse_packages(evidence: dict, supported_tags: set[str]) -> dict[str, dict]
         if not isinstance(item, dict):
             raise ComfyUIResolutionAuditError("COMFYUI_RESOLUTION_PACKAGE_INVALID")
         name, version = item.get("project"), item.get("version")
-        filename, url, digest = item.get("filename"), item.get("url"), item.get("sha256")
+        filename, url, digest = (
+            item.get("filename"),
+            item.get("url"),
+            item.get("sha256"),
+        )
         requires_dist = item.get("requires_dist")
         requires_python = item.get("requires_python")
         direct = item.get("is_direct")
         if (
-            not isinstance(name, str) or not name or canonicalize_name(name) != name
-            or not isinstance(version, str) or not version
-            or not isinstance(filename, str) or not filename or len(filename) > 255
-            or not isinstance(url, str) or len(url) > 2048
-            or not isinstance(digest, str) or not _SHA256.fullmatch(digest)
+            not isinstance(name, str)
+            or not name
+            or canonicalize_name(name) != name
+            or not isinstance(version, str)
+            or not version
+            or not isinstance(filename, str)
+            or not filename
+            or len(filename) > 255
+            or not isinstance(url, str)
+            or len(url) > 2048
+            or not isinstance(digest, str)
+            or not _SHA256.fullmatch(digest)
             or not isinstance(direct, bool)
             or not isinstance(requires_dist, list)
             or len(requires_dist) > MAX_REQUIREMENTS_PER_PACKAGE
-            or any(not isinstance(req, str) or not req or len(req) > 1024 for req in requires_dist)
+            or any(
+                not isinstance(req, str) or not req or len(req) > 1024
+                for req in requires_dist
+            )
             or (
                 requires_python is not None
                 and (not isinstance(requires_python, str) or not requires_python)
@@ -159,24 +179,32 @@ def _parse_packages(evidence: dict, supported_tags: set[str]) -> dict[str, dict]
         try:
             parsed_url = urlsplit(url)
             port = parsed_url.port
-            wheel_name, wheel_version, _build, wheel_tags = parse_wheel_filename(filename)
+            wheel_name, wheel_version, _build, wheel_tags = parse_wheel_filename(
+                filename
+            )
             parsed_version = Version(version)
         except (ValueError, InvalidVersion) as exc:
-            raise ComfyUIResolutionAuditError("COMFYUI_RESOLUTION_PACKAGE_INVALID") from exc
+            raise ComfyUIResolutionAuditError(
+                "COMFYUI_RESOLUTION_PACKAGE_INVALID"
+            ) from exc
         if (
             parsed_url.scheme != "https"
             or parsed_url.hostname != "files.pythonhosted.org"
-            or parsed_url.username is not None or parsed_url.password is not None
+            or parsed_url.username is not None
+            or parsed_url.password is not None
             or port not in (None, 443)
             or not parsed_url.path.startswith("/packages/")
             or parsed_url.path.rsplit("/", 1)[-1] != filename
-            or parsed_url.query or parsed_url.fragment
+            or parsed_url.query
+            or parsed_url.fragment
             or canonicalize_name(str(wheel_name)) != name
             or wheel_version != parsed_version
             or not {str(tag) for tag in wheel_tags}.intersection(supported_tags)
             or name in packages
         ):
-            raise ComfyUIResolutionAuditError("COMFYUI_RESOLUTION_ARTIFACT_IDENTITY_INVALID")
+            raise ComfyUIResolutionAuditError(
+                "COMFYUI_RESOLUTION_ARTIFACT_IDENTITY_INVALID"
+            )
         packages[name] = {
             "project": name,
             "version": parsed_version,
@@ -202,7 +230,9 @@ def _dependency_graph(
         try:
             requirement = Requirement(raw)
         except (TypeError, ValueError) as exc:
-            raise ComfyUIResolutionAuditError("COMFYUI_ROOT_REQUIREMENT_INVALID") from exc
+            raise ComfyUIResolutionAuditError(
+                "COMFYUI_ROOT_REQUIREMENT_INVALID"
+            ) from exc
         if requirement.url or requirement.marker or requirement.extras:
             raise ComfyUIResolutionAuditError("COMFYUI_ROOT_REQUIREMENT_UNSUPPORTED")
         name = canonicalize_name(requirement.name)
@@ -270,10 +300,7 @@ def _dependency_graph(
         raise ComfyUIResolutionAuditError("COMFYUI_DEPENDENCY_GRAPH_ORPHAN_PACKAGE")
 
     return (
-        [
-            {"from": source, "to": target}
-            for source, target in sorted(edges)
-        ],
+        [{"from": source, "to": target} for source, target in sorted(edges)],
         sorted(roots),
     )
 
@@ -312,8 +339,13 @@ def audit_evidence(
     target = evidence.get("target")
     host = actual_host or _actual_host()
     required_host_fields = (
-        "os", "architecture", "python_implementation",
-        "python_version", "python_full_version", "python_soabi", "macos_version",
+        "os",
+        "architecture",
+        "python_implementation",
+        "python_version",
+        "python_full_version",
+        "python_soabi",
+        "macos_version",
     )
     if (
         not isinstance(target, dict)
@@ -338,7 +370,9 @@ def audit_evidence(
     current_markers = marker_env or default_environment()
     recorded_markers = resolver.get("marker_environment")
     if not isinstance(recorded_markers, dict) or recorded_markers != current_markers:
-        raise ComfyUIResolutionAuditError("COMFYUI_RESOLUTION_MARKER_ENVIRONMENT_MISMATCH")
+        raise ComfyUIResolutionAuditError(
+            "COMFYUI_RESOLUTION_MARKER_ENVIRONMENT_MISMATCH"
+        )
     tags = supported_tags or {str(tag) for tag in sys_tags()}
     recorded_tags = resolver.get("ordered_supported_tags")
     if (
@@ -430,8 +464,18 @@ def main(argv: list[str] | None = None) -> int:
             json.dumps(result, sort_keys=True, indent=2) + "\n", encoding="utf-8"
         )
         temporary.rename(args.output)
-    except (ComfyUIResolutionAuditError, OSError, TypeError, ValueError, RecursionError) as exc:
-        code = str(exc) if isinstance(exc, ComfyUIResolutionAuditError) else "COMFYUI_AUDIT_FAILED"
+    except (
+        ComfyUIResolutionAuditError,
+        OSError,
+        TypeError,
+        ValueError,
+        RecursionError,
+    ) as exc:
+        code = (
+            str(exc)
+            if isinstance(exc, ComfyUIResolutionAuditError)
+            else "COMFYUI_AUDIT_FAILED"
+        )
         print(f"ComfyUI resolution audit rejected: {code}", file=sys.stderr)
         return 2
     print(
