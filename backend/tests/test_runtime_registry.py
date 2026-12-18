@@ -695,6 +695,71 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
                 RuntimeRecord(**{**values, **override})
 
 
+    def test_comfyui_unsigned_offline_bundle_record_round_trips_without_signed_provenance(self):
+        record = RuntimeRecord(
+            runtime_id="comfyui",
+            version="0.46.4",
+            target=self.target,
+            package_sha256=None,
+            manifest_sequence=None,
+            manifest_sha256=None,
+            candidate_fingerprint="a" * 64,
+            package_directory="comfyui-0.46.4-0123456789abcdef",
+            entrypoint="venv/bin/python",
+            installed_at="2026-12-18T10:30:00+00:00",
+            active=False,
+            installed_packages=(
+                ("comfyui", "0.46.4"),
+                ("torch", "2.15.0"),
+                ("torchvision", "0.29.2"),
+            ),
+            source_kind="comfyui_offline_bundle",
+            bundle_fingerprint="b" * 64,
+            bundle_sha256="c" * 64,
+            bundle_size_bytes=512 * 1024 * 1024,
+            python_version="3.13",
+        )
+        payload = record.to_dict()
+        self.assertEqual(payload["source_kind"], "comfyui_offline_bundle")
+        self.assertNotIn("package_sha256", payload)
+        self.assertNotIn("manifest_sequence", payload)
+        self.assertNotIn("manifest_sha256", payload)
+        self.assertNotIn("publisher_sha256", payload)
+        self.assertEqual(payload["bundle_sha256"], "c" * 64)
+        self.assertEqual(RuntimeRecord.from_dict(payload), record)
+        self.assertEqual(self.registry.register(record), record)
+        self.assertEqual(self.registry.list(), [record])
+
+    def test_comfyui_unsigned_offline_bundle_rejects_wrong_target_abi_or_package_closure(self):
+        values = {
+            "runtime_id": "comfyui",
+            "version": "0.46.4",
+            "target": self.target,
+            "package_sha256": None,
+            "manifest_sequence": None,
+            "manifest_sha256": None,
+            "candidate_fingerprint": "a" * 64,
+            "package_directory": "comfyui-0.46.4-0123456789abcdef",
+            "entrypoint": "venv/bin/python",
+            "installed_at": "2026-12-18T10:30:00+00:00",
+            "active": False,
+            "installed_packages": (("comfyui", "0.46.4"), ("torch", "2.15.0")),
+            "source_kind": "comfyui_offline_bundle",
+            "bundle_fingerprint": "b" * 64,
+            "bundle_sha256": "c" * 64,
+            "bundle_size_bytes": 512 * 1024 * 1024,
+            "python_version": "3.13",
+        }
+        invalid = (
+            {"target": PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")},
+            {"python_version": "3.14"},
+            {"bundle_sha256": "not-a-digest"},
+            {"installed_packages": (("comfyui", "0.46.4"),)},
+            {"installed_packages": (("comfyui", "0.46.3"), ("torch", "2.15.0"))},
+        )
+        for override in invalid:
+            with self.subTest(override=override), self.assertRaises(ManagedRuntimeRegistryError):
+                RuntimeRecord(**{**values, **override})
 
 if __name__ == "__main__":
     unittest.main()
