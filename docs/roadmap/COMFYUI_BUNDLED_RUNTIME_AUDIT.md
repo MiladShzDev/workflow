@@ -740,3 +740,19 @@ Regression جدید سناریوی لغو پس از Wheel اول و اجرای �
 - `git diff --check 786574eae4946055ba9c7788efec2871f3f89f2e..HEAD`: موفق، exit code صفر.
 
 **نتیجه محدود:** پیاده‌سازی checkpoint خصوصی، اعتبارسنجی Wheelهای ذخیره‌شده و resume پس از cancellation در سطح suite متمرکز و static validation، در SHA فوق **PASS** است. این نتیجه به معنی تکمیل acquisition واقعی هر 80 Wheel، کامل بودن wheelhouse، تأیید publisher، canonical lock، SBOM/license، نصب بدون شبکه، startup/API یا MPS نیست. هیچ‌یک از این موارد از خروجی validation ارائه‌شده قابل استنتاج نیستند. CUI-104 همچنان **BLOCKED**، CUI-1 همچنان **PARTIAL** و `runtime_installable=false` باقی می‌ماند.
+
+
+## 31. CUI-104 — canonical lock builder از artifactهای تأییدشده (IMPLEMENTED; LOCAL VALIDATION PENDING)
+
+دو فایل جدید اضافه شده‌اند:
+
+- `backend/agent/inference/comfyui_canonical_lock.py`
+- `backend/tests/test_comfyui_canonical_lock.py`
+
+Builder یک مرحله آفلاین و بدون اجرای کد artifact است. ورودی‌های resolution evidence، closure audit و wheelhouse manifest را به هم bind می‌کند؛ closure audit را دوباره محاسبه می‌کند؛ fingerprintهای evidence، audit و acquisition manifest را بررسی می‌کند؛ سپس inventory دقیق wheelها را با فایل‌های واقعی تطبیق می‌دهد و اندازه/SHA-256 هر Wheel را مجدداً از روی disk می‌خواند. wheelhouse parent و پوشه wheels باید directory واقعی باشند؛ symlink، special file، فایل اضافه/مفقود، manifest rebound، metadata mismatch و byte mismatch رد می‌شوند. خروجی canonical JSON با packageها مرتب‌شده و fingerprint پایدار است و با create-exclusive/no-overwrite نوشته می‌شود.
+
+Lock شامل source/target/profile، root requirements، dependency edges، package/version/filename/URL/size/SHA-256 و fingerprintهای ورودی است. این یک integrity lock است، نه اثبات publisher identity یا provenance. فیلدهای publisher identity، license review، SBOM، offline installation و Runtime installability عمداً false باقی می‌مانند. Builder هیچ شبکه، pip resolver، extraction، import، install یا Registry write انجام نمی‌دهد.
+
+تست‌ها چهار حالت را پوشش می‌دهند: lock موفق، wheel byte tampering، wheel inventory اضافه و manifest متصل به audit دیگر. Commitهای implementation/test: `37afeec7e0807adf01a6f127c43544c7476561cb`, `904ab4ad8d5835fa5c287b28c63d38bf4c8491b9`, `5b8ae0c2e12cecc0a1d8cf1880e6606dc5156552`, `bb53e3d22982c05dd22948acf851805fa07066bc`.
+
+**وضعیت:** implementation روی main ثبت شده؛ Ruff، pytest و compileall برای این SHA هنوز از سوی توسعه‌دهنده اجرا نشده‌اند. CUI-104 همچنان BLOCKED، CUI-1 PARTIAL و `runtime_installable=false` است. حتی PASS تست‌های محلی نیز acquisition واقعی 80 Wheel، canonical lock تولیدشده از artifact واقعی، SBOM/license، publisher trust، نصب network-disabled و MPS را جایگزین نمی‌کند.
