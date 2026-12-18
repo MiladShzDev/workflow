@@ -299,8 +299,7 @@ def resolve(source_checkout: Path, output_dir: Path, profile: str) -> dict[str, 
             str(report_path),
             "--index-url",
             PYPI_INDEX,
-            "-r",
-            str(source_path / SOURCE_REQUIREMENTS),
+            *roots,
         ]
         _run(arguments)
         packages = validate_report(report_path)
