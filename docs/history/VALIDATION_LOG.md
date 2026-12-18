@@ -3702,3 +3702,7 @@ The local validation output supplied in the conversation did not include `git re
 **Validation status:** اجرا نشده است. در این محیط هیچ macOS ARM64 target host یا checkout محلی توسعه‌دهنده برای اجرای pytest/Ruff/compileall/resolution در دسترس نبود. هیچ PASS، dependency closure، wheelhouse، lock، SBOM، offline install یا MPS qualification ادعا نمی‌شود.
 
 **Developer-local validation required:** تست هدفمند، Ruff، compileall و diff-check روی SHA جاری؛ سپس اجرای profile stable-pypi جداگانه با CPython 3.13 و 3.12 روی دستگاه فیزیکی macOS 15+ ARM64.
+
+## 2026-12-18 — CUI-104 resolver follow-up hardening
+
+Source-path statement correction: `89b6b5fc65e2587091e8c91d82c990f60079d8bb`. Resolver evidence now also records only the names (never values) of inherited HTTP/HTTPS/ALL/NO proxy environment variables: `df79c5147ae208fc848d223c6731a742e0149a41`. Latest code HEAD at this documentation checkpoint: `df79c5147ae208fc848d223c6731a742e0149a41`. No local tests, Ruff, compileall, pip resolution, or macOS target execution have been run.
