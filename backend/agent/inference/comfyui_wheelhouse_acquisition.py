@@ -8,7 +8,6 @@ publisher authentication or a trust decision.
 from __future__ import annotations
 
 import asyncio
-import fcntl
 import hashlib
 import hmac
 import json
@@ -22,6 +21,11 @@ from collections.abc import Callable
 from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import quote, urlsplit
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover - non-POSIX host
+    fcntl = None
 
 import httpx
 
@@ -278,6 +282,10 @@ class ComfyUIWheelhouseAcquirer:
         staging = root / f".comfyui-wheelhouse-{checkpoint_id}.partial"
         wheel_dir = staging / "wheels"
         lock_path = root / f".comfyui-wheelhouse-{checkpoint_id}.lock"
+        if fcntl is None:
+            raise ComfyUIWheelhouseAcquisitionError(
+                "COMFYUI_ACQUISITION_LOCK_UNSUPPORTED"
+            )
         try:
             lock_flags = os.O_RDWR | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0)
             lock_fd = os.open(lock_path, lock_flags, 0o600)
