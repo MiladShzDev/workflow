@@ -104,9 +104,7 @@ def build_canonical_lock(
     except (ValueError, TypeError, KeyError, RecursionError) as exc:
         raise ComfyUICanonicalLockError("COMFYUI_LOCK_CLOSURE_AUDIT_FAILED") from exc
 
-    supplied_audit_fingerprint = _canonical_digest(
-        supplied_audit, "audit_fingerprint"
-    )
+    supplied_audit_fingerprint = _canonical_digest(supplied_audit, "audit_fingerprint")
     audit_fields = (
         "schema",
         "input_evidence_sha256",
@@ -198,9 +196,8 @@ def build_canonical_lock(
         actual_entries = list(wheel_dir.iterdir())
     except OSError as exc:
         raise ComfyUICanonicalLockError("COMFYUI_LOCK_WHEEL_DIRECTORY_INVALID") from exc
-    if (
-        {entry.name for entry in actual_entries} != expected_names
-        or any(entry.is_symlink() or not entry.is_file() for entry in actual_entries)
+    if {entry.name for entry in actual_entries} != expected_names or any(
+        entry.is_symlink() or not entry.is_file() for entry in actual_entries
     ):
         raise ComfyUICanonicalLockError("COMFYUI_LOCK_WHEEL_INVENTORY_MISMATCH")
 
