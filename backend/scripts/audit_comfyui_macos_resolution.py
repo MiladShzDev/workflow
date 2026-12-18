@@ -152,6 +152,10 @@ def _parse_packages(evidence: dict, supported_tags: set[str]) -> dict[str, dict]
         requires_python = item.get("requires_python")
         direct = item.get("is_direct")
         requested = item.get("requested")
+        if direct is True:
+            raise ComfyUIResolutionAuditError(
+                "COMFYUI_DIRECT_URL_ARTIFACT_REJECTED"
+            )
         if (
             not isinstance(name, str)
             or not name
@@ -167,7 +171,6 @@ def _parse_packages(evidence: dict, supported_tags: set[str]) -> dict[str, dict]
             or not _SHA256.fullmatch(digest)
             or not isinstance(direct, bool)
             or not isinstance(requested, bool)
-            or direct
             or not isinstance(requires_dist, list)
             or len(requires_dist) > MAX_REQUIREMENTS_PER_PACKAGE
             or any(
