@@ -2,13 +2,12 @@ from __future__ import annotations
 
 from contextlib import redirect_stderr
 from io import StringIO
-from pathlib import Path
-from types import SimpleNamespace
-from unittest.mock import patch
-
 import json
+from pathlib import Path
 import tempfile
 import unittest
+from types import SimpleNamespace
+from unittest.mock import patch
 
 from scripts import resolve_comfyui_macos_dependencies as resolver
 
@@ -56,23 +55,26 @@ class ComfyUIMacOSResolverTests(unittest.TestCase):
     def _report(self, *, url: str | None = None, digest: str = "a" * 64) -> dict:
         return {
             "version": "1",
-            "install": [{
-                "is_direct": True,
-                "is_yanked": False,
-                "metadata": {
-                    "name": "demo-pkg",
-                    "version": "1.0",
-                    "requires_python": ">=3.9",
-                    "requires_dist": [],
-                },
-                "download_info": {
-                    "url": url or (
-                        "https://files.pythonhosted.org/packages/aa/"
-                        "demo_pkg-1.0-py3-none-any.whl"
-                    ),
-                    "archive_info": {"hashes": {"sha256": digest}},
-                },
-            }],
+            "install": [
+                {
+                    "is_direct": True,
+                    "is_yanked": False,
+                    "metadata": {
+                        "name": "demo-pkg",
+                        "version": "1.0",
+                        "requires_python": ">=3.9",
+                        "requires_dist": [],
+                    },
+                    "download_info": {
+                        "url": url
+                        or (
+                            "https://files.pythonhosted.org/packages/aa/"
+                            "demo_pkg-1.0-py3-none-any.whl"
+                        ),
+                        "archive_info": {"hashes": {"sha256": digest}},
+                    },
+                }
+            ],
         }
 
     def test_loads_exact_pinned_core_roots_and_excludes_nonessential(self):
@@ -116,7 +118,11 @@ class ComfyUIMacOSResolverTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             report = Path(directory) / "report.json"
             report.write_text(
-                json.dumps(self._report(url="https://example.com/demo_pkg-1.0-py3-none-any.whl")),
+                json.dumps(
+                    self._report(
+                        url="https://example.com/demo_pkg-1.0-py3-none-any.whl"
+                    )
+                ),
                 encoding="utf-8",
             )
             with self.assertRaisesRegex(
@@ -128,9 +134,11 @@ class ComfyUIMacOSResolverTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             report = Path(directory) / "report.json"
             report.write_text(
-                json.dumps(self._report(
-                    url="https://files.pythonhosted.org/packages/aa/demo_pkg-1.0.tar.gz"
-                )),
+                json.dumps(
+                    self._report(
+                        url="https://files.pythonhosted.org/packages/aa/demo_pkg-1.0.tar.gz"
+                    )
+                ),
                 encoding="utf-8",
             )
             with self.assertRaisesRegex(
@@ -153,10 +161,12 @@ class ComfyUIMacOSResolverTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             report = Path(directory) / "report.json"
             report.write_text(
-                json.dumps(self._report(
-                    url="https://files.pythonhosted.org/packages/aa/"
-                    "demo_pkg-1.0-cp311-cp311-win_amd64.whl"
-                )),
+                json.dumps(
+                    self._report(
+                        url="https://files.pythonhosted.org/packages/aa/"
+                        "demo_pkg-1.0-cp311-cp311-win_amd64.whl"
+                    )
+                ),
                 encoding="utf-8",
             )
             with self.assertRaisesRegex(
