@@ -191,8 +191,14 @@ def validate_report(path: Path) -> list[dict[str, object]]:
     packages: list[dict[str, object]] = []
     seen: set[str] = set()
     for item in installs:
-        if not isinstance(item, dict) or not isinstance(item.get("is_direct"), bool):
+        if (
+            not isinstance(item, dict)
+            or not isinstance(item.get("is_direct"), bool)
+            or not isinstance(item.get("requested"), bool)
+        ):
             raise ComfyUIResolutionError("COMFYUI_PIP_REPORT_ENTRY_INVALID")
+        if item["is_direct"]:
+            raise ComfyUIResolutionError("COMFYUI_PIP_DIRECT_URL_REJECTED")
         metadata = item.get("metadata")
         download = item.get("download_info")
         if not isinstance(metadata, dict) or not isinstance(download, dict):
@@ -253,6 +259,7 @@ def validate_report(path: Path) -> list[dict[str, object]]:
                 "url": url,
                 "sha256": digest,
                 "is_direct": item["is_direct"],
+                "requested": item["requested"],
                 "requires_python": metadata.get("requires_python"),
                 "requires_dist": sorted(requires_dist),
             }
