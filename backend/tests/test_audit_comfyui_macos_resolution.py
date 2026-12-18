@@ -5,9 +5,8 @@ import hashlib
 import json
 import unittest
 
-from packaging.markers import default_environment
-
 from scripts import audit_comfyui_macos_resolution as audit
+from packaging.markers import default_environment
 
 
 HOST = {
@@ -40,11 +39,28 @@ def _marker_environment() -> dict[str, str]:
     return value
 
 
-def _wheel(name: str) -> dict:
-    filename = f"{name.replace('-', '_')}-1.0-py3-none-any.whl"
+def _root_version(raw: str) -> str:
+    requirement = audit.Requirement(raw)
+    exact = [
+        item.version
+        for item in requirement.specifier
+        if item.operator in {"==", "==="} and "*" not in item.version
+    ]
+    if exact:
+        return exact[0]
+    lower_bounds = [
+        item.version
+        for item in requirement.specifier
+        if item.operator in {">=", ">"}
+    ]
+    return max(lower_bounds, key=audit.Version) if lower_bounds else "1.0"
+
+
+def _wheel(name: str, version: str = "1.0") -> dict:
+    filename = f"{name.replace('-', '_')}-{version}-py3-none-any.whl"
     return {
         "project": name,
-        "version": "1.0",
+        "version": version,
         "filename": filename,
         "url": f"https://files.pythonhosted.org/packages/aa/{filename}",
         "sha256": "a" * 64,
@@ -66,8 +82,11 @@ def _seal(evidence: dict) -> dict:
 
 def _evidence() -> dict:
     roots = list(audit.EXPECTED_ROOTS)
-    names = [audit.canonicalize_name(audit.Requirement(item).name) for item in roots]
-    packages = [_wheel(name) for name in names]
+    requirements = [audit.Requirement(item) for item in roots]
+    packages = [
+        _wheel(audit.canonicalize_name(item.name), _root_version(raw))
+        for raw, item in zip(roots, requirements, strict=True)
+    ]
     packages[0]["requires_dist"] = [
         "transitive-lib[feature]>=1; python_version >= '3.12'"
     ]
@@ -237,8 +256,7 @@ class ComfyUIResolutionAuditTests(unittest.TestCase):
     def test_rejects_non_pypi_artifact_host(self):
         evidence = _evidence()
         evidence["packages"][0]["url"] = (
-            "https://example.invalid/packages/"
-            + evidence["packages"][0]["filename"]
+            "https://example.invalid/packages/" + evidence["packages"][0]["filename"]
         )
         with self.assertRaisesRegex(
             audit.ComfyUIResolutionAuditError,
