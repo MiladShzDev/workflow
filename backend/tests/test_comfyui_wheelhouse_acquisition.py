@@ -25,6 +25,17 @@ def _fingerprint(value: dict[str, object], field: str) -> str:
     return hashlib.sha256(encoded).hexdigest()
 
 
+class _MockAsyncStream(httpx.AsyncByteStream):
+    def __init__(self, payload: bytes):
+        self._payload = payload
+
+    async def __aiter__(self):
+        yield self._payload
+
+    async def aclose(self):
+        return None
+
+
 def _fixtures(payload: bytes = b"wheel-bytes"):
     digest = hashlib.sha256(payload).hexdigest()
     filename = "demo_package-1.0.0-py3-none-any.whl"
@@ -110,7 +121,7 @@ class ComfyUIWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
                     "size": len(payload),
                 }]})
             if str(request.url) == wheel_url:
-                return httpx.Response(200, content=payload)
+                return httpx.Response(200, stream=_MockAsyncStream(payload))
             raise AssertionError(f"unexpected URL: {request.url}")
 
         client = httpx.AsyncClient(
@@ -123,9 +134,18 @@ class ComfyUIWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
             root = Path(temporary)
             evidence_path, audit_path = self._write_inputs(root, evidence, audit)
             patches = self._host_patches()
-            with patches[0], patches[1], patches[2], patches[3], patches[4], patches[5], patches[6], patch(
-                "agent.inference.comfyui_wheelhouse_acquisition.audit_evidence",
-                return_value=audit,
+            with (
+                patches[0],
+                patches[1],
+                patches[2],
+                patches[3],
+                patches[4],
+                patches[5],
+                patches[6],
+                patch(
+                    "agent.inference.comfyui_wheelhouse_acquisition.audit_evidence",
+                    return_value=audit,
+                ),
             ):
                 result = await ComfyUIWheelhouseAcquirer(client=client).acquire(
                     evidence_path,
@@ -154,7 +174,7 @@ class ComfyUIWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
                     "yanked": False, "url": wheel_url,
                     "digests": {"sha256": digest}, "size": len(payload),
                 }]})
-            return httpx.Response(200, content=b"tampered!!!")
+            return httpx.Response(200, stream=_MockAsyncStream(b"tampered!!!"))
 
         client = httpx.AsyncClient(transport=httpx.MockTransport(handler), trust_env=False)
         self.addAsyncCleanup(client.aclose)
@@ -162,15 +182,28 @@ class ComfyUIWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
             root = Path(temporary)
             evidence_path, audit_path = self._write_inputs(root, evidence, audit)
             patches = self._host_patches()
-            with patches[0], patches[1], patches[2], patches[3], patches[4], patches[5], patches[6], patch(
-                "agent.inference.comfyui_wheelhouse_acquisition.audit_evidence",
-                return_value=audit,
+            with (
+                patches[0],
+                patches[1],
+                patches[2],
+                patches[3],
+                patches[4],
+                patches[5],
+                patches[6],
+                patch(
+                    "agent.inference.comfyui_wheelhouse_acquisition.audit_evidence",
+                    return_value=audit,
+                ),
+                self.assertRaisesRegex(
+                    ComfyUIWheelhouseAcquisitionError, "DIGEST_MISMATCH"
+                ),
             ):
-                with self.assertRaisesRegex(ComfyUIWheelhouseAcquisitionError, "DIGEST_MISMATCH"):
-                    await ComfyUIWheelhouseAcquirer(client=client).acquire(
-                        evidence_path, audit_path,
-                        destination_root=root / "store", consent=True,
-                    )
+                await ComfyUIWheelhouseAcquirer(client=client).acquire(
+                    evidence_path,
+                    audit_path,
+                    destination_root=root / "store",
+                    consent=True,
+                )
             self.assertEqual(list((root / "store").iterdir()), [])
 
     async def test_requires_consent_before_reading_or_creating_storage(self):
@@ -193,15 +226,28 @@ class ComfyUIWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
             root = Path(temporary)
             evidence_path, audit_path = self._write_inputs(root, evidence, audit)
             patches = self._host_patches()
-            with patches[0], patches[1], patches[2], patches[3], patches[4], patches[5], patches[6], patch(
-                "agent.inference.comfyui_wheelhouse_acquisition.audit_evidence",
-                return_value=_fixtures()[1],
+            with (
+                patches[0],
+                patches[1],
+                patches[2],
+                patches[3],
+                patches[4],
+                patches[5],
+                patches[6],
+                patch(
+                    "agent.inference.comfyui_wheelhouse_acquisition.audit_evidence",
+                    return_value=_fixtures()[1],
+                ),
+                self.assertRaisesRegex(
+                    ComfyUIWheelhouseAcquisitionError, "AUDIT_EVIDENCE_MISMATCH"
+                ),
             ):
-                with self.assertRaisesRegex(ComfyUIWheelhouseAcquisitionError, "AUDIT_EVIDENCE_MISMATCH"):
-                    await ComfyUIWheelhouseAcquirer().acquire(
-                        evidence_path, audit_path,
-                        destination_root=root / "store", consent=True,
-                    )
+                await ComfyUIWheelhouseAcquirer().acquire(
+                    evidence_path,
+                    audit_path,
+                    destination_root=root / "store",
+                    consent=True,
+                )
             self.assertFalse((root / "store").exists())
 
 
