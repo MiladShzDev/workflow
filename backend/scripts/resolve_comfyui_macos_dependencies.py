@@ -287,6 +287,15 @@ def resolve(source_checkout: Path, output_dir: Path, profile: str) -> dict[str, 
                 "extra_indexes": [],
                 "fallback": False,
             },
+            "network_environment": {
+                "proxy_variable_names_present": sorted(
+                    key for key in os.environ
+                    if key.lower() in {
+                        "http_proxy", "https_proxy", "all_proxy", "no_proxy"
+                    }
+                ),
+                "proxy_values_recorded": False,
+            },
             "resolver": {
                 "arguments": arguments[3:],
                 "marker_environment": marker_env,
