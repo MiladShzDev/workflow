@@ -284,3 +284,10 @@ python backend/scripts/audit_comfyui_macos_resolution.py --evidence <resolution-
 Fixture ممیزی باید برای هر یک از 28 root package نسخه‌ای مطابق Requirement pinned بسازد؛ استفاده از نسخه عمومی `1.0` برای rootهای دارای `==` یا `>=` معتبر نیست. تست‌ساز اکنون نسخه دقیق pinها و حداقل lower-boundها را رعایت می‌کند. این فقط صحت fixture را تضمین می‌کند و نباید به‌عنوان dependency lock یا اثبات انتخاب نسخه‌های Runtime تفسیر شود.
 
 اولین اجرای محلی توسعه‌دهنده با Python 3.14.6 شامل 12 تست بود و با 5 شکست و 7 موفقیت خاتمه یافت؛ همه شکست‌ها پیش از سناریوی هدف در root requirement validation رخ دادند. Ruff نیز import-order و formatting را گزارش کرد. اصلاحات روی `main` انجام شده‌اند اما اجرای پس از اصلاح هنوز دریافت نشده است. تا آن زمان هیچ PASS جدیدی ثبت نمی‌شود و CUI-104 همچنان BLOCKED است.
+
+
+## 17. CUI-104 — معنای دقیق direct-root در pip installation report
+
+در pip installation report، فیلد `is_direct` به معنای Direct URL requirement است و نباید برای تشخیص rootهای فایل requirements استفاده شود. فیلد `requested` نشان می‌دهد package مستقیماً از ورودی کاربر یا requirements file درخواست شده است. Resolver باید هر دو فیلد را با نوع boolean حفظ کند، Direct URL را برای این پروفایل نام‌محور رد کند، و Auditor فقط از `requested` برای تطبیق مجموعه rootهای پین‌شده استفاده کند. این قاعده بخشی از schema/evidence contract است و تغییر معنای فیلدها بدون نسخه‌بندی قرارداد مجاز نیست.
+
+Evidence تولیدشده پیش از این اصلاح، چون projection آن `requested` را ندارد، برای ممیزی جدید معتبر نیست و باید با Resolver اصلاح‌شده دوباره تولید شود. تا اجرای محلی تست‌ها و ممیزی مجدد هر دو ABI، هیچ dependency closure تأییدشده‌ای ثبت نمی‌شود.
