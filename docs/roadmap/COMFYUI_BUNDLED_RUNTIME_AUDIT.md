@@ -96,7 +96,7 @@
 | OS/architecture/backend | ComfyUI requirements به‌تنهایی target واحد تعیین نمی‌کند؛ Torch/Torchvision و accelerator stack target-specific هستند | هیچ target رسمی ComfyUI در مخزن اثبات نشده است. |
 | Hardware | در کاتالوگ ComfyUI حداقل RAM/VRAM یا accelerator qualification ثبت نشده است | نامشخص؛ از روی نام engine حدس زده نمی‌شود. |
 
-**نتیجه ممیزی upstream:** در Source و اسناد مخزن، target رسمی ComfyUI به‌همراه ABI و hardware floor قابل تأیید نبود. **تصمیم محصول بعدی:** Target اولیه برای ساخت Managed Bundle روی macOS 15+ / Apple Silicon (ARM64) تثبیت شد؛ این تصمیم target upstream را certify نمی‌کند. CPython 3.12 نامزد نخست ABI است و پذیرش نهایی آن به closure و تست روی host واقعی وابسته است.
+**نتیجه ممیزی upstream:** در Source و اسناد مخزن، target رسمی ComfyUI به‌همراه ABI و hardware floor قابل تأیید نبود. **تصمیم محصول بعدی:** Target اولیه برای ساخت Managed Bundle روی macOS 15+ / Apple Silicon (ARM64) تثبیت شد؛ این تصمیم target upstream را certify نمی‌کند. در زمان این checkpoint، CPython 3.12 نامزد نخست موقت بود؛ بخش 11 candidate جاری را CPython 3.13 و CPython 3.12 را fallback مقایسه‌ای تعیین می‌کند.
 
 ## 5. CUI-104 — وضعیت dependency closure و مجوزها
 
@@ -171,6 +171,8 @@
 
 ## 10. تصمیم Target اولیه و پیش‌بررسی سازگاری — 2026-12-18
 
+> **وضعیت تاریخی:** انتخاب Target در این بخش همچنان معتبر است؛ پیشنهاد Python 3.12 و تفسیر guidance نصب ComfyUI در این checkpoint با یافته‌های بخش 11 superseded شده‌اند. ABI candidate جاری در بخش 11 ثبت شده است.
+
 **تصمیم صریح محصول:** Target اولیه ComfyUI Managed Bundled Runtime برابر است با:
 
 - OS: macOS 15 یا بالاتر
@@ -179,11 +181,11 @@
 
 این Target دامنه محصول برای bundle اولیه است، نه ادعای اینکه upstream تمام این ماتریس را رسماً پشتیبانی/تضمین کرده است. حداقل مدل سخت‌افزاری Apple Silicon یا کف RAM/حافظه از این تصمیم استنتاج نمی‌شود. محیط‌های Native و User-Owned همچنان خارج از مالکیت Managed Runtime باقی می‌مانند.
 
-### شواهد عمومی اولیه برای CPython 3.12 / ARM64
+### شواهد عمومی اولیه برای CPython 3.12 / ARM64 — checkpoint اولیه، superseded by section 11
 
 - صفحه PyPI مربوط به torch 2.16.0 artifactهای cp312-cp312-macosx_14_0_arm64 را فهرست می‌کند؛ وجود wheel از نظر tag با CPython 3.12 و ARM64 سازگار است. PyTorch 2.16 release matrix حداقل Python را 3.11 اعلام می‌کند.
 - صفحه PyPI مربوط به torchvision 0.29.2 artifact با tag py3-none-macosx_14_0_arm64 را فهرست می‌کند. مستندات Release Engineering مربوط به PyTorch توضیح می‌دهند که TorchVision 0.29 از PyTorch 2.14 به بعد ABI-stable شده است؛ این evidence اولیه برای بررسی زوج نسخه‌هاست، نه جایگزین نصب/تست واقعی.
-- مستندات جاری ComfyUI Python 3.12 تا 3.14 را recommended معرفی می‌کنند. این مستندات جاری‌اند و به‌تنهایی سازگاری تمام requirements در Source pinشده 0.46.4 را اثبات نمی‌کنند.
+- این checkpoint، guidance نسخه Python را به‌درستی تفسیر نکرده بود؛ بخش 11 اصلاح می‌کند که مستندات جاری ComfyUI، Python 3.13 را بسیار خوب پشتیبانی‌شده و 3.12 را fallback معرفی می‌کنند. این مستندات جاری به‌تنهایی سازگاری تمام requirements در Source pinشده 0.46.4 را اثبات نمی‌کنند.
 - یادداشت انتشار PyTorch 2.15 اعلام می‌کند برای شتاب‌دهی MPS در Apple Silicon، macOS 15 یا جدیدتر لازم است. این موضوع با کف OS انتخاب‌شده هم‌راستاست؛ پیش از قفل نسخه Torch باید همین شرط در نسخه دقیق انتخابی دوباره بررسی شود.
 
 منابع:
@@ -204,7 +206,7 @@
 5. ساخت wheelhouse با hash و SBOM، بررسی license و notices/Corresponding Source برای GPL-3.0 و تمام dependencyها؛
 6. نصب از bundle در حالت network-disabled، اجرای pip check و import/probeهای محدود، و ثبت خروجی واقعی روی Target.
 
-**نتیجه:** Target اولیه مصوب شد و CPython 3.12 به‌عنوان ABI candidate انتخاب شد؛ CUI-104 هنوز **BLOCKED / IN PROGRESS** است. هنوز bundle، lock، wheelhouse یا SBOM ساخته نشده و نصب آفلاین روی macOS 15+ اجرا نشده است. هیچ ادعای پشتیبانی نهایی یا validation PASS ثبت نمی‌شود.
+**نتیجه تاریخی:** Target اولیه مصوب شد و در آن زمان CPython 3.12 به‌عنوان ABI candidate موقت ثبت شد؛ این candidate در بخش 11 به CPython 3.13 تغییر یافته است. CUI-104 همچنان **BLOCKED / IN PROGRESS** است. هنوز bundle، lock، wheelhouse یا SBOM ساخته نشده و نصب آفلاین روی macOS 15+ اجرا نشده است. هیچ ادعای پشتیبانی نهایی یا validation PASS ثبت نمی‌شود.
 
 
 **یادداشت وضعیت:** بخش 9 وضعیت پیش از تصمیم محصول را ثبت می‌کند. تصمیم Target در بخش 10 این بخش تاریخی را به‌روزرسانی کرده است؛ از این نقطه به بعد نبود انتخاب Target دیگر blocker نیست. blocker جاری CUI-104، تکمیل dependency closure و اثبات آن روی Target مصوب است.
