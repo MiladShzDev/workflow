@@ -1162,3 +1162,14 @@ Physical macOS ARM64 runs completed successfully for CPython 3.13.18 and 3.12.16
 ## 2026-12-18 — ComfyUI CUI-104 marker اختلاف دو ABI روشن شد
 
 Diagnostic توسعه‌دهنده metadata دقیق سه dependency را بررسی کرد: aiohttp==3.14.5، aiosignal==1.4.0 و httpx2==2.18.1 هرکدام requirement برای typing-extensions با marker شرطی python_version < "3.13" دارند. این marker در CPython 3.12.16 فعال و در CPython 3.13.18 غیرفعال است؛ بنابراین سه edge اضافه در گراف 3.12 رفتار مورد انتظار PEP 508 است، نه نقص closure. Metadata closure sub-gate هر دو ABI همچنان PASS است. این توضیح، CUI-104 را نمی‌بندد: wheel bytes، lock/wheelhouse، SBOM/license، نصب آفلاین، startup/API، MPS، PyTorch provenance و publisher trust همچنان باز هستند؛ CUI-104 BLOCKED و CUI-1 PARTIAL باقی می‌مانند.
+
+
+## 2026-12-18 — ComfyUI CUI-104 wheel acquisition implementation
+
+پیاده‌سازی اولیه ComfyUIWheelhouseAcquirer و تست‌های واحد آن اضافه شد. این مرحله روی target-host evidence و closure audit همان evidence مقید است، closure را مجدداً اجرا می‌کند، release metadata رسمی PyPI را برای هر package/version با filename، URL و SHA-256 گزارش pip تطبیق می‌دهد، size محدودشده را دریافت می‌کند و بایت Wheelها را در staging خصوصی دانلود و مستقل hash می‌کند. انتشار wheelhouse پس از تکمیل تمام artifactها atomic است. هیچ Wheel استخراج، import، نصب یا اجرا نمی‌شود و publisher identity تأیید نمی‌شود. سقف‌ها 2 GiB برای هر Wheel و 12 GiB برای کل مجموعه‌اند.
+
+فرمان CLI پس از pull:
+    
+    python -m agent.inference.comfyui_wheelhouse_acquisition --evidence <resolution-evidence.json> --audit <closure-audit.json> --destination-root <private-wheelhouse-root> --consent
+
+کد و تست‌ها هنوز روی دستگاه توسعه‌دهنده اجرا نشده‌اند؛ بنابراین validation برابر PENDING است و هیچ wheelhouse واقعی یا PASS ثبت نمی‌شود. CUI-104 همچنان BLOCKED و CUI-1 همچنان PARTIAL است. PyPI hash تطبیق byte integrity است، نه publisher authentication؛ lockfile، bundle، SBOM/license، offline install و Runtime qualification مراحل بعدی هستند.
