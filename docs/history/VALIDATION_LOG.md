@@ -1,3 +1,12 @@
+## 2026-12-18 — Batch H Wan terminal-state correction: developer-local macOS validation PASS
+
+**Developer-reported checkout:** `e0eee20fe7c1fff629544ce1333173a366ca364a` (fast-forward from `037e5e54f`).
+
+Command (from `backend/`, Python 3.14, macOS): `python -m pytest -q tests/*video* tests/*comfy*`. Result: **625 passed, 259 subtests passed** in 18.54s; one non-failing AnyIO `CallSpec2` deprecation warning. `ruff check` on the six scoped changed files: **All checks passed!**. Targeted `compileall` and repository-root `git diff --check` produced no diagnostics. Status: **PASS**.
+
+Acceptance boundary: confirms the Wan progress-record terminal-state correction and the video/ComfyUI regression suites on the developer machine. Not supplied and therefore still open: real-model Runtime cancellation (external process/accelerator termination), real model-backed output and universal family qualification. Batch H remains PARTIAL.
+
+
 ## 2026-12-18 — Batch H Wan Product lifecycle terminal-state correction (CLOUD-SANDBOX FOCUSED PASS)
 
 **Commit:** `5b2ae1f47267534e6a5f14064cb29a040d62b0e6` (cloud sandbox, Python 3.13.18, ruff 0.17.7; not the developer macOS checkout).

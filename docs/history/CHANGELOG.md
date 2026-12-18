@@ -1,3 +1,8 @@
+## 2026-12-18 — Batch H Wan terminal-state correction validated locally
+
+Developer-local macOS validation at `e0eee20fe7c1fff629544ce1333173a366ca364a`: 625 passed, 259 subtests; scoped Ruff, compileall and diff-check clean. Real-model cancellation evidence is still outstanding; Batch H remains PARTIAL.
+
+
 ## 2026-12-18 — Batch H Wan Product lifecycle terminal progress state
 
 Unexpected asset-publication failures and non-499/499 Product errors now move the Wan progress record to a terminal state (`failed/internal_error`, `failed/request_rejected` or `cancelled`), consistent with CogVideoX and ComfyUI, so bounded progress capacity and the Request ID are released. Commit `5b2ae1f47267534e6a5f14064cb29a040d62b0e6`. Batch H remains PARTIAL.
