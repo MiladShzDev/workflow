@@ -608,3 +608,14 @@ python backend/scripts/audit_comfyui_macos_resolution.py --evidence <resolution-
 ### تکمیل گیت target identity
 
 بازبینی ابزار ممیزی، binding صریح SOABI و نسخه packaging را نیز به target gate افزود؛ ممیزی اکنون فقط روی همان CPython ABI قابل قبول است. ورودی malformed در بخش resolver نیز fail-closed رد می‌شود. تست‌های regression برای malformed resolver section و جایگزینی SOABI افزوده شده‌اند. این اصلاحات هنوز validation محلی نشده‌اند.
+
+
+## 23. CUI-104 — اصلاح fixture ممیزی پس از اجرای محلی ناموفق (2026-12-18)
+
+اجرای توسعه‌دهنده روی checkout محلی با Python 3.14.6، برای `backend/tests/test_audit_comfyui_macos_resolution.py` نتیجه `5 failed, 7 passed` داشت. علت مشترک پنج شکست این بود که fixture تست برای همه 28 ریشه نسخه `1.0` تولید می‌کرد، درحالی‌که ریشه‌های pinned شامل نسخه‌های دقیق و حداقل نسخه‌هایی مانند `comfyui-frontend-package==1.59.6` و `numpy>=1.25.0` هستند. ممیزی قبل از رسیدن به assertionهای سناریوهای منفی، به‌درستی `COMFYUI_ROOT_REQUIREMENT_UNRESOLVED` می‌داد.
+
+Fixture اکنون نسخه Wheelهای ریشه را از Requirement متناظر استخراج می‌کند: pinهای دقیق را رعایت می‌کند و برای lower-boundها نسخه‌ای مطابق حداقل constraint می‌سازد. این کار صرفاً داده تست را اصلاح می‌کند و نسخه واقعی dependencyها را lock یا تأیید نمی‌کند. قالب‌بندی ابزار ممیزی و importهای تست نیز اصلاح شده‌اند.
+
+همان اجرای محلی Ruff یک import-order failure و دو فایل unformatted گزارش کرد؛ اصلاحات متناظر نیز روی `main` ثبت شده‌اند. با این حال **هیچ اجرای پس از اصلاحات هنوز گزارش نشده است**. بنابراین نتیجه جدید PASS نیست و وضعیت validation همچنان PENDING است. هشدار Pytest مربوط به deprecation در AnyIO نیز در اجرای اولیه دیده شد.
+
+این تغییر، CUI-104 را از BLOCKED خارج نمی‌کند: ابتدا باید تست‌ها، Ruff و compileall پس از اصلاحات مجدداً اجرا شوند؛ سپس auditor روی evidence واقعی هر دو ABI اجرا و خروجی‌ها بررسی شوند. Artifact acquisition/hash verification، lock/wheelhouse، SBOM/license، نصب آفلاین و startup/MPS همچنان باز هستند.
