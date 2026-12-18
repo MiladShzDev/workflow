@@ -1,3 +1,9 @@
+## 2026-12-18 — ComfyUI Bundled Runtime CUI-1 audit (PARTIAL; CUI-104 BLOCKED)
+
+The CUI-1 repository audit is recorded in [docs/roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md](docs/roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md). CUI-101/CUI-102/CUI-103/CUI-105 audit work is complete: the existing ComfyUI source inventory is not an offline Runtime bundle; the Custom Node installer is not a Core Runtime installer; the Runtime Registry/Consent/Installer/operation lifecycle can be reused but has no ComfyUI base-runtime strategy; the Desktop catalog lists ComfyUI with install_supported=false. No official ComfyUI target or Python ABI is established. Upstream requirements.txt is not a pinned dependency closure, so CUI-104 remains BLOCKED pending a selected target and reproducible target-specific wheelhouse. Existing Runtime Manifest v2 / Ed25519 trust architecture is the intended reuse, but production signing material, artifact endpoint and trust configuration are absent; installability remains fail-closed. No new code/tests or local validation were performed. Audit report commit: 0dfcf7b946f9b155d51af37700ee042275f4a182; contract status commit: 60b8038c8925f06bf0013aa134a862a5501678b3.
+
+---
+
 ## 2026-12-18 — ComfyUI Bundled Offline Runtime contract registered
 
 Registered `docs/protocols/COMFYUI_BUNDLED_RUNTIME_INSTALLATION_CONTRACT.md` as the normative contract and task plan for ComfyUI installation in Local AI Setup → Bundled Inference Engines. The plan is split into CUI-1 through CUI-5: target/dependency audit, offline bundle, Backend install lifecycle, Desktop integration, and integration/security acceptance. Implementation has not started; no local validation is claimed. The agreed workflow is direct implementation and commits by the assistant on `main`, with all project tests/validation run locally by the developer, who returns evidence tied to the exact commit SHA. See the contract for scope, acceptance gates and task IDs.
