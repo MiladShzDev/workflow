@@ -1,3 +1,11 @@
+## 2026-12-18 — Register ComfyUI Bundled Offline Runtime implementation contract
+
+- Added `docs/protocols/COMFYUI_BUNDLED_RUNTIME_INSTALLATION_CONTRACT.md` with the offline bundle, security, Managed Runtime, Backend/Desktop integration and acceptance requirements.
+- Registered implementation tasks CUI-1 through CUI-5 and the explicit collaboration rule: assistant implements and commits directly on `main`; developer performs local validation and returns exact evidence.
+- Documentation-only registration. ComfyUI installation code has not been implemented; no tests or local validation are claimed.
+
+---
+
 ## 2026-12-18 — ComfyUI managed install: pinned source inventory and verified acquisition (SOURCE COMMITTED; LOCAL VALIDATION PARTIAL)
 
 First layer of in-app ComfyUI installation (Direct Upstream + offline install, macOS arm64/Metal). ComfyUI is not a PyPI wheel, so the application now pins ComfyUI `0.46.4` at commit `4fcb66254e833ef1f22a81f8bcdd033b57579618` with an application-owned per-file inventory (`backend/agent/inference/comfyui_source_inventory.json`: 1032 files, path/size/SHA-256, `.github/`, `tests/` and `tests-unit/` excluded). `comfyui_runtime_source.py` validates the inventory (fixed schema/commit, unique ordered safe paths, bounded counts/sizes, recomputed fingerprint) and downloads each file from the immutable commit URL with no redirects, size/SHA-256 verification, no-follow private writes, cancellation and progress; `verify_comfyui_source_tree` re-verifies an installed tree byte for byte. Regenerate the inventory with `backend/scripts/generate_comfyui_source_inventory.py`.
