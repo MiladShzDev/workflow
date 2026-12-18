@@ -3,7 +3,10 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
+from contextlib import redirect_stderr
+from io import StringIO
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import patch
 
 from scripts import resolve_comfyui_macos_dependencies as resolver
@@ -170,6 +173,23 @@ class ComfyUIMacOSResolverTests(unittest.TestCase):
                         Path(directory) / "output",
                         "nightly",
                     )
+
+    def test_subprocess_failure_diagnostic_redacts_url_credentials(self):
+        completed = SimpleNamespace(
+            returncode=1,
+            stdout="",
+            stderr="failed to fetch https://resolver-user:resolver-secret@example.com/file",
+        )
+        output = StringIO()
+        with patch.object(resolver.subprocess, "run", return_value=completed):
+            with redirect_stderr(output):
+                with self.assertRaisesRegex(
+                    resolver.ComfyUIResolutionError,
+                    "COMFYUI_PIP_RESOLUTION_FAILED",
+                ):
+                    resolver._run(["pip", "install", "demo"])
+        self.assertIn("https://[REDACTED]@example.com/file", output.getvalue())
+        self.assertNotIn("resolver-secret", output.getvalue())
 
     def test_rejects_symlinked_source_checkout(self):
         with tempfile.TemporaryDirectory() as directory:
