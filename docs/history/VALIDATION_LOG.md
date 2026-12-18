@@ -1,3 +1,12 @@
+## 2026-12-18 — Batch H Wan Product lifecycle terminal-state correction (CLOUD-SANDBOX FOCUSED PASS)
+
+**Commit:** `5b2ae1f47267534e6a5f14064cb29a040d62b0e6` (cloud sandbox, Python 3.13.18, ruff 0.17.7; not the developer macOS checkout).
+
+Defect: an unexpected exception during Wan transient asset publication left the progress record `running`, permanently consuming one of 64 bounded slots and the Request ID. The new regression failed before the fix (`'running' != 'failed'`) and passes after it.
+
+Command: `python -m pytest -q tests/*video* tests/*comfy*` from `backend/`. Result: **624 passed, 1 skipped, 256 subtests passed**, one non-failing AnyIO warning. Scoped `ruff check` passed; compileall and `git diff --check` clean. `ruff format --check` was not applied to `wan_video_product.py` and `test_video_generation_api.py`: both were already unformatted at the parent commit and were not reformatted to keep the diff scoped. Developer-local macOS rerun is required for acceptance. Batch H remains PARTIAL.
+
+
 ## 2026-12-17 — Batch H strict Driver progress telemetry schema validation PASS
 
 - Source implementation commit: `134c17c0e5d363fa266b9dcdb5f62eede67d3bc6`.
