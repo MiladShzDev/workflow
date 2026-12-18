@@ -9064,3 +9064,11 @@ The API retains preflight identity resolution, progress/disconnect monitoring, W
 - GPL-3.0 source license is confirmed; dependency SBOM/license notices remain outstanding.
 - No official target or CPython ABI is approved. CUI-104 remains BLOCKED pending explicit target/hardware selection and reproducible offline wheel closure. No code/tests or local PASS claims.
 - Audit report commit: `c2bdecba82592aef943f0a06b5cde9ca40095ba0`; contract gate commit: `226241fb0ee0d00ec09e903927cca8f3a63c2e3b`.
+
+
+## 2026-12-18 — CUI-104 Diffusers wheelhouse reuse audit
+
+- Inspected the existing Diffusers wheelhouse builder, contract and supply-chain audit tool.
+- Recorded that these tools are pinned to Diffusers requirements and CPython 3.14.6+/cp314; direct reuse for ComfyUI CPython 3.13 is invalid.
+- Documented reusable engineering patterns without approving Diffusers-specific code or policy for ComfyUI.
+- No ComfyUI resolver, wheelhouse, lockfile, SBOM, installation or local test was run. CUI-104 remains BLOCKED / IN PROGRESS.
