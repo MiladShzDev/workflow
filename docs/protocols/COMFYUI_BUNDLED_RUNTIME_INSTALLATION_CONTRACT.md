@@ -466,3 +466,8 @@ The verifier rejects duplicate JSON keys, schema extensions, unsupported compres
 ### 29.7 Verifier regression coverage
 
 The focused verifier suite additionally exercises ZIP symlink members and encrypted-member flags. These are rejection tests for the archive boundary, not evidence that a bundle is installable. The verifier remains a pre-extraction integrity gate only; the consent identity, durable archive store, candidate re-resolution and offline installer are separate required controls.
+
+
+### 29.8 Durable unsigned archive and candidate boundary
+
+`comfyui_unsigned_offline_bundle_store.py` now provides a private content-addressed archive store separate from the Diffusers store. Import copies the selected regular file through no-follow descriptors, verifies its detached SHA-256 and stable file identity, publishes it without overwriting an existing digest entry, enforces bounded store capacity and re-runs the strict ComfyUI verifier on retrieval. `comfyui_unsigned_offline_bundle_candidate.py` re-verifies the stored archive and derives a deterministic candidate fingerprint bound to upstream version/commit, target, Python ABI, artifact inventory, bundle fingerprint and archive digest. It always reports `publisher_identity_verified=false`, `signed_candidate_bound=false` and `installable=false`. This is an initial backend slice only: RuntimeConsentIdentity, review endpoint/session, final offline installer and Desktop wiring are not yet connected; no install action is exposed by these modules.
