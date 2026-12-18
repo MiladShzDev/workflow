@@ -56,8 +56,9 @@ class ComfyUIMacOSResolverTests(unittest.TestCase):
             "version": "1",
             "install": [
                 {
-                    "is_direct": True,
+                    "is_direct": False,
                     "is_yanked": False,
+                    "requested": True,
                     "metadata": {
                         "name": "demo-pkg",
                         "version": "1.0",
@@ -111,7 +112,19 @@ class ComfyUIMacOSResolverTests(unittest.TestCase):
             packages = resolver.validate_report(report)
         self.assertEqual(packages[0]["project"], "demo-pkg")
         self.assertEqual(packages[0]["filename"], "demo_pkg-1.0-py3-none-any.whl")
-        self.assertTrue(packages[0]["is_direct"])
+        self.assertFalse(packages[0]["is_direct"])
+        self.assertTrue(packages[0]["requested"])
+
+    def test_rejects_direct_url_requirement(self):
+        payload = self._report()
+        payload["install"][0]["is_direct"] = True
+        with tempfile.TemporaryDirectory() as directory:
+            report = Path(directory) / "report.json"
+            report.write_text(json.dumps(payload), encoding="utf-8")
+            with self.assertRaisesRegex(
+                resolver.ComfyUIResolutionError, "COMFYUI_PIP_DIRECT_URL_REJECTED"
+            ):
+                resolver.validate_report(report)
 
     def test_rejects_artifact_from_unapproved_host(self):
         with tempfile.TemporaryDirectory() as directory:
