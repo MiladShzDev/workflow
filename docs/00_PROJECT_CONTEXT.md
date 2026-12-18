@@ -1,3 +1,9 @@
+## 2026-12-18 — ComfyUI Bundled Runtime CUI-1 audit
+
+The CUI-1 audit is documented in [docs/roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md](roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md). Source acquisition is only an inert pinned-source downloader; Custom Node package acquisition is not Core Runtime installation. The existing managed Runtime lifecycle is reusable, but no ComfyUI installer/candidate/source-kind or installable Desktop catalog entry exists. No official ComfyUI OS/architecture/Python ABI target is established. CUI-104 dependency closure remains BLOCKED until a target is selected and its complete wheelhouse is resolved and audited. Runtime Manifest v2/Ed25519 is the intended trust architecture, but production key/configuration/endpoint inputs are not present; ComfyUI remains fail-closed. No new local validation is claimed. See the audit report and normative ComfyUI installation contract.
+
+---
+
 ## 2026-12-18 — ComfyUI Bundled Offline Runtime contract registered
 
 Registered `docs/protocols/COMFYUI_BUNDLED_RUNTIME_INSTALLATION_CONTRACT.md` as the normative contract and task plan for ComfyUI installation in Local AI Setup → Bundled Inference Engines. CUI-1 through CUI-5 cover target/dependency audit, offline bundle, Backend install lifecycle, Desktop integration and final acceptance. Implementation has not started; no local validation is claimed. Agreed execution model: assistant performs all repository inspection, code/documentation changes and commits directly on `main`; developer runs tests/validation locally and returns evidence tied to the exact SHA. Next task: CUI-1. See the contract for requirements and task IDs.
