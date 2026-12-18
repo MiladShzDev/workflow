@@ -1,3 +1,13 @@
+## 2026-12-18 — ComfyUI CUI-104 public wheel metadata audit (documentation checkpoint)
+
+- Reviewed current upstream ComfyUI Python guidance and PyPI release metadata for selected required distributions. CPython 3.13 is now the first ABI candidate; CPython 3.12 remains a comparison/fallback candidate. This corrects the prior statement that current ComfyUI docs recommend 3.12.
+- Preliminary macOS ARM64 wheel evidence: torch 2.15.0 (cp313/cp312), torchvision 0.29.2 (py3-none macOS ARM64), av 17.0.0 (cp311 abi3 macOS ARM64), tokenizers 0.23.3 (cp310 abi3 macOS ARM64), numpy 2.5.5 (cp313 macOS ARM64), comfy-kitchen 0.2.41 (universal wheel), comfy-aimdo 0.6.0 (universal wheel). These are selected artifacts only, not a resolved dependency closure.
+- Reviewed provenance signals: PyPI attestation exists for comfy-aimdo and tokenizers; several other inspected artifacts show no provenance. SHA-256 remains integrity evidence, not publisher authentication. GPL-3.0 and native FFmpeg/license obligations remain open.
+- No target-host resolver/build, lockfile, wheelhouse, SBOM, offline installation, MPS probe, runtime code change or test run was performed. No PASS is claimed. CUI-104 remains BLOCKED / IN PROGRESS.
+- Updated the contract, audit report, project context index, root project context and changelog on main.
+
+---
+
 ## 2026-12-18 — ComfyUI target decision documentation checkpoint
 
 - Product target recorded on `main`: macOS 15+ / Apple Silicon (ARM64). CPython 3.12 is an ABI candidate only; it is not locked.
