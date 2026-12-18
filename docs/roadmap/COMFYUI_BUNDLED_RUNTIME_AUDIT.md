@@ -717,3 +717,13 @@ Acquirer ابتدا evidence و خروجی closure audit را می‌خواند 
 مقدار پیش‌فرض timeout هر درخواست در `ComfyUIWheelhouseAcquirer` از 45 به 300 ثانیه افزایش یافت و بازه مجاز به حداکثر 600 ثانیه توسعه پیدا کرد. CLI گزینه `--timeout-seconds` دارد. این تغییر بر اساس انتقال مشاهده‌شده 55.7 ثانیه‌ای، مانع از رد شدن یک درخواست سالم صرفاً به‌خاطر timeout پیش‌فرض قبلی می‌شود؛ timeout کل acquisition همچنان 3,600 ثانیه است. سقف اندازه، redirect policy، تطبیق metadata و SHA-256 بدون تغییر باقی مانده‌اند.
 
 Regression test برای timeout پیش‌فرض/قابل تنظیم و مقادیر نامعتبر اضافه شده است. کد در commitهای `c9b9a69fffa3c9c81340bd2522cff3dd3212dadc` و `35d9c096762af175c434e92a5ee5a5a00a033b8d` و تست‌ها در commitهای `11e8a674e192c5605f728aeddcba5445bdbf74fb` و `4aad33998e501076dc21d8194e93475a1ee0ee05` ثبت شده‌اند؛ CLI ورودی timeout نامعتبر را نیز پیش از شروع acquisition رد می‌کند. validation محلی روی HEAD جدید هنوز گزارش نشده است. در نتیجه هیچ PASS جدیدی ادعا نمی‌شود. CUI-104 همچنان **BLOCKED** و CUI-1 همچنان **PARTIAL** باقی می‌ماند.
+
+## 29. CUI-104 — حفظ checkpoint و ادامه‌پذیری Wheel acquisition
+
+اجرای acquisition اولیه در صورت لغو دستی یا خطای شبکه، staging را به‌طور کامل حذف می‌کرد؛ در نتیجه Wheelهایی که قبلاً اندازه و SHA-256 آن‌ها تأیید شده بود نیز از دست می‌رفتند. این رفتار برای مجموعه 80 بسته‌ای با artifactهای حجیم، retry پرهزینه و غیرضروری ایجاد می‌کرد.
+
+Acquirer اکنون checkpoint خصوصی را با شناسه مشتق‌شده از evidence digest، audit fingerprint، target و inventory دقیق packageها نگه می‌دارد. قفل انحصاری مبتنی بر file descriptor و flock از دو اجرای هم‌زمان برای یک ورودی جلوگیری می‌کند. فایل هر Wheel ابتدا با پسوند موقت دریافت می‌شود؛ پس از تأیید اندازه و digest به نام نهایی rename و directory sync می‌شود. در اجرای مجدد، metadata تمام releaseها دوباره cross-check می‌شود و هر Wheel موجود نیز از روی بایت‌های ذخیره‌شده دوباره hash می‌شود. فقط regular fileهای دقیقاً منطبق reuse می‌شوند؛ فایل موقت ناقص حذف و دوباره دریافت می‌شود. symlink، special file و inventory اضافی یا ناسازگار fail-closed رد می‌شوند.
+
+Regression جدید سناریوی لغو پس از Wheel اول و اجرای مجدد را پوشش می‌دهد و باید ثابت کند Wheel تأییدشده دوباره دانلود نمی‌شود و Wheel دوم تکمیل می‌شود. تست شکست digest نیز اکنون انتظار حذف فایل موقت را دارد، نه حذف checkpoint خصوصی را.
+
+**وضعیت:** کد و تست‌ها روی main ثبت شده‌اند، اما هنوز validation محلی این SHA ارائه نشده است. بنابراین این تغییر **PENDING VALIDATION** است. حتی پس از PASS تست‌ها، CUI-104 تا acquisition واقعی همه 80 Wheel، تولید و بررسی canonical lock، SBOM/license، تعیین منبع/نسخه PyTorch قابل اعتماد، نصب network-disabled، startup/API و MPS روی سخت‌افزار فیزیکی همچنان BLOCKED می‌ماند. این checkpoint نه wheelhouse نهایی است و نه مجوز نصب یا publisher authentication.
