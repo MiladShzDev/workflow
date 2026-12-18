@@ -431,6 +431,43 @@ void main() {
     expect(decision, 'approve');
   });
 
+  testWidgets('keeps an unsigned ComfyUI bundle review non-installable', (
+    tester,
+  ) async {
+    await pumpCatalog(
+      tester,
+      buildSubject(
+        onInstallRuntime: (_) {},
+        reviewRuntimeId: 'comfyui',
+        runtimeConsentCandidates: [
+          {
+            'review_id': 'review-comfyui-unsigned-1',
+            'runtime_id': 'comfyui',
+            'version': '0.46.4',
+            'source_kind': 'comfyui_offline_bundle',
+            'target': ['darwin', 'arm64', 'metal', 'macos-arm64'],
+            'archive_sha256': 'a' * 64,
+            'bundle_fingerprint': 'b' * 64,
+            'publisher_identity_verified': false,
+            'signed_candidate_bound': false,
+            'approval_ready': false,
+            'installable': false,
+            'package_artifacts': <dynamic>[],
+          },
+        ],
+      ),
+    );
+
+    expect(find.textContaining('publisher not verified'), findsOneWidget);
+    final approve = tester.widget<FilledButton>(
+      find.byKey(
+        const ValueKey('runtime-engine-approve-review-comfyui-unsigned-1'),
+      ),
+    );
+    expect(approve.onPressed, isNull);
+    expect(find.text('Install locked'), findsOneWidget);
+  });
+
   testWidgets('shows the failure code of a failed Diffusers install', (
     tester,
   ) async {
