@@ -1079,3 +1079,7 @@ The ComfyUI Managed Bundled Runtime product target remains macOS 15+ / Apple Sil
 ## 2026-12-18 — CUI-104 بررسی reuse ابزارهای Diffusers
 
 ممیزی کد موجود نشان داد builder و audit مربوط به Diffusers به CPython 3.14.6+، schemaهای cp314 و root requirements مختص Diffusers مقید هستند؛ بنابراین برای ComfyUI با CPython 3.13 candidate قابل استفاده مستقیم نیستند. فقط الگوهای عمومی مانند resolver روی target host، wheel-only، hash verification، metadata audit، SBOM و Mach-O review می‌توانند پس از طراحی قرارداد مستقل ComfyUI بررسی شوند. هیچ resolver/wheelhouse/SBOM یا نصب ComfyUI اجرا/تولید نشده است. CUI-104 همچنان BLOCKED / IN PROGRESS است. جزئیات در بخش 12 گزارش ممیزی.
+
+## CUI-104 implementation status — 2026-12-18
+
+The first ComfyUI-specific macOS target-host resolver evidence collector and regression tests have been added. Stable PyPI resolution is exploratory only; the upstream-recommended Apple-Silicon nightly profile remains fail-closed pending a trusted immutable macOS source. Run separately on physical macOS 15+ ARM64 with CPython 3.13 and 3.12. Local tests and target resolution have not yet been executed; CUI-104 remains BLOCKED / IN PROGRESS.
