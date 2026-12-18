@@ -9125,3 +9125,11 @@ Resolver subprocess failures now emit bounded diagnostics with URL credentials r
 ### Developer validation feedback and Ruff remediation
 
 The developer confirmed 10 focused resolver tests passed at the initial implementation SHA, while Ruff identified import/context-manager lint findings and formatting differences. The resolver and test files were corrected on main. These remediation commits have not yet been rerun locally; lint/format acceptance remains pending.
+
+
+## 2026-12-18 — CUI-104 resolver test import-order correction
+
+- Corrected the remaining Ruff `I001` import-order finding in `backend/tests/test_resolve_comfyui_macos_dependencies.py`.
+- Commit: `d04294f566cfc12096b6e23b206bbfbb5abcb372`.
+- Developer rerun at the corrected HEAD is pending. The previous 10-test PASS and formatting/compileall/diff-check evidence apply to `bf24375299b67c55c4c3c0a672af6f819edcc781`, not this new commit.
+- CUI-104 remains BLOCKED / IN PROGRESS; no dependency closure or target qualification is claimed.
