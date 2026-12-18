@@ -321,7 +321,15 @@ class ComfyUIWheelhouseAcquirer:
                 "acquired_at": datetime.now(UTC).isoformat(),
                 "elapsed_seconds": round(time.monotonic() - started, 3),
             }
-            canonical = json.dumps(result, sort_keys=True, separators=(",", ":"), ensure_ascii=True).encode("utf-8")
+            fingerprint_payload = dict(result)
+            fingerprint_payload.pop("acquired_at")
+            fingerprint_payload.pop("elapsed_seconds")
+            canonical = json.dumps(
+                fingerprint_payload,
+                sort_keys=True,
+                separators=(",", ":"),
+                ensure_ascii=True,
+            ).encode("utf-8")
             result["wheelhouse_fingerprint"] = hashlib.sha256(canonical).hexdigest()
             marker = staging / "wheelhouse-verification.json"
             descriptor = os.open(marker, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
