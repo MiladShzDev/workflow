@@ -16,6 +16,9 @@ from agent.inference.comfyui_canonical_lock import (
 def _seal(value: dict, field: str) -> dict:
     payload = dict(value)
     payload.pop(field, None)
+    if field == "wheelhouse_fingerprint":
+        payload.pop("acquired_at", None)
+        payload.pop("elapsed_seconds", None)
     encoded = json.dumps(
         payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True
     ).encode("utf-8")
@@ -116,45 +119,53 @@ class ComfyUICanonicalLockTests(unittest.TestCase):
                 lock = build_canonical_lock(evidence, audit, wheelhouse, output)
             self.assertTrue(output.is_file())
             self.assertEqual(lock["package_count"], 1)
-            self.assertEqual(lock["artifact_integrity"],
-                             "wheel_bytes_verified_against_pypi_release_metadata")
+            self.assertEqual(
+                lock["artifact_integrity"],
+                "wheel_bytes_verified_against_pypi_release_metadata",
+            )
             self.assertFalse(lock["publisher_identity_verified"])
             self.assertFalse(lock["runtime_installable"])
-            self.assertEqual(json.loads(output.read_text())["lock_fingerprint"],
-                             lock["lock_fingerprint"])
+            self.assertEqual(
+                json.loads(output.read_text())["lock_fingerprint"],
+                lock["lock_fingerprint"],
+            )
 
     def test_rejects_modified_wheel_bytes(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             evidence, audit, wheelhouse, filename, _payload = self._fixtures(root)
             (wheelhouse / "wheels" / filename).write_bytes(b"tampered")
-            with patch(
-                "agent.inference.comfyui_canonical_lock.audit_evidence",
-                return_value=json.loads(audit.read_text()),
-            ):
-                with self.assertRaisesRegex(
+            with (
+                patch(
+                    "agent.inference.comfyui_canonical_lock.audit_evidence",
+                    return_value=json.loads(audit.read_text()),
+                ),
+                self.assertRaisesRegex(
                     ComfyUICanonicalLockError, "COMFYUI_LOCK_WHEEL_BYTES_MISMATCH"
-                ):
-                    build_canonical_lock(
-                        evidence, audit, wheelhouse, root / "runtime-lock.json"
-                    )
+                ),
+            ):
+                build_canonical_lock(
+                    evidence, audit, wheelhouse, root / "runtime-lock.json"
+                )
 
     def test_rejects_unexpected_wheelhouse_member(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
             evidence, audit, wheelhouse, _filename, _payload = self._fixtures(root)
             (wheelhouse / "wheels" / "extra.whl").write_bytes(b"extra")
-            with patch(
-                "agent.inference.comfyui_canonical_lock.audit_evidence",
-                return_value=json.loads(audit.read_text()),
-            ):
-                with self.assertRaisesRegex(
+            with (
+                patch(
+                    "agent.inference.comfyui_canonical_lock.audit_evidence",
+                    return_value=json.loads(audit.read_text()),
+                ),
+                self.assertRaisesRegex(
                     ComfyUICanonicalLockError,
                     "COMFYUI_LOCK_WHEEL_INVENTORY_MISMATCH",
-                ):
-                    build_canonical_lock(
-                        evidence, audit, wheelhouse, root / "runtime-lock.json"
-                    )
+                ),
+            ):
+                build_canonical_lock(
+                    evidence, audit, wheelhouse, root / "runtime-lock.json"
+                )
 
     def test_rejects_manifest_rebound_to_different_audit(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -165,17 +176,19 @@ class ComfyUICanonicalLockTests(unittest.TestCase):
             manifest["input_audit_fingerprint"] = "b" * 64
             _seal(manifest, "wheelhouse_fingerprint")
             manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
-            with patch(
-                "agent.inference.comfyui_canonical_lock.audit_evidence",
-                return_value=json.loads(audit.read_text()),
-            ):
-                with self.assertRaisesRegex(
+            with (
+                patch(
+                    "agent.inference.comfyui_canonical_lock.audit_evidence",
+                    return_value=json.loads(audit.read_text()),
+                ),
+                self.assertRaisesRegex(
                     ComfyUICanonicalLockError,
                     "COMFYUI_LOCK_WHEELHOUSE_BINDING_MISMATCH",
-                ):
-                    build_canonical_lock(
-                        evidence, audit, wheelhouse, root / "runtime-lock.json"
-                    )
+                ),
+            ):
+                build_canonical_lock(
+                    evidence, audit, wheelhouse, root / "runtime-lock.json"
+                )
 
 
 if __name__ == "__main__":
