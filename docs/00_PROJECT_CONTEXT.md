@@ -1,4 +1,10 @@
 
+## 2026-12-18 — ComfyUI CUI-104 تفکیک Core و non-essential requirements
+
+Diagnostic نشان داد هر 28 ریشه Core در evidence هر دو ABI موجودند، اما pip شش مورد پس از مرز `#non essential dependencies:` را نیز `requested` می‌دانست. Resolver فایل کامل را به pip می‌داد، با اینکه قرارداد Core فقط 28 مورد پیش از آن مرز را می‌خواهد. Resolver اکنون پس از verify hash فایل کامل upstream، فقط 28 requirement اصلی را به pip می‌دهد. تست صریح برای حذف شش optional افزوده و Ruff formatting اصلاح شده است. اجرای محلی و تولید evidence تازه هنوز pending است؛ evidence قبلی را دوباره ممیزی نکن. CUI-104 همچنان BLOCKED است.
+
+---
+
 ## 2026-12-18 — ComfyUI CUI-104 اصلاح root classification در pip report
 
 ممیزی evidence قبلی هر دو ABI با `COMFYUI_DIRECT_ROOT_SET_MISMATCH` رد شد. علت، استفاده نادرست از `is_direct` به‌جای `requested` برای تشخیص rootهای مستقیم بود. طبق قرارداد pip، `is_direct` فقط Direct URL را مشخص می‌کند و `requested` نشان‌دهنده ورودی صریح requirements است. Resolver و Auditor و regressionها اصلاح شده‌اند؛ evidence قبلی به علت نداشتن فیلد `requested` قابل استفاده مجدد نیست. اجرای محلی تست‌ها، تولید evidence تازه برای CPython 3.12/3.13 و ممیزی مجدد هنوز pending است. CUI-104 همچنان BLOCKED است.
