@@ -88,6 +88,21 @@ VersionInfo = namedtuple("VersionInfo", "major minor micro releaselevel serial")
 
 
 class ComfyUIWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
+    def test_request_timeout_accepts_slow_wheel_transfers(self):
+        self.assertEqual(
+            ComfyUIWheelhouseAcquirer(timeout_seconds=300)._timeout,
+            300.0,
+        )
+        self.assertEqual(
+            ComfyUIWheelhouseAcquirer(timeout_seconds=600)._timeout,
+            600.0,
+        )
+
+    def test_request_timeout_rejects_invalid_values(self):
+        for value in (0, -1, 601, True, "300"):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                ComfyUIWheelhouseAcquirer(timeout_seconds=value)
+
     def _host_patches(self):
         return (
             patch(
