@@ -628,3 +628,12 @@ Fixture اکنون نسخه Wheelهای ریشه را از Requirement متنا�
 Resolver اکنون هر دو فیلد را از pip report اعتبارسنجی و در evidence حفظ می‌کند و Direct URL requirement را رد می‌کند. Auditor مجموعه ریشه‌ها را از `requested=true` استخراج و با همان 28 root پین‌شده مقایسه می‌کند؛ وجود artifact با `is_direct=true` نیز fail-closed رد می‌شود. Fixtureها و regressionها برای معنای واقعی این دو فیلد اصلاح شده‌اند.
 
 این اصلاح هنوز validation محلی نشده است. Evidence قبلی فاقد فیلد `requested` در projection بسته‌هاست و نباید دوباره به Auditor جدید داده شود. پس از اجرای تست‌ها و static checks، Resolver باید برای هر دو ABI مجدداً اجرا شود و evidence تازه با مسیرهای خروجی جدید تولید کند؛ سپس Auditor روی همان evidenceهای تازه اجرا شود. این خطا به‌تنهایی هیچ نتیجه‌ای درباره کامل بودن dependency closure نمی‌دهد و CUI-104 همچنان BLOCKED است.
+
+
+## 25. CUI-104 — تفکیک Core Runtime از non-essential requirements (2026-12-18)
+
+اجرای diagnostic روی evidence تازه هر دو ABI نشان داد 28 ریشه Core Runtime مورد انتظار همگی در مجموعه `requested=true` وجود دارند، اما pip در مجموع 34 بسته را requested گزارش کرده است. شش بسته اضافه دقیقاً همان موارد بعد از مرز `#non essential dependencies:` در requirements پین‌شده ComfyUI هستند: `kornia`, `spandrel`, `pydantic`, `pydantic-settings`, `PyOpenGL` و `comfy-angle`. علت این بود که Resolver فایل کامل `requirements.txt` را به pip می‌داد، درحالی‌که `load_roots` عمداً فقط 28 ریشه پیش از مرز non-essential را به‌عنوان Base/Core Runtime انتخاب می‌کند.
+
+Resolver اصلاح شد تا همان 28 requirement استخراج‌شده را به‌صورت آرگومان‌های صریح pip ارسال کند؛ در نتیجه optional/non-essential packages خارج از Base Runtime resolution می‌مانند و مجموعه `requested` باید دقیقاً با 28 root ممیزی برابر باشد. SHA کل requirements فایل همچنان برای pinning منبع و جلوگیری از drift بررسی می‌شود. Regression تست نیز هر شش مورد optional را صریحاً خارج از Core roots می‌سنجد. Ruff formatting auditor نیز اصلاح شد.
+
+این اصلاح هنوز روی دستگاه توسعه‌دهنده validation نشده است. Evidence قبلی هر دو ABI با دامنه 34 root تولید شده و برای ممیزی Core Runtime قابل استفاده نیست؛ پس از pull و پاس شدن lint/format/tests باید Resolver دوباره برای هر دو ABI اجرا شود و سپس Auditor روی evidence تازه اجرا گردد. CUI-104 همچنان BLOCKED است.
