@@ -16,7 +16,10 @@ HOST = {
     "python_implementation": "cpython",
     "python_version": "3.13",
     "python_full_version": "3.13.18",
+    "python_soabi": "cpython-313-darwin",
     "macos_version": "27.2.1",
+    "packaging_version": audit.PACKAGING_VERSION,
+    "pip_version": "pip 25.0 from /test/venv",
 }
 
 
