@@ -1109,3 +1109,7 @@ CUI-104 resolver: the latest developer run at `d48f439893c4ddafa0bc4f8da5e394362
 ### CUI-104 resolver lint checkpoint (2026-12-18)
 
 The developer supplied Ruff's exact I001 diff; its single surplus blank line was removed in commit `16a4f5f11f3208299565132a6745371a9214a3d4`. Ruff rerun on the corrected HEAD is pending. CUI-104 remains BLOCKED / IN PROGRESS.
+
+### CUI-104 resolver focused validation checkpoint (2026-12-18)
+
+Developer-local checks at `0b18374875203026778ee1670321867a34a86025`: scoped Ruff and format checks passed; 10 focused tests passed with one non-failing AnyIO deprecation warning; targeted compileall and repository-root diff-check emitted no diagnostics. This is a focused implementation/test PASS only; CUI-104 dependency closure remains BLOCKED / IN PROGRESS.
