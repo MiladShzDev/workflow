@@ -261,3 +261,16 @@ provenance/
 این evidence فقط موفقیت metadata resolution در پروفایل exploratory `stable-pypi` را اثبات می‌کند. بایت Wheelها دانلود و hash-verify نشده‌اند، dependency closure مستقلاً audit نشده، lock/wheelhouse/SBOM تولید نشده، و نصب آفلاین، ComfyUI startup/API یا MPS آزمایش نشده است. همچنین stable PyTorch 2.16.0 هنوز با توصیه nightly در README پین‌شده برای Apple Silicon تعیین تکلیف نشده است.
 
 در نتیجه CUI-104 همچنان **BLOCKED / IN PROGRESS** و CUI-1 همچنان **PARTIAL** است. این نتیجه هیچ candidate نصب‌پذیر یا مجوزی برای آغاز انتشار Bundle ایجاد نمی‌کند. گزارش تفصیلی و hashهای evidence در بخش 21 گزارش ممیزی ثبت شده‌اند.
+
+
+## 15. CUI-104 — ممیزی مستقل dependency closure مبتنی بر resolver evidence
+
+ابزار backend/scripts/audit_comfyui_macos_resolution.py یک گیت ممیزی مستقل بعد از target-host resolution است. ورودی آن فایل resolution-evidence.json است و باید روی همان target/ABI اجرا شود که evidence را تولید کرده است. ابزار Source ثابت، digest و 28 root دقیق، evidence fingerprint، target، marker environment، wheel tags، هویت artifact metadata و گراف فعال PEP 508 را بررسی می‌کند. markerهای extra و extras انتقالی در محاسبه closure لحاظ می‌شوند. گراف باید تمام rootها را پوشش دهد و هیچ package حل‌نشده، ناسازگار یا orphan نداشته باشد.
+
+این مرحله صرفاً **metadata dependency-closure audit** است. pip report metadata را ارائه کرده و هنوز بایت Wheelها دانلود، hash-verify و از داخل archive ممیزی نشده‌اند. بنابراین خروجی closure audit به‌تنهایی lockfile، wheelhouse، SBOM، publisher authentication، offline install یا installability ایجاد نمی‌کند. مقادیر این موارد باید false باقی بمانند.
+
+فرمان مرجع:
+
+python backend/scripts/audit_comfyui_macos_resolution.py --evidence <resolution-evidence.json> --output <closure-audit.json>
+
+تست‌های واحد ابزار افزوده شده‌اند اما تا دریافت گزارش اجرای محلی توسعه‌دهنده، هیچ PASS ثبت نمی‌شود. CUI-104 تا تکمیل artifact acquisition، hash verification، lock/wheelhouse، SBOM/license، نصب بدون شبکه و startup/MPS qualification همچنان BLOCKED است.
