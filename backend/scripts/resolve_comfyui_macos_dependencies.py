@@ -76,8 +76,8 @@ def _run(arguments: list[str], *, timeout: int = 1800) -> str:
     if completed.returncode:
         # Keep diagnostics useful while redacting URL user-info and bounding output.
         diagnostic = re.sub(
-            r"(https?://)[^/@\\s]+@",
-            r"\\1[REDACTED]@",
+            r"(https?://)[^/@\s]+@",
+            r"\1[REDACTED]@",
             completed.stderr[-4000:],
         )
         if diagnostic.strip():
