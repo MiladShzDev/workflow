@@ -1,4 +1,10 @@
 
+## 2026-12-18 — ComfyUI CUI-104 dual-ABI metadata closure checkpoint
+
+Developer validation on code SHA `115c2e291aa63d792201d139414d0a83c439608d`: Ruff check and format passed; 24 focused tests passed with one AnyIO deprecation warning. Fresh CPython 3.12.16 and 3.13.18 resolver runs each reported 80 packages. Independent metadata closure audits passed with 94 and 91 dependency edges respectively. The graphs share 91 edges; three edges occur only in 3.12 (`aiohttp`, `aiosignal`, `httpx2` -> `typing-extensions`). Exact marker expressions remain to be inspected. This is only a metadata-closure sub-gate; wheel-byte verification, canonical lock, wheelhouse, offline installation, startup/API, MPS, PyTorch source/provenance and publisher trust remain outstanding. CUI-104 remains BLOCKED.
+
+---
+
 ## 2026-12-18 — ComfyUI CUI-104 core/non-essential requirement scope correction
 
 Developer diagnostics showed that all 28 expected Core Runtime roots were present in `requested=true` for both ABIs, with six extra requested packages: kornia, spandrel, pydantic, pydantic-settings, PyOpenGL and comfy-angle. These six occur after the pinned upstream `#non essential dependencies:` boundary. Resolver had passed the entire requirements file to pip while its root extractor intentionally stopped at that boundary. Resolver now passes only the 28 extracted Core Runtime requirements as explicit pip arguments after validating the digest of the full pinned requirements file. Regression coverage explicitly excludes all six optional requirements. Ruff formatting was corrected. No local validation has been supplied; previous evidence must be regenerated for both ABIs. CUI-104 remains BLOCKED.
