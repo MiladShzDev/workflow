@@ -9140,3 +9140,9 @@ The developer confirmed 10 focused resolver tests passed at the initial implemen
 - Reordered the resolver test imports after the developer's second report of Ruff `I001`.
 - Commit: `82c6cd7f1dffc2de3077f2b0cf75bd88b36cf25a`.
 - Local rerun at the new HEAD is pending; prior test/format/compileall/diff-check results apply only to `77710b59bc18962cc337c7b2682f0e81de0c1d74`.
+
+## 2026-12-18 — CUI-104 resolver import-order follow-up
+
+- Recorded developer validation at `a241c9fe74e843e676ce4690c5295162a77e7b3b`: 10 focused tests passed, Ruff format passed, compileall and diff-check emitted no diagnostics, but Ruff check still reported one `I001`.
+- Applied Ruff's explicit import-order arrangement in test-only commit `8dca3b29b174f83a82b3cc6921fee0020ebe355e`.
+- Rerun at the corrected HEAD is pending; no lint acceptance is claimed. CUI-104 remains BLOCKED / IN PROGRESS.
