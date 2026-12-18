@@ -226,7 +226,7 @@ def build_canonical_lock(
                 "url": package["url"],
                 "size_bytes": size,
                 "sha256": digest,
-                "wheel_tag": package.get("wheel_tag"),
+                "wheel_tags": sorted(str(tag) for tag in wheel_tags),
             }
         )
 
