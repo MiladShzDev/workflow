@@ -431,3 +431,28 @@ PyTorch 2.15.0 دارای wheel برای CPython 3.13/3.12 روی macOS ARM64 ا
 - pip installation report: https://pip.pypa.io/en/stable/reference/installation-report/
 - pip install CLI: https://pip.pypa.io/en/stable/cli/pip_install/
 - pip download CLI: https://pip.pypa.io/en/stable/cli/pip_download/
+
+
+## 16. CUI-104 — تثبیت منبع requirements و محیط اجرای resolver (2026-12-18)
+
+### 16.1 منبع canonical برای direct roots
+
+بازبینی `pyproject.toml` در همان commit پین‌شده نشان می‌دهد metadata پروژه شامل نام `ComfyUI`، نسخه `0.46.4`، مجوز از فایل LICENSE و `requires-python = ">=3.10"` است؛ اما بخش `[project]` هیچ `dependencies` یا optional-dependencies تعریف نمی‌کند. بنابراین برای این release، فایل `requirements.txt` منبع direct roots عملیاتی است و باید همراه commit hash و SHA-256 خود فایل در evidence ثبت شود.
+
+تنظیم `[tool.pylint].master.py-version = "3.12"` صرفاً پیکربندی linter است و نباید به‌عنوان سقف یا تضمین سازگاری Runtime تفسیر شود. همچنین `requires-python >=3.10` حداقل metadata است، نه تضمین wheel/ABI یا سازگاری عملیاتی روی همه نسخه‌های Python. README پین‌شده، نه این metadata، منبع توصیه 3.13-first و 3.12 fallback در ممیزی فعلی است.
+
+### 16.2 محیط resolver باید خودش reproducible باشد
+
+1. نسخه دقیق CPython، pip، packaging، platform tag set و macOS host باید در خروجی resolution ثبت شوند. نسخه pip نباید از pip پیش‌فرض نصب‌شده روی میزبان استنتاج یا بدون pin تغییر کند.
+2. اجرای resolver باید از محیط کنترل‌شده استفاده کند: پاک‌سازی متغیرهای `PIP_*`، غیرفعال‌سازی user site/config، عدم استفاده از installed packages و ثبت کامل آرگومان‌های resolution. proxy/network policy و index configuration باید به‌صورت صریح و قابل ممیزی ارائه شوند.
+3. هیچ `--extra-index-url` عمومی و بدون policy مجاز نیست؛ ترکیب indexها می‌تواند انتخاب package هم‌نام از منبع غیرمنتظره را ممکن کند. Stable و Nightly باید profileهای مجزا، index allowlist مجزا و report/fingerprint مستقل داشته باشند. اگر closure نیازمند چند origin است، هر origin و priority باید پیشاپیش تصویب و در lock ثبت شود؛ resolver نباید fallback خاموش داشته باشد.
+4. SHA-256 فایل `requirements.txt` پین‌شده باید بخشی از resolver input identity باشد تا تغییر root set بدون تغییر commit یا contract آشکار شود. Source inventory fingerprint فعلی به‌تنهایی جای ثبت صریح root-file digest در resolution record را نمی‌گیرد.
+5. خروجی باید `pip --version`، `python -m pip --version` و `packaging` version را ثبت کند؛ خود resolver نباید pip را در حین اجرا upgrade کند یا از network self-bootstrap انجام دهد.
+
+### 16.3 محدودیت نتیجه فعلی
+
+این یافته‌ها قرارداد ورودی و کنترل محیط resolver را دقیق‌تر می‌کنند؛ هنوز نسخه pip مصوب، requirements digest جدید در گزارش، Python ABI نهایی، index policy برای macOS nightly، dependency closure و artifact provenance تعیین نشده‌اند. هیچ resolver target-host اجرا نشده است. CUI-104 همچنان **BLOCKED / IN PROGRESS** و CUI-1 همچنان **PARTIAL** باقی می‌ماند.
+
+منبع immutable:
+- https://raw.githubusercontent.com/Comfy-Org/ComfyUI/4fcb66254e833ef1f22a81f8bcdd033b57579618/pyproject.toml
+- https://raw.githubusercontent.com/Comfy-Org/ComfyUI/4fcb66254e833ef1f22a81f8bcdd033b57579618/requirements.txt
