@@ -3884,3 +3884,10 @@ The three CPython-3.12-only graph edges are expected PEP 508 marker behavior. Th
 - Added unit coverage for 300s/600s acceptance and invalid timeout rejection.
 - Developer independently streamed `av==19.1.0` on macOS ARM64 / CPython 3.13.18: HTTP 200, 20,143,144 bytes, 55.7s, exact SHA-256 match `13cc54108dbbc010a15d94692319dd4184ec21cba46616f0517bf589dbdf8143`. This was a diagnostic stream, not a persisted wheelhouse artifact.
 - Ruff, format, pytest, compileall and diff-check have not yet been rerun on the new HEAD. No code/test PASS is claimed. Full 80-package acquisition, canonical lock, SBOM/license, offline install, startup/API, MPS and publisher trust remain open; CUI-104 remains BLOCKED and CUI-1 PARTIAL.
+
+
+### CUI-104 timeout CLI validation follow-up
+
+- Follow-up source commit: `35d9c096762af175c434e92a5ee5a5a00a033b8d`; test commit: `4aad33998e501076dc21d8194e93475a1ee0ee05`.
+- CLI now rejects timeout values outside (0, 600] through argparse instead of exposing an uncaught constructor exception. Regression coverage also asserts the 300-second default.
+- This remains unvalidated locally. No PASS is claimed until Ruff, format, focused pytest, compileall and diff-check are run against the exact current HEAD.
