@@ -3780,3 +3780,14 @@ Developer-local validation at `3b6a5914fdee2a578d6397a38257806f9610f6e5`: focuse
 هر دو از ComfyUI 0.46.4 commit 4fcb66254e833ef1f22a81f8bcdd033b57579618 و requirements SHA-256 beab5d20e69e5ead8c5fa864bf112c947207d6d370bdddcedc9d492545809a25 استفاده کردند. مقایسه گزارش‌ها: package set یکسان، 87 نسخه یکسان، Requires-Dist یکسان؛ 16 Wheel filename/hash به دلیل ABI متفاوت است. نسخه‌های کلیدی در هر دو یکسان‌اند، از جمله torch 2.16.0 و torchvision 0.29.2.
 
 **Acceptance محدود:** target-host pip metadata resolution برای هر دو ABI PASS است. این PASS به معنی dependency closure مستقل، دانلود/تأیید بایت Wheel، lockfile، wheelhouse، SBOM، نصب آفلاین، startup یا MPS qualification نیست. چون README پین‌شده Apple Silicon نصب PyTorch nightly را توصیه می‌کند، stable-PyPI torch 2.16.0 هنوز انتخاب نهایی تأییدشده نیست. CPython 3.13 نامزد اصلی و 3.12 fallback باقی می‌ماند؛ ABI نهایی هنوز lock نشده است. CUI-104 همچنان BLOCKED / IN PROGRESS.
+
+
+## 2026-12-18 — ComfyUI CUI-104 dual-ABI target-host resolver evidence
+
+Developer-reported physical macOS ARM64 resolution:
+- Pinned source: Comfy-Org/ComfyUI 0.46.4, commit `4fcb66254e833ef1f22a81f8bcdd033b57579618`; `requirements.txt` SHA-256 `beab5d20e69e5ead8c5fa864bf112c947207d6d370bdddcedc9d492545809a25`; 28 direct roots.
+- CPython 3.13.18 / `cpython-313-darwin`: resolver exit 0, 87 distributions, evidence SHA-256 `e6e4e1bb4e6f6f7ec8735ccd6419a7fcf6046252e4b5f88772674ec7096c34b2`.
+- CPython 3.12.16 / `cpython-312-darwin`: resolver exit 0, 87 distributions, evidence SHA-256 `12dbd1c3e2bf8b71af5695d92fd0cb90ca472cfc94e49612a2397f62cb81be78`.
+- Developer's report comparison: identical package sets, versions and `Requires-Dist` metadata; 16 ABI-specific wheel filenames/hashes differ. Important common versions include torch 2.16.0, torchvision 0.29.2, numpy 2.5.5 and scipy 1.18.1.
+
+**Validation status:** target-host pip metadata resolution PASS for both tested ABI environments, based on developer-supplied terminal output. This is not a local test run performed by the assistant and is not a dependency-closure acceptance. Wheel bytes/hash verification, independent closure audit, immutable lock, wheelhouse, SBOM/license/native audit, network-disabled install, `pip check`, ComfyUI startup/API and physical MPS qualification remain unperformed. Stable torch 2.16.0 remains unresolved against the pinned README's Apple-Silicon nightly recommendation. CUI-104 remains BLOCKED / IN PROGRESS; CUI-1 remains PARTIAL.
