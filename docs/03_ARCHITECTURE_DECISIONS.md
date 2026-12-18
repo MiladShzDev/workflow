@@ -7448,3 +7448,38 @@ If a submitted ComfyUI job cannot be confirmed absent from the running/pending q
 **Consequences:** The Wan Driver declares its public Product field names explicitly; CogVideoX and existing Drivers retain descriptor fallback unless they declare an override. Cross-field CogVideoX frame-sequence validation occurs in Product orchestration, where the stable typed INVALID_COGVIDEOX_FRAME_COUNT error is preserved, rather than being collapsed into generic parameter-normalization failure. Local regression re-run is pending.
 
 **Status:** SOURCE + REGRESSION COMMITTED; DEVELOPER-LOCAL VALIDATION PENDING. Batch G remains PARTIAL.
+
+## ADR-148 — ComfyUI unsigned portable offline bundle trust model (2026-12-18)
+
+**Status:** Accepted
+
+### Decision
+
+MYAGENT permits ComfyUI Base Runtime installation from a user-selected portable offline bundle without an MYAGENT Ed25519 signature or signed release manifest. This exception is scoped to `runtime_id=comfyui` and the dedicated `source_kind=comfyui_offline_bundle`; it does not weaken Runtime Manifest v2 verification or change the existing Diffusers `offline_bundle` contract.
+
+The bundle manifest is untrusted input. The application must validate a strict schema and exact archive inventory, reject unsafe ZIP members, and verify the archive and every declared artifact's size and SHA-256 before extraction and again at the install boundary. A matching digest establishes byte integrity relative to the selected manifest only; it does not authenticate the publisher, upstream origin, or code safety.
+
+Candidate review and one-time consent bind the exact Runtime ID, version, target, source commit, Python ABI, bundle fingerprint, and archive SHA-256. The UI/API must disclose `publisher_identity_verified=false` and `signed_candidate_bound=false`. Installation is strictly offline and must not invoke package indexes, online resolvers, or fallback acquisition.
+
+### Context
+
+The prior ComfyUI implementation path required signed Runtime Manifest v2 candidate review. That path could not satisfy the requested portable download-then-install workflow and was also blocked by absent release trust configuration. Existing Diffusers `offline_bundle` Registry validation is runtime-specific and must not be repurposed by silently changing its semantics.
+
+### Rationale
+
+This decision removes MYAGENT release-signing as a prerequisite while preserving deterministic artifact-integrity checks, explicit user consent, exact candidate binding, and reuse of the Managed Runtime lifecycle. It makes the trust trade-off visible instead of representing a locally hashed archive as publisher-authenticated.
+
+### Consequences
+
+- Add a ComfyUI-specific unsigned bundle verifier and candidate model.
+- Add `comfyui_offline_bundle` to the existing Registry/Consent/operation lifecycle without creating a parallel registry or installer.
+- Keep installability fail-closed until the target-specific Python ABI, complete dependency closure, wheelhouse, license/SBOM review, offline installation, and runtime probes are evidenced.
+- Never claim sandboxing, malware safety, or publisher authentication from SHA-256 checks or user consent.
+- Preserve ADR-147 ownership boundaries for user models, workflows, and Custom Nodes.
+
+### Rejected alternatives
+
+- Requiring MYAGENT Ed25519 signing: conflicts with the product requirement and packaged trust configuration is currently unavailable.
+- Treating a locally calculated archive digest as publisher authentication: cryptographically incorrect.
+- Reusing Diffusers' current `offline_bundle` source kind without a runtime-specific contract: current Registry validation is explicitly Diffusers-only.
+- Falling back to online PyPI/GitHub acquisition when a local bundle is incomplete: violates offline installation and makes candidate identity ambiguous.
