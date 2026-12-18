@@ -188,6 +188,7 @@ class RuntimeConsentIdentity:
                 or any(value is not None for value in (
                     self.release_repository, self.release_tag, self.asset_name,
                     self.asset_url, self.asset_size_bytes, self.publisher_sha256,
+                    self.upstream_commit,
                 ))
                 or not isinstance(self.bundle_fingerprint, str)
                 or not _DIGEST.fullmatch(self.bundle_fingerprint)
