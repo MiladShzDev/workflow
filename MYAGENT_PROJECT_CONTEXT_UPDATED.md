@@ -1153,3 +1153,8 @@ Developer supplied successful physical macOS ARM64 stable-PyPI resolver runs for
 Developer-reported physical macOS 27.2.1 / Apple Silicon ARM64 resolver runs succeeded for CPython 3.13.18 and 3.12.16. Both stable-PyPI reports contain 87 distributions with identical package sets, versions and Requires-Dist metadata; 16 wheel filenames and SHA-256 values differ by ABI. CPython 3.13 remains the first ABI candidate and 3.12 the comparison/fallback candidate, not a final lock.
 
 This is target-host metadata-resolution evidence only. Wheel bytes and hashes have not been verified, and no independent dependency closure, lock, wheelhouse, SBOM/license audit, offline install, ComfyUI startup/API or MPS qualification has been completed. Stable torch 2.16.0 remains unresolved against the pinned Apple-Silicon nightly recommendation. CUI-104 remains BLOCKED / IN PROGRESS; therefore CUI-1 remains PARTIAL. See the CUI-1 audit report section 21, installation contract section 14 and validation log.
+
+
+## 2026-12-18 — ComfyUI CUI-104 metadata dependency-closure auditor checkpoint
+
+Added a ComfyUI-specific post-resolution auditor and regression tests. The auditor binds the evidence to the exact pinned source and 28 roots, target ABI, marker environment and wheel tags; it independently checks PEP 508 dependency edges, extras propagation, versions and graph reachability. This is metadata-only: no wheel bytes are downloaded or verified, no lockfile/wheelhouse/SBOM is produced, and no installability or publisher identity is established. The new tests have not been run locally and no PASS is claimed. CUI-104 remains BLOCKED / IN PROGRESS; CUI-1 remains PARTIAL. See audit section 22 and contract section 15.
