@@ -1,3 +1,9 @@
+## 2026-12-18 — ComfyUI unsigned offline bundle trust decision and Registry increment (PENDING VALIDATION)
+
+ADR-148 and contract section 29 now allow ComfyUI portable offline bundles without MYAGENT Ed25519 signing. The new `comfyui_offline_bundle` Registry source kind is isolated from Diffusers' existing `offline_bundle` mode and validates the approved macOS arm64/Metal target, CPython 3.13, bundle fingerprint/SHA/size and ComfyUI/Torch package inventory. Registry regression tests were added but have not been run locally. This is only the first provenance increment: no unsigned bundle verifier, candidate/consent, offline installer, API or Desktop integration is complete; ComfyUI remains non-installable and CUI-104 remains BLOCKED. See ADR-148, contract section 29, audit section 39 and Validation Log.
+
+---
+
 ## 2026-12-18 — CUI-1 ComfyUI ABI/adapter mismatch (AUDIT BLOCKER)
 
 The current provider rejects a signed Python Runtime candidate unless its minor matches the running Backend (locally CPython 3.14.6); ComfyUI's proposed target candidates are 3.13/3.12. The current managed ComfyUI adapter supports only Linux x86_64/CUDA safetensors text-to-image, not the approved macOS ARM64/Metal target or image/video scope. Earlier dual-ABI resolver results were metadata-only; no acquisition or runtime validation occurred. CUI-104 remains BLOCKED and CUI-1 PARTIAL. See contract section 26 and audit section 36.
