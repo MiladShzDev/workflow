@@ -4017,3 +4017,14 @@ No trust material, endpoint, replay state or network operation was created. Sign
 **Result:** No local test, Ruff, compileall or diff-check evidence available.
 **Tests:** Added; execution pending developer-local validation.
 **Status:** PENDING — no PASS claimed. CUI-104 remains BLOCKED; no ComfyUI installability or end-to-end offline installation is established.
+
+## 2026-12-18 — ComfyUI unsigned offline bundle verifier (PENDING LOCAL VALIDATION)
+
+**Scope:** `backend/agent/inference/comfyui_unsigned_offline_bundle.py` and `backend/tests/test_comfyui_unsigned_offline_bundle.py`.
+
+**Changes:** Added a separate strict unsigned ZIP verifier with an exact v1 manifest schema, duplicate-key rejection, archive and per-artifact SHA-256 checks, exact member inventory, target/ABI checks, path and member-type restrictions, expansion/compression-ratio limits, deterministic bundle fingerprint, and explicit false publisher/signature-binding flags. Added seven focused regression tests.
+
+**Command:** Not run in this environment.
+**Result:** No local pytest, Ruff, compileall or diff-check evidence available.
+**Tests:** Added; execution pending developer-local validation.
+**Status:** PENDING — no PASS claimed. Candidate/consent, installer, API and Desktop integration remain outstanding; CUI-104 remains BLOCKED.
