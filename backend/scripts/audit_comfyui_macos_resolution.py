@@ -151,6 +151,7 @@ def _parse_packages(evidence: dict, supported_tags: set[str]) -> dict[str, dict]
         requires_dist = item.get("requires_dist")
         requires_python = item.get("requires_python")
         direct = item.get("is_direct")
+        requested = item.get("requested")
         if (
             not isinstance(name, str)
             or not name
@@ -165,6 +166,8 @@ def _parse_packages(evidence: dict, supported_tags: set[str]) -> dict[str, dict]
             or not isinstance(digest, str)
             or not _SHA256.fullmatch(digest)
             or not isinstance(direct, bool)
+            or not isinstance(requested, bool)
+            or direct
             or not isinstance(requires_dist, list)
             or len(requires_dist) > MAX_REQUIREMENTS_PER_PACKAGE
             or any(
@@ -214,6 +217,7 @@ def _parse_packages(evidence: dict, supported_tags: set[str]) -> dict[str, dict]
             "requires_dist": requires_dist,
             "requires_python": requires_python,
             "is_direct": direct,
+            "requested": requested,
         }
     return packages
 
@@ -244,8 +248,8 @@ def _dependency_graph(
             raise ComfyUIResolutionAuditError("COMFYUI_ROOT_REQUIREMENT_UNRESOLVED")
         roots.add(name)
 
-    direct_packages = {name for name, item in packages.items() if item["is_direct"]}
-    if direct_packages != roots:
+    requested_packages = {name for name, item in packages.items() if item["requested"]}
+    if requested_packages != roots:
         raise ComfyUIResolutionAuditError("COMFYUI_DIRECT_ROOT_SET_MISMATCH")
 
     edges: set[tuple[str, str]] = set()
