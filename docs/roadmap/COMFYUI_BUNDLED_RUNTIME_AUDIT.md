@@ -524,3 +524,7 @@ The developer reran checks at `d48f439893c4ddafa0bc4f8da5e39436258ea59e`: 10 tes
 ## 18. CUI-104 resolver test lint follow-up
 
 The developer's rerun at `6124479603b179a674e95820a34c0662116f8c4a` confirmed 10 focused tests passed, Ruff format passed and diff-check was clean, but Ruff still emitted one `I001`. The exact patch produced by `ruff check --select I001 --fix --diff` was applied: one extra blank line between the test module's resolver import and the `PINNED_REQUIREMENTS` constant was removed. The correction is committed on main as `16a4f5f11f3208299565132a6745371a9214a3d4`. Re-run Ruff on that HEAD is pending; this is a style-only correction and does not change the CUI-104 dependency-closure blocker.
+
+## 19. CUI-104 resolver focused checks locally validated
+
+The developer confirmed local validation at `0b18374875203026778ee1670321867a34a86025`: scoped Ruff passed; Ruff format reported both files already formatted; the focused suite reported 10 passed with one non-failing AnyIO deprecation warning; targeted compileall and repository-root diff-check produced no diagnostics. This closes the resolver's current focused lint/test checkpoint only. It does not establish a complete target-specific dependency closure, immutable lock, wheelhouse, SBOM, offline installation, startup/API probe or physical Apple Silicon MPS qualification. CUI-104 remains BLOCKED / IN PROGRESS.
