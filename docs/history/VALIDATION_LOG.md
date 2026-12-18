@@ -3710,3 +3710,19 @@ Source-path statement correction: `89b6b5fc65e2587091e8c91d82c990f60079d8bb`. Re
 ## 2026-12-18 — CUI-104 resolver diagnostic redaction regression added
 
 Added bounded subprocess failure diagnostics with URL user-info redaction and a regression test that rejects credential leakage. Source commit: `63de0b748d87ff65923be2aa5304af9a1d66b300`; regression test commit: `937c0782bd0885660cda7616b937c9e69ce0f951`. This is source/test registration only. Local pytest, Ruff, compileall and macOS target resolution remain pending; no PASS is claimed.
+
+## 2026-12-18 — Developer feedback and Ruff remediation
+
+Developer ran validation at pre-remediation HEAD 84479fd53359be4e55b403d024613fe5c580e89e:
+- python -m pytest -q tests/test_resolve_comfyui_macos_dependencies.py: 10 passed, one PytestRemovedIn10Warning from installed anyio.
+- ruff check: failed with five findings in the test file (I001 import sorting and four SIM117 context-manager findings).
+- ruff format --check: both resolver script and test file required formatting.
+- compileall and git diff --check produced no reported errors; final local HEAD remained the pre-remediation SHA.
+
+Remediation was committed directly to main:
+- resolver formatting: fe53a916beda4aed31ca77e467b02484a9612611
+- test lint/context manager fixes: 6e2f4c4256b53968fa59caad5c37ed7b51c6f8a9
+- test fixture formatting: 8829e4568741d5e0990c02faebd219f9c980d31c
+- module docstring spacing: bde54c8be13e5a1bfdcfdbc13f467dd2159e4c1e
+
+Current status: remediation is committed but developer rerun is pending. Do not mark Ruff/format as passing until the user reruns the same commands at the new HEAD. The 10-test PASS applies only to the pre-remediation SHA. No macOS target resolution has been performed yet.
