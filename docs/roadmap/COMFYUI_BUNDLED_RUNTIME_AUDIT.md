@@ -12,7 +12,7 @@
 
 در مخزن، چند زیرساخت ComfyUI وجود دارد، اما هیچ مسیر end-to-end برای نصب Runtime پایه ComfyUI از یک بسته آفلاین وجود ندارد. Source acquisition موجود فقط درخت Source را به‌صورت فایل‌های منفرد دریافت و hash آن‌ها را بررسی می‌کند. نصب‌کننده ComfyUI موجود برای Custom Nodeها است و نباید به‌عنوان نصب‌کننده Runtime پایه استفاده شود.
 
-در نتیجه، CUI-1 یک نتیجه fail-closed دارد: **فعلاً هیچ target رسمی ComfyUI برای انتشار یا نصب اعلام نمی‌شود.** تنها target ثبت‌شده برای بسته native موتورهای Desktop، macOS arm64 با حداقل macOS 15.0 است؛ این target متعلق به manifest موتورهای native است و به‌تنهایی سازگاری Python/ComfyUI را اثبات نمی‌کند.
+در نتیجه، CUI-1 یک نتیجه fail-closed دارد: **هنوز هیچ target پشتیبانی‌شده upstream یا candidate نصب‌پذیر ComfyUI اثبات نشده است.** تصمیم محصولی بعدی در بخش 10، Target بسته اولیه را macOS 15+ / Apple Silicon (ARM64) تعیین کرده است. این انتخاب صرفاً دامنه build/audit را مشخص می‌کند و به‌تنهایی سازگاری Python/ComfyUI یا قابلیت نصب را اثبات نمی‌کند.
 
 ## 2. CUI-101 — ممیزی وضع موجود
 
@@ -96,7 +96,7 @@
 | OS/architecture/backend | ComfyUI requirements به‌تنهایی target واحد تعیین نمی‌کند؛ Torch/Torchvision و accelerator stack target-specific هستند | هیچ target رسمی ComfyUI در مخزن اثبات نشده است. |
 | Hardware | در کاتالوگ ComfyUI حداقل RAM/VRAM یا accelerator qualification ثبت نشده است | نامشخص؛ از روی نام engine حدس زده نمی‌شود. |
 
-**تصمیم ممیزی:** ماتریس فعلی ComfyUI دارای صفر target تأییدشده است. macOS arm64 / macOS 15.0 فقط یک target نامزد برای بررسی build است، نه target پشتیبانی‌شده. پیش از پذیرش target باید Python/ABI، Torch/Torchvision، backend سخت‌افزاری، حداقل منابع، native wheels و آزمون روی host واقعی با هم تثبیت شوند.
+**نتیجه ممیزی upstream:** در Source و اسناد مخزن، target رسمی ComfyUI به‌همراه ABI و hardware floor قابل تأیید نبود. **تصمیم محصول بعدی:** Target اولیه برای ساخت Managed Bundle روی macOS 15+ / Apple Silicon (ARM64) تثبیت شد؛ این تصمیم target upstream را certify نمی‌کند. CPython 3.12 نامزد نخست ABI است و پذیرش نهایی آن به closure و تست روی host واقعی وابسته است.
 
 ## 5. CUI-104 — وضعیت dependency closure و مجوزها
 
@@ -162,9 +162,9 @@
 
 ### نتیجه CUI-104 پس از بازبینی
 
-هیچ target رسمی ComfyUI یا CPython/ABI برای محصول انتخاب و با build واقعی تأیید نشده است. بنابراین اجرای resolver و اعلام closure کامل در این مرحله نتیجه‌ای غیرقابل اتکا خواهد داشت: انتخاب wheelهای Torch/Torchvision و accelerator stack به OS، معماری، Python ABI و backend وابسته است. تعیین این مقادیر با حدس یا قرض‌گرفتن target از manifest موتورهای native یا Diffusers مجاز نیست.
+در زمان بازبینی اولیه این بخش، target محصول و CPython/ABI هنوز انتخاب نشده بود؛ بنابراین اجرای resolver و اعلام closure کامل در آن مقطع نتیجه‌ای غیرقابل اتکا بود. تصمیم محصولی بعدی در بخش 10، Target را به macOS 15+ / Apple Silicon محدود و CPython 3.12 را به‌عنوان ABI candidate مشخص کرده است. این تصمیم انتخاب wheelهای Torch/Torchvision و accelerator stack را برای audit هدفمند ممکن می‌کند، اما جایگزین closure واقعی نیست.
 
-**CUI-104 همچنان BLOCKED است و به‌درستی باز باقی می‌ماند.** برای بازکردن آن، ابتدا مالک محصول باید target اولیه و سخت‌افزار/شتاب‌دهنده مورد پشتیبانی را صریحاً تعیین کند؛ سپس CPython minor/ABI با شواهد wheel availability انتخاب شود. پس از آن باید روی همان target یک build قابل‌بازتولید تهیه شود که تمام required و optional featureها را جدا کند، closure transitive را lock کند، wheelهای سازگار را دریافت و hash کند، نصب آفلاین و import/probe را بدون شبکه اجرا کند و SBOM/license notices را تولید کند. تا آن زمان CUI-2 و انتشار candidate نصب‌پذیر نباید ادعای تکمیل داشته باشند.
+**CUI-104 همچنان BLOCKED است.** Target محصول در بخش 10 تعیین شده و CPython 3.12 ABI candidate است؛ گام بعدی تثبیت patch/build و توزیع Python با شواهد، سپس ساخت reproducible روی همان Target است که required و optional featureها را جدا کند، closure transitive را lock کند، wheelهای سازگار را دریافت و hash کند، نصب آفلاین و import/probe را بدون شبکه اجرا کند و SBOM/license notices را تولید کند. تا آن زمان CUI-2 و انتشار candidate نصب‌پذیر نباید ادعای تکمیل داشته باشند.
 
 این بازبینی از فایل‌های upstream در commit immutable فوق و اسناد/کد مخزن انجام شد؛ هیچ wheelhouse یا dependency lock ساخته نشده، هیچ target پشتیبانی‌شده‌ای اعلام نشده و هیچ تست محلی اجرا نشده است.
 
