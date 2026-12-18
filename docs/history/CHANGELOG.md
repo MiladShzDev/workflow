@@ -9238,3 +9238,11 @@ Developer-local validation at `0b18374875203026778ee1670321867a34a86025`: scoped
 - Added a consent-gated target-host wheel acquirer that revalidates the exact closure audit, cross-checks PyPI release metadata against resolver artifact identity, downloads inert wheel bytes, verifies actual sizes/SHA-256, and atomically publishes private quarantine storage.
 - Added focused regression tests for successful verification, tampered bytes, cleanup, consent and evidence/audit binding.
 - Local validation is pending. No PASS, wheelhouse artifact, publisher authentication, installability or offline installation is claimed.
+
+
+## 2026-12-18 — ComfyUI wheel acquisition timeout adjustment
+
+- Increased the per-request HTTP timeout default to 300 seconds, with a configurable CLI option and a 600-second maximum; the overall acquisition deadline remains one hour.
+- Added regression coverage for accepted and rejected timeout values.
+- Recorded the developer's independent `av==19.1.0` transfer/hash diagnostic (20,143,144 bytes, exact SHA-256, 55.7 seconds). The diagnostic did not persist a wheelhouse.
+- Local validation of the code/test commits is pending. No acquisition-complete or installability claim is made; CUI-104 remains BLOCKED.
