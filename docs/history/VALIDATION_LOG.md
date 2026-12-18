@@ -3760,3 +3760,13 @@ Developer-local validation at `3b6a5914fdee2a578d6397a38257806f9610f6e5`: focuse
 - `ruff format --check`: both files already formatted. `git diff --check`: no diagnostics.
 - `ruff check` still reported one `I001`. The developer supplied the exact `ruff check --select I001 --fix --diff` patch: remove one surplus blank line after the resolver import and before `PINNED_REQUIREMENTS`. Applied that exact patch on main in `16a4f5f11f3208299565132a6745371a9214a3d4`.
 - Ruff has not yet been rerun on the corrected HEAD; lint acceptance remains pending. CUI-104 remains BLOCKED / IN PROGRESS; no target dependency closure, wheelhouse, offline install or MPS qualification is claimed.
+
+## 2026-12-18 — CUI-104 resolver focused local validation PASS
+
+- Developer-reported local checkout: `0b18374875203026778ee1670321867a34a86025`.
+- `ruff check scripts/resolve_comfyui_macos_dependencies.py tests/test_resolve_comfyui_macos_dependencies.py`: **All checks passed**.
+- `ruff format --check` on both files: **2 files already formatted**.
+- Focused pytest: **10 passed**, with one non-failing AnyIO `PytestRemovedIn10Warning` for the `CallSpec2` alias.
+- Targeted `compileall`: no diagnostics. Repository-root `git diff --check`: no diagnostics.
+- The shell started in `backend/`; the redundant `cd backend` printed “No such file or directory”. The subsequent Ruff, pytest and compileall commands nevertheless ran from the correct `backend/` directory, and `cd ..` returned to repository root before diff-check.
+- Acceptance: resolver implementation's focused tests and scoped style/static checks are locally validated at this exact SHA. This does not qualify target-host dependency resolution, complete transitive closure, wheelhouse, lockfile, SBOM, offline install, ComfyUI startup or MPS. CUI-104 remains BLOCKED / IN PROGRESS; CUI-1 remains PARTIAL.
