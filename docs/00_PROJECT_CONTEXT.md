@@ -1,3 +1,9 @@
+## 2026-12-18 — ComfyUI Bundled Runtime CUI-1 audit (PARTIAL; CUI-104 BLOCKED)
+
+Target محصول اولیه `macOS 15+ / Apple Silicon (ARM64)` است. ABI candidate نخست CPython 3.13 (GIL-enabled) و candidate مقایسه‌ای/fallback، CPython 3.12 است؛ هیچ‌کدام هنوز lock نشده‌اند. ممیزی CUI-101/102/103/105 ثبت شده و بخش 12 گزارش ممیزی، reuse مستقیم ابزارهای Diffusers را رد می‌کند: builder و contract فعلی Diffusers به root requirements خودش و CPython 3.14.6+/cp314 مقیدند. فقط الگوهای عمومی آن‌ها می‌توانند در طراحی ابزار مستقل ComfyUI بررسی شوند. CUI-104 همچنان BLOCKED است تا resolver واقعی روی Target، closure کامل wheel-only، hash/provenance/license/SBOM، نصب network-disabled و probeهای محدود/MPS با شواهد میزبان انجام شوند. هیچ ComfyUI wheelhouse/lock/SBOM یا validation محلی تولید نشده است. منبع جزئیات: [گزارش ممیزی](roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md) و [قرارداد](protocols/COMFYUI_BUNDLED_RUNTIME_INSTALLATION_CONTRACT.md).
+
+---
+
 ## 2026-12-18 — ComfyUI Bundled Runtime CUI-1 audit
 
 The CUI-1 audit is documented in [docs/roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md](roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md). Source acquisition is only an inert pinned-source downloader; Custom Node package acquisition is not Core Runtime installation. The existing managed Runtime lifecycle is reusable, but no ComfyUI installer/candidate/source-kind or installable Desktop catalog entry exists. No official ComfyUI OS/architecture/Python ABI target is established. CUI-104 dependency closure remains BLOCKED until a target is selected and its complete wheelhouse is resolved and audited. Runtime Manifest v2/Ed25519 is the intended trust architecture, but production key/configuration/endpoint inputs are not present; ComfyUI remains fail-closed. No new local validation is claimed. See the audit report and normative ComfyUI installation contract.
