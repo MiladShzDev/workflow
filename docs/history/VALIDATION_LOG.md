@@ -1,3 +1,12 @@
+## 2026-12-18 — ComfyUI CUI-104 pinned direct-requirements scope audit
+
+- Re-read the immutable ComfyUI 0.46.4 `requirements.txt` at commit `4fcb66254e833ef1f22a81f8bcdd033b57579618`.
+- Classified the 28 direct requirements before the explicit `#non essential dependencies:` marker as Core Runtime resolver roots. Recorded the six entries after the marker as non-essential and excluded them from the default Base Runtime bundle pending capability-specific evidence.
+- Kept ComfyUI Manager, models, user workflows, Custom Nodes and their dependencies outside the Base Runtime.
+- Confirmed that `torch` and `torchvision` remain unpinned in the source; the pinned Apple Silicon README recommends PyTorch nightly. Stable/nightly selection therefore remains unresolved and must bind immutable build identity and exact wheel hashes.
+- Documentation-only audit increment. No resolver was run; no wheels were downloaded or installed; no lock, wheelhouse or SBOM was generated; no offline install, startup probe or physical MPS test was run. No local PASS is claimed.
+- CUI-104 remains BLOCKED / IN PROGRESS; CUI-1 remains PARTIAL. See audit report section 14 and the ComfyUI installation contract CUI-104 scope decision.
+
 ## 2026-12-18 — ComfyUI CUI-104 pinned-source Python/PyTorch/MPS qualification audit
 
 - Inspected immutable ComfyUI 0.46.4 `README.md`, `pyproject.toml` and `requirements.txt` at commit `4fcb66254e833ef1f22a81f8bcdd033b57579618`. The pinned README supports CPython 3.13 as very well supported and 3.12 as fallback; `requires-python >=3.10` remains only a minimum declaration.
