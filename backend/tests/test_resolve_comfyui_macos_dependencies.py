@@ -1,11 +1,11 @@
 from __future__ import annotations
 
-import json
-import tempfile
-import unittest
 from contextlib import redirect_stderr
 from io import StringIO
+import json
 from pathlib import Path
+import tempfile
+import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
 
