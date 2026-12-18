@@ -289,6 +289,10 @@ class RuntimeRecord:
                     {"torch", "diffusers", "transformers", "accelerate"},
                     PlatformTarget("darwin", "arm64", "metal", "macos-arm64"),
                 ),
+                "comfyui": (
+                    {"comfyui", "torch"},
+                    PlatformTarget("darwin", "arm64", "metal", "macos-arm64"),
+                ),
             }
             root_contract = package_roots.get(self.runtime_id)
             if (
