@@ -205,7 +205,8 @@ class _BundledInferenceEnginesSectionState
     final expandedComfyUIReview =
         candidate != null &&
         candidate['runtime_id'] == 'comfyui' &&
-        candidate['source_kind'] == 'signed_manifest_v2';
+        (candidate['source_kind'] == 'signed_manifest_v2' ||
+            candidate['source_kind'] == 'comfyui_offline_bundle');
     final operation = widget.installOperation != null &&
             managedIds.contains(widget.installOperation!['runtime_id'])
         ? widget.installOperation
@@ -310,6 +311,9 @@ class _BundledInferenceEnginesSectionState
       final isComfyUISignedCandidate =
           candidate['runtime_id'] == 'comfyui' &&
           candidate['source_kind'] == 'signed_manifest_v2';
+      final isComfyUIUnsignedBundle =
+          candidate['runtime_id'] == 'comfyui' &&
+          candidate['source_kind'] == 'comfyui_offline_bundle';
       final packageArtifacts = candidate['package_artifacts'];
       final packageCount =
           packageArtifacts is List ? packageArtifacts.length : 0;
@@ -433,6 +437,14 @@ class _BundledInferenceEnginesSectionState
                   fontSize: 10,
                 ),
               )
+            else if (isComfyUIUnsignedBundle)
+              const Text(
+                'Unsigned bundle · publisher not verified · install locked pending dependency, license/SBOM and offline-isolation validation',
+                style: TextStyle(
+                  color: MyAgentTokens.warning,
+                  fontSize: 10,
+                ),
+              )
             else if (isComfyUISignedCandidate &&
                 candidate['package_size_bytes'] is int)
               Text(
@@ -511,7 +523,7 @@ class _BundledInferenceEnginesSectionState
                       textStyle: const TextStyle(fontSize: 10),
                     ),
                     child: Text(
-                      isDiffusersOfflineBundle
+                      isDiffusersOfflineBundle || isComfyUIUnsignedBundle
                           ? 'Install locked'
                           : isDiffusersPyPi
                               ? 'Install Diffusers'
