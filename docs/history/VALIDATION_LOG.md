@@ -3807,3 +3807,15 @@ Developer-reported physical macOS ARM64 resolution:
 - Tightened target binding to the exact CPython SOABI and packaging version in addition to the full Python version, marker environment and wheel tags.
 - Added regression coverage for malformed resolver evidence and SOABI substitution.
 - Tests remain unexecuted locally; no PASS is claimed.
+
+
+## 2026-12-18 — ComfyUI CUI-104 auditor initial local validation and fixture correction
+
+Developer-provided local run on Python 3.14.6:
+- `pytest tests/test_audit_comfyui_macos_resolution.py`: **5 failed, 7 passed** (12 collected). All five failures were caused by the shared fixture assigning version 1.0 to all 28 direct roots, violating exact/minimum versions in the pinned root requirements. The auditor correctly rejected the unresolved root before reaching the intended negative assertions.
+- `ruff check`: one I001 import-order failure.
+- `ruff format --check`: both auditor and test file required formatting.
+- `compileall`: command emitted no diagnostics in the supplied transcript; no separate exit code was provided.
+- AnyIO emitted a `PytestRemovedIn10Warning`.
+
+Follow-up committed to main: fixtures now derive versions from exact pins/lower bounds; import ordering and Ruff formatting were adjusted. **Post-fix validation has not yet been run.** The initial failure is not recorded as a pass. CUI-104 remains BLOCKED pending rerun and real CPython 3.12/3.13 evidence audit.
