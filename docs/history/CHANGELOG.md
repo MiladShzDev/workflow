@@ -1,3 +1,14 @@
+## 2026-12-18 — ComfyUI Bundled Runtime CUI-1 audit (PARTIAL; CUI-104 BLOCKED)
+
+- Added docs/roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md with repository evidence for the pinned ComfyUI source, upstream Python requirements/license, existing ComfyUI API and Custom Node boundaries, Managed Runtime installer/Registry/Consent/operation lifecycle, Desktop catalogs, and comparison with Diffusers and stable-diffusion.cpp.
+- Confirmed no ComfyUI base Runtime installer or installable Desktop candidate exists. The ComfyUI catalog entry remains install_supported=false; the native bundled-engine manifest targets macOS arm64/macOS 15 but does not include ComfyUI.
+- No ComfyUI target or CPython ABI is established. Upstream requirements are not a complete pinned wheel closure; CUI-104 remains BLOCKED pending target selection and reproducible target-specific dependency audit.
+- Reuse Runtime Manifest v2 / Ed25519 trust architecture, but production signing material, public trust configuration and approved artifact endpoint are absent. No installable candidate is enabled.
+- CUI-101, CUI-102, CUI-103 and CUI-105 audit outcomes are recorded in the contract; CUI-104 remains open. Documentation-only batch; no code or tests changed and no new local PASS is claimed.
+- Audit report commit: 0dfcf7b946f9b155d51af37700ee042275f4a182; contract status commit: 60b8038c8925f06bf0013aa134a862a5501678b3.
+
+---
+
 ## 2026-12-18 — Register ComfyUI Bundled Offline Runtime implementation contract
 
 - Added `docs/protocols/COMFYUI_BUNDLED_RUNTIME_INSTALLATION_CONTRACT.md` with the offline bundle, security, Managed Runtime, Backend/Desktop integration and acceptance requirements.
