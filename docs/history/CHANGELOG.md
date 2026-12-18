@@ -9121,3 +9121,7 @@ Added a ComfyUI-specific macOS ARM64 dependency-resolution evidence collector an
 ### CUI-104 resolver diagnostic hardening
 
 Resolver subprocess failures now emit bounded diagnostics with URL credentials redacted; a regression test covers credential non-disclosure. This does not change the pending local-validation or target-host qualification status.
+
+### Developer validation feedback and Ruff remediation
+
+The developer confirmed 10 focused resolver tests passed at the initial implementation SHA, while Ruff identified import/context-manager lint findings and formatting differences. The resolver and test files were corrected on main. These remediation commits have not yet been rerun locally; lint/format acceptance remains pending.
