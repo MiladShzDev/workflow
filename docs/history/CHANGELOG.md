@@ -1,4 +1,10 @@
 
+## 2026-12-18 — ComfyUI offline wheelhouse license/SBOM audit tool
+
+- Added a bounded, offline wheelhouse auditor that verifies lock/evidence/audit/manifest bindings and re-hashes exact wheel bytes before reading package metadata.
+- Emits an SPDX 2.3 package inventory plus raw license metadata and hashes of declared license files. License conclusions remain `NOASSERTION`; legal review, full SBOM status, native binary review, publisher authentication and runtime installability remain false.
+- Focused CUI-104 suite: **44 passed, 5 subtests passed**; Ruff, formatting and compileall passed. No real wheelhouse was acquired or audited; CUI-104 remains BLOCKED.
+
 ## 2026-12-18 — ComfyUI CUI-104 canonical lock validation
 
 - Ran the focused canonical-lock, wheelhouse-acquisition, resolver and auditor suite on `main`: **35 passed, 5 subtests passed**.

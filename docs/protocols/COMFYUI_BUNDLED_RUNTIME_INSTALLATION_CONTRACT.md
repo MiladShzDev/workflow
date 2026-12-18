@@ -367,3 +367,22 @@ Lock به‌صورت canonical JSON مرتب و با fingerprint deterministic �
       --output <new-runtime-lock.json>
 
 Regressionها در `backend/tests/test_comfyui_canonical_lock.py` سناریوی lock موفق، تغییر بایت Wheel، inventory اضافی و audit rebinding را پوشش می‌دهند. در SHA `92a3ac192b24dc8bb0a4d3fa8a241b8b8c6bc1f2` suite متمرکز شامل canonical lock، acquisition، resolver و auditor با 35 تست و 5 subtest موفق شد؛ Ruff check، Ruff format check و compileall هدفمند نیز PASS شدند. جزئیات commandها در `docs/history/VALIDATION_LOG.md` ثبت شده‌اند. این فقط validation کد با fixtureهای تست است: هیچ lock مبتنی بر Wheelhouse واقعی ساخته نشده و publisher trust، SBOM/license، نصب network-disabled، startup/API، MPS یا `runtime_installable=true` اثبات نشده‌اند؛ CUI-104 همچنان BLOCKED است.
+
+
+## 24. CUI-104 — آفلاین SBOM و inventory فرادادهٔ License برای Wheelhouse (کد اضافه شد)
+
+`backend/scripts/audit_comfyui_wheelhouse.py` ورودی‌های canonical lock، resolution evidence، closure audit و wheelhouse را به هم bind می‌کند؛ fingerprintها و inventory دقیق را می‌سنجد، بایت هر Wheel را از descriptor امن دوباره hash می‌کند و پیش/پس از خواندن metadata پایداری digest را بررسی می‌کند. فایل `METADATA` هر wheel با نام، نسخه، `Requires-Python` و `Requires-Dist` ثبت‌شده در evidence تطبیق داده می‌شود. ZIP memberهای تکراری، مسیرهای نامعتبر، symlink/special file، فایل encrypted، تعداد/اندازهٔ بیش‌ازحد، inventory اضافه و License-Fileهای اعلام‌شده اما مفقود fail-closed رد می‌شوند.
+
+خروجی در یک output directory تازه، شامل `comfyui-wheelhouse.spdx.json` با package inventory و dependency relationships، و `comfyui-wheelhouse-audit.json` با statusهای محدود است. برای هر package، `License`، `License-Expression`، classifiers، `License-File` declarations و SHA-256/size فایل‌های license ثبت می‌شوند. فیلدهای SPDX `licenseDeclared` و `licenseConcluded` عمداً `NOASSERTION` می‌مانند؛ `license_review_complete=false` و `sbom_complete=false` باقی می‌مانند تا بازبینی انسانی و native-binary/supply-chain coverage انجام شود. این ابزار wheel را extract/import/install/execute نمی‌کند و publisher authentication، legal approval، full SBOM completeness یا installability را اثبات نمی‌کند.
+
+فرمان پس از دریافت رضایت لازم و آماده‌شدن wheelhouse معتبر:
+
+    cd backend
+    .venv/bin/python scripts/audit_comfyui_wheelhouse.py \
+      --lock <runtime-lock.json> \
+      --evidence <resolution-evidence.json> \
+      --audit <closure-audit.json> \
+      --wheelhouse <verified-wheelhouse-directory> \
+      --output-dir <new-audit-output-directory>
+
+Implementation commit: `8623f221b84e2085f9101ae36db3e2b22baf2ddc`. Suite متمرکز CUI-104 روی همین code SHA شامل 44 تست و 5 subtest موفق شد و Ruff، format و compileall هدفمند نیز PASS شدند. این فقط validation با fixtureهای تست است؛ Wheelhouse واقعی موجود/ممیزی نشده، licenseها تأیید حقوقی نشده‌اند و CUI-104 همچنان BLOCKED است.

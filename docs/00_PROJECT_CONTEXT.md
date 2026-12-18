@@ -1,3 +1,9 @@
+## 2026-12-18 — ComfyUI CUI-104 offline wheel metadata/SBOM audit (FOCUSED VALIDATION PASS)
+
+ابزار `backend/scripts/audit_comfyui_wheelhouse.py` و regressionها افزوده شد. ابزار ورودی lock/evidence/audit/manifest را bind، byte hash Wheelها را مجدداً بررسی، METADATA را با evidence تطبیق و SPDX 2.3 package inventory همراه inventory metadata/license-file hash تولید می‌کند. Wheelها extract یا اجرا نمی‌شوند. Validation روی code commit `8623f221b84e2085f9101ae36db3e2b22baf2ddc`: suite متمرکز **44 تست و 5 subtest PASS**؛ Ruff check/format، compileall و diff-check نیز PASS. این فقط fixture/code validation است: license review و SBOM کامل، native binary analysis، publisher trust، real wheelhouse، offline install و MPS همچنان بازند؛ CUI-104 BLOCKED و CUI-1 PARTIAL می‌مانند. جزئیات: section 34 ممیزی و Validation Log.
+
+---
+
 ## 2026-12-18 — ComfyUI CUI-104 canonical lock builder (FOCUSED LOCAL VALIDATION PASS)
 
 یک Builder آفلاین برای ساخت canonical integrity lock از resolution evidence، closure audit و wheelhouse تأییدشده اضافه شد. Builder closure و fingerprintهای ورودی را دوباره کنترل می‌کند، inventory را تطبیق می‌دهد و SHA-256/size هر Wheel را از روی بایت‌های واقعی دیسک مجدداً بررسی می‌کند؛ سپس lock مرتب و fingerprintدار را بدون overwrite خروجی موجود می‌نویسد. این مرحله network، pip، extraction، import، install یا Registry mutation ندارد. Publisher authentication، license review، SBOM، offline install و runtime_installable عمداً false باقی می‌مانند. تست‌های منفی tampered wheel، extra inventory و audit substitution اضافه شده‌اند. روی code SHA `92a3ac192b24dc8bb0a4d3fa8a241b8b8c6bc1f2`، suite متمرکز چهارگانه **35 تست و 5 subtest** را با موفقیت گذراند و Ruff check/format و compileall هدفمند نیز PASS شدند. این فقط validation کد است؛ CUI-104 همچنان BLOCKED و CUI-1 PARTIAL می‌مانند. شواهد کامل در `docs/history/VALIDATION_LOG.md` و `docs/roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md` ثبت شده‌اند.

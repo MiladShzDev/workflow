@@ -1,3 +1,9 @@
+## 2026-12-18 — CUI-104 offline wheelhouse metadata/license SBOM audit (FOCUSED VALIDATION PASS)
+
+Added `backend/scripts/audit_comfyui_wheelhouse.py` and regression tests in code commit `8623f221b84e2085f9101ae36db3e2b22baf2ddc`. The offline tool verifies lock/evidence/audit/manifest bindings, re-hashes exact wheel bytes, cross-checks wheel METADATA, inventories raw license metadata and license-file digests, and emits a package-level SPDX 2.3 SBOM. It does not extract, import, install or execute wheels. Focused CUI-104 validation: **44 passed, 5 subtests passed**; Ruff check/format, targeted compileall and diff-check passed. This is fixture/code evidence only: no actual wheelhouse was audited; `license_review_complete=false`, `sbom_complete=false`, `publisher_identity_verified=false`, and `runtime_installable=false`. CUI-104 remains BLOCKED and CUI-1 remains PARTIAL. See audit section 34 and `docs/history/VALIDATION_LOG.md`.
+
+---
+
 ## 2026-12-18 — CUI-104 canonical lock builder (FOCUSED LOCAL VALIDATION PASS)
 
 An offline builder now binds resolver evidence, independently audited dependency closure and the acquired wheelhouse manifest, then re-hashes every wheel from disk before emitting deterministic canonical lock JSON. Regression tests cover tampered bytes, extra wheel inventory and audit/manifest substitution. Focused local validation at code SHA `92a3ac192b24dc8bb0a4d3fa8a241b8b8c6bc1f2` passed: **35 tests, 5 subtests**, Ruff check/format and targeted compileall. This is code/fixture validation only; it does not establish a real wheelhouse, artifact-derived lock, publisher identity, license/SBOM, offline installation or runtime installability. CUI-104 remains BLOCKED and CUI-1 remains PARTIAL. See the CUI-104 contract section 23, audit section 33 and `docs/history/VALIDATION_LOG.md`.

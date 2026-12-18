@@ -784,3 +784,17 @@ Validation محلی در checkout `main` روی code SHA `92a3ac192b24dc8bb0a4d3
 - `git diff --check`: **PASS**.
 
 نتیجه، validation کد و regressionهاست. هیچ acquisition واقعی 80 Wheel، lock متکی بر artifact واقعی، SBOM/license approval، publisher authentication، نصب network-disabled، ComfyUI startup/API یا MPS روی سخت‌افزار Apple Silicon اجرا یا اثبات نشد. در نتیجه CUI-104 همچنان **BLOCKED**، CUI-1 همچنان **PARTIAL** و `runtime_installable=false` باقی می‌ماند.
+
+
+## 34. CUI-104 — پیاده‌سازی inventory آفلاین License و package-level SPDX (2026-12-18)
+
+روی `main`، commit `8623f221b84e2085f9101ae36db3e2b22baf2ddc` ابزار `backend/scripts/audit_comfyui_wheelhouse.py` و regressionهای آن را اضافه کرد. ابزار lock، resolver evidence، closure audit و acquisition manifest را از نظر fingerprint و binding تطبیق می‌دهد؛ inventory و SHA-256/size Wheelها را مجدداً می‌سنجد، metadata هر wheel را با evidence مقایسه می‌کند و license metadata و فایل‌های license داخل wheel را به‌صورت bounded می‌خواند. سپس SPDX 2.3 package inventory و گزارش audit را بدون extract/import/install/execute می‌نویسد.
+
+Validation محلی روی همان code SHA:
+
+- suite جدید به‌همراه canonical lock، acquisition، resolver و auditor: **44 passed, 5 subtests passed**.
+- Ruff check روی 10 فایل مرتبط: **PASS**.
+- Ruff format check روی 10 فایل: **10 files already formatted**.
+- compileall هدفمند و `git diff --check`: **PASS**.
+
+این increment فقط ابزار/fixtureها را اعتبارسنجی می‌کند؛ هیچ Wheelhouse واقعی ممیزی نشده است. SBOM عمداً `sbom_complete=false` می‌ماند، SPDX license conclusions برابر `NOASSERTION` هستند، بررسی مجوز انسانی/native binary و publisher authentication انجام نشده‌اند و نصب آفلاین/MPS اثبات نشده است. CUI-104 همچنان **BLOCKED** و CUI-1 همچنان **PARTIAL** باقی می‌ماند.

@@ -3949,3 +3949,18 @@ Validation was run locally from `backend/` at code HEAD `92a3ac192b24dc8bb0a4d3f
   - Result: **PASS**.
 
 The initial invocation from repository root used backend-relative paths and exited before collecting tests; it was rerun from `backend/` as recorded above. The successful focused suite validates code/test behavior only. It does not prove a real complete wheel acquisition, artifact-derived canonical lock, SBOM/license review, publisher authentication, network-disabled installation, ComfyUI startup/API, or physical Apple Silicon MPS. CUI-104 remains **BLOCKED**, CUI-1 remains **PARTIAL**, and `runtime_installable=false`.
+
+
+## 2026-12-18 — ComfyUI offline wheel metadata/license SBOM audit
+
+Code commit: `8623f221b84e2085f9101ae36db3e2b22baf2ddc` on `main`.
+
+Commands were run from `backend/`:
+
+- `.venv/bin/python -m pytest tests/test_audit_comfyui_wheelhouse.py tests/test_comfyui_canonical_lock.py tests/test_comfyui_wheelhouse_acquisition.py tests/test_resolve_comfyui_macos_dependencies.py tests/test_audit_comfyui_macos_resolution.py -q` — **44 passed, 5 subtests passed**.
+- `.venv/bin/ruff check` on the new audit script/test and the eight existing CUI-104 source/test files — **PASS**.
+- `.venv/bin/ruff format --check` on the same 10 files — **PASS; 10 files already formatted**.
+- `.venv/bin/python -m compileall -q` on the same 10 files — **PASS**.
+- `git diff --check` — **PASS**.
+
+Coverage includes SPDX package output, raw License metadata/file hashes, wheel-byte tampering, unexpected inventory, missing or traversal License-File declarations, archive path traversal, audit substitution, METADATA identity mismatch and output non-overwrite. Validation used test fixtures only; no real ComfyUI wheelhouse was present or audited. The tool leaves license review, SBOM completeness, publisher identity, offline install, runtime installability and MPS unapproved. CUI-104 remains **BLOCKED**, CUI-1 remains **PARTIAL**, and `runtime_installable=false`.
