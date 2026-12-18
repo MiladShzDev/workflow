@@ -212,3 +212,12 @@ provenance/
 - ComfyUI user-owned workflow execution و Trusted Local مطابق ADR-147 مستقل از نصب Bundled Runtime باقی می‌مانند.
 - Target محصول برای ممیزی اولیه تعیین شده است، اما هنوز هیچ bundle یا candidate نصب‌پذیری تأیید نشده است؛ تا رفع blockerهای dependency closure و trust، مسیر انتشار باید fail-closed بماند.
 - این Batch فقط مستندات را تغییر می‌دهد؛ test یا local validation جدیدی اجرا نشده است.
+
+
+## 10. CUI-104 — تصمیم scope برای direct requirements
+
+بر اساس `requirements.txt` در Source پین‌شده ComfyUI 0.46.4، Base Runtime resolver باید 28 direct requirement پیش از بخش `#non essential dependencies:` را به‌عنوان root input در نظر بگیرد. پنج requirement گروه non-essential در همان فایل به‌صورت پیش‌فرض وارد Base Runtime bundle نمی‌شوند؛ افزودن هرکدام به یک capability profile مستقل و evidence از نیاز آن capability وابسته است. `manager_requirements.txt`، ComfyUI Manager، مدل‌ها، workflowها، Custom Nodeها و dependencyهای اختصاصی آن‌ها خارج از Core Runtime هستند.
+
+این root list lock یا dependency closure نیست. Resolver باید روی Target واقعی، نسخه دقیق و wheel سازگار تمام transitive dependencies را تعیین و URL/filename/tag/size/SHA-256/Requires-Python/Requires-Dist/license/provenance را ثبت کند. `torch` و `torchvision` در Source بدون pin هستند؛ README همان commit برای Apple Silicon PyTorch nightly را توصیه می‌کند. Stable و nightly باید به‌صورت candidateهای مستقل با build identity ثابت و artifactهای immutable ارزیابی شوند. استفاده از nightly شناور، آنلاین-resolve یا network fallback در زمان نصب ممنوع است.
+
+جزئیات مستقیم roots و فهرست non-essential در بخش 14 گزارش ممیزی ثبت شده است. این تصمیم CUI-104 را نمی‌بندد: closure کامل، ABI نهایی، wheelhouse، lock، SBOM، license/provenance review، offline install و MPS qualification همچنان gateهای باز هستند.
