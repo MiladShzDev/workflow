@@ -9318,3 +9318,7 @@ Accepted ADR-148 and amended the ComfyUI installation contract to permit a user-
 ## 2026-12-18 — ComfyUI unsigned offline bundle verifier increment
 
 Added a standalone strict verifier for the unsigned ComfyUI portable bundle contract, with exact manifest schema, archive/artifact integrity checks, ZIP safety limits, deterministic fingerprint and explicit unverified-publisher status. Added focused regression coverage. The verifier is not yet wired into consent or installation; local validation is pending and ComfyUI remains non-installable.
+
+## 2026-12-18 — ComfyUI unsigned verifier ZIP hardening
+
+Corrected the unsigned verifier manifest-parser source and expanded its regression suite with symlink-member and encrypted-member rejection cases. Local validation remains pending; ComfyUI is not installable.
