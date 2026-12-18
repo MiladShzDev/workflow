@@ -742,7 +742,7 @@ Regression جدید سناریوی لغو پس از Wheel اول و اجرای �
 **نتیجه محدود:** پیاده‌سازی checkpoint خصوصی، اعتبارسنجی Wheelهای ذخیره‌شده و resume پس از cancellation در سطح suite متمرکز و static validation، در SHA فوق **PASS** است. این نتیجه به معنی تکمیل acquisition واقعی هر 80 Wheel، کامل بودن wheelhouse، تأیید publisher، canonical lock، SBOM/license، نصب بدون شبکه، startup/API یا MPS نیست. هیچ‌یک از این موارد از خروجی validation ارائه‌شده قابل استنتاج نیستند. CUI-104 همچنان **BLOCKED**، CUI-1 همچنان **PARTIAL** و `runtime_installable=false` باقی می‌ماند.
 
 
-## 31. CUI-104 — canonical lock builder از artifactهای تأییدشده (IMPLEMENTED; LOCAL VALIDATION PENDING)
+## 31. CUI-104 — canonical lock builder از artifactهای تأییدشده (IMPLEMENTED; FOCUSED TESTS PASS)
 
 دو فایل جدید اضافه شده‌اند:
 
@@ -755,4 +755,19 @@ Lock شامل source/target/profile، root requirements، dependency edges، pac
 
 تست‌ها چهار حالت را پوشش می‌دهند: lock موفق، wheel byte tampering، wheel inventory اضافه و manifest متصل به audit دیگر. Commitهای implementation/test: `37afeec7e0807adf01a6f127c43544c7476561cb`, `904ab4ad8d5835fa5c287b28c63d38bf4c8491b9`, `5b8ae0c2e12cecc0a1d8cf1880e6606dc5156552`, `bb53e3d22982c05dd22948acf851805fa07066bc`, `e1f584e120df4bce1a9ceaaf382e13ac79841c7d`.
 
-**وضعیت:** implementation روی main ثبت شده؛ Ruff، pytest و compileall برای این SHA هنوز از سوی توسعه‌دهنده اجرا نشده‌اند. CUI-104 همچنان BLOCKED، CUI-1 PARTIAL و `runtime_installable=false` است. حتی PASS تست‌های محلی نیز acquisition واقعی 80 Wheel، canonical lock تولیدشده از artifact واقعی، SBOM/license، publisher trust، نصب network-disabled و MPS را جایگزین نمی‌کند.
+**وضعیت validation:** در SHA `f5a3db129f8395de1f197bd32940ada9033c9bda`، Ruff check موفق بود؛ Ruff format به‌دلیل دو مورد style شکست خورد؛ suite متمرکز CUI-104 شامل canonical lock، wheelhouse acquisition، resolver و auditor با **35 passed و 5 subtests passed** موفق شد؛ compileall و diff-check نیز exit code صفر داشتند. سپس فقط دو مورد formatting در commit `200a6050d5f5bbc449debf39963c0adfe7a5ee2b` اصلاح شدند. توسعه‌دهنده روی همین HEAD نهایی، Ruff format check برای چهار فایل، Ruff check و diff-check را با موفقیت اجرا کرد. pytest و compileall روی SHA نهایی مجدداً اجرا نشده‌اند؛ تست‌های موفق مربوط به parent قبل از اصلاح formatting هستند.
+
+**مرز پذیرش:** CUI-104 همچنان BLOCKED، CUI-1 PARTIAL و `runtime_installable=false` است. این تست‌ها فقط رفتار builder با fixtureهای تست را می‌سنجند؛ acquisition واقعی 80 Wheel، canonical lock تولیدشده از artifact واقعی، SBOM/license، publisher trust، نصب network-disabled و MPS را اثبات نمی‌کنند.
+
+
+## 32. CUI-104 — validation محلی canonical lock و اصلاح نهایی formatting (2026-12-18)
+
+توسعه‌دهنده پس از pull روی HEAD `f5a3db129f8395de1f197bd32940ada9033c9bda` اجرا کرد:
+
+- Ruff check: PASS، exit code صفر.
+- Ruff format check: FAIL، فقط دو مورد formatting در `comfyui_canonical_lock.py`.
+- Suite متمرکز شامل `test_comfyui_canonical_lock.py`، `test_comfyui_wheelhouse_acquisition.py`، `test_resolve_comfyui_macos_dependencies.py` و `test_audit_comfyui_macos_resolution.py`: **35 passed، 5 subtests passed**؛ یک هشدار deprecation غیرمسدودکننده از AnyIO.
+- compileall هدفمند: PASS، exit code صفر.
+- `git diff --check 786574eae4946055ba9c7788efec2871f3f89f2e..HEAD`: PASS، exit code صفر.
+
+دو مورد formatting در commit `200a6050d5f5bbc449debf39963c0adfe7a5ee2b` اصلاح شدند. توسعه‌دهنده پس از fast-forward به همین SHA نهایی، Ruff format check (چهار فایل)، Ruff check و diff-check را همگی PASS گزارش کرد. pytest و compileall روی SHA نهایی مجدداً اجرا نشده‌اند؛ بنابراین آن نتایج دقیقاً به SHA قبلی تعلق دارند. این validation هیچ wheelhouse واقعی یا lock مبتنی بر artifact واقعی تولید نکرده و CUI-104 را از BLOCKED خارج نمی‌کند.
