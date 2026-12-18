@@ -1,4 +1,13 @@
 
+## 2026-12-18 — ComfyUI CUI-104 resumable acquisition validation
+
+- Developer-local validation passed at exact HEAD `be10118b90a47bb416a6d8d5532fc96e6c8e51a4`: Ruff check/format, targeted compileall and repository diff-check all exited 0.
+- Focused pytest passed: **31 tests and 5 subtests**, with one existing AnyIO deprecation warning.
+- The resumable checkpoint implementation is validated at the focused code/test level. Real full wheel acquisition, offline installation, runtime/MPS qualification and production publisher trust remain open; CUI-104 stays BLOCKED.
+
+---
+
+
 ## 2026-12-18 — ComfyUI dual-ABI metadata closure checkpoint
 
 - Developer validated Ruff check/format and 24 focused tests (one AnyIO deprecation warning).
