@@ -1116,3 +1116,8 @@ A ComfyUI-specific target-host resolution evidence collector is now present at `
 ## 2026-12-18 — Developer validation feedback
 
 The developer ran the focused ComfyUI resolver tests at the initial implementation SHA: 10 passed (one third-party anyio deprecation warning). Ruff check found five lint issues and Ruff format reported both files unformatted; the issues were corrected directly on main through commits fe53a916beda4aed31ca77e467b02484a9612611, 6e2f4c4256b53968fa59caad5c37ed7b51c6f8a9, 8829e4568741d5e0990c02faebd219f9c980d31c, and bde54c8be13e5a1bfdcfdbc13f467dd2159e4c1e. Developer rerun is pending; only the 10-test result at the old SHA is confirmed.
+
+
+## 2026-12-18 — CUI-104 resolver test import-order follow-up
+
+At developer-reported HEAD `bf24375299b67c55c4c3c0a672af6f819edcc781`, focused tests passed (10), Ruff format passed, and compileall/diff-check had no diagnostics; Ruff identified one remaining import-order finding (`I001`). That test-only import correction is committed as `d04294f566cfc12096b6e23b206bbfbb5abcb372`. Rerun at the new HEAD is pending. Do not claim lint acceptance until the corrected SHA is validated locally. Dependency resolution on physical macOS 15+ ARM64 remains the next substantive CUI-104 step.
