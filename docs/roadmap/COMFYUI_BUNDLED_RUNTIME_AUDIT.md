@@ -515,3 +515,8 @@ Resolver نام متغیرهای proxy موجود (`HTTP_PROXY`/`HTTPS_PROXY`/`A
 ### CUI-104 resolver lint follow-up — 2026-12-18
 
 The developer reran the focused resolver checks at `3b6a5914fdee2a578d6397a38257806f9610f6e5`: 10 tests passed, Ruff format passed, compileall and `git diff --check` emitted no diagnostics, while Ruff reported one `I001` import-order finding. The test import block was regrouped following Ruff's emitted correction in commit `24e2cd167b3fc0336c85a755c961399afa0584d4`. Revalidation on the corrected commit is pending. This lint issue does not alter the CUI-104 dependency-closure blocker.
+
+
+### Resolver lint remediation checkpoint — 2026-12-18
+
+The developer reran checks at `d48f439893c4ddafa0bc4f8da5e39436258ea59e`: 10 tests passed, Ruff format passed, compileall and diff-check emitted no diagnostics, while Ruff still reported `I001`. The standard-library import group was made contiguous in `afed948126efd7d3b27fc7074632b634c4e72cde`; revalidation is pending. No lint PASS is claimed.
