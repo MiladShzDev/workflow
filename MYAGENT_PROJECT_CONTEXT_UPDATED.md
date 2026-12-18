@@ -1121,3 +1121,8 @@ The developer ran the focused ComfyUI resolver tests at the initial implementati
 ## 2026-12-18 — CUI-104 resolver test import-order follow-up
 
 At developer-reported HEAD `bf24375299b67c55c4c3c0a672af6f819edcc781`, focused tests passed (10), Ruff format passed, and compileall/diff-check had no diagnostics; Ruff identified one remaining import-order finding (`I001`). That test-only import correction is committed as `d04294f566cfc12096b6e23b206bbfbb5abcb372`. Rerun at the new HEAD is pending. Do not claim lint acceptance until the corrected SHA is validated locally. Dependency resolution on physical macOS 15+ ARM64 remains the next substantive CUI-104 step.
+
+
+## 2026-12-18 — Resolver import-order follow-up
+
+The developer reran at `77710b59bc18962cc337c7b2682f0e81de0c1d74`: 10 tests passed; Ruff format, compileall and diff-check passed; Ruff still found `I001` in the test imports. A second ordering adjustment is committed as `82c6cd7f1dffc2de3077f2b0cf75bd88b36cf25a`. Rerun at the new HEAD is required before lint acceptance.
