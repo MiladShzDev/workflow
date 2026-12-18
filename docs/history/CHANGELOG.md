@@ -9146,3 +9146,8 @@ The developer confirmed 10 focused resolver tests passed at the initial implemen
 - Recorded developer validation at `a241c9fe74e843e676ce4690c5295162a77e7b3b`: 10 focused tests passed, Ruff format passed, compileall and diff-check emitted no diagnostics, but Ruff check still reported one `I001`.
 - Applied Ruff's explicit import-order arrangement in test-only commit `8dca3b29b174f83a82b3cc6921fee0020ebe355e`.
 - Rerun at the corrected HEAD is pending; no lint acceptance is claimed. CUI-104 remains BLOCKED / IN PROGRESS.
+
+
+## 2026-12-18 — CUI-104 resolver Ruff import grouping
+
+Adjusted the ComfyUI macOS dependency resolver test's standard-library import grouping to match Ruff's explicit `I001` fix suggestion. Commit: `24e2cd167b3fc0336c85a755c961399afa0584d4`. Local rerun on this commit is pending; no lint acceptance is claimed.
