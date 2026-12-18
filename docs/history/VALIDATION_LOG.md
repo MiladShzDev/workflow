@@ -3891,3 +3891,15 @@ The three CPython-3.12-only graph edges are expected PEP 508 marker behavior. Th
 - Follow-up source commit: `35d9c096762af175c434e92a5ee5a5a00a033b8d`; test commit: `4aad33998e501076dc21d8194e93475a1ee0ee05`.
 - CLI now rejects timeout values outside (0, 600] through argparse instead of exposing an uncaught constructor exception. Regression coverage also asserts the 300-second default.
 - This remains unvalidated locally. No PASS is claimed until Ruff, format, focused pytest, compileall and diff-check are run against the exact current HEAD.
+
+## 2026-12-18 — CUI-104 wheel acquisition focused developer-local validation
+
+Developer-provided macOS validation was run after fast-forwarding to exact HEAD `094d09d42df12f28f0644dca954c2c78347930e8`:
+- `ruff check agent/inference/comfyui_wheelhouse_acquisition.py tests/test_comfyui_wheelhouse_acquisition.py`: **PASS**.
+- `ruff format --check` on the same two files: **PASS** (2 files already formatted).
+- `python -m pytest -q tests/test_comfyui_wheelhouse_acquisition.py`: **6 passed, 5 subtests passed**; one non-failing AnyIO `PytestRemovedIn10Warning` for deprecated `CallSpec2`.
+- Targeted `compileall`: **PASS**, no diagnostics.
+- `git diff --check b35e544ca839a3825f2f42ab42ab8d262ae3ccaa..HEAD`: **PASS**, no diagnostics.
+- Final local HEAD remained `094d09d42df12f28f0644dca954c2c78347930e8`.
+
+The developer reported 215 untracked paths in the working tree, primarily under runtime-generated `backend/data/`, `backend/artifacts/`, plus local generated files. They were not staged, modified, or deleted as part of this validation. This validation is limited to the acquisition implementation's focused unit/static-check slice; it does not demonstrate a complete 80-wheel acquisition, canonical lock/bundle, SBOM/license closure, offline installation, ComfyUI startup/API, MPS qualification, PyTorch source approval or publisher authentication. CUI-104 remains **BLOCKED** and CUI-1 remains **PARTIAL**.
