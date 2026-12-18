@@ -1,7 +1,7 @@
 # قرارداد و برنامه اجرایی نصب آفلاین ComfyUI در Bundled Inference Engines
 
 **Contract ID:** `myagent.comfyui-bundled-runtime-installation.v1`  
-**Status:** APPROVED FOR IMPLEMENTATION — contract/task registration only  
+**Status:** APPROVED FOR IMPLEMENTATION — CUI-1 audit recorded; dependency closure blocked  
 **Target UI:** Local AI Setup → System & Inference Engines → Bundled Inference Engines  
 **Implementation branch:** `main`  
 **Current baseline:** `1ec3524cd9900b480585a6ca90a2529df0f53b0d`  
@@ -97,11 +97,11 @@ provenance/
 
 ### Batch CUI-1 — Repository audit و target/dependency closure
 
-- [ ] CUI-101: ممیزی کامل Source acquisition فعلی، inventory generator، API، Installer، Registry، consent، durable operations و Desktop card.
-- [ ] CUI-102: مقایسه دقیق مسیرهای Diffusers و stable-diffusion.cpp و انتخاب نقاط reuse بدون کپی‌کردن policy نامرتبط.
-- [ ] CUI-103: تعیین targetهای رسمی ComfyUI، CPython/ABI، حداقل OS و منابع سخت‌افزاری با evidence.
+- [x] CUI-101: ممیزی کامل Source acquisition فعلی، inventory generator، API، Installer، Registry، consent، durable operations و Desktop card؛ نتیجه در `docs/roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md` ثبت شد.
+- [x] CUI-102: مقایسه دقیق مسیرهای Diffusers و stable-diffusion.cpp و انتخاب نقاط reuse بدون کپی‌کردن policy نامرتبط؛ نتیجه در audit ثبت شد.
+- [x] CUI-103: ممیزی targetهای رسمی ComfyUI، CPython/ABI، حداقل OS و منابع سخت‌افزاری انجام شد؛ نتیجه فعلی صفر target تأییدشده است و macOS arm64/macOS 15 صرفاً نامزد بررسی است، نه target پشتیبانی‌شده.
 - [ ] CUI-104: تولید dependency closure کامل و reproducible برای هر target؛ تعیین wheelهای قابل توزیع و محدودیت‌های مجوز.
-- [ ] CUI-105: تعیین روش انتشار، امضا، trust root و endpoint release-owned؛ تا تأیید این موارد نصب‌پذیری باید fail-closed بماند.
+- [x] CUI-105: ممیزی روش انتشار، امضا، trust root و endpoint انجام شد؛ معماری موجود Runtime Manifest v2/Ed25519 انتخاب می‌شود، اما تا تأمین مواد trust و endpoint تولیدی، نصب‌پذیری fail-closed می‌ماند.
 
 **خروجی:** audit و target matrix مستند، بدون ادعای پشتیبانی target فاقد artifact واقعی.
 
@@ -179,8 +179,9 @@ provenance/
 
 ## 9. وضعیت فعلی و ترتیب شروع
 
-- قرارداد و taskها ثبت شده‌اند؛ implementation هنوز آغاز نشده است.
-- Source pin و hash-verified acquisition موجود در `backend/agent/inference/comfyui_runtime_source.py` و inventory آن یک زیرساخت اولیه است، نه نصب‌کننده و نه offline release bundle کامل.
-- ComfyUI user-owned workflow execution و Trusted Local مطابق ADR-147 دامنه‌ای مستقل از نصب Bundled Runtime هستند.
-- گام بعدی CUI-1 است؛ هیچ bundle، target یا trust configuration تا تکمیل audit نباید installable اعلام شود.
-- هیچ local validation برای این ثبت مستنداتی ادعا نمی‌شود.
+- CUI-1 ممیزی Source، API، Installer، Registry، consent، durable operations، Desktop، target و trust را ثبت کرده است؛ جزئیات در `docs/roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md` است.
+- CUI-101، CUI-102، CUI-103 و CUI-105 از منظر ممیزی تکمیل شده‌اند. CUI-104 به‌دلیل نبود target و CPython/ABI قطعی، تا تولید dependency closure کامل BLOCKED است.
+- Source pin و hash-verified acquisition موجود در `backend/agent/inference/comfyui_runtime_source.py` زیرساخت اولیه است، نه installer و نه offline release bundle.
+- ComfyUI user-owned workflow execution و Trusted Local مطابق ADR-147 مستقل از نصب Bundled Runtime باقی می‌مانند.
+- هیچ target رسمی، bundle یا candidate نصب‌پذیری تأیید نشده است؛ تا رفع blockerهای audit، مسیر انتشار باید fail-closed بماند.
+- این Batch فقط مستندات را تغییر می‌دهد؛ test یا local validation جدیدی اجرا نشده است.
