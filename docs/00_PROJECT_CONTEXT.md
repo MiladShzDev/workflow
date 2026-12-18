@@ -1,3 +1,9 @@
+## 2026-12-18 — ComfyUI unsigned verifier ZIP hardening (PENDING VALIDATION)
+
+The dedicated unsigned ComfyUI verifier source was repaired and its regression suite expanded to nine cases, including ZIP symlink and encrypted-member rejection. A test-fixture ZIP signature literal was corrected. No local tests or static checks have been executed. This work does not implement the durable bundle store, Candidate/Consent integration, offline installer, API or Desktop flow. ComfyUI remains non-installable and CUI-104 remains BLOCKED.
+
+---
+
 ## 2026-12-18 — ComfyUI unsigned offline bundle trust decision and Registry increment (PENDING VALIDATION)
 
 ADR-148 and contract section 29 now allow ComfyUI portable offline bundles without MYAGENT Ed25519 signing. The new `comfyui_offline_bundle` Registry source kind is isolated from Diffusers' existing `offline_bundle` mode and validates the approved macOS arm64/Metal target, CPython 3.13, bundle fingerprint/SHA/size and ComfyUI/Torch package inventory. Registry regression tests were added but have not been run locally. This is only the first provenance increment: no unsigned bundle verifier, candidate/consent, offline installer, API or Desktop integration is complete; ComfyUI remains non-installable and CUI-104 remains BLOCKED. See ADR-148, contract section 29, audit section 39 and Validation Log.
