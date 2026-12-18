@@ -1,3 +1,13 @@
+## 2026-12-18 — ComfyUI CUI-104 dependency audit refinement (still BLOCKED)
+
+- Corrected Python guidance: current ComfyUI docs describe CPython 3.13 as very well supported and 3.12 as fallback. CPython 3.13 is now the first ABI candidate; 3.12 remains comparison/fallback only.
+- Recorded preliminary macOS ARM64 wheel evidence for selected key dependencies (PyTorch, TorchVision, PyAV, tokenizers, NumPy, comfy-kitchen and comfy-aimdo) and provenance gaps.
+- These public metadata checks do not prove full dependency closure, exact runtime compatibility, MPS operator behavior, offline installability, publisher trust or license approval.
+- CUI-104 remains BLOCKED pending target-host resolver/build, complete hashed lock/wheelhouse, SBOM/license review, network-disabled installation and bounded MPS/runtime probes.
+- Documentation-only. No runtime source/tests, wheelhouse, lockfile or SBOM created; no local validation PASS claimed. Details: `docs/roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md` section 11.
+
+---
+
 ## 2026-12-18 — ComfyUI initial bundled-runtime target selected (CUI-104 remains BLOCKED)
 
 - Product decision fixed the first Managed Bundled ComfyUI Runtime target to macOS 15+ on Apple Silicon (ARM64).
