@@ -14,6 +14,8 @@
 
 در نتیجه، CUI-1 یک نتیجه fail-closed دارد: **هنوز هیچ target پشتیبانی‌شده upstream یا candidate نصب‌پذیر ComfyUI اثبات نشده است.** تصمیم محصولی بعدی در بخش 10، Target بسته اولیه را macOS 15+ / Apple Silicon (ARM64) تعیین کرده است. این انتخاب صرفاً دامنه build/audit را مشخص می‌کند و به‌تنهایی سازگاری Python/ComfyUI یا قابلیت نصب را اثبات نمی‌کند.
 
+Audit تکمیلی source در sections 36–37 دو ناسازگاری اضافه را ثبت می‌کند: ABI candidateهای CPython 3.13/3.12 با Backend محلی CPython 3.14.6 هم‌خوان نیست و Managed ComfyUI adapter فقط Linux x86_64/CUDA است. همچنین مسیر signed-manifest فعلی فایل‌ها را حین approval آنلاین می‌گیرد؛ portable offline bundle/import برای ComfyUI ندارد.
+
 ## 2. CUI-101 — ممیزی وضع موجود
 
 ### 2.1 Source acquisition و inventory
@@ -798,3 +800,41 @@ Validation محلی روی همان code SHA:
 - compileall هدفمند و `git diff --check`: **PASS**.
 
 این increment فقط ابزار/fixtureها را اعتبارسنجی می‌کند؛ هیچ Wheelhouse واقعی ممیزی نشده است. SBOM عمداً `sbom_complete=false` می‌ماند، SPDX license conclusions برابر `NOASSERTION` هستند، بررسی مجوز انسانی/native binary و publisher authentication انجام نشده‌اند و نصب آفلاین/MPS اثبات نشده است. CUI-104 همچنان **BLOCKED** و CUI-1 همچنان **PARTIAL** باقی می‌ماند.
+
+
+## 35. CUI Desktop — اتصال کارت ComfyUI به signed-candidate review (2026-12-18)
+
+Desktop now offers ComfyUI standalone review for macOS arm64 and filters candidates to the exact `darwin/arm64/metal/macos-arm64` target, `signed_manifest_v2` source and `installable=true`. A single exact candidate flows through the existing candidate-bound approval, durable install operation, generic Runtime installer and Registry; there is no unsigned/PyPI fallback. The card reports the candidate's declared package size and labels ComfyUI separately.
+
+Important boundary: this is a signed-manifest review path, not an offline bundle flow. After approval, Backend refetches the signed manifest and downloads its files from allowlisted hosts; only the subsequent package installation uses local files without online dependency resolution. There is no ComfyUI equivalent of the Diffusers offline-bundle import/review/storage endpoint, so the app cannot yet download a portable bundle for a later no-network install.
+
+Validation: `desktop/flutter test test/bundled_inference_engines_section_test.dart` — **25 passed**; isolated Backend provider regression — **1 passed**; Ruff check and `git diff --check` — **PASS**. The full `test_runtime_consent_provider.py` suite reported **43 passed, 2 failed, 7 subtests passed** in two unrelated Llama.cpp/Diffusers target-revalidation tests; those failures were not modified. Targeted `flutter analyze` returned 10 diagnostics (9 style infos and 1 unused-local warning); no clean analyzer PASS is claimed.
+
+This is Desktop wiring only. No signed ComfyUI release package set is configured, and the CPython/ABI, complete dependency closure, license review, trust and runtime acceptance gates remain open. No actual ComfyUI download or installation was started or proven. CUI-104 remains **BLOCKED**, CUI-1 remains **PARTIAL**, and no installability claim is made.
+
+
+## 36. CUI-1 audit addendum — Backend ABI gate and ComfyUI adapter target mismatch
+
+Source inspection found that `RuntimeConsentCandidateProvider._candidate_installable` requires a candidate's Python environment minor version to equal the running Backend's `sys.version_info`. The inspected local Backend interpreter is **CPython 3.14.6 / arm64 / macOS 27.2.1**. The CUI target matrix instead considers CPython 3.13 first and 3.12 as fallback. The earlier developer-reported dual-ABI resolver runs (87 distributions each) establish metadata resolution only; they do not make those candidates installable through the current provider/installer path. A separately managed ComfyUI interpreter or a newly qualified ABI matching the Backend is required.
+
+Separately, `backend/agent/inference/comfyui_runtime_adapter.py` declares and enforces **Linux x86_64 / CUDA only**, with executable support restricted to `safetensors` text-to-image. The approved bundled target is macOS ARM64/Metal, and the Desktop catalog describes image and video tasks. The current managed adapter therefore does not provide inference on the approved install target; existing user-owned process/workflow composition is a distinct lifecycle and does not close this gap.
+
+These are source/host audit findings, not new runtime validation. No package download, install, ComfyUI startup or MPS test was run. Before CUI-1 can advance, decide and evidence the ComfyUI interpreter strategy, align a real supported inference adapter with the product target, then complete signed release/closure/license and offline installation gates. CUI-104 remains **BLOCKED** and CUI-1 remains **PARTIAL**.
+
+
+## 37. CUI-1 audit addendum — current approval path is not a transferable offline bundle
+
+Tracing the card to `RuntimeConsentCandidateProvider._install_approved` shows that `signed_manifest_v2` approval refetches the trusted manifest and downloads each listed artifact through the resumable downloader before handing local files to the generic installer. Pip/package resolution is then offline, but the operation still needs network acquisition and does not create an importable release archive.
+
+The only dedicated offline-bundle review route found is `/runtime-consent/diffusers-offline-bundle-review`; no ComfyUI runtime bundle review, private bundle store, format verifier or offline ComfyUI installer path exists. Existing ComfyUI acquisition utilities cover source inventory and wheelhouse inputs, not the contract's complete release archive. Consequently the UI patch is only candidate-review wiring and does not meet the user requirement to download a ComfyUI bundle now and install it later offline.
+
+This finding is based on source inspection; no network or installation was attempted. CUI-1 remains **PARTIAL** and CUI-104 remains **BLOCKED**.
+
+
+## 38. CUI-1 audit addendum — packaged trust config is empty; replay state has no app bootstrap
+
+The macOS packaged resource `desktop/macos/Runner/runtime-acquisition-config.json` is checked in as `{}`. `RuntimeAcquisitionConfigResource.read` rejects an empty JSON object, and the Release `AppDelegate` only exports `MYAGENT_RUNTIME_ACQUISITION_CONFIG` when that bounded reader accepts the resource. The provider then requires that config and a valid signed app version before it can load a catalog. Thus the current packaged application cannot fetch/review a signed Runtime catalog; this is not merely absence of a ComfyUI entry in an otherwise active catalog.
+
+The provider opens replay state with `RuntimeManifestReplayStateOwner.open_existing()`. The owner explicitly never creates missing state during startup/review; source search found `provision()` in acceptance/debug tooling but not in packaged app startup. A production release therefore also needs a reviewed, trust-domain-bound first-run provisioning lifecycle for the canonical replay checkpoint. Do not initialize replay state opportunistically during catalog review.
+
+This is a release-input/lifecycle source finding. No configuration, trust key, endpoint, replay checkpoint or network response was created or changed. Together with sections 36–37, it leaves CUI-1 **PARTIAL** and CUI-104 **BLOCKED**.

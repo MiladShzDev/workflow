@@ -180,7 +180,10 @@ class _BundledInferenceEnginesSectionState
                 : managedIds.contains('diffusers') &&
                         widget.standaloneReviewRuntimeIds.contains('diffusers')
                     ? 'diffusers'
-                    : null;
+                    : managedIds.contains('comfyui') &&
+                            widget.standaloneReviewRuntimeIds.contains('comfyui')
+                        ? 'comfyui'
+                        : null;
     final directUpstreamReview = directUpstreamRuntimeId != null;
     final canInstall = widget.installedInventoryAvailable &&
         !installed &&
@@ -199,6 +202,10 @@ class _BundledInferenceEnginesSectionState
         candidate['runtime_id'] == 'diffusers' &&
         (candidate['source_kind'] == 'direct_upstream_pypi' ||
             candidate['source_kind'] == 'offline_bundle');
+    final expandedComfyUIReview =
+        candidate != null &&
+        candidate['runtime_id'] == 'comfyui' &&
+        candidate['source_kind'] == 'signed_manifest_v2';
     final operation = widget.installOperation != null &&
             managedIds.contains(widget.installOperation!['runtime_id'])
         ? widget.installOperation
@@ -300,6 +307,9 @@ class _BundledInferenceEnginesSectionState
       final isDiffusersOfflineBundle =
           candidate['runtime_id'] == 'diffusers' &&
           candidate['source_kind'] == 'offline_bundle';
+      final isComfyUISignedCandidate =
+          candidate['runtime_id'] == 'comfyui' &&
+          candidate['source_kind'] == 'signed_manifest_v2';
       final packageArtifacts = candidate['package_artifacts'];
       final packageCount =
           packageArtifacts is List ? packageArtifacts.length : 0;
@@ -423,6 +433,15 @@ class _BundledInferenceEnginesSectionState
                   fontSize: 10,
                 ),
               )
+            else if (isComfyUISignedCandidate &&
+                candidate['package_size_bytes'] is int)
+              Text(
+                'Signed candidate · ${((candidate['package_size_bytes'] as int) / (1024 * 1024)).toStringAsFixed(1)} MiB · files download after approval; installation uses verified local artifacts',
+                style: const TextStyle(
+                  color: MyAgentTokens.textSecondary,
+                  fontSize: 10,
+                ),
+              )
             else if (isDiffusersPyPi && candidate['installable'] != true)
               const Text(
                 'Install is locked until macOS Worker sandbox and network-denial acceptance passes.',
@@ -496,9 +515,11 @@ class _BundledInferenceEnginesSectionState
                           ? 'Install locked'
                           : isDiffusersPyPi
                               ? 'Install Diffusers'
-                              : isDirectRelease
-                                  ? 'Install release'
-                                  : 'Install verified candidate',
+                              : isComfyUISignedCandidate
+                                  ? 'Install ComfyUI'
+                                  : isDirectRelease
+                                      ? 'Install release'
+                                      : 'Install verified candidate',
                     ),
                   ),
                 ],
@@ -537,7 +558,7 @@ class _BundledInferenceEnginesSectionState
     }
 
     return SizedBox(
-      height: expandedDiffusersReview ? 456 : 300,
+      height: expandedDiffusersReview || expandedComfyUIReview ? 456 : 300,
       child: Card(
         key: ValueKey('runtime-engine-card-$repository'),
         color: MyAgentTokens.surfaceRaised,
@@ -640,9 +661,11 @@ class _BundledInferenceEnginesSectionState
                         message: canInstall
                             ? runtimeId == 'diffusers'
                                 ? 'Review the official PyPI wheelhouse for this Mac before installation. Nothing is downloaded until you approve the reviewed candidate.'
-                                : directUpstreamRuntimeId == 'llama.cpp-cli'
-                                    ? 'Review the official llama.cpp GitHub Release for this Mac before installation.'
-                                    : 'Install this engine and its reviewed dependencies.'
+                                : runtimeId == 'comfyui'
+                                    ? 'Review the signed ComfyUI candidate for this Mac. Artifact downloads start only after you approve it.'
+                                    : directUpstreamRuntimeId == 'llama.cpp-cli'
+                                        ? 'Review the official llama.cpp GitHub Release for this Mac before installation.'
+                                        : 'Install this engine and its reviewed dependencies.'
                             : 'No compatible, installable candidate is available for this engine and host.',
                         child: FilledButton(
                           key: ValueKey('runtime-engine-install-$repository'),
@@ -664,7 +687,9 @@ class _BundledInferenceEnginesSectionState
               ),
               const Spacer(),
               SizedBox(
-                height: expandedDiffusersReview ? 258 : 100,
+                height: expandedDiffusersReview || expandedComfyUIReview
+                    ? 258
+                    : 100,
                 width: double.infinity,
                 child: Align(
                   alignment: Alignment.topLeft,

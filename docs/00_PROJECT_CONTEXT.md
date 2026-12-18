@@ -1,3 +1,21 @@
+## 2026-12-18 — CUI-1 ABI/adapter target mismatch (AUDIT BLOCKER)
+
+Backend candidate installability requires `python_environment.version` to match the Backend's running CPython minor. Current local Backend is CPython 3.14.6, while the ComfyUI closure candidate matrix is CPython 3.13/3.12; prior resolver reports do not remove this install gate. Separately, the current managed ComfyUI adapter is Linux x86_64/CUDA text-to-image only, not macOS ARM64/Metal image/video. No download or inference test was run. CUI-104 BLOCKED; CUI-1 PARTIAL. See contract section 26 and audit section 36.
+
+---
+
+## 2026-12-18 — CUI-1 packaged trust/replay bootstrap blocker
+
+The checked-in macOS runtime acquisition resource is `{}`; the launcher rejects it and does not pass trust configuration to the Backend. Candidate review also requires a replay checkpoint that `open_existing()` will not create, and no packaged-app provisioning path was found. Consequently the packaged signed-catalog review is unavailable before any ComfyUI-specific candidate check. No config, key, checkpoint or network operation was created. See contract section 28 and audit section 38.
+
+---
+
+## 2026-12-18 — ComfyUI standalone signed-package review UI (FOCUSED WIDGET PASS)
+
+کارت ComfyUI در `Bundled Inference Engines` اکنون روی macOS arm64 مسیر review مستقل دارد؛ فقط candidate امضاشدهٔ Manifest v2 با target دقیق Apple Silicon Metal و `installable=true` قابل approval است. Backend review فقط signed catalog را می‌خواند و resolverهای upstream موتورهای دیگر را فراخوانی نمی‌کند. مسیر عمومی بعد از approval manifest و artifactها را از شبکه می‌گیرد و فقط مرحلهٔ نصب از فایل محلی/بدون online resolver است؛ هنوز portable offline bundle/import نیست. Suite متمرکز widget: **25 PASS** و regression مجزای Backend: **1 PASS**؛ `flutter analyze` هنوز 9 style info و یک unused-local warning می‌دهد. Signed bundle، trust config، ABI، dependency closure و validation واقعی نصب موجود نیستند؛ CUI-104 BLOCKED و CUI-1 PARTIAL می‌مانند. جزئیات در contract sections 25–27 و audit sections 35–37.
+
+---
+
 ## 2026-12-18 — ComfyUI CUI-104 offline wheel metadata/SBOM audit (FOCUSED VALIDATION PASS)
 
 ابزار `backend/scripts/audit_comfyui_wheelhouse.py` و regressionها افزوده شد. ابزار ورودی lock/evidence/audit/manifest را bind، byte hash Wheelها را مجدداً بررسی، METADATA را با evidence تطبیق و SPDX 2.3 package inventory همراه inventory metadata/license-file hash تولید می‌کند. Wheelها extract یا اجرا نمی‌شوند. Validation روی code commit `8623f221b84e2085f9101ae36db3e2b22baf2ddc`: suite متمرکز **44 تست و 5 subtest PASS**؛ Ruff check/format، compileall و diff-check نیز PASS. این فقط fixture/code validation است: license review و SBOM کامل، native binary analysis، publisher trust، real wheelhouse، offline install و MPS همچنان بازند؛ CUI-104 BLOCKED و CUI-1 PARTIAL می‌مانند. جزئیات: section 34 ممیزی و Validation Log.

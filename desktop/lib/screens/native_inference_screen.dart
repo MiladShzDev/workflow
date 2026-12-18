@@ -330,11 +330,65 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
     return {
       if (supportsDiffusersStandaloneReviewTarget(target)) 'diffusers',
       if (isMacArm64) 'stable-diffusion.cpp',
+      if (isMacArm64) 'comfyui',
     };
   }
 
   Future<void> _reviewRuntimeCandidates({String? runtimeId}) async {
     if (_reviewingRuntimeCandidates) return;
+    if (runtimeId == 'comfyui') {
+      final standaloneReviewScope = jsonEncode([
+        'standalone-engine',
+        'comfyui',
+      ]);
+      setState(() {
+        _reviewingRuntimeCandidates = true;
+        _runtimeConsentError = null;
+        _runtimeConsentMessage = null;
+        _runtimeConsentReviewModelId = null;
+        _runtimeConsentReviewTask = null;
+        _runtimeConsentRuntimeFilter = runtimeId;
+        _runtimeConsentCandidates = const [];
+      });
+      try {
+        final reviewed = await NativeInferenceService.reviewRuntimeCandidates(
+          runtimeId: runtimeId,
+        );
+        final candidates = reviewed
+            .where((candidate) {
+              final target = candidate['target'];
+              return candidate['runtime_id'] == runtimeId &&
+                  candidate['source_kind'] == 'signed_manifest_v2' &&
+                  candidate['installable'] == true &&
+                  target is List &&
+                  target.length == 4 &&
+                  target[0] == 'darwin' &&
+                  target[1] == 'arm64' &&
+                  target[2] == 'metal' &&
+                  target[3] == 'macos-arm64';
+            })
+            .toList(growable: false);
+        if (!mounted) return;
+        setState(() {
+          _runtimeConsentReviewModelId = standaloneReviewScope;
+          _runtimeConsentReviewTask = null;
+          _runtimeConsentCandidates = candidates.length == 1
+              ? candidates
+              : const [];
+          _runtimeConsentMessage = candidates.length == 1
+              ? 'A signed ComfyUI candidate for Apple Silicon macOS is ready for review. Approval downloads the exact verified files, then installs from those local files without online dependency resolution. The Runtime remains inactive after installation.'
+              : candidates.isEmpty
+              ? 'No signed, installable ComfyUI candidate with a complete dependency closure is configured for this Mac. No artifact download or installation can start.'
+              : 'More than one installable ComfyUI candidate matched this Mac. The operation is withheld until the selection is unambiguous.';
+        });
+      } catch (exception) {
+        if (!mounted) return;
+        setState(() => _runtimeConsentError = exception.toString());
+      } finally {
+        if (mounted) setState(() => _reviewingRuntimeCandidates = false);
+      }
+      return;
+    }
     if (runtimeId == 'llama.cpp-cli' || runtimeId == 'stable-diffusion.cpp') {
       final standaloneReviewScope = jsonEncode(['legacy', '', '', '', '']);
       setState(() {

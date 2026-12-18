@@ -3964,3 +3964,45 @@ Commands were run from `backend/`:
 - `git diff --check` — **PASS**.
 
 Coverage includes SPDX package output, raw License metadata/file hashes, wheel-byte tampering, unexpected inventory, missing or traversal License-File declarations, archive path traversal, audit substitution, METADATA identity mismatch and output non-overwrite. Validation used test fixtures only; no real ComfyUI wheelhouse was present or audited. The tool leaves license review, SBOM completeness, publisher identity, offline install, runtime installability and MPS unapproved. CUI-104 remains **BLOCKED**, CUI-1 remains **PARTIAL**, and `runtime_installable=false`.
+
+
+## 2026-12-18 — ComfyUI card signed-candidate review wiring
+
+Commands were run from `desktop/`:
+
+- `flutter test test/bundled_inference_engines_section_test.dart` — **25 passed**.
+- `flutter analyze lib/screens/native_inference_screen.dart lib/screens/bundled_inference_engines_section.dart test/bundled_inference_engines_section_test.dart` — **10 diagnostics** (9 style infos and 1 unused-local warning); analyzer is not clean.
+- Repository-root `git diff --check` — **PASS**.
+
+Regression coverage verifies ComfyUI review routing and that only an installable signed-manifest candidate is presented for approval. This validates Desktop wiring with fixtures only. There is no signed ComfyUI package set in the release configuration, and no actual download/install was performed. CUI-104 remains **BLOCKED** and CUI-1 remains **PARTIAL**.
+
+Backend candidate-provider follow-up:
+
+- `.venv/bin/python -m pytest tests/test_runtime_consent_provider.py -k comfyui_card_review_uses_only_signed_candidates -q` — **1 passed, 44 deselected**.
+- `.venv/bin/ruff check agent/inference/runtime_consent_provider.py tests/test_runtime_consent_provider.py` — **PASS**.
+- Full `tests/test_runtime_consent_provider.py` — **43 passed, 2 failed, 7 subtests passed**. The failures are the existing `test_llama_cpp_install_preserves_safe_installer_failure_code` and `test_diffusers_pypi_approval_installs_with_local_backend_python`; both stop at their unrelated host/target revalidation checks. They were not changed as part of ComfyUI.
+- Ruff format check reports the two large existing files would be reformatted. Formatting was not applied to avoid unrelated churn.
+
+Audit note: the signed-manifest path downloads artifacts after approval; this test does not validate a ComfyUI portable offline bundle. No ComfyUI bundle review/import API or offline installer exists in the current source tree.
+
+
+## 2026-12-18 — CUI-1 ABI and managed inference target audit
+
+Read-only source/host checks:
+
+- `backend/.venv/bin/python -c 'import platform,sys; print(platform.python_implementation(), platform.python_version(), platform.machine(), platform.mac_ver()[0], sys.platform)'` — **CPython 3.14.6, arm64, macOS 27.2.1, darwin**.
+- `RuntimeConsentCandidateProvider._candidate_installable` requires a signed candidate's Python minor to match the currently running Backend interpreter.
+- `ComfyUIManagedInferenceAdapter` declares Linux x86_64/CUDA only and supports safetensors text-to-image only.
+
+No artifact acquisition or runtime test was performed. Earlier dual-ABI resolver results recorded in audit section 14 are metadata-resolution evidence only; they do not override the provider's interpreter gate or establish macOS/MPS inference. This addendum leaves CUI-104 **BLOCKED** and CUI-1 **PARTIAL**.
+
+
+## 2026-12-18 — CUI-1 packaged trust and replay bootstrap audit
+
+Read-only source checks:
+
+- `desktop/macos/Runner/runtime-acquisition-config.json` is `{}`. `RuntimeAcquisitionConfigResource.read` rejects an empty JSON object; Release `AppDelegate` only forwards accepted config to the Backend.
+- `RuntimeConsentCandidateProvider._ensure_acquisition_context` requires the app-bundled acquisition config, then uses `RuntimeManifestReplayStateOwner.open_existing()`.
+- `RuntimeManifestReplayStateOwner` documents that `open_existing()` never initializes missing state and is not invoked during Backend startup. Source references to `provision()` are acceptance/debug tooling; no packaged-app first-run provisioning path was found.
+
+No trust material, endpoint, replay state or network operation was created. Signed catalog review remains unavailable in the checked-in packaged app; CUI-1 **PARTIAL**, CUI-104 **BLOCKED**.

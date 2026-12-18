@@ -1,4 +1,22 @@
 
+## 2026-12-18 — CUI-1 packaged trust/replay bootstrap audit
+
+- Confirmed the macOS app-bundled runtime acquisition resource is intentionally `{}` and rejected by the launcher, so packaged signed-catalog candidate review is unavailable.
+- Confirmed the consent provider opens only an existing replay checkpoint; no packaged-app first-run provisioning path was found.
+- No trust material, endpoint, replay state or network operation was created; CUI-104 remains BLOCKED.
+
+## 2026-12-18 — CUI-1 ComfyUI ABI and inference-target audit finding
+
+- Recorded that the current signed Runtime provider requires a candidate Python minor to match the running Backend (locally CPython 3.14.6), while the ComfyUI target matrix considers 3.13/3.12.
+- Recorded that the existing managed ComfyUI adapter is Linux x86_64/CUDA text-to-image only, not the approved macOS ARM64/Metal image/video target.
+- No artifact download or runtime validation was performed; CUI-104 remains BLOCKED.
+
+## 2026-12-18 — ComfyUI signed-candidate review wiring on Local AI Setup
+
+- Wired the ComfyUI card on macOS arm64 to the existing signed Manifest v2 review and consent/install operation flow; Backend review avoids unrelated upstream resolvers and no unsigned or direct-PyPI fallback is used.
+- UI accepts only one installable candidate for the exact Apple Silicon Metal target. Approval still refetches the manifest and downloads artifacts; it is not a portable offline bundle/import flow.
+- Focused widget suite: **25 passed**; isolated Backend provider regression: **1 passed**. No ComfyUI candidate/bundle is configured; CUI-104 dependency closure/trust/ABI gates remain blocked.
+
 ## 2026-12-18 — ComfyUI offline wheelhouse license/SBOM audit tool
 
 - Added a bounded, offline wheelhouse auditor that verifies lock/evidence/audit/manifest bindings and re-hashes exact wheel bytes before reading package metadata.

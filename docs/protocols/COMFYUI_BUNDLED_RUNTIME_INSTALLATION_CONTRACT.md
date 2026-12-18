@@ -1,7 +1,7 @@
 # قرارداد و برنامه اجرایی نصب آفلاین ComfyUI در Bundled Inference Engines
 
 **Contract ID:** `myagent.comfyui-bundled-runtime-installation.v1`  
-**Status:** APPROVED FOR IMPLEMENTATION — CUI-1 audit recorded; dependency closure blocked  
+**Status:** APPROVED FOR IMPLEMENTATION — CUI-1 audit recorded; dependency closure and runtime target integration blocked
 **Target UI:** Local AI Setup → System & Inference Engines → Bundled Inference Engines  
 **Implementation branch:** `main`  
 **Current baseline:** `1ec3524cd9900b480585a6ca90a2529df0f53b0d`  
@@ -386,3 +386,35 @@ Regressionها در `backend/tests/test_comfyui_canonical_lock.py` سناریو�
       --output-dir <new-audit-output-directory>
 
 Implementation commit: `8623f221b84e2085f9101ae36db3e2b22baf2ddc`. Suite متمرکز CUI-104 روی همین code SHA شامل 44 تست و 5 subtest موفق شد و Ruff، format و compileall هدفمند نیز PASS شدند. این فقط validation با fixtureهای تست است؛ Wheelhouse واقعی موجود/ممیزی نشده، licenseها تأیید حقوقی نشده‌اند و CUI-104 همچنان BLOCKED است.
+
+
+## 25. Desktop — مسیر review مستقل ComfyUI (UI wired; release gate باز)
+
+کارت ComfyUI در `Bundled Inference Engines` روی target macOS arm64 وارد مسیر review مستقل شده است. Desktop فقط یک candidate از Backend را می‌پذیرد که `runtime_id=comfyui`، `source_kind=signed_manifest_v2`، `installable=true` و target دقیق `darwin/arm64/metal/macos-arm64` داشته باشد. Backend review فقط signed runtime catalog را می‌خواند و resolverهای upstream مربوط به موتورهای دیگر را فراخوانی نمی‌کند. Approval به‌جای منطق نصب جدید، از Consent یک‌باره، operation پایدار، `RuntimeManifestV2Installer` و Registry مشترک استفاده می‌کند. با approval، Backend manifest را دوباره از شبکه می‌گیرد و artifactهای امضاشده را دانلود می‌کند؛ سپس نصب wheelها از فایل‌های محلی و بدون online resolver انجام می‌شود. این مسیر هنوز bundle قابل‌انتقالی برای دانلود جداگانه و نصب بعدیِ کاملاً آفلاین تولید/وارد نمی‌کند.
+
+Regressionهای widget در `desktop/test/bundled_inference_engines_section_test.dart` مسیر کارت و نمایش/تأیید candidate را پوشش می‌دهند؛ suite متمرکز **25 تست PASS** شد. Regression مربوط به فیلتر signed candidate در Backend نیز مستقل پاس شد. این فقط wiring و fixture validation است، نه نصب واقعی. هنوز signed ComfyUI package set، trust/release configuration، dependency closure نهایی و Python ABI اجرایی در Backend به هم نرسیده‌اند؛ ازاین‌رو در checkout فعلی candidate نصب‌پذیر/دانلودی وجود ندارد و دکمهٔ review به‌تنهایی نصب را ممکن نمی‌کند. CUI-104 همچنان BLOCKED و CUI-1 PARTIAL است.
+
+
+## 26. CUI-1 audit addendum — ABI اجرایی و adapter با target مصوب هم‌راستا نیستند
+
+در Backend فعلی، `_candidate_installable` در `runtime_consent_provider.py` نسخهٔ `python_environment` را با minor همان مفسر در حال اجرای Backend مقایسه می‌کند. مفسر محلی بررسی‌شده CPython 3.14.6 است؛ درحالی‌که CUI-104 هنوز CPython 3.13 را candidate نخست و 3.12 را fallback می‌داند. بنابراین closure گزارش‌شده برای CPython 3.12/3.13 به‌تنهایی از این مسیر قابل نصب نیست؛ باید یا مفسر ComfyUI به‌صورت مستقل و مدیریت‌شده provision شود، یا candidate به نسخهٔ Backend تغییر کند و closure، license و آزمون‌های target برای آن از نو تأیید شوند. هیچ‌یک هنوز تصمیم/پیاده‌سازی نشده است.
+
+همچنین `ComfyUIManagedInferenceAdapter` فعلی فقط Linux x86_64/CUDA و `safetensors` + `text_to_image` را پشتیبانی می‌کند. این با target مصوب macOS ARM64/Metal و خواستهٔ تولید تصویر/ویدیو هم‌راستا نیست؛ مسیرهای user-owned ComfyUI/workflow جایگزین adapter مربوط به Managed Runtime نیستند. نصب بسته و آماده‌بودن inference باید جدا بمانند و هیچ‌یک از این قابلیت‌ها برای macOS/MPS ادعا نمی‌شود.
+
+این audit findingها CUI-104 را بازتر و CUI-1 را همچنان **PARTIAL** نگه می‌دارند. تا حل ABI، adapter target، signed release candidate و dependency/license gates، UI review به نصب واقعی منتهی نمی‌شود.
+
+
+## 27. CUI-1 audit addendum — مسیر فعلی signed candidate با offline bundle قرارداد یکی نیست
+
+مسیر جدید کارت، candidate نوع `signed_manifest_v2` را به `_install_approved` عمومی می‌فرستد. این مسیر در زمان approval مانیفست امضاشده را دوباره fetch می‌کند و `RuntimeV2ResumableDownloader` artifactها را از hostهای مجاز می‌گیرد؛ سپس installer از فایل‌های دریافت‌شده استفاده می‌کند. در مقابل، offline bundle contract نیاز دارد کاربر بتواند بستهٔ کامل را جداگانه download کند و بعد آن را از storage محلی، بدون شبکه، review و نصب کند.
+
+در Backend فقط endpoint/storage مخصوص `diffusers-offline-bundle-review` وجود دارد؛ مسیر معادل ComfyUI، schema/verifier/store برای release ZIP و ComfyUI installer که از آن archive محلی استفاده کند وجود ندارد. بنابراین UI wiring فعلی «signed online acquisition + local artifact installation» است، نه قابلیت مورد درخواست برای portable offline download/install. این مسیر نباید به‌عنوان CUI-1 acceptance یا offline bundle تکمیل‌شده معرفی شود.
+
+
+## 28. CUI-1 audit addendum — app trust configuration و replay checkpoint در release آماده نیستند
+
+فایل macOS app-bundled `desktop/macos/Runner/runtime-acquisition-config.json` در checkout فعلی دقیقاً `{}` است. `RuntimeAcquisitionConfigResource.read`، برای جلوگیری از trust configuration ناقص، شیء JSON خالی را رد می‌کند؛ `AppDelegate` در این حالت `MYAGENT_RUNTIME_ACQUISITION_CONFIG` را به Backend فرزند نمی‌دهد. Candidate provider علاوه‌براین به نسخهٔ app معتبر و config غیرخالی نیاز دارد.
+
+حتی پس از تأمین config واقعی و بازبینی‌شده، provider فقط checkpoint موجود را با `RuntimeManifestReplayStateOwner.open_existing()` باز می‌کند. این owner صریحاً state را هنگام startup یا review provision نمی‌کند، و در مسیر packaged app ممیزی‌شده فراخوانی productionای برای `provision()` پیدا نشد؛ provisioning فعلی در acceptance/debug tooling است. بنابراین trust root/endpoint و first-run replay-state provisioning باید هر دو در مسیر release-controlled حل شوند. هیچ‌یک نباید با کلید آزمایشی، endpoint حدسی یا auto-initialize در review دور زده شود.
+
+نتیجهٔ فعلی: signed catalog review در packaged app fail-closed است و candidate نصب‌پذیر/قابل‌دریافت ارائه نمی‌کند. این finding به شکاف portable offline bundle (section 27) اضافه می‌شود؛ CUI-1 همچنان **PARTIAL** و CUI-104 **BLOCKED** است.
