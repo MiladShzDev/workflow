@@ -347,3 +347,51 @@ class ComfyUIWheelhouseAcquirer:
                 await client.aclose()
             if staging.exists() and not staging.is_symlink():
                 shutil.rmtree(staging, ignore_errors=True)
+
+
+def main(argv: list[str] | None = None) -> int:
+    import argparse
+
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--evidence", required=True, type=Path)
+    parser.add_argument("--audit", required=True, type=Path)
+    parser.add_argument("--destination-root", required=True, type=Path)
+    parser.add_argument(
+        "--consent",
+        action="store_true",
+        help="explicitly authorize downloading the exact reviewed wheel inventory",
+    )
+    args = parser.parse_args(argv)
+
+    def report_progress(event: dict[str, object]) -> None:
+        print(json.dumps(event, sort_keys=True), flush=True)
+
+    try:
+        result = asyncio.run(
+            ComfyUIWheelhouseAcquirer().acquire(
+                args.evidence,
+                args.audit,
+                destination_root=args.destination_root,
+                consent=args.consent,
+                progress_callback=report_progress,
+            )
+        )
+    except ComfyUIWheelhouseAcquisitionError as exc:
+        print(f"ComfyUI wheel acquisition rejected: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps({
+        "status": "wheelhouse_bytes_verified",
+        "wheelhouse_id": result["wheelhouse_id"],
+        "wheelhouse_path": result["wheelhouse_path"],
+        "package_count": result["package_count"],
+        "total_size_bytes": result["total_size_bytes"],
+        "byte_verification_status": result["byte_verification_status"],
+        "trust_status": result["trust_status"],
+        "publisher_identity_verified": False,
+        "installable": False,
+    }, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
