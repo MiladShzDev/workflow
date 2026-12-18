@@ -496,3 +496,8 @@ Resolver نام متغیرهای proxy موجود (`HTTP_PROXY`/`HTTPS_PROXY`/`A
 ### 17.3 بازخورد lint/format توسعه‌دهنده
 
 روی checkout محلی در commit 84479fd53359be4e55b403d024613fe5c580e89e، 10 تست resolver موفق شدند؛ Ruff check پنج ایراد در import ordering و context-managerها گزارش کرد و Ruff format هر دو فایل را نیازمند اصلاح دانست. کد و تست‌ها در commitهای بعدی با اصلاحات lint/format به‌روزرسانی شدند. این اصلاحات هنوز روی میزبان توسعه‌دهنده دوباره اجرا نشده‌اند؛ پذیرش کیفیت کد تا دریافت خروجی rerun باز است. هشدار pytest از anyio با نتیجه 10 passed همراه بود و failure نبود.
+
+
+### 17.4 بازخورد rerun و اصلاح نهایی import ordering (2026-12-18)
+
+توسعه‌دهنده روی HEAD `bf24375299b67c55c4c3c0a672af6f819edcc781` گزارش کرد: 10 تست موفق، Ruff format برای هر دو فایل موفق، و compileall و `git diff --check` بدون diagnostics. Ruff تنها یک finding از نوع `I001` در import block فایل تست گزارش کرد. ترتیب importها در commit `d04294f566cfc12096b6e23b206bbfbb5abcb372` اصلاح شد. rerun روی HEAD جدید هنوز دریافت نشده است؛ بنابراین lint/format و کل validation روی نسخه اصلاح‌شده پذیرفته‌شده محسوب نمی‌شوند. این تغییر test-only است و وضعیت CUI-104 را از BLOCKED / IN PROGRESS خارج نمی‌کند.
