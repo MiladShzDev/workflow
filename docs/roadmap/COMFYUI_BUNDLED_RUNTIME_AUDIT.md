@@ -838,3 +838,9 @@ The macOS packaged resource `desktop/macos/Runner/runtime-acquisition-config.jso
 The provider opens replay state with `RuntimeManifestReplayStateOwner.open_existing()`. The owner explicitly never creates missing state during startup/review; source search found `provision()` in acceptance/debug tooling but not in packaged app startup. A production release therefore also needs a reviewed, trust-domain-bound first-run provisioning lifecycle for the canonical replay checkpoint. Do not initialize replay state opportunistically during catalog review.
 
 This is a release-input/lifecycle source finding. No configuration, trust key, endpoint, replay checkpoint or network response was created or changed. Together with sections 36–37, it leaves CUI-1 **PARTIAL** and CUI-104 **BLOCKED**.
+
+## 39. ComfyUI unsigned offline-bundle trust decision and Registry increment (2026-12-18)
+
+ADR-148 and contract section 29 approve a ComfyUI-only portable bundle mode that does not require an MYAGENT Ed25519 signature. The mode uses the dedicated `comfyui_offline_bundle` source kind; it does not reuse or broaden Diffusers' existing `offline_bundle` semantics. Registry validation now accepts only the macOS arm64/Metal target, CPython 3.13, bundle fingerprint/SHA/size, and an installed package inventory containing the exact ComfyUI version plus Torch. Synthetic Manifest v2 sequence/digest fields remain absent.
+
+The corresponding Registry round-trip and rejection tests were added. This is only the Registry provenance boundary: no unsigned archive verifier, ComfyUI candidate/consent flow, offline installer, API, Desktop wiring, or package-set evidence has been delivered. The new code/tests have not been run locally by the developer; no PASS is claimed. CUI-104 remains BLOCKED, and ComfyUI is not installable. The prior signed review route is still present and must be replaced or disabled when the complete unsigned route is wired.
