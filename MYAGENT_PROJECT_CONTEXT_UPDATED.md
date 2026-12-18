@@ -1142,3 +1142,7 @@ Ruff's exact I001 diff was applied to the resolver test file in commit `16a4f5f1
 ### CUI-104 resolver validation checkpoint (2026-12-18)
 
 Developer confirmed focused local validation at `0b18374875203026778ee1670321867a34a86025`: Ruff check/format passed, 10 tests passed (one non-failing AnyIO deprecation warning), compileall and repository-root diff-check had no diagnostics. Target-host dependency closure, wheelhouse, SBOM, offline installation and MPS qualification remain outstanding; CUI-104 remains BLOCKED / IN PROGRESS.
+
+### CUI-104 dual-ABI resolution evidence (2026-12-18)
+
+Developer supplied successful physical macOS ARM64 stable-PyPI resolver runs for CPython 3.12.16 and 3.13.18 against pinned ComfyUI 0.46.4. Both resolved the same 87 distributions, versions and Requires-Dist metadata; 16 wheel filenames and SHA-256 values differ as expected for ABI-specific artifacts. Key selected versions include torch 2.16.0 and torchvision 0.29.2. Keep CPython 3.13 as primary candidate and 3.12 as fallback/comparison, not a final ABI lock. The pinned Apple-Silicon README recommends PyTorch nightly; stable-vs-nightly provenance and an approved immutable source remain unresolved. No wheel-byte verification, complete lock/wheelhouse, SBOM, offline installation, ComfyUI startup/API probe or MPS qualification is established. CUI-104 remains BLOCKED / IN PROGRESS.
