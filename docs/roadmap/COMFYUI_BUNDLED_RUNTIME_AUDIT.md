@@ -581,3 +581,25 @@ The developer confirmed local validation at `0b18374875203026778ee1670321867a34a
 **ریسک حل‌نشده PyTorch:** هر دو پروفایل از stable PyPI و torch 2.16.0 استفاده کرده‌اند؛ README پین‌شده Apple Silicon را به PyTorch nightly راهنمایی می‌کند. بنابراین این resolution هنوز انتخاب stable را از نظر upstream، provenance و عملکرد ComfyUI/MPS تأیید نمی‌کند. پروفایل nightly همچنان fail-closed است تا منبع macOS مجاز و build identity تغییرناپذیر تأیید شود.
 
 **نتیجه CUI-1:** CUI-101، CUI-102، CUI-103 و CUI-105 از نظر audit تکمیل‌اند. CUI-104 پیشرفت target-host resolution دارد اما dependency closure و artifact qualification آن ناقص است؛ بنابراین وضعیت کلی CUI-1 همچنان **PARTIAL / BLOCKED ON CUI-104** است. CUI-2 تا تکمیل gateهای lock، wheelhouse، trust و offline install نباید به‌عنوان bundle قابل انتشار آغاز/پذیرفته شود.
+
+
+## 22. CUI-104 — ابزار ممیزی مستقل dependency closure برای evidence دو ABI (2026-12-18)
+
+برای جدا کردن «حل موفق pip» از «کامل بودن گراف وابستگی»، ابزار مستقل backend/scripts/audit_comfyui_macos_resolution.py و تست‌های آن در backend/tests/test_audit_comfyui_macos_resolution.py اضافه شدند.
+
+این ابزار:
+- فقط evidence تولیدشده توسط resolver را می‌خواند؛ هیچ wheel یا کد دانلودشده‌ای را اجرا یا دریافت نمی‌کند.
+- fingerprint evidence، Source commit و digest و فهرست دقیق 28 root پین‌شده را بررسی می‌کند.
+- target واقعی macOS ARM64 و CPython 3.12/3.13، marker environment و wheel tags را با محیط اجرای ممیزی تطبیق می‌دهد.
+- هویت نام/نسخه/filename/URL/hash metadata هر Wheel را کنترل می‌کند و PEP 508 markerها، extras، version specifierها و reachability گراف را به‌صورت مستقل از pip ارزیابی می‌کند.
+- packageهای orphan، direct-root set ناسازگار، dependency مفقود/ناسازگار و direct URL dependency را fail-closed رد می‌کند.
+
+**مرز اثبات:** این ابزار در بهترین حالت، closure را بر اساس metadata موجود در pip resolution report ممیزی می‌کند. metadata هنوز از بایت Wheel استخراج و تأیید نشده است؛ SHA-256های report نیز publisher authentication نیستند. خروجی عمداً wheel_bytes_downloaded_and_verified=false، canonical_lockfile_created=false، offline_install_tested=false، mps_tested=false و runtime_installable=false را حفظ می‌کند. این ابزار lockfile، wheelhouse، SBOM یا مجوز انتشار تولید نمی‌کند.
+
+فرمان اجرا روی همان target و ABI مربوط به evidence:
+
+python backend/scripts/audit_comfyui_macos_resolution.py --evidence <resolution-evidence.json> --output <closure-audit.json>
+
+تست‌های regression برای closure کامل با extras، dependency مفقود، orphan package، direct-root mismatch، root substitution، fingerprint tampering، target substitution، wheel tag ناسازگار، direct URL و host artifact نامجاز اضافه شده‌اند؛ **این تست‌ها هنوز در محیط محلی توسعه‌دهنده اجرا نشده‌اند**.
+
+وضعیت CUI-104 همچنان **BLOCKED / IN PROGRESS** است. گام بعد: اجرای تست‌ها و ابزار روی هر دو evidence واقعی CPython 3.12 و 3.13، سپس بررسی اختلاف خروجی‌ها. پس از آن نیز acquisition/hash verification بایت Wheel، canonical lock، SBOM/license، نصب network-disabled، startup/API و MPS فیزیکی باز می‌مانند.
