@@ -3874,3 +3874,13 @@ The three CPython-3.12-only graph edges are expected PEP 508 marker behavior. Th
 - Added focused tests for successful byte verification, tampered bytes/staging cleanup, explicit consent, and audit/evidence substitution.
 - The code has not yet been run locally. Ruff, format, compileall and pytest outcomes are NOT REPORTED; no implementation PASS or real wheel acquisition is claimed.
 - No package extraction/import/installation/execution occurs. PyPI digest matching is not publisher authentication. Lockfile, bundle, SBOM/license, offline installation, startup/API, MPS and publisher trust remain open. CUI-104 remains BLOCKED / IN PROGRESS; CUI-1 remains PARTIAL.
+
+
+## 2026-12-18 — CUI-104 acquisition timeout regression (LOCAL VALIDATION PENDING)
+
+- Source commit: `c9b9a69fffa3c9c81340bd2522cff3dd3212dadc`.
+- Test commit: `11e8a674e192c5605f728aeddcba5445bdbf74fb`.
+- Changed the per-request HTTP timeout default from 45s to 300s, raised the accepted maximum from 120s to 600s, and exposed `--timeout-seconds` in the CLI. The overall acquisition deadline remains 3,600s.
+- Added unit coverage for 300s/600s acceptance and invalid timeout rejection.
+- Developer independently streamed `av==19.1.0` on macOS ARM64 / CPython 3.13.18: HTTP 200, 20,143,144 bytes, 55.7s, exact SHA-256 match `13cc54108dbbc010a15d94692319dd4184ec21cba46616f0517bf589dbdf8143`. This was a diagnostic stream, not a persisted wheelhouse artifact.
+- Ruff, format, pytest, compileall and diff-check have not yet been rerun on the new HEAD. No code/test PASS is claimed. Full 80-package acquisition, canonical lock, SBOM/license, offline install, startup/API, MPS and publisher trust remain open; CUI-104 remains BLOCKED and CUI-1 PARTIAL.
