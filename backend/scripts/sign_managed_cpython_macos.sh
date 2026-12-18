@@ -23,8 +23,13 @@ set -euo pipefail
 MANAGED_ROOT="${1:?managed-cpython directory is required}"
 ENTITLEMENTS="${2:?interpreter entitlements plist is required}"
 SERVICE_BUNDLE="${3:-}"
+PYTHON_VERSION="${4:-3.14}"
 PYTHON_ROOT="$MANAGED_ROOT/python"
-INTERPRETER="$PYTHON_ROOT/bin/python3.14"
+if [[ "$PYTHON_VERSION" != "3.13" && "$PYTHON_VERSION" != "3.14" ]]; then
+  echo "ERROR: unsupported managed CPython version: $PYTHON_VERSION" >&2
+  exit 1
+fi
+INTERPRETER="$PYTHON_ROOT/bin/python$PYTHON_VERSION"
 CODESIGN=/usr/bin/codesign
 
 if [[ "${CODE_SIGNING_ALLOWED:-YES}" == "NO" ]]; then

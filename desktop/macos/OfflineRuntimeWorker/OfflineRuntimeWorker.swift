@@ -168,7 +168,8 @@ enum OfflineRuntimeWorker {
     let workspace = URL(fileURLWithPath: FileManager.default.currentDirectoryPath)
 
     guard OfflineRuntimeWorkerProtocol.managedPythonRuntimeLaunches(
-      workerExecutableURL: workerExecutableURL
+      workerExecutableURL: workerExecutableURL,
+      pythonVersion: request.pythonVersion
     ) else {
       let cancelled = isCancellationRequested()
       let timedOut = DispatchTime.now().uptimeNanoseconds >= deadline.partialValue

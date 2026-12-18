@@ -1,3 +1,17 @@
+## 2026-12-18 — CUI-1 ComfyUI ABI/adapter mismatch (AUDIT BLOCKER)
+
+The current provider rejects a signed Python Runtime candidate unless its minor matches the running Backend (locally CPython 3.14.6); ComfyUI's proposed target candidates are 3.13/3.12. The current managed ComfyUI adapter supports only Linux x86_64/CUDA safetensors text-to-image, not the approved macOS ARM64/Metal target or image/video scope. Earlier dual-ABI resolver results were metadata-only; no acquisition or runtime validation occurred. CUI-104 remains BLOCKED and CUI-1 PARTIAL. See contract section 26 and audit section 36.
+
+---
+
+## 2026-12-18 — ComfyUI Local AI Setup candidate-review wiring (FOCUSED WIDGET PASS)
+
+The ComfyUI engine card now routes macOS arm64 review through the existing signed Manifest v2 candidate path and existing one-time consent/install operation. Backend reviews only signed catalog candidates and skips other engines' upstream resolvers. Desktop accepts only `runtime_id=comfyui`, `signed_manifest_v2`, `installable=true`, and `darwin/arm64/metal/macos-arm64`; no unsigned/PyPI path was added. Approval still refetches the manifest and downloads artifacts, so this is not a portable offline bundle/import flow. Focused widget tests: **25 passed**; isolated provider regression: **1 passed**. Targeted analyzer reports 9 style infos and 1 unused-local warning. Signed bundle, ABI/closure, license and trust gates remain open; CUI-104 BLOCKED/CUI-1 PARTIAL. See contract sections 25–27 and audit sections 35–37.
+
+Packaged trust bootstrap is also blocked: `desktop/macos/Runner/runtime-acquisition-config.json` is intentionally `{}` and rejected by the Release launcher; candidate review requires this config plus a replay checkpoint opened with `open_existing()`. No packaged-app first-run replay provisioning path was found. See contract section 28 and audit section 38.
+
+---
+
 ## 2026-12-18 — CUI-104 offline wheelhouse metadata/license SBOM audit (FOCUSED VALIDATION PASS)
 
 Added `backend/scripts/audit_comfyui_wheelhouse.py` and regression tests in code commit `8623f221b84e2085f9101ae36db3e2b22baf2ddc`. The offline tool verifies lock/evidence/audit/manifest bindings, re-hashes exact wheel bytes, cross-checks wheel METADATA, inventories raw license metadata and license-file digests, and emits a package-level SPDX 2.3 SBOM. It does not extract, import, install or execute wheels. Focused CUI-104 validation: **44 passed, 5 subtests passed**; Ruff check/format, targeted compileall and diff-check passed. This is fixture/code evidence only: no actual wheelhouse was audited; `license_review_complete=false`, `sbom_complete=false`, `publisher_identity_verified=false`, and `runtime_installable=false`. CUI-104 remains BLOCKED and CUI-1 remains PARTIAL. See audit section 34 and `docs/history/VALIDATION_LOG.md`.

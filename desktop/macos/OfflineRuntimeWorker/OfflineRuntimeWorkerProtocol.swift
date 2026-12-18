@@ -81,6 +81,11 @@ enum OfflineRuntimeWorkerProtocol {
   static let managedPythonAssetID = "788331023"
   static let managedPythonAssetSizeBytes = 27_090_882
   static let managedPythonAssetSHA256 = "4fc4f7f83df874d623ae6aa700d6024a10bc7c401ef35df8b1117778616ec420"
+  static let comfyUIManagedPythonVersion = "3.13.18"
+  static let comfyUIManagedPythonAsset = "cpython-3.13.18+20261124-aarch64-apple-darwin-install_only.tar.gz"
+  static let comfyUIManagedPythonAssetID = "788328707"
+  static let comfyUIManagedPythonAssetSizeBytes = 25_656_016
+  static let comfyUIManagedPythonAssetSHA256 = "ae7030747b3daddea6925f4e270918c5d977f0347fe5d03adae94ce3a630ed74"
   static let maximumProvenanceBytes = 4 * 1024
 
   enum Command: String, Codable {
@@ -114,6 +119,8 @@ enum OfflineRuntimeWorkerProtocol {
     let command: Command
     let stageID: String
     let bundleFingerprint: String
+    let runtimeID: String
+    let pythonVersion: String
     let timeoutSeconds: Int
     let wheels: [WheelDescriptor]
 
@@ -123,6 +130,8 @@ enum OfflineRuntimeWorkerProtocol {
       case command
       case stageID = "stage_id"
       case bundleFingerprint = "bundle_fingerprint"
+      case runtimeID = "runtime_id"
+      case pythonVersion = "python_version"
       case timeoutSeconds = "timeout_seconds"
       case wheels
     }
@@ -377,7 +386,10 @@ enum OfflineRuntimeWorkerProtocol {
       return nil
     }
 
-    let basePython = managedPythonExecutableURL(workerExecutableURL: workerExecutableURL)
+    let basePython = managedPythonExecutableURL(
+      workerExecutableURL: workerExecutableURL,
+      pythonVersion: request.pythonVersion
+    )
     let venvRoot = expectedWorkspace
       .appendingPathComponent("runtime", isDirectory: true)
       .appendingPathComponent("venv", isDirectory: true)
@@ -435,6 +447,12 @@ enum OfflineRuntimeWorkerProtocol {
         "PIP_DISABLE_PIP_VERSION_CHECK": "1",
         "PIP_NO_INPUT": "1",
       ]
+      let validationArguments = request.runtimeID == "diffusers"
+        ? [
+          "-I", "-c",
+          "import accelerate, diffusers, torch, transformers",
+        ]
+        : ["-I", "-m", "pip", "--version"]
       return [
         CommandInvocation(
           executablePath: executable.path,
@@ -444,10 +462,7 @@ enum OfflineRuntimeWorkerProtocol {
         ),
         CommandInvocation(
           executablePath: executable.path,
-          arguments: [
-            "-I", "-c",
-            "import accelerate, diffusers, torch, transformers",
-          ],
+          arguments: validationArguments,
           workingDirectoryPath: expectedWorkspace.path,
           environment: common
         ),
@@ -477,20 +492,27 @@ enum OfflineRuntimeWorkerProtocol {
     ]
   }
 
-  static func managedPythonExecutableURL(workerExecutableURL: URL) -> URL {
+  static func managedPythonExecutableURL(
+    workerExecutableURL: URL,
+    pythonVersion: String = "3.14"
+  ) -> URL {
     // The runtime lives in the XPC Service's own bundle
     // (OfflineRuntimeService.xpc/Contents/Resources). The Worker inherits the
     // Service's App Sandbox, which can read and execute its own bundle but
     // cannot open files in the host app's Contents/Resources.
+    let runtimeDirectory = pythonVersion == "3.13"
+      ? "managed-cpython-3.13"
+      : "managed-cpython"
+    let executable = pythonVersion == "3.13" ? "python3.13" : "python3.14"
     let workerURL = workerExecutableURL.standardizedFileURL
     return workerURL
       .deletingLastPathComponent()  // Contents/MacOS
       .deletingLastPathComponent()  // Contents
       .appendingPathComponent("Resources", isDirectory: true)
-      .appendingPathComponent("managed-cpython", isDirectory: true)
+      .appendingPathComponent(runtimeDirectory, isDirectory: true)
       .appendingPathComponent("python", isDirectory: true)
       .appendingPathComponent("bin", isDirectory: true)
-      .appendingPathComponent("python3.14")
+      .appendingPathComponent(executable)
   }
 
   private static func fileExistsWithoutFollowingSymlinks(_ url: URL) -> Bool {
@@ -594,18 +616,31 @@ enum OfflineRuntimeWorkerProtocol {
     return data
   }
 
-  static func managedPythonRuntimeLaunches(workerExecutableURL: URL) -> Bool {
-    managedPythonRuntimeProbe(workerExecutableURL: workerExecutableURL) == .ready
+  static func managedPythonRuntimeLaunches(
+    workerExecutableURL: URL,
+    pythonVersion: String = "3.14"
+  ) -> Bool {
+    managedPythonRuntimeProbe(
+      workerExecutableURL: workerExecutableURL,
+      pythonVersion: pythonVersion
+    ) == .ready
   }
 
   static func managedPythonRuntimeProbe(
-    workerExecutableURL: URL
+    workerExecutableURL: URL,
+    pythonVersion: String = "3.14"
   ) -> ManagedPythonProbeStatus {
-    guard managedPythonRuntimeIsValid(workerExecutableURL: workerExecutableURL) else {
+    guard managedPythonRuntimeIsValid(
+      workerExecutableURL: workerExecutableURL,
+      pythonVersion: pythonVersion
+    ) else {
       return .bundleInvalid
     }
     let workerURL = workerExecutableURL.standardizedFileURL
-    let interpreter = managedPythonExecutableURL(workerExecutableURL: workerURL)
+    let interpreter = managedPythonExecutableURL(
+      workerExecutableURL: workerURL,
+      pythonVersion: pythonVersion
+    )
     let process = Process()
     process.executableURL = interpreter
     process.arguments = ["--version"]
@@ -637,7 +672,10 @@ enum OfflineRuntimeWorkerProtocol {
     guard process.terminationStatus == 0 else { return .nonzeroExit }
     guard let response = try? output.fileHandleForReading.read(upToCount: 65),
           !response.isEmpty else { return .outputUnavailable }
-    return isExpectedManagedPythonVersionOutput(response) ? .ready : .unexpectedOutput
+    return isExpectedManagedPythonVersionOutput(
+      response,
+      pythonVersion: pythonVersion
+    ) ? .ready : .unexpectedOutput
   }
 
   static func decodeProbeDiagnostics(_ data: Data) -> ProbeResponse? {
@@ -686,13 +724,54 @@ enum OfflineRuntimeWorkerProtocol {
     data.count <= 64 && data == Data("Python \(managedPythonVersion)\n".utf8)
   }
 
-  static func managedPythonRuntimeIsValid(workerExecutableURL: URL) -> Bool {
-    managedPythonBundleValidationFailure(workerExecutableURL: workerExecutableURL) == nil
+  static func isExpectedManagedPythonVersionOutput(
+    _ data: Data,
+    pythonVersion: String
+  ) -> Bool {
+    let expected = pythonVersion == "3.13"
+      ? comfyUIManagedPythonVersion
+      : managedPythonVersion
+    return data.count <= 64 && data == Data("Python \(expected)\n".utf8)
+  }
+
+  static func managedPythonRuntimeIsValid(
+    workerExecutableURL: URL,
+    pythonVersion: String = "3.14"
+  ) -> Bool {
+    managedPythonBundleValidationFailure(
+      workerExecutableURL: workerExecutableURL,
+      pythonVersion: pythonVersion
+    ) == nil
   }
 
   static func managedPythonBundleValidationFailure(
-    workerExecutableURL: URL
+    workerExecutableURL: URL,
+    pythonVersion: String = "3.14"
   ) -> ManagedPythonBundleFailureCode? {
+    let supportedVersion = pythonVersion == "3.13" || pythonVersion == "3.14"
+    guard supportedVersion else { return .provenanceValueMismatch }
+    let isComfyUIRuntime = pythonVersion == "3.13"
+    let runtimeDirectory = isComfyUIRuntime
+      ? "managed-cpython-3.13"
+      : "managed-cpython"
+    let standardLibraryName = "python\(pythonVersion)"
+    let interpreterName = "python\(pythonVersion)"
+    let sharedLibraryName = "libpython\(pythonVersion).dylib"
+    let expectedVersion = isComfyUIRuntime
+      ? comfyUIManagedPythonVersion
+      : managedPythonVersion
+    let expectedAsset = isComfyUIRuntime
+      ? comfyUIManagedPythonAsset
+      : managedPythonAsset
+    let expectedAssetID = isComfyUIRuntime
+      ? comfyUIManagedPythonAssetID
+      : managedPythonAssetID
+    let expectedAssetSize = isComfyUIRuntime
+      ? comfyUIManagedPythonAssetSizeBytes
+      : managedPythonAssetSizeBytes
+    let expectedAssetSHA256 = isComfyUIRuntime
+      ? comfyUIManagedPythonAssetSHA256
+      : managedPythonAssetSHA256
     let workerURL = workerExecutableURL.standardizedFileURL
     let macOSDirectory = workerURL.deletingLastPathComponent()
     let serviceContents = macOSDirectory.deletingLastPathComponent()
@@ -721,11 +800,11 @@ enum OfflineRuntimeWorkerProtocol {
     }
 
     let resources = serviceContents.appendingPathComponent("Resources", isDirectory: true)
-    let managedRoot = resources.appendingPathComponent("managed-cpython", isDirectory: true)
+    let managedRoot = resources.appendingPathComponent(runtimeDirectory, isDirectory: true)
     let pythonRoot = managedRoot.appendingPathComponent("python", isDirectory: true)
     let binRoot = pythonRoot.appendingPathComponent("bin", isDirectory: true)
     let libRoot = pythonRoot.appendingPathComponent("lib", isDirectory: true)
-    let standardLibrary = libRoot.appendingPathComponent("python3.14", isDirectory: true)
+    let standardLibrary = libRoot.appendingPathComponent(standardLibraryName, isDirectory: true)
     guard isRealDirectory(resources) else { return .resourcesDirectoryInvalid }
     guard isRealDirectory(managedRoot) else { return .managedPythonDirectoryInvalid }
     guard isRealDirectory(pythonRoot) else { return .pythonDirectoryInvalid }
@@ -735,8 +814,8 @@ enum OfflineRuntimeWorkerProtocol {
       return .standardLibraryDirectoryInvalid
     }
 
-    let interpreter = binRoot.appendingPathComponent("python3.14")
-    let sharedLibrary = libRoot.appendingPathComponent("libpython3.14.dylib")
+    let interpreter = binRoot.appendingPathComponent(interpreterName)
+    let sharedLibrary = libRoot.appendingPathComponent(sharedLibraryName)
     let license = standardLibrary.appendingPathComponent("LICENSE.txt")
     let provenance = managedRoot.appendingPathComponent("PROVENANCE.json")
 
@@ -779,11 +858,11 @@ enum OfflineRuntimeWorkerProtocol {
     }
     guard metadata["upstream"] as? String == "astral-sh/python-build-standalone",
           metadata["release"] as? String == "20261124",
-          metadata["asset"] as? String == managedPythonAsset,
-          metadata["asset_id"] as? String == managedPythonAssetID,
-          metadata["asset_size_bytes"] as? Int == managedPythonAssetSizeBytes,
-          metadata["asset_sha256"] as? String == managedPythonAssetSHA256,
-          metadata["python_version"] as? String == managedPythonVersion,
+          metadata["asset"] as? String == expectedAsset,
+          metadata["asset_id"] as? String == expectedAssetID,
+          metadata["asset_size_bytes"] as? Int == expectedAssetSize,
+          metadata["asset_sha256"] as? String == expectedAssetSHA256,
+          metadata["python_version"] as? String == expectedVersion,
           metadata["target"] as? String == "macos-arm64",
           metadata["gil_enabled"] as? Bool == true,
           metadata["verification"] as? String == "sha256_verified_before_extraction" else {
@@ -967,7 +1046,8 @@ enum OfflineRuntimeWorkerProtocol {
       let dictionary = object as? [String: Any],
       Set(dictionary.keys) == Set([
         "schema_version", "request_id", "command", "stage_id",
-        "bundle_fingerprint", "timeout_seconds", "wheels",
+        "bundle_fingerprint", "runtime_id", "python_version",
+        "timeout_seconds", "wheels",
       ]),
       let wheelEntries = dictionary["wheels"] as? [[String: Any]],
       wheelEntries.allSatisfy({
@@ -984,6 +1064,8 @@ enum OfflineRuntimeWorkerProtocol {
           isIdentifier(request.requestID),
           isIdentifier(request.stageID),
           isFingerprint(request.bundleFingerprint),
+          (request.runtimeID == "diffusers" && request.pythonVersion == "3.14")
+            || (request.runtimeID == "comfyui" && request.pythonVersion == "3.13"),
           (1...maximumTimeoutSeconds).contains(request.timeoutSeconds),
           request.wheels.count <= maximumWheelCount,
           request.wheels.allSatisfy({

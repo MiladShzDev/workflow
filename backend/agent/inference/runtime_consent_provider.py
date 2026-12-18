@@ -9,12 +9,13 @@ from __future__ import annotations
 import asyncio
 import json
 import os
+import platform
 import re
 import sys
 import threading
 from datetime import UTC, datetime
 
-from packaging.tags import sys_tags
+from packaging.tags import compatible_tags, cpython_tags, mac_platforms, sys_tags
 from packaging.utils import parse_wheel_filename
 
 from agent.inference.managed_storage import (
@@ -115,13 +116,45 @@ class RuntimeConsentCandidateProvider:
             ):
                 return False
             environment = python_packages[0].python_environment
-            if (
-                environment.implementation != sys.implementation.name
-                or environment.version
-                != f"{sys.version_info.major}.{sys.version_info.minor}"
-            ):
-                return False
-            supported_tags = set(sys_tags())
+            if candidate.runtime_id == "comfyui":
+                if (
+                    environment.implementation != "cpython"
+                    or environment.version != "3.13"
+                    or candidate.target
+                    != ("darwin", "arm64", "metal", "macos-arm64")
+                    or sys.platform != "darwin"
+                    or platform.machine().lower() not in {"arm64", "aarch64"}
+                    or len(environment.wheels) > 128
+                ):
+                    return False
+                try:
+                    from packaging.version import Version
+
+                    if (
+                        Version(platform.mac_ver()[0]) < Version("15.0")
+                        or not SystemProfiler._metal_support()
+                    ):
+                        return False
+                except (TypeError, ValueError):
+                    return False
+                macos_tags = tuple(mac_platforms(version=(15, 0), arch="arm64"))
+                supported_tags = set(
+                    cpython_tags((3, 13), platforms=macos_tags)
+                ) | set(
+                    compatible_tags(
+                        (3, 13),
+                        interpreter="cp313",
+                        platforms=macos_tags,
+                    )
+                )
+            else:
+                if (
+                    environment.implementation != sys.implementation.name
+                    or environment.version
+                    != f"{sys.version_info.major}.{sys.version_info.minor}"
+                ):
+                    return False
+                supported_tags = set(sys_tags())
             try:
                 for wheel in environment.wheels:
                     _project, _version, _build, wheel_tags = parse_wheel_filename(
@@ -270,6 +303,8 @@ class RuntimeConsentCandidateProvider:
         or the exact host-compatible official PyPI wheelhouse. It must not trigger
         unrelated OpenVINO, MLX-LM or GitHub release discovery. The llama.cpp card
         keeps its signed-catalog fallback alongside its official GitHub release lookup.
+        ComfyUI uses only its signed package catalog and never fans out to other
+        engines' direct upstream resolvers.
         """
         if runtime_id == "diffusers":
             try:
@@ -281,6 +316,13 @@ class RuntimeConsentCandidateProvider:
                 review for review in signed
                 if review.identity.runtime_id == "diffusers"
             ) + ((direct,) if direct is not None else ())
+
+        if runtime_id == "comfyui":
+            signed = await asyncio.to_thread(self._resolve_reviews)
+            return tuple(
+                review for review in signed
+                if review.identity.runtime_id == runtime_id
+            )
 
         if runtime_id not in {"llama.cpp-cli", "stable-diffusion.cpp"}:
             reviews = await self.list_reviews()

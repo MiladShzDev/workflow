@@ -213,6 +213,19 @@ print(json.dumps({{"schema_version": 1, "stage_id": sys.argv[2], "status": "veri
         self.assertEqual(result.wheels[0]["size_bytes"], len(b"offline wheel payload"))
         self.assertEqual(result.wheels[0]["sha256"], hashlib.sha256(b"offline wheel payload").hexdigest())
         self.assertEqual(json.loads(result.request_data)["stage_id"], "b" * 32)
+        self.assertEqual(json.loads(result.request_data)["runtime_id"], "diffusers")
+        self.assertEqual(json.loads(result.request_data)["python_version"], "3.14")
+        comfyui_result = client.transfer_wheelhouse(
+            [self.wheel],
+            bundle_fingerprint="c" * 64,
+            runtime_id="comfyui",
+            python_version="3.13",
+            request_id="d" * 32,
+            stage_id="e" * 32,
+        )
+        comfyui_request = json.loads(comfyui_result.request_data)
+        self.assertEqual(comfyui_request["runtime_id"], "comfyui")
+        self.assertEqual(comfyui_request["python_version"], "3.13")
         self.assertFalse((self.app_group / "offline-runtime-transfer").exists())
 
     def test_helper_stderr_diagnostic_is_reduced_to_allowlisted_code(self) -> None:
@@ -295,6 +308,16 @@ print(json.dumps({{"schema_version": 1, "stage_id": sys.argv[2], "status": "veri
         client = self._client()
         with self.assertRaises(OfflineRuntimeXPCStageError):
             client.transfer_wheelhouse([self.wheel], bundle_fingerprint="invalid")
+        with self.assertRaisesRegex(
+            OfflineRuntimeXPCStageError,
+            "runtime_interpreter_mismatch",
+        ):
+            client.transfer_wheelhouse(
+                [self.wheel],
+                bundle_fingerprint="c" * 64,
+                runtime_id="comfyui",
+                python_version="3.14",
+            )
         with self.assertRaises(OfflineRuntimeXPCStageError):
             client.transfer_wheelhouse([self.wheel, self.wheel], bundle_fingerprint="c" * 64)
 
@@ -312,6 +335,8 @@ print(json.dumps({{"schema_version": 1, "stage_id": sys.argv[2], "status": "veri
             "command": "install_wheels",
             "stage_id": "b" * 32,
             "bundle_fingerprint": "c" * 64,
+            "runtime_id": "diffusers",
+            "python_version": "3.14",
             "timeout_seconds": 900,
             "wheels": [{
                 "filename": self.wheel.name,
@@ -386,6 +411,8 @@ print(json.dumps({{"schema_version": 1, "stage_id": sys.argv[2], "status": "veri
             "command": "install_wheels",
             "stage_id": "b" * 32,
             "bundle_fingerprint": "c" * 64,
+            "runtime_id": "diffusers",
+            "python_version": "3.14",
             "timeout_seconds": 900,
             "wheels": [{
                 "filename": self.wheel.name,
@@ -435,6 +462,8 @@ print(json.dumps({{"schema_version": 1, "stage_id": sys.argv[2], "status": "veri
             "command": "validate_environment",
             "stage_id": stage_id,
             "bundle_fingerprint": fingerprint,
+            "runtime_id": "diffusers",
+            "python_version": "3.14",
             "timeout_seconds": 60,
             "wheels": [],
         }
@@ -668,6 +697,8 @@ exit 64
             "command": "install_wheels",
             "stage_id": "b" * 32,
             "bundle_fingerprint": "c" * 64,
+            "runtime_id": "diffusers",
+            "python_version": "3.14",
             "timeout_seconds": 60,
             "wheels": [{
                 "filename": self.wheel.name,
@@ -718,6 +749,8 @@ exit 64
             "command": "create_environment",
             "stage_id": "b" * 32,
             "bundle_fingerprint": "c" * 64,
+            "runtime_id": "diffusers",
+            "python_version": "3.14",
             "timeout_seconds": 60,
             "wheels": [],
         }
@@ -765,6 +798,8 @@ exit 64
             "command": "install_wheels",
             "stage_id": "b" * 32,
             "bundle_fingerprint": "c" * 64,
+            "runtime_id": "diffusers",
+            "python_version": "3.14",
             "timeout_seconds": 60,
             "wheels": [{
                 "filename": self.wheel.name,
@@ -806,6 +841,8 @@ exit 64
             "command": "create_environment",
             "stage_id": "b" * 32,
             "bundle_fingerprint": "c" * 64,
+            "runtime_id": "diffusers",
+            "python_version": "3.14",
             "timeout_seconds": 60,
             "wheels": [],
         }

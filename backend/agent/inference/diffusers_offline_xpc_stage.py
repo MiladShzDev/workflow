@@ -145,11 +145,19 @@ class DiffusersOfflineXPCStageClient:
 
     def transfer_wheelhouse(
         self, wheel_paths: Sequence[str | os.PathLike[str]], *, bundle_fingerprint: str,
+        runtime_id: str = "diffusers", python_version: str = "3.14",
         request_id: str | None = None, stage_id: str | None = None,
         timeout_seconds: int = 900, cancelled: Callable[[], bool] | None = None,
     ) -> OfflineRuntimeXPCStageResult:
         if not _FINGERPRINT_RE.fullmatch(bundle_fingerprint):
             raise OfflineRuntimeXPCStageError("offline_runtime_xpc_invalid_bundle_fingerprint")
+        if (runtime_id, python_version) not in {
+            ("diffusers", "3.14"),
+            ("comfyui", "3.13"),
+        }:
+            raise OfflineRuntimeXPCStageError(
+                "offline_runtime_xpc_runtime_interpreter_mismatch"
+            )
         request_id = request_id or secrets.token_hex(16)
         stage_id = stage_id or secrets.token_hex(16)
         if not _IDENTIFIER_RE.fullmatch(request_id) or not _IDENTIFIER_RE.fullmatch(stage_id):
@@ -166,6 +174,7 @@ class DiffusersOfflineXPCStageClient:
         request = {
             "schema_version": 1, "request_id": request_id, "command": "install_wheels",
             "stage_id": stage_id, "bundle_fingerprint": bundle_fingerprint,
+            "runtime_id": runtime_id, "python_version": python_version,
             "timeout_seconds": timeout_seconds,
             "wheels": [{"filename": w.filename, "size_bytes": w.size_bytes, "sha256": w.sha256} for w in sources],
         }
@@ -397,6 +406,8 @@ class DiffusersOfflineXPCStageClient:
         wheel_paths: Sequence[str | os.PathLike[str]],
         *,
         bundle_fingerprint: str,
+        runtime_id: str = "diffusers",
+        python_version: str = "3.14",
         expected_wheels: Sequence[dict[str, Any]] | None = None,
         timeout_seconds: int = 900,
         cancelled: Callable[[], bool] | None = None,
@@ -440,6 +451,8 @@ class DiffusersOfflineXPCStageClient:
         stage = self.transfer_wheelhouse(
             wheel_paths,
             bundle_fingerprint=bundle_fingerprint,
+            runtime_id=runtime_id,
+            python_version=python_version,
             timeout_seconds=timeout_seconds,
             cancelled=cancelled,
         )
@@ -545,7 +558,8 @@ class DiffusersOfflineXPCStageClient:
             not isinstance(request, dict)
             or set(request) != {
                 "schema_version", "request_id", "command", "stage_id",
-                "bundle_fingerprint", "timeout_seconds", "wheels",
+                "bundle_fingerprint", "runtime_id", "python_version",
+                "timeout_seconds", "wheels",
             }
             or type(request.get("schema_version")) is not int
             or request["schema_version"] != 1
@@ -555,6 +569,8 @@ class DiffusersOfflineXPCStageClient:
             or not _IDENTIFIER_RE.fullmatch(request["request_id"])
             or not isinstance(request.get("bundle_fingerprint"), str)
             or not _FINGERPRINT_RE.fullmatch(request["bundle_fingerprint"])
+            or (request.get("runtime_id"), request.get("python_version"))
+            not in {("diffusers", "3.14"), ("comfyui", "3.13")}
             or request.get("command") not in {
                 "create_environment", "install_wheels", "validate_environment",
             }
@@ -1012,7 +1028,8 @@ class DiffusersOfflineXPCStageClient:
             not isinstance(payload, dict)
             or set(payload) != {
                 "schema_version", "request_id", "command", "stage_id",
-                "bundle_fingerprint", "timeout_seconds", "wheels",
+                "bundle_fingerprint", "runtime_id", "python_version",
+                "timeout_seconds", "wheels",
             }
             or type(payload.get("schema_version")) is not int
             or payload["schema_version"] != 1
@@ -1028,6 +1045,8 @@ class DiffusersOfflineXPCStageClient:
             )
             or not isinstance(payload.get("bundle_fingerprint"), str)
             or not _FINGERPRINT_RE.fullmatch(payload["bundle_fingerprint"])
+            or (payload.get("runtime_id"), payload.get("python_version"))
+            not in {("diffusers", "3.14"), ("comfyui", "3.13")}
             or type(payload.get("timeout_seconds")) is not int
             or not 1 <= payload["timeout_seconds"] <= 1800
             or payload.get("wheels") != []

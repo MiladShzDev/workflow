@@ -683,7 +683,9 @@ class RunnerTests: XCTestCase {
   private func makeWorkerCommandRequest(
     command: String,
     stageID: String,
-    wheels: [[String: Any]] = []
+    wheels: [[String: Any]] = [],
+    runtimeID: String = "diffusers",
+    pythonVersion: String = "3.14"
   ) throws -> OfflineRuntimeWorkerProtocol.Request {
     let payload: [String: Any] = [
       "schema_version": 1,
@@ -691,6 +693,8 @@ class RunnerTests: XCTestCase {
       "command": command,
       "stage_id": stageID,
       "bundle_fingerprint": String(repeating: "c", count: 64),
+      "runtime_id": runtimeID,
+      "python_version": pythonVersion,
       "timeout_seconds": 300,
       "wheels": wheels,
     ]
@@ -734,6 +738,40 @@ class RunnerTests: XCTestCase {
       workerExecutableURL: makeWorkerExecutableURL(),
       workspaceURL: workspace
     ))
+  }
+
+  func testOfflineRuntimeWorkerCommandPlanSelectsComfyUICPython313() throws {
+    let stageID = UUID().uuidString.replacingOccurrences(of: "-", with: "").lowercased()
+    let workspace = try makeWorkerWorkspace(stageID: stageID)
+    defer { try? FileManager.default.removeItem(at: workspace) }
+    let request = try makeWorkerCommandRequest(
+      command: "create_environment",
+      stageID: stageID,
+      runtimeID: "comfyui",
+      pythonVersion: "3.13"
+    )
+    let workerURL = makeWorkerExecutableURL()
+
+    let commands = try XCTUnwrap(
+      OfflineRuntimeWorkerProtocol.commandInvocations(
+        for: request,
+        workerExecutableURL: workerURL,
+        workspaceURL: workspace
+      )
+    )
+
+    XCTAssertEqual(commands.count, 1)
+    XCTAssertEqual(
+      commands[0].executablePath,
+      OfflineRuntimeWorkerProtocol.managedPythonExecutableURL(
+        workerExecutableURL: workerURL,
+        pythonVersion: "3.13"
+      ).path
+    )
+    XCTAssertTrue(commands[0].arguments.contains(workspace.appendingPathComponent(
+      "runtime/venv",
+      isDirectory: true
+    ).path))
   }
 
   func testOfflineRuntimeWorkerCommandPlanCreatesOnlyPinnedVenv() throws {
@@ -889,6 +927,8 @@ class RunnerTests: XCTestCase {
       "request_id": String(repeating: "a", count: 32),
       "command": "install_wheels",
       "stage_id": String(repeating: "b", count: 32),
+      "runtime_id": "diffusers",
+      "python_version": "3.14",
       "timeout_seconds": 300,
       "wheels": [
         [
@@ -911,6 +951,41 @@ class RunnerTests: XCTestCase {
     XCTAssertEqual(request.wheels[0].filename, "diffusers-0.1-py3-none-any.whl")
   }
 
+  func testOfflineRuntimeWorkerRequestBindsComfyUIToManagedCPython313() throws {
+    let payload: [String: Any] = [
+      "schema_version": 1,
+      "bundle_fingerprint": String(repeating: "c", count: 64),
+      "request_id": String(repeating: "a", count: 32),
+      "command": "install_wheels",
+      "stage_id": String(repeating: "b", count: 32),
+      "runtime_id": "comfyui",
+      "python_version": "3.13",
+      "timeout_seconds": 300,
+      "wheels": [[
+        "filename": "torch-2.0-cp313-cp313-macosx_11_0_arm64.whl",
+        "size_bytes": 2048,
+        "sha256": String(repeating: "e", count: 64),
+      ]],
+    ]
+    let data = try JSONSerialization.data(withJSONObject: payload, options: [.sortedKeys])
+    let request = try XCTUnwrap(OfflineRuntimeWorkerProtocol.decodeRequest(data))
+    XCTAssertEqual(request.runtimeID, "comfyui")
+    XCTAssertEqual(request.pythonVersion, "3.13")
+    XCTAssertEqual(
+      OfflineRuntimeWorkerProtocol.managedPythonExecutableURL(
+        workerExecutableURL: makeWorkerExecutableURL(),
+        pythonVersion: request.pythonVersion
+      ).path,
+      "/Applications/MyAgent.app/Contents/XPCServices/OfflineRuntimeService.xpc/Contents/Resources/managed-cpython-3.13/python/bin/python3.13"
+    )
+
+    var mismatched = payload
+    mismatched["python_version"] = "3.14"
+    XCTAssertNil(OfflineRuntimeWorkerProtocol.decodeRequest(
+      try JSONSerialization.data(withJSONObject: mismatched, options: [.sortedKeys])
+    ))
+  }
+
   func testOfflineRuntimeWorkerRequestRejectsUnknownFieldsAndCommands() throws {
     let base: [String: Any] = [
       "schema_version": 1,
@@ -918,6 +993,8 @@ class RunnerTests: XCTestCase {
       "request_id": String(repeating: "a", count: 32),
       "command": "probe",
       "stage_id": String(repeating: "b", count: 32),
+      "runtime_id": "diffusers",
+      "python_version": "3.14",
       "timeout_seconds": 30,
       "wheels": [],
     ]
@@ -941,6 +1018,8 @@ class RunnerTests: XCTestCase {
       "request_id": String(repeating: "a", count: 32),
       "command": "install_wheels",
       "stage_id": String(repeating: "b", count: 32),
+      "runtime_id": "diffusers",
+      "python_version": "3.14",
       "timeout_seconds": 30,
       "wheels": [[
         "filename": "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
@@ -983,6 +1062,8 @@ class RunnerTests: XCTestCase {
       "request_id": String(repeating: "a", count: 32),
       "command": "install_wheels",
       "stage_id": String(repeating: "b", count: 32),
+      "runtime_id": "diffusers",
+      "python_version": "3.14",
       "timeout_seconds": 30,
       "wheels": [[
         "filename": "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
@@ -1013,6 +1094,8 @@ class RunnerTests: XCTestCase {
       "request_id": String(repeating: "a", count: 32),
       "command": "install_wheels",
       "stage_id": String(repeating: "b", count: 32),
+      "runtime_id": "diffusers",
+      "python_version": "3.14",
       "bundle_fingerprint": String(repeating: "c", count: 64),
       "timeout_seconds": 300,
       "wheels": [
@@ -1039,6 +1122,8 @@ class RunnerTests: XCTestCase {
       "request_id": String(repeating: "a", count: 32),
       "command": "install_wheels",
       "stage_id": String(repeating: "b", count: 32),
+      "runtime_id": "diffusers",
+      "python_version": "3.14",
       "timeout_seconds": 30,
       "wheels": [[
         "filename": "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
@@ -1582,6 +1667,102 @@ class RunnerTests: XCTestCase {
     )
   }
 
+  func testOfflineRuntimeWorkerValidatesPinnedComfyUIManagedPython313Bundle() throws {
+    let directory = try temporaryDirectory()
+    defer { try? FileManager.default.removeItem(at: directory) }
+
+    let appBundle = directory.appendingPathComponent("MyAgent.app", isDirectory: true)
+    let appContents = appBundle.appendingPathComponent("Contents", isDirectory: true)
+    let workerURL = appContents
+      .appendingPathComponent("XPCServices", isDirectory: true)
+      .appendingPathComponent("OfflineRuntimeService.xpc", isDirectory: true)
+      .appendingPathComponent("Contents", isDirectory: true)
+      .appendingPathComponent("MacOS", isDirectory: true)
+      .appendingPathComponent("OfflineRuntimeWorker")
+    try FileManager.default.createDirectory(
+      at: workerURL.deletingLastPathComponent(),
+      withIntermediateDirectories: true
+    )
+    try Data("worker".utf8).write(to: workerURL)
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o755],
+      ofItemAtPath: workerURL.path
+    )
+
+    let serviceContents = workerURL
+      .deletingLastPathComponent()
+      .deletingLastPathComponent()
+    let managedRoot = serviceContents
+      .appendingPathComponent("Resources", isDirectory: true)
+      .appendingPathComponent("managed-cpython-3.13", isDirectory: true)
+    let pythonRoot = managedRoot.appendingPathComponent("python", isDirectory: true)
+    let binRoot = pythonRoot.appendingPathComponent("bin", isDirectory: true)
+    let libRoot = pythonRoot.appendingPathComponent("lib", isDirectory: true)
+    let standardLibrary = libRoot.appendingPathComponent("python3.13", isDirectory: true)
+    try FileManager.default.createDirectory(
+      at: standardLibrary,
+      withIntermediateDirectories: true
+    )
+    try FileManager.default.createDirectory(
+      at: binRoot,
+      withIntermediateDirectories: true
+    )
+
+    let interpreter = binRoot.appendingPathComponent("python3.13")
+    let sharedLibrary = libRoot.appendingPathComponent("libpython3.13.dylib")
+    let license = standardLibrary.appendingPathComponent("LICENSE.txt")
+    let arm64MachOHeader = Data([
+      0xcf, 0xfa, 0xed, 0xfe, 0x0c, 0x00, 0x00, 0x01,
+    ] + Array(repeating: UInt8(0), count: 24))
+    try arm64MachOHeader.write(to: interpreter)
+    try arm64MachOHeader.write(to: sharedLibrary)
+    try Data("license".utf8).write(to: license)
+    try FileManager.default.setAttributes(
+      [.posixPermissions: 0o755],
+      ofItemAtPath: interpreter.path
+    )
+
+    let provenance: [String: Any] = [
+      "schema_version": 1,
+      "upstream": "astral-sh/python-build-standalone",
+      "release": "20261124",
+      "asset": OfflineRuntimeWorkerProtocol.comfyUIManagedPythonAsset,
+      "asset_id": OfflineRuntimeWorkerProtocol.comfyUIManagedPythonAssetID,
+      "asset_size_bytes": OfflineRuntimeWorkerProtocol.comfyUIManagedPythonAssetSizeBytes,
+      "asset_sha256": OfflineRuntimeWorkerProtocol.comfyUIManagedPythonAssetSHA256,
+      "python_version": OfflineRuntimeWorkerProtocol.comfyUIManagedPythonVersion,
+      "target": "macos-arm64",
+      "gil_enabled": true,
+      "verification": "sha256_verified_before_extraction",
+    ]
+    let provenanceURL = managedRoot.appendingPathComponent("PROVENANCE.json")
+    try JSONSerialization.data(withJSONObject: provenance).write(to: provenanceURL)
+
+    XCTAssertTrue(
+      OfflineRuntimeWorkerProtocol.managedPythonRuntimeIsValid(
+        workerExecutableURL: workerURL,
+        pythonVersion: "3.13"
+      )
+    )
+    XCTAssertTrue(
+      OfflineRuntimeWorkerProtocol.isExpectedManagedPythonVersionOutput(
+        Data("Python 3.13.18\n".utf8),
+        pythonVersion: "3.13"
+      )
+    )
+
+    var tamperedProvenance = provenance
+    tamperedProvenance["asset_sha256"] = String(repeating: "0", count: 64)
+    try JSONSerialization.data(withJSONObject: tamperedProvenance).write(to: provenanceURL)
+    XCTAssertEqual(
+      OfflineRuntimeWorkerProtocol.managedPythonBundleValidationFailure(
+        workerExecutableURL: workerURL,
+        pythonVersion: "3.13"
+      ),
+      .provenanceValueMismatch
+    )
+  }
+
   func testOfflineRuntimeWorkerProbeRejectsExecutionAndUnexpectedFields() throws {
     let executablePayload = Data("""
     {
@@ -1624,6 +1805,8 @@ class RunnerTests: XCTestCase {
       "command": "install_wheels",
       "stage_id": stageID,
       "bundle_fingerprint": bundleFingerprint,
+      "runtime_id": "diffusers",
+      "python_version": "3.14",
       "timeout_seconds": 300,
       "wheels": [[
         "filename": "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
@@ -1848,6 +2031,8 @@ class RunnerTests: XCTestCase {
       "command": "install_wheels",
       "stage_id": stageID,
       "bundle_fingerprint": String(repeating: "c", count: 64),
+      "runtime_id": "diffusers",
+      "python_version": "3.14",
       "timeout_seconds": 300,
       "wheels": [[
         "filename": "torch-2.0-cp314-cp314-macosx_11_0_arm64.whl",
@@ -2739,6 +2924,8 @@ class RunnerTests: XCTestCase {
       "command": "install_wheels",
       "stage_id": String(repeating: "b", count: 32),
       "bundle_fingerprint": String(repeating: "c", count: 64),
+      "runtime_id": "diffusers",
+      "python_version": "3.14",
       "timeout_seconds": 300,
       "wheels": [
         [
@@ -2765,6 +2952,8 @@ class RunnerTests: XCTestCase {
       "command": "validate_environment",
       "stage_id": String(repeating: "b", count: 32),
       "bundle_fingerprint": String(repeating: "c", count: 64),
+      "runtime_id": "diffusers",
+      "python_version": "3.14",
       "timeout_seconds": 300,
       "wheels": [],
     ]

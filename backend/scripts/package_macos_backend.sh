@@ -373,4 +373,84 @@ echo "Packaged pinned managed CPython runtime: $PBS_DESTINATION/python/bin/pytho
 /bin/bash "$SRCROOT/../../backend/scripts/sign_managed_cpython_macos.sh" \
   "$PBS_DESTINATION" \
   "$SRCROOT/OfflineRuntimeWorker/ManagedPython.entitlements" \
-  "$SERVICE_BUNDLE"
+  "$SERVICE_BUNDLE" \
+  "3.14"
+
+# ComfyUI's audited macOS wheelhouse currently targets CPython 3.13. Keep that
+# interpreter in the same sandboxed Worker bundle and sign it with the same
+# Team identity as the existing managed CPython 3.14 runtime.
+PBS13_RELEASE="20261124"
+PBS13_VERSION="3.13.18"
+PBS13_ASSET="cpython-3.13.18+20261124-aarch64-apple-darwin-install_only.tar.gz"
+PBS13_ASSET_ID="788328707"
+PBS13_ASSET_SIZE="25656016"
+PBS13_ASSET_SHA256="ae7030747b3daddea6925f4e270918c5d977f0347fe5d03adae94ce3a630ed74"
+PBS13_URL="https://github.com/astral-sh/python-build-standalone/releases/download/20261124/cpython-3.13.18%2B20261124-aarch64-apple-darwin-install_only.tar.gz"
+PBS13_CACHE="$PBS_CACHE_ROOT/$PBS13_ASSET"
+PBS13_STAGE="$PACKAGE_ROOT/managed-cpython-3.13"
+PBS13_DESTINATION="$SERVICE_BUNDLE/Contents/Resources/managed-cpython-3.13"
+EXPECTED_PBS13_DESTINATION="$APP_PATH/Contents/XPCServices/OfflineRuntimeService.xpc/Contents/Resources/managed-cpython-3.13"
+PBS13_DOWNLOAD=""
+
+if [[ "$PBS13_DESTINATION" != "$EXPECTED_PBS13_DESTINATION" || "$PBS13_DESTINATION" == "/" ]]; then
+  echo "ERROR: refusing unexpected managed CPython 3.13 destination: $PBS13_DESTINATION" >&2
+  exit 1
+fi
+if [[ -L "$PBS13_DESTINATION" || -L "$SERVICE_BUNDLE" || -L "$SERVICE_BUNDLE/Contents" ]]; then
+  echo "ERROR: refusing symlinked managed CPython 3.13 destination: $PBS13_DESTINATION" >&2
+  exit 1
+fi
+if [[ -L "$PBS13_CACHE" || ( -e "$PBS13_CACHE" && ! -f "$PBS13_CACHE" ) ]]; then
+  echo "ERROR: refusing non-regular managed CPython 3.13 cache entry: $PBS13_CACHE" >&2
+  exit 1
+fi
+if [[ ! -f "$PBS13_CACHE" || "$(stat -f %z "$PBS13_CACHE" 2>/dev/null || echo 0)" != "$PBS13_ASSET_SIZE" || "$(/usr/bin/shasum -a 256 "$PBS13_CACHE" 2>/dev/null | /usr/bin/awk '{print $1}')" != "$PBS13_ASSET_SHA256" ]]; then
+  PBS13_DOWNLOAD="$(/usr/bin/mktemp "$PBS_CACHE_ROOT/$PBS13_ASSET.download.XXXXXX")"
+  if ! /usr/bin/curl --fail --location --silent --show-error --proto '=https' --tlsv1.2 \
+    --output "$PBS13_DOWNLOAD" "$PBS13_URL"; then
+    echo "ERROR: managed CPython 3.13 asset download failed" >&2
+    rm -f "$PBS13_DOWNLOAD"
+    exit 1
+  fi
+  if [[ -L "$PBS13_DOWNLOAD" || ! -f "$PBS13_DOWNLOAD" || "$(stat -f %z "$PBS13_DOWNLOAD")" != "$PBS13_ASSET_SIZE" ]]; then
+    echo "ERROR: downloaded CPython 3.13 asset size/type mismatch" >&2
+    rm -f "$PBS13_DOWNLOAD"
+    exit 1
+  fi
+  if [[ "$(/usr/bin/shasum -a 256 "$PBS13_DOWNLOAD" | /usr/bin/awk '{print $1}')" != "$PBS13_ASSET_SHA256" ]]; then
+    echo "ERROR: downloaded CPython 3.13 asset SHA-256 mismatch" >&2
+    rm -f "$PBS13_DOWNLOAD"
+    exit 1
+  fi
+  /bin/mv -f "$PBS13_DOWNLOAD" "$PBS13_CACHE"
+  PBS13_DOWNLOAD=""
+fi
+
+"$PYTHON" "$SRCROOT/../../backend/scripts/package_managed_cpython_archive.py" \
+  --archive "$PBS13_CACHE" \
+  --destination "$PBS13_STAGE" \
+  --release "$PBS13_RELEASE" \
+  --asset "$PBS13_ASSET" \
+  --asset-id "$PBS13_ASSET_ID" \
+  --asset-size "$PBS13_ASSET_SIZE" \
+  --asset-sha256 "$PBS13_ASSET_SHA256" \
+  --python-version "$PBS13_VERSION"
+
+if [[ ! -x "$PBS13_STAGE/python/bin/python3.13" || ! -f "$PBS13_STAGE/PROVENANCE.json" ]]; then
+  echo "ERROR: managed CPython 3.13 staging layout is incomplete" >&2
+  exit 1
+fi
+rm -rf "$PBS13_DESTINATION"
+mkdir -p "$PBS13_DESTINATION"
+/usr/bin/ditto "$PBS13_STAGE" "$PBS13_DESTINATION"
+if [[ ! -x "$PBS13_DESTINATION/python/bin/python3.13" || ! -f "$PBS13_DESTINATION/PROVENANCE.json" ]]; then
+  echo "ERROR: managed CPython 3.13 runtime copy failed layout verification" >&2
+  exit 1
+fi
+echo "Packaged pinned managed CPython 3.13 runtime: $PBS13_DESTINATION/python/bin/python3.13"
+
+/bin/bash "$SRCROOT/../../backend/scripts/sign_managed_cpython_macos.sh" \
+  "$PBS13_DESTINATION" \
+  "$SRCROOT/OfflineRuntimeWorker/ManagedPython.entitlements" \
+  "$SERVICE_BUNDLE" \
+  "3.13"

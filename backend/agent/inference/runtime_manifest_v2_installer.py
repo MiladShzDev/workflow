@@ -3311,6 +3311,7 @@ class RuntimeManifestV2Installer:
         stage: Path,
         package,
         *,
+        candidate_fingerprint: str | None = None,
         cancelled: Callable[[], bool] | None,
         checkpoint: Callable[[dict[str, object]], None] | None,
     ) -> Path:
@@ -3323,7 +3324,33 @@ class RuntimeManifestV2Installer:
         )
         if os.name == "nt" or host_os != package.os_name:
             raise RuntimeV2InstallError("runtime_python_environment_host_unsupported")
-        if (
+        comfyui_managed_python = package.runtime_id == "comfyui"
+        if comfyui_managed_python:
+            if (
+                environment.implementation != "cpython"
+                or environment.version != "3.13"
+                or package.target != ("darwin", "arm64", "metal", "macos-arm64")
+                or sys.platform != "darwin"
+                or platform.machine().lower() not in {"arm64", "aarch64"}
+            ):
+                raise RuntimeV2InstallError(
+                    "comfyui_python_environment_host_or_interpreter_incompatible"
+                )
+            from agent.inference.system_profiler import SystemProfiler
+
+            try:
+                from packaging.version import Version
+
+                mac_version = Version(platform.mac_ver()[0])
+            except (TypeError, ValueError) as exc:
+                raise RuntimeV2InstallError(
+                    "comfyui_python_environment_host_unsupported"
+                ) from exc
+            if mac_version < Version("15.0") or not SystemProfiler._metal_support():
+                raise RuntimeV2InstallError(
+                    "comfyui_python_environment_host_unsupported"
+                )
+        elif (
             sys.implementation.name != environment.implementation
             or f"{sys.version_info.major}.{sys.version_info.minor}" != environment.version
         ):
@@ -3340,7 +3367,12 @@ class RuntimeManifestV2Installer:
             raise RuntimeV2InstallError("runtime_python_wheelhouse_path_unsafe") from exc
 
         try:
-            from packaging.tags import sys_tags
+            from packaging.tags import (
+                compatible_tags,
+                cpython_tags,
+                mac_platforms,
+                sys_tags,
+            )
             from packaging.utils import canonicalize_name, parse_wheel_filename
         except ImportError as exc:
             raise RuntimeV2InstallError(
@@ -3349,7 +3381,23 @@ class RuntimeManifestV2Installer:
 
         wheel_paths: list[str] = []
         expected_versions: dict[str, str] = {}
-        supported_tags = set(sys_tags())
+        if comfyui_managed_python:
+            macos_tags = tuple(mac_platforms(version=(15, 0), arch="arm64"))
+            supported_tags = set(
+                cpython_tags((3, 13), platforms=macos_tags)
+            ) | set(
+                compatible_tags(
+                    (3, 13),
+                    interpreter="cp313",
+                    platforms=macos_tags,
+                )
+            )
+            if len(environment.wheels) > 128:
+                raise RuntimeV2InstallError(
+                    "comfyui_python_wheel_inventory_limit_exceeded"
+                )
+        else:
+            supported_tags = set(sys_tags())
         for index, wheel in enumerate(environment.wheels, start=1):
             try:
                 parsed_project, parsed_version, _build, wheel_tags = parse_wheel_filename(
@@ -3415,6 +3463,104 @@ class RuntimeManifestV2Installer:
                 raise RuntimeV2InstallError("runtime_python_venv_path_unsafe")
         except (OSError, RuntimeError) as exc:
             raise RuntimeV2InstallError("runtime_python_venv_path_unsafe") from exc
+
+        if comfyui_managed_python:
+            from agent.inference.diffusers_offline_xpc_stage import (
+                DiffusersOfflineXPCStageClient,
+                OfflineRuntimeXPCStageError,
+            )
+
+            if (
+                not isinstance(candidate_fingerprint, str)
+                or not re.fullmatch(r"[0-9a-f]{64}", candidate_fingerprint)
+            ):
+                raise RuntimeV2InstallError(
+                    "comfyui_python_environment_candidate_fingerprint_invalid"
+                )
+            client = DiffusersOfflineXPCStageClient.from_environment()
+            expected_wheels = tuple(
+                {
+                    "filename": wheel.filename,
+                    "size_bytes": wheel.size_bytes,
+                    "sha256": wheel.sha256,
+                }
+                for wheel in sorted(environment.wheels, key=lambda item: item.filename)
+            )
+            try:
+                result = client.execute_install_sequence(
+                    tuple(sorted(wheel_paths)),
+                    bundle_fingerprint=candidate_fingerprint,
+                    runtime_id="comfyui",
+                    python_version="3.13",
+                    expected_wheels=expected_wheels,
+                    timeout_seconds=1800,
+                    cancelled=cancelled,
+                )
+            except OfflineRuntimeXPCStageError as exc:
+                raise RuntimeV2InstallError(
+                    "comfyui_offline_python_worker_install_failed"
+                ) from exc
+
+            runtime_output = result.runtime_output
+            if (
+                result.stage.bundle_fingerprint != candidate_fingerprint
+                or runtime_output.bundle_fingerprint != candidate_fingerprint
+                or runtime_output.runtime_path.name != "venv"
+            ):
+                try:
+                    client.discard_install_result(result)
+                except (OfflineRuntimeXPCStageError, OSError, ValueError) as cleanup_error:
+                    raise RuntimeV2InstallError(
+                        "comfyui_offline_python_worker_output_cleanup_failed"
+                    ) from cleanup_error
+                raise RuntimeV2InstallError(
+                    "comfyui_offline_python_worker_output_identity_invalid"
+                )
+            try:
+                self._copy_verified_worker_runtime_output(
+                    runtime_output.runtime_path,
+                    venv_root,
+                    runtime_output.manifest_entries,
+                    expected_entry_count=runtime_output.entry_count,
+                    expected_total_bytes=runtime_output.total_bytes,
+                    cancelled=cancelled,
+                )
+            finally:
+                client.discard_install_result(result)
+            python_path = venv_root / "bin" / "python"
+            if python_path.is_symlink() or not python_path.is_file():
+                raise RuntimeV2InstallError(
+                    "comfyui_offline_managed_python_unavailable"
+                )
+            installed_bytes = 0
+            entry_count = 0
+            for current, directories, files in os.walk(venv_root, followlinks=False):
+                current_path = Path(current)
+                if current_path.is_symlink():
+                    raise RuntimeV2InstallError(
+                        "runtime_python_environment_symlink_rejected"
+                    )
+                for name in directories + files:
+                    path = current_path / name
+                    metadata = path.lstat()
+                    entry_count += 1
+                    if entry_count > 200_000 or stat.S_ISLNK(metadata.st_mode):
+                        raise RuntimeV2InstallError(
+                            "runtime_python_environment_entry_limit"
+                        )
+                    if stat.S_ISREG(metadata.st_mode):
+                        installed_bytes += metadata.st_size
+                    elif not stat.S_ISDIR(metadata.st_mode):
+                        raise RuntimeV2InstallError(
+                            "runtime_python_environment_special_file_rejected"
+                        )
+                    if installed_bytes > environment.max_installed_bytes:
+                        raise RuntimeV2InstallError(
+                            "runtime_python_environment_size_limit"
+                        )
+            if checkpoint is not None:
+                checkpoint({"stage": "installing", "completed": 5, "total": 5})
+            return python_path
 
         base_env = {
             "PATH": os.defpath,
@@ -3848,6 +3994,7 @@ class RuntimeManifestV2Installer:
                         self._install_signed_python_environment(
                             stage,
                             package,
+                            candidate_fingerprint=current.candidate_fingerprint,
                             cancelled=cancelled,
                             checkpoint=lambda event, current_package=package: emit(
                                 str(event["stage"]),

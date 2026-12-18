@@ -366,6 +366,71 @@ void main() {
     expect(selectedRuntimeId, 'diffusers');
   });
 
+  testWidgets('routes ComfyUI Install to its signed candidate review', (
+    tester,
+  ) async {
+    String? selectedRuntimeId;
+    await pumpCatalog(
+      tester,
+      buildSubject(
+        standaloneReviewRuntimeIds: const {'comfyui'},
+        onInstallRuntime: (runtimeId) => selectedRuntimeId = runtimeId,
+      ),
+    );
+
+    final installFinder = find.byKey(
+      const ValueKey('runtime-engine-install-Comfy-Org/ComfyUI'),
+    );
+    final install = tester.widget<FilledButton>(installFinder);
+    expect(install.onPressed, isNotNull);
+    await tester.ensureVisible(installFinder);
+    await tester.tap(installFinder);
+    expect(selectedRuntimeId, 'comfyui');
+  });
+
+  testWidgets('shows only an installable signed ComfyUI candidate', (
+    tester,
+  ) async {
+    String? decision;
+    await pumpCatalog(
+      tester,
+      buildSubject(
+        onInstallRuntime: (_) {},
+        reviewRuntimeId: 'comfyui',
+        runtimeConsentCandidates: [
+          {
+            'review_id': 'review-comfyui-1',
+            'runtime_id': 'comfyui',
+            'version': '0.46.4',
+            'source_kind': 'signed_manifest_v2',
+            'target': ['darwin', 'arm64', 'metal', 'macos-arm64'],
+            'package_size_bytes': 1024 * 1024,
+            'installable': true,
+            'package_artifacts': <dynamic>[],
+          },
+        ],
+        onDecideRuntimeCandidate: (_, action) {
+          decision = action;
+        },
+      ),
+    );
+
+    expect(find.text('ComfyUI · 0.46.4'), findsOneWidget);
+    expect(find.textContaining('Signed candidate'), findsOneWidget);
+    final install = tester.widget<FilledButton>(
+      find.byKey(const ValueKey('runtime-engine-approve-review-comfyui-1')),
+    );
+    expect(install.onPressed, isNotNull);
+    await tester.ensureVisible(
+      find.byKey(const ValueKey('runtime-engine-approve-review-comfyui-1')),
+    );
+    await tester.pumpAndSettle();
+    await tester.tap(
+      find.byKey(const ValueKey('runtime-engine-approve-review-comfyui-1')),
+    );
+    expect(decision, 'approve');
+  });
+
   testWidgets('shows the failure code of a failed Diffusers install', (
     tester,
   ) async {
