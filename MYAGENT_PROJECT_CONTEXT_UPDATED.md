@@ -1,3 +1,9 @@
+## 2026-12-18 — ComfyUI CUI-104 acquisition timeout diagnostic
+
+ComfyUIWheelhouseAcquirer now defaults to a 300-second per-request timeout, accepts up to 600 seconds, and exposes `--timeout-seconds`; the overall acquisition deadline remains 3,600 seconds. The developer independently streamed `av==19.1.0` on macOS ARM64 / CPython 3.13.18: HTTP 200, 20,143,144 bytes, 55.7 seconds, and exact SHA-256 match `13cc54108dbbc010a15d94692319dd4184ec21cba46616f0517bf589dbdf8143`. This was a diagnostic stream, not a persisted wheelhouse artifact. Timeout regression tests are added but local validation at the new HEAD is pending. Full 80-package acquisition, canonical lock, SBOM/license, offline installation, startup/API, MPS and publisher trust remain open; CUI-104 is BLOCKED and CUI-1 PARTIAL.
+
+---
+
 
 ## 2026-12-18 — ComfyUI CUI-104 dual-ABI metadata closure checkpoint
 
