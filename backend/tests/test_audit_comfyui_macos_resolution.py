@@ -126,8 +126,8 @@ class ComfyUIResolutionAuditTests(unittest.TestCase):
         self.assertEqual(
             result["dependency_edges"],
             [
-                {"from": "transitive-lib", "to": "leaf-lib"},
                 {"from": "comfyui-frontend-package", "to": "transitive-lib"},
+                {"from": "transitive-lib", "to": "leaf-lib"},
             ],
         )
         self.assertFalse(result["wheel_bytes_downloaded_and_verified"])
