@@ -337,10 +337,11 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Future<void> _reviewRuntimeCandidates({String? runtimeId}) async {
     if (_reviewingRuntimeCandidates) return;
     if (runtimeId == 'comfyui') {
-      final standaloneReviewScope = jsonEncode([
-        'standalone-engine',
-        'comfyui',
-      ]);
+      if (!Platform.isMacOS) {
+        setState(() => _runtimeConsentError =
+            'Unsigned ComfyUI bundles are currently supported only on Apple Silicon macOS.');
+        return;
+      }
       setState(() {
         _reviewingRuntimeCandidates = true;
         _runtimeConsentError = null;
@@ -350,41 +351,62 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _runtimeConsentRuntimeFilter = runtimeId;
         _runtimeConsentCandidates = const [];
       });
+      Directory? temporaryDirectory;
       try {
-        final reviewed = await NativeInferenceService.reviewRuntimeCandidates(
-          runtimeId: runtimeId,
+        final selection = await FilePicker.pickFile(type: FileType.any);
+        if (selection == null || !mounted) return;
+        final sourcePath = selection.path;
+        if (sourcePath == null ||
+            sourcePath.trim().isEmpty ||
+            !sourcePath.toLowerCase().endsWith('.zip')) {
+          throw StateError('Select the ComfyUI portable offline bundle ZIP file.');
+        }
+        final sourceType = await FileSystemEntity.type(sourcePath, followLinks: false);
+        if (sourceType != FileSystemEntityType.file) {
+          throw StateError('The selected ComfyUI bundle must be a regular file, not a symbolic link or special file.');
+        }
+        final source = File(sourcePath);
+        final sourceSize = await source.length();
+        const maxArchiveBytes = 12 * 1024 * 1024 * 1024;
+        if (sourceSize < 1 || sourceSize > maxArchiveBytes) {
+          throw StateError('The selected ComfyUI bundle exceeds the 12 GiB archive limit.');
+        }
+        temporaryDirectory = await Directory.systemTemp.createTemp(
+          'myagent-comfyui-unsigned-bundle-',
         );
-        final candidates = reviewed
-            .where((candidate) {
-              final target = candidate['target'];
-              return candidate['runtime_id'] == runtimeId &&
-                  candidate['source_kind'] == 'signed_manifest_v2' &&
-                  candidate['installable'] == true &&
-                  target is List &&
-                  target.length == 4 &&
-                  target[0] == 'darwin' &&
-                  target[1] == 'arm64' &&
-                  target[2] == 'metal' &&
-                  target[3] == 'macos-arm64';
-            })
-            .toList(growable: false);
+        final stagedArchive = File(
+          '${temporaryDirectory.path}/selected-comfyui-offline-bundle.zip',
+        );
+        await source.copy(stagedArchive.path);
+        final candidate =
+            await NativeInferenceService.reviewComfyUIUnsignedOfflineBundle(
+          archivePath: stagedArchive.path,
+        );
         if (!mounted) return;
         setState(() {
-          _runtimeConsentReviewModelId = standaloneReviewScope;
+          _runtimeConsentReviewModelId = jsonEncode([
+            'standalone-unsigned-offline-bundle',
+            'comfyui',
+          ]);
           _runtimeConsentReviewTask = null;
-          _runtimeConsentCandidates = candidates.length == 1
-              ? candidates
-              : const [];
-          _runtimeConsentMessage = candidates.length == 1
-              ? 'A signed ComfyUI candidate for Apple Silicon macOS is ready for review. Approval downloads the exact verified files, then installs from those local files without online dependency resolution. The Runtime remains inactive after installation.'
-              : candidates.isEmpty
-              ? 'No signed, installable ComfyUI candidate with a complete dependency closure is configured for this Mac. No artifact download or installation can start.'
-              : 'More than one installable ComfyUI candidate matched this Mac. The operation is withheld until the selection is unambiguous.';
+          _runtimeConsentRuntimeFilter = 'comfyui';
+          _runtimeConsentCandidates = [candidate];
+          _runtimeConsentMessage =
+              'Unsigned ComfyUI bundle integrity verified and stored privately. Publisher identity is not verified. Installation remains locked until dependency closure, license/SBOM review and deny-network execution isolation are proven.';
         });
       } catch (exception) {
         if (!mounted) return;
         setState(() => _runtimeConsentError = exception.toString());
       } finally {
+        if (temporaryDirectory != null) {
+          try {
+            if (await temporaryDirectory.exists()) {
+              await temporaryDirectory.delete(recursive: true);
+            }
+          } catch (_) {
+            // Backend has copied and verified the selected archive.
+          }
+        }
         if (mounted) setState(() => _reviewingRuntimeCandidates = false);
       }
       return;
