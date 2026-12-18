@@ -221,3 +221,13 @@ provenance/
 این root list lock یا dependency closure نیست. Resolver باید روی Target واقعی، نسخه دقیق و wheel سازگار تمام transitive dependencies را تعیین و URL/filename/tag/size/SHA-256/Requires-Python/Requires-Dist/license/provenance را ثبت کند. `torch` و `torchvision` در Source بدون pin هستند؛ README همان commit برای Apple Silicon PyTorch nightly را توصیه می‌کند. Stable و nightly باید به‌صورت candidateهای مستقل با build identity ثابت و artifactهای immutable ارزیابی شوند. استفاده از nightly شناور، آنلاین-resolve یا network fallback در زمان نصب ممنوع است.
 
 جزئیات مستقیم roots و فهرست non-essential در بخش 14 گزارش ممیزی ثبت شده است. این تصمیم CUI-104 را نمی‌بندد: closure کامل، ABI نهایی، wheelhouse، lock، SBOM، license/provenance review، offline install و MPS qualification همچنان gateهای باز هستند.
+
+
+## 11. CUI-104 — قرارداد resolution و evidence برای dependency closure
+
+- Dependency resolution باید روی target واقعی macOS 15+ / ARM64 و CPython candidate جاری انجام شود؛ CPython 3.13 و 3.12 تا تکمیل matrix هر دو باز هستند.
+- ابزار resolver باید binary-only باشد و در صورت نبود wheel سازگار fail کند؛ اجرای sdist/build backend در resolution ممنوع است. pip `--dry-run --ignore-installed --report` می‌تواند evidence resolution تولید کند، اما report آن lockfile یا فرمت نصب مجدد نیست.
+- Report باید به lock schema مستقل و canonical تبدیل شود. Lock باید هویت دقیق target/interpreter/pip، root requirements، index policy، dependency graph فعال، wheel filename/tags، version، Requires-Python/Requires-Dist، URL، byte size و SHA-256 artifact واقعی را پوشش دهد.
+- PyTorch stable و nightly دو candidate مستقل‌اند. README پین‌شده ComfyUI nightly را توصیه می‌کند، ولی index URL دقیق macOS را مشخص نمی‌کند. استفاده از URLهای CUDA/ROCm برای macOS ممنوع است. تا تأیید source/index رسمی و provenance، nightly candidate نباید وارد catalog یا manifest شود.
+- Resolution و acquisition جدا هستند. acquisition فقط artifactهای دقیق و hash-bound candidate تصویب‌شده را می‌گیرد؛ نصب نهایی بدون network و فقط از wheelhouse تأییدشده انجام می‌شود.
+- هیچ‌یک از این موارد هنوز روی target اجرا نشده‌اند؛ CUI-104 همچنان BLOCKED است. جزئیات و منابع در بخش 15 گزارش ممیزی ثبت شده‌اند.
