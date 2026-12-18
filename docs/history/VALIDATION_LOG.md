@@ -1,3 +1,13 @@
+
+## 2026-12-18 — ComfyUI CUI-104 pip requested-root semantics correction (LOCAL VALIDATION PENDING)
+
+- Developer ran the metadata closure auditor against the prior CPython 3.12 and 3.13 evidence; both exited 2 with `COMFYUI_DIRECT_ROOT_SET_MISMATCH`. No audit output files were created.
+- Root cause: auditor treated pip report `is_direct` as the direct-root marker. Official pip semantics define `is_direct` as a Direct URL requirement flag and `requested` as explicitly requested by the user/requirements file.
+- Updated Resolver to validate and retain `requested`, preserve `is_direct`, and reject Direct URL requirements. Updated Auditor to compare the 28 pinned roots against packages with `requested=true` and reject `is_direct=true` artifacts. Updated both resolver/auditor fixtures and regression tests.
+- No local validation has been supplied for these changes. The previous evidence files lack the new `requested` projection and must not be reused; rerun both target-host resolver profiles into new output directories before auditing.
+- CUI-104 remains BLOCKED / IN PROGRESS. No closure PASS, wheel-byte verification, lock, wheelhouse, SBOM, offline installation or MPS qualification is claimed.
+
+---
 ## 2026-12-18 — ComfyUI CUI-104 canonical roots and resolver environment audit
 
 - Inspected pinned ComfyUI 0.46.4 `pyproject.toml`: it declares project metadata and `requires-python >=3.10`, but no PEP 621 `project.dependencies`; `requirements.txt` is therefore the operational direct-root source for this release.
