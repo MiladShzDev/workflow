@@ -1,3 +1,9 @@
+
+## 2026-12-18 — ComfyUI CUI-104 pip report root classification correction
+
+The first metadata audit attempts against both prior CPython 3.12 and 3.13 resolver evidence exited 2 with `COMFYUI_DIRECT_ROOT_SET_MISMATCH`; no audit output files were produced. Root cause: the auditor incorrectly interpreted pip report `is_direct` as the direct-root indicator. Official pip semantics define `is_direct` as a Direct URL requirement flag and `requested` as explicitly requested from the requirements input. Resolver and auditor now preserve/validate both fields, use `requested` for exact root-set comparison, and reject Direct URL artifacts. Regression fixtures were updated. These code changes have not been locally validated. Prior evidence lacks the new `requested` field and must be regenerated into fresh output directories for both CPython ABIs before audit. CUI-104 remains BLOCKED; no dependency-closure PASS is claimed.
+
+---
 ## 2026-12-18 — ComfyUI CUI-104 resolver input checkpoint
 
 Pinned ComfyUI 0.46.4 `pyproject.toml` has no PEP 621 dependency declarations; `requirements.txt` is the operational direct-root source and its SHA-256 must bind resolver input identity. The broad `requires-python >=3.10` floor and Pylint's Python 3.12 setting are not ABI qualification. Resolver evidence must pin/record CPython, pip, packaging, target tags, root digest, sanitized PIP environment and explicit index policy; stable/nightly use independent profiles and no implicit extra-index fallback. No target-host resolver, lock, wheelhouse, SBOM, offline installation or MPS qualification has been run. CUI-104 remains BLOCKED; see audit section 16 and contract section 12.
