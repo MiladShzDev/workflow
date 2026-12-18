@@ -1,4 +1,13 @@
 
+## 2026-12-18 — ComfyUI CUI-104 canonical lock builder
+
+- Added an offline canonical-lock builder that binds resolver evidence, closure audit and the acquired wheelhouse manifest, then re-hashes every on-disk wheel before producing a deterministic lock.
+- Added regression coverage for successful lock generation, modified wheel bytes, unexpected wheel inventory and audit/manifest substitution.
+- The lock explicitly preserves non-claims for publisher authentication, license approval, SBOM, offline installation and runtime installability. Local validation is pending; CUI-104 remains BLOCKED.
+
+---
+
+
 ## 2026-12-18 — ComfyUI CUI-104 resumable acquisition validation
 
 - Developer-local validation passed at exact HEAD `be10118b90a47bb416a6d8d5532fc96e6c8e51a4`: Ruff check/format, targeted compileall and repository diff-check all exited 0.
