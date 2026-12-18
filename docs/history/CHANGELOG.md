@@ -9026,3 +9026,11 @@ The API retains preflight identity resolution, progress/disconnect monitoring, W
 - Corrected two test assertions to inspect `RuntimeInferenceError.reason_code` rather than regex-match the exception string, which intentionally remains the stable category `RESPONSE_INVALID`.
 - The asserted reason codes remain `COMFYUI_VIDEO_OUTPUT_PROVENANCE_INVALID` and `VIDEO_DRIVER_REGISTRATION_CHANGED`.
 - Production implementation and exception taxonomy are unchanged. Local pytest/Ruff/compileall/diff-check after this test-only correction remain pending. Batch G remains PARTIAL.
+
+
+## 2026-12-18 — ComfyUI bundled Runtime / ADR-144 integration tasks registered
+
+- Added Batch CUI-6 (CUI-601–CUI-607) to `myagent.comfyui-bundled-runtime-installation.v1`.
+- Scope covers shared Managed Runtime Registry identity, production Runtime Resolver wiring, reuse of the ADR-144 Driver Registry, Application Composition Root registration, independent Runtime/process/API/model/workflow/node readiness, end-to-end integration tests and ADR-147 user-owned environment compatibility.
+- This records planned integration only. No CUI-6 implementation, image/video capability activation or local validation is claimed. Existing security and qualification blockers remain fail-closed.
+- Contract commit: `6b0c263cb696e663210909c423f2d5ff6cc07260`.
