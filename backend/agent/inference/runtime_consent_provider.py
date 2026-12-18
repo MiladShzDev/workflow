@@ -507,11 +507,111 @@ class RuntimeConsentCandidateProvider:
                 code = "diffusers_offline_bundle_revalidation_failed"
             raise RuntimeConsentCandidateProviderError(code) from exc
 
+    async def review_comfyui_unsigned_offline_bundle(
+        self, archive_path: str, archive_sha256: str
+    ) -> RuntimeConsentReview:
+        return await asyncio.to_thread(
+            self._review_comfyui_unsigned_offline_bundle, archive_path, archive_sha256
+        )
+
+    def _comfyui_unsigned_review_from_bundle(self, bundle):
+        from agent.inference.comfyui_unsigned_offline_bundle_candidate import (
+            ComfyUIUnsignedRuntimeCandidate,
+        )
+        candidate = ComfyUIUnsignedRuntimeCandidate.from_verified_bundle(bundle)
+        identity = RuntimeConsentIdentity.from_comfyui_unsigned_candidate(candidate)
+        installed = [
+            item for item in ManagedRuntimeRegistry(
+                ManagedInferenceStorage.from_environment().app_state_root
+            ).list()
+            if item.runtime_id == "comfyui"
+            and item.target == PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
+        ]
+        active = [item for item in installed if item.active]
+        selected = active[0] if len(active) == 1 else (installed[0] if len(installed) == 1 else None)
+        if installed and selected is None:
+            raise RuntimeConsentCandidateProviderError("comfyui_offline_installed_baseline_ambiguous")
+        return RuntimeConsentReview(
+            identity=identity,
+            package_size_bytes=candidate.archive_size_bytes,
+            package_sha256=candidate.archive_sha256,
+            artifact_url=None,
+            license_id="NOASSERTION",
+            source_url="https://github.com/comfyanonymous/ComfyUI",
+            source_revision=candidate.upstream_commit,
+            provenance_url=f"https://github.com/comfyanonymous/ComfyUI/commit/{candidate.upstream_commit}",
+            dependency_ids=tuple(
+                f"{name}@{version}" for _kind, name, version, _size, _digest in candidate.packages
+            ),
+            review_metadata_complete=False,
+            is_update=selected is not None and selected.version != candidate.version,
+            installed_version=selected.version if selected is not None else None,
+            review_details=(
+                "publisher_identity_unverified",
+                "signed_candidate_binding_absent",
+                "dependency_closure_not_proven",
+                "license_and_sbom_review_required",
+                "offline_execution_isolation_not_validated",
+            ),
+        )
+
+    def _review_comfyui_unsigned_offline_bundle(self, archive_path: str, archive_sha256: str):
+        from agent.inference.comfyui_unsigned_offline_bundle_store import (
+            ComfyUIUnsignedBundleStore,
+        )
+        try:
+            storage = ManagedInferenceStorage.from_environment()
+            if (
+                sys.implementation.name != "cpython"
+                or f"{sys.version_info.major}.{sys.version_info.minor}" != "3.13"
+                or sys.platform != "darwin"
+                or platform.machine().lower() not in {"arm64", "aarch64"}
+                or not SystemProfiler._metal_support()
+            ):
+                raise RuntimeConsentCandidateProviderError("comfyui_unsigned_runtime_host_unsupported")
+            bundle = ComfyUIUnsignedBundleStore(storage.app_state_root).import_bundle(
+                archive_path, expected_archive_sha256=archive_sha256
+            )
+            return self._comfyui_unsigned_review_from_bundle(bundle)
+        except RuntimeConsentCandidateProviderError:
+            raise
+        except Exception as exc:
+            code = str(exc).strip().lower()
+            if not (re.fullmatch(r"[a-z0-9_]{1,96}", code) and code.startswith("comfyui_bundle_")):
+                code = "comfyui_unsigned_bundle_review_unavailable"
+            raise RuntimeConsentCandidateProviderError(code) from exc
+
+    def _resolve_comfyui_unsigned_offline_review(self, identity: RuntimeConsentIdentity):
+        from agent.inference.comfyui_unsigned_offline_bundle_store import (
+            ComfyUIUnsignedBundleStore,
+        )
+        try:
+            storage = ManagedInferenceStorage.from_environment()
+            if (
+                sys.implementation.name != "cpython"
+                or f"{sys.version_info.major}.{sys.version_info.minor}" != "3.13"
+                or sys.platform != "darwin"
+                or platform.machine().lower() not in {"arm64", "aarch64"}
+                or not SystemProfiler._metal_support()
+            ):
+                return None
+            bundle = ComfyUIUnsignedBundleStore(storage.app_state_root).verify(identity.archive_sha256)
+            review = self._comfyui_unsigned_review_from_bundle(bundle)
+            return review if review.identity == identity else None
+        except Exception as exc:
+            if "not_found" in str(exc).lower():
+                return None
+            raise RuntimeConsentCandidateProviderError("comfyui_unsigned_bundle_revalidation_failed") from exc
+
     async def resolve_current(
         self, identity: RuntimeConsentIdentity
     ) -> RuntimeConsentReview | None:
         if not isinstance(identity, RuntimeConsentIdentity):
             raise RuntimeConsentCandidateProviderError("runtime_consent_identity_required")
+        if identity.source_kind == "comfyui_offline_bundle":
+            return await asyncio.to_thread(
+                self._resolve_comfyui_unsigned_offline_review, identity
+            )
         if identity.source_kind == "offline_bundle":
             return await asyncio.to_thread(
                 self._resolve_offline_diffusers_review,
