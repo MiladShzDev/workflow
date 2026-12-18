@@ -1,4 +1,14 @@
 
+## 2026-12-18 — ComfyUI CUI-104 core/non-essential resolver scope correction (LOCAL VALIDATION PENDING)
+
+- Developer diagnostics on both fresh ABI evidence files showed all 28 pinned Core Runtime roots present in `requested=true`, plus exactly six extra requested packages: `kornia`, `spandrel`, `pydantic`, `pydantic-settings`, `PyOpenGL`, and `comfy-angle`.
+- The pinned upstream `requirements.txt` places these six after `#non essential dependencies:`. `load_roots` intentionally stops at that boundary, but Resolver had passed the entire requirements file to pip, causing the mismatch.
+- Resolver now passes only the 28 extracted Core Runtime requirements as explicit pip arguments after verifying the digest of the full pinned requirements file. The resolver test asserts all six optional requirements are excluded. Auditor Ruff formatting was also corrected.
+- No local validation of this correction has been supplied. Previous 3.12/3.13 evidence was resolved with 34 requested roots and must be regenerated.
+- CUI-104 remains BLOCKED; no closure PASS is claimed.
+
+---
+
 ## 2026-12-18 — ComfyUI CUI-104 pip requested-root semantics correction (LOCAL VALIDATION PENDING)
 
 - Developer ran the metadata closure auditor against the prior CPython 3.12 and 3.13 evidence; both exited 2 with `COMFYUI_DIRECT_ROOT_SET_MISMATCH`. No audit output files were created.
