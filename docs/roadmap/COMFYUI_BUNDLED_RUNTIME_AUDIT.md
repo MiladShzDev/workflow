@@ -361,7 +361,7 @@ PyTorch 2.15.0 دارای wheel برای CPython 3.13/3.12 روی macOS ARM64 ا
 
 ### 14.2 گروه non-essential در Source
 
-پس از comment صریح `#non essential dependencies:` پنج requirement دیگر آمده‌اند:
+پس از comment صریح `#non essential dependencies:` شش requirement دیگر آمده‌اند:
 
 - `kornia>=0.7.1`
 - `spandrel`
