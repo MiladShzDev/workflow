@@ -277,3 +277,10 @@ python backend/scripts/audit_comfyui_macos_resolution.py --evidence <resolution-
 
 
 گیت target علاوه بر CPython full version و wheel tags، SOABI و نسخه packaging را نیز با محیط اجرای ممیزی مقید می‌کند. ساختار resolver malformed و جایگزینی ABI باید fail-closed رد شوند. تست‌های مربوط افزوده شده‌اند؛ اجرای محلی هنوز گزارش نشده است.
+
+
+## 16. CUI-104 — اصلاح fixture و نتیجه validation محلی
+
+Fixture ممیزی باید برای هر یک از 28 root package نسخه‌ای مطابق Requirement pinned بسازد؛ استفاده از نسخه عمومی `1.0` برای rootهای دارای `==` یا `>=` معتبر نیست. تست‌ساز اکنون نسخه دقیق pinها و حداقل lower-boundها را رعایت می‌کند. این فقط صحت fixture را تضمین می‌کند و نباید به‌عنوان dependency lock یا اثبات انتخاب نسخه‌های Runtime تفسیر شود.
+
+اولین اجرای محلی توسعه‌دهنده با Python 3.14.6 شامل 12 تست بود و با 5 شکست و 7 موفقیت خاتمه یافت؛ همه شکست‌ها پیش از سناریوی هدف در root requirement validation رخ دادند. Ruff نیز import-order و formatting را گزارش کرد. اصلاحات روی `main` انجام شده‌اند اما اجرای پس از اصلاح هنوز دریافت نشده است. تا آن زمان هیچ PASS جدیدی ثبت نمی‌شود و CUI-104 همچنان BLOCKED است.
