@@ -307,20 +307,22 @@ class ComfyUIWheelhouseAcquirer:
             raise ComfyUIWheelhouseAcquisitionError(
                 "COMFYUI_ACQUISITION_LOCK_UNAVAILABLE"
             ) from exc
-        owns_client = self._client is None
-        client = self._client or httpx.AsyncClient(
-            timeout=httpx.Timeout(self._timeout),
-            follow_redirects=False,
-            trust_env=False,
-            headers={
-                "User-Agent": "MYAGENT-ComfyUI-Wheelhouse",
-                "Accept-Encoding": "identity",
-            },
-        )
+        client = self._client
+        owns_client = client is None
         acquired: list[dict[str, object]] = []
         total_expected = 0
         started = time.monotonic()
         try:
+            if client is None:
+                client = httpx.AsyncClient(
+                    timeout=httpx.Timeout(self._timeout),
+                    follow_redirects=False,
+                    trust_env=False,
+                    headers={
+                        "User-Agent": "MYAGENT-ComfyUI-Wheelhouse",
+                        "Accept-Encoding": "identity",
+                    },
+                )
             if staging.is_symlink():
                 raise ComfyUIWheelhouseAcquisitionError(
                     "COMFYUI_CHECKPOINT_DIRECTORY_UNSAFE"
@@ -589,6 +591,7 @@ class ComfyUIWheelhouseAcquirer:
                 stream.write("\n")
                 stream.flush()
                 os.fsync(stream.fileno())
+            _fsync_directory(staging)
             wheelhouse_id = str(result["wheelhouse_fingerprint"])
             destination = root / wheelhouse_id
             if destination.exists() or destination.is_symlink():
@@ -613,10 +616,14 @@ class ComfyUIWheelhouseAcquirer:
                 "COMFYUI_ACQUISITION_FAILED"
             ) from exc
         finally:
-            if owns_client:
-                await client.aclose()
-            fcntl.flock(lock_fd, fcntl.LOCK_UN)
-            os.close(lock_fd)
+            try:
+                if owns_client and client is not None:
+                    await client.aclose()
+            finally:
+                try:
+                    fcntl.flock(lock_fd, fcntl.LOCK_UN)
+                finally:
+                    os.close(lock_fd)
 
 
 def main(argv: list[str] | None = None) -> int:
