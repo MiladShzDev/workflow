@@ -151,7 +151,7 @@ def _validate_evidence(
         ):
             raise ComfyUIWheelhouseAcquisitionError("COMFYUI_PACKAGE_INVENTORY_INVALID")
         seen.add(name)
-    return evidence, actual_audit, packages
+    return evidence, supplied_audit, packages
 
 
 class ComfyUIWheelhouseAcquirer:
