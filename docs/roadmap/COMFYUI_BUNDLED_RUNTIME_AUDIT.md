@@ -603,3 +603,8 @@ python backend/scripts/audit_comfyui_macos_resolution.py --evidence <resolution-
 تست‌های regression برای closure کامل با extras، dependency مفقود، orphan package، direct-root mismatch، root substitution، fingerprint tampering، target substitution، wheel tag ناسازگار، direct URL و host artifact نامجاز اضافه شده‌اند؛ **این تست‌ها هنوز در محیط محلی توسعه‌دهنده اجرا نشده‌اند**.
 
 وضعیت CUI-104 همچنان **BLOCKED / IN PROGRESS** است. گام بعد: اجرای تست‌ها و ابزار روی هر دو evidence واقعی CPython 3.12 و 3.13، سپس بررسی اختلاف خروجی‌ها. پس از آن نیز acquisition/hash verification بایت Wheel، canonical lock، SBOM/license، نصب network-disabled، startup/API و MPS فیزیکی باز می‌مانند.
+
+
+### تکمیل گیت target identity
+
+بازبینی ابزار ممیزی، binding صریح SOABI و نسخه packaging را نیز به target gate افزود؛ ممیزی اکنون فقط روی همان CPython ABI قابل قبول است. ورودی malformed در بخش resolver نیز fail-closed رد می‌شود. تست‌های regression برای malformed resolver section و جایگزینی SOABI افزوده شده‌اند. این اصلاحات هنوز validation محلی نشده‌اند.
