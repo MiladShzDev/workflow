@@ -129,7 +129,7 @@
 |---|---|---|
 | CUI-101 | تکمیل | ممیزی تمام مرزهای موجود و شکاف‌های base-runtime انجام شد. |
 | CUI-102 | تکمیل | reuse points و تفاوت‌های policy دو Installer مستند شد. |
-| CUI-103 | تکمیل — تصمیم Target ثبت شد | Target محصول `macOS 15+ / Apple Silicon (ARM64)` تعیین شده است؛ این تصمیم جایگزین شواهد build و اثبات upstream support نیست. CPython 3.12 فقط ABI candidate است. |
+| CUI-103 | تکمیل — تصمیم Target ثبت شد | Target محصول `macOS 15+ / Apple Silicon (ARM64)` تعیین شده است؛ این تصمیم جایگزین شواهد build و اثبات upstream support نیست. CPython 3.13 candidate اول و CPython 3.12 candidate مقایسه‌ای/fallback است؛ هیچ‌کدام lock نشده‌اند. |
 | CUI-104 | مسدود | dependency closure به target و Python/ABI تثبیت‌شده نیاز دارد؛ هنوز wheelhouse تولید نشده است. |
 | CUI-105 | تکمیل با تصمیم fail-closed | معماری پیشنهادی همان Manifest v2 است؛ مواد trust و endpoint تولیدی موجود نیستند. |
 
@@ -249,7 +249,7 @@
 
 ### 11.3 سازگاری Torch/MPS و تصمیم نسخه
 
-PyTorch 2.15.0 دارای wheel برای CPython 3.13/3.12 روی macOS ARM64 است و release notes اعلام می‌کند MPS به macOS 15+ نیاز دارد؛ این با Target محصول هم‌راستاست. TorchVision 0.29.2 دارای wheel universal برای macOS ARM64 است و upstream سازگاری ABI آن با Torch 2.14 و نسخه‌های بعدی را اعلام کرده است. این زوج فقط candidate pair برای resolver و probe است؛ هیچ pin نهایی انجام نشده و ComfyUI source pinشده با این pair هنوز اجرا/آزمون نشده است.
+PyTorch 2.15.0 دارای wheel برای CPython 3.13/3.12 روی macOS ARM64 است و release notes اعلام می‌کند MPS به macOS 15+ نیاز دارد؛ این با Target محصول هم‌راستاست. TorchVision 0.29.2 دارای wheel universal برای macOS ARM64 است و upstream سازگاری ABI آن با Torch 2.14 و نسخه‌های بعدی را اعلام کرده است. این دو release فقط artifactهای قابل بررسی در ماتریس resolver هستند؛ به‌ویژه README همان Source پین‌شده برای Apple Silicon، PyTorch nightly را توصیه می‌کند. بنابراین stable torch 2.15.0 منتخب یا تأییدشده تلقی نمی‌شود و هیچ pin نهایی انجام نشده است. ComfyUI source pinشده با این pair هنوز اجرا/آزمون نشده است.
 
 ### 11.4 مواردی که همچنان مانع بستن CUI-104 هستند
 
