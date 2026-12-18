@@ -1158,3 +1158,8 @@ This is target-host metadata-resolution evidence only. Wheel bytes and hashes ha
 ## 2026-12-18 — ComfyUI CUI-104 metadata dependency-closure auditor checkpoint
 
 Added a ComfyUI-specific post-resolution auditor and regression tests. The auditor binds the evidence to the exact pinned source and 28 roots, target ABI, marker environment and wheel tags; it independently checks PEP 508 dependency edges, extras propagation, versions and graph reachability. This is metadata-only: no wheel bytes are downloaded or verified, no lockfile/wheelhouse/SBOM is produced, and no installability or publisher identity is established. The new tests have not been run locally and no PASS is claimed. CUI-104 remains BLOCKED / IN PROGRESS; CUI-1 remains PARTIAL. See audit section 22 and contract section 15.
+
+
+### ComfyUI CUI-104 audit target-binding hardening
+
+The metadata closure auditor now binds exact CPython SOABI and packaging version and rejects malformed resolver sections or ABI substitution. Added regressions remain unexecuted locally; CUI-104 remains BLOCKED.
