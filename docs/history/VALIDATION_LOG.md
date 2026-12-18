@@ -3746,3 +3746,6 @@ Developer rerun at `77710b59bc18962cc337c7b2682f0e81de0c1d74`: focused pytest **
 - Targeted `compileall` and repository-root `git diff --check` emitted no diagnostics.
 - Corrected the import block on `main` in commit `8dca3b29b174f83a82b3cc6921fee0020ebe355e`, following Ruff's exact suggested ordering. The correction has not yet been rerun locally; do not claim Ruff acceptance at the new HEAD.
 - This is a test-only style correction. CUI-104 remains BLOCKED / IN PROGRESS; target-host dependency resolution and the full offline closure remain outstanding.
+2026-12-18 — CUI-104 Ruff import-group remediation
+
+Developer-local validation at `3b6a5914fdee2a578d6397a38257806f9610f6e5`: focused resolver tests **10 passed**; Ruff format check passed; targeted compileall and repository-root `git diff --check` completed without diagnostics. Ruff check still reported one `I001` in `tests/test_resolve_comfyui_macos_dependencies.py`. The test imports were regrouped according to Ruff's emitted fix (standard-library `import` statements, blank line, then `from ... import` statements) in commit `24e2cd167b3fc0336c85a755c961399afa0584d4`. Validation of this remediation commit is pending; no lint PASS is claimed. CUI-104 remains BLOCKED / IN PROGRESS pending target-host resolution and complete reproducible dependency closure.
