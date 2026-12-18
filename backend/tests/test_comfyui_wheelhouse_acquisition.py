@@ -39,9 +39,7 @@ class _MockAsyncStream(httpx.AsyncByteStream):
 def _fixtures(payload: bytes = b"wheel-bytes"):
     digest = hashlib.sha256(payload).hexdigest()
     filename = "demo_package-1.0.0-py3-none-any.whl"
-    wheel_url = (
-        "https://files.pythonhosted.org/packages/test/" + filename
-    )
+    wheel_url = "https://files.pythonhosted.org/packages/test/" + filename
     evidence = {
         "schema": "myagent.comfyui-target-host-resolution-evidence.v1",
         "runtime_id": "comfyui",
