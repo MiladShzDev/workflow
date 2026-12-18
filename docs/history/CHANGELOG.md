@@ -9253,3 +9253,12 @@ Developer-local validation at `0b18374875203026778ee1670321867a34a86025`: scoped
 - One non-failing AnyIO pytest deprecation warning remains.
 - 215 local untracked runtime/generated paths were left untouched.
 - This validates only the focused code/test slice. Full wheelhouse acquisition, offline installation, SBOM/license, startup/API, MPS and publisher trust remain outstanding; CUI-104 remains BLOCKED.
+
+## 2026-12-18 — ComfyUI wheel acquisition checkpoint/resume
+
+- Added a private checkpoint whose identity binds the exact resolver evidence digest, closure-audit fingerprint, target and package inventory.
+- Added an exclusive flock to prevent concurrent acquisition for the same input.
+- Wheels are downloaded to temporary files and promoted only after size/SHA-256 verification; retry rechecks PyPI metadata and rehashes existing files before reuse.
+- Interrupted partial files are discarded; verified wheels survive cancellation/network failure. Symlink/special/extra files and inventory mismatches fail closed.
+- Added regression coverage for cancellation after the first wheel and resuming without downloading the verified wheel again; updated digest-mismatch expectation for retained empty checkpoint.
+- Local validation of this increment is pending. This does not produce a final wheelhouse, lockfile, SBOM, publisher authentication or installable runtime; CUI-104 remains BLOCKED.
