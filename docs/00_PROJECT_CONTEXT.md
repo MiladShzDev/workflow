@@ -1045,3 +1045,8 @@ Rechecked the pinned ComfyUI 0.46.4 metadata and current repository state. Upstr
 ## 2026-12-18 — ComfyUI Managed Bundled Runtime target decision
 
 The initial product target is fixed to macOS 15+ / Apple Silicon (ARM64). CPython 3.12 is the first ABI candidate, not a final lock. Public PyTorch/TorchVision wheel metadata and current ComfyUI Python guidance support beginning the compatibility audit on this combination, but do not prove the full pinned ComfyUI dependency closure or offline installability. CUI-104 remains blocked until a reproducible macOS build, full wheelhouse/hash lock, MPS probe, SBOM/license review and network-disabled installation are evidenced. This decision applies only to the MYAGENT-managed bundled base Runtime; it does not change ADR-147 ownership of Native/User-Owned environments, models, workflows or Custom Nodes. See docs/roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md section 10.
+
+
+## 2026-12-18 — ComfyUI dependency audit refinement
+
+The ComfyUI Managed Bundled Runtime product target remains macOS 15+ / Apple Silicon (ARM64). CPython 3.13 is the first ABI candidate; CPython 3.12 is retained as a comparison/fallback candidate. Current upstream installation guidance describes 3.13 as very well supported and 3.12 as fallback. Public wheel metadata for selected key dependencies is encouraging but does not establish full transitive closure or installability. CUI-104 remains blocked pending actual target-host resolution, complete hashed wheelhouse/lock, SBOM and license review, network-disabled installation and MPS/runtime probes. See `docs/roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md` section 11.
