@@ -456,3 +456,31 @@ PyTorch 2.15.0 دارای wheel برای CPython 3.13/3.12 روی macOS ARM64 ا
 منبع immutable:
 - https://raw.githubusercontent.com/Comfy-Org/ComfyUI/4fcb66254e833ef1f22a81f8bcdd033b57579618/pyproject.toml
 - https://raw.githubusercontent.com/Comfy-Org/ComfyUI/4fcb66254e833ef1f22a81f8bcdd033b57579618/requirements.txt
+
+## 17. CUI-104 — نخستین ابزار resolution روی Target واقعی (2026-12-18)
+
+**Implementation:** `backend/scripts/resolve_comfyui_macos_dependencies.py`  
+**Regression tests:** `backend/tests/test_resolve_comfyui_macos_dependencies.py`
+
+این ابزار برای اجرای اکتشافی و جمع‌آوری evidence روی macOS 15+ / Apple Silicon ARM64 اضافه شده است؛ هنوز dependency closure نهایی یا artifact نصب‌پذیر تولید نمی‌کند.
+
+### رفتار و guardها
+
+- فقط CPython 3.12 و 3.13 روی Darwin/ARM64 و macOS 15+ پذیرفته می‌شود؛ هر دو candidate جداگانه باید اجرا شوند.
+- Source checkout باید دقیقاً روی commit `4fcb66254e833ef1f22a81f8bcdd033b57579618` باشد. فایل `requirements.txt` با اندازه 529 بایت و SHA-256 برابر `beab5d20e69e5ead8c5fa864bf112c947207d6d370bdddcedc9d492545809a25` تطبیق داده می‌شود.
+- فقط 28 direct root قبل از marker `#non essential dependencies:` خوانده می‌شود؛ Manager و non-essentialها وارد resolution پایه نمی‌شوند.
+- تنها profile فعال `stable-pypi` است و index آن صریحاً `https://pypi.org/simple` است. پروفایل `nightly` عمداً با `COMFYUI_TORCH_NIGHTLY_SOURCE_NOT_APPROVED` رد می‌شود تا index و provenance رسمی macOS مشخص شوند.
+- pip با `install --dry-run --ignore-installed --only-binary=:all: --no-cache-dir --report` اجرا می‌شود؛ user pip config و `PIP_*` environment حذف می‌شوند. pip upgrade/self-bootstrap انجام نمی‌شود.
+- گزارش pip از نظر تعداد، URL میزبان wheel، SHA-256 metadata، نام/version و wheel tags بررسی می‌شود. report خام همراه evidence نگه داشته می‌شود.
+- evidence شامل host/Python/SOABI/pip/packaging، marker environment، ordered wheel tags، root digest، index policy، resolver args و package metadata است.
+
+### محدودیت‌های صریح
+
+- این مرحله فقط resolution report است؛ byteهای wheel دانلود و SHA-256 واقعی آن‌ها بررسی نمی‌شوند.
+- graph به‌صورت مستقل audit نشده و SBOM/license/native Mach-O review تولید نمی‌شود.
+- هیچ package نصب یا import نشده؛ offline install، `pip check`، ComfyUI startup/API probe و MPS smoke اجرا نشده‌اند.
+- PyPI stable صرفاً candidate مقایسه‌ای است و با توجه به راهنمای Apple Silicon در Source pin‌شده، انتخاب نهایی PyTorch محسوب نمی‌شود.
+- pip/packaging نسخه ثابت release نیستند؛ نسخه دقیق در evidence ثبت می‌شود. این ابزار هنوز builder تکرارپذیر release نیست.
+- این پیاده‌سازی trust، امضای Runtime Manifest v2 یا مجوز انتشار ایجاد نمی‌کند.
+
+**نتیجه:** ابزار target-host resolver آماده اجرای محلی توسعه‌دهنده است؛ CUI-104 همچنان BLOCKED / IN PROGRESS و CUI-1 همچنان PARTIAL است. اجرای واقعی روی دستگاه، دریافت reportهای CPython 3.13 و 3.12 و بازبینی نتایج گام بعدی است.
