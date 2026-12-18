@@ -9223,3 +9223,11 @@ Developer-local validation at `0b18374875203026778ee1670321867a34a86025`: scoped
 - Fixed synthetic resolver evidence fixtures to honor exact and minimum versions from the pinned 28 root requirements.
 - Applied Ruff formatting and import-order corrections to the auditor and tests.
 - Initial developer validation was 5 failed / 7 passed plus Ruff findings; post-fix validation is pending and no PASS is claimed.
+
+
+## 2026-12-18 — ComfyUI CUI-104 dual-ABI marker explanation
+
+- Inspected the exact Requires-Dist metadata for aiohttp==3.14.5, aiosignal==1.4.0 and httpx2==2.18.1.
+- Confirmed all three typing-extensions requirements are guarded by python_version < "3.13": active on CPython 3.12.16 and inactive on CPython 3.13.18.
+- The three edges present only in the CPython 3.12 metadata graph are expected PEP 508 marker behavior; the previous unresolved explanation is closed.
+- No change to CUI-104 acceptance: wheel-byte verification, lock/wheelhouse, SBOM/license, offline install, startup/API, MPS, PyTorch source decision and publisher trust remain open. CUI-104 remains BLOCKED.
