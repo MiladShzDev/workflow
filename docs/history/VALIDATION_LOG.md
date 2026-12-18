@@ -1,3 +1,12 @@
+## 2026-12-18 — ComfyUI CUI-104 Diffusers tooling reuse audit and context synchronization
+
+- Re-inspected the current `main` tree and the Diffusers target-host wheelhouse builder, Diffusers-specific wheelhouse contract, supply-chain audit tool, Runtime Manifest v2 dependency-closure helper, ComfyUI contract and CUI-104 audit report.
+- Confirmed direct reuse of the Diffusers builder/contract/audit is invalid for ComfyUI: fixed Diffusers root packages and CPython 3.14.6+/cp314 target assumptions conflict with the ComfyUI CPython 3.13 first ABI candidate. The Runtime Manifest v2 dependency helper plans already-trusted manifest packages; it is not a PyPI resolver or wheelhouse builder.
+- Synchronized the root project context index and `docs/00_PROJECT_CONTEXT.md` with the current CPython 3.13 / 3.12 candidate ordering and the CUI-104 blocked status.
+- Validation performed: GitHub repository/tree and source/document inspection only. No local command, pytest, Ruff, compileall, ComfyUI target-host resolver, wheel download, lockfile, wheelhouse, SBOM, offline install or MPS/runtime probe was run. No PASS is claimed. CUI-104 remains BLOCKED / IN PROGRESS; CUI-1 remains PARTIAL.
+
+---
+
 ## 2026-12-18 — ComfyUI CUI-104 public wheel metadata audit (documentation checkpoint)
 
 - Reviewed current upstream ComfyUI Python guidance and PyPI release metadata for selected required distributions. CPython 3.13 is now the first ABI candidate; CPython 3.12 remains a comparison/fallback candidate. This corrects the prior statement that current ComfyUI docs recommend 3.12.
