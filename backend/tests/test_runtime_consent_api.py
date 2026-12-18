@@ -1037,6 +1037,13 @@ class RuntimeConsentApiTests(unittest.TestCase):
             "RUNTIME_EXTENSION_UMRMP_BRIDGE_UNAVAILABLE",
         )
 
+    def test_comfyui_unsigned_bundle_review_route_is_registered(self):
+        paths = {route.path for route in self.app.routes}
+        self.assertIn(
+            "/api/v1/native-inference/runtime-consent/comfyui-unsigned-offline-bundle-review",
+            paths,
+        )
+
     def test_missing_provider_fails_closed(self):
         del self.app.state.runtime_consent_candidate_provider
         response = self.client.post("/api/v1/native-inference/runtime-consent/review")
