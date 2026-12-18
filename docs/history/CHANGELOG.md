@@ -9133,3 +9133,10 @@ The developer confirmed 10 focused resolver tests passed at the initial implemen
 - Commit: `d04294f566cfc12096b6e23b206bbfbb5abcb372`.
 - Developer rerun at the corrected HEAD is pending. The previous 10-test PASS and formatting/compileall/diff-check evidence apply to `bf24375299b67c55c4c3c0a672af6f819edcc781`, not this new commit.
 - CUI-104 remains BLOCKED / IN PROGRESS; no dependency closure or target qualification is claimed.
+
+
+## 2026-12-18 — Second resolver import-order adjustment
+
+- Reordered the resolver test imports after the developer's second report of Ruff `I001`.
+- Commit: `82c6cd7f1dffc2de3077f2b0cf75bd88b36cf25a`.
+- Local rerun at the new HEAD is pending; prior test/format/compileall/diff-check results apply only to `77710b59bc18962cc337c7b2682f0e81de0c1d74`.
