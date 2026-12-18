@@ -144,3 +144,26 @@
 4. ثبت license/SBOM و تعیین release-owned trust inputs.
 
 این Batch فقط مستندات ممیزی را تغییر می‌دهد؛ کد اجرایی یا test suite تغییر نکرده است. تست محلی جدیدی اجرا نشده و PASS جدیدی ادعا نمی‌شود. پس از commit، validation محلی این Batch به `git diff --check` و تأیید SHA محدود است.
+
+
+## 9. بازبینی تکمیلی CUI-104 — 2026-12-18
+
+**بازبینی روی HEAD شاخه main:** `98f5a37ee0c43d6da1b027936531f0f5a1b5fca0`  
+**Source مورد بررسی:** همان commit ثابت ComfyUI `4fcb66254e833ef1f22a81f8bcdd033b57579618` (نسخه `0.46.4`).
+
+### شواهد upstream در commit ثابت
+
+- `pyproject.toml` مقدار `requires-python = ">=3.10"` را اعلام می‌کند. این فقط حداقل نسخه است و upper bound یا CPython ABI مشخص نمی‌کند.
+- مقدار `tool.pylint.master.py-version = "3.12"` در همان فایل، تنظیم ابزار lint است و نباید به‌عنوان اعلام پشتیبانی Runtime از CPython 3.12 تعبیر شود.
+- `requirements.txt` شامل سه بسته frontend/workflow/docs با نسخه دقیق، چند package با نسخه دقیق، dependencyهای بدون pin نظیر `torch`، `torchvision`، `torchsde` و dependencyهای دارای range نظیر `numpy>=1.25.0`، `transformers>=4.50.3`، `aiohttp>=3.11.8`، `Pillow>=10.1.0` و `av>=17.0.0` است. این فهرست lock نیست و نسخه‌های transitive، wheel tags، markerهای محیطی و artifactهای native را تثبیت نمی‌کند.
+- `manager_requirements.txt` فقط `comfyui_manager==4.2.2` را جداگانه اعلام می‌کند؛ ComfyUI Manager نباید بدون تصمیم محصولی و بررسی dependency/licensing به Base Runtime اضافه شود.
+- `requirements.txt` بخشی را با عنوان non-essential dependencies جدا می‌کند؛ در closure پایه نباید این گروه را خودکار required تلقی کرد. انتخاب آن‌ها باید بر اساس قابلیت‌های محصولی مشخص و تست‌شده انجام شود.
+- `LICENSE` در همان Source pin، GNU GPL-3.0 است. این موضوع نیازمند طراحی notices و بررسی Corresponding Source برای نحوه توزیع واقعی است؛ بررسی مجوز dependencyها و wheelهای binary/native نیز هنوز انجام نشده است.
+
+### نتیجه CUI-104 پس از بازبینی
+
+هیچ target رسمی ComfyUI یا CPython/ABI برای محصول انتخاب و با build واقعی تأیید نشده است. بنابراین اجرای resolver و اعلام closure کامل در این مرحله نتیجه‌ای غیرقابل اتکا خواهد داشت: انتخاب wheelهای Torch/Torchvision و accelerator stack به OS، معماری، Python ABI و backend وابسته است. تعیین این مقادیر با حدس یا قرض‌گرفتن target از manifest موتورهای native یا Diffusers مجاز نیست.
+
+**CUI-104 همچنان BLOCKED است و به‌درستی باز باقی می‌ماند.** برای بازکردن آن، ابتدا مالک محصول باید target اولیه و سخت‌افزار/شتاب‌دهنده مورد پشتیبانی را صریحاً تعیین کند؛ سپس CPython minor/ABI با شواهد wheel availability انتخاب شود. پس از آن باید روی همان target یک build قابل‌بازتولید تهیه شود که تمام required و optional featureها را جدا کند، closure transitive را lock کند، wheelهای سازگار را دریافت و hash کند، نصب آفلاین و import/probe را بدون شبکه اجرا کند و SBOM/license notices را تولید کند. تا آن زمان CUI-2 و انتشار candidate نصب‌پذیر نباید ادعای تکمیل داشته باشند.
+
+این بازبینی از فایل‌های upstream در commit immutable فوق و اسناد/کد مخزن انجام شد؛ هیچ wheelhouse یا dependency lock ساخته نشده، هیچ target پشتیبانی‌شده‌ای اعلام نشده و هیچ تست محلی اجرا نشده است.
