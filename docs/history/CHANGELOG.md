@@ -9164,3 +9164,10 @@ Applied the exact one-line whitespace correction emitted by Ruff's `I001 --fix -
 ### Validated — ComfyUI resolver focused checks
 
 Developer-local validation at `0b18374875203026778ee1670321867a34a86025`: scoped Ruff passed, both files passed Ruff format check, focused tests passed (10; one non-failing AnyIO deprecation warning), targeted compileall and repository-root diff-check emitted no diagnostics. This validates only the resolver code/test slice; target dependency closure and offline Runtime qualification remain blocked.
+
+## 2026-12-18 — ComfyUI CUI-104 dual-ABI resolution evidence
+
+- Collected successful target-host stable-PyPI dry-run resolution evidence on macOS ARM64 for CPython 3.12.16 and 3.13.18; both resolve the same 87 package names, versions and Requires-Dist metadata.
+- Confirmed 16 ABI-specific wheel filename/hash differences; no package-set or version differences.
+- Retained CPython 3.13 as primary candidate and 3.12 as fallback/comparison, not as a final ABI lock.
+- No wheel bytes, offline wheelhouse, independent closure audit, SBOM, offline installation, ComfyUI startup or MPS qualification is claimed. PyTorch stable-vs-nightly source approval remains open; CUI-104 remains BLOCKED / IN PROGRESS.
