@@ -107,5 +107,40 @@ class ComfyUIUnsignedOfflineBundleTests(unittest.TestCase):
             verify_comfyui_unsigned_offline_bundle(path, expected_archive_sha256=digest)
 
 
+    def test_symlink_member_is_rejected(self):
+        path = self.root / "symlink.zip"
+        payload = json.dumps(self._manifest(), separators=(",", ":")).encode()
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("manifest.json", payload)
+            archive.writestr("artifacts/example.whl", b"wheel bytes")
+            link = zipfile.ZipInfo("artifacts/link")
+            link.create_system = 3
+            link.external_attr = (0o120777 << 16)
+            archive.writestr(link, b"../outside")
+        digest = hashlib.sha256(path.read_bytes()).hexdigest()
+        with self.assertRaisesRegex(ComfyUIUnsignedBundleError, "zip_member_invalid"):
+            verify_comfyui_unsigned_offline_bundle(path, expected_archive_sha256=digest)
+
+    def test_encrypted_member_is_rejected(self):
+        path = self.root / "encrypted-flag.zip"
+        payload = json.dumps(self._manifest(), separators=(",", ":")).encode()
+        with zipfile.ZipFile(path, "w") as archive:
+            archive.writestr("manifest.json", payload)
+            archive.writestr("artifacts/example.whl", b"wheel bytes")
+        raw = bytearray(path.read_bytes())
+        # Set the traditional encryption flag in the local and central headers.
+        local = raw.find(b"PK\\x03\\x04")
+        central = raw.find(b"PK\\x01\\x02")
+        self.assertGreaterEqual(local, 0)
+        self.assertGreaterEqual(central, 0)
+        raw[local + 6] |= 1
+        raw[central + 8] |= 1
+        path.write_bytes(raw)
+        digest = hashlib.sha256(raw).hexdigest()
+        with self.assertRaisesRegex(ComfyUIUnsignedBundleError, "zip_member_invalid"):
+            verify_comfyui_unsigned_offline_bundle(path, expected_archive_sha256=digest)
+
+
+
 if __name__ == "__main__":
     unittest.main()
