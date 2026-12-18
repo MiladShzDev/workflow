@@ -102,7 +102,8 @@ def _read_manifest(raw: bytes) -> dict[str, Any]:
             or "\\" in path
             or any(part in {"", ".", ".."} for part in path.split("/"))
             or path in seen
-            or not isinstance(item["kind"], str)\n            or item["kind"] not in {"wheel", "source"}
+            or not isinstance(item["kind"], str)
+            or item["kind"] not in {"wheel", "source"}
             or not isinstance(item["package_name"], str)
             or not item["package_name"]
             or not isinstance(item["package_version"], str)
