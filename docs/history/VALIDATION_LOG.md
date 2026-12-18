@@ -3791,3 +3791,12 @@ Developer-reported physical macOS ARM64 resolution:
 - Developer's report comparison: identical package sets, versions and `Requires-Dist` metadata; 16 ABI-specific wheel filenames/hashes differ. Important common versions include torch 2.16.0, torchvision 0.29.2, numpy 2.5.5 and scipy 1.18.1.
 
 **Validation status:** target-host pip metadata resolution PASS for both tested ABI environments, based on developer-supplied terminal output. This is not a local test run performed by the assistant and is not a dependency-closure acceptance. Wheel bytes/hash verification, independent closure audit, immutable lock, wheelhouse, SBOM/license/native audit, network-disabled install, `pip check`, ComfyUI startup/API and physical MPS qualification remain unperformed. Stable torch 2.16.0 remains unresolved against the pinned README's Apple-Silicon nightly recommendation. CUI-104 remains BLOCKED / IN PROGRESS; CUI-1 remains PARTIAL.
+
+
+## 2026-12-18 — ComfyUI CUI-104 independent metadata dependency-closure auditor added
+
+- Added backend/scripts/audit_comfyui_macos_resolution.py to independently validate resolver evidence identity, exact pinned roots, target/ABI/marker/tag binding, PEP 508 dependency edges, extras propagation, version constraints, direct-root set and graph reachability.
+- Added backend/tests/test_audit_comfyui_macos_resolution.py covering complete transitive closure, extras markers, missing dependency, orphan package, direct-root mismatch, pinned-root substitution, fingerprint tampering, target substitution, wheel-tag mismatch, direct URL dependency and unapproved artifact host.
+- This is implementation evidence only. The new tests and auditor have **not** been executed locally; no PASS is claimed.
+- The auditor consumes pip report metadata and does not fetch or inspect wheel bytes. It explicitly does not create a canonical lock, wheelhouse or SBOM and does not prove publisher identity, offline installation, ComfyUI startup/API or MPS.
+- CUI-104 remains BLOCKED / IN PROGRESS; CUI-1 remains PARTIAL pending developer-local validation and subsequent artifact-level qualification.
