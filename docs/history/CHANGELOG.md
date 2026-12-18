@@ -9151,3 +9151,8 @@ The developer confirmed 10 focused resolver tests passed at the initial implemen
 ## 2026-12-18 — CUI-104 resolver Ruff import grouping
 
 Adjusted the ComfyUI macOS dependency resolver test's standard-library import grouping to match Ruff's explicit `I001` fix suggestion. Commit: `24e2cd167b3fc0336c85a755c961399afa0584d4`. Local rerun on this commit is pending; no lint acceptance is claimed.
+
+
+## 2026-12-18 — CUI-104 Ruff import grouping adjustment
+
+Removed the unintended blank line splitting standard-library imports in the ComfyUI resolver tests; first-party imports remain a separate group. Commit: `afed948126efd7d3b27fc7074632b634c4e72cde`. Local validation on the corrected revision is pending.
