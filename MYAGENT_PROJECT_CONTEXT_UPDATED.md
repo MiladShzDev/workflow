@@ -1191,3 +1191,10 @@ Developer's initial Python 3.14.6 run reported 5 failed / 7 passed because synth
 ## 2026-12-18 — ComfyUI CUI-104 dual-ABI marker diagnostic resolved
 
 Developer inspected the exact Requires-Dist metadata for aiohttp==3.14.5, aiosignal==1.4.0, and httpx2==2.18.1. Each typing-extensions dependency is guarded by python_version < "3.13"; the marker evaluates true on CPython 3.12.16 and false on CPython 3.13.18. The three edges found only in the CPython 3.12 graph are therefore expected PEP 508 environment-marker behavior, not a dependency-closure discrepancy. The metadata closure sub-gate remains PASS for both ABI candidates. No artifact-level or runtime qualification is implied: wheel-byte verification, canonical lock/wheelhouse, SBOM/license, offline installation, startup/API, MPS, approved PyTorch source/provenance and publisher trust remain outstanding. CUI-104 remains BLOCKED and CUI-1 remains PARTIAL.
+
+
+## 2026-12-18 — ComfyUI CUI-104 wheel acquisition implementation
+
+Added a ComfyUI-specific, consent-gated wheel acquisition implementation and focused regression tests. The acquirer reruns the exact metadata closure audit on the target host, cross-checks each resolver artifact against the exact PyPI release record, obtains bounded file sizes, downloads inert wheel bytes into private staging, verifies actual byte lengths and SHA-256, and atomically publishes a verification manifest. It never extracts, imports, installs or executes a package. PyPI metadata hash matching is not publisher authentication; installable remains false.
+
+The new code and tests are pending developer-local validation. No PASS or real wheelhouse artifact is claimed. CUI-104 remains BLOCKED and CUI-1 remains PARTIAL; canonical lock/wheelhouse release bundle, SBOM/license, offline installation, startup/API, MPS, PyTorch provenance and publisher trust remain open.
