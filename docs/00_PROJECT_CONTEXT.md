@@ -1,3 +1,9 @@
+## 2026-12-18 — ComfyUI CUI-104 canonical lock builder (LOCAL VALIDATION PENDING)
+
+یک Builder آفلاین برای ساخت canonical integrity lock از resolution evidence، closure audit و wheelhouse تأییدشده اضافه شد. Builder closure و fingerprintهای ورودی را دوباره کنترل می‌کند، inventory را تطبیق می‌دهد و SHA-256/size هر Wheel را از روی بایت‌های واقعی دیسک مجدداً بررسی می‌کند؛ سپس lock مرتب و fingerprintدار را بدون overwrite خروجی موجود می‌نویسد. این مرحله network، pip، extraction، import، install یا Registry mutation ندارد. Publisher authentication، license review، SBOM، offline install و runtime_installable عمداً false باقی می‌مانند. تست‌های منفی tampered wheel، extra inventory و audit substitution اضافه شده‌اند. Commitهای کد و تست: `37afeec7e0807adf01a6f127c43544c7476561cb`, `904ab4ad8d5835fa5c287b28c63d38bf4c8491b9`, `5b8ae0c2e12cecc0a1d8cf1880e6606dc5156552`, `bb53e3d22982c05dd22948acf851805fa07066bc`. Local validation هنوز pending است؛ CUI-104 BLOCKED و CUI-1 PARTIAL می‌مانند.
+
+---
+
 ## 2026-12-18 — ComfyUI CUI-104 resumable acquisition focused validation PASS
 
 توسعه‌دهنده validation محلی را روی HEAD دقیق `be10118b90a47bb416a6d8d5532fc96e6c8e51a4` اجرا کرد. Ruff check و format، compileall هدفمند و `git diff --check 786574eae4946055ba9c7788efec2871f3f89f2e..HEAD` همگی با exit code صفر تمام شدند. Suite متمرکز acquisition/resolver/auditor شامل **31 تست و 5 subtest موفق** بود؛ یک هشدار deprecation موجود از AnyIO باقی ماند. بنابراین implementation مربوط به checkpoint/resume در سطح تست و static validation، در این SHA دارای PASS است. این نتیجه acquisition واقعی 80 Wheel، wheelhouse کامل، lock/SBOM/license، نصب network-disabled، startup/API، MPS یا publisher trust را اثبات نمی‌کند. CUI-104 همچنان BLOCKED و CUI-1 همچنان PARTIAL است.
