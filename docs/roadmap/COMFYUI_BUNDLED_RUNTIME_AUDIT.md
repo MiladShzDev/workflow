@@ -854,3 +854,8 @@ Seven focused regression tests were added for valid verification, archive digest
 ## 41. Unsigned verifier ZIP hardening increment (2026-12-18)
 
 Corrected a malformed source newline in the strict unsigned manifest parser and added regression cases for ZIP symlink entries and encrypted-member flags. The focused verifier test file now contains nine cases. This is source-level work only: local test execution, Ruff and compile checks remain pending. No Candidate/Consent, persistent archive store, installer, API or Desktop integration is claimed; CUI-104 remains BLOCKED.
+
+
+## 42. Unsigned archive persistence and candidate derivation increment (2026-12-18)
+
+Added `comfyui_unsigned_offline_bundle_store.py` for private SHA-256-addressed storage with no-follow source opening, private permissions, size/link checks, capacity bounds and verifier-on-read. Added `comfyui_unsigned_offline_bundle_candidate.py`, which re-verifies the exact archive and derives a deterministic candidate identity bound to upstream version/commit, target, ABI, artifact inventory and archive digest. The candidate explicitly remains non-installable and keeps publisher identity/signature binding false. This is not yet the requested end-to-end installation: consent identity/re-resolution, API route, offline installer, registry publication and Desktop local-archive selection remain outstanding. Local tests and static checks have not been run; CUI-104 remains BLOCKED.
