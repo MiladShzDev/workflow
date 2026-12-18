@@ -4006,3 +4006,14 @@ Read-only source checks:
 - `RuntimeManifestReplayStateOwner` documents that `open_existing()` never initializes missing state and is not invoked during Backend startup. Source references to `provision()` are acceptance/debug tooling; no packaged-app first-run provisioning path was found.
 
 No trust material, endpoint, replay state or network operation was created. Signed catalog review remains unavailable in the checked-in packaged app; CUI-1 **PARTIAL**, CUI-104 **BLOCKED**.
+
+## 2026-12-18 — ComfyUI unsigned offline bundle Registry increment (PENDING LOCAL VALIDATION)
+
+**Scope:** `backend/agent/inference/runtime_registry.py` and `backend/tests/test_runtime_registry.py`.
+
+**Changes:** Added the dedicated `comfyui_offline_bundle` source kind with exact macOS arm64/Metal and CPython 3.13 restrictions, bundle fingerprint/SHA/size validation, no synthetic signed-manifest provenance, and required ComfyUI/Torch package inventory. Added round-trip and invalid-target/ABI/digest/package-closure regression cases.
+
+**Command:** Not run in this environment.
+**Result:** No local test, Ruff, compileall or diff-check evidence available.
+**Tests:** Added; execution pending developer-local validation.
+**Status:** PENDING — no PASS claimed. CUI-104 remains BLOCKED; no ComfyUI installability or end-to-end offline installation is established.
