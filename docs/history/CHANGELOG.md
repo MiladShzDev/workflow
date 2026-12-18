@@ -1,4 +1,12 @@
 
+## 2026-12-18 — ComfyUI Core Runtime dependency scope correction
+
+- Fixed resolver scope: pip now receives only the 28 pinned Core Runtime requirements, excluding six upstream non-essential requirements from the Base Runtime profile.
+- Added regression assertions for the six excluded optional requirements and corrected auditor formatting.
+- Local validation and fresh dual-ABI resolution/audit are pending; CUI-104 remains BLOCKED.
+
+---
+
 ## 2026-12-18 — ComfyUI CUI-104 pip report root classification correction
 
 - Corrected the distinction between pip report `requested` (explicit requirement root) and `is_direct` (Direct URL origin).
