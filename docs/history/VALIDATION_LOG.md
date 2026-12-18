@@ -4038,3 +4038,14 @@ No trust material, endpoint, replay state or network operation was created. Sign
 **Command:** Not run in this environment.
 **Result:** No local test, Ruff, compileall or diff-check evidence available.
 **Status:** PENDING — no PASS claimed. Runtime consent, persistent bundle storage, offline installation, API and Desktop integration remain outstanding; CUI-104 remains BLOCKED.
+
+
+## 2026-12-18 — ComfyUI unsigned bundle store and candidate increment (PENDING LOCAL VALIDATION)
+
+**Scope:** `backend/agent/inference/comfyui_unsigned_offline_bundle_store.py` and `backend/agent/inference/comfyui_unsigned_offline_bundle_candidate.py`.
+
+**Changes:** Added private content-addressed storage for unsigned ComfyUI archives, detached digest verification, no-follow source opening, bounded capacity, private file permissions and verifier-on-read. Added deterministic candidate derivation from a reverified archive, binding upstream version/commit, target, Python ABI, artifact inventory and archive identity. Candidate trust flags remain false and installability remains false.
+
+**Command:** Not run in this environment.
+**Result:** No local pytest, Ruff, compileall or diff-check evidence available.
+**Status:** PENDING — no PASS claimed. RuntimeConsentIdentity/provider/API, offline installer and Desktop integration remain outstanding; CUI-104 remains BLOCKED.
