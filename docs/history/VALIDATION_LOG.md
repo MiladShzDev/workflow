@@ -3855,3 +3855,14 @@ Developer-provided local run on Python 3.14.6:
 - AnyIO emitted a `PytestRemovedIn10Warning`.
 
 Follow-up committed to main: fixtures now derive versions from exact pins/lower bounds; import ordering and Ruff formatting were adjusted. **Post-fix validation has not yet been run.** The initial failure is not recorded as a pass. CUI-104 remains BLOCKED pending rerun and real CPython 3.12/3.13 evidence audit.
+
+
+## 2026-12-18 — ComfyUI CUI-104 Python-version marker diagnostic
+
+Developer supplied the exact Requires-Dist metadata and marker evaluation for the three edges present only in the CPython 3.12 closure graph:
+
+- aiohttp==3.14.5: typing_extensions>=4.4; python_version < "3.13" — true on Python 3.12.16, false on Python 3.13.18.
+- aiosignal==1.4.0: typing-extensions>=4.2; python_version < "3.13" — true on Python 3.12.16, false on Python 3.13.18.
+- httpx2==2.18.1: typing-extensions>=4.5.0; python_version < '3.13' — true on Python 3.12.16, false on Python 3.13.18.
+
+The three CPython-3.12-only graph edges are expected PEP 508 marker behavior. This resolves the previously open explanation for the 94-versus-91 edge count; it does not change the metadata-closure acceptance or establish wheel-byte verification, lock/wheelhouse, SBOM/license, offline installation, ComfyUI startup/API, MPS, PyTorch source approval or publisher trust. CUI-104 remains BLOCKED / IN PROGRESS; CUI-1 remains PARTIAL. This entry records developer-supplied diagnostic output; no new local tests or static checks are claimed by this documentation update.
