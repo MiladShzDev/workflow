@@ -1146,3 +1146,10 @@ Developer confirmed focused local validation at `0b18374875203026778ee1670321867
 ### CUI-104 dual-ABI resolution evidence (2026-12-18)
 
 Developer supplied successful physical macOS ARM64 stable-PyPI resolver runs for CPython 3.12.16 and 3.13.18 against pinned ComfyUI 0.46.4. Both resolved the same 87 distributions, versions and Requires-Dist metadata; 16 wheel filenames and SHA-256 values differ as expected for ABI-specific artifacts. Key selected versions include torch 2.16.0 and torchvision 0.29.2. Keep CPython 3.13 as primary candidate and 3.12 as fallback/comparison, not a final ABI lock. The pinned Apple-Silicon README recommends PyTorch nightly; stable-vs-nightly provenance and an approved immutable source remain unresolved. No wheel-byte verification, complete lock/wheelhouse, SBOM, offline installation, ComfyUI startup/API probe or MPS qualification is established. CUI-104 remains BLOCKED / IN PROGRESS.
+
+
+## 2026-12-18 — ComfyUI CUI-1 dual-ABI target resolution checkpoint
+
+Developer-reported physical macOS 27.2.1 / Apple Silicon ARM64 resolver runs succeeded for CPython 3.13.18 and 3.12.16. Both stable-PyPI reports contain 87 distributions with identical package sets, versions and Requires-Dist metadata; 16 wheel filenames and SHA-256 values differ by ABI. CPython 3.13 remains the first ABI candidate and 3.12 the comparison/fallback candidate, not a final lock.
+
+This is target-host metadata-resolution evidence only. Wheel bytes and hashes have not been verified, and no independent dependency closure, lock, wheelhouse, SBOM/license audit, offline install, ComfyUI startup/API or MPS qualification has been completed. Stable torch 2.16.0 remains unresolved against the pinned Apple-Silicon nightly recommendation. CUI-104 remains BLOCKED / IN PROGRESS; therefore CUI-1 remains PARTIAL. See the CUI-1 audit report section 21, installation contract section 14 and validation log.
