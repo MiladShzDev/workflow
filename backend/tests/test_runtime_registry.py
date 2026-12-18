@@ -730,7 +730,7 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
         self.assertEqual(self.registry.register(record), record)
         self.assertEqual(self.registry.list(), [record])
 
-    def test_comfyui_unsigned_offline_bundle_rejects_wrong_target_abi_or_package_closure(self):
+    def test_comfyui_unsigned_offline_bundle_rejects_invalid_identity(self):
         values = {
             "runtime_id": "comfyui",
             "version": "0.46.4",
@@ -758,7 +758,10 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
             {"installed_packages": (("comfyui", "0.46.3"), ("torch", "2.15.0"))},
         )
         for override in invalid:
-            with self.subTest(override=override), self.assertRaises(ManagedRuntimeRegistryError):
+            with (
+                self.subTest(override=override),
+                self.assertRaises(ManagedRuntimeRegistryError),
+            ):
                 RuntimeRecord(**{**values, **override})
 
 
