@@ -657,7 +657,7 @@ Fresh target-host resolution evidence:
 | closure complete | true | true |
 | closure output SHA-256 | `b2963336e0233fd7940c838c5ef6940ec0dd1002c5b9a4fc20fd04c2756900fa` | `280cc9013db27a4dfd5d80153fc21d8d6fa940233110d972ddc6cc23551c89d6` |
 
-The edge-set comparison found 91 common edges, three edges present only in CPython 3.12 (`aiohttp -> typing-extensions`, `aiosignal -> typing-extensions`, `httpx2 -> typing-extensions`), and no CPython-3.13-only edges. The supplied output does not include the corresponding `Requires-Dist` marker expressions, so the precise marker cause remains to be verified; do not infer it solely from the edge diff.
+The edge-set comparison found 91 common edges, three edges present only in CPython 3.12 (`aiohttp -> typing-extensions`, `aiosignal -> typing-extensions`, `httpx2 -> typing-extensions`), and no CPython-3.13-only edges. The subsequent diagnostic recorded in section 27 inspected the exact `Requires-Dist` marker expressions and confirmed that all three requirements are guarded by `python_version < "3.13"`; the difference is expected PEP 508 behavior.
 
 This establishes successful metadata graph closure auditing for both target ABIs on the supplied evidence. It does **not** establish wheel-byte/hash verification, a canonical lockfile, wheelhouse completeness, offline installation, ComfyUI startup/API behavior, MPS operation, approved PyTorch nightly provenance, or publisher authentication. `runtime_installable` remains false and CUI-104 remains BLOCKED.
 
