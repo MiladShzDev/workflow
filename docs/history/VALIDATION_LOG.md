@@ -4028,3 +4028,13 @@ No trust material, endpoint, replay state or network operation was created. Sign
 **Result:** No local pytest, Ruff, compileall or diff-check evidence available.
 **Tests:** Added; execution pending developer-local validation.
 **Status:** PENDING — no PASS claimed. Candidate/consent, installer, API and Desktop integration remain outstanding; CUI-104 remains BLOCKED.
+
+## 2026-12-18 — ComfyUI unsigned verifier ZIP hardening (PENDING LOCAL VALIDATION)
+
+**Scope:** `backend/agent/inference/comfyui_unsigned_offline_bundle.py`, `backend/tests/test_comfyui_unsigned_offline_bundle.py`.
+
+**Changes:** Corrected a malformed source newline in the manifest parser and added tests for symlink ZIP members and encrypted-member flags. Nine focused tests are present in the test module.
+
+**Command:** Not run in this environment.
+**Result:** No local test, Ruff, compileall or diff-check evidence available.
+**Status:** PENDING — no PASS claimed. Runtime consent, persistent bundle storage, offline installation, API and Desktop integration remain outstanding; CUI-104 remains BLOCKED.
