@@ -267,3 +267,29 @@ PyTorch 2.15.0 دارای wheel برای CPython 3.13/3.12 روی macOS ARM64 ا
 **ABI candidate اول به CPython 3.13 تغییر یافت؛ CPython 3.12 به‌عنوان گزینه مقایسه حفظ شد.** این تغییر، انتخاب نهایی Python نیست. شواهد metadata برای چند dependency مهم مثبت‌اند و blocker نامعلوم بودن availability چند بسته کلیدی را کاهش می‌دهند؛ اما full closure، wheelhouse، lock، SBOM، license approval، offline installation و MPS qualification هنوز انجام نشده‌اند.
 
 بنابراین CUI-104 همچنان **BLOCKED / IN PROGRESS** است. هیچ wheelhouse، lockfile یا SBOM ساخته نشده و هیچ نصب یا تست محلی روی macOS اجرا نشده است. CUI-2 نباید به‌عنوان bundle installable شروع/تکمیل‌شده معرفی شود تا این gate با evidence واقعی بسته شود.
+
+
+## 12. CUI-104 — ممیزی قابلیت استفاده مجدد از ابزارهای Diffusers (2026-12-18)
+
+**HEAD مبنای بازبینی:** `6604535e81f1f70d6534f82af5f7dba59e1341f7`  
+**دامنه:** بررسی ابزارهای موجود wheelhouse برای تعیین اینکه آیا می‌توانند بدون تغییر policy یا target به ComfyUI منتقل شوند.
+
+### 12.1 یافته‌های قطعی از پیاده‌سازی موجود
+
+- `backend/scripts/prepare_diffusers_macos_wheelhouse.py` یک builder هدفمند Diffusers است، نه ابزار عمومی Python Runtime. چهار root requirement آن به‌طور ثابت `torch==2.15.0`، `diffusers==0.43.0`، `transformers==5.24.1` و `accelerate==1.16.0` هستند.
+- این builder فقط روی macOS/ARM64 و CPython حداقل `3.14.6` اجرا می‌شود؛ schema و نام artifactهای خروجی نیز صریحاً `cp314` هستند. بنابراین برای Target ComfyUI با CPython 3.13 candidate قابل استفاده مستقیم نیست.
+- Resolver آن با PEP 508 environment میزبان، `pip install --dry-run --ignore-installed --only-binary=:all:` و PyPI index ثابت اجرا می‌شود؛ سپس گزارش resolver را اعتبارسنجی و wheelها را با `pip download --no-deps --only-binary=:all: --require-hashes` دریافت می‌کند. فایل wheel، metadata داخلی، tag، نسخه، Requires-Python/Requires-Dist و SHA-256 بررسی می‌شوند.
+- `backend/agent/inference/diffusers_wheelhouse_contract.py` قرارداد Diffusers-specific دارد: root pinهای ثابت، سقف package/size مختص Diffusers و محدوده Python نسخه‌های 3.11 تا 3.14. این ماژول ComfyUI root requirements یا policy مستقل آن را نمی‌پذیرد.
+- `backend/scripts/audit_diffusers_macos_wheelhouse.py` نیز target/schema را به macOS ARM64 و CPython 3.14 مقید می‌کند. خروجی آن SPDX 2.3، inventory مجوزها و بررسی Mach-O است؛ اما خودش صریحاً publisher identity را تأییدنشده، artifact را unsigned، license review را manual و installable را false ثبت می‌کند.
+
+### 12.2 تصمیم reuse
+
+**انتقال مستقیم builder، contract یا audit script مربوط به Diffusers به ComfyUI رد می‌شود.** این کار CPython 3.14 و root dependencies/metadataهای Diffusers را به‌اشتباه به قرارداد ComfyUI تحمیل می‌کند و نتیجه resolver را برای ABI candidate مصوب ComfyUI معتبر جلوه می‌دهد.
+
+الگوهای فنی قابل بررسی برای طراحی ابزار مستقل ComfyUI عبارت‌اند از: اجرای resolver روی خود target host، binary-wheels-only، دریافت مبتنی بر hash، اعتبارسنجی metadata و wheel tags، inventory دقیق، محدودیت منابع، deterministic archive، SPDX SBOM و گزارش native Mach-O. استفاده از هر primitive مشترک فقط پس از بررسی قرارداد ورودی/خروجی و حذف وابستگی‌های Diffusers-specific مجاز است؛ این ممیزی هیچ کد یا ماژول مشترکی را برای ComfyUI تصویب یا متصل نمی‌کند.
+
+### 12.3 گام اجرایی بعدی و gate
+
+برای ادامه CUI-104 باید ابزار target-host مخصوص ComfyUI روی macOS 15+ / ARM64 و CPython 3.13 اجرا شود و نتیجه با CPython 3.12 مقایسه گردد. ورودی‌های root باید از Source pinشده ComfyUI و feature set پایه استخراج شوند؛ ComfyUI Manager و non-essential dependencies نباید بدون تصمیم محصولی وارد closure شوند. خروجی باید dependency graph کامل، wheel filename/tag، URL، size، SHA-256، Requires-Python/Requires-Dist، license/provenance و target interpreter/build دقیق را ثبت کند. سپس audit مستقل SBOM/native libraries، نصب آفلاین، pip check، bounded ComfyUI startup/API probe و MPS smoke لازم است.
+
+این بررسی صرفاً ممیزی source مخزن بود. هیچ resolver مربوط به ComfyUI اجرا نشد، هیچ wheel دانلود یا نصب نشد، هیچ lock/wheelhouse/SBOM ساخته نشد و هیچ تست محلی اجرا نشد. در نتیجه **CUI-104 همچنان BLOCKED / IN PROGRESS** و CUI-1 همچنان PARTIAL است.
