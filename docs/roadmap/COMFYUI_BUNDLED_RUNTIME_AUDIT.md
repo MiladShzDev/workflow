@@ -389,3 +389,45 @@ PyTorch 2.15.0 دارای wheel برای CPython 3.13/3.12 روی macOS ARM64 ا
 **نتیجه CUI-104:** دامنه direct roots و مرز non-essential روشن‌تر شد، اما dependency closure، ABI نهایی، PyTorch build انتخاب‌شده، wheelhouse، lock، SBOM، license/provenance approval، offline install و MPS smoke هنوز تولید/اجرا نشده‌اند. CUI-104 همچنان **BLOCKED / IN PROGRESS** و CUI-1 همچنان **PARTIAL** است.
 
 منبع immutable: https://raw.githubusercontent.com/Comfy-Org/ComfyUI/4fcb66254e833ef1f22a81f8bcdd033b57579618/requirements.txt
+
+
+## 15. CUI-104 — قرارداد resolver target-host و تفکیک PyTorch macOS candidates (2026-12-18)
+
+**Source ثابت ComfyUI:** `0.46.4` / `4fcb66254e833ef1f22a81f8bcdd033b57579618`. این بخش طراحی شواهد resolver را ثبت می‌کند؛ اجرای resolver یا انتخاب نسخه PyTorch انجام نشده است.
+
+### 15.1 شواهد upstream برای stable در برابر nightly روی macOS
+
+- README پین‌شده ComfyUI برای Apple Mac silicon نصب PyTorch nightly را توصیه می‌کند، اما URL دقیق index یا wheel را در همان دستور تعیین نمی‌کند و به راهنمای Apple Developer ارجاع می‌دهد.
+- راهنمای جاری Apple Developer در زمان ممیزی، برای آخرین stable خود (PyTorch 2.11.0) نصب با `pip3 install torch torchvision torchaudio` را نشان می‌دهد و prerequisites آن شامل Apple silicon، macOS 14+، Python 3.10+ و Xcode Command Line Tools است. این راهنما stable عمومی PyTorch را مستند می‌کند؛ جایگزین توصیه مشخص ComfyUI 0.46.4 برای nightly نیست.
+- PyTorch selector، Stable را نسخه tested/supported و Preview را buildهای nightly و کمتر آزموده‌شده توصیف می‌کند. بنابراین stable و nightly دو candidate مستقل با سطح ریسک و provenance متفاوت‌اند؛ نباید یکی را با دیگری یا با wheel availability برابر دانست.
+- مثال‌های nightly مربوط به CUDA/ROCm در README پین‌شده، برای انتخاب macOS/Apple Silicon قابل استفاده نیستند. هیچ CUDA/ROCm index URL نباید به target macOS نشت کند. URL/index دقیق macOS nightly تا دریافت artifact رسمی قابل بررسی و تثبیت، باز می‌ماند.
+
+### 15.2 الگوی resolver قابل قبول برای ComfyUI
+
+1. Resolution باید روی خود target host یعنی macOS 15+ / ARM64 و interpreter مورد آزمون (CPython 3.13 GIL-enabled یا 3.12) انجام شود؛ گزارش cross-target به‌تنهایی ABI/marker evidence نهایی نیست.
+2. Resolver candidate باید با pip install `--dry-run --ignore-installed --report <path>` و `--only-binary=:all:` یا سازوکار معادل اجرا شود. pip مستند کرده است که dry-run به‌همراه report dependency resolution را بدون نصب ثبت می‌کند؛ only-binary باعث fail شدن dependency فاقد wheel به‌جای اجرای sdist/build می‌شود. هیچ package دانلودشده در مرحله resolution نباید import یا اجرا شود.
+3. Pip Installation Report یک **resolution evidence** است، نه lockfile استاندارد و نه ورودی مستقیم برای نصب مجدد. بنابراین خروجی باید به schema مستقل و canonical پروژه تبدیل شود و سپس artifactها از URL دقیق report دریافت، اندازه‌گیری و با SHA-256 محلی بررسی شوند. نصب نهایی فقط از wheelhouse آفلاین انجام می‌شود.
+4. Resolver باید pip version، Python implementation/full version/SOABI، macOS version، architecture، ordered supported wheel tags، marker environment، root set، index policy، resolver arguments و timestamp/evidence identity را ثبت کند. نسخه دقیق هر artifact، filename، tags، Requires-Python، Requires-Dist، URL، byte size و digest باید از wheel metadata و byteهای دریافت‌شده cross-check شوند.
+5. خروجی باید dependency graph فعال را با PEP 508 markers و extras محاسبه کند؛ تمام packageها باید از 28 root مصوب reachable باشند، و orphan/duplicate/missing dependency، direct URL ناشناخته، yanked artifact، wheel tag ناسازگار، Requires-Python ناسازگار یا sdist باعث fail-closed شود.
+6. PyTorch stable و nightly باید در دو resolution مستقل انجام شوند. تا زمانی که index policy و source provenance حل نشده، ادغام indexها با `--extra-index-url` یا انتخاب بر اساس latest ممنوع است. Candidate record باید index/source، نسخه، local build identifier، filename، URL، SHA-256، size و evidence provenance را نگه دارد. nightly باید به artifact immutable تبدیل شود؛ شناسه روزانه/نسخه بدون wheel digest کافی نیست.
+7. Resolution و wheel acquisition دو فاز مستقل‌اند. در acquisition فقط URLهای دقیق allowlist‌شده و hash-bound از candidate تأییدشده دانلود می‌شوند؛ هیچ resolution مجدد یا index fallback در زمان نصب آفلاین مجاز نیست.
+
+### 15.3 مرز reuse از Diffusers
+
+ابزار Diffusers نشان می‌دهد pip report، binary-only، metadata validation، dependency graph، SPDX و native Mach-O audit الگوهای قابل بررسی‌اند؛ اما host validator آن CPython 3.14.6+، contract آن rootهای ثابت Diffusers و audit آن URLهای `files.pythonhosted.org` را الزام می‌کند. ComfyUI به schema، root set، target validator و source allowlist مستقل نیاز دارد. استفاده مجدد مستقیم از آن‌ها ممنوع باقی می‌ماند.
+
+### 15.4 Gateهای باز
+
+- URL/index رسمی و دقیق PyTorch nightly مناسب macOS ARM64 و provenance آن هنوز انتخاب/تثبیت نشده است.
+- stable در برابر nightly برای ComfyUI 0.46.4 روی هر دو ABI باید با wheel closure، startup و MPS مقایسه شود.
+- resolver واقعی روی macOS 15+ ARM64 و Python 3.13/3.12، wheelhouse، lock، SBOM، license review، offline install و physical MPS smoke هنوز اجرا نشده‌اند.
+
+**نتیجه:** روش resolver target-host و تفکیک resolution report از lockfile مشخص شد؛ هیچ candidate یا ABI انتخاب نهایی نشده است. CUI-104 همچنان **BLOCKED / IN PROGRESS** و CUI-1 همچنان **PARTIAL** است.
+
+منابع:
+- Pinned ComfyUI README: https://github.com/Comfy-Org/ComfyUI/blob/4fcb66254e833ef1f22a81f8bcdd033b57579618/README.md
+- Apple Developer — Accelerated PyTorch training on Mac: https://developer.apple.com/metal/pytorch/
+- PyTorch install selector: https://pytorch.org/get-started/locally/
+- pip installation report: https://pip.pypa.io/en/stable/reference/installation-report/
+- pip install CLI: https://pip.pypa.io/en/stable/cli/pip_install/
+- pip download CLI: https://pip.pypa.io/en/stable/cli/pip_download/
