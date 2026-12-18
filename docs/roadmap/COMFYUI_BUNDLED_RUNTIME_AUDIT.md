@@ -484,3 +484,7 @@ PyTorch 2.15.0 دارای wheel برای CPython 3.13/3.12 روی macOS ARM64 ا
 - این پیاده‌سازی trust، امضای Runtime Manifest v2 یا مجوز انتشار ایجاد نمی‌کند.
 
 **نتیجه:** ابزار target-host resolver آماده اجرای محلی توسعه‌دهنده است؛ CUI-104 همچنان BLOCKED / IN PROGRESS و CUI-1 همچنان PARTIAL است. اجرای واقعی روی دستگاه، دریافت reportهای CPython 3.13 و 3.12 و بازبینی نتایج گام بعدی است.
+
+### 17.1 تکمیل evidence محیط شبکه
+
+Resolver نام متغیرهای proxy موجود (`HTTP_PROXY`/`HTTPS_PROXY`/`ALL_PROXY`/`NO_PROXY` با هر دو حالت حروف) را ثبت می‌کند، اما مقادیر احتمالا حساس آن‌ها را در evidence ذخیره نمی‌کند. مقادیر `PIP_*` و pip user config همچنان از subprocess حذف/غیرفعال می‌شوند.
