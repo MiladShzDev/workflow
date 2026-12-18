@@ -153,8 +153,8 @@ def _parse_packages(evidence: dict, supported_tags: set[str]) -> dict[str, dict]
             )
         ):
             raise ComfyUIResolutionAuditError("COMFYUI_RESOLUTION_PACKAGE_INVALID")
-        parsed_url = urlsplit(url)
         try:
+            parsed_url = urlsplit(url)
             port = parsed_url.port
             wheel_name, wheel_version, _build, wheel_tags = parse_wheel_filename(filename)
             parsed_version = Version(version)
@@ -326,12 +326,15 @@ def audit_evidence(
     ):
         raise ComfyUIResolutionAuditError("COMFYUI_RESOLUTION_TARGET_MISMATCH")
 
+    resolver = evidence.get("resolver")
+    if not isinstance(resolver, dict):
+        raise ComfyUIResolutionAuditError("COMFYUI_RESOLUTION_POLICY_INVALID")
     current_markers = marker_env or default_environment()
-    recorded_markers = evidence.get("resolver", {}).get("marker_environment")
+    recorded_markers = resolver.get("marker_environment")
     if not isinstance(recorded_markers, dict) or recorded_markers != current_markers:
         raise ComfyUIResolutionAuditError("COMFYUI_RESOLUTION_MARKER_ENVIRONMENT_MISMATCH")
     tags = supported_tags or {str(tag) for tag in sys_tags()}
-    recorded_tags = evidence.get("resolver", {}).get("ordered_supported_tags")
+    recorded_tags = resolver.get("ordered_supported_tags")
     if (
         not isinstance(recorded_tags, list)
         or not recorded_tags
@@ -342,7 +345,6 @@ def audit_evidence(
         raise ComfyUIResolutionAuditError("COMFYUI_RESOLUTION_TAGS_MISMATCH")
 
     policy = evidence.get("index_policy")
-    resolver = evidence.get("resolver")
     if (
         not isinstance(policy, dict)
         or policy.get("primary_index") != "https://pypi.org/simple"
