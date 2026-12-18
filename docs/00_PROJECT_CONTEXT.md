@@ -1117,3 +1117,10 @@ Developer-local checks at `0b18374875203026778ee1670321867a34a86025`: scoped Ruf
 ### CUI-104 target-host resolver results (2026-12-18)
 
 Physical macOS ARM64 runs completed successfully for CPython 3.13.18 and 3.12.16 against pinned ComfyUI 0.46.4. Both stable-PyPI dry-run reports contain the same 87 package names, versions and Requires-Dist metadata; 16 wheel filenames/hashes differ by ABI. Key versions include torch 2.16.0 and torchvision 0.29.2 in both reports. CPython 3.13 remains the primary candidate and 3.12 the fallback/comparison candidate, not a final lock. The upstream pinned Apple-Silicon README recommends PyTorch nightly, so the stable-PyPI Torch selection still requires a trusted immutable source decision. Wheel-byte verification, complete lock/wheelhouse, SBOM, offline installation, ComfyUI startup/API and MPS tests remain open. CUI-104 remains BLOCKED / IN PROGRESS. See audit report section 20 and validation log.
+
+
+## 2026-12-18 — ComfyUI CUI-1 dual-ABI resolution checkpoint
+
+توسعه‌دهنده روی macOS 27.2.1 / Apple Silicon ARM64، resolver را با موفقیت روی CPython 3.13.18 و 3.12.16 اجرا کرد. هر دو گزارش stable-PyPI دارای 87 توزیع با package set، نسخه‌ها و Requires-Dist یکسان هستند؛ 16 Wheel به دلیل ABI در filename و SHA-256 متفاوت‌اند. نسخه‌های مهم شامل torch 2.16.0 و torchvision 0.29.2 است. CPython 3.13 candidate نخست و 3.12 گزینه مقایسه/fallback باقی می‌ماند؛ ABI نهایی قفل نشده است.
+
+این شواهد فقط metadata resolution را تأیید می‌کند. دانلود و hash verification بایت Wheelها، closure مستقل، lock، wheelhouse، SBOM/license، نصب بدون شبکه، startup/API و MPS هنوز انجام نشده‌اند. اختلاف مهم PyTorch نیز باز است: README پین‌شده برای Apple Silicon nightly را توصیه می‌کند، در حالی که resolver فعلی stable PyPI را انتخاب کرده است. بنابراین CUI-104 همچنان BLOCKED / IN PROGRESS و CUI-1 همچنان PARTIAL است. جزئیات در بخش 21 گزارش ممیزی و بخش 14 قرارداد ثبت شده‌اند.
