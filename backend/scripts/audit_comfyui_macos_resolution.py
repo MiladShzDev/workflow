@@ -29,6 +29,36 @@ REQUIREMENTS_SHA256 = "beab5d20e69e5ead8c5fa864bf112c947207d6d370bdddcedc9d49254
 MAX_EVIDENCE_BYTES = 32 * 1024 * 1024
 MAX_PACKAGES = 256
 MAX_REQUIREMENTS_PER_PACKAGE = 512
+EXPECTED_ROOTS = (
+    "comfyui-frontend-package==1.59.6",
+    "comfyui-workflow-templates==0.11.121",
+    "comfyui-embedded-docs==0.5.17",
+    "torch",
+    "torchsde",
+    "torchvision",
+    "numpy>=1.25.0",
+    "einops",
+    "transformers>=4.50.3",
+    "tokenizers>=0.13.3",
+    "sentencepiece",
+    "safetensors>=0.4.2",
+    "aiohttp>=3.11.8",
+    "yarl>=1.18.0",
+    "pyyaml",
+    "Pillow>=10.1.0",
+    "scipy",
+    "tqdm",
+    "psutil",
+    "alembic",
+    "SQLAlchemy>=2.0.0",
+    "filelock",
+    "av>=17.0.0",
+    "comfy-aimdo==0.6.0",
+    "comfy-kitchen==0.2.41",
+    "requests",
+    "simpleeval>=1.0.0",
+    "blake3",
+)
 _SHA256 = re.compile(r"^[0-9a-f]{64}$")
 
 
@@ -188,7 +218,7 @@ def _dependency_graph(
     for _iteration in range(MAX_PACKAGES + 1):
         changed = False
         for name, package in packages.items():
-            extras = requested_extras[name] or {""}
+            extras = {""} | requested_extras[name]
             for raw in package["requires_dist"]:
                 try:
                     requirement = Requirement(raw)
@@ -272,8 +302,7 @@ def audit_evidence(
         or source.get("requirements_path") != "requirements.txt"
         or source.get("requirements_sha256") != REQUIREMENTS_SHA256
         or source.get("root_count") != 28
-        or not isinstance(source.get("root_requirements"), list)
-        or len(source["root_requirements"]) != 28
+        or source.get("root_requirements") != list(EXPECTED_ROOTS)
     ):
         raise ComfyUIResolutionAuditError("COMFYUI_PINNED_SOURCE_IDENTITY_MISMATCH")
 
@@ -291,6 +320,9 @@ def audit_evidence(
         or target.get("architecture") != "arm64"
         or target.get("python_implementation") != "cpython"
         or target.get("python_version") not in {"3.12", "3.13"}
+        or not target.get("python_full_version", "").startswith(
+            target.get("python_version", "") + "."
+        )
     ):
         raise ComfyUIResolutionAuditError("COMFYUI_RESOLUTION_TARGET_MISMATCH")
 
@@ -300,8 +332,10 @@ def audit_evidence(
         raise ComfyUIResolutionAuditError("COMFYUI_RESOLUTION_MARKER_ENVIRONMENT_MISMATCH")
     tags = supported_tags or {str(tag) for tag in sys_tags()}
     recorded_tags = evidence.get("resolver", {}).get("ordered_supported_tags")
-    if not isinstance(recorded_tags, list) or recorded_tags != list(
-        evidence.get("resolver", {}).get("ordered_supported_tags", [])
+    if (
+        not isinstance(recorded_tags, list)
+        or not recorded_tags
+        or any(not isinstance(tag, str) or not tag for tag in recorded_tags)
     ):
         raise ComfyUIResolutionAuditError("COMFYUI_RESOLUTION_TAGS_INVALID")
     if not recorded_tags or not set(recorded_tags).issubset(tags):
