@@ -208,3 +208,60 @@
 
 
 **یادداشت وضعیت:** بخش 9 وضعیت پیش از تصمیم محصول را ثبت می‌کند. تصمیم Target در بخش 10 این بخش تاریخی را به‌روزرسانی کرده است؛ از این نقطه به بعد نبود انتخاب Target دیگر blocker نیست. blocker جاری CUI-104، تکمیل dependency closure و اثبات آن روی Target مصوب است.
+
+
+## 11. CUI-104 — بررسی تکمیلی wheel availability و انتخاب ABI candidate
+
+**Target ثابت محصول:** macOS 15+ / Apple Silicon (ARM64).  
+**ABI candidate اول:** CPython 3.13 (GIL-enabled؛ free-threaded خارج از scope).  
+**ABI candidate جایگزین:** CPython 3.12 (GIL-enabled).  
+**وضعیت:** preliminary metadata audit complete؛ full target resolver/build and dependency closure **NOT RUN / BLOCKED**.
+
+### 11.1 اصلاح guidance نسخه Python
+
+بازبینی قبلی در بخش 10 عبارت «مستندات ComfyUI، Python 3.12 را توصیه می‌کنند» را بیش از حد قطعی بیان کرده بود. مستندات جاری نصب ComfyUI، Python 3.13 را «very well supported» معرفی می‌کنند و 3.12 را در صورت بروز مشکل dependency به‌عنوان fallback پیشنهاد می‌دهند؛ Python 3.14 نیز کار می‌کند اما ممکن است برخی Custom Nodeها مشکل داشته باشند. چون Custom Nodeها خارج از Base Runtime Bundle هستند، این هشدار به‌تنهایی 3.14 را رد نمی‌کند؛ بااین‌حال 3.13 انتخاب محافظه‌کارانه‌تر و نزدیک‌تر به guidance جاری است. این صفحه مستندات جاری upstream است و جایگزین تست Source pinشده 0.46.4 نیست.
+
+### 11.2 شواهد metadata برای distributionهای شاخص
+
+| Distribution / release evidence | شواهد artifact برای macOS ARM64 | وضعیت provenance / محدودیت |
+|---|---|---|
+| torch 2.15.0 | wheelهای cp313-cp313-macosx_14_0_arm64 و cp312-cp312-macosx_14_0_arm64 منتشر شده‌اند؛ نسخه 2.15 از Python 3.11 تا 3.15 پشتیبانی می‌کند. | PyPI release page برای wheelها provenance نشان نمی‌دهد؛ SHA-256 integrity به‌تنهایی publisher identity نیست. |
+| torchvision 0.29.2 | wheel py3-none-macosx_14_0_arm64 موجود است؛ metadata نسخه Python 3.14.1 را exclude می‌کند، نه 3.13. | فایل بدون provenance است. upstream اعلام کرده TorchVision 0.29 نسبت به Torch 2.14 ABI-stable است و با Torch 2.15/2.16 سازگار است؛ این جایگزین تست import/ops نیست. |
+| av 17.0.0 | wheel cp311-abi3-macosx_14_0_arm64 موجود است و از نظر tag برای CPython 3.13 نیز قابل‌قبول است. | release files بدون provenance؛ wheel، FFmpeg libraries را bundle می‌کند و license/codec configuration باید جداگانه بررسی شود. |
+| tokenizers 0.23.3 | wheel cp310-abi3-macosx_11_0_arm64 موجود است؛ برای CPython 3.13 ABI-compatible است. | PyPI publish attestation به repository huggingface/tokenizers ارائه می‌کند؛ هنوز باید با policy و trust root محصول verify شود. |
+| numpy 2.5.5 | wheel cp313-cp313-macosx_14_0_arm64 موجود است. | PyPI provenance در release metadata گزارش شده؛ نسخه نهایی resolver هنوز pin نشده است. |
+| comfy-kitchen 0.2.41 | wheel py3-none-any موجود است؛ artifact انتخاب‌شده برای macOS مستقل از wheelهای Windows/Linux native است. | release بدون provenance؛ Apache-2.0. CUDA/HIP variantها نباید وارد macOS Base Runtime شوند. |
+| comfy-aimdo 0.6.0 | wheel py3-none-any موجود است. | PyPI attestation به Comfy-Org/comfy-aimdo و commit منتشرکننده اشاره می‌کند؛ verify مستقل و policy review لازم است. |
+
+منابع عمومی بررسی‌شده:
+- ComfyUI installation guidance: https://github.com/Comfy-Org/ComfyUI/blob/master/docs/installation.md
+- PyTorch 2.15.0 release files: https://pypi.org/project/torch/2.15.0/
+- PyTorch 2.15 release compatibility/MPS: https://pytorch.org/blog/pytorch-2-15-release-blog/
+- TorchVision 0.29.2 release files: https://pypi.org/project/torchvision/0.29.2/
+- TorchVision 0.29 ABI statement: https://github.com/pytorch/vision/releases/tag/v0.29.0
+- PyAV 17.0.0 files and ABI3 wheel: https://pypi.org/project/av/17.0.0/
+- tokenizers 0.23.3 files: https://pypi.org/project/tokenizers/0.23.3/
+- NumPy 2.5.5 files: https://pypi.org/project/numpy/2.5.5/
+- comfy-kitchen 0.2.41 files/license: https://pypi.org/project/comfy-kitchen/0.2.41/
+- comfy-aimdo 0.6.0 files/attestation: https://pypi.org/project/comfy-aimdo/0.6.0/
+
+### 11.3 سازگاری Torch/MPS و تصمیم نسخه
+
+PyTorch 2.15.0 دارای wheel برای CPython 3.13/3.12 روی macOS ARM64 است و release notes اعلام می‌کند MPS به macOS 15+ نیاز دارد؛ این با Target محصول هم‌راستاست. TorchVision 0.29.2 دارای wheel universal برای macOS ARM64 است و upstream سازگاری ABI آن با Torch 2.14 و نسخه‌های بعدی را اعلام کرده است. این زوج فقط candidate pair برای resolver و probe است؛ هیچ pin نهایی انجام نشده و ComfyUI source pinشده با این pair هنوز اجرا/آزمون نشده است.
+
+### 11.4 مواردی که همچنان مانع بستن CUI-104 هستند
+
+1. اجرای resolver با PEP 508 markers روی خود macOS 15+ ARM64 و CPython 3.13 واقعی؛ مقایسه نتیجه با CPython 3.12.
+2. اثبات وجود wheel سازگار برای تمام required transitive dependencies، نه فقط distributionهای شاخص. هر sdist/build-from-source، wheel tag ناسازگار، dependency بدون digest یا native library نامشخص باید fail-closed شود.
+3. pin کردن نسخه patch/build دقیق CPython، pip، setuptools و wheel؛ ثبت ABI و platform tags واقعی میزبان.
+4. تعیین feature set پایه ComfyUI و حذف آگاهانه optional dependencies از bundle؛ manager_requirements.txt و non-essential dependencies نباید به‌صورت خودکار نصب شوند.
+5. pin کردن Torch/TorchVision با آزمون ComfyUI import/startup و MPS smoke روی host واقعی؛ صرف wheel availability یا torch.backends.mps.is_available() به‌تنهایی صحت تمام operatorها را اثبات نمی‌کند.
+6. ساخت lock transitive کامل با wheel filename، size، SHA-256، Requires-Python/Requires-Dist، URL، license expression و source/provenance record.
+7. SBOM و license/notice review برای GPL-3.0 ComfyUI و تمام dependencies؛ به‌ویژه PyAV/FFmpeg، Torch، tokenizer، SciPy/NumPy و transitive native libraries. بررسی Corresponding Source/notice obligations باید پیش از انتشار تکمیل شود.
+8. اجرای offline install از wheelhouse در network-disabled environment، pip check، import probes محدود، ComfyUI bounded startup/API health probe و MPS probe؛ این کار باید روی Target واقعی انجام شود.
+
+### 11.5 نتیجه CUI-104
+
+**ABI candidate اول به CPython 3.13 تغییر یافت؛ CPython 3.12 به‌عنوان گزینه مقایسه حفظ شد.** این تغییر، انتخاب نهایی Python نیست. شواهد metadata برای چند dependency مهم مثبت‌اند و blocker نامعلوم بودن availability چند بسته کلیدی را کاهش می‌دهند؛ اما full closure، wheelhouse، lock، SBOM، license approval، offline installation و MPS qualification هنوز انجام نشده‌اند.
+
+بنابراین CUI-104 همچنان **BLOCKED / IN PROGRESS** است. هیچ wheelhouse، lockfile یا SBOM ساخته نشده و هیچ نصب یا تست محلی روی macOS اجرا نشده است. CUI-2 نباید به‌عنوان bundle installable شروع/تکمیل‌شده معرفی شود تا این gate با evidence واقعی بسته شود.
