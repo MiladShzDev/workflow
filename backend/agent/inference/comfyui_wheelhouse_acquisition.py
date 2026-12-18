@@ -493,9 +493,7 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         result = asyncio.run(
-            ComfyUIWheelhouseAcquirer(
-                timeout_seconds=args.timeout_seconds
-            ).acquire(
+            ComfyUIWheelhouseAcquirer(timeout_seconds=args.timeout_seconds).acquire(
                 args.evidence,
                 args.audit,
                 destination_root=args.destination_root,
