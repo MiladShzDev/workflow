@@ -231,3 +231,13 @@ provenance/
 - PyTorch stable و nightly دو candidate مستقل‌اند. README پین‌شده ComfyUI nightly را توصیه می‌کند، ولی index URL دقیق macOS را مشخص نمی‌کند. استفاده از URLهای CUDA/ROCm برای macOS ممنوع است. تا تأیید source/index رسمی و provenance، nightly candidate نباید وارد catalog یا manifest شود.
 - Resolution و acquisition جدا هستند. acquisition فقط artifactهای دقیق و hash-bound candidate تصویب‌شده را می‌گیرد؛ نصب نهایی بدون network و فقط از wheelhouse تأییدشده انجام می‌شود.
 - هیچ‌یک از این موارد هنوز روی target اجرا نشده‌اند؛ CUI-104 همچنان BLOCKED است. جزئیات و منابع در بخش 15 گزارش ممیزی ثبت شده‌اند.
+
+
+## 12. CUI-104 — منبع roots و کنترل محیط resolver
+
+- برای ComfyUI 0.46.4، `pyproject.toml` هیچ `project.dependencies` ندارد؛ direct roots از `requirements.txt` در همان commit پین‌شده گرفته می‌شوند. SHA-256 این فایل باید در resolver input identity ثبت شود.
+- `requires-python >=3.10` فقط metadata حداقل نسخه است؛ تنظیم Pylint روی 3.12 نیز تضمین Runtime ABI نیست. CPython 3.13/3.12 تا qualification هدف باز می‌مانند.
+- نسخه دقیق CPython، pip و packaging، platform tags، macOS host، marker environment، resolver arguments و index policy باید در evidence ثبت شوند. pip نباید حین resolver upgrade یا self-bootstrap شود.
+- متغیرهای محیطی `PIP_*` و user pip config باید حذف/غیرفعال شوند. استفاده از installed packages ممنوع است. indexها باید allowlist و policy صریح داشته باشند؛ `--extra-index-url` عمومی و fallback خاموش ممنوع است.
+- Stable و Nightly باید profile و fingerprint مستقل داشته باشند. چند origin فقط با allowlist و priority از پیش تصویب‌شده و ثبت‌شده در lock مجاز است.
+- این موارد فقط الزامات طراحی هستند؛ resolver روی target اجرا نشده و CUI-104 همچنان BLOCKED است. جزئیات در بخش 16 گزارش ممیزی ثبت شده است.
