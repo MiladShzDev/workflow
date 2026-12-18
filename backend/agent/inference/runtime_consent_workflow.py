@@ -56,6 +56,7 @@ class RuntimeConsentIdentity:
     asset_url: str | None = None
     asset_size_bytes: int | None = None
     publisher_sha256: str | None = None
+    upstream_commit: str | None = None
 
     def __post_init__(self) -> None:
         common_invalid = (
@@ -199,7 +200,60 @@ class RuntimeConsentIdentity:
                 raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity")
             return
 
+        if self.source_kind == "comfyui_offline_bundle":
+            if (
+                (self.runtime_id, self.target) != (
+                    "comfyui", ("darwin", "arm64", "metal", "macos-arm64")
+                )
+                or self.manifest_sequence is not None
+                or self.manifest_sha256 is not None
+                or self.upstream_source != "https://github.com/comfyanonymous/ComfyUI"
+                or self.python_version != "3.13"
+                or any(value is not None for value in (
+                    self.wheelhouse_fingerprint, self.release_repository,
+                    self.release_tag, self.asset_name, self.asset_url,
+                    self.asset_size_bytes, self.publisher_sha256,
+                ))
+                or not isinstance(self.upstream_commit, str)
+                or not re.fullmatch(r"[0-9a-f]{40}", self.upstream_commit)
+                or not isinstance(self.bundle_fingerprint, str)
+                or not _DIGEST.fullmatch(self.bundle_fingerprint)
+                or not isinstance(self.archive_sha256, str)
+                or not _DIGEST.fullmatch(self.archive_sha256)
+                or isinstance(self.archive_size_bytes, bool)
+                or not isinstance(self.archive_size_bytes, int)
+                or not 1 <= self.archive_size_bytes <= 12 * 1024**3
+            ):
+                raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity")
+            return
+
         raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity")
+
+    @classmethod
+    def from_comfyui_unsigned_candidate(cls, candidate) -> RuntimeConsentIdentity:
+        from agent.inference.comfyui_unsigned_offline_bundle_candidate import (
+            ComfyUIUnsignedRuntimeCandidate,
+        )
+        if (
+            not isinstance(candidate, ComfyUIUnsignedRuntimeCandidate)
+            or candidate.installable is not False
+        ):
+            raise RuntimeConsentWorkflowError("comfyui_unsigned_candidate_invalid")
+        return cls(
+            manifest_sequence=None,
+            manifest_sha256=None,
+            candidate_fingerprint=candidate.candidate_fingerprint,
+            runtime_id="comfyui",
+            version=candidate.version,
+            target=("darwin", "arm64", "metal", "macos-arm64"),
+            source_kind="comfyui_offline_bundle",
+            upstream_source="https://github.com/comfyanonymous/ComfyUI",
+            python_version="3.13",
+            bundle_fingerprint=candidate.bundle_fingerprint,
+            archive_sha256=candidate.archive_sha256,
+            archive_size_bytes=candidate.archive_size_bytes,
+            upstream_commit=candidate.upstream_commit,
+        )
 
     @classmethod
     def from_candidate(cls, candidate: RuntimeCatalogCandidate) -> RuntimeConsentIdentity:
@@ -525,6 +579,20 @@ class RuntimeConsentIdentity:
                 "version": self.version,
                 "target": list(self.target),
             }
+        if self.source_kind == "comfyui_offline_bundle":
+            return {
+                "source_kind": self.source_kind,
+                "upstream_source": self.upstream_source,
+                "upstream_commit": self.upstream_commit,
+                "python_version": self.python_version,
+                "bundle_fingerprint": self.bundle_fingerprint,
+                "archive_sha256": self.archive_sha256,
+                "archive_size_bytes": self.archive_size_bytes,
+                "candidate_fingerprint": self.candidate_fingerprint,
+                "runtime_id": self.runtime_id,
+                "version": self.version,
+                "target": list(self.target),
+            }
         if self.source_kind == "offline_bundle":
             return {
                 "source_kind": self.source_kind,
@@ -604,9 +672,9 @@ class RuntimeConsentReview:
         """Whether the current source-specific review has all installer inputs."""
         if self.identity.source_kind == "signed_manifest_v2":
             return self.review_metadata_complete
-        if self.identity.source_kind == "offline_bundle":
-            # Bundle integrity alone is not human security approval. The current
-            # provenance review has not approved execution of any wheel payload.
+        if self.identity.source_kind in {"offline_bundle", "comfyui_offline_bundle"}:
+            # Integrity-only archives do not establish publisher identity, dependency
+            # closure, license/SBOM approval or the OS-enforced offline execution gate.
             return False
         if self.identity.source_kind == "direct_upstream_release":
             return (
