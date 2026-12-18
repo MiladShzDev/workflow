@@ -62,7 +62,8 @@ def _wheel(name: str, version: str = "1.0") -> dict:
         "filename": filename,
         "url": f"https://files.pythonhosted.org/packages/aa/{filename}",
         "sha256": "a" * 64,
-        "is_direct": True,
+        "is_direct": False,
+        "requested": True,
         "requires_python": ">=3.10",
         "requires_dist": [],
     }
@@ -89,10 +90,10 @@ def _evidence() -> dict:
         "transitive-lib[feature]>=1; python_version >= '3.12'"
     ]
     transitive = _wheel("transitive-lib")
-    transitive["is_direct"] = False
+    transitive["requested"] = False
     transitive["requires_dist"] = ["leaf-lib>=1; extra == 'feature'"]
     leaf = _wheel("leaf-lib")
-    leaf["is_direct"] = False
+    leaf["requested"] = False
     packages.extend([transitive, leaf])
     return _seal(
         {
@@ -168,7 +169,7 @@ class ComfyUIResolutionAuditTests(unittest.TestCase):
     def test_rejects_unreachable_orphan_package(self):
         evidence = _evidence()
         orphan = _wheel("orphan-lib")
-        orphan["is_direct"] = False
+        orphan["requested"] = False
         evidence["packages"].append(orphan)
         evidence["package_count"] = len(evidence["packages"])
         with self.assertRaisesRegex(
@@ -179,10 +180,19 @@ class ComfyUIResolutionAuditTests(unittest.TestCase):
 
     def test_rejects_direct_root_set_mismatch(self):
         evidence = _evidence()
-        evidence["packages"][0]["is_direct"] = False
+        evidence["packages"][0]["requested"] = False
         with self.assertRaisesRegex(
             audit.ComfyUIResolutionAuditError,
             "COMFYUI_DIRECT_ROOT_SET_MISMATCH",
+        ):
+            self._audit(_seal(evidence))
+
+    def test_rejects_direct_url_artifact_flag(self):
+        evidence = _evidence()
+        evidence["packages"][0]["is_direct"] = True
+        with self.assertRaisesRegex(
+            audit.ComfyUIResolutionAuditError,
+            "COMFYUI_DIRECT_URL_ARTIFACT_REJECTED",
         ):
             self._audit(_seal(evidence))
 
