@@ -1,3 +1,11 @@
+## 2026-12-18 — ComfyUI CUI-104 target resolver contract audit
+
+- Defined target-host binary-only resolution evidence and separated pip's installation report from the canonical lockfile and offline acquisition phases.
+- Distinguished pinned ComfyUI's Apple Silicon nightly recommendation from current Apple stable installation guidance; CUDA/ROCm nightly URLs are explicitly not macOS candidates.
+- Kept stable/nightly, CPython 3.13/3.12, exact wheel closure, and physical MPS qualification unresolved.
+- No resolver, wheelhouse, lock, SBOM, offline install or MPS test was run. CUI-104 remains BLOCKED.
+
+---
 ## 2026-12-18 — ComfyUI CUI-104 direct dependency scope audit
 
 - Recorded the 28 pinned-source direct Core Runtime requirements and separated the six upstream non-essential requirements from the default bundle.
