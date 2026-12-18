@@ -528,3 +528,29 @@ The developer's rerun at `6124479603b179a674e95820a34c0662116f8c4a` confirmed 10
 ## 19. CUI-104 resolver focused checks locally validated
 
 The developer confirmed local validation at `0b18374875203026778ee1670321867a34a86025`: scoped Ruff passed; Ruff format reported both files already formatted; the focused suite reported 10 passed with one non-failing AnyIO deprecation warning; targeted compileall and repository-root diff-check produced no diagnostics. This closes the resolver's current focused lint/test checkpoint only. It does not establish a complete target-specific dependency closure, immutable lock, wheelhouse, SBOM, offline installation, startup/API probe or physical Apple Silicon MPS qualification. CUI-104 remains BLOCKED / IN PROGRESS.
+
+## 20. CUI-104 — مقایسه واقعی Resolution روی CPython 3.12 و 3.13 (2026-12-18)
+
+توسعه‌دهنده روی دستگاه فیزیکی macOS ARM64 اجرای موفق resolver برای هر دو ABI را گزارش کرد. هر دو اجرا از Source ثابت ComfyUI 0.46.4 با commit 4fcb66254e833ef1f22a81f8bcdd033b57579618 و requirements.txt با SHA-256 برابر beab5d20e69e5ead8c5fa864bf112c947207d6d370bdddcedc9d492545809a25 استفاده کردند.
+
+| Evidence | CPython 3.12 | CPython 3.13 |
+|---|---:|---:|
+| نسخه CPython | 3.12.16 | 3.13.18 |
+| SOABI | cpython-312-darwin | cpython-313-darwin |
+| معماری / macOS | arm64 / 27.2.1 | arm64 / 27.2.1 |
+| Resolver exit code | 0 | 0 |
+| تعداد توزیع‌ها | 87 | 87 |
+| Evidence SHA-256 | 12dbd1c3e2bf8b71af5695d92fd0cb90ca472cfc94e49612a2397f62cb81be78 | e6e4e1bb4e6f6f7ec8735ccd6419a7fcf6046252e4b5f88772674ec7096c34b2 |
+
+مقایسه توسعه‌دهنده نشان داد:
+- هیچ توزیع اضافه یا مفقودی بین دو ABI وجود ندارد.
+- نسخه هر 87 توزیع یکسان است.
+- فهرست Requires-Dist برای تمام بسته‌های مشترک یکسان است.
+- 16 بسته Wheel filename و SHA-256 متفاوت دارند که با انتخاب artifactهای ABI-specific سازگار است؛ از جمله torch، numpy، scipy، aiohttp، pillow و چند بسته دارای extension باینری.
+- نسخه‌های مهم در هر دو resolution یکسان‌اند: torch 2.16.0، torchvision 0.29.2، torchsde 0.2.6، numpy 2.5.5، scipy 1.18.1، transformers 5.27.1، tokenizers 0.23.3، comfy-kitchen 0.2.41، comfy-aimdo 0.6.0، av 19.1.0 و safetensors 0.8.0.
+
+**تفسیر و محدودیت:** این داده‌ها ثابت می‌کنند pip در پروفایل exploratory stable-pypi برای هر دو ABI metadata resolution موفق و از نظر package/version graph یکسانی تولید کرده است؛ آن‌ها dependency closure مستقل، صحت artifact bytes، نصب آفلاین یا Runtime عملیاتی را ثابت نمی‌کنند. PyTorch stable انتخاب‌شده (2.16.0) هنوز با توصیه Apple-Silicon در README پین‌شده برای استفاده از PyTorch nightly تطبیق/توجیه نشده است. پروفایل nightly همچنان fail-closed است تا index مجاز و provenance تغییرناپذیر تصویب شود.
+
+**تصمیم موقت ABI:** CPython 3.13 نامزد اصلی و CPython 3.12 fallback/comparison باقی می‌ماند، بر مبنای راهنمای README پین‌شده؛ هیچ‌یک هنوز ABI نهایی و locked نیست.
+
+**گام‌های باز CUI-104:** تعیین منبع PyTorch مورد تأیید؛ دریافت Wheel bytes و اعتبارسنجی SHA-256 واقعی؛ ساخت lock و wheelhouse کامل target-specific؛ SBOM/license/native binary audit؛ نصب با شبکه غیرفعال؛ pip check، ComfyUI startup/API probe و MPS smoke روی دستگاه واقعی. CUI-104 همچنان **BLOCKED / IN PROGRESS** است.
