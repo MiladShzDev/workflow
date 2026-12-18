@@ -1,4 +1,12 @@
 
+## 2026-12-18 — ComfyUI dual-ABI metadata closure checkpoint
+
+- Developer validated Ruff check/format and 24 focused tests (one AnyIO deprecation warning).
+- Fresh CPython 3.12.16 and 3.13.18 resolver evidence each contain 80 packages; independent metadata graph audit reports complete closure with 94 and 91 edges respectively.
+- Three graph edges occur only in CPython 3.12 and await marker-level explanation. This does not complete CUI-104; wheel verification, lock/wheelhouse, offline install, runtime/MPS and trust gates remain blocked.
+
+---
+
 ## 2026-12-18 — ComfyUI Core Runtime dependency scope correction
 
 - Fixed resolver scope: pip now receives only the 28 pinned Core Runtime requirements, excluding six upstream non-essential requirements from the Base Runtime profile.
