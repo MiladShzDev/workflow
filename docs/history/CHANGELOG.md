@@ -9179,3 +9179,10 @@ Developer-local validation at `0b18374875203026778ee1670321867a34a86025`: scoped
 - Developer comparison found identical package names, versions and Requires-Dist metadata, with 16 ABI-specific wheel filename/hash differences.
 - Retained CPython 3.13 as primary candidate and CPython 3.12 as comparison/fallback; no final ABI lock was made.
 - Resolution evidence is not a lock or verified wheelhouse. PyTorch stable-vs-nightly provenance, wheel-byte verification, complete closure, SBOM/license audit, offline installation, startup/API and MPS remain open. CUI-104 remains BLOCKED / IN PROGRESS and CUI-1 remains PARTIAL.
+
+
+## 2026-12-18 — ComfyUI CUI-104 metadata dependency-closure audit tool
+
+- Added a ComfyUI-specific post-resolution auditor and regression tests for target-bound PEP 508 closure, extras, version constraints and package reachability.
+- Bound the audit to the exact pinned ComfyUI 0.46.4 source and its 28 direct Core Runtime roots.
+- No local tests were run or claimed. This metadata-only gate does not download/verify wheel bytes or produce a lockfile, wheelhouse, SBOM or installable runtime. CUI-104 remains BLOCKED.
