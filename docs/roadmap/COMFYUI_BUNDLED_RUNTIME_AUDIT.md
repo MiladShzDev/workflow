@@ -637,3 +637,26 @@ Resolver اکنون هر دو فیلد را از pip report اعتبارسنجی
 Resolver اصلاح شد تا همان 28 requirement استخراج‌شده را به‌صورت آرگومان‌های صریح pip ارسال کند؛ در نتیجه optional/non-essential packages خارج از Base Runtime resolution می‌مانند و مجموعه `requested` باید دقیقاً با 28 root ممیزی برابر باشد. SHA کل requirements فایل همچنان برای pinning منبع و جلوگیری از drift بررسی می‌شود. Regression تست نیز هر شش مورد optional را صریحاً خارج از Core roots می‌سنجد. Ruff formatting auditor نیز اصلاح شد.
 
 این اصلاح هنوز روی دستگاه توسعه‌دهنده validation نشده است. Evidence قبلی هر دو ABI با دامنه 34 root تولید شده و برای ممیزی Core Runtime قابل استفاده نیست؛ پس از pull و پاس شدن lint/format/tests باید Resolver دوباره برای هر دو ABI اجرا شود و سپس Auditor روی evidence تازه اجرا گردد. CUI-104 همچنان BLOCKED است.
+
+
+## 26. CUI-104 — dual-ABI metadata closure audit evidence (2026-12-18)
+
+Developer validation was supplied against code commit `115c2e291aa63d792201d139414d0a83c439608d`.
+
+Static/test validation on the developer machine (Python 3.14.6): Ruff check passed; Ruff format check passed (4 files already formatted); focused pytest passed **24 tests**, with one existing AnyIO `PytestRemovedIn10Warning`.
+
+Fresh target-host resolution evidence:
+
+| Field | CPython 3.12 | CPython 3.13 |
+|---|---|---|
+| Python | 3.12.16 | 3.13.18 |
+| package count | 80 | 80 |
+| resolver evidence SHA-256 | `5f250f2840e0e0dee15bcf6954083014124dac9d47962468362cc637c6f49f78` | `e21528295d9349cf6a60ce984a51da6a1d27e4ba9d589b0e84eb365a8b6eecc4` |
+| evidence internal digest | `716a5bd80579e9fe0e83475afcb7a7c9191fd7e2b78c726952f03c042f99babd` | `95d5f0e3997d03a813a2defaeddd63dea474718872a8f11cad5f6e25e831a30a` |
+| metadata dependency edges | 94 | 91 |
+| closure complete | true | true |
+| closure output SHA-256 | `b2963336e0233fd7940c838c5ef6940ec0dd1002c5b9a4fc20fd04c2756900fa` | `280cc9013db27a4dfd5d80153fc21d8d6fa940233110d972ddc6cc23551c89d6` |
+
+The edge-set comparison found 91 common edges, three edges present only in CPython 3.12 (`aiohttp -> typing-extensions`, `aiosignal -> typing-extensions`, `httpx2 -> typing-extensions`), and no CPython-3.13-only edges. The supplied output does not include the corresponding `Requires-Dist` marker expressions, so the precise marker cause remains to be verified; do not infer it solely from the edge diff.
+
+This establishes successful metadata graph closure auditing for both target ABIs on the supplied evidence. It does **not** establish wheel-byte/hash verification, a canonical lockfile, wheelhouse completeness, offline installation, ComfyUI startup/API behavior, MPS operation, approved PyTorch nightly provenance, or publisher authentication. `runtime_installable` remains false and CUI-104 remains BLOCKED.
