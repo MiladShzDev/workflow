@@ -137,6 +137,29 @@ provenance/
 
 **خروجی:** تجربه نصب هم‌سطح سایر موتورهای Bundled، با تفکیک نصب Runtime از مدل و readiness.
 
+### Batch CUI-6 — یکپارچه‌سازی Runtime نصب‌شده با معماری ADR-144 و مسیر ComfyUI
+
+این Batch مرز نصب Runtime پایه را به مسیرهای موجود ComfyUI در معماری Universal Video Driver و integrationهای image/video متصل می‌کند. وجود Driver یا Adapter در source به‌تنهایی به معنی composition، registration یا readiness عملیاتی نیست. این Batch باید از همان Managed Runtime Registry، Runtime Resolver، Driver Registry، Host و قراردادهای workflow/node موجود استفاده کند؛ ایجاد installer، registry، trust root یا consent موازی ممنوع است.
+
+- [ ] CUI-601: تعریف و پیاده‌سازی projection هویت Runtime نصب‌شده ComfyUI در Managed Runtime Registry به‌گونه‌ای که version، source commit، target، Python ABI، package-set/fingerprint و install provenance موردنیاز Runtime Resolver و Driverهای ComfyUI را به‌صورت immutable و قابل تطبیق ارائه کند.
+- [ ] CUI-602: اتصال Runtime Resolver موجود به `ComfyUIVideoDriverComposition` و compositionهای مرتبط؛ resolver باید فقط Runtime ثبت‌شده و تأییدشده برای target جاری را resolve کند و هیچ مسیر test-only یا caller-injected در production باقی نماند.
+- [ ] CUI-603: اتصال `ComfyUIRuntimeAdapter` و ComfyUI Video Driver موجود به همان Runtime نصب‌شده و تأییدشده، با حفظ مرزهای مجزای image و video و بدون ساخت Driver Registry یا Runtime lifecycle موازی.
+- [ ] CUI-604: ثبت composition لازم در Application Composition Root واقعی و اثبات startup registration، dependency binding و عدم فعال‌شدن مسیرهای ناقص/غیرمجاز؛ sourceهای composition منفصل یا test-only کافی نیستند.
+- [ ] CUI-605: تعریف و اتصال readiness projection تفکیک‌شده برای Runtime، process/host، API, workflow/template، model artifact و admitted node-package closure. نصب Runtime نباید به‌تنهایی image/video capability را ready کند؛ تمام blockerهای امنیتی و عملیاتی باید fail-closed باقی بمانند.
+- [ ] CUI-606: افزودن تست‌های integration از Runtime نصب‌شده و Registry تا resolver، composition، Driver/Adapter و dispatch؛ تست مثبت فقط برای capabilityای مجاز است که تمام prerequisiteهای واقعی آن فراهم شده باشد. مسیرهای فاقد Runtime، host، workflow، model یا node admission باید با reason code پایدار رد شوند.
+- [ ] CUI-607: اثبات سازگاری با مسیرهای موجود ComfyUI و حفظ محیط‌های user-owned طبق ADR-147؛ نصب/به‌روزرسانی Runtime مدیریت‌شده نباید محیط کاربر، مدل‌ها، workflowها یا Custom Nodeهای او را overwrite یا migrate کند.
+
+**قیود و معیار پذیرش CUI-6:**
+- قرارداد Universal Video Driver (ADR-144)، پیاده‌سازی ComfyUI و تصمیم‌های تکمیلی مرتبط از جمله ADR-146، قرارداد Managed Workflow/Node و ADR-147 باید به‌عنوان منابع معماری بررسی شوند؛ این Batch نباید blockerهای ثبت‌شده در آن‌ها را با فرض یا mock دور بزند.
+- Native/user-owned ComfyUI execution و Managed Bundled Runtime دو مسیر مالکیتی متفاوت باقی می‌مانند؛ اتصال Driver فقط از طریق Runtime identity و resolver معتبر مجاز است.
+- Runtime installed، process running، API reachable، model installed، workflow admitted، node package admitted و capability ready وضعیت‌های مستقل‌اند.
+- هیچ Custom Node یا workflow دلخواهی صرفاً به‌دلیل نصب Base Runtime مجاز نمی‌شود؛ sandbox/network/filesystem isolation نیز بدون evidence مستقل ادعا نمی‌شود.
+- اگر host isolation، signed runtime trust، release-owned catalog، model/workflow/node admission یا target dependency closure هنوز blocked باشد، تست باید همان وضعیت blocked را اثبات کند و CUI-6 نباید capability را فعال اعلام کند.
+- پذیرش نهایی نیازمند validation محلی توسعه‌دهنده روی SHA دقیق، و برای مسیرهای inference نیازمند شواهد runtime/model-backed متناسب با capability است؛ CI به‌تنهایی کافی نیست.
+
+**ترتیب اجرا:** CUI-601 پس از شکل‌گیری قرارداد candidate/installer و Registry در CUI-3؛ CUI-602 تا CUI-605 پس از تثبیت resolver و composition dependencyها؛ CUI-606 و CUI-607 در integration/hardening نهایی. CUI-6 می‌تواند هم‌زمان با بخش‌هایی از CUI-4 پیش برود، اما CUI-5 تا روشن‌شدن اتصال end-to-end بسته نمی‌شود.
+
+
 ### Batch CUI-5 — Integration، hardening و acceptance
 
 - [ ] CUI-501: تست API↔Installer↔Registry و Desktop↔Backend end-to-end.
