@@ -1126,3 +1126,5 @@ At developer-reported HEAD `bf24375299b67c55c4c3c0a672af6f819edcc781`, focused t
 ## 2026-12-18 — Resolver import-order follow-up
 
 The developer reran at `77710b59bc18962cc337c7b2682f0e81de0c1d74`: 10 tests passed; Ruff format, compileall and diff-check passed; Ruff still found `I001` in the test imports. A second ordering adjustment is committed as `82c6cd7f1dffc2de3077f2b0cf75bd88b36cf25a`. Rerun at the new HEAD is required before lint acceptance.
+
+- CUI-104 resolver lint follow-up: developer rerun at `a241c9fe74e843e676ce4690c5295162a77e7b3b` had 10 tests passing and format/compileall/diff-check clean, but Ruff `I001` remained. Import order corrected on main in `8dca3b29b174f83a82b3cc6921fee0020ebe355e`; corrected-HEAD rerun pending. CUI-104 remains BLOCKED / IN PROGRESS.
