@@ -3770,3 +3770,13 @@ Developer-local validation at `3b6a5914fdee2a578d6397a38257806f9610f6e5`: focuse
 - Targeted `compileall`: no diagnostics. Repository-root `git diff --check`: no diagnostics.
 - The shell started in `backend/`; the redundant `cd backend` printed “No such file or directory”. The subsequent Ruff, pytest and compileall commands nevertheless ran from the correct `backend/` directory, and `cd ..` returned to repository root before diff-check.
 - Acceptance: resolver implementation's focused tests and scoped style/static checks are locally validated at this exact SHA. This does not qualify target-host dependency resolution, complete transitive closure, wheelhouse, lockfile, SBOM, offline install, ComfyUI startup or MPS. CUI-104 remains BLOCKED / IN PROGRESS; CUI-1 remains PARTIAL.
+
+## 2026-12-18 — CUI-104 target-host resolution روی دو ABI (evidence PASS؛ Runtime qualification همچنان باز)
+
+توسعه‌دهنده روی macOS 27.2.1 / Apple Silicon ARM64 دو اجرای واقعی ارائه کرد:
+- CPython 3.13.18، SOABI cpython-313-darwin، resolver exit code 0، تعداد 87 package، evidence SHA-256: e6e4e1bb4e6f6f7ec8735ccd6419a7fcf6046252e4b5f88772674ec7096c34b2.
+- CPython 3.12.16، SOABI cpython-312-darwin، resolver exit code 0، تعداد 87 package، evidence SHA-256: 12dbd1c3e2bf8b71af5695d92fd0cb90ca472cfc94e49612a2397f62cb81be78.
+
+هر دو از ComfyUI 0.46.4 commit 4fcb66254e833ef1f22a81f8bcdd033b57579618 و requirements SHA-256 beab5d20e69e5ead8c5fa864bf112c947207d6d370bdddcedc9d492545809a25 استفاده کردند. مقایسه گزارش‌ها: package set یکسان، 87 نسخه یکسان، Requires-Dist یکسان؛ 16 Wheel filename/hash به دلیل ABI متفاوت است. نسخه‌های کلیدی در هر دو یکسان‌اند، از جمله torch 2.16.0 و torchvision 0.29.2.
+
+**Acceptance محدود:** target-host pip metadata resolution برای هر دو ABI PASS است. این PASS به معنی dependency closure مستقل، دانلود/تأیید بایت Wheel، lockfile، wheelhouse، SBOM، نصب آفلاین، startup یا MPS qualification نیست. چون README پین‌شده Apple Silicon نصب PyTorch nightly را توصیه می‌کند، stable-PyPI torch 2.16.0 هنوز انتخاب نهایی تأییدشده نیست. CPython 3.13 نامزد اصلی و 3.12 fallback باقی می‌ماند؛ ABI نهایی هنوز lock نشده است. CUI-104 همچنان BLOCKED / IN PROGRESS.
