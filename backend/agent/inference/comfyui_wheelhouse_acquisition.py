@@ -8,15 +8,15 @@ publisher authentication or a trust decision.
 from __future__ import annotations
 
 import asyncio
+import fcntl
 import hashlib
 import hmac
 import json
 import os
 import platform
-import shutil
+import stat
 import sys
 import sysconfig
-import tempfile
 import time
 from collections.abc import Callable
 from datetime import UTC, datetime
@@ -36,6 +36,32 @@ MAX_ACQUISITION_SECONDS = 3600
 
 class ComfyUIWheelhouseAcquisitionError(RuntimeError):
     """A ComfyUI wheel acquisition or byte-integrity check failed closed."""
+
+
+def _fsync_directory(path: Path) -> None:
+    descriptor = os.open(path, os.O_RDONLY)
+    try:
+        os.fsync(descriptor)
+    finally:
+        os.close(descriptor)
+
+
+def _existing_wheel_matches(path: Path, size: int, expected_sha256: str) -> bool:
+    if path.is_symlink():
+        raise ComfyUIWheelhouseAcquisitionError("COMFYUI_CHECKPOINT_FILE_UNSAFE")
+    try:
+        metadata = path.lstat()
+    except FileNotFoundError:
+        return False
+    if not stat.S_ISREG(metadata.st_mode):
+        raise ComfyUIWheelhouseAcquisitionError("COMFYUI_CHECKPOINT_FILE_UNSAFE")
+    if metadata.st_size != size:
+        return False
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        while chunk := stream.read(1024 * 1024):
+            digest.update(chunk)
+    return hmac.compare_digest(digest.hexdigest(), expected_sha256)
 
 
 async def _read_bounded(response: httpx.Response, maximum: int) -> bytes:
@@ -231,11 +257,40 @@ class ComfyUIWheelhouseAcquirer:
                 "COMFYUI_STORAGE_UNAVAILABLE"
             ) from exc
 
-        staging = Path(tempfile.mkdtemp(prefix=".comfyui-wheelhouse-", dir=root))
-        if os.name != "nt":
-            os.chmod(staging, 0o700)
+        checkpoint_payload = {
+            "input_evidence_sha256": evidence["evidence_sha256"],
+            "audit_fingerprint": audit["audit_fingerprint"],
+            "target": evidence["target"],
+            "packages": [
+                {
+                    "project": item["project"],
+                    "version": item["version"],
+                    "filename": item["filename"],
+                    "sha256": item["sha256"],
+                }
+                for item in packages
+            ],
+        }
+        checkpoint_bytes = json.dumps(
+            checkpoint_payload, sort_keys=True, separators=(",", ":")
+        ).encode("utf-8")
+        checkpoint_id = hashlib.sha256(checkpoint_bytes).hexdigest()
+        staging = root / f".comfyui-wheelhouse-{checkpoint_id}.partial"
         wheel_dir = staging / "wheels"
-        wheel_dir.mkdir(mode=0o700)
+        lock_path = root / f".comfyui-wheelhouse-{checkpoint_id}.lock"
+        try:
+            lock_fd = os.open(lock_path, os.O_RDWR | os.O_CREAT, 0o600)
+            fcntl.flock(lock_fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError as exc:
+            if "lock_fd" in locals():
+                os.close(lock_fd)
+            raise ComfyUIWheelhouseAcquisitionError(
+                "COMFYUI_ACQUISITION_ALREADY_RUNNING"
+            ) from exc
+        except OSError as exc:
+            raise ComfyUIWheelhouseAcquisitionError(
+                "COMFYUI_ACQUISITION_LOCK_UNAVAILABLE"
+            ) from exc
         owns_client = self._client is None
         client = self._client or httpx.AsyncClient(
             timeout=httpx.Timeout(self._timeout),
@@ -250,6 +305,28 @@ class ComfyUIWheelhouseAcquirer:
         total_expected = 0
         started = time.monotonic()
         try:
+            if staging.is_symlink():
+                raise ComfyUIWheelhouseAcquisitionError(
+                    "COMFYUI_CHECKPOINT_DIRECTORY_UNSAFE"
+                )
+            staging.mkdir(mode=0o700, exist_ok=True)
+            if not staging.is_dir() or staging.is_symlink():
+                raise ComfyUIWheelhouseAcquisitionError(
+                    "COMFYUI_CHECKPOINT_DIRECTORY_UNSAFE"
+                )
+            if os.name != "nt":
+                os.chmod(staging, 0o700)
+            if wheel_dir.is_symlink():
+                raise ComfyUIWheelhouseAcquisitionError(
+                    "COMFYUI_CHECKPOINT_DIRECTORY_UNSAFE"
+                )
+            wheel_dir.mkdir(mode=0o700, exist_ok=True)
+            if not wheel_dir.is_dir() or wheel_dir.is_symlink():
+                raise ComfyUIWheelhouseAcquisitionError(
+                    "COMFYUI_CHECKPOINT_DIRECTORY_UNSAFE"
+                )
+            if os.name != "nt":
+                os.chmod(wheel_dir, 0o700)
             async with asyncio.timeout(MAX_ACQUISITION_SECONDS):
                 for index, package in enumerate(packages, start=1):
                     if cancelled is not None and cancelled():
@@ -329,6 +406,47 @@ class ComfyUIWheelhouseAcquirer:
                             }
                         )
                     destination = wheel_dir / str(package["filename"])
+                    if _existing_wheel_matches(
+                        destination, size, str(package["sha256"])
+                    ):
+                        acquired.append(
+                            {
+                                "project": project,
+                                "version": version,
+                                "filename": package["filename"],
+                                "size_bytes": size,
+                                "expected_sha256": package["sha256"],
+                                "actual_sha256": package["sha256"],
+                                "digest_match": True,
+                                "digest_source": "pypi_release_metadata_cross_checked",
+                            }
+                        )
+                        if progress_callback is not None:
+                            progress_callback(
+                                {
+                                    "stage": "wheel_reused",
+                                    "current_project": project,
+                                    "completed_packages": index,
+                                    "total_packages": len(packages),
+                                    "downloaded_bytes": sum(
+                                        int(item["size_bytes"]) for item in acquired
+                                    ),
+                                }
+                            )
+                        continue
+                    if destination.exists():
+                        destination.unlink()
+                    part_path = wheel_dir / f"{package['filename']}.part"
+                    if part_path.is_symlink():
+                        raise ComfyUIWheelhouseAcquisitionError(
+                            "COMFYUI_CHECKPOINT_FILE_UNSAFE"
+                        )
+                    if part_path.exists():
+                        if not stat.S_ISREG(part_path.lstat().st_mode):
+                            raise ComfyUIWheelhouseAcquisitionError(
+                                "COMFYUI_CHECKPOINT_FILE_UNSAFE"
+                            )
+                        part_path.unlink()
                     digest = hashlib.sha256()
                     received = 0
                     async with client.stream("GET", str(package["url"])) as download:
@@ -352,32 +470,41 @@ class ComfyUIWheelhouseAcquirer:
                                 "COMFYUI_WHEEL_SIZE_MISMATCH"
                             )
                         descriptor = os.open(
-                            destination, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600
+                            part_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600
                         )
-                        with os.fdopen(descriptor, "wb") as stream:
-                            async for chunk in download.aiter_raw(1024 * 1024):
-                                if cancelled is not None and cancelled():
-                                    raise ComfyUIWheelhouseAcquisitionError(
-                                        "COMFYUI_ACQUISITION_CANCELLED"
-                                    )
-                                received += len(chunk)
-                                if received > size:
-                                    raise ComfyUIWheelhouseAcquisitionError(
-                                        "COMFYUI_WHEEL_SIZE_LIMIT"
-                                    )
-                                digest.update(chunk)
-                                stream.write(chunk)
-                            stream.flush()
-                            os.fsync(stream.fileno())
+                        try:
+                            with os.fdopen(descriptor, "wb") as stream:
+                                async for chunk in download.aiter_raw(1024 * 1024):
+                                    if cancelled is not None and cancelled():
+                                        raise ComfyUIWheelhouseAcquisitionError(
+                                            "COMFYUI_ACQUISITION_CANCELLED"
+                                        )
+                                    received += len(chunk)
+                                    if received > size:
+                                        raise ComfyUIWheelhouseAcquisitionError(
+                                            "COMFYUI_WHEEL_SIZE_LIMIT"
+                                        )
+                                    digest.update(chunk)
+                                    stream.write(chunk)
+                                stream.flush()
+                                os.fsync(stream.fileno())
+                        except BaseException:
+                            if part_path.exists() and not part_path.is_symlink():
+                                part_path.unlink()
+                            raise
                     actual_digest = digest.hexdigest()
                     if received != size:
+                        part_path.unlink(missing_ok=True)
                         raise ComfyUIWheelhouseAcquisitionError(
                             "COMFYUI_WHEEL_SIZE_MISMATCH"
                         )
                     if not hmac.compare_digest(actual_digest, str(package["sha256"])):
+                        part_path.unlink(missing_ok=True)
                         raise ComfyUIWheelhouseAcquisitionError(
                             "COMFYUI_WHEEL_DIGEST_MISMATCH"
                         )
+                    os.replace(part_path, destination)
+                    _fsync_directory(wheel_dir)
                     acquired.append(
                         {
                             "project": project,
@@ -402,6 +529,15 @@ class ComfyUIWheelhouseAcquirer:
                                 ),
                             }
                         )
+            expected_files = {str(item["filename"]) for item in packages}
+            actual_files = list(wheel_dir.iterdir())
+            if (
+                {item.name for item in actual_files} != expected_files
+                or any(item.is_symlink() or not item.is_file() for item in actual_files)
+            ):
+                raise ComfyUIWheelhouseAcquisitionError(
+                    "COMFYUI_CHECKPOINT_INVENTORY_MISMATCH"
+                )
             result: dict[str, object] = {
                 "schema": "myagent.comfyui-wheelhouse-acquisition.v1",
                 "runtime_id": "comfyui",
@@ -444,6 +580,7 @@ class ComfyUIWheelhouseAcquirer:
                     "COMFYUI_WHEELHOUSE_ALREADY_EXISTS"
                 )
             os.rename(staging, destination)
+            _fsync_directory(root)
             return {
                 **result,
                 "wheelhouse_id": wheelhouse_id,
@@ -462,8 +599,8 @@ class ComfyUIWheelhouseAcquirer:
         finally:
             if owns_client:
                 await client.aclose()
-            if staging.exists() and not staging.is_symlink():
-                shutil.rmtree(staging, ignore_errors=True)
+            fcntl.flock(lock_fd, fcntl.LOCK_UN)
+            os.close(lock_fd)
 
 
 def main(argv: list[str] | None = None) -> int:
