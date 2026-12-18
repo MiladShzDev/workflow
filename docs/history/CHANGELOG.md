@@ -9160,3 +9160,7 @@ Removed the unintended blank line splitting standard-library imports in the Comf
 ### Fixed — ComfyUI resolver test import spacing
 
 Applied the exact one-line whitespace correction emitted by Ruff's `I001 --fix --diff` for `backend/tests/test_resolve_comfyui_macos_dependencies.py`. Developer rerun on the corrected main HEAD is pending.
+
+### Validated — ComfyUI resolver focused checks
+
+Developer-local validation at `0b18374875203026778ee1670321867a34a86025`: scoped Ruff passed, both files passed Ruff format check, focused tests passed (10; one non-failing AnyIO deprecation warning), targeted compileall and repository-root diff-check emitted no diagnostics. This validates only the resolver code/test slice; target dependency closure and offline Runtime qualification remain blocked.
