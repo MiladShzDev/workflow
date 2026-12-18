@@ -6,6 +6,7 @@ import json
 import unittest
 
 from packaging.markers import default_environment
+
 from scripts import audit_comfyui_macos_resolution as audit
 
 
