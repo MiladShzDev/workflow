@@ -1,3 +1,9 @@
+## 2026-12-18 — ComfyUI CUI-104 checkpoint قرارداد resolver
+
+گیت بعدی CUI-104 اکنون resolution روی target واقعی و binary-only را الزام می‌کند. گزارش pip در حالت dry-run صرفاً evidence حل وابستگی است و lockfile محسوب نمی‌شود؛ lock مستقل canonical و مرحله acquisition با hash واقعی لازم است. README پین‌شده ComfyUI برای Apple Silicon، PyTorch nightly را توصیه می‌کند اما URL مربوط به index مخصوص macOS را تعیین نمی‌کند. راهنمای stable فعلی Apple و تفکیک Stable/Preview در PyTorch به‌تنهایی هیچ build را برای این نسخه ComfyUI تأیید نمی‌کنند. indexهای CUDA/ROCm برای macOS ممنوع‌اند. CPython 3.13/3.12 و stable/nightly تا اجرای resolver روی target و MPS روی سخت‌افزار فیزیکی باز هستند. هیچ resolver، wheelhouse، lock، SBOM یا نصبی اجرا نشده است. CUI-104 همچنان BLOCKED است؛ جزئیات در بخش 15 گزارش ممیزی و بخش 11 قرارداد آمده است.
+
+---
+
 ## 2026-12-18 — ComfyUI CUI-104 direct dependency scope checkpoint
 
 ممیزی Source پین‌شده ComfyUI 0.46.4، تعداد 28 direct requirement را پیش از بخش صریح non-essential شناسایی کرد؛ شش requirement بعد از آن marker به‌صورت پیش‌فرض وارد Base Runtime نمی‌شوند و نیازمند evidence در سطح capability هستند. Manager، مدل‌ها، workflowها و Custom Nodeهای کاربر خارج از Base Runtime باقی می‌مانند. `torch` و `torchvision` در Source بدون pin هستند و README پین‌شده برای Apple Silicon، PyTorch nightly را توصیه می‌کند؛ انتخاب stable/nightly باز است و باید build identity و artifact hash تغییرناپذیر داشته باشد. این فقط ممیزی دامنه Source است؛ resolver، دانلود wheel، lock، wheelhouse، SBOM، نصب آفلاین یا MPS روی سخت‌افزار فیزیکی اجرا نشده است. CUI-104 همچنان BLOCKED است؛ جزئیات در بخش 14 گزارش ممیزی و قرارداد نصب آمده است.
