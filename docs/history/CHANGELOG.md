@@ -1,3 +1,11 @@
+## 2026-12-18 — ComfyUI CUI-104 pinned-source PyTorch/MPS audit
+
+- Confirmed the pinned ComfyUI 0.46.4 README's Apple Silicon instructions recommend PyTorch nightly; stable `torch==2.15.0` wheel availability is not proof of ComfyUI qualification.
+- Preserved CPython 3.13 as first ABI candidate and 3.12 as comparison/fallback based on the pinned README, while recording conflicting current System Requirements guidance and keeping user-owned Custom Node compatibility separate.
+- Added a physical Apple Silicon requirement for MPS qualification; virtualized macOS runners are not sufficient evidence.
+- CUI-104 remains BLOCKED. No ComfyUI resolver, wheelhouse, lockfile, SBOM, offline install or MPS test was produced. See audit report section 13 and Validation Log.
+
+---
 ## 2026-12-18 — ComfyUI CUI-104 Diffusers reuse boundary and context synchronization
 
 - Confirmed that the Diffusers wheelhouse builder, contract and supply-chain audit tool are not directly reusable for ComfyUI because they encode Diffusers root dependencies and CPython 3.14.6+/cp314 assumptions.
