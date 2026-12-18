@@ -1,3 +1,9 @@
+## 2026-12-18 — CUI-104 resumable acquisition focused validation PASS
+
+Developer-local focused validation is now recorded for exact HEAD `be10118b90a47bb416a6d8d5532fc96e6c8e51a4`: Ruff check/format, targeted compileall and repository diff-check passed; focused pytest reported 31 passed and 5 subtests passed with one existing AnyIO deprecation warning. This validates the resumable acquisition code/tests only. It does not establish a completed 80-wheel wheelhouse, offline install, runtime/MPS readiness or publisher trust. CUI-104 remains BLOCKED; CUI-1 remains PARTIAL. Detailed evidence: `docs/history/VALIDATION_LOG.md`; implementation and audit status: `docs/roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md`.
+
+---
+
 ## 2026-12-18 — CUI-104 resumable wheel acquisition checkpoint (LOCAL VALIDATION PENDING)
 
 ComfyUIWheelhouseAcquirer now retains a private, input-bound checkpoint across cancellation/network failure. A deterministic checkpoint identity binds resolver evidence SHA-256, closure-audit fingerprint, exact target and package inventory; an exclusive flock prevents concurrent acquisition for the same identity. Each wheel is written to a temporary file and promoted only after size/SHA-256 verification. On retry, release metadata is rechecked and existing wheel bytes are rehashed before reuse; partial files are discarded, and unsafe/extra files fail closed. A regression covers cancellation after the first wheel and resuming without downloading it again. The checkpoint is quarantine only—not a final wheelhouse or installable runtime.
