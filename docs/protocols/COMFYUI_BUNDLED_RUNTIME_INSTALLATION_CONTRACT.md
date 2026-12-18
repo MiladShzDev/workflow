@@ -348,3 +348,22 @@ Acquisition برای جلوگیری از حذف بایت‌های سالم در 
 لغو، timeout یا خطای شبکه checkpoint خصوصی را نگه می‌دارد تا اجرای بعدی بتواند فقط Wheelهای تأییدشده را reuse کند. این checkpoint، wheelhouse نهایی نیست؛ تا تکمیل تمام packageها، بررسی inventory نهایی و atomic publication، هیچ وضعیت installable یا ready صادر نمی‌شود. این قابلیت هیچ Wheel را extract/import/install/execute نمی‌کند و publisher authentication را نیز ایجاد نمی‌کند.
 
 پیاده‌سازی و regression test ادامه‌پذیری در commitهای 5b030e9a30008caa471e3c2e5e0bc613b4159474، a50acf62fcabffd980f78ee96caee5848541243b، 38e85d9efe1ef0517309f840af5902563f57c2ca، 1efec2e3cc3691d6239b69b4e5e01dc06e086b3e، 5ad99e735e462489f6a9d73b9e3fe3c133378b53، 10fef33925bd039dd26bc3fef4bd17ce2d000415 و 3d3c2aeb9b2802a61ae6bc4a73a536a79c73675a روی main ثبت شده‌اند. Validation محلی توسعه‌دهنده برای این تغییر جدید هنوز ارائه نشده است؛ بنابراین این قابلیت **PENDING VALIDATION** است و CUI-104 همچنان **BLOCKED** باقی می‌ماند.
+
+
+## 23. CUI-104 — ساخت canonical lock از Wheelhouse تأییدشده (implementation pending validation)
+
+ماژول `backend/agent/inference/comfyui_canonical_lock.py` مرحله‌ای آفلاین برای تبدیل سه ورودی مقید به یک lock مستقل فراهم می‌کند: resolution evidence، closure audit و خروجی کامل Wheel acquisition. این مرحله closure را دوباره audit می‌کند، fingerprint و binding سه ورودی را کنترل می‌کند، inventory wheelها را با evidence تطبیق می‌دهد و بایت هر فایل را از روی wheelhouse دوباره SHA-256 می‌کند. فایل اضافه، فایل ناقص، symlink، artifact جابه‌جا‌شده، mismatch در manifest یا تغییر بایت باید fail-closed رد شود.
+
+Lock به‌صورت canonical JSON مرتب و با fingerprint deterministic نوشته می‌شود و شامل source/target/profile، rootها، dependency edges، package/version/filename/URL/size/SHA-256 و fingerprintهای evidence/audit/wheelhouse است. ایجاد خروجی به‌صورت exclusive انجام می‌شود و فایل موجود overwrite نمی‌شود. این ابزار هیچ network access، resolver، extraction، import، install یا Runtime Registry mutation ندارد.
+
+این lock صرفاً **artifact integrity lock** است: PyPI release metadata و hash واقعی Wheelها را به هم متصل می‌کند؛ publisher authentication، license approval، SBOM completeness، trust provenance یا installability را اثبات نمی‌کند. خروجی صریحاً `publisher_identity_verified=false`، `license_review_complete=false`، `sbom_complete=false`، `offline_install_tested=false` و `runtime_installable=false` نگه می‌دارد. اجرای واقعی acquisition و lock generation و validation محلی همچنان gateهای باز CUI-104 هستند.
+
+فرمان پس از تکمیل Wheel acquisition:
+
+    python -m agent.inference.comfyui_canonical_lock \\
+      --evidence <resolution-evidence.json> \\
+      --audit <closure-audit.json> \\
+      --wheelhouse <verified-wheelhouse-directory> \\
+      --output <new-runtime-lock.json>
+
+Regressionها در `backend/tests/test_comfyui_canonical_lock.py` سناریوی lock موفق، تغییر بایت Wheel، inventory اضافی و audit rebinding را پوشش می‌دهند. این implementation روی main ثبت شده اما هنوز local validation نشده است؛ هیچ PASS جدیدی ادعا نمی‌شود.
