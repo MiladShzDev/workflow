@@ -9192,3 +9192,10 @@ Developer-local validation at `0b18374875203026778ee1670321867a34a86025`: scoped
 
 - Bound the metadata closure audit to the exact CPython SOABI and packaging version; added malformed-resolver and ABI-substitution regressions.
 - No local validation has been reported. CUI-104 remains BLOCKED.
+
+
+## 2026-12-18 — ComfyUI CUI-104 audit fixture correction
+
+- Fixed synthetic resolver evidence fixtures to honor exact and minimum versions from the pinned 28 root requirements.
+- Applied Ruff formatting and import-order corrections to the auditor and tests.
+- Initial developer validation was 5 failed / 7 passed plus Ruff findings; post-fix validation is pending and no PASS is claimed.
