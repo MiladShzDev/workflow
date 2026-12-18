@@ -87,7 +87,16 @@ class ComfyUIMacOSResolverTests(unittest.TestCase):
                 roots, digest = resolver.load_roots(checkout)
         self.assertEqual(len(roots), 28)
         self.assertEqual(digest, resolver.REQUIREMENTS_SHA256)
-        self.assertNotIn("spandrel", roots)
+        self.assertTrue(
+            {
+                "kornia>=0.7.1",
+                "spandrel",
+                "pydantic~=2.0",
+                "pydantic-settings~=2.0",
+                "PyOpenGL>=3.1.8",
+                "comfy-angle",
+            }.isdisjoint(roots)
+        )
         self.assertIn("torch", roots)
 
     def test_rejects_requirements_digest_drift(self):
