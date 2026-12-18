@@ -554,3 +554,30 @@ The developer confirmed local validation at `0b18374875203026778ee1670321867a34a
 **تصمیم موقت ABI:** CPython 3.13 نامزد اصلی و CPython 3.12 fallback/comparison باقی می‌ماند، بر مبنای راهنمای README پین‌شده؛ هیچ‌یک هنوز ABI نهایی و locked نیست.
 
 **گام‌های باز CUI-104:** تعیین منبع PyTorch مورد تأیید؛ دریافت Wheel bytes و اعتبارسنجی SHA-256 واقعی؛ ساخت lock و wheelhouse کامل target-specific؛ SBOM/license/native binary audit؛ نصب با شبکه غیرفعال؛ pip check، ComfyUI startup/API probe و MPS smoke روی دستگاه واقعی. CUI-104 همچنان **BLOCKED / IN PROGRESS** است.
+
+
+## 21. CUI-104 — نتیجه اجرای واقعی resolver روی دو ABI (2026-12-18)
+
+**محیط میزبان گزارش‌شده توسط توسعه‌دهنده:** macOS 27.2.1 (Build 26B131)، Apple Silicon ARM64.  
+**Source ثابت:** Comfy-Org/ComfyUI 0.46.4، commit `4fcb66254e833ef1f22a81f8bcdd033b57579618`.  
+**Direct roots:** 28 ورودی از `requirements.txt` با SHA-256 برابر `beab5d20e69e5ead8c5fa864bf112c947207d6d370bdddcedc9d492545809a25`.
+
+| Evidence | CPython 3.12 | CPython 3.13 |
+|---|---:|---:|
+| نسخه دقیق | 3.12.16 | 3.13.18 |
+| SOABI | cpython-312-darwin | cpython-313-darwin |
+| Resolver exit code | 0 | 0 |
+| package count در pip report | 87 | 87 |
+| Evidence SHA-256 | `12dbd1c3e2bf8b71af5695d92fd0cb90ca472cfc94e49612a2397f62cb81be78` | `e6e4e1bb4e6f6f7ec8735ccd6419a7fcf6046252e4b5f88772674ec7096c34b2` |
+
+مقایسه گزارش‌های pip که توسعه‌دهنده اجرا کرده است:
+- مجموعه نام packageها در دو ABI یکسان است؛ هیچ package اضافه/مفقودی گزارش نشده است.
+- نسخه‌های 87 توزیع و metadata مربوط به `Requires-Dist` یکسان گزارش شده‌اند.
+- 16 فایل Wheel از نظر filename و SHA-256 متفاوت‌اند؛ این اختلاف با artifactهای ABI-specific (برای نمونه `torch`، `numpy`، `scipy`، `aiohttp` و `pillow`) سازگار است.
+- نسخه‌های کلیدی مشترک: torch 2.16.0، torchvision 0.29.2، torchsde 0.2.6، numpy 2.5.5، scipy 1.18.1، transformers 5.27.1، tokenizers 0.23.3، comfy-kitchen 0.2.41، comfy-aimdo 0.6.0، av 19.1.0 و safetensors 0.8.0.
+
+**محدوده اثبات:** این اجراها target-host pip metadata resolution را برای هر دو ABI اثبات می‌کنند. آن‌ها ممیزی مستقل گراف dependency، دریافت یا hash verification بایت Wheelها، ثبات reproducible در اجرای مجدد، lockfile، wheelhouse، SBOM، license approval، نصب بدون شبکه، startup/API یا MPS را اثبات نمی‌کنند. `runtime_installable=false` در evidence resolver عمداً باقی می‌ماند.
+
+**ریسک حل‌نشده PyTorch:** هر دو پروفایل از stable PyPI و torch 2.16.0 استفاده کرده‌اند؛ README پین‌شده Apple Silicon را به PyTorch nightly راهنمایی می‌کند. بنابراین این resolution هنوز انتخاب stable را از نظر upstream، provenance و عملکرد ComfyUI/MPS تأیید نمی‌کند. پروفایل nightly همچنان fail-closed است تا منبع macOS مجاز و build identity تغییرناپذیر تأیید شود.
+
+**نتیجه CUI-1:** CUI-101، CUI-102، CUI-103 و CUI-105 از نظر audit تکمیل‌اند. CUI-104 پیشرفت target-host resolution دارد اما dependency closure و artifact qualification آن ناقص است؛ بنابراین وضعیت کلی CUI-1 همچنان **PARTIAL / BLOCKED ON CUI-104** است. CUI-2 تا تکمیل gateهای lock، wheelhouse، trust و offline install نباید به‌عنوان bundle قابل انتشار آغاز/پذیرفته شود.
