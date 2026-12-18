@@ -1,3 +1,11 @@
+## 2026-12-18 — ComfyUI CUI-104 resolver input audit
+
+- Established pinned `requirements.txt` as the operational direct-root source because the pinned `pyproject.toml` has no project dependency declarations.
+- Distinguished broad `requires-python >=3.10` and Pylint's 3.12 setting from actual Runtime ABI qualification.
+- Added explicit resolver environment, pip version, root-file digest and index allowlist requirements; stable/nightly profiles must remain independent.
+- No target-host resolution or installation evidence was generated. CUI-104 remains BLOCKED.
+
+---
 ## 2026-12-18 — ComfyUI CUI-104 target resolver contract audit
 
 - Defined target-host binary-only resolution evidence and separated pip's installation report from the canonical lockfile and offline acquisition phases.
