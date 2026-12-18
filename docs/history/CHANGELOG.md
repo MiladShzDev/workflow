@@ -9034,3 +9034,13 @@ The API retains preflight identity resolution, progress/disconnect monitoring, W
 - Scope covers shared Managed Runtime Registry identity, production Runtime Resolver wiring, reuse of the ADR-144 Driver Registry, Application Composition Root registration, independent Runtime/process/API/model/workflow/node readiness, end-to-end integration tests and ADR-147 user-owned environment compatibility.
 - This records planned integration only. No CUI-6 implementation, image/video capability activation or local validation is claimed. Existing security and qualification blockers remain fail-closed.
 - Contract commit: `6b0c263cb696e663210909c423f2d5ff6cc07260`.
+
+
+## 2026-12-18 — CUI-104 dependency closure re-audit (BLOCKED)
+
+- Rechecked pinned ComfyUI 0.46.4 upstream metadata and current `main` state.
+- Confirmed `requires-python >=3.10` is only a minimum; Pylint's `py-version=3.12` is not runtime support evidence.
+- Confirmed `requirements.txt` mixes pinned, ranged and unpinned dependencies and does not constitute a complete transitive target-specific wheel lock. ComfyUI Manager remains separately scoped.
+- GPL-3.0 source license is confirmed; dependency SBOM/license notices remain outstanding.
+- No official target or CPython ABI is approved. CUI-104 remains BLOCKED pending explicit target/hardware selection and reproducible offline wheel closure. No code/tests or local PASS claims.
+- Audit report commit: `c2bdecba82592aef943f0a06b5cde9ca40095ba0`; contract gate commit: `226241fb0ee0d00ec09e903927cca8f3a63c2e3b`.
