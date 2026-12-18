@@ -207,7 +207,7 @@ provenance/
 ## 9. وضعیت فعلی و ترتیب شروع
 
 - CUI-1 ممیزی Source، API، Installer، Registry، consent، durable operations، Desktop، target و trust را ثبت کرده است؛ جزئیات در `docs/roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md` است.
-- CUI-101، CUI-102، CUI-103 و CUI-105 از منظر ممیزی تکمیل شده‌اند. Target محصول `macOS 15+ / Apple Silicon (ARM64)` تعیین شده و CPython 3.12 نامزد نخست ABI است؛ CUI-104 تا تثبیت ABI و تولید dependency closure کامل BLOCKED است.
+- CUI-101، CUI-102، CUI-103 و CUI-105 از منظر ممیزی تکمیل شده‌اند. Target محصول `macOS 15+ / Apple Silicon (ARM64)` تعیین شده و CPython 3.13 نامزد نخست ABI (با CPython 3.12 به‌عنوان fallback مقایسه‌ای) است؛ CUI-104 تا تثبیت ABI و تولید dependency closure کامل BLOCKED است.
 - Source pin و hash-verified acquisition موجود در `backend/agent/inference/comfyui_runtime_source.py` زیرساخت اولیه است، نه installer و نه offline release bundle.
 - ComfyUI user-owned workflow execution و Trusted Local مطابق ADR-147 مستقل از نصب Bundled Runtime باقی می‌مانند.
 - Target محصول برای ممیزی اولیه تعیین شده است، اما هنوز هیچ bundle یا candidate نصب‌پذیری تأیید نشده است؛ تا رفع blockerهای dependency closure و trust، مسیر انتشار باید fail-closed بماند.
