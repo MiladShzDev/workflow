@@ -167,3 +167,41 @@
 **CUI-104 همچنان BLOCKED است و به‌درستی باز باقی می‌ماند.** برای بازکردن آن، ابتدا مالک محصول باید target اولیه و سخت‌افزار/شتاب‌دهنده مورد پشتیبانی را صریحاً تعیین کند؛ سپس CPython minor/ABI با شواهد wheel availability انتخاب شود. پس از آن باید روی همان target یک build قابل‌بازتولید تهیه شود که تمام required و optional featureها را جدا کند، closure transitive را lock کند، wheelهای سازگار را دریافت و hash کند، نصب آفلاین و import/probe را بدون شبکه اجرا کند و SBOM/license notices را تولید کند. تا آن زمان CUI-2 و انتشار candidate نصب‌پذیر نباید ادعای تکمیل داشته باشند.
 
 این بازبینی از فایل‌های upstream در commit immutable فوق و اسناد/کد مخزن انجام شد؛ هیچ wheelhouse یا dependency lock ساخته نشده، هیچ target پشتیبانی‌شده‌ای اعلام نشده و هیچ تست محلی اجرا نشده است.
+
+
+## 10. تصمیم Target اولیه و پیش‌بررسی سازگاری — 2026-12-18
+
+**تصمیم صریح محصول:** Target اولیه ComfyUI Managed Bundled Runtime برابر است با:
+
+- OS: macOS 15 یا بالاتر
+- Architecture: Apple Silicon / ARM64
+- Python ABI candidate: CPython 3.12 (نامزد بررسی؛ هنوز قفل نهایی نیست)
+
+این Target دامنه محصول برای bundle اولیه است، نه ادعای اینکه upstream تمام این ماتریس را رسماً پشتیبانی/تضمین کرده است. حداقل مدل سخت‌افزاری Apple Silicon یا کف RAM/حافظه از این تصمیم استنتاج نمی‌شود. محیط‌های Native و User-Owned همچنان خارج از مالکیت Managed Runtime باقی می‌مانند.
+
+### شواهد عمومی اولیه برای CPython 3.12 / ARM64
+
+- صفحه PyPI مربوط به torch 2.16.0 artifactهای cp312-cp312-macosx_14_0_arm64 را فهرست می‌کند؛ وجود wheel از نظر tag با CPython 3.12 و ARM64 سازگار است. PyTorch 2.16 release matrix حداقل Python را 3.11 اعلام می‌کند.
+- صفحه PyPI مربوط به torchvision 0.29.2 artifact با tag py3-none-macosx_14_0_arm64 را فهرست می‌کند. مستندات Release Engineering مربوط به PyTorch توضیح می‌دهند که TorchVision 0.29 از PyTorch 2.14 به بعد ABI-stable شده است؛ این evidence اولیه برای بررسی زوج نسخه‌هاست، نه جایگزین نصب/تست واقعی.
+- مستندات جاری ComfyUI Python 3.12 تا 3.14 را recommended معرفی می‌کنند. این مستندات جاری‌اند و به‌تنهایی سازگاری تمام requirements در Source pinشده 0.46.4 را اثبات نمی‌کنند.
+- یادداشت انتشار PyTorch 2.15 اعلام می‌کند برای شتاب‌دهی MPS در Apple Silicon، macOS 15 یا جدیدتر لازم است. این موضوع با کف OS انتخاب‌شده هم‌راستاست؛ پیش از قفل نسخه Torch باید همین شرط در نسخه دقیق انتخابی دوباره بررسی شود.
+
+منابع:
+- https://pypi.org/project/torch/2.16.0/
+- https://pypi.org/project/torchvision/0.29.2/
+- https://github.com/pytorch/pytorch/blob/main/RELEASE.md
+- https://github.com/Comfy-Org/ComfyUI
+- https://pytorch.org/blog/pytorch-2-15-release-blog/
+
+### وضعیت CUI-104 پس از تعیین Target
+
+انتخاب Target، blocker نبود تصمیم پلتفرم را رفع می‌کند؛ اما dependency closure هنوز تولید نشده است. موارد زیر همچنان باید روی macOS 15+ ARM64 واقعی اثبات شوند:
+
+1. تعیین CPython 3.12 patch/build و توزیع قابل‌حمل/قابل‌مدیریت، همراه ABI و deployment compatibility دقیق؛
+2. استخراج required feature set از Source pinشده و تفکیک dependencyهای optional/non-essential و ComfyUI Manager؛
+3. قفل transitive dependencyها، environment markers و تمام wheel/native artifacts؛ بررسی وجود wheelهای سازگار برای هر dependency، از جمله torchsde, av, comfy-kitchen, comfy-aimdo و سایر موارد؛
+4. تعیین و pin زوج Torch/TorchVision و بررسی عملی MPS روی macOS 15+؛
+5. ساخت wheelhouse با hash و SBOM، بررسی license و notices/Corresponding Source برای GPL-3.0 و تمام dependencyها؛
+6. نصب از bundle در حالت network-disabled، اجرای pip check و import/probeهای محدود، و ثبت خروجی واقعی روی Target.
+
+**نتیجه:** Target اولیه مصوب شد و CPython 3.12 به‌عنوان ABI candidate انتخاب شد؛ CUI-104 هنوز **BLOCKED / IN PROGRESS** است. هنوز bundle، lock، wheelhouse یا SBOM ساخته نشده و نصب آفلاین روی macOS 15+ اجرا نشده است. هیچ ادعای پشتیبانی نهایی یا validation PASS ثبت نمی‌شود.
