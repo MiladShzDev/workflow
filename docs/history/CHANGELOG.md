@@ -1,3 +1,10 @@
+## 2026-12-18 — ComfyUI managed install: pinned source inventory and verified acquisition (SOURCE COMMITTED; LOCAL VALIDATION PARTIAL)
+
+First layer of in-app ComfyUI installation (Direct Upstream + offline install, macOS arm64/Metal). ComfyUI is not a PyPI wheel, so the application now pins ComfyUI `0.46.4` at commit `4fcb66254e833ef1f22a81f8bcdd033b57579618` with an application-owned per-file inventory (`backend/agent/inference/comfyui_source_inventory.json`: 1032 files, path/size/SHA-256, `.github/`, `tests/` and `tests-unit/` excluded). `comfyui_runtime_source.py` validates the inventory (fixed schema/commit, unique ordered safe paths, bounded counts/sizes, recomputed fingerprint) and downloads each file from the immutable commit URL with no redirects, size/SHA-256 verification, no-follow private writes, cancellation and progress; `verify_comfyui_source_tree` re-verifies an installed tree byte for byte. Regenerate the inventory with `backend/scripts/generate_comfyui_source_inventory.py`.
+
+Focused tests (`tests/test_comfyui_runtime_source.py`): 11 passed on Linux. This layer is inert: it installs nothing, registers no Runtime and adds no UI. Remaining for the feature: PyPI wheelhouse roots for ComfyUI requirements, candidate/consent identity, Registry `source_kind`, installer, API/Provider wiring and the Desktop card. ComfyUI therefore remains **not installable** in the application.
+
+
 ## 2026-12-18 — Batch H Wan terminal-state correction validated locally
 
 Developer-local macOS validation at `e0eee20fe7c1fff629544ce1333173a366ca364a`: 625 passed, 259 subtests; scoped Ruff, compileall and diff-check clean. Real-model cancellation evidence is still outstanding; Batch H remains PARTIAL.
