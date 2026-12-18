@@ -154,7 +154,7 @@ class ComfyUIWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
                     "yanked": False, "url": wheel_url,
                     "digests": {"sha256": digest}, "size": len(payload),
                 }]})
-            return httpx.Response(200, content=b"tampered!!")
+            return httpx.Response(200, content=b"tampered!!!")
 
         client = httpx.AsyncClient(transport=httpx.MockTransport(handler), trust_env=False)
         self.addAsyncCleanup(client.aclose)
