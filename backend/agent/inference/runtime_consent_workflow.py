@@ -1266,6 +1266,10 @@ class RuntimeConsentDecisionStore:
                 raise RuntimeConsentWorkflowError(
                     "diffusers_offline_security_review_required"
                 )
+            if reviewed.identity.source_kind == "comfyui_offline_bundle":
+                raise RuntimeConsentWorkflowError(
+                    "comfyui_unsigned_bundle_installability_gates_incomplete"
+                )
             raise RuntimeConsentWorkflowError("runtime_candidate_review_metadata_incomplete")
         if action != "approve" and explicit_update_approval is not False:
             raise RuntimeConsentWorkflowError("unexpected_update_approval_flag")
@@ -1495,6 +1499,26 @@ class RuntimeConsentDecisionStore:
                 upstream_source=raw_identity["upstream_source"],
                 wheelhouse_fingerprint=raw_identity["wheelhouse_fingerprint"],
                 python_version=raw_identity["python_version"],
+            )
+        elif set(raw_identity) == {
+            "source_kind", "upstream_source", "upstream_commit", "python_version",
+            "bundle_fingerprint", "archive_sha256", "archive_size_bytes",
+            "candidate_fingerprint", "runtime_id", "version", "target",
+        }:
+            identity = RuntimeConsentIdentity(
+                manifest_sequence=None,
+                manifest_sha256=None,
+                candidate_fingerprint=raw_identity["candidate_fingerprint"],
+                runtime_id=raw_identity["runtime_id"],
+                version=raw_identity["version"],
+                target=tuple(raw_identity["target"]) if isinstance(raw_identity["target"], list) else raw_identity["target"],
+                source_kind=raw_identity["source_kind"],
+                upstream_source=raw_identity["upstream_source"],
+                upstream_commit=raw_identity["upstream_commit"],
+                python_version=raw_identity["python_version"],
+                bundle_fingerprint=raw_identity["bundle_fingerprint"],
+                archive_sha256=raw_identity["archive_sha256"],
+                archive_size_bytes=raw_identity["archive_size_bytes"],
             )
         elif set(raw_identity) == {
             "source_kind", "python_version", "bundle_fingerprint", "archive_sha256",
