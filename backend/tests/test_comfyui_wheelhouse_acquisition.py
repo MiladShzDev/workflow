@@ -54,15 +54,17 @@ def _fixtures(payload: bytes = b"wheel-bytes"):
             "python_soabi": "cpython-313-darwin",
             "macos_version": "15.0",
         },
-        "packages": [{
-            "project": "demo-package",
-            "version": "1.0.0",
-            "filename": filename,
-            "url": wheel_url,
-            "sha256": digest,
-            "is_direct": False,
-            "requested": True,
-        }],
+        "packages": [
+            {
+                "project": "demo-package",
+                "version": "1.0.0",
+                "filename": filename,
+                "url": wheel_url,
+                "sha256": digest,
+                "is_direct": False,
+                "requested": True,
+            }
+        ],
         "package_count": 1,
         "wheel_bytes_downloaded_and_verified": False,
         "evidence_sha256": "a" * 64,
@@ -88,13 +90,33 @@ VersionInfo = namedtuple("VersionInfo", "major minor micro releaselevel serial")
 class ComfyUIWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
     def _host_patches(self):
         return (
-            patch("agent.inference.comfyui_wheelhouse_acquisition.sys.platform", "darwin"),
-            patch("agent.inference.comfyui_wheelhouse_acquisition.sys.version_info", VersionInfo(3, 13, 1, "final", 0)),
-            patch("agent.inference.comfyui_wheelhouse_acquisition.platform.machine", return_value="arm64"),
-            patch("agent.inference.comfyui_wheelhouse_acquisition.platform.mac_ver", return_value=("15.0", ("", "", ""), "")),
-            patch("agent.inference.comfyui_wheelhouse_acquisition.platform.python_implementation", return_value="CPython"),
-            patch("agent.inference.comfyui_wheelhouse_acquisition.platform.python_version", return_value="3.13.1"),
-            patch("agent.inference.comfyui_wheelhouse_acquisition.sysconfig.get_config_var", return_value="cpython-313-darwin"),
+            patch(
+                "agent.inference.comfyui_wheelhouse_acquisition.sys.platform", "darwin"
+            ),
+            patch(
+                "agent.inference.comfyui_wheelhouse_acquisition.sys.version_info",
+                VersionInfo(3, 13, 1, "final", 0),
+            ),
+            patch(
+                "agent.inference.comfyui_wheelhouse_acquisition.platform.machine",
+                return_value="arm64",
+            ),
+            patch(
+                "agent.inference.comfyui_wheelhouse_acquisition.platform.mac_ver",
+                return_value=("15.0", ("", "", ""), ""),
+            ),
+            patch(
+                "agent.inference.comfyui_wheelhouse_acquisition.platform.python_implementation",
+                return_value="CPython",
+            ),
+            patch(
+                "agent.inference.comfyui_wheelhouse_acquisition.platform.python_version",
+                return_value="3.13.1",
+            ),
+            patch(
+                "agent.inference.comfyui_wheelhouse_acquisition.sysconfig.get_config_var",
+                return_value="cpython-313-darwin",
+            ),
         )
 
     def _write_inputs(self, root: Path, evidence, audit):
@@ -110,14 +132,21 @@ class ComfyUIWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
 
         def handler(request):
             if str(request.url) == metadata_url:
-                return httpx.Response(200, json={"urls": [{
-                    "filename": filename,
-                    "packagetype": "bdist_wheel",
-                    "yanked": False,
-                    "url": wheel_url,
-                    "digests": {"sha256": digest},
-                    "size": len(payload),
-                }]})
+                return httpx.Response(
+                    200,
+                    json={
+                        "urls": [
+                            {
+                                "filename": filename,
+                                "packagetype": "bdist_wheel",
+                                "yanked": False,
+                                "url": wheel_url,
+                                "digests": {"sha256": digest},
+                                "size": len(payload),
+                            }
+                        ]
+                    },
+                )
             if str(request.url) == wheel_url:
                 return httpx.Response(200, stream=_MockAsyncStream(payload))
             raise AssertionError(f"unexpected URL: {request.url}")
@@ -152,7 +181,10 @@ class ComfyUIWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
                     consent=True,
                 )
             self.assertEqual(result["package_count"], 1)
-            self.assertEqual(result["byte_verification_status"], "verified_against_pypi_release_metadata")
+            self.assertEqual(
+                result["byte_verification_status"],
+                "verified_against_pypi_release_metadata",
+            )
             self.assertEqual(result["trust_status"], "pypi_release_metadata_only")
             self.assertFalse(result["publisher_identity_verified"])
             self.assertFalse(result["installable"])
@@ -167,14 +199,26 @@ class ComfyUIWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
 
         def handler(request):
             if str(request.url) == metadata_url:
-                return httpx.Response(200, json={"urls": [{
-                    "filename": filename, "packagetype": "bdist_wheel",
-                    "yanked": False, "url": wheel_url,
-                    "digests": {"sha256": digest}, "size": len(payload),
-                }]})
+                return httpx.Response(
+                    200,
+                    json={
+                        "urls": [
+                            {
+                                "filename": filename,
+                                "packagetype": "bdist_wheel",
+                                "yanked": False,
+                                "url": wheel_url,
+                                "digests": {"sha256": digest},
+                                "size": len(payload),
+                            }
+                        ]
+                    },
+                )
             return httpx.Response(200, stream=_MockAsyncStream(b"tampered!!!"))
 
-        client = httpx.AsyncClient(transport=httpx.MockTransport(handler), trust_env=False)
+        client = httpx.AsyncClient(
+            transport=httpx.MockTransport(handler), trust_env=False
+        )
         self.addAsyncCleanup(client.aclose)
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -207,7 +251,9 @@ class ComfyUIWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
     async def test_requires_consent_before_reading_or_creating_storage(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
-            with self.assertRaisesRegex(ComfyUIWheelhouseAcquisitionError, "EXPLICIT_CONSENT_REQUIRED"):
+            with self.assertRaisesRegex(
+                ComfyUIWheelhouseAcquisitionError, "EXPLICIT_CONSENT_REQUIRED"
+            ):
                 await ComfyUIWheelhouseAcquirer().acquire(
                     root / "missing-evidence.json",
                     root / "missing-audit.json",
