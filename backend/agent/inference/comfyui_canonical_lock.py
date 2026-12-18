@@ -16,6 +16,8 @@ import stat
 import sys
 from pathlib import Path
 
+from packaging.utils import parse_wheel_filename
+
 from scripts.audit_comfyui_macos_resolution import audit_evidence
 
 MAX_INPUT_BYTES = 8 * 1024 * 1024
@@ -36,6 +38,8 @@ def _canonical_digest(\n    value: dict, field: str, *, excluded_fields: tuple[s
         raise ComfyUICanonicalLockError("COMFYUI_LOCK_FINGERPRINT_INVALID")
     payload = dict(value)
     payload.pop(field, None)
+    for excluded in excluded_fields:
+        payload.pop(excluded, None)
     encoded = json.dumps(
         payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True
     ).encode("utf-8")
@@ -194,11 +198,14 @@ def build_canonical_lock(
     ):
         raise ComfyUICanonicalLockError("COMFYUI_LOCK_WHEEL_INVENTORY_MISMATCH")
 
+    if any(
+        not isinstance(item, dict) or not isinstance(item.get("project"), str)
+        for item in packages
+    ):
+        raise ComfyUICanonicalLockError("COMFYUI_LOCK_PACKAGE_INVALID")
     locked_packages = []
     total_bytes = 0
     for package in sorted(packages, key=lambda item: item["project"]):
-        if not isinstance(package, dict):
-            raise ComfyUICanonicalLockError("COMFYUI_LOCK_PACKAGE_INVALID")
         filename = package.get("filename")
         acquired = verified_by_name.get(filename)
         if (
@@ -215,6 +222,21 @@ def build_canonical_lock(
             or digest != package.get("sha256")
         ):
             raise ComfyUICanonicalLockError("COMFYUI_LOCK_WHEEL_BYTES_MISMATCH")
+        try:
+            wheel_project, wheel_version, _build, wheel_tags = parse_wheel_filename(
+                filename
+            )
+        except (TypeError, ValueError) as exc:
+            raise ComfyUICanonicalLockError(
+                "COMFYUI_LOCK_WHEEL_FILENAME_INVALID"
+            ) from exc
+        if (
+            str(wheel_project).replace("_", "-").lower()
+            != package["project"].replace("_", "-").lower()
+            or str(wheel_version) != package["version"]
+            or not wheel_tags
+        ):
+            raise ComfyUICanonicalLockError("COMFYUI_LOCK_WHEEL_FILENAME_INVALID")
         total_bytes += size
         if total_bytes > MAX_WHEELHOUSE_BYTES:
             raise ComfyUICanonicalLockError("COMFYUI_LOCK_WHEELHOUSE_SIZE_LIMIT")
