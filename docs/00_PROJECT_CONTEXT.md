@@ -1,3 +1,11 @@
+## 2026-12-18 — ComfyUI CUI-104 acquisition checkpoint/resume implementation
+
+پس از اجرای طولانی Wheel acquisition، قطع یا لغو عملیات می‌توانست staging را حذف و Wheelهای قبلاً تأییدشده را از بین ببرد. ComfyUIWheelhouseAcquirer اکنون checkpoint خصوصی با identity مشتق‌شده از evidence digest، audit fingerprint، target و inventory می‌سازد؛ flock انحصاری از اجرای موازی برای همان ورودی جلوگیری می‌کند. هر Wheel ابتدا در فایل موقت نوشته و پس از تطبیق اندازه/SHA-256 به checkpoint منتقل می‌شود. در اجرای مجدد metadata دوباره cross-check و بایت Wheel ذخیره‌شده دوباره hash می‌شود؛ فقط فایل سالم و منطبق reuse خواهد شد. فایل ناقص حذف و دوباره دانلود می‌شود؛ symlink، special file و inventory اضافی رد می‌شوند. checkpoint فقط quarantine است و wheelhouse نهایی یا Runtime قابل نصب محسوب نمی‌شود.
+
+Regression test برای لغو پس از Wheel اول و resume با دانلود صرفاً Wheel دوم اضافه شده است. تست digest mismatch نیز با حفظ checkpoint و حذف فایل نیمه‌کاره هم‌راستا شد. تغییرات کد/تست در commitهای 5b030e9a30008caa471e3c2e5e0bc613b4159474، a50acf62fcabffd980f78ee96caee5848541243b، 38e85d9efe1ef0517309f840af5902563f57c2ca و 1efec2e3cc3691d6239b69b4e5e01dc06e086b3e ثبت شده‌اند؛ قرارداد و ممیزی در aebb5737b5059fd8442c9b527bd4d2da00e61ba3 و c1f2d4e2d0c97f8914815c8bb3c8504bfac3cd1a به‌روزرسانی شده‌اند. این تغییر جدید هنوز validation محلی نشده است؛ آخرین PASS محلی acquisition مربوط به کد SHA 094d09d42df12f28f0644dca954c2c78347930e8 و ۶ تست قبلی است. CUI-104 همچنان BLOCKED و CUI-1 همچنان PARTIAL است.
+
+---
+
 ## 2026-12-18 — ComfyUI CUI-104 acquisition timeout diagnostic
 
 در ComfyUIWheelhouseAcquirer، timeout هر درخواست از 45 به 300 ثانیه تغییر کرده، حداکثر مجاز 600 ثانیه شده و CLI گزینه `--timeout-seconds` گرفته است؛ timeout کلی acquisition همچنان 3,600 ثانیه است. توسعه‌دهنده انتقال مستقل `av==19.1.0` را با HTTP 200، 20,143,144 بایت، SHA-256 دقیق و زمان 55.7 ثانیه تأیید کرد. این انتقال فقط diagnostic stream بود و artifact را در wheelhouse ذخیره نکرد. تست‌های timeout اضافه شده‌اند اما validation محلی روی HEAD جدید pending است؛ acquisition کامل، lock، SBOM، offline install و Runtime qualification باز هستند. CUI-104 BLOCKED و CUI-1 PARTIAL باقی می‌مانند.
