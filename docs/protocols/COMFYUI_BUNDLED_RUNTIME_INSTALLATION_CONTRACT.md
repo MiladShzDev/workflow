@@ -250,3 +250,14 @@ provenance/
 - report خام pip و target/ABI/marker/tags/pip/packaging/index/root evidence نگهداری می‌شوند.
 - این مرحله صرفاً evidence اکتشافی است: wheel bytes هنوز دریافت/hash-verify نشده‌اند، dependency graph مستقلاً audit نشده، lock/SBOM/wheelhouse تولید نشده و install آفلاین یا MPS/ComfyUI smoke اجرا نشده است.
 - اجرای موفق resolver به‌تنهایی به معنی ABI نهایی، dependency closure تأییدشده، publisher trust یا Runtime installability نیست.
+
+
+## 14. CUI-104 — نتایج dual-ABI target-host resolution
+
+توسعه‌دهنده اجرای واقعی resolver را روی میزبان فیزیکی macOS 27.2.1 / Apple Silicon ARM64 برای CPython 3.12.16 و 3.13.18 گزارش کرده است. هر دو اجرا از Source ثابت ComfyUI 0.46.4 و همان digest فایل 28 direct roots استفاده کرده‌اند؛ هر دو با exit code صفر و 87 توزیع resolve‌شده پایان یافته‌اند.
+
+مقایسه گزارش‌ها package set، نسخه توزیع‌ها و metadata مربوط به `Requires-Dist` را یکسان نشان می‌دهد. 16 Wheel filename و SHA-256 به دلیل ABI متفاوت‌اند. نسخه‌های شاخص شامل torch 2.16.0 و torchvision 0.29.2 در هر دو محیط هستند. CPython 3.13 همچنان candidate نخست و 3.12 گزینه مقایسه/fallback است؛ هیچ ABI نهایی قفل نشده است.
+
+این evidence فقط موفقیت metadata resolution در پروفایل exploratory `stable-pypi` را اثبات می‌کند. بایت Wheelها دانلود و hash-verify نشده‌اند، dependency closure مستقلاً audit نشده، lock/wheelhouse/SBOM تولید نشده، و نصب آفلاین، ComfyUI startup/API یا MPS آزمایش نشده است. همچنین stable PyTorch 2.16.0 هنوز با توصیه nightly در README پین‌شده برای Apple Silicon تعیین تکلیف نشده است.
+
+در نتیجه CUI-104 همچنان **BLOCKED / IN PROGRESS** و CUI-1 همچنان **PARTIAL** است. این نتیجه هیچ candidate نصب‌پذیر یا مجوزی برای آغاز انتشار Bundle ایجاد نمی‌کند. گزارش تفصیلی و hashهای evidence در بخش 21 گزارش ممیزی ثبت شده‌اند.
