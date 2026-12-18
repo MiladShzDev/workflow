@@ -492,3 +492,7 @@ Resolver نام متغیرهای proxy موجود (`HTTP_PROXY`/`HTTPS_PROXY`/`A
 ### 17.2 عیب‌یابی امن resolver
 
 در صورت شکست subprocess، resolver حداکثر 4,000 نویسه از stderr را برای تشخیص علت چاپ می‌کند و user-info موجود در URLها را redacted می‌کند. Regression test برای عدم افشای credential به مجموعه تست افزوده شده است. این diagnostic در evidence ذخیره نمی‌شود.
+
+### 17.3 بازخورد lint/format توسعه‌دهنده
+
+روی checkout محلی در commit 84479fd53359be4e55b403d024613fe5c580e89e، 10 تست resolver موفق شدند؛ Ruff check پنج ایراد در import ordering و context-managerها گزارش کرد و Ruff format هر دو فایل را نیازمند اصلاح دانست. کد و تست‌ها در commitهای بعدی با اصلاحات lint/format به‌روزرسانی شدند. این اصلاحات هنوز روی میزبان توسعه‌دهنده دوباره اجرا نشده‌اند؛ پذیرش کیفیت کد تا دریافت خروجی rerun باز است. هشدار pytest از anyio با نتیجه 10 passed همراه بود و failure نبود.
