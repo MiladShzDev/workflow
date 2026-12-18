@@ -239,7 +239,11 @@ def resolve(source_checkout: Path, output_dir: Path, profile: str) -> dict[str, 
         raise ComfyUIResolutionError("COMFYUI_TORCH_NIGHTLY_SOURCE_NOT_APPROVED")
     if output_dir.exists() or output_dir.is_symlink():
         raise ComfyUIResolutionError("COMFYUI_OUTPUT_DIRECTORY_MUST_NOT_EXIST")
-    source_path = source_checkout.expanduser()\n    if source_path.is_symlink():\n        raise ComfyUIResolutionError("COMFYUI_SOURCE_CHECKOUT_INVALID")\n    source_path = source_path.resolve()\n    roots, roots_digest = load_roots(source_path)
+    source_path = source_checkout.expanduser()
+    if source_path.is_symlink():
+        raise ComfyUIResolutionError("COMFYUI_SOURCE_CHECKOUT_INVALID")
+    source_path = source_path.resolve()
+    roots, roots_digest = load_roots(source_path)
     output_dir.parent.mkdir(parents=True, exist_ok=True)
     staging = Path(tempfile.mkdtemp(prefix=".comfyui-resolution-", dir=output_dir.parent))
     try:
