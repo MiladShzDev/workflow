@@ -1,3 +1,9 @@
+
+## 2026-12-18 — ComfyUI CUI-104 اصلاح root classification در pip report
+
+ممیزی evidence قبلی هر دو ABI با `COMFYUI_DIRECT_ROOT_SET_MISMATCH` رد شد. علت، استفاده نادرست از `is_direct` به‌جای `requested` برای تشخیص rootهای مستقیم بود. طبق قرارداد pip، `is_direct` فقط Direct URL را مشخص می‌کند و `requested` نشان‌دهنده ورودی صریح requirements است. Resolver و Auditor و regressionها اصلاح شده‌اند؛ evidence قبلی به علت نداشتن فیلد `requested` قابل استفاده مجدد نیست. اجرای محلی تست‌ها، تولید evidence تازه برای CPython 3.12/3.13 و ممیزی مجدد هنوز pending است. CUI-104 همچنان BLOCKED است.
+
+---
 ## 2026-12-18 — ComfyUI CUI-104 checkpoint ورودی resolver
 
 در ComfyUI 0.46.4 پین‌شده، `pyproject.toml` وابستگی‌های PEP 621 را تعریف نمی‌کند؛ بنابراین `requirements.txt` منبع عملیاتی direct roots است و SHA-256 آن باید هویت ورودی resolver را مقید کند. شرط عمومی `requires-python >=3.10` و تنظیم Pylint روی Python 3.12، qualification مربوط به ABI نیستند. شواهد resolver باید CPython، pip، packaging، target tags، digest فایل roots، محیط پاک PIP و index policy صریح را ثبت کند؛ stable و nightly profile مستقل دارند و fallback ضمنی بین indexها ممنوع است. هنوز resolver روی target، lock، wheelhouse، SBOM، نصب آفلاین یا MPS qualification اجرا نشده است. CUI-104 همچنان BLOCKED است؛ جزئیات در بخش 16 گزارش ممیزی و بخش 12 قرارداد آمده است.
