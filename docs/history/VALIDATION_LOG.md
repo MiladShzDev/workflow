@@ -1,3 +1,13 @@
+## 2026-12-18 — ComfyUI CUI-104 canonical roots and resolver environment audit
+
+- Inspected pinned ComfyUI 0.46.4 `pyproject.toml`: it declares project metadata and `requires-python >=3.10`, but no PEP 621 `project.dependencies`; `requirements.txt` is therefore the operational direct-root source for this release.
+- Confirmed the Pylint Python 3.12 setting is tooling configuration, not a Runtime ABI guarantee. The broad Requires-Python floor does not establish support for a specific macOS/Python wheel closure.
+- Added resolver reproducibility requirements: pin/record pip and packaging versions, interpreter and platform tags, root-file digest, sanitized PIP environment, disabled user config/installed packages, explicit index allowlist, and independent stable/nightly profiles.
+- No resolver or network resolution was executed; no dependency lock, wheelhouse, SBOM, offline installation or MPS qualification was produced. No local PASS is claimed.
+- CUI-104 remains BLOCKED / IN PROGRESS; CUI-1 remains PARTIAL. See audit section 16 and contract section 12.
+
+---
+
 ## 2026-12-18 — ComfyUI CUI-104 target resolver and PyTorch macOS source audit
 
 - Inspected the pinned ComfyUI 0.46.4 README: Apple Silicon guidance recommends PyTorch nightly but does not state a macOS index URL. CUDA/ROCm nightly examples are not applicable to macOS.
