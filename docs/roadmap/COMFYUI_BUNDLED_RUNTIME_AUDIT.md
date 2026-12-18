@@ -510,3 +510,8 @@ Resolver نام متغیرهای proxy موجود (`HTTP_PROXY`/`HTTPS_PROXY`/`A
 ### 17.6 گزارش rerun سوم و اصلاح بر اساس diagnostic صریح Ruff (2026-12-18)
 
 توسعه‌دهنده روی HEAD `a241c9fe74e843e676ce4690c5295162a77e7b3b` گزارش کرد: 10 تست موفق با یک هشدار غیرمسدودکننده AnyIO؛ `ruff format --check` هر دو فایل را formatted اعلام کرد؛ `compileall` و `git diff --check` بدون diagnostic بودند؛ اما `ruff check` همچنان یک finding از نوع `I001` داشت. diagnostic دقیق Ruff ترتیب صحیح را مشخص کرد: importهای مستقیم استاندارد (`json`, `tempfile`, `unittest`) پیش از importهای `from ...` قرار گیرند. این ترتیب در commit test-only `8dca3b29b174f83a82b3cc6921fee0020ebe355e` اعمال شد. rerun روی commit جدید هنوز انجام نشده و lint acceptance همچنان pending است. وضعیت CUI-104 تغییری نکرده و BLOCKED / IN PROGRESS باقی می‌ماند.
+
+
+### CUI-104 resolver lint follow-up — 2026-12-18
+
+The developer reran the focused resolver checks at `3b6a5914fdee2a578d6397a38257806f9610f6e5`: 10 tests passed, Ruff format passed, compileall and `git diff --check` emitted no diagnostics, while Ruff reported one `I001` import-order finding. The test import block was regrouped following Ruff's emitted correction in commit `24e2cd167b3fc0336c85a755c961399afa0584d4`. Revalidation on the corrected commit is pending. This lint issue does not alter the CUI-104 dependency-closure blocker.
