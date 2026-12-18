@@ -291,3 +291,10 @@ Fixture ممیزی باید برای هر یک از 28 root package نسخه‌�
 در pip installation report، فیلد `is_direct` به معنای Direct URL requirement است و نباید برای تشخیص rootهای فایل requirements استفاده شود. فیلد `requested` نشان می‌دهد package مستقیماً از ورودی کاربر یا requirements file درخواست شده است. Resolver باید هر دو فیلد را با نوع boolean حفظ کند، Direct URL را برای این پروفایل نام‌محور رد کند، و Auditor فقط از `requested` برای تطبیق مجموعه rootهای پین‌شده استفاده کند. این قاعده بخشی از schema/evidence contract است و تغییر معنای فیلدها بدون نسخه‌بندی قرارداد مجاز نیست.
 
 Evidence تولیدشده پیش از این اصلاح، چون projection آن `requested` را ندارد، برای ممیزی جدید معتبر نیست و باید با Resolver اصلاح‌شده دوباره تولید شود. تا اجرای محلی تست‌ها و ممیزی مجدد هر دو ABI، هیچ dependency closure تأییدشده‌ای ثبت نمی‌شود.
+
+
+## 18. CUI-104 — دامنه resolution برای Core Runtime و non-essential packages
+
+Source requirements پین‌شده شامل 28 requirement اصلی پیش از مرز `#non essential dependencies:` و شش requirement اختیاری پس از آن است. قرارداد Base/Core Runtime این مرحله فقط 28 مورد نخست را شامل می‌شود؛ شش مورد non-essential بخشی از closure الزامی Base Runtime نیستند و نباید به‌صورت ناخواسته در resolver root set وارد شوند. Resolver باید پس از اعتبارسنجی hash کل فایل upstream، فقط همان 28 requirement استخراج‌شده را به pip به‌عنوان ورودی صریح بدهد. مجموعه packageهای `requested=true` در pip report باید دقیقاً با این 28 root برابر باشد. Optional dependencies در آینده فقط با تصمیم محصول/قرارداد مستقل و profile صریح قابل افزودن‌اند.
+
+Evidence تولیدشده با اجرای pip روی فایل کامل requirements، که شش non-essential root را نیز requested علامت زده، با Core Runtime audit سازگار نیست و باید بازتولید شود.
