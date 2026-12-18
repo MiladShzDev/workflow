@@ -827,3 +827,5 @@ class ManagedRuntimeRegistry:
             ),
             None,
         )
+
+
