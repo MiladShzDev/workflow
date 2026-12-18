@@ -362,7 +362,7 @@ class ComfyUIWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
                 second_payload,
             )
 
-    async def test_rejects_digest_mismatch_and_removes_staging(self):
+    async def test_rejects_digest_mismatch_and_removes_partial_wheel(self):
         evidence, audit, payload, filename, wheel_url, digest = _fixtures()
         metadata_url = "https://pypi.org/pypi/demo-package/1.0.0/json"
 
@@ -415,7 +415,10 @@ class ComfyUIWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
                     destination_root=root / "store",
                     consent=True,
                 )
-            self.assertEqual(list((root / "store").iterdir()), [])
+            partial_dirs = list((root / "store").glob(".comfyui-wheelhouse-*.partial"))
+            self.assertEqual(len(partial_dirs), 1)
+            wheel_dir = partial_dirs[0] / "wheels"
+            self.assertEqual(list(wheel_dir.iterdir()), [])
 
     async def test_requires_consent_before_reading_or_creating_storage(self):
         with tempfile.TemporaryDirectory() as temporary:
