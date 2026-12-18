@@ -1083,3 +1083,7 @@ The ComfyUI Managed Bundled Runtime product target remains macOS 15+ / Apple Sil
 ## CUI-104 implementation status — 2026-12-18
 
 The first ComfyUI-specific macOS target-host resolver evidence collector and regression tests have been added. Stable PyPI resolution is exploratory only; the upstream-recommended Apple-Silicon nightly profile remains fail-closed pending a trusted immutable macOS source. Run separately on physical macOS 15+ ARM64 with CPython 3.13 and 3.12. Local tests and target resolution have not yet been executed; CUI-104 remains BLOCKED / IN PROGRESS.
+
+## CUI-104 local validation follow-up
+
+Initial developer validation: 10 focused tests passed on the initial resolver commit; Ruff and formatting findings were then corrected directly on main. The remediation has not yet been rerun by the developer, so current lint/format status remains unverified. Target-host resolution on macOS 15+ ARM64 is still pending.
