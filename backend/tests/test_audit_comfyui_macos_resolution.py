@@ -196,6 +196,15 @@ class ComfyUIResolutionAuditTests(unittest.TestCase):
         ):
             self._audit(_seal(evidence))
 
+    def test_rejects_python_abi_substitution(self):
+        evidence = _evidence()
+        evidence["target"]["python_soabi"] = "cpython-312-darwin"
+        with self.assertRaisesRegex(
+            audit.ComfyUIResolutionAuditError,
+            "COMFYUI_RESOLUTION_TARGET_MISMATCH",
+        ):
+            self._audit(_seal(evidence))
+
     def test_rejects_missing_wheel_tag_compatibility(self):
         evidence = _evidence()
         evidence["resolver"]["ordered_supported_tags"] = ["cp313-cp313-win_amd64"]
