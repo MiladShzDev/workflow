@@ -6,6 +6,7 @@ import json
 import unittest
 
 from packaging.markers import default_environment
+
 from scripts import audit_comfyui_macos_resolution as audit
 
 
@@ -49,9 +50,7 @@ def _root_version(raw: str) -> str:
     if exact:
         return exact[0]
     lower_bounds = [
-        item.version
-        for item in requirement.specifier
-        if item.operator in {">=", ">"}
+        item.version for item in requirement.specifier if item.operator in {">=", ">"}
     ]
     return max(lower_bounds, key=audit.Version) if lower_bounds else "1.0"
 
