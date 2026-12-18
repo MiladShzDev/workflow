@@ -13,6 +13,7 @@ import hashlib
 import json
 import os
 import platform
+import re
 import shutil
 import subprocess
 import sys
@@ -73,7 +74,18 @@ def _run(arguments: list[str], *, timeout: int = 1800) -> str:
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise ComfyUIResolutionError("COMFYUI_RESOLVER_SUBPROCESS_FAILED") from exc
     if completed.returncode:
-        # Do not place unbounded or potentially credential-bearing output in evidence.
+        # Keep diagnostics useful while redacting URL user-info and bounding output.
+        diagnostic = re.sub(
+            r"(https?://)[^/@\\s]+@",
+            r"\\1[REDACTED]@",
+            completed.stderr[-4000:],
+        )
+        if diagnostic.strip():
+            print(
+                "ComfyUI resolver subprocess diagnostics (redacted): "
+                + diagnostic,
+                file=sys.stderr,
+            )
         raise ComfyUIResolutionError("COMFYUI_PIP_RESOLUTION_FAILED")
     return completed.stdout
 
