@@ -329,3 +329,12 @@ ComfyUIWheelhouseAcquirer در backend/agent/inference/comfyui_wheelhouse_acquis
       --consent
 
 تست‌های واحد اضافه شده‌اند اما تا validation محلی توسعه‌دهنده، وضعیت implementation و tests برابر PENDING VALIDATION است. موفقیت این مرحله به‌تنهایی Runtime را installable نمی‌کند.
+
+
+## 21. CUI-104 — timeout عملیاتی acquisition و شواهد انتقال Wheel
+
+پیاده‌سازی ComfyUIWheelhouseAcquirer اکنون timeout هر درخواست HTTP را به‌صورت قابل تنظیم می‌پذیرد: مقدار پیش‌فرض 300 ثانیه و سقف 600 ثانیه است. CLI گزینه `--timeout-seconds` را ارائه می‌کند. این timeout برای هر درخواست شبکه است؛ محدودیت کل عملیات acquisition همچنان 3,600 ثانیه است. مقدار بیشتر جایگزین cancellation، سقف اندازه یا بررسی hash نمی‌شود.
+
+توسعه‌دهنده یک انتقال مستقل برای `av==19.1.0` روی میزبان CPython 3.13.18 / macOS ARM64 اجرا کرد: HTTP 200، حجم 20,143,144 بایت، زمان 55.7 ثانیه و SHA-256 برابر با مقدار resolution evidence. این آزمون stream تشخیصی بود و Wheel را در wheelhouse ذخیره نکرد؛ بنابراین فقط دریافت و تطبیق hash همین artifact را اثبات می‌کند، نه acquisition کامل 80 بسته.
+
+تست‌های regression برای پذیرش timeoutهای 300 و 600 ثانیه و رد مقادیر نامعتبر اضافه شده‌اند. این تغییر کد/تست هنوز منتظر validation محلی در SHA جدید است. تا آن زمان هیچ PASS جدیدی ثبت نمی‌شود؛ CUI-104 همچنان BLOCKED و CUI-1 همچنان PARTIAL است.
