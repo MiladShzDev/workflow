@@ -13,7 +13,6 @@ import json
 import os
 import platform
 import shutil
-import stat
 import sys
 import sysconfig
 import tempfile
@@ -64,11 +63,29 @@ def _validate_evidence(
         raise ComfyUIWheelhouseAcquisitionError("COMFYUI_INPUT_FILE_INVALID")
     try:
         actual_audit = audit_evidence(evidence)
+        supplied_fingerprint = supplied_audit.get("audit_fingerprint")
+        supplied_payload = dict(supplied_audit)
+        supplied_payload.pop("audit_fingerprint", None)
+        canonical = json.dumps(
+            supplied_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+        ).encode("utf-8")
+        fingerprint_matches = (
+            isinstance(supplied_fingerprint, str)
+            and hmac.compare_digest(
+                hashlib.sha256(canonical).hexdigest(), supplied_fingerprint
+            )
+        )
     except (ValueError, TypeError, KeyError, RecursionError) as exc:
         raise ComfyUIWheelhouseAcquisitionError("COMFYUI_METADATA_CLOSURE_AUDIT_FAILED") from exc
+    audit_fields = (
+        "schema", "input_evidence_sha256", "package_count", "root_packages",
+        "dependency_edges", "dependency_closure_complete",
+        "wheel_bytes_downloaded_and_verified", "runtime_installable",
+    )
     if (
-        supplied_audit.get("schema") != "myagent.comfyui-resolution-closure-audit.v1"
-        or supplied_audit.get("audit_fingerprint") != actual_audit.get("audit_fingerprint")
+        not fingerprint_matches
+        or any(supplied_audit.get(key) != actual_audit.get(key) for key in audit_fields)
+        or supplied_audit.get("schema") != "myagent.comfyui-resolution-closure-audit.v1"
         or supplied_audit.get("input_evidence_sha256") != evidence.get("evidence_sha256")
         or supplied_audit.get("dependency_closure_complete") is not True
         or supplied_audit.get("runtime_installable") is not False
