@@ -488,3 +488,7 @@ PyTorch 2.15.0 دارای wheel برای CPython 3.13/3.12 روی macOS ARM64 ا
 ### 17.1 تکمیل evidence محیط شبکه
 
 Resolver نام متغیرهای proxy موجود (`HTTP_PROXY`/`HTTPS_PROXY`/`ALL_PROXY`/`NO_PROXY` با هر دو حالت حروف) را ثبت می‌کند، اما مقادیر احتمالا حساس آن‌ها را در evidence ذخیره نمی‌کند. مقادیر `PIP_*` و pip user config همچنان از subprocess حذف/غیرفعال می‌شوند.
+
+### 17.2 عیب‌یابی امن resolver
+
+در صورت شکست subprocess، resolver حداکثر 4,000 نویسه از stderr را برای تشخیص علت چاپ می‌کند و user-info موجود در URLها را redacted می‌کند. Regression test برای عدم افشای credential به مجموعه تست افزوده شده است. این diagnostic در evidence ذخیره نمی‌شود.
