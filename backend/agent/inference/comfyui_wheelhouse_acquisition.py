@@ -142,8 +142,11 @@ def _validate_evidence(
         if not isinstance(item, dict):
             raise ComfyUIWheelhouseAcquisitionError("COMFYUI_PACKAGE_INVENTORY_INVALID")
         name, version, filename, url, digest = (
-            item.get("project"), item.get("version"), item.get("filename"),
-            item.get("url"), item.get("sha256"),
+            item.get("project"),
+            item.get("version"),
+            item.get("filename"),
+            item.get("url"),
+            item.get("sha256"),
         )
         parsed = urlsplit(url) if isinstance(url, str) else None
         if (
@@ -305,7 +308,9 @@ class ComfyUIWheelhouseAcquirer:
                         or not isinstance(size, int)
                         or not 1 <= size <= MAX_WHEEL_BYTES
                     ):
-                        raise ComfyUIWheelhouseAcquisitionError("COMFYUI_PYPI_RELEASE_FILE_MISMATCH")
+                        raise ComfyUIWheelhouseAcquisitionError(
+                            "COMFYUI_PYPI_RELEASE_FILE_MISMATCH"
+                        )
                     total_expected += size
                     if total_expected > MAX_WHEELHOUSE_BYTES:
                         raise ComfyUIWheelhouseAcquisitionError(
@@ -363,7 +368,9 @@ class ComfyUIWheelhouseAcquirer:
                             os.fsync(stream.fileno())
                     actual_digest = digest.hexdigest()
                     if received != size:
-                        raise ComfyUIWheelhouseAcquisitionError("COMFYUI_WHEEL_SIZE_MISMATCH")
+                        raise ComfyUIWheelhouseAcquisitionError(
+                            "COMFYUI_WHEEL_SIZE_MISMATCH"
+                        )
                     if not hmac.compare_digest(actual_digest, str(package["sha256"])):
                         raise ComfyUIWheelhouseAcquisitionError(
                             "COMFYUI_WHEEL_DIGEST_MISMATCH"
