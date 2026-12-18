@@ -43,7 +43,7 @@ class RuntimeConsentIdentity:
     runtime_id: str
     version: str
     target: tuple[str, str, str, str]
-    source_kind: Literal["signed_manifest_v2", "direct_upstream_pypi", "direct_upstream_release", "offline_bundle"] = "signed_manifest_v2"
+    source_kind: Literal["signed_manifest_v2", "direct_upstream_pypi", "direct_upstream_release", "offline_bundle", "comfyui_offline_bundle"] = "signed_manifest_v2"
     bundle_fingerprint: str | None = None
     archive_sha256: str | None = None
     archive_size_bytes: int | None = None
@@ -86,7 +86,7 @@ class RuntimeConsentIdentity:
                     self.upstream_source, self.wheelhouse_fingerprint, self.python_version,
                     self.release_repository, self.release_tag, self.asset_name,
                     self.asset_url, self.asset_size_bytes, self.publisher_sha256,
-                    self.bundle_fingerprint, self.archive_sha256, self.archive_size_bytes,
+                    self.bundle_fingerprint, self.archive_sha256, self.archive_size_bytes, self.upstream_commit,
                 ))
             ):
                 raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity")
@@ -109,7 +109,7 @@ class RuntimeConsentIdentity:
                 or any(value is not None for value in (
                     self.release_repository, self.release_tag, self.asset_name,
                     self.asset_url, self.asset_size_bytes, self.publisher_sha256,
-                    self.bundle_fingerprint, self.archive_sha256, self.archive_size_bytes,
+                    self.bundle_fingerprint, self.archive_sha256, self.archive_size_bytes, self.upstream_commit,
                 ))
             ):
                 raise RuntimeConsentWorkflowError("invalid_runtime_consent_identity")
@@ -137,7 +137,7 @@ class RuntimeConsentIdentity:
                 )
                 or any(value is not None for value in (
                     self.wheelhouse_fingerprint, self.python_version,
-                    self.bundle_fingerprint, self.archive_sha256, self.archive_size_bytes,
+                    self.bundle_fingerprint, self.archive_sha256, self.archive_size_bytes, self.upstream_commit,
                 ))
                 or self.release_repository != (
                     "ggml-org/llama.cpp"
