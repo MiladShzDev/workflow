@@ -1,3 +1,14 @@
+## 2026-12-18 — ComfyUI CUI-104 target resolver and PyTorch macOS source audit
+
+- Inspected the pinned ComfyUI 0.46.4 README: Apple Silicon guidance recommends PyTorch nightly but does not state a macOS index URL. CUDA/ROCm nightly examples are not applicable to macOS.
+- Cross-checked the current Apple Developer Mac PyTorch guide, which documents a current stable installation path and prerequisites, and the PyTorch selector's Stable vs Preview distinction. Neither alone qualifies a stable or nightly build for the pinned ComfyUI source.
+- Reviewed pip documentation: `install --dry-run --ignore-installed --report` records a resolution without installing; `--only-binary=:all:` is required as a fail-closed guard against sdist/build execution. Pip's installation report is not a lockfile or direct installation input, so a separate canonical lock and hash-verified artifact acquisition stage are required.
+- Confirmed the Diffusers resolver/audit code is not directly reusable: it is pinned to CPython 3.14.6+, Diffusers roots and PyPI-hosted artifact URL assumptions.
+- Documentation-only audit. No ComfyUI resolver was executed, no wheels were downloaded or installed, no lock/wheelhouse/SBOM was produced, and no startup/API/MPS qualification was run. No local PASS is claimed.
+- CUI-104 remains BLOCKED / IN PROGRESS; CUI-1 remains PARTIAL. See audit report section 15 and contract section 11.
+
+---
+
 ## 2026-12-18 — ComfyUI CUI-104 pinned direct-requirements scope audit
 
 - Re-read the immutable ComfyUI 0.46.4 `requirements.txt` at commit `4fcb66254e833ef1f22a81f8bcdd033b57579618`.
