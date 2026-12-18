@@ -1,3 +1,9 @@
+## 2026-12-18 — ComfyUI unsigned bundle verifier increment (PENDING VALIDATION)
+
+Added a dedicated `comfyui_unsigned_offline_bundle.py` verifier and seven regression tests for the ADR-148 unsigned portable-bundle model. It enforces an exact v1 manifest for macOS arm64/Metal + CPython 3.13, exact archive inventory, safe ZIP members, bounded expansion/compression ratio, archive/artifact SHA-256 and deterministic bundle fingerprint. Publisher identity and signed-candidate binding remain explicitly false. The old `comfyui_offline_bundle.py` is still the legacy signed-catalog implementation; the new verifier is not yet wired into candidate/consent, Registry, offline installer, API or Desktop. Tests and static checks have not been run locally; no PASS is claimed. CUI-104 remains BLOCKED and ComfyUI is not installable.
+
+---
+
 ## 2026-12-18 — ComfyUI unsigned offline bundle trust decision and Registry increment (PENDING VALIDATION)
 
 ADR-148 and contract section 29 now allow ComfyUI portable offline bundles without MYAGENT Ed25519 signing. The new `comfyui_offline_bundle` Registry source kind is isolated from Diffusers' existing `offline_bundle` mode and validates the approved macOS arm64/Metal target, CPython 3.13, bundle fingerprint/SHA/size and ComfyUI/Torch package inventory. Registry regression tests were added but have not been run locally. This is only the first provenance increment: no unsigned bundle verifier, candidate/consent, offline installer, API or Desktop integration is complete; ComfyUI remains non-installable and CUI-104 remains BLOCKED. See ADR-148, contract section 29, audit section 39 and Validation Log.
