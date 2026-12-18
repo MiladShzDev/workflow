@@ -241,3 +241,12 @@ provenance/
 - متغیرهای محیطی `PIP_*` و user pip config باید حذف/غیرفعال شوند. استفاده از installed packages ممنوع است. indexها باید allowlist و policy صریح داشته باشند؛ `--extra-index-url` عمومی و fallback خاموش ممنوع است.
 - Stable و Nightly باید profile و fingerprint مستقل داشته باشند. چند origin فقط با allowlist و priority از پیش تصویب‌شده و ثبت‌شده در lock مجاز است.
 - این موارد فقط الزامات طراحی هستند؛ resolver روی target اجرا نشده و CUI-104 همچنان BLOCKED است. جزئیات در بخش 16 گزارش ممیزی ثبت شده است.
+
+## 13. CUI-104 — اجرای اکتشافی target-host resolver
+
+- ابزار `backend/scripts/resolve_comfyui_macos_dependencies.py` فقط روی macOS 15+ ARM64 و CPython 3.12 یا 3.13 اجرا می‌شود و Source pin و digest فایل roots را پیش از resolution بررسی می‌کند.
+- تنها profile فعال `stable-pypi` با index صریح PyPI است؛ profile nightly تا تعیین index رسمی macOS و provenance immutable fail-closed است.
+- Resolution باید با dry-run، ignore-installed و binary-only انجام شود. Source package/build backend اجرا نمی‌شود و packageها نصب یا import نمی‌شوند.
+- report خام pip و target/ABI/marker/tags/pip/packaging/index/root evidence نگهداری می‌شوند.
+- این مرحله صرفاً evidence اکتشافی است: wheel bytes هنوز دریافت/hash-verify نشده‌اند، dependency graph مستقلاً audit نشده، lock/SBOM/wheelhouse تولید نشده و install آفلاین یا MPS/ComfyUI smoke اجرا نشده است.
+- اجرای موفق resolver به‌تنهایی به معنی ABI نهایی، dependency closure تأییدشده، publisher trust یا Runtime installability نیست.
