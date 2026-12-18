@@ -9310,3 +9310,7 @@ Developer-local validation at `0b18374875203026778ee1670321867a34a86025`: scoped
 - Interrupted partial files are discarded; verified wheels survive cancellation/network failure. Symlink/special/extra files and inventory mismatches fail closed.
 - Added regression coverage for cancellation after the first wheel and resuming without downloading the verified wheel again; updated digest-mismatch expectation for retained empty checkpoint.
 - Local validation of this increment is pending. This does not produce a final wheelhouse, lockfile, SBOM, publisher authentication or installable runtime; CUI-104 remains BLOCKED.
+
+## 2026-12-18 — ComfyUI unsigned offline bundle trust model
+
+Accepted ADR-148 and amended the ComfyUI installation contract to permit a user-selected portable bundle without an MYAGENT signature. Publisher authentication is explicitly false; exact archive/artifact SHA-256 checks, strict archive validation, candidate-bound one-time consent and network-disabled installation remain required. Added the dedicated `comfyui_offline_bundle` Runtime Registry source kind without changing Diffusers' `offline_bundle` policy, plus Registry round-trip and rejection regressions. This is a partial implementation increment only: verifier, candidate/consent, installer, API and Desktop wiring remain outstanding; local validation is pending and no installability claim is made.
