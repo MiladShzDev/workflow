@@ -209,6 +209,159 @@ class ComfyUIWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
                 payload,
             )
 
+    async def test_resumes_only_previously_verified_wheels(self):
+        evidence, audit, first_payload, first_filename, first_url, first_digest = (
+            _fixtures()
+        )
+        second_payload = b"second-wheel-bytes"
+        second_filename = "second_package-1.0.0-py3-none-any.whl"
+        second_url = (
+            "https://files.pythonhosted.org/packages/test/" + second_filename
+        )
+        second_digest = hashlib.sha256(second_payload).hexdigest()
+        evidence["packages"].append(
+            {
+                "project": "second-package",
+                "version": "1.0.0",
+                "filename": second_filename,
+                "url": second_url,
+                "sha256": second_digest,
+                "is_direct": False,
+                "requested": False,
+            }
+        )
+        evidence["package_count"] = 2
+        audit["package_count"] = 2
+        audit["root_packages"] = ["demo-package"]
+        audit["audit_fingerprint"] = _fingerprint(audit, "audit_fingerprint")
+        metadata = {
+            "https://pypi.org/pypi/demo-package/1.0.0/json": (
+                first_filename,
+                first_url,
+                first_digest,
+                len(first_payload),
+            ),
+            "https://pypi.org/pypi/second-package/1.0.0/json": (
+                second_filename,
+                second_url,
+                second_digest,
+                len(second_payload),
+            ),
+        }
+        payloads = {first_url: first_payload, second_url: second_payload}
+        wheel_downloads = {first_url: 0, second_url: 0}
+
+        def handler(request):
+            request_url = str(request.url)
+            if request_url in metadata:
+                filename, url, digest, size = metadata[request_url]
+                return httpx.Response(
+                    200,
+                    json={
+                        "urls": [
+                            {
+                                "filename": filename,
+                                "packagetype": "bdist_wheel",
+                                "yanked": False,
+                                "url": url,
+                                "digests": {"sha256": digest},
+                                "size": size,
+                            }
+                        ]
+                    },
+                )
+            if request_url in payloads:
+                wheel_downloads[request_url] += 1
+                return httpx.Response(
+                    200, stream=_MockAsyncStream(payloads[request_url])
+                )
+            raise AssertionError(f"unexpected URL: {request.url}")
+
+        client = httpx.AsyncClient(
+            transport=httpx.MockTransport(handler),
+            follow_redirects=False,
+            trust_env=False,
+        )
+        self.addAsyncCleanup(client.aclose)
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            evidence_path, audit_path = self._write_inputs(root, evidence, audit)
+            patches = self._host_patches()
+            stop_after_first = {"value": False}
+
+            def cancel_after_first(event):
+                if event["stage"] == "wheel_verified":
+                    stop_after_first["value"] = True
+
+            with (
+                patches[0],
+                patches[1],
+                patches[2],
+                patches[3],
+                patches[4],
+                patches[5],
+                patches[6],
+                patch(
+                    "agent.inference.comfyui_wheelhouse_acquisition.audit_evidence",
+                    return_value=audit,
+                ),
+                self.assertRaisesRegex(
+                    ComfyUIWheelhouseAcquisitionError, "ACQUISITION_CANCELLED"
+                ),
+            ):
+                await ComfyUIWheelhouseAcquirer(client=client).acquire(
+                    evidence_path,
+                    audit_path,
+                    destination_root=root / "store",
+                    consent=True,
+                    progress_callback=cancel_after_first,
+                    cancelled=lambda: stop_after_first["value"],
+                )
+
+            partial_wheel = next(
+                (root / "store").glob(
+                    ".comfyui-wheelhouse-*.partial/wheels/" + first_filename
+                )
+            )
+            self.assertEqual(partial_wheel.read_bytes(), first_payload)
+            self.assertEqual(wheel_downloads[first_url], 1)
+            self.assertEqual(wheel_downloads[second_url], 0)
+
+            reused_events = []
+            with (
+                patches[0],
+                patches[1],
+                patches[2],
+                patches[3],
+                patches[4],
+                patches[5],
+                patches[6],
+                patch(
+                    "agent.inference.comfyui_wheelhouse_acquisition.audit_evidence",
+                    return_value=audit,
+                ),
+            ):
+                result = await ComfyUIWheelhouseAcquirer(client=client).acquire(
+                    evidence_path,
+                    audit_path,
+                    destination_root=root / "store",
+                    consent=True,
+                    progress_callback=reused_events.append,
+                )
+
+            self.assertEqual(result["package_count"], 2)
+            self.assertIn("wheel_reused", [event["stage"] for event in reused_events])
+            self.assertEqual(wheel_downloads[first_url], 1)
+            self.assertEqual(wheel_downloads[second_url], 1)
+            self.assertEqual(
+                (Path(result["wheelhouse_path"]) / "wheels" / first_filename).read_bytes(),
+                first_payload,
+            )
+            self.assertEqual(
+                (Path(result["wheelhouse_path"]) / "wheels" / second_filename).read_bytes(),
+                second_payload,
+            )
+
     async def test_rejects_digest_mismatch_and_removes_staging(self):
         evidence, audit, payload, filename, wheel_url, digest = _fixtures()
         metadata_url = "https://pypi.org/pypi/demo-package/1.0.0/json"
