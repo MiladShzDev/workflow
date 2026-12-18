@@ -1129,3 +1129,8 @@ Physical macOS ARM64 runs completed successfully for CPython 3.13.18 and 3.12.16
 ## 2026-12-18 — ComfyUI CUI-104 metadata closure auditor added
 
 ابزار مستقل backend/scripts/audit_comfyui_macos_resolution.py و تست‌های regression آن برای ممیزی گراف PEP 508 بر پایه evidence resolver اضافه شدند. ابزار Source/root identity، target و ABI، marker environment، wheel tags، version constraints، extras و reachability را fail-closed بررسی می‌کند. این ممیزی فقط metadata pip report را مصرف می‌کند؛ بایت Wheelها را دانلود یا verify نمی‌کند و lock/wheelhouse/SBOM یا runtime نصب‌پذیر تولید نمی‌کند. تست‌های جدید هنوز توسط توسعه‌دهنده اجرا نشده‌اند و PASS ادعا نمی‌شود. CUI-104 همچنان BLOCKED / IN PROGRESS و CUI-1 همچنان PARTIAL است. جزئیات در بخش 22 گزارش ممیزی و بخش 15 قرارداد ثبت شده‌اند.
+
+
+### تکمیل target binding ممیزی ComfyUI
+
+ممیزی dependency closure اکنون SOABI دقیق و نسخه packaging را نیز کنترل می‌کند و برای resolver section خراب یا ABI جایگزین fail-closed است. تست‌های جدید هنوز اجرا نشده‌اند؛ CUI-104 همچنان BLOCKED است.
