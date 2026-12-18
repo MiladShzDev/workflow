@@ -1157,3 +1157,8 @@ Physical macOS ARM64 runs completed successfully for CPython 3.13.18 and 3.12.16
 ## 2026-12-18 — ComfyUI CUI-104 fixture validation correction
 
 اجرای اولیه تست ممیزی توسط توسعه‌دهنده با Python 3.14.6 برابر ۵ شکست و ۷ موفقیت بود؛ fixture برای همه rootهای pinned نسخه 1.0 ساخته بود و با pinها/حداقل نسخه‌های واقعی سازگار نبود. fixture اکنون نسخه مطابق Requirement را تولید می‌کند و import/formatting نیز اصلاح شده‌اند. اجرای پس از اصلاح هنوز گزارش نشده است؛ بنابراین PASS ثبت نمی‌شود و CUI-104 همچنان BLOCKED است. جزئیات در بخش ۲۳ گزارش ممیزی و بخش ۱۶ قرارداد آمده است.
+
+
+## 2026-12-18 — ComfyUI CUI-104 marker اختلاف دو ABI روشن شد
+
+Diagnostic توسعه‌دهنده metadata دقیق سه dependency را بررسی کرد: aiohttp==3.14.5، aiosignal==1.4.0 و httpx2==2.18.1 هرکدام requirement برای typing-extensions با marker شرطی python_version < "3.13" دارند. این marker در CPython 3.12.16 فعال و در CPython 3.13.18 غیرفعال است؛ بنابراین سه edge اضافه در گراف 3.12 رفتار مورد انتظار PEP 508 است، نه نقص closure. Metadata closure sub-gate هر دو ABI همچنان PASS است. این توضیح، CUI-104 را نمی‌بندد: wheel bytes، lock/wheelhouse، SBOM/license، نصب آفلاین، startup/API، MPS، PyTorch provenance و publisher trust همچنان باز هستند؛ CUI-104 BLOCKED و CUI-1 PARTIAL باقی می‌مانند.
