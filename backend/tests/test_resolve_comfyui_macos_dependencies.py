@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import tempfile
 import unittest
-
 from contextlib import redirect_stderr
 from io import StringIO
 from pathlib import Path
