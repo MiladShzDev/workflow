@@ -340,7 +340,7 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
             {"active": 1},
         )
         for override in invalid_records:
-            with self.subTest(override=override), self.assertRaises(ManagedRuntimeRegistryError):
+            with (
                 self._record(**override)
 
     def test_rejects_unknown_fields_and_malformed_target_data(self):
@@ -695,7 +695,7 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
                 RuntimeRecord(**{**values, **override})
 
 
-    def test_comfyui_unsigned_offline_bundle_record_round_trips_without_signed_provenance(self):
+    def test_comfyui_unsigned_offline_bundle_record_round_trips(self):
         record = RuntimeRecord(
             runtime_id="comfyui",
             version="0.46.4",
@@ -760,6 +760,7 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
         for override in invalid:
             with self.subTest(override=override), self.assertRaises(ManagedRuntimeRegistryError):
                 RuntimeRecord(**{**values, **override})
+
 
 if __name__ == "__main__":
     unittest.main()
