@@ -675,3 +675,25 @@ This establishes successful metadata graph closure auditing for both target ABIs
 بنابراین سه یال aiohttp -> typing-extensions، aiosignal -> typing-extensions و httpx2 -> typing-extensions فقط در گراف CPython 3.12 به‌درستی فعال‌اند. در CPython 3.13، شرط python_version < "3.13" برای هر سه بسته false است و حذف این یال‌ها رفتار مورد انتظار PEP 508 است. این diagnostic علت اختلاف سه یال را روشن می‌کند و تغییری در نتیجه metadata closure audit هر دو ABI ایجاد نمی‌کند.
 
 **مرز پذیرش بدون تغییر است:** این نتیجه فقط اختلاف گراف metadata را توضیح می‌دهد. wheel-byte verification، lockfile canonical، wheelhouse کامل، SBOM/license، نصب network-disabled، startup/API، MPS، انتخاب stable/nightly PyTorch و publisher trust همچنان باز هستند. CUI-104 همچنان **BLOCKED**، CUI-1 همچنان **PARTIAL** و runtime_installable=false باقی می‌ماند.
+
+
+## 28. CUI-104 — پیاده‌سازی مرحلهٔ Wheel Acquisition و byte verification
+
+دو فایل جدید اضافه شدند:
+
+- backend/agent/inference/comfyui_wheelhouse_acquisition.py
+- backend/tests/test_comfyui_wheelhouse_acquisition.py
+
+Acquirer ابتدا evidence و خروجی closure audit را می‌خواند و closure را مجدداً با auditor معتبر می‌کند؛ سپس audit fingerprint و binding آن به evidence ورودی را کنترل می‌کند. اجرا فقط روی همان target-host دقیق macOS ARM64 / CPython 3.12 یا 3.13 / macOS 15+ مجاز است. برای هر package، metadata رسمی PyPI در endpoint نسخهٔ دقیق دریافت می‌شود و filename، URL، SHA-256 و wheel type باید با pip resolution evidence برابر باشند. اندازهٔ واقعی از release metadata گرفته می‌شود؛ سقف هر Wheel برابر 2 GiB و سقف کل wheelhouse برابر 12 GiB است.
+
+فایل‌ها با HTTP redirect غیرفعال و trust_env=False در staging خصوصی دانلود می‌شوند. اندازه و SHA-256 بایت دریافت‌شده مستقلاً بررسی می‌شود؛ سپس manifest محلی با inventory، digestها و پیوند به evidence/audit نوشته و staging به‌صورت atomic به wheelhouse fingerprint منتقل می‌شود. consent صریح، cancellation callback، timeout کلی و cleanup در شکست وجود دارد. Wheelها فقط دادهٔ inert باقی می‌مانند؛ هیچ extraction، import، install یا execution انجام نمی‌شود.
+
+فرمان target-host پس از pull و validation:
+
+    python -m agent.inference.comfyui_wheelhouse_acquisition \
+      --evidence /path/to/resolution-evidence.json \
+      --audit /path/to/closure-audit.json \
+      --destination-root /path/to/private-comfyui-wheelhouses \
+      --consent
+
+خروجی موفقیت، فقط byte verification نسبت به metadata رسمی PyPI را اعلام می‌کند؛ publisher identity، signature، provenance، malware safety، license approval، lockfile، bundle، offline install و Runtime installability را تأیید نمی‌کند. installable=false باقی می‌ماند. این پیاده‌سازی و تست‌های جدید هنوز توسط توسعه‌دهنده اجرا نشده‌اند؛ بنابراین هیچ PASS یا wheel acquisition واقعی ثبت نمی‌شود و CUI-104 همچنان BLOCKED است.
