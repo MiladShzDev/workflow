@@ -1,3 +1,9 @@
+## 2026-12-18 — ComfyUI CUI-104 resumable acquisition focused validation PASS
+
+توسعه‌دهنده validation محلی را روی HEAD دقیق `be10118b90a47bb416a6d8d5532fc96e6c8e51a4` اجرا کرد. Ruff check و format، compileall هدفمند و `git diff --check 786574eae4946055ba9c7788efec2871f3f89f2e..HEAD` همگی با exit code صفر تمام شدند. Suite متمرکز acquisition/resolver/auditor شامل **31 تست و 5 subtest موفق** بود؛ یک هشدار deprecation موجود از AnyIO باقی ماند. بنابراین implementation مربوط به checkpoint/resume در سطح تست و static validation، در این SHA دارای PASS است. این نتیجه acquisition واقعی 80 Wheel، wheelhouse کامل، lock/SBOM/license، نصب network-disabled، startup/API، MPS یا publisher trust را اثبات نمی‌کند. CUI-104 همچنان BLOCKED و CUI-1 همچنان PARTIAL است.
+
+---
+
 ## 2026-12-18 — ComfyUI CUI-104 acquisition checkpoint/resume implementation
 
 پس از اجرای طولانی Wheel acquisition، قطع یا لغو عملیات می‌توانست staging را حذف و Wheelهای قبلاً تأییدشده را از بین ببرد. ComfyUIWheelhouseAcquirer اکنون checkpoint خصوصی با identity مشتق‌شده از evidence digest، audit fingerprint، target و inventory می‌سازد؛ flock انحصاری از اجرای موازی برای همان ورودی جلوگیری می‌کند. هر Wheel ابتدا در فایل موقت نوشته و پس از تطبیق اندازه/SHA-256 به checkpoint منتقل می‌شود. در اجرای مجدد metadata دوباره cross-check و بایت Wheel ذخیره‌شده دوباره hash می‌شود؛ فقط فایل سالم و منطبق reuse خواهد شد. فایل ناقص حذف و دوباره دانلود می‌شود؛ symlink، special file و inventory اضافی رد می‌شوند. checkpoint فقط quarantine است و wheelhouse نهایی یا Runtime قابل نصب محسوب نمی‌شود.
