@@ -727,3 +727,16 @@ Acquirer اکنون checkpoint خصوصی را با شناسه مشتق‌شده
 Regression جدید سناریوی لغو پس از Wheel اول و اجرای مجدد را پوشش می‌دهد و باید ثابت کند Wheel تأییدشده دوباره دانلود نمی‌شود و Wheel دوم تکمیل می‌شود. تست شکست digest نیز اکنون انتظار حذف فایل موقت را دارد، نه حذف checkpoint خصوصی را. اصلاحات تکمیلی برای عدم شکست import روی hostهای non-POSIX، جلوگیری از symlink روی lock file، و آزادسازی تضمینی lock حتی در صورت شکست cleanup نیز اعمال شده‌اند؛ آخرین اصلاحات کد در commitهای 5ad99e735e462489f6a9d73b9e3fe3c133378b53، 10fef33925bd039dd26bc3fef4bd17ce2d000415 و 3d3c2aeb9b2802a61ae6bc4a73a536a79c73675a ثبت شده‌اند.
 
 **وضعیت:** کد و تست‌ها روی main ثبت شده‌اند، اما هنوز validation محلی این SHA ارائه نشده است. بنابراین این تغییر **PENDING VALIDATION** است. حتی پس از PASS تست‌ها، CUI-104 تا acquisition واقعی همه 80 Wheel، تولید و بررسی canonical lock، SBOM/license، تعیین منبع/نسخه PyTorch قابل اعتماد، نصب network-disabled، startup/API و MPS روی سخت‌افزار فیزیکی همچنان BLOCKED می‌ماند. این checkpoint نه wheelhouse نهایی است و نه مجوز نصب یا publisher authentication.
+
+
+## 30. CUI-104 — validation محلی implementation مربوط به checkpoint/resume (2026-12-18)
+
+توسعه‌دهنده پس از `git pull --ff-only origin main`، validation را روی HEAD دقیق `be10118b90a47bb416a6d8d5532fc96e6c8e51a4` اجرا کرد:
+
+- Ruff check: موفق، exit code صفر.
+- Ruff format check: هر دو فایل از قبل format بودند، exit code صفر.
+- Suite متمرکز `test_comfyui_wheelhouse_acquisition.py`، `test_resolve_comfyui_macos_dependencies.py` و `test_audit_comfyui_macos_resolution.py`: **31 passed، 5 subtests passed**؛ یک هشدار deprecation از AnyIO.
+- compileall هدفمند برای implementation و تست‌های acquisition/resolver/auditor: موفق، exit code صفر.
+- `git diff --check 786574eae4946055ba9c7788efec2871f3f89f2e..HEAD`: موفق، exit code صفر.
+
+**نتیجه محدود:** پیاده‌سازی checkpoint خصوصی، اعتبارسنجی Wheelهای ذخیره‌شده و resume پس از cancellation در سطح suite متمرکز و static validation، در SHA فوق **PASS** است. این نتیجه به معنی تکمیل acquisition واقعی هر 80 Wheel، کامل بودن wheelhouse، تأیید publisher، canonical lock، SBOM/license، نصب بدون شبکه، startup/API یا MPS نیست. هیچ‌یک از این موارد از خروجی validation ارائه‌شده قابل استنتاج نیستند. CUI-104 همچنان **BLOCKED**، CUI-1 همچنان **PARTIAL** و `runtime_installable=false` باقی می‌ماند.
