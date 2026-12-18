@@ -1,3 +1,11 @@
+## 2026-12-18 — ComfyUI CUI-104 direct dependency scope audit
+
+- Recorded the 28 pinned-source direct Core Runtime requirements and separated the six upstream non-essential requirements from the default bundle.
+- Kept Manager, user models/workflows/Custom Nodes and their dependencies outside the Base Runtime.
+- Reaffirmed that unpinned Torch/TorchVision and the pinned Apple Silicon nightly guidance leave stable/nightly build selection open.
+- No dependency closure, lock, wheelhouse, SBOM, offline installation or MPS qualification was produced. CUI-104 remains BLOCKED.
+
+---
 ## 2026-12-18 — ComfyUI CUI-104 pinned-source PyTorch/MPS audit
 
 - Confirmed the pinned ComfyUI 0.46.4 README's Apple Silicon instructions recommend PyTorch nightly; stable `torch==2.15.0` wheel availability is not proof of ComfyUI qualification.
