@@ -302,7 +302,7 @@ Evidence تولیدشده با اجرای pip روی فایل کامل requireme
 
 ## 19. CUI-104 — dual-ABI metadata closure evidence (2026-12-18)
 
-Developer evidence against code commit `115c2e291aa63d792201d139414d0a83c439608d` reports metadata dependency closure complete for both target candidates: CPython 3.12.16 (80 packages, 94 edges) and CPython 3.13.18 (80 packages, 91 edges). The two graphs share 91 edges; three edges occur only in the 3.12 graph (`aiohttp`, `aiosignal`, and `httpx2` each to `typing-extensions`). The marker expressions responsible for this target-specific difference have not yet been inspected, so their cause must remain unasserted until `Requires-Dist` evidence is reviewed.
+Developer evidence against code commit `115c2e291aa63d792201d139414d0a83c439608d` reports metadata dependency closure complete for both target candidates: CPython 3.12.16 (80 packages, 94 edges) and CPython 3.13.18 (80 packages, 91 edges). The two graphs share 91 edges; three edges occur only in the 3.12 graph (`aiohttp`, `aiosignal`, and `httpx2` each to `typing-extensions`). The exact marker expressions were subsequently inspected: all three requirements use `python_version < "3.13"`, active on CPython 3.12.16 and inactive on CPython 3.13.18. The difference is expected PEP 508 marker behavior; see the diagnostic clarification below.
 
 The metadata audit is a successful sub-gate only. It does not authorize a runtime bundle or final ABI selection: wheel bytes and hashes, immutable/canonical lock, complete wheelhouse, license/SBOM, offline install, runtime startup/API, MPS qualification, PyTorch stable-versus-nightly decision and publisher trust remain outstanding. The runtime must continue to be reported non-installable until those gates pass.
 
