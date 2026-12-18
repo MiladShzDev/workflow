@@ -476,3 +476,6 @@ The focused verifier suite additionally exercises ZIP symlink members and encryp
 ### 29.9 Consent/API integration for unsigned ComfyUI archives
 
 The unsigned ComfyUI path now has a dedicated local review endpoint, `comfyui-unsigned-offline-bundle-review`, and a source-specific `comfyui_offline_bundle` consent identity. The identity binds the upstream repository, immutable upstream commit, ComfyUI version, macOS arm64/Metal target, CPython 3.13, bundle fingerprint and archive SHA-256/size. It is persisted and reconstructed through an exact schema branch; the Diffusers `offline_bundle` identity remains unchanged. Provider review imports into the ComfyUI-specific content-addressed store and re-resolves the exact stored digest before a decision. Review output explicitly states publisher identity and signed-candidate binding are false. Approval remains rejected until dependency closure, license/SBOM review and OS-enforced offline execution are proven; no ComfyUI installer or Desktop local-ZIP picker is claimed by this increment.
+
+
+Desktop now exposes a local ZIP picker for this review path and validates the returned unsigned identity before presenting it. The UI keeps the approval/install action disabled while the remaining execution prerequisites are absent. This is intake/review UX, not installation.
