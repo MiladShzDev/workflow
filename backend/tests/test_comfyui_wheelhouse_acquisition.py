@@ -215,9 +215,7 @@ class ComfyUIWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
         )
         second_payload = b"second-wheel-bytes"
         second_filename = "second_package-1.0.0-py3-none-any.whl"
-        second_url = (
-            "https://files.pythonhosted.org/packages/test/" + second_filename
-        )
+        second_url = "https://files.pythonhosted.org/packages/test/" + second_filename
         second_digest = hashlib.sha256(second_payload).hexdigest()
         evidence["packages"].append(
             {
@@ -354,11 +352,15 @@ class ComfyUIWheelhouseAcquirerTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(wheel_downloads[first_url], 1)
             self.assertEqual(wheel_downloads[second_url], 1)
             self.assertEqual(
-                (Path(result["wheelhouse_path"]) / "wheels" / first_filename).read_bytes(),
+                (
+                    Path(result["wheelhouse_path"]) / "wheels" / first_filename
+                ).read_bytes(),
                 first_payload,
             )
             self.assertEqual(
-                (Path(result["wheelhouse_path"]) / "wheels" / second_filename).read_bytes(),
+                (
+                    Path(result["wheelhouse_path"]) / "wheels" / second_filename
+                ).read_bytes(),
                 second_payload,
             )
 
