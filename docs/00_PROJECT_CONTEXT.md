@@ -1097,3 +1097,5 @@ Developer-reported validation at `bf24375299b67c55c4c3c0a672af6f819edcc781`: foc
 ## 2026-12-18 — Resolver import-order follow-up
 
 At `77710b59bc18962cc337c7b2682f0e81de0c1d74`, developer reported 10 focused tests passing, format check passing, and compileall/diff-check without diagnostics; Ruff still reported `I001`. A second import-order adjustment was committed as `82c6cd7f1dffc2de3077f2b0cf75bd88b36cf25a`. New-HEAD validation remains pending.
+
+آخرین وضعیت CUI-104 resolver: روی HEAD `a241c9fe74e843e676ce4690c5295162a77e7b3b`، 10 تست و Ruff format موفق بودند و compileall/diff-check diagnostic نداشتند؛ Ruff check یک `I001` باقی گذاشت. Import ordering مطابق diagnostic دقیق Ruff در commit `8dca3b29b174f83a82b3cc6921fee0020ebe355e` اصلاح شد؛ rerun روی HEAD جدید pending است. CUI-104 همچنان BLOCKED / IN PROGRESS است.
