@@ -1,4 +1,10 @@
 
+## 2026-12-18 — ComfyUI CUI-104 core/non-essential requirement scope correction
+
+Developer diagnostics showed that all 28 expected Core Runtime roots were present in `requested=true` for both ABIs, with six extra requested packages: kornia, spandrel, pydantic, pydantic-settings, PyOpenGL and comfy-angle. These six occur after the pinned upstream `#non essential dependencies:` boundary. Resolver had passed the entire requirements file to pip while its root extractor intentionally stopped at that boundary. Resolver now passes only the 28 extracted Core Runtime requirements as explicit pip arguments after validating the digest of the full pinned requirements file. Regression coverage explicitly excludes all six optional requirements. Ruff formatting was corrected. No local validation has been supplied; previous evidence must be regenerated for both ABIs. CUI-104 remains BLOCKED.
+
+---
+
 ## 2026-12-18 — ComfyUI CUI-104 pip report root classification correction
 
 The first metadata audit attempts against both prior CPython 3.12 and 3.13 resolver evidence exited 2 with `COMFYUI_DIRECT_ROOT_SET_MISMATCH`; no audit output files were produced. Root cause: the auditor incorrectly interpreted pip report `is_direct` as the direct-root indicator. Official pip semantics define `is_direct` as a Direct URL requirement flag and `requested` as explicitly requested from the requirements input. Resolver and auditor now preserve/validate both fields, use `requested` for exact root-set comparison, and reject Direct URL artifacts. Regression fixtures were updated. These code changes have not been locally validated. Prior evidence lacks the new `requested` field and must be regenerated into fresh output directories for both CPython ABIs before audit. CUI-104 remains BLOCKED; no dependency-closure PASS is claimed.
