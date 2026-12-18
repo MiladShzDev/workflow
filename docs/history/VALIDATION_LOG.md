@@ -4049,3 +4049,14 @@ No trust material, endpoint, replay state or network operation was created. Sign
 **Command:** Not run in this environment.
 **Result:** No local pytest, Ruff, compileall or diff-check evidence available.
 **Status:** PENDING — no PASS claimed. RuntimeConsentIdentity/provider/API, offline installer and Desktop integration remain outstanding; CUI-104 remains BLOCKED.
+
+
+## 2026-12-18 — ComfyUI unsigned consent/API integration (PENDING LOCAL VALIDATION)
+
+**Scope:** Runtime consent identity/provider, local API and focused tests.
+
+**Changes:** Added exact source-specific ComfyUI unsigned identity persistence/reconstruction; provider archive import and digest-bound revalidation; dedicated authenticated local review API; explicit trust metadata and approval rejection while dependency closure, license/SBOM and deny-network execution gates remain unproven. Added consent identity/approval-gate and API route regression source.
+
+**Command:** Not run in this environment.
+**Result:** No local pytest, Ruff, compileall, Flutter tests or diff-check evidence available.
+**Status:** PENDING — no PASS claimed. ComfyUI is not installable; offline installer and Desktop local-bundle selection remain outstanding. CUI-104 remains BLOCKED.
