@@ -1,6 +1,6 @@
-## 2026-12-18 — CUI-104 canonical lock builder added (LOCAL VALIDATION PENDING)
+## 2026-12-18 — CUI-104 canonical lock builder (FOCUSED LOCAL VALIDATION PASS)
 
-An offline builder now binds resolver evidence, independently audited dependency closure and the acquired wheelhouse manifest, then re-hashes every wheel from disk before emitting deterministic canonical lock JSON. Regression tests cover tampered bytes, extra wheel inventory and audit/manifest substitution. This is artifact-integrity evidence only: publisher identity, license/SBOM, offline installation and runtime installability remain false. Local validation is pending. See the CUI-104 contract section 23 and audit section 31.
+An offline builder now binds resolver evidence, independently audited dependency closure and the acquired wheelhouse manifest, then re-hashes every wheel from disk before emitting deterministic canonical lock JSON. Regression tests cover tampered bytes, extra wheel inventory and audit/manifest substitution. Focused local validation at code SHA `92a3ac192b24dc8bb0a4d3fa8a241b8b8c6bc1f2` passed: **35 tests, 5 subtests**, Ruff check/format and targeted compileall. This is code/fixture validation only; it does not establish a real wheelhouse, artifact-derived lock, publisher identity, license/SBOM, offline installation or runtime installability. CUI-104 remains BLOCKED and CUI-1 remains PARTIAL. See the CUI-104 contract section 23, audit section 33 and `docs/history/VALIDATION_LOG.md`.
 
 ---
 

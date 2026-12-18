@@ -771,3 +771,16 @@ Lock شامل source/target/profile، root requirements، dependency edges، pac
 - `git diff --check 786574eae4946055ba9c7788efec2871f3f89f2e..HEAD`: PASS، exit code صفر.
 
 دو مورد formatting در commit `200a6050d5f5bbc449debf39963c0adfe7a5ee2b` اصلاح شدند. توسعه‌دهنده پس از fast-forward به همین SHA نهایی، Ruff format check (چهار فایل)، Ruff check و diff-check را همگی PASS گزارش کرد. pytest و compileall روی SHA نهایی مجدداً اجرا نشده‌اند؛ بنابراین آن نتایج دقیقاً به SHA قبلی تعلق دارند. این validation هیچ wheelhouse واقعی یا lock مبتنی بر artifact واقعی تولید نکرده و CUI-104 را از BLOCKED خارج نمی‌کند.
+
+
+## 33. CUI-104 — validation محلی canonical lock و suite یکپارچهٔ متمرکز (2026-12-18)
+
+Validation محلی در checkout `main` روی code SHA `92a3ac192b24dc8bb0a4d3fa8a241b8b8c6bc1f2` اجرا شد:
+
+- از مسیر `backend/`، suite متمرکز canonical lock، wheelhouse acquisition، resolver و auditor: **35 passed, 5 subtests passed**.
+- Ruff check برای 8 فایل implementation/script/test مرتبط: **PASS**.
+- Ruff format check برای همان 8 فایل: **8 files already formatted**.
+- compileall هدفمند برای همان implementation/script/testها: **PASS**.
+- `git diff --check`: **PASS**.
+
+نتیجه، validation کد و regressionهاست. هیچ acquisition واقعی 80 Wheel، lock متکی بر artifact واقعی، SBOM/license approval، publisher authentication، نصب network-disabled، ComfyUI startup/API یا MPS روی سخت‌افزار Apple Silicon اجرا یا اثبات نشد. در نتیجه CUI-104 همچنان **BLOCKED**، CUI-1 همچنان **PARTIAL** و `runtime_installable=false` باقی می‌ماند.

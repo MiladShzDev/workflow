@@ -1,4 +1,10 @@
 
+## 2026-12-18 — ComfyUI CUI-104 canonical lock validation
+
+- Ran the focused canonical-lock, wheelhouse-acquisition, resolver and auditor suite on `main`: **35 passed, 5 subtests passed**.
+- Ruff check, Ruff format check and targeted compileall passed for the eight related implementation/script/test files.
+- This is code/test validation only; real wheel acquisition, artifact-derived lock, SBOM/license, publisher trust, offline installation, startup/API and MPS qualification remain outstanding. CUI-104 remains BLOCKED and CUI-1 PARTIAL.
+
 ## 2026-12-18 — ComfyUI CUI-104 canonical lock builder
 
 - Added an offline canonical-lock builder that binds resolver evidence, closure audit and the acquired wheelhouse manifest, then re-hashes every on-disk wheel before producing a deterministic lock.

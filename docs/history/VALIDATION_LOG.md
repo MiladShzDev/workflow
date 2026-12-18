@@ -3931,3 +3931,21 @@ Developer-provided validation at exact HEAD `f5a3db129f8395de1f197bd32940ada9033
 - `git diff --check 786574eae4946055ba9c7788efec2871f3f89f2e..HEAD`: **PASS**.
 
 The two formatter findings were corrected in commit `200a6050d5f5bbc449debf39963c0adfe7a5ee2b`. Developer then fast-forwarded to that exact SHA and reported Ruff format check on all four scoped files, Ruff check and diff-check all **PASS**. Pytest and compileall were not rerun at the final formatting-only SHA; their PASS results above belong to parent SHA `f5a3db1...`. No full wheelhouse acquisition, real-artifact canonical lock, SBOM/license approval, publisher authentication, offline install, ComfyUI startup/API or physical MPS qualification is established. CUI-104 remains **BLOCKED**; CUI-1 remains **PARTIAL**.
+
+
+## 2026-12-18 — ComfyUI CUI-104 canonical lock focused local validation
+
+Validation was run locally from `backend/` at code HEAD `92a3ac192b24dc8bb0a4d3fa8a241b8b8c6bc1f2`:
+
+- Command: `.venv/bin/python -m pytest tests/test_comfyui_canonical_lock.py tests/test_comfyui_wheelhouse_acquisition.py tests/test_resolve_comfyui_macos_dependencies.py tests/test_audit_comfyui_macos_resolution.py -q`
+  - Result: **35 passed, 5 subtests passed**.
+- Command: `.venv/bin/ruff check` on the two implementation files, two resolver/auditor scripts and four corresponding tests.
+  - Result: **PASS**.
+- Command: `.venv/bin/ruff format --check` on the same 8 files.
+  - Result: **PASS; 8 files already formatted**.
+- Command: `.venv/bin/python -m compileall -q` on the same implementation/script/test files.
+  - Result: **PASS**.
+- Command: `git diff --check`.
+  - Result: **PASS**.
+
+The initial invocation from repository root used backend-relative paths and exited before collecting tests; it was rerun from `backend/` as recorded above. The successful focused suite validates code/test behavior only. It does not prove a real complete wheel acquisition, artifact-derived canonical lock, SBOM/license review, publisher authentication, network-disabled installation, ComfyUI startup/API, or physical Apple Silicon MPS. CUI-104 remains **BLOCKED**, CUI-1 remains **PARTIAL**, and `runtime_installable=false`.

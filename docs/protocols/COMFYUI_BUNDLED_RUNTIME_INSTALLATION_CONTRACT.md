@@ -337,7 +337,7 @@ ComfyUIWheelhouseAcquirer در backend/agent/inference/comfyui_wheelhouse_acquis
 
 توسعه‌دهنده یک انتقال مستقل برای `av==19.1.0` روی میزبان CPython 3.13.18 / macOS ARM64 اجرا کرد: HTTP 200، حجم 20,143,144 بایت، زمان 55.7 ثانیه و SHA-256 برابر با مقدار resolution evidence. این آزمون stream تشخیصی بود و Wheel را در wheelhouse ذخیره نکرد؛ بنابراین فقط دریافت و تطبیق hash همین artifact را اثبات می‌کند، نه acquisition کامل 80 بسته.
 
-تست‌های regression برای پذیرش timeoutهای 300 و 600 ثانیه و رد مقادیر نامعتبر اضافه شده‌اند. این تغییر کد/تست هنوز منتظر validation محلی در SHA جدید است. تا آن زمان هیچ PASS جدیدی ثبت نمی‌شود؛ CUI-104 همچنان BLOCKED و CUI-1 همچنان PARTIAL است.
+تست‌های regression برای پذیرش timeoutهای 300 و 600 ثانیه و رد مقادیر نامعتبر اضافه شده‌اند. suite متمرکز CUI-104 در SHA `92a3ac192b24dc8bb0a4d3fa8a241b8b8c6bc1f2` این تست‌ها را نیز در کنار acquisition، resolver و auditor با موفقیت اجرا کرد؛ جزئیات در Validation Log است. این validation کدی، acquisition کامل 80 Wheel یا نصب‌پذیری Runtime را اثبات نمی‌کند؛ CUI-104 همچنان BLOCKED و CUI-1 همچنان PARTIAL است.
 
 ## 22. CUI-104 — checkpoint امن و ادامه‌پذیری Wheel acquisition
 
@@ -347,10 +347,10 @@ Acquisition برای جلوگیری از حذف بایت‌های سالم در 
 
 لغو، timeout یا خطای شبکه checkpoint خصوصی را نگه می‌دارد تا اجرای بعدی بتواند فقط Wheelهای تأییدشده را reuse کند. این checkpoint، wheelhouse نهایی نیست؛ تا تکمیل تمام packageها، بررسی inventory نهایی و atomic publication، هیچ وضعیت installable یا ready صادر نمی‌شود. این قابلیت هیچ Wheel را extract/import/install/execute نمی‌کند و publisher authentication را نیز ایجاد نمی‌کند.
 
-پیاده‌سازی و regression test ادامه‌پذیری در commitهای 5b030e9a30008caa471e3c2e5e0bc613b4159474، a50acf62fcabffd980f78ee96caee5848541243b، 38e85d9efe1ef0517309f840af5902563f57c2ca، 1efec2e3cc3691d6239b69b4e5e01dc06e086b3e، 5ad99e735e462489f6a9d73b9e3fe3c133378b53، 10fef33925bd039dd26bc3fef4bd17ce2d000415 و 3d3c2aeb9b2802a61ae6bc4a73a536a79c73675a روی main ثبت شده‌اند. Validation محلی توسعه‌دهنده برای این تغییر جدید هنوز ارائه نشده است؛ بنابراین این قابلیت **PENDING VALIDATION** است و CUI-104 همچنان **BLOCKED** باقی می‌ماند.
+پیاده‌سازی و regression test ادامه‌پذیری در commitهای 5b030e9a30008caa471e3c2e5e0bc613b4159474، a50acf62fcabffd980f78ee96caee5848541243b، 38e85d9efe1ef0517309f840af5902563f57c2ca، 1efec2e3cc3691d6239b69b4e5e01dc06e086b3e، 5ad99e735e462489f6a9d73b9e3fe3c133378b53، 10fef33925bd039dd26bc3fef4bd17ce2d000415 و 3d3c2aeb9b2802a61ae6bc4a73a536a79c73675a روی main ثبت شده‌اند. Suite متمرکز acquisition در SHA `92a3ac192b24dc8bb0a4d3fa8a241b8b8c6bc1f2` PASS شد؛ این نتیجه فقط رفتار کد و regressionها را پوشش می‌دهد و acquisition واقعی کامل را تأیید نمی‌کند. CUI-104 همچنان **BLOCKED** است.
 
 
-## 23. CUI-104 — ساخت canonical lock از Wheelhouse تأییدشده (implementation pending validation)
+## 23. CUI-104 — ساخت canonical lock از Wheelhouse تأییدشده (focused local validation PASS)
 
 ماژول `backend/agent/inference/comfyui_canonical_lock.py` مرحله‌ای آفلاین برای تبدیل سه ورودی مقید به یک lock مستقل فراهم می‌کند: resolution evidence، closure audit و خروجی کامل Wheel acquisition. این مرحله closure را دوباره audit می‌کند، fingerprint و binding سه ورودی را کنترل می‌کند، inventory wheelها را با evidence تطبیق می‌دهد و بایت هر فایل را از روی wheelhouse دوباره SHA-256 می‌کند. فایل اضافه، فایل ناقص، symlink، artifact جابه‌جا‌شده، mismatch در manifest یا تغییر بایت باید fail-closed رد شود.
 
@@ -366,4 +366,4 @@ Lock به‌صورت canonical JSON مرتب و با fingerprint deterministic �
       --wheelhouse <verified-wheelhouse-directory> \\
       --output <new-runtime-lock.json>
 
-Regressionها در `backend/tests/test_comfyui_canonical_lock.py` سناریوی lock موفق، تغییر بایت Wheel، inventory اضافی و audit rebinding را پوشش می‌دهند. این implementation روی main ثبت شده اما هنوز local validation نشده است؛ هیچ PASS جدیدی ادعا نمی‌شود.
+Regressionها در `backend/tests/test_comfyui_canonical_lock.py` سناریوی lock موفق، تغییر بایت Wheel، inventory اضافی و audit rebinding را پوشش می‌دهند. در SHA `92a3ac192b24dc8bb0a4d3fa8a241b8b8c6bc1f2` suite متمرکز شامل canonical lock، acquisition، resolver و auditor با 35 تست و 5 subtest موفق شد؛ Ruff check، Ruff format check و compileall هدفمند نیز PASS شدند. جزئیات commandها در `docs/history/VALIDATION_LOG.md` ثبت شده‌اند. این فقط validation کد با fixtureهای تست است: هیچ lock مبتنی بر Wheelhouse واقعی ساخته نشده و publisher trust، SBOM/license، نصب network-disabled، startup/API، MPS یا `runtime_installable=true` اثبات نشده‌اند؛ CUI-104 همچنان BLOCKED است.
