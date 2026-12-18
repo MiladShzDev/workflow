@@ -506,3 +506,7 @@ Resolver نام متغیرهای proxy موجود (`HTTP_PROXY`/`HTTPS_PROXY`/`A
 ### 17.5 گزارش rerun دوم و بازچینی importها (2026-12-18)
 
 روی HEAD `77710b59bc18962cc337c7b2682f0e81de0c1d74`، 10 تست موفق بود؛ Ruff format موفق بود؛ compileall و `git diff --check` بدون diagnostics اجرا شدند. Ruff همچنان `I001` را در import block تست گزارش کرد. ترتیب importها مجدداً در commit `82c6cd7f1dffc2de3077f2b0cf75bd88b36cf25a` بر اساس نام ماژول تغییر کرد. اعتبارسنجی روی HEAD جدید در انتظار است و هیچ پذیرش lint یا تکمیل CUI-104 ادعا نمی‌شود.
+
+### 17.6 گزارش rerun سوم و اصلاح بر اساس diagnostic صریح Ruff (2026-12-18)
+
+توسعه‌دهنده روی HEAD `a241c9fe74e843e676ce4690c5295162a77e7b3b` گزارش کرد: 10 تست موفق با یک هشدار غیرمسدودکننده AnyIO؛ `ruff format --check` هر دو فایل را formatted اعلام کرد؛ `compileall` و `git diff --check` بدون diagnostic بودند؛ اما `ruff check` همچنان یک finding از نوع `I001` داشت. diagnostic دقیق Ruff ترتیب صحیح را مشخص کرد: importهای مستقیم استاندارد (`json`, `tempfile`, `unittest`) پیش از importهای `from ...` قرار گیرند. این ترتیب در commit test-only `8dca3b29b174f83a82b3cc6921fee0020ebe355e` اعمال شد. rerun روی commit جدید هنوز انجام نشده و lint acceptance همچنان pending است. وضعیت CUI-104 تغییری نکرده و BLOCKED / IN PROGRESS باقی می‌ماند.
