@@ -129,18 +129,18 @@
 |---|---|---|
 | CUI-101 | تکمیل | ممیزی تمام مرزهای موجود و شکاف‌های base-runtime انجام شد. |
 | CUI-102 | تکمیل | reuse points و تفاوت‌های policy دو Installer مستند شد. |
-| CUI-103 | تکمیل با نتیجه منفی | هیچ target/ABI/سخت‌افزار ComfyUI قابل تأیید نیست؛ target نامزد با target رسمی اشتباه گرفته نمی‌شود. |
+| CUI-103 | تکمیل — تصمیم Target ثبت شد | Target محصول `macOS 15+ / Apple Silicon (ARM64)` تعیین شده است؛ این تصمیم جایگزین شواهد build و اثبات upstream support نیست. CPython 3.12 فقط ABI candidate است. |
 | CUI-104 | مسدود | dependency closure به target و Python/ABI تثبیت‌شده نیاز دارد؛ هنوز wheelhouse تولید نشده است. |
 | CUI-105 | تکمیل با تصمیم fail-closed | معماری پیشنهادی همان Manifest v2 است؛ مواد trust و endpoint تولیدی موجود نیستند. |
 
-**وضعیت کلی CUI-1: PARTIAL / BLOCKED ON CUI-104.** خروجی audit و تصمیم‌های قابل اثبات ثبت شده‌اند، اما dependency closure و target واقعی هنوز شرط ورود به CUI-2 هستند.
+**وضعیت کلی CUI-1: PARTIAL / BLOCKED ON CUI-104.** Target محصول ثبت شده است؛ dependency closure، ABI نهایی و نصب آفلاین روی Target واقعی همچنان شرط ورود به CUI-2 هستند.
 
 ## 8. گام بعدی و validation
 
 پیش‌نیاز شروع CUI-2:
-1. انتخاب صریح target اولیه و سخت‌افزار مورد پشتیبانی؛
-2. تعیین CPython minor/ABI با شواهد wheel availability؛
-3. تولید و ممیزی dependency closure روی همان host؛
+1. تثبیت CPython minor/ABI و build قابل‌حمل روی Target مصوب macOS 15+ / Apple Silicon؛
+2. تولید و ممیزی dependency closure کامل و hashشده روی همان Target؛
+3. اثبات نصب آفلاین، `pip check` و probe محدود MPS/Runtime؛
 4. ثبت license/SBOM و تعیین release-owned trust inputs.
 
 این Batch فقط مستندات ممیزی را تغییر می‌دهد؛ کد اجرایی یا test suite تغییر نکرده است. تست محلی جدیدی اجرا نشده و PASS جدیدی ادعا نمی‌شود. پس از commit، validation محلی این Batch به `git diff --check` و تأیید SHA محدود است.
@@ -205,3 +205,6 @@
 6. نصب از bundle در حالت network-disabled، اجرای pip check و import/probeهای محدود، و ثبت خروجی واقعی روی Target.
 
 **نتیجه:** Target اولیه مصوب شد و CPython 3.12 به‌عنوان ABI candidate انتخاب شد؛ CUI-104 هنوز **BLOCKED / IN PROGRESS** است. هنوز bundle، lock، wheelhouse یا SBOM ساخته نشده و نصب آفلاین روی macOS 15+ اجرا نشده است. هیچ ادعای پشتیبانی نهایی یا validation PASS ثبت نمی‌شود.
+
+
+**یادداشت وضعیت:** بخش 9 وضعیت پیش از تصمیم محصول را ثبت می‌کند. تصمیم Target در بخش 10 این بخش تاریخی را به‌روزرسانی کرده است؛ از این نقطه به بعد نبود انتخاب Target دیگر blocker نیست. blocker جاری CUI-104، تکمیل dependency closure و اثبات آن روی Target مصوب است.
