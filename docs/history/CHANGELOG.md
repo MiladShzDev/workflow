@@ -9156,3 +9156,7 @@ Adjusted the ComfyUI macOS dependency resolver test's standard-library import gr
 ## 2026-12-18 — CUI-104 Ruff import grouping adjustment
 
 Removed the unintended blank line splitting standard-library imports in the ComfyUI resolver tests; first-party imports remain a separate group. Commit: `afed948126efd7d3b27fc7074632b634c4e72cde`. Local validation on the corrected revision is pending.
+
+### Fixed — ComfyUI resolver test import spacing
+
+Applied the exact one-line whitespace correction emitted by Ruff's `I001 --fix --diff` for `backend/tests/test_resolve_comfyui_macos_dependencies.py`. Developer rerun on the corrected main HEAD is pending.
