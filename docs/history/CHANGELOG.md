@@ -1,3 +1,13 @@
+## 2026-12-18 — ComfyUI initial bundled-runtime target selected (CUI-104 remains BLOCKED)
+
+- Product decision fixed the first Managed Bundled ComfyUI Runtime target to macOS 15+ on Apple Silicon (ARM64).
+- CPython 3.12 is the first ABI candidate based on current ComfyUI guidance and published PyTorch 2.16.0 / TorchVision 0.29.2 macOS ARM64 wheel metadata; it is not a final lock and still requires complete dependency-closure validation.
+- Target selection does not establish upstream support, minimum Apple Silicon hardware, MPS qualification for the final pinned stack, or offline installability.
+- CUI-104 remains BLOCKED pending a reproducible macOS build, complete transitive wheelhouse and hashes, MPS probe, SBOM/license review, and network-disabled install/probe.
+- Documentation-only decision record. No wheelhouse, lockfile, SBOM or runtime code/tests were created or validated. No local PASS is claimed. Details: docs/roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md section 10.
+
+---
+
 ## 2026-12-18 — ComfyUI Bundled Runtime CUI-1 audit (PARTIAL; CUI-104 BLOCKED)
 
 - Added docs/roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md with repository evidence for the pinned ComfyUI source, upstream Python requirements/license, existing ComfyUI API and Custom Node boundaries, Managed Runtime installer/Registry/Consent/operation lifecycle, Desktop catalogs, and comparison with Diffusers and stable-diffusion.cpp.
