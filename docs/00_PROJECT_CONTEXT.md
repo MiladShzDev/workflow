@@ -1092,3 +1092,8 @@ Initial developer validation: 10 focused tests passed on the initial resolver co
 ## 2026-12-18 — CUI-104 resolver local validation follow-up
 
 Developer-reported validation at `bf24375299b67c55c4c3c0a672af6f819edcc781`: focused tests **10 passed**; Ruff format check passed; compileall and diff-check emitted no diagnostics. Ruff found one remaining `I001` import-order issue in the resolver test file, corrected in `d04294f566cfc12096b6e23b206bbfbb5abcb372`. The corrected HEAD still requires local rerun; no lint PASS is claimed for it. CUI-104 remains BLOCKED pending target-host resolution and full dependency closure.
+
+
+## 2026-12-18 — Resolver import-order follow-up
+
+At `77710b59bc18962cc337c7b2682f0e81de0c1d74`, developer reported 10 focused tests passing, format check passing, and compileall/diff-check without diagnostics; Ruff still reported `I001`. A second import-order adjustment was committed as `82c6cd7f1dffc2de3077f2b0cf75bd88b36cf25a`. New-HEAD validation remains pending.
