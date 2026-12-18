@@ -660,3 +660,18 @@ Fresh target-host resolution evidence:
 The edge-set comparison found 91 common edges, three edges present only in CPython 3.12 (`aiohttp -> typing-extensions`, `aiosignal -> typing-extensions`, `httpx2 -> typing-extensions`), and no CPython-3.13-only edges. The supplied output does not include the corresponding `Requires-Dist` marker expressions, so the precise marker cause remains to be verified; do not infer it solely from the edge diff.
 
 This establishes successful metadata graph closure auditing for both target ABIs on the supplied evidence. It does **not** establish wheel-byte/hash verification, a canonical lockfile, wheelhouse completeness, offline installation, ComfyUI startup/API behavior, MPS operation, approved PyTorch nightly provenance, or publisher authentication. `runtime_installable` remains false and CUI-104 remains BLOCKED.
+
+
+## 27. CUI-104 — توضیح قطعی اختلاف markerهای دو ABI (2026-12-18)
+
+توسعه‌دهنده خروجی diagnostic مربوط به metadata دقیق سه package را ارائه کرد و markerهای هر requirement را با محیط Python 3.12.16 و 3.13.18 ارزیابی کرد:
+
+| Package | Requires-Dist | Python 3.12.16 | Python 3.13.18 |
+|---|---|---:|---:|
+| aiohttp==3.14.5 | typing_extensions>=4.4; python_version < "3.13" | فعال | غیرفعال |
+| aiosignal==1.4.0 | typing-extensions>=4.2; python_version < "3.13" | فعال | غیرفعال |
+| httpx2==2.18.1 | typing-extensions>=4.5.0; python_version < '3.13' | فعال | غیرفعال |
+
+بنابراین سه یال aiohttp -> typing-extensions، aiosignal -> typing-extensions و httpx2 -> typing-extensions فقط در گراف CPython 3.12 به‌درستی فعال‌اند. در CPython 3.13، شرط python_version < "3.13" برای هر سه بسته false است و حذف این یال‌ها رفتار مورد انتظار PEP 508 است. این diagnostic علت اختلاف سه یال را روشن می‌کند و تغییری در نتیجه metadata closure audit هر دو ABI ایجاد نمی‌کند.
+
+**مرز پذیرش بدون تغییر است:** این نتیجه فقط اختلاف گراف metadata را توضیح می‌دهد. wheel-byte verification، lockfile canonical، wheelhouse کامل، SBOM/license، نصب network-disabled، startup/API، MPS، انتخاب stable/nightly PyTorch و publisher trust همچنان باز هستند. CUI-104 همچنان **BLOCKED**، CUI-1 همچنان **PARTIAL** و runtime_installable=false باقی می‌ماند.
