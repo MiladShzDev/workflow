@@ -456,3 +456,9 @@ Regressionهای widget در `desktop/test/bundled_inference_engines_section_tes
 ### 29.5 وضعیت اجرا
 
 این تصمیم معماری تأیید شده است؛ implementation verifier، candidate/consent، registry، installer، API و Desktop wiring باید در batchهای جداگانه انجام و با تست محلی توسعه‌دهنده اعتبارسنجی شوند. تا آن زمان مسیر ComfyUI همچنان غیرقابل نصب است و هیچ PASS یا installability جدیدی ادعا نمی‌شود.
+
+### 29.6 Initial unsigned verifier schema
+
+The first verifier implementation is `backend/agent/inference/comfyui_unsigned_offline_bundle.py`; it is deliberately separate from the legacy signed-catalog verifier. Its version-1 manifest uses an exact-key schema: `schema_version`, `runtime_id`, `upstream_repository`, `upstream_version`, `upstream_commit`, `target`, `python_abi`, `entrypoint`, and `artifacts`. The only accepted identity is `comfyui`, upstream `comfyanonymous/ComfyUI`, target `{os: darwin, architecture: arm64, accelerator: metal, abi: macos-arm64}`, CPython ABI `cp313`, and entrypoint `main.py`. Each artifact has exactly `path`, `kind`, `package_name`, `package_version`, `size_bytes`, and `sha256`; members are exactly `manifest.json` plus the listed artifact paths.
+
+The verifier rejects duplicate JSON keys, schema extensions, unsupported compression/encryption, duplicate or unsafe ZIP paths, links/special members, unlisted members, oversized expansion and excessive compression ratios. It hashes the archive and each artifact without extracting or executing content. The returned trust flags are always `publisher_identity_verified=false` and `signed_candidate_bound=false`. This schema is an initial code contract and is not yet connected to candidate/consent or installation; changes require a versioned schema decision rather than permissive parsing.
