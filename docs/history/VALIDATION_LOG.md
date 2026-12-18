@@ -3736,3 +3736,13 @@ Developer-reported validation at `bf24375299b67c55c4c3c0a672af6f819edcc781`: foc
 ## 2026-12-18 — Second resolver import-order adjustment
 
 Developer rerun at `77710b59bc18962cc337c7b2682f0e81de0c1d74`: focused pytest **10 passed** (one non-failing AnyIO deprecation warning); `ruff format --check` passed; targeted `compileall` and `git diff --check` emitted no diagnostics. Ruff still reported `I001` in the test import block. The import block was reordered by module name in commit `82c6cd7f1dffc2de3077f2b0cf75bd88b36cf25a`. This new HEAD has not been validated locally. Do not claim lint acceptance until the developer reruns Ruff on the new SHA. CUI-104 remains blocked pending target-host resolution and dependency closure.
+
+## 2026-12-18 — CUI-104 resolver test import-order rerun and correction
+
+- Developer-local checkout: `a241c9fe74e843e676ce4690c5295162a77e7b3b`.
+- Focused pytest: **10 passed**, with one non-failing AnyIO `PytestRemovedIn10Warning`.
+- `ruff format --check`: **2 files already formatted**.
+- `ruff check`: still failed with one `I001` import-order finding in `backend/tests/test_resolve_comfyui_macos_dependencies.py`; Ruff's diagnostic explicitly placed straight imports before the `from ... import ...` statements.
+- Targeted `compileall` and repository-root `git diff --check` emitted no diagnostics.
+- Corrected the import block on `main` in commit `8dca3b29b174f83a82b3cc6921fee0020ebe355e`, following Ruff's exact suggested ordering. The correction has not yet been rerun locally; do not claim Ruff acceptance at the new HEAD.
+- This is a test-only style correction. CUI-104 remains BLOCKED / IN PROGRESS; target-host dependency resolution and the full offline closure remain outstanding.
