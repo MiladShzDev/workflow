@@ -3706,3 +3706,7 @@ The local validation output supplied in the conversation did not include `git re
 ## 2026-12-18 — CUI-104 resolver follow-up hardening
 
 Source-path statement correction: `89b6b5fc65e2587091e8c91d82c990f60079d8bb`. Resolver evidence now also records only the names (never values) of inherited HTTP/HTTPS/ALL/NO proxy environment variables: `df79c5147ae208fc848d223c6731a742e0149a41`. Latest code HEAD at this documentation checkpoint: `df79c5147ae208fc848d223c6731a742e0149a41`. No local tests, Ruff, compileall, pip resolution, or macOS target execution have been run.
+
+## 2026-12-18 — CUI-104 resolver diagnostic redaction regression added
+
+Added bounded subprocess failure diagnostics with URL user-info redaction and a regression test that rejects credential leakage. Source commit: `63de0b748d87ff65923be2aa5304af9a1d66b300`; regression test commit: `937c0782bd0885660cda7616b937c9e69ce0f951`. This is source/test registration only. Local pytest, Ruff, compileall and macOS target resolution remain pending; no PASS is claimed.
