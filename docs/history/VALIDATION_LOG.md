@@ -1,4 +1,20 @@
 
+## 2026-12-18 — ComfyUI CUI-104 resumable wheel acquisition focused validation
+
+Developer-provided local validation against exact code HEAD `be10118b90a47bb416a6d8d5532fc96e6c8e51a4` (after `git pull --ff-only origin main`; repository reported already up to date):
+
+- `ruff check agent/inference/comfyui_wheelhouse_acquisition.py tests/test_comfyui_wheelhouse_acquisition.py`: **PASS**, exit 0.
+- `ruff format --check agent/inference/comfyui_wheelhouse_acquisition.py tests/test_comfyui_wheelhouse_acquisition.py`: **PASS**, 2 files already formatted, exit 0.
+- Focused pytest for wheelhouse acquisition, dependency resolver and metadata auditor: **31 passed, 5 subtests passed**, exit 0; one existing AnyIO `PytestRemovedIn10Warning` was emitted.
+- Targeted `compileall` for acquisition, resolver, auditor and their tests: **PASS**, exit 0.
+- Repository diff check `git diff --check 786574eae4946055ba9c7788efec2871f3f89f2e..HEAD`: **PASS**, exit 0.
+- Final local HEAD printed by the developer: `be10118b90a47bb416a6d8d5532fc96e6c8e51a4`.
+
+**Result:** focused code/static/regression validation for the resumable acquisition implementation is **PASS** at the exact SHA above. This does not claim that a real 80-wheel acquisition completed, that the resulting wheelhouse is complete, or that a canonical lock/SBOM/license review, network-disabled installation, ComfyUI startup/API, MPS qualification, PyTorch provenance or publisher authentication passed. CUI-104 remains **BLOCKED** and CUI-1 remains **PARTIAL**; `runtime_installable=false`.
+
+---
+
+
 ## 2026-12-18 — ComfyUI CUI-104 dual-ABI metadata closure validation
 
 Developer-provided validation against code SHA `115c2e291aa63d792201d139414d0a83c439608d`:
