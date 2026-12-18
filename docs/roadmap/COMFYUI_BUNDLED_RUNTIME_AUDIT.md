@@ -1,0 +1,146 @@
+# ممیزی فنی نصب آفلاین ComfyUI — CUI-1
+
+**Contract ID:** `myagent.comfyui-bundled-runtime-installation.v1`  
+**Audit scope:** CUI-101 تا CUI-105  
+**Branch:** `main`  
+**Audit baseline:** `9575ae2b8c0b7dc46c5577be74fee63f520da5be`  
+**Upstream ComfyUI:** `Comfy-Org/ComfyUI`  
+**Pinned source:** `0.46.4` / `4fcb66254e833ef1f22a81f8bcdd033b57579618`  
+**Result:** ممیزی معماری تکمیل شد؛ ساخت dependency closure برای target رسمی هنوز مسدود است. هیچ target یا candidate نصب‌پذیری تأیید نشده است.
+
+## 1. نتیجه اجرایی
+
+در مخزن، چند زیرساخت ComfyUI وجود دارد، اما هیچ مسیر end-to-end برای نصب Runtime پایه ComfyUI از یک بسته آفلاین وجود ندارد. Source acquisition موجود فقط درخت Source را به‌صورت فایل‌های منفرد دریافت و hash آن‌ها را بررسی می‌کند. نصب‌کننده ComfyUI موجود برای Custom Nodeها است و نباید به‌عنوان نصب‌کننده Runtime پایه استفاده شود.
+
+در نتیجه، CUI-1 یک نتیجه fail-closed دارد: **فعلاً هیچ target رسمی ComfyUI برای انتشار یا نصب اعلام نمی‌شود.** تنها target ثبت‌شده برای بسته native موتورهای Desktop، macOS arm64 با حداقل macOS 15.0 است؛ این target متعلق به manifest موتورهای native است و به‌تنهایی سازگاری Python/ComfyUI را اثبات نمی‌کند.
+
+## 2. CUI-101 — ممیزی وضع موجود
+
+### 2.1 Source acquisition و inventory
+
+فایل‌های مرتبط:
+- `backend/agent/inference/comfyui_runtime_source.py`
+- `backend/agent/inference/comfyui_source_inventory.json`
+- `backend/scripts/generate_comfyui_source_inventory.py`
+- `backend/tests/test_comfyui_runtime_source.py`
+
+وضع موجود:
+- Source به مخزن `Comfy-Org/ComfyUI`، نسخه `0.46.4` و commit ثابت `4fcb66254e833ef1f22a81f8bcdd033b57579618` pin شده است.
+- Inventory دارای 1,032 فایل، مجموع 47,866,802 بایت و fingerprint برابر `0d17f0bd5869c4efbcb0d28ff994d634a27cf3b308bf80fda015d18c7164082c` است.
+- Inventory مسیرهای امن و مرتب، کلیدهای JSON یکتا، تعداد/اندازه محدود و SHA-256 هر فایل را بررسی می‌کند.
+- Acquirer فایل‌ها را از URL ثابت `raw.githubusercontent.com` دریافت می‌کند، redirect را نمی‌پذیرد، size و digest را کنترل می‌کند، نوشتن no-follow و cancellation/progress دارد و در پایان درخت را دوباره verify می‌کند.
+- این ماژول عمداً کد دریافت‌شده را اجرا نمی‌کند، Python package نصب نمی‌کند و Runtime را فعال یا در Registry ثبت نمی‌کند.
+- Generator فقط checkout تمیز با HEAD دقیق commit pin‌شده را می‌پذیرد و فایل‌های tracked regular را inventory می‌کند؛ `.github/`، `tests/` و `tests-unit/` حذف می‌شوند.
+
+**شکاف:** این inventory، archive قابل انتقال، wheelhouse، lock وابستگی‌ها، provenance انتشار یا اثبات اصالت ناشر نیست. Acquisition فعلی به شبکه نیاز دارد و جایگزین bundle آفلاین نیست.
+
+### 2.2 تفکیک Custom Node از Runtime پایه
+
+فایل‌های `comfyui_package_installer.py`، `comfyui_package_verifier.py`، `comfyui_catalog.py` و `comfyui_umrp_service.py` برای admission، consent و دریافت/اعتبارسنجی درخت‌های Custom Node هستند. آن‌ها Runtime پایه ComfyUI یا Python dependency environment را نصب نمی‌کنند.
+
+طبق ADR-147، محیط ComfyUI، مدل‌ها، workflowها و Custom Nodeهای انتخابی کاربر user-owned باقی می‌مانند. Trusted Local برای اجرای Custom Nodeهای ثالث opt-in صریح می‌خواهد و sandbox، منع خروج شبکه یا محدودیت فایل‌سیستم فراهم نمی‌کند. نصب Runtime پایه توسط MYAGENT یک مسیر مدیریتی جدا و اختیاری است؛ نباید مسیر user-owned را محدود یا جایگزین کند.
+
+### 2.3 API، Installer، Registry، Consent و عملیات
+
+- `comfyui_execution_api.py` و سرویس‌های Product، اجرای workflow روی process محلیِ verify‌شده را مدیریت می‌کنند؛ endpoint نصب bundle یا ساخت Runtime نیستند.
+- در `RuntimeManifestV2Installer` راهبردهای source-specific برای OpenVINO، MLX-LM، Diffusers و stable-diffusion.cpp وجود دارد؛ راهبرد نصب ComfyUI وجود ندارد.
+- `ManagedRuntimeRegistry` از source kindهای `signed_manifest_v2`، `direct_upstream_pypi`، `offline_bundle` و `direct_upstream_release` پشتیبانی می‌کند؛ source kind و metadata اختصاصی ComfyUI تعریف نشده است.
+- `RuntimeConsentDecisionStore` هویت candidate و تصمیم یک‌باره را برای همین source kindهای موجود bind می‌کند؛ ComfyUI base-runtime identity ندارد.
+- `RuntimeInstallOperationManager` عملیات را در SQLite پایدار، قابل مشاهده و قابل لغو می‌کند. پس از restart، عملیات non-terminal قدیمی به failed تبدیل می‌شود؛ این رفتار recovery/reconciliation است، نه resume خودکار اجرای installer.
+- قفل نصب، staging خصوصی، publication marker، rename اتمیک و Registry transaction در Installer موجودند و نقاط reuse هستند؛ strategy و metadata ComfyUI هنوز باید به همان lifecycle افزوده شوند.
+
+### 2.4 Desktop و کاتالوگ موتورهای Bundled
+
+- `desktop/assets/inference_engines/runtime_engine_catalog.json` شامل 31 ورودی است. ComfyUI با repository برابر `Comfy-Org/ComfyUI` و runtime ID برابر `comfyui` ثبت شده، اما `install_supported=false` است.
+- `desktop/assets/inference_engines/bundled_engines_manifest.json` فقط چهار native engine یعنی llama.cpp، ONNX Runtime، MLC LLM و whisper.cpp را در bundle تعریف می‌کند؛ ComfyUI در آن نیست.
+- target این native manifest برابر macOS/arm64، حداقل macOS 15.0 و distribution از نوع application bundle است. Policy آن نیز runtime catalog/download را غیرفعال می‌کند.
+- صفحه `bundled_inference_engines_section.dart` کارت‌ها را از catalog می‌سازد و مسیرهای عمومی candidate/install را نمایش می‌دهد؛ ثبت نام ComfyUI در catalog به‌تنهایی آن را قابل نصب نمی‌کند.
+
+**نتیجه CUI-101:** ممیزی Source، API، Installer، Registry، consent، durable operations و Desktop card انجام شد. زیرساخت‌های مشترک قابل استفاده‌اند، اما مسیر ComfyUI base-runtime هنوز وجود ندارد.
+
+## 3. CUI-102 — مقایسه مسیرهای نصب موجود و نقاط reuse
+
+| حوزه | Diffusers | stable-diffusion.cpp | نتیجه برای ComfyUI |
+|---|---|---|---|
+| ورودی | Python wheelhouse و offline ZIP با manifest مستقل | asset رسمی GitHub Release | ComfyUI به Source pin‌شده و wheelhouse target-specific نیاز دارد؛ ترکیب هر دو الگو لازم است. |
+| هویت | bundle fingerprint، target، CPython/ABI و inventory دقیق wheelها | release/tag/asset/target و digest | هویت ComfyUI باید هم Source و هم dependency closure را bind کند. |
+| نصب | venv و pip فقط با `--no-index --no-deps`، سپس `pip check` | استخراج archive و executable probe | الگوی wheelhouse از Diffusers مناسب‌تر است؛ native archive installer به‌تنهایی کافی نیست. |
+| امنیت archive | verifier با exact member set، duplicate/path/type و digest checks | extractor با سقف entry/size، traversal و link checks | سیاست archive باید طبق قرارداد ComfyUI یکپارچه و صریح باشد؛ extractor فعلی stable-diffusion.cpp بعضی symlinkهای امن TAR را materialize می‌کند، درحالی‌که قرارداد ComfyUI رد همه symlinkها را می‌خواهد. |
+| انتشار | staging، marker، lock و Registry موجود | staging، probe و Registry transaction | فقط lifecycle مشترک reuse شود؛ source-specific validation و metadata جدا بماند. |
+| محدودیت | target بسیار محدود و macOS sandbox preflight هنوز مانع اجرای package است | binary CPU target؛ بدون Python closure | هیچ‌یک به‌تنهایی target یا سازگاری ComfyUI را اثبات نمی‌کند. |
+
+### الگوهای قابل reuse
+
+1. Diffusers: schema نسخه‌دار manifest، canonical fingerprint، dependency closure صریح، wheel inventory دقیق، builder تکرارپذیر، ZIP round-trip verification و نصب pip آفلاین بدون resolver.
+2. stable-diffusion.cpp: acquisition مبتنی بر release allowlist، کنترل redirect/host، digest مقایسه‌شده با publisher digest در صورت وجود، سقف منابع archive، staging و probe محدود shell-free.
+3. Managed Runtime مشترک: candidate-bound consent، durable operation، lock، staging ownership، publication marker، atomic rename و Registry transaction.
+4. Desktop: مدل کارت و عملیات عمومی موجود؛ پس از افزودن candidate معتبر و API واقعی می‌تواند reuse شود.
+
+### الگوهایی که نباید کورکورانه reuse شوند
+
+- target و root packageهای Diffusers (Torch/Diffusers/Transformers/Accelerate) قرارداد وابستگی ComfyUI نیستند.
+- native archive path مربوط به stable-diffusion.cpp، Python runtime و dependency closure را مدیریت نمی‌کند.
+- نصب‌کننده Custom Nodeهای ComfyUI برای نصب Core Runtime طراحی نشده است.
+- sandbox/macOS-specific assumptions از مسیر Diffusers نباید به ComfyUI یا Trusted Local تعمیم داده شوند.
+
+## 4. CUI-103 — ماتریس target و Python
+
+### شواهد قطعی فعلی
+
+| مشخصه | شواهد مخزن/Upstream | نتیجه |
+|---|---|---|
+| Desktop native bundle | macOS arm64، حداقل macOS 15.0 | فقط target بسته native موجود؛ تأیید ComfyUI نیست. |
+| ComfyUI source | نسخه 0.46.4، commit ثابت فوق | pin منبع تأیید شده است. |
+| Python | `pyproject.toml` در commit pin‌شده: `requires-python >=3.10` | حداقل نسخه اعلام شده؛ upper bound یا ABI رسمی ندارد. |
+| Python ABI | در source inventory یا runtime catalog برای ComfyUI تعیین نشده | نامشخص؛ CPython 3.14/cp314 را نمی‌توان از Diffusers قرض گرفت. |
+| OS/architecture/backend | ComfyUI requirements به‌تنهایی target واحد تعیین نمی‌کند؛ Torch/Torchvision و accelerator stack target-specific هستند | هیچ target رسمی ComfyUI در مخزن اثبات نشده است. |
+| Hardware | در کاتالوگ ComfyUI حداقل RAM/VRAM یا accelerator qualification ثبت نشده است | نامشخص؛ از روی نام engine حدس زده نمی‌شود. |
+
+**تصمیم ممیزی:** ماتریس فعلی ComfyUI دارای صفر target تأییدشده است. macOS arm64 / macOS 15.0 فقط یک target نامزد برای بررسی build است، نه target پشتیبانی‌شده. پیش از پذیرش target باید Python/ABI، Torch/Torchvision، backend سخت‌افزاری، حداقل منابع، native wheels و آزمون روی host واقعی با هم تثبیت شوند.
+
+## 5. CUI-104 — وضعیت dependency closure و مجوزها
+
+در `requirements.txt` مربوط به commit pin‌شده، چند وابستگی دقیق pin شده‌اند، اما بخش مهمی از زنجیره بازه‌ای یا بدون version است. از جمله:
+
+- بدون pin: `torch`، `torchsde`، `torchvision`، `einops`، `tokenizers`، `sentencepiece`، `pyyaml`، `scipy`، `tqdm`، `psutil`، `alembic`، `filelock`، `requests` و `blake3`.
+- دارای range: `numpy>=1.25.0`، `transformers>=4.50.3`، `safetensors>=0.4.2`، `aiohttp>=3.11.8`، `yarl>=1.18.0`، `Pillow>=10.1.0`، `SQLAlchemy>=2.0.0`، `av>=17.0.0` و چند dependency اختیاری.
+- pinهای مشخص موجود شامل frontend package، workflow templates، embedded docs، `comfy-aimdo==0.6.0` و `comfy-kitchen==0.2.41` هستند.
+- `manager_requirements.txt`، `comfyui_manager==4.2.2` را جداگانه تعریف می‌کند؛ این جزء نباید بدون تصمیم محصولی به Core Runtime bundle اضافه شود.
+
+این فایل‌ها یک lock قابل نصب آفلاین نیستند. تا زمانی که target و CPython/ABI تعیین نشده، resolver نمی‌تواند closure نهایی و reproducible برای هر target تولید کند. باید wheelهای binary/native، markerها، transitive dependencies، مجوز هر distribution، حجم کل و دسترس‌پذیری wheelها روی target واقعی بررسی شوند. نصب با resolver آنلاین یا fallback به PyPI پس از شروع نصب ممنوع است.
+
+فایل `LICENSE` در Source pin‌شده، GNU GPL نسخه 3 را اعلام می‌کند. توزیع bundle باید با تعهدات GPL-3.0، نگهداری متن مجوز و بررسی Corresponding Source/تغییرات احتمالی سازگار باشد. مجوز همه dependencyها نیز باید جداگانه در SBOM و notices بررسی شود؛ این ممیزی جایگزین بررسی حقوقی نیست.
+
+**وضعیت CUI-104: BLOCKED.** dependency closure نهایی ساخته یا تأیید نشده است؛ هیچ wheelhouse یا artifact انتشار در این Batch تولید نشده است.
+
+## 6. CUI-105 — release source، امضا و trust root
+
+- Source acquirer فعلی از URLهای immutable commit در `raw.githubusercontent.com` استفاده می‌کند و SHA-256 فایل‌ها را با inventory داخل Repository مقایسه می‌کند. این integrity check نسبت به inventory است و به‌تنهایی publisher authentication یا امضای release نیست.
+- Runtime Manifest v2 موجود، معماری مناسب مخزن برای trust است: manifest امضاشده Ed25519، target دقیق، artifact URL/size/SHA-256، dependency edges، license، source revision و provenance را bind می‌کند.
+- با این حال، قرارداد Trusted Runtime Catalog صریحاً می‌گوید production private signing key، artifact host/endpoint تأییدشده، signed release payload، public trust configuration بسته‌بندی‌شده و replay checkpoint تولیدی در Repository موجود نیست.
+- مسیر Direct Upstream GitHub Release فقط برای repositoryهای allowlist‌شده موجود طراحی شده و ComfyUI در adapterهای فعلی آن ثبت نشده است.
+- SHA-256 محلی یا fingerprint مانیفست جای امضای ناشر/ریشه اعتماد مستقل را نمی‌گیرد.
+
+**تصمیم ممیزی:** برای ComfyUI باید از همان trust architecture مبتنی بر Runtime Manifest v2 استفاده شود، نه کلید یا سازوکار موازی. اما تا زمان تأمین و بازبینی release-owned signing key، public trust configuration، artifact endpoint/host allowlist و replay state واقعی، هیچ candidate نصب‌پذیر نباید ساخته یا نمایش داده شود. منبع upstream Source و محل انتشار bundle نهایی دو مفهوم جدا هستند.
+
+## 7. وضعیت Taskهای CUI-1
+
+| Task | وضعیت | نتیجه |
+|---|---|---|
+| CUI-101 | تکمیل | ممیزی تمام مرزهای موجود و شکاف‌های base-runtime انجام شد. |
+| CUI-102 | تکمیل | reuse points و تفاوت‌های policy دو Installer مستند شد. |
+| CUI-103 | تکمیل با نتیجه منفی | هیچ target/ABI/سخت‌افزار ComfyUI قابل تأیید نیست؛ target نامزد با target رسمی اشتباه گرفته نمی‌شود. |
+| CUI-104 | مسدود | dependency closure به target و Python/ABI تثبیت‌شده نیاز دارد؛ هنوز wheelhouse تولید نشده است. |
+| CUI-105 | تکمیل با تصمیم fail-closed | معماری پیشنهادی همان Manifest v2 است؛ مواد trust و endpoint تولیدی موجود نیستند. |
+
+**وضعیت کلی CUI-1: PARTIAL / BLOCKED ON CUI-104.** خروجی audit و تصمیم‌های قابل اثبات ثبت شده‌اند، اما dependency closure و target واقعی هنوز شرط ورود به CUI-2 هستند.
+
+## 8. گام بعدی و validation
+
+پیش‌نیاز شروع CUI-2:
+1. انتخاب صریح target اولیه و سخت‌افزار مورد پشتیبانی؛
+2. تعیین CPython minor/ABI با شواهد wheel availability؛
+3. تولید و ممیزی dependency closure روی همان host؛
+4. ثبت license/SBOM و تعیین release-owned trust inputs.
+
+این Batch فقط مستندات ممیزی را تغییر می‌دهد؛ کد اجرایی یا test suite تغییر نکرده است. تست محلی جدیدی اجرا نشده و PASS جدیدی ادعا نمی‌شود. پس از commit، validation محلی این Batch به `git diff --check` و تأیید SHA محدود است.
