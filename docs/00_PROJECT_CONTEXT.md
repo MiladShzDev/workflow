@@ -1087,3 +1087,8 @@ The first ComfyUI-specific macOS target-host resolver evidence collector and reg
 ## CUI-104 local validation follow-up
 
 Initial developer validation: 10 focused tests passed on the initial resolver commit; Ruff and formatting findings were then corrected directly on main. The remediation has not yet been rerun by the developer, so current lint/format status remains unverified. Target-host resolution on macOS 15+ ARM64 is still pending.
+
+
+## 2026-12-18 — CUI-104 resolver local validation follow-up
+
+Developer-reported validation at `bf24375299b67c55c4c3c0a672af6f819edcc781`: focused tests **10 passed**; Ruff format check passed; compileall and diff-check emitted no diagnostics. Ruff found one remaining `I001` import-order issue in the resolver test file, corrected in `d04294f566cfc12096b6e23b206bbfbb5abcb372`. The corrected HEAD still requires local rerun; no lint PASS is claimed for it. CUI-104 remains BLOCKED pending target-host resolution and full dependency closure.
