@@ -1,3 +1,12 @@
+## 2026-12-18 — ComfyUI target decision documentation checkpoint
+
+- Product target recorded on `main`: macOS 15+ / Apple Silicon (ARM64). CPython 3.12 is an ABI candidate only; it is not locked.
+- Public metadata review found macOS ARM64 wheel tags for PyTorch 2.16.0 / CPython 3.12 and TorchVision 0.29.2, plus current ComfyUI guidance recommending Python 3.12. This is preliminary compatibility evidence, not a complete dependency closure or a local installation test.
+- Updated the ComfyUI installation contract, audit report, project context index, root project context and changelog. Documentation-only; no runtime source or tests changed.
+- No local tests, macOS build, MPS probe, offline installation, wheelhouse, lockfile or SBOM were produced. No PASS is claimed. CUI-104 remains BLOCKED pending the complete target-specific closure and on-target validation.
+
+---
+
 ## 2026-12-18 — Batch H Wan terminal-state correction: developer-local macOS validation PASS
 
 **Developer-reported checkout:** `e0eee20fe7c1fff629544ce1333173a366ca364a` (fast-forward from `037e5e54f`).
