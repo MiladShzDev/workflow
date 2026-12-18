@@ -1,3 +1,11 @@
+
+## 2026-12-18 — ComfyUI CUI-104 pip report root classification correction
+
+- Corrected the distinction between pip report `requested` (explicit requirement root) and `is_direct` (Direct URL origin).
+- Resolver now carries `requested` into target evidence and rejects Direct URL requirements; Auditor uses `requested` for the pinned 28-root equality check and rejects Direct URL artifacts.
+- Added resolver/auditor regression coverage. Local validation and fresh dual-ABI evidence regeneration are pending; CUI-104 remains BLOCKED.
+
+---
 ## 2026-12-18 — ComfyUI CUI-104 resolver input audit
 
 - Established pinned `requirements.txt` as the operational direct-root source because the pinned `pyproject.toml` has no project dependency declarations.
