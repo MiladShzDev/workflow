@@ -1,3 +1,11 @@
+## 2026-12-18 — CUI-104 resumable wheel acquisition checkpoint (LOCAL VALIDATION PENDING)
+
+ComfyUIWheelhouseAcquirer now retains a private, input-bound checkpoint across cancellation/network failure. A deterministic checkpoint identity binds resolver evidence SHA-256, closure-audit fingerprint, exact target and package inventory; an exclusive flock prevents concurrent acquisition for the same identity. Each wheel is written to a temporary file and promoted only after size/SHA-256 verification. On retry, release metadata is rechecked and existing wheel bytes are rehashed before reuse; partial files are discarded, and unsafe/extra files fail closed. A regression covers cancellation after the first wheel and resuming without downloading it again. The checkpoint is quarantine only—not a final wheelhouse or installable runtime.
+
+Implementation commits: 5b030e9a30008caa471e3c2e5e0bc613b4159474, a50acf62fcabffd980f78ee96caee5848541243b, 38e85d9efe1ef0517309f840af5902563f57c2ca, 1efec2e3cc3691d6239b69b4e5e01dc06e086b3e. Contract/audit updates: aebb5737b5059fd8442c9b527bd4d2da00e61ba3, c1f2d4e2d0c97f8914815c8bb3c8504bfac3cd1a. New local validation is pending; the prior focused PASS at 094d09d42df12f28f0644dca954c2c78347930e8 applies only to the earlier acquisition implementation. CUI-104 remains BLOCKED; CUI-1 remains PARTIAL.
+
+---
+
 ## 2026-12-18 — ComfyUI CUI-104 acquisition timeout diagnostic
 
 ComfyUIWheelhouseAcquirer now defaults to a 300-second per-request timeout, accepts up to 600 seconds, and exposes `--timeout-seconds`; the overall acquisition deadline remains 3,600 seconds. The developer independently streamed `av==19.1.0` on macOS ARM64 / CPython 3.13.18: HTTP 200, 20,143,144 bytes, 55.7 seconds, and exact SHA-256 match `13cc54108dbbc010a15d94692319dd4184ec21cba46616f0517bf589dbdf8143`. This was a diagnostic stream, not a persisted wheelhouse artifact. Timeout regression tests are added but local validation at the new HEAD is pending. Full 80-package acquisition, canonical lock, SBOM/license, offline installation, startup/API, MPS and publisher trust remain open; CUI-104 is BLOCKED and CUI-1 PARTIAL.
