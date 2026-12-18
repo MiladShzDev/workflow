@@ -3866,3 +3866,11 @@ Developer supplied the exact Requires-Dist metadata and marker evaluation for th
 - httpx2==2.18.1: typing-extensions>=4.5.0; python_version < '3.13' — true on Python 3.12.16, false on Python 3.13.18.
 
 The three CPython-3.12-only graph edges are expected PEP 508 marker behavior. This resolves the previously open explanation for the 94-versus-91 edge count; it does not change the metadata-closure acceptance or establish wheel-byte verification, lock/wheelhouse, SBOM/license, offline installation, ComfyUI startup/API, MPS, PyTorch source approval or publisher trust. CUI-104 remains BLOCKED / IN PROGRESS; CUI-1 remains PARTIAL. This entry records developer-supplied diagnostic output; no new local tests or static checks are claimed by this documentation update.
+
+
+## 2026-12-18 — ComfyUI CUI-104 wheel acquisition implementation added
+
+- Added ComfyUIWheelhouseAcquirer and CLI entry point. It re-runs the metadata closure auditor, binds the supplied audit to the exact resolution evidence, cross-checks each exact wheel filename/URL/SHA-256 against the matching PyPI release JSON, obtains bounded artifact sizes, downloads wheel bytes to private staging, verifies actual byte count and SHA-256, then atomically publishes an inert wheelhouse with a verification manifest.
+- Added focused tests for successful byte verification, tampered bytes/staging cleanup, explicit consent, and audit/evidence substitution.
+- The code has not yet been run locally. Ruff, format, compileall and pytest outcomes are NOT REPORTED; no implementation PASS or real wheel acquisition is claimed.
+- No package extraction/import/installation/execution occurs. PyPI digest matching is not publisher authentication. Lockfile, bundle, SBOM/license, offline installation, startup/API, MPS and publisher trust remain open. CUI-104 remains BLOCKED / IN PROGRESS; CUI-1 remains PARTIAL.
