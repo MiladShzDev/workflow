@@ -1081,3 +1081,8 @@ Product decision: the initial Managed Bundled ComfyUI Runtime target is macOS 15
 ## 2026-12-18 — CUI-104 wheel metadata audit checkpoint
 
 The initial Managed Bundled ComfyUI Runtime target remains macOS 15+ / Apple Silicon (ARM64). The first ABI candidate is CPython 3.13; CPython 3.12 is retained for comparison. This corrects the earlier overstatement that current ComfyUI docs recommend Python 3.12: current docs say 3.13 is very well supported and 3.12 is a fallback. Public metadata shows compatible/universal wheels for selected key dependencies, but no full resolver run, target lock, wheelhouse, SBOM, offline installation or MPS validation has been produced. CUI-104 remains BLOCKED. See audit report section 11.
+
+
+## 2026-12-18 — CUI-104 Diffusers wheelhouse reuse audit
+
+Inspected the current Diffusers macOS wheelhouse builder, contract and supply-chain audit implementation on main. The builder is explicitly CPython 3.14.6+/macOS ARM64 and uses Diffusers-specific roots and cp314 schemas; its contract and audit validator are similarly specialized. Direct reuse for ComfyUI's CPython 3.13 first ABI candidate is rejected. Generic techniques (target-host resolver, binary-only wheels, hash and metadata verification, deterministic inventory/archive, SPDX and Mach-O review) may inform a separate ComfyUI implementation only after its own contract is defined. No ComfyUI resolver, wheelhouse, lockfile, SBOM, installation or local validation was performed. CUI-104 remains BLOCKED / IN PROGRESS; CUI-1 remains PARTIAL. See docs/roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md section 12.
