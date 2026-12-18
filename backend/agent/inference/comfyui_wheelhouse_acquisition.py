@@ -184,7 +184,10 @@ class ComfyUIWheelhouseAcquirer:
     """Cross-check PyPI JSON metadata and atomically publish verified wheel bytes."""
 
     def __init__(
-        self, *, client: httpx.AsyncClient | None = None, timeout_seconds: float = 300.0
+        self,
+        *,
+        client: httpx.AsyncClient | None = None,
+        timeout_seconds: float = 300.0,
     ) -> None:
         if (
             isinstance(timeout_seconds, bool)
@@ -482,6 +485,8 @@ def main(argv: list[str] | None = None) -> int:
         help="per-request timeout in seconds (default: 300; maximum: 600)",
     )
     args = parser.parse_args(argv)
+    if not 0 < args.timeout_seconds <= 600:
+        parser.error("--timeout-seconds must be greater than 0 and at most 600")
 
     def report_progress(event: dict[str, object]) -> None:
         print(json.dumps(event, sort_keys=True), flush=True)
