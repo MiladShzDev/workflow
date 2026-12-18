@@ -688,3 +688,71 @@ class DiffusersOfflineConsentWorkflowTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+
+class ComfyUIUnsignedConsentIdentityTests(unittest.TestCase):
+    def test_unsigned_identity_is_source_commit_and_archive_bound(self):
+        identity = RuntimeConsentIdentity(
+            manifest_sequence=None,
+            manifest_sha256=None,
+            candidate_fingerprint="a" * 64,
+            runtime_id="comfyui",
+            version="0.46.1",
+            target=("darwin", "arm64", "metal", "macos-arm64"),
+            source_kind="comfyui_offline_bundle",
+            upstream_source="https://github.com/comfyanonymous/ComfyUI",
+            upstream_commit="b" * 40,
+            python_version="3.13",
+            bundle_fingerprint="c" * 64,
+            archive_sha256="d" * 64,
+            archive_size_bytes=1024,
+        )
+        self.assertEqual(identity.to_document()["source_kind"], "comfyui_offline_bundle")
+        self.assertEqual(identity.to_document()["upstream_commit"], "b" * 40)
+
+    def test_unsigned_review_cannot_be_approved_before_installability_gates(self):
+        identity = RuntimeConsentIdentity(
+            manifest_sequence=None,
+            manifest_sha256=None,
+            candidate_fingerprint="a" * 64,
+            runtime_id="comfyui",
+            version="0.46.1",
+            target=("darwin", "arm64", "metal", "macos-arm64"),
+            source_kind="comfyui_offline_bundle",
+            upstream_source="https://github.com/comfyanonymous/ComfyUI",
+            upstream_commit="b" * 40,
+            python_version="3.13",
+            bundle_fingerprint="c" * 64,
+            archive_sha256="d" * 64,
+            archive_size_bytes=1024,
+        )
+        reviewed = RuntimeConsentReview(
+            identity=identity,
+            package_size_bytes=1024,
+            package_sha256="d" * 64,
+            artifact_url=None,
+            license_id="NOASSERTION",
+            source_url="https://github.com/comfyanonymous/ComfyUI",
+            source_revision="b" * 40,
+            provenance_url="https://github.com/comfyanonymous/ComfyUI/commit/" + "b" * 40,
+            dependency_ids=("comfyui@0.46.1",),
+            review_metadata_complete=False,
+            is_update=False,
+            installed_version=None,
+        )
+        self.assertFalse(reviewed.approval_ready)
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory) / "state"
+            root.mkdir()
+            store = RuntimeConsentDecisionStore(root)
+            with self.assertRaisesRegex(
+                RuntimeConsentWorkflowError,
+                "comfyui_unsigned_bundle_installability_gates_incomplete",
+            ):
+                store.decide(
+                    reviewed=reviewed,
+                    current=reviewed,
+                    submitted_identity=identity,
+                    action="approve",
+                )
