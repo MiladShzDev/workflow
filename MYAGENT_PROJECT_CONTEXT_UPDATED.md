@@ -1,3 +1,9 @@
+## 2026-12-18 — ComfyUI CUI-104 resolver input checkpoint
+
+Pinned ComfyUI 0.46.4 `pyproject.toml` has no PEP 621 dependency declarations; `requirements.txt` is the operational direct-root source and its SHA-256 must bind resolver input identity. The broad `requires-python >=3.10` floor and Pylint's Python 3.12 setting are not ABI qualification. Resolver evidence must pin/record CPython, pip, packaging, target tags, root digest, sanitized PIP environment and explicit index policy; stable/nightly use independent profiles and no implicit extra-index fallback. No target-host resolver, lock, wheelhouse, SBOM, offline installation or MPS qualification has been run. CUI-104 remains BLOCKED; see audit section 16 and contract section 12.
+
+---
+
 ## 2026-12-18 — ComfyUI CUI-104 resolver evidence checkpoint
 
 The next CUI-104 gate now defines a target-host, binary-only resolver protocol. Pip dry-run installation reports are resolution evidence only, not lockfiles; a separate canonical lock and hash-verified acquisition stage are required. The pinned ComfyUI README recommends PyTorch nightly for Apple Silicon but does not give a macOS index URL. Current Apple stable guidance and PyTorch's Stable/Preview distinction do not qualify either build for this pinned ComfyUI release. CUDA/ROCm nightly indexes must not be used for macOS. CPython 3.13/3.12 and stable/nightly remain unresolved pending actual target-host resolution and physical MPS qualification. No resolver, wheelhouse, lock, SBOM or installation was executed. CUI-104 remains BLOCKED; see audit section 15 and contract section 11.
