@@ -1,3 +1,13 @@
+## 2026-12-18 — ComfyUI CUI-104 pinned-source Python/PyTorch/MPS qualification audit
+
+- Inspected immutable ComfyUI 0.46.4 `README.md`, `pyproject.toml` and `requirements.txt` at commit `4fcb66254e833ef1f22a81f8bcdd033b57579618`. The pinned README supports CPython 3.13 as very well supported and 3.12 as fallback; `requires-python >=3.10` remains only a minimum declaration.
+- Cross-checked current upstream docs: the System Requirements page recommends Python 3.12 and warns about some 3.13 Custom Nodes, while the current repository Manual Installation page says 3.13 is very well supported. The pinned README is the more version-relevant evidence for 0.46.4; user-owned Custom Node compatibility remains a separate admission/readiness concern.
+- Found a material PyTorch qualification gap: the pinned README's Apple Silicon instructions recommend PyTorch nightly. PyPI `torch==2.15.0` macOS ARM64 wheel availability does not establish that stable 2.15.0 is the selected/recommended Apple Silicon build for this ComfyUI pin. Stable vs nightly must be compared using immutable build identity, provenance, ComfyUI startup and MPS smoke.
+- PyTorch 2.15 documents macOS 15+ as the MPS minimum. A reported limitation on virtualized macOS runners means MPS acceptance must run on physical Apple Silicon; VM/CI evidence is insufficient.
+- Updated CUI-1 audit section 13, normative contract gate, project context index and root project context. No runtime code/tests changed. No target-host resolver, wheel download, lockfile, wheelhouse, SBOM, offline install or physical-device MPS probe was performed. No PASS is claimed; CUI-104 remains BLOCKED / IN PROGRESS and CUI-1 remains PARTIAL.
+- External evidence reviewed: pinned ComfyUI README; current ComfyUI System Requirements and Manual Installation; PyTorch 2.15 release notes; PyTorch issue #202529 on virtualized macOS MPS.
+
+---
 ## 2026-12-18 — ComfyUI CUI-104 Diffusers tooling reuse audit and context synchronization
 
 - Re-inspected the current `main` tree and the Diffusers target-host wheelhouse builder, Diffusers-specific wheelhouse contract, supply-chain audit tool, Runtime Manifest v2 dependency-closure helper, ComfyUI contract and CUI-104 audit report.
