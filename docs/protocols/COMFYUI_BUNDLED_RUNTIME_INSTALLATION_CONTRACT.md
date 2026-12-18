@@ -274,3 +274,6 @@ provenance/
 python backend/scripts/audit_comfyui_macos_resolution.py --evidence <resolution-evidence.json> --output <closure-audit.json>
 
 تست‌های واحد ابزار افزوده شده‌اند اما تا دریافت گزارش اجرای محلی توسعه‌دهنده، هیچ PASS ثبت نمی‌شود. CUI-104 تا تکمیل artifact acquisition، hash verification، lock/wheelhouse، SBOM/license، نصب بدون شبکه و startup/MPS qualification همچنان BLOCKED است.
+
+
+گیت target علاوه بر CPython full version و wheel tags، SOABI و نسخه packaging را نیز با محیط اجرای ممیزی مقید می‌کند. ساختار resolver malformed و جایگزینی ABI باید fail-closed رد شوند. تست‌های مربوط افزوده شده‌اند؛ اجرای محلی هنوز گزارش نشده است.
