@@ -1,3 +1,9 @@
+## 2026-12-18 — ComfyUI unsigned verifier ZIP hardening (PENDING VALIDATION)
+
+The dedicated unsigned ComfyUI verifier source was repaired and its regression suite expanded to nine cases, including ZIP symlink and encrypted-member rejection. A test-fixture ZIP signature literal was corrected. No local tests or static checks have been executed. This work does not implement the durable bundle store, Candidate/Consent integration, offline installer, API or Desktop flow. ComfyUI remains non-installable and CUI-104 remains BLOCKED.
+
+---
+
 ## 2026-12-18 — ComfyUI unsigned bundle verifier increment (PENDING VALIDATION)
 
 Added a dedicated `comfyui_unsigned_offline_bundle.py` verifier and seven regression tests for the ADR-148 unsigned portable-bundle model. It enforces an exact v1 manifest for macOS arm64/Metal + CPython 3.13, exact archive inventory, safe ZIP members, bounded expansion/compression ratio, archive/artifact SHA-256 and deterministic bundle fingerprint. Publisher identity and signed-candidate binding remain explicitly false. The old `comfyui_offline_bundle.py` is still the legacy signed-catalog implementation; the new verifier is not yet wired into candidate/consent, Registry, offline installer, API or Desktop. Tests and static checks have not been run locally; no PASS is claimed. CUI-104 remains BLOCKED and ComfyUI is not installable.
