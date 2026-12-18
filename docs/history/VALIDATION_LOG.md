@@ -3687,3 +3687,18 @@ The local validation output supplied in the conversation did not include `git re
 **Inspection performed:** Read the existing Diffusers macOS wheelhouse builder, Diffusers wheelhouse contract, and Diffusers supply-chain audit implementation. Confirmed these are pinned to Diffusers-specific root requirements and CPython 3.14.6+/cp314 schemas; they are not directly reusable for the ComfyUI CPython 3.13 ABI candidate.
 
 **Validation:** Documentation/source inspection only. No local command, pytest, Ruff, compileall, ComfyUI resolver, wheel download, SBOM generation, or target-host installation was run. No PASS is claimed. CUI-104 remains BLOCKED / IN PROGRESS and CUI-1 remains PARTIAL.
+
+## 2026-12-18 — CUI-104 نخستین ComfyUI target-host resolver (کد اضافه شد؛ اجرای محلی در انتظار)
+
+**Repository HEAD پس از پیاده‌سازی:** `a3204b3f693d64600023e1bcae22f4f879c915c5` (در زمان ثبت این مدخل).  
+**Source commit:** `c682e2cfb0247bc3cd65dd1abe4f27bf68ae936a`.  
+**Regression test commit:** `705521cadd51d351e09bdee12073ac440ee20604`.  
+**Hardening commits:** `35fb15d9afb0922115b58c195493e618cbe976c0`, `a3204b3f693d64600023e1bcae22f4f879c915c5`.
+
+افزوده شد:
+- `backend/scripts/resolve_comfyui_macos_dependencies.py`: target validation برای macOS 15+ ARM64 و CPython 3.12/3.13، تطبیق commit و requirements digest ثابت، resolution binary-only و dry-run با PyPI stable profile، حفظ report/evidence و رد nightly تا تعیین منبع معتبر.
+- `backend/tests/test_resolve_comfyui_macos_dependencies.py`: regression برای pinned roots/digest، artifact host، sdist، SHA-256 metadata، wheel tag، nightly fail-closed و source symlink.
+
+**Validation status:** اجرا نشده است. در این محیط هیچ macOS ARM64 target host یا checkout محلی توسعه‌دهنده برای اجرای pytest/Ruff/compileall/resolution در دسترس نبود. هیچ PASS، dependency closure، wheelhouse، lock، SBOM، offline install یا MPS qualification ادعا نمی‌شود.
+
+**Developer-local validation required:** تست هدفمند، Ruff، compileall و diff-check روی SHA جاری؛ سپس اجرای profile stable-pypi جداگانه با CPython 3.13 و 3.12 روی دستگاه فیزیکی macOS 15+ ARM64.
