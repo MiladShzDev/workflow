@@ -17,6 +17,7 @@ from datetime import UTC, datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
+from packaging import __version__ as PACKAGING_VERSION
 from packaging.markers import default_environment
 from packaging.requirements import Requirement
 from packaging.specifiers import SpecifierSet
@@ -115,6 +116,7 @@ def _actual_host() -> dict[str, str]:
         "python_implementation": "cpython",
         "python_version": f"{sys.version_info.major}.{sys.version_info.minor}",
         "python_full_version": platform.python_version(),
+        "python_soabi": __import__("sysconfig").get_config_var("SOABI") or "",
         "macos_version": macos,
     }
 
@@ -310,7 +312,7 @@ def audit_evidence(
     host = actual_host or _actual_host()
     required_host_fields = (
         "os", "architecture", "python_implementation",
-        "python_version", "python_full_version", "macos_version",
+        "python_version", "python_full_version", "python_soabi", "macos_version",
     )
     if (
         not isinstance(target, dict)
@@ -323,6 +325,9 @@ def audit_evidence(
         or not target.get("python_full_version", "").startswith(
             target.get("python_version", "") + "."
         )
+        or target.get("packaging_version") != PACKAGING_VERSION
+        or not isinstance(target.get("pip_version"), str)
+        or not target.get("pip_version", "").startswith("pip ")
     ):
         raise ComfyUIResolutionAuditError("COMFYUI_RESOLUTION_TARGET_MISMATCH")
 
