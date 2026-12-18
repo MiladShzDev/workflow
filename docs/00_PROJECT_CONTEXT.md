@@ -1050,3 +1050,8 @@ The initial product target is fixed to macOS 15+ / Apple Silicon (ARM64). CPytho
 ## 2026-12-18 — ComfyUI dependency audit refinement
 
 The ComfyUI Managed Bundled Runtime product target remains macOS 15+ / Apple Silicon (ARM64). CPython 3.13 is the first ABI candidate; CPython 3.12 is retained as a comparison/fallback candidate. Current upstream installation guidance describes 3.13 as very well supported and 3.12 as fallback. Public wheel metadata for selected key dependencies is encouraging but does not establish full transitive closure or installability. CUI-104 remains blocked pending actual target-host resolution, complete hashed wheelhouse/lock, SBOM and license review, network-disabled installation and MPS/runtime probes. See `docs/roadmap/COMFYUI_BUNDLED_RUNTIME_AUDIT.md` section 11.
+
+
+## 2026-12-18 — CUI-104 بررسی reuse ابزارهای Diffusers
+
+ممیزی کد موجود نشان داد builder و audit مربوط به Diffusers به CPython 3.14.6+، schemaهای cp314 و root requirements مختص Diffusers مقید هستند؛ بنابراین برای ComfyUI با CPython 3.13 candidate قابل استفاده مستقیم نیستند. فقط الگوهای عمومی مانند resolver روی target host، wheel-only، hash verification، metadata audit، SBOM و Mach-O review می‌توانند پس از طراحی قرارداد مستقل ComfyUI بررسی شوند. هیچ resolver/wheelhouse/SBOM یا نصب ComfyUI اجرا/تولید نشده است. CUI-104 همچنان BLOCKED / IN PROGRESS است. جزئیات در بخش 12 گزارش ممیزی.
