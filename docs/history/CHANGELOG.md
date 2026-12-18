@@ -9117,3 +9117,7 @@ The API retains preflight identity resolution, progress/disconnect monitoring, W
 ## 2026-12-18 — ComfyUI target-host resolver bootstrap
 
 Added a ComfyUI-specific macOS ARM64 dependency-resolution evidence collector and focused regression tests. It verifies the pinned upstream checkout and requirements digest, restricts resolution to CPython 3.12/3.13 on macOS 15+, uses an explicit stable PyPI profile with pip dry-run/binary-only controls, preserves the pip report and host/marker/tag evidence, and fails closed for the unresolved nightly source. No local tests or target-host resolution have been run; this is not a wheelhouse, lock, SBOM, offline installer, trusted release, or Runtime activation.
+
+### CUI-104 resolver diagnostic hardening
+
+Resolver subprocess failures now emit bounded diagnostics with URL credentials redacted; a regression test covers credential non-disclosure. This does not change the pending local-validation or target-host qualification status.
