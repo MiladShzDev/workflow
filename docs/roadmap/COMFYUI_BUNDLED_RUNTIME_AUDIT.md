@@ -501,3 +501,8 @@ Resolver نام متغیرهای proxy موجود (`HTTP_PROXY`/`HTTPS_PROXY`/`A
 ### 17.4 بازخورد rerun و اصلاح نهایی import ordering (2026-12-18)
 
 توسعه‌دهنده روی HEAD `bf24375299b67c55c4c3c0a672af6f819edcc781` گزارش کرد: 10 تست موفق، Ruff format برای هر دو فایل موفق، و compileall و `git diff --check` بدون diagnostics. Ruff تنها یک finding از نوع `I001` در import block فایل تست گزارش کرد. ترتیب importها در commit `d04294f566cfc12096b6e23b206bbfbb5abcb372` اصلاح شد. rerun روی HEAD جدید هنوز دریافت نشده است؛ بنابراین lint/format و کل validation روی نسخه اصلاح‌شده پذیرفته‌شده محسوب نمی‌شوند. این تغییر test-only است و وضعیت CUI-104 را از BLOCKED / IN PROGRESS خارج نمی‌کند.
+
+
+### 17.5 گزارش rerun دوم و بازچینی importها (2026-12-18)
+
+روی HEAD `77710b59bc18962cc337c7b2682f0e81de0c1d74`، 10 تست موفق بود؛ Ruff format موفق بود؛ compileall و `git diff --check` بدون diagnostics اجرا شدند. Ruff همچنان `I001` را در import block تست گزارش کرد. ترتیب importها مجدداً در commit `82c6cd7f1dffc2de3077f2b0cf75bd88b36cf25a` بر اساس نام ماژول تغییر کرد. اعتبارسنجی روی HEAD جدید در انتظار است و هیچ پذیرش lint یا تکمیل CUI-104 ادعا نمی‌شود.
