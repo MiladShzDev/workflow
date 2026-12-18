@@ -1,3 +1,9 @@
+## 2026-12-18 — ComfyUI CUI-104 acquisition timeout diagnostic
+
+در ComfyUIWheelhouseAcquirer، timeout هر درخواست از 45 به 300 ثانیه تغییر کرده، حداکثر مجاز 600 ثانیه شده و CLI گزینه `--timeout-seconds` گرفته است؛ timeout کلی acquisition همچنان 3,600 ثانیه است. توسعه‌دهنده انتقال مستقل `av==19.1.0` را با HTTP 200، 20,143,144 بایت، SHA-256 دقیق و زمان 55.7 ثانیه تأیید کرد. این انتقال فقط diagnostic stream بود و artifact را در wheelhouse ذخیره نکرد. تست‌های timeout اضافه شده‌اند اما validation محلی روی HEAD جدید pending است؛ acquisition کامل، lock، SBOM، offline install و Runtime qualification باز هستند. CUI-104 BLOCKED و CUI-1 PARTIAL باقی می‌مانند.
+
+---
+
 
 ## 2026-12-18 — ComfyUI CUI-104 dual-ABI metadata closure checkpoint
 
