@@ -1,13 +1,14 @@
 from __future__ import annotations
 
-import json
-import tempfile
-import unittest
 from contextlib import redirect_stderr
 from io import StringIO
 from pathlib import Path
 from types import SimpleNamespace
 from unittest.mock import patch
+
+import json
+import tempfile
+import unittest
 
 from scripts import resolve_comfyui_macos_dependencies as resolver
 
@@ -93,12 +94,14 @@ class ComfyUIMacOSResolverTests(unittest.TestCase):
             (checkout / "requirements.txt").write_text(
                 PINNED_REQUIREMENTS + "# drift\n", encoding="utf-8"
             )
-            with patch.object(resolver, "_run", return_value=resolver.COMFYUI_COMMIT):
-                with self.assertRaisesRegex(
+            with (
+                patch.object(resolver, "_run", return_value=resolver.COMFYUI_COMMIT),
+                self.assertRaisesRegex(
                     resolver.ComfyUIResolutionError,
                     "COMFYUI_PINNED_REQUIREMENTS_MISMATCH",
-                ):
-                    resolver.load_roots(checkout)
+                ),
+            ):
+                resolver.load_roots(checkout)
 
     def test_validates_pip_report_and_normalizes_package_name(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -162,17 +165,19 @@ class ComfyUIMacOSResolverTests(unittest.TestCase):
                 resolver.validate_report(report)
 
     def test_nightly_profile_fails_closed_before_resolution(self):
-        with patch.object(resolver, "validate_host", return_value={"os": "darwin"}):
-            with tempfile.TemporaryDirectory() as directory:
-                with self.assertRaisesRegex(
-                    resolver.ComfyUIResolutionError,
-                    "COMFYUI_TORCH_NIGHTLY_SOURCE_NOT_APPROVED",
-                ):
-                    resolver.resolve(
-                        Path(directory) / "source",
-                        Path(directory) / "output",
-                        "nightly",
-                    )
+        with (
+            patch.object(resolver, "validate_host", return_value={"os": "darwin"}),
+            tempfile.TemporaryDirectory() as directory,
+            self.assertRaisesRegex(
+                resolver.ComfyUIResolutionError,
+                "COMFYUI_TORCH_NIGHTLY_SOURCE_NOT_APPROVED",
+            ),
+        ):
+            resolver.resolve(
+                Path(directory) / "source",
+                Path(directory) / "output",
+                "nightly",
+            )
 
     def test_subprocess_failure_diagnostic_redacts_url_credentials(self):
         completed = SimpleNamespace(
@@ -181,13 +186,15 @@ class ComfyUIMacOSResolverTests(unittest.TestCase):
             stderr="failed to fetch https://resolver-user:resolver-secret@example.com/file",
         )
         output = StringIO()
-        with patch.object(resolver.subprocess, "run", return_value=completed):
-            with redirect_stderr(output):
-                with self.assertRaisesRegex(
-                    resolver.ComfyUIResolutionError,
-                    "COMFYUI_PIP_RESOLUTION_FAILED",
-                ):
-                    resolver._run(["pip", "install", "demo"])
+        with (
+            patch.object(resolver.subprocess, "run", return_value=completed),
+            redirect_stderr(output),
+            self.assertRaisesRegex(
+                resolver.ComfyUIResolutionError,
+                "COMFYUI_PIP_RESOLUTION_FAILED",
+            ),
+        ):
+            resolver._run(["pip", "install", "demo"])
         self.assertIn("https://[REDACTED]@example.com/file", output.getvalue())
         self.assertNotIn("resolver-secret", output.getvalue())
 
@@ -198,12 +205,14 @@ class ComfyUIMacOSResolverTests(unittest.TestCase):
             actual.mkdir()
             alias = root / "alias"
             alias.symlink_to(actual, target_is_directory=True)
-            with patch.object(resolver, "validate_host", return_value={"os": "darwin"}):
-                with self.assertRaisesRegex(
+            with (
+                patch.object(resolver, "validate_host", return_value={"os": "darwin"}),
+                self.assertRaisesRegex(
                     resolver.ComfyUIResolutionError,
                     "COMFYUI_SOURCE_CHECKOUT_INVALID",
-                ):
-                    resolver.resolve(alias, root / "output", "stable-pypi")
+                ),
+            ):
+                resolver.resolve(alias, root / "output", "stable-pypi")
 
 
 if __name__ == "__main__":
