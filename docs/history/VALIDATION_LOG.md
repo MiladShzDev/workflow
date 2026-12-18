@@ -3731,3 +3731,8 @@ Current status: remediation is committed but developer rerun is pending. Do not 
 ## 2026-12-18 — CUI-104 resolver lint follow-up (test rerun PASS; one lint fix committed)
 
 Developer-reported validation at `bf24375299b67c55c4c3c0a672af6f819edcc781`: focused resolver pytest **10 passed** with one non-failing AnyIO `PytestRemovedIn10Warning`; `ruff format --check` reported **2 files already formatted**; targeted `compileall` and repository-root `git diff --check` completed without diagnostics. `ruff check` found one remaining `I001` import-order issue in `tests/test_resolve_comfyui_macos_dependencies.py`. The test import block was corrected in commit `d04294f566cfc12096b6e23b206bbfbb5abcb372`. The corrected HEAD has not yet been rerun locally; Ruff/pytest/format/compileall/diff-check acceptance at the new HEAD remains pending. No target-host dependency resolution, wheelhouse, lock, SBOM, offline install or MPS qualification is claimed.
+
+
+## 2026-12-18 — Second resolver import-order adjustment
+
+Developer rerun at `77710b59bc18962cc337c7b2682f0e81de0c1d74`: focused pytest **10 passed** (one non-failing AnyIO deprecation warning); `ruff format --check` passed; targeted `compileall` and `git diff --check` emitted no diagnostics. Ruff still reported `I001` in the test import block. The import block was reordered by module name in commit `82c6cd7f1dffc2de3077f2b0cf75bd88b36cf25a`. This new HEAD has not been validated locally. Do not claim lint acceptance until the developer reruns Ruff on the new SHA. CUI-104 remains blocked pending target-host resolution and dependency closure.
