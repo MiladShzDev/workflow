@@ -30,7 +30,7 @@ class ComfyUICanonicalLockError(RuntimeError):
     """A canonical ComfyUI lock could not be safely produced."""
 
 
-def _canonical_digest(value: dict, field: str) -> str:
+def _canonical_digest(\n    value: dict, field: str, *, excluded_fields: tuple[str, ...] = ()\n) -> str:
     supplied = value.get(field)
     if not isinstance(supplied, str) or not _SHA256.fullmatch(supplied):
         raise ComfyUICanonicalLockError("COMFYUI_LOCK_FINGERPRINT_INVALID")
@@ -135,7 +135,7 @@ def build_canonical_lock(
     ):
         raise ComfyUICanonicalLockError("COMFYUI_LOCK_PACKAGE_COUNT_INVALID")
 
-    manifest_fingerprint = _canonical_digest(manifest, "wheelhouse_fingerprint")
+    manifest_fingerprint = _canonical_digest(\n        manifest,\n        "wheelhouse_fingerprint",\n        excluded_fields=("acquired_at", "elapsed_seconds"),\n    )
     if (
         manifest.get("schema") != _WHEELHOUSE_SCHEMA
         or manifest.get("runtime_id") != "comfyui"
