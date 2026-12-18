@@ -163,9 +163,9 @@ def verify_comfyui_unsigned_offline_bundle(
                 name = info.filename
                 mode = (info.external_attr >> 16) & 0xFFFF
                 if (
-                    not name or name.endswith("/") or name.startswith("/")
+                    not name or "\\x00" in name or name.endswith("/") or name.startswith("/")
                     or "\\" in name or any(p in {"", ".", ".."} for p in name.split("/"))
-                    or info.is_dir() or info.flag_bits & 0x1
+                    or info.is_dir() or info.flag_bits & (0x1 | 0x40)
                     or info.compress_type not in {zipfile.ZIP_STORED, zipfile.ZIP_DEFLATED}
                     or stat.S_IFMT(mode) not in {0, stat.S_IFREG}
                     or name in members or info.file_size < 0
