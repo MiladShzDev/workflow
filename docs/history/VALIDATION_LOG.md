@@ -4060,3 +4060,6 @@ No trust material, endpoint, replay state or network operation was created. Sign
 **Command:** Not run in this environment.
 **Result:** No local pytest, Ruff, compileall, Flutter tests or diff-check evidence available.
 **Status:** PENDING — no PASS claimed. ComfyUI is not installable; offline installer and Desktop local-bundle selection remain outstanding. CUI-104 remains BLOCKED.
+
+
+**Desktop changes:** Added the local ComfyUI ZIP selection/staging flow, API call and strict response identity checks; the card displays unsigned trust state and keeps approval disabled. Desktop regression source covers the non-installable unsigned review. No Flutter or backend tests were executed.
