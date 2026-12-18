@@ -184,12 +184,12 @@ class ComfyUIWheelhouseAcquirer:
     """Cross-check PyPI JSON metadata and atomically publish verified wheel bytes."""
 
     def __init__(
-        self, *, client: httpx.AsyncClient | None = None, timeout_seconds: float = 45.0
+        self, *, client: httpx.AsyncClient | None = None, timeout_seconds: float = 300.0
     ) -> None:
         if (
             isinstance(timeout_seconds, bool)
             or not isinstance(timeout_seconds, (int, float))
-            or not 0 < timeout_seconds <= 120
+            or not 0 < timeout_seconds <= 600
         ):
             raise ValueError("COMFYUI_ACQUISITION_TIMEOUT_INVALID")
         self._client = client
@@ -475,6 +475,12 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="explicitly authorize downloading the exact reviewed wheel inventory",
     )
+    parser.add_argument(
+        "--timeout-seconds",
+        type=float,
+        default=300.0,
+        help="per-request timeout in seconds (default: 300; maximum: 600)",
+    )
     args = parser.parse_args(argv)
 
     def report_progress(event: dict[str, object]) -> None:
@@ -482,7 +488,9 @@ def main(argv: list[str] | None = None) -> int:
 
     try:
         result = asyncio.run(
-            ComfyUIWheelhouseAcquirer().acquire(
+            ComfyUIWheelhouseAcquirer(
+                timeout_seconds=args.timeout_seconds
+            ).acquire(
                 args.evidence,
                 args.audit,
                 destination_root=args.destination_root,
