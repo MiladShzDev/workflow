@@ -3726,3 +3726,8 @@ Remediation was committed directly to main:
 - module docstring spacing: bde54c8be13e5a1bfdcfdbc13f467dd2159e4c1e
 
 Current status: remediation is committed but developer rerun is pending. Do not mark Ruff/format as passing until the user reruns the same commands at the new HEAD. The 10-test PASS applies only to the pre-remediation SHA. No macOS target resolution has been performed yet.
+
+
+## 2026-12-18 — CUI-104 resolver lint follow-up (test rerun PASS; one lint fix committed)
+
+Developer-reported validation at `bf24375299b67c55c4c3c0a672af6f819edcc781`: focused resolver pytest **10 passed** with one non-failing AnyIO `PytestRemovedIn10Warning`; `ruff format --check` reported **2 files already formatted**; targeted `compileall` and repository-root `git diff --check` completed without diagnostics. `ruff check` found one remaining `I001` import-order issue in `tests/test_resolve_comfyui_macos_dependencies.py`. The test import block was corrected in commit `d04294f566cfc12096b6e23b206bbfbb5abcb372`. The corrected HEAD has not yet been rerun locally; Ruff/pytest/format/compileall/diff-check acceptance at the new HEAD remains pending. No target-host dependency resolution, wheelhouse, lock, SBOM, offline install or MPS qualification is claimed.
