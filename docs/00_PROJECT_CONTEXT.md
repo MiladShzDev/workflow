@@ -1124,3 +1124,8 @@ Physical macOS ARM64 runs completed successfully for CPython 3.13.18 and 3.12.16
 توسعه‌دهنده روی macOS 27.2.1 / Apple Silicon ARM64، resolver را با موفقیت روی CPython 3.13.18 و 3.12.16 اجرا کرد. هر دو گزارش stable-PyPI دارای 87 توزیع با package set، نسخه‌ها و Requires-Dist یکسان هستند؛ 16 Wheel به دلیل ABI در filename و SHA-256 متفاوت‌اند. نسخه‌های مهم شامل torch 2.16.0 و torchvision 0.29.2 است. CPython 3.13 candidate نخست و 3.12 گزینه مقایسه/fallback باقی می‌ماند؛ ABI نهایی قفل نشده است.
 
 این شواهد فقط metadata resolution را تأیید می‌کند. دانلود و hash verification بایت Wheelها، closure مستقل، lock، wheelhouse، SBOM/license، نصب بدون شبکه، startup/API و MPS هنوز انجام نشده‌اند. اختلاف مهم PyTorch نیز باز است: README پین‌شده برای Apple Silicon nightly را توصیه می‌کند، در حالی که resolver فعلی stable PyPI را انتخاب کرده است. بنابراین CUI-104 همچنان BLOCKED / IN PROGRESS و CUI-1 همچنان PARTIAL است. جزئیات در بخش 21 گزارش ممیزی و بخش 14 قرارداد ثبت شده‌اند.
+
+
+## 2026-12-18 — ComfyUI CUI-104 metadata closure auditor added
+
+ابزار مستقل backend/scripts/audit_comfyui_macos_resolution.py و تست‌های regression آن برای ممیزی گراف PEP 508 بر پایه evidence resolver اضافه شدند. ابزار Source/root identity، target و ABI، marker environment، wheel tags، version constraints، extras و reachability را fail-closed بررسی می‌کند. این ممیزی فقط metadata pip report را مصرف می‌کند؛ بایت Wheelها را دانلود یا verify نمی‌کند و lock/wheelhouse/SBOM یا runtime نصب‌پذیر تولید نمی‌کند. تست‌های جدید هنوز توسط توسعه‌دهنده اجرا نشده‌اند و PASS ادعا نمی‌شود. CUI-104 همچنان BLOCKED / IN PROGRESS و CUI-1 همچنان PARTIAL است. جزئیات در بخش 22 گزارش ممیزی و بخش 15 قرارداد ثبت شده‌اند.
