@@ -1322,3 +1322,8 @@ Developer-local focused tests after the upstream-owner correction: **6 passed**;
 ## ComfyUI direct-upstream validation update — 2026-12-19
 
 Developer-local focused tests: 6 passed; compileall completed successfully; Ruff identified one remaining import-order issue, now corrected on main. Ruff must be rerun after pulling the latest commit. This is not runtime qualification: local Python 3.14.6 differs from the ComfyUI path's CPython 3.13 gate, and real acquisition/offline installation/startup/MPS remain unverified. CUI-104 remains BLOCKED.
+
+
+## ComfyUI focused validation result — 2026-12-19
+
+Developer pulled `main` through `03a26918ffae39d92ae95f3e9c00d67e9cb792aa` and confirmed Ruff clean, focused tests **6 passed**, and compileall success. One non-failing AnyIO/pytest deprecation warning remains. This is source-level focused validation only; CPython 3.13 target acquisition/install, full offline dependency bundle, startup and MPS remain unverified. CUI-104 remains BLOCKED.
