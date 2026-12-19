@@ -9362,3 +9362,11 @@ Corrected the unsigned verifier manifest-parser source and expanded its regressi
 
 
 - Added a negative install regression proving MPS qualification failure prevents runtime publication; corrected test fixture newline escaping. Test commits: `6c1f3b64fa7fb92953bb4d84fc3640b375a52842`, `430564a4a16fcee7d66d0739453aea2338abbeb4`.
+
+## 2026-12-19 — Repair Desktop Dart parser breakage (VALIDATION PENDING)
+
+- Restored the truncated SHA-256 validation and method boundary for `installComfyUIOfflineBundle`.
+- Reconstructed malformed ComfyUI unsigned-bundle and Diffusers offline-review method boundaries across duplicated service sections. These syntax defects caused the broad downstream Dart parser/type-resolution cascade reported in the macOS build log.
+- The ComfyUI archive path, regular-file, size, digest, source identity and fail-closed review checks remain enforced.
+- Flutter analyze, Desktop tests and the macOS build have not been run locally; no PASS is claimed. Re-run the developer-local build to identify any independent remaining diagnostics.
+
