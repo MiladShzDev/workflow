@@ -16,6 +16,7 @@ import stat
 import subprocess
 import sys
 import tempfile
+import threading
 import zipfile
 from collections.abc import Callable
 from pathlib import Path, PurePosixPath
@@ -78,6 +79,7 @@ async def _run_async(
     cwd: Path | None = None,
     timeout: int = 7200,
     progress_callback: Callable[[dict[str, object]], None] | None = None,
+    cancel_event: threading.Event | None = None,
 ) -> None:
     """Run pip without blocking the ASGI event loop and bound its lifetime."""
     process = None
@@ -105,15 +107,28 @@ async def _run_async(
                 # Do not expose arbitrary pip output (URLs, paths, index details)
                 # to API clients; report only bounded activity metadata.
                 if output_lines == 1 or output_lines % 10 == 0:
-                    _emit(
-                        progress_callback,
-                        "dependency_download_activity",
-                        output_lines=output_lines,
-                    )
+                    if progress_callback is not None:
+                        progress_callback({
+                            "stage": "downloading_dependencies",
+                            "completed": output_lines,
+                            "total": 0,
+                        })
 
-        await asyncio.wait_for(
-            asyncio.gather(consume_output(), process.wait()), timeout=timeout
-        )
+        combined = asyncio.gather(consume_output(), process.wait())
+        deadline = asyncio.get_running_loop().time() + timeout
+        while not combined.done():
+            if cancel_event is not None and cancel_event.is_set():
+                raise asyncio.CancelledError
+            remaining = deadline - asyncio.get_running_loop().time()
+            if remaining <= 0:
+                raise TimeoutError
+            try:
+                await asyncio.wait_for(
+                    asyncio.shield(combined), timeout=min(0.25, remaining)
+                )
+            except TimeoutError:
+                continue
+        await combined
     except TimeoutError as exc:
         if process is not None and process.returncode is None:
             process.terminate()
@@ -229,6 +244,7 @@ async def download_offline_bundle(
     destination_root: str | os.PathLike[str],
     *,
     progress_callback: Callable[[dict[str, object]], None] | None = None,
+    cancel_event: threading.Event | None = None,
 ) -> dict[str, object]:
     """Download upstream ComfyUI and all target-host Python wheels into one ZIP."""
     if sys.implementation.name != "cpython" or sys.version_info[:2] != (3, 13):
@@ -243,8 +259,17 @@ async def download_offline_bundle(
         raise ComfyUIDirectInstallError("comfyui_storage_path_invalid")
     os.chmod(root, 0o700)
     stage = Path(tempfile.mkdtemp(prefix=".comfyui-acquire-", dir=root))
+    def report(stage: str, completed: int = 0, total: int = 0) -> None:
+        if progress_callback is not None:
+            progress_callback({"stage": stage, "completed": completed, "total": total})
+
+    def check_cancelled() -> None:
+        if cancel_event is not None and cancel_event.is_set():
+            raise asyncio.CancelledError
+
     try:
-        _emit(progress_callback, "resolving_upstream")
+        check_cancelled()
+        report("validating")
         async with httpx.AsyncClient(
             timeout=60, follow_redirects=False, trust_env=False
         ) as client:
@@ -261,7 +286,7 @@ async def download_offline_bundle(
             ):
                 raise ComfyUIDirectInstallError("comfyui_upstream_revision_invalid")
             archive_url = f"https://codeload.github.com/{_REPOSITORY}/zip/{commit}"
-            _emit(progress_callback, "downloading_source", revision=commit)
+            report("downloading_source")
             source_zip = stage / "source.zip"
             total_source_bytes = 0
             async with client.stream(
@@ -269,18 +294,30 @@ async def download_offline_bundle(
             ) as response:
                 if response.status_code != 200:
                     raise ComfyUIDirectInstallError("comfyui_source_download_failed")
+                raw_length = response.headers.get("content-length")
+                expected_source_bytes = (
+                    int(raw_length)
+                    if raw_length is not None and raw_length.isdigit()
+                    else 0
+                )
+                if expected_source_bytes > _MAX_SOURCE:
+                    raise ComfyUIDirectInstallError("comfyui_source_too_large")
                 with source_zip.open("wb") as output:
                     async for chunk in response.aiter_bytes(1024 * 1024):
+                        check_cancelled()
                         total_source_bytes += len(chunk)
                         if total_source_bytes > _MAX_SOURCE:
                             raise ComfyUIDirectInstallError("comfyui_source_too_large")
                         output.write(chunk)
+                        report("downloading_source", total_source_bytes, expected_source_bytes)
+        check_cancelled()
+        report("extracting")
         source_root = stage / "source"
         source_root.mkdir(mode=0o700)
         source = _safe_extract(source_zip, source_root)
         wheelhouse = stage / "wheelhouse"
         wheelhouse.mkdir(mode=0o700)
-        _emit(progress_callback, "downloading_dependencies")
+        report("downloading_dependencies")
         # Include the Metal-capable PyTorch stack explicitly; ComfyUI's requirements
         # file does not consistently declare the platform-specific torch wheels.
         await _run_async(
@@ -299,7 +336,9 @@ async def download_offline_bundle(
             ],
             cwd=source,
             progress_callback=progress_callback,
+            cancel_event=cancel_event,
         )
+        check_cancelled()
         wheels = sorted(
             p for p in wheelhouse.iterdir() if p.is_file() and p.suffix == ".whl"
         )

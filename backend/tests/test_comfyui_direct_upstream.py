@@ -273,7 +273,8 @@ class ComfyUIDirectAsyncAcquisitionTests(unittest.IsolatedAsyncioTestCase):
             )
 
         self.assertEqual(
-            events, [{"phase": "dependency_download_activity", "output_lines": 1}]
+            events,
+            [{"stage": "downloading_dependencies", "completed": 1, "total": 0}],
         )
 
     async def test_dependency_runner_rejects_nonzero_exit(self):

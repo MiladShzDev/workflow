@@ -297,6 +297,10 @@ class RuntimeConsentApiTests(unittest.TestCase):
             "/api/v1/native-inference/runtime-consent/comfyui-direct-upstream-install",
             paths,
         )
+        self.assertIn(
+            "/api/v1/native-inference/runtime-consent/comfyui-direct-upstream-acquire/{operation_id}/result",
+            paths,
+        )
         self.assertIn("/api/v1/native-inference/runtime-consent/decisions", paths)
         self.assertIn(
             "/api/v1/native-inference/runtime-consent/comfyui/node-package-review",
@@ -315,6 +319,53 @@ class RuntimeConsentApiTests(unittest.TestCase):
         )
 
         self.assertEqual(response.status_code, 422)
+
+    def test_comfyui_direct_acquisition_starts_durable_operation(self):
+        manager = RuntimeInstallOperationManager()
+        self.app.state.runtime_install_operations = manager
+        revision = "a" * 40
+        bundle_path = (
+            Path(self.temp.name) / "comfyui-upstream-bundles"
+            / f"comfyui-{revision[:12]}-macos-arm64-offline.zip"
+        )
+        bundle_path.parent.mkdir(parents=True, exist_ok=True)
+        bundle_path.write_bytes(b"verified-test-bundle")
+        import hashlib
+        digest = hashlib.sha256(bundle_path.read_bytes()).hexdigest()
+
+        async def fake_download(_root, *, progress_callback=None, cancel_event=None):
+            progress_callback({"stage": "downloading_source", "completed": 5, "total": 10})
+            return {
+                "bundle_path": str(bundle_path), "bundle_sha256": digest,
+                "revision": revision, "wheel_count": 2,
+                "size_bytes": bundle_path.stat().st_size,
+            }
+
+        with patch(
+            "agent.inference.comfyui_direct_upstream.download_offline_bundle",
+            new=AsyncMock(side_effect=fake_download),
+        ):
+            response = self.client.post(
+                "/api/v1/native-inference/runtime-consent/comfyui-direct-upstream-acquire"
+            )
+            self.assertEqual(response.status_code, 202)
+            operation_id = response.json()["operation_id"]
+            operation = None
+            for _ in range(50):
+                operation = self.client.get(
+                    f"/api/v1/native-inference/runtime-consent/operations/{operation_id}"
+                ).json()["operation"]
+                if operation["status"] != "running":
+                    break
+                time.sleep(0.01)
+            self.assertEqual(operation["status"], "completed")
+            self.assertEqual(operation["result"]["revision"], revision)
+            result = self.client.get(
+                f"/api/v1/native-inference/runtime-consent/comfyui-direct-upstream-acquire/{operation_id}/result"
+            )
+            self.assertEqual(result.status_code, 200)
+            self.assertEqual(result.json()["bundle_path"], str(bundle_path))
+            self.assertEqual(result.json()["bundle_sha256"], digest)
 
     def test_comfyui_node_package_review_fails_closed_without_release_catalog(self):
         response = self.client.post(

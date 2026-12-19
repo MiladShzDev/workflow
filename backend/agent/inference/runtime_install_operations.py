@@ -23,7 +23,8 @@ from uuid import uuid4
 _TERMINAL = frozenset({"completed", "failed", "cancelled"})
 _ACTIVE = ("queued", "running")
 _PUBLIC_STAGES = frozenset({
-    "queued", "validating", "downloading", "staging", "extracting", "installing",
+    "queued", "validating", "downloading", "downloading_source",
+    "downloading_dependencies", "staging", "extracting", "installing",
     "publishing", "activating", "complete", "failed", "cancelled",
 })
 _MAX_OPERATIONS = 64
@@ -422,13 +423,14 @@ class RuntimeInstallOperationManager:
                 # A committed inactive install or activation result wins if the
                 # updater crossed its atomic publication point before cancellation.
                 if isinstance(result, dict) and result.get("status") in {
-                    "installed", "installed_and_activated"
+                    "installed", "installed_and_activated", "downloaded"
                 }:
                     operation.result = {
                         key: result[key] for key in (
                             "status", "runtime_id", "version", "candidate_fingerprint",
                             "installed_packages", "runtime_selected_for_inference",
                             "download_started", "installation_enabled", "generation_enabled",
+                            "revision", "bundle_sha256", "wheel_count", "size_bytes",
                         ) if key in result
                     }
                     operation.status = "completed"

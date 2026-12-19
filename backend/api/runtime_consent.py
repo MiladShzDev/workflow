@@ -510,23 +510,103 @@ class ComfyUIDirectInstallPayload(BaseModel):
 
 
 @router.post("/comfyui-direct-upstream-acquire")
-async def acquire_comfyui_direct_upstream(request: Request):
-    """Download official ComfyUI source and its host-specific offline wheelhouse."""
-    from agent.inference.comfyui_direct_upstream import (
-        ComfyUIDirectInstallError, download_offline_bundle,
-    )
+async def acquire_comfyui_direct_upstream(request: Request, response: Response):
+    """Start a durable official-source and offline-wheelhouse acquisition."""
+    import hashlib
+    from agent.inference.comfyui_direct_upstream import download_offline_bundle
     from agent.inference.managed_storage import ManagedInferenceStorage
-    try:
-        storage = ManagedInferenceStorage.from_environment()
+
+    storage = ManagedInferenceStorage.from_environment()
+    manager = getattr(request.app.state, "runtime_install_operations", None)
+    if manager is None:
+        manager = runtime_install_operations
+
+    async def runner(_operation_id, cancel_event, report_progress):
         result = await download_offline_bundle(
-            storage.app_state_root / "comfyui-upstream-bundles"
+            storage.app_state_root / "comfyui-upstream-bundles",
+            progress_callback=report_progress,
+            cancel_event=cancel_event,
         )
-        return {"status": "downloaded", **result, "offline_install_available": True}
-    except Exception as exc:
-        code = str(exc).strip().lower()
-        if not re.fullmatch(r"[a-z0-9_]{1,96}", code):
-            code = "comfyui_direct_acquisition_failed"
-        raise HTTPException(status_code=503, detail={"code": code.upper()}) from exc
+        return {
+            "status": "downloaded",
+            "revision": result["revision"],
+            "bundle_sha256": result["bundle_sha256"],
+            "wheel_count": result["wheel_count"],
+            "size_bytes": result["size_bytes"],
+        }
+
+    try:
+        operation = manager.start(
+            runtime_id="comfyui",
+            version="official-upstream",
+            candidate_fingerprint=hashlib.sha256(
+                b"comfyui-direct-upstream-acquisition-v1"
+            ).hexdigest(),
+            runner=runner,
+        )
+    except RuntimeError as exc:
+        code = str(exc)
+        status = 409 if code == "runtime_install_already_in_progress" else 503
+        raise HTTPException(status_code=status, detail={"code": code.upper()}) from exc
+    response.status_code = 202
+    return {"status": "acquiring", "operation_id": operation["operation_id"], "operation": operation}
+
+
+@router.get("/comfyui-direct-upstream-acquire/{operation_id}/result")
+async def get_comfyui_direct_upstream_acquisition_result(operation_id: str, request: Request):
+    """Return the verified bundle path only to the authenticated local Desktop."""
+    import hashlib
+    from pathlib import Path
+    from agent.inference.managed_storage import ManagedInferenceStorage
+
+    if not isinstance(operation_id, str) or not re.fullmatch(
+        r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", operation_id
+    ):
+        raise HTTPException(status_code=404, detail={"code": "RUNTIME_OPERATION_NOT_FOUND"})
+    manager = getattr(request.app.state, "runtime_install_operations", None)
+    if manager is None:
+        manager = runtime_install_operations
+    try:
+        operation = manager.get(operation_id)
+    except RuntimeError as exc:
+        raise HTTPException(status_code=503, detail={"code": "RUNTIME_OPERATION_STATE_UNAVAILABLE"}) from exc
+    if operation is None or operation.get("runtime_id") != "comfyui":
+        raise HTTPException(status_code=404, detail={"code": "RUNTIME_OPERATION_NOT_FOUND"})
+    if operation.get("status") in {"queued", "running"}:
+        raise HTTPException(status_code=409, detail={"code": "COMFYUI_ACQUISITION_NOT_COMPLETE"})
+    if operation.get("status") != "completed" or not isinstance(operation.get("result"), dict):
+        code = operation.get("error_code") or "COMFYUI_DIRECT_ACQUISITION_FAILED"
+        raise HTTPException(status_code=503, detail={"code": code})
+    result = operation["result"]
+    revision = result.get("revision")
+    expected_digest = result.get("bundle_sha256")
+    if (
+        not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}", revision)
+        or not isinstance(expected_digest, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_digest)
+    ):
+        raise HTTPException(status_code=503, detail={"code": "COMFYUI_ACQUISITION_RESULT_INVALID"})
+    storage = ManagedInferenceStorage.from_environment()
+    bundle = Path(storage.app_state_root) / "comfyui-upstream-bundles" / (
+        f"comfyui-{revision[:12]}-macos-arm64-offline.zip"
+    )
+    if bundle.is_symlink() or not bundle.is_file():
+        raise HTTPException(status_code=503, detail={"code": "COMFYUI_ACQUISITION_BUNDLE_MISSING"})
+
+    def file_digest() -> str:
+        digest = hashlib.sha256()
+        with bundle.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+        return digest.hexdigest()
+
+    if await asyncio.to_thread(file_digest) != expected_digest:
+        raise HTTPException(status_code=503, detail={"code": "COMFYUI_ACQUISITION_BUNDLE_DIGEST_MISMATCH"})
+    return {
+        "status": "downloaded", "bundle_path": str(bundle),
+        "bundle_sha256": expected_digest, "revision": revision,
+        "wheel_count": result.get("wheel_count"), "size_bytes": result.get("size_bytes"),
+        "offline_install_available": True,
+    }
 
 
 @router.post("/comfyui-direct-upstream-install")
