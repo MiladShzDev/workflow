@@ -106,12 +106,16 @@ async def _run_async(
                 output_lines += 1
                 # Do not expose arbitrary pip output (URLs, paths, index details)
                 # to API clients; report only bounded activity metadata.
-                if (output_lines == 1 or output_lines % 10 == 0) and progress_callback is not None:
-                    progress_callback({
-                        "stage": "downloading_dependencies",
-                        "completed": output_lines,
-                        "total": 0,
-                    })
+                if (
+                    output_lines == 1 or output_lines % 10 == 0
+                ) and progress_callback is not None:
+                    progress_callback(
+                        {
+                            "stage": "downloading_dependencies",
+                            "completed": output_lines,
+                            "total": 0,
+                        }
+                    )
 
         combined = asyncio.gather(consume_output(), process.wait())
         deadline = asyncio.get_running_loop().time() + timeout
@@ -258,6 +262,7 @@ async def download_offline_bundle(
         raise ComfyUIDirectInstallError("comfyui_storage_path_invalid")
     os.chmod(root, 0o700)
     stage = Path(tempfile.mkdtemp(prefix=".comfyui-acquire-", dir=root))
+
     def report(stage: str, completed: int = 0, total: int = 0) -> None:
         if progress_callback is not None:
             progress_callback({"stage": stage, "completed": completed, "total": total})
@@ -308,7 +313,11 @@ async def download_offline_bundle(
                         if total_source_bytes > _MAX_SOURCE:
                             raise ComfyUIDirectInstallError("comfyui_source_too_large")
                         output.write(chunk)
-                        report("downloading_source", total_source_bytes, expected_source_bytes)
+                        report(
+                            "downloading_source",
+                            total_source_bytes,
+                            expected_source_bytes,
+                        )
         check_cancelled()
         report("extracting")
         source_root = stage / "source"

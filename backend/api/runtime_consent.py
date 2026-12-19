@@ -5,6 +5,7 @@ The API never accepts package metadata from Desktop. Approval triggers the
 provider's fresh trust/candidate revalidation and inactive package installation.
 Missing provider/configuration is an explicit unavailable response.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -65,6 +66,7 @@ class RuntimeConsentDecisionPayload(BaseModel):
     action: Literal["approve", "decline", "defer"]
     explicit_update_approval: StrictBool = False
 
+
 class RuntimeOfflineDiffusersBundleReviewPayload(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
@@ -98,7 +100,9 @@ class _ReviewSession:
     ) -> None:
         self.review = review
         self.expires_at = expires_at
-        self.source_identity = dict(source_identity) if source_identity is not None else None
+        self.source_identity = (
+            dict(source_identity) if source_identity is not None else None
+        )
         self.task = task
         self.comfyui_context = comfyui_context
 
@@ -130,7 +134,9 @@ class RuntimeConsentSessionManager:
         with self._lock:
             self._purge(now)
             if len(self._sessions) + len(reviews) > 256:
-                raise RuntimeConsentWorkflowError("runtime_consent_session_capacity_exceeded")
+                raise RuntimeConsentWorkflowError(
+                    "runtime_consent_session_capacity_exceeded"
+                )
             if any(not isinstance(review, RuntimeConsentReview) for review in reviews):
                 raise RuntimeConsentWorkflowError("trusted_runtime_review_required")
             for index, review in enumerate(reviews):
@@ -184,38 +190,40 @@ class RuntimeConsentSessionManager:
                         "signed_candidate_bound": False,
                         "installation_status": "not_installed",
                     }
-                results.append({
-                    "review_id": review_id,
-                    **identity.to_document(),
-                    "package_size_bytes": review.package_size_bytes,
-                    "package_sha256": review.package_sha256,
-                    "artifact_url": review.artifact_url,
-                    "package_artifacts": [
-                        item.to_document() for item in review.package_artifacts
-                    ],
-                    **trust_metadata,
-                    "license_id": review.license_id,
-                    "source_url": review.source_url,
-                    "source_revision": review.source_revision,
-                    "is_prerelease": review.is_prerelease,
-                    "provenance_url": review.provenance_url,
-                    "dependency_ids": list(review.dependency_ids),
-                    "review_details": list(review.review_details),
-                    "review_metadata_complete": review.review_metadata_complete,
-                    **(
-                        {"backend_readiness_code": review.backend_readiness_code}
-                        if identity.runtime_id == "diffusers"
-                        and identity.source_kind == "direct_upstream_pypi"
-                        else {}
-                    ),
-                    "is_update": review.is_update,
-                    "installed_version": review.installed_version,
-                    "expires_at": expires.isoformat(),
-                    "approval_ready": review.approval_ready,
-                    "installable": review.approval_ready,
-                    "download_started": False,
-                    "activation_started": False,
-                })
+                results.append(
+                    {
+                        "review_id": review_id,
+                        **identity.to_document(),
+                        "package_size_bytes": review.package_size_bytes,
+                        "package_sha256": review.package_sha256,
+                        "artifact_url": review.artifact_url,
+                        "package_artifacts": [
+                            item.to_document() for item in review.package_artifacts
+                        ],
+                        **trust_metadata,
+                        "license_id": review.license_id,
+                        "source_url": review.source_url,
+                        "source_revision": review.source_revision,
+                        "is_prerelease": review.is_prerelease,
+                        "provenance_url": review.provenance_url,
+                        "dependency_ids": list(review.dependency_ids),
+                        "review_details": list(review.review_details),
+                        "review_metadata_complete": review.review_metadata_complete,
+                        **(
+                            {"backend_readiness_code": review.backend_readiness_code}
+                            if identity.runtime_id == "diffusers"
+                            and identity.source_kind == "direct_upstream_pypi"
+                            else {}
+                        ),
+                        "is_update": review.is_update,
+                        "installed_version": review.installed_version,
+                        "expires_at": expires.isoformat(),
+                        "approval_ready": review.approval_ready,
+                        "installable": review.approval_ready,
+                        "download_started": False,
+                        "activation_started": False,
+                    }
+                )
         return results
 
     def take(self, review_id: str) -> _ReviewSession | None:
@@ -227,17 +235,22 @@ class RuntimeConsentSessionManager:
 
     def _purge(self, now: datetime) -> None:
         self._sessions = {
-            key: value for key, value in self._sessions.items()
+            key: value
+            for key, value in self._sessions.items()
             if value.expires_at > now
         }
 
 
 def _candidate_provider(request: Request):
     provider = getattr(request.app.state, "runtime_consent_candidate_provider", None)
-    if provider is None or not callable(getattr(provider, "list_reviews", None)) or not callable(
-        getattr(provider, "resolve_current", None)
+    if (
+        provider is None
+        or not callable(getattr(provider, "list_reviews", None))
+        or not callable(getattr(provider, "resolve_current", None))
     ):
-        raise HTTPException(status_code=503, detail={"code": "RUNTIME_CANDIDATE_REVIEW_UNAVAILABLE"})
+        raise HTTPException(
+            status_code=503, detail={"code": "RUNTIME_CANDIDATE_REVIEW_UNAVAILABLE"}
+        )
     return provider
 
 
@@ -293,7 +306,9 @@ def _decision_store() -> RuntimeConsentDecisionStore:
             raise ManagedInferenceStorageError("application_state_root_unavailable")
         return RuntimeConsentDecisionStore(storage.app_state_root)
     except (ManagedInferenceStorageError, OSError, RuntimeError, ValueError) as exc:
-        raise HTTPException(status_code=503, detail={"code": "RUNTIME_CONSENT_STORAGE_UNAVAILABLE"}) from exc
+        raise HTTPException(
+            status_code=503, detail={"code": "RUNTIME_CONSENT_STORAGE_UNAVAILABLE"}
+        ) from exc
 
 
 @router.post("/review")
@@ -310,21 +325,37 @@ async def review_runtime_candidates(
     provider = _candidate_provider(request)
     source_scoped = source_kind is not None
     if source_scoped:
-        if model_id is None or source_kind not in {"hugging_face", "ollama", "local_file"}:
-            raise HTTPException(status_code=422, detail={"code": "MODEL_SOURCE_SELECTOR_INVALID"})
+        if model_id is None or source_kind not in {
+            "hugging_face",
+            "ollama",
+            "local_file",
+        }:
+            raise HTTPException(
+                status_code=422, detail={"code": "MODEL_SOURCE_SELECTOR_INVALID"}
+            )
     elif revision is not None or artifact_id is not None:
-        raise HTTPException(status_code=422, detail={"code": "MODEL_SOURCE_KIND_REQUIRED"})
+        raise HTTPException(
+            status_code=422, detail={"code": "MODEL_SOURCE_KIND_REQUIRED"}
+        )
     elif (model_id is None) != (task is None):
-        raise HTTPException(status_code=422, detail={"code": "MODEL_ID_AND_TASK_REQUIRED_TOGETHER"})
+        raise HTTPException(
+            status_code=422, detail={"code": "MODEL_ID_AND_TASK_REQUIRED_TOGETHER"}
+        )
     if task is not None and not re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", task):
         raise HTTPException(status_code=422, detail={"code": "MODEL_TASK_INVALID"})
-    if runtime_id is not None and not re.fullmatch(r"[a-z0-9][a-z0-9._-]{0,127}", runtime_id):
+    if runtime_id is not None and not re.fullmatch(
+        r"[a-z0-9][a-z0-9._-]{0,127}", runtime_id
+    ):
         raise HTTPException(status_code=422, detail={"code": "RUNTIME_ID_INVALID"})
     compatibility = None
     source_identity = None
     try:
         runtime_scoped_review = getattr(provider, "list_reviews_for_runtime", None)
-        if runtime_id in {"diffusers", "llama.cpp-cli", "stable-diffusion.cpp"} and callable(runtime_scoped_review):
+        if runtime_id in {
+            "diffusers",
+            "llama.cpp-cli",
+            "stable-diffusion.cpp",
+        } and callable(runtime_scoped_review):
             reviews = await runtime_scoped_review(runtime_id)
         else:
             reviews = await provider.list_reviews()
@@ -355,14 +386,18 @@ async def review_runtime_candidates(
                 "artifact_id": artifact_id,
             }
             if compatibility.get("source_identity") != expected_source_identity:
-                raise HTTPException(status_code=409, detail={"code": "MODEL_SOURCE_IDENTITY_CHANGED"})
+                raise HTTPException(
+                    status_code=409, detail={"code": "MODEL_SOURCE_IDENTITY_CHANGED"}
+                )
             source_identity = {
                 **expected_source_identity,
                 "model_id": model_id,
             }
             compatible_identities = set()
             compatible_candidates = compatibility.get("candidates")
-            for item in compatible_candidates if isinstance(compatible_candidates, list) else ():
+            for item in (
+                compatible_candidates if isinstance(compatible_candidates, list) else ()
+            ):
                 if (
                     not isinstance(item, dict)
                     or item.get("installable") is not True
@@ -380,16 +415,19 @@ async def review_runtime_candidates(
                     or not re.fullmatch(r"[0-9a-f]{64}", item["candidate_fingerprint"])
                 ):
                     continue
-                compatible_identities.add((
-                    item["manifest_sequence"],
-                    item["manifest_sha256"],
-                    item["runtime_id"],
-                    item["version"],
-                    tuple(item["target"]),
-                    item["candidate_fingerprint"],
-                ))
+                compatible_identities.add(
+                    (
+                        item["manifest_sequence"],
+                        item["manifest_sha256"],
+                        item["runtime_id"],
+                        item["version"],
+                        tuple(item["target"]),
+                        item["candidate_fingerprint"],
+                    )
+                )
             reviews = tuple(
-                review for review in reviews
+                review
+                for review in reviews
                 if (
                     review.identity.manifest_sequence,
                     review.identity.manifest_sha256,
@@ -397,7 +435,8 @@ async def review_runtime_candidates(
                     review.identity.version,
                     review.identity.target,
                     review.identity.candidate_fingerprint,
-                ) in compatible_identities
+                )
+                in compatible_identities
             )
         elif model_id is not None and task is not None:
             # Backward-compatible managed-GGUF selector for existing clients.
@@ -405,26 +444,42 @@ async def review_runtime_candidates(
 
             inventory = await list_managed_gguf_models()
             models = inventory.get("models") if isinstance(inventory, dict) else None
-            selected = next(
-                (
-                    item for item in models
-                    if isinstance(item, dict) and item.get("model_id") == model_id
-                ),
-                None,
-            ) if isinstance(models, list) else None
+            selected = (
+                next(
+                    (
+                        item
+                        for item in models
+                        if isinstance(item, dict) and item.get("model_id") == model_id
+                    ),
+                    None,
+                )
+                if isinstance(models, list)
+                else None
+            )
             if selected is None:
-                raise HTTPException(status_code=404, detail={"code": "MANAGED_MODEL_NOT_FOUND"})
+                raise HTTPException(
+                    status_code=404, detail={"code": "MANAGED_MODEL_NOT_FOUND"}
+                )
             if not isinstance(selected.get("path"), str):
-                raise HTTPException(status_code=409, detail={"code": "MODEL_PRIMARY_ARTIFACT_UNRESOLVED"})
+                raise HTTPException(
+                    status_code=409,
+                    detail={"code": "MODEL_PRIMARY_ARTIFACT_UNRESOLVED"},
+                )
             metadata = selected.get("model_metadata")
             source_task = selected.get("task")
             if source_task is None and isinstance(metadata, dict):
                 source_task = metadata.get("pipeline_tag")
             if source_task is not None:
-                if not isinstance(source_task, str) or not re.fullmatch(r"[a-z][a-z0-9._-]{0,127}", source_task):
-                    raise HTTPException(status_code=409, detail={"code": "MODEL_TASK_METADATA_INVALID"})
+                if not isinstance(source_task, str) or not re.fullmatch(
+                    r"[a-z][a-z0-9._-]{0,127}", source_task
+                ):
+                    raise HTTPException(
+                        status_code=409, detail={"code": "MODEL_TASK_METADATA_INVALID"}
+                    )
                 if task != source_task:
-                    raise HTTPException(status_code=409, detail={"code": "MODEL_TASK_SOURCE_MISMATCH"})
+                    raise HTTPException(
+                        status_code=409, detail={"code": "MODEL_TASK_SOURCE_MISMATCH"}
+                    )
                 selected_task = source_task
             else:
                 selected_task = task
@@ -438,7 +493,9 @@ async def review_runtime_candidates(
                 if isinstance(model_compatibility, dict)
                 else selected.get("format")
             )
-            adapters = getattr(request.app.state, "managed_runtime_inference_adapters", None)
+            adapters = getattr(
+                request.app.state, "managed_runtime_inference_adapters", None
+            )
             compatible_identities = set()
             for item in compatibility.get("candidates", []):
                 if not isinstance(item, dict) or not isinstance(model_format, str):
@@ -454,25 +511,28 @@ async def review_runtime_candidates(
                     else None
                 )
                 if adapter is not None:
-                    compatible_identities.add((
-                        item["runtime_id"],
-                        item["version"],
-                        tuple(item["target"]),
-                        item["candidate_fingerprint"],
-                    ))
+                    compatible_identities.add(
+                        (
+                            item["runtime_id"],
+                            item["version"],
+                            tuple(item["target"]),
+                            item["candidate_fingerprint"],
+                        )
+                    )
             reviews = tuple(
-                review for review in reviews
+                review
+                for review in reviews
                 if (
                     review.identity.runtime_id,
                     review.identity.version,
                     review.identity.target,
                     review.identity.candidate_fingerprint,
-                ) in compatible_identities
+                )
+                in compatible_identities
             )
         if runtime_id is not None:
             reviews = tuple(
-                review for review in reviews
-                if review.identity.runtime_id == runtime_id
+                review for review in reviews if review.identity.runtime_id == runtime_id
             )
         candidates = _session_manager(request).create(
             reviews,
@@ -550,11 +610,17 @@ async def acquire_comfyui_direct_upstream(request: Request, response: Response):
         status = 409 if code == "runtime_install_already_in_progress" else 503
         raise HTTPException(status_code=status, detail={"code": code.upper()}) from exc
     response.status_code = 202
-    return {"status": "acquiring", "operation_id": operation["operation_id"], "operation": operation}
+    return {
+        "status": "acquiring",
+        "operation_id": operation["operation_id"],
+        "operation": operation,
+    }
 
 
 @router.get("/comfyui-direct-upstream-acquire/{operation_id}/result")
-async def get_comfyui_direct_upstream_acquisition_result(operation_id: str, request: Request):
+async def get_comfyui_direct_upstream_acquisition_result(
+    operation_id: str, request: Request
+):
     """Return the verified bundle path only to the authenticated local Desktop."""
     import hashlib
     from pathlib import Path
@@ -564,35 +630,53 @@ async def get_comfyui_direct_upstream_acquisition_result(operation_id: str, requ
     if not isinstance(operation_id, str) or not re.fullmatch(
         r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", operation_id
     ):
-        raise HTTPException(status_code=404, detail={"code": "RUNTIME_OPERATION_NOT_FOUND"})
+        raise HTTPException(
+            status_code=404, detail={"code": "RUNTIME_OPERATION_NOT_FOUND"}
+        )
     manager = getattr(request.app.state, "runtime_install_operations", None)
     if manager is None:
         manager = runtime_install_operations
     try:
         operation = manager.get(operation_id)
     except RuntimeError as exc:
-        raise HTTPException(status_code=503, detail={"code": "RUNTIME_OPERATION_STATE_UNAVAILABLE"}) from exc
+        raise HTTPException(
+            status_code=503, detail={"code": "RUNTIME_OPERATION_STATE_UNAVAILABLE"}
+        ) from exc
     if operation is None or operation.get("runtime_id") != "comfyui":
-        raise HTTPException(status_code=404, detail={"code": "RUNTIME_OPERATION_NOT_FOUND"})
+        raise HTTPException(
+            status_code=404, detail={"code": "RUNTIME_OPERATION_NOT_FOUND"}
+        )
     if operation.get("status") in {"queued", "running"}:
-        raise HTTPException(status_code=409, detail={"code": "COMFYUI_ACQUISITION_NOT_COMPLETE"})
-    if operation.get("status") != "completed" or not isinstance(operation.get("result"), dict):
+        raise HTTPException(
+            status_code=409, detail={"code": "COMFYUI_ACQUISITION_NOT_COMPLETE"}
+        )
+    if operation.get("status") != "completed" or not isinstance(
+        operation.get("result"), dict
+    ):
         code = operation.get("error_code") or "COMFYUI_DIRECT_ACQUISITION_FAILED"
         raise HTTPException(status_code=503, detail={"code": code})
     result = operation["result"]
     revision = result.get("revision")
     expected_digest = result.get("bundle_sha256")
     if (
-        not isinstance(revision, str) or not re.fullmatch(r"[0-9a-f]{40}", revision)
-        or not isinstance(expected_digest, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_digest)
+        not isinstance(revision, str)
+        or not re.fullmatch(r"[0-9a-f]{40}", revision)
+        or not isinstance(expected_digest, str)
+        or not re.fullmatch(r"[0-9a-f]{64}", expected_digest)
     ):
-        raise HTTPException(status_code=503, detail={"code": "COMFYUI_ACQUISITION_RESULT_INVALID"})
+        raise HTTPException(
+            status_code=503, detail={"code": "COMFYUI_ACQUISITION_RESULT_INVALID"}
+        )
     storage = ManagedInferenceStorage.from_environment()
-    bundle = Path(storage.app_state_root) / "comfyui-upstream-bundles" / (
-        f"comfyui-{revision[:12]}-macos-arm64-offline.zip"
+    bundle = (
+        Path(storage.app_state_root)
+        / "comfyui-upstream-bundles"
+        / (f"comfyui-{revision[:12]}-macos-arm64-offline.zip")
     )
     if bundle.parent.is_symlink() or bundle.is_symlink() or not bundle.is_file():
-        raise HTTPException(status_code=503, detail={"code": "COMFYUI_ACQUISITION_BUNDLE_MISSING"})
+        raise HTTPException(
+            status_code=503, detail={"code": "COMFYUI_ACQUISITION_BUNDLE_MISSING"}
+        )
     expected_size = result.get("size_bytes")
     actual_size = bundle.stat().st_size
     if (
@@ -602,7 +686,9 @@ async def get_comfyui_direct_upstream_acquisition_result(operation_id: str, requ
         or expected_size > 12 * 1024**3
         or actual_size != expected_size
     ):
-        raise HTTPException(status_code=503, detail={"code": "COMFYUI_ACQUISITION_BUNDLE_SIZE_MISMATCH"})
+        raise HTTPException(
+            status_code=503, detail={"code": "COMFYUI_ACQUISITION_BUNDLE_SIZE_MISMATCH"}
+        )
 
     def file_digest() -> str:
         digest = hashlib.sha256()
@@ -612,11 +698,17 @@ async def get_comfyui_direct_upstream_acquisition_result(operation_id: str, requ
         return digest.hexdigest()
 
     if await asyncio.to_thread(file_digest) != expected_digest:
-        raise HTTPException(status_code=503, detail={"code": "COMFYUI_ACQUISITION_BUNDLE_DIGEST_MISMATCH"})
+        raise HTTPException(
+            status_code=503,
+            detail={"code": "COMFYUI_ACQUISITION_BUNDLE_DIGEST_MISMATCH"},
+        )
     return {
-        "status": "downloaded", "bundle_path": str(bundle),
-        "bundle_sha256": expected_digest, "revision": revision,
-        "wheel_count": result.get("wheel_count"), "size_bytes": result.get("size_bytes"),
+        "status": "downloaded",
+        "bundle_path": str(bundle),
+        "bundle_sha256": expected_digest,
+        "revision": revision,
+        "wheel_count": result.get("wheel_count"),
+        "size_bytes": result.get("size_bytes"),
         "offline_install_available": True,
     }
 
@@ -630,16 +722,21 @@ async def install_comfyui_direct_upstream(
     from pathlib import Path
 
     from agent.inference.comfyui_direct_upstream import (
-        ComfyUIDirectInstallError, install_offline_bundle,
+        ComfyUIDirectInstallError,
+        install_offline_bundle,
     )
     from agent.inference.managed_storage import ManagedInferenceStorage
+
     try:
         storage = ManagedInferenceStorage.from_environment()
         storage.provision()
         bundle_root = storage.app_state_root / "comfyui-upstream-bundles"
         bundle = Path(payload.bundle_path).expanduser()
-        if (not bundle.is_absolute() or bundle.is_symlink()
-            or bundle.resolve().parent != bundle_root.resolve()):
+        if (
+            not bundle.is_absolute()
+            or bundle.is_symlink()
+            or bundle.resolve().parent != bundle_root.resolve()
+        ):
             raise ComfyUIDirectInstallError("comfyui_bundle_path_invalid")
         target_root = storage.runtime_root / "comfyui-direct-upstream"
         result = await asyncio.to_thread(
@@ -652,14 +749,18 @@ async def install_comfyui_direct_upstream(
         from datetime import UTC, datetime
 
         from agent.inference.runtime_registry import (
-            ManagedRuntimeRegistry, PlatformTarget, RuntimeRecord,
+            ManagedRuntimeRegistry,
+            PlatformTarget,
+            RuntimeRecord,
         )
+
         def _bundle_digest() -> str:
             digest = hashlib.sha256()
             with bundle.open("rb") as stream:
                 for chunk in iter(lambda: stream.read(1024 * 1024), b""):
                     digest.update(chunk)
             return digest.hexdigest()
+
         bundle_digest = await asyncio.to_thread(_bundle_digest)
         fingerprint = hashlib.sha256(
             ("comfyui:" + str(result["revision"]) + ":" + bundle_digest).encode("utf-8")
@@ -852,9 +953,7 @@ async def review_signed_runtime_extension_candidate(
             descriptor = signed.descriptor
             identity = (descriptor.runtime_id, descriptor.version)
             if descriptor.descriptor_id in descriptor_ids:
-                raise RuntimeExtensionDescriptorTrustError(
-                    "descriptor_id_ambiguous"
-                )
+                raise RuntimeExtensionDescriptorTrustError("descriptor_id_ambiguous")
             descriptor_ids.add(descriptor.descriptor_id)
             if identity in identities:
                 raise RuntimeExtensionDescriptorTrustError(
@@ -985,7 +1084,9 @@ async def decide_runtime_candidate(
     provider = _candidate_provider(request)
     session = _session_manager(request).take(payload.review_id)
     if session is None:
-        raise HTTPException(status_code=409, detail={"code": "RUNTIME_CONSENT_REVIEW_EXPIRED"})
+        raise HTTPException(
+            status_code=409, detail={"code": "RUNTIME_CONSENT_REVIEW_EXPIRED"}
+        )
     try:
         if session.comfyui_context is not None:
             from agent.inference.comfyui_umrp_service import ComfyUIUMRPServiceError
@@ -1002,7 +1103,11 @@ async def decide_runtime_candidate(
             current = await provider.resolve_current(session.review.identity)
         if current is not None and not isinstance(current, RuntimeConsentReview):
             raise RuntimeConsentWorkflowError("trusted_runtime_review_required")
-        if payload.action == "approve" and current is not None and session.source_identity is not None:
+        if (
+            payload.action == "approve"
+            and current is not None
+            and session.source_identity is not None
+        ):
             # Recheck the exact model/source compatibility at decision time. A
             # valid runtime candidate cannot be approved through a stale or
             # substituted Downloaded Models source selector.
@@ -1039,8 +1144,10 @@ async def decide_runtime_candidate(
                     isinstance(item, dict)
                     and item.get("installable") is True
                     and item.get("inference_adapter_available") is True
-                    and item.get("manifest_sequence") == session.review.identity.manifest_sequence
-                    and item.get("manifest_sha256") == session.review.identity.manifest_sha256
+                    and item.get("manifest_sequence")
+                    == session.review.identity.manifest_sequence
+                    and item.get("manifest_sha256")
+                    == session.review.identity.manifest_sha256
                     and item.get("runtime_id") == session.review.identity.runtime_id
                     and item.get("version") == session.review.identity.version
                     and item.get("target") == list(session.review.identity.target)
@@ -1063,22 +1170,30 @@ async def decide_runtime_candidate(
                 payload.explicit_update_approval
                 or (
                     payload.action == "approve"
-                    and session.review.identity.source_kind in {"direct_upstream_pypi", "direct_upstream_release"}
+                    and session.review.identity.source_kind
+                    in {"direct_upstream_pypi", "direct_upstream_release"}
                     and session.review.is_update
                 )
             ),
         )
     except RuntimeConsentWorkflowError as exc:
         code = str(exc)
-        status = 409 if code in {
-            "explicit_update_approval_required",
-            "runtime_candidate_review_metadata_incomplete",
-        } else 422
+        status = (
+            409
+            if code
+            in {
+                "explicit_update_approval_required",
+                "runtime_candidate_review_metadata_incomplete",
+            }
+            else 422
+        )
         raise HTTPException(status_code=status, detail={"code": code.upper()}) from exc
     except HTTPException:
         raise
     except Exception as exc:
-        raise HTTPException(status_code=503, detail={"code": "RUNTIME_CONSENT_UNAVAILABLE"}) from exc
+        raise HTTPException(
+            status_code=503, detail={"code": "RUNTIME_CONSENT_UNAVAILABLE"}
+        ) from exc
 
     if decision.action != "approve":
         return {
@@ -1175,7 +1290,8 @@ async def decide_runtime_candidate(
         ):
             raise RuntimeError("runtime_install_result_invalid")
         root_records = [
-            item for item in installed_records
+            item
+            for item in installed_records
             if item.runtime_id == decision.identity.runtime_id
             and item.version == decision.identity.version
             and getattr(item, "candidate_fingerprint", None)
@@ -1188,12 +1304,15 @@ async def decide_runtime_candidate(
             if (
                 len(installed_records) != 1
                 or getattr(root, "source_kind", None) != "direct_upstream_release"
-                or getattr(root, "release_repository", None) != decision.identity.release_repository
+                or getattr(root, "release_repository", None)
+                != decision.identity.release_repository
                 or getattr(root, "release_tag", None) != decision.identity.release_tag
                 or getattr(root, "asset_name", None) != decision.identity.asset_name
                 or getattr(root, "asset_url", None) != decision.identity.asset_url
-                or getattr(root, "asset_size_bytes", None) != decision.identity.asset_size_bytes
-                or getattr(root, "candidate_fingerprint", None) != decision.identity.candidate_fingerprint
+                or getattr(root, "asset_size_bytes", None)
+                != decision.identity.asset_size_bytes
+                or getattr(root, "candidate_fingerprint", None)
+                != decision.identity.candidate_fingerprint
                 or not isinstance(getattr(root, "asset_sha256", None), str)
                 or not re.fullmatch(r"[0-9a-f]{64}", root.asset_sha256)
                 or getattr(root, "entrypoint", None) is None
@@ -1206,10 +1325,14 @@ async def decide_runtime_candidate(
             if (
                 len(installed_records) != 1
                 or getattr(root, "source_kind", None) != "offline_bundle"
-                or getattr(root, "bundle_fingerprint", None) != decision.identity.bundle_fingerprint
-                or getattr(root, "bundle_sha256", None) != decision.identity.archive_sha256
-                or getattr(root, "bundle_size_bytes", None) != decision.identity.archive_size_bytes
-                or getattr(root, "python_version", None) != decision.identity.python_version
+                or getattr(root, "bundle_fingerprint", None)
+                != decision.identity.bundle_fingerprint
+                or getattr(root, "bundle_sha256", None)
+                != decision.identity.archive_sha256
+                or getattr(root, "bundle_size_bytes", None)
+                != decision.identity.archive_size_bytes
+                or getattr(root, "python_version", None)
+                != decision.identity.python_version
                 or not required_roots.issubset(package_versions)
                 or package_versions.get("diffusers") != decision.identity.version
             ):
@@ -1270,7 +1393,8 @@ async def decide_runtime_candidate(
             "download_started": (
                 decision.identity.source_kind != "direct_upstream_pypi"
                 and decision.identity.source_kind != "offline_bundle"
-            ) or (
+            )
+            or (
                 decision.identity.source_kind == "direct_upstream_pypi"
                 and decision.identity.runtime_id == "diffusers"
             ),
@@ -1333,7 +1457,9 @@ async def get_latest_runtime_install_operation(request: Request):
     try:
         operation = manager.latest()
     except RuntimeError as exc:
-        raise HTTPException(status_code=503, detail={"code": "RUNTIME_OPERATION_STATE_UNAVAILABLE"}) from exc
+        raise HTTPException(
+            status_code=503, detail={"code": "RUNTIME_OPERATION_STATE_UNAVAILABLE"}
+        ) from exc
     return {"operation": operation}
 
 
@@ -1343,16 +1469,22 @@ async def get_runtime_install_operation(operation_id: str, request: Request):
         r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
         operation_id,
     ):
-        raise HTTPException(status_code=404, detail={"code": "RUNTIME_OPERATION_NOT_FOUND"})
+        raise HTTPException(
+            status_code=404, detail={"code": "RUNTIME_OPERATION_NOT_FOUND"}
+        )
     manager = getattr(request.app.state, "runtime_install_operations", None)
     if manager is None:
         manager = runtime_install_operations
     try:
         operation = manager.get(operation_id)
     except RuntimeError as exc:
-        raise HTTPException(status_code=503, detail={"code": "RUNTIME_OPERATION_STATE_UNAVAILABLE"}) from exc
+        raise HTTPException(
+            status_code=503, detail={"code": "RUNTIME_OPERATION_STATE_UNAVAILABLE"}
+        ) from exc
     if operation is None:
-        raise HTTPException(status_code=404, detail={"code": "RUNTIME_OPERATION_NOT_FOUND"})
+        raise HTTPException(
+            status_code=404, detail={"code": "RUNTIME_OPERATION_NOT_FOUND"}
+        )
     return {"operation": operation}
 
 
@@ -1362,14 +1494,20 @@ async def cancel_runtime_install_operation(operation_id: str, request: Request):
         r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}",
         operation_id,
     ):
-        raise HTTPException(status_code=404, detail={"code": "RUNTIME_OPERATION_NOT_FOUND"})
+        raise HTTPException(
+            status_code=404, detail={"code": "RUNTIME_OPERATION_NOT_FOUND"}
+        )
     manager = getattr(request.app.state, "runtime_install_operations", None)
     if manager is None:
         manager = runtime_install_operations
     try:
         operation = manager.request_cancel(operation_id)
     except RuntimeError as exc:
-        raise HTTPException(status_code=503, detail={"code": "RUNTIME_OPERATION_STATE_UNAVAILABLE"}) from exc
+        raise HTTPException(
+            status_code=503, detail={"code": "RUNTIME_OPERATION_STATE_UNAVAILABLE"}
+        ) from exc
     if operation is None:
-        raise HTTPException(status_code=404, detail={"code": "RUNTIME_OPERATION_NOT_FOUND"})
+        raise HTTPException(
+            status_code=404, detail={"code": "RUNTIME_OPERATION_NOT_FOUND"}
+        )
     return {"operation": operation}

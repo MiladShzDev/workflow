@@ -86,22 +86,27 @@ class FakeCandidateProvider:
 
     async def install_approved(self, decision_id, *, checkpoint=None, cancelled=None):
         from types import SimpleNamespace
+
         self.install_calls.append(decision_id)
         if checkpoint is not None:
-            checkpoint({
-                "stage": (
-                    "installing"
-                    if self.current.identity.source_kind in {"direct_upstream_pypi", "offline_bundle"}
-                    else "downloading"
-                ),
-                "completed": 1,
-                "total": 1,
-            })
+            checkpoint(
+                {
+                    "stage": (
+                        "installing"
+                        if self.current.identity.source_kind
+                        in {"direct_upstream_pypi", "offline_bundle"}
+                        else "downloading"
+                    ),
+                    "completed": 1,
+                    "total": 1,
+                }
+            )
         identity = self.current.identity
-        packages = tuple(sorted(
-            (item.project, item.version)
-            for item in self.current.package_artifacts
-        ))
+        packages = tuple(
+            sorted(
+                (item.project, item.version) for item in self.current.package_artifacts
+            )
+        )
         record = SimpleNamespace(
             runtime_id=identity.runtime_id,
             version=identity.version,
@@ -310,8 +315,13 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertNotIn("/api/v1/native-inference/runtime-catalog/check", paths)
         self.assertNotIn("/api/v1/native-inference/runtime/install", paths)
         self.assertIn("/api/v1/native-inference/runtime-consent/operations", paths)
-        self.assertIn("/api/v1/native-inference/runtime-consent/operations/{operation_id}", paths)
-        self.assertIn("/api/v1/native-inference/runtime-consent/operations/{operation_id}/cancel", paths)
+        self.assertIn(
+            "/api/v1/native-inference/runtime-consent/operations/{operation_id}", paths
+        )
+        self.assertIn(
+            "/api/v1/native-inference/runtime-consent/operations/{operation_id}/cancel",
+            paths,
+        )
 
     def test_comfyui_direct_install_requires_downloaded_bundle_digest(self):
         response = self.client.post(
@@ -326,7 +336,8 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.app.state.runtime_install_operations = manager
         revision = "a" * 40
         bundle_path = (
-            Path(self.temp.name) / "comfyui-upstream-bundles"
+            Path(self.temp.name)
+            / "comfyui-upstream-bundles"
             / f"comfyui-{revision[:12]}-macos-arm64-offline.zip"
         )
         bundle_path.parent.mkdir(parents=True, exist_ok=True)
@@ -334,10 +345,14 @@ class RuntimeConsentApiTests(unittest.TestCase):
         digest = hashlib.sha256(bundle_path.read_bytes()).hexdigest()
 
         async def fake_download(_root, *, progress_callback=None, cancel_event=None):
-            progress_callback({"stage": "downloading_source", "completed": 5, "total": 10})
+            progress_callback(
+                {"stage": "downloading_source", "completed": 5, "total": 10}
+            )
             return {
-                "bundle_path": str(bundle_path), "bundle_sha256": digest,
-                "revision": revision, "wheel_count": 2,
+                "bundle_path": str(bundle_path),
+                "bundle_sha256": digest,
+                "revision": revision,
+                "wheel_count": 2,
                 "size_bytes": bundle_path.stat().st_size,
             }
 
@@ -385,7 +400,6 @@ class RuntimeConsentApiTests(unittest.TestCase):
         )
         self.assertEqual(self.provider.install_calls, [])
 
-
     def test_diffusers_runtime_review_uses_signed_runtime_scoped_provider_path(self):
         self.provider.current = make_review(runtime_id="diffusers")
         self.provider.list_reviews = AsyncMock(return_value=())
@@ -432,28 +446,36 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertFalse(candidate["download_started"])
         self.assertFalse(candidate["activation_started"])
 
-    def test_model_specific_review_filters_candidates_by_signed_compatibility_identity(self):
-        self.provider.inspect_model_compatibility = AsyncMock(return_value={
-            "model": {"format": "gguf"},
-            "candidates": [{
-                "runtime_id": "runtime.test",
-                "version": "1.2.3",
-                "target": ["darwin", "arm64", "metal", "macos-arm64"],
-                "candidate_fingerprint": "a" * 64,
-            }],
-            "installable": True,
-            "compatibility": "compatible",
-            "reason_code": "COMPATIBLE_RUNTIME_CANDIDATES_FOUND",
-        })
+    def test_model_specific_review_filters_candidates_by_signed_compatibility_identity(
+        self,
+    ):
+        self.provider.inspect_model_compatibility = AsyncMock(
+            return_value={
+                "model": {"format": "gguf"},
+                "candidates": [
+                    {
+                        "runtime_id": "runtime.test",
+                        "version": "1.2.3",
+                        "target": ["darwin", "arm64", "metal", "macos-arm64"],
+                        "candidate_fingerprint": "a" * 64,
+                    }
+                ],
+                "installable": True,
+                "compatibility": "compatible",
+                "reason_code": "COMPATIBLE_RUNTIME_CANDIDATES_FOUND",
+            }
+        )
         with patch(
             "api.native_inference.list_managed_gguf_models",
             new_callable=AsyncMock,
             return_value={
-                "models": [{
-                    "model_id": "model.gguf",
-                    "path": "/private/model.gguf",
-                    "format": "gguf",
-                }]
+                "models": [
+                    {
+                        "model_id": "model.gguf",
+                        "path": "/private/model.gguf",
+                        "format": "gguf",
+                    }
+                ]
             },
         ):
             response = self.client.post(
@@ -472,7 +494,9 @@ class RuntimeConsentApiTests(unittest.TestCase):
             task="video_generation",
         )
 
-    def test_source_aware_review_binds_exact_hugging_face_selector_to_installable_candidate(self):
+    def test_source_aware_review_binds_exact_hugging_face_selector_to_installable_candidate(
+        self,
+    ):
         async def compatibility(payload, _request):
             self.assertEqual(payload.model_id, "org/model")
             self.assertEqual(payload.source_kind, "hugging_face")
@@ -486,16 +510,18 @@ class RuntimeConsentApiTests(unittest.TestCase):
                     "artifact_id": "model.gguf",
                 },
                 "recommendation_status": "compatible",
-                "candidates": [{
-                    "manifest_sequence": 3,
-                    "manifest_sha256": "b" * 64,
-                    "runtime_id": "runtime.test",
-                    "version": "1.2.3",
-                    "target": ["darwin", "arm64", "metal", "macos-arm64"],
-                    "candidate_fingerprint": "a" * 64,
-                    "installable": True,
-                    "inference_adapter_available": True,
-                }],
+                "candidates": [
+                    {
+                        "manifest_sequence": 3,
+                        "manifest_sha256": "b" * 64,
+                        "runtime_id": "runtime.test",
+                        "version": "1.2.3",
+                        "target": ["darwin", "arm64", "metal", "macos-arm64"],
+                        "candidate_fingerprint": "a" * 64,
+                        "installable": True,
+                        "inference_adapter_available": True,
+                    }
+                ],
             }
 
         with patch(
@@ -518,14 +544,19 @@ class RuntimeConsentApiTests(unittest.TestCase):
         body = response.json()
         self.assertEqual(len(body["candidates"]), 1)
         self.assertTrue(body["candidates"][0]["installable"])
-        self.assertEqual(body["source_identity"], {
-            "source_kind": "hugging_face",
-            "model_id": "org/model",
-            "revision": "a" * 40,
-            "artifact_id": "model.gguf",
-        })
+        self.assertEqual(
+            body["source_identity"],
+            {
+                "source_kind": "hugging_face",
+                "model_id": "org/model",
+                "revision": "a" * 40,
+                "artifact_id": "model.gguf",
+            },
+        )
 
-    def test_source_aware_review_never_returns_compatible_but_non_installable_candidate(self):
+    def test_source_aware_review_never_returns_compatible_but_non_installable_candidate(
+        self,
+    ):
         with patch(
             "api.native_inference.inspect_managed_model_runtime_compatibility",
             new_callable=AsyncMock,
@@ -536,16 +567,18 @@ class RuntimeConsentApiTests(unittest.TestCase):
                     "artifact_id": "model.gguf",
                 },
                 "recommendation_status": "compatible",
-                "candidates": [{
-                    "manifest_sequence": 3,
-                    "manifest_sha256": "b" * 64,
-                    "runtime_id": "runtime.test",
-                    "version": "1.2.3",
-                    "target": ["darwin", "arm64", "metal", "macos-arm64"],
-                    "candidate_fingerprint": "a" * 64,
-                    "installable": False,
-                    "inference_adapter_available": True,
-                }],
+                "candidates": [
+                    {
+                        "manifest_sequence": 3,
+                        "manifest_sha256": "b" * 64,
+                        "runtime_id": "runtime.test",
+                        "version": "1.2.3",
+                        "target": ["darwin", "arm64", "metal", "macos-arm64"],
+                        "candidate_fingerprint": "a" * 64,
+                        "installable": False,
+                        "inference_adapter_available": True,
+                    }
+                ],
             },
         ):
             response = self.client.post(
@@ -572,16 +605,18 @@ class RuntimeConsentApiTests(unittest.TestCase):
                     "artifact_id": "model.gguf",
                 },
                 "recommendation_status": "compatible",
-                "candidates": [{
-                    "manifest_sequence": 4,
-                    "manifest_sha256": "f" * 64,
-                    "runtime_id": "runtime.test",
-                    "version": "1.2.3",
-                    "target": ["darwin", "arm64", "metal", "macos-arm64"],
-                    "candidate_fingerprint": "a" * 64,
-                    "installable": True,
-                    "inference_adapter_available": True,
-                }],
+                "candidates": [
+                    {
+                        "manifest_sequence": 4,
+                        "manifest_sha256": "f" * 64,
+                        "runtime_id": "runtime.test",
+                        "version": "1.2.3",
+                        "target": ["darwin", "arm64", "metal", "macos-arm64"],
+                        "candidate_fingerprint": "a" * 64,
+                        "installable": True,
+                        "inference_adapter_available": True,
+                    }
+                ],
             },
         ):
             response = self.client.post(
@@ -597,7 +632,9 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["candidates"], [])
 
-    def test_source_scoped_approval_rechecks_compatibility_before_consuming_consent(self):
+    def test_source_scoped_approval_rechecks_compatibility_before_consuming_consent(
+        self,
+    ):
         exact_source = {
             "source_kind": "hugging_face",
             "revision": "a" * 40,
@@ -606,16 +643,18 @@ class RuntimeConsentApiTests(unittest.TestCase):
         compatible = {
             "source_identity": exact_source,
             "recommendation_status": "compatible",
-            "candidates": [{
-                "manifest_sequence": 3,
-                "manifest_sha256": "b" * 64,
-                "runtime_id": "runtime.test",
-                "version": "1.2.3",
-                "target": ["darwin", "arm64", "metal", "macos-arm64"],
-                "candidate_fingerprint": "a" * 64,
-                "installable": True,
-                "inference_adapter_available": True,
-            }],
+            "candidates": [
+                {
+                    "manifest_sequence": 3,
+                    "manifest_sha256": "b" * 64,
+                    "runtime_id": "runtime.test",
+                    "version": "1.2.3",
+                    "target": ["darwin", "arm64", "metal", "macos-arm64"],
+                    "candidate_fingerprint": "a" * 64,
+                    "installable": True,
+                    "inference_adapter_available": True,
+                }
+            ],
         }
         with patch(
             "api.native_inference.inspect_managed_model_runtime_compatibility",
@@ -648,7 +687,11 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertEqual(decision.json()["status"], "review_required")
         self.assertEqual(self.provider.install_calls, [])
         self.assertFalse(
-            (Path(self.temp.name) / "runtime-security" / "runtime-consent-decisions.json").exists()
+            (
+                Path(self.temp.name)
+                / "runtime-security"
+                / "runtime-consent-decisions.json"
+            ).exists()
         )
 
     def test_source_aware_review_rejects_source_identity_drift(self):
@@ -681,20 +724,24 @@ class RuntimeConsentApiTests(unittest.TestCase):
         )
 
     def test_model_specific_review_returns_no_install_cta_for_nonmatching_profile(self):
-        self.provider.inspect_model_compatibility = AsyncMock(return_value={
-            "candidates": [],
-            "installable": False,
-            "compatibility": "no_compatible_runtime",
-            "reason_code": "NO_RUNTIME_CANDIDATES",
-        })
+        self.provider.inspect_model_compatibility = AsyncMock(
+            return_value={
+                "candidates": [],
+                "installable": False,
+                "compatibility": "no_compatible_runtime",
+                "reason_code": "NO_RUNTIME_CANDIDATES",
+            }
+        )
         with patch(
             "api.native_inference.list_managed_gguf_models",
             new_callable=AsyncMock,
             return_value={
-                "models": [{
-                    "model_id": "model.gguf",
-                    "path": "/private/model.gguf",
-                }]
+                "models": [
+                    {
+                        "model_id": "model.gguf",
+                        "path": "/private/model.gguf",
+                    }
+                ]
             },
         ):
             response = self.client.post(
@@ -709,10 +756,14 @@ class RuntimeConsentApiTests(unittest.TestCase):
         manager = RuntimeConsentSessionManager()
         review = make_review()
         review_id = manager.create((review,))[0]["review_id"]
-        manager._sessions[review_id].expires_at = datetime.now(UTC) - timedelta(seconds=1)
+        manager._sessions[review_id].expires_at = datetime.now(UTC) - timedelta(
+            seconds=1
+        )
         self.assertIsNone(manager.take(review_id))
 
-    def test_direct_upstream_review_exposes_wheelhouse_and_starts_install_operation(self):
+    def test_direct_upstream_review_exposes_wheelhouse_and_starts_install_operation(
+        self,
+    ):
         reviewed = direct_upstream_review()
         self.provider.current = reviewed
         review_response = self.client.post(
@@ -762,7 +813,9 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertEqual(operation["status"], "completed")
         self.assertEqual(len(self.provider.install_calls), 1)
 
-    def test_mlx_lm_direct_upstream_install_operation_accepts_metal_package_inventory(self):
+    def test_mlx_lm_direct_upstream_install_operation_accepts_metal_package_inventory(
+        self,
+    ):
         self.provider.current = mlx_lm_direct_upstream_review()
         review_response = self.client.post(
             "/api/v1/native-inference/runtime-consent/review?runtime_id=mlx-lm"
@@ -770,7 +823,9 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertEqual(review_response.status_code, 200)
         candidate = review_response.json()["candidates"][0]
         self.assertEqual(candidate["runtime_id"], "mlx-lm")
-        self.assertEqual(candidate["target"], ["darwin", "arm64", "metal", "macos-arm64"])
+        self.assertEqual(
+            candidate["target"], ["darwin", "arm64", "metal", "macos-arm64"]
+        )
         self.assertTrue(candidate["installable"])
         self.assertEqual(len(candidate["package_artifacts"]), 1)
 
@@ -847,7 +902,11 @@ class RuntimeConsentApiTests(unittest.TestCase):
         )
         self.assertEqual(self.provider.install_calls, [])
         self.assertFalse(
-            (Path(self.temp.name) / "runtime-security" / "runtime-consent-decisions.json").exists()
+            (
+                Path(self.temp.name)
+                / "runtime-security"
+                / "runtime-consent-decisions.json"
+            ).exists()
         )
 
     def test_diffusers_direct_upstream_install_accepts_four_package_inventory(self):
@@ -968,11 +1027,18 @@ class RuntimeConsentApiTests(unittest.TestCase):
             time.sleep(0.01)
         self.assertEqual(operation["status"], "completed")
         self.assertEqual(operation["result"]["status"], "installed")
-        self.assertEqual(operation["result"]["installed_packages"], [
-            {"runtime_id": "runtime.test", "version": "1.2.3"}
-        ])
+        self.assertEqual(
+            operation["result"]["installed_packages"],
+            [{"runtime_id": "runtime.test", "version": "1.2.3"}],
+        )
         self.assertEqual(len(self.provider.install_calls), 1)
-        self.assertTrue((Path(self.temp.name) / "runtime-security" / "runtime-consent-decisions.json").is_file())
+        self.assertTrue(
+            (
+                Path(self.temp.name)
+                / "runtime-security"
+                / "runtime-consent-decisions.json"
+            ).is_file()
+        )
         latest = self.client.get("/api/v1/native-inference/runtime-consent/operations")
         self.assertEqual(latest.status_code, 200)
         self.assertEqual(latest.json()["operation"]["operation_id"], operation_id)
@@ -1003,7 +1069,13 @@ class RuntimeConsentApiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "review_required")
-        self.assertFalse((Path(self.temp.name) / "runtime-security" / "runtime-consent-decisions.json").exists())
+        self.assertFalse(
+            (
+                Path(self.temp.name)
+                / "runtime-security"
+                / "runtime-consent-decisions.json"
+            ).exists()
+        )
 
     def test_removed_candidate_returns_review_required(self):
         review_id = self.review_id()
@@ -1029,7 +1101,13 @@ class RuntimeConsentApiTests(unittest.TestCase):
         )
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.json()["status"], "review_required")
-        self.assertFalse((Path(self.temp.name) / "runtime-security" / "runtime-consent-decisions.json").exists())
+        self.assertFalse(
+            (
+                Path(self.temp.name)
+                / "runtime-security"
+                / "runtime-consent-decisions.json"
+            ).exists()
+        )
 
     def test_update_approval_requires_explicit_second_flag(self):
         self.provider.current = make_review(version="2.0.0", installed_version="1.2.3")
@@ -1039,7 +1117,9 @@ class RuntimeConsentApiTests(unittest.TestCase):
             json={"review_id": review_id, "action": "approve"},
         )
         self.assertEqual(response.status_code, 409)
-        self.assertEqual(response.json()["detail"]["code"], "EXPLICIT_UPDATE_APPROVAL_REQUIRED")
+        self.assertEqual(
+            response.json()["detail"]["code"], "EXPLICIT_UPDATE_APPROVAL_REQUIRED"
+        )
 
     def test_update_approval_is_accepted_only_with_explicit_flag(self):
         self.provider.current = make_review(version="2.0.0", installed_version="1.2.3")
@@ -1063,7 +1143,9 @@ class RuntimeConsentApiTests(unittest.TestCase):
             json={"review_id": "f" * 32, "action": "approve"},
         )
         self.assertEqual(response.status_code, 409)
-        self.assertEqual(response.json()["detail"]["code"], "RUNTIME_CONSENT_REVIEW_EXPIRED")
+        self.assertEqual(
+            response.json()["detail"]["code"], "RUNTIME_CONSENT_REVIEW_EXPIRED"
+        )
 
     def test_update_approval_flag_requires_strict_boolean(self):
         review_id = self.review_id()
@@ -1081,7 +1163,11 @@ class RuntimeConsentApiTests(unittest.TestCase):
         review_id = self.review_id()
         response = self.client.post(
             "/api/v1/native-inference/runtime-consent/decisions",
-            json={"review_id": review_id, "action": "approve", "package_url": "https://evil.test/x"},
+            json={
+                "review_id": review_id,
+                "action": "approve",
+                "package_url": "https://evil.test/x",
+            },
         )
         self.assertEqual(response.status_code, 422)
 
@@ -1090,14 +1176,16 @@ class RuntimeConsentApiTests(unittest.TestCase):
             "/api/v1/native-inference/runtime-consent/extension-review",
             json={
                 "root_descriptor_id": "acme.runtime.v1",
-                "descriptors": [{
-                    "payload_base64url": "e30",
-                    "signature": {
-                        "algorithm": "Ed25519",
-                        "key_id": "release-key",
-                        "signature": "A" * 86,
-                    },
-                }],
+                "descriptors": [
+                    {
+                        "payload_base64url": "e30",
+                        "signature": {
+                            "algorithm": "Ed25519",
+                            "key_id": "release-key",
+                            "signature": "A" * 86,
+                        },
+                    }
+                ],
             },
         )
         self.assertEqual(response.status_code, 503)
@@ -1117,7 +1205,9 @@ class RuntimeConsentApiTests(unittest.TestCase):
         del self.app.state.runtime_consent_candidate_provider
         response = self.client.post("/api/v1/native-inference/runtime-consent/review")
         self.assertEqual(response.status_code, 503)
-        self.assertEqual(response.json()["detail"]["code"], "RUNTIME_CANDIDATE_REVIEW_UNAVAILABLE")
+        self.assertEqual(
+            response.json()["detail"]["code"], "RUNTIME_CANDIDATE_REVIEW_UNAVAILABLE"
+        )
 
 
 if __name__ == "__main__":

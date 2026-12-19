@@ -4,6 +4,7 @@ Operation records are persisted in the private app-state directory. A process re
 cannot safely resume an in-flight installer, so stale nonterminal records are marked
 failed with a stable public error code rather than being replayed.
 """
+
 from __future__ import annotations
 
 import asyncio
@@ -22,11 +23,23 @@ from uuid import uuid4
 
 _TERMINAL = frozenset({"completed", "failed", "cancelled"})
 _ACTIVE = ("queued", "running")
-_PUBLIC_STAGES = frozenset({
-    "queued", "validating", "downloading", "downloading_source",
-    "downloading_dependencies", "staging", "extracting", "installing",
-    "publishing", "activating", "complete", "failed", "cancelled",
-})
+_PUBLIC_STAGES = frozenset(
+    {
+        "queued",
+        "validating",
+        "downloading",
+        "downloading_source",
+        "downloading_dependencies",
+        "staging",
+        "extracting",
+        "installing",
+        "publishing",
+        "activating",
+        "complete",
+        "failed",
+        "cancelled",
+    }
+)
 _MAX_OPERATIONS = 64
 _SCHEMA = """
 CREATE TABLE IF NOT EXISTS runtime_install_operations (
@@ -54,7 +67,9 @@ def _utc_now() -> str:
 class _PersistedCancellationSignal:
     """Thread-event interface that also observes cancellation requested by another worker."""
 
-    def __init__(self, local_event: threading.Event, persisted_check: Callable[[], bool]) -> None:
+    def __init__(
+        self, local_event: threading.Event, persisted_check: Callable[[], bool]
+    ) -> None:
         self._local_event = local_event
         self._persisted_check = persisted_check
 
@@ -108,7 +123,8 @@ class RuntimeInstallOperation:
             "created_at": self.created_at,
             "updated_at": self.updated_at,
             "result": self.result,
-            "cancellation_requested": self.cancellation_requested or self.cancel_event.is_set(),
+            "cancellation_requested": self.cancellation_requested
+            or self.cancel_event.is_set(),
         }
 
 
@@ -200,8 +216,7 @@ class RuntimeInstallOperationManager:
                 "SELECT * FROM runtime_install_operations ORDER BY rowid"
             ).fetchall()
         self._operations = {
-            row["operation_id"]: self._from_row(row)
-            for row in rows[-_MAX_OPERATIONS:]
+            row["operation_id"]: self._from_row(row) for row in rows[-_MAX_OPERATIONS:]
         }
         self._initialized = True
         self._persistence_error = None
@@ -257,7 +272,9 @@ class RuntimeInstallOperationManager:
     def _serialize_result(result: dict[str, Any] | None) -> str | None:
         if result is None:
             return None
-        return json.dumps(result, sort_keys=True, separators=(",", ":"), ensure_ascii=True)
+        return json.dumps(
+            result, sort_keys=True, separators=(",", ":"), ensure_ascii=True
+        )
 
     def _write_operation(self, operation: RuntimeInstallOperation) -> None:
         if self._state_path is None:
@@ -280,12 +297,22 @@ class RuntimeInstallOperationManager:
                         updated_at=excluded.updated_at,
                         cancellation_requested=excluded.cancellation_requested""",
                     (
-                        operation.operation_id, operation.runtime_id, operation.version,
-                        operation.candidate_fingerprint, operation.status, operation.stage,
-                        operation.completed, operation.total, operation.error_code,
-                        self._serialize_result(operation.result), operation.created_at,
+                        operation.operation_id,
+                        operation.runtime_id,
+                        operation.version,
+                        operation.candidate_fingerprint,
+                        operation.status,
+                        operation.stage,
+                        operation.completed,
+                        operation.total,
+                        operation.error_code,
+                        self._serialize_result(operation.result),
+                        operation.created_at,
                         operation.updated_at,
-                        int(operation.cancellation_requested or operation.cancel_event.is_set()),
+                        int(
+                            operation.cancellation_requested
+                            or operation.cancel_event.is_set()
+                        ),
                     ),
                 )
         except (OSError, sqlite3.Error) as exc:
@@ -294,7 +321,11 @@ class RuntimeInstallOperationManager:
     def _prune_memory(self) -> None:
         while len(self._operations) > _MAX_OPERATIONS:
             removable = next(
-                (key for key, item in self._operations.items() if item.status in _TERMINAL),
+                (
+                    key
+                    for key, item in self._operations.items()
+                    if item.status in _TERMINAL
+                ),
                 None,
             )
             if removable is None:
@@ -307,7 +338,10 @@ class RuntimeInstallOperationManager:
         runtime_id: str,
         version: str,
         candidate_fingerprint: str,
-        runner: Callable[[str, threading.Event, Callable[[dict[str, object]], None]], Awaitable[dict[str, Any]]],
+        runner: Callable[
+            [str, threading.Event, Callable[[dict[str, object]], None]],
+            Awaitable[dict[str, Any]],
+        ],
     ) -> dict[str, Any]:
         with self._lock:
             self._ensure_persistence()
@@ -339,8 +373,11 @@ class RuntimeInstallOperationManager:
                                 raise RuntimeError("runtime_operation_capacity_reached")
                             count -= removed
                         operation = RuntimeInstallOperation(
-                            operation_id=str(uuid4()), runtime_id=runtime_id, version=version,
-                            candidate_fingerprint=candidate_fingerprint, status="running",
+                            operation_id=str(uuid4()),
+                            runtime_id=runtime_id,
+                            version=version,
+                            candidate_fingerprint=candidate_fingerprint,
+                            status="running",
                             stage="validating",
                         )
                         connection.execute(
@@ -349,10 +386,21 @@ class RuntimeInstallOperationManager:
                                 status, stage, completed, total, error_code, result_json,
                                 created_at, updated_at, cancellation_requested
                             ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                            (operation.operation_id, operation.runtime_id, operation.version,
-                             operation.candidate_fingerprint, operation.status, operation.stage,
-                             operation.completed, operation.total, None, None,
-                             operation.created_at, operation.updated_at, 0),
+                            (
+                                operation.operation_id,
+                                operation.runtime_id,
+                                operation.version,
+                                operation.candidate_fingerprint,
+                                operation.status,
+                                operation.stage,
+                                operation.completed,
+                                operation.total,
+                                None,
+                                None,
+                                operation.created_at,
+                                operation.updated_at,
+                                0,
+                            ),
                         )
                 except RuntimeError:
                     raise
@@ -360,29 +408,37 @@ class RuntimeInstallOperationManager:
                     raise RuntimeError("runtime_operation_state_unavailable") from exc
             else:
                 active = [
-                    item for item in self._operations.values()
+                    item
+                    for item in self._operations.values()
                     if item.status not in _TERMINAL
                 ]
                 if active:
                     raise RuntimeError("runtime_install_already_in_progress")
                 while len(self._operations) >= _MAX_OPERATIONS:
                     removable = next(
-                        (key for key, item in self._operations.items() if item.status in _TERMINAL),
+                        (
+                            key
+                            for key, item in self._operations.items()
+                            if item.status in _TERMINAL
+                        ),
                         None,
                     )
                     if removable is None:
                         raise RuntimeError("runtime_operation_capacity_reached")
                     del self._operations[removable]
                 operation = RuntimeInstallOperation(
-                    operation_id=str(uuid4()), runtime_id=runtime_id, version=version,
-                    candidate_fingerprint=candidate_fingerprint, status="running",
+                    operation_id=str(uuid4()),
+                    runtime_id=runtime_id,
+                    version=version,
+                    candidate_fingerprint=candidate_fingerprint,
+                    status="running",
                     stage="validating",
                 )
             if self._state_path is not None:
                 operation.cancel_event = _PersistedCancellationSignal(
                     operation.cancel_event,
-                    lambda operation_id=operation.operation_id: self._read_persisted_cancellation(
-                        operation_id
+                    lambda operation_id=operation.operation_id: (
+                        self._read_persisted_cancellation(operation_id)
                     ),
                 )
             self._operations[operation.operation_id] = operation
@@ -404,8 +460,12 @@ class RuntimeInstallOperationManager:
             total = event.get("total", 0)
             if (
                 stage not in _PUBLIC_STAGES
-                or isinstance(completed, bool) or not isinstance(completed, int) or completed < 0
-                or isinstance(total, bool) or not isinstance(total, int) or total < 0
+                or isinstance(completed, bool)
+                or not isinstance(completed, int)
+                or completed < 0
+                or isinstance(total, bool)
+                or not isinstance(total, int)
+                or total < 0
             ):
                 raise ValueError("invalid_runtime_progress_event")
             with self._lock:
@@ -418,20 +478,35 @@ class RuntimeInstallOperationManager:
                 self._write_operation(operation)
 
         try:
-            result = await runner(operation.operation_id, operation.cancel_event, report_progress)
+            result = await runner(
+                operation.operation_id, operation.cancel_event, report_progress
+            )
             with self._lock:
                 # A committed inactive install or activation result wins if the
                 # updater crossed its atomic publication point before cancellation.
                 if isinstance(result, dict) and result.get("status") in {
-                    "installed", "installed_and_activated", "downloaded"
+                    "installed",
+                    "installed_and_activated",
+                    "downloaded",
                 }:
                     operation.result = {
-                        key: result[key] for key in (
-                            "status", "runtime_id", "version", "candidate_fingerprint",
-                            "installed_packages", "runtime_selected_for_inference",
-                            "download_started", "installation_enabled", "generation_enabled",
-                            "revision", "bundle_sha256", "wheel_count", "size_bytes",
-                        ) if key in result
+                        key: result[key]
+                        for key in (
+                            "status",
+                            "runtime_id",
+                            "version",
+                            "candidate_fingerprint",
+                            "installed_packages",
+                            "runtime_selected_for_inference",
+                            "download_started",
+                            "installation_enabled",
+                            "generation_enabled",
+                            "revision",
+                            "bundle_sha256",
+                            "wheel_count",
+                            "size_bytes",
+                        )
+                        if key in result
                     }
                     operation.status = "completed"
                     operation.stage = "complete"
@@ -481,7 +556,8 @@ class RuntimeInstallOperationManager:
                 operation.status = "cancelled" if cancelled else "failed"
                 operation.stage = "cancelled" if cancelled else "failed"
                 operation.error_code = (
-                    "RUNTIME_INSTALL_CANCELLED" if cancelled
+                    "RUNTIME_INSTALL_CANCELLED"
+                    if cancelled
                     else supplied_code or "RUNTIME_INSTALL_FAILED"
                 )
                 operation.updated_at = _utc_now()
@@ -519,7 +595,9 @@ class RuntimeInstallOperationManager:
             if self._state_path is not None:
                 try:
                     with self._database() as connection:
-                        row = connection.execute("SELECT * FROM runtime_install_operations ORDER BY created_at DESC, rowid DESC LIMIT 1").fetchone()
+                        row = connection.execute(
+                            "SELECT * FROM runtime_install_operations ORDER BY created_at DESC, rowid DESC LIMIT 1"
+                        ).fetchone()
                     if row is None:
                         return None
                     operation = self._from_row(row)
@@ -534,7 +612,9 @@ class RuntimeInstallOperationManager:
                     raise RuntimeError("runtime_operation_state_unavailable") from exc
             if not self._operations:
                 return None
-            return max(self._operations.values(), key=lambda item: item.created_at).public_snapshot()
+            return max(
+                self._operations.values(), key=lambda item: item.created_at
+            ).public_snapshot()
 
     def request_cancel(self, operation_id: str) -> dict[str, Any] | None:
         with self._lock:
@@ -554,7 +634,11 @@ class RuntimeInstallOperationManager:
 def _default_state_path() -> Path | None:
     try:
         from agent.inference.managed_storage import ManagedInferenceStorage
-        return ManagedInferenceStorage.from_environment().app_state_root / "runtime-install-operations.sqlite3"
+
+        return (
+            ManagedInferenceStorage.from_environment().app_state_root
+            / "runtime-install-operations.sqlite3"
+        )
     except (OSError, RuntimeError, ValueError):
         return None
 
