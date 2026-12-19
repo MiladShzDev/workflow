@@ -1,3 +1,14 @@
+## 2026-12-19 — ComfyUI direct-upstream focused validation PASS
+
+Developer-provided local validation after the formatter follow-up on the then-current `main` revision (expected HEAD `6991162efad5880aa4bc3f28180c88674837275b`; the local command output did not include `git rev-parse HEAD`):
+
+- `pytest -q tests/test_comfyui_direct_upstream.py`: **8 passed**, one non-failing AnyIO `PytestRemovedIn10Warning`.
+- `ruff check agent/inference/comfyui_direct_upstream.py tests/test_comfyui_direct_upstream.py`: **PASS**, “All checks passed!”.
+- `ruff format --check agent/inference/comfyui_direct_upstream.py tests/test_comfyui_direct_upstream.py`: **PASS**, 2 files already formatted.
+- `python -m compileall -q agent/inference/comfyui_direct_upstream.py`: completed without diagnostics; command sequence continued successfully.
+
+**Result:** focused tests, Ruff lint, Ruff formatting and targeted compileall are **PASS** according to developer-provided output. Exact local tested SHA was not printed, so this evidence is associated with the current main follow-up but is not independently SHA-bound. This does not validate full Backend suite, real dependency acquisition, API/Desktop progress streaming, offline installation, ComfyUI startup/API, or MPS qualification. CUI-104 remains **BLOCKED**.
+
 ## 2026-12-19 — ComfyUI formatter final follow-up
 
 Developer-local validation at the current pre-formatting main revision reported: focused tests **8 passed** (one non-failing AnyIO `PytestRemovedIn10Warning`), `ruff check` **PASS**, and `compileall` completed without diagnostics. `ruff format --check` identified two remaining long error-code raises in `comfyui_direct_upstream.py`; both were reformatted in commit `142fe241ffa844f5ab014eb54a907af90ae8a3e2`. The test/static results were produced before this formatting-only commit; post-commit checks are still required before recording a complete validation PASS. Desktop progress streaming and CUI-104 qualification remain outstanding.
