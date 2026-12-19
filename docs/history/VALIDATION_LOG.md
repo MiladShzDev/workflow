@@ -1,3 +1,15 @@
+## 2026-12-19 — Execution Engine context/action contract regression (FOCUSED LOCAL VALIDATION PASS)
+
+Developer-reported local pytest result after the FakeContext contract fixes on `main`:
+
+- Command: `pytest -q tests/test_execution_engine_context.py tests/test_execution_engine_action_request_identity.py tests/test_execution_engine_action_results_contract.py tests/test_execution_engine_partial_execution.py tests/test_execution_engine_single_provider_action_contract.py tests/test_execution_engine_coding_routing.py tests/test_execution_engine_local_actions.py tests/test_provider_execution_integration.py`
+- Result: **30 passed**, one existing AnyIO `PytestRemovedIn10Warning`, exit 0.
+- The report did not include `git rev-parse HEAD`; the exact locally tested commit is therefore not independently established in this entry.
+
+**Result:** this focused Execution Engine/context/action regression batch is **PASS** according to developer-provided local evidence. This does not validate the full Backend suite or resolve unrelated failures from the earlier full-suite report.
+
+---
+
 
 ## 2026-12-18 — ComfyUI CUI-104 resumable wheel acquisition focused validation
 
