@@ -203,7 +203,13 @@ def install_offline_bundle(
                 or manifest.get("target") != "darwin-arm64-metal"):
                 raise ComfyUIDirectInstallError("comfyui_bundle_target_mismatch")
             source_zip = stage / "source.zip"
-            source_zip.write_bytes(zf.read("source.zip"))
+            source_bytes = zf.read("source.zip")
+            if (not isinstance(manifest.get("commit"), str)
+                or len(manifest["commit"]) != 40
+                or any(c not in "0123456789abcdef" for c in manifest["commit"])
+                or hashlib.sha256(source_bytes).hexdigest() != manifest.get("source_archive_sha256")):
+                raise ComfyUIDirectInstallError("comfyui_source_digest_mismatch")
+            source_zip.write_bytes(source_bytes)
             wheel_dir = stage / "wheelhouse"
             wheel_dir.mkdir()
             for item in manifest.get("wheels", []):
