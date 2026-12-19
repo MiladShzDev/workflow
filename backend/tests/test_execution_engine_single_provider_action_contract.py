@@ -20,6 +20,9 @@ class FakeContext:
     def add_file_change(self, file, action):
         self.file_changes.append({"file": file, "action": action})
 
+    def add_decision(self, decision):
+        pass
+
     def get_context(self):
         return {
             "tasks": self.tasks,
@@ -111,5 +114,5 @@ class ExecutionEngineSingleProviderActionContractTests(unittest.IsolatedAsyncioT
         self.assertEqual(context.tasks[0]["status"], "completed")
 
 
-if __name__ == "__main__":
+if __ __name__ == "__main__":
     unittest.main()
