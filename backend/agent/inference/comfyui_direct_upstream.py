@@ -329,6 +329,15 @@ def install_offline_bundle(
         payload.mkdir()
         shutil.move(str(source), str(payload / "ComfyUI"))
         shutil.move(str(venv), str(payload / "venv"))
+        # The process launch plan invokes <runtime-root>/main.py using the
+        # registered venv/bin/python executable. Keep this shim tiny and fixed:
+        # it delegates only to the bundled upstream ComfyUI entrypoint.
+        (payload / "main.py").write_text(
+            "from pathlib import Path\\n"
+            "import runpy\\n"
+            "runpy.run_path(str(Path(__file__).parent / 'ComfyUI' / 'main.py'), run_name='__main__')\\n",
+            encoding="utf-8",
+        )
         (payload / "revision.txt").write_text(str(manifest["commit"]), encoding="ascii")
         if _sha(bundle) != expected_bundle_sha256:
             raise ComfyUIDirectInstallError("comfyui_bundle_changed_during_install")
