@@ -70,14 +70,18 @@ def _safe_extract(archive: Path, destination: Path) -> Path:
             raise ComfyUIDirectInstallError("comfyui_source_archive_invalid")
         total = 0
         prefix = None
+        seen = set()
         for info in infos:
             name = info.filename
             member = PurePosixPath(name)
-            mode = info.external_attr >> 16
+            mode = (info.external_attr >> 16) & 0xFFFF
             if (member.is_absolute() or not member.parts
                 or any(part in ("", ".", "..") for part in member.parts)
+                or "\\" in name or name in seen
+                or info.flag_bits & (0x1 | 0x40)
                 or stat.S_ISLNK(mode)):
                 raise ComfyUIDirectInstallError("comfyui_source_archive_invalid")
+            seen.add(name)
             if prefix is None:
                 prefix = member.parts[0]
             if member.parts[0] != prefix:
@@ -260,6 +264,8 @@ def install_offline_bundle(
                 or not manifest["wheels"]
             ):
                 raise ComfyUIDirectInstallError("comfyui_bundle_target_mismatch")
+            if not 1 <= len(manifest["wheels"]) <= 128:
+                raise ComfyUIDirectInstallError("comfyui_bundle_wheel_inventory_invalid")
             wheel_entries = {}
             for item in manifest["wheels"]:
                 if not isinstance(item, dict):
@@ -324,6 +330,8 @@ def install_offline_bundle(
         shutil.move(str(source), str(payload / "ComfyUI"))
         shutil.move(str(venv), str(payload / "venv"))
         (payload / "revision.txt").write_text(str(manifest["commit"]), encoding="ascii")
+        if _sha(bundle) != expected_bundle_sha256:
+            raise ComfyUIDirectInstallError("comfyui_bundle_changed_during_install")
         if root.exists() or root.is_symlink():
             raise ComfyUIDirectInstallError("comfyui_runtime_already_exists")
         os.replace(payload, root)
