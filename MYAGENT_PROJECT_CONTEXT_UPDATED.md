@@ -1301,3 +1301,5 @@ Repaired malformed ComfyUI offline-install SHA-256 validation and ComfyUI/Diffus
 
 Removed repeated runtime-service method blocks from `desktop/lib/services/native_inference_service.dart`, retained one declaration per method, and repaired the truncated ComfyUI/Diffusers review and SHA-256 validation boundaries. A structural source scan is clean for duplicate static methods and malformed raw-regex boundaries. Flutter analysis, Desktop tests and the macOS build still require execution on the developer Mac; no PASS is claimed.
 
+## Latest Desktop validation follow-up
+The developer-reported analyzer output identified a missing shared SHA-256 pattern and an undefined managed-runtime inventory refresh call. Both source defects have been patched on `main`. Local Flutter analyzer, test, and macOS build validation remain pending and must be performed on the developer Mac; do not treat GitHub CI as a substitute.
