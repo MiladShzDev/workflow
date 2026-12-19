@@ -908,3 +908,10 @@ This correction does not claim successful network acquisition, a complete depend
 After pulling the official `Comfy-Org/ComfyUI` resolver correction, developer-local focused tests reported **6 passed** and compileall returned successfully. Ruff then identified four style/import findings; the direct acquisition module and focused tests were cleaned up in commits `f8edb344d56afa106074ca66613765c49f87eef9` and `ede1dc15946264bd455bead7dd35e77972f78b84`. Ruff has not yet been rerun after these changes.
 
 The reported local virtualenv is CPython 3.14.6. This is not the ABI selected for the direct ComfyUI path: CUI-1 records CPython 3.13 as the first ABI candidate and 3.12 as comparison/fallback, with neither yet qualified. The direct downloader currently rejects non-3.13 interpreters. Do not relax that gate to 3.14 merely to match the Backend developer venv: the app's managed Backend interpreter and the ComfyUI target runtime are distinct concerns, and dependency wheel compatibility/MPS must be qualified before selecting an ABI. Actual acquisition and offline installation have not been tested. CUI-104 remains BLOCKED.
+
+
+## 51. Developer-local focused validation and final import-order correction (2026-12-19)
+
+Developer pulled commit `10f140a39ba29cf70b24f0a03afd9f344ac932af` and reported the focused ComfyUI test file at **6 passed**; `compileall` completed without output. Ruff reported one remaining `I001` finding: `collections.abc.Callable` was placed after the `pathlib` import. The import block is corrected on `main`. A fresh Ruff run after this correction is required before recording lint PASS. Pytest's single warning is an AnyIO/pytest deprecation warning, not a test failure.
+
+This local run used CPython 3.14.6 and does not execute the CPython 3.13-gated acquisition/install path. It does not establish successful official-source download, complete wheelhouse, offline install, ComfyUI startup, or Apple Silicon MPS operation. CUI-104 remains BLOCKED.
