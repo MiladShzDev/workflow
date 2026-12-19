@@ -894,3 +894,11 @@ No local tests/static checks or real Apple Silicon installation have been run fo
 
 
 The install regression now also forces the MPS probe to fail and verifies that the installer raises `comfyui_mps_qualification_failed` and leaves the final runtime root unpublished. Test fixture newline escaping was corrected so the generated source/launcher fixtures contain actual line breaks. These cases are still unexecuted locally.
+
+## 49. Official upstream repository migration correction (2026-12-19; local validation pending)
+
+The direct ComfyUI source downloader was still resolving `comfyanonymous/ComfyUI` through the GitHub Commits API and constructing its codeload URL from that legacy owner. The official repository has moved to `Comfy-Org/ComfyUI`; the project discovery catalog, pinned source inventory and runtime adapter already use the organization-owned repository. This mismatch explains why Git access to `https://github.com/Comfy-Org/ComfyUI.git` can succeed while the application-level upstream resolver fails against its stale API endpoint.
+
+The direct acquisition/install implementation now uses `Comfy-Org/ComfyUI` consistently for the Commits API, codeload archive URL and generated bundle manifest. Its install-side manifest check therefore enforces the same official repository identity. A focused regression asserts the repository and API endpoint, and the install fixture now carries the canonical source URL. Implementation commit: `437c0110ff2b027c9fa84f74d24b605bf2bc3618`; regression commit: `829bcbd6c7a41408ddd39bbba5db70f9ca57d663`.
+
+This correction does not claim successful network acquisition, a complete dependency wheelhouse, license/SBOM approval, offline installation, ComfyUI startup or MPS readiness. Developer-local pytest/Ruff/compileall and real Apple Silicon acquisition/install remain pending. The separate legacy unsigned verifier/consent identity retains its explicitly versioned v1 schema and is not silently rewritten by this direct-downloader correction. CUI-104 remains BLOCKED until its remaining qualification gates pass.
