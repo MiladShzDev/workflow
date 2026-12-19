@@ -12099,10 +12099,97 @@ $ocrEvidence''';
       if (ownsClient) requestClient.close();
     }
   }
-}
-).hasMatch(raw['upstream_commit'] as String) ||
+ 
+  /// Reviews a locally selected ComfyUI unsigned offline bundle.
+  /// Review is non-installing; the backend independently verifies the archive.
+  static Future<Map<String, dynamic>> reviewComfyUIUnsignedOfflineBundle({
+    required String archivePath,
+    http.Client? client,
+  }) async {
+    if (archivePath.trim() != archivePath ||
+        archivePath.isEmpty ||
+        archivePath.length > 4096 ||
+        !archivePath.startsWith('/') ||
+        archivePath.contains(String.fromCharCode(0)) ||
+        !archivePath.toLowerCase().endsWith('.zip')) {
+      throw ArgumentError('A valid local ComfyUI bundle ZIP path is required.');
+    }
+    final entityType = await FileSystemEntity.type(
+      archivePath,
+      followLinks: false,
+    );
+    if (entityType != FileSystemEntityType.file) {
+      throw ArgumentError('The selected ComfyUI bundle must be a regular non-symlink file.');
+    }
+    final archive = File(archivePath);
+    final archiveSize = await archive.length();
+    const maxArchiveBytes = 12 * 1024 * 1024 * 1024;
+    if (archiveSize < 1 || archiveSize > maxArchiveBytes) {
+      throw ArgumentError('The selected ComfyUI bundle exceeds the archive size limit.');
+    }
+    final archiveSha256 = (await archive.openRead().transform(sha256).first).toString();
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.post(
+        Uri.parse(
+          'http://127.0.0.1:8765/api/v1/native-inference/runtime-consent/comfyui-unsigned-offline-bundle-review',
+        ),
+        headers: LocalBackendAuth.headers({'content-type': 'application/json'}),
+        body: jsonEncode({
+          'archive_path': archivePath,
+          'archive_sha256': archiveSha256,
+        }),
+      ).timeout(const Duration(minutes: 5));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 ||
+          decoded is! Map<String, dynamic> ||
+          decoded['consent_required'] != true ||
+          decoded['publisher_identity_verified'] != false ||
+          decoded['signed_candidate_bound'] != false ||
+          decoded['installable'] != false ||
+          decoded['download_started'] != false ||
+          decoded['install_started'] != false ||
+          decoded['candidates'] is! List ||
+          (decoded['candidates'] as List).length != 1) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw FormatException(
+          'ComfyUI unsigned bundle review failed: ' +
+              (code?.toString() ?? 'HTTP_' + response.statusCode.toString()) + '.',
+        );
+      }
+      final raw = (decoded['candidates'] as List).single;
+      if (raw is! Map<String, dynamic> ||
+          raw['source_kind'] != 'comfyui_offline_bundle' ||
+          raw['runtime_id'] != 'comfyui' ||
+          raw['publisher_identity_verified'] != false ||
+          raw['signed_candidate_bound'] != false ||
+          raw['installable'] != false ||
+          raw['approval_ready'] != false ||
+          raw['archive_sha256'] != archiveSha256 ||
+          raw['archive_size_bytes'] != archiveSize ||
+          raw['upstream_commit'] is! String ||
+          !RegExp(r'^[0-9a-f]{40}$').hasMatch(raw['upstream_commit'] as String) ||
           raw['bundle_fingerprint'] is! String ||
-          !RegExp(r'^[0-9a-f]{64}
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['bundle_fingerprint'] as String) ||
+          raw['candidate_fingerprint'] is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['candidate_fingerprint'] as String)) {
+        throw const FormatException('ComfyUI unsigned bundle identity is invalid.');
+      }
+      return Map<String, dynamic>.from(raw);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  /// Imports and reviews one locally selected Diffusers release bundle.
+  /// The backend independently copies and verifies the archive; no download,
+  /// installation or activation is started by this review call.
+  static Future<Map<String, dynamic>> reviewDiffusersOfflineBundle({
+    required String archivePath,
+    http.Client? client,
+  }) async {
     if (archivePath.trim() != archivePath ||
         archivePath.isEmpty ||
         archivePath.length > 4096 ||
