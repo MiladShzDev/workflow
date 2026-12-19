@@ -1317,3 +1317,8 @@ The direct offline downloader was still resolving the legacy `comfyanonymous/Com
 ## 2026-12-19 — ComfyUI direct-upstream lint cleanup and local evidence
 
 Developer-local focused tests after the upstream-owner correction: **6 passed**; `compileall` completed without output. Ruff found four cleanup items, now corrected in `f8edb344d56afa106074ca66613765c49f87eef9` and `ede1dc15946264bd455bead7dd35e77972f78b84`. Ruff must be rerun after pulling. The developer venv is CPython 3.14.6, whereas the ComfyUI direct acquisition helper intentionally gates on CPython 3.13; do not conflate the Backend venv with the ComfyUI managed runtime ABI. CUI-104 remains BLOCKED pending ABI/dependency closure, offline install and physical Apple Silicon MPS qualification.
+
+
+## ComfyUI direct-upstream validation update — 2026-12-19
+
+Developer-local focused tests: 6 passed; compileall completed successfully; Ruff identified one remaining import-order issue, now corrected on main. Ruff must be rerun after pulling the latest commit. This is not runtime qualification: local Python 3.14.6 differs from the ComfyUI path's CPython 3.13 gate, and real acquisition/offline installation/startup/MPS remain unverified. CUI-104 remains BLOCKED.
