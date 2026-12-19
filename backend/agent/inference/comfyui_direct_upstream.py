@@ -71,6 +71,7 @@ def _safe_extract(archive: Path, destination: Path) -> Path:
         total = 0
         prefix = None
         seen: set[str] = set()
+        entry_types: dict[str, bool] = {}
         for info in infos:
             name = info.filename
             member = PurePosixPath(name)
@@ -94,6 +95,7 @@ def _safe_extract(archive: Path, destination: Path) -> Path:
             ):
                 raise ComfyUIDirectInstallError("comfyui_source_archive_invalid")
             seen.add(normalized)
+            entry_types[normalized] = is_directory
             if prefix is None:
                 prefix = member.parts[0]
             if member.parts[0].casefold() != prefix.casefold():
@@ -102,8 +104,13 @@ def _safe_extract(archive: Path, destination: Path) -> Path:
             if total > _MAX_SOURCE:
                 raise ComfyUIDirectInstallError("comfyui_source_archive_too_large")
             target = root.joinpath(*member.parts)
-            if target.resolve().parent != target.parent.resolve():
+            resolved = target.resolve()
+            if resolved != root and root not in resolved.parents:
                 raise ComfyUIDirectInstallError("comfyui_source_archive_invalid")
+            for index in range(1, len(member.parts)):
+                ancestor = PurePosixPath(*member.parts[:index]).as_posix().casefold()
+                if ancestor in entry_types and not entry_types[ancestor]:
+                    raise ComfyUIDirectInstallError("comfyui_source_archive_invalid")
 
         # Extract each member with exclusive file creation. Never delegate path
         # handling or special-file materialization to ZipFile.extractall().
