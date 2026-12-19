@@ -1,3 +1,4 @@
+import asyncio
 import hashlib
 import tempfile
 import unittest
@@ -10,6 +11,7 @@ from agent.inference.comfyui_direct_upstream import (
     _REPOSITORY,
     ComfyUIDirectInstallError,
     install_offline_bundle,
+    _run_async,
 )
 
 
@@ -201,6 +203,65 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
                     expected_bundle_sha256=_sha(bundle),
                 )
             self.assertFalse(failed_runtime.exists())
+
+
+
+class ComfyUIDirectAsyncAcquisitionTests(unittest.IsolatedAsyncioTestCase):
+    async def test_dependency_runner_drains_output_and_reports_bounded_activity(self):
+        class Stream:
+            def __init__(self):
+                self.lines = iter([b"Collecting package\n", b"Downloading wheel\n"])
+
+            def __aiter__(self):
+                return self
+
+            async def __anext__(self):
+                try:
+                    return next(self.lines)
+                except StopIteration:
+                    raise StopAsyncIteration
+
+        class Process:
+            stdout = Stream()
+            returncode = 0
+
+            async def wait(self):
+                return 0
+
+        events = []
+
+        async def spawn(*args, **kwargs):
+            self.assertEqual(args[1:3], ("-m", "pip"))
+            return Process()
+
+        with patch("agent.inference.comfyui_direct_upstream.asyncio.create_subprocess_exec", side_effect=spawn):
+            await _run_async(["python", "-m", "pip", "download"], progress_callback=events.append)
+
+        self.assertEqual(events, [{"phase": "dependency_download_activity", "output_lines": 1}])
+
+    async def test_dependency_runner_rejects_nonzero_exit(self):
+        class Stream:
+            def __aiter__(self):
+                return self
+
+            async def __anext__(self):
+                raise StopAsyncIteration
+
+        class Process:
+            stdout = Stream()
+            returncode = 23
+
+            async def wait(self):
+                return 23
+
+        async def spawn(*args, **kwargs):
+            return Process()
+
+        with (
+            patch("agent.inference.comfyui_direct_upstream.asyncio.create_subprocess_exec", side_effect=spawn),
+            self.assertRaisesRegex(ComfyUIDirectInstallError, "comfyui_dependency_download_failed"),
+        ):
+            await _run_async(["python", "-m", "pip", "download"])
 
 
 if __name__ == "__main__":
