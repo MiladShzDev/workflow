@@ -548,7 +548,39 @@ async def install_comfyui_direct_upstream(
             raise ComfyUIDirectInstallError("comfyui_bundle_path_invalid")
         target_root = storage.runtime_root / "comfyui-direct-upstream"
         result = await asyncio.to_thread(install_offline_bundle, bundle, target_root)
-        return {"status": "installed", **result}
+        import hashlib
+        from datetime import UTC, datetime
+        from agent.inference.platform_capabilities import PlatformTarget
+        from agent.inference.runtime_registry import ManagedRuntimeRegistry, RuntimeRecord
+        bundle_digest = await asyncio.to_thread(
+            lambda: hashlib.sha256(bundle.read_bytes()).hexdigest()
+        )
+        fingerprint = hashlib.sha256(
+            ("comfyui:" + str(result["revision"]) + ":" + bundle_digest).encode("utf-8")
+        ).hexdigest()
+        record = RuntimeRecord(
+            runtime_id="comfyui",
+            version=str(result["revision"]),
+            target=PlatformTarget("darwin", "arm64", "metal", "macos-arm64"),
+            package_sha256=None,
+            manifest_sequence=None,
+            manifest_sha256=None,
+            candidate_fingerprint=fingerprint,
+            package_directory=target_root.name,
+            entrypoint="venv/bin/python",
+            installed_at=datetime.now(UTC).isoformat(),
+            active=False,
+            installed_packages=(),
+            source_kind="comfyui_offline_bundle",
+            python_version="3.13",
+            bundle_fingerprint=fingerprint,
+            bundle_sha256=bundle_digest,
+            bundle_size_bytes=bundle.stat().st_size,
+        )
+        await asyncio.to_thread(
+            ManagedRuntimeRegistry(storage.app_state_root).register, record
+        )
+        return {"status": "installed", **result, "registered": True}
     except Exception as exc:
         code = str(exc).strip().lower()
         if not re.fullmatch(r"[a-z0-9_]{1,96}", code):
