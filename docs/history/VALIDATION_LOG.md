@@ -4100,3 +4100,9 @@ No trust material, endpoint, replay state or network operation was created. Sign
 **Status:** PENDING — no PASS claimed. Real download, wheelhouse completeness, offline installation and MPS qualification remain unverified.
 
 **Commits:** `437c0110ff2b027c9fa84f74d24b605bf2bc3618`, `829bcbd6c7a41408ddd39bbba5db70f9ca57d663`.
+
+## 2026-12-19 — ComfyUI direct-upstream Ruff cleanup (LOCAL REVALIDATION PENDING)
+
+Developer-local focused pytest completed with **6 passed** on CPython 3.14.6. The subsequent Ruff command identified four findings in the new direct-upstream path/tests: unused `asyncio`, legacy `typing.Callable` import, implicit string concatenation in the MPS probe argument list, and an unused `_safe_extract` test import. Removed the unused imports, moved `Callable` to `collections.abc`, and parenthesized the MPS probe string. Developer reported `compileall` completed without output. Ruff must be rerun after pulling the cleanup commits; no Ruff PASS is claimed yet.
+
+The local environment is CPython 3.14.6, while the direct ComfyUI acquisition/install path intentionally gates on CPython 3.13. Therefore the six unit tests validate mocked installer behavior and repository identity, but do not validate actual acquisition/install on this interpreter. CUI-104 remains BLOCKED pending a correctly provisioned CPython 3.13 target and full dependency-closure/MPS qualification.
