@@ -1,3 +1,7 @@
+## 2026-12-19 — ComfyUI async-acquisition formatter follow-up
+
+Applied the remaining Ruff-format adjustments identified by the developer's output, including the source module docstring/import separation and regression-test fixture formatting. Additional commits: `4a9d890563a37fb8301304597ad87965462c6f7e`, `a8c0c51d7b10b1393ee8b38bc4b8d736037234f1`, `371b6cb803cb144dea5135158863609266562be5`, `82ba9551fddae2f257652442a6533058911fecc1`. The developer's 8-pass pytest result predates these formatting-only corrections. Re-run all focused checks at current main before accepting lint/format status. API-to-Desktop live progress reporting is still not implemented; CUI-104 remains BLOCKED.
+
 ## 2026-12-19 — ComfyUI async-acquisition developer feedback and lint follow-up
 
 Developer ran the focused direct-upstream tests at the prior implementation: **8 passed** (one non-failing AnyIO/pytest deprecation warning). The same run reported Ruff UP041/I001 and Ruff format differences in the acquisition source and test module. Corrected the aliased timeout exceptions, test import ordering/unused import, and applied formatter changes based on the reported Ruff diff. Follow-up commits: `78424466625eefd2c206ea73540f1511c4eec8f3` and `3b6b651764816e058d51f04737c8046aea2edde3`. Re-run tests, Ruff check, Ruff format check and compileall at the current main HEAD before treating the lint follow-up as accepted. CUI-104 remains BLOCKED; Desktop progress streaming remains outstanding.
