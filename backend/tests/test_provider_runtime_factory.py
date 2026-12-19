@@ -198,6 +198,7 @@ class DynamicHTTPProviderTests(unittest.IsolatedAsyncioTestCase):
             )
             provider = DynamicHTTPProvider(definition)
             response = Mock()
+            response.status_code = 200
             response.raise_for_status = Mock()
             response_payload = (
                 {"message": {}}
@@ -259,6 +260,7 @@ class DynamicHTTPProviderTests(unittest.IsolatedAsyncioTestCase):
         )
         provider = DynamicHTTPProvider(definition)
         response = Mock()
+        response.status_code = 200
         response.raise_for_status = Mock()
         response.json = lambda: {
             "choices": [{
@@ -379,6 +381,7 @@ class DynamicHTTPProviderTests(unittest.IsolatedAsyncioTestCase):
         )
         provider = DynamicHTTPProvider(definition)
         response = Mock()
+        response.status_code = 200
         response.raise_for_status = Mock()
         response.json = lambda: {"message": {"role": "assistant", "content": "ready"}}
         client = AsyncMock()
@@ -448,6 +451,7 @@ class DynamicHTTPProviderTests(unittest.IsolatedAsyncioTestCase):
             response_format=response_format,
         )
         response = Mock()
+        response.status_code = 200
         response.raise_for_status = Mock()
         response.json = lambda: {"choices": [{"message": {"content": '{"intent":null}'}}]}
         client = AsyncMock()
@@ -533,6 +537,7 @@ class DynamicHTTPProviderTests(unittest.IsolatedAsyncioTestCase):
             provider_fingerprint="f" * 64,
         )
         streamed_response = Mock()
+        streamed_response.status_code = 200
         streamed_response.raise_for_status = Mock()
 
         async def response_chunks():
@@ -588,6 +593,7 @@ class DynamicHTTPProviderTests(unittest.IsolatedAsyncioTestCase):
         provider = DynamicHTTPProvider(definition)
 
         response = Mock()
+        response.status_code = 200
         response.raise_for_status = Mock()
         response.json = lambda: {"result": "done", "actions": []}
 
