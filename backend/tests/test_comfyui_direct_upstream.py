@@ -134,7 +134,10 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
                 executable="/usr/bin/python3",
             )
 
+            commands = []
+
             def fake_run(args, *, cwd=None, timeout=7200):
+                commands.append(args)
                 if args[1:3] == ["-m", "venv"]:
                     python = Path(args[-1]) / "bin" / "python"
                     python.parent.mkdir(parents=True)
@@ -160,6 +163,8 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
             self.assertIn("ComfyUI", launcher_source)
             compile(launcher_source, str(runtime / "main.py"), "exec")
             self.assertTrue((runtime / "ComfyUI" / "main.py").is_file())
+            self.assertTrue(any(args[1:3] == ["-m", "pip"] and "check" in args for args in commands))
+            self.assertTrue(any("-c" in args and "torchvision" in args[-1] for args in commands))
 
 
 if __name__ == "__main__":
