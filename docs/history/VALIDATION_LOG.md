@@ -4087,3 +4087,16 @@ No trust material, endpoint, replay state or network operation was created. Sign
 **Result:** 5910 passed, 18 skipped, 1268 subtests passed (local macOS, Python 3.14).
 **Status:** PASS (full backend suite).
 
+## 2026-12-19 — ComfyUI official upstream resolver correction (LOCAL VALIDATION PENDING)
+
+**Scope:** Direct ComfyUI offline source acquisition/install path.
+
+**Changes:** Replaced the stale `comfyanonymous/ComfyUI` Commits API and codeload source identity with the official `Comfy-Org/ComfyUI` repository. The generated bundle manifest and install-side repository check share the same canonical constant. Added a regression for the repository/API identity and updated the install fixture's repository URL.
+
+**Commands:** Not run in this remote editing environment. Developer-local focused test, Ruff and compile checks are required.
+
+**Result:** Source edits committed to `main`; validation evidence not yet available.
+
+**Status:** PENDING — no PASS claimed. Real download, wheelhouse completeness, offline installation and MPS qualification remain unverified.
+
+**Commits:** `437c0110ff2b027c9fa84f74d24b605bf2bc3618`, `829bcbd6c7a41408ddd39bbba5db70f9ca57d663`.
