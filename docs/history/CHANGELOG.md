@@ -1,3 +1,9 @@
+## 2026-12-19 — Desktop Dart parser cascade repair (VALIDATION PENDING)
+
+- Restored the complete `reviewDiffusersOfflineBundle` method in `desktop/lib/services/native_inference_service.dart`; the `main` branch contained a truncated method body followed by a premature class close and orphaned candidate-validation expressions.
+- Restored the method from the intact repository revision `fc689ea01a0737348fcf8b51426b9cacc0256a9f`, preserving its existing archive path/type/size/SHA-256 checks and fail-closed response validation.
+- This addresses the confirmed syntax corruption behind the broad Dart type-resolution cascade. Flutter analyze/macOS build and targeted tests have not been run in the developer's local environment; no PASS is claimed. Any remaining compiler diagnostics must be assessed after rebuilding.
+
 ## 2026-12-19 — ComfyUI installed entrypoint integration (VALIDATION PENDING)
 
 - The offline installer now publishes a fixed `main.py` shim at the managed Runtime root, delegating to the bundled `ComfyUI/main.py`. This matches the existing ComfyUI process launch plan, which runs the root `main.py` with the registered `venv/bin/python` executable.
