@@ -4159,3 +4159,24 @@ Developer pulled `main` at `03a26918ffae39d92ae95f3e9c00d67e9cb792aa` and reran 
 - `python -m compileall -q agent/inference/comfyui_direct_upstream.py tests/test_comfyui_direct_upstream.py`: completed without output (success).
 
 **Status:** Focused source-level local validation PASS. This does not qualify CPython 3.13 acquisition/install, real upstream download, dependency wheelhouse completeness, offline installation, ComfyUI startup or Apple Silicon MPS. CUI-104 remains BLOCKED.
+
+## 2026-12-19 — ComfyUI acquisition progress delivery (VALIDATION PENDING)
+
+**Source revision:** `51b2463c4179c0c2314ec14eaefb24e1abc03f07`.
+
+**Implemented:** durable Backend acquisition operation; source byte progress events; bounded dependency-output activity; cooperative cancellation; authenticated result handoff with bundle size/SHA-256 revalidation; Desktop polling, percentage/byte display when total is known, indeterminate dependency progress and focused widget regressions.
+
+**Required developer-local validation (not yet run):**
+
+Backend:
+- `pytest -q tests/test_comfyui_direct_upstream.py tests/test_runtime_consent_api.py`
+- `ruff check agent/inference/comfyui_direct_upstream.py agent/inference/runtime_install_operations.py api/runtime_consent.py tests/test_comfyui_direct_upstream.py tests/test_runtime_consent_api.py`
+- `ruff format --check agent/inference/comfyui_direct_upstream.py agent/inference/runtime_install_operations.py api/runtime_consent.py tests/test_comfyui_direct_upstream.py tests/test_runtime_consent_api.py`
+- `python -m compileall -q agent/inference/comfyui_direct_upstream.py agent/inference/runtime_install_operations.py api/runtime_consent.py tests/test_comfyui_direct_upstream.py tests/test_runtime_consent_api.py`
+
+Desktop:
+- `dart format --output=none --set-exit-if-changed lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart lib/screens/bundled_inference_engines_section.dart test/bundled_inference_engines_section_test.dart`
+- `flutter test test/bundled_inference_engines_section_test.dart`
+- `flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart lib/screens/bundled_inference_engines_section.dart`
+
+Also run repository-root `git diff --check` and include `git rev-parse HEAD` in the submitted output. No PASS is claimed until these commands are run against the exact committed revision. Live acquisition, full dependency closure, offline installation, ComfyUI startup/API and MPS qualification remain separate gates; CUI-104 remains BLOCKED.

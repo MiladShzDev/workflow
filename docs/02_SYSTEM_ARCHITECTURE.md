@@ -1019,3 +1019,14 @@ The catalogued Managed ComfyUI video API shares the application Product service'
 ## 2026-12-16 — Batch G Managed ComfyUI Driver-owned output finalization
 
 The catalogued Managed ComfyUI Driver now owns the bounded Product result projection and output provenance checks through the existing registry finalization contract. The registry revalidates the exact registered Driver identity and request/result provenance. The API consumes the finalized result and still owns request-scoped transient Chat asset publication and HTTP mapping. Source/test commits: `d4f2c34b2bf9b4ac7ca2fc4c75626639a2b104a0`, `c93cac30fd03b7379b285deebd0714078842148c`. Local validation is pending. Batch G remains PARTIAL; transient asset lifecycle ownership, external process cancellation qualification, Desktop Chat acceptance, real model inference and production Runtime/hardware qualification remain open.
+
+## 2026-12-19 — ComfyUI acquisition progress delivery (SOURCE COMMITTED; LOCAL VALIDATION PENDING)
+
+The direct official-source acquisition now runs as a durable `RuntimeInstallOperationManager` operation. The authenticated acquire endpoint returns HTTP 202 and an opaque operation ID; Desktop polls the existing operation status endpoint and can request cooperative cancellation. Backend progress events use the existing bounded stage/completed/total projection. The source ZIP phase reports byte counts and a percentage when the upstream response supplies a valid Content-Length. The dependency phase reports bounded pip-output activity but deliberately keeps an indeterminate progress bar because pip does not expose a reliable total transfer size through the current non-TTY subprocess path. No dependency percentage is fabricated.
+
+After successful completion, Desktop requests a dedicated result endpoint. Backend re-resolves the bundle path from its managed storage root and verifies its file type, declared size and SHA-256 before returning the local path to the authenticated Desktop. The operation snapshot itself does not expose local paths. Cancellation is checked while streaming source bytes and while pip is running; the pip child is terminated with a bounded kill fallback.
+
+Source commits: e9265b1dae4741dc29221c37c7cb7752403b724e, 61d3eb35e880edecc515c547bf92f681fb4802f7, b7d762cc3f7b6bc3c9ac22314df400b114cc8601, f7f7918fa38cdccefa3ca9626d9adbec4a5a0b26, 83ec68a94c982081d0174b7b882dce41785bdb53, 51b2463c4179c0c2314ec14eaefb24e1abc03f07. Current implementation revision: 51b2463c4179c0c2314ec14eaefb24e1abc03f07.
+
+No developer-local tests, Ruff, Dart format, Flutter tests/analyzer, compileall or live acquisition have been run for this increment. Validation is pending. This progress UI does not establish complete dependency closure, publisher authentication, successful offline installation, ComfyUI startup/API readiness or MPS qualification. CUI-104 remains BLOCKED and CUI-1 remains PARTIAL.
+

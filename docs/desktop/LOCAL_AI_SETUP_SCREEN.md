@@ -1423,3 +1423,11 @@ Focused screen/service tests were added. Local `flutter test`, targeted `flutter
 ### 2026-12-14 — ComfyUI process attachment screen validation accepted
 
 Developer-reported local Flutter validation after the Trusted Local consent-tile Material fix: flutter test test/comfyui_workflows_screen_test.dart passed 8 tests. Repository-root git diff --check f66911eeb26ddc792817bb59cd25c5d86356ca35..HEAD completed without diagnostics. This closes the focused process-attachment screen widget-test checkpoint; Backend attachment tests and model-backed inference remain separate evidence gates. See docs/history/VALIDATION_LOG.md.
+
+### 2026-12-19 — ComfyUI acquisition progress and cancellation (SOURCE COMMITTED; FLUTTER VALIDATION PENDING)
+
+The ComfyUI engine card now receives a durable operation snapshot while the official source and dependency bundle are acquired. Desktop polls the existing authenticated Runtime operation endpoint, renders a determinate percentage plus received/expected bytes for the source ZIP when Content-Length is known, and shows an indeterminate bar plus bounded activity count for pip dependency transfer. The dependency phase does not claim a percentage because the current pip non-TTY subprocess path has no reliable total byte count. The existing Cancel action requests cooperative Backend cancellation.
+
+After acquisition completes, Desktop calls the ComfyUI-specific result endpoint; Backend verifies the expected bundle file's type, size and SHA-256 before returning its local path. Desktop then continues with the existing offline install request. The operation snapshot does not expose local paths.
+
+Focused widget regressions cover source byte percentage and the indeterminate dependency phase. Developer-local Dart format, Flutter widget tests/analyzer, Backend tests/Ruff/compileall and live acquisition remain pending. No PASS or real install qualification is claimed.

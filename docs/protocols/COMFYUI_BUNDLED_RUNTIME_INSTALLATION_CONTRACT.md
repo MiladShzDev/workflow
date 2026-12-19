@@ -513,3 +513,15 @@ The source repository owner migration removes the need for an MYAGENT-signed rel
 ### 31. Direct acquisition interpreter and Ruff follow-up
 
 The direct ComfyUI acquisition/install helper currently requires CPython 3.13 on macOS ARM64. This is a target-runtime constraint, not a requirement that the MYAGENT Backend's developer virtualenv use the same Python version. Do not change the gate to CPython 3.14 solely because the local Backend virtualenv reports 3.14.6. CUI-104 has not yet finalized the ComfyUI ABI or proven complete binary-wheel closure and MPS support; retain the explicit fail-fast gate until target-runtime evidence justifies a version change.
+
+### 32. Durable acquisition progress and Desktop handoff (2026-12-19; validation pending)
+
+The official direct-source acquire endpoint MUST start a durable RuntimeInstallOperationManager operation and return HTTP 202 with an opaque operation ID. Desktop MUST poll the existing authenticated operation status endpoint and MAY use the existing cooperative cancel endpoint. Public operation snapshots MUST NOT expose local filesystem paths.
+
+Progress stages include `validating`, `downloading_source`, `extracting`, `downloading_dependencies` and `staging`. For the source ZIP, Backend reports received bytes and the upstream Content-Length only when the header is a valid bounded integer. Desktop may calculate a percentage only when total is known. The current pip subprocess is non-TTY and does not provide a reliable total transfer size; dependency acquisition therefore reports bounded output activity and uses an indeterminate indicator. It MUST NOT synthesize a percentage from elapsed time, package counts or arbitrary output-line counts.
+
+After the operation reaches completed, Desktop calls the dedicated acquisition-result endpoint. Backend derives the expected bundle path from the managed storage root and immutable revision, verifies that the bundle and parent are not symlinks, checks the declared size bound and re-hashes the complete archive before returning the path to the authenticated local Desktop. The operation's persisted result contains only the revision, digest, wheel count and size, not the local path.
+
+Cooperative cancellation is checked during source streaming and while the pip child runs. The pip process is terminated and then killed after a bounded grace period if necessary. A Backend restart marks the operation interrupted under the existing durable-operation recovery contract; the network transfer is not resumed automatically.
+
+This is progress/reporting and lifecycle integration only. It does not authenticate the upstream publisher or close CUI-104 dependency closure, license/SBOM, offline installation, startup/API or MPS qualification. Local validation is pending.
