@@ -1507,7 +1507,7 @@ class RuntimeConsentCandidateProviderTests(unittest.TestCase):
             download_root.mkdir(mode=0o700)
             artifact = download_root / "archive.tar.gz"
             artifact.write_bytes(b"downloaded archive")
-            target = PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
+            target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
             storage = SimpleNamespace(app_state_root=root, runtime_root=root / "runtimes")
             asset = OfficialReleaseAsset(
                 repository="ggml-org/llama.cpp",
@@ -1861,12 +1861,12 @@ class DiffusersOfflineConsentProviderTests(unittest.TestCase):
             for project, version, digest in package_rows
         )
         release_set = DiffusersPyPiReleaseSet(
-            python_version="3.14",
+            python_version=f"{sys.version_info.major}.{sys.version_info.minor}",
             wheels=wheels,
             wheelhouse_fingerprint=fingerprint,
         )
         candidate = DiffusersDirectUpstreamCandidate(
-            python_version="3.14",
+            python_version=f"{sys.version_info.major}.{sys.version_info.minor}",
             wheelhouse_id=fingerprint,
             packages=tuple(
                 (project, version, 10, digest)
@@ -1888,7 +1888,7 @@ class DiffusersOfflineConsentProviderTests(unittest.TestCase):
         installed = (SimpleNamespace(runtime_id="diffusers", version="0.43.0"),)
         provider = RuntimeConsentCandidateProvider(app_version="1.0.0")
         profile = SimpleNamespace(os_name="darwin", architecture="arm64")
-        target = PlatformTarget("darwin", "arm64", "cpu", "macos-arm64")
+        target = PlatformTarget("darwin", "arm64", "metal", "macos-arm64")
 
         with (
             patch(

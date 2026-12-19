@@ -68,7 +68,7 @@ class TaskApiLocalInferenceCancellationTests(unittest.TestCase):
 
         state = {"status": "cancelled"}
         with (
-            patch.object(task_api.container.process_manager, "cancel", return_value=1) as cancel_processes,
+            patch.object(task_api.container.process_manager, "cancel_request", return_value=True) as cancel_processes,
             patch.object(approval_api.approval_store, "cancel_unconsumed_for_request", return_value=1) as cancel_proposals,
             patch.object(approval_api.approval_store, "cancel_unconsumed_operations_for_request", return_value=2) as cancel_operations,
             patch.object(task_api.container.computer_use_observation_registry, "clear_request", return_value=1) as clear_ax,

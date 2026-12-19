@@ -174,6 +174,20 @@ class NativeInferenceModelDownloadApiTests(unittest.TestCase):
                     "expected_sha256": "b" * 64,
                     "model_metadata": {},
                 },
+            ), patch(
+                "agent.inference.model_catalog.HuggingFaceModelCatalog.detail",
+                new_callable=AsyncMock,
+                return_value={
+                    "revision": "c" * 40,
+                    "model_files_truncated": False,
+                    "model_files": [{
+                        "filename": "model_index.json",
+                        "downloadable": True,
+                        "sha256": "b" * 64,
+                        "git_sha1": None,
+                        "size_bytes": 64,
+                    }],
+                },
             ), patch("api.native_inference._get_hf_model_package_tasks", return_value=manager):
                 response = self.client.post("/api/v1/native-inference/hugging-face/model-download-tasks", json=payload)
 

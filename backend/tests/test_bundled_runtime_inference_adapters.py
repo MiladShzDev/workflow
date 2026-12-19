@@ -34,7 +34,9 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         mapped_ids = {
             runtime_id
             for source in catalog["sources"]
-            if source["repository"] != "ggml-org/llama.cpp"
+            # llama.cpp and stable-diffusion.cpp have dedicated (non-bundled-adapter)
+            # backends; they are intentionally absent from BUNDLED_RUNTIME_ADAPTERS.
+            if source["repository"] not in {"ggml-org/llama.cpp", "leejet/stable-diffusion.cpp"}
             for runtime_id in source["managed_runtime_ids"]
         }
         adapter_ids = {adapter.runtime_id for adapter in BUNDLED_RUNTIME_ADAPTERS}

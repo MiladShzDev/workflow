@@ -1,5 +1,6 @@
 import hashlib
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -149,7 +150,7 @@ class MlxLmRuntimeInstallerTests(unittest.TestCase):
                 ),
                 patch(
                     "agent.inference.runtime_manifest_v2_installer.sys.implementation",
-                    SimpleNamespace(name="cpython"),
+                    SimpleNamespace(name="cpython", version=sys.implementation.version),
                 ),
                 patch(
                     "agent.inference.runtime_manifest_v2_installer.platform.machine",

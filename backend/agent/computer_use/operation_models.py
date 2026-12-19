@@ -86,6 +86,7 @@ def _action_plan(
     *,
     actions: list[str],
     application_targets: list[str],
+    effects: list[str] | None = None,
 ) -> tuple[list[dict[str, Any]], bool]:
     application_actions = {"LAUNCH_APPLICATION", "FOCUS_APPLICATION"}
     if not application_targets:
@@ -216,7 +217,12 @@ def _action_plan(
             role = target.get("role")
             label, identifier = target.get("label"), target.get("identifier")
             allowed_roles = {
-                "CLICK": {"AXButton", "AXCheckBox"},
+                # A checkbox-toggle effect is only verifiable for checkbox controls.
+                "CLICK": (
+                    {"AXCheckBox"}
+                    if "ui.checkbox.toggle" in (effects or ())
+                    else {"AXButton", "AXCheckBox"}
+                ),
                 "PRESS_KEY": {"AXButton", "AXCheckBox", "AXPopUpButton", "AXTextArea", "AXTextField"},
                 "TYPE_TEXT": {"AXTextArea", "AXTextField"},
             }.get(action)
@@ -313,6 +319,7 @@ class ComputerUseOperation:
             proposal.get("action_plan"),
             actions=actions,
             application_targets=canonical_scope["application_targets"],
+            effects=effects,
         )
         visual = proposal["visual_observation"]
         visual_keys = {"local_capture_allowed", "remote_provider_disclosure_allowed"}

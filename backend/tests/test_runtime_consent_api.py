@@ -1054,7 +1054,7 @@ class RuntimeConsentApiTests(unittest.TestCase):
         )
 
     def test_comfyui_unsigned_bundle_review_route_is_registered(self):
-        paths = {route.path for route in self.app.routes}
+        paths = set(self.app.openapi()["paths"])
         self.assertIn(
             "/api/v1/native-inference/runtime-consent/comfyui-unsigned-offline-bundle-review",
             paths,

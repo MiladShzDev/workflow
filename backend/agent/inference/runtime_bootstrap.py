@@ -40,8 +40,10 @@ def build_runtime_registry(
 
     app_bundle = values.get(APP_BUNDLE_ENV, "").strip()
     if app_bundle:
-        # Prefer the immutable bundled executable. The app-managed Runtime root
-        # remains available as a fallback when the bundle has no usable binary.
+        # ADR-066: a Desktop-launched app never uses the explicit executable
+        # (MYAGENT_LLAMA_CPP_EXECUTABLE) or PATH. It prefers the immutable
+        # bundled entrypoint; the app-managed Runtime root remains the only
+        # fallback when the bundle has no usable binary.
         from pathlib import Path
         bundle = Path(app_bundle).expanduser()
         candidate = bundle / "Contents" / "Frameworks" / "InferenceEngines" / "llama-cli"
@@ -51,13 +53,9 @@ def build_runtime_registry(
             and candidate.is_file()
             and not candidate.is_symlink()
         ):
-            # A valid app-bundled engine has precedence over both explicit and
-            # managed executables; managed Runtime remains the fallback if absent.
             executable = str(candidate)
-    return RuntimeRegistry(
-        llama_cpp_executable=executable,
-        managed_runtime_root=managed_root,
-    )
+        else:
+            executable = None
     return RuntimeRegistry(
         llama_cpp_executable=executable,
         managed_runtime_root=managed_root,
