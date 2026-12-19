@@ -1,3 +1,8 @@
+
+
+### 29.11 Installed entrypoint compatibility (2026-12-19; validation pending)
+
+The installer publishes a small root-level `main.py` shim that delegates to `ComfyUI/main.py`. This is required by the existing ComfyUI process launch-plan contract, which launches the root-level `main.py` using the registered `venv/bin/python`. A focused installer regression creates a digest-valid fixture bundle, stubs the venv/pip commands, checks the resulting directory layout and compiles the generated shim. The regression has not yet been executed locally. This filesystem integration does not automatically register a production video Driver, prove process-host composition or qualify runtime behavior.
 # قرارداد و برنامه اجرایی نصب آفلاین ComfyUI در Bundled Inference Engines
 
 **Contract ID:** `myagent.comfyui-bundled-runtime-installation.v1`  
