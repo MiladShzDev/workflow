@@ -1249,3 +1249,6 @@ The direct upstream offline acquisition path now validates and streams source ZI
 ## 2026-12-19 — ComfyUI offline install postconditions (VALIDATION PENDING)
 
 The direct offline installer now runs `pip check` and requires Torch/TorchVision imports plus an available MPS backend before publishing the runtime directory. Failed checks abort publication. Regression coverage asserts both checks are invoked. No local test/static or physical Apple Silicon evidence exists for this HEAD; no PASS is claimed. See contract section 29.13 and audit section 48.
+
+
+The install regression additionally verifies that a failed MPS probe leaves the final runtime path unpublished. Test fixtures now use actual newline escapes. Validation remains pending.
