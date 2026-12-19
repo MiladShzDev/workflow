@@ -26,6 +26,8 @@ _API = "https://api.github.com/repos/comfyanonymous/ComfyUI/commits/master"
 _MAX_SOURCE = 2 * 1024**3
 _MAX_WHEELHOUSE = 10 * 1024**3
 _MAX_FILES = 20000
+_MAX_BUNDLE_BYTES = 12 * 1024**3
+_MAX_MANIFEST_BYTES = 2 * 1024 * 1024
 
 
 class ComfyUIDirectInstallError(RuntimeError):
@@ -186,70 +188,154 @@ def install_offline_bundle(
     bundle_path: str | os.PathLike[str],
     runtime_root: str | os.PathLike[str],
     *,
+    expected_bundle_sha256: str,
     progress_callback: Callable[[dict[str, object]], None] | None = None,
 ) -> dict[str, object]:
-    """Install from a previously downloaded bundle without any network access."""
+    """Install a byte-bound bundle without contacting any network service."""
     if sys.implementation.name != "cpython" or sys.version_info[:2] != (3, 13):
         raise ComfyUIDirectInstallError("comfyui_requires_cpython_313")
     if platform.system() != "Darwin" or platform.machine() not in {"arm64", "aarch64"}:
         raise ComfyUIDirectInstallError("comfyui_host_unsupported")
     bundle = Path(bundle_path).expanduser()
     root = Path(runtime_root).expanduser()
-    if not bundle.is_absolute() or bundle.is_symlink() or not bundle.is_file():
-        raise ComfyUIDirectInstallError("comfyui_bundle_missing")
+    if (
+        not bundle.is_absolute() or bundle.is_symlink() or not bundle.is_file()
+        or not isinstance(expected_bundle_sha256, str)
+        or len(expected_bundle_sha256) != 64
+        or any(char not in "0123456789abcdef" for char in expected_bundle_sha256)
+        or bundle.stat().st_size < 1 or bundle.stat().st_size > _MAX_BUNDLE_BYTES
+        or _sha(bundle) != expected_bundle_sha256
+    ):
+        raise ComfyUIDirectInstallError("comfyui_bundle_digest_or_path_invalid")
     if not root.is_absolute() or root.is_symlink() or ".." in root.parts:
         raise ComfyUIDirectInstallError("comfyui_runtime_path_invalid")
+    root.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+    if root.parent.is_symlink() or not root.parent.is_dir():
+        raise ComfyUIDirectInstallError("comfyui_runtime_parent_invalid")
     stage = Path(tempfile.mkdtemp(prefix=".comfyui-install-", dir=root.parent))
     try:
         with zipfile.ZipFile(bundle) as zf:
-            names = set(zf.namelist())
-            if "bundle.json" not in names or "source.zip" not in names:
+            infos = zf.infolist()
+            if not 2 <= len(infos) <= _MAX_FILES:
+                raise ComfyUIDirectInstallError("comfyui_bundle_inventory_invalid")
+            members = {}
+            expanded = 0
+            for info in infos:
+                name = info.filename
+                mode = (info.external_attr >> 16) & 0xFFFF
+                if (
+                    not name or name.endswith("/") or name.startswith("/")
+                    or "\\" in name or any(part in {"", ".", ".."} for part in name.split("/"))
+                    or info.is_dir() or info.flag_bits & (0x1 | 0x40)
+                    or stat.S_IFMT(mode) not in {0, stat.S_IFREG}
+                    or name in members or info.file_size < 0
+                    or info.file_size > _MAX_BUNDLE_BYTES
+                    or (info.file_size and info.compress_size == 0)
+                    or (info.compress_size and info.file_size / info.compress_size > 200)
+                ):
+                    raise ComfyUIDirectInstallError("comfyui_bundle_member_invalid")
+                expanded += info.file_size
+                if expanded > _MAX_BUNDLE_BYTES:
+                    raise ComfyUIDirectInstallError("comfyui_bundle_expanded_size_exceeded")
+                members[name] = info
+            manifest_info = members.get("bundle.json")
+            source_info = members.get("source.zip")
+            if manifest_info is None or source_info is None or manifest_info.file_size > _MAX_MANIFEST_BYTES:
                 raise ComfyUIDirectInstallError("comfyui_bundle_invalid")
-            manifest = json.loads(zf.read("bundle.json"))
-            if (manifest.get("schema") != "myagent.comfyui.offline-bundle.v1"
+            try:
+                manifest = json.loads(zf.read(manifest_info))
+            except (ValueError, UnicodeDecodeError, RecursionError) as exc:
+                raise ComfyUIDirectInstallError("comfyui_bundle_manifest_invalid") from exc
+            if (
+                not isinstance(manifest, dict)
+                or manifest.get("schema") != "myagent.comfyui.offline-bundle.v1"
+                or manifest.get("repository") != f"https://github.com/{_REPOSITORY}"
                 or manifest.get("python") != "3.13"
-                or manifest.get("target") != "darwin-arm64-metal"):
-                raise ComfyUIDirectInstallError("comfyui_bundle_target_mismatch")
-            source_zip = stage / "source.zip"
-            source_bytes = zf.read("source.zip")
-            if (not isinstance(manifest.get("commit"), str)
+                or manifest.get("target") != "darwin-arm64-metal"
+                or not isinstance(manifest.get("commit"), str)
                 or len(manifest["commit"]) != 40
-                or any(c not in "0123456789abcdef" for c in manifest["commit"])
-                or hashlib.sha256(source_bytes).hexdigest() != manifest.get("source_archive_sha256")):
+                or any(char not in "0123456789abcdef" for char in manifest["commit"])
+                or not isinstance(manifest.get("source_archive_sha256"), str)
+                or not isinstance(manifest.get("wheels"), list)
+                or not manifest["wheels"]
+            ):
+                raise ComfyUIDirectInstallError("comfyui_bundle_target_mismatch")
+            wheel_entries = {}
+            for item in manifest["wheels"]:
+                if not isinstance(item, dict):
+                    raise ComfyUIDirectInstallError("comfyui_bundle_wheel_inventory_invalid")
+                name, size, digest = item.get("name"), item.get("size"), item.get("sha256")
+                if (
+                    not isinstance(name, str) or Path(name).name != name
+                    or not name.endswith(".whl") or name in wheel_entries
+                    or type(size) is not int or size < 1 or size > _MAX_WHEELHOUSE
+                    or not isinstance(digest, str) or len(digest) != 64
+                    or any(char not in "0123456789abcdef" for char in digest)
+                ):
+                    raise ComfyUIDirectInstallError("comfyui_bundle_wheel_inventory_invalid")
+                wheel_entries[name] = (size, digest)
+            expected_names = {"bundle.json", "source.zip"} | {
+                f"wheelhouse/{name}" for name in wheel_entries
+            }
+            if set(members) != expected_names:
+                raise ComfyUIDirectInstallError("comfyui_bundle_inventory_mismatch")
+            source_zip = stage / "source.zip"
+            source_digest = hashlib.sha256()
+            with zf.open(source_info, "r") as source_stream, source_zip.open("xb") as output:
+                received = 0
+                while chunk := source_stream.read(1024 * 1024):
+                    received += len(chunk)
+                    if received > _MAX_SOURCE:
+                        raise ComfyUIDirectInstallError("comfyui_source_too_large")
+                    source_digest.update(chunk)
+                    output.write(chunk)
+            if source_digest.hexdigest() != manifest["source_archive_sha256"]:
                 raise ComfyUIDirectInstallError("comfyui_source_digest_mismatch")
-            source_zip.write_bytes(source_bytes)
             wheel_dir = stage / "wheelhouse"
-            wheel_dir.mkdir()
-            for item in manifest.get("wheels", []):
-                name = item.get("name")
-                if not isinstance(name, str) or Path(name).name != name or f"wheelhouse/{name}" not in names:
-                    raise ComfyUIDirectInstallError("comfyui_bundle_invalid")
-                data = zf.read(f"wheelhouse/{name}")
-                if len(data) != item.get("size") or hashlib.sha256(data).hexdigest() != item.get("sha256"):
+            wheel_dir.mkdir(mode=0o700)
+            for name, (expected_size, expected_digest) in wheel_entries.items():
+                digest = hashlib.sha256()
+                received = 0
+                target = wheel_dir / name
+                with zf.open(members[f"wheelhouse/{name}"], "r") as source_stream, target.open("xb") as output:
+                    while chunk := source_stream.read(1024 * 1024):
+                        received += len(chunk)
+                        if received > expected_size or received > _MAX_WHEELHOUSE:
+                            raise ComfyUIDirectInstallError("comfyui_wheel_size_mismatch")
+                        digest.update(chunk)
+                        output.write(chunk)
+                if received != expected_size or digest.hexdigest() != expected_digest:
                     raise ComfyUIDirectInstallError("comfyui_wheel_digest_mismatch")
-                (wheel_dir / name).write_bytes(data)
-        source = _safe_extract(source_zip, stage / "source")
+        source_root = stage / "source"
+        source_root.mkdir(mode=0o700)
+        source = _safe_extract(source_zip, source_root)
         venv = stage / "venv"
         _emit(progress_callback, "creating_environment")
         _run([sys.executable, "-m", "venv", "--copies", str(venv)])
         python = venv / "bin" / "python"
         _emit(progress_callback, "installing_offline_dependencies")
-        _run([str(python), "-m", "pip", "install", "--no-index",
-              "--find-links", str(wheel_dir), "-r", str(source / "requirements.txt"),
-              "torch", "torchvision"], cwd=source)
-        # Publish the source tree and environment together as one atomic directory.
+        _run([
+            str(python), "-m", "pip", "install", "--no-index",
+            "--find-links", str(wheel_dir), "-r", str(source / "requirements.txt"),
+            "torch", "torchvision",
+        ], cwd=source)
         payload = stage / "runtime"
         payload.mkdir()
         shutil.move(str(source), str(payload / "ComfyUI"))
         shutil.move(str(venv), str(payload / "venv"))
         (payload / "revision.txt").write_text(str(manifest["commit"]), encoding="ascii")
-        if root.exists():
+        if root.exists() or root.is_symlink():
             raise ComfyUIDirectInstallError("comfyui_runtime_already_exists")
         os.replace(payload, root)
         _emit(progress_callback, "installed")
-        return {"runtime_path": str(root), "entrypoint": str(root / "venv" / "bin" / "python"),
-                "comfyui_path": str(root / "ComfyUI"), "revision": manifest["commit"],
-                "install_mode": "offline"}
+        return {
+            "runtime_path": str(root),
+            "entrypoint": str(root / "venv" / "bin" / "python"),
+            "comfyui_path": str(root / "ComfyUI"),
+            "revision": manifest["commit"],
+            "install_mode": "offline",
+            "bundle_sha256": expected_bundle_sha256,
+        }
     except ComfyUIDirectInstallError:
         raise
     except Exception as exc:
