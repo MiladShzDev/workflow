@@ -166,6 +166,33 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
             self.assertTrue(any(args[1:3] == ["-m", "pip"] and "check" in args for args in commands))
             self.assertTrue(any("-c" in args and "torchvision" in args[-1] for args in commands))
 
+            failed_runtime = root / "runtimes" / "comfyui-mps-failed"
+
+            def fail_mps_probe(args, *, cwd=None, timeout=7200):
+                if args[1:3] == ["-m", "venv"]:
+                    python = Path(args[-1]) / "bin" / "python"
+                    python.parent.mkdir(parents=True)
+                    python.write_text("#!/bin/sh\\nexit 0\\n")
+                    python.chmod(0o700)
+                elif "-c" in args and "torchvision" in args[-1]:
+                    raise ComfyUIDirectInstallError("comfyui_command_failed")
+
+            with (
+                patch("agent.inference.comfyui_direct_upstream.sys", fake_sys),
+                patch("agent.inference.comfyui_direct_upstream.platform.system", return_value="Darwin"),
+                patch("agent.inference.comfyui_direct_upstream.platform.machine", return_value="arm64"),
+                patch("agent.inference.comfyui_direct_upstream._run", side_effect=fail_mps_probe),
+                self.assertRaisesRegex(
+                    ComfyUIDirectInstallError, "comfyui_mps_qualification_failed"
+                ),
+            ):
+                install_offline_bundle(
+                    bundle,
+                    failed_runtime,
+                    expected_bundle_sha256=_sha(bundle),
+                )
+            self.assertFalse(failed_runtime.exists())
+
 
 if __name__ == "__main__":
     unittest.main()
