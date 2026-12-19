@@ -1,3 +1,7 @@
+## 2026-12-19 — ComfyUI offline install dependency/MPS postconditions (VALIDATION PENDING)
+
+The offline installer now runs `pip check`, imports Torch/TorchVision, and requires MPS to be built and available before publishing the runtime. Failed qualification aborts publication. Regression coverage verifies both checks are invoked. Implementation commit: `6b5555ce18a1ea7879f9d5e85e313706f1733a01`; test commit: `4c115d5591fa2854a558c4a435cc374ed0a395d1`. Local validation and physical Apple Silicon installation remain pending; no PASS is claimed. CUI-104 remains BLOCKED.
+
 ## 2026-12-19 — ComfyUI source ZIP extraction hardening (VALIDATION PENDING)
 
 The direct offline acquisition path now uses bounded, preflighted streaming extraction instead of `ZipFile.extractall()`. It rejects traversal/absolute/backslash paths, encrypted/symlink/special members, duplicate/case-fold collisions, file/directory conflicts and oversized/high-ratio entries; files are created exclusively and checked against declared sizes. Regression coverage includes symlink and case-insensitive collision archives. Implementation commits: `c0d1144921d3dd17b13eb043bfd0d949a58f6ad9`, `e07e99be41a41c4c67f0420202ee1725cda5c691`, `c15de49d05113ac1e2ffedc6f2a0355109d4cc77`; tests: `d431d3947c0ac198f82d76fb298b51faf8249bdc`. Local validation remains pending; no PASS is claimed. CUI-104 and runtime qualification remain incomplete.
