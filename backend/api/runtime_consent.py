@@ -550,8 +550,9 @@ async def install_comfyui_direct_upstream(
         result = await asyncio.to_thread(install_offline_bundle, bundle, target_root)
         import hashlib
         from datetime import UTC, datetime
-        from agent.inference.platform_capabilities import PlatformTarget
-        from agent.inference.runtime_registry import ManagedRuntimeRegistry, RuntimeRecord
+        from agent.inference.runtime_registry import (
+            ManagedRuntimeRegistry, PlatformTarget, RuntimeRecord,
+        )
         bundle_digest = await asyncio.to_thread(
             lambda: hashlib.sha256(bundle.read_bytes()).hexdigest()
         )
