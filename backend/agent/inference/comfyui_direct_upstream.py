@@ -70,29 +70,60 @@ def _safe_extract(archive: Path, destination: Path) -> Path:
             raise ComfyUIDirectInstallError("comfyui_source_archive_invalid")
         total = 0
         prefix = None
-        seen = set()
+        seen: set[str] = set()
         for info in infos:
             name = info.filename
             member = PurePosixPath(name)
             mode = (info.external_attr >> 16) & 0xFFFF
-            if (member.is_absolute() or not member.parts
+            member_type = stat.S_IFMT(mode)
+            is_directory = info.is_dir()
+            allowed_types = {0, stat.S_IFDIR} if is_directory else {0, stat.S_IFREG}
+            normalized = name.rstrip("/").casefold()
+            if (
+                member.is_absolute()
+                or not member.parts
                 or any(part in ("", ".", "..") for part in member.parts)
-                or "\\" in name or name in seen
+                or "\\" in name
+                or normalized in seen
                 or info.flag_bits & (0x1 | 0x40)
-                or stat.S_ISLNK(mode)):
+                or member_type not in allowed_types
+                or info.file_size < 0
+                or info.file_size > _MAX_SOURCE
+                or (info.file_size and info.compress_size == 0)
+                or (info.compress_size and info.file_size / info.compress_size > 200)
+            ):
                 raise ComfyUIDirectInstallError("comfyui_source_archive_invalid")
-            seen.add(name)
+            seen.add(normalized)
             if prefix is None:
                 prefix = member.parts[0]
-            if member.parts[0] != prefix:
+            if member.parts[0].casefold() != prefix.casefold():
                 raise ComfyUIDirectInstallError("comfyui_source_archive_invalid")
             total += info.file_size
             if total > _MAX_SOURCE:
                 raise ComfyUIDirectInstallError("comfyui_source_archive_too_large")
-            target = (root / Path(*member.parts)).resolve()
-            if target != root and root not in target.parents:
+            target = root.joinpath(*member.parts)
+            if target.resolve().parent != target.parent.resolve():
                 raise ComfyUIDirectInstallError("comfyui_source_archive_invalid")
-        zf.extractall(root)
+
+        # Extract each member with exclusive file creation. Never delegate path
+        # handling or special-file materialization to ZipFile.extractall().
+        for info in infos:
+            member = PurePosixPath(info.filename)
+            target = root.joinpath(*member.parts)
+            if info.is_dir():
+                target.mkdir(parents=True, exist_ok=True, mode=0o700)
+                continue
+            target.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+            received = 0
+            with zf.open(info, "r") as source_stream, target.open("xb") as output:
+                while chunk := source_stream.read(1024 * 1024):
+                    received += len(chunk)
+                    if received > info.file_size or received > _MAX_SOURCE:
+                        raise ComfyUIDirectInstallError("comfyui_source_archive_invalid")
+                    output.write(chunk)
+            if received != info.file_size:
+                raise ComfyUIDirectInstallError("comfyui_source_archive_invalid")
+
     source = root / str(prefix)
     required_files = ("requirements.txt", "main.py", "nodes.py")
     if (
