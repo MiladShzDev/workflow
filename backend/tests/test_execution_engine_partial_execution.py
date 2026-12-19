@@ -20,6 +20,9 @@ class FakeContext:
     def add_file_change(self, file, action):
         pass
 
+    def add_decision(self, decision):
+        pass
+
     def get_context(self):
         return {"tasks": self.tasks}
 
