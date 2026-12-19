@@ -112,7 +112,6 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
                 )
             self.assertFalse(runtime.exists())
 
-
     def test_install_publishes_main_entrypoint_expected_by_process_launch_plan(self):
         import json
         import zipfile
@@ -136,10 +135,14 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
                 "python": "3.13",
                 "target": "darwin-arm64-metal",
                 "source_archive_sha256": _sha(source_zip),
-                "wheels": [{"name": "torch_test.whl", "size": len(wheel), "sha256": wheel_sha}],
+                "wheels": [
+                    {"name": "torch_test.whl", "size": len(wheel), "sha256": wheel_sha}
+                ],
             }
             bundle = root / "bundle.zip"
-            with zipfile.ZipFile(bundle, "w", compression=zipfile.ZIP_STORED) as archive:
+            with zipfile.ZipFile(
+                bundle, "w", compression=zipfile.ZIP_STORED
+            ) as archive:
                 archive.writestr("bundle.json", json.dumps(manifest))
                 archive.write(source_zip, "source.zip")
                 archive.writestr("wheelhouse/torch_test.whl", wheel)
@@ -231,7 +234,6 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
                     expected_bundle_sha256=_sha(bundle),
                 )
             self.assertFalse(failed_runtime.exists())
-
 
 
 class ComfyUIDirectAsyncAcquisitionTests(unittest.IsolatedAsyncioTestCase):
