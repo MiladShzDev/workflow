@@ -181,6 +181,7 @@ class TaskApiRequestIdentityTests(unittest.TestCase):
             computer_use_enabled=False,
             _request_id=None,
             conversation_id=None,
+            project_id=None,
             computer_use_provider_id=None,
             computer_use_model_id=None,
             computer_use_provider_fingerprint=None,
@@ -240,6 +241,7 @@ class TaskApiRequestIdentityTests(unittest.TestCase):
             computer_use_enabled=False,
             _request_id=None,
             conversation_id=None,
+            project_id=None,
         ):
             return {
                 "success": True,
