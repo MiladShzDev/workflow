@@ -12,6 +12,24 @@ from agent.inference.comfyui_direct_upstream import (
 
 
 class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
+    def test_source_archive_requires_core_comfyui_layout(self):
+        import zipfile
+
+        from agent.inference.comfyui_direct_upstream import _safe_extract
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            archive = root / "source.zip"
+            with zipfile.ZipFile(archive, "w") as source:
+                source.writestr("ComfyUI-revision/requirements.txt", "torch\\n")
+                source.writestr("ComfyUI-revision/main.py", "print('ComfyUI')\\n")
+            destination = root / "extracted"
+            destination.mkdir()
+            with self.assertRaisesRegex(
+                ComfyUIDirectInstallError, "comfyui_source_archive_incomplete"
+            ):
+                _safe_extract(archive, destination)
+
     def test_install_rejects_bundle_digest_mismatch_before_staging(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -44,7 +62,7 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
         import json
         import zipfile
 
-        from agent.inference.comfyui_direct_upstream import _sha
+        from agent.inference.comfyui_direct_upstream import _safe_extract, _sha
 
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
@@ -52,6 +70,8 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
             with zipfile.ZipFile(source_zip, "w") as source:
                 source.writestr("ComfyUI-revision/requirements.txt", "torch\\n")
                 source.writestr("ComfyUI-revision/main.py", "print('ComfyUI')\\n")
+                source.writestr("ComfyUI-revision/nodes.py", "# core nodes\\n")
+                source.writestr("ComfyUI-revision/comfy/__init__.py", "")
             wheel = b"test-wheel-payload"
             wheel_sha = hashlib.sha256(wheel).hexdigest()
             manifest = {
