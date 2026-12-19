@@ -513,6 +513,7 @@ class ComfyUIDirectInstallPayload(BaseModel):
 async def acquire_comfyui_direct_upstream(request: Request, response: Response):
     """Start a durable official-source and offline-wheelhouse acquisition."""
     import hashlib
+
     from agent.inference.comfyui_direct_upstream import download_offline_bundle
     from agent.inference.managed_storage import ManagedInferenceStorage
 
@@ -557,6 +558,7 @@ async def get_comfyui_direct_upstream_acquisition_result(operation_id: str, requ
     """Return the verified bundle path only to the authenticated local Desktop."""
     import hashlib
     from pathlib import Path
+
     from agent.inference.managed_storage import ManagedInferenceStorage
 
     if not isinstance(operation_id, str) or not re.fullmatch(
@@ -626,6 +628,7 @@ async def install_comfyui_direct_upstream(
     """Install a downloaded ComfyUI bundle without contacting the network."""
     import asyncio
     from pathlib import Path
+
     from agent.inference.comfyui_direct_upstream import (
         ComfyUIDirectInstallError, install_offline_bundle,
     )
@@ -647,6 +650,7 @@ async def install_comfyui_direct_upstream(
         )
         import hashlib
         from datetime import UTC, datetime
+
         from agent.inference.runtime_registry import (
             ManagedRuntimeRegistry, PlatformTarget, RuntimeRecord,
         )

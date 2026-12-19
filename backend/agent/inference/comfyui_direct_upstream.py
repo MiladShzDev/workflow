@@ -106,13 +106,12 @@ async def _run_async(
                 output_lines += 1
                 # Do not expose arbitrary pip output (URLs, paths, index details)
                 # to API clients; report only bounded activity metadata.
-                if output_lines == 1 or output_lines % 10 == 0:
-                    if progress_callback is not None:
-                        progress_callback({
-                            "stage": "downloading_dependencies",
-                            "completed": output_lines,
-                            "total": 0,
-                        })
+                if (output_lines == 1 or output_lines % 10 == 0) and progress_callback is not None:
+                    progress_callback({
+                        "stage": "downloading_dependencies",
+                        "completed": output_lines,
+                        "total": 0,
+                    })
 
         combined = asyncio.gather(consume_output(), process.wait())
         deadline = asyncio.get_running_loop().time() + timeout
