@@ -9387,3 +9387,7 @@ Corrected the unsigned verifier manifest-parser source and expanded its regressi
 - Restored the shared 64-character SHA-256 validation pattern used by native inference request and runtime-integrity checks.
 - Replaced the missing post-install inventory refresh call with the existing `_refreshRuntimeActivationStatus()` lifecycle method, which refreshes installed runtimes and activation state.
 - The reported `flutter analyze` run had three compile errors before this patch. A fresh local analyzer/test/macOS build run is still required; no validation PASS is claimed.
+
+## 2026-12-19 — ComfyUI official upstream resolver correction
+
+Updated the direct ComfyUI offline bundle downloader from the legacy `comfyanonymous/ComfyUI` API/codeload URLs to the official `Comfy-Org/ComfyUI` repository. The generated bundle identity and installer validation now agree on the canonical repository. Added focused regression coverage. Local validation and real acquisition/install remain pending.
