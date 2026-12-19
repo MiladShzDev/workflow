@@ -5,7 +5,6 @@ host-specific wheelhouse. The install phase never contacts a package index.
 """
 from __future__ import annotations
 
-import asyncio
 import hashlib
 import json
 import os
@@ -17,7 +16,7 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path, PurePosixPath
-from typing import Callable
+from collections.abc import Callable
 
 import httpx
 
@@ -379,8 +378,10 @@ def install_offline_bundle(
         try:
             _run([
                 str(python), "-c",
-                "import torch, torchvision; "
-                "assert torch.backends.mps.is_built() and torch.backends.mps.is_available()",
+                (
+                    "import torch, torchvision; "
+                    "assert torch.backends.mps.is_built() and torch.backends.mps.is_available()"
+                ),
             ], cwd=source)
         except ComfyUIDirectInstallError as exc:
             raise ComfyUIDirectInstallError("comfyui_mps_qualification_failed") from exc
