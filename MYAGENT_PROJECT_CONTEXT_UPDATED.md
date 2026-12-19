@@ -1,3 +1,7 @@
+## 2026-12-19 — ComfyUI MPS failure publication regression (VALIDATION PENDING)
+
+Added a negative install test that forces the MPS probe to fail and asserts the installer returns `comfyui_mps_qualification_failed` without publishing the runtime directory. Corrected newline escaping in generated source/launcher fixtures. Test commits: `6c1f3b64fa7fb92953bb4d84fc3640b375a52842` and `430564a4a16fcee7d66d0739453aea2338abbeb4`. No local execution has occurred; no PASS is claimed.
+
 ## 2026-12-19 — ComfyUI offline install dependency/MPS postconditions (VALIDATION PENDING)
 
 The offline installer now runs `pip check`, imports Torch/TorchVision, and requires MPS to be built and available before publishing the runtime. Failed qualification aborts publication. Regression coverage verifies both checks are invoked. Implementation commit: `6b5555ce18a1ea7879f9d5e85e313706f1733a01`; test commit: `4c115d5591fa2854a558c4a435cc374ed0a395d1`. Local validation and physical Apple Silicon installation remain pending; no PASS is claimed. CUI-104 remains BLOCKED.
