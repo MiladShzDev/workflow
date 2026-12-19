@@ -1,3 +1,8 @@
+
+
+## 45. Installed entrypoint compatibility (2026-12-19; validation pending)
+
+The offline installer now emits `<runtime-root>/main.py`, a fixed Python shim delegating to `<runtime-root>/ComfyUI/main.py`. This aligns the installed package with `build_comfyui_process_launch_plan`, which passes the root-level entrypoint to the registered `venv/bin/python`. Added an integration regression for the resulting layout and generated Python syntax using a digest-valid fixture bundle and mocked venv/pip subprocess calls. The test is committed but not executed here. Product Driver composition, full runtime qualification and macOS end-to-end validation remain open.
 # ممیزی فنی نصب آفلاین ComfyUI — CUI-1
 
 **Contract ID:** `myagent.comfyui-bundled-runtime-installation.v1`  
