@@ -4293,6 +4293,69 @@ $ocrEvidence''';
   /// Imports and reviews one locally selected unsigned ComfyUI bundle.
   /// The Backend re-hashes and stores the archive; review is never treated as
   /// publisher authentication or as permission to execute the bundle.
+  /// Downloads official ComfyUI source plus a complete local wheelhouse.
+  static Future<Map<String, dynamic>> acquireComfyUIOfflineBundle({
+    http.Client? client,
+  }) async {
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.post(
+        Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/runtime-consent/comfyui-direct-upstream-acquire'),
+        headers: LocalBackendAuth.headers({'content-type': 'application/json'}),
+        body: '{}',
+      ).timeout(const Duration(hours: 2));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
+          decoded['status'] != 'downloaded' ||
+          decoded['bundle_path'] is! String ||
+          decoded['bundle_sha256'] is! String ||
+          decoded['revision'] is! String) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw FormatException('ComfyUI download failed: ' +
+            (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  /// Installs a previously downloaded ComfyUI bundle with pip --no-index.
+  static Future<Map<String, dynamic>> installComfyUIOfflineBundle({
+    required String bundlePath,
+    http.Client? client,
+  }) async {
+    if (bundlePath.trim() != bundlePath || bundlePath.isEmpty ||
+        bundlePath.length > 4096 || !bundlePath.startsWith('/') ||
+        bundlePath.contains(String.fromCharCode(0))) {
+      throw ArgumentError('A valid downloaded ComfyUI bundle path is required.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.post(
+        Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/runtime-consent/comfyui-direct-upstream-install'),
+        headers: LocalBackendAuth.headers({'content-type': 'application/json'}),
+        body: jsonEncode({'bundle_path': bundlePath}),
+      ).timeout(const Duration(hours: 2));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
+          decoded['status'] != 'installed' ||
+          decoded['runtime_path'] is! String ||
+          decoded['comfyui_path'] is! String) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw FormatException('ComfyUI offline installation failed: ' +
+            (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
   static Future<Map<String, dynamic>> reviewComfyUIUnsignedOfflineBundle({
     required String archivePath,
     http.Client? client,
