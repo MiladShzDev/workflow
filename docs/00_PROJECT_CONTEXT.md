@@ -1265,3 +1265,5 @@ Repaired truncated ComfyUI offline-install SHA-256 validation and malformed Comf
 
 `desktop/lib/services/native_inference_service.dart` contained repeated copies of runtime-service methods and malformed ComfyUI/Diffusers review boundaries. The repeated method blocks were deduplicated to one declaration each, and truncated digest-validation expressions were restored. A source-level structural scan found no duplicate static method declarations or malformed raw-regex boundaries. This does not establish Dart compilation: developer-local Flutter analysis, Desktop tests and macOS build remain pending, and no PASS is claimed.
 
+## Desktop analyzer follow-up (2026-12-19)
+The latest developer `flutter analyze` output exposed two code defects: the shared SHA-256 regular-expression constant was missing, and the ComfyUI install flow called an undefined inventory-refresh method. The constant is restored and the call now uses the existing `_refreshRuntimeActivationStatus()` method. Re-run `flutter analyze`, `flutter test`, and `flutter build macos` locally; this patch has not yet been locally validated.
