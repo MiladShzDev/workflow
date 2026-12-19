@@ -46,6 +46,9 @@ class FakeContext:
     def add_file_change(self, file, action):
         self.file_changes.append({"file": file, "action": action})
 
+    def add_decision(self, decision):
+        pass
+
     def get_context(self):
         return {
             "tasks": self.tasks,
