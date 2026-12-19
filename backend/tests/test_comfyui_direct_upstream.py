@@ -21,8 +21,8 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
             root = Path(temporary)
             archive = root / "source.zip"
             with zipfile.ZipFile(archive, "w") as source:
-                source.writestr("ComfyUI-revision/requirements.txt", "torch\\n")
-                source.writestr("ComfyUI-revision/main.py", "print('ComfyUI')\\n")
+                source.writestr("ComfyUI-revision/requirements.txt", "torch\n")
+                source.writestr("ComfyUI-revision/main.py", "print('ComfyUI')\n")
             destination = root / "extracted"
             destination.mkdir()
             with self.assertRaisesRegex(
@@ -60,8 +60,8 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
             root = Path(temporary)
             archive = root / "source.zip"
             with zipfile.ZipFile(archive, "w") as source:
-                source.writestr("ComfyUI-revision/main.py", "pass\\n")
-                source.writestr("ComfyUI-revision/MAIN.py", "pass\\n")
+                source.writestr("ComfyUI-revision/main.py", "pass\n")
+                source.writestr("ComfyUI-revision/MAIN.py", "pass\n")
             destination = root / "extracted"
             destination.mkdir()
             with self.assertRaisesRegex(
@@ -107,9 +107,9 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
             root = Path(temporary)
             source_zip = root / "source.zip"
             with zipfile.ZipFile(source_zip, "w") as source:
-                source.writestr("ComfyUI-revision/requirements.txt", "torch\\n")
-                source.writestr("ComfyUI-revision/main.py", "print('ComfyUI')\\n")
-                source.writestr("ComfyUI-revision/nodes.py", "# core nodes\\n")
+                source.writestr("ComfyUI-revision/requirements.txt", "torch\n")
+                source.writestr("ComfyUI-revision/main.py", "print('ComfyUI')\n")
+                source.writestr("ComfyUI-revision/nodes.py", "# core nodes\n")
                 source.writestr("ComfyUI-revision/comfy/__init__.py", "")
             wheel = b"test-wheel-payload"
             wheel_sha = hashlib.sha256(wheel).hexdigest()
@@ -141,7 +141,7 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
                 if args[1:3] == ["-m", "venv"]:
                     python = Path(args[-1]) / "bin" / "python"
                     python.parent.mkdir(parents=True)
-                    python.write_text("#!/bin/sh\\nexit 0\\n")
+                    python.write_text("#!/bin/sh\nexit 0\n")
                     python.chmod(0o700)
 
             runtime = root / "runtimes" / "comfyui"
@@ -172,7 +172,7 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
                 if args[1:3] == ["-m", "venv"]:
                     python = Path(args[-1]) / "bin" / "python"
                     python.parent.mkdir(parents=True)
-                    python.write_text("#!/bin/sh\\nexit 0\\n")
+                    python.write_text("#!/bin/sh\nexit 0\n")
                     python.chmod(0o700)
                 elif "-c" in args and "torchvision" in args[-1]:
                     raise ComfyUIDirectInstallError("comfyui_command_failed")
