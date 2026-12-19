@@ -289,6 +289,14 @@ class RuntimeConsentApiTests(unittest.TestCase):
             "/api/v1/native-inference/runtime-consent/diffusers-offline-bundle-review",
             paths,
         )
+        self.assertIn(
+            "/api/v1/native-inference/runtime-consent/comfyui-direct-upstream-acquire",
+            paths,
+        )
+        self.assertIn(
+            "/api/v1/native-inference/runtime-consent/comfyui-direct-upstream-install",
+            paths,
+        )
         self.assertIn("/api/v1/native-inference/runtime-consent/decisions", paths)
         self.assertIn(
             "/api/v1/native-inference/runtime-consent/comfyui/node-package-review",
@@ -299,6 +307,14 @@ class RuntimeConsentApiTests(unittest.TestCase):
         self.assertIn("/api/v1/native-inference/runtime-consent/operations", paths)
         self.assertIn("/api/v1/native-inference/runtime-consent/operations/{operation_id}", paths)
         self.assertIn("/api/v1/native-inference/runtime-consent/operations/{operation_id}/cancel", paths)
+
+    def test_comfyui_direct_install_requires_downloaded_bundle_digest(self):
+        response = self.client.post(
+            "/api/v1/native-inference/runtime-consent/comfyui-direct-upstream-install",
+            json={"bundle_path": "/tmp/comfyui-offline.zip"},
+        )
+
+        self.assertEqual(response.status_code, 422)
 
     def test_comfyui_node_package_review_fails_closed_without_release_catalog(self):
         response = self.client.post(
