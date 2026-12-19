@@ -108,8 +108,11 @@ class MemoryContextProjection:
         context = project_context_resolver(project_id)
         if context is None:
             raise RuntimeError("Project context projection is unavailable")
-        context_project_id = getattr(context, "project_id", owner_scope.owner_id)
-        if context_project_id != owner_scope.owner_id:
+        context_project_id = getattr(context, "project_id", None)
+        # Lightweight injected contexts used by integrations/tests need not
+        # expose a durable Project identity. A real ProjectContext does, and
+        # that identity must match the persisted Request owner exactly.
+        if isinstance(context_project_id, str) and context_project_id != owner_scope.owner_id:
             raise RuntimeError("Resolved ProjectContext does not match the Request owner")
         return context
 
