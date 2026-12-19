@@ -4331,7 +4331,11 @@ $ocrEvidence''';
     if (bundlePath.trim() != bundlePath || bundlePath.isEmpty ||
         bundlePath.length > 4096 || !bundlePath.startsWith('/') ||
         bundlePath.contains(String.fromCharCode(0)) ||
-        !RegExp(r'^[0-9a-f]{64}
+        !RegExp(r'^[0-9a-f]{64}$').hasMatch(bundleSha256)) {
+      throw ArgumentError('A valid local ComfyUI bundle path and SHA-256 are required.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
     try {
       final response = await requestClient.post(
         Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/runtime-consent/comfyui-direct-upstream-install'),
