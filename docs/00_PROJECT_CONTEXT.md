@@ -1,6 +1,6 @@
-## 2026-12-19 — Desktop Dart parser cascade repair (VALIDATION PENDING)
+## 2026-12-19 — Desktop Dart source recovery (VALIDATION PENDING)
 
-فایل `desktop/lib/services/native_inference_service.dart` در شاخه `main` دارای متد ناقص `reviewDiffusersOfflineBundle`، بستن زودهنگام کلاس و عبارت‌های اعتبارسنجی سرگردان بود. متد کامل از revision سالم `fc689ea01a0737348fcf8b51426b9cacc0256a9f` بازیابی شد؛ کنترل مسیر/نوع فایل، اندازه، SHA-256 و اعتبارسنجی fail-closed پاسخ حفظ شده است. این اصلاح، علت قطعی به‌هم‌ریختگی parser و زنجیره خطاهای نوعی را هدف می‌گیرد. اجرای Flutter analyze، تست‌های Desktop و build واقعی macOS هنوز انجام نشده و PASS ادعا نمی‌شود؛ تشخیص خطاهای باقی‌مانده نیازمند build مجدد است.
+گزارش جدید Flutter Analyze نشان داد فایل `desktop/lib/services/native_inference_service.dart` در main به 17,079 خط رسیده و پس از انتهای کلاس، قطعه ناقص و کدهای تکرارشده داشته است؛ در نتیجه خطاهای parser و زنجیره بزرگی از خطاهای `static` ایجاد شده بود. فایل به وضعیت کامل و قابل‌ردیابی revision `5e02c37c42bb490c97ae14d4d8bacaccd0c20780` (5,956 خط) بازگردانده شد و الگوی مشترک SHA-256 با طول 64 کاراکتر به‌صورت مستقل اضافه شد. بررسی مجدد محتوای شاخه main، پایان صحیح کلاس، 5,957 خط و وجود declaration را تأیید می‌کند. این بررسی منبع جایگزین Dart analyzer نیست؛ اجرای محلی Flutter Analyze، تست‌ها و macOS build همچنان pending است و هیچ PASS ادعا نمی‌شود.
 
 ## 2026-12-19 — ComfyUI direct offline install hardening (VALIDATION PENDING)
 
