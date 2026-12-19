@@ -352,10 +352,31 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
         _runtimeConsentCandidates = const [];
       });
       try {
-        final bundle = await NativeInferenceService.acquireComfyUIOfflineBundle();
+        final operation = await NativeInferenceService.acquireComfyUIOfflineBundle();
+        final operationId = operation['operation_id'];
+        if (operationId is! String) {
+          throw const FormatException(
+            'ComfyUI acquisition response omitted its operation ID.',
+          );
+        }
         if (!mounted) return;
-        setState(() => _runtimeConsentMessage =
-            'Source ${bundle['revision']} and ${bundle['wheel_count']} dependency wheels downloaded. Installing without network access…');
+        setState(() {
+          _runtimeInstallOperation = operation;
+          _runtimeConsentMessage =
+              'Downloading official ComfyUI source and offline dependencies…';
+        });
+        await _followRuntimeInstallOperation(operationId);
+        if (!mounted) return;
+        final bundle =
+            await NativeInferenceService.getComfyUIOfflineBundleAcquisitionResult(
+          operationId: operationId,
+        );
+        if (!mounted) return;
+        setState(() {
+          _runtimeInstallOperation = null;
+          _runtimeConsentMessage =
+              'Source ${bundle['revision']} and ${bundle['wheel_count']} dependency wheels downloaded. Installing without network access…';
+        });
         final installed = await NativeInferenceService.installComfyUIOfflineBundle(
           bundlePath: bundle['bundle_path'] as String,
           bundleSha256: bundle['bundle_sha256'] as String,

@@ -57,6 +57,17 @@ class _BundledInferenceEnginesSectionState
   String? _error;
   final Map<String, GlobalKey> _engineCardKeys = <String, GlobalKey>{};
 
+  String _humanBytes(int bytes) {
+    const units = ['B', 'KB', 'MB', 'GB'];
+    var value = bytes.toDouble();
+    var unit = 0;
+    while (value >= 1024 && unit < units.length - 1) {
+      value /= 1024;
+      unit++;
+    }
+    return '${value.toStringAsFixed(unit == 0 ? 0 : 1)} ${units[unit]}';
+  }
+
   @override
   void initState() {
     super.initState();
@@ -211,6 +222,8 @@ class _BundledInferenceEnginesSectionState
             managedIds.contains(widget.installOperation!['runtime_id'])
         ? widget.installOperation
         : null;
+    final expandedComfyUIOperation =
+        operation != null && operation['runtime_id'] == 'comfyui';
     final status = !widget.installedInventoryAvailable
         ? 'Inventory unavailable'
         : active
@@ -222,7 +235,14 @@ class _BundledInferenceEnginesSectionState
     Widget activity;
     if (operation != null) {
       final total = operation['total'];
+      final completed = operation['completed'] is int
+          ? operation['completed'] as int
+          : 0;
       final hasPackageTotal = total is int && total > 0;
+      final isComfyUIAcquisition = operation['runtime_id'] == 'comfyui';
+      final progressPercent = hasPackageTotal
+          ? (completed / (total as int) * 100).clamp(0.0, 100.0)
+          : null;
       final operationRunning =
           const {'queued', 'running'}.contains(operation['status']);
       activity = Column(
@@ -252,9 +272,7 @@ class _BundledInferenceEnginesSectionState
           if (hasPackageTotal)
             LinearProgressIndicator(
               minHeight: 4,
-              value: ((operation['completed'] as int? ?? 0) / total)
-                  .clamp(0.0, 1.0)
-                  .toDouble(),
+              value: (progressPercent! / 100).clamp(0.0, 1.0).toDouble(),
             )
           else if (operationRunning)
             const LinearProgressIndicator(minHeight: 4),
@@ -271,8 +289,13 @@ class _BundledInferenceEnginesSectionState
                     // failed operation stopped.
                     operation['error_code'] is String
                         ? 'Error: ${operation['error_code']}'
-                        : hasPackageTotal
-                            ? '${operation['completed'] ?? 0} / $total packages'
+                        : isComfyUIAcquisition && hasPackageTotal
+                            ? '${progressPercent!.toStringAsFixed(0)}% · ${_humanBytes(completed)} / ${_humanBytes(total as int)}'
+                            : isComfyUIAcquisition &&
+                                  operation['stage'] == 'downloading_dependencies'
+                            ? 'Dependency transfer active · $completed output updates'
+                            : hasPackageTotal
+                            ? '$completed / $total packages'
                             : ' ',
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
@@ -570,7 +593,11 @@ class _BundledInferenceEnginesSectionState
     }
 
     return SizedBox(
-      height: expandedDiffusersReview || expandedComfyUIReview ? 456 : 300,
+      height: expandedDiffusersReview ||
+              expandedComfyUIReview ||
+              expandedComfyUIOperation
+          ? 456
+          : 300,
       child: Card(
         key: ValueKey('runtime-engine-card-$repository'),
         color: MyAgentTokens.surfaceRaised,

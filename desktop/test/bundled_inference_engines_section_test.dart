@@ -759,6 +759,50 @@ void main() {
     expect(decision, 'approve');
   });
 
+  testWidgets('shows ComfyUI source download percentage and byte counts', (
+    tester,
+  ) async {
+    await pumpCatalog(
+      tester,
+      buildSubject(
+        installOperation: const {
+          'operation_id': 'op-comfyui',
+          'runtime_id': 'comfyui',
+          'version': 'official-upstream',
+          'status': 'running',
+          'stage': 'downloading_source',
+          'completed': 5 * 1024 * 1024,
+          'total': 10 * 1024 * 1024,
+        },
+      ),
+    );
+
+    expect(find.textContaining('50%'), findsOneWidget);
+    expect(find.textContaining('5.0 MB / 10.0 MB'), findsOneWidget);
+  });
+
+  testWidgets('keeps ComfyUI dependency download indeterminate without a total', (
+    tester,
+  ) async {
+    await pumpCatalog(
+      tester,
+      buildSubject(
+        installOperation: const {
+          'operation_id': 'op-comfyui',
+          'runtime_id': 'comfyui',
+          'version': 'official-upstream',
+          'status': 'running',
+          'stage': 'downloading_dependencies',
+          'completed': 10,
+          'total': 0,
+        },
+      ),
+    );
+
+    expect(find.textContaining('Dependency transfer active'), findsOneWidget);
+    expect(find.textContaining('10 output updates'), findsOneWidget);
+  });
+
   testWidgets('keeps install progress scoped to the matching engine card', (
     tester,
   ) async {
