@@ -1,3 +1,7 @@
+## 2026-12-19 — ComfyUI direct offline install hardening (VALIDATION PENDING)
+
+مسیر فعلی Desktop برای دریافت Source رسمی ComfyUI و نصب از wheelhouse محلی حفظ شد. درخواست نصب اکنون به SHA-256 همان بسته‌ای متصل است که acquisition برگردانده؛ Backend digest را پیش از پردازش و دوباره پیش از انتشار اتمیک Runtime کنترل می‌کند. پردازش ZIP بیرونی inventory دقیق، رد عضو تکراری/ناامن/encrypted/symlink، رد فایل اضافه، سقف expansion و تعداد wheel را اعمال می‌کند و source/wheelها را chunked همراه با کنترل digest می‌خواند. مسیر staging نیز پیش از ایجاد temporary directory آماده می‌شود. تست‌های regression برای mismatch digest و قرارداد route/payload اضافه شدند. تست محلی، Ruff، compileall یا نصب واقعی روی macOS در این محیط اجرا نشده؛ PASS ادعا نمی‌شود. dependency closure، license/SBOM، startup، MPS و runtime readiness هنوز اثبات نشده‌اند و CUI-104 همچنان BLOCKED است.
+
 ## 2026-12-18 — ComfyUI unsigned verifier ZIP hardening (PENDING VALIDATION)
 
 The dedicated unsigned ComfyUI verifier source was repaired and its regression suite expanded to nine cases, including ZIP symlink and encrypted-member rejection. A test-fixture ZIP signature literal was corrected. No local tests or static checks have been executed. This work does not implement the durable bundle store, Candidate/Consent integration, offline installer, API or Desktop flow. ComfyUI remains non-installable and CUI-104 remains BLOCKED.
