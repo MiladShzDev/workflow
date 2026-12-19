@@ -337,76 +337,39 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Future<void> _reviewRuntimeCandidates({String? runtimeId}) async {
     if (_reviewingRuntimeCandidates) return;
     if (runtimeId == 'comfyui') {
-      if (!Platform.isMacOS) {
+      if (!Platform.isMacOS || !Platform.isArm64) {
         setState(() => _runtimeConsentError =
-            'Unsigned ComfyUI bundles are currently supported only on Apple Silicon macOS.');
+            'ComfyUI direct offline installation currently requires Apple Silicon macOS.');
         return;
       }
       setState(() {
         _reviewingRuntimeCandidates = true;
         _runtimeConsentError = null;
-        _runtimeConsentMessage = null;
+        _runtimeConsentMessage = 'Downloading official ComfyUI source and offline dependencies…';
         _runtimeConsentReviewModelId = null;
         _runtimeConsentReviewTask = null;
         _runtimeConsentRuntimeFilter = runtimeId;
         _runtimeConsentCandidates = const [];
       });
-      Directory? temporaryDirectory;
       try {
-        final selection = await FilePicker.pickFile(type: FileType.any);
-        if (selection == null || !mounted) return;
-        final sourcePath = selection.path;
-        if (sourcePath == null ||
-            sourcePath.trim().isEmpty ||
-            !sourcePath.toLowerCase().endsWith('.zip')) {
-          throw StateError('Select the ComfyUI portable offline bundle ZIP file.');
-        }
-        final sourceType = await FileSystemEntity.type(sourcePath, followLinks: false);
-        if (sourceType != FileSystemEntityType.file) {
-          throw StateError('The selected ComfyUI bundle must be a regular file, not a symbolic link or special file.');
-        }
-        final source = File(sourcePath);
-        final sourceSize = await source.length();
-        const maxArchiveBytes = 12 * 1024 * 1024 * 1024;
-        if (sourceSize < 1 || sourceSize > maxArchiveBytes) {
-          throw StateError('The selected ComfyUI bundle exceeds the 12 GiB archive limit.');
-        }
-        temporaryDirectory = await Directory.systemTemp.createTemp(
-          'myagent-comfyui-unsigned-bundle-',
-        );
-        final stagedArchive = File(
-          '${temporaryDirectory.path}/selected-comfyui-offline-bundle.zip',
-        );
-        await source.copy(stagedArchive.path);
-        final candidate =
-            await NativeInferenceService.reviewComfyUIUnsignedOfflineBundle(
-          archivePath: stagedArchive.path,
+        final bundle = await NativeInferenceService.acquireComfyUIOfflineBundle();
+        if (!mounted) return;
+        setState(() => _runtimeConsentMessage =
+            'Source ${bundle['revision']} and ${bundle['wheel_count']} dependency wheels downloaded. Installing without network access…');
+        final installed = await NativeInferenceService.installComfyUIOfflineBundle(
+          bundlePath: bundle['bundle_path'] as String,
         );
         if (!mounted) return;
         setState(() {
-          _runtimeConsentReviewModelId = jsonEncode([
-            'standalone-unsigned-offline-bundle',
-            'comfyui',
-          ]);
-          _runtimeConsentReviewTask = null;
-          _runtimeConsentRuntimeFilter = 'comfyui';
-          _runtimeConsentCandidates = [candidate];
           _runtimeConsentMessage =
-              'Unsigned ComfyUI bundle integrity verified and stored privately. Publisher identity is not verified. Installation remains locked until dependency closure, license/SBOM review and deny-network execution isolation are proven.';
+              'ComfyUI installed offline at ${installed['runtime_path']}. Source revision: ${installed['revision']}.';
+          _runtimeConsentCandidates = const [];
         });
+        await _refreshManagedRuntimeInventory();
       } catch (exception) {
         if (!mounted) return;
         setState(() => _runtimeConsentError = exception.toString());
       } finally {
-        if (temporaryDirectory != null) {
-          try {
-            if (await temporaryDirectory.exists()) {
-              await temporaryDirectory.delete(recursive: true);
-            }
-          } catch (_) {
-            // Backend has copied and verified the selected archive.
-          }
-        }
         if (mounted) setState(() => _reviewingRuntimeCandidates = false);
       }
       return;
