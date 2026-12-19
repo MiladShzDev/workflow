@@ -9344,3 +9344,12 @@ Corrected the unsigned verifier manifest-parser source and expanded its regressi
 - Added regressions for symlink entries and case-insensitive path collisions; retained required source-layout and install-entrypoint tests.
 - Implementation commits: `c0d1144921d3dd17b13eb043bfd0d949a58f6ad9`, `e07e99be41a41c4c67f0420202ee1725cda5c691`, `c15de49d05113ac1e2ffedc6f2a0355109d4cc77`; test commit: `d431d3947c0ac198f82d76fb298b51faf8249bdc`.
 - Local validation remains pending; no PASS is claimed. Runtime readiness and CUI-104 remain blocked.
+
+
+## 2026-12-19 — ComfyUI offline install dependency/MPS postconditions (validation pending)
+
+- Added post-install `pip check` against the offline-created venv.
+- Added Torch/TorchVision import and MPS built/available probe before runtime publication; a failed probe aborts publication.
+- Expanded the install regression to assert both postconditions are invoked.
+- Implementation commit: `6b5555ce18a1ea7879f9d5e85e313706f1733a01`; test commit: `4c115d5591fa2854a558c4a435cc374ed0a395d1`.
+- Local validation and physical Apple Silicon installation remain pending; no PASS is claimed.
