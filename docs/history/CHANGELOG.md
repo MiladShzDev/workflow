@@ -1,3 +1,10 @@
+## 2026-12-19 — ComfyUI offline installer integrity binding (VALIDATION PENDING)
+
+- Bound the Desktop install request to the exact SHA-256 returned by acquisition; Backend validates the digest before installation and re-hashes the bundle before publishing the runtime directory.
+- Hardened the outer ZIP inventory: rejects duplicate/unsafe/encrypted/symlink members, unlisted files, oversized expansion and invalid wheel inventory; wheel and source payloads are copied in bounded chunks and checked against the manifest.
+- Ensured the managed runtime parent exists before staging, and added regression coverage for digest mismatch rejection plus API route/payload checks.
+- No local tests, Ruff, compileall or end-to-end macOS install were executed in this environment. This is implementation progress only; dependency closure, license/SBOM and runtime qualification remain unverified and CUI-104 remains BLOCKED.
+
 
 ## 2026-12-18 — CUI-1 packaged trust/replay bootstrap audit
 
