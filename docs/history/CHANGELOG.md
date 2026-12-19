@@ -9395,3 +9395,10 @@ Updated the direct ComfyUI offline bundle downloader from the legacy `comfyanony
 ## 2026-12-19 — ComfyUI direct-upstream lint cleanup
 
 Removed unused imports, modernized the `Callable` import, and clarified the MPS probe string construction in the ComfyUI direct offline installer and its tests. Local Ruff revalidation is pending.
+
+
+## 2026-12-19 — ComfyUI direct-upstream Ruff import-order follow-up
+
+- Corrected the remaining Ruff `I001` finding by ordering `collections.abc.Callable` before `pathlib` imports.
+- Developer reported focused pytest **6 passed** and compileall success; Ruff revalidation after this import-only correction is pending.
+- CUI-104 remains BLOCKED; no real ComfyUI runtime install/readiness is claimed.
