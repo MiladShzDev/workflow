@@ -412,7 +412,9 @@ def install_offline_bundle(
                     raise ComfyUIDirectInstallError("comfyui_bundle_member_invalid")
                 expanded += info.file_size
                 if expanded > _MAX_BUNDLE_BYTES:
-                    raise ComfyUIDirectInstallError("comfyui_bundle_expanded_size_exceeded")
+                    raise ComfyUIDirectInstallError(
+                        "comfyui_bundle_expanded_size_exceeded"
+                    )
                 members[name] = info
             manifest_info = members.get("bundle.json")
             source_info = members.get("source.zip")
@@ -469,7 +471,9 @@ def install_offline_bundle(
                     or len(digest) != 64
                     or any(char not in "0123456789abcdef" for char in digest)
                 ):
-                    raise ComfyUIDirectInstallError("comfyui_bundle_wheel_inventory_invalid")
+                    raise ComfyUIDirectInstallError(
+                        "comfyui_bundle_wheel_inventory_invalid"
+                    )
                 wheel_entries[name] = (size, digest)
             expected_names = {"bundle.json", "source.zip"} | {
                 f"wheelhouse/{name}" for name in wheel_entries
