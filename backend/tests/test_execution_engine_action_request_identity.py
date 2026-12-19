@@ -12,6 +12,15 @@ class _Context:
     def get_context(self):
         return {"tasks": self.tasks}
 
+    def add_decision(self, decision):
+        pass
+
+    def add_file_change(self, file, action):
+        pass
+
+    def add_provider_event(self, provider, event):
+        pass
+
     def update_task(self, index, status, message, execution, actions):
         self.tasks[index]["status"] = status
 
