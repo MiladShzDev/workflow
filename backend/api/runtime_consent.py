@@ -502,6 +502,60 @@ async def review_runtime_candidates(
     }
 
 
+class ComfyUIDirectInstallPayload(BaseModel):
+    model_config = ConfigDict(extra="forbid", strict=True)
+
+    bundle_path: StrictStr = Field(min_length=1, max_length=4096)
+
+
+@router.post("/comfyui-direct-upstream-acquire")
+async def acquire_comfyui_direct_upstream(request: Request):
+    """Download official ComfyUI source and its host-specific offline wheelhouse."""
+    from agent.inference.comfyui_direct_upstream import (
+        ComfyUIDirectInstallError, download_offline_bundle,
+    )
+    from agent.inference.managed_storage import ManagedInferenceStorage
+    try:
+        storage = ManagedInferenceStorage.from_environment()
+        result = await download_offline_bundle(
+            storage.app_state_root / "comfyui-upstream-bundles"
+        )
+        return {"status": "downloaded", **result, "offline_install_available": True}
+    except Exception as exc:
+        code = str(exc).strip().lower()
+        if not re.fullmatch(r"[a-z0-9_]{1,96}", code):
+            code = "comfyui_direct_acquisition_failed"
+        raise HTTPException(status_code=503, detail={"code": code.upper()}) from exc
+
+
+@router.post("/comfyui-direct-upstream-install")
+async def install_comfyui_direct_upstream(
+    payload: ComfyUIDirectInstallPayload, request: Request
+):
+    """Install a downloaded ComfyUI bundle without contacting the network."""
+    import asyncio
+    from pathlib import Path
+    from agent.inference.comfyui_direct_upstream import (
+        ComfyUIDirectInstallError, install_offline_bundle,
+    )
+    from agent.inference.managed_storage import ManagedInferenceStorage
+    try:
+        storage = ManagedInferenceStorage.from_environment()
+        bundle_root = storage.app_state_root / "comfyui-upstream-bundles"
+        bundle = Path(payload.bundle_path).expanduser()
+        if (not bundle.is_absolute() or bundle.is_symlink()
+            or bundle.resolve().parent != bundle_root.resolve()):
+            raise ComfyUIDirectInstallError("comfyui_bundle_path_invalid")
+        target_root = storage.runtime_root / "comfyui-direct-upstream"
+        result = await asyncio.to_thread(install_offline_bundle, bundle, target_root)
+        return {"status": "installed", **result}
+    except Exception as exc:
+        code = str(exc).strip().lower()
+        if not re.fullmatch(r"[a-z0-9_]{1,96}", code):
+            code = "comfyui_direct_install_failed"
+        raise HTTPException(status_code=503, detail={"code": code.upper()}) from exc
+
+
 @router.post("/comfyui-unsigned-offline-bundle-review")
 async def review_comfyui_unsigned_offline_bundle(
     payload: RuntimeOfflineComfyUIBundleReviewPayload,
