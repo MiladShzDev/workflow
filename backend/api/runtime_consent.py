@@ -506,6 +506,7 @@ class ComfyUIDirectInstallPayload(BaseModel):
     model_config = ConfigDict(extra="forbid", strict=True)
 
     bundle_path: StrictStr = Field(min_length=1, max_length=4096)
+    bundle_sha256: StrictStr = Field(pattern=r"^[0-9a-f]{64}$")
 
 
 @router.post("/comfyui-direct-upstream-acquire")
@@ -548,7 +549,12 @@ async def install_comfyui_direct_upstream(
             or bundle.resolve().parent != bundle_root.resolve()):
             raise ComfyUIDirectInstallError("comfyui_bundle_path_invalid")
         target_root = storage.runtime_root / "comfyui-direct-upstream"
-        result = await asyncio.to_thread(install_offline_bundle, bundle, target_root)
+        result = await asyncio.to_thread(
+            install_offline_bundle,
+            bundle,
+            target_root,
+            expected_bundle_sha256=payload.bundle_sha256,
+        )
         import hashlib
         from datetime import UTC, datetime
         from agent.inference.runtime_registry import (
