@@ -1,6 +1,6 @@
-## 2026-12-19 — Desktop Dart parser cascade repair (VALIDATION PENDING)
+## 2026-12-19 — Desktop native inference source recovery (VALIDATION PENDING)
 
-Restored the truncated `reviewDiffusersOfflineBundle` method in `desktop/lib/services/native_inference_service.dart` from intact revision `fc689ea01a0737348fcf8b51426b9cacc0256a9f`. The broken `main` file had a premature class close and orphaned candidate-validation expressions, causing a broad Dart parser/type-resolution cascade. Archive path/type/size/SHA-256 checks and fail-closed response validation are preserved. Flutter analyze, Desktop tests and macOS build have not been run locally; no PASS is claimed. Rebuild is required to identify any independent remaining diagnostics.
+The latest local analyzer report showed parser failures beginning at line 5957 and a large cascade of invalid `static` declarations. The main-branch `native_inference_service.dart` had grown to 17,079 lines with duplicated/orphaned content after the class terminator. It was restored from known revision `5e02c37c42bb490c97ae14d4d8bacaccd0c20780` (5,956 lines), with the missing shared 64-character SHA-256 RegExp declaration added. The current source is 5,957 lines and ends at the class terminator. This source inspection is not a substitute for local Dart analysis; Flutter Analyze, Desktop tests and macOS build remain pending. No PASS is claimed.
 
 ## 2026-12-19 — ComfyUI MPS failure publication regression (VALIDATION PENDING)
 
