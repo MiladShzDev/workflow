@@ -122,11 +122,19 @@ async def download_offline_bundle(
                 raise ComfyUIDirectInstallError("comfyui_upstream_revision_invalid")
             archive_url = f"https://codeload.github.com/{_REPOSITORY}/zip/{commit}"
             _emit(progress_callback, "downloading_source", revision=commit)
-            response = await client.get(archive_url, headers={"Accept-Encoding": "identity"})
-            if response.status_code != 200 or len(response.content) > _MAX_SOURCE:
-                raise ComfyUIDirectInstallError("comfyui_source_download_failed")
             source_zip = stage / "source.zip"
-            source_zip.write_bytes(response.content)
+            total_source_bytes = 0
+            async with client.stream(
+                "GET", archive_url, headers={"Accept-Encoding": "identity"}
+            ) as response:
+                if response.status_code != 200:
+                    raise ComfyUIDirectInstallError("comfyui_source_download_failed")
+                with source_zip.open("wb") as output:
+                    async for chunk in response.aiter_bytes(1024 * 1024):
+                        total_source_bytes += len(chunk)
+                        if total_source_bytes > _MAX_SOURCE:
+                            raise ComfyUIDirectInstallError("comfyui_source_too_large")
+                        output.write(chunk)
         source_root = stage / "source"
         source_root.mkdir(mode=0o700)
         source = _safe_extract(source_zip, source_root)
