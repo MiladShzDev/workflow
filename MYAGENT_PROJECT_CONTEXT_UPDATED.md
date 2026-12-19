@@ -1309,3 +1309,7 @@ Removed repeated runtime-service method blocks from `desktop/lib/services/native
 
 ## Latest Desktop validation follow-up
 The developer-reported analyzer output identified a missing shared SHA-256 pattern and an undefined managed-runtime inventory refresh call. Both source defects have been patched on `main`. Local Flutter analyzer, test, and macOS build validation remain pending and must be performed on the developer Mac; do not treat GitHub CI as a substitute.
+
+## 2026-12-19 — ComfyUI official upstream resolver correction (VALIDATION PENDING)
+
+The direct offline downloader was still resolving the legacy `comfyanonymous/ComfyUI` API endpoint although the official repository had moved to `Comfy-Org/ComfyUI`. Updated the Commits API, codeload source URL, bundle manifest identity and install-side expected repository through one shared constant. Added regression coverage for the canonical repository/API and updated the install fixture. Commits: `437c0110ff2b027c9fa84f74d24b605bf2bc3618` and `829bcbd6c7a41408ddd39bbba5db70f9ca57d663`. No local tests, Ruff, compileall or live acquisition/install have been run for this change; no PASS is claimed. This only repairs upstream resolution; dependency closure, licensing/SBOM, offline installation, startup and MPS gates remain open. CUI-104 remains BLOCKED.
