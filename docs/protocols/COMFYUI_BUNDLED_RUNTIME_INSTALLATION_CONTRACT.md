@@ -496,3 +496,10 @@ The existing direct upstream Desktop acquisition/install path now carries the ac
 The direct upstream source ZIP extractor no longer delegates extraction to `ZipFile.extractall()`. It preflights the complete member inventory, requires a single top-level source directory, rejects absolute/traversal/backslash paths, duplicate and case-fold-colliding paths, encrypted entries, symlinks and all non-regular/non-directory member types, and enforces per-member/aggregate expansion and compression-ratio bounds. Files are streamed through exclusive-create handles and checked against their declared uncompressed sizes. File/directory ancestor conflicts are rejected before extraction. The extracted tree is then checked for the required Core layout (`requirements.txt`, `main.py`, `nodes.py`, `comfy/`).
 
 This hardens archive parsing and extraction; it does not establish publisher identity, dependency closure, license/SBOM completeness, successful offline install, runtime startup, MPS inference or OS-enforced network isolation. Local tests and static checks are pending.
+
+
+### 29.13 Post-install dependency and MPS qualification (2026-12-19; local validation pending)
+
+After the offline wheel installation completes and before runtime publication, the installer now runs the venv's `pip check` and a bounded interpreter probe that imports `torch` and `torchvision`, then requires both `torch.backends.mps.is_built()` and `torch.backends.mps.is_available()`. A failed MPS probe aborts publication with `comfyui_mps_qualification_failed`; the stage is removed and no runtime directory is published. Progress phases expose dependency validation and MPS qualification. Regression coverage asserts that both checks are part of the install command sequence.
+
+This is a target-host install-time gate, not evidence that the current bundle passes it. It also does not constitute a real model inference test or establish publisher identity, license/SBOM approval, or OS-enforced deny-network execution. Local validation remains pending.
