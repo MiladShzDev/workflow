@@ -1,3 +1,13 @@
+## 2026-12-19 — ComfyUI asynchronous dependency subprocess (LOCAL VALIDATION PENDING)
+
+- Replaced the blocking synchronous `pip download` invocation inside the async direct-upstream acquisition flow with an asynchronous subprocess runner.
+- The runner drains combined subprocess output without forwarding raw pip lines, emits bounded activity counts through the existing callback, enforces a timeout, and terminates/kills the child on timeout or task cancellation.
+- Dependency subprocess nonzero exit/spawn failure and empty/oversized wheelhouse now have dedicated error codes.
+- Added tests for successful output draining/activity callback and nonzero subprocess exit.
+- Commits: implementation `aba1434ff9a8712a27861bc18bb8ab15707ab211`; tests `e893974425b379ca7d4f3e79523c1ec268632100`.
+- No local pytest, Ruff, compileall, Desktop analyzer, or physical macOS acquisition result has been supplied. No PASS is claimed.
+- Limitation: callback events are not yet exposed by an API progress endpoint or wired to Desktop UI polling; the Desktop still presents its existing indeterminate acquisition message. CUI-104 remains BLOCKED.
+
 ## 2026-12-19 — Execution Engine context/action contract regression (FOCUSED LOCAL VALIDATION PASS)
 
 Developer-reported local pytest result after the FakeContext contract fixes on `main`:
