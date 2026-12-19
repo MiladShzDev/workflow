@@ -373,6 +373,17 @@ def install_offline_bundle(
             "--find-links", str(wheel_dir), "-r", str(source / "requirements.txt"),
             "torch", "torchvision",
         ], cwd=source)
+        _emit(progress_callback, "validating_installed_dependencies")
+        _run([str(python), "-m", "pip", "check"], cwd=source)
+        _emit(progress_callback, "qualifying_mps")
+        try:
+            _run([
+                str(python), "-c",
+                "import torch, torchvision; "
+                "assert torch.backends.mps.is_built() and torch.backends.mps.is_available()",
+            ], cwd=source)
+        except ComfyUIDirectInstallError as exc:
+            raise ComfyUIDirectInstallError("comfyui_mps_qualification_failed") from exc
         payload = stage / "runtime"
         payload.mkdir()
         shutil.move(str(source), str(payload / "ComfyUI"))
