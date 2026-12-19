@@ -541,6 +541,7 @@ async def install_comfyui_direct_upstream(
     from agent.inference.managed_storage import ManagedInferenceStorage
     try:
         storage = ManagedInferenceStorage.from_environment()
+        storage.provision()
         bundle_root = storage.app_state_root / "comfyui-upstream-bundles"
         bundle = Path(payload.bundle_path).expanduser()
         if (not bundle.is_absolute() or bundle.is_symlink()
@@ -553,9 +554,13 @@ async def install_comfyui_direct_upstream(
         from agent.inference.runtime_registry import (
             ManagedRuntimeRegistry, PlatformTarget, RuntimeRecord,
         )
-        bundle_digest = await asyncio.to_thread(
-            lambda: hashlib.sha256(bundle.read_bytes()).hexdigest()
-        )
+        def _bundle_digest() -> str:
+            digest = hashlib.sha256()
+            with bundle.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    digest.update(chunk)
+            return digest.hexdigest()
+        bundle_digest = await asyncio.to_thread(_bundle_digest)
         fingerprint = hashlib.sha256(
             ("comfyui:" + str(result["revision"]) + ":" + bundle_digest).encode("utf-8")
         ).hexdigest()
