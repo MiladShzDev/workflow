@@ -9402,3 +9402,10 @@ Removed unused imports, modernized the `Callable` import, and clarified the MPS 
 - Corrected the remaining Ruff `I001` finding by ordering `collections.abc.Callable` before `pathlib` imports.
 - Developer reported focused pytest **6 passed** and compileall success; Ruff revalidation after this import-only correction is pending.
 - CUI-104 remains BLOCKED; no real ComfyUI runtime install/readiness is claimed.
+
+
+## 2026-12-19 — ComfyUI direct-upstream focused validation passed
+
+- Developer confirmed Ruff clean, focused pytest **6 passed**, and compileall success after the import-order correction on `main`.
+- One non-failing AnyIO/pytest deprecation warning remains.
+- Runtime acquisition/install and MPS qualification are still outstanding; CUI-104 remains BLOCKED.
