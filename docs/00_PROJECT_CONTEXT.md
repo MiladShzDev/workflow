@@ -1271,3 +1271,7 @@ Repaired truncated ComfyUI offline-install SHA-256 validation and malformed Comf
 
 ## Desktop analyzer follow-up (2026-12-19)
 The latest developer `flutter analyze` output exposed two code defects: the shared SHA-256 regular-expression constant was missing, and the ComfyUI install flow called an undefined inventory-refresh method. The constant is restored and the call now uses the existing `_refreshRuntimeActivationStatus()` method. Re-run `flutter analyze`, `flutter test`, and `flutter build macos` locally; this patch has not yet been locally validated.
+
+## 2026-12-19 — ComfyUI official upstream resolver correction (VALIDATION PENDING)
+
+The direct offline downloader previously queried the legacy `comfyanonymous/ComfyUI` GitHub API endpoint even though the official source, project inventory and runtime catalog use `Comfy-Org/ComfyUI`. The resolver, codeload URL and direct bundle manifest now use `Comfy-Org/ComfyUI`; install-side manifest validation uses the same identity. Regression coverage was added. Source commits: `437c0110ff2b027c9fa84f74d24b605bf2bc3618` and `829bcbd6c7a41408ddd39bbba5db70f9ca57d663`. Local tests/static checks and real Apple Silicon download/install are pending. CUI-104 remains BLOCKED; this fix does not claim runtime installability.
