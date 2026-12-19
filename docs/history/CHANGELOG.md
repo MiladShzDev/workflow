@@ -9391,3 +9391,7 @@ Corrected the unsigned verifier manifest-parser source and expanded its regressi
 ## 2026-12-19 — ComfyUI official upstream resolver correction
 
 Updated the direct ComfyUI offline bundle downloader from the legacy `comfyanonymous/ComfyUI` API/codeload URLs to the official `Comfy-Org/ComfyUI` repository. The generated bundle identity and installer validation now agree on the canonical repository. Added focused regression coverage. Local validation and real acquisition/install remain pending.
+
+## 2026-12-19 — ComfyUI direct-upstream lint cleanup
+
+Removed unused imports, modernized the `Callable` import, and clarified the MPS probe string construction in the ComfyUI direct offline installer and its tests. Local Ruff revalidation is pending.
