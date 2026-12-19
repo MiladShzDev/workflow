@@ -4426,7 +4426,24 @@ $ocrEvidence''';
           raw['archive_sha256'] != archiveSha256 ||
           raw['archive_size_bytes'] != archiveSize ||
           raw['upstream_commit'] is! String ||
-          !RegExp(r'^[0-9a-f]{40}
+          !RegExp(r'^[0-9a-f]{40}$').hasMatch(raw['upstream_commit'] as String) ||
+          raw['bundle_fingerprint'] is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['bundle_fingerprint'] as String) ||
+          raw['candidate_fingerprint'] is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['candidate_fingerprint'] as String)) {
+        throw const FormatException('ComfyUI unsigned bundle identity is invalid.');
+      }
+      return Map<String, dynamic>.from(raw);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  /// Reviews a locally selected Diffusers release bundle without installing it.
+  static Future<Map<String, dynamic>> reviewDiffusersOfflineBundle({
+    required String archivePath,
+    http.Client? client,
+  }) async {
     if (archivePath.trim() != archivePath ||
         archivePath.isEmpty ||
         archivePath.length > 4096 ||
@@ -10727,7 +10744,24 @@ $ocrEvidence''';
           raw['archive_sha256'] != archiveSha256 ||
           raw['archive_size_bytes'] != archiveSize ||
           raw['upstream_commit'] is! String ||
-          !RegExp(r'^[0-9a-f]{40}
+          !RegExp(r'^[0-9a-f]{40}$').hasMatch(raw['upstream_commit'] as String) ||
+          raw['bundle_fingerprint'] is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['bundle_fingerprint'] as String) ||
+          raw['candidate_fingerprint'] is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['candidate_fingerprint'] as String)) {
+        throw const FormatException('ComfyUI unsigned bundle identity is invalid.');
+      }
+      return Map<String, dynamic>.from(raw);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  /// Reviews a locally selected Diffusers release bundle without installing it.
+  static Future<Map<String, dynamic>> reviewDiffusersOfflineBundle({
+    required String archivePath,
+    http.Client? client,
+  }) async {
     if (archivePath.trim() != archivePath ||
         archivePath.isEmpty ||
         archivePath.length > 4096 ||
@@ -17109,7 +17143,24 @@ $ocrEvidence''';
           raw['archive_sha256'] != archiveSha256 ||
           raw['archive_size_bytes'] != archiveSize ||
           raw['upstream_commit'] is! String ||
-          !RegExp(r'^[0-9a-f]{40}
+          !RegExp(r'^[0-9a-f]{40}$').hasMatch(raw['upstream_commit'] as String) ||
+          raw['bundle_fingerprint'] is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['bundle_fingerprint'] as String) ||
+          raw['candidate_fingerprint'] is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['candidate_fingerprint'] as String)) {
+        throw const FormatException('ComfyUI unsigned bundle identity is invalid.');
+      }
+      return Map<String, dynamic>.from(raw);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  /// Reviews a locally selected Diffusers release bundle without installing it.
+  static Future<Map<String, dynamic>> reviewDiffusersOfflineBundle({
+    required String archivePath,
+    http.Client? client,
+  }) async {
     if (archivePath.trim() != archivePath ||
         archivePath.isEmpty ||
         archivePath.length > 4096 ||
@@ -23410,7 +23461,24 @@ $ocrEvidence''';
           raw['archive_sha256'] != archiveSha256 ||
           raw['archive_size_bytes'] != archiveSize ||
           raw['upstream_commit'] is! String ||
-          !RegExp(r'^[0-9a-f]{40}
+          !RegExp(r'^[0-9a-f]{40}$').hasMatch(raw['upstream_commit'] as String) ||
+          raw['bundle_fingerprint'] is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['bundle_fingerprint'] as String) ||
+          raw['candidate_fingerprint'] is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['candidate_fingerprint'] as String)) {
+        throw const FormatException('ComfyUI unsigned bundle identity is invalid.');
+      }
+      return Map<String, dynamic>.from(raw);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  /// Reviews a locally selected Diffusers release bundle without installing it.
+  static Future<Map<String, dynamic>> reviewDiffusersOfflineBundle({
+    required String archivePath,
+    http.Client? client,
+  }) async {
     if (archivePath.trim() != archivePath ||
         archivePath.isEmpty ||
         archivePath.length > 4096 ||
@@ -29792,7 +29860,24 @@ $ocrEvidence''';
           raw['archive_sha256'] != archiveSha256 ||
           raw['archive_size_bytes'] != archiveSize ||
           raw['upstream_commit'] is! String ||
-          !RegExp(r'^[0-9a-f]{40}
+          !RegExp(r'^[0-9a-f]{40}$').hasMatch(raw['upstream_commit'] as String) ||
+          raw['bundle_fingerprint'] is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['bundle_fingerprint'] as String) ||
+          raw['candidate_fingerprint'] is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['candidate_fingerprint'] as String)) {
+        throw const FormatException('ComfyUI unsigned bundle identity is invalid.');
+      }
+      return Map<String, dynamic>.from(raw);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  /// Reviews a locally selected Diffusers release bundle without installing it.
+  static Future<Map<String, dynamic>> reviewDiffusersOfflineBundle({
+    required String archivePath,
+    http.Client? client,
+  }) async {
     if (archivePath.trim() != archivePath ||
         archivePath.isEmpty ||
         archivePath.length > 4096 ||
@@ -36093,7 +36178,24 @@ $ocrEvidence''';
           raw['archive_sha256'] != archiveSha256 ||
           raw['archive_size_bytes'] != archiveSize ||
           raw['upstream_commit'] is! String ||
-          !RegExp(r'^[0-9a-f]{40}
+          !RegExp(r'^[0-9a-f]{40}$').hasMatch(raw['upstream_commit'] as String) ||
+          raw['bundle_fingerprint'] is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['bundle_fingerprint'] as String) ||
+          raw['candidate_fingerprint'] is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['candidate_fingerprint'] as String)) {
+        throw const FormatException('ComfyUI unsigned bundle identity is invalid.');
+      }
+      return Map<String, dynamic>.from(raw);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  /// Reviews a locally selected Diffusers release bundle without installing it.
+  static Future<Map<String, dynamic>> reviewDiffusersOfflineBundle({
+    required String archivePath,
+    http.Client? client,
+  }) async {
     if (archivePath.trim() != archivePath ||
         archivePath.isEmpty ||
         archivePath.length > 4096 ||
@@ -42475,7 +42577,24 @@ $ocrEvidence''';
           raw['archive_sha256'] != archiveSha256 ||
           raw['archive_size_bytes'] != archiveSize ||
           raw['upstream_commit'] is! String ||
-          !RegExp(r'^[0-9a-f]{40}
+          !RegExp(r'^[0-9a-f]{40}$').hasMatch(raw['upstream_commit'] as String) ||
+          raw['bundle_fingerprint'] is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['bundle_fingerprint'] as String) ||
+          raw['candidate_fingerprint'] is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['candidate_fingerprint'] as String)) {
+        throw const FormatException('ComfyUI unsigned bundle identity is invalid.');
+      }
+      return Map<String, dynamic>.from(raw);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  /// Reviews a locally selected Diffusers release bundle without installing it.
+  static Future<Map<String, dynamic>> reviewDiffusersOfflineBundle({
+    required String archivePath,
+    http.Client? client,
+  }) async {
     if (archivePath.trim() != archivePath ||
         archivePath.isEmpty ||
         archivePath.length > 4096 ||
@@ -48776,7 +48895,24 @@ $ocrEvidence''';
           raw['archive_sha256'] != archiveSha256 ||
           raw['archive_size_bytes'] != archiveSize ||
           raw['upstream_commit'] is! String ||
-          !RegExp(r'^[0-9a-f]{40}
+          !RegExp(r'^[0-9a-f]{40}$').hasMatch(raw['upstream_commit'] as String) ||
+          raw['bundle_fingerprint'] is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['bundle_fingerprint'] as String) ||
+          raw['candidate_fingerprint'] is! String ||
+          !RegExp(r'^[0-9a-f]{64}$').hasMatch(raw['candidate_fingerprint'] as String)) {
+        throw const FormatException('ComfyUI unsigned bundle identity is invalid.');
+      }
+      return Map<String, dynamic>.from(raw);
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  /// Reviews a locally selected Diffusers release bundle without installing it.
+  static Future<Map<String, dynamic>> reviewDiffusersOfflineBundle({
+    required String archivePath,
+    http.Client? client,
+  }) async {
     if (archivePath.trim() != archivePath ||
         archivePath.isEmpty ||
         archivePath.length > 4096 ||
