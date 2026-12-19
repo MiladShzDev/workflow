@@ -1261,3 +1261,7 @@ The install regression additionally verifies that a failed MPS probe leaves the 
 
 Repaired truncated ComfyUI offline-install SHA-256 validation and malformed ComfyUI/Diffusers review method boundaries in `desktop/lib/services/native_inference_service.dart`. The reported `String`, `Map`, `RegExp`, and collection type errors in dependent Desktop files were consistent with parser fallout from these syntax defects. This is a source repair only: Flutter analyze, Desktop tests and the macOS build have not been run locally, so no PASS is claimed. Re-run validation on the developer Mac before considering this repaired.
 
+## 2026-12-19 — Desktop runtime service duplicate cleanup (VALIDATION PENDING)
+
+`desktop/lib/services/native_inference_service.dart` contained repeated copies of runtime-service methods and malformed ComfyUI/Diffusers review boundaries. The repeated method blocks were deduplicated to one declaration each, and truncated digest-validation expressions were restored. A source-level structural scan found no duplicate static method declarations or malformed raw-regex boundaries. This does not establish Dart compilation: developer-local Flutter analysis, Desktop tests and macOS build remain pending, and no PASS is claimed.
+
