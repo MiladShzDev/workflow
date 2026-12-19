@@ -337,7 +337,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
   Future<void> _reviewRuntimeCandidates({String? runtimeId}) async {
     if (_reviewingRuntimeCandidates) return;
     if (runtimeId == 'comfyui') {
-      if (!Platform.isMacOS || !Platform.isArm64) {
+      if (!Platform.isMacOS) {
         setState(() => _runtimeConsentError =
             'ComfyUI direct offline installation currently requires Apple Silicon macOS.');
         return;
