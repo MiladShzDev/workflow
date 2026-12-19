@@ -4077,13 +4077,13 @@ No trust material, endpoint, replay state or network operation was created. Sign
 **Desktop changes:** Added the local ComfyUI ZIP selection/staging flow, API call and strict response identity checks; the card displays unsigned trust state and keeps approval disabled. Desktop regression source covers the non-installable unsigned review. No Flutter or backend tests were executed.
 
 
-## 2026-12-19 — Backend test failure batch (12 tests) — PASS (focused, local macOS)
+## 2026-12-19 — Backend test failure batch (12 tests) — PASS (full suite, local macOS)
 
 **Scope:** Runtime bootstrap, Computer Use operation contract, and stale test mocks/expectations.
 
 **Changes:** `runtime_bootstrap` ignores the explicit executable when `MYAGENT_APP_BUNDLE_PATH` is set (managed Runtime root remains fallback); `operation_models` requires `AXCheckBox` for CLICK with `ui.checkbox.toggle`; tests updated (`sys.implementation.version` mock, metal targets, HF catalog detail mock, router path via OpenAPI, `cancel_request`, local llama.cpp adapter matrix, catalog source count 31, unmocked direct-review resolvers). Commits: `0272e2b`, `7c6a330`.
 
-**Command:** `cd backend && python -m pytest -q <12 affected test files>`
-**Result:** 179 passed, 32 subtests passed.
-**Status:** PASS (focused). Full-suite run still pending local confirmation.
+**Command:** `cd backend && python -m pytest -q tests`
+**Result:** 5910 passed, 18 skipped, 1268 subtests passed (local macOS, Python 3.14).
+**Status:** PASS (full backend suite).
 
