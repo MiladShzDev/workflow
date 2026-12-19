@@ -217,7 +217,7 @@ def install_offline_bundle(
         source = _safe_extract(source_zip, stage / "source")
         venv = stage / "venv"
         _emit(progress_callback, "creating_environment")
-        _run([sys.executable, "-m", "venv", str(venv)])
+        _run([sys.executable, "-m", "venv", "--copies", str(venv)])
         python = venv / "bin" / "python"
         _emit(progress_callback, "installing_offline_dependencies")
         _run([str(python), "-m", "pip", "install", "--no-index",
