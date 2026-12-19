@@ -216,7 +216,7 @@ def _action_plan(
             role = target.get("role")
             label, identifier = target.get("label"), target.get("identifier")
             allowed_roles = {
-                "CLICK": {"AXCheckBox"},
+                "CLICK": {"AXButton", "AXCheckBox"},
                 "PRESS_KEY": {"AXButton", "AXCheckBox", "AXPopUpButton", "AXTextArea", "AXTextField"},
                 "TYPE_TEXT": {"AXTextArea", "AXTextField"},
             }.get(action)
