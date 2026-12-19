@@ -5,6 +5,7 @@ host-specific wheelhouse. The install phase never contacts a package index.
 """
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 import os
@@ -59,6 +60,59 @@ def _run(args: list[str], *, cwd: Path | None = None, timeout: int = 7200) -> No
     if result.returncode:
         # Do not return untrusted subprocess output to the API/UI.
         raise ComfyUIDirectInstallError("comfyui_command_failed")
+
+
+async def _run_async(
+    args: list[str], *, cwd: Path | None = None, timeout: int = 7200,
+    progress_callback: Callable[[dict[str, object]], None] | None = None,
+) -> None:
+    """Run pip without blocking the ASGI event loop and bound its lifetime."""
+    process = None
+    try:
+        process = await asyncio.create_subprocess_exec(
+            *args, cwd=cwd, stdin=asyncio.subprocess.DEVNULL,
+            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
+            env={**os.environ, "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+                 "PIP_NO_INPUT": "1", "PYTHONUNBUFFERED": "1"},
+        )
+        output_lines = 0
+        assert process.stdout is not None
+
+        async def consume_output() -> None:
+            nonlocal output_lines
+            async for _line in process.stdout:
+                output_lines += 1
+                # Do not expose arbitrary pip output (URLs, paths, index details)
+                # to API clients; report only bounded activity metadata.
+                if output_lines == 1 or output_lines % 10 == 0:
+                    _emit(progress_callback, "dependency_download_activity",
+                          output_lines=output_lines)
+
+        await asyncio.wait_for(
+            asyncio.gather(consume_output(), process.wait()), timeout=timeout
+        )
+    except asyncio.TimeoutError as exc:
+        if process is not None and process.returncode is None:
+            process.terminate()
+            try:
+                await asyncio.wait_for(process.wait(), timeout=10)
+            except asyncio.TimeoutError:
+                process.kill()
+                await process.wait()
+        raise ComfyUIDirectInstallError("comfyui_dependency_download_timeout") from exc
+    except asyncio.CancelledError:
+        if process is not None and process.returncode is None:
+            process.terminate()
+            try:
+                await asyncio.wait_for(process.wait(), timeout=10)
+            except asyncio.TimeoutError:
+                process.kill()
+                await process.wait()
+        raise
+    except (OSError, RuntimeError) as exc:
+        raise ComfyUIDirectInstallError("comfyui_dependency_download_failed") from exc
+    if process is None or process.returncode != 0:
+        raise ComfyUIDirectInstallError("comfyui_dependency_download_failed")
 
 
 def _safe_extract(archive: Path, destination: Path) -> Path:
@@ -196,14 +250,14 @@ async def download_offline_bundle(
         _emit(progress_callback, "downloading_dependencies")
         # Include the Metal-capable PyTorch stack explicitly; ComfyUI's requirements
         # file does not consistently declare the platform-specific torch wheels.
-        _run([
+        await _run_async([
             sys.executable, "-m", "pip", "download", "--only-binary=:all:",
             "--dest", str(wheelhouse), "-r", str(source / "requirements.txt"),
             "torch", "torchvision",
-        ], cwd=source)
+        ], cwd=source, progress_callback=progress_callback)
         wheels = sorted(p for p in wheelhouse.iterdir() if p.is_file() and p.suffix == ".whl")
         if not wheels or sum(p.stat().st_size for p in wheels) > _MAX_WHEELHOUSE:
-            raise ComfyUIDirectInstallError("comfyui_wheelhouse_invalid")
+            raise ComfyUIDirectInstallError("comfyui_dependency_wheelhouse_empty_or_too_large")
         manifest = {
             "schema": "myagent.comfyui.offline-bundle.v1",
             "repository": f"https://github.com/{_REPOSITORY}",
