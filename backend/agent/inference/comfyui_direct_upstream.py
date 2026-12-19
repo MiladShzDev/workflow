@@ -3,6 +3,7 @@
 The online phase downloads the immutable upstream source revision and a complete
 host-specific wheelhouse. The install phase never contacts a package index.
 """
+
 from __future__ import annotations
 
 import asyncio
