@@ -589,8 +589,18 @@ async def get_comfyui_direct_upstream_acquisition_result(operation_id: str, requ
     bundle = Path(storage.app_state_root) / "comfyui-upstream-bundles" / (
         f"comfyui-{revision[:12]}-macos-arm64-offline.zip"
     )
-    if bundle.is_symlink() or not bundle.is_file():
+    if bundle.parent.is_symlink() or bundle.is_symlink() or not bundle.is_file():
         raise HTTPException(status_code=503, detail={"code": "COMFYUI_ACQUISITION_BUNDLE_MISSING"})
+    expected_size = result.get("size_bytes")
+    actual_size = bundle.stat().st_size
+    if (
+        isinstance(expected_size, bool)
+        or not isinstance(expected_size, int)
+        or expected_size < 1
+        or expected_size > 12 * 1024**3
+        or actual_size != expected_size
+    ):
+        raise HTTPException(status_code=503, detail={"code": "COMFYUI_ACQUISITION_BUNDLE_SIZE_MISMATCH"})
 
     def file_digest() -> str:
         digest = hashlib.sha256()

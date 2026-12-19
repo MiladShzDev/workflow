@@ -360,6 +360,8 @@ class RuntimeConsentApiTests(unittest.TestCase):
                 time.sleep(0.01)
             self.assertEqual(operation["status"], "completed")
             self.assertEqual(operation["result"]["revision"], revision)
+            self.assertEqual(operation["completed"], 5)
+            self.assertEqual(operation["total"], 10)
             result = self.client.get(
                 f"/api/v1/native-inference/runtime-consent/comfyui-direct-upstream-acquire/{operation_id}/result"
             )
