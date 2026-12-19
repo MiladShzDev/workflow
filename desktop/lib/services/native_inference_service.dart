@@ -392,7 +392,8 @@ $ocrEvidence''';
   static final Uri _statusUri = Uri.parse(
     'http://127.0.0.1:8765/api/v1/native-inference/status',
   );
-  static final RegExp _opaqueIdPattern = RegExp(r'^[0-9a-f]{32}
+  static final RegExp _opaqueIdPattern = RegExp(r'^[0-9a-f]{32}$');
+  static final RegExp _sha256Pattern = RegExp(r'^[0-9a-f]{64}$');
 
   static Future<List<Map<String, dynamic>>> listLocalOllamaModels({
     http.Client? client,
