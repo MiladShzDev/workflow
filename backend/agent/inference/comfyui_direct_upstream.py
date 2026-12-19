@@ -94,7 +94,11 @@ def _safe_extract(archive: Path, destination: Path) -> Path:
                 raise ComfyUIDirectInstallError("comfyui_source_archive_invalid")
         zf.extractall(root)
     source = root / str(prefix)
-    if not (source / "requirements.txt").is_file() or not (source / "main.py").is_file():
+    required_files = ("requirements.txt", "main.py", "nodes.py")
+    if (
+        any(not (source / name).is_file() for name in required_files)
+        or not (source / "comfy").is_dir()
+    ):
         raise ComfyUIDirectInstallError("comfyui_source_archive_incomplete")
     return source
 
