@@ -372,7 +372,7 @@ async def download_offline_bundle(
             for wheel in wheels:
                 zf.write(wheel, f"wheelhouse/{wheel.name}")
         os.replace(partial, bundle)
-        _emit(progress_callback, "bundle_ready", size_bytes=bundle.stat().st_size)
+        report("staging")
         return {
             "bundle_path": str(bundle),
             "bundle_sha256": _sha(bundle),
