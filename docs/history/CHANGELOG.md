@@ -9335,3 +9335,4 @@ Added a standalone strict verifier for the unsigned ComfyUI portable bundle cont
 ## 2026-12-18 — ComfyUI unsigned verifier ZIP hardening
 
 Corrected the unsigned verifier manifest-parser source and expanded its regression suite with symlink-member and encrypted-member rejection cases. Local validation remains pending; ComfyUI is not installable.
+\n\n## 2026-12-19 — ComfyUI offline installer core-layout preflight\n\n- Hardened source extraction to require `requirements.txt`, `main.py`, `nodes.py` and the `comfy/` package directory before environment creation or dependency installation.\n- Added a negative regression for missing core source files and expanded the valid install fixture.\n- Commits: `633435b32e43ea296bac531ed32138f8c2a34fb6` (implementation), `9390c5fbe0b2651493282220567a239d5659712e` (tests).\n- Local pytest/Ruff/compileall are pending; no PASS is claimed. CUI-104 and runtime qualification remain incomplete.\n
