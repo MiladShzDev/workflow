@@ -358,6 +358,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
             'Source ${bundle['revision']} and ${bundle['wheel_count']} dependency wheels downloaded. Installing without network access…');
         final installed = await NativeInferenceService.installComfyUIOfflineBundle(
           bundlePath: bundle['bundle_path'] as String,
+          bundleSha256: bundle['bundle_sha256'] as String,
         );
         if (!mounted) return;
         setState(() {
