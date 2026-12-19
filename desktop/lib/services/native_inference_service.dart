@@ -7448,10 +7448,15 @@ $ocrEvidence''';
       if (ownsClient) requestClient.close();
     }
   }
-}
-).hasMatch(raw['bundle_fingerprint'] as String) ||
-          raw['candidate_fingerprint'] is! String ||
-          !RegExp(r'^[0-9a-f]{64}
+  /// Imports and reviews one locally selected Diffusers release bundle.
+  ///
+  /// The Backend independently copies and verifies the archive. This method
+  /// never downloads packages and deliberately preserves the offline review's
+  /// fail-closed, non-installable status.
+  static Future<Map<String, dynamic>> reviewDiffusersOfflineBundle({
+    required String archivePath,
+    http.Client? client,
+  }) async {
     if (archivePath.trim() != archivePath ||
         archivePath.isEmpty ||
         archivePath.length > 4096 ||
