@@ -1239,3 +1239,8 @@ Diagnostic توسعه‌دهنده metadata دقیق سه dependency را برر
     python -m agent.inference.comfyui_wheelhouse_acquisition --evidence <resolution-evidence.json> --audit <closure-audit.json> --destination-root <private-wheelhouse-root> --consent
 
 کد و تست‌ها هنوز روی دستگاه توسعه‌دهنده اجرا نشده‌اند؛ بنابراین validation برابر PENDING است و هیچ wheelhouse واقعی یا PASS ثبت نمی‌شود. CUI-104 همچنان BLOCKED و CUI-1 همچنان PARTIAL است. PyPI hash تطبیق byte integrity است، نه publisher authentication؛ lockfile، bundle، SBOM/license، offline install و Runtime qualification مراحل بعدی هستند.
+
+
+## 2026-12-19 — ComfyUI source archive extraction hardening (VALIDATION PENDING)
+
+The direct upstream offline acquisition path now validates and streams source ZIP members manually rather than using `extractall()`. It rejects unsafe paths, encrypted/symlink/special members, duplicate and case-fold collisions, file/directory path conflicts and oversized/high-ratio entries. Required ComfyUI Core source layout is checked before venv creation. Regression coverage was added for symlink and case-insensitive collisions. Local pytest/Ruff/compileall have not been run for this HEAD; no PASS is claimed. CUI-104 remains BLOCKED. See contract section 29.12 and audit section 47.
