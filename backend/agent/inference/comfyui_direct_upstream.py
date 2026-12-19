@@ -50,10 +50,19 @@ def _emit(callback, phase: str, **values) -> None:
 def _run(args: list[str], *, cwd: Path | None = None, timeout: int = 7200) -> None:
     try:
         result = subprocess.run(
-            args, cwd=cwd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT, text=True, timeout=timeout, check=False,
-            env={**os.environ, "PIP_DISABLE_PIP_VERSION_CHECK": "1",
-                 "PIP_NO_INPUT": "1"},
+            args,
+            cwd=cwd,
+            stdin=subprocess.DEVNULL,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            timeout=timeout,
+            check=False,
+            env={
+                **os.environ,
+                "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+                "PIP_NO_INPUT": "1",
+            },
         )
     except (OSError, subprocess.TimeoutExpired) as exc:
         raise ComfyUIDirectInstallError("comfyui_subprocess_failed") from exc
@@ -63,17 +72,27 @@ def _run(args: list[str], *, cwd: Path | None = None, timeout: int = 7200) -> No
 
 
 async def _run_async(
-    args: list[str], *, cwd: Path | None = None, timeout: int = 7200,
+    args: list[str],
+    *,
+    cwd: Path | None = None,
+    timeout: int = 7200,
     progress_callback: Callable[[dict[str, object]], None] | None = None,
 ) -> None:
     """Run pip without blocking the ASGI event loop and bound its lifetime."""
     process = None
     try:
         process = await asyncio.create_subprocess_exec(
-            *args, cwd=cwd, stdin=asyncio.subprocess.DEVNULL,
-            stdout=asyncio.subprocess.PIPE, stderr=asyncio.subprocess.STDOUT,
-            env={**os.environ, "PIP_DISABLE_PIP_VERSION_CHECK": "1",
-                 "PIP_NO_INPUT": "1", "PYTHONUNBUFFERED": "1"},
+            *args,
+            cwd=cwd,
+            stdin=asyncio.subprocess.DEVNULL,
+            stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.STDOUT,
+            env={
+                **os.environ,
+                "PIP_DISABLE_PIP_VERSION_CHECK": "1",
+                "PIP_NO_INPUT": "1",
+                "PYTHONUNBUFFERED": "1",
+            },
         )
         output_lines = 0
         assert process.stdout is not None
@@ -85,18 +104,21 @@ async def _run_async(
                 # Do not expose arbitrary pip output (URLs, paths, index details)
                 # to API clients; report only bounded activity metadata.
                 if output_lines == 1 or output_lines % 10 == 0:
-                    _emit(progress_callback, "dependency_download_activity",
-                          output_lines=output_lines)
+                    _emit(
+                        progress_callback,
+                        "dependency_download_activity",
+                        output_lines=output_lines,
+                    )
 
         await asyncio.wait_for(
             asyncio.gather(consume_output(), process.wait()), timeout=timeout
         )
-    except asyncio.TimeoutError as exc:
+    except TimeoutError as exc:
         if process is not None and process.returncode is None:
             process.terminate()
             try:
                 await asyncio.wait_for(process.wait(), timeout=10)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 process.kill()
                 await process.wait()
         raise ComfyUIDirectInstallError("comfyui_dependency_download_timeout") from exc
@@ -105,7 +127,7 @@ async def _run_async(
             process.terminate()
             try:
                 await asyncio.wait_for(process.wait(), timeout=10)
-            except asyncio.TimeoutError:
+            except TimeoutError:
                 process.kill()
                 await process.wait()
         raise
@@ -185,7 +207,9 @@ def _safe_extract(archive: Path, destination: Path) -> Path:
                 while chunk := source_stream.read(1024 * 1024):
                     received += len(chunk)
                     if received > info.file_size or received > _MAX_SOURCE:
-                        raise ComfyUIDirectInstallError("comfyui_source_archive_invalid")
+                        raise ComfyUIDirectInstallError(
+                            "comfyui_source_archive_invalid"
+                        )
                     output.write(chunk)
             if received != info.file_size:
                 raise ComfyUIDirectInstallError("comfyui_source_archive_invalid")
@@ -220,12 +244,20 @@ async def download_offline_bundle(
     stage = Path(tempfile.mkdtemp(prefix=".comfyui-acquire-", dir=root))
     try:
         _emit(progress_callback, "resolving_upstream")
-        async with httpx.AsyncClient(timeout=60, follow_redirects=False, trust_env=False) as client:
-            response = await client.get(_API, headers={"Accept": "application/vnd.github+json"})
+        async with httpx.AsyncClient(
+            timeout=60, follow_redirects=False, trust_env=False
+        ) as client:
+            response = await client.get(
+                _API, headers={"Accept": "application/vnd.github+json"}
+            )
             if response.status_code != 200:
                 raise ComfyUIDirectInstallError("comfyui_upstream_resolution_failed")
             commit = response.json().get("sha")
-            if not isinstance(commit, str) or len(commit) != 40 or any(c not in "0123456789abcdef" for c in commit):
+            if (
+                not isinstance(commit, str)
+                or len(commit) != 40
+                or any(c not in "0123456789abcdef" for c in commit)
+            ):
                 raise ComfyUIDirectInstallError("comfyui_upstream_revision_invalid")
             archive_url = f"https://codeload.github.com/{_REPOSITORY}/zip/{commit}"
             _emit(progress_callback, "downloading_source", revision=commit)
@@ -250,14 +282,30 @@ async def download_offline_bundle(
         _emit(progress_callback, "downloading_dependencies")
         # Include the Metal-capable PyTorch stack explicitly; ComfyUI's requirements
         # file does not consistently declare the platform-specific torch wheels.
-        await _run_async([
-            sys.executable, "-m", "pip", "download", "--only-binary=:all:",
-            "--dest", str(wheelhouse), "-r", str(source / "requirements.txt"),
-            "torch", "torchvision",
-        ], cwd=source, progress_callback=progress_callback)
-        wheels = sorted(p for p in wheelhouse.iterdir() if p.is_file() and p.suffix == ".whl")
+        await _run_async(
+            [
+                sys.executable,
+                "-m",
+                "pip",
+                "download",
+                "--only-binary=:all:",
+                "--dest",
+                str(wheelhouse),
+                "-r",
+                str(source / "requirements.txt"),
+                "torch",
+                "torchvision",
+            ],
+            cwd=source,
+            progress_callback=progress_callback,
+        )
+        wheels = sorted(
+            p for p in wheelhouse.iterdir() if p.is_file() and p.suffix == ".whl"
+        )
         if not wheels or sum(p.stat().st_size for p in wheels) > _MAX_WHEELHOUSE:
-            raise ComfyUIDirectInstallError("comfyui_dependency_wheelhouse_empty_or_too_large")
+            raise ComfyUIDirectInstallError(
+                "comfyui_dependency_wheelhouse_empty_or_too_large"
+            )
         manifest = {
             "schema": "myagent.comfyui.offline-bundle.v1",
             "repository": f"https://github.com/{_REPOSITORY}",
@@ -265,22 +313,34 @@ async def download_offline_bundle(
             "python": "3.13",
             "target": "darwin-arm64-metal",
             "source_archive_sha256": _sha(source_zip),
-            "wheels": [{"name": p.name, "size": p.stat().st_size, "sha256": _sha(p)} for p in wheels],
+            "wheels": [
+                {"name": p.name, "size": p.stat().st_size, "sha256": _sha(p)}
+                for p in wheels
+            ],
         }
         manifest_path = stage / "bundle.json"
-        manifest_path.write_text(json.dumps(manifest, sort_keys=True, indent=2), encoding="utf-8")
+        manifest_path.write_text(
+            json.dumps(manifest, sort_keys=True, indent=2), encoding="utf-8"
+        )
         bundle = root / f"comfyui-{commit[:12]}-macos-arm64-offline.zip"
         partial = bundle.with_suffix(".zip.partial")
-        with zipfile.ZipFile(partial, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1) as zf:
+        with zipfile.ZipFile(
+            partial, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=1
+        ) as zf:
             zf.write(manifest_path, "bundle.json")
             zf.write(source_zip, "source.zip")
             for wheel in wheels:
                 zf.write(wheel, f"wheelhouse/{wheel.name}")
         os.replace(partial, bundle)
         _emit(progress_callback, "bundle_ready", size_bytes=bundle.stat().st_size)
-        return {"bundle_path": str(bundle), "bundle_sha256": _sha(bundle),
-                "revision": commit, "wheel_count": len(wheels),
-                "size_bytes": bundle.stat().st_size, "installable": True}
+        return {
+            "bundle_path": str(bundle),
+            "bundle_sha256": _sha(bundle),
+            "revision": commit,
+            "wheel_count": len(wheels),
+            "size_bytes": bundle.stat().st_size,
+            "installable": True,
+        }
     except ComfyUIDirectInstallError:
         raise
     except Exception as exc:
@@ -304,11 +364,14 @@ def install_offline_bundle(
     bundle = Path(bundle_path).expanduser()
     root = Path(runtime_root).expanduser()
     if (
-        not bundle.is_absolute() or bundle.is_symlink() or not bundle.is_file()
+        not bundle.is_absolute()
+        or bundle.is_symlink()
+        or not bundle.is_file()
         or not isinstance(expected_bundle_sha256, str)
         or len(expected_bundle_sha256) != 64
         or any(char not in "0123456789abcdef" for char in expected_bundle_sha256)
-        or bundle.stat().st_size < 1 or bundle.stat().st_size > _MAX_BUNDLE_BYTES
+        or bundle.stat().st_size < 1
+        or bundle.stat().st_size > _MAX_BUNDLE_BYTES
         or _sha(bundle) != expected_bundle_sha256
     ):
         raise ComfyUIDirectInstallError("comfyui_bundle_digest_or_path_invalid")
@@ -329,14 +392,21 @@ def install_offline_bundle(
                 name = info.filename
                 mode = (info.external_attr >> 16) & 0xFFFF
                 if (
-                    not name or name.endswith("/") or name.startswith("/")
-                    or "\\" in name or any(part in {"", ".", ".."} for part in name.split("/"))
-                    or info.is_dir() or info.flag_bits & (0x1 | 0x40)
+                    not name
+                    or name.endswith("/")
+                    or name.startswith("/")
+                    or "\\" in name
+                    or any(part in {"", ".", ".."} for part in name.split("/"))
+                    or info.is_dir()
+                    or info.flag_bits & (0x1 | 0x40)
                     or stat.S_IFMT(mode) not in {0, stat.S_IFREG}
-                    or name in members or info.file_size < 0
+                    or name in members
+                    or info.file_size < 0
                     or info.file_size > _MAX_BUNDLE_BYTES
                     or (info.file_size and info.compress_size == 0)
-                    or (info.compress_size and info.file_size / info.compress_size > 200)
+                    or (
+                        info.compress_size and info.file_size / info.compress_size > 200
+                    )
                 ):
                     raise ComfyUIDirectInstallError("comfyui_bundle_member_invalid")
                 expanded += info.file_size
@@ -350,7 +420,9 @@ def install_offline_bundle(
             try:
                 manifest = json.loads(zf.read(manifest_info))
             except (ValueError, UnicodeDecodeError, RecursionError) as exc:
-                raise ComfyUIDirectInstallError("comfyui_bundle_manifest_invalid") from exc
+                raise ComfyUIDirectInstallError(
+                    "comfyui_bundle_manifest_invalid"
+                ) from exc
             if (
                 not isinstance(manifest, dict)
                 or manifest.get("schema") != "myagent.comfyui.offline-bundle.v1"
@@ -366,17 +438,30 @@ def install_offline_bundle(
             ):
                 raise ComfyUIDirectInstallError("comfyui_bundle_target_mismatch")
             if not 1 <= len(manifest["wheels"]) <= 128:
-                raise ComfyUIDirectInstallError("comfyui_bundle_wheel_inventory_invalid")
+                raise ComfyUIDirectInstallError(
+                    "comfyui_bundle_wheel_inventory_invalid"
+                )
             wheel_entries = {}
             for item in manifest["wheels"]:
                 if not isinstance(item, dict):
-                    raise ComfyUIDirectInstallError("comfyui_bundle_wheel_inventory_invalid")
-                name, size, digest = item.get("name"), item.get("size"), item.get("sha256")
+                    raise ComfyUIDirectInstallError(
+                        "comfyui_bundle_wheel_inventory_invalid"
+                    )
+                name, size, digest = (
+                    item.get("name"),
+                    item.get("size"),
+                    item.get("sha256"),
+                )
                 if (
-                    not isinstance(name, str) or Path(name).name != name
-                    or not name.endswith(".whl") or name in wheel_entries
-                    or type(size) is not int or size < 1 or size > _MAX_WHEELHOUSE
-                    or not isinstance(digest, str) or len(digest) != 64
+                    not isinstance(name, str)
+                    or Path(name).name != name
+                    or not name.endswith(".whl")
+                    or name in wheel_entries
+                    or type(size) is not int
+                    or size < 1
+                    or size > _MAX_WHEELHOUSE
+                    or not isinstance(digest, str)
+                    or len(digest) != 64
                     or any(char not in "0123456789abcdef" for char in digest)
                 ):
                     raise ComfyUIDirectInstallError("comfyui_bundle_wheel_inventory_invalid")
@@ -388,7 +473,10 @@ def install_offline_bundle(
                 raise ComfyUIDirectInstallError("comfyui_bundle_inventory_mismatch")
             source_zip = stage / "source.zip"
             source_digest = hashlib.sha256()
-            with zf.open(source_info, "r") as source_stream, source_zip.open("xb") as output:
+            with (
+                zf.open(source_info, "r") as source_stream,
+                source_zip.open("xb") as output,
+            ):
                 received = 0
                 while chunk := source_stream.read(1024 * 1024):
                     received += len(chunk)
@@ -404,11 +492,16 @@ def install_offline_bundle(
                 digest = hashlib.sha256()
                 received = 0
                 target = wheel_dir / name
-                with zf.open(members[f"wheelhouse/{name}"], "r") as source_stream, target.open("xb") as output:
+                with (
+                    zf.open(members[f"wheelhouse/{name}"], "r") as source_stream,
+                    target.open("xb") as output,
+                ):
                     while chunk := source_stream.read(1024 * 1024):
                         received += len(chunk)
                         if received > expected_size or received > _MAX_WHEELHOUSE:
-                            raise ComfyUIDirectInstallError("comfyui_wheel_size_mismatch")
+                            raise ComfyUIDirectInstallError(
+                                "comfyui_wheel_size_mismatch"
+                            )
                         digest.update(chunk)
                         output.write(chunk)
                 if received != expected_size or digest.hexdigest() != expected_digest:
@@ -421,22 +514,37 @@ def install_offline_bundle(
         _run([sys.executable, "-m", "venv", "--copies", str(venv)])
         python = venv / "bin" / "python"
         _emit(progress_callback, "installing_offline_dependencies")
-        _run([
-            str(python), "-m", "pip", "install", "--no-index",
-            "--find-links", str(wheel_dir), "-r", str(source / "requirements.txt"),
-            "torch", "torchvision",
-        ], cwd=source)
+        _run(
+            [
+                str(python),
+                "-m",
+                "pip",
+                "install",
+                "--no-index",
+                "--find-links",
+                str(wheel_dir),
+                "-r",
+                str(source / "requirements.txt"),
+                "torch",
+                "torchvision",
+            ],
+            cwd=source,
+        )
         _emit(progress_callback, "validating_installed_dependencies")
         _run([str(python), "-m", "pip", "check"], cwd=source)
         _emit(progress_callback, "qualifying_mps")
         try:
-            _run([
-                str(python), "-c",
-                (
-                    "import torch, torchvision; "
-                    "assert torch.backends.mps.is_built() and torch.backends.mps.is_available()"
-                ),
-            ], cwd=source)
+            _run(
+                [
+                    str(python),
+                    "-c",
+                    (
+                        "import torch, torchvision; "
+                        "assert torch.backends.mps.is_built() and torch.backends.mps.is_available()"
+                    ),
+                ],
+                cwd=source,
+            )
         except ComfyUIDirectInstallError as exc:
             raise ComfyUIDirectInstallError("comfyui_mps_qualification_failed") from exc
         payload = stage / "runtime"
