@@ -1,3 +1,7 @@
+## 2026-12-19 — ComfyUI formatter follow-up
+
+Applied remaining source/test formatting changes based on the developer-provided Ruff formatter diff. Formatter commits: `4a9d890563a37fb8301304597ad87965462c6f7e`, `a8c0c51d7b10b1393ee8b38bc4b8d736037234f1`, `371b6cb803cb144dea5135158863609266562be5`, `82ba9551fddae2f257652442a6533058911fecc1`. The 8-pass pytest output was produced before these edits; no post-fix validation is claimed. Current main must be revalidated with pytest, Ruff check, Ruff format check and compileall. Desktop progress streaming and CUI-104 qualification remain outstanding.
+
 ## 2026-12-19 — ComfyUI async-acquisition developer validation feedback
 
 Developer-reported focused tests: **8 passed**, with one non-failing AnyIO/pytest deprecation warning. Ruff reported three UP041 timeout aliases, one I001 import-order issue and one unused test import; Ruff format reported formatting differences in both touched Python files. Corrections were committed to main in `78424466625eefd2c206ea73540f1511c4eec8f3` and `3b6b651764816e058d51f04737c8046aea2edde3`. The developer's output predates these corrections; rerun all four checks at the new HEAD. No post-fix Ruff/format/test/compileall PASS is claimed. Desktop progress streaming and CUI-104 dependency qualification remain outstanding.
