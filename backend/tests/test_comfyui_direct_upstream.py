@@ -262,8 +262,13 @@ class ComfyUIDirectAsyncAcquisitionTests(unittest.IsolatedAsyncioTestCase):
             self.assertEqual(args[1:3], ("-m", "pip"))
             return Process()
 
-        with patch("agent.inference.comfyui_direct_upstream.asyncio.create_subprocess_exec", side_effect=spawn):
-            await _run_async(["python", "-m", "pip", "download"], progress_callback=events.append)
+        with patch(
+            "agent.inference.comfyui_direct_upstream.asyncio.create_subprocess_exec",
+            side_effect=spawn,
+        ):
+            await _run_async(
+                ["python", "-m", "pip", "download"], progress_callback=events.append
+            )
 
         self.assertEqual(
             events, [{"phase": "dependency_download_activity", "output_lines": 1}]
