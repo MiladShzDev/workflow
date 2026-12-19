@@ -1,3 +1,7 @@
+## 2026-12-19 — ComfyUI direct offline install hardening (VALIDATION PENDING)
+
+The existing Desktop → Backend ComfyUI acquisition/install path is now bound to the downloaded archive SHA-256: Desktop sends the digest returned by acquisition, Backend requires it, the installer verifies the digest before reading the archive and rechecks it before atomic runtime publication. Outer ZIP processing now enforces an exact member inventory, rejects duplicate/unsafe/encrypted/symlink entries and unlisted files, bounds expanded size and wheel count, and streams source/wheel payloads while checking manifest digests. The runtime staging parent is provisioned before creating the staging directory. Added focused regression coverage for digest mismatch and API route/payload requirements. Local tests, Ruff, compileall and physical macOS install were not run; no PASS is claimed. This does not prove dependency closure, license/SBOM completeness, ComfyUI startup, MPS behavior or runtime readiness; CUI-104 remains BLOCKED.
+
 Desktop ComfyUI Install now selects a local ZIP, stages it, hashes it and calls the unsigned review endpoint. The returned candidate is displayed as non-installable with approval disabled. Signed online ComfyUI candidate review is no longer the card's default route. The actual offline installer and proof of dependency closure, licensing/SBOM and OS-enforced deny-network execution are still not implemented; CUI-104 remains BLOCKED.
 
 ## 2026-12-18 — ComfyUI unsigned consent/API integration (PENDING VALIDATION)
