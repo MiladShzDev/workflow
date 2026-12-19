@@ -24,7 +24,7 @@ import httpx
 _REPOSITORY = "comfyanonymous/ComfyUI"
 _API = "https://api.github.com/repos/comfyanonymous/ComfyUI/commits/master"
 _MAX_SOURCE = 2 * 1024**3
-_MAX_WHEELHOUSE = 12 * 1024**3
+_MAX_WHEELHOUSE = 10 * 1024**3
 _MAX_FILES = 20000
 
 
