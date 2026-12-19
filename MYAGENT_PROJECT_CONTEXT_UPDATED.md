@@ -1297,3 +1297,7 @@ The new code and tests are pending developer-local validation. No PASS or real w
 
 Repaired malformed ComfyUI offline-install SHA-256 validation and ComfyUI/Diffusers offline-review method boundaries in `desktop/lib/services/native_inference_service.dart`. The supplied macOS build log showed a broad Dart parser/type-resolution cascade; these syntax defects were repaired at their source. Developer-local Flutter analyze, Desktop tests and macOS build remain unexecuted. No PASS is claimed; verify on the developer Mac.
 
+## Desktop runtime service duplicate cleanup — 2026-12-19 (validation pending)
+
+Removed repeated runtime-service method blocks from `desktop/lib/services/native_inference_service.dart`, retained one declaration per method, and repaired the truncated ComfyUI/Diffusers review and SHA-256 validation boundaries. A structural source scan is clean for duplicate static methods and malformed raw-regex boundaries. Flutter analysis, Desktop tests and the macOS build still require execution on the developer Mac; no PASS is claimed.
+
