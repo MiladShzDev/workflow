@@ -110,7 +110,7 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
         import json
         import zipfile
 
-        from agent.inference.comfyui_direct_upstream import _safe_extract, _sha
+        from agent.inference.comfyui_direct_upstream import _sha
 
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
