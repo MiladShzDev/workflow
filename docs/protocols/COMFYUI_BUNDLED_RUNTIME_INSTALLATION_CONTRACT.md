@@ -479,3 +479,8 @@ The unsigned ComfyUI path now has a dedicated local review endpoint, `comfyui-un
 
 
 Desktop now exposes a local ZIP picker for this review path and validates the returned unsigned identity before presenting it. The UI keeps the approval/install action disabled while the remaining execution prerequisites are absent. This is intake/review UX, not installation.
+
+
+### 29.10 Direct offline installer archive binding (2026-12-19; validation pending)
+
+The existing direct upstream Desktop acquisition/install path now carries the acquisition response's archive SHA-256 into the install request. The Backend requires that digest, the installer checks it before parsing the bundle and re-hashes the archive before atomic runtime publication. Outer ZIP processing rejects duplicate, unsafe, encrypted, symlink and unlisted members; enforces bounded expansion and wheel inventory; and streams source/wheel payloads while checking their declared size and SHA-256. This is integrity hardening of the direct offline path, not publisher authentication or a substitute for CUI-104. Local tests/static checks and a physical macOS install have not been run for this increment; no PASS is claimed. Dependency closure, license/SBOM, MPS and runtime readiness remain open.
