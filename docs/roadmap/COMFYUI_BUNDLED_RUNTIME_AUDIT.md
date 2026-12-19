@@ -891,3 +891,6 @@ This increment has not been validated locally. No pytest, Ruff, compileall, or r
 The direct offline installer now runs `python -m pip check` after installing only from the bundled wheelhouse. Before atomic runtime publication, it also imports Torch and TorchVision in the newly created venv and requires an MPS-enabled, available backend. A failed probe aborts publication; the temporary stage is cleaned and no runtime root is published. The install regression asserts that both post-install commands are issued.
 
 No local tests/static checks or real Apple Silicon installation have been run for this HEAD. This code adds a fail-closed target qualification gate but does not prove that an actual acquired wheelhouse satisfies it, that a ComfyUI workflow can execute on MPS, or that license/SBOM and OS-level network isolation requirements are met. CUI-104 remains BLOCKED and runtime readiness is not claimed.
+
+
+The install regression now also forces the MPS probe to fail and verifies that the installer raises `comfyui_mps_qualification_failed` and leaves the final runtime root unpublished. Test fixture newline escaping was corrected so the generated source/launcher fixtures contain actual line breaks. These cases are still unexecuted locally.
