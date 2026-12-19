@@ -9370,3 +9370,10 @@ Corrected the unsigned verifier manifest-parser source and expanded its regressi
 - The ComfyUI archive path, regular-file, size, digest, source identity and fail-closed review checks remain enforced.
 - Flutter analyze, Desktop tests and the macOS build have not been run locally; no PASS is claimed. Re-run the developer-local build to identify any independent remaining diagnostics.
 
+## 2026-12-19 — Runtime service duplicate cleanup (VALIDATION PENDING)
+
+- Removed repeated copies of Desktop runtime-service method blocks and retained one declaration per method; the file had multiple duplicate declarations in the same class.
+- Repaired the truncated ComfyUI upstream-commit, bundle-fingerprint and candidate-fingerprint validation expressions and restored the Diffusers review method boundary.
+- Structural source scan now finds no duplicate static method declarations, unterminated `RegExp(r'...')` lines, or orphaned `).hasMatch(...)` fragments. This is not a substitute for Dart analysis.
+- Developer-local `flutter analyze`, Desktop tests and macOS build remain pending; no PASS is claimed.
+
