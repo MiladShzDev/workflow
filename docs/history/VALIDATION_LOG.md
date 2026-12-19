@@ -1,3 +1,7 @@
+## 2026-12-19 — ComfyUI async-acquisition developer validation feedback
+
+Developer-reported focused tests: **8 passed**, with one non-failing AnyIO/pytest deprecation warning. Ruff reported three UP041 timeout aliases, one I001 import-order issue and one unused test import; Ruff format reported formatting differences in both touched Python files. Corrections were committed to main in `78424466625eefd2c206ea73540f1511c4eec8f3` and `3b6b651764816e058d51f04737c8046aea2edde3`. The developer's output predates these corrections; rerun all four checks at the new HEAD. No post-fix Ruff/format/test/compileall PASS is claimed. Desktop progress streaming and CUI-104 dependency qualification remain outstanding.
+
 ## 2026-12-19 — ComfyUI asynchronous dependency subprocess (LOCAL VALIDATION PENDING)
 
 - Replaced the blocking synchronous `pip download` invocation inside the async direct-upstream acquisition flow with an asynchronous subprocess runner.
