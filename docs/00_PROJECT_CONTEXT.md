@@ -1256,3 +1256,8 @@ The direct offline installer now runs `pip check` and requires Torch/TorchVision
 
 
 The install regression additionally verifies that a failed MPS probe leaves the final runtime path unpublished. Test fixtures now use actual newline escapes. Validation remains pending.
+
+## 2026-12-19 — Desktop Dart parser repair (VALIDATION PENDING)
+
+Repaired truncated ComfyUI offline-install SHA-256 validation and malformed ComfyUI/Diffusers review method boundaries in `desktop/lib/services/native_inference_service.dart`. The reported `String`, `Map`, `RegExp`, and collection type errors in dependent Desktop files were consistent with parser fallout from these syntax defects. This is a source repair only: Flutter analyze, Desktop tests and the macOS build have not been run locally, so no PASS is claimed. Re-run validation on the developer Mac before considering this repaired.
+
