@@ -4326,7 +4326,35 @@ $ocrEvidence''';
     required String operationId,
     http.Client? client,
   }) async {
-    if (!RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
+    if (!RegExp(r'^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$')
+        .hasMatch(operationId)) {
+      throw ArgumentError('A valid ComfyUI acquisition operation ID is required.');
+    }
+    final ownsClient = client == null;
+    final requestClient = client ?? http.Client();
+    try {
+      final response = await requestClient.get(
+        Uri.parse('http://127.0.0.1:8765/api/v1/native-inference/runtime-consent/comfyui-direct-upstream-acquire/$operationId/result'),
+        headers: LocalBackendAuth.headers(),
+      ).timeout(const Duration(seconds: 20));
+      final decoded = jsonDecode(response.body);
+      if (response.statusCode != 200 || decoded is! Map<String, dynamic> ||
+          decoded['status'] != 'downloaded' ||
+          decoded['bundle_path'] is! String ||
+          decoded['bundle_sha256'] is! String ||
+          decoded['revision'] is! String) {
+        final detail = decoded is Map ? decoded['detail'] : null;
+        final code = detail is Map ? detail['code'] : null;
+        throw FormatException('ComfyUI download result unavailable: ' +
+            (code?.toString() ?? 'HTTP_' + response.statusCode.toString()));
+      }
+      return decoded;
+    } finally {
+      if (ownsClient) requestClient.close();
+    }
+  }
+
+  /// Installs a previously downloaded ComfyUI bundle with pip --no-index.
   static Future<Map<String, dynamic>> installComfyUIOfflineBundle({
     required String bundlePath,
     required String bundleSha256,

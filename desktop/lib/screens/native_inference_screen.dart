@@ -366,7 +366,9 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               'Downloading official ComfyUI source and offline dependencies…';
         });
         await _followRuntimeInstallOperation(operationId);
-        if (!mounted) return;
+        if (!mounted || _runtimeInstallOperation?['status'] != 'completed') {
+          return;
+        }
         final bundle =
             await NativeInferenceService.getComfyUIOfflineBundleAcquisitionResult(
           operationId: operationId,

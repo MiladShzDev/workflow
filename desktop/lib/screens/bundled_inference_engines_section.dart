@@ -250,7 +250,7 @@ class _BundledInferenceEnginesSectionState
         mainAxisSize: MainAxisSize.min,
         children: [
           Text(
-            'Installation · ${operation['version']}',
+            '${isComfyUIAcquisition ? 'ComfyUI acquisition' : 'Installation'} · ${operation['version']}',
             key: ValueKey('runtime-engine-operation-$repository'),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,

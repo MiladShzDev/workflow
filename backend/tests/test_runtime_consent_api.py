@@ -1,3 +1,4 @@
+import hashlib
 import tempfile
 import time
 import unittest
@@ -330,7 +331,6 @@ class RuntimeConsentApiTests(unittest.TestCase):
         )
         bundle_path.parent.mkdir(parents=True, exist_ok=True)
         bundle_path.write_bytes(b"verified-test-bundle")
-        import hashlib
         digest = hashlib.sha256(bundle_path.read_bytes()).hexdigest()
 
         async def fake_download(_root, *, progress_callback=None, cancel_event=None):
