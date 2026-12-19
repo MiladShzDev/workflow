@@ -6,12 +6,21 @@ from types import SimpleNamespace
 from unittest.mock import patch
 
 from agent.inference.comfyui_direct_upstream import (
+    _API,
+    _REPOSITORY,
     ComfyUIDirectInstallError,
     install_offline_bundle,
 )
 
 
 class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
+    def test_upstream_resolution_uses_official_comfy_org_repository(self):
+        self.assertEqual(_REPOSITORY, "Comfy-Org/ComfyUI")
+        self.assertEqual(
+            _API,
+            "https://api.github.com/repos/Comfy-Org/ComfyUI/commits/master",
+        )
+
     def test_source_archive_requires_core_comfyui_layout(self):
         import zipfile
 
@@ -115,7 +124,7 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
             wheel_sha = hashlib.sha256(wheel).hexdigest()
             manifest = {
                 "schema": "myagent.comfyui.offline-bundle.v1",
-                "repository": "https://github.com/comfyanonymous/ComfyUI",
+                "repository": "https://github.com/Comfy-Org/ComfyUI",
                 "commit": "a" * 40,
                 "python": "3.13",
                 "target": "darwin-arm64-metal",
