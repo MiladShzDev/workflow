@@ -30,6 +30,45 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
             ):
                 _safe_extract(archive, destination)
 
+    def test_source_archive_rejects_symlink_members(self):
+        import stat
+        import zipfile
+
+        from agent.inference.comfyui_direct_upstream import _safe_extract
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            archive = root / "source.zip"
+            link = zipfile.ZipInfo("ComfyUI-revision/main.py")
+            link.create_system = 3
+            link.external_attr = (stat.S_IFLNK | 0o777) << 16
+            with zipfile.ZipFile(archive, "w") as source:
+                source.writestr(link, "../../outside.py")
+            destination = root / "extracted"
+            destination.mkdir()
+            with self.assertRaisesRegex(
+                ComfyUIDirectInstallError, "comfyui_source_archive_invalid"
+            ):
+                _safe_extract(archive, destination)
+
+    def test_source_archive_rejects_case_insensitive_path_collisions(self):
+        import zipfile
+
+        from agent.inference.comfyui_direct_upstream import _safe_extract
+
+        with tempfile.TemporaryDirectory() as temporary:
+            root = Path(temporary)
+            archive = root / "source.zip"
+            with zipfile.ZipFile(archive, "w") as source:
+                source.writestr("ComfyUI-revision/main.py", "pass\\n")
+                source.writestr("ComfyUI-revision/MAIN.py", "pass\\n")
+            destination = root / "extracted"
+            destination.mkdir()
+            with self.assertRaisesRegex(
+                ComfyUIDirectInstallError, "comfyui_source_archive_invalid"
+            ):
+                _safe_extract(archive, destination)
+
     def test_install_rejects_bundle_digest_mismatch_before_staging(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary)
