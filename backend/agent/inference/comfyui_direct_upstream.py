@@ -415,7 +415,11 @@ def install_offline_bundle(
                 members[name] = info
             manifest_info = members.get("bundle.json")
             source_info = members.get("source.zip")
-            if manifest_info is None or source_info is None or manifest_info.file_size > _MAX_MANIFEST_BYTES:
+            if (
+                manifest_info is None
+                or source_info is None
+                or manifest_info.file_size > _MAX_MANIFEST_BYTES
+            ):
                 raise ComfyUIDirectInstallError("comfyui_bundle_invalid")
             try:
                 manifest = json.loads(zf.read(manifest_info))
