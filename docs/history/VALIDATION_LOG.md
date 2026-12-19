@@ -1,3 +1,7 @@
+## 2026-12-19 — ComfyUI formatter final follow-up
+
+Developer-local validation at the current pre-formatting main revision reported: focused tests **8 passed** (one non-failing AnyIO `PytestRemovedIn10Warning`), `ruff check` **PASS**, and `compileall` completed without diagnostics. `ruff format --check` identified two remaining long error-code raises in `comfyui_direct_upstream.py`; both were reformatted in commit `142fe241ffa844f5ab014eb54a907af90ae8a3e2`. The test/static results were produced before this formatting-only commit; post-commit checks are still required before recording a complete validation PASS. Desktop progress streaming and CUI-104 qualification remain outstanding.
+
 ## 2026-12-19 — ComfyUI formatter follow-up
 
 Applied remaining source/test formatting changes based on the developer-provided Ruff formatter diff. Formatter commits: `4a9d890563a37fb8301304597ad87965462c6f7e`, `a8c0c51d7b10b1393ee8b38bc4b8d736037234f1`, `371b6cb803cb144dea5135158863609266562be5`, `82ba9551fddae2f257652442a6533058911fecc1`. The 8-pass pytest output was produced before these edits; no post-fix validation is claimed. Current main must be revalidated with pytest, Ruff check, Ruff format check and compileall. Desktop progress streaming and CUI-104 qualification remain outstanding.
