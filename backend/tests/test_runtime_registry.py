@@ -340,7 +340,9 @@ class ManagedRuntimeRegistryTests(unittest.TestCase):
             {"active": 1},
         )
         for override in invalid_records:
-            with (
+            with self.subTest(override=override), self.assertRaises(
+                ManagedRuntimeRegistryError
+            ):
                 self._record(**override)
 
     def test_rejects_unknown_fields_and_malformed_target_data(self):
