@@ -1,3 +1,9 @@
+## 2026-12-19 — ComfyUI installed entrypoint integration (VALIDATION PENDING)
+
+- The offline installer now publishes a fixed `main.py` shim at the managed Runtime root, delegating to the bundled `ComfyUI/main.py`. This matches the existing ComfyUI process launch plan, which runs the root `main.py` with the registered `venv/bin/python` executable.
+- Added an installer regression that builds a small digest-valid offline bundle, stubs only venv/pip process creation, checks the published layout and compiles the generated launcher source. The test has been committed but not executed in this environment.
+- This connects the installed filesystem layout to the existing Trusted Local process-host contract; it does not itself compose the Runtime into the product Driver or establish sandboxing. Full test/static/macOS validation remains pending.
+
 ## 2026-12-19 — ComfyUI offline installer integrity binding (VALIDATION PENDING)
 
 - Bound the Desktop install request to the exact SHA-256 returned by acquisition; Backend validates the digest before installation and re-hashes the bundle before publishing the runtime directory.
