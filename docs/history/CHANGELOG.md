@@ -9336,3 +9336,11 @@ Added a standalone strict verifier for the unsigned ComfyUI portable bundle cont
 
 Corrected the unsigned verifier manifest-parser source and expanded its regression suite with symlink-member and encrypted-member rejection cases. Local validation remains pending; ComfyUI is not installable.
 \n\n## 2026-12-19 — ComfyUI offline installer core-layout preflight\n\n- Hardened source extraction to require `requirements.txt`, `main.py`, `nodes.py` and the `comfy/` package directory before environment creation or dependency installation.\n- Added a negative regression for missing core source files and expanded the valid install fixture.\n- Commits: `633435b32e43ea296bac531ed32138f8c2a34fb6` (implementation), `9390c5fbe0b2651493282220567a239d5659712e` (tests).\n- Local pytest/Ruff/compileall are pending; no PASS is claimed. CUI-104 and runtime qualification remain incomplete.\n
+
+## 2026-12-19 — ComfyUI source ZIP extraction hardening (validation pending)
+
+- Replaced source ZIP `extractall()` with preflighted, bounded streaming extraction and exclusive file creation.
+- Rejects traversal, absolute/backslash paths, encrypted/symlink/special members, duplicate and case-fold collisions, file/directory conflicts, and excessive compression/expanded sizes.
+- Added regressions for symlink entries and case-insensitive path collisions; retained required source-layout and install-entrypoint tests.
+- Implementation commits: `c0d1144921d3dd17b13eb043bfd0d949a58f6ad9`, `e07e99be41a41c4c67f0420202ee1725cda5c691`, `c15de49d05113ac1e2ffedc6f2a0355109d4cc77`; test commit: `d431d3947c0ac198f82d76fb298b51faf8249bdc`.
+- Local validation remains pending; no PASS is claimed. Runtime readiness and CUI-104 remain blocked.
