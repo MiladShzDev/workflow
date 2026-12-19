@@ -112,6 +112,12 @@ def _safe_extract(archive: Path, destination: Path) -> Path:
                 if ancestor in entry_types and not entry_types[ancestor]:
                     raise ComfyUIDirectInstallError("comfyui_source_archive_invalid")
 
+        for name, is_directory in entry_types.items():
+            if not is_directory and any(
+                other.startswith(name + "/") for other in entry_types
+            ):
+                raise ComfyUIDirectInstallError("comfyui_source_archive_invalid")
+
         # Extract each member with exclusive file creation. Never delegate path
         # handling or special-file materialization to ZipFile.extractall().
         for info in infos:
