@@ -4106,3 +4106,12 @@ No trust material, endpoint, replay state or network operation was created. Sign
 Developer-local focused pytest completed with **6 passed** on CPython 3.14.6. The subsequent Ruff command identified four findings in the new direct-upstream path/tests: unused `asyncio`, legacy `typing.Callable` import, implicit string concatenation in the MPS probe argument list, and an unused `_safe_extract` test import. Removed the unused imports, moved `Callable` to `collections.abc`, and parenthesized the MPS probe string. Developer reported `compileall` completed without output. Ruff must be rerun after pulling the cleanup commits; no Ruff PASS is claimed yet.
 
 The local environment is CPython 3.14.6, while the direct ComfyUI acquisition/install path intentionally gates on CPython 3.13. Therefore the six unit tests validate mocked installer behavior and repository identity, but do not validate actual acquisition/install on this interpreter. CUI-104 remains BLOCKED pending a correctly provisioned CPython 3.13 target and full dependency-closure/MPS qualification.
+
+
+## 2026-12-19 — ComfyUI direct-upstream local validation follow-up
+
+**Developer-reported commands:** `ruff check agent/inference/comfyui_direct_upstream.py tests/test_comfyui_direct_upstream.py`; `python -m pytest tests/test_comfyui_direct_upstream.py -q`; `python -m compileall -q agent/inference/comfyui_direct_upstream.py tests/test_comfyui_direct_upstream.py`.
+
+**Results:** Focused pytest: **6 passed**, with one third-party AnyIO deprecation warning. Compileall completed without output. Ruff found one remaining `I001` import-order issue in `comfyui_direct_upstream.py`; corrected by moving `collections.abc.Callable` before `pathlib` imports. Ruff must be rerun after this commit; no Ruff PASS is claimed yet.
+
+**Status:** Partial local validation only. The local interpreter is CPython 3.14.6; this does not qualify the ComfyUI CPython 3.13 runtime, real download, offline dependency installation, startup or MPS. CUI-104 remains BLOCKED.
