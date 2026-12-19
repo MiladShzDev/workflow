@@ -97,7 +97,9 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
 
             self.assertEqual(result["entrypoint"], str(runtime / "venv" / "bin" / "python"))
             self.assertTrue((runtime / "main.py").is_file())
-            self.assertIn("ComfyUI", (runtime / "main.py").read_text(encoding="utf-8"))
+            launcher_source = (runtime / "main.py").read_text(encoding="utf-8")
+            self.assertIn("ComfyUI", launcher_source)
+            compile(launcher_source, str(runtime / "main.py"), "exec")
             self.assertTrue((runtime / "ComfyUI" / "main.py").is_file())
 
 
