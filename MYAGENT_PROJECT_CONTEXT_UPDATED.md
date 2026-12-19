@@ -1292,3 +1292,8 @@ Developer inspected the exact Requires-Dist metadata for aiohttp==3.14.5, aiosig
 Added a ComfyUI-specific, consent-gated wheel acquisition implementation and focused regression tests. The acquirer reruns the exact metadata closure audit on the target host, cross-checks each resolver artifact against the exact PyPI release record, obtains bounded file sizes, downloads inert wheel bytes into private staging, verifies actual byte lengths and SHA-256, and atomically publishes a verification manifest. It never extracts, imports, installs or executes a package. PyPI metadata hash matching is not publisher authentication; installable remains false.
 
 The new code and tests are pending developer-local validation. No PASS or real wheelhouse artifact is claimed. CUI-104 remains BLOCKED and CUI-1 remains PARTIAL; canonical lock/wheelhouse release bundle, SBOM/license, offline installation, startup/API, MPS, PyTorch provenance and publisher trust remain open.
+
+## Desktop Dart parser repair — 2026-12-19 (validation pending)
+
+Repaired malformed ComfyUI offline-install SHA-256 validation and ComfyUI/Diffusers offline-review method boundaries in `desktop/lib/services/native_inference_service.dart`. The supplied macOS build log showed a broad Dart parser/type-resolution cascade; these syntax defects were repaired at their source. Developer-local Flutter analyze, Desktop tests and macOS build remain unexecuted. No PASS is claimed; verify on the developer Mac.
+
