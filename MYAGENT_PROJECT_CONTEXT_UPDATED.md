@@ -1,3 +1,9 @@
+## 2026-12-19 — Execution Engine context/action contract regression (FOCUSED LOCAL PASS)
+
+Developer reported the focused Execution Engine/context/action regression suite passing: **30 passed**, with one existing AnyIO `PytestRemovedIn10Warning`. Coverage includes context projection, request identity, action-result identity/failure handling, partial execution, single-provider action execution, coding routing, local actions and provider integration. The local output did not include the exact Git HEAD, so the tested SHA is not recorded. This is a focused regression PASS only; the earlier full Backend suite still had unrelated failures that remain untriaged.
+
+---
+
 ## 2026-12-19 — Desktop native inference source recovery (VALIDATION PENDING)
 
 The latest local analyzer report showed parser failures beginning at line 5957 and a large cascade of invalid `static` declarations. The main-branch `native_inference_service.dart` had grown to 17,079 lines with duplicated/orphaned content after the class terminator. It was restored from known revision `5e02c37c42bb490c97ae14d4d8bacaccd0c20780` (5,956 lines), with the missing shared 64-character SHA-256 RegExp declaration added. The current source is 5,957 lines and ends at the class terminator. This source inspection is not a substitute for local Dart analysis; Flutter Analyze, Desktop tests and macOS build remain pending. No PASS is claimed.
