@@ -1,4 +1,3 @@
-import asyncio
 import hashlib
 import tempfile
 import unittest
@@ -10,8 +9,8 @@ from agent.inference.comfyui_direct_upstream import (
     _API,
     _REPOSITORY,
     ComfyUIDirectInstallError,
-    install_offline_bundle,
     _run_async,
+    install_offline_bundle,
 )
 
 
@@ -93,8 +92,14 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
             )
             with (
                 patch("agent.inference.comfyui_direct_upstream.sys", fake_sys),
-                patch("agent.inference.comfyui_direct_upstream.platform.system", return_value="Darwin"),
-                patch("agent.inference.comfyui_direct_upstream.platform.machine", return_value="arm64"),
+                patch(
+                    "agent.inference.comfyui_direct_upstream.platform.system",
+                    return_value="Darwin",
+                ),
+                patch(
+                    "agent.inference.comfyui_direct_upstream.platform.machine",
+                    return_value="arm64",
+                ),
                 self.assertRaisesRegex(
                     ComfyUIDirectInstallError,
                     "comfyui_bundle_digest_or_path_invalid",
@@ -158,9 +163,17 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
             runtime = root / "runtimes" / "comfyui"
             with (
                 patch("agent.inference.comfyui_direct_upstream.sys", fake_sys),
-                patch("agent.inference.comfyui_direct_upstream.platform.system", return_value="Darwin"),
-                patch("agent.inference.comfyui_direct_upstream.platform.machine", return_value="arm64"),
-                patch("agent.inference.comfyui_direct_upstream._run", side_effect=fake_run),
+                patch(
+                    "agent.inference.comfyui_direct_upstream.platform.system",
+                    return_value="Darwin",
+                ),
+                patch(
+                    "agent.inference.comfyui_direct_upstream.platform.machine",
+                    return_value="arm64",
+                ),
+                patch(
+                    "agent.inference.comfyui_direct_upstream._run", side_effect=fake_run
+                ),
             ):
                 result = install_offline_bundle(
                     bundle,
@@ -168,14 +181,20 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
                     expected_bundle_sha256=_sha(bundle),
                 )
 
-            self.assertEqual(result["entrypoint"], str(runtime / "venv" / "bin" / "python"))
+            self.assertEqual(
+                result["entrypoint"], str(runtime / "venv" / "bin" / "python")
+            )
             self.assertTrue((runtime / "main.py").is_file())
             launcher_source = (runtime / "main.py").read_text(encoding="utf-8")
             self.assertIn("ComfyUI", launcher_source)
             compile(launcher_source, str(runtime / "main.py"), "exec")
             self.assertTrue((runtime / "ComfyUI" / "main.py").is_file())
-            self.assertTrue(any(args[1:3] == ["-m", "pip"] and "check" in args for args in commands))
-            self.assertTrue(any("-c" in args and "torchvision" in args[-1] for args in commands))
+            self.assertTrue(
+                any(args[1:3] == ["-m", "pip"] and "check" in args for args in commands)
+            )
+            self.assertTrue(
+                any("-c" in args and "torchvision" in args[-1] for args in commands)
+            )
 
             failed_runtime = root / "runtimes" / "comfyui-mps-failed"
 
@@ -190,9 +209,18 @@ class ComfyUIDirectOfflineInstallTests(unittest.TestCase):
 
             with (
                 patch("agent.inference.comfyui_direct_upstream.sys", fake_sys),
-                patch("agent.inference.comfyui_direct_upstream.platform.system", return_value="Darwin"),
-                patch("agent.inference.comfyui_direct_upstream.platform.machine", return_value="arm64"),
-                patch("agent.inference.comfyui_direct_upstream._run", side_effect=fail_mps_probe),
+                patch(
+                    "agent.inference.comfyui_direct_upstream.platform.system",
+                    return_value="Darwin",
+                ),
+                patch(
+                    "agent.inference.comfyui_direct_upstream.platform.machine",
+                    return_value="arm64",
+                ),
+                patch(
+                    "agent.inference.comfyui_direct_upstream._run",
+                    side_effect=fail_mps_probe,
+                ),
                 self.assertRaisesRegex(
                     ComfyUIDirectInstallError, "comfyui_mps_qualification_failed"
                 ),
@@ -237,7 +265,9 @@ class ComfyUIDirectAsyncAcquisitionTests(unittest.IsolatedAsyncioTestCase):
         with patch("agent.inference.comfyui_direct_upstream.asyncio.create_subprocess_exec", side_effect=spawn):
             await _run_async(["python", "-m", "pip", "download"], progress_callback=events.append)
 
-        self.assertEqual(events, [{"phase": "dependency_download_activity", "output_lines": 1}])
+        self.assertEqual(
+            events, [{"phase": "dependency_download_activity", "output_lines": 1}]
+        )
 
     async def test_dependency_runner_rejects_nonzero_exit(self):
         class Stream:
@@ -258,8 +288,13 @@ class ComfyUIDirectAsyncAcquisitionTests(unittest.IsolatedAsyncioTestCase):
             return Process()
 
         with (
-            patch("agent.inference.comfyui_direct_upstream.asyncio.create_subprocess_exec", side_effect=spawn),
-            self.assertRaisesRegex(ComfyUIDirectInstallError, "comfyui_dependency_download_failed"),
+            patch(
+                "agent.inference.comfyui_direct_upstream.asyncio.create_subprocess_exec",
+                side_effect=spawn,
+            ),
+            self.assertRaisesRegex(
+                ComfyUIDirectInstallError, "comfyui_dependency_download_failed"
+            ),
         ):
             await _run_async(["python", "-m", "pip", "download"])
 
