@@ -84,7 +84,7 @@ class BundledRuntimeInferenceAdapterTests(unittest.IsolatedAsyncioTestCase):
         )
         self.assertEqual(nemo_source["formats"], ["nemo"])
         self.assertIn("automatic_speech_recognition", nemo_source["tasks"])
-        self.assertEqual(len(catalog["sources"]), 30)
+        self.assertEqual(len(catalog["sources"]), 31)
 
     def test_registry_contains_30_descriptors_with_twenty_eight_drivers_ready(self):
         registry = ManagedRuntimeInferenceAdapterRegistry()
