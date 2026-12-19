@@ -1,3 +1,7 @@
+## 2026-12-19 — Desktop Dart parser cascade repair (VALIDATION PENDING)
+
+فایل `desktop/lib/services/native_inference_service.dart` در شاخه `main` دارای متد ناقص `reviewDiffusersOfflineBundle`، بستن زودهنگام کلاس و عبارت‌های اعتبارسنجی سرگردان بود. متد کامل از revision سالم `fc689ea01a0737348fcf8b51426b9cacc0256a9f` بازیابی شد؛ کنترل مسیر/نوع فایل، اندازه، SHA-256 و اعتبارسنجی fail-closed پاسخ حفظ شده است. این اصلاح، علت قطعی به‌هم‌ریختگی parser و زنجیره خطاهای نوعی را هدف می‌گیرد. اجرای Flutter analyze، تست‌های Desktop و build واقعی macOS هنوز انجام نشده و PASS ادعا نمی‌شود؛ تشخیص خطاهای باقی‌مانده نیازمند build مجدد است.
+
 ## 2026-12-19 — ComfyUI direct offline install hardening (VALIDATION PENDING)
 
 مسیر فعلی Desktop برای دریافت Source رسمی ComfyUI و نصب از wheelhouse محلی حفظ شد. درخواست نصب اکنون به SHA-256 همان بسته‌ای متصل است که acquisition برگردانده؛ Backend digest را پیش از پردازش و دوباره پیش از انتشار اتمیک Runtime کنترل می‌کند. پردازش ZIP بیرونی inventory دقیق، رد عضو تکراری/ناامن/encrypted/symlink، رد فایل اضافه، سقف expansion و تعداد wheel را اعمال می‌کند و source/wheelها را chunked همراه با کنترل digest می‌خواند. مسیر staging نیز پیش از ایجاد temporary directory آماده می‌شود. تست‌های regression برای mismatch digest و قرارداد route/payload اضافه شدند. تست محلی، Ruff، compileall یا نصب واقعی روی macOS در این محیط اجرا نشده؛ PASS ادعا نمی‌شود. dependency closure، license/SBOM، startup، MPS و runtime readiness هنوز اثبات نشده‌اند و CUI-104 همچنان BLOCKED است.
