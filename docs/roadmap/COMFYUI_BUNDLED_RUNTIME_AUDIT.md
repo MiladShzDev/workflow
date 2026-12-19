@@ -867,3 +867,8 @@ Added source-specific `comfyui_offline_bundle` identity serialization and strict
 
 
 Desktop now routes the ComfyUI card to a local ZIP picker, stages the selected file, computes the detached SHA-256 and calls the unsigned review endpoint. The returned review is displayed as publisher-unverified and non-installable; approval is disabled. The signed online review path is no longer the card's default path. Offline installation and its dependency/security evidence remain outstanding.
+
+
+## 44. Direct offline installer archive binding increment (2026-12-19; validation pending)
+
+The existing direct upstream acquire/install endpoints and Desktop calls were confirmed in the repository. The install API now requires the exact archive SHA-256 returned by acquisition; the installer checks it before opening the archive and rechecks it before publishing the runtime directory. The outer bundle parser enforces exact member inventory, rejects duplicate/unsafe/encrypted/symlink members and extra files, caps expansion and wheel count, and streams the source archive and wheel payloads with size/digest verification. The staging parent is created before temporary staging. Regression coverage was added for a mismatched bundle digest and the API route/payload contract. This increment has not been run locally: tests, Ruff, compileall and physical macOS installation remain unverified. It does not establish full dependency closure, license/SBOM, startup/API, MPS or publisher identity; CUI-104 remains BLOCKED and `runtime_installable` is not claimed.
