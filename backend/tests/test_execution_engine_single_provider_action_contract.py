@@ -114,5 +114,5 @@ class ExecutionEngineSingleProviderActionContractTests(unittest.IsolatedAsyncioT
         self.assertEqual(context.tasks[0]["status"], "completed")
 
 
-if __ __name__ == "__main__":
+if __name__ == "__main__":
     unittest.main()
