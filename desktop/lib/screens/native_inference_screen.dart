@@ -366,7 +366,7 @@ class _NativeInferenceScreenState extends State<NativeInferenceScreen> {
               'ComfyUI installed offline at ${installed['runtime_path']}. Source revision: ${installed['revision']}.';
           _runtimeConsentCandidates = const [];
         });
-        await _refreshManagedRuntimeInventory();
+        await _refreshRuntimeActivationStatus();
       } catch (exception) {
         if (!mounted) return;
         setState(() => _runtimeConsentError = exception.toString());
