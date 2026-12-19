@@ -915,3 +915,14 @@ The reported local virtualenv is CPython 3.14.6. This is not the ABI selected fo
 Developer pulled commit `10f140a39ba29cf70b24f0a03afd9f344ac932af` and reported the focused ComfyUI test file at **6 passed**; `compileall` completed without output. Ruff reported one remaining `I001` finding: `collections.abc.Callable` was placed after the `pathlib` import. The import block is corrected on `main`. A fresh Ruff run after this correction is required before recording lint PASS. Pytest's single warning is an AnyIO/pytest deprecation warning, not a test failure.
 
 This local run used CPython 3.14.6 and does not execute the CPython 3.13-gated acquisition/install path. It does not establish successful official-source download, complete wheelhouse, offline install, ComfyUI startup, or Apple Silicon MPS operation. CUI-104 remains BLOCKED.
+
+
+## 52. Focused developer-local checks PASS (2026-12-19)
+
+After pulling `03a26918ffae39d92ae95f3e9c00d67e9cb792aa`, the developer reported:
+
+- Ruff on the direct-upstream module and focused test: **All checks passed**.
+- Focused pytest: **6 passed**, with one non-failing AnyIO `PytestRemovedIn10Warning`.
+- compileall on the module and test: success, no output.
+
+This closes the narrow local lint/unit/bytecode-syntax validation loop for these two files. It does not establish behavior under the CPython 3.13 target gate because the reported venv is CPython 3.14.6. Live upstream acquisition, wheelhouse closure/provenance, offline install, ComfyUI startup/API, physical Apple Silicon MPS and deny-network execution remain unqualified. CUI-104 remains BLOCKED.
