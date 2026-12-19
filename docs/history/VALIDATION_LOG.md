@@ -4180,3 +4180,14 @@ Desktop:
 - `flutter analyze lib/services/native_inference_service.dart lib/screens/native_inference_screen.dart lib/screens/bundled_inference_engines_section.dart`
 
 Also run repository-root `git diff --check` and include `git rev-parse HEAD` in the submitted output. No PASS is claimed until these commands are run against the exact committed revision. Live acquisition, full dependency closure, offline installation, ComfyUI startup/API and MPS qualification remain separate gates; CUI-104 remains BLOCKED.
+
+
+## 2026-12-19 — ComfyUI progress Backend validation follow-up (PARTIAL; Ruff cleanup committed)
+
+Developer pulled `a2087c781c5640e7c520ad542d498d362a931079` and reported:
+- `pytest -q tests/test_comfyui_direct_upstream.py tests/test_runtime_consent_api.py`: **41 passed**, one third-party AnyIO `PytestRemovedIn10Warning`.
+- `ruff format` reformatted four files; the subsequent `ruff format --check` reported five files already formatted.
+- `python -m compileall -q ...`: no diagnostics reported.
+- `ruff check ...`: **failed with five findings**: one SIM102 nested conditional in the async pip output callback and four I001 local import-group ordering findings in `api/runtime_consent.py`.
+
+The five lint findings were corrected on main in `6f1cc38e854973822afd46524b504e0e46e98a5a`. Ruff check, formatting and focused tests must be rerun against that revision before recording a clean Backend validation PASS. The developer's local `ruff format` changed four working-tree files; inspect `git status --short` before pulling and preserve those edits (do not reset/discard them). Desktop Dart/Flutter checks and live acquisition remain pending. The reported Python environment is CPython 3.14.6; this does not qualify the ComfyUI CPython 3.13 runtime. CUI-104 remains BLOCKED.

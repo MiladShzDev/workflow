@@ -1365,3 +1365,14 @@ Source commits: e9265b1dae4741dc29221c37c7cb7752403b724e, 61d3eb35e880edecc515c5
 
 No developer-local tests, Ruff, Dart format, Flutter tests/analyzer, compileall or live acquisition have been run for this increment. Validation is pending. This progress UI does not establish complete dependency closure, publisher authentication, successful offline installation, ComfyUI startup/API readiness or MPS qualification. CUI-104 remains BLOCKED and CUI-1 remains PARTIAL.
 
+
+
+## 2026-12-19 — ComfyUI progress Backend validation follow-up (PARTIAL; Ruff cleanup committed)
+
+Developer pulled `a2087c781c5640e7c520ad542d498d362a931079` and reported:
+- `pytest -q tests/test_comfyui_direct_upstream.py tests/test_runtime_consent_api.py`: **41 passed**, one third-party AnyIO `PytestRemovedIn10Warning`.
+- `ruff format` reformatted four files; the subsequent `ruff format --check` reported five files already formatted.
+- `python -m compileall -q ...`: no diagnostics reported.
+- `ruff check ...`: **failed with five findings**: one SIM102 nested conditional in the async pip output callback and four I001 local import-group ordering findings in `api/runtime_consent.py`.
+
+The five lint findings were corrected on main in `6f1cc38e854973822afd46524b504e0e46e98a5a`. Ruff check, formatting and focused tests must be rerun against that revision before recording a clean Backend validation PASS. The developer's local `ruff format` changed four working-tree files; inspect `git status --short` before pulling and preserve those edits (do not reset/discard them). Desktop Dart/Flutter checks and live acquisition remain pending. The reported Python environment is CPython 3.14.6; this does not qualify the ComfyUI CPython 3.13 runtime. CUI-104 remains BLOCKED.
