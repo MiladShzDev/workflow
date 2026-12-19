@@ -9353,3 +9353,6 @@ Corrected the unsigned verifier manifest-parser source and expanded its regressi
 - Expanded the install regression to assert both postconditions are invoked.
 - Implementation commit: `6b5555ce18a1ea7879f9d5e85e313706f1733a01`; test commit: `4c115d5591fa2854a558c4a435cc374ed0a395d1`.
 - Local validation and physical Apple Silicon installation remain pending; no PASS is claimed.
+
+
+- Added a negative install regression proving MPS qualification failure prevents runtime publication; corrected test fixture newline escaping. Test commits: `6c1f3b64fa7fb92953bb4d84fc3640b375a52842`, `430564a4a16fcee7d66d0739453aea2338abbeb4`.
